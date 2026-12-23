@@ -1,16 +1,15 @@
 # The library: peoples / ancients (proposal 0006 §3; B23, the peoples told late). Our own words, written from the
-# research note docs/authoring/lore/peoples/ancients.md and never from the game's text. The people of the cities under
-# the earth, as sorcerers tell of them. Everything is spoiler 2 and opens on O207's rule (two Great Runes held and
-# the underground reached). The cities as places are places/underground's. What their offence was, and what came out
-# of the stars against them, are not here. Reviewed by Lore, as the owner delegated (O194).
+# research note docs/authoring/lore/peoples/ancients.md and never from the game's text. The people of the cities
+# under the earth, as sorcerers tell of them. The cities as places are places/underground's. What their offence was,
+# and what came out of the stars against them, are not here. Reviewed by Lore, as the owner delegated (O194). Since
+# B46 what is past, or simply so, waits on nothing: its audience says who knows it.
 schema = 1
 
-# O207: two Great Runes and the underground reached. Level 2.
 [[entry]]
 id      = "lore.peoples.ancients.night_folk"
 audience = ["kind:sorcery~rumour"]
-when    = ["runes >= 2 && reached('underground')"]
-spoiler = 2
+when    = ["true"]
+spoiler = 0
 topics  = ["people of the night", "who built the cities below", "cities under the earth", "nox", "eternal city", "eternal cities"]
 see     = ["lore.places.underground.rivers", "lore.powers.fingers.two_fingers"]
 src     = ["lore-note:peoples.ancients.night_folk"]
@@ -30,12 +29,12 @@ text    = "A people of the night built the cities under the earth and hung a sky
   topics  = ["dragon soldiers", "dragons born underground", "false dragons", "dragonkin"]
   text    = "Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser things than true dragons."
 
-# B42: what is generally known of it, without the spoiler (0011 §6.1).
+# B42: what is generally known of it, without the spoiler (0015 §6.1).
 [[entry]]
 id      = "lore.peoples.ancients.night_tale"
 audience = ["kind:sorcery~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["people of the night", "nox", "eternal city"]
 see     = ["lore.powers.fingers.two_fingers"]
 src     = ["lore-note:peoples.ancients.night_tale"]

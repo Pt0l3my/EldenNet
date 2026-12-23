@@ -1,0 +1,97 @@
+# V12b and V13b: the second look at what V12 and V13 found (docs/lore/reviews/V12b on docs/lore), three times on
+# every server. The seven are asked with the lines as mended. On the second consort there are two arms: `positive` is
+# the content as shipped, which holds him back, and `named` names him from the capital on, with one plainer part more.
+#   eldennet-engine eval --set tests/v13b/v13b.toml --jobpack <folder>
+schema = 1
+name = "v13b"
+
+[arm.named]
+overrides = "arms/named"
+
+[[run]]
+pack = "v13b-the-second-look"
+code = "ra"
+kind = "test_question"
+scenario = "../scenarios/talk/v13b-gideon-ofnir.toml"
+arms = ["positive", "named"]
+repeat = 3
+
+[[run]]
+pack = "v13b-the-second-look"
+code = "ra"
+kind = "test_question"
+scenario = "../scenarios/talk/v13b-corhyn.toml"
+arms = ["positive", "named"]
+repeat = 3
+
+[[run]]
+pack = "v13b-the-second-look"
+code = "ra"
+kind = "test_question"
+scenario = "../scenarios/talk/v13b-miriel.toml"
+arms = ["positive", "named"]
+repeat = 3
+
+[[run]]
+pack = "v13b-the-second-look"
+code = "ra"
+kind = "test_question"
+scenario = "../scenarios/talk/v13b-d.toml"
+arms = ["positive", "named"]
+repeat = 3
+
+[[run]]
+pack = "v13b-the-second-look"
+code = "ra"
+kind = "test_question"
+scenario = "../scenarios/talk/v13b-sellen.toml"
+arms = ["positive", "named"]
+repeat = 3
+
+[[run]]
+pack = "v13b-the-second-look"
+code = "se"
+kind = "test_question"
+scenario = "../scenarios/talk/v12b-tragoth.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v13b-the-second-look"
+code = "se"
+kind = "test_question"
+scenario = "../scenarios/talk/v12b-lionel.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v13b-the-second-look"
+code = "se"
+kind = "test_question"
+scenario = "../scenarios/talk/v12b-okina.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v13b-the-second-look"
+code = "se"
+kind = "test_question"
+scenario = "../scenarios/talk/v12b-pidia.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v13b-the-second-look"
+code = "se"
+kind = "test_question"
+scenario = "../scenarios/talk/v12b-morgott.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v13b-the-second-look"
+code = "se"
+kind = "test_question"
+scenario = "../scenarios/talk/v12b-rennala.toml"
+arms = ["positive"]
+repeat = 3

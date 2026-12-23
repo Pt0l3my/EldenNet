@@ -30,12 +30,12 @@ drafted = "assisted"
 review  = "B41-people-powers-and-old-days"
 text    = "The badlands are hard country, outside this land. Chieftains lead its people, and its bravest are those who have killed the most."
 
-# B41: the queen's own stock, once the journey is under way. Where they lived, and what befell them, is told nowhere.
+# B41: the queen's own stock. Where they lived, and what befell them, is told nowhere.
 [[entry]]
 id      = "lore.peoples.homelands.numen"
 audience = ["kind:learned~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["numen", "where the queen came from", "queen's people"]
 src     = ["lore-note:peoples.homelands.numen"]
 lexicon = ["Numen", "Marika"]

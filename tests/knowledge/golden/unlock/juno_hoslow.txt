@@ -6,7 +6,7 @@
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== juno_hoslow @ fresh
+== juno_hoslow @ after_godrick
 known topic fact s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic fact s0 text lore.beasts.the_dead.risen
@@ -68,8 +68,10 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
     The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
-known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic fact s0 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -86,6 +88,11 @@ known topic fact s0 text lore.peoples.giants.trolls
     carriages.
 known topic fact s0 text lore.peoples.giants.trolls#wild
     Trolls that serve no one wander the hills and the high country, and are best seen from far off.
+known topic fact s0 text lore.peoples.giants.trolls#side
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
+known topic fact s0 text lore.peoples.giants.trolls#snow_knights
+    The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war.
 known topic fact s0 text lore.peoples.misbegotten.servants
     The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
 known topic fact s0 text lore.peoples.misbegotten.servants#punishment
@@ -104,6 +111,18 @@ known topic fact s0 text lore.peoples.soldiery.kaiden
 known topic fact s0 text lore.peoples.soldiery.helmed
     There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
     fight is near.
+known topic fact s0 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
+known topic fact s0 text lore.places.mountaintops.snows#forge
+    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
+    flame.
+known topic fact s0 text lore.places.mountaintops.snows#lake
+    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
+known topic fact s0 text lore.places.mountaintops.snows#castle
+    Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
+known topic fact s0 text lore.places.mountaintops.snows#zamor
+    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
+    hold it yet.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -146,6 +165,8 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic fact s0 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#miners
@@ -192,708 +213,165 @@ known topic fact s0 text lore.things.wayside.lone_towers
 known topic rumour s0 text lore.beasts.horrors.tree_serpents
     Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
     sores.
+known topic rumour s0 text lore.figures.as_found.tanith
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
+known topic rumour s0 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+known topic rumour s0 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
+known topic rumour s0 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
+known topic rumour s0 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
+known topic rumour s0 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers
+    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers#hunters
+    There are those who hunt the bloody fingers in turn.
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
     Living jars seek out battle, and honour great warriors.
+known topic rumour s0 text lore.peoples.jars.living_jars#filled
+    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
+known topic rumour s0 text lore.peoples.jars.living_jars#poachers
+    Poachers break living jars for what is inside them.
 known topic rumour s0 text lore.peoples.nobles.hoslow
     House Hoslow is an old fighting house, known for knights who carry the whip.
+known topic rumour s0 text lore.peoples.recusants.hunters_of_kin
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
+known topic rumour s0 text lore.peoples.recusants.hunters_of_kin#letters
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
+known topic rumour s0 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+    There is talk among warriors of a festival of arms at Redmane Castle.
+known topic rumour s0 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
+known topic rumour s0 text lore.places.leyndell.capital#walls
+    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.roundtable.hold#peace
     No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
 known topic rumour s0 text lore.places.roundtable.hold#folk
     Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
-
-== juno_hoslow @ after_godrick
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
+known topic rumour s0 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
+known topic rumour s0 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
+known topic rumour s0 text lore.powers.crucible.knights#lord
     In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
+known topic rumour s0 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
+known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
 
 == juno_hoslow @ after_mohg
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+= as @ after_godrick
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == juno_hoslow @ after_morgott
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+= as @ after_godrick
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == juno_hoslow @ after_radahn
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+= as @ after_godrick
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == juno_hoslow @ after_rykard
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
+= as @ after_godrick
 
 == juno_hoslow @ ashen
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s2 text lore.peoples.giants.trolls#snow_knights
-    The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s2 text lore.places.mountaintops.snows#forge
-    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
-    flame.
-+ known topic fact s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
-+ known topic fact s2 text lore.places.mountaintops.snows#castle
-    Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
-+ known topic fact s2 text lore.places.mountaintops.snows#zamor
-    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
-    hold it yet.
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == juno_hoslow @ capital_reached
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
+= as @ after_godrick
 
 == juno_hoslow @ erdtree_burned
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s2 text lore.peoples.giants.trolls#snow_knights
-    The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s2 text lore.places.mountaintops.snows#forge
-    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
-    flame.
-+ known topic fact s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
-+ known topic fact s2 text lore.places.mountaintops.snows#castle
-    Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
-+ known topic fact s2 text lore.places.mountaintops.snows#zamor
-    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
-    hold it yet.
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == juno_hoslow @ festival
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
-+ known topic rumour s2 v0 lore.places.caelid.redmane_castle#festival
+= as @ after_godrick
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
+
+== juno_hoslow @ fresh
+= as @ after_godrick
+- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 
 == juno_hoslow @ lake_no_rune
-= as @ fresh
+= as @ after_godrick
+- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 
 == juno_hoslow @ two_runes
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
+= as @ after_godrick

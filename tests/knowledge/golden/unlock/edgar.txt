@@ -6,7 +6,7 @@
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== edgar @ fresh
+== edgar @ after_godrick
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -82,8 +82,8 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
     The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
-known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -110,6 +110,9 @@ known topic fact s0 text lore.peoples.giants.trolls
     carriages.
 known topic fact s0 text lore.peoples.giants.trolls#wild
     Trolls that serve no one wander the hills and the high country, and are best seen from far off.
+known topic fact s0 text lore.peoples.giants.trolls#side
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 known topic fact s0 text lore.peoples.misbegotten.servants
     The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
 known topic fact s0 text lore.peoples.misbegotten.servants#punishment
@@ -137,6 +140,8 @@ known topic fact s0 text lore.places.weeping_peninsula.headland#rising
     The misbegotten servants of Castle Morne have risen against their masters, and hold it.
 known topic fact s0 text lore.places.weeping_peninsula.headland#pilgrimage
     On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain.
+known topic fact s0 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 known topic fact s0 text lore.places.weeping_peninsula.headland#witchbane
     The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -183,9 +188,17 @@ known topic fact s0 text lore.things.wayside.golems#archer
     A golem with a great bow has long watched Castle Morne's gate, and shoots at whoever comes up the road.
 known topic rumour s0 text lore.beasts.dragons.dragons
     Dragons still live in the land, and each keeps a hunting ground of its own.
+known topic rumour s0 text lore.beasts.dragons.dragons#hearts
+    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 known topic rumour s0 text lore.beasts.horrors.deathbirds
     On some nights a Deathbird walks the lonely places, a huge, wasted bird with a long iron rod in its grip. By day it
     is gone.
+known topic rumour s0 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
+known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
@@ -198,10 +211,33 @@ known topic rumour s0 text lore.customs.burial.rites#watchdogs
 known topic rumour s0 text lore.customs.faith.saint_trina
     Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
     little else.
+known topic rumour s0 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
+known topic rumour s0 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
+known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
+known topic rumour s0 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+known topic rumour s0 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
+known topic rumour s0 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
+known topic rumour s0 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
+known topic rumour s0 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
     Living jars seek out battle, and honour great warriors.
+known topic rumour s0 text lore.peoples.jars.living_jars#filled
+    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
+known topic rumour s0 text lore.peoples.jars.living_jars#poachers
+    Poachers break living jars for what is inside them.
 known topic rumour s0 text lore.peoples.merchants.road_traders
     Nomadic merchants camp by the roads, each alone with a fire and a pack beast, and sell to anyone who comes.
 known topic rumour s0 text lore.peoples.merchants.road_traders#people
@@ -219,12 +255,31 @@ known topic rumour s0 text lore.peoples.sorcerers.academy_folk
 known topic rumour s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
+known topic rumour s0 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
     What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
 known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
+known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+    There is talk among warriors of a festival of arms at Redmane Castle.
+known topic rumour s0 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
+known topic rumour s0 text lore.places.gelmir.mountain#war
+    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
+    fighting of that war.
+known topic rumour s0 text lore.places.leyndell.capital
+    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
+known topic rumour s0 text lore.places.leyndell.capital#dragon
+    A great dead dragon, grey as stone, lies across Leyndell's roofs.
+known topic rumour s0 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
+known topic rumour s0 text lore.places.leyndell.capital#walls
+    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
+known topic rumour s0 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 known topic rumour s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic rumour s0 text lore.places.limgrave.roads#lie
@@ -235,13 +290,14 @@ known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
     Bears live in the Mistwood, and worse.
+known topic rumour s0 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
-known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
-known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic rumour s0 text lore.places.limgrave.church#anvil
@@ -285,6 +341,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic rumour s0 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
     academy's key.
@@ -294,6 +352,26 @@ known topic rumour s0 text lore.places.roundtable.hold#peace
     No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
 known topic rumour s0 text lore.places.roundtable.hold#folk
     Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic rumour s0 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
+known topic rumour s0 text lore.powers.crucible.knights
+    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
+known topic rumour s0 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
+known topic rumour s0 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
+known topic rumour s0 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
+known topic rumour s0 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
+known topic rumour s0 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
+known topic rumour s0 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -306,11 +384,15 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot
 known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Those the rot touches sicken by degrees. Fire holds it back for a while; once it has settled in, nothing is known to
     end it.
+known topic rumour s0 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 known topic rumour s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic rumour s0 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 known topic rumour s0 text lore.things.crafts.poison_cure
     Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic rumour s0 text lore.things.from_the_land.berries
@@ -330,907 +412,123 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
     They are believed to come from a temple up there.
 
-== edgar @ after_godrick
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
-+ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-
 == edgar @ after_mohg
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+= as @ after_godrick
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s2 text lore.powers.dragons.ancient#war
-    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
-    before.
-+ known topic rumour s2 text lore.powers.dragons.ancient#cult
-    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
-    shape taught them as a priestess.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
-+ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == edgar @ after_morgott
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+= as @ after_godrick
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s2 text lore.powers.dragons.ancient#war
-    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
-    before.
-+ known topic rumour s2 text lore.powers.dragons.ancient#cult
-    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
-    shape taught them as a priestess.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
-+ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == edgar @ after_radahn
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+= as @ after_godrick
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
-+ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == edgar @ after_rykard
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
-+ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+= as @ after_godrick
 
 == edgar @ ashen
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic rumour s1 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s2 text lore.powers.dragons.ancient#war
-    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
-    before.
-+ known topic rumour s2 text lore.powers.dragons.ancient#cult
-    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
-    shape taught them as a priestess.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
-+ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == edgar @ capital_reached
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s2 text lore.powers.dragons.ancient#war
-    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
-    before.
-+ known topic rumour s2 text lore.powers.dragons.ancient#cult
-    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
-    shape taught them as a priestess.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
-+ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+= as @ after_godrick
 
 == edgar @ erdtree_burned
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic rumour s1 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s2 text lore.powers.dragons.ancient#war
-    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
-    before.
-+ known topic rumour s2 text lore.powers.dragons.ancient#cult
-    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
-    shape taught them as a priestess.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
-+ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == edgar @ festival
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s2 v0 lore.places.caelid.redmane_castle#festival
+= as @ after_godrick
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
-+ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+
+== edgar @ fresh
+= as @ after_godrick
+- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s1 v1 lore.places.limgrave.castle#lord
+- known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
++ known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
 == edgar @ lake_no_rune
-= as @ fresh
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
+= as @ after_godrick
+- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s1 v1 lore.places.limgrave.castle#lord
+- known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
++ known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
 == edgar @ two_runes
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
-+ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+= as @ after_godrick

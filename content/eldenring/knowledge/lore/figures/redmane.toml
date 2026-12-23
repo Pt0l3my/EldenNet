@@ -1,8 +1,7 @@
 # The library: figures / redmane (proposal 0006 §3; B10, the queen's house by name). Our own words, written from the
-# research note docs/authoring/lore/figures/redmane.md and never from the game's text. What others hold of the general
-# of the east, by plain name (O196). Everything here is spoiler 1 and waits until the journey is under way (one Great
-# Rune held); what became of him after his battle, and his host, are spoiler 2 and are not here. Reviewed by Lore, as
-# the owner delegated (O194).
+# research note docs/authoring/lore/figures/redmane.md and never from the game's text. What others hold of the
+# general of the east, by plain name (O196). Reviewed by Lore, as the owner delegated (O194). Since B46 what is
+# past, or simply so, waits on nothing: its audience says who knows it.
 schema = 1
 
 # The general, before and after the news of his fall: a reader gets the later version only when it has that news.
@@ -11,8 +10,8 @@ id      = "lore.figures.redmane.radahn"
 about   = "radahn"
 audience = ["home:caelid", "kind:warrior~rumour", "kind:far~rumour", "kind:learned~rumour"]
 subjects = ["boss:radahn", "w:general_fallen", "w:star_fallen", "region:caelid"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["radahn", "red general", "great general", "the general"]
 see     = ["lore.powers.moon_and_stars.stars", "lore.history.shattering.caelid_battle"]
 src     = ["lore-note:figures.redmane.radahn"]
@@ -30,10 +29,11 @@ review  = "B10-the-queens-house"
     # V11: while he lives, said plainly, so that a false word of his death meets what is known. By the flag and not by
     # the news: after his fall, whoever has not heard of it falls back on the words above.
     [[entry.part.version]]
-    when    = ["runes >= 1 && !boss('radahn')"]
+    when    = ["!boss('radahn')"]
     text    = "Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet."
     [[entry.part.version]]
     when    = ["world('general_fallen')"]
+    spoiler = 1
     text    = "Radahn, the general who was said to hold the stars still, is dead."
 
   # B19: a tale his own country tells of him; told as past, so that it holds after his fall.

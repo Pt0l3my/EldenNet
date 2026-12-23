@@ -6,9 +6,12 @@
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== morgott @ fresh
+== morgott @ after_godrick
 known always fact s0 text bio_knows
-    You have ruled Leyndell, the capital, from behind a veil, and few of its people ever saw your face.
+    This is Leyndell, the capital. You have ruled it from behind a veil; few ever saw your face.
+known topic fact s0 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -20,6 +23,9 @@ known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
     Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
 known topic fact s0 text lore.customs.law.gaols
     An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without
     end.
@@ -49,14 +55,24 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
     The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
-known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic fact s0 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.clergy.perfumers
+    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
+    Plateau and about the capital.
+known topic fact s0 text lore.peoples.clergy.perfumers#healers
+    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
+known topic fact s0 text lore.peoples.clergy.perfumers#fallen
+    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
+    their own.
 known topic fact s0 text lore.peoples.commoners.folk
     Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
     where they are going.
@@ -74,6 +90,38 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.places.altus.plateau
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
+    villages and old battlefields.
+known topic fact s0 text lore.places.altus.plateau#ways
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
+known topic fact s0 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
+known topic fact s0 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
+known topic fact s0 text lore.places.leyndell.capital
+    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
+known topic fact s0 text lore.places.leyndell.capital#dragon
+    A great dead dragon, grey as stone, lies across Leyndell's roofs.
+known topic fact s0 text lore.places.leyndell.capital#walls
+    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
+known topic fact s0 text lore.places.leyndell.capital#feared
+    Leyndell once shut away beneath it a man the whole city feared.
+known topic fact s0 text lore.places.leyndell.capital#below
+    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
+known topic fact s0 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
+known topic fact s0 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
+known topic fact s0 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
+known topic fact s0 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -96,8 +144,17 @@ known topic fact s0 text lore.powers.ring_and_runes.ring
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
+known topic rumour s0 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
+known topic rumour s0 text lore.figures.golden_lineage.godwyn#dragons
+    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
+    honour dragons after it.
 known topic rumour s0 text lore.peoples.nobles.hoslow
     House Hoslow is an old fighting house, known for knights who carry the whip.
+known topic rumour s0 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
+known topic rumour s0 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -105,554 +162,65 @@ known topic rumour s0 text lore.powers.grace.guidance#rest
 known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
-== morgott @ after_godrick
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.clergy.perfumers
-    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
-    Plateau and about the capital.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#healers
-    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#fallen
-    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
-    their own.
-+ known topic fact s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic fact s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic fact s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic fact s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic fact s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic fact s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic fact s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.beasts.horrors.worm_faces
-    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
-+ known topic rumour s1 text lore.places.altus.shaded_castle
-    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
-
 == morgott @ after_mohg
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+= as @ after_godrick
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
 + known always fact s2 text bio_knows_when_1
     The Erdtree lets no one in. Beating you has changed nothing of that.
-+ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic fact s2 text lore.customs.faith.oracle_envoys
-    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
-    god, or a new age, is near.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.clergy.perfumers
-    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
-    Plateau and about the capital.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#healers
-    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#fallen
-    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
-    their own.
-+ known topic fact s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic fact s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic fact s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic fact s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic fact s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic fact s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic fact s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic fact s2 text lore.places.leyndell.capital#feared
-    Leyndell once shut away beneath it a man the whole city feared.
-+ known topic fact s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
-+ known topic fact s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic fact s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
-    Grand Lift of Rold.
-+ known topic fact s2 text lore.powers.dragons.ancient#war
-    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
-    before.
-+ known topic fact s2 text lore.powers.dragons.ancient#cult
-    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
-    shape taught them as a priestess.
-+ known topic rumour s1 text lore.beasts.horrors.worm_faces
-    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
-+ known topic rumour s2 text lore.figures.golden_lineage.godwyn#dragons
-    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
-    honour dragons after it.
-+ known topic rumour s1 text lore.places.altus.shaded_castle
-    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 
 == morgott @ after_morgott
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+= as @ after_godrick
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
 + known always fact s2 text bio_knows_when_1
     The Erdtree lets no one in. Beating you has changed nothing of that.
-+ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic fact s2 text lore.customs.faith.oracle_envoys
-    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
-    god, or a new age, is near.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.clergy.perfumers
-    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
-    Plateau and about the capital.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#healers
-    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#fallen
-    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
-    their own.
-+ known topic fact s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic fact s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic fact s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic fact s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic fact s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic fact s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic fact s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic fact s2 text lore.places.leyndell.capital#feared
-    Leyndell once shut away beneath it a man the whole city feared.
-+ known topic fact s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
-+ known topic fact s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic fact s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
-    Grand Lift of Rold.
-+ known topic fact s2 text lore.powers.dragons.ancient#war
-    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
-    before.
-+ known topic fact s2 text lore.powers.dragons.ancient#cult
-    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
-    shape taught them as a priestess.
-+ known topic rumour s1 text lore.beasts.horrors.worm_faces
-    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
-+ known topic rumour s2 text lore.figures.golden_lineage.godwyn#dragons
-    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
-    honour dragons after it.
-+ known topic rumour s1 text lore.places.altus.shaded_castle
-    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 
 == morgott @ after_radahn
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.clergy.perfumers
-    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
-    Plateau and about the capital.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#healers
-    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#fallen
-    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
-    their own.
-+ known topic fact s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic fact s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic fact s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic fact s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic fact s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic fact s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic fact s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.beasts.horrors.worm_faces
-    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
-+ known topic rumour s1 text lore.places.altus.shaded_castle
-    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+= as @ after_godrick
 
 == morgott @ after_rykard
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.clergy.perfumers
-    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
-    Plateau and about the capital.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#healers
-    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#fallen
-    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
-    their own.
-+ known topic fact s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic fact s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic fact s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic fact s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic fact s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic fact s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic fact s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.beasts.horrors.worm_faces
-    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
-+ known topic rumour s1 text lore.places.altus.shaded_castle
-    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+= as @ after_godrick
 
 == morgott @ ashen
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
-+ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic fact s2 text lore.customs.faith.oracle_envoys
-    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
-    god, or a new age, is near.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.clergy.perfumers
-    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
-    Plateau and about the capital.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#healers
-    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#fallen
-    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
-    their own.
-+ known topic fact s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic fact s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic fact s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic fact s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic fact s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic fact s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic fact s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic fact s2 text lore.places.leyndell.capital#feared
-    Leyndell once shut away beneath it a man the whole city feared.
 + known topic fact s3 text lore.places.leyndell.capital#ash
     Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
-+ known topic fact s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
-+ known topic fact s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic fact s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
-    Grand Lift of Rold.
-+ known topic fact s2 text lore.powers.dragons.ancient#war
-    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
-    before.
-+ known topic fact s2 text lore.powers.dragons.ancient#cult
-    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
-    shape taught them as a priestess.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic rumour s1 text lore.beasts.horrors.worm_faces
-    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
-+ known topic rumour s2 text lore.figures.golden_lineage.godwyn#dragons
-    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
-    honour dragons after it.
-+ known topic rumour s1 text lore.places.altus.shaded_castle
-    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 
 == morgott @ capital_reached
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic fact s2 text lore.customs.faith.oracle_envoys
-    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
-    god, or a new age, is near.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.clergy.perfumers
-    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
-    Plateau and about the capital.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#healers
-    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#fallen
-    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
-    their own.
-+ known topic fact s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic fact s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic fact s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic fact s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic fact s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic fact s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic fact s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic fact s2 text lore.places.leyndell.capital#feared
-    Leyndell once shut away beneath it a man the whole city feared.
-+ known topic fact s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
-+ known topic fact s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic fact s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
-    Grand Lift of Rold.
-+ known topic fact s2 text lore.powers.dragons.ancient#war
-    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
-    before.
-+ known topic fact s2 text lore.powers.dragons.ancient#cult
-    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
-    shape taught them as a priestess.
-+ known topic rumour s1 text lore.beasts.horrors.worm_faces
-    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
-+ known topic rumour s2 text lore.figures.golden_lineage.godwyn#dragons
-    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
-    honour dragons after it.
-+ known topic rumour s1 text lore.places.altus.shaded_castle
-    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+= as @ after_godrick
 
 == morgott @ erdtree_burned
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
-+ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic fact s2 text lore.customs.faith.oracle_envoys
-    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
-    god, or a new age, is near.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.clergy.perfumers
-    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
-    Plateau and about the capital.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#healers
-    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#fallen
-    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
-    their own.
-+ known topic fact s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic fact s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic fact s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic fact s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic fact s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic fact s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic fact s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic fact s2 text lore.places.leyndell.capital#feared
-    Leyndell once shut away beneath it a man the whole city feared.
-+ known topic fact s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
-+ known topic fact s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic fact s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
-    Grand Lift of Rold.
-+ known topic fact s2 text lore.powers.dragons.ancient#war
-    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
-    before.
-+ known topic fact s2 text lore.powers.dragons.ancient#cult
-    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
-    shape taught them as a priestess.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic rumour s1 text lore.beasts.horrors.worm_faces
-    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
-+ known topic rumour s2 text lore.figures.golden_lineage.godwyn#dragons
-    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
-    honour dragons after it.
-+ known topic rumour s1 text lore.places.altus.shaded_castle
-    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 
 == morgott @ festival
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.clergy.perfumers
-    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
-    Plateau and about the capital.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#healers
-    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#fallen
-    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
-    their own.
-+ known topic fact s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic fact s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic fact s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic fact s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic fact s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic fact s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic fact s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.beasts.horrors.worm_faces
-    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
-+ known topic rumour s1 text lore.places.altus.shaded_castle
-    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+= as @ after_godrick
+
+== morgott @ fresh
+= as @ after_godrick
+- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 
 == morgott @ lake_no_rune
-= as @ fresh
+= as @ after_godrick
+- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 
 == morgott @ two_runes
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-+ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
-    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
-    together again.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.clergy.perfumers
-    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
-    Plateau and about the capital.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#healers
-    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
-+ known topic fact s1 text lore.peoples.clergy.perfumers#fallen
-    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
-    their own.
-+ known topic fact s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic fact s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic fact s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic fact s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic fact s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic fact s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic fact s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-+ known topic rumour s1 text lore.beasts.horrors.worm_faces
-    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
-+ known topic rumour s1 text lore.places.altus.shaded_castle
-    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
-+ known topic rumour s1 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+= as @ after_godrick

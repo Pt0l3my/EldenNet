@@ -6,7 +6,7 @@
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== esgar @ fresh
+== esgar @ after_godrick
 known topic rumour s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -15,6 +15,13 @@ known topic rumour s0 text lore.beasts.the_dead.risen#shades
 known topic rumour s0 text lore.customs.faith.saint_trina
     Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
     little else.
+known topic rumour s0 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
+known topic rumour s0 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
+known topic rumour s0 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -89,111 +96,41 @@ known topic fact s0 text lore.things.from_the_land.sunflowers
     Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
     hurts the risen dead.
 
-== esgar @ after_godrick
-= as @ fresh
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
-
 == esgar @ after_mohg
-= as @ fresh
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
+= as @ after_godrick
 
 == esgar @ after_morgott
-= as @ fresh
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
+= as @ after_godrick
 
 == esgar @ after_radahn
-= as @ fresh
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
+= as @ after_godrick
 
 == esgar @ after_rykard
-= as @ fresh
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
+= as @ after_godrick
 
 == esgar @ ashen
-= as @ fresh
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 
 == esgar @ capital_reached
-= as @ fresh
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
+= as @ after_godrick
 
 == esgar @ erdtree_burned
-= as @ fresh
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 
 == esgar @ festival
-= as @ fresh
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
+= as @ after_godrick
+
+== esgar @ fresh
+= as @ after_godrick
 
 == esgar @ lake_no_rune
-= as @ fresh
+= as @ after_godrick
 
 == esgar @ two_runes
-= as @ fresh
-+ known topic rumour s1 text lore.customs.faith.pipers
-    There is an old saying that pipers will come when a new god, or a new age, is near.
-+ known topic rumour s1 text lore.powers.golden_order.order#hunters
-    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
-+ known topic rumour s1 text lore.powers.golden_order.order#school
-    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
-    single source, and that nothing is without its cause.
+= as @ after_godrick

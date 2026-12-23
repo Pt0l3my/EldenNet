@@ -1,4 +1,4 @@
-# The library: things / from_the_land (proposals 0006 §3 and 0011 §7; B43, what the land gives). Our own words, written
+# The library: things / from_the_land (proposals 0006 §3 and 0015 §7; B43, what the land gives). Our own words, written
 # from the research note docs/authoring/lore/things/from_the_land.md and never from the game's text. What grows, flies
 # and is hunted by the roads, as anyone who lives off the land would tell it. The game's own names are search words and
 # stand in no line. The rarer things have a note in the encyclopedia alone.
@@ -88,7 +88,7 @@ src     = ["lore-note:things.from_the_land.game"]
 content = "base"
 drafted = "assisted"
 review  = "B43-what-the-land-gives"
-text    = "Travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against something."
+text    = "Many travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against something."
 
 [[entry]]
 id      = "lore.things.from_the_land.bones"

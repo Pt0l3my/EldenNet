@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Checks the encyclopedia's records against the knowledge library (proposal 0011 §3, §4 and §9).
+"""Checks the encyclopedia's records against the knowledge library (proposal 0015 §3, §4 and §9).
 
     python3 -I tools/encyclopedia/check.py [--content content/eldenring] [--write-opens]
 
@@ -15,7 +15,8 @@ import sys
 import tomllib
 
 KINDS = ("place", "person", "people", "beast", "power", "custom", "thing", "event", "material")
-FIELDS = {"id", "kind", "title", "themes", "regions", "entries", "see", "opens", "note"}
+FIELDS = {"id", "kind", "title", "themes", "regions", "entries", "see", "opens", "profile", "note"}
+PROFILE_FIELDS = {"id", "spoiler", "when"}
 NOTE_FIELDS = {"id", "text", "spoiler", "when", "item"}
 ITEM_LISTS = ("goods", "weapons", "armour", "talismans", "ashes")
 EVENT = re.compile(r"(?<![a-z_!])(?:flag|world|boss)\(")
@@ -26,7 +27,7 @@ FILE_MAX = 64 * 1024  # what the engine reads of one content file
 
 
 def holds_back(level, conditions):
-    """0011 §4: a text is locked at spoiler level 2 or 3, or when it hangs on an event of the story."""
+    """0015 §4: a text is locked at spoiler level 2 or 3, or when it hangs on an event of the story."""
     return level >= 2 or any(EVENT.search(c) for c in conditions)
 
 
@@ -66,6 +67,9 @@ def check(content):
                 faults.append(f"{r['id']}: it stands in {path.name}, and its kind is {r['kind']}")
         if path.stat().st_size > FILE_MAX:
             faults.append(f"{path.name} is larger than {FILE_MAX // 1024} KB")
+    people = {p.stem: tomllib.loads(p.read_text("utf-8")) for d in ("personas", "characters")
+              for p in sorted((content / d).glob("*.toml"))}
+    told = collections.Counter(p.get("id") for r in records for p in r.get("profile", []))
     by_id = {r["id"]: r for r in records}
     if len(by_id) != len(records):
         faults.append("an id is used twice")
@@ -100,6 +104,13 @@ def check(content):
             fault("a link stands twice")
 
         shown = []
+        for p in r.get("profile", []):
+            who = p.get("id")
+            if set(p) - PROFILE_FIELDS or not people.get(who, {}).get("public", {}).get("summary"):
+                fault(f"the profile {who} has an unknown field, or no such file has a public summary")
+            if told[who] > 1:
+                fault(f"the profile {who} stands in more than one record")
+            shown.append((f"{rid}@{who}", p.get("spoiler", 0), real(p.get("when", []))))
         for e in r.get("entries", []):
             if e not in library:
                 fault(f"no such library entry {e}")
@@ -120,7 +131,7 @@ def check(content):
                 fault(f"note {note.get('id')}: an item is {{ list, id }}, with one of the game's five lists")
             shown.append((f"{rid}#{note.get('id')}", note.get("spoiler", 0), real(note.get("when", []))))
         if not shown:
-            fault("nothing to show: neither an entry nor a note")
+            fault("nothing to show: neither a profile, an entry nor a note")
             continue
         locked = [holds_back(level, conditions) for _, level, conditions in shown]
         for (where, _, conditions), shut in zip(shown, locked):

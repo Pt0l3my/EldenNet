@@ -1,4 +1,4 @@
-# The library: figures / as_found (proposals 0006 §3 and 0011 §6.1; B42, the spoiler-free versions). Our own words,
+# The library: figures / as_found (proposals 0006 §3 and 0015 §6.1; B42, the spoiler-free versions). Our own words,
 # written from the research note docs/authoring/lore/figures/as_found.md and never from the game's text. Each person as
 # anyone finds them at the start of their road, with no word of whom they serve, where they go later or what becomes of
 # them. What is told of them later stands in carian, manor, road and the_hold. A line names no name, since who tells it
@@ -82,8 +82,8 @@ text    = "A noblewoman has been seen sitting alone in the Stormhill Shack, grie
 id      = "lore.figures.as_found.blaidd"
 about   = "blaidd"
 audience = ["home:limgrave", "kind:trader", "kind:traveller~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["blaidd", "half-wolf", "wolf's head", "wolf-headed", "man in the mistwood"]
 see     = ["lore.places.limgrave.east_woods"]
 src     = ["lore-note:figures.as_found.blaidd"]
@@ -97,8 +97,8 @@ text    = "A tall warrior with the head of a wolf has been seen at the old ruins
 id      = "lore.figures.as_found.jerren"
 about   = "jerren"
 audience = ["home:caelid", "kind:soldier~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["jerren", "old swordsman", "who speaks for the castle"]
 see     = ["lore.places.caelid.redmane_castle"]
 src     = ["lore-note:figures.as_found.jerren"]
@@ -106,14 +106,14 @@ lexicon = ["Redmanes", "Redmane", "Castle"]
 content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
-text    = "An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it."
+text    = "An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it."
 
 [[entry]]
 id      = "lore.figures.as_found.iji"
 about   = "iji"
 audience = ["home:liurnia", "kind:trader~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["iji", "old smith", "troll smith", "smith by the road"]
 see     = ["lore.places.liurnia.manor"]
 src     = ["lore-note:figures.as_found.iji"]
@@ -121,14 +121,14 @@ lexicon = ["Caria", "Manor"]
 content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
-text    = "An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells strangers to keep away from the manor."
+text    = "An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and courteously told strangers to keep away from the manor."
 
 [[entry]]
 id      = "lore.figures.as_found.seluvis"
 about   = "seluvis"
 audience = ["kind:sorcery~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["seluvis", "preceptor", "sorcerer in the tower"]
 see     = ["lore.places.liurnia.three_sisters"]
 src     = ["lore-note:figures.as_found.seluvis"]
@@ -136,14 +136,14 @@ lexicon = ["Caria", "Manor"]
 content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
-text    = "A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him."
+text    = "A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came to him."
 
 [[entry]]
 id      = "lore.figures.as_found.rya"
 about   = "rya"
 audience = ["home:liurnia", "kind:traveller~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["rya", "shy girl", "girl on the lake"]
 see     = ["lore.places.liurnia.shallows"]
 src     = ["lore-note:figures.as_found.rya"]
@@ -157,8 +157,8 @@ text    = "A shy, kind girl has been seen standing alone out on Liurnia's lake, 
 id      = "lore.figures.as_found.tanith"
 about   = "tanith"
 audience = ["kind:tarnished~rumour", "home:altus~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["tanith", "lady of the manor", "lady of volcano manor"]
 see     = ["lore.places.volcano_manor.house"]
 src     = ["lore-note:figures.as_found.tanith"]
@@ -166,4 +166,4 @@ lexicon = ["Volcano", "Manor", "Tarnished"]
 content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
-text    = "The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent knight beside her."
+text    = "The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a silent knight beside her."

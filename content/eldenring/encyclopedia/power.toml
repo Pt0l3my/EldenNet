@@ -10,7 +10,7 @@ title = "The power of blood"
 themes = ["blood"]
 entries = ["lore.powers.blood.blades", "lore.powers.blood.mother"]
 see = ["people.bloody_fingers", "place.palace_of_blood"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "power.crucible_and_its_knights"
@@ -18,8 +18,11 @@ kind = "power"
 title = "The crucible and its knights"
 themes = ["war", "nature"]
 entries = ["lore.powers.crucible.knights"]
-see = ["person.godfrey", "people.soldiers_of_the_hosts", "power.erdtree", "power.golden_order"]
-opens = "part"
+see = [
+  "person.godfrey", "people.soldiers_of_the_hosts", "power.erdtree", "power.golden_order", "person.ordovis",
+  "person.siluria",
+]
+opens = "start"
 
 [[record]]
 id = "power.deathroot"
@@ -27,8 +30,8 @@ kind = "power"
 title = "Deathroot"
 themes = ["death"]
 entries = ["lore.powers.death.deathroot"]
-see = ["beast.risen_dead", "place.deeproot_depths", "place.bestial_sanctum"]
-opens = "part"
+see = ["beast.risen_dead", "place.deeproot_depths", "place.bestial_sanctum", "person.gurranq"]
+opens = "start"
 
 [[record]]
 id = "power.death_sealed_away"
@@ -37,7 +40,7 @@ title = "Death, sealed away"
 themes = ["death", "rule"]
 entries = ["lore.powers.death.sealed"]
 see = ["person.queen_marika", "person.godwyn", "people.godskins", "power.elden_ring"]
-opens = "shut"
+opens = "start"
 
 [[record]]
 id = "power.dragon_communion"
@@ -45,7 +48,10 @@ kind = "power"
 title = "Dragon communion"
 themes = ["dragons", "faith"]
 entries = ["lore.powers.dragons.communion"]
-see = ["beast.dragons", "place.cathedral_of_dragon_communion", "material.beast_blood_horns_and_fangs"]
+see = [
+  "beast.dragons", "place.cathedral_of_dragon_communion", "material.beast_blood_horns_and_fangs", "beast.makar",
+  "beast.theodorix",
+]
 opens = "start"
 
 [[record]]
@@ -57,8 +63,9 @@ entries = ["lore.powers.dragons.ancient"]
 see = [
   "beast.dragons", "person.godwyn", "event.shattering", "place.crumbling_farum_azula",
   "place.leyndell_the_royal_capital", "power.erdtree", "material.lightning_flowers", "material.dragon_gravel",
+  "beast.fortissax", "beast.lansseax", "beast.placidusax",
 ]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "power.erdtree"
@@ -72,7 +79,7 @@ see = [
   "place.haligtree", "place.leyndell_the_royal_capital", "place.roundtable_hold", "place.rivers_under_the_earth",
   "place.volcano_manor", "power.crucible_and_its_knights", "power.ancient_dragons", "power.golden_order",
   "power.tarnished", "power.grace", "material.dull_yellow_flowers", "material.sunflowers", "material.root_resin",
-  "material.fireflies",
+  "material.fireflies", "person.melina",
 ]
 opens = "part"
 
@@ -97,8 +104,9 @@ themes = ["frenzy", "danger"]
 entries = ["lore.powers.frenzy.yellow_madness"]
 see = [
   "people.common_folk", "place.frenzy_flaming_tower", "power.three_fingers", "material.fruit_of_the_yellow_madness",
+  "person.shabriri", "person.vyke",
 ]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "power.three_fingers"
@@ -119,6 +127,7 @@ see = [
   "person.radagon", "person.corhyn", "person.d", "event.wars_of_the_lake_country", "event.shattering",
   "people.albinaurics", "people.fire_monks", "people.misbegotten", "people.omens", "place.church_of_vows",
   "place.volcano_manor", "power.crucible_and_its_knights", "power.erdtree", "material.golden_centipedes",
+  "person.devin", "person.goldmask",
 ]
 opens = "start"
 
@@ -133,6 +142,8 @@ see = [
   "person.enia", "person.fia", "person.rogier", "people.bloody_fingers", "people.recusants",
   "place.tree_sentinel_s_road", "place.roundtable_hold", "place.volcano_manor", "power.erdtree",
   "power.two_fingers", "power.grace", "power.elden_ring", "power.spirit_ashes", "thing.flasks_of_tears",
+  "person.varre", "person.alberich", "person.anastasia", "person.henricus", "person.istvan", "person.juno_hoslow",
+  "person.magnus", "person.rileigh", "person.vargram", "person.wilhelm", "place.limgrave",
 ]
 opens = "start"
 
@@ -142,7 +153,7 @@ kind = "power"
 title = "Grace"
 themes = ["grace", "travel"]
 entries = ["lore.powers.grace.guidance"]
-see = ["power.erdtree", "power.two_fingers", "power.tarnished", "thing.flasks_of_tears"]
+see = ["power.erdtree", "power.two_fingers", "power.tarnished", "thing.flasks_of_tears", "person.melina"]
 opens = "start"
 
 [[record]]
@@ -175,9 +186,10 @@ regions = ["caelid"]
 entries = ["lore.powers.rot.scarlet_rot"]
 see = [
   "person.malenia", "person.shardbearers", "event.battle_of_caelid", "place.caelid", "place.swamp_of_aeonia",
-  "thing.cures_for_the_rot", "material.blood_red_leaves", "material.butterflies",
+  "thing.cures_for_the_rot", "material.blood_red_leaves", "material.butterflies", "person.gowry",
+  "person.millicent", "beast.ekzykes",
 ]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "power.glintstone_sorcery"
@@ -190,6 +202,7 @@ see = [
   "person.sellen", "people.sorcerers_of_the_academy", "place.sellia_town_of_sorcery", "place.liurnia_of_the_lakes",
   "place.ways_to_the_academy", "place.academy_of_raya_lucaria", "power.stars_and_fate",
   "power.first_masters_of_the_academy", "material.crystal_buds", "material.cracked_crystal", "material.fireflies",
+  "person.miriam",
 ]
 opens = "start"
 
@@ -199,7 +212,7 @@ kind = "power"
 title = "Teachers of sorcery and prayer"
 themes = ["sorcery", "faith", "trade"]
 entries = ["lore.powers.sorcery.teachers"]
-see = ["thing.arts_of_battle"]
+see = ["thing.arts_of_battle", "person.miriel", "person.thops"]
 opens = "start"
 
 [[record]]
@@ -208,8 +221,8 @@ kind = "power"
 title = "The first masters of the academy"
 themes = ["sorcery", "stars"]
 entries = ["lore.powers.sorcery.cast_out", "lore.powers.sorcery.first_masters"]
-see = ["power.glintstone_sorcery"]
-opens = "part"
+see = ["power.glintstone_sorcery", "person.azur", "person.lusat"]
+opens = "start"
 
 [[record]]
 id = "power.spirit_ashes"
@@ -217,5 +230,8 @@ kind = "power"
 title = "Spirit ashes"
 themes = ["death", "war"]
 entries = ["lore.powers.spirits.ashes"]
-see = ["beast.spirit_beasts", "beast.risen_dead", "person.roderika", "power.tarnished"]
+see = [
+  "beast.spirit_beasts", "beast.risen_dead", "person.roderika", "power.tarnished", "person.ranni",
+  "person.aureliette", "person.niall",
+]
 opens = "start"

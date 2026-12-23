@@ -6,7 +6,7 @@
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== polyanna @ fresh
+== polyanna @ after_godrick
 known topic fact s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic fact s0 text lore.beasts.the_dead.risen
@@ -47,23 +47,37 @@ known topic fact s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic fact s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic fact s0 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
     The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
+known topic fact s0 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+known topic fact s0 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
+known topic fact s0 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 known topic fact s0 text lore.peoples.giants.trolls
     Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
     carriages.
 known topic fact s0 text lore.peoples.giants.trolls#wild
     Trolls that serve no one wander the hills and the high country, and are best seen from far off.
+known topic fact s0 text lore.peoples.giants.trolls#side
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -80,6 +94,40 @@ known topic fact s0 text lore.places.caelid.rot_country#beasts
     What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
 known topic fact s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
+known topic fact s0 text lore.places.caelid.swamp
+    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
+known topic fact s0 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
+known topic fact s0 text lore.places.caelid.sellia
+    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
+    to answer to a riddle.
+known topic fact s0 text lore.places.caelid.sellia#church
+    The Church of the Plague stands on the heights behind Sellia.
+known topic fact s0 text lore.places.caelid.highway
+    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
+    Greatbridge.
+known topic fact s0 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
+known topic fact s0 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
+known topic fact s0 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
+known topic fact s0 text lore.places.caelid.redmane_castle
+    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
+    hold it.
+known topic fact s0 text lore.places.caelid.redmane_castle#host
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
+known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
+    There is talk among warriors of a festival of arms at Redmane Castle.
+known topic fact s0 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
+known topic fact s0 text lore.places.caelid.cathedral
+    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
+known topic fact s0 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -108,6 +156,8 @@ known topic fact s0 text lore.powers.rot.scarlet_rot
 known topic fact s0 text lore.powers.rot.scarlet_rot#sick
     Those the rot touches sicken by degrees. Fire holds it back for a while; once it has settled in, nothing is known to
     end it.
+known topic fact s0 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#miners
@@ -119,10 +169,29 @@ known topic fact s0 text lore.things.crafts.battle_arts
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
+known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+known topic rumour s0 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
     Living jars seek out battle, and honour great warriors.
+known topic rumour s0 text lore.peoples.jars.living_jars#filled
+    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
+known topic rumour s0 text lore.peoples.jars.living_jars#poachers
+    Poachers break living jars for what is inside them.
+known topic rumour s0 text lore.places.dragonbarrow.heights
+    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
+known topic rumour s0 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
+known topic rumour s0 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
+known topic rumour s0 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
+known topic rumour s0 text lore.places.dragonbarrow.sanctum
+    The Bestial Sanctum stands at the far end of Dragonbarrow.
 known topic rumour s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic rumour s0 text lore.places.limgrave.roads#lie
@@ -133,6 +202,8 @@ known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
     Bears live in the Mistwood, and worse.
+known topic rumour s0 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
 known topic rumour s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic rumour s0 text lore.places.limgrave.church#anvil
@@ -166,6 +237,12 @@ known topic rumour s0 text lore.places.limgrave.waypoint_ruins
     The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
 known topic rumour s0 text lore.places.limgrave.south_gaol
     The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
+known topic rumour s0 text lore.powers.crucible.knights
+    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
+known topic rumour s0 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
+known topic rumour s0 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -173,820 +250,103 @@ known topic rumour s0 text lore.powers.grace.guidance#rest
 known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
-== polyanna @ after_godrick
-= as @ fresh
-+ known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic fact s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic fact s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic fact s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic fact s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic fact s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic fact s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic fact s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic fact s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic fact s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic fact s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic fact s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic fact s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights
-    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
-    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
-    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
-+ known topic rumour s1 text lore.places.dragonbarrow.sanctum
-    The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-
 == polyanna @ after_mohg
-= as @ fresh
-+ known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic fact s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+= as @ after_godrick
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic fact s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic fact s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic fact s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic fact s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic fact s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic fact s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic fact s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic fact s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic fact s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic fact s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic fact s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights
-    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
-    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
-    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
-+ known topic rumour s1 text lore.places.dragonbarrow.sanctum
-    The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
 
 == polyanna @ after_morgott
-= as @ fresh
-+ known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic fact s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+= as @ after_godrick
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic fact s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic fact s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic fact s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic fact s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic fact s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic fact s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic fact s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic fact s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic fact s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic fact s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic fact s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights
-    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
-    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
-    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
-+ known topic rumour s1 text lore.places.dragonbarrow.sanctum
-    The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
 
 == polyanna @ after_radahn
-= as @ fresh
-+ known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic fact s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+= as @ after_godrick
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic fact s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic fact s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic fact s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic fact s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic fact s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic fact s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic fact s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic fact s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic fact s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic fact s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic fact s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights
-    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
-    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
-    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
-+ known topic rumour s1 text lore.places.dragonbarrow.sanctum
-    The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
 
 == polyanna @ after_rykard
-= as @ fresh
-+ known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic fact s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic fact s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic fact s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic fact s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic fact s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic fact s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic fact s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic fact s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic fact s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic fact s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic fact s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic fact s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights
-    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
-    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
-    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
-+ known topic rumour s1 text lore.places.dragonbarrow.sanctum
-    The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
+= as @ after_godrick
 
 == polyanna @ ashen
-= as @ fresh
+= as @ after_godrick
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic fact s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic fact s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic fact s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic fact s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic fact s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic fact s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic fact s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic fact s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic fact s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic fact s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic fact s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights
-    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
-    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
-    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
-+ known topic rumour s1 text lore.places.dragonbarrow.sanctum
-    The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
 
 == polyanna @ capital_reached
-= as @ fresh
-+ known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic fact s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic fact s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic fact s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic fact s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic fact s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic fact s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic fact s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic fact s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic fact s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic fact s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic fact s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic fact s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights
-    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
-    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
-    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
-+ known topic rumour s1 text lore.places.dragonbarrow.sanctum
-    The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
+= as @ after_godrick
 
 == polyanna @ erdtree_burned
-= as @ fresh
+= as @ after_godrick
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic fact s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic fact s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic fact s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic fact s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic fact s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic fact s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic fact s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic fact s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic fact s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic fact s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic fact s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights
-    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
-    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
-    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
-+ known topic rumour s1 text lore.places.dragonbarrow.sanctum
-    The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
 
 == polyanna @ festival
-= as @ fresh
-+ known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic fact s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic fact s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic fact s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic fact s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic fact s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic fact s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic fact s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic fact s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic fact s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic fact s2 v0 lore.places.caelid.redmane_castle#festival
+= as @ after_godrick
+- known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic fact s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic fact s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic fact s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic fact s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights
-    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
-    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
-    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
-+ known topic rumour s1 text lore.places.dragonbarrow.sanctum
-    The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
+
+== polyanna @ fresh
+= as @ after_godrick
 
 == polyanna @ lake_no_rune
-= as @ fresh
+= as @ after_godrick
 
 == polyanna @ two_runes
-= as @ fresh
-+ known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
-+ known topic fact s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic fact s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic fact s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic fact s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic fact s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic fact s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic fact s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic fact s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic fact s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic fact s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic fact s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic fact s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights
-    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
-    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
-+ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
-    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
-+ known topic rumour s1 text lore.places.dragonbarrow.sanctum
-    The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
+= as @ after_godrick

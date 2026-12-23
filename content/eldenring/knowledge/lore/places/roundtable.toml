@@ -1,8 +1,9 @@
-# The library: places / roundtable (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the first
-# roads). Our own words, written from the research note docs/authoring/lore/places/roundtable.md and never from the
-# game's text. The Hold as Tarnished speak of it, with no one in it named; what the Fingers ask there is spoiler 1 and
-# waits until the journey is under way (one Great Rune held). Its later changes wait for verified flags. Reviewed by
-# Lore on 2026-12-04, as the owner delegated that day (docs/lore/reviews/B7-tarnished-ground.md; PL12).
+# The library: places / roundtable (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the
+# first roads). Our own words, written from the research note docs/authoring/lore/places/roundtable.md and never
+# from the game's text. The Hold as Tarnished speak of it, with no one in it named; Its later changes wait for
+# verified flags. Reviewed by Lore on 2026-12-04, as the owner delegated that day
+# (docs/lore/reviews/B7-tarnished-ground.md; PL12). Since B46 what is past, or simply so, waits on nothing: its
+# audience says who knows it.
 schema = 1
 
 [[entry]]
@@ -33,8 +34,6 @@ text    = "The Roundtable Hold is where Tarnished on the road have long gathered
   # Tells what the Fingers ask, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "errand"
-  when    = ["runes >= 1"]
-  spoiler = 1
   topics  = ["audience", "fingers' errand", "hunt the shardbearers"]
   text    = "The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one after the rest."
 

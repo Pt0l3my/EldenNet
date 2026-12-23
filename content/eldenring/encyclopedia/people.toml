@@ -10,8 +10,11 @@ title = "Albinaurics"
 themes = ["outcasts", "craft"]
 regions = ["liurnia"]
 entries = ["lore.peoples.albinaurics.made_folk"]
-see = ["person.albus", "place.haligtree", "place.village_of_the_albinaurics", "power.erdtree", "power.golden_order"]
-opens = "part"
+see = [
+  "person.albus", "place.haligtree", "place.village_of_the_albinaurics", "power.erdtree", "power.golden_order",
+  "person.latenna", "person.phillia", "person.pidia",
+]
+opens = "start"
 
 [[record]]
 id = "people.people_of_the_night"
@@ -20,7 +23,7 @@ title = "The people of the night"
 themes = ["stars"]
 entries = ["lore.peoples.ancients.night_tale", "lore.peoples.ancients.night_folk"]
 see = ["place.rivers_under_the_earth", "power.two_fingers"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "people.fire_monks"
@@ -28,8 +31,8 @@ kind = "people"
 title = "Fire monks"
 themes = ["faith", "war"]
 entries = ["lore.peoples.clergy.fire_monks"]
-see = ["place.fort_laiedd", "place.liurnia_of_the_lakes", "power.golden_order"]
-opens = "part"
+see = ["place.fort_laiedd", "place.liurnia_of_the_lakes", "power.golden_order", "person.arghanthy"]
+opens = "start"
 
 [[record]]
 id = "people.perfumers"
@@ -40,7 +43,7 @@ regions = ["leyndell"]
 entries = ["lore.peoples.clergy.perfumers"]
 see = [
   "event.shattering", "place.altus_plateau", "place.leyndell_the_royal_capital", "material.perfumers_flower",
-  "material.pollen_of_the_great_flowers", "material.cave_moss",
+  "material.pollen_of_the_great_flowers", "material.cave_moss", "person.tricia",
 ]
 opens = "start"
 
@@ -51,7 +54,7 @@ title = "The godskins"
 themes = ["death", "danger"]
 entries = ["lore.peoples.clergy.pale_skins", "lore.peoples.clergy.godskins"]
 see = ["person.queen_marika", "power.death_sealed_away"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "people.common_folk"
@@ -68,7 +71,7 @@ kind = "people"
 title = "Demi-humans"
 themes = ["outcasts", "danger"]
 entries = ["lore.peoples.demi_humans.packs"]
-see = ["place.coast_of_limgrave", "material.string", "material.meat_and_liver"]
+see = ["place.coast_of_limgrave", "material.string", "material.meat_and_liver", "person.boc", "person.gilika"]
 opens = "start"
 
 [[record]]
@@ -79,9 +82,9 @@ themes = ["war", "outcasts"]
 entries = ["lore.peoples.giants.trolls"]
 see = [
   "person.queen_marika", "person.godfrey", "people.soldiers_of_the_hosts", "place.mountaintops_of_the_giants",
-  "place.stormhill", "power.erdtree",
+  "place.stormhill", "power.erdtree", "person.bols",
 ]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "people.land_of_reeds"
@@ -89,7 +92,7 @@ kind = "people"
 title = "The Land of Reeds"
 themes = ["war", "blood"]
 entries = ["lore.peoples.homelands.land_of_reeds"]
-see = ["person.okina", "people.badlands", "people.kaiden"]
+see = ["person.okina", "people.badlands", "people.kaiden", "person.yura"]
 opens = "start"
 
 [[record]]
@@ -116,8 +119,11 @@ kind = "people"
 title = "Bloody fingers"
 themes = ["blood", "danger"]
 entries = ["lore.peoples.invaders.bloody_fingers"]
-see = ["people.recusants", "place.palace_of_blood", "power.power_of_blood", "power.tarnished", "material.blood_roses"]
-opens = "part"
+see = [
+  "people.recusants", "place.palace_of_blood", "power.power_of_blood", "power.tarnished", "material.blood_roses",
+  "person.yura", "person.nerijus",
+]
+opens = "start"
 
 [[record]]
 id = "people.living_jars"
@@ -125,8 +131,8 @@ kind = "people"
 title = "Living jars"
 themes = ["craft", "death"]
 entries = ["lore.peoples.jars.living_jars"]
-see = ["person.diallos", "place.jarburg", "material.shards_of_living_jars"]
-opens = "part"
+see = ["person.diallos", "place.jarburg", "material.shards_of_living_jars", "person.great_jar"]
+opens = "start"
 
 [[record]]
 id = "people.nomadic_merchants"
@@ -134,7 +140,7 @@ kind = "people"
 title = "Nomadic merchants"
 themes = ["trade", "travel"]
 entries = ["lore.peoples.merchants.road_traders"]
-see = ["custom.wayside_trade", "place.roads_of_limgrave"]
+see = ["custom.wayside_trade", "place.roads_of_limgrave", "person.kale"]
 opens = "part"
 
 [[record]]
@@ -144,7 +150,7 @@ title = "The misbegotten"
 themes = ["outcasts"]
 regions = ["weeping_peninsula"]
 entries = ["lore.peoples.misbegotten.servants"]
-see = ["person.hewg", "place.weeping_peninsula", "power.golden_order"]
+see = ["person.hewg", "place.weeping_peninsula", "power.golden_order", "person.edgar", "person.tricia"]
 opens = "start"
 
 [[record]]
@@ -162,7 +168,7 @@ kind = "people"
 title = "House Hoslow"
 themes = ["war", "blood"]
 entries = ["lore.peoples.nobles.hoslow"]
-see = ["person.diallos", "people.wandering_nobles"]
+see = ["person.diallos", "people.wandering_nobles", "person.juno_hoslow"]
 opens = "start"
 
 [[record]]
@@ -172,7 +178,7 @@ title = "Omens"
 themes = ["outcasts"]
 regions = ["leyndell"]
 entries = ["lore.peoples.omens.horned"]
-see = ["place.leyndell_the_royal_capital", "power.golden_order"]
+see = ["place.leyndell_the_royal_capital", "power.golden_order", "person.dung_eater", "person.margit", "person.mohg"]
 opens = "part"
 
 [[record]]
@@ -221,5 +227,8 @@ title = "Sorcerers of the academy"
 themes = ["sorcery"]
 regions = ["raya_lucaria", "liurnia"]
 entries = ["lore.peoples.sorcerers.academy_folk"]
-see = ["person.rennala", "place.liurnia_of_the_lakes", "place.academy_of_raya_lucaria", "power.glintstone_sorcery"]
+see = [
+  "person.rennala", "place.liurnia_of_the_lakes", "place.academy_of_raya_lucaria", "power.glintstone_sorcery",
+  "person.thops",
+]
 opens = "start"

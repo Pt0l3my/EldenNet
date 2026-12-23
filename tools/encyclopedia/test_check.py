@@ -55,6 +55,8 @@ class Check(unittest.TestCase):
             (content / "knowledge" / "lore").mkdir(parents=True)
             (content / "encyclopedia").mkdir()
             (content / "knowledge" / "lore" / "a.toml").write_text(library, "utf-8")
+            (content / "personas").mkdir()
+            (content / "personas" / "miller.toml").write_text('[public]\nsummary = "A miller."\n', "utf-8")
             (content / "regions.toml").write_text('[[region]]\nkey = "coast"\n', "utf-8")
             (content / "encyclopedia" / "place.toml").write_text(records, "utf-8")
             faults, counts, wrong = check.check(content)
@@ -88,7 +90,8 @@ class Check(unittest.TestCase):
         self.found('entries = ["lore.places.a.far_mill"]', 'entries = ["lore.places.a.mill"]', "more than one record")
         self.found('entries = ["lore.places.a.far_mill"]\n', "", "stands in no record")
         self.found('kind = "place"\ntitle = "The mill"', 'kind = "beast"\ntitle = "The mill"', "not one of the nine")
-        self.found('kind = "place"\ntitle = "The mill"', 'kind = "beast"\ntitle = "The mill"', "it stands in place.toml")
+        self.found('kind = "place"\ntitle = "The mill"', 'kind = "beast"\ntitle = "The mill"',
+                   "it stands in place.toml")
         self.found('opens = "shut"\n', 'opens = "shut"\ncolour = "red"\n', "unknown field colour")
 
     def test_notes(self):
@@ -97,6 +100,15 @@ class Check(unittest.TestCase):
         self.assertEqual([f for f in faults if "the texts say part" not in f], [])
         self.found('opens = "shut"\n', note + "  spoiler = 2\n", "neither a place nor an event opens it")
         self.found('opens = "shut"\n', note + '  item = { list = "herbs", id = 7 }\n', "one of the game's five lists")
+
+    def test_profiles(self):
+        who = 'opens = "shut"\n  [[record.profile]]\n  id = "miller"\n'
+        self.found('opens = "shut"\n', who, "the texts say part")
+        late = who + "  spoiler = 2\n  when = [\"reached('coast')\"]\n"
+        faults, _ = self.run_on(RECORDS.replace('opens = "shut"\n', late))
+        self.assertEqual(faults, [])
+        self.found('opens = "shut"\n', who.replace("miller", "baker"), "no such file has a public summary")
+        self.found('opens = "shut"\n', who + '  [[record.profile]]\n  id = "miller"\n', "more than one record")
 
 
 if __name__ == "__main__":

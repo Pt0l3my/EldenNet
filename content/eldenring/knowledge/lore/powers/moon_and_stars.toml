@@ -1,8 +1,7 @@
-# The library: powers / moon_and_stars (proposal 0006 §3; B9, peoples apart and the land at war). Our own words, written
-# from the research note docs/authoring/lore/powers/moon_and_stars.md and never from the game's text. That sorcerers
-# watch the stars is spoiler 0; whose sorcery is the moon's, and that the stars stand still, are spoiler 1 and wait
-# until the journey is under way (one Great Rune held), with no one named. What waits on the stars, and what falls when
-# they move, are spoiler 2 and the world stage's. Reviewed by Lore, as the owner delegated (O194).
+# The library: powers / moon_and_stars (proposal 0006 §3; B9, peoples apart and the land at war). Our own words,
+# written from the research note docs/authoring/lore/powers/moon_and_stars.md and never from the game's text.
+# Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or simply so, waits on nothing: its
+# audience says who knows it.
 schema = 1
 
 [[entry]]
@@ -22,8 +21,6 @@ text    = "Sorcerers watch the stars, and hold that what is to come can be read 
   [[entry.part]]
   id      = "moon"
   audience = ["kind:sorcery~rumour"]
-  when    = ["runes >= 1"]
-  spoiler = 1
   topics  = ["moon", "moon sorcery", "sorcery of the moon"]
   text    = "The royal house of the lake country draws its sorcery from the moon, and the academy from the stars."
 
@@ -31,8 +28,6 @@ text    = "Sorcerers watch the stars, and hold that what is to come can be read 
   [[entry.part]]
   id      = "stilled"
   subjects = ["boss:radahn", "w:star_fallen", "w:general_fallen"]
-  when    = ["runes >= 1"]
-  spoiler = 1
   topics  = ["stars stood still", "held the stars", "stilled stars"]
     # B10: after the news of the general's fall the stars are told as moving again, so that no reader holds both.
     [[entry.part.version]]
@@ -40,4 +35,5 @@ text    = "Sorcerers watch the stars, and hold that what is to come can be read 
     text    = "It is said the stars stand still, held there by a great general's strength."
     [[entry.part.version]]
     when    = ["world('general_fallen')"]
+    spoiler = 1
     text    = "It is said the stars stood still while a great general lived, and move again now he is dead."

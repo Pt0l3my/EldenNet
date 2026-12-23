@@ -29,13 +29,12 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
   text    = "Soldiers in red hold the roads of Caelid, and burn the rot back with fire."
 
 # B17 (the rot country from within): the ground its own people stand on, reviewed by Lore as the owner delegated
-# (O194). All of it opens once the journey is under way (one Great Rune held), or while the Tarnished stands in Caelid
-# (O198); the castle's host is filed here for that. What flowered in the swamp, the dunes beyond the castle and the
-# festival held there are not here.
+# (O194). All of it opens; the castle's host is filed here for that. What flowered in the swamp, the dunes beyond
+# the castle and the festival held there are not here.
 [[entry]]
 id      = "lore.places.caelid.swamp"
-when    = ["runes >= 1", "region('caelid')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid"]
 see     = ["lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot"]
 src     = ["lore-note:places.caelid.swamp"]
@@ -54,8 +53,8 @@ text    = "The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, 
 
 [[entry]]
 id      = "lore.places.caelid.sellia"
-when    = ["runes >= 1", "region('caelid')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["sellia", "town of sorcery", "sealed town", "riddle"]
 see     = ["lore.places.caelid.swamp", "lore.powers.sorcery.glintstone"]
 src     = ["lore-note:places.caelid.sellia"]
@@ -72,8 +71,8 @@ text    = "Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. I
 
 [[entry]]
 id      = "lore.places.caelid.highway"
-when    = ["runes >= 1", "region('caelid')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["highway", "south road", "road east", "great bridge"]
 see     = ["lore.places.caelid.rot_country", "lore.places.caelid.redmane_castle"]
 src     = ["lore-note:places.caelid.highway"]
@@ -107,8 +106,8 @@ text    = "A highway runs east through the south of Caelid, along the southern e
 [[entry]]
 id      = "lore.places.caelid.redmane_castle"
 subjects = ["boss:radahn", "w:general_fallen"]
-when    = ["runes >= 1", "region('caelid')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["redmane castle", "castle on the coast", "soldiers' castle"]
 see     = ["lore.places.caelid.highway", "lore.figures.redmane.radahn"]
 src     = ["lore-note:places.caelid.redmane_castle"]
@@ -124,19 +123,22 @@ text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Imp
   lexicon = ["Redmanes", "Radahn"]
   text    = "The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since his battle there."
 
-  # B18: the festival, told as past once the general's fall is news. Level 2: it tells what was done to a demigod.
+  # B18: the festival, told as past once the general's fall is news. It tells what was done to a demigod.
   [[entry.part]]
   id      = "festival"
   audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:warrior~rumour", "kind:far~rumour"]
-  when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')", "world('general_fallen')"]
-  spoiler = 2
   topics  = ["festival", "festival of arms", "radahn festival", "champions gathered"]
   lexicon = ["Radahn"]
     [[entry.part.version]]
+    when    = ["true"]
+    text    = "There is talk among warriors of a festival of arms at Redmane Castle."
+    [[entry.part.version]]
     when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+    spoiler = 2
     text    = "Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle."
     [[entry.part.version]]
     when    = ["world('general_fallen')"]
+    spoiler = 2
     text    = "A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death."
 
   # B37: the ground below the castle. Who wanders there is not said (level 2).
@@ -148,8 +150,8 @@ text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Imp
 
 [[entry]]
 id      = "lore.places.caelid.cathedral"
-when    = ["runes >= 1", "region('caelid')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["cathedral of dragon communion", "dragon cathedral", "south coast"]
 see     = ["lore.powers.dragons.communion"]
 src     = ["lore-note:places.caelid.cathedral"]
@@ -163,8 +165,8 @@ text    = "The Cathedral of Dragon Communion stands in ruins on Caelid's south c
 [[entry]]
 id      = "lore.places.caelid.arena"
 audience = ["home:caelid", "home:dragonbarrow~rumour", "kind:warrior~rumour"]
-when    = ["runes >= 1", "region('caelid')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["great jar", "huge jar", "arena in caelid", "colosseum"]
 see     = ["lore.customs.war.arenas"]
 src     = ["lore-note:places.caelid.arena"]

@@ -284,7 +284,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b31 = e.id == "lore.figures.road.sellen";
     // B32, where the shardbearers are to be found, as the head of the Hold tells it.
     const bool b32 = e.id == "lore.figures.golden_lineage.shardbearers";
-    // B38, the queen's house again: the second consort, whose name opens with the capital (level 2).
+    // B38, the queen's house again: the second consort, told from the first rune on, as the Hold tells it (level 1).
     // B40, what a newcomer asks: help against poison, talismans, the lone towers, and a saint.
     const bool b40 = e.id == "lore.things.crafts.poison_cure" || e.id == "lore.things.wayside.talismans" ||
                      e.id == "lore.things.wayside.lone_towers" || e.id == "lore.customs.faith.saint_trina";
@@ -344,6 +344,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
                         : b43 ? "B43-what-the-land-gives"
+                        : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
                         : b42 ? "B42-without-the-spoiler"
                         : b41 ? "B41-people-powers-and-old-days"
                         : b40 ? "B40-what-a-newcomer-asks"
@@ -414,7 +415,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.carian.seluvis", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
                    "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.malenia",
-                   "lore.figures.golden_lineage.shardbearers", "lore.figures.golden_lineage.radagon", "lore.figures.golden_lineage.radagon_champion",
+                   "lore.figures.golden_lineage.shardbearers", "lore.figures.golden_lineage.morgott", "lore.figures.golden_lineage.radagon", "lore.figures.golden_lineage.radagon_champion",
                    "lore.figures.manor.tanith", "lore.figures.manor.rya", "lore.figures.manor.bernahl",
                    "lore.figures.manor.patches", "lore.figures.manor.diallos",
                    "lore.figures.redmane.radahn",

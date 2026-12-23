@@ -10,7 +10,7 @@ schema = 1
 id      = "lore.figures.road.jerren"
 about   = "jerren"
 audience = ["tie:lore.figures.road.jerren"]
-when    = ["runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
 spoiler = 2
 topics  = ["jerren", "old swordsman", "herald", "who called", "in charge", "other fighters", "come to fight", "who else", "people here", "others here"]
 see     = ["lore.places.caelid.redmane_castle"]
@@ -25,7 +25,7 @@ text    = "Jerren is the old swordsman who calls the fighters together at Redman
 id      = "lore.figures.road.alexander_festival"
 about   = "alexander"
 audience = ["tie:lore.figures.road.jerren"]
-when    = ["runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn') && flag('alexander.festival')"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn') && flag('alexander.festival')"]
 spoiler = 2
 topics  = ["alexander", "big jar", "great jar", "other fighters", "come to fight", "who else", "people here", "others here"]
 see     = ["lore.places.caelid.redmane_castle"]
@@ -40,7 +40,7 @@ text    = "Alexander is a great living jar and a hearty warrior, who came to Red
 id      = "lore.figures.road.blaidd_festival"
 about   = "blaidd"
 audience = ["tie:lore.figures.road.jerren"]
-when    = ["runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn') && flag('blaidd.festival_wait')"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn') && flag('blaidd.festival_wait')"]
 spoiler = 2
 topics  = ["blaidd", "wolf", "half-wolf", "other fighters", "come to fight", "who else", "people here", "others here"]
 see     = ["lore.places.caelid.redmane_castle"]
@@ -55,7 +55,7 @@ text    = "Blaidd is a tall swordsman with the head of a wolf, who came to Redma
 id      = "lore.figures.road.tragoth"
 about   = "tragoth"
 audience = ["tie:lore.figures.road.jerren"]
-when    = ["runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
 spoiler = 2
 topics  = ["tragoth", "horned knight", "horns", "other fighters", "come to fight", "who else", "people here", "others here"]
 see     = ["lore.places.caelid.redmane_castle"]
@@ -70,7 +70,7 @@ text    = "Tragoth is a great man in horned armour with a heavy hammer, glad to 
 id      = "lore.figures.road.therolina"
 about   = "therolina"
 audience = ["tie:lore.figures.road.jerren"]
-when    = ["runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
 spoiler = 2
 topics  = ["therolina", "finger maiden", "other fighters", "come to fight", "who else", "people here", "others here"]
 see     = ["lore.places.caelid.redmane_castle"]
@@ -85,7 +85,7 @@ text    = "Therolina is a finger maiden who came to Redmane Castle for the festi
 id      = "lore.figures.road.lionel"
 about   = "lionel"
 audience = ["tie:lore.figures.road.jerren"]
-when    = ["runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
 spoiler = 2
 topics  = ["lionel", "round armour", "biggest knight", "other fighters", "come to fight", "who else", "people here", "others here"]
 see     = ["lore.places.caelid.redmane_castle"]
@@ -100,7 +100,7 @@ text    = "Lionel is a very large knight in round plate, courtly to everyone, wh
 id      = "lore.figures.road.okina"
 about   = "okina"
 audience = ["tie:lore.figures.road.jerren"]
-when    = ["runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
 spoiler = 2
 topics  = ["okina", "masked swordsman", "man in the mask", "other fighters", "come to fight", "who else", "people here", "others here"]
 see     = ["lore.places.caelid.redmane_castle"]
@@ -115,7 +115,7 @@ text    = "Okina is what people call the masked swordsman from the Land of Reeds
 id      = "lore.figures.road.nepheli_court"
 about   = "nepheli_loux"
 audience = ["tie:lore.figures.road.nepheli_court"]
-when    = ["runes >= 2 && flag('boss.morgott') && flag('nepheli.lord')"]
+when    = ["flag('boss.morgott') && flag('nepheli.lord')"]
 spoiler = 3
 topics  = ["nepheli", "loux", "new lord", "who leads", "in charge", "who else", "people here", "others here"]
 src     = ["lore-note:figures.road.nepheli_court"]
@@ -129,7 +129,7 @@ text    = "Nepheli Loux holds Stormveil Castle's seat as its lord. She is a warr
 id      = "lore.figures.road.kenneth"
 about   = "kenneth_haight"
 audience = ["tie:lore.figures.road.nepheli_court"]
-when    = ["runes >= 2 && flag('boss.morgott') && flag('nepheli.lord')"]
+when    = ["flag('boss.morgott') && flag('nepheli.lord')"]
 spoiler = 3
 topics  = ["kenneth", "haight", "nobleman", "who else", "people here", "others here"]
 src     = ["lore-note:figures.road.kenneth"]
@@ -143,7 +143,7 @@ text    = "Kenneth Haight is a noble of eastern Limgrave, proud of his birth. He
 id      = "lore.figures.road.gostoc"
 about   = "gostoc"
 audience = ["tie:lore.figures.road.nepheli_court"]
-when    = ["runes >= 2 && flag('boss.morgott') && flag('nepheli.lord')"]
+when    = ["flag('boss.morgott') && flag('nepheli.lord')"]
 spoiler = 3
 topics  = ["gostoc", "gatekeeper", "who else", "people here", "others here"]
 src     = ["lore-note:figures.road.gostoc"]

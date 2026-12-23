@@ -1,8 +1,7 @@
 # The library: figures / carian (proposal 0006 §3; B10, the queen's house by name). Our own words, written from the
-# research note docs/authoring/lore/figures/carian.md and never from the game's text. What others hold of the queen of
-# the lake's academy, by plain name (O196). Everything here is spoiler 1 and waits until the journey is under way (one
-# Great Rune held); what broke her, and her children, are spoiler 2 and are not here. Reviewed by Lore, as the owner
-# delegated (O194).
+# research note docs/authoring/lore/figures/carian.md and never from the game's text. What others hold of the queen
+# of the lake's academy, by plain name (O196). Reviewed by Lore, as the owner delegated (O194). Since B46 what is
+# past, or simply so, waits on nothing: its audience says who knows it.
 schema = 1
 
 # The queen of the lake, before and after the news of her fall: a reader gets the later version only when it has that
@@ -12,8 +11,8 @@ id      = "lore.figures.carian.rennala"
 about   = "rennala"
 audience = ["home:liurnia", "home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour", "kind:far~rumour"]
 subjects = ["boss:rennala", "w:queen_fallen", "region:raya_lucaria", "region:liurnia"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["rennala", "queen of the academy", "queen of the lake", "carian"]
 see     = ["lore.places.liurnia.lake_country", "lore.peoples.sorcerers.academy_folk"]
 src     = ["lore-note:figures.carian.rennala"]
@@ -30,6 +29,7 @@ review  = "A1-the-late-state-audit"
     text    = "Rennala is the queen who keeps to the great library of the lake's academy."
     [[entry.part.version]]
     when    = ["world('queen_fallen')"]
+    spoiler = 1
     text    = "Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall."
 
   # B19: why she keeps to her library, as her own academy holds it and the lake country tells it. The champion is not
@@ -37,8 +37,6 @@ review  = "A1-the-late-state-audit"
   [[entry.part]]
   id      = "left"
   audience = ["home:raya_lucaria", "home:liurnia~rumour", "kind:sorcery~rumour", "kind:learned~rumour"]
-  when    = ["runes >= 1"]
-  spoiler = 1
   topics  = ["rennala's husband", "left her", "broken heart"]
   lexicon = ["Marika"]
   text    = "The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke of it."
@@ -46,8 +44,6 @@ review  = "A1-the-late-state-audit"
   # B38: level 2: the others are not named, since one is met under another name.
   [[entry.part]]
   id      = "children"
-  when    = ["runes >= 2 && reached('altus')"]
-  spoiler = 2
   topics  = ["rennala's children", "rennala's son", "radahn's mother", "radahn's parents"]
   lexicon = ["Rennala", "Radahn"]
   text    = "Rennala bore children to the champion who left her, and the general Radahn is the best known of them."

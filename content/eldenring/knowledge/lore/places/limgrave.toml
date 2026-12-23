@@ -1,9 +1,9 @@
-# The library: places / limgrave (proposal 0006 §3; B2, the grassland). Our own words, written from the research note
-# docs/authoring/lore/places/limgrave.md and never from the game's text. Nothing here is above spoiler 1, and what is
-# open at every state is spoiler 0, as the lint asks (KN5): what a local would tell a newcomer in the first hour. Each
-# unit is one short sentence or two, since block 7 holds 280 tokens for everything an NPC knows at a turn. Reviewed by
-# the owner on 2026-12-04 (docs/lore/reviews/B2-grassland.md; PL12). N1 then put the map's names into the texts (O191),
-# and the owner reviewed the five entries it reworded again on 2026-12-04 (docs/lore/reviews/N1-names.md).
+# The library: places / limgrave (proposal 0006 §3; B2, the grassland). Our own words, written from the research
+# note docs/authoring/lore/places/limgrave.md and never from the game's text. Each unit is one short sentence or
+# two, since block 7 holds 280 tokens for everything an NPC knows at a turn. Reviewed by the owner on 2026-12-04
+# (docs/lore/reviews/B2-grassland.md; PL12). N1 then put the map's names into the texts (O191), and the owner
+# reviewed the five entries it reworded again on 2026-12-04 (docs/lore/reviews/N1-names.md). Since B46 what is past,
+# or simply so, waits on nothing: its audience says who knows it.
 schema = 1
 
 [[entry]]
@@ -56,8 +56,6 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
   # Hints at what lies under the woods, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "well"
-  when    = ["runes >= 1"]
-  spoiler = 1
   topics  = ["the well", "a well", "old well", "go underground", "down the well"]
   text    = "An old well in the Mistwood goes down further than a well should."
 
