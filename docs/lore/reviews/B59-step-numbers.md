@@ -59,7 +59,7 @@ the catalogue is told in the last section.
 | `fia.dagger_given` | 400331 | LIKELY | the worn blade; the second |
 | `fia.left_hold` | 4127 | LIKELY | the stage after the hold; the next step |
 | `fia.at_roots` | 4128 | LIKELY | before the fight with the champions at the prince's side in the order |
-| `gowry.needle_in` | 400310 | SPECULATION | the mended needle handed back, which comes a little later than the broken one given |
+| `gowry.needle_in` | 400310 | SPECULATION | the mended needle handed back, a little after the broken one is given; or the note he hands over before, which would be too early |
 | `gowry.girl_healed` | 4167 | SPECULATION | the next step after the needle |
 | `millicent.healed` | 4186 | LIKELY | the first stage after the needle |
 | `millicent.sisters_beaten` | 400323 | SPECULATION | one of the two last items; which is which, the order does not say |
@@ -85,7 +85,8 @@ without a number is Unknown, and its lines stay silent. With a wrong number they
 
 ## What to mind
 
-- **An item's number says that the item was handed over.** It can come a moment after the step, never before it.
+- **An item's number says that the item was handed over.** It can come a moment after
+  the step, never before it, except where the item is only picked up.
 - **A stage's number says where someone stands now.** The next one takes it back. So lines that tell what has
   happened keep asking `passed()`.
 - **`melina.burnt`** is worked out in y1.60 from two flags in the catalogue: 118 set and 108 not. The wiki's page on
@@ -101,6 +102,47 @@ without a number is Unknown, and its lines stay silent. With a wrong number they
 2. **The watch in the owner's game.** If it notes when any of the 171 numbers changes, playing a quest confirms its
    steps in passing, and shows which are taken back.
 
+## Words for the items (for Quarry, before any run)
+
+The owner has allowed the run (Quarry's 26). Each word is a whole word that the item's English name should hold.
+**Please ask every number of a row for every set of words in it**, not only the one that this sheet guesses: the
+whole order of a road is then settled at once, and a wrong guess shows itself.
+
+| Whose | Numbers | Words | What a match settles |
+|---|---|---|---|
+| Ranni | 400391, 400394, 400393 | inverted, statue | `ranni.blade_given` |
+|  | the same | palace, key | `ranni.shadow_dead` |
+|  | the same | moon, greatsword | `ranni.pledged` |
+| Tanith | 400090, 400072 to 400078, 400293 | drawing, key | `tanith.joined` |
+|  | the same | letter, volcano | the first letter picked up, a little before `tanith.first_letter` |
+|  | the same | magma, shot | the first hunt's reward, which proves `tanith.first_letter` |
+|  | the same | serpentbone | `tanith.lord_told` |
+|  | the same | cameo | `tanith.audience_offered` |
+|  | the same | tonic | `tanith.draught_given`, which has no number so far |
+| Varré | 400030, 400031, 400032, 400033, 400037 | medal | `varre.knighted` |
+|  | the same | favor | `varre.last_trial` |
+| Sellen | 400100, 400430, 400440, 400107 | sealbreaker | `sellen.first_master_told` |
+|  | the same | primal, glintstone | `sellen.stone_given` |
+|  | the same | glintstone, kris | `sellen.took_academy` |
+| Seluvis | 400140, 400143, 400145, 400148 | potion | `seluvis.potion_given` |
+|  | the same | introduction | `seluvis.letter_given` |
+|  | the same | amber, draught | `seluvis.draught_made` |
+| Patches | 400181, 400182, 400189 | letter, patches | `patches.contract` |
+| Bernahl | 400290, 400291, 400294 | letter, bernahl | `bernahl.hunt_offered` |
+|  | the same | fury | `bernahl.hunt_done` |
+| Fia | 400333, 400331 | knifeprint, clue | `fia.clue` |
+|  | the same | weathered, dagger | `fia.dagger_given` |
+| Gowry and Millicent | 400310, 400312, 400320, 400323, 400324 | secret | the note, given before `gowry.needle_in`: no use for that step |
+|  | the same | unalloyed, needle | `gowry.needle_in`, or the needle given back at the very end |
+|  | the same | heirloom | proves `millicent.healed` |
+|  | the same | insignia | `millicent.sisters_beaten` |
+|  | the same | prosthesis | the other end of her road: it must not be read as `sisters_beaten` |
+| Melina | not known | rold, medallion | `melina.token_given` |
+
+**Two items are picked up and not handed over.** The sword of `ranni.pledged` lies where she stood, and the letters
+of the manor lie on a table. So the sword's number can come long after the ring, or never, if the Tarnished walks
+past it.
+
 ## What went in (2026-12-23, feat/lore 6b24d5eb)
 
 The Engine session agreed to the three groups (K537). **21 of the 22 are in the catalogue**, with two proof rows
@@ -108,14 +150,110 @@ that follow: the witch was met in her tower if she sent the Tarnished away or to
 traveller was told what the grapes are if she stands anywhere later, since her quest goes no further until she is
 told.
 
-**`melina.accord` waits.** Its number is as LIKELY as the others, but none of her later steps has one. With it alone
-she would stand at every grace for the rest of the journey: after she has taken her leave in the capital, after the
-flame of frenzy, and after the fire. It goes in together with the flags for `burnt` and `forsaken`, which the Engine
-makes out of others, and with one for `parted`. For that the capital's first visit (136) would do: it comes a little
-early, and all it costs is her silence. She then stays silent until `token_given` has a number.
+**`melina.accord` waits for the Engine's own commit.** Its number is as LIKELY as the others, but none of her later
+steps has one. With it alone she would stand at every grace for the rest of the journey: after she has taken her
+leave in the capital, after the flame of frenzy, and after the fire. So the Engine adds it together with `burnt` and
+`forsaken`, each made of two flags (K542). Her leave needs no number: her stage `parted` asks whether the Tarnished
+has stood in the capital. She then stays silent until `token_given` has a number.
 
 **Steps with a gap after them.** The game takes a stage's number back at the next stage. Where that next one has no
-number yet, the character falls back to the first stage of the quest, as if nothing had happened. That is no worse
-than before, when every stage was unknown, but it can be better: five characters have such gaps (Jerren, Hyetta,
-Fia, Millicent and Corhyn). If their stages ask `passed()` instead of `flag()`, they keep the last step that
-EldenNet saw. The lint accepts it; the stages are the Engine's, so it is proposed and not done.
+number yet, the character fell back to the first stage of the quest, as if nothing had happened. Since the Engine's
+yes (K542) such stages ask `passed()` and not `flag()`, and keep the last step that EldenNet saw: Jerren, Hyetta,
+Fia, Millicent, Corhyn, Ranni, Boc and Melina, and also Alexander at the tunnel and Patches at the lake, after whom
+the game has a step that is none of ours. The last stage in the file that holds is the one that counts, so a file's
+stages stand in the order of the road. Of 3,029 pairs of a character and a test state, one changed: Melina in the
+capital, where she is silent now.
+
+## What the game's items say (2026-12-23, Quarry's y1.62)
+
+The owner's two jobs (en-0071, en-0072) checked the 21 rows that rest on an item. **Nine held and twelve did not**,
+so matching by order alone was right in fewer than half of them. This table takes the place of those rows above.
+
+| Step | Number | What the items say |
+|---|---|---|
+| `ranni.blade_given` | 400391 | holds |
+| `ranni.pledged` | 400393 | holds; the sword is picked up, so it can come long after the ring |
+| `varre.knighted` | 400032 | holds |
+| `seluvis.potion_given` | 400140 | holds |
+| `seluvis.letter_given` | 400143 | holds |
+| `seluvis.draught_made` | **400145** | 400148 was wrong |
+| `bernahl.hunt_offered` | 400290 | holds |
+| `bernahl.hunt_done` | 400291 | holds |
+| `fia.dagger_given` | 400331 | holds |
+| `gowry.needle_in` | 400310 | holds: the needle, not the note |
+| `tanith.lord_told` | **400077** | 400075 was wrong |
+| `tanith.audience_offered` | **400078** | 400077 was wrong |
+| `sellen.stone_given` | **400100** | 400440 was wrong |
+| `melina.token_given` | **400001** | new: the medallion |
+
+- **Out until the last job:** `tanith.joined` (LIKELY 400072) and `tanith.first_letter` (LIKELY 400076), by order
+  and not asked; `ranni.shadow_dead`, `sellen.first_master_told`, `sellen.took_academy`, `patches.contract`,
+  `fia.clue` and `millicent.sisters_beaten`, whose numbers were wrong and whose right ones are not known.
+- **`varre.last_trial`** needs no item: it has its stage.
+- **`sellen.stone_given`** should stay out although its number is known. In that stage she is mute, being in the
+  stone. Neither her new body nor the library has a number, so she would stay mute for the rest of the journey.
+- **The 24 stage numbers** are each taken back by the event of their own block, as was thought. The stages that ask
+  `passed()` are right for that reason.
+
+## The second look at the items (2026-12-23, Quarry's y1.64)
+
+28 of the 31 items asked for by their names' words were found, each with its flag. All 28 numbers are in the shipped
+catalogue since feat/lore 3fc505ec; the 13 of y1.62 went in with f7be26e9. The table with every remark is Quarry's.
+
+- **Seven are LIKELY** and say so in the catalogue: ranni.body_seen, ranni.bell_given, millicent.sisters_beaten,
+  gurranq.calmed, kenneth.fort_retaken, yura.at_gate, boggart.prawn_seller.
+- **Three can be set without the step:** albus.token_given, irina.letter_taken and boggart.prawn_seller, LIKELY by
+  taking the thing from the body. The person is dead then and talks no more; a line of someone else's that asks for
+  the step would be wrong.
+- **gurranq.calmed is the fifth gift,** so between the fit's end and the next root he refuses talk. A refusal, not a
+  wrong word.
+- **sellen.took_academy has no later number,** so once she is changed she still counts as talking. To be mended with
+  sellen.changed.
+- **The shadow's fall proves the doll's first answer** (`ranni.doll_answered`): the shadow comes only on her errand.
+- **Not found:** the weapon for yura.dying, and the gestures for kale.howl_told and thops.key_given. Quarry asks for
+  the weapon by its number next.
+
+Whether the doll may answer from the moment she is found (`ranni.doll_found`, 400394) until doll_answered has a
+number is the owner's to decide.
+
+## For the next run: more steps that hand something over (2026-12-23)
+
+Read off the wiki's pages of the characters and of the items. Each is a step that still has no number.
+
+| Step | Item | How | To mind |
+|---|---|---|---|
+| `gurranq.leaving` | Ancient Dragon Smithing Stone | handed over for the ninth root | LIKELY 400230, by his row that runs downwards; he drops it as well when killed |
+| `jerren.hunt_done` | Ancient Dragon Smithing Stone | handed over after the fight at the library | |
+| `latenna.errand_done` | Somber Ancient Dragon Smithing Stone | handed over in the hidden snowfield | near 400410, LIKELY |
+| `rogier.named` | Black Knifeprint | handed back once he has read it | the same thing is picked up earlier, in a catacomb |
+| `seluvis.cellar_owned` | a puppet, the first of them free | handed over when asked about the cellar | several puppets, perhaps one flag |
+| `jar_bairn.after_raid` | Diallos's Mask, Numen's Rune | picked up in the jars' village, m60_39_44 | the mask falls as well when he is killed |
+| `sellen.changed` | Witch's Glintstone Crown | picked up beside her, m14_00 | the other ending gives it by the fight |
+| `boggart.dying` | Seedbed Curse | picked up from his body, m60_44_52 | one of several |
+| `devin.gone` | Inseparable Sword | picked up in the deep roots, m12_03 | would prove devin.avenged |
+
+**Two need no item.** `yura.dragon_dead` is the fall of the lake's dragon, 1043360800 (FACT for the fall,
+`great-fights.json`), and can go in as it is. `edgar.released` is the fall of the castle's beast, 1043300800 or
+9180, and must wait for `edgar.at_body`. With the first alone he would stand at his daughter's body and speak of
+going to her.
+
+**Not a step's item:** the twig Edgar gives is for the first talk, not for the letter.
+
+**Three may rest on a death (2026-12-24).** The leads give every character a flag for being dead, the fourth of
+their block (`leads/npc-flags.json`). If a death in the quest sets it as well, and not only a killing by the player,
+it tells a step of someone else:
+
+| Step | Death flag | Only with |
+|---|---|---|
+| `jar_bairn.after_raid` | the knight's, 3443 | `diallos.dying` passed, the general fallen |
+| `gowry.bereft` | the girl's, 4183 | `millicent.healed` passed |
+| `jerren.hunt_done` | the sorceress's, 3463 | `jerren.at_the_body` passed |
+
+To ask in en-0075: which events set 3443, 4183 and 3463 (within DP44 and DP48). The blind daughter has no block of
+her own in the leads, so `edgar.at_body` waits for the body.
+
+**Stages that can go stale.** With a number for a stage and none for the next on the same ground, the first goes on
+after its time. Of the 23 such stages found by a script, one said something false by then: the jars' child told of
+the knight that he lies badly hurt. It now says that he was badly hurt, which holds after his death too. The others
+stay true, or no worse than the stage before them. `bernahl.hunt_done` gives way to the lord's fall, since the hunt
+proves that he had joined the house.

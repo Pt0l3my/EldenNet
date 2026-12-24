@@ -42,7 +42,7 @@ otherwise.
 |---|---|---|
 | `at_grace`, before the accord | silent | the first meeting is the game's own scene |
 | `accord`, `hold_shown`, `plateau_told` | there | she travels with the Tarnished |
-| `parted` | gone | in the capital she takes her leave |
+| `parted` | gone | in the capital she takes her leave; read as: the Tarnished has stood in the capital (K542) |
 | `door_refused`, `own_choice` | there | she has come back, and asks to be brought to the giants' fire |
 | `at_forge` | there, at the forge | the same |
 | `forsaken` | gone | she leaves a Tarnished who has taken the flame of frenzy |
