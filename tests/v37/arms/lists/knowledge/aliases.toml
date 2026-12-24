@@ -763,7 +763,8 @@ topic = "not in the shop"
 says  = ["against the cold", "anything warm", "something warm", "to sleep on", "a drink", "some bread", "some wine", "some ale"]
 topic = "not in the shop"
 
-# V37: the many ways to ask a teacher. The topics stand in the teachers' own files alone: nobody else hears of them.
+# V37: the many ways to ask a teacher. "lessons" and "spells" stand in the teachers' own
+# files alone, "lesson cost" in the library's line on teachers too, and "goods in stock" in the sellers' files too.
 [[alias]]
 says  = ["looking for a teacher", "need a teacher", "be my teacher", "as a student", "your student", "take students", "a pupil", "your pupil"]
 topic = "lessons"
