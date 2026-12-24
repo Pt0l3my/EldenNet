@@ -248,7 +248,7 @@ id = "person.alexander"
 kind = "person"
 title = "Alexander"
 themes = ["war"]
-entries = ["lore.figures.road.alexander_jarburg", "lore.figures.road.alexander_festival"]
+entries = ["lore.figures.as_found.alexander", "lore.figures.road.alexander_jarburg", "lore.figures.road.alexander_festival"]
 see = ["place.redmane_castle"]
 opens = "part"
 
@@ -305,7 +305,7 @@ id = "person.nepheli_loux"
 kind = "person"
 title = "Nepheli Loux"
 themes = ["rule", "war"]
-entries = ["lore.figures.the_hold.nepheli", "lore.figures.road.nepheli_court"]
+entries = ["lore.figures.as_found.nepheli", "lore.figures.the_hold.nepheli", "lore.figures.road.nepheli_court"]
 see = ["person.gideon_ofnir", "place.stormveil_castle", "place.roundtable_hold", "power.tarnished"]
 opens = "part"
 
@@ -416,7 +416,7 @@ id = "person.rogier"
 kind = "person"
 title = "Rogier"
 themes = ["sorcery"]
-entries = ["lore.figures.the_hold.rogier"]
+entries = ["lore.figures.as_found.rogier", "lore.figures.the_hold.rogier"]
 see = ["place.stormveil_castle", "place.roundtable_hold", "power.tarnished"]
 opens = "part"
 
@@ -484,8 +484,8 @@ id = "person.varre"
 kind = "person"
 title = "Varré"
 themes = ["travel", "outcasts"]
-regions = ["limgrave"]
-see = ["place.roads_of_limgrave", "power.tarnished"]
+entries = ["lore.figures.as_found.varre"]
+see = ["place.roads_of_limgrave"]
 opens = "start"
 
   [[record.profile]]
@@ -496,7 +496,7 @@ id = "person.kale"
 kind = "person"
 title = "Kalé"
 themes = ["trade", "travel"]
-regions = ["limgrave"]
+entries = ["lore.figures.as_found.kale"]
 see = ["place.church_of_elleh", "people.nomadic_merchants", "custom.wayside_trade"]
 opens = "start"
 
@@ -508,7 +508,7 @@ id = "person.boc"
 kind = "person"
 title = "Boc"
 themes = ["craft", "outcasts"]
-regions = ["limgrave"]
+entries = ["lore.figures.as_found.boc"]
 see = ["people.demi_humans", "place.roads_of_limgrave"]
 opens = "start"
 
@@ -520,7 +520,7 @@ id = "person.boggart"
 kind = "person"
 title = "Boggart"
 themes = ["trade", "outcasts"]
-regions = ["liurnia"]
+entries = ["lore.figures.as_found.boggart"]
 see = ["place.lake_of_liurnia", "beast.beasts_of_shore_and_marsh"]
 opens = "start"
 
@@ -570,7 +570,7 @@ id = "person.irina"
 kind = "person"
 title = "Irina"
 themes = ["travel"]
-regions = ["weeping_peninsula"]
+entries = ["lore.figures.as_found.irina"]
 see = ["place.weeping_peninsula", "person.edgar"]
 opens = "start"
 
@@ -582,7 +582,7 @@ id = "person.gowry"
 kind = "person"
 title = "Gowry"
 themes = ["sorcery", "rot"]
-regions = ["caelid"]
+entries = ["lore.figures.as_found.gowry"]
 see = ["place.sellia_town_of_sorcery", "power.scarlet_rot"]
 opens = "start"
 
@@ -618,9 +618,9 @@ id = "person.hyetta"
 kind = "person"
 title = "Hyetta"
 themes = ["faith", "travel"]
-regions = ["liurnia"]
+entries = ["lore.figures.as_found.hyetta"]
 see = ["place.liurnia_of_the_lakes"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "hyetta"
@@ -642,7 +642,7 @@ id = "person.miriel"
 kind = "person"
 title = "Miriel"
 themes = ["faith", "sorcery"]
-regions = ["liurnia"]
+entries = ["lore.figures.as_found.miriel"]
 see = ["place.church_of_vows", "power.teachers_of_sorcery_and_prayer"]
 opens = "start"
 
@@ -668,7 +668,7 @@ id = "person.thops"
 kind = "person"
 title = "Thops"
 themes = ["sorcery"]
-regions = ["liurnia"]
+entries = ["lore.figures.as_found.thops"]
 see = ["place.academy_of_raya_lucaria", "people.sorcerers_of_the_academy", "power.teachers_of_sorcery_and_prayer"]
 opens = "start"
 
@@ -680,7 +680,7 @@ id = "person.yura"
 kind = "person"
 title = "Yura"
 themes = ["war", "travel"]
-regions = ["limgrave"]
+entries = ["lore.figures.as_found.yura"]
 see = ["people.land_of_reeds", "place.murkwater_gorge", "people.bloody_fingers"]
 opens = "start"
 

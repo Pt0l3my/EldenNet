@@ -99,6 +99,11 @@ known topic fact s0 text lore.figures.as_found.gostoc
 known topic fact s0 text lore.figures.as_found.roderika
     A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
     castle.
+known topic fact s0 text lore.figures.as_found.alexander
+    A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
+known topic fact s0 text lore.figures.as_found.rogier
+    A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to
+    trade.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -333,6 +338,9 @@ known topic rumour s0 text lore.figures.as_found.jerren
 known topic rumour s0 text lore.figures.as_found.tanith
     The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
     silent knight beside her.
+known topic rumour s0 text lore.figures.as_found.kale
+    A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
+    plain goods to whoever stops there.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 known topic rumour s0 text lore.figures.golden_lineage.malenia

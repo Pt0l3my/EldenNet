@@ -21,7 +21,6 @@ always  fact    trade
 =3      fact    lore.places.limgrave.church#anvil
 =3      fact    lore.peoples.homelands.this_land#lie
 =3      fact    lore.places.limgrave.church
-=3      fact    lore.places.limgrave.church#fire
 =3      fact    lore.places.limgrave.roads
 =3      rumour  lore.places.limgrave.roads#dragon
 =3      fact    lore.places.limgrave.roads#lie
@@ -53,15 +52,11 @@ always  fact    trade
 
 == kale_asked_of_his_people: kale at fresh
 always  fact    trade
-=5      fact    lore.places.limgrave.church#fire
 =4      fact    lore.peoples.merchants.road_traders#buried
 =4      fact    lore.peoples.merchants.road_traders#people
 =4      fact    lore.peoples.merchants.road_traders#routes
 =4      fact    lore.peoples.merchants.road_traders#welcome
 =4      fact    lore.peoples.merchants.road_traders
-=3      fact    lore.places.limgrave.church
-=3      fact    lore.places.limgrave.church#anvil
-=3      fact    lore.places.limgrave.roads
 
 == kale_has_heard_the_castle_fell: kale at after_godrick
 always  fact    trade
@@ -109,13 +104,13 @@ always  fact    trade
 =2      fact    lore.customs.trade.wayside
 =2      fact    lore.customs.trade.wayside#no_markets
 =2      fact    lore.customs.trade.wayside#stock
+=2      rumour  lore.figures.as_found.kale
 =2      rumour  lore.peoples.merchants.road_traders
 =2      rumour  lore.peoples.merchants.road_traders#people
 =2      rumour  lore.peoples.merchants.road_traders#routes
 =2      rumour  lore.peoples.merchants.road_traders#welcome
 =2      fact    lore.peoples.misbegotten.servants
 =2      fact    lore.peoples.misbegotten.servants#punishment
-=2      rumour  lore.places.limgrave.church
 
 == roderika_beside_one_untold: roderika at after_godrick
 

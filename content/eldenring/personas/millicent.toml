@@ -70,6 +70,11 @@ ground = []
 heard  = ["caelid"]                 # bedridden at first: the land beyond the church is hers only as told (O203)
 kinds  = ["folk"]
 
+[[belongs.tie]]                      # the old man speaks of her to travellers (B63); she is told of him by his own acts
+to     = "lore.figures.as_found.gowry"
+when   = ["false"]
+inside = true
+
 [[belongs.tie]]                     # what she holds from where she lies: the rot country around her
 to = "lore.places.caelid.rot_country"
 

@@ -55,6 +55,8 @@ known topic fact s0 text lore.figures.as_found.bernahl
 known topic fact s0 text lore.figures.as_found.roderika
     A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
     castle.
+known topic fact s0 text lore.figures.as_found.alexander
+    A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -161,6 +163,11 @@ known topic fact s0 text lore.things.wayside.golems
     stranger comes close.
 known topic rumour s0 text lore.figures.as_found.gostoc
     Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a side way in.
+known topic rumour s0 text lore.figures.as_found.kale
+    A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
+    plain goods to whoever stops there.
+known topic rumour s0 text lore.figures.as_found.nepheli
+    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
@@ -216,8 +223,6 @@ known topic rumour s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic rumour s0 text lore.places.limgrave.church#anvil
     Travellers rest at the Church of Elleh, and its anvil still serves.
-known topic rumour s0 text lore.places.limgrave.church#fire
-    A road trader has kept a fire in the Church of Elleh of late.
 known topic rumour s0 text lore.places.limgrave.river
     A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid

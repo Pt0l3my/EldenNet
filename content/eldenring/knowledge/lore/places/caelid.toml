@@ -20,7 +20,7 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
 
   [[entry.part]]
   id      = "beasts"
-  topics  = ["swollen", "crows", "swamp"]
+  topics  = ["swollen", "crows", "swamp", "giant dogs", "huge dogs", "big dogs", "giant crows", "huge birds", "big birds", "animals here"]
   text    = "What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp."
 
   [[entry.part]]

@@ -99,6 +99,11 @@ spoiler = 2
 
 # The lake country, as one who keeps a chapel in it (tracks.md §8: level 1 lines behind a level 2 stage).
 [[belongs.tie]]
+to      = "lore.places.liurnia.shallows#rose"
+when    = ["since('rose_church')"]
+spoiler = 2
+
+[[belongs.tie]]
 to      = "lore.places.liurnia.lake_country#base"
 when    = ["since('rose_church')"]
 spoiler = 2
