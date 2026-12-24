@@ -488,22 +488,4 @@ ModelsResult list_models(TransportFactory& transports, const ProviderConfig& pro
   return result;
 }
 
-std::string model_to_start(const std::vector<std::string>& models, const std::vector<std::string>& loaded) {
-  const auto writes = [](const std::string& id) {
-    std::string low = id;
-    std::transform(low.begin(), low.end(), low.begin(),
-                   [](unsigned char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : static_cast<char>(c); });
-    for (const std::string_view word : {std::string_view("embed"), std::string_view("rerank"), std::string_view("whisper"),
-                                        std::string_view("bge-"), std::string_view("tts")}) {
-      if (low.find(word) != std::string::npos) return false;
-    }
-    return true;
-  };
-  for (const std::vector<std::string>* ids : {&loaded, &models}) {
-    const auto at = std::find_if(ids->begin(), ids->end(), writes);
-    if (at != ids->end()) return *at;
-  }
-  return {};
-}
-
 }  // namespace en::llm

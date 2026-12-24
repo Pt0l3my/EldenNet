@@ -429,7 +429,7 @@ struct ConfigAgain {
 // T6: providers.toml and secrets.toml changed by hand, taken at once and used from the next request; the last good ones
 // stay in use for a text that is refused, which the pages say. A reading older than the pages' own last write is passed
 // over: that write brings another.
-void ai_files_again(ConfigAgain& again, Shell& s, en::overlay::Space& space) noexcept;
+void ai_files_again(ConfigAgain& again, Shell& s) noexcept;
 
 // ---- The AI pages (ai.cpp; PAGES §4.6.2) ----
 // T1, on the main path after Safety: providers.toml and secrets.toml from the config folder, models.toml from the
@@ -450,13 +450,13 @@ void ai_cancel(Shell& s, en::proto::RequestId id) noexcept;
 [[nodiscard]] std::string ai_slot_provider(Shell& s, std::string_view slot) noexcept;
 // T6: the model client's health as the core's ladder reads it (L3 and L4 need the dialogue slot usable).
 [[nodiscard]] en::proto::NetHealth ai_health(Shell& s) noexcept;
-// T6: a change of the space's `ai.preset` or a job's model (`slots.<slot>.model`), made and written to providers.toml.
+// T6: a change of the space's `ai.where` or a job's model (`slots.<slot>.model`), made and written to providers.toml.
 void ai_change(Shell& s, en::overlay::Space& space, en::overlay::Space::Change& change) noexcept;
 // T6: a request the space took (selftest.run, models.list, providers.add, providers.remove, providers.key, and
 // ai.pause, handed to ai_pause); a key's value is taken out of the request and the request's copy overwritten. While AI
 // is paused the self-test and the model list are refused (logged; the space refuses them first, in en-proto's
 // kAiPausedSelfTest and kAiPausedModelList).
-void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& request) noexcept;
+void ai_request(Shell& s, en::overlay::AiRequest& request) noexcept;
 // T6: a text for Tools › Workshop with each configured key's value (a provider's key, a secret header's value) and
 // anything shaped like a key (en-llm's redact_credentials) replaced; its spaces and line breaks kept.
 [[nodiscard]] std::string ai_redact(Shell& s, std::string_view text) noexcept;

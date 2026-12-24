@@ -123,9 +123,6 @@ struct ModelsResult {
 ModelsResult list_models(TransportFactory& transports, const ProviderConfig& provider,
                          const ListModelsOptions& options = {}, std::stop_token stop = {});
 
-// The model to start with on a server just listed, for a job that has none yet: the first it holds loaded, else the
-// first listed that writes text (an id that names an embedding, a reranking or a speech model is passed over); empty
-// when there is none.
-[[nodiscard]] std::string model_to_start(const std::vector<std::string>& models, const std::vector<std::string>& loaded);
+using en::proto::model_to_start;
 
 }  // namespace en::llm

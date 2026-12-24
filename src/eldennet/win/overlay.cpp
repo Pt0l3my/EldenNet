@@ -652,7 +652,7 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
 
 void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
   for (en::overlay::Space::Change& c : st.space.take_changes()) {
-    if (c.key == "ai.preset" || c.key.rfind("slots.", 0) == 0) {
+    if (c.key == "ai.where" || c.key.rfind("slots.", 0) == 0) {
       ai_change(s, st.space, c);
       continue;
     }
@@ -698,7 +698,7 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
 void take_config(Shell& s, SpaceState& st) {
   const std::unique_ptr<ConfigAgain> again(s.config_next.exchange(nullptr, std::memory_order_acq_rel));
   if (!again) return;
-  ai_files_again(*again, s, st.space);
+  ai_files_again(*again, s);
   // Read before the pages' last change was written: that write brings another reading.
   if (!again->settings || st.unwritten || (st.posted_ms != 0 && again->at_ms <= st.posted_ms)) return;
   const en::shell::LoadedSettings now = en::shell::parse_settings(*again->settings, kProbeBuild);
@@ -1036,7 +1036,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
         log(l);
       }
       apply_changes(s, *space, now);
-      for (en::overlay::AiRequest& r : space->space.take_requests()) ai_request(s, space->space, r);
+      for (en::overlay::AiRequest& r : space->space.take_requests()) ai_request(s, r);
       // Workshop's Record this session: for core_main, after this tick (shell.cpp), the newest press winning.
       for (const en::overlay::RecordingRequest& r : space->space.take_recording_requests()) s.record_asked = r.on;
       // The profile editor's commands (profiles.cpp): a check answered now, a write or a draft once made.

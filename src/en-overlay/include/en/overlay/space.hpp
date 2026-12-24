@@ -85,15 +85,13 @@ enum class LogLevel : std::uint8_t { Error, Warning, Info, Debug, Trace };
 
 // ---- AI (PAGES §4.6.2): en-llm's configuration, health and runs as the DLL knows them, in en-overlay's own types (it
 // links no en-llm, ARCH §2.3; the DLL maps them). Ids are the configuration's (providers.toml's provider ids, its model
-// ids); a base URL is shown on AI › Providers alone (PV2). Never a key: a key's status alone. A server's listed ids
-// reach AI › Models' pickers alone, any that looks like a path left out (PV5); never the model's text.
+// ids); a base URL is shown on AI › Models and servers, and in First light, alone (PV2). Never a key: a key's status
+// alone. A server's listed ids reach those pages alone, any that looks like a path left out (PV5); never the model's text.
 enum class AiFiles : std::uint8_t { Missing, Refused, Ready };  // providers.toml: none, refused (its checks), read
 // Why providers.toml was refused, as en-llm names it (its ConfigRefusal, mapped by the DLL): a provider's base URL's
 // scheme, a name or password in it, a query or fragment, http:// to a public host, http:// for a cloud provider, a key
 // over http:// to another computer, or anything else.
 enum class AiRefusal : std::uint8_t { Other, Scheme, Credentials, QueryOrFragment, PlainPublic, PlainCloud, PlainKey };
-enum class AiFlavor : std::uint8_t { OpenAI, Ollama, LlamaCpp, LmStudio, KoboldCpp };
-enum class AiJson : std::uint8_t { None, Object, Schema };
 // A provider's key: none needed (no key's place, and no call refused for want of one; or http:// on another computer,
 // which never takes one), one kept, none kept yet, or one refused: its last call was refused for its key, or, with no
 // key's place, for want of one (Health's state, and the model list's).
@@ -107,23 +105,32 @@ enum class AiFailure : std::uint8_t {
 };
 enum class AiStep : std::uint8_t { Waiting, Running, Passed, Failed, Skipped };
 enum class AiVerdict : std::uint8_t { None, Quick, Acceptable, Slow };
+// Where the player has models run (providers.toml's `where`): a service in the cloud, servers of their own, or both.
+enum class AiWhere : std::uint8_t { Cloud, Own, Both };
 
 struct AiProvider {
   std::string id;
+  std::string name;  // as the player calls it, or as EldenNet's presets call the service; its id where neither does
   bool cloud = true;
-  AiFlavor flavor = AiFlavor::OpenAI;
   std::string base_url;
   AiKey key = AiKey::NotNeeded;
   AiKeyPlace key_place = AiKeyPlace::None;
   std::string key_name;  // with Secrets: the name secrets.toml keeps it under
   bool plain = false;    // its base URL is http:// to a host that is not this PC's: no key is set on its row
-  int concurrency = 1;
-  AiJson json = AiJson::None;
   bool disabled = false;           // its key was rejected (health)
   std::uint32_t cooling_s = 0;     // rate-limited: the seconds left
   std::uint32_t pairs_cooling = 0;  // of its (provider, model) pairs, those cooling after three failures
   std::int64_t answered_ms = -1;   // when it last answered this session (since T1's start); -1: not this session
   std::vector<std::string_view> slots;  // the slots whose model or fallback it serves
+  // Its newest model list of this session, asked for by itself or by "Look again":
+  AiStep asked = AiStep::Waiting;  // Waiting: not asked yet
+  AiFailure why = AiFailure::None;  // Failed: why
+  int listed = 0;
+  std::int64_t list_ms = -1;        // Passed: how long the list took to come
+  std::vector<std::string> loaded;  // the models a server on this PC or at home says it holds loaded
+  // A service EldenNet's presets know that providers.toml has not: shown with its key's field, and written with the key.
+  bool offered = false;
+  bool suggests = false;  // a preset of EldenNet's chooses this service's models for every job
 };
 
 struct AiSlot {
@@ -157,11 +164,19 @@ struct AiList {
   std::vector<std::string_view> missing;  // the slots whose model it does not list
 };
 
-struct AiRun {
-  std::uint64_t at_ms = 0;  // since T1's start
+// One job as "Try every job" tried it, with a short request of EldenNet's own on the job's model.
+struct AiJob {
+  std::string_view slot;
+  AiStep state = AiStep::Waiting;
+  AiFailure why = AiFailure::None;  // Failed: why; None: it answered, but not in the form asked for
+  std::string provider;             // the model that answered, or was asked, and its provider's id
   std::string model;
+  bool stood_in = false;            // the job's fallback answered, not its model
+  std::int64_t first_token_ms = -1;
+  std::int64_t total_ms = 0;
+  double tokens_per_second = 0;     // Conversation's alone, and the two below
+  std::int64_t first_page_ms = 0;
   AiVerdict verdict = AiVerdict::None;
-  bool passed = false;
 };
 
 struct AiSelfTest {
@@ -169,17 +184,7 @@ struct AiSelfTest {
   bool running = false;
   std::uint64_t at_ms = 0;
   std::vector<AiList> lists;
-  AiStep latency = AiStep::Waiting;
-  AiFailure latency_why = AiFailure::None;
-  AiStep json = AiStep::Waiting;
-  AiFailure json_why = AiFailure::None;
-  std::string provider;
-  std::string model;
-  std::int64_t first_token_ms = -1;
-  double tokens_per_second = 0;
-  std::int64_t first_page_ms = 0;
-  AiVerdict verdict = AiVerdict::None;
-  std::vector<AiRun> earlier;  // this session's runs before this one, newest first
+  std::vector<AiJob> jobs;
 };
 
 // What one provider listed at the last model list or self-test that it answered: the ids as it sent them, within
@@ -195,20 +200,15 @@ struct AiFacts {
   std::uint32_t refusal_line = 0;        // and the line, 0 when the refusal names none
   bool kept = false;                     // with files Refused: the file as it was before is still in use
   std::uint64_t revision = 0;          // the configuration's: it changes whenever the DLL takes an edited one
-  std::string preset;                  // providers.toml's, as the file names it
-  std::vector<std::string> presets;    // models.toml's
+  AiWhere where = AiWhere::Cloud;
   std::vector<std::string> keys_set;   // the names secrets.toml holds a key under (for the key rows' status)
   std::vector<AiProvider> providers;   // providers.toml's, in its order
-  std::vector<AiSlot> slots;           // the jobs this increment shows, in ARCH §11.4's order
+  std::vector<AiProvider> offered;     // the services EldenNet's presets know that providers.toml has not
+  std::vector<AiSlot> slots;           // the jobs the pages show, in ARCH §11.4's order
   std::vector<AiBudget> budgets;       // theirs, in the same order, whether or not providers.toml is read
-  std::vector<std::string> preset_missing;  // the chosen preset's providers that providers.toml lacks
-  bool preset_needs_probe = false;          // one of them has no address: Find local servers finds it (later)
-  std::vector<std::string> unused;          // the providers no job uses
   AiSelfTest selftest;
-  bool listing = false;                // the model list runs
-  bool listed = false;                 // it has run this session
-  std::vector<AiList> lists;           // its last result
-  std::vector<AiModels> models;        // each provider's ids, from its newest answered list (the list or a self-test)
+  bool searching = false;              // EldenNet looks for model servers on this PC
+  std::vector<AiModels> models;        // each provider's ids, from its newest answered list (the list or a try-out)
 };
 
 class ReportGuard;  // Tools › Bug report's, below
@@ -401,23 +401,24 @@ struct ReportSave {
 };
 
 // A long command the space took (selftest.run, models.list) or a change of providers.toml or secrets.toml it asked for
-// (providers.add, providers.remove, providers.key), Pause AI (ai.pause) or Prepare lines now (pools.prebake): answered
-// `ok` at once, for the DLL to make; its progress and its outcome reach the views through the facts. A key's value
-// travels in `key` alone, for the DLL to store and overwrite.
+// (providers.add, providers.use, providers.remove, providers.key), Pause AI (ai.pause) or Prepare lines now
+// (pools.prebake): answered `ok` at once, for the DLL to make; its progress and its outcome reach the views through the
+// facts. A key's value travels in `key` alone, for the DLL to store and overwrite.
 struct AiRequest {
   enum class Kind : std::uint8_t {
-    SelfTest,
-    ListModels,
-    AddPreset,  // the chosen preset's providers that providers.toml lacks
-    AddOwn,     // a provider of the player's own: `id` and `base_url`, both checked here
-    Remove,     // `id`, which no job uses, with its key where no other provider names it
-    SetKey,     // `id`'s key: `key`
+    SelfTest,   // "Try every job"
+    ListModels,  // "Look again": `id`'s models, or every provider's
+    AddOwn,     // a provider of the player's own: `base_url`, checked here, and `name`, empty when they gave none
+    UseForAll,  // every job on `id`: on a service of the presets, their models; else on the model it holds loaded
+    Remove,     // `id`, with its key where no other provider names it; its jobs move to what is left
+    SetKey,     // `id`'s key: `key`; `id` may be a service EldenNet offers, which is added with it
     ClearKey,   // `id`'s key, cleared
     Pause,      // Pause AI for this session (kPauseCommand): `on`
     Prebake,    // "Prepare lines now" (kPrebakeCommand)
   };
   Kind kind = Kind::SelfTest;
   std::string id;
+  std::string name;       // AddOwn: as the player calls it
   std::string base_url;   // AddOwn: as en-proto's check_base_url wrote it
   bool local = false;     // AddOwn: http:// to this PC or to a private address of the home network
   bool on = false;        // Pause: on, or off

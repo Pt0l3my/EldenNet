@@ -629,17 +629,6 @@ void parse_settings(Config& cfg, const std::string& text) {
 
 }  // namespace
 
-bool valid_provider_name(std::string_view name) {
-  if (name.empty() || name.front() == ' ' || name.back() == ' ') return false;
-  std::size_t characters = 0;
-  for (const char c : name) {
-    const auto u = static_cast<unsigned char>(c);
-    if (u < 0x20 || u == 0x7F) return false;
-    if ((u & 0xC0) != 0x80) ++characters;
-  }
-  return characters <= 40 && name.size() <= 160;
-}
-
 const char* to_string(Flavor f) {
   for (const auto& [name, e] : kFlavors) {
     if (e == f) return name.data();

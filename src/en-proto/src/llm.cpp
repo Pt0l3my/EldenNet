@@ -2,6 +2,8 @@
 // pick's probability and row, and each enum's name.
 #include "en/proto/llm.hpp"
 
+#include <algorithm>
+
 #include <utility>
 
 namespace en::proto {
@@ -197,6 +199,35 @@ const char* to_string(EventKind kind) {
     case EventKind::ProbeEnded: return "ProbeEnded";
   }
   return "Unknown";
+}
+
+bool valid_provider_name(std::string_view name) {
+  if (name.empty() || name.front() == ' ' || name.back() == ' ') return false;
+  std::size_t characters = 0;
+  for (const char c : name) {
+    const auto u = static_cast<unsigned char>(c);
+    if (u < 0x20 || u == 0x7F) return false;
+    if ((u & 0xC0) != 0x80) ++characters;
+  }
+  return characters <= 40 && name.size() <= 160;
+}
+
+std::string model_to_start(const std::vector<std::string>& models, const std::vector<std::string>& loaded) {
+  const auto writes = [](const std::string& id) {
+    std::string low = id;
+    std::transform(low.begin(), low.end(), low.begin(),
+                   [](unsigned char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : static_cast<char>(c); });
+    for (const std::string_view word : {std::string_view("embed"), std::string_view("rerank"), std::string_view("whisper"),
+                                        std::string_view("bge-"), std::string_view("tts")}) {
+      if (low.find(word) != std::string::npos) return false;
+    }
+    return true;
+  };
+  for (const std::vector<std::string>* ids : {&loaded, &models}) {
+    const auto at = std::find_if(ids->begin(), ids->end(), writes);
+    if (at != ids->end()) return *at;
+  }
+  return {};
 }
 
 }  // namespace en::proto

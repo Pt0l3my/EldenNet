@@ -36,8 +36,7 @@ enum class ApiStyle { Chat, SystemOne };
 enum class CacheMarks { None, Breakpoints, CachePrompt };
 
 const char* to_string(Flavor f);
-// A provider's `name`: 1 to 40 characters of text, with no control character and no space at either end.
-[[nodiscard]] bool valid_provider_name(std::string_view name);
+using en::proto::valid_provider_name;
 const char* to_string(ProviderKind k);
 const char* to_string(ApiStyle s);  // "chat", "system_one"
 

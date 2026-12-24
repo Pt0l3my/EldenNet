@@ -344,6 +344,14 @@ struct ModelsOutcome {
   bool operator==(const ModelsOutcome&) const = default;
 };
 
+// A provider's `name`: 1 to 40 characters of text, with no control character and no space at either end.
+[[nodiscard]] bool valid_provider_name(std::string_view name);
+
+// The model to start with on a server just listed, for a job that has none yet: the first it holds loaded, else the
+// first listed that writes text (an id that names an embedding, a reranking or a speech model is passed over); empty
+// when there is none.
+[[nodiscard]] std::string model_to_start(const std::vector<std::string>& models, const std::vector<std::string>& loaded);
+
 // A model server that answers on this PC (ARCH §11.4's local probe).
 struct FoundServer {
   int port = 0;
