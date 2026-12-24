@@ -3570,6 +3570,52 @@ TALK_CALLS_REPORTS = "600,900," + TALK_REPORTS
 TALK_PROMPT_BIT = "Patient and dry"  # the test persona's personality: in its prompt, never on a page
 
 
+# The model calls' two files beside the log (O240; en-shell's callfiles.hpp): each entry a header, the PC's date and time,
+# and one JSON object.
+CALL_FILES = ("requests.log", "requests.1.log", "replies.log", "replies.1.log")
+CALLS_LEFT = "An entry the last run left.\n"
+
+
+def call_file(paths, name):
+    return os.path.join(paths["appdata"], "EldenNet", "logs", name)
+
+
+def call_text(paths, name):
+    """One of the files as it stands; empty when it is not there."""
+    try:
+        with open(call_file(paths, name), encoding="utf-8", newline="") as f:
+            return f.read()
+    except FileNotFoundError:
+        return ""
+
+
+def leave_calls(paths, *names):
+    os.makedirs(os.path.dirname(call_file(paths, "")), exist_ok=True)
+    for name in names:
+        with open(call_file(paths, name), "w", encoding="utf-8") as f:
+            f.write(CALLS_LEFT)
+
+
+def call_entries(text):
+    """The entries of one of the files as objects; a text that is not made of entries alone raises."""
+    out, rest = [], text
+    while rest:
+        head = re.match(r"\[[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}\] ", rest)
+        if head is None:
+            raise ValueError("no header at %r" % rest[:80])
+        entry, end = json.JSONDecoder().raw_decode(rest, head.end())
+        if rest[end:end + 1] != "\n":
+            raise ValueError("no line's end after an entry")
+        out.append(entry)
+        rest = rest[end + 1:]
+    return out
+
+
+def install_talk_calls(paths):
+    leave_calls(paths, "requests.log", "replies.log")
+    install_talk(paths)
+
+
 def browse_talk_calls(paths, out):
     port = grace_port(paths, time.monotonic() + 120)
     if port is None:
@@ -3622,6 +3668,26 @@ def check_talk_calls(r):
     tiles = {t.get("label"): t.get("value") for t in (d.get("usage") or {}).get("tiles", [])}
     need(int(tiles.get("Tokens in", "0").replace(",", "")) >= 24 and "Cost reported" not in tiles,
          "the tiles: %s" % tiles, failures)
+    # The two files (O240): what went out and what came back, whole, paired by the request's id; the last run's entries
+    # moved aside, and the server's address in neither.
+    texts = {name: call_text(r.paths, name) for name in CALL_FILES}
+    need(texts["requests.1.log"] == CALLS_LEFT and texts["replies.1.log"] == CALLS_LEFT,
+         "the last run's calls: %r, %r" % (texts["requests.1.log"][:200], texts["replies.1.log"][:200]), failures)
+    try:
+        sent, came = call_entries(texts["requests.log"]), call_entries(texts["replies.log"])
+    except ValueError as e:
+        return failures + ["the calls' files: %s" % e]
+    ask = next((x for x in sent if x.get("purpose") == "reply"), {})
+    answer = next((x for x in came if x.get("request") == ask.get("request")), {})
+    words = json.dumps(ask.get("body", {}).get("messages"), ensure_ascii=False)
+    need(ask.get("speaker") == "Brine Keeper" and ask.get("provider") == "lantern-box" and ask.get("attempt") == 1 and
+         ask["body"].get("model") == "invented-lantern-a" and TALK_TYPED in words and TALK_PROMPT_BIT in words,
+         "the request's entry: %s" % json.dumps(ask)[:2000], failures)
+    need(answer.get("content", "").strip() == shown and answer.get("purpose") == "reply" and "error" not in answer and
+         answer.get("prompt_tokens") == 24, "the reply's entry: %s" % json.dumps(answer)[:2000], failures)
+    for name in ("requests.log", "replies.log"):
+        for bit in ("127.0.0.1", "/own/"):
+            need(bit not in texts[name], "%s holds %r" % (name, bit), failures)
     for text in d.get("received", []):
         frame = json.loads(text)
         opened = str(frame.get("topic")).startswith("payload/")
@@ -3638,12 +3704,13 @@ case("launcher-eldennet-graceui-talk-calls", LGAME + ["--dll", "{eldennetdll}", 
           frames=2700),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
-     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), during=browse_talk_calls,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_calls), during=browse_talk_calls,
      check=check_talk_calls,
      what="AI › Payloads after the first conversation's reply: a browser reads the calls' list, the reply's line in "
           "PAGES' words with the persona as shown, the model, its times and reported tokens, shown; no frame of the "
           "list or the usage holds the line typed, the prompt's words or the server's address; the line opened has "
-          "the call whole, and no address")
+          "the call whole, and no address; and requests.log and replies.log hold it too, the last run's kept beside "
+          "them")
 
 
 # Tools › Workshop after a conversation's reply (PAGES §4.6.8; S11.4.a): the first conversation's run with Developer
@@ -5159,6 +5226,7 @@ FORGET_MEMORY = {"summary": "A traveller asked after the lamp, and stayed to hea
 
 
 def install_forget(paths):
+    leave_calls(paths, "requests.log", "replies.log", "dashboard-requests.log", "dashboard-replies.1.log")
     install_store([TALK_REPLY, FORGET_REPLY])(paths)
     TALK_RUNS[paths["case"]].memories = [json.dumps(FORGET_MEMORY)]
     path = os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml")
@@ -5192,6 +5260,7 @@ def browse_forget(paths, out):
         out["journal"] = view.wait(E, "journal/" + FORGET_KEEPER,
                                    lambda b: b.get("sentence") == FORGET_MEMORY["summary"], timeout=60)
         out["unconfirmed"] = ask("memory.forget_npc", key=FORGET_KEEPER)
+        out["calls"] = {name: call_text(paths, name) for name in CALL_FILES}
         out["npc"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
         out["memories"] = view.wait(E, "memories/1", lambda b: not rows(b), timeout=15)
         out["conversations"] = view.wait(E, "conversations/1", lambda b: not rows(b), timeout=15)
@@ -5222,6 +5291,15 @@ def check_forget(r):
         failures += any_line(r, "ELDENNET", "memory_forget", what=which, end="done")
     need(any(TALK_TYPED in line.get("text", "") for line in d["said"].get("lines", [])),
          "the conversation as read before: %s" % d["said"], failures)
+    # What was asked of a model and what it answered, in the calls' files until the Forget, which deletes every one.
+    held = d.get("calls") or {}
+    need(TALK_TYPED in held.get("requests.log", "") and held.get("requests.1.log") == CALLS_LEFT and
+         FORGET_MEMORY["summary"] in held.get("replies.log", ""), "the calls' files before: %s" %
+         {name: len(text) for name, text in held.items()}, failures)
+    left = [name for name in os.listdir(os.path.dirname(call_file(r.paths, ""))) if "requests" in name or
+            "replies" in name]
+    need(not left, "the calls' files after the Forgets: %s" % left, failures)
+    failures += any_line(r, "ELDENNET", "call_files", op="forget", ok=1)
     need(counts.get("memories") == 1, "the model server answered %s" % counts, failures)
     need([k.get("keepsake") for k in (d["journal"].get("keepsakes") or {}).get("rows", [])] ==
          [FORGET_MEMORY["keepsakes"][0]["text"]], "the memory on its page: %s" % d["journal"], failures)
@@ -5254,7 +5332,7 @@ case("launcher-eldennet-graceui-forget", LGAME + ["--dll", "{eldennetdll}", "--c
      what="A memory written after a conversation, on the character's page; then Forget this character and Forget this "
           "journey from the pages: refused while they talk, asked to be confirmed, answered once the store has done "
           "it, the conversation and the journal gone from the file and from every page open on them, and still in the "
-          "backup taken first")
+          "backup taken first; and requests.log and replies.log deleted, the last run's and the dashboard's too")
 
 
 # No input leaks across the box, GraceUI's menu and F11's view (GraceUI's invariants 7, 8 and 17): the box takes the

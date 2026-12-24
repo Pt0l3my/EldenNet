@@ -2339,7 +2339,7 @@ help.steps = [
   "Under Calls, each call has a line: what it was for, its speed, its tokens and how it ended. Narrow or sort it as you like.",
   "Open a call: Sent holds its settings and each message as the model read it, Received the whole answer as it came.",
   "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
-  "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the game closes.",
+  "The last 20 calls are kept, 200 from the next start with Developer views on. The page is empty again once the game closes; requests.log and replies.log, in EldenNet's logs folder, keep every call of this time and the last.",
 ]
 
 # An opened call is one document (GraceUI D251): Sent, its settings and its messages, and beside it Received, the

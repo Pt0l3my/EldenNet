@@ -1,6 +1,7 @@
 // The scrubbed logger (dll.hpp; ARCH §1.2's T11): any thread pushes a line onto a ring of fixed lines and never waits;
 // T11 writes them to logs\eldennet.log as `ELDENNET <event> key=value ... t=<ms>`, rotating it past 1 MiB (one older
-// file kept). Lines made before the logger starts (T1's Pin and Gate) wait in the ring, so a second copy, which never
+// file kept), and the model calls' entries to requests.log and replies.log beside it (callfiles.hpp, O240). Lines made
+// before the logger starts (T1's Pin and Gate) wait in the ring, so a second copy, which never
 // starts it, never writes to the shared log (ARCH §3.2's Safety). When the ring is full a line is dropped and counted.
 #include <algorithm>
 #include <cinttypes>
@@ -43,6 +44,20 @@ constinit std::atomic<ProfileDoneRing*> g_profile_done{nullptr};
 // The bug report to save (report.cpp), one at a time, and what T11 made of it.
 constinit std::atomic<ReportWrite*> g_report_write{nullptr};
 constinit std::atomic<ReportWritten*> g_report_done{nullptr};
+// The calls' entries for requests.log and replies.log (callfiles.hpp), posted by T6 like the AI pages' changes and
+// written here in the order posted; a node with no text is a forget: both files go. Bytes waiting are counted.
+struct CallEntryNode {
+  CallEntryNode* next = nullptr;
+  en::shell::CallFile file = en::shell::CallFile::Requests;
+  bool forget = false;
+  std::string text;
+};
+constinit std::atomic<CallEntryNode*> g_call_entries{nullptr};
+constinit std::atomic<std::size_t> g_call_waiting{0};
+constinit std::atomic<bool> g_call_left_out{false};  // said once a session
+constinit wchar_t g_call_folder[MAX_PATH] = {};      // the log's own, with its last backslash
+constinit wchar_t g_call_prefix[32] = {};            // nothing in the game, "dashboard-" off game
+constinit bool g_call_begun[en::shell::kCallFileNames.size()] = {};  // T11's: the last run's file is moved aside
 constinit wchar_t g_ai_folder[MAX_PATH] = {};
 constinit bool g_probe_build = false;
 constinit std::atomic<int> g_level{static_cast<int>(en::shell::LogLevel::Info)};
@@ -180,6 +195,48 @@ ProfileWritten write_profile(const ProfileWrite& w) {
   return out;
 }
 
+std::wstring call_file(std::wstring_view prefix, std::size_t file, bool older) {
+  const std::string_view name = en::shell::kCallFileNames[file];
+  std::wstring path = std::wstring(g_call_folder).append(prefix);
+  path.append(name.begin(), name.end());  // ASCII
+  return path + (older ? L".1.log" : L".log");
+}
+
+// One entry put at the end of its file, opened for it alone: a call comes a few times a minute at most.
+bool write_call_entry(std::size_t file, std::string_view text) {
+  if (g_call_folder[0] == L'\0') return false;
+  const std::wstring path = call_file(g_call_prefix, file, false);
+  const std::wstring older = call_file(g_call_prefix, file, true);
+  if (!g_call_begun[file]) {  // the run's first: what the last one left is kept beside it
+    g_call_begun[file] = true;
+    MoveFileExW(path.c_str(), older.c_str(), MOVEFILE_REPLACE_EXISTING);
+  }
+  HANDLE f = CreateFileW(path.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_ALWAYS,
+                         FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (f == INVALID_HANDLE_VALUE) return false;
+  DWORD put = 0;
+  const bool ok = WriteFile(f, text.data(), static_cast<DWORD>(text.size()), &put, nullptr) != 0 && put == text.size();
+  LARGE_INTEGER size{};
+  const bool full = GetFileSizeEx(f, &size) != 0 && static_cast<std::uint64_t>(size.QuadPart) > en::shell::kCallFileBytes;
+  CloseHandle(f);
+  if (full) MoveFileExW(path.c_str(), older.c_str(), MOVEFILE_REPLACE_EXISTING);
+  return ok;
+}
+
+// A forget: what they hold can't be told apart by person, so every one goes, the game's and the dashboard's alike.
+void forget_call_files() {
+  bool ok = g_call_folder[0] != L'\0';
+  for (const std::wstring_view prefix : {std::wstring_view(), std::wstring_view(L"dashboard-")}) {
+    for (std::size_t file = 0; ok && file < en::shell::kCallFileNames.size(); ++file) {
+      for (const bool older : {false, true}) {
+        if (DeleteFileW(call_file(prefix, file, older).c_str()) == 0 && GetLastError() != ERROR_FILE_NOT_FOUND) ok = false;
+      }
+    }
+  }
+  log(en::shell::Line("call_files").word("op", "forget").flag("ok", ok),
+      ok ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
+}
+
 // The report's file, made anew: a name taken already is passed over for the day's next, up to the 99th.
 ReportWritten write_report(const ReportWrite& w) {
   ReportWritten out;
@@ -279,6 +336,30 @@ DWORD WINAPI writer_main(void*) noexcept {
           ordered = next;
         }
       }
+      if (CallEntryNode* list = g_call_entries.exchange(nullptr, std::memory_order_acq_rel)) {
+        CallEntryNode* ordered = nullptr;  // pushed newest first: turned round, oldest first
+        while (list != nullptr) {
+          CallEntryNode* next = list->next;
+          list->next = ordered;
+          ordered = list;
+          list = next;
+        }
+        bool ok = true;
+        while (ordered != nullptr) {
+          CallEntryNode* next = ordered->next;
+          if (ordered->forget) {
+            forget_call_files();
+          } else {
+            ok = write_call_entry(static_cast<std::size_t>(ordered->file), ordered->text) && ok;
+            g_call_waiting.fetch_sub(ordered->text.size(), std::memory_order_relaxed);
+          }
+          delete ordered;
+          ordered = next;
+        }
+        if (!ok && !g_call_left_out.exchange(true)) {
+          log(en::shell::Line("call_files").word("op", "write").flag("ok", false), en::shell::LogLevel::Warn);
+        }
+      }
       if (ProfileRing* q = g_profile_writes.load(std::memory_order_acquire)) {
         ProfileWrite w;
         bool made = false;
@@ -348,6 +429,51 @@ void post_ai_write(AiWrite write) noexcept {
   });
 }
 
+namespace {
+
+void push_call_node(CallEntryNode* node) noexcept {
+  node->next = g_call_entries.load(std::memory_order_relaxed);
+  while (!g_call_entries.compare_exchange_weak(node->next, node, std::memory_order_release, std::memory_order_relaxed)) {
+  }
+}
+
+}  // namespace
+
+void post_call_entry(en::shell::CallFile file, std::string text) noexcept {
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    if (text.empty()) return;
+    if (g_call_waiting.load(std::memory_order_relaxed) + text.size() > en::shell::kCallFileWaiting) {
+      if (!g_call_left_out.exchange(true)) {
+        log(en::shell::Line("call_files").word("op", "wait").flag("ok", false), en::shell::LogLevel::Warn);
+      }
+      return;
+    }
+    auto* node = new CallEntryNode();
+    node->file = file;
+    node->text = std::move(text);
+    g_call_waiting.fetch_add(node->text.size(), std::memory_order_relaxed);
+    push_call_node(node);
+  });
+}
+
+void post_call_files_forget() noexcept {
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    auto* node = new CallEntryNode();
+    node->forget = true;
+    push_call_node(node);
+  });
+}
+
+std::string local_time_text() {
+  SYSTEMTIME t{};
+  GetLocalTime(&t);
+  char out[32];
+  std::snprintf(out, sizeof out, "%04u-%02u-%02u %02u:%02u:%02u.%03u", static_cast<unsigned>(t.wYear),
+                static_cast<unsigned>(t.wMonth), static_cast<unsigned>(t.wDay), static_cast<unsigned>(t.wHour),
+                static_cast<unsigned>(t.wMinute), static_cast<unsigned>(t.wSecond), static_cast<unsigned>(t.wMilliseconds));
+  return out;
+}
+
 bool post_profile_write(ProfileWrite& write) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, false, [&] {
     ProfileRing* q = ring_of(g_profile_writes);
@@ -390,6 +516,7 @@ bool logger_busy() noexcept {
   // The queues first: one T11 has emptied by then was taken after it said it was working.
   if (const en::shell::LogRing* r = g_ring.load(); r != nullptr && r->waiting()) return true;
   if (g_edits.load() != nullptr || g_ai_writes.load() != nullptr || g_report_write.load() != nullptr) return true;
+  if (g_call_entries.load() != nullptr) return true;
   if (const ProfileRing* q = g_profile_writes.load(); q != nullptr && q->size() != 0) return true;
   return g_working.load();
 }
@@ -402,6 +529,12 @@ bool start_logger(const std::wstring& folder, const wchar_t* name) noexcept {
     if (folder.empty() || file.size() >= MAX_PATH || older.size() >= MAX_PATH || !make_dirs(folder)) return false;
     file.copy(g_file, file.size());
     older.copy(g_older, older.size());
+    // The calls' files, beside it (callfiles.hpp): the game's by their plain names, the dashboard's with its own.
+    const std::wstring prefix = std::wstring_view(name) == L"eldennet" ? std::wstring() : std::wstring(name) + L"-";
+    if (folder.size() + prefix.size() + 24 < MAX_PATH && prefix.size() < std::size(g_call_prefix)) {
+      (folder + L"\\").copy(g_call_folder, folder.size() + 1);
+      prefix.copy(g_call_prefix, prefix.size());
+    }
     HANDLE t = CreateThread(nullptr, 0, &writer_main, nullptr, 0, nullptr);
     if (t == nullptr) return false;
     CloseHandle(t);

@@ -448,11 +448,11 @@ to = "What the model calls made from here came to, and what each one sent and go
 
 [[say]]
 from = "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept."
-to = "Read exactly what was sent to a model from here, the self-test's and a profile draft's, and exactly what the model answered. The calls made while you play are not kept once the game closes."
+to = "Read exactly what was sent to a model from here, the self-test's and a profile draft's, and exactly what the model answered. The calls made while you play are in requests.log and replies.log, in EldenNet's logs folder."
 
 [[say]]
-from = "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the game closes."
-to = "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the dashboard closes."
+from = "The last 20 calls are kept, 200 from the next start with Developer views on. The page is empty again once the game closes; requests.log and replies.log, in EldenNet's logs folder, keep every call of this time and the last."
+to = "The last 20 calls are kept, 200 from the next start with Developer views on. The page is empty again once the dashboard closes; dashboard-requests.log and dashboard-replies.log, in EldenNet's logs folder, keep every call of this time and the last."
 
 [[say]]
 from = "Choose a journey at the top: the current one shows first; an earlier one is read only."

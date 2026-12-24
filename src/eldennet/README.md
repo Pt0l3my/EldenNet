@@ -167,6 +167,11 @@ spikes.
   counts); T11 writes `ELDENNET <event> key=value ... t=<ms since T1's start>` to `logs\eldennet.log`, rotated past
   1 MiB with one older file kept. A line holds numbers and words only (`[A-Za-z0-9_.+-]`, at most 48 characters):
   anything else a caller passes is written as `redacted`, so no path, user name or text can reach the log.
+  Beside it T11 writes the model calls' two files (O240; en_shell's `callfiles.hpp`), as SkyrimNet keeps them: every
+  request as it went out in `requests.log` and every answer as it came in `replies.log` (`dashboard-…` off game), whole,
+  masked as AI › Payloads masks (PV5). Each run begins them anew and keeps the last run's as `….1.log`; one past 32 MiB
+  is moved aside likewise; a forget deletes them all; no report, page or stream reads them. T6 posts the entries
+  (`ai_pump`), at most 16 MiB waiting, and a write that fails is logged once (`call_files op=write ok=0`).
 
 ## GraceUI on T6 (part 12; `overlay.cpp`)
 

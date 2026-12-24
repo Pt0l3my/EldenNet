@@ -38,7 +38,7 @@ does, that came from the model, not from the character's profile. Pressing Esc c
 - **AI › Payloads** is the one exception, by design: it shows each call EldenNet keeps whole, exactly as it was sent to
   the model and exactly as the model answered. A request can hold what a character keeps from you and what it knows of
   its own story, so it may tell you more than the game has. It asks nothing before it opens: leave it closed if you
-  would rather not know.
+  would rather not know. The files `requests.log` and `replies.log`, in EldenNet's `logs` folder, hold the same.
 - **Encyclopedia** holds EldenNet's own texts on the land: its places, people, powers and events. What anyone might
   know is open from the start. The rest opens once you have been to the place it tells of, or once the event has come to
   pass, and until then nothing says that it is there: no title, no count, no greyed line. Here a sign counts before it

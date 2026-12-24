@@ -42,6 +42,7 @@
 #include "en/proto/watch.hpp"
 #include "en/proto/workshop.hpp"
 #include "en/shell/c4.hpp"
+#include "en/shell/callfiles.hpp"
 #include "en/shell/logline.hpp"
 #include "en/shell/payloads.hpp"
 #include "en/shell/rings.hpp"
@@ -83,6 +84,13 @@ bool start_logger(const std::wstring& folder, const wchar_t* name) noexcept;
 [[nodiscard]] std::uint64_t log_dropped() noexcept;
 // T6: the next line T11 wrote, for the pages' logs stream (System › Logs); false when none waits.
 bool take_log_tail(en::shell::LogEntry& out) noexcept;
+// T6: one entry for requests.log or replies.log beside the log (en-shell's callfiles.hpp; O240), for T11 to write; the
+// first of a run moves the last run's file aside. Past kCallFileWaiting bytes waiting it is left out, and that is logged.
+void post_call_entry(en::shell::CallFile file, std::string text) noexcept;
+// T6, a forget: T11 deletes both files, the last run's too, in the game's names and the dashboard's.
+void post_call_files_forget() noexcept;
+// The PC's own date and time, as an entry's header gives them: 2026-12-24 21:04:05.123.
+[[nodiscard]] std::string local_time_text();
 // T1, before the core starts: where the pages' settings edits go (settings.toml), and whether `probe` is allowed there.
 void set_settings_file(const std::wstring& path, bool probe_build) noexcept;
 // T6: every edit the pages made this session, for T11 to write to settings.toml (an older batch not yet written goes).

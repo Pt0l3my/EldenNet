@@ -463,6 +463,7 @@ DWORD WINAPI core_main(void* param) noexcept {
       // name speakers as shown, never a persona, so no payload can be told to be another's (AI › Payloads, PV4).
       if (core->forgets() != forgets) {
         s.payloads.clear(s.calls);
+        post_call_files_forget();  // and what the calls' two files hold of it (O240)
         workshop_forget(s);
       }
       // The pages' behaviour changes, each on the behaviour the core holds now, from the next step (ARCH §11.6).

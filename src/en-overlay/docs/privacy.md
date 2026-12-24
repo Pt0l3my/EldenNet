@@ -64,8 +64,9 @@ they stay on this PC unless you choose to share one.
 ## What you type, and what characters say
 
 Lines are shown on screen: in the chat box and as the character speaks, and afterwards on History › Conversations,
-which reads them from your character's file in saves. No log, title, notice history or search holds them. They go to
-your provider as [What a conversation sends](doc:provider#What a conversation sends) says, and nowhere else.
+which reads them from your character's file in saves. No title, notice history or search holds them, and of the logs
+only the two told of below. They go to your provider as
+[What a conversation sends](doc:provider#What a conversation sends) says, and nowhere else.
 
 With Developer views on, Tools › Workshop, in the browser, also shows the newest request as it was sent and its reply
 as the model wrote it, with your keys and your character's name left out. It keeps them in memory alone, until the
@@ -77,9 +78,16 @@ and sent to nobody. It is in this PC's memory while you look at it, and EldenNet
 
 AI › Payloads, in game and in the browser, shows each model call EldenNet keeps: the request exactly as it was sent,
 your own words in it, and the model's whole answer as it came back, its reasoning and what EldenNet removed before a
-line was shown included. It keeps the last 20 calls, or 200 with Developer views on, in memory alone: a forget on
-History › Memories clears them, nothing is written anywhere, and nothing is left once the game closes. A key never
+line was shown included. It keeps the last 20 calls, or 200 with Developer views on, until the game closes. A key never
 shows there: a mark stands in for its value, and for anything shaped like a file path, a local address or a SteamID.
+
+EldenNet also writes every request and every answer to two files on this PC, so that you can look
+up afterwards why a character said what it said: `requests.log` and `replies.log`, in `%APPDATA%\EldenNet\logs`. They
+hold what AI › Payloads shows, whole, with the same marks in place of keys, paths, addresses and SteamIDs. Your own
+words are in them, and what the characters answered. EldenNet sends them to nobody and puts them in no bug report, so
+read one before you give it to anyone. Each time you play they begin anew, and the last time's are kept beside them, as
+`requests.1.log` and `replies.1.log`. What the dashboard asks a model with the game closed goes into files of its own
+there, whose names begin with `dashboard-`. A forget on History › Memories clears the page and deletes these files.
 
 ## Your characters' memories
 

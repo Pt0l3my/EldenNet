@@ -672,8 +672,10 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
     }
     std::vector<llm::LlmEvent> events;
     st->service->drain(events);
+    std::vector<llm::LlmEvent> ends;
     for (llm::LlmEvent& e : events) {
       s.payloads.event(e);  // AI › Payloads: what streams and what came, every call's (O183)
+      if (e.kind == en::proto::EventKind::Ended) ends.push_back(e);  // replies.log's, once its row has taken it
       // Each event into the calls' record first (it keeps no text but the pages shown, PV4): the runs' requests and
       // lists are made rows at their first event, the rest were made when sent.
       if (st->selftest && st->selftest->take(e)) {
@@ -704,7 +706,17 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
     // to the record's rows, which took the same events above.
     std::vector<llm::SentBody> bodies;
     st->service->drain_bodies(bodies);
-    for (const llm::SentBody& b : bodies) s.payloads.body(b.id, b.attempt, b.info, b.body);
+    // The calls' two files (O240; callfiles.hpp), from the same bodies and ends, masked by the same scrub.
+    const std::string when = bodies.empty() && ends.empty() ? std::string() : local_time_text();
+    const auto scrub = [&s](std::string_view text) { return ai_mask_keys(s, text); };
+    for (const llm::SentBody& b : bodies) {
+      s.payloads.body(b.id, b.attempt, b.info, b.body);
+      post_call_entry(en::shell::CallFile::Requests,
+                      en::shell::request_entry(s.calls, scrub, when, at, b.id, b.attempt, b.info, b.body));
+    }
+    for (const llm::LlmEvent& e : ends) {
+      post_call_entry(en::shell::CallFile::Replies, en::shell::reply_entry(s.calls, scrub, when, at, e));
+    }
     s.payloads.sync(s.calls);
     if (st->selftest && !st->selftest->done()) st->selftest->step(*st->service);
     if (st->listing && !st->listing->done()) st->listing->step(*st->service);
