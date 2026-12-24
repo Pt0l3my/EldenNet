@@ -20,5 +20,5 @@ reached = ["limgrave", "stormhill", "stormveil", "liurnia", "caelid", "dragonbar
 "ranni.in_service" = true   # added for its question
 
 [blocks]                          # persona blocks: offsets set (true) and, where named, clear (false)
-blaidd = { set = [9, 10] }
-alexander = { set = [6], clear = [8] }
+blaidd = { set = [11, 13] }
+alexander = { set = [6], clear = [7, 8] }

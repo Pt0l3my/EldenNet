@@ -321,12 +321,23 @@ block = "alexander"
 offset = 6
 kind = "state"
 ng = "unknown"
+proved_by = ["alexander.festival", "alexander.on_field"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
 
 [[flag]]
 alias = "alexander.festival"
+block = "alexander"
+offset = 7
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "alexander.on_field"
 block = "alexander"
 offset = 8
 kind = "state"
@@ -365,7 +376,7 @@ spoiler = 3
 [[flag]]
 alias = "blaidd.darriwil"
 block = "blaidd"
-offset = 6
+offset = 7
 kind = "state"
 ng = "unknown"
 verified = true
@@ -375,7 +386,7 @@ spoiler = 1
 [[flag]]
 alias = "blaidd.sworn"
 block = "blaidd"
-offset = 7
+offset = 9
 kind = "state"
 ng = "unknown"
 verified = true
@@ -386,7 +397,7 @@ proved_by = ["blaidd.searching"]
 [[flag]]
 alias = "blaidd.searching"
 block = "blaidd"
-offset = 8
+offset = 10
 kind = "state"
 ng = "unknown"
 verified = true
@@ -396,7 +407,18 @@ spoiler = 2
 [[flag]]
 alias = "blaidd.festival_wait"
 block = "blaidd"
-offset = 9
+offset = 11
+kind = "state"
+ng = "unknown"
+proved_by = ["blaidd.at_castle"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "blaidd.at_castle"
+block = "blaidd"
+offset = 12
 kind = "state"
 ng = "unknown"
 verified = true
@@ -406,7 +428,7 @@ spoiler = 2
 [[flag]]
 alias = "blaidd.after_star"
 block = "blaidd"
-offset = 10
+offset = 13
 kind = "state"
 ng = "unknown"
 verified = true
@@ -416,7 +438,7 @@ spoiler = 2
 [[flag]]
 alias = "blaidd.imprisoned"
 block = "blaidd"
-offset = 11
+offset = 15
 kind = "state"
 ng = "unknown"
 verified = true
@@ -426,7 +448,7 @@ spoiler = 3
 [[flag]]
 alias = "blaidd.mad"
 block = "blaidd"
-offset = 12
+offset = 17
 kind = "state"
 ng = "unknown"
 verified = true
@@ -831,6 +853,15 @@ spoiler = 2
 proved_by = ["corhyn.in_snow"]
 
 [[flag]]
+alias = "corhyn.not_gone"
+id = 990300
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
 alias = "corhyn.in_snow"
 id = 990070
 kind = "state"
@@ -838,7 +869,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
-proved_by = ["corhyn.draught_offered", "corhyn.lost"]
+proved_by = ["corhyn.draught_offered", "corhyn.lost", "corhyn.in_ash"]
 
 [[flag]]
 alias = "gostoc.key_taken"
@@ -1126,7 +1157,16 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
-proved_by = ["diallos.in_jarburg", "diallos.dying"]
+proved_by = ["diallos.in_jarburg", "diallos.dying", "diallos.in_house"]
+
+[[flag]]
+alias = "diallos.in_house"
+id = 990301
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
 
 [[flag]]
 alias = "diallos.in_jarburg"

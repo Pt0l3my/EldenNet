@@ -13,8 +13,9 @@
 # A flag of the kind state is a step of somebody's road, and the game takes it back at the next: flag() says that it
 # stands now, passed() that it has stood in this journey. EldenNet keeps the steps it sees; `proved_by` names the later
 # steps that can only come after this one, for a journey it did not see from the start. An id whose src names y1.62
-# or y1.64 is that of the item got at the step (B59): the game keeps it for good. LIKELY beside an id says that the
-# match is not certain.
+# or y1.64 is that of the item got at the step (B59): the game keeps it for good. One whose src names en-0076
+# was read in the game's own scripts, by the body that it switches on there. LIKELY beside an id says that the match is
+# not certain. No id is confirmed in play yet.
 schema = 1
 
 [[block]]                              # Kalé's 20-flag block in the merchant states (ER07 §4.2)
@@ -554,6 +555,7 @@ block = "alexander"
 offset = 6
 kind = "state"
 ng = "unknown"
+proved_by = ["alexander.festival", "alexander.on_field"]
 src = ["ER07 §4.7"]
 verified = false
 spoiler = 1
@@ -562,13 +564,24 @@ note = "The jar freed, waiting by a tunnel on the edge of the rotted east."
 [[flag]]
 alias = "alexander.festival"
 block = "alexander"
-offset = 8
+offset = 7
 kind = "state"
 ng = "unknown"
-src = ["ER07 §4.7"]
+src = ["ER07 §4.7", "en-0076"]
 verified = false
 spoiler = 2
 note = "The jar at the red castle for the festival of combat."
+
+[[flag]]
+alias = "alexander.on_field"
+block = "alexander"
+offset = 8
+kind = "state"
+ng = "unknown"
+src = ["en-0076"]
+verified = false
+spoiler = 2
+note = "The jar on the field of the festival's fight."
 
 [[flag]]
 alias = "alexander.stuck_again"
@@ -603,10 +616,10 @@ note = "The jar in the falling city, asking the Tarnished for a last duel. Its n
 [[flag]]
 alias = "blaidd.darriwil"
 block = "blaidd"
-offset = 6
+offset = 7
 kind = "state"
 ng = "unknown"
-src = ["ER04 §4.4", "ER07 §4.5"]
+src = ["ER04 §4.4", "ER07 §4.5", "en-0076"]
 verified = false
 spoiler = 1
 note = "The half-wolf's quarry in the gaol dealt with."
@@ -614,10 +627,10 @@ note = "The half-wolf's quarry in the gaol dealt with."
 [[flag]]
 alias = "blaidd.sworn"
 block = "blaidd"
-offset = 7
+offset = 9
 kind = "state"
 ng = "unknown"
-src = ["ER04 §4.4", "ER07 §4.5"]
+src = ["ER04 §4.4", "ER07 §4.5", "en-0076"]
 proved_by = ["blaidd.searching"]
 verified = false
 spoiler = 2
@@ -626,10 +639,10 @@ note = "The half-wolf in his lady's service, the Tarnished with him."
 [[flag]]
 alias = "blaidd.searching"
 block = "blaidd"
-offset = 8
+offset = 10
 kind = "state"
 ng = "unknown"
-src = ["ER04 §4.4", "ER07 §4.5"]
+src = ["ER04 §4.4", "ER07 §4.5", "en-0076"]
 verified = false
 spoiler = 2
 note = "The half-wolf searching under the earth on his lady's errand."
@@ -637,21 +650,33 @@ note = "The half-wolf searching under the earth on his lady's errand."
 [[flag]]
 alias = "blaidd.festival_wait"
 block = "blaidd"
-offset = 9
+offset = 11
 kind = "state"
 ng = "unknown"
-src = ["ER04 §4.4", "ER07 §4.5"]
+proved_by = ["blaidd.at_castle"]
+src = ["ER04 §4.4", "ER07 §4.5", "en-0076"]
 verified = false
 spoiler = 2
 note = "The half-wolf waiting to join the festival of combat."
 
 [[flag]]
-alias = "blaidd.after_star"
+alias = "blaidd.at_castle"
 block = "blaidd"
-offset = 10
+offset = 12
 kind = "state"
 ng = "unknown"
-src = ["ER04 §4.4", "ER07 §4.5"]
+src = ["en-0076"]
+verified = false
+spoiler = 2
+note = "The half-wolf at the red castle still, one step on."
+
+[[flag]]
+alias = "blaidd.after_star"
+block = "blaidd"
+offset = 13
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5", "en-0076"]
 verified = false
 spoiler = 2
 note = "The half-wolf after the star's fall, his lady's way open."
@@ -659,10 +684,10 @@ note = "The half-wolf after the star's fall, his lady's way open."
 [[flag]]
 alias = "blaidd.imprisoned"
 block = "blaidd"
-offset = 11
+offset = 15
 kind = "state"
 ng = "unknown"
-src = ["ER04 §4.4", "ER07 §4.5"]
+src = ["ER04 §4.4", "ER07 §4.5", "en-0076"]
 verified = false
 spoiler = 3
 note = "The half-wolf shut in a stone gaol by his old comrade."
@@ -670,10 +695,10 @@ note = "The half-wolf shut in a stone gaol by his old comrade."
 [[flag]]
 alias = "blaidd.mad"
 block = "blaidd"
-offset = 12
+offset = 17
 kind = "state"
 ng = "unknown"
-src = ["ER04 §4.4", "ER07 §4.5"]
+src = ["ER04 §4.4", "ER07 §4.5", "en-0076"]
 verified = false
 spoiler = 3
 note = "The half-wolf turned, at his lady's door."
@@ -1120,10 +1145,10 @@ note = "The cleric beside the silent scholar. Its number is LIKELY."
 
 [[flag]]
 alias = "corhyn.in_capital"
-id = 0                                 # no lead (tracks.md §11)
+id = 4208
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §11"]
+src = ["tracks.md §11", "en-0076"]
 proved_by = ["corhyn.riddle_answered"]
 verified = false
 spoiler = 2
@@ -1131,25 +1156,35 @@ note = "The cleric with the scholar in the capital."
 
 [[flag]]
 alias = "corhyn.riddle_answered"
-id = 0                                 # no lead (tracks.md §11)
+id = 4209
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §11"]
+src = ["tracks.md §11", "en-0076"]
 proved_by = ["corhyn.in_snow"]
 verified = false
 spoiler = 2
 note = "The cleric after the scholar's riddle is solved."
 
 [[flag]]
-alias = "corhyn.in_snow"
-id = 4210  # LIKELY
+alias = "corhyn.not_gone"
+id = 11009554
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §11", "B59", "O59"]
-proved_by = ["corhyn.draught_offered", "corhyn.lost"]
+src = ["en-0076"]
+verified = false
+spoiler = 2
+note = "The cleric still in the capital, the riddle's answer known."
+
+[[flag]]
+alias = "corhyn.in_snow"
+id = 4209
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11", "B59", "O59", "en-0076"]
+proved_by = ["corhyn.draught_offered", "corhyn.lost", "corhyn.in_ash"]
 verified = false
 spoiler = 3
-note = "The cleric with the scholar in the snow. Its number is LIKELY."
+note = "The cleric with the scholar in the snow."
 
 [[flag]]
 alias = "corhyn.draught_offered"
@@ -1163,20 +1198,20 @@ note = "The cleric offered a draught to forget, on the bridge in the snow."
 
 [[flag]]
 alias = "corhyn.in_ash"
-id = 4211  # LIKELY
+id = 4210
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §32", "B59", "O59"]
+src = ["tracks.md §32", "B59", "O59", "en-0076"]
 verified = false
 spoiler = 3
-note = "The cleric in the capital's ashes. Its number is LIKELY."
+note = "The cleric in the capital's ashes."
 
 [[flag]]
 alias = "corhyn.lost"
-id = 0                                 # no lead (tracks.md §32)
+id = 4211  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §32"]
+src = ["tracks.md §32", "en-0076"]
 verified = false
 spoiler = 3
 note = "The cleric left on the bridge in the snow, answering no one."
@@ -1491,45 +1526,55 @@ note = "The girl from the lake woken in the emptied house."
 
 [[flag]]
 alias = "diallos.at_body"
-id = 0                                 # no lead (tracks.md §14)
+id = 3446
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §14"]
+src = ["tracks.md §14", "en-0076"]
 verified = false
 spoiler = 1
 note = "The young knight by his servant's body."
 
 [[flag]]
 alias = "diallos.learned"
-id = 0                                 # no lead (tracks.md §14)
+id = 3447
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §14"]
+src = ["tracks.md §14", "en-0076"]
 verified = false
 spoiler = 1
 note = "The young knight told who killed his servant."
 
 [[flag]]
 alias = "diallos.joined"
-id = 3449  # LIKELY
+id = 3448
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §14", "B59", "O59"]
-proved_by = ["diallos.in_jarburg", "diallos.dying"]
+src = ["tracks.md §14", "B59", "O59", "en-0076"]
+proved_by = ["diallos.in_jarburg", "diallos.dying", "diallos.in_house"]
 verified = false
 spoiler = 2
-note = "The young knight sitting in the house he came after. Its number is LIKELY."
+note = "The young knight sitting in the house he came after."
+
+[[flag]]
+alias = "diallos.in_house"
+id = 3449
+kind = "state"
+ng = "unknown"
+src = ["en-0076"]
+verified = false
+spoiler = 2
+note = "The young knight in the house still, one step on."
 
 [[flag]]
 alias = "diallos.in_jarburg"
 id = 3450  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §14", "B59", "O59"]
+src = ["tracks.md §14", "B59", "O59", "en-0076"]
 proved_by = ["diallos.dying"]
 verified = false
 spoiler = 2
-note = "The young knight settled in the jars' village. Its number is LIKELY."
+note = "The young knight settled in the jars' village."
 
 [[flag]]
 alias = "diallos.dying"
