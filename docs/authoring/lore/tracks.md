@@ -2976,6 +2976,10 @@ river gully".
 
 ## 37. Steps told by where they are met (2026-12-23; for the Engine)
 
+**Later (2026-12-24, y1.65).** Most of these steps have a number now, read in the scripts by the very bodies below:
+sheet B59, "Read in the scripts", holds the list. The form `met = [...]` is needed only for a step named here and
+not there.
+
 After sheet B59 and Quarry's y1.64, 105 of the 201 stages after a persona's first can be read, and 96 wait for a
 step that has no number. For 18 of those the game shows the step without any number: the person stands in a region
 where none of their earlier stages stands. The game puts them there only when the step is reached, so to meet them

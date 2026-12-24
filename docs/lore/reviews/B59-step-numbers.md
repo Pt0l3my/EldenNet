@@ -317,12 +317,105 @@ None of them can simply stand beside the line that follows it: together they pas
 (O244). For Ranni that means her second talk below as well as her first: at Nokstella's grace she tells her past,
 and at the basin by the waterfall there is one more.
 
+## Read in the scripts (2026-12-24, y1.65)
+
+Quarry's runs en-0075 (items) and en-0076 (what switches each body on) are back. A character's body at a place asks
+for the stage of their quest, so the place tells which step a stage is. This table replaces the matches above
+wherever the two differ. None of it is seen in play yet.
+
+| Step | Number now | Before | Told by | How sure |
+|---|---|---|---|---|
+| `boc.reborn` | 3949 | none | body | LIKELY |
+| `alexander.festival` | 3667 | 3668 | body | as read |
+| `alexander.on_field` | 3668 | new row | body | as read |
+| `blaidd.darriwil` | 3607 | 3606 | body | LIKELY |
+| `blaidd.sworn` | 3609 | 3607 | body | as read |
+| `blaidd.searching` | 3610 | 3608 | body | as read |
+| `blaidd.festival_wait` | 3611 | 3609 | body | as read |
+| `blaidd.at_castle` | 3612 | new row | body | as read |
+| `blaidd.after_star` | 3613 | 3610 | body | as read |
+| `blaidd.imprisoned` | 3615 | 3611 | body | as read |
+| `blaidd.mad` | 3617 | 3612 | body | as read |
+| `rogier.named` | 400357 | none | item | as read |
+| `devin.avenged` | 4066 | none | body | as read |
+| `devin.gone` | 400348 | none | item | as read |
+| `roderika.in_hold` | 3707 | none | body | as read |
+| `roderika.tuner` | 3708 | none | body | as read |
+| `roderika.settled` | 3709 | new row | body | as read |
+| `nepheli.at_village` | 4227 | none | body | as read |
+| `nepheli.heartsick` | 4228 | none | body | as read |
+| `corhyn.in_capital` | 4208 | none | body | as read |
+| `corhyn.riddle_answered` | 4209 | none | body | as read |
+| `corhyn.not_gone` | 11009554 | new row | body | as read |
+| `corhyn.in_snow` | 4209 | 4210 | body | as read |
+| `corhyn.in_ash` | 4210 | 4211 | body | as read |
+| `corhyn.lost` | 4211 | none | body | LIKELY |
+| `gostoc.in_court` | 3270 | none | body | LIKELY |
+| `edgar.released` | 1043300800 | none | item | as read |
+| `edgar.at_body` | 3408 | none | body | as read |
+| `hyetta.at_bellum` | 3391 | none | body | as read |
+| `hyetta.at_door` | 3392 | none | body | as read |
+| `sellen.took_academy` | 3468 | 400101 | body | as read |
+| `sellen.blade_given` | 400101 | new row | item | as read |
+| `sellen.changed` | 3469 | none | body | as read |
+| `rya.on_plateau` | 3426 | none | body | as read |
+| `rya.at_home` | 3427 | none | body | LIKELY |
+| `rya.asks_death` | 3429 | none | body | as read |
+| `rya.woken` | 3430 | none | body | LIKELY |
+| `diallos.at_body` | 3446 | none | body | as read |
+| `diallos.learned` | 3447 | none | body | as read |
+| `diallos.joined` | 3448 | 3449 | body | as read |
+| `diallos.in_house` | 3449 | new row | body | as read |
+| `bernahl.at_manor` | 3886 | none | body | as read |
+| `boggart.at_moat` | 4146 | none | body | as read |
+| `boggart.dying` | 4147 | none | body | as read |
+| `gowry.bereft` | 4183 | none | body | LIKELY |
+| `millicent.at_shack` | 4187 | none | body | as read |
+| `millicent.on_plateau` | 1050389266 | none | body | as read |
+| `millicent.went_on` | 4197 | new row | body | as read |
+| `millicent.at_windmill` | 4188 | none | body | as read |
+| `millicent.in_snows` | 4189 | none | body | as read |
+| `millicent.at_tree` | 4190 | none | body | as read |
+| `jar_bairn.after_raid` | 3443 | none | body | LIKELY |
+| `yura.dying` | 3630 | none | body | as read |
+| `seluvis.scheme` | 400141 | none | item | as read |
+| `latenna.errand_done` | 4106 | none | body | as read |
+| `jerren.herald` | 3366 | none | body | LIKELY |
+| `jerren.hunt_done` | 3371 | none | body | as read |
+| `gurranq.leaving` | 400230 | none | item | LIKELY |
+| `prisoner.freed` | 35009315 | none | body | LIKELY |
+| `prisoner.asks_curses` | 4248 | none | body | LIKELY |
+
+**Ten of the older numbers were wrong:** seven of Blaidd's, two of Corhyn's and one of Alexander's. They came from
+the older labels of ER07 §4.5, which sit a step or two off for these three. `diallos.joined` and
+`sellen.took_academy` had a number of a later moment, which stays as a helper row.
+
+**The stages ask `passed()` now, for all of these.** Some numbers between two steps switch no body the list knows,
+and with `flag()` a character would fall back to the first stage at each of them. Every number was tried held alone
+against the shipped catalogue, and each gives its own stage, with three exceptions on purpose: 3443 is the young
+knight's death and counts for the jars' child only after the raid, 4210 waits for the burnt tree, and 11009554 says
+nothing without 4209.
+
+**Two numbers for one step** have a helper row that proves the step: Blaidd at the castle, Diallos in the house,
+Roderika at her trade, Alexander on the field, Millicent on the plateau, Sellen's blade. `corhyn.not_gone`
+(11009554) tells the riddle's answer in the capital from the snow, since both are 4209.
+
+**Left out, with why.** Sellen's true body, her stone and the puppet: her bodies ask for 1034509256 and 1041339259
+as well, and if the first were matched wrongly she would be mute until the academy. The stages 3370 and 3372
+(Jerren), 3428 (Rya), 3566 to 3568 (Seluvis), 3765 to 3768 (Iji), 3825 to 3828 (the jars' child), 3907 to 3909
+(Rogier), 4045 to 4047 (D) and 4165 to 4171 (Gowry): one body stands in one place for several of them, so the talk
+scripts must tell. The puppets asked about were not found.
+
+**In all,** 160 of the 201 stages after a character's first can be read, counting the three rows for Melina that the
+Engine adds. It was 112 on 4d5439a9, counted the same way, wrong numbers included. The other 41 wait, most of them
+for a talk.
+
 ## For the talk scripts (2026-12-24)
 
 The owner has allowed a reading of the game's talk scripts, as the Engine reports it (K574): flags by number, no
-text and no number of a line. [B59-talk-steps.json](B59-talk-steps.json) is the list for its first job: 102 steps
-without a number, of 33 characters, and 199 flags to look for. Three more steps need nothing, as the Engine has
-their numbers (Melina's accord, forsaken and burnt), and two are regions.
+text and no number of a line. [B59-talk-steps.json](B59-talk-steps.json) is the list for its first job: 61 steps
+without a number, of 26 characters, and 148 flags to look for (102 steps before y1.65 came in). Three more steps
+need nothing, as the Engine has their numbers (Melina's accord, forsaken and burnt), and two are regions.
 
 **The flags are places to look, not matches.** Most are the open stage numbers of a character's block in the lead
 file. For Ranni, Iji and Latenna, who have more steps than open numbers, a longer part of the block is taken;
