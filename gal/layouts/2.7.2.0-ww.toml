@@ -836,6 +836,8 @@ copy_size = 0x140
 status = "lead"
 [class.save_data.fields]
 player_data = { off = 0x8, ty = "ptr", group = "player", status = "confirmed" }
+# A rise by one is a death; no rise says NOTHING. Of eight deaths on the tapes of rounds 39, 46 and 48 it rose at four,
+# 0.66 to 6.0 s after the health read nothing, never at the fall itself. Why it misses some is not known.
 death_count = { off = 0x94, ty = "u32", group = "player", status = "confirmed" }
 play_time = { off = 0xA0, ty = "u32", group = "player", status = "confirmed" }
 # One from the coming of a great foe's bar to the end of the banner of its defeat (package 50). CONFIRMED by round 39,
