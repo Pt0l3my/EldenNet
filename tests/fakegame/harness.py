@@ -3977,7 +3977,7 @@ case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", 
 # player yet, comes of its own accord when a stage of the world is reached: the general's fall, whose flag (the shipped
 # catalogue's own number) the game sets 15 s on. Its line stands in the strip of the history, which holds no input; the
 # talk key, 14 s after it, well past the ten seconds any other line may be answered in, opens the box on it, and the
-# talk of the first case goes on from there, 300 frames later. The observer's check is a `ci:` record, in the tests' realm.
+# talk of the first case goes on from there, 300 frames later. The observer's check is the shipped record's.
 VISIT_FLAG = 9130  # boss.radahn
 VISIT_LATER = 300
 VISIT_LINE = ["Fallen, that great one. ", "And here thou standest."]
@@ -4027,11 +4027,9 @@ def install_talk_visit(paths):
     # A record of the fake game's own build: the shipped one is of the real game's, which this process is not.
     with open(source_path("content", "eldenring", "checks", "2.7.2.0-ww.toml"), encoding="utf-8") as f:
         text = f.read()
-    for was, now in (('build = "2.7.2.0-ww"', 'build = "3.14.15.0-ww"'),
-                     ("observer = { verified = false, evidence = [] }",
-                      'observer = { verified = true, evidence = ["ci:talk_visit"] }')):
-        assert text.count(was) == 1
-        text = text.replace(was, now)
+    was, now = 'build = "2.7.2.0-ww"', 'build = "3.14.15.0-ww"'
+    assert text.count(was) == 1 and "observer = { verified = true" in text  # no line unasked without it
+    text = text.replace(was, now)
     with open(os.path.join(over, "checks", "3.14.15.0-ww.toml"), "w", encoding="utf-8") as f:
         f.write(text)
 

@@ -600,10 +600,6 @@ TEST_CASE("core barks: without the shell's word, or with the pools file missing,
 TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at CameNear, a P NpcSaid, no conversation") {
   Field f;
   std::vector<ContentFile> files = content_with_overrides();
-  files.push_back(over("checks/2.7.2.0-ww.toml",
-                       with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
-                                     "observer = { verified = false, evidence = [] }",
-                                     "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
   f.start(files);
   REQUIRE(f.core.state().level >= Level::L3);
   f.keeper = true;  // at 2 m: inside the prepare ring at once
@@ -659,10 +655,6 @@ TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at Cam
 TEST_CASE("core own lines: with no word on a line of the game's own there, a greeting lets the game speak first") {
   // The Lantern-Keeper as the shipped characters are: no record of whether the game speaks when the Tarnished comes.
   std::vector<ContentFile> files = content_with_overrides();
-  files.push_back(over("checks/2.7.2.0-ww.toml",
-                       with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
-                                     "observer = { verified = false, evidence = [] }",
-                                     "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
   files.push_back(over("personas/lantern_keeper.toml", with_replaced(shipped_text("personas/lantern_keeper.toml"),
                                                                      "approach = \"none\"", "approach = \"unknown\"")));
   Field f;
@@ -699,10 +691,6 @@ TEST_CASE("core own lines: with no word on a line of the game's own there, a gre
 TEST_CASE("core own lines: the Tarnished answers the Lantern-Keeper's greeting within 10 s: opened_by = Npc(line)") {
   Field f;
   std::vector<ContentFile> files = content_with_overrides();
-  files.push_back(over("checks/2.7.2.0-ww.toml",
-                       with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
-                                     "observer = { verified = false, evidence = [] }",
-                                     "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
   f.start(files);
   f.keeper = true;
   f.snaps(1);
@@ -751,10 +739,6 @@ TEST_CASE("core own lines on the core's own speech: a Recall line is dropped; in
     CAPTURE(c.answer);
     Field f(true);
     std::vector<ContentFile> files = content_with_overrides();
-    files.push_back(over("checks/2.7.2.0-ww.toml",
-                         with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
-                                       "observer = { verified = false, evidence = [] }",
-                                       "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
     f.start(files);
     f.keeper = true;
     f.snaps(1);
