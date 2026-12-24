@@ -132,68 +132,6 @@
   "ai.status": {
     "sentence": "No provider yet: on Providers, add the preset's provider or one of your own."
   },
-  "calls": {
-    "requests": {
-      "columns": [
-        {
-          "id": "time",
-          "label": "Time"
-        },
-        {
-          "id": "slot",
-          "label": "Job"
-        },
-        {
-          "id": "purpose",
-          "label": "Purpose"
-        },
-        {
-          "id": "speaker",
-          "label": "Speaker"
-        },
-        {
-          "id": "provider_model",
-          "label": "Provider and model"
-        },
-        {
-          "id": "first_token",
-          "label": "First token",
-          "numeric": true
-        },
-        {
-          "id": "total",
-          "label": "Total",
-          "numeric": true
-        },
-        {
-          "id": "tokens",
-          "label": "Tokens",
-          "numeric": true
-        },
-        {
-          "id": "outcome",
-          "label": "Outcome",
-          "tone": "outcome_tone"
-        },
-        {
-          "drawer": true,
-          "id": "why",
-          "label": "Why"
-        },
-        {
-          "drawer": true,
-          "id": "light",
-          "label": "Light check"
-        },
-        {
-          "drawer": true,
-          "id": "text",
-          "label": "Text shown"
-        }
-      ],
-      "rows": []
-    }
-  },
   "content": {},
   "docs.list": {
     "columns": [
@@ -1127,7 +1065,6 @@
   },
   "space.state": {
     "greyed": {
-      "characters.playthrough": "Load a character to see this.",
       "encyclopedia": "Load a character to see this.",
       "history.conversations": "Load a character to see this.",
       "history.events": "Load a character to see this.",
@@ -1369,10 +1306,6 @@
       },
       {
         "label": "Failures",
-        "value": "0"
-      },
-      {
-        "label": "Unasked lines, this hour",
         "value": "0"
       }
     ]

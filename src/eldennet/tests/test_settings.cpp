@@ -250,13 +250,16 @@ TEST_CASE("settings: Behaviour > Pacing's keys from a page: gaps, whole counts, 
   for (const char* k : {"pacing", "pacing.", "pacing.gap", "pacing.preset", "pacing.window_s"}) {
     CHECK_FALSE(is_behaviour_key(k));
   }
-  // The window, a setting until 2026-12-23, is let be in a file that still has it; a wait above 1,800 s is that.
+  // The window, a setting until 2026-12-23, is let be in a file that still has it; a wait above its most is that.
   const auto once = parse_settings("schema = 2\npacing = { window_s = 90 }\n"
-                                   "reactions = { idle = { cooldown_s = 21600 }, news = { cooldown_s = 1801 } }\n", false);
+                                   "reactions = { idle = { cooldown_s = 21600 }, news = { cooldown_s = 1801 }, "
+                                   "status_foe = { cooldown_s = 301 }, low_hp = { cooldown_s = 300 } }\n", false);
   CHECK(once.problems.empty());
   CHECK(once.settings.behaviour.pacing == en::core::Pacing{});
   CHECK(once.settings.behaviour.reactions.at(en::core::Reaction::Idle).cooldown_s == 1800);
   CHECK(once.settings.behaviour.reactions.at(en::core::Reaction::News).cooldown_s == 1800);
+  CHECK(once.settings.behaviour.reactions.at(en::core::Reaction::StatusFoe).cooldown_s == 300);  // a fight's, a status's
+  CHECK(once.settings.behaviour.reactions.at(en::core::Reaction::LowHp).cooldown_s == 300);
   CHECK_FALSE(parse_settings("schema = 2\nreactions = { idle = { cooldown_s = 21601 } }\n", false).problems.empty());
   Behaviour b;
   // A change, on the behaviour held.

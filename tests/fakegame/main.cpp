@@ -172,6 +172,7 @@ bool parse_keys(const std::wstring& list, std::vector<Options::KeyPress>& out) {
                                     {L"right", VK_RIGHT, 0x4D}, {L"return", VK_RETURN, 0x1C},
                                     {L"escape", VK_ESCAPE, 0x01}, {L"t", 0x54, 0x14}, {L"v", 0x56, 0x2F},
                                     {L"b", 0x42, 0x30},           {L"tab", VK_TAB, 0x0F},   {L"f11", VK_F11, 0x57},
+                                    {L"e", 0x45, 0x12},
                                     {L"end", VK_END, 0x4F},       {L"back", VK_BACK, 0x0E}, {L"space", VK_SPACE, 0x39},
                                     {L"ctrl_down", VK_CONTROL, 0x1D}, {L"ctrl_up", VK_CONTROL, 0x1D}};
   std::size_t at = 0;

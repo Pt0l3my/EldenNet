@@ -53,7 +53,7 @@ TEST_CASE("overlay: connect as eldennet, with EldenNet's floor and the caps it u
   CHECK(r.outcome == Outcome::Connected);
   CHECK(g.id == "eldennet");
   CHECK(g.name == "EldenNet");
-  CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 154));  // GraceUI 0.2.154: one settings file, two programs (D413)
+  CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 159));  // GraceUI 0.2.159: protocol 1.36's pages (D429 to D432)
   CHECK(g.mod_version == GRACEUI_VERSION_PACK(0, 1, 0));
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log");
   CHECK(std::string(r.view) == "off");
@@ -559,11 +559,11 @@ TEST_CASE("overlay: the space registered once at connect, for both views, at its
   CHECK(n->notices_only());
   CHECK(ac.register_calls == 0);
 
-  // The floor's version, GraceUI 0.2.154, with the table of the floor before it, 0.2.70's (ABI 1.10, before 1.11's
+  // The floor's version, GraceUI 0.2.159, with the table of the floor before it, 0.2.70's (ABI 1.10, before 1.11's
   // set_hotkey_enabled, D280): the space and the view as with the vendored header's, since EldenNet calls no slot
   // after 1.9's but behind its has_cap.
   fake::Grace floor;
-  floor.version = GRACEUI_VERSION_PACK(0, 2, 154);
+  floor.version = GRACEUI_VERSION_PACK(0, 2, 159);
   floor.table_size = static_cast<std::uint32_t>(offsetof(GraceUiApi1, set_hotkey_enabled));
   auto f = connect(floor, with_space(), r);
   REQUIRE(f != nullptr);

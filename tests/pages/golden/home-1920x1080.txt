@@ -186,72 +186,72 @@ circle  ink.mute     1814,  99   20x20   clip1
 text    ink.mute      340, 136  852x25   clip1 glyphs 83 "Whether characters can talk with you now, what to do if they can't, and what is happening around you."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201 1540x130  r5 clip1
-stroke  rule          340, 201 1540x130  r5 w1 clip1
+fill    ground.2      340, 201 1540x110  r5 clip1
+stroke  rule          340, 201 1540x110  r5 w1 clip1
 text    gold          365, 221  125x20   clip1 glyphs 11 "How it stands"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.body      365, 271  540x25   clip1 glyphs 54 "At the title screen: EldenNet waits until a character is loaded."
-fill    ground.2      340, 351 1540x130  r5 clip1
-stroke  rule          340, 351 1540x130  r5 w1 clip1
-text    gold          365, 371   77x20   clip1 glyphs 8 "Problems"
-segment ink.mute     1843, 379    4x4    w2 clip1 ^
-segment ink.mute     1847, 379    4x4    r1 w2 clip1 v
-text    ink.mute      365, 421  101x25   clip1 glyphs 11 "No problems."
-fill    ground.2      340, 501 1540x155  r5 clip1
-stroke  rule          340, 501 1540x155  r5 w1 clip1
-text    gold          365, 521   58x20   clip1 glyphs 6 "Nearby"
-segment ink.mute     1843, 529    4x4    w2 clip1 ^
-segment ink.mute     1847, 529    4x4    r1 w2 clip1 v
-text    ink.mute      365, 546  380x25   clip1 glyphs 36 "The people you have met who are near you now."
-line    rule          365, 581 1490x1    clip1
-text    ink.mute      365, 596  304x25   clip1 glyphs 29 "Nobody you have met is near you now."
-fill    ground.2      340, 676 1540x155  r5 clip1
-stroke  rule          340, 676 1540x155  r5 w1 clip1
-text    gold          365, 696  125x20   clip1 glyphs 12 "Happening now"
-segment ink.mute     1843, 704    4x4    w2 clip1 ^
-segment ink.mute     1847, 704    4x4    r1 w2 clip1 v
-text    ink.mute      365, 721  591x25   clip1 glyphs 57 "What you have just seen or felt. Each goes once its moment has passed."
-line    rule          365, 756 1490x1    clip1
-text    ink.mute      365, 771  152x25   clip1 glyphs 16 "Nothing right now."
-fill    ground.2      340, 851 1540x155  r5 clip1
-stroke  rule          340, 851 1540x155  r5 w1 clip1
-text    gold          365, 871  125x20   clip1 glyphs 12 "Recent events"
-segment ink.mute     1843, 879    4x4    w2 clip1 ^
-segment ink.mute     1847, 879    4x4    r1 w2 clip1 v
-text    ink.mute      365, 896  515x25   clip1 glyphs 50 "The last ten events you saw for yourself since you loaded in."
-line    rule          365, 931 1490x1    clip1
-text    ink.mute      365, 946  270x25   clip1 glyphs 27 "Nothing yet since you loaded in."
-fill    ground.2      340,1026 1540x130  r5 clip1
-stroke  rule          340,1026 1540x130  r5 w1 clip1
-text    gold          365,1046  106x20   clip1 glyphs 10 "Model calls"
-segment ink.mute     1843,1054    4x4    w2 clip1 ^
-segment ink.mute     1847,1054    4x4    r1 w2 clip1 v
-text    ink.body      365,1096  380x25   clip1 glyphs 37 "5 calls to a model this session, none failed."
-fill    ground.2      340,1176 1540x163  r5 clip1
-stroke  rule          340,1176 1540x163  r5 w1 clip1
-text    gold          365,1196   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1226  476x1    clip1
-text    ink.hi        380,1236   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      380,1264  405x25   clip1 glyphs 39 "Whether EldenNet is healthy on this PC and game "
-text    ink.mute      380,1289  194x25   clip1 glyphs 19 "build, and if not, why."
-segment gold          809,1250   14x0    w2 clip1 v
-segment gold          818,1245    5x5    w2 clip1 v
-segment gold          818,1250    5x5    r1 w2 clip1 ^
-line    rule          871,1226  476x1    clip1
-text    ink.hi        886,1236   75x28   clip1 glyphs 8 "Payloads"
-text    ink.mute      886,1264  430x25   clip1 glyphs 41 "What each model call sent and what came back, word "
-text    ink.mute      886,1289   76x25   clip1 glyphs 8 "for word."
-segment gold         1315,1250   14x0    w2 clip1 v
-segment gold         1324,1245    5x5    w2 clip1 v
-segment gold         1324,1250    5x5    r1 w2 clip1 ^
-line    rule         1377,1226  476x1    clip1
-text    ink.hi       1392,1236   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute     1392,1264  413x25   clip1 glyphs 41 "EldenNet's own log of this session, with nothing "
-text    ink.mute     1392,1289  127x25   clip1 glyphs 13 "personal in it."
-segment gold         1821,1250   14x0    w2 clip1 v
-segment gold         1830,1245    5x5    w2 clip1 v
-segment gold         1830,1250    5x5    r1 w2 clip1 ^
+text    ink.body      365, 261  540x25   clip1 glyphs 54 "At the title screen: EldenNet waits until a character is loaded."
+fill    ground.2      340, 331 1540x110  r5 clip1
+stroke  rule          340, 331 1540x110  r5 w1 clip1
+text    gold          365, 351   77x20   clip1 glyphs 8 "Problems"
+segment ink.mute     1843, 359    4x4    w2 clip1 ^
+segment ink.mute     1847, 359    4x4    r1 w2 clip1 v
+text    ink.mute      365, 391  101x25   clip1 glyphs 11 "No problems."
+fill    ground.2      340, 461  760x155  r5 clip1
+stroke  rule          340, 461  760x155  r5 w1 clip1
+text    gold          365, 481   58x20   clip1 glyphs 6 "Nearby"
+segment ink.mute     1063, 489    4x4    w2 clip1 ^
+segment ink.mute     1067, 489    4x4    r1 w2 clip1 v
+text    ink.mute      365, 506  380x25   clip1 glyphs 36 "The people you have met who are near you now."
+line    rule          365, 541  710x1    clip1
+text    ink.mute      365, 556  304x25   clip1 glyphs 29 "Nobody you have met is near you now."
+fill    ground.2      340, 636  760x155  r5 clip1
+stroke  rule          340, 636  760x155  r5 w1 clip1
+text    gold          365, 656  125x20   clip1 glyphs 12 "Happening now"
+segment ink.mute     1063, 664    4x4    w2 clip1 ^
+segment ink.mute     1067, 664    4x4    r1 w2 clip1 v
+text    ink.mute      365, 681  591x25   clip1 glyphs 57 "What you have just seen or felt. Each goes once its moment has passed."
+line    rule          365, 716  710x1    clip1
+text    ink.mute      365, 731  152x25   clip1 glyphs 16 "Nothing right now."
+fill    ground.2     1120, 461  760x155  r5 clip1
+stroke  rule         1120, 461  760x155  r5 w1 clip1
+text    gold         1145, 481  125x20   clip1 glyphs 12 "Recent events"
+segment ink.mute     1843, 489    4x4    w2 clip1 ^
+segment ink.mute     1847, 489    4x4    r1 w2 clip1 v
+text    ink.mute     1145, 506  515x25   clip1 glyphs 50 "The last ten events you saw for yourself since you loaded in."
+line    rule         1145, 541  710x1    clip1
+text    ink.mute     1145, 556  270x25   clip1 glyphs 27 "Nothing yet since you loaded in."
+fill    ground.2      340, 811 1540x110  r5 clip1
+stroke  rule          340, 811 1540x110  r5 w1 clip1
+text    gold          365, 831  106x20   clip1 glyphs 10 "Model calls"
+segment ink.mute     1843, 839    4x4    w2 clip1 ^
+segment ink.mute     1847, 839    4x4    r1 w2 clip1 v
+text    ink.body      365, 871  380x25   clip1 glyphs 37 "5 calls to a model this session, none failed."
+fill    ground.2      340, 941 1540x163  r5 clip1
+stroke  rule          340, 941 1540x163  r5 w1 clip1
+text    gold          365, 961   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 991  476x1    clip1
+text    ink.hi        380,1001   56x28   clip1 glyphs 6 "Status"
+text    ink.mute      380,1029  405x25   clip1 glyphs 39 "Whether EldenNet is healthy on this PC and game "
+text    ink.mute      380,1054  194x25   clip1 glyphs 19 "build, and if not, why."
+segment gold          809,1015   14x0    w2 clip1 v
+segment gold          818,1010    5x5    w2 clip1 v
+segment gold          818,1015    5x5    r1 w2 clip1 ^
+line    rule          871, 991  476x1    clip1
+text    ink.hi        886,1001   75x28   clip1 glyphs 8 "Payloads"
+text    ink.mute      886,1029  422x25   clip1 glyphs 41 "What this session's model calls came to, and what "
+text    ink.mute      886,1054  354x25   clip1 glyphs 34 "each one sent and got back, word for word."
+segment gold         1315,1015   14x0    w2 clip1 v
+segment gold         1324,1010    5x5    w2 clip1 v
+segment gold         1324,1015    5x5    r1 w2 clip1 ^
+line    rule         1377, 991  476x1    clip1
+text    ink.hi       1392,1001   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute     1392,1029  413x25   clip1 glyphs 41 "EldenNet's own log of this session, with nothing "
+text    ink.mute     1392,1054  127x25   clip1 glyphs 13 "personal in it."
+segment gold         1821,1015   14x0    w2 clip1 v
+segment gold         1830,1010    5x5    w2 clip1 v
+segment gold         1830,1015    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -261,5 +261,5 @@ fill    ground.well   466,1044   42x28   r3
 stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       352, 368 1516x26   r5 w3 clip1
-# 235 items, 8120 vertices, 27204 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi       352, 348 1516x26   r5 w3 clip1
+# 260 items, 9376 vertices, 30324 indices, 4 commands; check_draw_list: passes

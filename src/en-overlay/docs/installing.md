@@ -49,7 +49,7 @@ Each problem the launcher reports has its own code, E01 to E12:
 
 Run `eldennet-dashboard.exe` while the game is closed. It opens the menu in your browser, at the address it has while
 you play, and shows what EldenNet saved: your characters' memories, conversations and journeys, your notes, your
-settings and these guides. On Journey, Playthrough and the pages of History, choose in the header whose you look at.
+settings and these guides. On Journey, Named NPCs and the pages of History, choose in the header whose you look at.
 
 - What you change there applies the next time you play. What needs the running game is left out.
 - It has no window of its own. It ends ten minutes after you close its last tab, or at once when you start the game.

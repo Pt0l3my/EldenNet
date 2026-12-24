@@ -4,7 +4,8 @@ Once you have met somebody whom EldenNet has no profile for, you can write one, 
 through the profile field by field. One invented character, a charcoal burner, is written from the first field to the
 last.
 
-You will find the fields on **Characters › Named NPCs**: choose somebody tagged **Met**, then fill in **Your notes**.
+You will find the fields on **Characters › Named NPCs**: choose somebody with "Not written yet" beside their name, then
+fill in **Your notes**.
 Only the first field must be there. A character with three good fields is better than one with ten hasty ones, so start
 small, talk with them, and add what you miss.
 

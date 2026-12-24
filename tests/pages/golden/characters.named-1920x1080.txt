@@ -45,102 +45,101 @@ stroke  gold.hi        34, 203    8x8    r4 w2
 stroke  gold.hi        43, 204    7x7    r4 w2
 text    ink.hi         68, 195  106x30   glyphs 10 "Characters"
 text    ink.mute       68, 243   59x25   glyphs 7 "Journey"
-text    ink.mute       68, 283   93x25   glyphs 11 "Playthrough"
-fill    tint.select     0, 315  300x40  
-fill    gold            0, 315    3x40  
-text    gold.hi        68, 323   84x25   glyphs 9 "Named NPCs"
-text    ink.mute       68, 363   76x25   glyphs 8 "NPC types"
-line    rule           30, 395  240x1   
-segment ink.faint      42, 416    0x4    w2 v
-segment ink.faint      42, 420    3x2    r1 w2 v
-segment ink.faint      33, 413    1x4    w2 v
-segment ink.faint      34, 416    4x1    r1 w2 ^
-segment ink.faint      34, 415    1x2    w2 ^
-segment ink.faint      36, 413    2x1    r1 w2 ^
-segment ink.faint      37, 412    2x1    r1 w2 ^
-segment ink.faint      39, 412    2x0    r1 w2 ^
-segment ink.faint      42, 412    2x0    r1 w2 v
-segment ink.faint      44, 412    2x1    r1 w2 v
-segment ink.faint      46, 413    2x1    r1 w2 v
-segment ink.faint      47, 415    1x2    r1 w2 v
-segment ink.faint      49, 416    1x2    r1 w2 v
-segment ink.faint      50, 418    0x2    r1 w2 v
-segment ink.faint      50, 420    0x2    r1 w2 ^
-segment ink.faint      49, 423    1x2    r1 w2 ^
-segment ink.faint      47, 425    1x2    r1 w2 ^
-segment ink.faint      46, 426    2x1    r1 w2 ^
-segment ink.faint      44, 428    2x1    r1 w2 ^
-segment ink.faint      42, 429    2x0    r1 w2 ^
-segment ink.faint      39, 429    2x0    r1 w2 v
-segment ink.faint      37, 428    2x1    r1 w2 v
-segment ink.faint      36, 426    2x1    r1 w2 v
-segment ink.faint      34, 425    1x2    r1 w2 v
-text    ink.mute       68, 405   74x30   glyphs 7 "History"
-line    rule           30, 445  240x1   
-segment ink.faint      38, 465    8x0    w2 v
-segment ink.faint      37, 465    1x12   w2 ^
-segment ink.faint      45, 465    1x12   w2 v
-segment ink.faint      36, 477   10x0    w2 v
-segment ink.faint      38, 479    6x0    w2 v
-segment ink.faint      42, 469    1x3    w2 v
-segment ink.faint      42, 472    1x3    r1 w2 ^
-segment ink.faint      40, 472    1x3    r1 w2 v
-segment ink.faint      40, 469    1x3    r1 w2 ^
-segment ink.faint      39, 463    0x1    w2 ^
-segment ink.faint      39, 463    0x1    r1 w2 ^
-segment ink.faint      39, 462    0x1    r1 w2 ^
-segment ink.faint      40, 462    1x0    r1 w2 ^
-segment ink.faint      40, 462    1x0    r1 w2 ^
-segment ink.faint      41, 462    1x0    r1 w2 ^
-segment ink.faint      42, 462    1x0    r1 w2 v
-segment ink.faint      42, 462    1x0    r1 w2 v
-segment ink.faint      43, 462    1x0    r1 w2 v
-segment ink.faint      43, 462    0x1    r1 w2 v
-segment ink.faint      44, 463    0x1    r1 w2 v
-segment ink.faint      44, 463    0x1    r1 w2 v
-text    ink.mute       68, 455  128x30   glyphs 12 "Encyclopedia"
-line    rule           30, 495  240x1   
-segment ink.faint      33, 515    3x0    w2 v
-segment ink.faint      40, 515   10x0    w2 v
-segment ink.faint      33, 520   10x0    w2 v
-segment ink.faint      48, 520    3x0    w2 v
-segment ink.faint      33, 526    5x0    w2 v
-segment ink.faint      43, 526    8x0    w2 v
-stroke  ink.faint      34, 512    7x7    r3 w2
-stroke  ink.faint      42, 517    7x7    r3 w2
-stroke  ink.faint      37, 522    7x7    r3 w2
-text    ink.mute       68, 505   96x30   glyphs 9 "Behaviour"
-line    rule           30, 545  240x1   
-segment ink.faint      33, 570    4x0    w2 v
-segment ink.faint      37, 564    3x6    r1 w2 ^
-segment ink.faint      40, 564    4x13   r1 w2 v
-segment ink.faint      43, 570    3x6    r1 w2 ^
-segment ink.faint      46, 570    4x0    r1 w2 v
-text    ink.mute       68, 555   64x30   glyphs 6 "System"
-line    rule           30, 595  240x1   
-segment ink.faint      34, 620    8x8    w2 ^
-segment ink.faint      47, 617    3x0    w2 v
-segment ink.faint      45, 615    1x1    r1 w2 v
-segment ink.faint      45, 612    0x3    r1 w2 ^
-segment ink.faint      50, 617    0x1    w2 ^
-segment ink.faint      49, 618    0x1    r1 w2 ^
-segment ink.faint      48, 619    1x1    r1 w2 ^
-segment ink.faint      48, 620    1x1    r1 w2 ^
-segment ink.faint      46, 621    1x0    r1 w2 ^
-segment ink.faint      45, 621    1x0    r1 w2 ^
-segment ink.faint      44, 621    1x0    r1 w2 v
-segment ink.faint      43, 621    1x0    r1 w2 v
-segment ink.faint      42, 620    1x1    r1 w2 v
-segment ink.faint      41, 619    1x1    r1 w2 v
-segment ink.faint      41, 618    0x1    r1 w2 v
-segment ink.faint      41, 617    0x1    r1 w2 v
-segment ink.faint      41, 616    0x1    r1 w2 ^
-segment ink.faint      41, 614    0x1    r1 w2 ^
-segment ink.faint      41, 614    1x1    r1 w2 ^
-segment ink.faint      42, 613    1x1    r1 w2 ^
-segment ink.faint      43, 612    1x0    r1 w2 ^
-segment ink.faint      44, 612    1x0    r1 w2 ^
-text    ink.mute       68, 605   53x30   glyphs 5 "Tools"
+fill    tint.select     0, 275  300x40  
+fill    gold            0, 275    3x40  
+text    gold.hi        68, 283   84x25   glyphs 9 "Named NPCs"
+text    ink.mute       68, 323   76x25   glyphs 8 "NPC types"
+line    rule           30, 355  240x1   
+segment ink.faint      42, 376    0x4    w2 v
+segment ink.faint      42, 380    3x2    r1 w2 v
+segment ink.faint      33, 373    1x4    w2 v
+segment ink.faint      34, 376    4x1    r1 w2 ^
+segment ink.faint      34, 375    1x2    w2 ^
+segment ink.faint      36, 373    2x1    r1 w2 ^
+segment ink.faint      37, 372    2x1    r1 w2 ^
+segment ink.faint      39, 372    2x0    r1 w2 ^
+segment ink.faint      42, 372    2x0    r1 w2 v
+segment ink.faint      44, 372    2x1    r1 w2 v
+segment ink.faint      46, 373    2x1    r1 w2 v
+segment ink.faint      47, 375    1x2    r1 w2 v
+segment ink.faint      49, 376    1x2    r1 w2 v
+segment ink.faint      50, 378    0x2    r1 w2 v
+segment ink.faint      50, 380    0x2    r1 w2 ^
+segment ink.faint      49, 383    1x2    r1 w2 ^
+segment ink.faint      47, 385    1x2    r1 w2 ^
+segment ink.faint      46, 386    2x1    r1 w2 ^
+segment ink.faint      44, 388    2x1    r1 w2 ^
+segment ink.faint      42, 389    2x0    r1 w2 ^
+segment ink.faint      39, 389    2x0    r1 w2 v
+segment ink.faint      37, 388    2x1    r1 w2 v
+segment ink.faint      36, 386    2x1    r1 w2 v
+segment ink.faint      34, 385    1x2    r1 w2 v
+text    ink.mute       68, 365   74x30   glyphs 7 "History"
+line    rule           30, 405  240x1   
+segment ink.faint      38, 425    8x0    w2 v
+segment ink.faint      37, 425    1x12   w2 ^
+segment ink.faint      45, 425    1x12   w2 v
+segment ink.faint      36, 437   10x0    w2 v
+segment ink.faint      38, 439    6x0    w2 v
+segment ink.faint      42, 429    1x3    w2 v
+segment ink.faint      42, 432    1x3    r1 w2 ^
+segment ink.faint      40, 432    1x3    r1 w2 v
+segment ink.faint      40, 429    1x3    r1 w2 ^
+segment ink.faint      39, 423    0x1    w2 ^
+segment ink.faint      39, 423    0x1    r1 w2 ^
+segment ink.faint      39, 422    0x1    r1 w2 ^
+segment ink.faint      40, 422    1x0    r1 w2 ^
+segment ink.faint      40, 422    1x0    r1 w2 ^
+segment ink.faint      41, 422    1x0    r1 w2 ^
+segment ink.faint      42, 422    1x0    r1 w2 v
+segment ink.faint      42, 422    1x0    r1 w2 v
+segment ink.faint      43, 422    1x0    r1 w2 v
+segment ink.faint      43, 422    0x1    r1 w2 v
+segment ink.faint      44, 423    0x1    r1 w2 v
+segment ink.faint      44, 423    0x1    r1 w2 v
+text    ink.mute       68, 415  128x30   glyphs 12 "Encyclopedia"
+line    rule           30, 455  240x1   
+segment ink.faint      33, 475    3x0    w2 v
+segment ink.faint      40, 475   10x0    w2 v
+segment ink.faint      33, 480   10x0    w2 v
+segment ink.faint      48, 480    3x0    w2 v
+segment ink.faint      33, 486    5x0    w2 v
+segment ink.faint      43, 486    8x0    w2 v
+stroke  ink.faint      34, 472    7x7    r3 w2
+stroke  ink.faint      42, 477    7x7    r3 w2
+stroke  ink.faint      37, 482    7x7    r3 w2
+text    ink.mute       68, 465   96x30   glyphs 9 "Behaviour"
+line    rule           30, 505  240x1   
+segment ink.faint      33, 530    4x0    w2 v
+segment ink.faint      37, 524    3x6    r1 w2 ^
+segment ink.faint      40, 524    4x13   r1 w2 v
+segment ink.faint      43, 530    3x6    r1 w2 ^
+segment ink.faint      46, 530    4x0    r1 w2 v
+text    ink.mute       68, 515   64x30   glyphs 6 "System"
+line    rule           30, 555  240x1   
+segment ink.faint      34, 580    8x8    w2 ^
+segment ink.faint      47, 577    3x0    w2 v
+segment ink.faint      45, 575    1x1    r1 w2 v
+segment ink.faint      45, 572    0x3    r1 w2 ^
+segment ink.faint      50, 577    0x1    w2 ^
+segment ink.faint      49, 578    0x1    r1 w2 ^
+segment ink.faint      48, 579    1x1    r1 w2 ^
+segment ink.faint      48, 580    1x1    r1 w2 ^
+segment ink.faint      46, 581    1x0    r1 w2 ^
+segment ink.faint      45, 581    1x0    r1 w2 ^
+segment ink.faint      44, 581    1x0    r1 w2 v
+segment ink.faint      43, 581    1x0    r1 w2 v
+segment ink.faint      42, 580    1x1    r1 w2 v
+segment ink.faint      41, 579    1x1    r1 w2 v
+segment ink.faint      41, 578    0x1    r1 w2 v
+segment ink.faint      41, 577    0x1    r1 w2 v
+segment ink.faint      41, 576    0x1    r1 w2 ^
+segment ink.faint      41, 574    0x1    r1 w2 ^
+segment ink.faint      41, 574    1x1    r1 w2 ^
+segment ink.faint      42, 573    1x1    r1 w2 ^
+segment ink.faint      43, 572    1x0    r1 w2 ^
+segment ink.faint      44, 572    1x0    r1 w2 ^
+text    ink.mute       68, 565   53x30   glyphs 5 "Tools"
 line    rule           30, 900  240x1   
 segment ink.faint      49, 926    3x0    w2 v
 segment ink.faint      46, 930    2x2    w2 v
@@ -178,9 +177,11 @@ text    ink.faint     353,  15  211x25   glyphs 22 "Search pages and settings"
 text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
 fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
+fill    ground.well  1471,  10  140x35   r3
+text    ink.body     1486,  15  110x25   glyphs 12 "Updates: Live"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  199x45   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      340, 136  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
+text    ink.mute      340, 136  962x25   clip1 glyphs 92 "You, the named characters who can talk with you and the people you have met: how they are, and your notes on each."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201  524x293  r5 clip1
@@ -196,117 +197,60 @@ text    gold.hi       365, 348   75x28   clip1 glyphs 7 "Old Bram"
 text    ink.mute      365, 376  236x25   clip1 glyphs 23 "a ferryman on the grey river"
 text    ink.hi        365, 418   56x28   clip1 glyphs 6 "Ysolde"
 text    ink.mute      365, 446  202x25   clip1 glyphs 20 "a weaver of fishing nets"
-fill    ground.2      894, 201  986x330  r5 clip1
-stroke  rule          894, 201  986x330  r5 w1 clip1
-text    gold          919, 221  144x20   clip1 glyphs 14 "General profile"
-segment ink.mute     1843, 229    4x4    w2 clip1 ^
-segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.mute      919, 246  321x25   clip1 glyphs 32 "What anyone would see on meeting them."
-line    rule          919, 281  936x1    clip1
-text    ink.hi        919, 287  225x28   clip1 glyphs 20 "What anyone sees of them"
-text    ink.body     1231, 289  608x25   clip1 glyphs 57 "A stooped man in an oilskin coat who poles a flat boat across the river "
-text    ink.body     1231, 314   93x25   clip1 glyphs 9 "for a coin."
-line    rule          919, 346  936x1    clip1
-text    ink.hi        919, 352  112x28   clip1 glyphs 10 "What they do"
-text    ink.body     1231, 354  236x25   clip1 glyphs 23 "a ferryman on the grey river"
-line    rule          919, 386  936x1    clip1
-text    ink.hi        919, 392  262x28   clip1 glyphs 23 "What they like to talk about"
-text    ink.body     1231, 394  591x25   clip1 glyphs 58 "the river's moods; coins and what they buy; the weather over the water"
-line    rule          919, 426  936x1    clip1
-text    ink.hi        919, 432  131x28   clip1 glyphs 12 "How they speak"
-text    ink.body     1231, 434  202x25   clip1 glyphs 21 "Everyday, with old idiom"
-line    rule          919, 466  936x1    clip1
-text    ink.hi        919, 472   38x28   clip1 glyphs 4 "News"
-text    ink.body     1231, 474  329x25   clip1 glyphs 32 "Speaks of news that touches them or you"
-fill    ground.2      894, 551  986x950  r5 clip1
-stroke  rule          894, 551  986x950  r5 w1 clip1
-text    gold          919, 571   96x20   clip1 glyphs 9 "Your notes"
-segment ink.mute     1843, 579    4x4    w2 clip1 ^
-segment ink.mute     1847, 579    4x4    r1 w2 clip1 v
-text    ink.mute      919, 596  894x25   clip1 glyphs 85 "What you write, kept in a file of your own. For a character EldenNet wrote, a field you leave empty keeps "
-text    ink.mute      919, 621  143x25   clip1 glyphs 16 "EldenNet's words."
-line    rule          919, 754  936x1    clip1
-text    ink.hi        919, 767  262x28   clip1 glyphs 23 "Your rough notes for a draft"
-text    ink.faint    1796, 767   59x25   clip1 glyphs 5 "0 / 400"
-fill    ground.well   919, 802  936x81   r3 clip1
-stroke  edge          919, 802  936x81   r3 w1 clip1
-stroke  edge          919, 896   72x38   r3 w1 clip1
-text    ink.hi        934, 904   42x25   clip1 glyphs 5 "Draft"
-text    ink.mute     1004, 904  793x25   clip1 glyphs 78 "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game."
-line    rule          919, 952  936x1    clip1
-text    ink.hi        919, 966  262x28   clip1 glyphs 23 "Your notes on how they speak"
-text    ink.faint    1754, 966  101x25   clip1 glyphs 9 "0 / 35 words"
-text    ink.mute      919, 998  937x25   clip1 glyphs 90 "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every "
-text    ink.mute      919,1023  110x25   clip1 glyphs 13 "conversation."
-fill    ground.well   919,1053  936x81   r3 clip1
-stroke  edge          919,1053  936x81   r3 w1 clip1
-text    ink.faint     932,1066  112x28   clip1 glyphs 10 "Not set here"
-line    rule          919,1147  936x1    clip1
-text    ink.hi        919,1160  262x28   clip1 glyphs 23 "What they like to talk about"
-text    ink.faint    1813,1161   42x25   clip1 glyphs 3 "0 / 8"
-text    ink.mute      919,1192  709x25   clip1 glyphs 71 "Short phrases, not sentences or questions. Yours take the place of the shipped list."
-text    gold          919,1230   42x25   clip1 glyphs 4 "+ Add"
-text    ink.mute      919,1268  692x25   clip1 glyphs 68 "As shipped: the river's moods; coins and what they buy; the weather over the water"
-line    rule          919,1298  936x1    clip1
-text    ink.hi        919,1306  131x28   clip1 glyphs 12 "How they speak"
-text    ink.mute      919,1339  506x25   clip1 glyphs 50 "The manner of their speech. Left unset, they keep their own."
-fill    ground.well  1505,1316  350x40   r3 clip1
-stroke  edge         1505,1316  350x40   r3 w1 clip1
-text    ink.mute     1518,1324  287x25   clip1 glyphs 29 "As shipped: Everyday, with old idiom"
-segment ink.mute     1820,1332    4x4    w2 clip1 ^
-segment ink.mute     1820,1336    4x4    r1 w2 clip1 v
-segment ink.mute     1837,1332    4x4    w2 clip1 v
-segment ink.mute     1837,1336    4x4    r1 w2 clip1 ^
-line    rule          919,1377  936x1    clip1
-text    ink.hi        919,1385  216x28   clip1 glyphs 20 "Longest reply, in words"
-text    ink.mute      919,1418  354x25   clip1 glyphs 34 "The most words a reply of theirs may have."
-fill    ground.well  1505,1394  350x40   r3 clip1
-stroke  edge         1505,1394  350x40   r3 w1 clip1
-text    ink.mute     1518,1402  101x25   clip1 glyphs 10 "Not set here"
-segment ink.mute     1820,1410    4x4    w2 clip1 ^
-segment ink.mute     1820,1414    4x4    r1 w2 clip1 v
-segment ink.mute     1837,1410    4x4    w2 clip1 v
-segment ink.mute     1837,1414    4x4    r1 w2 clip1 ^
-text    ink.mute      919,1450  118x25   clip1 glyphs 12 "As shipped: 30"
-circle  glint         919, 674   10x10   clip1
-text    ink.body      939, 666  127x25   clip1 glyphs 13 "Not written yet"
-text    ink.mute     1081, 666  650x25   clip1 glyphs 63 "Your notes go in a file of your own; EldenNet's own profile is never changed."
-fill    gold          919, 701   64x38   r3 clip1
-text    on.gold       934, 708   34x25   clip1 glyphs 4 "Save"
-stroke  edge          996, 701   72x38   r3 w1 clip1
-text    ink.hi       1011, 708   42x25   clip1 glyphs 5 "Check"
-stroke  edge         1081, 701  266x38   r3 w1 clip1
-text    ink.hi       1096, 708  236x25   clip1 glyphs 25 "Restore the previous version"
-fill    rot.fill     1360, 701  106x38   r3 clip1
-text    ink.hi       1375, 708   76x25   clip1 glyphs 8 "Reset all"
-fill    ground.2      894,1520  986x213  r5 clip1
-stroke  rule          894,1520  986x213  r5 w1 clip1
-text    gold          919,1540   67x20   clip1 glyphs 7 "Related"
-line    rule          919,1570  292x1    clip1
-text    ink.hi        934,1580  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute      934,1608  263x25   clip1 glyphs 27 "Every conversation you had with "
-text    ink.mute      934,1634  219x25   clip1 glyphs 21 "a named character on this "
-text    ink.mute      934,1658  211x25   clip1 glyphs 21 "journey, as it was shown."
-segment gold         1179,1594   14x0    w2 clip1 v
-segment gold         1188,1590    5x5    w2 clip1 v
-segment gold         1188,1594    5x5    r1 w2 clip1 ^
-line    rule         1241,1570  292x1    clip1
-text    ink.hi       1256,1580   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute     1256,1608  253x25   clip1 glyphs 26 "What each character remembers "
-text    ink.mute     1256,1634  253x25   clip1 glyphs 24 "of this journey. You can also "
-text    ink.mute     1256,1658  211x25   clip1 glyphs 21 "make them forget it here."
-segment gold         1501,1594   14x0    w2 clip1 v
-segment gold         1510,1590    5x5    w2 clip1 v
-segment gold         1510,1594    5x5    r1 w2 clip1 ^
-line    rule         1563,1570  292x1    clip1
-text    ink.hi       1578,1580  112x28   clip1 glyphs 12 "Encyclopedia"
-text    ink.mute     1578,1608  262x25   clip1 glyphs 24 "What is known of the land, its "
-text    ink.mute     1578,1634  228x25   clip1 glyphs 22 "people, its powers and its "
-text    ink.mute     1578,1658  245x25   clip1 glyphs 23 "past, as far as this journey "
-text    ink.mute     1578,1684   76x25   clip1 glyphs 8 "has come."
-segment gold         1823,1594   14x0    w2 clip1 v
-segment gold         1832,1590    5x5    w2 clip1 v
-segment gold         1832,1594    5x5    r1 w2 clip1 ^
+text    gold.hi       894, 201   68x22   clip1 glyphs 7 "Profile"
+fill    gold          894, 232   67x3    clip1
+text    ink.mute      991, 201   97x22   clip1 glyphs 9 "Your notes"
+line    rule          894, 235  986x1    clip1
+fill    ground.2      894, 260  986x330  r5 clip1
+stroke  rule          894, 260  986x330  r5 w1 clip1
+text    gold          919, 280  144x20   clip1 glyphs 14 "General profile"
+segment ink.mute     1843, 288    4x4    w2 clip1 ^
+segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
+text    ink.mute      919, 305  321x25   clip1 glyphs 32 "What anyone would see on meeting them."
+line    rule          919, 340  936x1    clip1
+text    ink.hi        919, 346  225x28   clip1 glyphs 20 "What anyone sees of them"
+text    ink.body     1231, 348  608x25   clip1 glyphs 57 "A stooped man in an oilskin coat who poles a flat boat across the river "
+text    ink.body     1231, 373   93x25   clip1 glyphs 9 "for a coin."
+line    rule          919, 405  936x1    clip1
+text    ink.hi        919, 411  112x28   clip1 glyphs 10 "What they do"
+text    ink.body     1231, 413  236x25   clip1 glyphs 23 "a ferryman on the grey river"
+line    rule          919, 445  936x1    clip1
+text    ink.hi        919, 451  262x28   clip1 glyphs 23 "What they like to talk about"
+text    ink.body     1231, 453  591x25   clip1 glyphs 58 "the river's moods; coins and what they buy; the weather over the water"
+line    rule          919, 485  936x1    clip1
+text    ink.hi        919, 491  131x28   clip1 glyphs 12 "How they speak"
+text    ink.body     1231, 493  202x25   clip1 glyphs 21 "Everyday, with old idiom"
+line    rule          919, 525  936x1    clip1
+text    ink.hi        919, 531   38x28   clip1 glyphs 4 "News"
+text    ink.body     1231, 533  329x25   clip1 glyphs 32 "Speaks of news that touches them or you"
+fill    ground.2      894, 610  986x213  r5 clip1
+stroke  rule          894, 610  986x213  r5 w1 clip1
+text    gold          919, 630   67x20   clip1 glyphs 7 "Related"
+line    rule          919, 660  292x1    clip1
+text    ink.hi        934, 670  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute      934, 698  263x25   clip1 glyphs 27 "Every conversation you had with "
+text    ink.mute      934, 723  219x25   clip1 glyphs 21 "a named character on this "
+text    ink.mute      934, 748  211x25   clip1 glyphs 21 "journey, as it was shown."
+segment gold         1179, 684   14x0    w2 clip1 v
+segment gold         1188, 679    5x5    w2 clip1 v
+segment gold         1188, 684    5x5    r1 w2 clip1 ^
+line    rule         1241, 660  292x1    clip1
+text    ink.hi       1256, 670   75x28   clip1 glyphs 8 "Memories"
+text    ink.mute     1256, 698  253x25   clip1 glyphs 26 "What each character remembers "
+text    ink.mute     1256, 723  253x25   clip1 glyphs 24 "of this journey. You can also "
+text    ink.mute     1256, 748  211x25   clip1 glyphs 21 "make them forget it here."
+segment gold         1501, 684   14x0    w2 clip1 v
+segment gold         1510, 679    5x5    w2 clip1 v
+segment gold         1510, 684    5x5    r1 w2 clip1 ^
+line    rule         1563, 660  292x1    clip1
+text    ink.hi       1578, 670  112x28   clip1 glyphs 12 "Encyclopedia"
+text    ink.mute     1578, 698  262x25   clip1 glyphs 24 "What is known of the land, its "
+text    ink.mute     1578, 723  228x25   clip1 glyphs 22 "people, its powers and its "
+text    ink.mute     1578, 748  245x25   clip1 glyphs 23 "past, as far as this journey "
+text    ink.mute     1578, 773   76x25   clip1 glyphs 8 "has come."
+segment gold         1823, 684   14x0    w2 clip1 v
+segment gold         1832, 679    5x5    w2 clip1 v
+segment gold         1832, 684    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -325,4 +269,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 268 items, 10174 vertices, 29391 indices, 4 commands; check_draw_list: passes
+# 270 items, 9374 vertices, 28047 indices, 4 commands; check_draw_list: passes

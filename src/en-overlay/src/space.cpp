@@ -791,7 +791,7 @@ JobState job_state(const AiFacts& ai, const AiSlot& s) noexcept {
 }
 
 // A model and its provider as a card names them: "talker-small on openrouter". An id with a path in it is not shown
-// (PV5), as on AI › Requests.
+// (PV5), as on AI › Payloads.
 std::string model_words(const std::string& model, const std::string& provider) {
   return (proto::shown_model(model) ? model : std::string("A model")) + (provider.empty() ? "" : " on " + provider);
 }
@@ -1027,9 +1027,7 @@ json provider_choices_body(const SpaceFacts& f) {
   return json{{"choices", std::move(choices)}};
 }
 
-// ---- AI › Requests and Home's Model calls card (space.hpp): the record's rows and the session's usage, in PAGES'
-// words (en-proto's) and our numbers. The only text is a shown reply's (PV4); a model id shaped like a path is left out
-// (PV5).
+// ---- The session's model calls in figures (space.hpp; O239): over AI › Payloads' list, and Home's one line on them.
 
 // 12345 as "12,345": a tile's number.
 std::string grouped(std::uint64_t n) {
@@ -1054,53 +1052,6 @@ std::string calls_counted(std::uint64_t n, std::string_view what) {
                    : grouped(n) + " " + std::string(what) + "s");
 }
 
-// One call's cells in Requests' table (PAGES' columns): the time, the job, the purpose, the speaker as shown, the
-// provider and the model, the first token, the total, the tokens, the outcome, why in words, the light check's catches
-// (O224) and the text shown, the last three the row's drawer (GraceUI D256); the row's id, the record's, as words (a
-// drawer follows its row by it); and the table's hidden sort keys, each left out when the call has no value for it
-// (GraceUI D250: such a row sorts last).
-json call_row(const proto::CallRow& r) {
-  json row{{"id", std::to_string(r.id)},
-           {"time", clock_of(r.at_ms)},
-           {"purpose", proto::words(r.purpose)},
-           {"outcome", proto::words(r.outcome)}};
-  row["at_ms"] = r.at_ms;
-  if (const char* job = job_words(r.slot); *job != '\0') row["slot"] = job;
-  if (!r.speaker.empty()) row["speaker"] = r.speaker;
-  const std::string model = proto::shown_model(r.model) ? r.model : std::string();  // PV5, as the record has it
-  if (!model.empty() && !r.provider.empty()) {
-    row["provider_model"] = model + " on " + r.provider;
-  } else if (!model.empty() || !r.provider.empty()) {
-    row["provider_model"] = model.empty() ? r.provider : model;
-  }
-  tone(row, "outcome_tone", outcome_tone(r.outcome));
-  if (r.first_token_ms >= 0) {
-    row["first_token"] = seconds_of(r.first_token_ms);
-    row["first_token_ms"] = r.first_token_ms;
-  }
-  if (r.total_ms >= 0) {
-    row["total"] = seconds_of(r.total_ms);
-    row["total_ms"] = r.total_ms;
-  }
-  if (r.tokens() >= 0) row["tokens"] = r.tokens();  // a column and its sort key at once
-  if (const char* why = proto::error_words(r.error, r.http_status); *why != '\0') row["why"] = why;
-  if (!r.text.empty()) row["text"] = r.text;  // the displayed text: a page of it reached the screen (PV4)
-  // O224: the light check's catches by what came of them, and the keys' short ids, never a word.
-  std::string caught;
-  for (std::size_t i = 0; i < proto::kLightEnds; ++i) {
-    if (r.light[i] == 0) continue;
-    if (!caught.empty()) caught += ", ";
-    caught += std::to_string(r.light[i]) + " " + proto::words(static_cast<proto::LightEnd>(i));
-  }
-  if (!caught.empty() && !r.light_ids.empty()) {
-    caught += " (keys";
-    for (const std::string& id : r.light_ids) caught += " " + id;
-    caught += ")";
-  }
-  if (!caught.empty()) row["light"] = std::move(caught);
-  return row;
-}
-
 json column(std::string_view id, std::string_view label, bool numeric = false) {
   json c{{"id", id}, {"label", label}};
   if (numeric) c["numeric"] = true;
@@ -1114,46 +1065,6 @@ json toned_column(std::string_view id, std::string_view label, std::string_view 
   return c;
 }
 
-// A column shown in its row's drawer, not on the row (GraceUI D256): its label above its words, which hold only what
-// the row holds (PV4: the text shown is a shown reply's).
-json drawer_column(std::string_view id, std::string_view label) {
-  json c = column(id, label);
-  c["drawer"] = true;
-  return c;
-}
-
-json calls_body(const SpaceFacts& f) {
-  if (f.calls == nullptr) return json::object();
-  const std::vector<proto::CallRow>& rows = f.calls->rows;
-  std::size_t bytes = 2048;  // the columns, the members' names and the brackets, well within
-  json requests = json::array();  // AI › Requests: every row kept, newest first
-  for (const proto::CallRow& r : rows) {
-    requests.push_back(call_row(r));
-    bytes += text_of(requests.back()).size() + 1;
-  }
-  // Within GraceUI's frame to a page: past kCallsBodyMax, the oldest rows of Requests give up their texts, then go.
-  for (std::size_t i = requests.size(); bytes > kCallsBodyMax && i-- > 0;) {
-    json& row = requests[i];
-    if (!row.contains("text")) continue;
-    const std::size_t before = text_of(row).size();
-    row.erase("text");
-    bytes -= before - text_of(row).size();
-  }
-  while (bytes > kCallsBodyMax && !requests.empty()) {
-    bytes -= text_of(requests.back()).size() + 1;
-    requests.erase(requests.end() - 1);
-  }
-  json requests_columns = json::array({column("time", "Time"), column("slot", "Job"), column("purpose", "Purpose"),
-                                       column("speaker", "Speaker"), column("provider_model", "Provider and model"),
-                                       column("first_token", "First token", true), column("total", "Total", true),
-                                       column("tokens", "Tokens", true), toned_column("outcome", "Outcome", "outcome_tone"),
-                                       drawer_column("why", "Why"), drawer_column("light", "Light check"),
-                                       drawer_column("text", "Text shown")});
-  json body = json::object();
-  body["requests"] = json{{"columns", std::move(requests_columns)}, {"rows", std::move(requests)}};
-  return body;
-}
-
 // Home's one line on the model: how many calls, and whether any failed. The calls themselves are on AI › Payloads.
 std::string calls_words(const proto::CallUsage& u) {
   if (u.calls == 0) return "No call to a model yet this session.";
@@ -1163,7 +1074,7 @@ std::string calls_words(const proto::CallUsage& u) {
          (u.failures == 0 ? "none" : u.failures >= u.calls ? "and all" : grouped(u.failures)) + " failed.";
 }
 
-// Requests' hour: the calls for unasked lines in the last hour, and every request the model client sent in it against
+// The hour's line: the calls for unasked lines in the last hour, and every request the model client sent in it against
 // the bound (budget.requests_per_hour), which counts them all, retries included.
 std::string hour_words(const proto::CallUsage& u) {
   std::string words = "In the last hour: " + calls_counted(u.own_initiative_hour, "call") + " for unasked lines, and ";
@@ -1178,14 +1089,16 @@ json usage_body(const SpaceFacts& f) {
     return json{{"label", label}, {"value", std::move(value)}};
   };
   json tiles = json::array({tile("Calls", grouped(u.calls)), tile("Tokens in", grouped(u.tokens_in)),
-                            tile("Tokens out", grouped(u.tokens_out)), tile("Failures", grouped(u.failures)),
-                            tile("Unasked lines, this hour", grouped(u.own_initiative_hour))});
-  if (u.cost_calls != 0) {  // D18: only what a provider's reply reported, in its own unit
-    json cost = tile("Cost, by the provider", cost_of(u.cost));
+                            tile("Tokens out", grouped(u.tokens_out)), tile("Failures", grouped(u.failures))});
+  if (u.cost_calls != 0) {  // D18: only what a provider's reply reported, whose unit it does not say
+    json cost = tile("Cost", cost_of(u.cost));
     cost["unit"] = u.cost_calls == 1 ? std::string("for 1 call") : "for " + grouped(u.cost_calls) + " calls";
     tiles.push_back(std::move(cost));
   }
-  return json{{"tiles", std::move(tiles)}, {"sentence", hour_words(u)}, {"home", {{"sentence", calls_words(u)}}}};
+  // The unit is said below the tiles: a tile's caption and unit keep to a few words, for a phone and the game's menu.
+  std::string under = hour_words(u);
+  if (u.cost_calls != 0) under += " The cost is in the provider's own unit.";
+  return json{{"tiles", std::move(tiles)}, {"sentence", std::move(under)}, {"home", {{"sentence", calls_words(u)}}}};
 }
 
 // ---- System › Performance and System › Traces (space.hpp): EldenNet's own figures alone, in our words and numbers.
@@ -1282,12 +1195,12 @@ std::string target_of(std::int64_t ms) {
 }
 
 // Traces' sentence, one line in game: the session's first pages against C5's targets for where the Conversation job's
-// model runs; with no line shown yet, the calls for one that ended with nothing on screen (AI › Requests says why).
+// model runs; with no line shown yet, the calls for one that ended with nothing on screen (AI › Payloads says why).
 std::string traces_words(const proto::TraceSummary& s, bool local) {
   if (s.lines == 0) {
     if (s.unshown == 0) return "No line has reached the screen yet this session.";
     return "No line has reached the screen yet this session: " + calls_counted(s.unshown, "call") +
-           (s.unshown == 1 ? " for a line" : " for lines") + " ended with no page shown. AI › Requests says why.";
+           (s.unshown == 1 ? " for a line" : " for lines") + " ended with no page shown. AI › Payloads says why.";
   }
   const proto::PageTargets t = local ? proto::kLocalTargets : proto::kCloudTargets;
   const bool half = s.first_page_median_ms <= t.median_ms;
@@ -1356,7 +1269,7 @@ json space_state_body(const SpaceFacts& f, bool remembers) {
   json settings = json::object();
   if (f.level == Level::Inactive) {
     const std::string words = banner_words(f);
-    for (const char* page : {"home", "ai.providers", "ai.models", "ai.selftest", "ai.requests", "ai.payloads"}) {
+    for (const char* page : {"home", "ai.providers", "ai.models", "ai.selftest", "ai.payloads"}) {
       greyed[page] = words;
     }
   }
@@ -1369,7 +1282,7 @@ json space_state_body(const SpaceFacts& f, bool remembers) {
                         : remembers ? "Load a character to see this."
                                     : "They remember you is off, on Behaviour › Awareness. Turn it on, then load your "
                                       "character.";
-    for (const char* page : {"characters.playthrough", "history.events", "history.conversations", "history.memories",
+    for (const char* page : {"history.events", "history.conversations", "history.memories",
                              "history.world", "encyclopedia"}) {
       if (greyed.contains(page)) continue;
       if (closed && std::string_view(page) == "history.world") continue;  // no such page (off_game.toml)
@@ -1421,6 +1334,33 @@ std::string joined(const std::vector<std::string>& ids) {
   return out;
 }
 
+// A content problem as a whole sentence: the loader writes what is wrong after the key's name ("voice.cadence: is
+// longer than 60 words"), or alone where the whole file is meant, as its log line wants it. A key keeps its name; a
+// problem that is said with words of its own after the colon keeps the colon.
+std::string problem_sentence(std::string_view words) {
+  static constexpr std::array<std::string_view, 14> kSays = {"is ",    "are ",   "has ",   "holds ",   "must ",
+                                                             "needs ", "names ", "gives ", "links ",   "stands ",
+                                                             "goes ",  "could ", "cannot ", "repeats "};
+  const auto says = [](std::string_view s) {
+    return std::any_of(kSays.begin(), kSays.end(), [&](std::string_view w) { return s.substr(0, w.size()) == w; });
+  };
+  static constexpr std::string_view kTop = "(top): ";  // the file itself, where a key has no table over it
+  static constexpr std::string_view kFolder = "is a folder ";
+  if (words.substr(0, kTop.size()) == kTop) words.remove_prefix(kTop.size());
+  std::string out;
+  if (words.substr(0, kFolder.size()) == kFolder) {
+    out = "This folder is " + std::string(words.substr(kFolder.size()));
+  } else if (says(words)) {
+    out = "This file " + std::string(words);
+  } else {
+    out = words;
+    const std::size_t colon = words.find(": ");
+    if (colon != std::string_view::npos && words.find(' ') > colon && says(words.substr(colon + 2))) out.erase(colon, 1);
+  }
+  if (!out.empty() && std::string_view(".!?").find(out.back()) == std::string_view::npos) out += '.';
+  return out;
+}
+
 // The override files as rows, those refused first: with `refused`, them alone; else all the others.
 void override_rows(const std::vector<proto::OverrideFile>& files, bool refused, json& rows) {
   for (const proto::OverrideFile& f : files) {
@@ -1434,7 +1374,7 @@ void override_rows(const std::vector<proto::OverrideFile>& files, bool refused, 
     for (const proto::ContentProblem& p : f.problems) {
       rows.push_back(json{{"file", file}, {"state", override_words(f.state)},
                           {"line", p.line == 0 ? std::string() : "Line " + std::to_string(p.line)},
-                          {"problem", p.words}});
+                          {"problem", problem_sentence(p.words)}});
     }
   }
 }
@@ -1866,11 +1806,10 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == "logs") return 1000;
   if (topic == "selftest" || topic == "providers") return 250;
   if (topic == kReportTopic) return 1000;  // its readings' count and its log's lines change at every wake
-  if (topic == kCallsTopic) return 500;     // a reply's first token, its pages and its end come close together
   if (topic == kUsageTopic) return 1000;    // GraceUI DESIGN §6.5: at most once a second
   if (topic == kPerformanceTopic) return 1000;  // its steps' counts move at every wake
-  if (topic == kTracesTopic) return 500;        // as `calls`: a line's first token, its first page and its end
-  if (topic == kPayloadsTopic) return 500;      // as `calls`: the list's rows follow the record's
+  if (topic == kTracesTopic) return 500;        // a line's first token, its first page and its end come close together
+  if (topic == kPayloadsTopic) return 500;      // likewise: the list's rows follow the record's
   if (topic == kPoolsTopic) return 1000;        // its state and counts, filled each wake: at most once a second
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
@@ -1880,7 +1819,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 37> kStates = {
+constexpr std::array<std::string_view, 36> kStates = {
     "settings",
     "status",
     "errors",
@@ -1908,7 +1847,6 @@ constexpr std::array<std::string_view, 37> kStates = {
     "ai.choices.selftest.fallback",
     kContentTopic,
     kReportTopic,
-    kCallsTopic,
     kUsageTopic,
     kPerformanceTopic,
     kTracesTopic,
@@ -3006,10 +2944,9 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   }
   if (topic == kContentTopic) return content_body(facts);
   if (topic == kReportTopic) return report_body(facts);
-  if (topic == kCallsTopic) return calls_body(facts);
   if (topic == kPayloadsTopic) return payloads_body(facts.payloads, facts.calls);
   if (topic.rfind(std::string(kPayloadFamily) + "/", 0) == 0) {
-    return payload_body(facts.payloads, topic.substr(kPayloadFamily.size() + 1));
+    return payload_body(facts.payloads, facts.calls, topic.substr(kPayloadFamily.size() + 1));
   }
   if (topic == kUsageTopic) return usage_body(facts);
   if (topic == kPerformanceTopic) return performance_body(facts);
@@ -3052,6 +2989,12 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
     return types_member_body(facts.types, key, family == kMomentsFamily, off);
   }
   if (topic == kNamedList) return Characters::list_body(facts.characters, facts.memory);
+  if (topic.rfind(std::string(kNamedJourneyFamily) + "/", 0) == 0) {
+    return Characters::journey_body(facts.characters, facts.memory, topic.substr(kNamedJourneyFamily.size() + 1));
+  }
+  if (topic.rfind(std::string(kMetFamily) + "/", 0) == 0) {
+    return Characters::met_body(facts.characters, facts.memory, topic.substr(kMetFamily.size() + 1));
+  }
   if (topic.rfind(std::string(kNamedFamily) + "/", 0) == 0) {
     return Characters::general_body(facts.characters, topic.substr(kNamedFamily.size() + 1));
   }
@@ -3109,17 +3052,14 @@ void Space::collect_payloads(const SpaceFacts& facts, std::uint64_t now_ms, std:
     Topic& t = topics_[topic];
     const std::uint64_t row = payload_row(std::string_view(topic).substr(member.size()));
     const proto::PayloadCall* c = facts.payloads != nullptr && row != 0 ? facts.payloads->find(row) : nullptr;
-    std::string text;
-    if (c == nullptr) {  // not kept (any more): the one line that says so, published once
-      payload_revs_.erase(topic);
-      text = text_of(payload_gone());
-    } else {
-      const auto seen = payload_revs_.find(topic);
-      if (!t.fresh && seen != payload_revs_.end() && seen->second == c->revision) continue;
-      if (!t.fresh && t.rev != 0 && now_ms - t.last_ms < 250) continue;  // a reply streams: four times a second
-      text = text_of(payload_body(facts.payloads, std::string_view(topic).substr(member.size())));
-      payload_revs_[topic] = c->revision;
-    }
+    // What it says is the payload's and the record's row of it: a page shown moves the second alone.
+    const std::pair<std::uint64_t, std::uint64_t> revision{c != nullptr ? c->revision : 0,
+                                                           facts.calls != nullptr ? facts.calls->revision : 0};
+    const auto seen = payload_revs_.find(topic);
+    if (!t.fresh && seen != payload_revs_.end() && seen->second == revision) continue;
+    if (!t.fresh && t.rev != 0 && now_ms - t.last_ms < 250) continue;  // a reply streams: four times a second
+    std::string text = text_of(payload_body(facts.payloads, facts.calls, std::string_view(topic).substr(member.size())));
+    payload_revs_[topic] = revision;
     if (!t.fresh && text == t.last) continue;
     t.fresh = false;
     t.last = std::move(text);
@@ -3499,12 +3439,17 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + std::string(topic) + R"(","rev":)" +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
-  // The Characters pages' topics (characters.hpp): the list and each family member watched, on change; a member whose
-  // row is gone has no body and is not published (absence is silent).
+  // The Characters pages' topics (characters.hpp): the lists and each family member watched, on change. A kind whose row
+  // is gone has no body and is not published (absence is silent). On Named NPCs a tab is there while its body holds
+  // something (GraceUI's D432), so a member with nothing in it is said to have nothing: its tab goes at once, not after
+  // a wait for a body that never comes; and what was said of how somebody is on a journey is taken back, since the row
+  // stays when another save is loaded and GraceUI's server holds a topic's newest body (SP5). It tells nothing: a
+  // person not met, a journey that is not there and a name nobody has are answered alike.
   for (const std::string& topic : watched_) {
     if (!Characters::owns_topic(topic) && !types_owns_topic(topic)) continue;
     json b = body(topic, facts);
-    if (topic != kNamedList && topic != kTypesList && b.empty()) continue;
+    const bool named = Characters::owns_topic(topic) && facts.characters != nullptr;
+    if (b.empty() && !named && topic != kNamedList && topic != kTypesList) continue;
     Topic& t = topics_[topic];
     std::string text = text_of(b);
     if (!t.fresh && text == t.last) continue;

@@ -103,7 +103,7 @@ TEST_CASE("saved: the scope offers the open character's journeys, then each othe
   CHECK(b["choices"][2] == json{{"id", "c1-1"}, {"label", "Slot 4 · Journey 1"}});
 
   // The other one chosen: until its journeys are here it stands as itself, chosen, under the new count.
-  CHECK(saved_pick(f, "playthrough/c1-1") == 1u);
+  CHECK(saved_pick(f, "named.journey/c1-1") == 1u);
   f.shown = 1;
   f.opened = 2;
   b = saved_scope(f, nullptr);
@@ -112,14 +112,14 @@ TEST_CASE("saved: the scope offers the open character's journeys, then each othe
   CHECK(b["choices"][0]["id"] == "c0-2");
   CHECK(b["choices"][1]["id"] == "c1-2");
   // Whoever still watches the old name, or the one shown, asks for nothing.
-  CHECK_FALSE(saved_pick(f, "playthrough/c1-1"));
-  CHECK_FALSE(saved_pick(f, "playthrough/c1-2"));
-  CHECK_FALSE(saved_pick(f, "playthrough/c0-1"));
+  CHECK_FALSE(saved_pick(f, "named.journey/c1-1"));
+  CHECK_FALSE(saved_pick(f, "named.journey/c1-2"));
+  CHECK_FALSE(saved_pick(f, "named.journey/c0-1"));
   CHECK(saved_pick(f, "events/c0-2") == 0u);
   // Nor does a journey, a file that does not open, a row that is none, or a name of another shape.
-  for (const char* t : {"playthrough/2", "playthrough/c2-2", "playthrough/c3-2", "playthrough/c9-2", "playthrough/c-2",
-                        "playthrough/c0", "playthrough/c0-", "playthrough/c0-2x", "playthrough/x0-2", "journeys", "saved",
-                        "playthrough/", "playthrough/c99999999999999999999-2"}) {
+  for (const char* t : {"named.journey/2", "named.journey/c2-2", "named.journey/c3-2", "named.journey/c9-2", "named.journey/c-2",
+                        "named.journey/c0", "named.journey/c0-", "named.journey/c0-2x", "named.journey/x0-2", "journeys", "saved",
+                        "named.journey/", "named.journey/c99999999999999999999-2"}) {
     CAPTURE(t);
     CHECK_FALSE(saved_pick(f, t));
   }
@@ -143,13 +143,13 @@ TEST_CASE("saved: a view that watches another character's member asks for it onc
   SpaceFacts f = closed(saved, saved_memory_fixture());
   std::vector<std::string> frames;
   s.watched(sub("journeys"));
-  s.watched(sub("playthrough/2"));
+  s.watched(sub("named.journey/2"));
   s.collect(f, 0, frames);
   CHECK(frames.size() == 2);
   CHECK_FALSE(s.take_pick());
 
-  s.unwatched(sub("playthrough/2", "unsub"));
-  s.watched(sub("playthrough/c1-1"));
+  s.unwatched(sub("named.journey/2", "unsub"));
+  s.watched(sub("named.journey/c1-1"));
   s.collect(f, 1000, frames);
   CHECK(s.take_pick() == 1u);
   CHECK_FALSE(s.take_pick());

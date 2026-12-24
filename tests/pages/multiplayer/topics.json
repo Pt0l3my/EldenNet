@@ -389,189 +389,6 @@
   "ai.status": {
     "sentence": "Model calls wait while you play with others online."
   },
-  "calls": {
-    "requests": {
-      "columns": [
-        {
-          "id": "time",
-          "label": "Time"
-        },
-        {
-          "id": "slot",
-          "label": "Job"
-        },
-        {
-          "id": "purpose",
-          "label": "Purpose"
-        },
-        {
-          "id": "speaker",
-          "label": "Speaker"
-        },
-        {
-          "id": "provider_model",
-          "label": "Provider and model"
-        },
-        {
-          "id": "first_token",
-          "label": "First token",
-          "numeric": true
-        },
-        {
-          "id": "total",
-          "label": "Total",
-          "numeric": true
-        },
-        {
-          "id": "tokens",
-          "label": "Tokens",
-          "numeric": true
-        },
-        {
-          "id": "outcome",
-          "label": "Outcome",
-          "tone": "outcome_tone"
-        },
-        {
-          "drawer": true,
-          "id": "why",
-          "label": "Why"
-        },
-        {
-          "drawer": true,
-          "id": "light",
-          "label": "Light check"
-        },
-        {
-          "drawer": true,
-          "id": "text",
-          "label": "Text shown"
-        }
-      ],
-      "rows": [
-        {
-          "at_ms": 3905000,
-          "id": "19",
-          "outcome": "waiting",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Ysolde",
-          "time": "1:05:05"
-        },
-        {
-          "at_ms": 3655000,
-          "first_token": "0.64 s",
-          "first_token_ms": 640,
-          "id": "18",
-          "outcome": "shown",
-          "outcome_tone": "moss",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Old Bram",
-          "text": "Two coins for the crossing, friend, and the river decides how dry you land.",
-          "time": "1:00:55",
-          "tokens": 858,
-          "total": "1.72 s",
-          "total_ms": 1720
-        },
-        {
-          "at_ms": 3642000,
-          "first_token": "2.95 s",
-          "first_token_ms": 2950,
-          "id": "17",
-          "outcome": "fallback model",
-          "outcome_tone": "ember",
-          "provider_model": "talker-large on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Old Bram",
-          "text": "Ask me again when the lamps are lit. I count better by their light.",
-          "time": "1:00:42",
-          "tokens": 842,
-          "total": "4.10 s",
-          "total_ms": 4100,
-          "why": "Took too long to start its answer."
-        },
-        {
-          "at_ms": 3610000,
-          "first_token": "0.70 s",
-          "first_token_ms": 700,
-          "id": "16",
-          "outcome": "not shown",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Ysolde",
-          "time": "1:00:10",
-          "tokens": 800,
-          "total": "1.30 s",
-          "total_ms": 1300
-        },
-        {
-          "at_ms": 3590000,
-          "id": "15",
-          "outcome": "timed out",
-          "outcome_tone": "rot",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Ysolde",
-          "time": "0:59:50",
-          "total": "6.00 s",
-          "total_ms": 6000,
-          "why": "Took too long to start its answer."
-        },
-        {
-          "at_ms": 3560000,
-          "first_token": "0.90 s",
-          "first_token_ms": 900,
-          "id": "14",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "profile draft",
-          "slot": "Profile drafts",
-          "time": "0:59:20",
-          "tokens": 600,
-          "total": "3.40 s",
-          "total_ms": 3400
-        },
-        {
-          "at_ms": 3500000,
-          "id": "13",
-          "outcome": "failed",
-          "outcome_tone": "rot",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Old Bram",
-          "time": "0:58:20",
-          "total": "2.20 s",
-          "total_ms": 2200,
-          "why": "Failed on the provider's side."
-        },
-        {
-          "at_ms": 3480000,
-          "first_token": "0.61 s",
-          "first_token_ms": 610,
-          "id": "12",
-          "outcome": "shown",
-          "outcome_tone": "moss",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Old Bram",
-          "text": "The river is low today. Mind the third plank; it remembers every boot.",
-          "time": "0:58:00",
-          "tokens": 740,
-          "total": "1.54 s",
-          "total_ms": 1540
-        }
-      ]
-    }
-  },
   "content": {
     "off": {
       "items": [
@@ -608,7 +425,7 @@
         {
           "file": "personas/ferryman.toml",
           "line": "Line 12",
-          "problem": "voice.cadence: is longer than 60 words",
+          "problem": "voice.cadence is longer than 60 words.",
           "state": "Refused"
         },
         {
@@ -632,7 +449,7 @@
         {
           "file": "drafts/old/a/b/c",
           "line": "",
-          "problem": "is a folder nested too deep: four levels are read",
+          "problem": "This folder is nested too deep: four levels are read.",
           "state": "Not read"
         }
       ]
@@ -1412,6 +1229,12 @@
         "id": "persona.weaver",
         "name": "Ysolde",
         "role": "a weaver of fishing nets"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.lantern_keeper",
+        "name": "Oswin the Lamplighter",
+        "role": "Lights the lamps along the causeway"
       }
     ]
   },
@@ -1432,12 +1255,7 @@
     ]
   },
   "named/mine.p70200": {
-    "items": [
-      {
-        "label": "Profile",
-        "value": "Someone you have met"
-      }
-    ]
+    "items": []
   },
   "named/persona.ferryman": {
     "items": [
@@ -1460,6 +1278,22 @@
       {
         "label": "News",
         "value": "Speaks of news that touches them or you"
+      }
+    ]
+  },
+  "named/persona.lantern_keeper": {
+    "items": [
+      {
+        "label": "What anyone sees of them",
+        "value": "A thin man with oil on his sleeves, who looks at the light before he looks at you."
+      },
+      {
+        "label": "What they do",
+        "value": "Lights the lamps along the causeway"
+      },
+      {
+        "label": "What they like to talk about",
+        "value": "the lamps and their oil"
       }
     ]
   },
@@ -1624,6 +1458,17 @@
           "Attempt 1: openrouter · talker-small: Took too long to start its answer.",
           "Attempt 2: openrouter · talker-large: Answered."
         ]
+      },
+      {
+        "heading": "What EldenNet made of it",
+        "level": 2
+      },
+      {
+        "heading": "Shown on the screen",
+        "level": 3
+      },
+      {
+        "code": "Ask me again when the lamps are lit. I count better by their light."
       }
     ],
     "title": "1:00:42 · reply"
@@ -1718,6 +1563,17 @@
           "Time: the answer began after 0.64 s; 1.72 s in all",
           "Ended: Answered."
         ]
+      },
+      {
+        "heading": "What EldenNet made of it",
+        "level": 2
+      },
+      {
+        "heading": "Shown on the screen",
+        "level": 3
+      },
+      {
+        "code": "Two coins for the crossing, friend, and the river decides how dry you land."
       }
     ],
     "title": "1:00:55 · reply"
@@ -1841,6 +1697,7 @@
         "model": "talker-small",
         "time": "1:00:55",
         "tokens": "858",
+        "tokens_sum": 858,
         "total": "1.72 s",
         "total_ms": 1720,
         "who": "Old Bram"
@@ -1859,9 +1716,42 @@
         "model": "talker-large",
         "time": "1:00:42",
         "tokens": "842",
+        "tokens_sum": 842,
         "total": "4.10 s",
         "total_ms": 4100,
         "who": "Old Bram"
+      },
+      {
+        "at_ms": 3610000,
+        "call": "reply",
+        "ended": "not shown",
+        "first": "1.45 s",
+        "first_ms": 1450,
+        "first_tone": "moss",
+        "id": "16",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "1:00:10",
+        "tokens": "800",
+        "tokens_sum": 800,
+        "total": "1.30 s",
+        "total_ms": 1300,
+        "who": "Ysolde"
+      },
+      {
+        "at_ms": 3590000,
+        "call": "reply",
+        "ended": "timed out",
+        "ended_tone": "rot",
+        "id": "15",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "0:59:50",
+        "total": "6.00 s",
+        "total_ms": 6000,
+        "who": "Ysolde"
       },
       {
         "at_ms": 3560000,
@@ -1876,8 +1766,42 @@
         "model": "talker-small",
         "time": "0:59:20",
         "tokens": "600",
+        "tokens_sum": 600,
         "total": "3.40 s",
         "total_ms": 3400
+      },
+      {
+        "at_ms": 3500000,
+        "call": "reply",
+        "ended": "failed",
+        "ended_tone": "rot",
+        "id": "13",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "0:58:20",
+        "total": "2.20 s",
+        "total_ms": 2200,
+        "who": "Old Bram"
+      },
+      {
+        "at_ms": 3480000,
+        "call": "reply",
+        "ended": "shown",
+        "ended_tone": "moss",
+        "first": "1.09 s",
+        "first_ms": 1090,
+        "first_tone": "moss",
+        "id": "12",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "0:58:00",
+        "tokens": "740",
+        "tokens_sum": 740,
+        "total": "1.54 s",
+        "total_ms": 1540,
+        "who": "Old Bram"
       }
     ]
   },
@@ -2307,6 +2231,87 @@
     },
     "target": "persona.ferryman"
   },
+  "profiles/persona.lantern_keeper": {
+    "draft_blocked": "Drafts wait while AI is paused for this session.",
+    "fields": [
+      {
+        "help": "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every conversation.",
+        "id": "instructions",
+        "kind": "prose",
+        "label": "Your notes on how they speak",
+        "max_chars": 210,
+        "max_words": 35,
+        "nullable": true,
+        "value": null
+      },
+      {
+        "help": "Short phrases, not sentences or questions. Yours take the place of the shipped list.",
+        "id": "subjects",
+        "kind": "list",
+        "label": "What they like to talk about",
+        "max_chars": 50,
+        "max_items": 8,
+        "max_words": 10,
+        "nullable": true,
+        "reference": [
+          "the lamps and their oil"
+        ],
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "Old and stately",
+            "value": "archaic-regal"
+          },
+          {
+            "label": "Formal and measured",
+            "value": "formal"
+          },
+          {
+            "label": "Everyday, with old idiom",
+            "value": "colloquial"
+          },
+          {
+            "label": "Broken, in fragments",
+            "value": "broken"
+          },
+          {
+            "label": "Chanting, in refrains",
+            "value": "chant"
+          }
+        ],
+        "help": "The manner of their speech. Left unset, they keep their own.",
+        "id": "register",
+        "kind": "choice",
+        "label": "How they speak",
+        "nullable": true,
+        "reference": "",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "help": "The most words a reply of theirs may have.",
+        "id": "reply_words_max",
+        "kind": "number",
+        "label": "Longest reply, in words",
+        "max": 60,
+        "min": 10,
+        "nullable": true,
+        "reference": "35",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 0,
+    "state": {
+      "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
+      "tone": "glint",
+      "word": "Not written yet"
+    },
+    "target": "persona.lantern_keeper"
+  },
   "profiles/persona.weaver": {
     "draft_blocked": "Drafts wait while AI is paused for this session.",
     "fields": [
@@ -2735,7 +2740,6 @@
   },
   "space.state": {
     "greyed": {
-      "characters.playthrough": "Load a character to see this.",
       "encyclopedia": "Load a character to see this.",
       "history.conversations": "Load a character to see this.",
       "history.events": "Load a character to see this.",
@@ -6118,7 +6122,7 @@
     "home": {
       "sentence": "31 calls to a model this session, 3 failed."
     },
-    "sentence": "In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.",
+    "sentence": "In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour. The cost is in the provider's own unit.",
     "tiles": [
       {
         "label": "Calls",
@@ -6137,11 +6141,7 @@
         "value": "3"
       },
       {
-        "label": "Unasked lines, this hour",
-        "value": "0"
-      },
-      {
-        "label": "Cost, by the provider",
+        "label": "Cost",
         "unit": "for 19 calls",
         "value": "0.0187"
       }

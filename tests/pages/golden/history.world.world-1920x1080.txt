@@ -213,9 +213,9 @@ stroke  rule          340, 586 1540x188  r5 w1 clip1
 text    gold          365, 606   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 636  476x1    clip1
 text    ink.hi        380, 646   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      380, 674  413x25   clip1 glyphs 41 "Yourself, the named characters who can talk with "
-text    ink.mute      380, 699  405x25   clip1 glyphs 38 "you, and the people you have met, with what you "
-text    ink.mute      380, 724  118x25   clip1 glyphs 12 "write of each."
+text    ink.mute      380, 674  439x25   clip1 glyphs 42 "You, the named characters who can talk with you and "
+text    ink.mute      380, 699  405x25   clip1 glyphs 38 "the people you have met: how they are, and your "
+text    ink.mute      380, 724  118x25   clip1 glyphs 12 "notes on each."
 segment gold          809, 660   14x0    w2 clip1 v
 segment gold          818, 655    5x5    w2 clip1 v
 segment gold          818, 660    5x5    r1 w2 clip1 ^
@@ -242,4 +242,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 243 items, 8780 vertices, 26862 indices, 4 commands; check_draw_list: passes
+# 243 items, 8784 vertices, 26868 indices, 4 commands; check_draw_list: passes

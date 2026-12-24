@@ -1819,9 +1819,9 @@ def check_graceui_events(r):
 
 # EldenNet's pages (S11.4.a; GraceUI D169, D171), at the title screen (in the world the fake game's player reads as in
 # danger, which keeps GraceUI's menu shut, invariant 9): F5 opens GraceUI's menu on EldenNet's Home; Page Down past AI's
-# five pages, Characters › Journey, Playthrough, Named NPCs and NPC types (S14.3, S7.2.b, S12.2.a, S13.3.a), History's
+# four pages, Characters › Journey, Named NPCs and NPC types (S14.3, S7.2.b, S13.3.a), History's
 # four pages (S12.2.b, S13.3.a, S14.3.a, greyed at the title: "Load a character to see this."), Encyclopedia (S15.1.h,
-# greyed as they are) and Behaviour's six (S13.3.a) to System › Status, then Performance and Traces (PAGES §4.6.7), and once more to Logs, drawn in game since
+# greyed as they are) and Behaviour's five (S13.3.a) to System › Status, then Performance and Traces (PAGES §4.6.7), and once more to Logs, drawn in game since
 # GraceUI 0.2.50 (D257: its rows, as the browser's are, and its filter bar), where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes
 # before its rows, and the first focus is the body's first control). ↓ reads on through the tail, which is as long as
 # the log has lines (GraceUI 0.2.143, D383), so ↓ is pressed to the page's end, where it stays, and ↑ twice, past the
@@ -1835,7 +1835,7 @@ def check_graceui_events(r):
 # gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no file. The
 # overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past the four
 # levels the DLL reads, which it leaves out.
-PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 13 * i) for i in range(21)) + ",990:next,"
+PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 13 * i) for i in range(18)) + ",990:next,"
               "1050:next,1140:next," + ",".join("%d:down" % (1146 + 2 * i) for i in range(30)) + ",1208:up,1212:up,"
               "1260:return,1380:right,1500:prior,"
               "1525:prior,1600:next,1625:next,1680:next,1800:next,1920:f5")
@@ -2204,16 +2204,16 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down 26 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
+# Page Down 23 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
 # to Settings › Developer, whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the
 # menu has closed, the browser turns Developer views off: each watched Workshop state topic is published empty, the
 # events stream cleared by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is
 # off. The page and its topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor
 # case's paired device checks that the device sees none of it. The gate drawn before the page and the ribbon at its top
 # are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
-# Twenty-six Page Downs from Home to Tools › Bug report: AI's five, Characters' four, History's four, Encyclopedia,
-# Behaviour's six, System's four and Tools' Event monitor.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (668 + 18 * i) for i in range(26)) + ",1200:next,1230:next,1320:f5"
+# Twenty-three Page Downs from Home to Tools › Bug report: AI's four, Characters' three, History's four, Encyclopedia,
+# Behaviour's five, System's four and Tools' Event monitor.
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (668 + 18 * i) for i in range(23)) + ",1200:next,1230:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -3309,13 +3309,13 @@ def browse_pause(paths, out):
     paused = lambda b: b.get("ai_paused")
     try:
         view = browser.Browser(port, timeout=10)
-        for topic in ("pages", "status", "ai.status", "calls", "usage"):
+        for topic in ("pages", "status", "ai.status", "payloads", "usage"):
             view.sub(E, topic)
         out["pages"] = view.wait(E, "pages", lambda b: bool(b.get("pages")))
         out["before"] = view.wait(E, "status", lambda b: paused(b) is False and "title screen" in b.get("sentence", ""),
                                   timeout=30)
         out["asked_before"] = server.snapshot()
-        out["calls_before"] = view.wait(E, "calls", lambda b: "requests" in b, timeout=15)
+        out["calls_before"] = view.wait(E, "payloads", lambda b: "rows" in b, timeout=15)
         out["on"] = view.command(E, "ai.pause", {"on": True})
         out["paused"] = view.wait(E, "status", lambda b: paused(b) is True, timeout=15)
         out["lead"] = view.wait(E, "ai.status", lambda b: b.get("sentence", "").startswith("AI is paused"), timeout=15)
@@ -3323,7 +3323,7 @@ def browse_pause(paths, out):
         out["list"] = view.command(E, "models.list", {})
         time.sleep(1.0)  # what a refused call would have sent by now
         out["asked_paused"] = server.snapshot()
-        out["calls_paused"] = view.latest.get((E, "calls"))
+        out["calls_paused"] = view.latest.get((E, "payloads"))
         out["off"] = view.command(E, "ai.pause", {"on": False})
         out["resumed"] = view.wait(E, "status", lambda b: paused(b) is False, timeout=15)
         tries, answer, give_up = 0, {}, time.monotonic() + 60
@@ -3334,9 +3334,8 @@ def browse_pause(paths, out):
                 break
             time.sleep(0.5)
         out["list_after"], out["list_tries"] = answer, tries
-        out["calls_after"] = view.wait(E, "calls", lambda b: any(
-            r.get("purpose") == "model list" and r.get("outcome") != "waiting"
-            for r in b.get("requests", {}).get("rows", [])), timeout=30)
+        out["calls_after"] = view.wait(E, "payloads", lambda b: any(
+            r.get("call") == "model list" and r.get("ended") != "waiting" for r in b.get("rows", [])), timeout=30)
         out["asked_after"] = server.snapshot()
         # Home's header switch: its command and state from the page data, its press as GraceUI makes it.
         home = next((pg for pg in out["pages"].get("pages", []) if pg.get("id") == "home"), {})
@@ -3368,8 +3367,8 @@ def check_graceui_pause(r):
                                  "state": {"topic": "status", "field": "ai_paused"}, "home": "home"}],
          "the quick switches: %s" % pages.get("quick"), failures)
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
-         ["home", "system.performance", "system.traces", "ai.requests", "ai.payloads", "characters.journey",
-          "characters.playthrough", "history.events", "history.conversations", "history.memories",
+         ["home", "system.performance", "system.traces", "ai.payloads", "characters.journey",
+          "characters.named", "history.events", "history.conversations", "history.memories",
           "history.world", "encyclopedia", "tools.monitor", "tools.workshop"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
@@ -3386,7 +3385,7 @@ def check_graceui_pause(r):
     asked, before = d.get("asked_paused") or {}, d.get("asked_before") or {}
     need(asked and asked == before, "the model server was asked while paused: %s, then %s" % (before, asked),
          failures)
-    ids = lambda b: [x.get("id") for x in (b or {}).get("requests", {}).get("rows", [])]
+    ids = lambda b: [x.get("id") for x in (b or {}).get("rows", [])]
     need(ids(d.get("calls_paused")) == ids(d.get("calls_before")),
          "a call recorded while paused: %s" % d.get("calls_paused"), failures)
     need(d.get("off", {}).get("ok") is True, "ai.pause off: %s" % d.get("off"), failures)
@@ -3404,13 +3403,13 @@ def check_graceui_pause(r):
         need((d.get(step) or {}).get("ok") is True and (d.get(step + "_state") or {}).get("ai_paused") is want,
              "the header switch's %s: %s, then %s" % (step, d.get(step), (d.get(step + "_state") or {}).get(
                  "ai_paused")), failures)
-    rows = (d.get("calls_after") or {}).get("requests", {}).get("rows", [])
-    need(any(x.get("purpose") == "model list" and x.get("provider_model") == "lantern-box" and
-             x.get("outcome") == "answered" for x in rows), "the calls after: %s" % rows, failures)
+    rows = (d.get("calls_after") or {}).get("rows", [])
+    need(any(x.get("call") == "model list" and x.get("model") == "lantern-box" and
+             x.get("ended") == "answered" for x in rows), "the calls after: %s" % rows, failures)
     # PV4 and PV2: no frame of the calls or the usage holds the server's address.
     for text in d.get("received", []):
         frame = json.loads(text)
-        if frame.get("topic") in ("calls", "usage"):
+        if frame.get("topic") in ("payloads", "usage"):
             need("127.0.0.1" not in text and "/own/" not in text, "a %s frame holds the address" % frame.get("topic"),
                  failures)
     for word in ("on", "off"):
@@ -3559,11 +3558,12 @@ case("launcher-eldennet-graceui-by-hand", LGAME + ["--dll", "{eldennetdll}", "--
           "change written beside the player's lines")
 
 
-# AI › Requests after a conversation's reply (PAGES §4.6.2; S11.4.a): the first conversation's run (above), with a
-# browser of the tests' own on GraceUI's server reading `calls` and `usage` once the reply is shown: a row for the reply
-# (Conversation, a reply, the persona as shown, the model on its provider, its first token and total, the tokens the
-# server reported, shown) whose text is the page shown and nothing else, and no frame of either topic holding the line
-# typed, the persona's prompt words or the server's address (PV4, PV2).
+# AI › Payloads after a conversation's reply (PAGES §4.6.2; S11.4.a, S13.2.k, O239): the first conversation's run (above),
+# with a browser of the tests' own on GraceUI's server reading `payloads` and `usage` once the reply is shown: a line for
+# the reply (Conversation, a reply, the persona as shown, the model, its first words and its time in all, the tokens the
+# server reported, shown), and no frame of either topic holding the line typed, the persona's prompt words or the
+# server's address (PV4, PV2); then that line opened: the call's payload, the line typed and the persona's words in what
+# was sent, the reply as the server wrote it in what came back, and the address nowhere (PV2, O183).
 TALK_CALLS_REPORTS = "600,900," + TALK_REPORTS
 TALK_PROMPT_BIT = "Patient and dry"  # the test persona's personality: in its prompt, never on a page
 
@@ -3575,13 +3575,16 @@ def browse_talk_calls(paths, out):
         return
     view = None
     E = "eldennet"
-    reply = lambda b: next((x for x in b.get("requests", {}).get("rows", []) if x.get("purpose") == "reply"), None)
+    reply = lambda b: next((x for x in b.get("rows", []) if x.get("call") == "reply"), None)
     try:
         view = browser.Browser(port, timeout=10)
-        for topic in ("calls", "usage"):
+        for topic in ("payloads", "usage"):
             view.sub(E, topic)
-        out["calls"] = view.wait(E, "calls", lambda b: (reply(b) or {}).get("outcome") == "shown" and
-                                 bool((reply(b) or {}).get("text")) and "total" in (reply(b) or {}), timeout=150)
+        out["calls"] = view.wait(E, "payloads", lambda b: (reply(b) or {}).get("ended") == "shown" and
+                                 "total" in (reply(b) or {}), timeout=150)
+        opened = "payload/" + reply(out["calls"])["id"]
+        view.sub(E, opened)
+        out["opened"] = view.wait(E, opened, lambda b: "Ended: Answered." in json.dumps(b), timeout=15)
         # The usage once a second (it may lag the row): the reply's reported tokens counted.
         out["usage"] = view.wait(E, "usage", lambda b: any(
             t.get("label") == "Tokens in" and t.get("value") != "0" for t in b.get("tiles", [])), timeout=15)
@@ -3598,17 +3601,19 @@ def check_talk_calls(r):
     d = r.during
     if "error" in d:
         failures.append("the browser: %s" % d["error"])
-    rows = (d.get("calls") or {}).get("requests", {}).get("rows", [])
-    row = next((x for x in rows if x.get("purpose") == "reply"), {})
+    rows = (d.get("calls") or {}).get("rows", [])
+    row = next((x for x in rows if x.get("call") == "reply"), {})
     # The speaker as the fake game names its row 81100 (world.cpp's text table), never by the test persona's own record.
-    need(row.get("slot") == "Conversation" and row.get("speaker") == "Brine Keeper" and
-         row.get("provider_model") == "invented-lantern-a on lantern-box" and row.get("outcome") == "shown" and
-         row.get("tokens") == 36 and "first_token" in row and "first_token_ms" in row and "why" not in row,
-         "the reply's row: %s" % row, failures)
+    need(row.get("job") == "Conversation" and row.get("who") == "Brine Keeper" and
+         row.get("model") == "invented-lantern-a" and row.get("ended") == "shown" and
+         row.get("tokens") == "36" and "first" in row and "first_ms" in row, "the reply's row: %s" % row, failures)
+    blocks = (d.get("opened") or {}).get("blocks", [])
+    code = "\n".join(b["code"] if isinstance(b.get("code"), str) else json.dumps(b.get("code")) for b in blocks
+                     if "code" in b)
     shown = "".join(TALK_REPLY).strip()
-    need(row.get("text") and shown.startswith(row["text"].split(" ")[0]) and
-         all(word in shown.split() for word in row.get("text", "").split()), "the reply's text: %r" % row.get("text"),
-         failures)
+    need(TALK_TYPED in code and TALK_PROMPT_BIT in code and shown.split("\n")[0] in code and
+         any(b.get("paragraph", "").startswith("Provider: lantern-box") for b in blocks),
+         "the opened call: %s" % json.dumps(blocks)[:2000], failures)
     home = (d.get("usage") or {}).get("home", {}).get("sentence", "")
     need(re.match(r"^([0-9]+ calls? to a model this session, (and it worked|none failed)\.)$", home) is not None,
          "Home's line on the calls: %s" % home, failures)
@@ -3617,9 +3622,10 @@ def check_talk_calls(r):
          "the tiles: %s" % tiles, failures)
     for text in d.get("received", []):
         frame = json.loads(text)
-        if frame.get("topic") not in ("calls", "usage"):
+        opened = str(frame.get("topic")).startswith("payload/")
+        if not opened and frame.get("topic") not in ("payloads", "usage"):
             continue
-        for bit in (TALK_TYPED, TALK_PROMPT_BIT, "127.0.0.1", "/own/"):
+        for bit in ("127.0.0.1", "/own/") if opened else (TALK_TYPED, TALK_PROMPT_BIT, "127.0.0.1", "/own/"):
             need(bit not in text, "a %s frame holds %r" % (frame.get("topic"), bit), failures)
     return failures
 
@@ -3632,10 +3638,10 @@ case("launcher-eldennet-graceui-talk-calls", LGAME + ["--dll", "{eldennetdll}", 
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), during=browse_talk_calls,
      check=check_talk_calls,
-     what="AI › Requests after the first conversation's reply: a browser reads the calls' record, the reply's row in "
-          "PAGES' words with the persona as shown, the model on its provider, its times and reported tokens, shown, "
-          "its text the page shown alone; no frame of the calls or the usage holds the line typed, the prompt's words "
-          "or the server's address")
+     what="AI › Payloads after the first conversation's reply: a browser reads the calls' list, the reply's line in "
+          "PAGES' words with the persona as shown, the model, its times and reported tokens, shown; no frame of the "
+          "list or the usage holds the line typed, the prompt's words or the server's address; the line opened has "
+          "the call whole, and no address")
 
 
 # Tools › Workshop after a conversation's reply (PAGES §4.6.8; S11.4.a): the first conversation's run with Developer
@@ -4019,7 +4025,8 @@ for _kind, _what, _extra, _scripted in (
 CALLOUT_TYPED = "Who holds this gate"
 CALLOUT_REPLY = ["None that ", "you will pass, ", "Tarnished."]
 CALLOUT_KEYS = "1500:b,1700:return,2300:b"
-CALLOUT_REPORTS = "1440,1530,1680,1760,1800,1840,1880,1920,2360"
+# The box has a second to open before it is looked at and typed into: half of one was missed once, three cases at a time.
+CALLOUT_REPORTS = "1440,1560,1680,1760,1800,1840,1880,1920,2360"
 # The box's edge, #9E3B32, along the foot of the frame (0.36 W centred: from x 307 to 653; 46 px tall).
 CALLOUT_EDGE_PROBE = "300,488,660,540,158,59,50,40"
 
@@ -4053,7 +4060,7 @@ def check_callout(r):
     # The box: input held, the mouse left to the game, its red edge on the frame.
     opened = [e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
     need(len(opened) == 1, "boxes opened: %s" % opened, failures)
-    failures += want_grace(r, 1530, holder=2, cursor=0, probe=lambda v: int(v) > 100)
+    failures += want_grace(r, 1560, holder=2, cursor=0, probe=lambda v: int(v) > 100)
     failures += want(r, "ELDENNET", "chat", which="first", what="submit", chars=str(len(CALLOUT_TYPED)))
     failures += want_grace(r, 1760, holder=0, probe=0)
     # One request, on the quick lines' slot, with the line called in it; its answer in the feed as the foe's.
@@ -4080,7 +4087,7 @@ def check_callout(r):
 
 case("launcher-eldennet-graceui-callout", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--foe-actor", "3", "--foe-ahead", "14", "--press-keys", CALLOUT_KEYS, "--type-at",
-          "1560:" + CALLOUT_TYPED, "--lock-on-at", "2200", "--grace-report", CALLOUT_REPORTS,
+          "1590:" + CALLOUT_TYPED, "--lock-on-at", "2200", "--grace-report", CALLOUT_REPORTS,
           "--grace-probe", CALLOUT_EDGE_PROBE, "--grace-probe", BARK_INK_PROBE, frames=2420),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
@@ -4689,16 +4696,16 @@ def dash_served(r, d, out):
             view.sub("eldennet", topic)
             out[topic] = view.state("eldennet", topic, timeout=10)
         scope = out["journeys"].get("body", {}).get("current")
-        topic = "playthrough/%s" % scope
+        topic = "named.journey/%s" % scope
         view.sub("eldennet", topic)
-        out["playthrough"] = view.state("eldennet", topic, timeout=10)
+        out["people"] = view.state("eldennet", topic, timeout=10)
         out["first_shown"] = dash_character(view)
         # The header's pick, as a page makes it: it watches its topic under the id picked, and the choices follow.
         other = [c for c in view.latest[("eldennet", "journeys")]["choices"] if c["id"].startswith("c")]
         out["others"] = [c["label"] for c in other]
         view.unsub("eldennet", topic)
         view.latest.pop(("eldennet", "journeys"))
-        view.sub("eldennet", "playthrough/%s" % other[0]["id"])
+        view.sub("eldennet", "named.journey/%s" % other[0]["id"])
         out["second_shown"] = dash_character(view)
         out["tab"] = d.wait("served", port=DASH_PORTS[r.paths["case"]], tabs=1)
         view.close()
@@ -4790,7 +4797,7 @@ def check_dashboard(r):
     need(out.get("tab") is not None, "no tab was counted", failures)
     need("closed" in str(out.get("status", {}).get("body", {}).get("reason", "")), "Home's state: %s" %
          out.get("status", {}).get("body"), failures)
-    need(bool(out.get("playthrough", {}).get("body")), "the saved character's page is empty", failures)
+    need(bool(out.get("people", {}).get("body", {}).get("rows")), "the saved character's page is empty", failures)
     slot = lambda label: label.startswith("Slot %d " % (SECOND_SLOT + 1))
     (first, book), (second, opened) = out.get("first_shown", ("", [])), out.get("second_shown", ("", []))
     need(first and not slot(first) and len(out["others"]) == 1 and slot(out["others"][0]) and slot(second),
@@ -5782,20 +5789,20 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # may read the pages and check a profile; Tools › Workshop is not in its page data and its watch of a Workshop topic is
 # refused (pc_only, GraceUI 0.2.57's D264), while this PC's page data holds the page. No player's text, notes or draft
 # in the log.
-# The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's five pages, Journey and
-# Playthrough to Named NPCs; ↓ from the list's first row, the Tarnished's own, to the pilot's; → into the detail, on
-# its first section (a page's lone tab is no stop, GraceUI 0.2.157's D423); eight ↓ past the General profile and Your
-# notes sections and the editor's Save, Check, Restore, Reset, notes and Draft to the notes' field; Enter edits it, the typing goes in at its end, Enter ends it; six ↑ back to Save,
-# Enter saves. Then Page Down past NPC types, History's four pages, Encyclopedia and Behaviour's six to System › Status, ← into the
+# The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's four pages and Journey to
+# Named NPCs; ↓ from the list's first row, the Tarnished's own, to the pilot's; E to the next tab, from
+# Profile to Your notes, with the focus on its name (nobody is met at the title, so How they are is not there, GraceUI
+# 0.2.159's D432); eight ↓ past the section's name and the editor's Save, Check, Restore, Reset, notes and Draft to the
+# notes' field; Enter edits it, the typing goes in at its end, Enter ends it; six ↑ back to Save, Enter saves. Then Page Down past NPC types, History's four pages, Encyclopedia and Behaviour's five to System › Status, ← into the
 # rail, eight ↓ (Performance, Traces, Logs, Tools, Settings, Docs, Content packs) to GraceUI's own pages at its foot
 # (WHY§600: a ↓ a row of the rail), Enter, two Page Down to Browser view, → into the page, on its first control (Browser view's
 # switch, since GraceUI 0.2.55's D262, never its header action), three ↓ to Pair a device, Enter: the sheet shows the
 # code.
-EDITOR_KEYS = ("600:f5,700:next,730:next,760:next,790:next,820:next,850:next,880:next,910:next,940:down,1020:right,"
+EDITOR_KEYS = ("600:f5,760:next,790:next,820:next,850:next,880:next,910:next,940:down,1020:e,"
                "1110:down,1140:down,"
                "1170:down,1200:down,1230:down,1260:down,1290:down,1320:down,1440:return,1800:return,1920:up,1950:up,"
                "1980:up,2010:up,2040:up,2070:up,2160:return,"
-               + ",".join("%d:next" % (2288 + 11 * i) for i in range(13)) + ","
+               + ",".join("%d:next" % (2288 + 11 * i) for i in range(12)) + ","
                "2460:left,2520:down,2550:down,2580:down,"
                "2610:down,2640:down,2670:down,2700:down,2730:down,2760:return,"
                "2880:next,2940:next,3060:right,3120:down,3150:down,3180:down,3300:return")
@@ -6000,7 +6007,8 @@ def check_graceui_editor(r):
     need(field(doc2, "instructions").get("value") == EDITOR_NOTES + EDITOR_TYPED,
          "the document at 2: %s" % field(doc2, "instructions"), failures)
     failures += (want_grace(r, 960, menu_open=1, menu_page="characters.named",
-                            menu_focused="item:named.list/persona.kale", shows=lambda s: s.startswith("11")) +
+                            menu_focused="item:named.journey/persona.kale", shows="100") +  # the first tab is Profile
+                 want_grace(r, 1050, menu_focused="tab:notes", shows=lambda s: s.startswith("11")) +
                  want_grace(r, 1380, menu_focused="editor:yours/0/f/instructions") +
                  want_grace(r, 2130, menu_focused="editor:yours/0/save") +
                  want_grace(r, 2280, menu_page="characters.named", shows="111") +
