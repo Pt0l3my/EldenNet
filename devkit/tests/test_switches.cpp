@@ -209,8 +209,10 @@ TEST_CASE("switches: a flag may be otherwise after a wait") {
 TEST_CASE("switches: a range of flags") {
   CHECK(only({if_flags(4, 0, 0, 10, 12), body(1)}).asks ==
         Asks{{10, Must::BeClearOnOne}, {11, Must::BeClearOnOne}, {12, Must::BeClearOnOne}});
-  CHECK(only({if_flags(4, 0, 3, 10, 11), body(1)}).asks == Asks{{10, Must::BeClear}, {11, Must::BeClear}});
-  CHECK(only({if_flags(3, 1, 3, 10, 11), stop(), body(1)}).asks == Asks{{10, Must::BeSetOnOne}, {11, Must::BeSetOnOne}});
+  CHECK(only({if_flags(4, 0, 2, 10, 11), body(1)}).asks == Asks{{10, Must::BeClear}, {11, Must::BeClear}});
+  CHECK(only({if_flags(3, 1, 2, 10, 11), stop(), body(1)}).asks == Asks{{10, Must::BeSetOnOne}, {11, Must::BeSetOnOne}});
+  CHECK(only({if_flags(3, 1, 3, 10, 11), stop(), body(1)}).asks ==
+        Asks{{10, Must::BeClearOnOne}, {11, Must::BeClearOnOne}});
   CHECK(only({if_flags(103, 4, 1, 10, 11), stop(1), label(4), body(1)}).asks ==
         Asks{{10, Must::BeClear}, {11, Must::BeClear}});
   CHECK(only({{3, 1, numbers({{0, 1}, {0, 1}, {0, 1}, {10, 4}, {11, 4}})}, body(1)}).asks ==

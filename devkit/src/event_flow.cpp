@@ -18,8 +18,9 @@ constexpr std::uint32_t kGroups = 0, kFlags = 3;  // conditions: of another grou
 // The kinds of the steps that go by something: 0 waits for it, an odd one leaves out the next steps, an even one ends the
 // event, and from 101 on an odd one goes to a label.
 constexpr std::uint32_t kGoTo = 101, kGoToEnd = 200;
-// Every one of a range of flags set, every one clear, one clear, one set.
-constexpr std::uint32_t kAllSet = 0, kAllClear = 1, kOneSet = 3;  // and 2: one is clear
+// Every one of a range of flags set, every one clear, one set, one clear. The scripts ask the third of the stages of a
+// quest, of which one stands at a time: that one of them is clear would always be so.
+constexpr std::uint32_t kAllSet = 0, kAllClear = 1, kOneSet = 2, kOneClear = 3;
 
 bool leaves_out(std::uint32_t kind) noexcept { return kind < kGoTo && kind % 2 == 1; }
 bool ends(std::uint32_t kind) noexcept { return kind != 0 && kind < kGoTo && kind % 2 == 0; }
@@ -150,7 +151,7 @@ std::optional<Condition> EventFlow::flag_of(const Script::Step& s, std::size_t s
 std::optional<Condition> EventFlow::flags_of(const Script::Step& s, std::size_t how, std::size_t of) {
   if (s.numbers.size() != 12) return std::nullopt;
   const std::uint32_t ask = u8(s.numbers, how), first = u32(s.numbers, 4), last = u32(s.numbers, 8);
-  if (ask > kOneSet || u8(s.numbers, of) > 2 || first > last) return std::nullopt;
+  if (ask > kOneClear || u8(s.numbers, of) > 2 || first > last) return std::nullopt;
   if (u8(s.numbers, of) != 0 || first == 0) return Condition{};
   const bool all = ask == kAllSet || ask == kAllClear, set = ask == kAllSet || ask == kOneSet;
   Condition out = Condition::nothing(all);

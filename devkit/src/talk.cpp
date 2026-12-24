@@ -38,6 +38,7 @@ struct TalkReader {
   Talk out;
   std::map<std::uint64_t, std::uint32_t> state_at, branch_at;  // by their places in the file
   std::vector<std::pair<std::uint32_t, std::uint64_t>> open;   // branches still to be read, with their places
+  std::uint64_t copied_ways = 0;                               // places of branches that only the copies of states have
 
   // A place and a count of records there. The place of nothing is anywhere.
   [[nodiscard]] Done holds(std::uint64_t at, std::uint64_t each, std::uint64_t so_far, std::uint64_t most) const {
@@ -113,6 +114,23 @@ struct TalkReader {
     return true;
   }
 
+  // Behind a machine's states stands one more: the one it begins with again, with a list of its branches of its own. Its
+  // place is told only by the last state's end, so what stands there counts only when it is such a copy.
+  [[nodiscard]] bool copy_behind(const Talk::Machine& m, std::uint64_t begins, std::uint64_t behind) {
+    if (state_at.contains(behind) || !fits(b, behind, 1, kBytes[kState])) return false;
+    for (std::uint64_t i = 24; i < kBytes[kState]; ++i) {  // the same calls
+      if (b[static_cast<std::size_t>(begins + i)] != b[static_cast<std::size_t>(behind + i)]) return false;
+    }
+    const Talk::Range its = out.states_[m.begins].branches;
+    const std::uint64_t place = u64(b, behind + 8), count = u64(b, behind + 16);
+    if (count != its.count || (count != 0 && !fits(b, place, count, kPlace))) return false;
+    for (std::uint32_t i = 0; i < its.count; ++i) {
+      const auto branch = branch_at.find(u64(b, place + i * kPlace));
+      if (branch == branch_at.end() || branch->second != out.ways_on_[its.first + i]) return false;
+    }
+    return true;
+  }
+
   Done machines(std::uint64_t at, std::uint64_t count) {
     std::vector<std::uint64_t> states;  // their places
     for (std::uint64_t i = 0; i < count; ++i) {
@@ -146,6 +164,12 @@ struct TalkReader {
       if (auto right = calls(s + 56, state.lasts); !right) return right;
       out.states_.push_back(state);
     }
+    for (const Talk::Machine& m : out.machines_) {
+      if (m.states.count == 0) continue;
+      const std::uint64_t last = states[m.states.first + m.states.count - 1];
+      if (!copy_behind(m, states[m.begins], last + kBytes[kState])) continue;
+      ++out.copies_, copied_ways += out.states_[m.begins].branches.count;
+    }
     while (!open.empty()) {
       const auto [which, place] = open.back();
       open.pop_back();
@@ -172,7 +196,7 @@ proto::Expected<Talk, Fault> Talk::open(Bytes file, const TalkLimits& limits) {
       return fault(FaultKind::Unsupported, pair_at(kind), u32(file, pair_at(kind)), kBytes[kind]);
     }
   }
-  TalkReader read{file.subspan(static_cast<std::size_t>(kHead)), limits, {}, {}, {}, {}};
+  TalkReader read{file.subspan(static_cast<std::size_t>(kHead)), limits, {}, {}, {}, {}, 0};
   if (read.b.size() < kBytes[kInner]) return fault(FaultKind::Malformed, kHead, file.size(), kHead + kBytes[kInner]);
   if (auto right = read.holds(kMachinesAt, kBytes[kMachine], 0, limits.max_machines); !right) {
     return proto::Unexpected{right.error()};
@@ -191,11 +215,11 @@ proto::Expected<Talk, Fault> Talk::open(Bytes file, const TalkLimits& limits) {
   as_known(u32(file, 0x14) <= read.b.size());
   as_known(u32(file, pair_at(kInner) + 4) == 1);
   as_known(u32(file, pair_at(kMachine) + 4) == many);
-  as_known(u32(file, pair_at(kState) + 4) == out.states_.size());
+  as_known(u32(file, pair_at(kState) + 4) == out.states_.size() + out.copies_);
   as_known(u32(file, pair_at(kBranch) + 4) == out.branches_.size());
   as_known(u32(file, pair_at(kCall) + 4) == out.calls_.size());
   as_known(u32(file, pair_at(kNumber) + 4) == out.numbers_.size());
-  as_known(u32(file, 0x50) == out.ways_on_.size());
+  as_known(u32(file, 0x50) == out.ways_on_.size() + read.copied_ways);
   return std::move(out);
 }
 

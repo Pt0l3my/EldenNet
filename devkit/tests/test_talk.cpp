@@ -88,6 +88,7 @@ TEST_CASE("a talk script: machines, states, branches, calls and numbers") {
   REQUIRE(t);
   CHECK(t->version() == 3);
   CHECK(t->amiss() == 0);
+  CHECK(t->copies() == 2);
   REQUIRE(t->machines().size() == 2);
   CHECK(t->machines()[0].number == 1);
   CHECK(t->machines()[0].states.count == 2);
@@ -131,11 +132,29 @@ TEST_CASE("a talk script that isn't whole, or isn't of this form") {
   REQUIRE(Talk::open(other));
   CHECK(Talk::open(other)->amiss() == 1);
   CHECK(Talk::open(other)->differs() == 1u << 6);
-  constexpr std::size_t kStates = 0x6c + 0x48 + 0x20, kBranch = kStates + 2 * 0x48;
+  constexpr std::size_t kStates = 0x6c + 0x48 + 0x20, kBranch = kStates + 3 * 0x48;
   other = file, put_u64(other, kBranch, 5);
   REQUIRE(Talk::open(other));
   CHECK(Talk::open(other)->amiss() == 1);
   CHECK(Talk::open(other)->differs() == 1u << (Talk::kMayDiffer - 1));
+  // behind the states, one that isn't the first again: other calls, no branch, another branch, a list past the end
+  constexpr std::size_t kCopy = kStates + 2 * 0x48;
+  const auto place = [&](std::size_t at) {
+    std::uint64_t n = 0;
+    for (std::size_t i = 8; i-- > 0;) n = n << 8 | std::to_integer<std::uint64_t>(file[at + i]);
+    return n;
+  };
+  REQUIRE(place(kCopy + 16) == 1);
+  for (const auto& [at, n] : {std::pair{kCopy + 32, std::uint64_t{0}}, std::pair{kCopy + 16, std::uint64_t{0}},
+                              std::pair{std::size_t{0x6c} + place(kCopy + 8), std::uint64_t{0}},
+                              std::pair{kCopy + 8, ~std::uint64_t{0}}}) {
+    other = file, put_u64(other, at, n);
+    const auto t = Talk::open(other);
+    REQUIRE(t);
+    CHECK(t->copies() == 0);
+    CHECK(t->states().size() == 2);
+    CHECK(t->differs() == (1u << 4 | 1u << 8));
+  }
   // places and counts past the end
   for (const std::size_t at : {std::size_t{0x6c + 24}, std::size_t{0x6c + 32}, std::size_t{0x6c + 0x48 + 8},
                                std::size_t{0x6c + 0x48 + 24}, kStates + 8, kStates + 24, kBranch + 40, kBranch + 48}) {

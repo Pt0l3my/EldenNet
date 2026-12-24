@@ -10,7 +10,8 @@
 //            the inner head, machines, states, branches, calls, numbers; where the branches' places lie, how many
 //   0x6c     the inner head; every place in the file counts from here. At 24: where the machines lie, and how many
 //   machine  its number; where its states lie, how many; where its first state lies
-//   state    its number, then where and how many: places of branches, calls as it begins, as it ends, while it lasts
+//   state    its number, then where and how many: places of branches, calls as it begins, as it ends, while it lasts.
+//            Behind each machine's states stands its first one again, with the same calls and a list of places of its own
 //   branch   where the next state lies, then where and how many: calls, places of branches within it, its words' bytes
 //   call     two numbers of four bytes, which say what it does; where and how many: numbers
 //   number   where and how many: its words' bytes
@@ -77,11 +78,14 @@ class Talk {
   // inner heads, machines, states, branches, calls, numbers and places of branches, and bit 9 for a branch to no state.
   [[nodiscard]] std::uint32_t differs() const noexcept { return differs_; }
   static constexpr std::size_t kMayDiffer = 10;
+  // Machines with a copy of their first state behind their states, as every known file has them. The copies aren't among
+  // the states.
+  [[nodiscard]] std::uint32_t copies() const noexcept { return copies_; }
 
  private:
   friend struct TalkReader;
 
-  std::uint32_t version_ = 0, amiss_ = 0, differs_ = 0;
+  std::uint32_t version_ = 0, amiss_ = 0, differs_ = 0, copies_ = 0;
   std::vector<Machine> machines_;
   std::vector<State> states_;
   std::vector<Branch> branches_;
