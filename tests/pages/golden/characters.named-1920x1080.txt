@@ -194,9 +194,9 @@ text    ink.faint     365, 311  182x20   clip1 glyphs 16 "Others who can talk"
 fill    tint.select   350, 339  504x70   clip1
 fill    gold          350, 339    3x70   clip1
 text    gold.hi       365, 348   75x28   clip1 glyphs 7 "Old Bram"
-text    ink.mute      365, 376  236x25   clip1 glyphs 23 "a ferryman on the grey river"
+text    ink.mute      365, 376  236x25   clip1 glyphs 23 "A ferryman on the grey river"
 text    ink.hi        365, 418   56x28   clip1 glyphs 6 "Ysolde"
-text    ink.mute      365, 446  202x25   clip1 glyphs 20 "a weaver of fishing nets"
+text    ink.mute      365, 446  202x25   clip1 glyphs 20 "A weaver of fishing nets"
 text    gold.hi       894, 201   68x22   clip1 glyphs 7 "Profile"
 fill    gold          894, 232   67x3    clip1
 text    ink.mute      991, 201   97x22   clip1 glyphs 9 "Your notes"
@@ -206,14 +206,14 @@ stroke  rule          894, 260  986x330  r5 w1 clip1
 text    gold          919, 280  144x20   clip1 glyphs 14 "General profile"
 segment ink.mute     1843, 288    4x4    w2 clip1 ^
 segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
-text    ink.mute      919, 305  321x25   clip1 glyphs 32 "What anyone would see on meeting them."
+text    ink.mute      919, 305  304x25   clip1 glyphs 30 "What anyone sees at a first meeting."
 line    rule          919, 340  936x1    clip1
 text    ink.hi        919, 346  225x28   clip1 glyphs 20 "What anyone sees of them"
 text    ink.body     1231, 348  608x25   clip1 glyphs 57 "A stooped man in an oilskin coat who poles a flat boat across the river "
 text    ink.body     1231, 373   93x25   clip1 glyphs 9 "for a coin."
 line    rule          919, 405  936x1    clip1
 text    ink.hi        919, 411  112x28   clip1 glyphs 10 "What they do"
-text    ink.body     1231, 413  236x25   clip1 glyphs 23 "a ferryman on the grey river"
+text    ink.body     1231, 413  236x25   clip1 glyphs 23 "A ferryman on the grey river"
 line    rule          919, 445  936x1    clip1
 text    ink.hi        919, 451  262x28   clip1 glyphs 23 "What they like to talk about"
 text    ink.body     1231, 453  591x25   clip1 glyphs 58 "the river's moods; coins and what they buy; the weather over the water"
@@ -269,4 +269,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 270 items, 9374 vertices, 28047 indices, 4 commands; check_draw_list: passes
+# 270 items, 9366 vertices, 28035 indices, 4 commands; check_draw_list: passes

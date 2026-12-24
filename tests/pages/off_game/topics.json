@@ -2046,7 +2046,7 @@
         },
         {
           "label": "Seen you pass by",
-          "value": "2 times"
+          "value": "twice"
         }
       ]
     },
@@ -2472,6 +2472,12 @@
     },
     "sentence": "Alive when last met. Met once, after 50 min of play."
   },
+  "met/1.met.lantern_keeper": {},
+  "met/1.persona.ferryman": {},
+  "met/1.persona.weaver": {},
+  "met/2.met.lantern_keeper": {},
+  "met/2.persona.ferryman": {},
+  "met/2.persona.weaver": {},
   "named.journey/1": {
     "columns": [
       {
@@ -2498,13 +2504,13 @@
         "group": "Others who can talk",
         "id": "persona.ferryman",
         "name": "Old Bram",
-        "role": "a ferryman on the grey river"
+        "role": "A ferryman on the grey river"
       },
       {
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
-        "role": "a weaver of fishing nets"
+        "role": "A weaver of fishing nets"
       }
     ]
   },
@@ -2529,13 +2535,13 @@
         "group": "Others who can talk",
         "id": "persona.ferryman",
         "name": "Old Bram",
-        "role": "a ferryman on the grey river"
+        "role": "A ferryman on the grey river"
       },
       {
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
-        "role": "a weaver of fishing nets"
+        "role": "A weaver of fishing nets"
       }
     ]
   },
@@ -2560,13 +2566,13 @@
         "group": "Others who can talk",
         "id": "persona.ferryman",
         "name": "Old Bram",
-        "role": "a ferryman on the grey river"
+        "role": "A ferryman on the grey river"
       },
       {
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
-        "role": "a weaver of fishing nets"
+        "role": "A weaver of fishing nets"
       }
     ]
   },
@@ -2578,7 +2584,7 @@
       },
       {
         "label": "What they do",
-        "value": "a ferryman on the grey river"
+        "value": "A ferryman on the grey river"
       },
       {
         "label": "What they like to talk about",
@@ -2602,7 +2608,7 @@
       },
       {
         "label": "What they do",
-        "value": "a weaver of fishing nets"
+        "value": "A weaver of fishing nets"
       },
       {
         "label": "What they like to talk about",
@@ -2907,6 +2913,7 @@
       }
     ],
     "rev": 0,
+    "saved": false,
     "state": {
       "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
       "tone": "glint",
@@ -4402,6 +4409,7 @@
       }
     ],
     "rev": 0,
+    "saved": false,
     "state": {
       "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
       "tone": "glint",

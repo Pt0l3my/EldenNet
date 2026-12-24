@@ -131,7 +131,7 @@ TEST_CASE("characters: the list and a general profile hold what a first meeting 
   const json list = Characters::list_body(f);
   REQUIRE(list["rows"].size() == 2);
   CHECK(list["rows"][0] == json{{"id", "persona.ferryman"}, {"name", "Old Bram"},
-                                {"role", "a ferryman on the grey river"}, {"group", "Others who can talk"}});
+                                {"role", "A ferryman on the grey river"}, {"group", "Others who can talk"}});
   CHECK(list["columns"][0]["id"] == "name");
   const json general = Characters::general_body(f, "persona.ferryman");
   REQUIRE(general["items"].size() == 5);
@@ -332,6 +332,7 @@ TEST_CASE("characters: the editor's document: the four fields, null where left t
   const json none = Characters::document_body(f, "persona.ferryman");
   CHECK(none["target"] == "persona.ferryman");
   CHECK(none["rev"] == 0);
+  CHECK(none["saved"] == false);  // nothing to restore or reset yet
   CHECK(none["state"]["word"] == "Not written yet");
   CHECK(none["draft_help"].get<std::string>().find("cloud-one") != std::string::npos);
   CHECK_FALSE(none.contains("draft_blocked"));
@@ -348,6 +349,7 @@ TEST_CASE("characters: the editor's document: the four fields, null where left t
   CHECK(doc_of(none, "instructions")["max_words"] == 35);
   const json mine = Characters::document_body(f, "persona.weaver");
   CHECK(mine["rev"] == 3);
+  CHECK_FALSE(mine.contains("saved"));
   CHECK(mine["state"]["word"] == "Saved, with warnings");
   CHECK(mine["state"]["tone"] == "ember");
   CHECK(doc_of(mine, "instructions")["value"].is_string());
@@ -364,7 +366,10 @@ TEST_CASE("characters: the editor's document: the four fields, null where left t
   const json newer = Characters::document_body(&odd, "persona.ferryman");
   CHECK(newer["state"]["word"] == "Newer file");
   for (const json& field : newer["fields"]) CHECK(field.contains("locked"));
-  CHECK(Characters::document_body(&odd, "persona.weaver")["state"]["word"] == "Not loaded");
+  const json refused = Characters::document_body(&odd, "persona.weaver");
+  CHECK(refused["state"]["word"] == "Not loaded");
+  CHECK_FALSE(newer.contains("saved"));  // the file is there, though nothing of it is used
+  CHECK_FALSE(refused.contains("saved"));
 }
 
 TEST_CASE("characters: somebody met with no profile of ours, before and after the player writes one (S15.1.c)") {

@@ -206,9 +206,9 @@ text    ink.faint     365, 607  182x20   clip1 glyphs 17 "Your own characters"
 text    ink.hi        365, 644  103x28   clip1 glyphs 10 "Reed Cutter"
 text    ink.faint     365, 720  182x20   clip1 glyphs 16 "Others who can talk"
 text    ink.hi        365, 757   75x28   clip1 glyphs 7 "Old Bram"
-text    ink.mute      365, 784  236x25   clip1 glyphs 23 "a ferryman on the grey river"
+text    ink.mute      365, 784  236x25   clip1 glyphs 23 "A ferryman on the grey river"
 text    ink.hi        365, 827   56x28   clip1 glyphs 6 "Ysolde"
-text    ink.mute      365, 854  202x25   clip1 glyphs 20 "a weaver of fishing nets"
+text    ink.mute      365, 854  202x25   clip1 glyphs 20 "A weaver of fishing nets"
 text    gold.hi       894, 201   68x22   clip1 glyphs 7 "Profile"
 fill    gold          894, 232   67x3    clip1
 text    ink.mute      991, 201   97x22   clip1 glyphs 9 "Your notes"
@@ -218,7 +218,7 @@ stroke  rule          894, 260  986x145  r5 w1 clip1
 text    gold          919, 280  144x20   clip1 glyphs 14 "General profile"
 segment ink.mute     1843, 288    4x4    w2 clip1 ^
 segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
-text    ink.mute      919, 305  321x25   clip1 glyphs 32 "What anyone would see on meeting them."
+text    ink.mute      919, 305  304x25   clip1 glyphs 30 "What anyone sees at a first meeting."
 line    rule          919, 340  936x1    clip1
 text    ink.hi        919, 346  188x28   clip1 glyphs 16 "Who you appear to be"
 text    ink.body     1231, 348  380x25   clip1 glyphs 37 "A wanderer who talks little and pays in full."
@@ -268,4 +268,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 269 items, 9226 vertices, 27891 indices, 4 commands; check_draw_list: passes
+# 269 items, 9218 vertices, 27879 indices, 4 commands; check_draw_list: passes

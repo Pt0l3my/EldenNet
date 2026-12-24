@@ -3170,6 +3170,16 @@ json fixture_topics(const char* state) {
     const json b = s.body(topic, f);
     if (!b.empty()) topics[topic] = b;
   }
+  // Nobody has met the player's own row, or most of the others: the game answers an empty body for them, so the page
+  // knows at once that the tab is not theirs.
+  if (topics.contains("journeys")) {
+    for (const auto& row : topics["named.list"]["rows"]) {
+      for (const char* journey : {"1", "2"}) {
+        const std::string member = "met/" + std::string(journey) + "." + row["id"].get<std::string>();
+        if (!topics.contains(member)) topics[member] = json::object();
+      }
+    }
+  }
   // The Encyclopedia (memory_fixture.hpp's book): each journey's list, and each record that is open there. With the game
   // closed the player has the whole book on, so that both states of the switch are drawn.
   s.set_book_whole(std::string_view(state) == kClosed);

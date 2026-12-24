@@ -377,7 +377,8 @@ edited now) and served by the space, which owns a `Characters` for them:
 - **The editor's document** (`profiles/<key>`, D217): the four fields a layer may set (NPC §4.5): `instructions`
   (prose, 35 words, 210 characters), `subjects` (a list of 8 at most, 10 words and 50 characters each), `register` (a
   choice of NPC §3.3's five, by our labels) and `reply_words_max` (10 to 60), each nullable, null where the layer leaves
-  it to the shipped profile, with the shipped value beside it as its `reference`; its revision (the layer file's `rev`);
+  it to the shipped profile, with the shipped value beside it as its `reference`; its revision (the layer file's `rev`),
+  and `saved: false` while there is no such file, so that nothing offers to restore or reset it;
   a state line (Not written yet, Saved, Saved with warnings, Updated since you wrote this, Not loaded, Newer file); the
   draft's help naming the provider, or `draft_blocked` saying why it cannot run now. A newer file's fields are locked.
 - **Commands**: `profile.check`, `profile.save` {target, rev, doc}, `profile.reset` {target, all, confirm},

@@ -38,6 +38,12 @@ constexpr std::array<RegisterWords, 5> kRegisters = {{
     {"chant", "Chanting, in refrains"},
 }};
 
+// A profile's phrase as a line of its own: "a ferryman" in the file, for a prompt's sentence, "A ferryman" on a page.
+std::string as_line(std::string words) {
+  if (!words.empty() && words[0] >= 'a' && words[0] <= 'z') words[0] = static_cast<char>(words[0] - 'a' + 'A');
+  return words;
+}
+
 std::string_view register_label(std::string_view id) {
   for (const RegisterWords& r : kRegisters) {
     if (r.id == id) return r.label;
@@ -242,7 +248,7 @@ json Characters::listed(const CharacterFacts* facts, const JourneyFacts* journey
   if (facts != nullptr) {
     for (const ProfileRow& r : facts->rows) {
       const std::size_t group = r.tarnished ? 0 : met(r) ? 1 : r.own ? 2 : 3;
-      json row{{"id", r.key}, {"name", r.name}, {"role", r.tarnished ? "What any stranger sees of you" : r.role}};
+      json row{{"id", r.key}, {"name", r.name}, {"role", r.tarnished ? "What any stranger sees of you" : as_line(r.role)}};
       // One of the player's own, by what its heading does not say already.
       if (r.own && group == 1) {
         row["role"] = written(r) ? kOwnRole : std::string_view("Not written yet");
@@ -306,9 +312,9 @@ json Characters::general_body(const CharacterFacts* facts, std::string_view key)
   // Your notes, where the player writes who they are.
   if (r->own && written(*r)) item("Profile", std::string(kOwnRole));
   item("Title", r->title);  // O196: shown apart from the name, as the prompt keeps it
-  item("What they are", r->what_they_are);  // O193: as a stranger sees it; whom they serve is private, never here
+  item("What they are", as_line(r->what_they_are));  // O193: as a stranger sees it; whom they serve is private, never here
   item("What anyone sees of them", r->summary);
-  item("What they do", r->role);
+  item("What they do", as_line(r->role));
   std::string subjects;
   for (const std::string& s : r->subjects) subjects += (subjects.empty() ? "" : "; ") + s;
   item("What they like to talk about", subjects);
@@ -480,6 +486,9 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
     for (json& f : fields) f["locked"] = "Written by a newer EldenNet: change it in its own file.";
   }
   json doc{{"target", r->key}, {"rev", r->rev}, {"state", state_of(*r)}, {"fields", std::move(fields)}};
+  // No file of the player's yet, so nothing to restore or reset (GraceUI's GS8): the revision can't say so, as a file
+  // written by hand may have none.
+  if (!r->layer && !r->refused && !r->newer) doc["saved"] = false;
   if (facts != nullptr && !facts->draft_blocked.empty()) {
     doc["draft_blocked"] = facts->draft_blocked;
   } else if (facts != nullptr && !facts->draft_provider.empty()) {

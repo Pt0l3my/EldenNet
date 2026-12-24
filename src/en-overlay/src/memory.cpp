@@ -41,7 +41,7 @@ std::string key_of(std::uint16_t journey, const std::string& persona) {
   return std::to_string(journey) + "." + persona;
 }
 
-std::string times(std::uint32_t n) { return n == 1 ? "once" : std::to_string(n) + " times"; }
+std::string times(std::uint32_t n) { return n == 1 ? "once" : n == 2 ? "twice" : std::to_string(n) + " times"; }
 
 // At most `most` characters, an ellipsis ending one that was longer.
 std::string cut(const std::string& s, std::size_t most) {
@@ -663,7 +663,7 @@ json status_items(const MemberFacts& m) {
   item("Status", std::string(status_word(m)));
   if (m.met != 0) {
     std::string met = met_words(m);
-    if (met.starts_with("once")) met[0] = 'O';
+    if (met.starts_with("once") || met.starts_with("twice")) met[0] = static_cast<char>(met[0] - 'a' + 'A');
     item("Met", std::move(met));
   }
   if (m.journal) item("How they feel", std::string(disposition_word(m.disposition)));

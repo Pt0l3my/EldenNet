@@ -1657,7 +1657,7 @@
           "sections": [
             {
               "id": "status",
-              "title": "How they are",
+              "title": "Now",
               "blocks": [
                 {
                   "kind": "component",
@@ -1695,7 +1695,7 @@
             {
               "id": "general",
               "title": "General profile",
-              "description": "What anyone would see on meeting them.",
+              "description": "What anyone sees at a first meeting.",
               "blocks": [
                 {
                   "kind": "component",

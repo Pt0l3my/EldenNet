@@ -217,9 +217,9 @@ page characters.named:
   Oswin the Lamplighter
   OTHERS WHO CAN TALK
   Old Bram
-  a ferryman on the grey river
+  A ferryman on the grey river
   Ysolde
-  a weaver of fishing nets
+  A weaver of fishing nets
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
@@ -692,9 +692,9 @@ page characters.named:
   Oswin the Lamplighter
   OTHERS WHO CAN TALK
   Old Bram
-  a ferryman on the grey river
+  A ferryman on the grey river
   Ysolde
-  a weaver of fishing nets
+  A weaver of fishing nets
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
@@ -1169,9 +1169,9 @@ page characters.named:
   Oswin the Lamplighter
   OTHERS WHO CAN TALK
   Old Bram
-  a ferryman on the grey river
+  A ferryman on the grey river
   Ysolde
-  a weaver of fishing nets
+  A weaver of fishing nets
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.

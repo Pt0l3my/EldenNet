@@ -2446,13 +2446,13 @@ master = { topic = "named.journey", unscoped = "named.list", key = "id", detail 
 id = "how"
 name = "How they are"
 shown_with = { topic = "met", field = "sentence" }
-sections = [{ id = "status", title = "How they are", blocks = [{ kind = "component", component = "computed_sentence", topic = "met" }] }, { id = "heard", title = "Has heard of", description = "What has changed in the land, as far as word of it has come to them. History › World tells each change.", blocks = [{ kind = "component", component = "key_value_list", topic = "met", props = { field = "heard", empty = "None of the land's news." } }] }]
+sections = [{ id = "status", title = "Now", blocks = [{ kind = "component", component = "computed_sentence", topic = "met" }] }, { id = "heard", title = "Has heard of", description = "What has changed in the land, as far as word of it has come to them. History › World tells each change.", blocks = [{ kind = "component", component = "key_value_list", topic = "met", props = { field = "heard", empty = "None of the land's news." } }] }]
 
 [[page.tabs]]
 id = "profile"
 name = "Profile"
 shown_with = { topic = "named", field = "items" }
-sections = [{ id = "general", title = "General profile", description = "What anyone would see on meeting them.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }]
+sections = [{ id = "general", title = "General profile", description = "What anyone sees at a first meeting.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }]
 
 [[page.tabs]]
 id = "notes"

@@ -1171,6 +1171,18 @@
   "memory.state": {
     "can_forget": false
   },
+  "met/1.mine.p70100": {},
+  "met/1.mine.p70200": {},
+  "met/1.persona.ferryman": {},
+  "met/1.persona.lantern_keeper": {},
+  "met/1.persona.weaver": {},
+  "met/1.tarnished": {},
+  "met/2.mine.p70100": {},
+  "met/2.mine.p70200": {},
+  "met/2.persona.ferryman": {},
+  "met/2.persona.lantern_keeper": {},
+  "met/2.persona.weaver": {},
+  "met/2.tarnished": {},
   "monitor.decisions": {
     "columns": [
       {
@@ -1234,13 +1246,13 @@
         "group": "Others who can talk",
         "id": "persona.ferryman",
         "name": "Old Bram",
-        "role": "a ferryman on the grey river"
+        "role": "A ferryman on the grey river"
       },
       {
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
-        "role": "a weaver of fishing nets"
+        "role": "A weaver of fishing nets"
       },
       {
         "group": "Others who can talk",
@@ -1277,7 +1289,7 @@
       },
       {
         "label": "What they do",
-        "value": "a ferryman on the grey river"
+        "value": "A ferryman on the grey river"
       },
       {
         "label": "What they like to talk about",
@@ -1317,7 +1329,7 @@
       },
       {
         "label": "What they do",
-        "value": "a weaver of fishing nets"
+        "value": "A weaver of fishing nets"
       },
       {
         "label": "What they like to talk about",
@@ -2153,6 +2165,7 @@
       }
     ],
     "rev": 0,
+    "saved": false,
     "state": {
       "line": "EldenNet has no profile for them. Write who they are and save, and you can talk with them.",
       "tone": "glint",
@@ -2236,6 +2249,7 @@
       }
     ],
     "rev": 0,
+    "saved": false,
     "state": {
       "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
       "tone": "glint",
@@ -2317,6 +2331,7 @@
       }
     ],
     "rev": 0,
+    "saved": false,
     "state": {
       "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
       "tone": "glint",
