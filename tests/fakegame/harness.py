@@ -3867,6 +3867,21 @@ case("launcher-eldennet-graceui-talk", LGAME + ["--dll", "{eldennetdll}", "--con
           "swallowed, a scripted reply from a local model server shown in the lower third, acknowledged on its first "
           "frame and committed on display, and Esc closing the box; no chat text in the log")
 
+
+# The same conversation with a table that has only the rows EldenNet's own table of the game has (as_table), as a player
+# meets it: what the reader has no place for must not read as an answer. A talk that asks the game whether its subtitles
+# are on, and takes no answer for no, shows no line in the lower third.
+case("launcher-eldennet-graceui-talk-as-table", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk,
+     what="The first conversation on the fake game with only the fields that the game's own table has: the same talk, "
+          "its reply in the lower third too")
+
+
 def check_talk_after_fight(r):
     """The first conversation as its own case checks it, once a foe the player fought has fallen."""
     failures = check_talk(r)
@@ -12109,7 +12124,9 @@ def launcher_setup(args, env, c, paths):
     paths.update(case=case_dir, game=game_exe, gamedir=game_dir, appdata=appdata)
     truth = None
     if "gallayout" in c.needs:
-        paths["galdir"], truth = make_gal(args, env)
+        # FAKEGAME_AS_TABLE=1 cuts the table of any case so, for a look at what the game's own table still lacks.
+        real = c.name.endswith("-as-table") or os.environ.get("FAKEGAME_AS_TABLE") == "1"
+        paths["galdir"], truth = make_gal(args, env, real)
         paths["truth"] = truth  # for a prepare that writes the build's table (s0_table)
     else:
         paths["galdir"] = write_builds(os.path.join(case_dir, "gal"), args.exe)

@@ -309,6 +309,9 @@ line in PAGES' words (Conversation, reply, the persona as shown, the model, its 
 tokens the server reported, shown), and no frame of `payloads` or `usage` holding the line typed, the persona's prompt
 words or the server's address (PV4, PV2); then the line opened, `payload/<row>`: the line typed and the persona's words
 in what was sent, the reply in what came back, the address nowhere (O183, O239).
+`launcher-eldennet-graceui-talk-as-table`: the first conversation again, with the fake game's table cut to the fields that
+the game's own table (`gal/layouts/2.7.2.0-ww.toml`) has, as a player meets it: what the reader has no place for must not
+read as an answer of the game's. `FAKEGAME_AS_TABLE=1` in the environment cuts the table of any launcher case so.
 `launcher-eldennet-graceui-talk-after-fight`: the first conversation again, 14 s after the player struck and killed a
 foe in sight of the persona: the death ends the fight, so the talk key opens the box as ever.
 `launcher-eldennet-graceui-talk-traces` (PAGES §4.6.7): the same run with a browser reading System › Traces' and
