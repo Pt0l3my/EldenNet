@@ -21,7 +21,7 @@ text    = "Volcano Manor stands high on Mount Gelmir, a house long known for tak
   # Its lord by name; the later version on the news of his fall, which opens it alone. What he became is not here.
   [[entry.part]]
   id      = "lord"
-  topics  = ["lord of the manor", "rykard", "who rules the manor"]
+  topics  = ["lord of the manor", "rykard", "who rules the manor", "lord of the volcano"]
   lexicon = ["Rykard"]
     [[entry.part.version]]
     when    = ["true"]

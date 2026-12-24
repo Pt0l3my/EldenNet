@@ -240,7 +240,7 @@ text    = "The Hold has known where five of the shardbearers were to be found: G
 
   [[entry.part]]
   id      = "rykard"
-  topics  = ["rykard", "volcano manor", "shardbearer"]
+  topics  = ["rykard", "volcano manor", "lord of the volcano", "shardbearer"]
   lexicon = ["Rykard", "Volcano", "Manor", "Mount", "Gelmir", "Altus", "Plateau"]
     [[entry.part.version]]
     when    = ["runes >= 1"]
