@@ -244,6 +244,119 @@ TEST_CASE("personas: a phantom of one called to a fight falls: no death of their
   CHECK(run(proto::kChrTypeWhiteSummonNpc) == std::pair<std::size_t, std::size_t>{0, 0});
 }
 
+TEST_CASE("personas: one called to a fight fights the bar's holder, on the Tarnished's side") {
+  constexpr std::uint64_t kLord = 0x400, kSoldierBy = 0x500;
+  Rig rig;
+  rig.ctx.persona(kKale, 0);
+  rig.ctx.classes[kKale].called = true;
+  rig.ctx.persona(kKeeper, 1);
+  rig.ctx.classes[kKeeper].called = true;
+  auto kale = chr(kKale, {3, 0, 0}, 2);
+  auto keeper = chr(kKeeper, {3, 5, 0}, 2);
+  auto lord = chr(kLord, {15, 0, 0}, 6);
+  const auto soldier = chr(kSoldierBy, {3, 9, 0}, 6);  // a foe with no bar, 9 m from the Tarnished and 9 from Kale
+  Mono t = 0;
+  const auto run = [&](Mono until, bool bar) {
+    for (; t <= until; t += 250) {
+      auto s = with(t, {kale, keeper, lord, soldier});
+      s.boss.active = bar;
+      if (bar) (void)s.boss.bars.try_push_back(proto::BossBar{ChrHandle{kLord}, 7777});
+      rig.step(s);
+    }
+  };
+  const auto theirs = [&](std::uint64_t who) {
+    std::vector<Event> out;
+    for (const Event& e : rig.of<Engaged>()) {
+      if (std::get<Engaged>(e.kind).subject.handle.raw == who) out.push_back(e);
+    }
+    return out;
+  };
+  const WorldModel& w = rig.augur.world();
+  // No bar: nobody has called for a fight with anyone, whoever stands near.
+  kale.pos = {12, 0, 0};
+  run(2000, false);
+  CHECK(theirs(kKale).empty());
+  // A bar, 12 m off: not yet. Within 8 m: it fights the one who holds the bar.
+  kale.pos = {3, 0, 0};
+  run(4000, true);
+  CHECK(theirs(kKale).empty());
+  kale.pos = {8, 0, 0};
+  run(6000, true);
+  auto on = theirs(kKale);
+  REQUIRE(on.size() == 1);
+  const Engaged first = std::get<Engaged>(on[0].kind);
+  CHECK(first.opponent.handle.raw == kLord);
+  CHECK(first.via == EngageVia::Near);
+  CHECK(on[0].confidence == doctest::Approx(0.6f));
+  CHECK(*on[0].key == "eng:persona:0:#400");
+  REQUIRE(on[0].object);
+  CHECK(on[0].object->handle.raw == kLord);
+  // Allies of the Tarnished and of each other, foes of who fights them.
+  const ActorRef k = first.subject, l = first.opponent, 
+                 kp = ActorRef::of(rig.ctx.classes[kKeeper], ChrHandle{kKeeper});
+  CHECK(w.stance(ActorRef::player(), k) == Stance::Ally);
+  CHECK(w.stance(k, ActorRef::player()) == Stance::Ally);
+  CHECK(w.stance(k, kp) == Stance::Ally);
+  CHECK(w.stance(k, l) == Stance::Enemy);
+  CHECK(w.stance(l, k) == Stance::Enemy);
+  CHECK(w.stance(kp, ActorRef::mute(ChrHandle{kSoldierBy})) == Stance::Enemy);
+  CHECK(WorldModel::side_of(*w.find(ChrHandle{kKale})).kind == SideId::Kind::Tarnished);
+  // The other one, 12 m from the foe, is in it from the first blow taken; one squad, the Tarnished's side.
+  CHECK(theirs(kKeeper).empty());
+  keeper.hp = {900, 1000};
+  keeper.last_hit_by = ChrHandle{kLord};
+  run(7000, true);
+  on = theirs(kKeeper);
+  REQUIRE(on.size() == 1);
+  CHECK(std::get<Engaged>(on[0].kind).via == EngageVia::Hit);
+  CHECK(std::get<Engaged>(on[0].kind).squad == first.squad);
+  // It lasts while the bar does, with no blow for longer than any other fight would, and ends silently with its foe.
+  run(30000, true);
+  CHECK(WorldModel::combatant(*w.find(ChrHandle{kKale})));
+  CHECK(theirs(kKale).size() == 1);
+  lord.dead = true;
+  lord.hp = {0, 1000};
+  run(31000, true);
+  CHECK_FALSE(WorldModel::combatant(*w.find(ChrHandle{kKale})));
+  for (const Event& e : rig.of<Disengaged>()) CHECK(std::get<Disengaged>(e.kind).subject.handle.raw == kSoldierBy);
+}
+
+TEST_CASE("personas: the Tarnished's own blow puts nobody called in a fight, and one who falls leaves a witness") {
+  constexpr std::uint64_t kLord = 0x400;
+  Rig rig;
+  rig.ctx.persona(kKale, 0);
+  rig.ctx.classes[kKale].called = true;
+  rig.ctx.persona(kKeeper, 1);
+  rig.ctx.classes[kKeeper].called = true;
+  auto kale = chr(kKale, {3, 0, 0}, 2);
+  const auto keeper = chr(kKeeper, {3, 5, 0}, 2);
+  const auto lord = chr(kLord, {15, 0, 0}, 6);
+  Mono t = 0;
+  const auto run = [&](Mono until) {
+    for (; t <= until; t += 250) {
+      auto s = with(t, {kale, keeper, lord});
+      s.boss.active = true;
+      (void)s.boss.bars.try_push_back(proto::BossBar{ChrHandle{kLord}, 7777});
+      rig.step(s);
+    }
+  };
+  run(1000);
+  kale.hp = {900, 1000};
+  kale.last_hit_by = ChrHandle{test::kPlayer};
+  run(2000);
+  CHECK(rig.of<Engaged>().empty());
+  kale.dead = true;
+  kale.hp = {0, 1000};
+  kale.last_hit_by = ChrHandle{kLord};
+  run(3000);
+  const auto fell = rig.of<AllyDied>();
+  REQUIRE(fell.size() == 1);
+  const auto& d = std::get<AllyDied>(fell[0].kind);
+  CHECK(d.side.kind == SideId::Kind::Tarnished);
+  REQUIRE(d.witnesses.size() == 1);
+  CHECK(d.witnesses[0].raw == kKeeper);
+}
+
 TEST_CASE("personas: one that may not perceive (asleep, muted) is in no audience") {
   Rig rig;
   rig.ctx.persona(kKale, 0);

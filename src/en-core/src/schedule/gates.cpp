@@ -313,7 +313,7 @@ std::optional<proto::ChrHandle> pick_speaker(const Trigger& t, const augur::Even
       return nearest(cands, v->pos);
     }
     case SpeakerRule::NearestEngagedWithSubject: {
-      // Engagements are with the Tarnished alone until S7, so only a Tarnished subject has opponents to read.
+      // Until S7 a foe's engagement is with the Tarnished alone, so only a Tarnished subject has opponents to read.
       const auto who = named_actor(t.speaker, ev.kind);
       if (!who || who->kind != ActorRef::Kind::Player || !w.player_pos) return std::nullopt;
       for (const BarkActor& a : w.actors) {

@@ -210,6 +210,7 @@ augur::Subject AugurView::classify(const proto::Chr& chr) const {
   if (directory == nullptr) return s;
   std::optional<std::size_t> persona;
   bool may_speak = true;
+  bool called = false;
   if (identity != nullptr && identity->loaded() && cache != nullptr) {
     Sighting seen;
     for (const proto::BossBar& b : boss.bars) {
@@ -227,6 +228,7 @@ augur::Subject AugurView::classify(const proto::Chr& chr) const {
     }
     if (const auto* p = std::get_if<Target::Persona>(&r.target.v)) persona = p->index;
     may_speak = r.may_speak && !r.combat_only;
+    called = r.rule == Rule::Summon && !identity->hostile(chr.team);
   } else if (const auto bound = directory->index().resolve(chr)) {
     persona = bound->persona;
   }
@@ -240,6 +242,7 @@ augur::Subject AugurView::classify(const proto::Chr& chr) const {
   }
   s.stage_muted = p.chat_at(stage) == ChatMode::Mute;
   s.chat = p.chat_at(stage) == ChatMode::Allowed && may_speak;
+  s.called = called;
   return s;
 }
 
@@ -1276,6 +1279,11 @@ BarkWorld Core::bark_world(Mono at) const {
       a.visiting = a.bodiless() && visits_.visiting(p->index);
       a.character = p->character;
       if (const auto& own = directory_.persona(p->index).character) a.ambient = own->ambient;
+      if (!a.character && r.rule == Rule::Summon) {
+        // One of ours called to a fight: its body there may be recorded as having no line of the game's own, while the
+        // person elsewhere has many.
+        a.scripted = types.named_scripted(tr.chr.param);
+      }
       if (a.character) {
         // A character's lines wait for S3's record of its kind (NPC §4.5, §9.11): its boss's while it holds a bar, else
         // its own; unrecorded, they are held, and it may be voicing scripted lines near another speaker.

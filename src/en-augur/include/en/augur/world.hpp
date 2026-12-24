@@ -120,6 +120,7 @@ struct EngTransition {
   DisengageWhy why = DisengageWhy::Timeout;
   bool fled = false;
   SquadId squad = 0;
+  std::optional<ChrHandle> foe;  // whom the fight is with; none: the Tarnished
 };
 
 struct Engagement {
@@ -130,6 +131,7 @@ struct Engagement {
   Mono last_activity = 0;  // the last exchange or lock-on
   SquadId squad = 0;
   bool rearm = false;  // after a Timeout, Near and lock-on start it again only once neither holds (impl)
+  std::optional<ChrHandle> foe;  // whom the fight is with; none: the Tarnished
 };
 
 struct Tracker {
@@ -263,17 +265,18 @@ class WorldModel {
 
   [[nodiscard]] bool hostile(const proto::Chr& c) const noexcept;
   // A character's side (§8.7): its card, or its live team when it is no card. The Tarnished's side holds the Tarnished
-  // alone until S7 shows which live teams fight beside it.
+  // and whoever was called to a fight; S7 is to show which live teams fight beside it.
   [[nodiscard]] static SideId side_of(const Tracker& t) noexcept;
   [[nodiscard]] bool in_combat() const noexcept;
   // When a blow last fell either way, or an engagement last stood: a calm is counted from here.
   [[nodiscard]] const std::optional<Mono>& last_combat_signal() const noexcept { return last_combat_signal_; }
-  // A character's combat: engaged with the Tarnished at the gate's confidence or more.
+  // A character's combat: engaged with the Tarnished, or with the foe it was called to fight, at the gate's confidence
+  // or more.
   [[nodiscard]] static bool combatant(const Tracker& t) noexcept { return t.eng.on && t.eng.conf >= kConfGate; }
   // The highest HP fraction over the last `window` ms minus the current one: how hard the subject was hit.
   [[nodiscard]] static float drop_within(const Ring<HistSample, 32>& hist, Mono now, Mono window) noexcept;
-  // The stance of x towards the viewer (§8.7), from what v0.1 can read: no one reads as turned until S7, and only the
-  // Tarnished is on the Tarnished's side.
+  // The stance of x towards the viewer (§8.7), from what v0.1 can read: no one reads as turned until S7, and only
+  // those called to a fight are on the Tarnished's side with it.
   [[nodiscard]] Stance stance(const ActorRef& viewer, const ActorRef& x) const noexcept;
   // Whether the Tarnished is concealed from the viewer (§8.7): never, until crouching and invisibility are verified.
   [[nodiscard]] bool concealed_from(const ActorRef&) const noexcept { return false; }
@@ -290,6 +293,7 @@ class WorldModel {
   void update_away(Mono t, const AugurCtx& ctx);
   [[nodiscard]] std::optional<ChrHandle> talk_partner() const;
   void update_engagement(Tracker& tr, Mono t);
+  void update_called(Tracker& tr, Mono t);
   void end_engagement(Tracker& tr);
   SquadId join_squad(const Tracker& tr, Mono t);
   void leave_squad(Tracker& tr);

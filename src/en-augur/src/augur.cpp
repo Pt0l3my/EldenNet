@@ -404,11 +404,16 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       break;
     case PayloadId::Engaged: {
       if (tr == nullptr || !p.transition) return false;
-      ev.kind = Engaged{ActorRef::of(tr->subject, tr->handle), ActorRef::player(), p.transition->via,
-                        p.transition->squad};
-      ev.object = ActorRef::player();
+      ActorRef on = ActorRef::player();
+      if (p.transition->foe) {
+        const Tracker* foe = world_.find(*p.transition->foe);
+        if (foe == nullptr) return false;
+        on = ActorRef::of(foe->subject, foe->handle);
+      }
+      ev.kind = Engaged{ActorRef::of(tr->subject, tr->handle), on, p.transition->via, p.transition->squad};
+      ev.object = on;
       ev.confidence = p.transition->conf;  // the branch's value
-      ph.add("opponent", "player");
+      ph.add("opponent", on.kind == ActorRef::Kind::Player ? std::string("player") : key_text(on));
       break;
     }
     case PayloadId::Disengaged: {
@@ -423,7 +428,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
     case PayloadId::AllyDied: {
       if (tr == nullptr) return false;
       // Live witnesses on its side within 20 m: the same card, or the same live team for a character that is no card
-      // (the Tarnished's side holds no character until S7).
+      // (the Tarnished's side holds those called to a fight, and no other character until S7).
       const SideId side = WorldModel::side_of(*tr);
       std::vector<std::pair<float, ChrHandle>> near;
       for (const Tracker& w : world_.trackers()) {

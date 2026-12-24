@@ -316,7 +316,46 @@ float WorldModel::drop_within(const Ring<HistSample, 32>& hist, Mono now, Mono w
   return best - hist.back().hp_frac;
 }
 
+// One called to the Tarnished's side fights whoever holds a bar: what a call is for, and the one fight between two
+// others that shows without the reads S7 is to verify (who struck another character, which live teams fight each other).
+// It begins within 8 m of a living holder, or as the called one loses health to anyone but the Tarnished within 30 m of
+// one, and ends silently once no living holder is left within 30 m: nobody flees it, and the bar's going ends it.
+void WorldModel::update_called(Tracker& tr, Mono t) {
+  const Tracker* foe = nullptr;
+  float least = kEngageEndM;
+  if (!tr.chr.dead && player_.present) {
+    for (const proto::BossBar& b : world_.boss.bars) {
+      const Tracker* x = find(b.handle);
+      if (x == nullptr || !x->present || x->chr.dead || x->handle == tr.handle) continue;
+      if (const float d = distance(x->chr.pos, tr.chr.pos); d <= least) {
+        least = d;
+        foe = x;
+      }
+    }
+  }
+  Engagement& e = tr.eng;
+  if (foe == nullptr) {
+    if (e.on) end_engagement(tr);
+    return;
+  }
+  e.last_activity = t;
+  if (e.on) {
+    e.foe = foe->handle;  // of two holders, the nearer
+    return;
+  }
+  const bool blow = tr.hp_delta_valid && tr.hp_delta > 0 && !hit_by_player(tr);
+  if (!blow && !(least <= kNearM)) return;
+  e.on = true;
+  e.via = blow ? EngageVia::Hit : EngageVia::Near;
+  e.conf = kConfGate;
+  e.since = t;
+  e.foe = foe->handle;
+  e.squad = join_squad(tr, t);
+  tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad, e.foe};
+}
+
 void WorldModel::update_engagement(Tracker& tr, Mono t) {
+  if (tr.subject.called) return update_called(tr, t);
   Engagement& e = tr.eng;
   const bool alive = !tr.chr.dead;
   if (!alive || !hostile(tr.chr) || !player_.present) {
@@ -362,7 +401,7 @@ void WorldModel::update_engagement(Tracker& tr, Mono t) {
     e.last_activity = t;
     e.rearm = false;
     e.squad = join_squad(tr, t);
-    tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad};
+    tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad, {}};
     return;
   }
   if (hit || lock || struck) e.last_activity = t;
@@ -371,7 +410,7 @@ void WorldModel::update_engagement(Tracker& tr, Mono t) {
     e.conf = best->second;
     e.via = best->first;
     if (old < kConfGate && e.conf >= kConfGate) {
-      tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad};
+      tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad, {}};
     }
   }
   std::optional<DisengageWhy> why;
@@ -384,7 +423,7 @@ void WorldModel::update_engagement(Tracker& tr, Mono t) {
     if (tr.hist[i].t + kFledWindowMs >= t) least = std::min(least, tr.hist[i].dist);
   }
   const bool fled = dist - least >= kFledGrowM && dist > kFledBeyondM;
-  tr.transition = EngTransition{false, e.via, e.conf, *why, fled, e.squad};
+  tr.transition = EngTransition{false, e.via, e.conf, *why, fled, e.squad, {}};
   end_engagement(tr);
   if (*why == DisengageWhy::Timeout) e.rearm = true;
 }
@@ -412,6 +451,7 @@ std::uint64_t autonomy_phase(ChrHandle h, std::uint32_t period_s) noexcept {
 }
 
 SideId WorldModel::side_of(const Tracker& t) noexcept {
+  if (t.subject.called) return SideId{SideId::Kind::Tarnished, 0};
   if (t.subject.kind == Subject::Kind::Card) return SideId{SideId::Kind::Card, t.subject.card.index};
   return SideId{SideId::Kind::Team, t.chr.team};
 }
@@ -607,12 +647,20 @@ Stance WorldModel::stance(const ActorRef& viewer, const ActorRef& x) const noexc
   const Tracker* vt = v_player ? nullptr : find(viewer.handle);
   const Tracker* xt = x_player ? nullptr : find(x.handle);
   // enemy: engaged with the viewer at the gate's confidence, or on hostile sides (a hostile character and the
-  // Tarnished's side, which holds the Tarnished alone until S7 shows which live teams fight beside it). Between two
-  // characters, only the team-pair table would say so (S7): never yet.
-  if (v_player && xt != nullptr && (combatant(*xt) || hostile(xt->chr))) return Stance::Enemy;
-  if (x_player && vt != nullptr && (combatant(*vt) || hostile(vt->chr))) return Stance::Enemy;
+  // Tarnished's side, which holds the Tarnished and whoever was called to a fight; S7 is to show which live teams fight
+  // beside it). Between two others, only the team-pair table would say so (S7): never yet.
+  const auto fights = [](const Tracker* a, bool player, const Tracker* b) {
+    if (a == nullptr || !combatant(*a)) return false;
+    return a->eng.foe ? b != nullptr && *a->eng.foe == b->handle : player;
+  };
+  const bool v_side = v_player || (vt != nullptr && vt->subject.called);
+  const bool x_side = x_player || (xt != nullptr && xt->subject.called);
+  if (fights(vt, x_player, xt) || fights(xt, v_player, vt)) return Stance::Enemy;
+  if (v_side && xt != nullptr && !x_side && hostile(xt->chr)) return Stance::Enemy;
+  if (x_side && vt != nullptr && !v_side && hostile(vt->chr)) return Stance::Enemy;
   // turned: team_turned, never sampled until S7.
   // ally: the same card, the same live team for characters that are no card, or both on the Tarnished's side.
+  if (v_side && x_side) return Stance::Ally;
   if (vt != nullptr && xt != nullptr && side_of(*vt) == side_of(*xt)) return Stance::Ally;
   return Stance::Bystander;
 }
