@@ -489,6 +489,8 @@ std::string end_of(std::string_view text, std::size_t words) {
   const std::size_t first = all.size() > words ? all.size() - words : 0;
   std::string out = first > 0 ? "... " : "";
   for (std::size_t i = first; i < all.size(); ++i) out += (i > first ? " " : "") + std::string(all[i]);
+  // Its own full stop goes, as a heard line's does (heard.cpp): the sentence it is quoted in has one after it.
+  if (out.size() > 1 && out.ends_with('.') && !out.ends_with("..")) out.pop_back();
   return out;
 }
 constexpr std::size_t kLastLines = 2, kLastWords = 40;  // of a talk just over: its last lines, and words of each
