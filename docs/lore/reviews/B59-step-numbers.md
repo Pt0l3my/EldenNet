@@ -548,3 +548,18 @@ why the half-wolf is in the gaol, and the news of his death. The shock, the mist
 all stand in the second. Our `wolf_freed` had them as a talk of its own, on being told of the release. Quarry offered
 1034499241 for it; by the wiki that is the answer to the first talk. So `wolf_freed` gets no number, and its words
 belong to `told_of_death`: sheet B67.
+
+**From play, 2026-12-24** (Lodestar's round 45, told by the Engine session; its record is still to be read here):
+
+| Step | Number | |
+|---|---|---|
+| `ranni.doll_answered` | 12019271 | two characters who have heard the doll have it, one who has not lacks it. LIKELY until the record is read |
+| `ranni.past_told` | 12019260 | one of those two has it, so the talk can be passed by |
+| `ranni.wolf_told` | 12019265 | neither has it; by her talk it asks that the half-wolf was met. Not seen in play |
+| `ranni.bell_given` | 1042369407, before 60110 | set with her gift at the church |
+
+- **Why the bell's number changes.** 60110 is the bell's own. By the wiki's pages on the bell and on the twin husks, the
+  husks sell it to one who missed her at the church. If a bought bell sets 60110 too, she would say "the witch who gave
+  this Tarnished a bell was you" to one she never met there. The new number goes with the gift itself.
+- **No stage waits for a talk that can be passed by.** `past_told` is a stage of its own between the doll's first answer
+  and the shadow's fall, and both of those have numbers of their own.
