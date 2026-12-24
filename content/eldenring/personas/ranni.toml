@@ -163,11 +163,11 @@ journey = "By night a witch sat on the wall of a ruined church in Limgrave, aske
 # yet, so her aliases are at id 0 and never read in game (O209). Each road holds her state and each `self` line what was
 # told or done, under the 80-word cap (§26). From `in_tower` every stage carries her name as its identity, and nothing
 # more: the bell's line owns the church. The talk stage `past_told` owns no road; `wolf_told` is its segment's flag
-# alone, not a stage, since it would show nothing of its own and a file holds twelve stages at most. `asleep` closes the
-# talk from her warning to the bringing of the blade; `star_fallen` asks that she be awake, so that her sleep wins over
-# it while it lasts (the file order keeps `since('star_fallen')` from opening the stilled stars early), and sets her
-# awake again for the stages after it. `gone_ahead` and the body's, the shadow's and the sleep's steps stand at their
-# change: she is not met again until the doll, the body and the shadow are not her, and no talk reaches her sleep.
+# alone, not a stage, since it would show nothing of its own and a file holds twelve stages at most. `asleep` closes
+# the talk from her warning to the bringing of the blade; it stands after `star_fallen`, so that her sleep wins over
+# it while it lasts and the star's stage asks for no step without a number (KN16); `drugged` sets her awake again for
+# the stages after it. `gone_ahead` and the body's, the shadow's and the sleep's steps stand at their change: she is
+# not met again until the doll, the body and the shadow are not her, and no talk reaches her sleep.
 # `drugged` names no maker, and holds until she absolves.
 
 [[stages]]
@@ -206,6 +206,14 @@ journey = "She took the Tarnished into her service beside her three, and set the
 greet  = ["Thou hast come, then.", "Ah. Tarnished.", "Well met, Tarnished."]
 
 [[stages]]
+id = "star_fallen"
+when = "passed('ranni.in_service') && world('star_fallen')" # her sleep, after it, wins over it (B59)
+identity = "You are Ranni."
+road = "The general in the east has fallen and a star with him, and the way into the hidden city lies open. You wait in your tower for the treasure."
+where = "at the top of your tower among the Three Sisters"
+mood = "regal, expectant"
+
+[[stages]]
 id = "asleep"
 when = "flag('ranni.asleep')"         # no lead yet (id 0; tracks.md §18, Later): from her warning to the blade brought
 identity = "You are Ranni."
@@ -218,18 +226,10 @@ journey = "Once the Tarnished had spoken with those who serve her and come back,
 journey_on = "event"                  # the warning sets it, and no talk reaches her sleep
 
 [[stages]]
-id = "star_fallen"
-when = "passed('ranni.in_service') && world('star_fallen') && !flag('ranni.asleep')" # her sleep wins; kept (B59)
-identity = "You are Ranni."
-state = "awake"                       # her sleep, above, is over for every stage below
-road = "The general in the east has fallen and a star with him, and the way into the hidden city lies open. You wait in your tower for the treasure."
-where = "at the top of your tower among the Three Sisters"
-mood = "regal, expectant"
-
-[[stages]]
 id = "drugged"
 when = "flag('ranni.drugged') && !flag('ranni.absolved')"   # no lead yet (id 0; tracks.md §18): the draught given
 identity = "You are Ranni."
+state = "awake"                       # her sleep, above, is over for every stage below
 road = "This Tarnished gave you a draught that was meant for you. You woke grieved and angry, and you have ordered them out of your tower."
 where = "at the top of your tower among the Three Sisters"
 mood = "grieved, angry"

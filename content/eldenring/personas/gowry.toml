@@ -116,7 +116,7 @@ journey = "Brought the broken needle, he told the secret of the sealed town in r
 
 [[stages]]
 id = "girl_healed"
-when = "flag('gowry.girl_healed') || passed('millicent.healed')" # read from the girl's own step (K548)
+when = "passed('gowry.girl_healed')"  # proved by the girl's own step (K548; B59)
 road = "The girl has the mended needle, and you are grateful to this Tarnished. You call her one of your daughters, a foundling of the rot's swamp."
 where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "grateful, warm"

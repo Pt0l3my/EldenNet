@@ -69,7 +69,10 @@ text    = "The treasure you want lies in Nokron, the Eternal City, under the ear
 [[segment]]
 id      = "body"
 block   = "self"
-when    = ["since('body_seen') && passed('ranni.body_seen') && (!since('past_told') || !passed('ranni.past_told'))"]
+when    = [
+    "since('body_seen') && passed('ranni.body_seen') && !since('past_told')",
+    "since('body_seen') && passed('ranni.body_seen') && !passed('ranni.past_told')",
+]
 spoiler = 3
 text    = "You gave this Tarnished the means to climb the tower over the lake. Your first body lies dead at its top, and bore death's brand."
 
