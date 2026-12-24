@@ -31,4 +31,4 @@ beggars; doors of fog; what is done with the dead; hands in the ground; mines; h
 - Nothing in the library: whether the water can be drunk, whether people still marry, children, what a witch is, who cut
   the faces in the rock. Said by nobody, they stay unknown.
 
-**Second reader:** not yet read.
+**Second reader:** read whole by the Engine session on 2026-12-24 (its K690), nothing against it.

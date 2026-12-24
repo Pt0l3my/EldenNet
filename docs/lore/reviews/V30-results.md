@@ -28,4 +28,4 @@ changed: Hewg six times, Bernahl four, Gostoc three. Diallos, Kenneth, Rya and Y
 This was seen only after the key was opened. With all eleven counted the figures are 9 and 7 for A, 6 and 6 for B
 (twice, once), and with neither character counted 4 and 4, 0 and 0. The mark is met each time.
 
-**Second reader:** not yet read.
+**Second reader:** read whole by the Engine session on 2026-12-24 (its K690), nothing against it.
