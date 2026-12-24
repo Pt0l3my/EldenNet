@@ -512,8 +512,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
-    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
-    love, and you need not hide it now.
+    Your lord is dead, and you grind what is left of him under your heel: you never bore him any love, and you need not
+    hide it now.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -539,8 +539,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
-    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
-    love, and you need not hide it now.
+    Your lord is dead, and you grind what is left of him under your heel: you never bore him any love, and you need not
+    hide it now.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -572,8 +572,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
-    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
-    love, and you need not hide it now.
+    Your lord is dead, and you grind what is left of him under your heel: you never bore him any love, and you need not
+    hide it now.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -605,8 +605,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
-    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
-    love, and you need not hide it now.
+    Your lord is dead, and you grind what is left of him under your heel: you never bore him any love, and you need not
+    hide it now.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -638,8 +638,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
-    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
-    love, and you need not hide it now.
+    Your lord is dead, and you grind what is left of him under your heel: you never bore him any love, and you need not
+    hide it now.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -667,8 +667,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
-    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
-    love, and you need not hide it now.
+    Your lord is dead, and you grind what is left of him under your heel: you never bore him any love, and you need not
+    hide it now.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -703,8 +703,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
-    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
-    love, and you need not hide it now.
+    Your lord is dead, and you grind what is left of him under your heel: you never bore him any love, and you need not
+    hide it now.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -732,8 +732,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
-    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
-    love, and you need not hide it now.
+    Your lord is dead, and you grind what is left of him under your heel: you never bore him any love, and you need not
+    hide it now.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -769,8 +769,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
-    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
-    love, and you need not hide it now.
+    Your lord is dead, and you grind what is left of him under your heel: you never bore him any love, and you need not
+    hide it now.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -801,8 +801,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
-    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
-    love, and you need not hide it now.
+    Your lord is dead, and you grind what is left of him under your heel: you never bore him any love, and you need not
+    hide it now.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen

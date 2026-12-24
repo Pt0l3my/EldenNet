@@ -9,7 +9,8 @@ npc    = "blaidd"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P11-the-first-stage-tracks.
 # Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
-review  = "B64-the-middle-of-the-game"
+# Then B80-the-road-and-the-own-line (nothing told twice), after B64-the-middle-of-the-game.
+review  = "B80-the-road-and-the-own-line"
 
 # ---- Block 5b: his own stakes (NPC §3.6) ----
 
@@ -68,7 +69,7 @@ block   = "self"
 when    = ["during('searching')"]
 spoiler = 2
 lexicon = ["Nokron", "Eternal", "City"]
-text    = "Your lady wants a thing that lies in Nokron, the Eternal City, and has sent you under the earth to find the way in. You have found none, though you can see the city above you. You wait by the river below for word."
+text    = "Your lady wants a thing that lies in Nokron, the Eternal City, and you were to find the way in. You have found none, though you can see the city above you."
 
 [[segment]]
 id      = "festival"

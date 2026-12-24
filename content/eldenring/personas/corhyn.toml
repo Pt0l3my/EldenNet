@@ -100,7 +100,7 @@ journey = "He sat at the Hold's table, a cleric of the Golden Order, and taught 
 id = "seeking"
 when = "passed('corhyn.left_hold')"   # LIKELY (B59; tracks.md §11); kept (B59)
 at = "altus"
-road = "You have left the Hold for the plateau, searching for the scholar you mean to serve."
+road = "You have left the Roundtable Hold for the Altus Plateau."
 where = "on a road of the Altus Plateau"
 mood = "hopeful, earnest"
 journey_title = "Seeking a scholar"
@@ -128,7 +128,7 @@ journey = "He stood with Goldmask on a height in Leyndell, and said his master w
 [[stages]]
 id = "riddle_answered"
 when = "passed('corhyn.riddle_answered')" # the same number as the snow's, and `not_gone` tells the two apart
-road = "You make ready to follow your master to the mountaintops."
+road = "You make ready to follow your master to the Mountaintops of the Giants."
 where = "on a height of Leyndell, the capital, beside your master"
 mood = "eager, a little uneasy"
 journey_title = "The answer"

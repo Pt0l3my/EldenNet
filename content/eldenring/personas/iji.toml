@@ -147,7 +147,7 @@ id = "wolf_gaoled"
 # B59 (tracks.md §21): the Tarnished has spoken with the half-wolf in the gaol, and only for as long as he sits there:
 # the word that he was let out has no number yet.
 when = "flag('iji.wolf_gaoled') && flag('blaidd.imprisoned')"
-road = "You have shut the half-wolf Blaidd in a gaol. Asked why, you say the Two Fingers gave him to your lady, and his wish does not settle whom he serves."
+road = "You have shut the half-wolf Blaidd in a gaol."
 where = "at the anvil by the road to Caria Manor"
 mood = "courteous, troubled"
 journey_title = "Why the gaol"
@@ -156,7 +156,7 @@ journey = "Asked why Blaidd was in the gaol, he said the Two Fingers had given B
 [[stages]]
 id = "told_of_death"
 when = "flag('iji.told_of_death')"  # B59 (tracks.md §17): told that the half-wolf is dead
-road = "This Tarnished has brought you word that Blaidd is dead. Shaken, you count the gaoling a bad mistake of your own, and hope to be forgiven."
+road = "This Tarnished has brought you word that Blaidd is dead, and it has shaken you."
 where = "at the anvil by the road to Caria Manor"
 mood = "grieving, quiet"
 journey_title = "The wolf's death"

@@ -44,7 +44,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["for one last fight, and mean to have it", "The great tree has gone up in flames."]
+prompt_has = ["for one last fight", "The great tree has gone up in flames."]
 
 [[step]]
 do = "esc"
@@ -73,7 +73,7 @@ npc_lines = 2
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["for one last fight, and mean to have it"]
+prompt_has = ["for one last fight"]
 prompt_lacks = ["queen, who keeps to its great library by the lake, has been brought low in her own hall.",
                 "the queen of the academy brought low"]
 

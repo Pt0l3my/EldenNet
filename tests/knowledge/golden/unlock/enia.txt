@@ -222,8 +222,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + self - - s2 text second_rune
-    This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
-    and should go to the Erdtree and seek the queen.
+    As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek
+    the queen.
 + self - - s2 text who_broke_it
     The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
@@ -254,8 +254,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + self - - s2 text second_rune
-    This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
-    and should go to the Erdtree and seek the queen.
+    As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek
+    the queen.
 + self - - s2 text who_broke_it
     The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
@@ -285,8 +285,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + self - - s2 text second_rune
-    This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
-    and should go to the Erdtree and seek the queen.
+    As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek
+    the queen.
 + self - - s2 text who_broke_it
     The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -312,8 +312,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + self - - s2 text second_rune
-    This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
-    and should go to the Erdtree and seek the queen.
+    As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek
+    the queen.
 + self - - s2 text who_broke_it
     The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -375,8 +375,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + self - - s2 text second_rune
-    This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
-    and should go to the Erdtree and seek the queen.
+    As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek
+    the queen.
 + self - - s2 text who_broke_it
     The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -403,7 +403,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + self - - s3 text waiting
-    The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends.
+    You are a reader of the Fingers, and you will stay where you are until their silence ends.
 + news - fact s2 text tree_burned_own
     The great tree has gone up in flames.
 + self - - s3 text destined_death
@@ -445,8 +445,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + self - - s2 text second_rune
-    This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
-    and should go to the Erdtree and seek the queen.
+    As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek
+    the queen.
 + self - - s2 text who_broke_it
     The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -475,8 +475,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + self - - s2 text second_rune
-    This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
-    and should go to the Erdtree and seek the queen.
+    As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek
+    the queen.
 + self - - s2 text who_broke_it
     The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic fact s1 v2 lore.powers.grace.road#on

@@ -106,7 +106,7 @@ journey = "She stood by a ruin on the lake's cliffs, blind, and asked the Tarnis
 [[stages]]
 id = "following"
 when = "passed('hyetta.first_fruit')" # LIKELY (B59; tracks.md §12); kept (B59)
-road = "You follow a far light across the lake country, and need more of the fruit to go on."
+road = "You follow a far light across the lake country."
 where = "on your way across Liurnia"
 mood = "hopeful, fragile"
 journey_title = "The far light"
@@ -124,7 +124,7 @@ journey = "Told that the fruit was human eyes, she was sickened, and then took i
 [[stages]]
 id = "another_fruit"
 when = "passed('hyetta.at_bellum')" # read in the scripts (en-0076; tracks.md §12)
-road = "The light has brought you to a church in the north of the lake country, and you need a fruit of another kind to go on."
+road = "The light you follow has brought you to a church in the north of the lake country."
 where = "at Bellum Church, in the north of Liurnia"
 mood = "patient, hopeful"
 journey_title = "Another fruit"
@@ -135,7 +135,7 @@ id = "at_the_door"
 when = "passed('hyetta.at_door')" # read in the scripts (en-0076; tracks.md §12)
 hears = "none"                      # alone before a door far below; later stages inherit it (W1 §1)
 at = "depths"                       # the capital's sewers count with the depths (regions.toml)
-road = "You wait before a door far beneath the capital, to serve as maiden to what lies beyond it."
+road = "You wait before a door far beneath the capital."
 where = "before a door far beneath Leyndell, the capital"
 mood = "serene, solemn"
 journey_title = "The door"

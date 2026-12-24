@@ -104,7 +104,7 @@ id = "second_rune"
 when = "runes >= 2"
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
 forbid = ["how the Erdtree receives the Tarnished", "what becomes of the Fingers and of her"]
-road = "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree."
+road = "This Tarnished holds two Great Runes."
 where = "in the Roundtable Hold"
 mood = "grave, certain"
 journey_title = "Two runes"
@@ -122,7 +122,7 @@ journey = "After the Erdtree refused the Tarnished, she said the Fingers were st
 [[stages]]
 id = "waiting"
 when = "world('erdtree_burned')"
-road = "The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends."
+road = "The Erdtree burns, and the Fingers are silent."
 where = "in the burning Roundtable Hold"
 mood = "grave, still"
 journey_title = "The reader waits"

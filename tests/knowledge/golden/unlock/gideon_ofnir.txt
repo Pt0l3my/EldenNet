@@ -1079,8 +1079,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
-    This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
-    shardbearers you know of are to be found.
+    You count this Tarnished worth your attention now, and are ready to tell them where the shardbearers you know of are
+    to be found.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen
@@ -1130,9 +1130,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + self - - s2 text capital
-    This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
-    sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
-    of where they are.
+    You offer to name for this Tarnished the shardbearers who keep hidden, as far as you know them: Miquella and his
+    twin sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for
+    word of where they are.
 + news - fact s2 text capital_king
     The king who held the royal capital against all comers has been cut down in his own city.
 + news - fact s2 text blood_lord
@@ -1224,9 +1224,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + self - - s2 text capital
-    This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
-    sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
-    of where they are.
+    You offer to name for this Tarnished the shardbearers who keep hidden, as far as you know them: Miquella and his
+    twin sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for
+    word of where they are.
 + news - fact s2 text capital_king
     The king who held the royal capital against all comers has been cut down in his own city.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
@@ -1299,8 +1299,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
-    This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
-    shardbearers you know of are to be found.
+    You count this Tarnished worth your attention now, and are ready to tell them where the shardbearers you know of are
+    to be found.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen
@@ -1359,8 +1359,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
-    This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
-    shardbearers you know of are to be found.
+    You count this Tarnished worth your attention now, and are ready to tell them where the shardbearers you know of are
+    to be found.
 + news - fact s2 text manor_lord
     Inside the burning mountain, the one the manor served has been slain.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
@@ -1533,9 +1533,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s2 text capital
-    This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
-    sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
-    of where they are.
+    You offer to name for this Tarnished the shardbearers who keep hidden, as far as you know them: Miquella and his
+    twin sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for
+    word of where they are.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen
@@ -1593,7 +1593,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + self - - s3 text hall_lost
-    The Erdtree burns and the Hold burns with it. You accept that the hall is finished.
+    You accept that the hall is finished.
 + news - fact s2 text tree_burned_own
     The great tree has gone up in flames.
 + news - fact s2 text capital_king
@@ -1689,8 +1689,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
-    This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
-    shardbearers you know of are to be found.
+    You count this Tarnished worth your attention now, and are ready to tell them where the shardbearers you know of are
+    to be found.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen
@@ -1742,8 +1742,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
-    This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
-    shardbearers you know of are to be found.
+    You count this Tarnished worth your attention now, and are ready to tell them where the shardbearers you know of are
+    to be found.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen

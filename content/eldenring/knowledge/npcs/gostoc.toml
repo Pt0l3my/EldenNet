@@ -4,7 +4,8 @@
 schema = 1
 npc    = "gostoc"
 drafted = "assisted"
-review  = "P15-the-castle-and-the-headland"
+# Then B80-the-road-and-the-own-line (nothing told twice), after P15-the-castle-and-the-headland.
+review  = "B80-the-road-and-the-own-line"
 
 # ---- Block 3, his own road (tracks.md §12): each opened by a stage of his persona's track ----
 
@@ -22,7 +23,7 @@ id      = "lord_dead"
 block   = "self"
 when    = ["during('lord_dead')"]
 spoiler = 1
-text    = "Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any love, and you need not hide it now."
+text    = "Your lord is dead, and you grind what is left of him under your heel: you never bore him any love, and you need not hide it now."
 
 # The new court (level 3).
 [[segment]]
@@ -30,7 +31,7 @@ id      = "new_court"
 block   = "self"
 when    = ["during('new_court')"]
 spoiler = 3
-text    = "The storm castle has a new lord, and you serve in her hall. You still have things to sell."
+text    = "New lord or old, you still have things to sell."
 
 # ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
 

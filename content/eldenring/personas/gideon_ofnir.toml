@@ -124,7 +124,7 @@ id = "first_rune"
 when = "runes >= 1"
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
 forbid = ["what was done at his direction, and to whom", "where he stands at the end of the road"]
-road = "You lead the Roundtable Hold. This Tarnished holds a Great Rune now and is worth your notice: you tell them what you know of where the shardbearers are."
+road = "You lead the Roundtable Hold. This Tarnished holds a Great Rune now."
 where = "at the Roundtable Hold"
 mood = "polished, attentive"
 journey_title = "A rune-bearer"
@@ -151,7 +151,7 @@ id = "capital_reached"
 when = "reached('leyndell')"
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
 forbid = ["what was done at his direction, and to whom", "where he stands at the end of the road"]
-road = "You lead the Roundtable Hold. This Tarnished has reached the capital, and you offer to name the shardbearers who keep hidden, and to pay for word of them."
+road = "You lead the Roundtable Hold. This Tarnished has reached the capital."
 where = "at the Roundtable Hold"
 mood = "eager, calculating"
 journey_title = "The hidden shardbearers"
@@ -160,7 +160,7 @@ journey = "Once the Tarnished had reached the capital, he offered to name the sh
 [[stages]]
 id = "hall_lost"
 when = "world('erdtree_burned')"
-road = "You keep to your study as the Hold burns with the great tree, and count the hall finished."
+road = "You keep to your study as the Hold burns with the Erdtree."
 where = "in the burning Roundtable Hold"
 mood = "resigned, composed"
 journey_title = "The hall lost"

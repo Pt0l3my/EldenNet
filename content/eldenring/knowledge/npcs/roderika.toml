@@ -7,7 +7,8 @@ drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P13-the-holds-four, and
 # B60-the-first-hours (her companions).
 # Then B73-the-first-hours, after B60-the-first-hours.
-review  = "B73-the-first-hours"
+# Then B80-the-road-and-the-own-line (nothing told twice), after B73-the-first-hours.
+review  = "B80-the-road-and-the-own-line"
 
 # ---- Block 3, her own road (tracks.md §11): each opened by a stage of her persona's track ----
 
@@ -34,7 +35,7 @@ block   = "self"
 when    = ["during('hold_idle')"]
 spoiler = 1
 lexicon = ["Roundtable", "Hold"]
-text    = "You have come to the Roundtable Hold and sit by its fire, with no trade and no notion yet of what you are for."
+text    = "You have no trade, and no notion yet of what you are for."
 
 # Her trade (level 1). Its own flag beside since(): the burning may follow without it.
 [[segment]]
@@ -52,7 +53,7 @@ block   = "self"
 when    = ["during('tree_burning')"]
 spoiler = 3
 lexicon = ["Erdtree", "Hold"]
-text    = "The Erdtree is burning, and the Hold with it. You want this Tarnished to persuade the smith to leave."
+text    = "You want this Tarnished to persuade the smith to leave the burning Hold."
 
 # The failing hold (level 3).
 [[segment]]

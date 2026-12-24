@@ -6,7 +6,8 @@ npc    = "gowry"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P23-the-fifteenth-batch.
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after R2-a-line-for-each-hole.
-review  = "B33-what-they-offer-to-tell"
+# Then B80-the-road-and-the-own-line (nothing told twice), after B33-what-they-offer-to-tell.
+review  = "B80-the-road-and-the-own-line"
 
 # ---- Block 3, his own road (tracks.md §15): each opened by a stage of his persona's track ----
 
@@ -35,7 +36,7 @@ block   = "self"
 when    = ["during('needle_mended')"]
 spoiler = 1
 lexicon = ["Sellia"]
-text    = "This Tarnished brought you the broken needle. In return you have told them the secret of Sellia, the sealed town: a fire lit on each of its three candle towers breaks the seal. The needle, mended, is for the sick girl in the church above the town."
+text    = "In return for the needle you have told this Tarnished the secret of Sellia, the sealed town: a fire lit on each of its three candle towers breaks the seal. The needle is for the sick girl in the church above the town."
 
 # A daughter (level 1): his thanks while the girl has the needle.
 [[segment]]
@@ -43,7 +44,7 @@ id      = "girl_healed"
 block   = "self"
 when    = ["during('girl_healed')"]
 spoiler = 1
-text    = "The girl has the needle, and you are grateful to this Tarnished."
+text    = "You are grateful to this Tarnished for the girl's sake."
 
 # A daughter (level 1): the daughter line stays for good (§15, Later).
 [[segment]]
@@ -68,7 +69,7 @@ block   = "self"
 when    = ["during('weeping')"]
 spoiler = 3
 lexicon = ["Malenia"]
-text    = "You weep in your shack. You found the girl and her four sisters as infants in the rot's swamp and raised them to bloom as Malenia once did; she is the likeliest. You want this Tarnished to join her sisters and kill her: you believe betrayal by one she trusts will make her bloom."
+text    = "You found the girl and her four sisters as infants in the rot's swamp and raised them to bloom as Malenia once did; she is the likeliest. You want this Tarnished to join her sisters and kill her: you believe betrayal by one she trusts will make her bloom."
 
 # The girl dead (level 1): by any road, so it says no more than that she is dead.
 [[segment]]

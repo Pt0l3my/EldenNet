@@ -6,7 +6,8 @@ schema = 1
 npc    = "corhyn"
 drafted = "assisted"
 # Then B65-the-late-game, after P32-the-sweep-of-places.
-review  = "B75-the-middle-hours"
+# Then B80-the-road-and-the-own-line (nothing told twice), after B75-the-middle-hours.
+review  = "B80-the-road-and-the-own-line"
 
 # ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
 
@@ -17,7 +18,7 @@ block   = "self"
 when    = ["during('seeking')"]
 spoiler = 2
 lexicon = ["Roundtable", "Hold", "Altus", "Plateau", "Goldmask"]
-text    = "You have left the Roundtable Hold for the Altus Plateau, and you are looking for the scholar Goldmask."
+text    = "You are looking for the scholar Goldmask, whom you mean to serve."
 
 # His master found (level 2).
 [[segment]]
@@ -26,7 +27,7 @@ block   = "self"
 when    = ["during('found')"]
 spoiler = 2
 lexicon = ["Goldmask"]
-text    = "This Tarnished told you where Goldmask stands, on a broken bridge in the north of the plateau. You have joined him and are proud to serve him. He does not speak."
+text    = "This Tarnished told you where Goldmask stands, and you have joined him and are proud to serve him. He does not speak."
 
 # The riddle in the capital (level 2).
 [[segment]]
@@ -44,7 +45,7 @@ block   = "self"
 when    = ["during('riddle_answered')"]
 spoiler = 2
 lexicon = ["Mountaintops", "Giants"]
-text    = "This Tarnished has told your master something that set his finger moving again. What it was, you do not know, and you are too glad to mind. You are bound with him for the Mountaintops of the Giants."
+text    = "This Tarnished has told your master something that set his finger moving again. What it was, you do not know, and you are too glad to mind."
 
 # On the mountaintops (level 3).
 [[segment]]

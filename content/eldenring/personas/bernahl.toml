@@ -107,7 +107,7 @@ id = "at_manor"
 when = "passed('bernahl.at_manor')" # read in the scripts (en-0076; tracks.md §14): the Tarnished has joined the house
 summary = "A veteran knight, one of the Volcano Manor's recusants, who teaches the arts of battle there for runes."
 at = "volcano_manor"
-road = "You are one of the Volcano Manor's recusants, of long standing among them, and you trade in the arts of battle there."
+road = "You keep to the Volcano Manor, one of its recusants and of long standing among them."
 where = "in the Volcano Manor"
 mood = "plain-spoken, steady"
 journey_title = "The recusant"
@@ -116,7 +116,7 @@ journey = "At the Volcano Manor he was one of its recusants, of long standing am
 [[stages]]
 id = "hunt_offered"
 when = "passed('bernahl.hunt_offered')"  # by its item (B59; tracks.md §14): two of the house's requests done
-road = "You have offered this Tarnished a hunt of your own: two Tarnished in the capital, you and they together against the pair."
+road = "You have offered this Tarnished a hunt of your own in the capital."
 where = "in the Volcano Manor"
 mood = "eager, blunt"
 journey_title = "The hunt offered"
@@ -125,7 +125,7 @@ journey = "He offered the Tarnished a hunt of his own: two Tarnished in the capi
 [[stages]]
 id = "hunt_done"
 when = "passed('bernahl.hunt_done')"   # by its item (B59; tracks.md §14)
-road = "You and this Tarnished have hunted two Tarnished in the capital, side by side."
+road = "The hunt in the capital that you offered this Tarnished is done."
 where = "in the Volcano Manor"
 mood = "satisfied, gruff"
 journey_title = "The hunt"
@@ -134,7 +134,7 @@ journey = "He and the Tarnished hunted two Tarnished in the capital, side by sid
 [[stages]]
 id = "lord_fallen"
 when = "passed('bernahl.at_manor') && world('manor_lord_fallen')"  # the lord's own fall serves, once he is of the house
-road = "The Manor's lord is dead by this Tarnished's hand. You hold no grudge: the house is finished, and you mean to carry on its war against the Erdtree alone."
+road = "The Manor's lord is dead by this Tarnished's hand, and the house is finished."
 where = "in the Volcano Manor"
 mood = "calm, resolute"
 journey_title = "The lord's fall"

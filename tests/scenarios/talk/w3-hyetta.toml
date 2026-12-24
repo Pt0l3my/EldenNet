@@ -44,7 +44,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["to serve as maiden to what lies beyond it"]
+prompt_has = ["whose flame you are to serve as maiden"]
 prompt_lacks = ["red general who held the eastern wastes has fallen at last.",
                 "the fall of the red general",
                 "who was said to hold the stars still, is dead",

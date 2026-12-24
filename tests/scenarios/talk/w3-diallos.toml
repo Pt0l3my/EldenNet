@@ -44,7 +44,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["You stood against them for the jars"]
+prompt_has = ["You stood against the poachers for the jars"]
 prompt_lacks = ["queen, who keeps to its great library by the lake, has been brought low in her own hall.",
                 "the queen of the academy brought low"]
 

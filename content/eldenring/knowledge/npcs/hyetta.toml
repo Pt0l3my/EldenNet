@@ -6,7 +6,8 @@ npc    = "hyetta"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P15-the-castle-and-the-headland.
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after R2-a-line-for-each-hole.
-review  = "B33-what-they-offer-to-tell"
+# Then B80-the-road-and-the-own-line (nothing told twice), after B33-what-they-offer-to-tell.
+review  = "B80-the-road-and-the-own-line"
 
 # ---- Block 3, her own road (tracks.md §12): each opened by a stage of her persona's track ----
 
@@ -24,7 +25,7 @@ id      = "following"
 block   = "self"
 when    = ["during('following')"]
 spoiler = 1
-text    = "This Tarnished gave you the fruit you asked for. It lets you see a far light, and you are following that light across the lake country; you need more of the fruit to go on."
+text    = "This Tarnished gave you the fruit you asked for, and it lets you see the light you follow. You need more of the fruit to go on."
 
 # What the fruit is, once told (level 1). Its own flag beside since(): the church may follow without it.
 [[segment]]
@@ -42,7 +43,7 @@ block   = "self"
 when    = ["during('another_fruit')"]
 spoiler = 1
 lexicon = ["Bellum", "Church"]
-text    = "The light has brought you to Bellum Church. The fruit you need here is of another kind, and only this Tarnished can bring it."
+text    = "The church you have come to is Bellum Church. The fruit you need here is of another kind, and only this Tarnished can bring it."
 
 # The door, and whom she is to serve (level 3; rule 6).
 [[segment]]
@@ -51,7 +52,7 @@ block   = "self"
 when    = ["during('at_the_door')"]
 spoiler = 3
 lexicon = ["Three", "Fingers"]
-text    = "You wait before a door far beneath the capital. Beyond it are the Three Fingers, whose flame you are to serve as maiden. Whoever goes in to them must first lay aside all they wear."
+text    = "Beyond the door you wait at are the Three Fingers, whose flame you are to serve as maiden. Whoever goes in to them must first lay aside all they wear."
 
 # The flame taken (level 3).
 [[segment]]

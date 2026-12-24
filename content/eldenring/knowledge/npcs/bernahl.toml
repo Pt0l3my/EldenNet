@@ -5,7 +5,8 @@ schema = 1
 npc    = "bernahl"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P17-the-manors-people.
-review  = "B33-what-they-offer-to-tell"
+# Then B80-the-road-and-the-own-line (nothing told twice), after B33-what-they-offer-to-tell.
+review  = "B80-the-road-and-the-own-line"
 
 # ---- Block 3, his own road (tracks.md §14): each opened by a stage of his persona's track ----
 
@@ -16,7 +17,7 @@ block   = "self"
 when    = ["during('at_manor')"]
 spoiler = 2
 lexicon = ["Volcano", "Manor"]
-text    = "This Tarnished has joined the Volcano Manor and finds you there: you are one of its recusants, and no newcomer among them. You still trade in battle arts."
+text    = "This Tarnished has joined the Volcano Manor too. You still trade in battle arts."
 
 # The hunt offered (level 2): holds before and after his letter is handed over.
 [[segment]]
@@ -25,7 +26,7 @@ block   = "self"
 when    = ["during('hunt_offered')"]
 spoiler = 2
 lexicon = ["Vargram", "Wilhelm", "Roundtable", "Hold"]
-text    = "You have a hunt of your own for this Tarnished: two Tarnished in the capital, to be taken together, you and they against the pair. Their names are Vargram and Wilhelm, the second a sorcerer, and both were among the first to sit at the Roundtable Hold."
+text    = "The hunt you offer this Tarnished is for two others of their kind, you and they against the pair: Vargram and Wilhelm, the second a sorcerer. Both were among the first to sit at the Roundtable Hold."
 
 # The hunt (level 2).
 [[segment]]
@@ -33,7 +34,7 @@ id      = "hunt_done"
 block   = "self"
 when    = ["during('hunt_done')"]
 spoiler = 2
-text    = "You and this Tarnished have hunted two Tarnished in the capital, side by side."
+text    = "This Tarnished fought the two you hunted side by side with you."
 
 # The lord's fall (level 2).
 [[segment]]
@@ -42,7 +43,7 @@ block   = "self"
 when    = ["during('lord_fallen')"]
 spoiler = 2
 lexicon = ["Volcano", "Manor", "Erdtree"]
-text    = "The lord of the Volcano Manor is dead by this Tarnished's hand. You hold no grudge for it: the house is finished, and you mean to carry on its war against the Erdtree alone."
+text    = "You hold no grudge for the death of the Volcano Manor's lord. You mean to carry on the Manor's war against the Erdtree alone."
 
 # ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
 

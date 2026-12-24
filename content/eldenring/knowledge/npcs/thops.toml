@@ -4,7 +4,8 @@
 schema = 1
 npc    = "thops"
 drafted = "assisted"
-review  = "P16-the-academys-people"
+# Then B80-the-road-and-the-own-line (nothing told twice), after P16-the-academys-people.
+review  = "B80-the-road-and-the-own-line"
 
 # ---- Block 3, his own road (tracks.md §13): each opened by a stage of his persona's track ----
 
@@ -14,4 +15,4 @@ id      = "key_given"
 block   = "self"
 when    = ["during('key_given')"]
 spoiler = 1
-text    = "This Tarnished has given you a key to the academy of your own. You are going back to it, and to your studies."
+text    = "You are going back to the academy, and to your studies."
