@@ -143,7 +143,7 @@ journey = "The village had someone to tend it, a young knight, though they said 
 [[stages]]
 id = "raided"
 when = "flag('jar_bairn.raided') || (passed('diallos.dying') && world('general_fallen'))" # as his own stage is (K548)
-road = "Poachers attacked the village. The knight who tended it fought them, and lies badly hurt."
+road = "Poachers attacked the village. The knight who tended it fought them, and was badly hurt."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "frightened, anxious"
 journey_title = "The raid"
