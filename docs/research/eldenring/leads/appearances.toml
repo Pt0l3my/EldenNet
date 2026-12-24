@@ -1,0 +1,4008 @@
+# Where the people with a voice can appear and meet the player: one row for each body, or for each talk at a grace.
+# Made by Quarry for Engine and Lodestar (K787, Lodestar's 29) from the owner's own maps and scripts, game 2.7.2.0; the
+# same matter in words is in appearances.md beside it (docs/quarry y1.115). Read in the files and not seen in play, but
+# for the rows whose src names a round. Numbers and our own words only: no position, no name and no text of the game.
+#
+# [[appearance]]
+#   who: the persona or character, by our id. place: in our words. map: the game's map, without its last part.
+#   region: regions.toml's key; none where no map or grace on it tells. graces: the graces on that map, by number; how
+#   far they are is not told.
+#   entity, row, talk: the body's number, its NpcParam row and its talk number. None: no body on any map, or no talk.
+#   does: talk (stands there and has a talk of its own), stand (no talk number), voice (a plain body with a talk, LIKELY
+#   with nobody to look at), grace (comes at a site of grace, with no body on the map), helper (called by a sign, or
+#   there at the festival's fight), invader, film (a filmed scene), dead.
+#   answer: whether the player can answer there: likely (the game has a talk for it), no, open.
+#   by: what brings a body out that no flag tells: sign (the player touches its sign), invasion, or festival (the
+#   fight on the festival's field).
+#   any, all, none: one of these flags is set, all are, none is; by number, with our alias where the catalogue has one.
+#   A script LIKELY looks at them only as the map is loaded. always: no flag is asked.
+#   offered, said: for a talk at a grace, the flag that says there is something to say, and those that say it was said.
+#   sure: read (the script says so) or likely (our reading of it).
+#   src: the jobs and rounds it comes from. open: what the files can't tell, for a look in the game or a later job.
+schema = 1
+
+[[appearance]]
+who = "ranni"
+place = "the church in Limgrave"
+map = "m60_42_36"
+region = "limgrave"
+graces = [61423600, 61423601]
+entity = 1042360730
+row = 20500010
+talk = 106006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3746 }]
+sure = "read"
+src = ["en-0050", "en-0076", "en-0092"]
+open = [
+  "whether she comes at night alone: the script asks for 4680 and that nobody rests at a grace, and no flag tells the hour",
+  "whether 1042369407 or 1042369410 takes her away at once, or the next load does",
+]
+
+[[appearance]]
+who = "ranni"
+place = "her tower at the Three Sisters"
+map = "m60_34_50"
+region = "liurnia"
+graces = [62345000, 62345001]
+entity = 1034500710
+row = 20500020
+talk = 106016000
+does = "talk"
+answer = "likely"
+any = [{ id = 3747 }, { id = 3748, alias = "ranni.asleep" }]
+sure = "likely"
+src = ["en-0050", "en-0076", "en-0082"]
+open = [
+  "whether she is to be seen while she sleeps, 3748",
+  "what sets 1034502748, which puts her away while neither stage stands",
+]
+
+[[appearance]]
+who = "ranni"
+place = "her tower at the Three Sisters, a plain body"
+map = "m60_34_50"
+region = "liurnia"
+graces = [62345000, 62345001]
+entity = 1034500711
+row = 501060020
+talk = 106126000
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054", "en-0091"]
+open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+
+[[appearance]]
+who = "ranni"
+place = "by the river under the earth, a plain body for the doll"
+map = "m12_01"
+region = "underground"
+entity = 12010710
+row = 501060062
+talk = 106101201
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054", "en-0091"]
+open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+
+[[appearance]]
+who = "ranni"
+place = "by the river under the earth, a plain body for the doll"
+map = "m12_01"
+region = "underground"
+entity = 12010711
+row = 501060162
+talk = 106101201
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054", "en-0091"]
+open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+
+[[appearance]]
+who = "ranni"
+place = "by the river under the earth, a plain body for the doll"
+map = "m12_01"
+region = "underground"
+entity = 12010712
+row = 501060262
+talk = 106101201
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054", "en-0091"]
+open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+
+[[appearance]]
+who = "ranni"
+place = "by the river under the earth, a plain body for the doll"
+map = "m12_01"
+region = "underground"
+entity = 12010713
+row = 501060362
+talk = 106101201
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054", "en-0091"]
+open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+
+[[appearance]]
+who = "ranni"
+place = "by the river under the earth, the doll that answers"
+map = "m12_01"
+region = "underground"
+entity = 12010714
+row = 501060462
+talk = 106111201
+does = "voice"
+answer = "open"
+any = [{ id = 12019270 }, { id = 12019272 }]
+said = [{ id = 12019271, alias = "ranni.doll_answered" }, { id = 12019273 }]
+sure = "likely"
+src = ["en-0054", "en-0081", "en-0085"]
+open = [
+  "what brings the body out: en-0105 asks",
+  "whether the two tellings are heard aloud, and whether the player starts them",
+]
+
+[[appearance]]
+who = "ranni"
+place = "the doll, the first grace by the river"
+map = "m12_01"
+region = "underground"
+does = "grace"
+answer = "likely"
+all = [{ id = 400394, alias = "ranni.doll_found" }, { id = 12012710 }]
+none = [{ id = 12019280 }, { id = 1042369415 }]
+said = [{ id = 12019257 }]
+sure = "read"
+src = ["en-0090", "en-0092", "round 46"]
+open = ["which grace of the map it is, by its number"]
+
+[[appearance]]
+who = "ranni"
+place = "the doll, the second grace: her past"
+map = "m12_01"
+region = "underground"
+does = "grace"
+answer = "likely"
+all = [{ id = 400394, alias = "ranni.doll_found" }, { id = 12012711 }, { id = 12019257 }]
+none = [{ id = 12019280 }, { id = 1042369415 }]
+said = [{ id = 12019260, alias = "ranni.past_told" }]
+sure = "read"
+src = ["en-0090", "en-0092"]
+open = ["which grace of the map it is, by its number"]
+
+[[appearance]]
+who = "ranni"
+place = "the doll, the third grace: the wolf"
+map = "m12_01"
+region = "underground"
+does = "grace"
+answer = "likely"
+all = [
+  { id = 400394, alias = "ranni.doll_found" },
+  { id = 12012712 },
+  { id = 12019257 },
+  { id = 12019260, alias = "ranni.past_told" },
+  { id = 1045379208 },
+]
+none = [{ id = 12019280 }, { id = 1042369415 }]
+said = [{ id = 12019265, alias = "ranni.wolf_told" }]
+sure = "read"
+src = ["en-0090", "en-0092"]
+open = ["which grace of the map it is, by its number"]
+
+[[appearance]]
+who = "ranni"
+place = "the doll, the grace in her tower"
+map = "m60_34_50"
+region = "liurnia"
+graces = [62345000, 62345001]
+does = "grace"
+answer = "likely"
+all = [{ id = 400394, alias = "ranni.doll_found" }, { id = 1034509406 }, { id = 12012713 }]
+none = [{ id = 1042369415 }]
+said = [{ id = 12019275, alias = "ranni.order_told" }, { id = 12019276 }]
+sure = "read"
+src = ["en-0090", "en-0092", "round 46"]
+open = ["which of the two graces it is"]
+
+[[appearance]]
+who = "ranni"
+place = "the height in the west of Liurnia, after the ring"
+map = "m60_35_42"
+region = "liurnia"
+graces = [62354200]
+entity = 1035420706
+row = 20500122
+talk = 106026000
+does = "talk"
+answer = "likely"
+any = [{ id = 3750 }]
+said = [{ id = 1034509406 }]
+sure = "read"
+src = ["en-0050", "en-0076", "en-0078"]
+open = ["what sets 1035420150, which brings 3750: en-0105 asks"]
+
+[[appearance]]
+who = "ranni"
+place = "the same height, a body without a talk"
+map = "m60_35_42"
+region = "liurnia"
+graces = [62354200]
+entity = 1035420150
+row = 20501100
+does = "film"
+answer = "no"
+sure = "likely"
+src = ["named-census"]
+open = ["whether it is there for the filmed scene, and whether EldenNet sees it"]
+
+[[appearance]]
+who = "ranni"
+place = "the queen's fight in the academy"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000750
+row = 501060024
+talk = 106901400
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054"]
+open = ["what starts it, and when: en-0105 asks", "whether it is heard, and whom the talk record names"]
+
+[[appearance]]
+who = "ranni"
+place = "the last arena"
+map = "m19_00"
+graces = [190000]
+entity = 19000710
+row = 501060078
+talk = 106901900
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054"]
+open = ["what starts it, and when: en-0105 asks", "whether a body of hers is there as well"]
+
+[[appearance]]
+who = "melina"
+place = "a grace in Limgrave: the bargain"
+map = "m60_42_37"
+region = "limgrave"
+graces = [61423700]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1042379200 }]
+said = [{ id = 4680, alias = "melina.accord" }]
+sure = "likely"
+src = ["en-0090", "en-0096", "round 45"]
+open = [
+  "which graces are near enough: a region of the map decides, and the files tell the map alone",
+  "at which other graces she comes unasked for it",
+]
+
+[[appearance]]
+who = "melina"
+place = "any grace, once Stormveil or another land is reached: the way to the Hold"
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 10009656 }]
+said = [{ id = 10009655 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which of 10000851 and 3062 to 3065 opens it", "whether 10009655 goes on as she has said it"]
+
+[[appearance]]
+who = "melina"
+place = "the same grace in Limgrave, a second talk"
+map = "m60_42_37"
+region = "limgrave"
+graces = [61423700]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1042379202 }]
+said = [{ id = 1042379203 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "the same grace in Limgrave, one form"
+map = "m60_42_37"
+region = "limgrave"
+graces = [61423700]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }, { id = 1042372703 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1042379208 }]
+said = [{ id = 1042379209 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "the same grace in Limgrave, the other form"
+map = "m60_42_37"
+region = "limgrave"
+graces = [61423700]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }, { id = 1042372703 }]
+offered = [{ id = 1042379206 }]
+said = [{ id = 1042379207 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "the east of Limgrave"
+map = "m60_46_38"
+region = "limgrave"
+graces = [61463800]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1046389201 }]
+said = [{ id = 1046389202 }, { id = 1046389203 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "the Weeping Peninsula"
+map = "m60_43_34"
+region = "weeping_peninsula"
+graces = [61433400]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1043349250 }]
+said = [{ id = 1043349251 }, { id = 1043349252 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "the plateau: her birth and her task"
+map = "m60_38_50"
+region = "altus"
+graces = [62385000, 62385001, 63385002]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1038509250 }]
+said = [{ id = 1038509251, alias = "melina.plateau_told" }, { id = 1038509252, alias = "melina.plateau_told_too" }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "the capital's outskirts"
+map = "m60_43_53"
+region = "altus"
+graces = [63435300, 63435301]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1043539250 }]
+said = [{ id = 1043539251 }, { id = 1043539252 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "Leyndell: her leave"
+map = "m11_00"
+region = "leyndell"
+graces = [110000, 110001, 110002, 110003, 110004, 110005, 110007, 110008, 110009]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 11009255 }]
+said = [{ id = 11009256 }, { id = 11009257 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = [
+  "which graces are near enough: a region of the map decides, and the files tell the map alone",
+  "whether she comes unasked or is called",
+]
+
+[[appearance]]
+who = "melina"
+place = "the capital's outer wall"
+map = "m60_43_50"
+region = "altus"
+graces = [63435000]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1043509200 }]
+said = [{ id = 1043509201 }, { id = 1043509202 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "the mountaintops"
+map = "m60_54_55"
+region = "mountaintops"
+graces = [65545500]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1054559200 }]
+said = [{ id = 1054559201 }, { id = 1054559202 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "Liurnia: LIKELY a word about Boc"
+map = "m60_36_48"
+region = "liurnia"
+graces = [62364800]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1036489250 }]
+said = [{ id = 1036489251 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = [
+  "which graces are near enough: a region of the map decides, and the files tell the map alone",
+  "which step of Boc opens it: 1036489213 is asked beside it",
+]
+
+[[appearance]]
+who = "melina"
+place = "the plateau: LIKELY a second word about Boc"
+map = "m60_39_51"
+region = "altus"
+graces = [63395100]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1039519250 }]
+said = [{ id = 1039519251 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = [
+  "which graces are near enough: a region of the map decides, and the files tell the map alone",
+  "which step of Boc opens it: 1039519209 and 1036489210 are asked beside it",
+]
+
+[[appearance]]
+who = "melina"
+place = "Leyndell, a further talk"
+map = "m11_00"
+region = "leyndell"
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 11009265 }]
+said = [{ id = 11009266 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["what opens it: no region is told"]
+
+[[appearance]]
+who = "melina"
+place = "the plateau, any of five regions"
+map = "m60_37_51"
+region = "altus"
+graces = [63375100, 63375200, 63385100, 63395100, 62385000]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1037519200 }]
+said = [{ id = 1037519201 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "the mountaintops, any of five regions"
+map = "m60_52_53"
+region = "mountaintops"
+graces = [65545500, 65525600, 65525400, 65515300, 65525300]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1054539210 }]
+said = [{ id = 1054539211 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "the giants' forge: is the Tarnished ready"
+map = "m60_54_53"
+region = "mountaintops"
+graces = [65545300]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 1054539215 }]
+said = [{ id = 1054539216, alias = "melina.at_forge" }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["what the region at the forge is"]
+
+[[appearance]]
+who = "melina"
+place = "under Leyndell, the first warning"
+map = "m35_00"
+region = "depths"
+graces = [350000, 350001, 350002, 350003, 350004]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 35009350 }]
+said = [{ id = 35009351 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "under Leyndell, the second"
+map = "m35_00"
+region = "depths"
+graces = [350000, 350001, 350002, 350003, 350004]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 35009352 }]
+said = [{ id = 35009353 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "under Leyndell, the third"
+map = "m35_00"
+region = "depths"
+graces = [350000, 350001, 350002, 350003, 350004]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 35009355 }]
+said = [{ id = 35009356 }, { id = 35009357 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
+
+[[appearance]]
+who = "melina"
+place = "under Leyndell, the last"
+map = "m35_00"
+region = "depths"
+graces = [350000, 350001, 350002, 350003, 350004]
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 35009358 }]
+said = [{ id = 35009359 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["what opens it"]
+
+[[appearance]]
+who = "melina"
+place = "any grace, after Enia's word on the thorns"
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }, { id = 11109387 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 11009270 }]
+said = [{ id = 11009271 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+
+[[appearance]]
+who = "melina"
+place = "any grace, after the voice in the mountains: her own choice"
+does = "grace"
+answer = "likely"
+all = [{ id = 4652 }, { id = 1049539207 }]
+none = [{ id = 1042369415 }]
+offered = [{ id = 11009275 }]
+said = [{ id = 11009276, alias = "melina.own_choice" }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+
+[[appearance]]
+who = "melina"
+place = "Leyndell, once its king has fallen: she comes by herself"
+map = "m11_00"
+region = "leyndell"
+does = "grace"
+answer = "likely"
+any = [{ id = 11002741 }, { id = 11002742 }, { id = 11002743 }, { id = 11002744 }]
+all = [{ id = 4652 }, { id = 4653 }, { id = 9104, alias = "boss.morgott" }]
+none = [{ id = 1042369415 }]
+said = [{ id = 400001, alias = "melina.token_given" }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["in which of the four regions", "whether 400001 comes there"]
+
+[[appearance]]
+who = "melina"
+place = "a grace, after the flame of frenzy: the parting"
+does = "grace"
+answer = "likely"
+any = [{ id = 11009260 }, { id = 35009360 }]
+all = [{ id = 4652 }, { id = 4653 }, { id = 108, alias = "story.frenzy" }]
+none = [{ id = 1042369415 }]
+sure = "likely"
+src = ["en-0090", "en-0096"]
+open = ["at which grace"]
+
+[[appearance]]
+who = "melina"
+place = "Leyndell, before the king's fight: her sign"
+map = "m11_00"
+region = "leyndell"
+entity = 11000730
+row = 21801034
+does = "helper"
+answer = "no"
+by = "sign"
+all = [{ id = 11002164 }]
+none = [{ id = 11000800 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["whether she calls out in the fight: her row has no talk number"]
+
+[[appearance]]
+who = "melina"
+place = "the giants' forge, as the tree is lit"
+map = "m60_54_53"
+region = "mountaintops"
+does = "film"
+answer = "no"
+sure = "likely"
+open = ["whether a body of hers is there that EldenNet sees"]
+
+[[appearance]]
+who = "blaidd"
+place = "by the river under the earth"
+map = "m12_02"
+region = "underground"
+entity = 12020720
+row = 20109064
+talk = 216001202
+does = "talk"
+answer = "likely"
+any = [{ id = 3610, alias = "blaidd.searching" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "blaidd"
+place = "Caelid"
+map = "m60_13_09_02"
+entity = 1052380220
+row = 20109140
+does = "helper"
+answer = "no"
+by = "festival"
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "blaidd"
+place = "his lady's tower at the Three Sisters"
+map = "m60_34_50"
+region = "liurnia"
+graces = [62345000, 62345001]
+entity = 1034500740
+row = 20109020
+talk = 216016000
+does = "talk"
+answer = "likely"
+any = [{ id = 3609, alias = "blaidd.sworn" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "blaidd"
+place = "at the door of his lady's tower"
+map = "m60_34_50"
+region = "liurnia"
+graces = [62345000, 62345001]
+entity = 1034500741
+row = 20109120
+talk = 216006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3617, alias = "blaidd.mad" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "blaidd"
+place = "by the old gaol in Limgrave"
+map = "m60_44_34"
+region = "weeping_peninsula"
+graces = [61443400]
+entity = 1044340710
+row = 20109110
+talk = 216006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3607, alias = "blaidd.darriwil" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "blaidd"
+place = "inside the old gaol in Limgrave"
+map = "m60_44_35"
+region = "limgrave"
+graces = [61443500]
+entity = 1044350700
+row = 20109210
+talk = 216006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3615, alias = "blaidd.imprisoned" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "blaidd"
+place = "Limgrave"
+map = "m60_44_35"
+region = "limgrave"
+graces = [61443500]
+entity = 1044350701
+row = 502160010
+talk = 216036000
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054"]
+open = ["what brings it out: en-0105 asks"]
+
+[[appearance]]
+who = "blaidd"
+place = "Limgrave"
+map = "m60_44_35"
+region = "limgrave"
+graces = [61443500]
+entity = 1044350702
+row = 20109310
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "blaidd"
+place = "Limgrave"
+map = "m60_44_35"
+region = "limgrave"
+graces = [61443500]
+entity = 1044350703
+row = 502160110
+talk = 216026000
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054"]
+open = ["what brings it out: en-0105 asks"]
+
+[[appearance]]
+who = "blaidd"
+place = "Limgrave"
+map = "m60_44_36"
+region = "limgrave"
+graces = [61443600]
+entity = 1044360710
+row = 502160310
+talk = 216906000
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054"]
+open = ["what brings it out: en-0105 asks"]
+
+[[appearance]]
+who = "blaidd"
+place = "Limgrave"
+map = "m60_45_37"
+entity = 1045370700
+row = 20109010
+talk = 216006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3605 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "blaidd"
+place = "the red castle in Caelid"
+map = "m60_51_36"
+region = "caelid"
+graces = [64513600, 64513601]
+entity = 1051360720
+row = 20109040
+talk = 216006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3611, alias = "blaidd.festival_wait" }, { id = 3612, alias = "blaidd.at_castle" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "blaidd"
+place = "the dunes, on the field of the festival's fight"
+map = "m60_52_38"
+region = "caelid"
+graces = [64523800]
+entity = 1052380726
+row = 20109240
+talk = 216006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3613, alias = "blaidd.after_star" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "boc"
+place = "Leyndell"
+map = "m11_00"
+region = "leyndell"
+entity = 11000710
+row = 41109034
+talk = 223001100
+does = "talk"
+answer = "likely"
+any = [{ id = 3947, alias = "boc.attendant" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "boc"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050730
+row = 41109170
+talk = 223001105
+does = "talk"
+answer = "likely"
+any = [{ id = 3947, alias = "boc.attendant" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "boc"
+place = "the academy's great library"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000720
+row = 523420024
+talk = 223001400
+does = "talk"
+answer = "likely"
+any = [{ id = 3948 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "boc"
+place = "the academy's great library"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000721
+row = 41109024
+talk = 223001400
+does = "talk"
+answer = "likely"
+any = [{ id = 3949, alias = "boc.reborn" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "boc"
+place = "the cave on the coast of Limgrave"
+map = "m31_15"
+region = "limgrave"
+graces = [311500]
+entity = 31150700
+row = 41109110
+talk = 223003115
+does = "talk"
+answer = "likely"
+any = [{ id = 3946, alias = "boc.collapsed" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "boc"
+place = "Liurnia"
+map = "m60_36_48"
+region = "liurnia"
+graces = [62364800]
+entity = 1036480700
+row = 41109120
+talk = 223006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3947, alias = "boc.attendant" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "boc"
+place = "Liurnia"
+map = "m60_39_40"
+region = "liurnia"
+graces = [62394000]
+entity = 1039400710
+row = 41109020
+talk = 223006000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "boc"
+place = "the plateau"
+map = "m60_39_51"
+region = "altus"
+graces = [63395100]
+entity = 1039510700
+row = 41109030
+talk = 223006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3947, alias = "boc.attendant" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "boc"
+place = "Limgrave"
+map = "m60_43_37"
+region = "limgrave"
+graces = [310000, 320100, 61433700]
+entity = 1043370750
+row = 41109010
+talk = 223006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3945 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "alexander"
+place = "Farum Azula"
+map = "m13_00"
+region = "farum_azula"
+entity = 13000700
+row = 44909972
+talk = 220001300
+does = "talk"
+answer = "likely"
+any = [{ id = 3671, alias = "alexander.duel" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "alexander"
+place = "the tunnel in Caelid"
+map = "m32_07"
+region = "caelid"
+graces = [320701]
+entity = 32070700
+row = 44909410
+talk = 220003207
+does = "talk"
+answer = "likely"
+any = [{ id = 3666, alias = "alexander.tunnel" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "alexander"
+place = "Caelid"
+map = "m60_13_09_02"
+entity = 1052380240
+row = 44909040
+does = "helper"
+answer = "no"
+by = "festival"
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "alexander"
+place = "the mountaintops"
+map = "m60_13_13_02"
+entity = 1052530700
+row = 44909850
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "alexander"
+place = "the mountaintops"
+map = "m60_13_13_02"
+entity = 1052530701
+row = 44909850
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "alexander"
+place = "Mt. Gelmir"
+map = "m60_35_53"
+region = "gelmir"
+graces = [63355300]
+entity = 1035530700
+row = 44909732
+talk = 220036000
+does = "talk"
+answer = "likely"
+any = [{ id = 3669, alias = "alexander.stuck_again" }, { id = 3670, alias = "alexander.lava" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "alexander"
+place = "Liurnia"
+map = "m60_39_44"
+region = "liurnia"
+graces = [62394400]
+entity = 1039440700
+row = 44909620
+talk = 220026000
+does = "talk"
+answer = "likely"
+any = [{ id = 3669, alias = "alexander.stuck_again" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "alexander"
+place = "Stormhill"
+map = "m60_43_39"
+region = "stormhill"
+graces = [61433900]
+entity = 1043390710
+row = 44909310
+talk = 220006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3665 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "alexander"
+place = "the red castle in Caelid"
+map = "m60_51_36"
+region = "caelid"
+graces = [64513600, 64513601]
+entity = 1051360705
+row = 44909540
+talk = 220006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3667, alias = "alexander.festival" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "alexander"
+place = "the dunes, on the field of the festival's fight"
+map = "m60_52_38"
+region = "caelid"
+graces = [64523800]
+entity = 1052380706
+row = 44909640
+talk = 220006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3668, alias = "alexander.on_field" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "the city about the Haligtree"
+map = "m15_00"
+region = "haligtree"
+entity = 15000700
+row = 523480056
+talk = 348001500
+does = "talk"
+answer = "likely"
+any = [{ id = 4190, alias = "millicent.at_tree" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "the Haligtree"
+map = "m15_00"
+region = "haligtree"
+entity = 15000701
+row = 533480056
+talk = 348101500
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050"]
+
+[[appearance]]
+who = "millicent"
+place = "the Haligtree"
+map = "m15_00"
+region = "haligtree"
+entity = 15000702
+row = 523480156
+talk = 348201500
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050"]
+
+[[appearance]]
+who = "millicent"
+place = "the Haligtree"
+map = "m15_00"
+region = "haligtree"
+entity = 15000703
+row = 523480256
+talk = 348001500
+does = "talk"
+answer = "likely"
+any = [{ id = 4191 }, { id = 4192 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "the precipice under the plateau"
+map = "m39_20"
+graces = [390000, 390001, 390002]
+entity = 39200705
+row = 533481026
+talk = 348003920
+does = "helper"
+answer = "open"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "the Altus Plateau"
+map = "m60_38_51"
+region = "altus"
+graces = [63385100]
+entity = 1038510705
+row = 523480030
+talk = 348006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4187, alias = "millicent.at_shack" }, { id = 4197, alias = "millicent.went_on" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "the windmill village"
+map = "m60_42_55"
+region = "altus"
+graces = [63425500]
+entity = 1042550700
+row = 523480230
+talk = 348006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4188, alias = "millicent.at_windmill" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "the plateau"
+map = "m60_42_55"
+region = "altus"
+graces = [63425500]
+entity = 1042550705
+row = 533481030
+talk = 348016000
+does = "helper"
+answer = "open"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "the plateau"
+map = "m60_45_52"
+region = "altus"
+graces = [63455200]
+entity = 1045520710
+row = 533481033
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "Caelid"
+map = "m60_48_38"
+region = "caelid"
+graces = [64483800, 64483801]
+entity = 1048380700
+row = 543480040
+does = "invader"
+answer = "no"
+by = "invasion"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "the mountaintops"
+map = "m60_49_52"
+entity = 1049520700
+row = 533481050
+talk = 348016000
+does = "helper"
+answer = "open"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "millicent"
+place = "Caelid"
+map = "m60_50_38"
+region = "caelid"
+graces = [64503800]
+entity = 1050380705
+row = 523480040
+talk = 348006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4185 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "the sage's shack in Caelid"
+map = "m60_50_38"
+region = "caelid"
+graces = [64503800]
+entity = 1050380706
+row = 523480340
+talk = 348006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4187, alias = "millicent.at_shack" }, { id = 4197, alias = "millicent.went_on" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "Caelid"
+map = "m60_50_38"
+region = "caelid"
+graces = [64503800]
+entity = 1050380710
+row = 523480440
+talk = 348006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4186, alias = "millicent.healed" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "millicent"
+place = "the Mountaintops of the Giants"
+map = "m60_51_56"
+region = "mountaintops"
+graces = [65515600]
+entity = 1051560705
+row = 523480050
+talk = 348006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4189, alias = "millicent.in_snows" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "corhyn"
+place = "a height in Leyndell"
+map = "m11_00"
+region = "leyndell"
+entity = 11000725
+row = 523510034
+talk = 351001100
+does = "talk"
+answer = "likely"
+any = [{ id = 4208, alias = "corhyn.in_capital" }, { id = 4209, alias = "corhyn.riddle_answered" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "corhyn"
+place = "the ashen capital"
+map = "m11_05"
+region = "leyndell"
+entity = 11050710
+row = 523510070
+talk = 351001105
+does = "talk"
+answer = "likely"
+any = [{ id = 4210, alias = "corhyn.in_ash" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "corhyn"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100770
+row = 523510079
+talk = 351001110
+does = "talk"
+answer = "likely"
+any = [{ id = 4205 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "corhyn"
+place = "the plateau"
+map = "m60_40_52"
+region = "altus"
+graces = [63405200]
+entity = 1040520705
+row = 523510030
+talk = 351006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4206, alias = "corhyn.left_hold" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "corhyn"
+place = "the plateau"
+map = "m60_40_54"
+region = "altus"
+graces = [63405400]
+entity = 1040540705
+row = 523510130
+talk = 351006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4207, alias = "corhyn.found_master" }, { id = 4208, alias = "corhyn.in_capital" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "corhyn"
+place = "a bridge on the Mountaintops of the Giants"
+map = "m60_51_56"
+region = "mountaintops"
+graces = [65515600]
+entity = 1051560720
+row = 523510050
+talk = 351006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4209, alias = "corhyn.riddle_answered" }, { id = 4211, alias = "corhyn.lost" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "yura"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100730
+row = 523180079
+talk = 318001110
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["when a script puts it away"]
+
+[[appearance]]
+who = "yura"
+place = "Liurnia"
+map = "m60_35_46"
+region = "liurnia"
+graces = [62354600]
+entity = 1035460710
+row = 523180020
+talk = 318006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3627 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "yura"
+place = "Liurnia"
+map = "m60_35_46"
+region = "liurnia"
+graces = [62354600]
+entity = 1035460711
+row = 533181020
+talk = 318306000
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050"]
+
+[[appearance]]
+who = "yura"
+place = "a church on the Altus Plateau"
+map = "m60_39_52"
+entity = 1039520701
+row = 523180330
+talk = 318006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3630, alias = "yura.dying" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "yura"
+place = "Limgrave"
+map = "m60_43_35"
+region = "limgrave"
+graces = [61433500]
+entity = 1043350710
+row = 523180010
+talk = 318006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3626 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "yura"
+place = "Limgrave"
+map = "m60_43_36"
+entity = 1043360700
+row = 533181110
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "yura"
+place = "Limgrave"
+map = "m60_43_38"
+region = "limgrave"
+graces = [61433800]
+entity = 1043380700
+row = 533181010
+talk = 318016000
+does = "talk"
+answer = "likely"
+any = [{ id = 3625 }, { id = 3626 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "yura"
+place = "Limgrave"
+map = "m60_44_38"
+region = "limgrave"
+graces = [61443800]
+entity = 1044380710
+row = 523180210
+talk = 318006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3625 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "hyetta"
+place = "before the door far beneath the capital"
+map = "m35_00"
+region = "depths"
+entity = 35000700
+row = 523100035
+talk = 310003500
+does = "talk"
+answer = "likely"
+any = [{ id = 3392, alias = "hyetta.at_door" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "hyetta"
+place = "Bellum Church"
+map = "m60_36_49"
+region = "liurnia"
+graces = [62364900, 62364901]
+entity = 1036490700
+row = 523100220
+talk = 310006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3391, alias = "hyetta.at_bellum" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "hyetta"
+place = "Liurnia"
+map = "m60_38_41"
+region = "liurnia"
+graces = [62384100]
+entity = 1038410710
+row = 523100020
+talk = 310006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3388 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "hyetta"
+place = "Liurnia"
+map = "m60_38_43"
+region = "liurnia"
+graces = [62384300]
+entity = 1038430700
+row = 523100120
+talk = 310006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3389 }, { id = 3390 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "hyetta"
+place = "Liurnia"
+map = "m60_39_40"
+region = "liurnia"
+graces = [62394000]
+entity = 1039400701
+row = 523100010
+talk = 310006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3387 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "patches"
+place = "Volcano Manor"
+map = "m16_00"
+region = "volcano_manor"
+entity = 16000710
+row = 523090038
+talk = 309001600
+does = "talk"
+answer = "likely"
+any = [{ id = 3689, alias = "patches.manor" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "patches"
+place = "a cave in Limgrave"
+map = "m31_00"
+entity = 31000701
+row = 523090110
+talk = 309003100
+does = "talk"
+answer = "likely"
+any = [{ id = 3685 }, { id = 3686 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "patches"
+place = "a cave in Limgrave"
+map = "m31_00"
+entity = 31000703
+row = 523090310
+talk = 309003100
+does = "talk"
+answer = "likely"
+any = [
+  { id = 3691, alias = "patches.ambush_again" },
+  { id = 3692, alias = "patches.last_shop" },
+  { id = 3694, alias = "patches.begged_off" },
+]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "patches"
+place = "a cave in Limgrave"
+map = "m31_00"
+entity = 31000800
+row = 523090010
+talk = 309003100
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: other numbers than stages"]
+
+[[appearance]]
+who = "patches"
+place = "a cave in Limgrave"
+map = "m31_00"
+entity = 31000850
+row = 523090210
+talk = 309003100
+does = "talk"
+answer = "likely"
+any = [{ id = 3691, alias = "patches.ambush_again" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "patches"
+place = "Caelid"
+map = "m60_13_09_02"
+entity = 1052380340
+row = 533090040
+does = "helper"
+answer = "no"
+by = "festival"
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "patches"
+place = "Liurnia"
+map = "m60_37_42"
+region = "liurnia"
+graces = [62374200]
+entity = 1037420720
+row = 523090020
+talk = 309006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3687, alias = "patches.lake" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "patches"
+place = "Mt. Gelmir"
+map = "m60_37_54"
+entity = 1037540700
+row = 523090032
+talk = 309006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3688 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "patches"
+place = "Mt. Gelmir"
+map = "m60_37_54"
+entity = 1037540701
+row = 523090132
+talk = 309006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3693, alias = "patches.after_kick" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "patches"
+place = "the plateau"
+map = "m60_39_54"
+region = "altus"
+graces = [63395400, 63395401, 63395402]
+entity = 1039540700
+row = 523090030
+talk = 309006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3690, alias = "patches.wounded" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "bernahl"
+place = "Leyndell"
+map = "m11_00"
+region = "leyndell"
+entity = 11000735
+row = 533260034
+talk = 326101100
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050"]
+
+[[appearance]]
+who = "bernahl"
+place = "Farum Azula"
+map = "m13_00"
+region = "farum_azula"
+entity = 13000710
+row = 543260072
+talk = 326201300
+does = "invader"
+answer = "open"
+by = "invasion"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "bernahl"
+place = "Farum Azula"
+map = "m13_00"
+region = "farum_azula"
+entity = 13000720
+row = 533260072
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "bernahl"
+place = "Farum Azula"
+map = "m13_00"
+region = "farum_azula"
+entity = 13000725
+row = 533260072
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "bernahl"
+place = "Volcano Manor"
+map = "m16_00"
+region = "volcano_manor"
+entity = 16000750
+row = 523260038
+talk = 326001600
+does = "talk"
+answer = "likely"
+any = [{ id = 3886, alias = "bernahl.at_manor" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "bernahl"
+place = "Volcano Manor"
+map = "m16_00"
+region = "volcano_manor"
+entity = 16000751
+row = 503260038
+talk = 326101600
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054"]
+open = ["what brings it out: en-0105 asks"]
+
+[[appearance]]
+who = "bernahl"
+place = "Stormhill"
+map = "m60_42_38"
+region = "stormhill"
+graces = [61423800]
+entity = 1042380710
+row = 523260010
+talk = 326006000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "diallos"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100725
+row = 523140079
+talk = 314001110
+does = "talk"
+answer = "likely"
+any = [{ id = 3445 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "diallos"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100726
+row = 523140179
+talk = 314001110
+does = "talk"
+answer = "likely"
+any = [{ id = 3447, alias = "diallos.learned" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "diallos"
+place = "Volcano Manor"
+map = "m16_00"
+region = "volcano_manor"
+entity = 16000730
+row = 523140038
+talk = 314001600
+does = "talk"
+answer = "likely"
+any = [{ id = 3448, alias = "diallos.joined" }, { id = 3449, alias = "diallos.in_house" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "diallos"
+place = "by his servant's body in Liurnia"
+map = "m60_37_44"
+region = "liurnia"
+graces = [62374400]
+entity = 1037440700
+row = 523140020
+talk = 314006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3446, alias = "diallos.at_body" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "diallos"
+place = "Liurnia"
+map = "m60_39_44"
+region = "liurnia"
+graces = [62394400]
+entity = 1039440710
+row = 523140120
+talk = 314006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3450, alias = "diallos.in_jarburg" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "diallos"
+place = "Liurnia"
+map = "m60_39_44"
+region = "liurnia"
+graces = [62394400]
+entity = 1039440711
+row = 523140220
+talk = 314006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3451, alias = "diallos.dying" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["whether it lies there dead: the same body does, at 3451"]
+
+[[appearance]]
+who = "goldmask"
+place = "Leyndell"
+map = "m11_00"
+region = "leyndell"
+entity = 11000715
+row = 36660034
+talk = 112001100
+does = "talk"
+answer = "likely"
+any = [{ id = 4208, alias = "corhyn.in_capital" }, { id = 4217 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "goldmask"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050705
+row = 36660070
+talk = 112001105
+does = "talk"
+answer = "likely"
+any = [{ id = 4210, alias = "corhyn.in_ash" }, { id = 4211, alias = "corhyn.lost" }, { id = 4217 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "goldmask"
+place = "the plateau"
+map = "m60_40_54"
+region = "altus"
+graces = [63405400]
+entity = 1040540700
+row = 36660030
+talk = 112006000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "goldmask"
+place = "the mountaintops"
+map = "m60_51_56"
+region = "mountaintops"
+graces = [65515600]
+entity = 1051560710
+row = 36660050
+talk = 112006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4209, alias = "corhyn.riddle_answered" }, { id = 4217 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "latenna"
+place = "Liurnia"
+map = "m60_36_41"
+region = "liurnia"
+graces = [62364100]
+entity = 1036410700
+row = 31709020
+talk = 228006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4105 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "latenna"
+place = "the hidden snowfield"
+map = "m60_47_58"
+region = "snowfield"
+graces = [65475800]
+entity = 1047580705
+row = 31709052
+talk = 228106000
+does = "talk"
+answer = "likely"
+any = [{ id = 4106, alias = "latenna.errand_done" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "latenna"
+place = "the snowfield"
+map = "m60_49_54"
+region = "snowfield"
+graces = [65495400]
+entity = 1049540700
+row = 502280052
+talk = 228306000
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054"]
+open = ["what brings it out: en-0105 asks"]
+
+[[appearance]]
+who = "latenna"
+place = "the mountaintops"
+map = "m60_51_56"
+region = "mountaintops"
+graces = [65515600]
+entity = 1051560715
+row = 502280050
+talk = 228206000
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054"]
+open = ["what brings it out: en-0105 asks"]
+
+[[appearance]]
+who = "rya"
+place = "her room at Volcano Manor"
+map = "m16_00"
+region = "volcano_manor"
+entity = 16000720
+row = 523130038
+talk = 313001600
+does = "talk"
+answer = "likely"
+any = [
+  { id = 3427, alias = "rya.at_home" },
+  { id = 3428, alias = "rya.hint_ready" },
+  { id = 3430, alias = "rya.woken" },
+]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "rya"
+place = "Volcano Manor"
+map = "m16_00"
+region = "volcano_manor"
+entity = 16000721
+row = 39509038
+talk = 313001600
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "rya"
+place = "a room in the Manor's depths"
+map = "m16_00"
+region = "volcano_manor"
+entity = 16000722
+row = 523130138
+talk = 313001600
+does = "talk"
+answer = "likely"
+any = [{ id = 3429, alias = "rya.asks_death" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "rya"
+place = "Volcano Manor"
+map = "m16_00"
+region = "volcano_manor"
+entity = 16000723
+row = 39509138
+talk = 313001600
+does = "dead"
+answer = "no"
+any = [{ id = 3429, alias = "rya.asks_death" }]
+sure = "read"
+src = ["en-0054", "en-0076"]
+
+[[appearance]]
+who = "rya"
+place = "Liurnia"
+map = "m60_37_42"
+region = "liurnia"
+graces = [62374200]
+entity = 1037420700
+row = 523130020
+talk = 313006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3425 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "rya"
+place = "the Altus Plateau"
+map = "m60_38_50"
+region = "liurnia"
+graces = [62385000, 62385001, 63385002]
+entity = 1038500700
+row = 523130130
+talk = 313006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3426, alias = "rya.on_plateau" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "rya"
+place = "the Altus Plateau"
+map = "m60_38_51"
+region = "altus"
+graces = [63385100]
+entity = 1038510700
+row = 523130030
+talk = 313006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3426, alias = "rya.on_plateau" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "sellen"
+place = "the academy's great library"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000710
+row = 523160024
+talk = 316211400
+does = "talk"
+answer = "likely"
+any = [{ id = 3468, alias = "sellen.took_academy" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "sellen"
+place = "beside the academy's great library"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000711
+row = 37301024
+talk = 316301400
+does = "talk"
+answer = "likely"
+any = [{ id = 3469, alias = "sellen.changed" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "sellen"
+place = "Raya Lucaria"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000712
+row = 533160024
+talk = 316401400
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050"]
+
+[[appearance]]
+who = "sellen"
+place = "Raya Lucaria"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000713
+row = 523160124
+talk = 316501400
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050"]
+
+[[appearance]]
+who = "sellen"
+place = "Raya Lucaria"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000730
+row = 533160124
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0102"]
+
+[[appearance]]
+who = "sellen"
+place = "Liurnia"
+map = "m60_34_50"
+region = "liurnia"
+graces = [62345000, 62345001]
+entity = 1034500705
+row = 523160020
+talk = 316206000
+does = "talk"
+answer = "likely"
+any = [{ id = 3465 }, { id = 3466 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "sellen"
+place = "the Weeping Peninsula"
+map = "m60_41_33"
+region = "weeping_peninsula"
+graces = [61413300]
+entity = 1041330700
+row = 523160012
+talk = 316106000
+does = "talk"
+answer = "likely"
+any = [
+  { id = 3465 },
+  { id = 3466 },
+  { id = 3467 },
+  { id = 3468, alias = "sellen.took_academy" },
+  { id = 3469, alias = "sellen.changed" },
+]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "sellen"
+place = "the Weeping Peninsula"
+map = "m60_41_33"
+region = "weeping_peninsula"
+graces = [61413300]
+entity = 1041330701
+row = 523160012
+talk = 316106000
+does = "talk"
+answer = "likely"
+any = [
+  { id = 3465 },
+  { id = 3466 },
+  { id = 3467 },
+  { id = 3468, alias = "sellen.took_academy" },
+  { id = 3469, alias = "sellen.changed" },
+]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "sellen"
+place = "Limgrave"
+map = "m60_44_36"
+region = "limgrave"
+graces = [61443600]
+entity = 1044360700
+row = 523160010
+talk = 316006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3465 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "d"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100735
+row = 523190079
+talk = 319001110
+does = "talk"
+answer = "likely"
+any = [{ id = 4047 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "d"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100736
+row = 523190179
+talk = 319001110
+does = "talk"
+answer = "likely"
+any = [{ id = 4048, alias = "d.dead" }]
+sure = "read"
+src = ["en-0050", "en-0102"]
+
+[[appearance]]
+who = "d"
+place = "a catacomb in Liurnia"
+map = "m30_05"
+region = "liurnia"
+graces = [300500]
+entity = 30050700
+row = 533190120
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "d"
+place = "Liurnia"
+map = "m60_39_44"
+region = "liurnia"
+graces = [62394400]
+entity = 1039440750
+row = 533190020
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "d"
+place = "Limgrave"
+map = "m60_44_39"
+region = "limgrave"
+graces = [61443900]
+entity = 1044390700
+row = 523190010
+talk = 319006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4045 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "d"
+place = "Caelid"
+map = "m60_45_39"
+entity = 1045390700
+row = 523190110
+talk = 319006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4046 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "dung_eater"
+place = "Leyndell"
+map = "m11_00"
+region = "leyndell"
+entity = 11000760
+row = 533230034
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "dung_eater"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100745
+row = 523230079
+talk = 323001110
+does = "talk"
+answer = "likely"
+any = [{ id = 4245 }, { id = 4246 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "dung_eater"
+place = "a room of the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100746
+row = 523230179
+talk = 323001110
+does = "talk"
+answer = "likely"
+any = [{ id = 4248 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "dung_eater"
+place = "beneath the capital"
+map = "m35_00"
+region = "depths"
+entity = 35000715
+row = 523230035
+talk = 323003500
+does = "talk"
+answer = "likely"
+any = [{ id = 4246 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "dung_eater"
+place = "under Leyndell"
+map = "m35_00"
+region = "depths"
+entity = 35000716
+row = 523230135
+talk = 323003500
+does = "talk"
+answer = "likely"
+any = [{ id = 4249 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["whether it lies there dead: the same body does, at 4243"]
+
+[[appearance]]
+who = "dung_eater"
+place = "under Leyndell"
+map = "m35_00"
+region = "depths"
+entity = 35000720
+row = 533230035
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "dung_eater"
+place = "the plateau"
+map = "m60_45_52"
+region = "altus"
+graces = [63455200]
+entity = 1045520705
+row = 523230033
+talk = 323006000
+does = "invader"
+answer = "open"
+by = "invasion"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "jerren"
+place = "Raya Lucaria"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000715
+row = 533120024
+talk = 312101400
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050"]
+
+[[appearance]]
+who = "jerren"
+place = "Raya Lucaria"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000716
+row = 523120024
+talk = 312201400
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050"]
+
+[[appearance]]
+who = "jerren"
+place = "at the door of the academy's great library"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000717
+row = 523120124
+talk = 312001400
+does = "talk"
+answer = "likely"
+any = [{ id = 3371, alias = "jerren.hunt_done" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "jerren"
+place = "Caelid"
+map = "m60_13_09_02"
+entity = 1052380200
+row = 533121040
+does = "helper"
+answer = "no"
+by = "festival"
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "jerren"
+place = "the Weeping Peninsula"
+map = "m60_41_33"
+region = "weeping_peninsula"
+graces = [61413300]
+entity = 1041330710
+row = 523120012
+talk = 312006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3369, alias = "jerren.at_the_body" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "jerren"
+place = "Caelid"
+map = "m60_51_36"
+region = "caelid"
+graces = [64513600, 64513601]
+entity = 1051360700
+row = 523120040
+talk = 312006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3365 }, { id = 3367 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "jerren"
+place = "the red castle in Caelid"
+map = "m60_51_36"
+region = "caelid"
+graces = [64513600, 64513601]
+entity = 1051360701
+row = 523120140
+talk = 312006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3366, alias = "jerren.herald" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "kenneth_haight"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000725
+row = 523210014
+talk = 321001000
+does = "talk"
+answer = "likely"
+any = [{ id = 3587, alias = "kenneth.in_court" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "kenneth_haight"
+place = "Limgrave"
+map = "m60_45_38"
+entity = 1045380700
+row = 523210010
+talk = 321006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3585 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "kenneth_haight"
+place = "Limgrave"
+map = "m60_46_36"
+entity = 1046360700
+row = 523210110
+talk = 321006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3586, alias = "kenneth.at_fort" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "nepheli_loux"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000730
+row = 523340014
+talk = 334001000
+does = "talk"
+answer = "likely"
+any = [{ id = 4225 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "nepheli_loux"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000732
+row = 523340214
+talk = 334001000
+does = "talk"
+answer = "likely"
+any = [{ id = 4229, alias = "nepheli.lord" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "nepheli_loux"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000733
+row = 533340014
+talk = 334011000
+does = "helper"
+answer = "open"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "nepheli_loux"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050750
+row = 533340070
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0102"]
+
+[[appearance]]
+who = "nepheli_loux"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100780
+row = 523340079
+talk = 334001110
+does = "talk"
+answer = "likely"
+any = [{ id = 4226 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "nepheli_loux"
+place = "the lower hall of the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100781
+row = 523340179
+talk = 334001110
+does = "talk"
+answer = "likely"
+any = [{ id = 4228, alias = "nepheli.heartsick" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "nepheli_loux"
+place = "under the bridge to the albinaurics' village"
+map = "m60_34_42"
+region = "liurnia"
+graces = [62344200]
+entity = 1034420700
+row = 523340020
+talk = 334006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4227, alias = "nepheli.at_village" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "nepheli_loux"
+place = "Liurnia"
+map = "m60_35_42"
+region = "liurnia"
+graces = [62354200]
+entity = 1035420710
+row = 533340020
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0102"]
+
+[[appearance]]
+who = "varre"
+place = "Mohg's palace"
+map = "m12_05"
+region = "underground"
+entity = 12050702
+row = 523010168
+talk = 301101205
+does = "talk"
+answer = "likely"
+any = [{ id = 3193, alias = "varre.maze_beaten" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "varre"
+place = "Mohg's palace"
+map = "m12_05"
+region = "underground"
+entity = 12050705
+row = 523010068
+talk = 301011205
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050"]
+
+[[appearance]]
+who = "varre"
+place = "Liurnia"
+map = "m60_35_44"
+entity = 1053440700
+row = 523010020
+talk = 301006000
+does = "talk"
+answer = "likely"
+any = [
+  { id = 3188, alias = "varre.audience" },
+  { id = 3189, alias = "varre.invasions" },
+  { id = 3190, alias = "varre.last_trial" },
+]
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "varre"
+place = "Limgrave"
+map = "m60_42_36"
+region = "limgrave"
+graces = [61423600, 61423601]
+entity = 1042360700
+row = 523010010
+talk = 301006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3185 }, { id = 3187, alias = "varre.roundtable" }, { id = 3191, alias = "varre.great_rune" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "boggart"
+place = "Liurnia"
+map = "m60_36_43"
+region = "liurnia"
+graces = [62364300, 62364301]
+entity = 1036430700
+row = 523310020
+talk = 331006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4145 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "boggart"
+place = "the capital's outer moat"
+map = "m60_44_52"
+entity = 1044520700
+row = 523310133
+talk = 331006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4146, alias = "boggart.at_moat" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "boggart"
+place = "the capital's outer moat"
+map = "m60_44_52"
+entity = 1044520701
+row = 523310033
+talk = 331206000
+does = "talk"
+answer = "likely"
+any = [{ id = 4147, alias = "boggart.dying" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "devin"
+place = "the Siofra river"
+map = "m12_02"
+region = "underground"
+entity = 12020710
+row = 523190065
+talk = 319201202
+does = "talk"
+answer = "likely"
+any = [{ id = 4065 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "devin"
+place = "the Siofra river"
+map = "m12_02"
+region = "underground"
+entity = 12020715
+row = 533190065
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "devin"
+place = "among the great roots"
+map = "m12_03"
+region = "depths"
+entity = 12030710
+row = 523190066
+talk = 319201203
+does = "talk"
+answer = "likely"
+any = [{ id = 4066, alias = "devin.avenged" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "edgar"
+place = "Liurnia"
+map = "m60_33_44"
+region = "liurnia"
+graces = [62334400]
+entity = 1033440700
+row = 543110020
+does = "invader"
+answer = "no"
+by = "invasion"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "edgar"
+place = "the Weeping Peninsula"
+map = "m60_43_30"
+region = "weeping_peninsula"
+graces = [61433000]
+entity = 1043300700
+row = 533110012
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "edgar"
+place = "the Weeping Peninsula"
+map = "m60_43_31"
+region = "weeping_peninsula"
+graces = [61433100, 61433101, 61433102]
+entity = 1043310705
+row = 523110012
+talk = 311006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3405 }, { id = 3407 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "edgar"
+place = "by his daughter's body on the Weeping Peninsula's road"
+map = "m60_45_34"
+entity = 1045340705
+row = 523110112
+talk = 311006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3408, alias = "edgar.at_body" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "fia"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100740
+row = 523220079
+talk = 322001110
+does = "talk"
+answer = "likely"
+any = [{ id = 4125 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "fia"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100741
+row = 523220179
+talk = 322001110
+does = "talk"
+answer = "likely"
+any = [{ id = 4126 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "fia"
+place = "the Deeproot Depths"
+map = "m12_03"
+region = "depths"
+entity = 12030700
+row = 523220066
+talk = 322001203
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0054"]
+open = ["what brings it out: en-0105 asks"]
+
+[[appearance]]
+who = "fia"
+place = "the Deeproot Depths"
+map = "m12_03"
+region = "depths"
+entity = 12030702
+row = 523220266
+talk = 322011203
+does = "talk"
+answer = "likely"
+any = [{ id = 4128, alias = "fia.at_roots" }, { id = 4129 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "gideon_ofnir"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050850
+row = 523240070
+talk = 324001105
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["when a script puts it away"]
+
+[[appearance]]
+who = "gideon_ofnir"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050851
+row = 523240070
+does = "stand"
+answer = "no"
+always = true
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["when a script puts it away"]
+
+[[appearance]]
+who = "gideon_ofnir"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050852
+row = 523240070
+does = "stand"
+answer = "no"
+always = true
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["when a script puts it away"]
+
+[[appearance]]
+who = "gideon_ofnir"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050853
+row = 523240070
+does = "stand"
+answer = "no"
+always = true
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["when a script puts it away"]
+
+[[appearance]]
+who = "gideon_ofnir"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050854
+row = 523240070
+does = "stand"
+answer = "no"
+always = true
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["when a script puts it away"]
+
+[[appearance]]
+who = "gideon_ofnir"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050855
+row = 523240070
+does = "stand"
+answer = "no"
+always = true
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["when a script puts it away"]
+
+[[appearance]]
+who = "gideon_ofnir"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050856
+row = 523240070
+does = "stand"
+answer = "no"
+always = true
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["when a script puts it away"]
+
+[[appearance]]
+who = "gideon_ofnir"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050857
+row = 523240070
+does = "stand"
+answer = "no"
+always = true
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["when a script puts it away"]
+
+[[appearance]]
+who = "gideon_ofnir"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100750
+row = 523240079
+talk = 324001110
+does = "talk"
+answer = "likely"
+any = [{ id = 3965 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "gideon_ofnir"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100751
+row = 523240179
+talk = 324001110
+does = "talk"
+answer = "likely"
+any = [{ id = 3966 }, { id = 3967 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "iji"
+place = "Liurnia"
+map = "m60_34_49"
+region = "liurnia"
+graces = [62344900]
+entity = 1034490700
+row = 46040020
+talk = 224006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3765 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "iji"
+place = "Liurnia"
+map = "m60_34_49"
+region = "liurnia"
+graces = [62344900]
+entity = 1034490711
+row = 46040220
+talk = 224006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3768 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "iji"
+place = "Liurnia"
+map = "m60_34_50"
+region = "liurnia"
+graces = [62345000, 62345001]
+entity = 1034500720
+row = 46040120
+talk = 224206000
+does = "talk"
+answer = "likely"
+any = [{ id = 3766 }]
+sure = "read"
+src = ["en-0054", "en-0102"]
+
+[[appearance]]
+who = "roderika"
+place = "the Roundtable Hold, by the fire"
+map = "m11_10"
+region = "roundtable"
+entity = 11100710
+row = 523200079
+talk = 320001110
+does = "talk"
+answer = "likely"
+any = [{ id = 3707, alias = "roderika.in_hold" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "roderika"
+place = "the Roundtable Hold, by the forge"
+map = "m11_10"
+region = "roundtable"
+entity = 11100711
+row = 523200179
+talk = 320001110
+does = "talk"
+answer = "likely"
+any = [{ id = 3708, alias = "roderika.tuner" }, { id = 3709, alias = "roderika.settled" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "roderika"
+place = "the Roundtable Hold, her third place"
+map = "m11_10"
+region = "roundtable"
+entity = 11100712
+row = 523200279
+talk = 320001110
+does = "talk"
+answer = "likely"
+any = [{ id = 3709, alias = "roderika.settled" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "roderika"
+place = "Stormhill"
+map = "m60_41_38"
+region = "stormhill"
+graces = [61413800]
+entity = 1041380720
+row = 523200010
+talk = 320006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3705 }]
+sure = "read"
+src = ["en-0050", "en-0101"]
+
+[[appearance]]
+who = "rogier"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000715
+row = 523250114
+talk = 325001000
+does = "talk"
+answer = "likely"
+any = [{ id = 3905 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "rogier"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000716
+row = 533250014
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "rogier"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100755
+row = 523250079
+talk = 325001110
+does = "talk"
+answer = "likely"
+any = [{ id = 3907 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "thops"
+place = "Raya Lucaria"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000740
+row = 523330024
+talk = 333001400
+does = "talk"
+answer = "likely"
+any = [{ id = 3806, alias = "thops.dead" }]
+sure = "read"
+src = ["en-0050", "en-0102"]
+
+[[appearance]]
+who = "thops"
+place = "Liurnia"
+map = "m60_39_39"
+entity = 1039390700
+row = 523330020
+talk = 333006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3805 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "albus"
+place = "Liurnia"
+map = "m60_35_42"
+region = "liurnia"
+graces = [62354200]
+entity = 1035420700
+row = 36708020
+talk = 219006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3545 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "azur"
+place = "Mt. Gelmir"
+map = "m60_37_53"
+region = "gelmir"
+graces = [63375300]
+entity = 1037530700
+row = 37100032
+talk = 111006000
+does = "talk"
+answer = "likely"
+none = [{ id = 400441 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "enia"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100705
+row = 21700079
+talk = 102001110
+does = "talk"
+answer = "likely"
+any = [{ id = 3485 }, { id = 3486 }, { id = 3487, alias = "enia.refused" }, { id = 3488 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "ensha"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100765
+row = 523390079
+talk = 339001110
+does = "talk"
+answer = "likely"
+none = [{ id = 110, alias = "story.forge" }, { id = 11109656, alias = "gideon.ambush_done" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "ensha"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100766
+row = 543390079
+does = "stand"
+answer = "no"
+always = true
+sure = "read"
+src = ["en-0050"]
+
+[[appearance]]
+who = "gostoc"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000700
+row = 36650014
+talk = 302001000
+does = "talk"
+answer = "likely"
+all = [{ id = 10009514 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "gostoc"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000701
+row = 36650114
+talk = 302011000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "gostoc"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000702
+row = 36650214
+talk = 302021000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "gostoc"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000703
+row = 36650314
+talk = 302031000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "gostoc"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000704
+row = 36650414
+talk = 302041000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "gostoc"
+place = "Stormveil"
+map = "m10_00"
+region = "stormveil"
+entity = 10000706
+row = 36650514
+talk = 302051000
+does = "talk"
+answer = "likely"
+any = [{ id = 3269 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "gostoc"
+place = "the storm castle's hall"
+map = "m10_00"
+region = "stormveil"
+entity = 10000707
+row = 36650614
+talk = 302061000
+does = "talk"
+answer = "likely"
+any = [{ id = 3270, alias = "gostoc.in_court" }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "gowry"
+place = "Caelid"
+map = "m60_50_38"
+region = "caelid"
+graces = [64503800]
+entity = 1050380700
+row = 523490040
+talk = 349006000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "gowry"
+place = "Caelid"
+map = "m60_50_38"
+region = "caelid"
+graces = [64503800]
+entity = 1050380702
+row = 523490140
+talk = 349006000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "gurranq"
+place = "Dragonbarrow"
+map = "m60_51_43"
+region = "dragonbarrow"
+graces = [64514300]
+entity = 1051430700
+row = 21109042
+talk = 202006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3645 }, { id = 3646 }, { id = 3647 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "hewg"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100715
+row = 34510179
+talk = 213001110
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "irina"
+place = "the Weeping Peninsula"
+map = "m60_45_34"
+entity = 1045340700
+row = 523100012
+talk = 310006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3385 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "irina"
+place = "the Weeping Peninsula"
+map = "m60_45_34"
+entity = 1045340701
+row = 523100112
+talk = 310016000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0054", "en-0102"]
+open = [
+  "what brings it out: the script asks more numbers than a job may tell",
+  "whether it lies there dead: LIKELY dead",
+  "the region: the nearest grace lies on another map",
+]
+
+[[appearance]]
+who = "jar_bairn"
+place = "Liurnia"
+map = "m60_39_44"
+region = "liurnia"
+graces = [62394400]
+entity = 1039440705
+row = 44919020
+talk = 226006000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "jar_bairn"
+place = "Liurnia"
+map = "m60_39_44"
+region = "liurnia"
+graces = [62394400]
+entity = 1039440706
+row = 44919120
+talk = 226006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3827 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "jar_bairn"
+place = "Liurnia"
+map = "m60_39_44"
+region = "liurnia"
+graces = [62394400]
+entity = 1039440707
+row = 44919220
+talk = 226006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3828 }]
+sure = "likely"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "jar_bairn"
+place = "Liurnia"
+map = "m60_39_44"
+region = "liurnia"
+graces = [62394400]
+entity = 1039440708
+row = 44919320
+talk = 226006000
+does = "talk"
+answer = "likely"
+sure = "likely"
+src = ["en-0050", "en-0076"]
+open = ["what brings it out: the script asks more numbers than a job may tell"]
+
+[[appearance]]
+who = "kale"
+place = "Limgrave"
+map = "m60_42_36"
+region = "limgrave"
+graces = [61423600, 61423601]
+entity = 1042360710
+row = 32000010
+talk = 800006000
+does = "talk"
+answer = "likely"
+any = [{ id = 4705 }, { id = 4717, alias = "kale.asleep" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "lusat"
+place = "a cave in Dragonbarrow"
+map = "m31_11"
+region = "dragonbarrow"
+graces = [311100]
+entity = 31110700
+row = 37200040
+talk = 110003111
+does = "talk"
+answer = "likely"
+none = [{ id = 400431 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "miriel"
+place = "Liurnia"
+map = "m60_37_46"
+region = "liurnia"
+graces = [62374600]
+entity = 1037460710
+row = 60910020
+talk = 330006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3725 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "miriel"
+place = "Liurnia"
+map = "m60_37_46"
+region = "liurnia"
+graces = [62374600]
+entity = 1037460715
+row = 503300020
+talk = 330016000
+does = "voice"
+answer = "no"
+sure = "likely"
+src = ["en-0054"]
+open = ["what brings it out: en-0105 asks"]
+
+[[appearance]]
+who = "pidia"
+place = "Liurnia"
+map = "m60_35_50"
+region = "liurnia"
+graces = [62355000, 62355001, 62355002, 62355003]
+entity = 1035500700
+row = 36709020
+talk = 307106000
+does = "talk"
+answer = "likely"
+any = [{ id = 3565 }, { id = 3566 }, { id = 3567 }, { id = 3568 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "pidia"
+place = "Liurnia"
+map = "m60_35_50"
+region = "liurnia"
+graces = [62355000, 62355001, 62355002, 62355003]
+entity = 1035500701
+row = 36709920
+talk = 307106000
+does = "talk"
+answer = "likely"
+any = [{ id = 3569, alias = "seluvis.dead" }]
+sure = "read"
+src = ["en-0054", "en-0102"]
+
+[[appearance]]
+who = "rennala"
+place = "Raya Lucaria"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000700
+row = 20300124
+talk = 200001400
+does = "talk"
+answer = "likely"
+all = [{ id = 9118, alias = "boss.rennala" }, { id = 14000800 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "rennala"
+place = "Raya Lucaria"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000701
+row = 20300124
+talk = 200001400
+does = "talk"
+answer = "likely"
+any = [{ id = 3468, alias = "sellen.took_academy" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "rennala"
+place = "Raya Lucaria"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000800
+row = 20310024
+talk = 200111400
+does = "talk"
+answer = "likely"
+none = [{ id = 14000800 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "rennala"
+place = "Raya Lucaria"
+map = "m14_00"
+region = "raya_lucaria"
+entity = 14000801
+row = 20300024
+talk = 200101400
+does = "talk"
+answer = "likely"
+none = [{ id = 14000800 }, { id = 14000801 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "seluvis"
+place = "Liurnia"
+map = "m60_34_50"
+region = "liurnia"
+graces = [62345000, 62345001]
+entity = 1034500700
+row = 523070020
+talk = 307306000
+does = "talk"
+answer = "likely"
+any = [{ id = 3566 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "seluvis"
+place = "Liurnia"
+map = "m60_34_50"
+region = "liurnia"
+graces = [62345000, 62345001]
+entity = 1034500701
+row = 523070120
+talk = 307006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3567 }, { id = 3568 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "seluvis"
+place = "Liurnia"
+map = "m60_34_50"
+region = "liurnia"
+graces = [62345000, 62345001]
+entity = 1034500703
+row = 523070220
+talk = 307036000
+does = "talk"
+answer = "likely"
+any = [{ id = 3569, alias = "seluvis.dead" }]
+sure = "read"
+src = ["en-0050", "en-0102"]
+
+[[appearance]]
+who = "shabriri"
+place = "Leyndell in ashes"
+map = "m11_05"
+region = "leyndell"
+entity = 11050740
+row = 533181070
+does = "helper"
+answer = "no"
+by = "sign"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "shabriri"
+place = "the mountaintops"
+map = "m60_49_53"
+region = "mountaintops"
+graces = [65495300, 65495301]
+entity = 1049530700
+row = 523180050
+talk = 318006000
+does = "talk"
+answer = "likely"
+any = [{ id = 3631 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "tanith"
+place = "Volcano Manor"
+map = "m16_00"
+region = "volcano_manor"
+entity = 16000700
+row = 523000038
+talk = 300001600
+does = "talk"
+answer = "likely"
+any = [
+  { id = 3105, alias = "tanith.hosting" },
+  { id = 3106, alias = "tanith.hosting_letters" },
+  { id = 3107, alias = "tanith.hosting_later" },
+  { id = 3108 },
+]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "tanith"
+place = "Volcano Manor"
+map = "m16_00"
+region = "volcano_manor"
+entity = 16000701
+row = 523000138
+talk = 300001600
+does = "talk"
+answer = "likely"
+any = [{ id = 3109, alias = "tanith.devouring" }, { id = 3110 }, { id = 3111 }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "therolina"
+place = "Caelid"
+map = "m60_13_09_02"
+entity = 1052380300
+row = 533630040
+does = "helper"
+answer = "no"
+by = "festival"
+sure = "read"
+src = ["en-0050", "en-0076"]
+open = ["the region: the nearest grace lies on another map"]
+
+[[appearance]]
+who = "therolina"
+place = "Caelid"
+map = "m60_51_36"
+region = "caelid"
+graces = [64513600, 64513601]
+entity = 1051360735
+row = 523630040
+talk = 363006000
+does = "talk"
+answer = "likely"
+none = [{ id = 9413, alias = "story.festival_over" }]
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "twin_maidens"
+place = "the Roundtable Hold"
+map = "m11_10"
+region = "roundtable"
+entity = 11100700
+row = 500020079
+talk = 600001110
+does = "talk"
+answer = "likely"
+always = true
+sure = "read"
+src = ["en-0050"]
+
+[[appearance]]
+who = "vyke"
+place = "Liurnia"
+map = "m60_37_49"
+region = "liurnia"
+graces = [62374900]
+entity = 1038480700
+row = 523040020
+talk = 304006000
+does = "invader"
+answer = "open"
+by = "invasion"
+sure = "read"
+src = ["en-0050", "en-0076"]
+
+[[appearance]]
+who = "vyke"
+place = "the mountaintops"
+map = "m60_53_56"
+region = "mountaintops"
+graces = [312200]
+entity = 1053560800
+row = 523040050
+does = "stand"
+answer = "no"
+all = [{ id = 1053560805 }]
+none = [{ id = 1053560800, alias = "boss.vyke" }]
+sure = "read"
+src = ["en-0050", "en-0076"]

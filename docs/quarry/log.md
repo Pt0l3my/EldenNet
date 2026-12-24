@@ -2202,6 +2202,8 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Of the 205 talking bodies of our people, 147 come out by a stage of a block,** and 153 of the 177 that a script brings out are looked at only as the map is loaded. So after a new stage a person LIKELY changes place at the next load or rest, and not before the player's eyes.
 - **Bodies of the plain model 1000 with a talk of a known person's block:** eight of Ranni's, four of Blaidd's, two of Latenna's, one each of Bernahl's and Miriel's. LIKELY voices without anybody to look at. 14000750 may be Ranni's in the queen's fight. That answers a part of y1.107, which didn't know who speaks from it.
 - **en-0105 is written and waits beside en-0104** (DP50, DP52 to DP54; nothing new to be allowed): what brings out those bodies, what ten of their talks do, and what sets the flags that bring Melina.
+- **As data (Engine's K787, Lodestar's 29):** `leads/appearances.toml`, 272 rows for the 52 people. 184 are read in the
+  scripts and 88 are LIKELY; 98 have something open, in a field of its own, for a look in the game or for en-0105.
 
 ### y1.116 Who stands near EldenNet's personas: 119 of their 202 placed bodies have somebody within 25 metres, and 40 a silent one within 20
 
