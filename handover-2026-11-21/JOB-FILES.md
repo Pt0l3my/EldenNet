@@ -122,6 +122,13 @@ end the steps that were not gathered by number, with a second run of the job, wh
   character near, five times a second. The report's `felled_rows` then hold a row for each state of each character:
   alive or dead, whom the field names (no one, the player, one near by its kind's number, another), and from when to
   when. A character that lives again has a new row. Their handles are compared in memory and written nowhere.
+- `bodies = true`, in `[seek]` (since package 61; it needs `fields`): ten times a second, characters asked for by their
+  handles through the table's `[chr_sets]`, a lead or not, near or not: the holders of the great foes' bars, the talk's
+  speaker, those on the set of the summoned, and whoever reads type 19 in the slots of the place of the fight, or with no
+  bar of the place that the nearest stands in. The report tells a row a state (`bodies_rows`: which character, how it
+  came to be asked for, found or not, near too, its two numbers, type, team, dead bit, health as none, some or all, the
+  looks and times), and how the eight nearest were found by their handles beside the near list (`bodies_near`). No
+  handle is written.
 - `flags`, in `[seek]` (since package 57): event flags of the job's own, by ranges, as `[[3745, 3759], [9290, 9290]]`;
   forty-six at most, all ranges together. They are asked with the round's own 209, once a second. The report's list of flags
   has them after those, of the kind `job`: answered or not, set at the first answer, set now, and each change with its
