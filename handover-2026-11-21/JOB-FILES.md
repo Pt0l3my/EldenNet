@@ -222,6 +222,22 @@ back names which run each file came from (K326). (Package 50 still writes over a
 The lists prove that the file is understood; the case proves that the job does what the file says. A job that needs
 the fake game to play something new (an event it does not have) changes the harness only.
 
+## 6a. A step says exactly where to go and to whom (the owner's word, 2026-12-24)
+
+After package 58 the owner said that its steps were cryptic ("the small tree", "the merchant at the ruined church") and
+that they had a hard time finding out who and where was meant. The veiled wording was mine: the names stood in the chat
+alone, away from the panel. From now on every step that sends the player somewhere says, in the panel itself:
+
+- **who or what**, by the name the player knows it by, and what they look like if there are several;
+- **the area**, and **the nearest grace** by its name;
+- **the route** from that grace, with a direction and a landmark, if it is not in sight of it;
+- **what to do if they are not there**, or if that character has passed this point of the story.
+
+The names are the ones a player's guide uses, looked up on the wiki and against our own notes before the package is
+built. They are typed by us, never read from the game's files. ASCII still holds (Kale, not the accent). A step that
+goes nowhere needs none of it. The dry run is read once more with one question: could someone who has never seen our
+notes walk there from this text alone?
+
 ## 7. How the reader itself is proved, once, by a full verification
 
 - The four jobs of package 50 written as files must give the same steps, marks, folders apart, and roots as the
