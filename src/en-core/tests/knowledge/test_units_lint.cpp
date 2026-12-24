@@ -641,8 +641,13 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
 
 TEST_CASE("KN18: a library text that no character is given at any state is reported, by its part or its version") {
   const std::vector<std::string>& found = lint_unchanged();
-  // The tollwarden is told of the bridge, its watch and its masons, whatever version of them holds.
-  CHECK_FALSE(finds(found, {"KN18", "test_bridge.toml", "entry[0]"}));
+  // A part no file links, an entry of its own that none links, and a version that wins at no state anybody is asked at.
+  CHECK(finds(found, {"KN18 report", "tollfolk.toml", "entry[0].part[1]: "}));
+  CHECK(finds(found, {"KN18 report", "snowfield.toml", "entry[0]: "}));
+  CHECK(finds(found, {"KN18 report", "test_bridge.toml", "entry[0].part[0].version[2]: "}));
+  // What the tollwarden or the stake is told of is no finding: the bridge, and the watch on it as it first was.
+  CHECK_FALSE(finds(found, {"KN18", "test_bridge.toml", "entry[0]: "}));
+  CHECK_FALSE(finds(found, {"KN18", "test_bridge.toml", "entry[0].part[0].version[0]: "}));
   // With one character's file read, nobody can say what the others are given: the rule is left out.
   CHECK_FALSE(finds(lint_with({{kAge, "spoiler = 2", "spoiler = 1"}}), {"KN18"}));
 }
