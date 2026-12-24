@@ -305,8 +305,9 @@ bool Devkit::take(msg::Answer& answer, std::uint64_t now) {
   oldest_since_ = now;
   if (is_tile(asked)) return take_tile(first, took, answer) || broken();
   const auto* fault = std::get_if<msg::Fault>(&answer);
-  notes_.push_back({Note::What::Asked, word_of(asked), msg::to_string(fault != nullptr ? fault->why : msg::Outcome::Ok),
-                    took, {}});
+  const auto* pack = std::get_if<msg::PackFound>(&answer);  // it says itself how the pack read
+  const msg::Outcome how = fault != nullptr ? fault->why : pack != nullptr ? pack->why : msg::Outcome::Ok;
+  notes_.push_back({Note::What::Asked, word_of(asked), msg::to_string(how), took, {}});
   if (std::holds_alternative<msg::Open>(asked)) {
     if (fault != nullptr) {
       facts_.game = fault_of(fault->why);

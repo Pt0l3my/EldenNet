@@ -4656,6 +4656,7 @@ def devkit_games(paths):
     paths["whole_game"], paths["faulty_game"], _, plain, dark = module.games(folder, "")
     paths["devkit_tiles"] = {"plain": plain, "dark": dark, "cut": module.cut(plain, 169)}
     paths["devkit_words"] = module.WORDS
+    paths["devkit_pictures"] = [tile for _, tile in module.icon_pictures()]
 
 
 def install_reader(paths):
@@ -4787,6 +4788,57 @@ tile devkit.map.base 2 0 3 33
 """
 
 
+# Tools › Game pictures on the same game: the first icon, one that is no pack and is stepped over, the pack of three with
+# its tiles at the picture's own size, finer and coarser, past its edge and of a revision gone by; its second image, of a
+# form the reader doesn't unpack, and its third, magnified; a number the game hasn't; and none without the agreement.
+PICTURES_PLAY = """watch devkit.pictures
+watch devkit.picture
+until devkit.pictures Nothing has been read
+cmd devkit.picture {"number":"30"}
+cmd devkit.agree {"on":true}
+until devkit.pictures Your game has 4 item icons
+cmd devkit.picture.before {}
+cmd devkit.picture.after {}
+until devkit.pictures "Number 7."
+until devkit.picture "body":{"rev":1}
+tile devkit.picture 1 4 0 0
+cmd devkit.picture.after {}
+until devkit.pictures Number 12 could not be read
+until devkit.picture "body":{"rev":2}
+cmd devkit.picture.after {}
+until devkit.pictures Number 30, picture 1 of 3
+until devkit.picture "body":{"rev":3}
+tile devkit.picture 3 1 0 0
+tile devkit.picture 3 1 4 1
+tile devkit.picture 3 1 5 0
+tile devkit.picture 3 0 2 0
+tile devkit.picture 3 2 2 0
+tile devkit.picture 3 3 1 0
+tile devkit.picture 1 1 0 0
+cmd devkit.picture {"id":"1"}
+until devkit.pictures of a form that the viewer can't show
+until devkit.picture "body":{"rev":4}
+tile devkit.picture 4 4 0 0
+cmd devkit.picture {"id":"2"}
+until devkit.pictures picture 3 of 3
+until devkit.picture "body":{"rev":5}
+tile devkit.picture 5 4 0 0
+cmd devkit.picture {"number":"31"}
+until devkit.pictures no picture under number 31
+cmd devkit.picture {"number":"a word"}
+cmd devkit.picture {"id":"7"}
+cmd devkit.agree {"on":false}
+until devkit.pictures Nothing has been read
+"""
+
+
+def magnified(tile, times, column=0):
+    """A tile's pixels from `column` on, each `times` times across and down, as far as they go."""
+    rows = [tile[y * 1024 + column * 4:(y + 1) * 1024] for y in range(256 // times)]
+    wide = [b"".join(row[x * 4:x * 4 + 4] * times for x in range(256 // times)) for row in rows]
+    return b"".join(row * times for row in wide)
+
+
 def tile_sum(pixels):
     """FNV-1a, as the tests' graceui.dll writes it of a tile's bytes."""
     out = 2166136261
@@ -4828,19 +4880,23 @@ def check_devkit_page(r):
     # The log and the page say "folder" themselves, so the games' folders are looked for by their whole names.
     folders = [os.path.basename(os.path.dirname(r.paths[g])) for g in ("whole_game", "faulty_game")]
     words = [w for w in r.paths["devkit_words"] if w != "folder"] + folders + ["eldennet-devkit"]
+    names = []
 
     def clean(result, bodies):
-        """Neither the log nor the page has a path or a word of the game's, but for the text that Game texts shows."""
+        """Neither the log nor the page has a path or a word of the game's, but for the text that Game texts shows and the
+        names of an icon's pack."""
         text = "\n".join(l for l in result.lines if l.startswith("ELDENNET "))
         need(":\\" not in text and not any(w in text for w in words), "the log holds a path or a word of the game's", failures)
         bodies = [{k: v for k, v in b.items() if k != "parts"} for b in bodies]
+        for row in (row for b in bodies for row in b.get("rows", [])):
+            names.append(row.pop("name", None))  # an icon's own, on Game pictures alone
         page = json.dumps(bodies, ensure_ascii=False)
         need("\\" not in page and not any(w in page for w in words[:-1]), "the page holds a path or a word of the game's",
              failures)
 
     def look(what, script, *more, topic="devkit"):
         play_for(r.paths, script)
-        seconds = {"the whole game": "12", "the texts": "8", "the map": "8"}.get(what, "6")
+        seconds = {"the whole game": "12", "the texts": "8", "the map": "8", "the pictures": "12"}.get(what, "6")
         result = off_game(r, "--grace", r.as_win(r.paths["grace"]), "--seconds", seconds, *more)
         bodies, answers, done, lines = played(r.paths, topic)
         need(result.code == 0 and not result.killed, "%s: exit %s, %s" % (what, result.code, result.out[-400:]), failures)
@@ -4903,6 +4959,39 @@ def check_devkit_page(r):
     need(sum(int(e.get("count", 0)) for e in result.events("ELDENNET", "devkit")) == 6, "the tiles the log counts",
          failures)
 
+    del names[:]
+    result, bodies, answers = look("the pictures", PICTURES_PLAY, *whole, topic="devkit.pictures")
+    need([(n, a.get("error", "ok")) for n, a in answers] ==
+         [("devkit.picture", "not_now"), ("devkit.agree", "ok"), ("devkit.picture.before", "not_now")] +
+         [("devkit.picture.after", "ok")] * 3 + [("devkit.picture", "ok")] * 3 + [("devkit.picture", "invalid_value")] * 2 +
+         [("devkit.agree", "ok")], "the pictures' commands: %s" % answers, failures)
+    need(all(bodies[at][k] == [] for at in (0, -1) for k in ("rows", "items")), "without the agreement: %s" %
+         bodies[-1:], failures)
+    packs = [b for b in bodies if len(b["rows"]) == 3]
+    need(packs and [(x["size"], x["format"]) for x in packs[0]["rows"]] ==
+         [("1200 by 300 pixels", "BC1"), ("8 by 8 pixels", "BC3"), ("12 by 8 pixels", "BC1")] and
+         {"Fen", "Quillonberry", "Marrow", "Westfennel \u2014"} == set(names), "the pack: %s, %s" %
+         (packs[:1], sorted(set(names))), failures)
+    beside = [{i["label"]: i["value"] for i in b["items"]} for b in bodies if "Number 12 could not" in b["sentence"]]
+    need(beside and beside[0] == {"Number before": "7", "Number after": "30"}, "beside one that can't be read: %s" %
+         beside[:1], failures)
+    wide, small = r.paths["devkit_pictures"]
+    drawn = lambda pixels: "%d %d" % (shown, tile_sum(pixels))
+    want = [("1 4 0 0", drawn(magnified(small(0, 0, 0)[1], 16))),
+            ("3 1 0 0", drawn(wide(0, 0, 0)[1])), ("3 1 4 1", drawn(wide(0, 4, 1)[1])), ("3 1 5 0", none),
+            ("3 0 2 0", drawn(magnified(wide(0, 1, 0)[1], 2))), ("3 2 2 0", drawn(wide(1, 2, 0)[1])),
+            ("3 3 1 0", drawn(wide(2, 1, 0)[1])), ("1 1 0 0", stale), ("4 4 0 0", none),
+            ("5 4 0 0", drawn(magnified(small(0, 0, 0)[1], 16)))]
+    answered = [l[5:].split(": ") for l in played(r.paths)[3] if l.startswith("tile ")]
+    got = [(tile[len("devkit.picture "):], how) for tile, how in answered]
+    need(sorted(got) == sorted(want), "the picture's tiles: %s, wanted %s" % (got, want),
+         failures)
+    asked = [(e.get("what"), e.get("result", e.get("why"))) for e in result.events("ELDENNET", "devkit")]
+    need([a for a in asked if a[0] != "tiles"] ==
+         [("start", None), ("open", "ok"), ("packs", "ok"), ("pack", "ok"), ("pack", "malformed"), ("pack", "ok"),
+          ("pack", "ok"), ("closed", None)] and {a[1] for a in asked if a[0] == "tiles"} == {"ok"},
+         "the pictures' log lines: %s" % asked, failures)
+
     agreed = "watch devkit\ncmd devkit.agree {\"on\":true}\n"
     faulty = look("the faulty game", agreed + "until devkit only a part\n", "--game", r.as_win(r.paths["faulty_game"]))[1]
     need(faulty and [c["state"] for c in faulty[-1]["checks"]].count("fail") > 3, "the faulty game: %s" % faulty[-1:],
@@ -4921,7 +5010,8 @@ case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1
           "agreement; then the reader opens an invented game and the self-test's lines are on the page; it ends when the "
           "agreement is taken back and when Developer views go off; Game texts lists the tables and shows a text and those "
           "beside it, none of them in the log; Game map answers each tile once, to the byte, and has none left without "
-          "the agreement; and what is said of a faulty game, of none and of a reader that is not there")
+          "the agreement; Game pictures steps from icon to icon over one that can't be read, shows a pack's images one by "
+          "one, each tile to the byte, and names none of them in the log; and what is said of a faulty game, of none and of a reader that is not there")
 
 
 # The dashboard's own program (O232; proposal 0014 §3 to §5), after the same session: eldennet-dashboard.exe loads GraceUI

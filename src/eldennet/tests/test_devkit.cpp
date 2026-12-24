@@ -709,11 +709,11 @@ TEST_CASE("devkit: Game pictures asks how many there are once, then for one numb
   CHECK_FALSE(p.shown->before.has_value());
 
   // The log has the questions' words and how they went, and nothing of an answer.
-  int packs = 0;
+  std::vector<std::string_view> packs;
   for (const Devkit::Note& n : b.kit.take_notes()) {
-    if (n.asked == "pack") ++packs;
+    if (n.asked == "pack") packs.push_back(n.how);
   }
-  CHECK(packs == 4);
+  CHECK(packs == std::vector<std::string_view>{"ok", "ok", "damaged", "busy"});
 
   // Anew, the turn goes on from where it was, so that no view keeps an old picture's tiles.
   const std::uint32_t turn = p.turn;
