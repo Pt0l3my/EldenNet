@@ -181,7 +181,7 @@ title = "Rya"
 themes = ["outcasts"]
 entries = ["lore.figures.as_found.rya", "lore.figures.manor.rya"]
 see = ["place.volcano_manor"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "person.bernahl"

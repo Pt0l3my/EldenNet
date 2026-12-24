@@ -733,6 +733,7 @@ block = "patches"
 offset = 9
 kind = "state"
 ng = "unknown"
+proved_by = ["patches.contract"]
 src = ["ER04 §4.4", "ER07 §4.4"]
 verified = false
 spoiler = 2
@@ -923,6 +924,16 @@ src = ["tracks.md §10"]
 verified = false
 spoiler = 3
 note = "The sorcerer sinking into his last sleep."
+
+[[flag]]
+alias = "rogier.died"
+id = 3903  # LIKELY
+kind = "state"
+ng = "unknown"
+src = ["ER04 TL;DR", "B59"]
+verified = false
+spoiler = 2
+note = "The sorcerer dead on his balcony: his death flag."
 
 [[flag]]
 alias = "d.deathroot_shown"

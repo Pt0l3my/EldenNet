@@ -41,6 +41,13 @@ drafted = "assisted"
 review  = "B29-the-people-beside-them"
 text    = "Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone."
 
+  [[entry.part]]
+  id      = "away"
+  when    = ["reached('volcano_manor') && passed('rya.asks_death') && !passed('rya.woken')"]
+  spoiler = 2
+  topics  = ["rya gone", "where rya is", "where rya went"]
+  text    = "Rya has not been in her room at Volcano Manor of late."
+
 [[entry]]
 id      = "lore.figures.manor.bernahl"
 about   = "bernahl"
@@ -67,7 +74,7 @@ text    = "Bernahl is a veteran knight who joined Volcano Manor. He teaches the 
 id      = "lore.figures.manor.patches"
 about   = "patches"
 audience = ["faction:volcano_manor"]
-when    = ["reached('volcano_manor') && flag('patches.manor')"]
+when    = ["reached('volcano_manor') && passed('patches.manor')"]
 spoiler = 2
 topics  = ["patches", "bald man", "who else", "people here", "others here"]
 see     = ["lore.places.volcano_manor.house"]
@@ -77,6 +84,13 @@ content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
 text    = "Patches is a bald, smooth-talking trader who came to Volcano Manor with things to sell."
+
+  [[entry.part]]
+  id      = "left"
+  when    = ["reached('volcano_manor') && passed('patches.manor') && world('manor_lord_fallen')"]
+  spoiler = 2
+  topics  = ["patches gone", "where patches went"]
+  text    = "Patches has gone from Volcano Manor since its lord fell."
 
 [[entry]]
 id      = "lore.figures.manor.diallos"
