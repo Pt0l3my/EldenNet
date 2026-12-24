@@ -5,7 +5,8 @@ schema = 1
 npc    = "rya"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P32-the-sweep-of-places.
-review  = "B33-what-they-offer-to-tell"
+# Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
+review  = "B64-the-middle-of-the-game"
 
 # ---- Block 3, her own road (tracks.md §14): each opened by a stage of her persona's track ----
 
@@ -17,13 +18,14 @@ when    = ["during('on_the_lake')"]
 spoiler = 0
 text    = "The one who took your necklace is a Tarnished too. You think he is resting in an old house, left empty, a little way off along the lake."
 
-# The invitation (level 1): the house is still her mistress's, unnamed (rule 6).
+# The invitation (level 1): the invitation itself names the house (rule 6; K613).
 [[segment]]
 id      = "invited"
 block   = "self"
 when    = ["during('invited')"]
 spoiler = 1
-text    = "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house. You are going on ahead of them."
+lexicon = ["Volcano", "Manor"]
+text    = "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house, the Volcano Manor. You are going on ahead of them."
 
 # On the plateau (level 2): where the game names the house.
 [[segment]]
@@ -76,3 +78,12 @@ block   = "self"
 when    = ["during('forgotten')"]
 spoiler = 2
 text    = "You drank what this Tarnished gave you, and slept. You have woken in a house that has emptied, and your mind is at rest."
+
+# The way she tells, once the necklace is back (B64).
+[[segment]]
+id      = "way_up"
+block   = "self"
+when    = ["during('invited')"]
+spoiler = 1
+lexicon = ["Volcano", "Manor", "Altus", "Plateau", "Grand", "Lift", "Dectus"]
+text    = "You look out for Tarnished of worth to bring to the Volcano Manor. The way lies over the Altus Plateau. The Grand Lift of Dectus has long stood still, but at its foot, down in the valley, an old tunnel leads up through the cliff."

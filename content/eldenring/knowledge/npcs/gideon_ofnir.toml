@@ -7,7 +7,8 @@ schema = 1
 npc    = "gideon_ofnir"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P13-the-holds-four.
-review  = "B33-what-they-offer-to-tell"
+# Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
+review  = "B64-the-middle-of-the-game"
 
 # ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
 
@@ -42,7 +43,8 @@ id      = "capital"
 block   = "self"
 when    = ["during('capital_reached')"]
 spoiler = 2
-text    = "This Tarnished has reached the capital. You are ready to name the shardbearers who keep hidden, and you pay well for word of them."
+lexicon = ["Miquella", "Malenia", "Ranni", "Great", "Rune", "Lord", "Blood"]
+text    = "This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word of where they are."
 
 # The hall lost (level 3).
 [[segment]]

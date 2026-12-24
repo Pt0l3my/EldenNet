@@ -1100,8 +1100,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + self - - s2 text capital
-    This Tarnished has reached the capital. You are ready to name the shardbearers who keep hidden, and you pay well for
-    word of them.
+    This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
+    sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
+    of where they are.
 + news - fact s2 text capital_king
     The king who held the royal capital against all comers has been cut down in his own city.
 + news - fact s2 text blood_lord
@@ -1181,8 +1182,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + self - - s2 text capital
-    This Tarnished has reached the capital. You are ready to name the shardbearers who keep hidden, and you pay well for
-    word of them.
+    This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
+    sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
+    of where they are.
 + news - fact s2 text capital_king
     The king who held the royal capital against all comers has been cut down in his own city.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1442,8 +1444,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + self - - s2 text capital
-    This Tarnished has reached the capital. You are ready to name the shardbearers who keep hidden, and you pay well for
-    word of them.
+    This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
+    sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
+    of where they are.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
