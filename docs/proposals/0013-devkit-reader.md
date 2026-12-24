@@ -4,7 +4,7 @@
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
 reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
-(§15.5) and §16 (§16.7). §17 is built and waits for its run.**
+(§15.5), §16 (§16.7) and §17 (§17.6).**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -1059,3 +1059,22 @@ Interface 15, devkit.20. Invented events and talks alone: each step is found wit
 lead to a flag's step as to a body's in its place (§15.11). Both fuzz targets go through the new parts. DataPiler 0.2.68 was tried with the
 real reader on an invented game, where an event waits for a flag that a talk sets. The jobs are `en-0079-dp53` and `en-0080-dp53`,
 for 195 flags, and `en-0081-dp54`, for ten talks.
+
+### 17.6 The run (DataPiler 0.2.68, en-0081 to en-0084; game 2.7.2.0; about a second each)
+
+- **Both halves bear out.** en-0082 found 66 steps of 22 events for 101 flags, and 103 steps of 24 talks for the flags they ask.
+  en-0083 found 101 steps of 30 events for 94 flags, and 217 steps of 44 talks. Of the 195 flags 137 are set by an event, and nearly every
+  stage has the flag it waits for and the talk that sets it. What they mean is in y1.69.
+- **The named talks:** en-0084 has seven whole, in 497 rows; three more would have passed 500. en-0081 has nine of its ten; one isn't there
+  as a script.
+- **Two kinds of question were the wrong way round.** Of a range of flags the scripts can ask whether all are set, all are clear, one is set
+  or one is clear. The reader had the last two swapped. The answers show it: 20 first stages would have waited for every stage at once, and later ones for
+  one of several stages to be clear, which always holds. The order is now 0 to 3 as just told; that 3 means "one is clear" is LIKELY, by
+  what is left, as no answer shows it. In §15.11's run five bodies of 231 are touched, and none that y1.65 names.
+- **What the head counts** (§17.4). 357 scripts differ in two counts and no more: the states and the places of branches. In the three heads the log
+  tells, there are as many more states as there are machines (42, 36, 39) and one fewer than that more places. So LIKELY each machine has one
+  record more behind its states, its first state again, with a list of places of its own. The reader now looks there, takes such a record for what
+  it is only when its calls and branches are the same, and counts it. The next run's log tells whether the counts then come out.
+- **Checked** on invented files that have such records, with each of the four things altered that must be the same (68615395).
+- **Two jobs failed** at the very end, en-0079 and en-0080: a table's name was a word that also stands in one of the game's names. DataPiler's
+  `tools/realcheck.py` now refuses a job whose tables aren't named by number.
