@@ -80,7 +80,7 @@ id = "merchant:nomadic"
 label = "Travelling merchant"
 kind = "merchant"
 tags = { faction = "merchants" }
-match = { range = [32001100, 32003099] }     # as in speech.toml; not yet seen in game (S1)
+match = { range = [32001100, 32003099] }     # as in speech.toml: named so by the game
 
 [[type]]
 id = "folk:finger_reader"

@@ -137,6 +137,27 @@ TEST_CASE("speech.toml over what resolved: a silent family mutes a card inside i
   }
 }
 
+TEST_CASE("speech.toml as shipped: every shipped persona speaks and remembers by each of its rows, whatever its kind") {
+  // The troll smith stood mute inside his family's range until his own entry came: no family may silence a person whom
+  // we gave a voice. A summon's row speaks in a fight alone, and still speaks.
+  const Identity id = loaded(builtin_content());
+  std::size_t rows = 0;
+  for (const PersonaRow& p : shipped_index(builtin_content())) {
+    if (p.character) continue;  // a character speaks as its own file says
+    for (const NpcParamRow& row : p.npc_params) {
+      CAPTURE(p.id);
+      CAPTURE(row.param);
+      const Resolved r = id.resolve_now(npc(1, row.param, kFriendly), {}, "2.7.2.0-ww");
+      REQUIRE(std::holds_alternative<Target::Persona>(r.target.v));
+      CHECK(r.perceivable);
+      CHECK(r.may_speak);
+      CHECK(r.may_remember);
+      ++rows;
+    }
+  }
+  CHECK(rows > 40);
+}
+
 TEST_CASE("built-in rules (a) and (c): a bar holder and a persona's summon row speak combat lines only") {
   const Identity id = loaded(verified_godrick(), Realm::Eval);
   Sighting bar;
