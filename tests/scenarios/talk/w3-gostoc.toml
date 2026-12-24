@@ -44,7 +44,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["You stand where your lord fell", "The one who ruled the castle on the cliffs is dead, and the road north through it lies open."]
+prompt_has = ["you have come to stand where he fell", "The one who ruled the castle on the cliffs is dead, and the road north through it lies open."]
 
 [[step]]
 do = "esc"

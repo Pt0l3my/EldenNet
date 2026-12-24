@@ -99,7 +99,7 @@ journey = "She sat alone in a shack on the storm hill, her companions gone ahead
 id = "hold_idle"
 when = "passed('roderika.in_hold')" # read in the scripts (en-0076; tracks.md §11)
 at = "roundtable"
-road = "You sit by the fire in the Roundtable Hold."
+road = "You sit by the fire in the Roundtable Hold, with no trade yet and no notion of what you are for."
 where = "by the fire in the Roundtable Hold"
 mood = "lost, quietly hopeful"
 journey_title = "By the fire"
@@ -118,7 +118,7 @@ journey = "She learnt from the Hold's smith to strengthen the ashes that call sp
 [[stages]]
 id = "tree_burning"
 when = "passed('roderika.in_hold') && world('erdtree_burned')"
-road = "You keep to the Hold as it burns with the Erdtree, afraid for the smith."
+road = "You keep to the Hold as it burns with the great tree, afraid for the smith."
 where = "in the burning Roundtable Hold"
 mood = "frightened, pleading"
 journey_title = "The burning"

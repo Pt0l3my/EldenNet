@@ -6,8 +6,7 @@
 schema = 1
 npc    = "alexander"
 drafted = "assisted"
-# Then B80-the-road-and-the-own-line (nothing told twice), after P11-the-first-stage-tracks.
-review  = "B80-the-road-and-the-own-line"
+review  = "P11-the-first-stage-tracks"
 
 # ---- Block 5b: his own stake (NPC §3.6) ----
 
@@ -28,7 +27,7 @@ id      = "festival"
 block   = "self"
 when    = ["during('festival')"]
 spoiler = 2
-text    = "You are here to fight the greatest of the generals. It is the battle you left home for."
+text    = "You have come to the castle in the east for the festival, to fight the greatest of the generals. It is the battle you left home for."
 
 [[segment]]
 id      = "dunes"
@@ -42,18 +41,18 @@ id      = "stuck_again"
 block   = "self"
 when    = ["during('stuck_again')"]
 spoiler = 2
-text    = "The hole you are stuck in is in the lake country, near your home village."
+text    = "You are stuck fast in a hole again, in the lake country near your home village, and need a hard blow to get free."
 
 [[segment]]
 id      = "fire"
 block   = "self"
 when    = ["during('lava')"]
 spoiler = 2
-text    = "You are hardening yourself for the battles ahead: a jar that cracks in battle is no champion."
+text    = "You sit in the mountain's molten rock to harden yourself: a jar that cracks in battle is no champion."
 
 [[segment]]
 id      = "duel"
 block   = "self"
 when    = ["during('duel')"]
 spoiler = 3
-text    = "You have asked this Tarnished, whom you count a true warrior, to give you the fight you came for. You do not mean to leave the field."
+text    = "You have come to the falling city for one last fight, and you have asked this Tarnished, whom you count a true warrior, to give it to you. You do not mean to leave the field."

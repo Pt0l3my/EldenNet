@@ -8,8 +8,7 @@ drafted = "assisted"
 # Then B54-what-no-one-knows (who broke the Ring), after P25-batches-sixteen-and-seventeen.
 # Then B65-the-late-game, after B54-what-no-one-knows.
 # Then B73-the-first-hours, after B65-the-late-game.
-# Then B80-the-road-and-the-own-line (nothing told twice), after B73-the-first-hours.
-review  = "B80-the-road-and-the-own-line"
+review  = "B73-the-first-hours"
 
 # ---- Block 3, her own road (tracks.md §16): each opened by a stage of her persona's track ----
 
@@ -20,7 +19,7 @@ block   = "self"
 when    = ["during('second_rune')"]
 spoiler = 2
 lexicon = ["Fingers", "Lord"]
-text    = "As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek the queen."
+text    = "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek the queen."
 
 # Who broke the Ring (level 2; sheet B54): the Fingers' own telling, once she sends them to the queen. Everyone else has
 # only that nobody on the road can say. At `refused` her own lines fill what a prompt has room for (KN7).
@@ -57,7 +56,7 @@ block   = "self"
 when    = ["during('waiting')"]
 spoiler = 3
 lexicon = ["Fingers"]
-text    = "You are a reader of the Fingers, and you will stay where you are until their silence ends."
+text    = "The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends."
 over    = ["lore.powers.erdtree.tree#within"]   # B68
 
 # ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----

@@ -7,8 +7,7 @@ npc    = "sellen"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P16-the-academys-people.
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after R2-a-line-for-each-hole.
-# Then B80-the-road-and-the-own-line (nothing told twice), after B33-what-they-offer-to-tell.
-review  = "B80-the-road-and-the-own-line"
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, her own road (tracks.md §13): each opened by a stage of her persona's track ----
 
@@ -27,7 +26,7 @@ block   = "self"
 when    = ["during('first_master')"]
 spoiler = 2
 lexicon = ["Caelid", "Azur", "Lusat", "Sellia"]
-text    = "Azur, the first of your two old masters, is on the volcano. The second, Lusat, is sealed away. You heard that he went home to Sellia, in the east of Caelid, and you think he is shut in near there; the key to his prison is in your hands to give."
+text    = "This Tarnished has found Azur, the first of your two old masters, on the volcano. The second, Lusat, is sealed away. You heard that he went home to Sellia, in the east of Caelid, and you think he is shut in near there; the key to his prison is in your hands to give."
 
 # Her true body (level 2; rule 6): the sending opens here, at her asking (§21).
 [[segment]]
@@ -36,7 +35,7 @@ block   = "self"
 when    = ["during('true_body')"]
 spoiler = 2
 lexicon = ["Limgrave", "Weeping", "Peninsula", "Witchbane", "Ruins"]
-text    = "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall under the Witchbane Ruins, on the Weeping Peninsula, and cannot be freed."
+text    = "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall under the Witchbane Ruins, on the Weeping Peninsula, and cannot be freed. You have asked this Tarnished to come to it."
 
 # A new body (level 2): what the Tarnished sees there, not whose cellar it is.
 [[segment]]
@@ -44,7 +43,7 @@ id      = "new_body"
 block   = "self"
 when    = ["during('new_body')"]
 spoiler = 2
-text    = "You live again in a new body, a puppet's."
+text    = "You live again in a new body, a puppet's, in a hidden cellar behind the royal manor of the lake country."
 
 # The academy taken (level 2; rule 6): her aim opens here and nowhere earlier.
 [[segment]]
@@ -52,7 +51,7 @@ id      = "took_academy"
 block   = "self"
 when    = ["during('took_academy')"]
 spoiler = 2
-text    = "The hunter who came to stop you is dead, and you stand where the academy's queen sat."
+text    = "You have come back to the academy to take it. The hunter who came to stop you is dead, and you stand in its great library, where its queen sat."
 
 # What she became (level 3): the end of her road.
 [[segment]]

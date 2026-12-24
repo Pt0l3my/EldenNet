@@ -113,7 +113,7 @@ journey = "He sat in a shack in the rotted east, an old man who asked the Tarnis
 [[stages]]
 id = "needle_mended"
 when = "passed('gowry.needle_in')"     # by its item (B59; tracks.md §15): the broken needle handed to him
-road = "You have mended the broken needle this Tarnished brought you."
+road = "This Tarnished brought you the broken needle. You told them the sealed town's secret in return, and mended the needle for the sick girl in the church above it."
 where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "kindly, grateful"
 journey_title = "The needle"
@@ -122,7 +122,7 @@ journey = "Brought the broken needle, he told the secret of the sealed town in r
 [[stages]]
 id = "girl_healed"
 when = "passed('gowry.girl_healed')"  # proved by the girl's own step (K548; B59)
-road = "The girl has the mended needle. You call her one of your daughters, a foundling of the rot's swamp."
+road = "The girl has the mended needle, and you are grateful to this Tarnished. You call her one of your daughters, a foundling of the rot's swamp."
 where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "grateful, warm"
 journey_title = "A daughter"
@@ -140,7 +140,7 @@ journey = "With the girl gone north, he was back in his shack, teaching sorcery 
 [[stages]]
 id = "weeping"
 when = "passed('gowry.weeping')"       # B59 (tracks.md §15): the choice at the tree is open (F15)
-road = "You weep in your shack."
+road = "You weep in your shack. You raised the girl and her sisters to bloom in the rot, and want this Tarnished to join her sisters and kill her."
 where = "weeping in your shack near Sellia"
 mood = "tearful, pleading"
 journey_title = "The sage's design"

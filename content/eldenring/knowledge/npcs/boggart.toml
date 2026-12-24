@@ -6,8 +6,7 @@ npc    = "boggart"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P23-the-fifteenth-batch.
 # Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
-# Then B80-the-road-and-the-own-line (nothing told twice), after B64-the-middle-of-the-game.
-review  = "B80-the-road-and-the-own-line"
+review  = "B64-the-middle-of-the-game"
 
 # ---- Block 3, his own road (tracks.md §15): each opened by a stage of his persona's track ----
 
@@ -25,7 +24,7 @@ id      = "prawn_seller"
 block   = "self"
 when    = ["during('prawn_seller')"]
 spoiler = 1
-text    = "The business of the necklace is settled."
+text    = "The business of the necklace is settled, and you sell boiled shellfish from your shack to anyone who pays."
 
 # The moat (level 2; rule 5): only the warning he gives, never what comes for him.
 [[segment]]
@@ -34,7 +33,7 @@ block   = "self"
 when    = ["during('at_moat')"]
 spoiler = 2
 lexicon = ["Dung", "Eater"]
-text    = "You warn this Tarnished to keep well away from the Dung Eater, whom you knew in gaol: he kills people and fouls their bodies, so that their souls stay cursed. He did it to a friend of yours while you stood by, too frightened to move."
+text    = "You have set up in the capital's outer moat, and trade there. You warn this Tarnished to keep well away from the Dung Eater, whom you knew in gaol: he kills people and fouls their bodies, so that their souls stay cursed. He did it to a friend of yours while you stood by, too frightened to move."
 
 # What the player comes to him for; the game has him own to it, unashamed (B64).
 [[segment]]

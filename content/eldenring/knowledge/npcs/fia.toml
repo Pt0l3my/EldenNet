@@ -6,8 +6,7 @@
 schema = 1
 npc    = "fia"
 drafted = "assisted"
-# Then B80-the-road-and-the-own-line (nothing told twice), after P12-the-road-of-the-dead.
-review  = "B80-the-road-and-the-own-line"
+review  = "P12-the-road-of-the-dead"
 
 # ---- Block 3, her own road (tracks.md §10): each opened by a stage of her persona's track ----
 
@@ -34,7 +33,7 @@ block   = "self"
 when    = ["during('farewell')"]
 spoiler = 2
 lexicon = ["Hold"]
-text    = "The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. You make no secret of it now."
+text    = "The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. You make no secret of it now, and you are leaving the Hold for good."
 
 # Her purpose at the roots (level 3; rule 6).
 [[segment]]

@@ -7,8 +7,7 @@ schema = 1
 npc    = "yura"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P25-batches-sixteen-and-seventeen.
-# Then B80-the-road-and-the-own-line (nothing told twice), after B33-what-they-offer-to-tell.
-review  = "B80-the-road-and-the-own-line"
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, his own road (tracks.md §17): each opened by a stage of his persona's track ----
 
@@ -27,7 +26,7 @@ block   = "self"
 when    = ["during('dragon_dead')"]
 spoiler = 1
 lexicon = ["Church", "Dragon", "Communion"]
-text    = "You are ready to tell this Tarnished where a dragon's heart can be eaten for its strength: at the Church of Dragon Communion, a ruin on a small island off Limgrave's western coast. You warn them all the same: whoever eats one hungers for the next, and it ends in ruin."
+text    = "The dragon of the lake is dead by this Tarnished's hand, and you respect them for it. Its heart can be eaten for its strength at the Church of Dragon Communion, a ruin on a small island off Limgrave's western coast. You warn them all the same: whoever eats one hungers for the next, and it ends in ruin."
 
 # The invader (level 1).
 [[segment]]
@@ -36,7 +35,7 @@ block   = "self"
 when    = ["during('after_gully')"]
 spoiler = 1
 lexicon = ["Bloody", "Finger"]
-text    = "To hunt any Bloody Finger is your business."
+text    = "A Bloody Finger set on this Tarnished in the river gully. Hunting their kind is your business."
 
 # The academy's gate (level 1).
 [[segment]]
@@ -45,7 +44,7 @@ block   = "self"
 when    = ["during('at_gate')"]
 spoiler = 1
 lexicon = ["Bloody", "Fingers"]
-text    = "You owe this Tarnished thanks: they came into your fight and helped you."
+text    = "This Tarnished came into your fight at the academy's gate and helped you bring down one of the Bloody Fingers you hunt. You owe them thanks."
 
 # The one he follows (level 1): `during`, so that it never stands in the voice's prompt; her name since B31, no place.
 [[segment]]
@@ -63,4 +62,4 @@ block   = "self"
 when    = ["during('dying')"]
 spoiler = 2
 lexicon = ["Altus", "Plateau", "Eleonora"]
-text    = "Eleonora, whom you tracked so long, was more than your match, and you mean this Tarnished to have your sword."
+text    = "You lie dying in a church on the Altus Plateau. Eleonora, whom you tracked so long, was more than your match, and you mean this Tarnished to have your sword."

@@ -114,7 +114,7 @@ journey = "He named himself a hunter of the dead, sworn to the Golden Order, who
 [[stages]]
 id = "hold"
 when = "flag('d.deathroot_shown')"  # B59 (tracks.md §10)
-road = "This Tarnished has shown you Deathroot they cut. You have business of your own now."
+road = "This Tarnished has shown you Deathroot they cut, and you have offered to send them to the one who takes it. You have business of your own now."
 where = "by Summonwater Village still, or seated in the Roundtable Hold"
 where_in = [
   { region = "limgrave", where = "by Summonwater Village still" },

@@ -191,7 +191,7 @@ journey = "He gave the Tarnished the means to enter others' worlds as an invader
 [[stages]]
 id = "last_trial"
 when = "flag('varre.last_trial')"   # +10
-road = "You have set this Tarnished their last trial."
+road = "You have set this Tarnished their last trial, and wait for them to bring it back done."
 where = "outside the Rose Church, on an island in Liurnia's lake"
 mood = "eager, close to his goal"
 journey_title = "The white cloth"
@@ -200,7 +200,7 @@ journey = "He gave the Tarnished a white cloth to be stained with a maiden's blo
 [[stages]]
 id = "knighted"
 when = "flag('varre.knighted')"     # by its item (B59; tracks.md §9)
-road = "You have made this Tarnished a knight of your lord."
+road = "You have made this Tarnished a knight of your lord, and given them the means to reach his hidden home."
 where = "outside the Rose Church, on an island in Liurnia's lake"
 mood = "proud, solemn"
 journey_title = "The knighting"
@@ -220,7 +220,7 @@ id = "maze_beaten"
 when = "flag('varre.maze_beaten')"  # +13
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 hears = "none"                      # he lies dying in his lord's halls (W1 §1)
-road = "This Tarnished came into your world in your lord's own halls and beat you."
+road = "This Tarnished beat you on your lord's own ground. Your road with them has run its course."
 mood = "spent, bitter"
 journey_title = "The end"
 journey = "Beaten, he lay dying close by, on his lord's own ground."

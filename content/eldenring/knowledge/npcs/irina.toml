@@ -4,8 +4,7 @@
 schema = 1
 npc    = "irina"
 drafted = "assisted"
-# Then B80-the-road-and-the-own-line (nothing told twice), after P15-the-castle-and-the-headland.
-review  = "B80-the-road-and-the-own-line"
+review  = "P15-the-castle-and-the-headland"
 
 # ---- Block 3, her own road (tracks.md §12): each opened by a stage of her persona's track ----
 
@@ -15,4 +14,4 @@ id      = "letter_taken"
 block   = "self"
 when    = ["during('letter_taken')"]
 spoiler = 0
-text    = "This Tarnished is carrying your letter to your father at the castle."
+text    = "This Tarnished is carrying your letter to your father at the castle, and you wait by the road for word of him."

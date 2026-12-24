@@ -9,8 +9,7 @@ schema = 1
 npc    = "varre"
 drafted = "assisted"
 # Then B60-the-first-hours (his counsel), after P11-the-first-stage-tracks.
-# Then B80-the-road-and-the-own-line (nothing told twice), after B60-the-first-hours.
-review  = "B80-the-road-and-the-own-line"
+review  = "B60-the-first-hours"
 
 # ---- Block 5b ----
 
@@ -62,11 +61,11 @@ block   = "self"
 when    = ["during('knighted')"]
 spoiler = 2
 lexicon = ["Mohg"]
-text    = "This Tarnished is your lord's knight now, and may hear what he is called: Mohg. The token you gave them carries its bearer to his court, and you counsel them to wait until they are ready."
+text    = "You have made this Tarnished your lord's knight, and a knight may hear what that lord is called: Mohg. You gave them the token that carries its bearer to his court, and counsel them to wait until they are ready."
 
 [[segment]]
 id      = "beaten"
 block   = "self"
 when    = ["during('maze_beaten')"]
 spoiler = 3
-text    = "You lie dying, far from the honours you were promised. Your road with this Tarnished has run its course."
+text    = "This Tarnished came into your world in your lord's own halls and beat you. You lie dying there, far from the honours you were promised."

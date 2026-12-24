@@ -118,7 +118,7 @@ journey = "A small living jar sat on the steps of the jars' village, and asked w
 [[stages]]
 id = "asked"
 when = "flag('jar_bairn.asked')"     # B59 (tracks.md §16): it has looked at the Tarnished's hands
-road = "The village still has nobody to tend its jars, and you are hoping for someone."
+road = "You asked whether this Tarnished would be the one to tend the village's jars, and looked at their hands: too rough for it. You are still hoping for someone."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "hopeful, a little sad"
 journey_title = "Rough hands"
@@ -136,7 +136,7 @@ where = "asleep in Jarburg, the hidden village of jars"
 id = "keeper_come"
 when = "passed('jar_bairn.keeper_come')" # proved by the knight's own step (K548; B59)
 state = "awake"
-road = "The village has someone to tend it now, a young knight."
+road = "The village has someone to tend it now, a young knight. You would have liked a big, strong one."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "bright, content"
 journey_title = "The keeper"
@@ -145,7 +145,7 @@ journey = "The village had someone to tend it, a young knight, though they said 
 [[stages]]
 id = "raided"
 when = "passed('jar_bairn.raided') && world('general_fallen')" # proved by the knight's, and read as his is (B59)
-road = "Poachers attacked the village."
+road = "Poachers attacked the village. The knight who tended it fought them, and was badly hurt."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "frightened, anxious"
 journey_title = "The raid"
@@ -157,7 +157,7 @@ beckon = ["Kin! Kin, over here! Quick!", "Kin! Please come!", "Over here, kin! H
 [[stages]]
 id = "after_raid"
 when = "passed('jar_bairn.after_raid') && passed('jar_bairn.raided')" # LIKELY by his death (en-0076; tracks.md §16)
-road = "You sit by what is left of the knight who tended the village."
+road = "Poachers attacked the village. The knight who tended it fought them and died, and you sit by what is left of him."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "grieving, quiet"
 journey_title = "After the raid"
@@ -169,7 +169,7 @@ beckon = ["Kin... over here.", "Kin? Come and sit by me.", "Hello? Kin?"]
 [[stages]]
 id = "setting_out"
 when = "passed('jar_bairn.setting_out')"  # by its item (B59; tracks.md §16): the great jar's innards given to it
-road = "You are setting out to become a warrior jar yourself."
+road = "This Tarnished brought you what was left inside the great warrior jar, and you have taken it in. You are setting out to become a warrior jar yourself."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "brave, eager"
 journey_title = "Setting out"

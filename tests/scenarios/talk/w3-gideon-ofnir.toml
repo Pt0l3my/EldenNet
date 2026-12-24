@@ -44,7 +44,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["You accept that the hall is finished", "The great tree has gone up in flames."]
+prompt_has = ["count the hall finished", "The great tree has gone up in flames."]
 
 [[step]]
 do = "esc"
@@ -143,7 +143,7 @@ npc_lines = 4
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["You count this Tarnished worth your attention now", "Inside the burning mountain, the one the manor served has been slain."]
+prompt_has = ["is worth your notice", "Inside the burning mountain, the one the manor served has been slain."]
 
 [[step]]
 do = "esc"

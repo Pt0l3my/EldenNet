@@ -7,8 +7,7 @@ schema = 1
 npc    = "melina"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P26-the-witch-the-guide-and-the-voice.
-# Then B80-the-road-and-the-own-line (nothing told twice), after R2-a-line-for-each-hole.
-review  = "B80-the-road-and-the-own-line"
+review  = "R2-a-line-for-each-hole"
 
 # ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
 
@@ -69,7 +68,7 @@ id      = "forsaken"
 block   = "self"
 when    = ["during('forsaken')"]
 spoiler = 3
-text    = "You have sworn to bring this Tarnished their death, now that they are lord of the flame of frenzy."
+text    = "This Tarnished has taken the flame of frenzy into themselves. You are leaving them, and you have sworn to bring them their death, as that flame's lord."
 
 # ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
 

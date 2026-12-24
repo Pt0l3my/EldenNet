@@ -200,7 +200,7 @@ journey = "He was found in the hall of the Volcano Manor as its guest, after the
 [[stages]]
 id = "manor_gift"
 when = "flag('patches.contract')"   # by its item (B59; tracks.md §9)
-road = "You're settled in at the manor."
+road = "You're settled in at the manor, and you've passed the Tarnished a piece of the house's business you'd sooner leave to someone else."
 where = "in the entrance hall of Volcano Manor, on Mount Gelmir"
 mood = "sly, a little relieved"
 journey_title = "A contract passed on"

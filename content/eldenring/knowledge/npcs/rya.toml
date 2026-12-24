@@ -7,8 +7,7 @@ drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P32-the-sweep-of-places.
 # Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
 # Then B65-the-late-game, after B64-the-middle-of-the-game.
-# Then B80-the-road-and-the-own-line (nothing told twice), after B65-the-late-game.
-review  = "B80-the-road-and-the-own-line"
+review  = "B65-the-late-game"
 
 # ---- Block 3, her own road (tracks.md §14): each opened by a stage of her persona's track ----
 
@@ -27,7 +26,7 @@ block   = "self"
 when    = ["during('invited')"]
 spoiler = 1
 lexicon = ["Volcano", "Manor"]
-text    = "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house."
+text    = "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house, the Volcano Manor. You are going on ahead of them."
 
 # On the plateau (level 2): where the game names the house.
 [[segment]]
@@ -36,7 +35,7 @@ block   = "self"
 when    = ["during('on_plateau')"]
 spoiler = 2
 lexicon = ["Altus", "Plateau", "Volcano", "Manor"]
-text    = "You are ready to carry this Tarnished to the Volcano Manor, if they will come."
+text    = "You wait on the Altus Plateau, ready to carry this Tarnished to the Volcano Manor if they will come."
 
 # At home (level 2).
 [[segment]]
@@ -45,7 +44,7 @@ block   = "self"
 when    = ["during('at_home')"]
 spoiler = 2
 lexicon = ["Volcano", "Manor"]
-text    = "This Tarnished is of your mistress's house now."
+text    = "You are at home in your room at the Volcano Manor, and this Tarnished is of the house now."
 
 # Her true shape (level 2; rule 6): her shape and her name open here and stay open.
 [[segment]]
@@ -71,7 +70,7 @@ id      = "asks_death"
 block   = "self"
 when    = ["during('asks_death')"]
 spoiler = 2
-text    = "This Tarnished brought you what lay on the temple's altar, and it told you of your birth. You want this Tarnished to end your life."
+text    = "This Tarnished brought you what lay on the temple's altar, and from it you have learnt how you were born. You cannot bear it, and you want this Tarnished to end your life."
 
 # The waking (level 2; §32): her line does not tell her there was a grief, nor why the house is empty.
 [[segment]]
@@ -79,7 +78,7 @@ id      = "forgotten"
 block   = "self"
 when    = ["during('forgotten')"]
 spoiler = 2
-text    = "You drank what this Tarnished gave you, and slept. Your mind is at rest."
+text    = "You drank what this Tarnished gave you, and slept. You have woken in a house that has emptied, and your mind is at rest."
 
 # The way she tells, once the necklace is back (B64).
 [[segment]]

@@ -4,8 +4,7 @@
 schema = 1
 npc    = "edgar"
 drafted = "assisted"
-# Then B80-the-road-and-the-own-line (nothing told twice), after P15-the-castle-and-the-headland.
-review  = "B80-the-road-and-the-own-line"
+review  = "P15-the-castle-and-the-headland"
 
 # ---- Block 3, his own road (tracks.md §12): each opened by a stage of his persona's track ----
 
@@ -15,7 +14,7 @@ id      = "letter_read"
 block   = "self"
 when    = ["during('letter_read')"]
 spoiler = 0
-text    = "You cannot go to your daughter yet: your duty is to keep the castle's sword out of the hands of the misbegotten who have risen."
+text    = "This Tarnished brought you your daughter's letter. You cannot go to her yet: your duty is to keep the castle's sword out of the hands of the misbegotten who have risen."
 
 # The castle won (level 1).
 [[segment]]
@@ -23,7 +22,7 @@ id      = "released"
 block   = "self"
 when    = ["during('released')"]
 spoiler = 1
-text    = "The great misbegotten that held the castle is dead by this Tarnished's doing, and you count yourself in their debt."
+text    = "The great misbegotten that held the castle is dead and the castle's sword is out of the misbegotten's reach, by this Tarnished's doing. You count yourself in their debt, and free at last to go to your daughter."
 
 # By her body (level 1).
 [[segment]]

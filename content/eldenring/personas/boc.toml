@@ -102,7 +102,7 @@ when = "true"
 forbid = ["what he comes to wish his own body were", "how his service with the Tarnished ends"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You hide in the brush by the road, robbed by your own kind and frightened of every passer-by."
+road = "You hide in the brush by the road, frightened of every passer-by, robbed of your sewing things by your own kind, and wanting only to have them back."
 where = "hiding in the brush by the road near Agheel Lake, in Limgrave"
 mood = "timid, frightened of passers-by"
 journey_title = "By the road"
@@ -137,7 +137,7 @@ journey = "Given back his sewing things, he took service with the Tarnished as a
 [[stages]]
 id = "gold_needle"
 when = "passed('boc.gold_needle')"    # no lead yet (id 0; tracks.md §9)
-road = "You serve the Tarnished as their seamster, with the golden needle they gave you."
+road = "You serve the Tarnished as their seamster, and with the golden needle they gave you, your work has never been finer."
 where = "beside a place of grace where the Tarnished rests"
 mood = "proud of his work, unhappy with himself"
 journey_title = "The golden needle"

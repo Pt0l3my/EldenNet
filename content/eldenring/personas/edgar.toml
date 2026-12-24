@@ -96,7 +96,7 @@ journey = "He held the walls of a castle overrun by the misbegotten, and would n
 [[stages]]
 id = "letter_read"
 when = "passed('edgar.letter_read')"  # B59 (tracks.md §12)
-road = "This Tarnished has brought you your daughter's letter."
+road = "Your daughter's letter has reached you, but you will not leave your post while the castle's sword is unsafe."
 where = "at your post at Castle Morne"
 mood = "torn, dutiful"
 journey_title = "The letter"
@@ -119,7 +119,7 @@ greet  = ["Tarnished. Well met.", "Tarnished. You have my thanks.", "Ah. Tarnish
 [[stages]]
 id = "bereaved"
 when = "passed('edgar.at_body')" # read in the scripts (en-0076; tracks.md §12)
-road = "You stand by your daughter's body at the roadside."
+road = "You stand by your daughter's body at the roadside, sworn to be revenged for her."
 where = "by your daughter's body at the roadside, on the Weeping Peninsula"
 mood = "grief-stricken, cold"
 journey_title = "The father"

@@ -64,8 +64,8 @@ failures = 0
 regenerations = 0
 deflections = 0
 prompt_has = [
-  "You trade now in the capital's outer moat",
-  "You warn this Tarnished to keep well away from the Dung Eater",
+  "You trade now in the capital's outer moat.",
+  "You have set up in the capital's outer moat",
 ]
 
 [[step]]

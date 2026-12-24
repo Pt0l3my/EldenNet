@@ -593,7 +593,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text after_castle
-    You are bound for the lake country next.
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -623,7 +624,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
-    You are bound for the lake country next.
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -665,7 +667,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
-    You are bound for the lake country next.
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -706,7 +709,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
-    You are bound for the lake country next.
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -741,7 +745,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text after_castle
-    You are bound for the lake country next.
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -773,7 +778,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
-    You are bound for the lake country next.
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -816,7 +822,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text after_castle
-    You are bound for the lake country next.
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -848,7 +855,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
-    You are bound for the lake country next.
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -892,7 +900,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
-    You are bound for the lake country next.
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -925,7 +934,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text after_castle
-    You are bound for the lake country next.
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen

@@ -99,7 +99,7 @@ journey = "He hailed the Tarnished from the top of a ruin, called himself Limgra
 [[stages]]
 id = "fort_retaken"
 when = "passed('kenneth.fort_retaken')"  # LIKELY by its item (B59; tracks.md §12): told that the knight is beaten
-road = "This Tarnished has told you that the knight who held your fort is beaten."
+road = "This Tarnished has told you the knight who held your fort is beaten. You mean to have them in your service."
 where = "on top of a ruin in the east of Limgrave"
 mood = "gratified, grand"
 journey_title = "The fort retaken"
@@ -108,7 +108,7 @@ journey = "Told that the knight was beaten, he owned himself in the Tarnished's 
 [[stages]]
 id = "at_fort"
 when = "passed('kenneth.at_fort')"      # LIKELY (B59; tracks.md §12)
-road = "You are back in your fort, looking for a true lord for the grassland."
+road = "You are back in your fort, looking for a true lord for the grassland to serve."
 where = "in your fort, Fort Haight, in the south-east of Limgrave"
 mood = "restless, high-minded"
 journey_title = "Back at the fort"
@@ -119,7 +119,7 @@ id = "new_court"
 when = "passed('kenneth.in_court')"     # LIKELY (B59; tracks.md §12)
 summary = "A grand-spoken nobleman who stands behind the new lord's seat in the storm castle."
 at = "stormveil"
-road = "You stand behind the seat of the grassland's lord in the storm castle."
+road = "You have found the grassland's true lord, and you stand behind her seat in the storm castle."
 where = "behind the new lord's seat in Stormveil Castle's throne room"
 mood = "proud, content"
 journey_title = "The new court"

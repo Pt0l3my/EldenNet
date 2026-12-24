@@ -4,8 +4,7 @@
 schema = 1
 npc    = "kenneth_haight"
 drafted = "assisted"
-# Then B80-the-road-and-the-own-line (nothing told twice), after P15-the-castle-and-the-headland.
-review  = "B80-the-road-and-the-own-line"
+review  = "P15-the-castle-and-the-headland"
 
 # ---- Block 3, his own road (tracks.md §12): each opened by a stage of his persona's track ----
 
@@ -15,7 +14,7 @@ id      = "fort_retaken"
 block   = "self"
 when    = ["during('fort_retaken')"]
 spoiler = 1
-text    = "You are in this Tarnished's debt, and would have them pledge you their service."
+text    = "The knight who held your fort is beaten, and you are in this Tarnished's debt. You would have them pledge you their service."
 
 # Back at his fort (level 1).
 [[segment]]
@@ -24,7 +23,7 @@ block   = "self"
 when    = ["during('at_fort')"]
 spoiler = 1
 lexicon = ["Limgrave"]
-text    = "You cannot make anyone a knight yet, for Limgrave has no true lord for you to serve."
+text    = "You are back in your fort. You cannot make anyone a knight yet: Limgrave has no true lord for you to serve, and you mean to find one."
 
 # The new court (level 3).
 [[segment]]
@@ -33,7 +32,7 @@ block   = "self"
 when    = ["during('new_court')"]
 spoiler = 3
 lexicon = ["Limgrave"]
-text    = "You have found Limgrave the true lord you were looking for, and you serve her."
+text    = "You have found Limgrave the lord you were looking for, and you stand behind her seat in the storm castle."
 
 # ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
 

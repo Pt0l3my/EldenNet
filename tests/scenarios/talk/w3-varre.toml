@@ -44,7 +44,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["Your road with this Tarnished has run its course"]
+prompt_has = ["Your road with them has run its course"]
 prompt_lacks = ["blood rites of a hidden palace below the earth are over, and the one who led them has been struck down.",
                 "the hidden palace's blood rites cut short"]
 

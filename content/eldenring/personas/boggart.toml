@@ -102,7 +102,7 @@ journey = "He was found in a shack by the lake, a rough man boiling shellfish."
 [[stages]]
 id = "prawn_seller"
 when = "passed('boggart.prawn_seller')"  # LIKELY by its item (B59; tracks.md §15): the necklace's business done
-road = "You sell boiled shellfish from your shack to anyone who pays."
+road = "The business of the necklace is settled, and you sell boiled shellfish from your shack to anyone who pays."
 where = "in your shack, the Boilprawn Shack, out in the shallows of Liurnia's lake"
 mood = "gruff, businesslike"
 journey_title = "The prawn seller"
@@ -112,7 +112,7 @@ journey = "With the stolen necklace sold back, he had boiled shellfish to sell f
 id = "at_moat"
 when = "passed('boggart.at_moat')" # read in the scripts (en-0076; tracks.md §15): moved to the capital's moat
 at = "leyndell"
-road = "You trade now in the capital's outer moat, in dread of a man you knew in gaol."
+road = "You trade now in the capital's outer moat. You dread a man you knew in gaol, the one called the Dung Eater, and will warn this Tarnished of him."
 where = "in the outer moat of Leyndell, the capital"
 mood = "wary, uneasy"
 journey_title = "The moat"

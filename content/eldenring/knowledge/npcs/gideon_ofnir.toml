@@ -8,8 +8,7 @@ npc    = "gideon_ofnir"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P13-the-holds-four.
 # Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
-# Then B80-the-road-and-the-own-line (nothing told twice), after B64-the-middle-of-the-game.
-review  = "B80-the-road-and-the-own-line"
+review  = "B64-the-middle-of-the-game"
 
 # ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
 
@@ -19,7 +18,7 @@ id      = "first_rune"
 block   = "self"
 when    = ["during('first_rune')"]
 spoiler = 1
-text    = "You count this Tarnished worth your attention now, and are ready to tell them where the shardbearers you know of are to be found."
+text    = "This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the shardbearers you know of are to be found."
 
 # His man's attack, once it is over (level 2; rule 5).
 [[segment]]
@@ -45,7 +44,7 @@ block   = "self"
 when    = ["during('capital_reached')"]
 spoiler = 2
 lexicon = ["Miquella", "Malenia", "Ranni", "Great", "Rune", "Lord", "Blood"]
-text    = "You offer to name for this Tarnished the shardbearers who keep hidden, as far as you know them: Miquella and his twin sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word of where they are."
+text    = "This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word of where they are."
 
 # The hall lost (level 3).
 [[segment]]
@@ -54,7 +53,7 @@ block   = "self"
 when    = ["during('hall_lost')"]
 spoiler = 3
 lexicon = ["Erdtree", "Hold"]
-text    = "You accept that the hall is finished."
+text    = "The Erdtree burns and the Hold burns with it. You accept that the hall is finished."
 
 # His conclusion about the throne, opened once (level 3; rule 6).
 [[segment]]

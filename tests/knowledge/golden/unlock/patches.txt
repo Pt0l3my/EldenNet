@@ -597,7 +597,8 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 + news - fact s2 text manor_lord
     The master of the manor has met his end inside his own mountain.
 + self - - s2 text wounded
-    You have asked this Tarnished to carry a keepsake to the lady of the manor for you.
+    You lie hurt in a castle on the plateau, and have asked this Tarnished to carry a keepsake to the lady of the manor
+    for you.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

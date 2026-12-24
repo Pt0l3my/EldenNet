@@ -108,7 +108,7 @@ journey = "After the castle's lord fell he sat crippled on a balcony of the Roun
 [[stages]]
 id = "mark_sought"
 when = "passed('rogier.mark_sought')" # no lead yet (id 0; tracks.md §10)
-road = "You keep to your balcony in the Hold, waiting on this Tarnished."
+road = "You keep to your balcony in the Hold, waiting on this Tarnished to find the mark the knives left."
 where = "on a balcony of the Roundtable Hold"
 mood = "eager, hopeful"
 journey_title = "The buried face"

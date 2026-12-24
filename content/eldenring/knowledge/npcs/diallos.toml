@@ -6,8 +6,7 @@ schema = 1
 npc    = "diallos"
 drafted = "assisted"
 # Then B64-the-middle-of-the-game, after P17-the-manors-people.
-# Then B80-the-road-and-the-own-line (nothing told twice), after B64-the-middle-of-the-game.
-review  = "B80-the-road-and-the-own-line"
+review  = "B64-the-middle-of-the-game"
 
 # ---- Block 3, his own road (tracks.md §14): each opened by a stage of his persona's track ----
 
@@ -18,7 +17,7 @@ block   = "self"
 when    = ["during('found_her')"]
 spoiler = 1
 lexicon = ["Lanya"]
-text    = "Someone killed your servant Lanya, and you have sworn to make them answer for it."
+text    = "You have found your servant Lanya dead, here in the lake country. Someone killed her, and you have sworn to make them answer for it."
 
 # The killers (level 1): named, not glossed (the house's business, before the plateau).
 [[segment]]
@@ -27,7 +26,7 @@ block   = "self"
 when    = ["during('learned')"]
 spoiler = 1
 lexicon = ["Lanya"]
-text    = "It was the recusants who killed your servant Lanya."
+text    = "You have learnt who killed your servant Lanya: the recusants. You are set on revenge."
 
 # The Manor (level 2).
 [[segment]]
@@ -36,7 +35,7 @@ block   = "self"
 when    = ["during('joined')"]
 spoiler = 2
 lexicon = ["Volcano", "Manor", "Lanya"]
-text    = "You came after the house that killed your servant Lanya, and it has talked you round."
+text    = "You came after the house that killed your servant Lanya, and it has talked you round: you are of the Volcano Manor now, and sit in its drawing room."
 
 # The jars' keeper (level 2).
 [[segment]]
@@ -45,7 +44,7 @@ block   = "self"
 when    = ["during('jar_keeper')"]
 spoiler = 2
 lexicon = ["Volcano", "Manor", "Jarburg"]
-text    = "You have left the Volcano Manor."
+text    = "You have left the Volcano Manor. You live in Jarburg now, among the living jars, and look after them."
 
 # The raid (level 2): hard matter, said plainly and briefly.
 [[segment]]
@@ -54,7 +53,7 @@ block   = "self"
 when    = ["during('dying')"]
 spoiler = 2
 lexicon = ["Jarburg"]
-text    = "You stood against the poachers for the jars."
+text    = "Poachers have raided Jarburg. You stood against them for the jars, and you are dying of your wounds."
 
 # What the house's lady told him, and what he makes of it (B64).
 [[segment]]

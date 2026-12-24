@@ -7,8 +7,7 @@ schema = 1
 npc    = "iji"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P25-batches-sixteen-and-seventeen.
-# Then B80-the-road-and-the-own-line (nothing told twice), after B33-what-they-offer-to-tell.
-review  = "B80-the-road-and-the-own-line"
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, his own road (tracks.md §17): each opened by a stage of his persona's track ----
 
@@ -54,7 +53,7 @@ block   = "self"
 when    = ["during('wolf_gaoled')"]
 spoiler = 3
 lexicon = ["Two", "Fingers"]
-text    = "Asked why Blaidd is in the gaol, you say the Two Fingers gave him to your lady, and his wish does not settle whom he serves."
+text    = "You have shut the half-wolf Blaidd in a gaol. Asked why, you say the Two Fingers gave him to your lady, and his wish does not settle whom he serves."
 
 # The wolf's death (level 3): the news, and the gaoling owned with it (sheet B67).
 [[segment]]
@@ -62,4 +61,4 @@ id      = "told_of_death"
 block   = "self"
 when    = ["during('told_of_death')"]
 spoiler = 3
-text    = "You count the gaoling of Blaidd a bad mistake of your own, and you mean to follow him soon and hope to be forgiven."
+text    = "This Tarnished has brought you word that Blaidd is dead. You are shaken: you count the gaoling a bad mistake of your own, and you mean to follow him soon and hope to be forgiven."

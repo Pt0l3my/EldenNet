@@ -6,8 +6,7 @@ schema = 1
 npc    = "millicent"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P23-the-fifteenth-batch.
-# Then B80-the-road-and-the-own-line (nothing told twice), after R2-a-line-for-each-hole.
-review  = "B80-the-road-and-the-own-line"
+review  = "R2-a-line-for-each-hole"
 
 # ---- Block 3, her own road (tracks.md §15): each opened by a stage of her persona's track ----
 
@@ -25,7 +24,7 @@ id      = "healed"
 block   = "self"
 when    = ["during('healed')"]
 spoiler = 1
-text    = "This Tarnished brought you a needle that holds the rot in you in check."
+text    = "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church."
 
 # Setting out (level 1): the sage away, nothing of what he is.
 [[segment]]
@@ -33,7 +32,7 @@ id      = "at_the_shack"
 block   = "self"
 when    = ["during('at_the_shack')"]
 spoiler = 1
-text    = "You half know the shack you have come to, though you cannot say from when, and nobody is there."
+text    = "You have come to a shack in Caelid that you half know, though you cannot say from when, and nobody is there. You are going north."
 
 # On the plateau (level 2).
 [[segment]]
@@ -58,7 +57,7 @@ id      = "windmill"
 block   = "self"
 when    = ["during('windmill')"]
 spoiler = 2
-text    = "The apostle in flayed skin who held the windmill village is dead."
+text    = "You are at the windmill village on the plateau's heights. The apostle in flayed skin who held it is dead."
 
 # In the snows (level 3): the one she goes north for is not named.
 [[segment]]
@@ -67,7 +66,7 @@ block   = "self"
 when    = ["during('snows')"]
 spoiler = 3
 lexicon = ["Mountaintops", "Giants", "Malenia"]
-text    = "You are on your way to Malenia, and you mean to give something back to her."
+text    = "You have come as far as the Mountaintops of the Giants, and you are bound further north still: Malenia is there, and you mean to give something back to her."
 
 # At the tree (level 3).
 [[segment]]
@@ -76,7 +75,7 @@ block   = "self"
 when    = ["during('at_the_tree')"]
 spoiler = 3
 lexicon = ["Haligtree"]
-text    = "You have reached the Haligtree."
+text    = "You have reached the Haligtree, and wait in a prayer room in the city about its trunk."
 
 # The sisters (level 3): hard matter said plainly and briefly.
 [[segment]]
@@ -84,4 +83,4 @@ id      = "after_sisters"
 block   = "self"
 when    = ["during('after_sisters')"]
 spoiler = 3
-text    = "You mean to take the needle out yourself: you would rather end as yourself than live on as something the rot has changed."
+text    = "Your four sisters came to kill you, and this Tarnished stood with you against them. You mean to take the needle out yourself: you would rather end as yourself than live on as something the rot has changed."

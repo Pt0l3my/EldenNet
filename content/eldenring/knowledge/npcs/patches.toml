@@ -6,8 +6,7 @@
 schema = 1
 npc    = "patches"
 drafted = "assisted"
-# Then B80-the-road-and-the-own-line (nothing told twice), after P11-the-first-stage-tracks.
-review  = "B80-the-road-and-the-own-line"
+review  = "P11-the-first-stage-tracks"
 
 # ---- Block 5b: the manor's affairs: the lady's while he is its guest (MEM §12.2); the lord's fall his own from then on ----
 
@@ -56,14 +55,14 @@ id      = "contract"
 block   = "self"
 when    = ["during('manor_gift')"]
 spoiler = 2
-text    = "You have passed this Tarnished a contract of your own, a piece of the house's business: a mark you would sooner someone else dealt with."
+text    = "You have passed this Tarnished a contract of your own: a mark you would sooner someone else dealt with."
 
 [[segment]]
 id      = "wounded"
 block   = "self"
 when    = ["during('wounded')"]
 spoiler = 2
-text    = "You have asked this Tarnished to carry a keepsake to the lady of the manor for you."
+text    = "You lie hurt in a castle on the plateau, and have asked this Tarnished to carry a keepsake to the lady of the manor for you."
 
 [[segment]]
 id      = "home"

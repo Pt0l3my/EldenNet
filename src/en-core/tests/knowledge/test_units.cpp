@@ -3,7 +3,6 @@
 #include <doctest.h>
 
 #include <algorithm>
-#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -610,15 +609,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool again = v == "enia" || v == "nepheli_loux" || v == "ranni" || v == "roderika";
     // B75 (the middle and the late hours) gave one of these the name of the master he speaks of.
     const bool ash = v == "corhyn";
-    // B80 (the road and the own line) split what a stage told twice, in these.
-    static const std::set<std::string_view> kSplit = {"alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn",
-                                                      "diallos", "edgar", "enia", "fia", "gideon_ofnir", "gostoc",
-                                                      "gowry", "hewg", "hyetta", "iji", "irina", "jar_bairn",
-                                                      "kenneth_haight", "melina", "millicent", "nepheli_loux",
-                                                      "patches", "roderika", "rya", "sellen", "thops", "varre",
-                                                      "yura"};
-    CHECK_MESSAGE(n.review == (kSplit.contains(v) ? "B80-the-road-and-the-own-line"
-                               : ash     ? "B75-the-middle-hours"
+    CHECK_MESSAGE(n.review == (ash       ? "B75-the-middle-hours"
                                : again   ? "B73-the-first-hours"
                                : late    ? "B65-the-late-game"
                                : middle  ? "B64-the-middle-of-the-game"
@@ -668,7 +659,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
   // P1-boc read block 7, P11 block 3 (S14.1.c), B33 its first line, and B73 added the tree he was.
-  CHECK(boc.review == "B80-the-road-and-the-own-line");
+  CHECK(boc.review == "B73-the-first-hours");
   REQUIRE(boc.segments.size() > 7);
   CHECK(boc.segments[0].id == "craft");
   const std::vector<std::string> road = {"robbed", "as_a_tree", "beaten", "service", "gold_needle", "as_he_is"};
