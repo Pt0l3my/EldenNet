@@ -3,13 +3,14 @@ EldenNet, the read-only round (package @LABEL@)
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-THREE JOBS, about 26 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
+THREE JOBS, about 28 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
 ends when you quit the game. EldenNet only reads. You need:
 
   - for the first, your usual character for tests, with one spirit that comes alone (not a group), and a weapon that
     does little harm, or bare hands;
   - for the second, a character who does not have the witch's doll, best one who has not met her in her tower, and one
-    who has spoken with the doll and still has her, best one who has not beaten the shadow past the waterfall yet;
+    who has spoken with the doll and still has her, best one who has not beaten the shadow past the waterfall yet.
+    If you have a third who has beaten it, that one as well;
   - for the third, your usual character for tests again, with two kinds of items that you have several of. You will use
     up one of each.
 
@@ -18,7 +19,7 @@ The jobs
 --------
 
   1-blows.cmd  who struck a character last        about 10 minutes
-  2-doll.cmd   the flags of a talk with the doll  about 10 minutes, no fight
+  2-doll.cmd   the flags of a talk with the doll  about 12 minutes, no fight
   3-bag.cmd    the names of the items in your bag, about 6 minutes, no fight
                and a weapon held in both hands
 
@@ -84,8 +85,10 @@ The steps
      the entry, choose it, up to three times, until she speaks, hear her out, and press. At the last, choose it once
      more.
      Where there is no entry, or you have not found the grace yet, just press. That is an answer too.
-     Such a talk is a real step of her road, and the game saves it. If you would rather keep one for your own play, don't
-     choose it: press at that row and go on.
+     Such a talk is a real step of her road, and the game saves it. If you would rather keep one for your own play,
+     don't choose it: press at that row and go on.
+     Leave the grace and stand still for 10 seconds. Then load a character who has beaten that shadow, and stand
+     still for 10 seconds again. If you have none, just press.
 
    If you have more than one character who has spoken with her, take the one who has gone the least far since. If you
    have only one whose whole road with her is done, she speaks at the grace in her chamber: rest there instead, choose

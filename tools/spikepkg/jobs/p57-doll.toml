@@ -4,7 +4,8 @@
 # rests at the three graces where a talk of hers can begin: by the river where the doll lay, in the eternal city, and by
 # the waterfall. Each of the three has a talk of its own, by the wiki's page on the doll (a lead; the owner, 2026-12-24),
 # and the script of her talk sets two flags alone, 12019271 and 12019273 (Quarry's y1.70). So the two may be those of the
-# later talks, and the first answer's another, or none: which of them changes at which grace is what tells. While a doll
+# later talks, and the first answer's another, or none: which of them changes at which grace is what tells. The last
+# character has beaten the shadow, after which she leaves the doll: does the flag still stand then (Lore)? While a doll
 # speaks the talk's record is read as well: whether a speaker is named, and whether it is one of those near. No step
 # depends on there being such a talk. The script clears 12012716 and asks 1045379208, too. Of the witch's stages and her
 # tower's flags those are left out that Quarry's y1.68 and y1.69 have told, or that no script sets. The rest say how far
@@ -74,3 +75,13 @@ expect = ["looks"]
 wait = 10
 title = "Stand still"
 detail = "Leave the grace and stand still."
+
+[[step]]
+do = "Load a character who has beaten the shadow"
+detail = "The one past the waterfall that the doll asks you to destroy. Any character who has done it will do, however far on. When you stand in the world and can move, press Pause. If you have none, or it is the one you are playing, just press."
+button = "I am in the world, or none"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"

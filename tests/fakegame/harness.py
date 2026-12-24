@@ -11921,7 +11921,7 @@ def tape_roots(path):
 # What the round says of each step of the files in the fake game: 1 gathered, 2 not gathered. A 2 is right too: the
 # step asks for a change of an object that the fake game never changes (its game state, its settings, what its hero
 # wears, the HUD's number while the world stands), and the round must say so and go on.
-JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 6, "p57-bag": [1] * 8,
+JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 8,
                 "p56-items": [1] * 12 + [2, 2],
                 "p55-journey": [1] * 4,
                 "p54-names": [1] * 8, "p54-journey": [1, 2, 2],
@@ -12261,7 +12261,7 @@ def job_doll(result, d, foes, pictured, folder):
          stands.get("talk_record.speaker"), failures)
     need({s[7] for s in stands.get("talk_record.line", []) if s[5] == 3} - {0, 0xFFFFFFFF}, "no line stood: %s" %
          stands.get("talk_record.line"), failures)
-    need(pictured == list(range(1, 7)), "the presses' pictures: %s" % pictured, failures)
+    need(pictured == list(range(1, 8)), "the presses' pictures: %s" % pictured, failures)
     return failures
 
 
@@ -12460,7 +12460,7 @@ JOB_CASES = {
                         "--near-blows", "10,0,2,20,0,2,31,6,2,35,2,6,40,6,2,41,0,2"], 4500, job_blows),
     # (One flag of the stages' range is set while the second character is asked for, and is never taken back; the fake
     # game has no group for the others.)
-    "p57-doll": ("5", ["--foe-flag", "3746,10", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"], 4200,
+    "p57-doll": ("5", ["--foe-flag", "3746,10", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"], 4800,
                  job_doll),
     "p57-bag": ("5", ["--items", "--hands", "10,3,15,2,20,1", "--bag", "30,40"], 4200, job_bag),
     "p56-items": ("5", ["--items", "--level-at-s", "59"], 6900, job_items),
