@@ -149,7 +149,7 @@ K events never reach the DB. They reach a prompt only as block 9 lines (DESIGN �
 
 | K event | Line |
 |---|---|
-| `Struck` (att = player) | "The Tarnished is trading blows with {vic} close by."; older than 10 s, beside a death that was seen too: "... with {vic}, who still stands" (2026-12-23, WHY§1633) |
+| `Struck` (att = player) | "The Tarnished is trading blows with {vic} close by."; where {vic} has a name, always "... with {vic}, who still stands", new or old (2026-12-23, WHY§1633, WHY§1656) |
 | `Struck{hard}` (vic = player) | "{att} just dealt the Tarnished a heavy blow." |
 | `Engaged` | "{subject} has turned on the Tarnished nearby." |
 | `Disengaged{fled}` | "The Tarnished just broke away from {subject}." |
@@ -751,6 +751,8 @@ The Tarnished told you (their word only, not proof):
   name (`npc:<id>`): how the keeper has come to see each (§13.6), then its keepsakes of them, heaviest first, only in
   the room the block has left within its cap.
 - **No journal and no meeting:** block 8 is the single line "You have never spoken with this Tarnished." (plus the `seen_count` line if it applies).
+  With memory turned off it says the same until the two have talked in this session. While the store is opening, waits
+  for a choice or is down it says nothing, for then nobody knows (2026-12-23, WHY§1653).
 - **A witness's journal and no meeting:** the name line, if any, and that line, then the journal in the order above
   (§2.8 step G). Until the two have spoken, the *said* groups open "You overheard the Tarnished say" in place of "The
   Tarnished told you" (2026-12-22, WHY§1516).
@@ -972,6 +974,14 @@ text or its topics, without those any question has. They choose nothing and give
   count for the lines whose `subjects` name that stage's region: 2 for one word and 3 for more, below the 4 of a word
   the line itself names. They bring no neighbours, and the region keeps lines of other places with the same common word
   out.
+- **Asked of their own people (since 2026-12-23; engine 2d69cc0e, WHY§1666):** `kin` lists the phrases that ask after
+  the speaker's own people, as "your folk". The lines that people tell of themselves count then: theirs by race or
+  faction and what they know from inside, and no line that others hold of the same people.
+- **Described and not named (since 2026-12-23; engine 2d69cc0e, Lore's sheet B57):** "What is that burning snake in the
+  graveyard?" names nothing. `described` is the most library lines a turn takes by the question's own words, where no
+  topic word finds them: a line must share two words with it, and rare words count for more. Such a line is never
+  strong, brings no neighbours and gives no key of the turn. Where the ten are full, it takes the place of the last line
+  that neither the talk nor the moment found. 0, or no key, turns the rule off.
 - **Lint (KN7):** at most 4 `always` units open together, and the open `self` units within 80 words, at every
   fixture flag state (§7.8); world stages never count. Words are counted by spaces, as the schema's caps and block 3's
   cut count them (WHY§1243). Since a fixture state reaches only the stages its flags set, each stage of a persona is
@@ -1068,6 +1078,7 @@ spoiler = 1                            # how much the flag's meaning gives away,
 dlc = false
 core = false                           # true: its group must exist (§6.2)
 match = ["godrick", "grafted"]         # boss aliases only: words that offer slew:<boss> (§2.5)
+# proved_by = ["boc.gone"]             # a state's later steps that can only come after it (passed(), §6.5)
 note = "Godrick defeated, global kill flag."   # our own words, developer-facing, never rendered
 
 [[flag]]
@@ -1193,8 +1204,8 @@ ws        = { " " | "\t" } ;
 
   | File | Terms |
   |---|---|
-  | The library | `flag()`, `boss()`, `stage()`, `world()` (read as `knows()` for the NPC, never under `!`), `reached()`, `runes`, `journey` |
-  | An NPC's own file | `flag()`, `boss()`, `stage()`, `knows()`, `region()` (never in a `self` segment, which is in the cached prefix), `reached()`, `runes`, `journey`, `during()`, `since()`; and in `known` and `self` segments the four memory terms |
+  | The library | `flag()`, `passed()`, `boss()`, `stage()`, `world()` (read as `knows()` for the NPC, never under `!`), `reached()`, `runes`, `journey` |
+  | An NPC's own file | `flag()`, `passed()`, `boss()`, `stage()`, `knows()`, `region()` (never in a `self` segment, which is in the cached prefix), `reached()`, `runes`, `journey`, `during()`, `since()`; and in `known` and `self` segments the four memory terms |
 
 - **`reached('r')`** (O207, built 2026-12-06; WHY§1069) reads the playthrough's latch of the regions the Tarnished
   has stood in this journey, by their keys in `regions.toml`: `T` once r is among them, `F` while another is and r is
@@ -1208,6 +1219,13 @@ ws        = { " " | "\t" } ;
   part of the game, from `knowledge/floors.toml`'s `[[gate]]` (a when of W1's kind, or `open`): `T` once stood there
   with the gate `T` and its flags verified, `F` when either is `F`, else `U`. A region whose gate is not set yet asks
   the latch alone, and KN12 reports it.
+- **`passed('x.step')`** (2026-12-23, engine 2d69cc0e; WHY§1670, WHY§1671) asks whether a step has been: `T` where its
+  flag is set now, was read as set earlier in this journey, or is proved by a later step its row's `proved_by` names;
+  else as `flag()`. It takes a flag of the kind `state` alone, since an outcome stays set. The steps seen are kept
+  beside the regions stood in, by flag number (`meta.reached.<journey>.f<number>`), and a rollback takes them back with
+  those. The game holds a character's steps one at a time (LIKELY; §12.12 item 6), so **`flag()` says "now" and
+  `passed()` says "by now"**: a stage's `when` asks flag(), and whatever has happened asks passed(). A fixture state
+  names the steps gone by in `passed = ["x.step"]`.
 - **`during('s')` and `since('s')`** read a persona's own track: `during` while s is the stage whose content the prompt shows (the active stage, or the one a stage that only restricts inherits from), `since` while that stage is s or one after it in file order. Both read what NPC §3.2's strict rule has settled, so an unverified stage is never during or since. Naming a stage here makes it a stage that shows something of its own (§6.4), so a stage may exist only to open knowledge.
 - **Memory terms** (proposal 0008; O188 to O190): `met >= n`, `attacked >= n`, `beside >= n` and `saw_fall >= n` read four facts the engine folds from what the NPC perceived (§2.2: `met_count`, `times_attacked`, `fought_beside`, `seen_player_die`), never anything a model wrote. They stand only in a `known` or `self` segment of an NPC's own file. They are read once, when a conversation opens, and held to its last line; an own line reads them as they stand. With no memory to read (memory off, the save's choice unanswered, after Forget, a new journey) every count is 0: the NPC meets a stranger. **A memory term only narrows and never answers for a spoiler:** every lint reads it in the unit's favour (plainly it holds; under `!` it fails), so KN5 takes a chain of memory terms alone for no criterion, and the unlock golden lists a stranger's reading and then, under `~`, what only a memory opens. The set is closed: a new term needs a decision and a fact already in §2.2.
 
@@ -2472,7 +2490,11 @@ Added to spike S6 (§6.3; DESIGN §16.1). Each item verifies a lead before conte
 3. **9116** (ER07 §3, §2.5; §6 item 3): whether Maliketh's death starts the ash; a wide watch over 300–399 during the change.
 4. **Boss flags** 9104, 9112, 9118, 9122 and 9130: `then_stays` (already in scope).
 5. **NG+ transition:** one recording across the start of an NG+ sets `ng` for every watched alias. The pilot's S6 already makes it, for 9101's `ng = reset` (v0.2).
-6. **Stage semantics** (exclusive or cumulative) for each block of the six personas (ER07 §6 item 7): it settles `when` authoring and the bridging stages. The same recordings list what each world event clears, for `clears` (§12.2): TGA's Radahn group writes Alexander's +8 and Blaidd's +13 false, a hint only (ER07 §2.4). If block 3660 proves exclusive, S6 also finds Alexander's first offset after the festival (ER07 §6 item 6) for his bridging stage (NPC §3.6).
+6. **Stage semantics** (exclusive or cumulative) for each block of the six personas (ER07 §6 item 7; exclusive is LIKELY
+   since 2026-12-23, for the event scripts take the numbered steps back as a range: WHY§1670): it settles `when`
+   authoring and the bridging stages. The same recordings list what each world event clears, for `clears` (§12.2): TGA's
+   Radahn group writes Alexander's +8 and Blaidd's +13 false, a hint only (ER07 §2.4). If block 3660 proves exclusive,
+   S6 also finds Alexander's first offset after the festival (ER07 §6 item 6) for his bridging stage (NPC §3.6).
 7. **Tanith's block 3100:** which of its two label sets the game reads, then the offsets of `hosting` and `vigil` (3109) (ER04 §4.4; ER07 §6 item 16).
 8. **Played-observation records** for `played` ties and for any lore a line states: Varré's lord and Boc's path.
 9. **Kalé 4700 and Alexander 3660:** confirm the new block leads (ER07 §4.2, §4.7; §6 item 8; already in each persona's S6 scope; NPC §1.2), and the offsets that ER07 §4 gives for Varré, Boc, Alexander, Kalé and Patches (+13 and +17; +14 is SPECULATION), with the unlabelled ones (ER07 §6 items 1 and 6). Also: which flag drives Varré's +11 (181, 191 or 9101, SPECULATION) and where his +12 and +13 take place (SPECULATION; ER07 §4.3); and whether 1042369328 or 1042369329 is Kalé's `howl_told` (ER07 §4.2; §6 item 15). S6 also records where Patches' +11 (`highwayman`) and +12 (`last_shop`, TGA's filing LIKELY at best) take place, for their `at`, with +11 marked verified only together with its place (until then Patches' manor ties, whose `when` reads +11, stay inactive; NPC §3.6); and Blaidd's places after +5 (GK; NPC §3.6). Among the unlabelled ones, S6 finds the offsets of Alexander's beats after the festival (the hot spring, the last duel) and of Boc's Altus, Leyndell and rebirth beats (ER07 §6 item 6), so that each gets a stage and a `road` before v0.5 (NPC §3.6). These stages are required and do not go to `skip`. Until they exist, the persona keeps a road that names an old place, or, if S6 finds block 3660 or 3940 exclusive, falls back to its base road.

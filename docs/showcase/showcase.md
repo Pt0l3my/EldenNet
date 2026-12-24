@@ -23,7 +23,7 @@ and commit the source, the page and the screenshots together.
   - design: DESIGN§8, O45             a card's design references: wp codes (DESIGN§8.9, NPC§4),
                                       the owner's decisions (O1 on), GraceUI:DESIGN§n, G1 on, paths
   - image: home.webp                  a screenshot's file in docs/showcase/img/, 1280x720 (required)
-  - from: index-1280x720.png          the GraceUI mock shot it is made from (see below)
+  - from: index-1280x720.png          the shot it is made from (see below)
   - alt: text                         a screenshot's alternative text (else made from its title)
 
 Fields come straight after their heading. The rest is Markdown: paragraphs, "- " lists, **bold**,
@@ -37,7 +37,9 @@ Build: python3 -I tools/showcase/build.py
 Check: the same with --check, which also fails when the page is no longer what the source builds.
 New screenshots: shoot GraceUI's mock with its own script (mock/build/shoot.js in GraceUI) into a
 folder outside both repositories, then build with --images-from FOLDER, which writes each
-screenshot named here from its "from" file as lossless WebP (needs Pillow).
+screenshot named here from its "from" file as lossless WebP (needs Pillow). A page as it is built
+(a "from" named by the page's id, characters.named.png): the browser view at 1280x720 of GraceUI's
+grace-dev, serving src/en-overlay/pages with tests/pages/world's topics.json (the status set to ready).
 Tests: python3 -I -m unittest discover -s tools/showcase
 Publish: build with --fragment FILE (the screenshots inlined), sweep FILE (privsweep files FILE),
 then publish it to the showcase's page on claude.ai, at the same address every time, kept private:
@@ -243,8 +245,9 @@ with a notice, instead of guessing.
 
 GraceUI draws EldenNet's menu and dashboard: the same pages in game on a hotkey, and in your browser
 on the same PC while the game runs. It wears its own dark theme, Grace: warm ash greys lit by a single
-gold light. These are screenshots of the design mock, with placeholder data and invented names; the
-menu itself is built alongside EldenNet's versions, starting with the overlay that draws it in game.
+gold light. Named NPCs and Speaking up are shown as the browser has them now; the others are screenshots
+of the design mock, whose pages have since been built and changed. All have placeholder data and
+invented names.
 
 ### Home
 
@@ -258,19 +261,12 @@ has passed.
 ### Named NPCs
 
 - image: named-npcs.webp
-- from: characters-named-1280x720.png
+- from: characters.named.png
 
-The roster: every named character, listed from the start with only what a first meeting would show,
-and those you have not met under the description you would know them by. Each has a general
-profile, their way with news, and what they may do.
-
-### Playthrough
-
-- image: playthrough.webp
-- from: characters-playthrough-1280x720.png
-
-The people you have met on this journey, how they are now and their stories as you last saw them,
-with the latest change in the world.
+You, the people you have met on this journey, and the named characters who can talk with you, listed
+from the start with only what a first meeting would show. Each has a general profile and a place for
+your own notes; whoever you have met has a first tab too, with how they are now and what they have
+heard of the land.
 
 ### Memories
 
@@ -283,7 +279,7 @@ keepsakes behind it, with the means to make one character, or the whole journey,
 ### Speaking up
 
 - image: speaking-up.webp
-- from: behaviour-speaking-1280x720.png
+- from: behaviour.speaking.png
 
 Who may speak unasked, and on which occasions: greetings, quest business, news, exchanges between
 characters and the subjects they like.

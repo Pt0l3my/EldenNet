@@ -56,6 +56,7 @@ EldenNet's space they read:
    (spoilers, SP1; the spoiler goldens, §5).
    *Since 2026-12-04 (O183 to O187; proposal 0007):* one exception, by the owner's word: AI › Requests' payload
    section (§4.6.2) shows every call's prompt and its whole answer to every player, in both views, with no guard.
+   Since 2026-12-23 (O239) that page is AI › Payloads, and Requests is gone.
    Nothing else changes: no other view receives a prompt or unshown text, and the payload is never in a log, report or
    search (PV4).
 2. **Absence is silent.** Nothing not reached is shown, counted, greyed or hinted at; the veiled look is only for a
@@ -109,13 +110,13 @@ as EldenNet's space fills them. EldenNet's own part of the frame is its rail, §
 ```
 EldenNet                                   [collapse]
 Home
-AI                 ▸ Providers · Models · Self-test · Requests · Director (WIP)
+AI                 ▸ Providers · Models · Self-test · Payloads · Director (WIP)
 Voice              ▸ Text and subtitles · Text-to-speech (WIP) · Speech-to-text (WIP)
-Characters         ▸ Playthrough · Named NPCs · NPC types
+Characters         ▸ Journey · Named NPCs · NPC types
 Map (WIP)
 History            ▸ Events · Conversations · Memories · World
 Encyclopedia
-Behaviour          ▸ Conversation · Speaking up · Combat · Awareness · Reactions · Pacing · Acts (WIP)
+Behaviour          ▸ Conversation · Speaking up · Awareness · Reactions · Pacing · Acts (WIP)
 System             ▸ Status · Performance · Traces · Logs
 Tools              ▸ Event monitor · Bug report · Workshop (browser, developer)
 ────────────────
@@ -128,13 +129,13 @@ Plugins (1.1)
 | Category | Pages, with their ids | First shown |
 |---|---|---|
 | Home | Home `home` | 0.2 |
-| AI | Providers `ai.providers` · Models `ai.models` · Self-test `ai.selftest` · Requests `ai.requests` · Director `ai.director` (WIP: later) | 0.2; Director a statement from 0.6 |
+| AI | Providers `ai.providers` · Models `ai.models` · Self-test `ai.selftest` · Payloads `ai.payloads` (Requests went into it, O239) · Director `ai.director` (WIP: later) | 0.2; Director a statement from 0.6 |
 | Voice | Text and subtitles `voice.text` · Text-to-speech `voice.tts` (WIP: v1.5) · Speech-to-text `voice.stt` (WIP: v1.5) | 0.4 (browser), 0.6; the two v1.5 statements from 0.6 |
-| Characters | Playthrough `characters.playthrough` · Named NPCs `characters.named` · NPC types `characters.types` | 0.3; 0.3; 0.4 |
+| Characters | Journey `characters.journey` · Named NPCs `characters.named` (Playthrough went into it, O239) · NPC types `characters.types` | 0.3; 0.3; 0.4 |
 | Map | Map `map` (WIP: v1.1; GraceUI §4.13) | A statement from 0.6; the page in 1.1 |
 | History | Events `history.events` · Conversations `history.conversations` · Memories `history.memories` · World `history.world` | 0.4; 0.3; 0.3; 0.5 |
 | Encyclopedia | Encyclopedia `encyclopedia` (2026-12-23, O234; §4.6.11) | 0.4 |
-| Behaviour | Conversation `behaviour.conversation` · Speaking up `behaviour.speaking` · Combat `behaviour.combat` · Awareness `behaviour.awareness` · Reactions `behaviour.reactions` · Pacing `behaviour.pacing` · Acts `behaviour.acts` (WIP: later) | 0.2 (file) to 0.6; Acts a statement from 0.6 |
+| Behaviour | Conversation `behaviour.conversation` · Speaking up `behaviour.speaking` · Awareness `behaviour.awareness` · Reactions `behaviour.reactions` · Pacing `behaviour.pacing` · Acts `behaviour.acts` (WIP: later) | 0.2 (file) to 0.6; Acts a statement from 0.6 |
 | System | Status `system.status` · Performance `system.performance` · Traces `system.traces` · Logs `system.logs` | 0.2 |
 | Tools | Event monitor `tools.monitor` · Bug report `tools.report` · Workshop `tools.workshop` (browser, `debug.panel`) | 0.4; 0.2; 0.2 |
 | Foot | Settings `settings` (groups `settings.general`, `settings.interface` (O218), `settings.hotkeys`, `settings.menu`, `settings.browser`, `settings.developer`, and `settings.map` from 1.1; tab `settings.all`) · Docs `docs` · Content packs `content` · Plugins `plugins` (from 1.1, D104) | 0.2 (browser, partly read-only), 0.6 |
@@ -191,10 +192,10 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `range.talk_m` | Speaking-to-you range | Behaviour › Pacing | Conversation | Next moment |
 | `range.hear_m` | Overheard-lines range | Behaviour › Pacing | Speaking up | Next moment |
 | `range.fight_m` | Combat-lines range | Behaviour › Pacing | Combat | Next moment |
-| `pacing.gap_s`, `pacing.window_s` | Time between lines; the window | Behaviour › Pacing | — | Next moment |
+| `pacing.gap_s` | Time between lines (`pacing.window_s` was a setting until 2026-12-23: a minute now) | Behaviour › Pacing | — | Next moment |
 | `pacing.group_gap_s`, `pacing.fight_max` | Between lines of one fighting group; lines per window in a fight | Behaviour › Pacing | Combat | Next moment |
 | `pacing.idle_max`, `pacing.talk_max` | Idle remarks per window; talk per window | Behaviour › Pacing | Speaking up | Next moment |
-| `reactions.<id>.on`, `.cooldown_s` (20 ids, NPC §9.1) | Per reaction | Behaviour › Reactions | In battle on Combat; Afflictions on Awareness; To you, Between NPCs and Calm remarks on Speaking up | Next moment |
+| `reactions.<id>.on`, `.cooldown_s` (20 ids, NPC §9.1) | Per reaction | Behaviour › Reactions | Afflictions on Awareness; To you, Between NPCs and Calm remarks on Speaking up, their switches alone (O239) | Next moment |
 | `allow."<kind\|type\|slot>".<key>`, `.reactions.<id>` (EldenNet DESIGN §7.6) | Per allowance | Characters › NPC types | Named NPCs (the slot's row), Combat (`combat`, `boss_fight`), Awareness (`status_reactions`, awareness); Voice › Text-to-speech (a read-only `tts` summary) | Next moment |
 | `ui.scale` *GraceUI's* | Text and menu size | GraceUI › Menu | Voice › Text and subtitles (a link) | Now; in game the atlas rebuilds when the menu closes (D29) |
 | `ui.hdr`, `ui.paper_white_nits` | HDR; paper white | Voice › Text and subtitles | — | Now |
@@ -202,7 +203,7 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `ui.latency_toasts` | Latency toasts | Settings › Developer | Traces | Now |
 | `pools.max_jobs_per_session` | Prepared-line batches per session | AI › Models (Prepared lines) | Combat | Next request |
 | `[slots.<slot>]` `provider`, `model`, `fallback`, `fallback_provider` (`providers.toml`, ARCH §11.1; O88) | Each job's provider, model and fallback | AI › Models (one row per slot) | — | Next request |
-| `safety.level` | Content safety: faithful or gentle (O17) | Behaviour › Conversation | — | Next request |
+| `safety.level` | Content safety: faithful or gentle (O17) | The file alone until it has an effect (2026-12-23) | — | Next request |
 | `knowledge.lines` | What an NPC brings to mind each turn: 4 to 16 lines, 10 by default (proposal 0010) | Behaviour › Conversation | — | Next request |
 | `hotkeys.talk`, `hotkeys.skip_page` | Talk; skip page (*since G37, 2026-11-22: defaults EldenNet registers, rebound on GraceUI › Hotkeys; WHY§362*) | Settings › Hotkeys | Conversation | Now |
 | `hotkeys.menu` *new*, *GraceUI's*, replacing `hotkeys.settings` | Open the menu (F5) | GraceUI › Hotkeys | Settings › Hotkeys (a link) | Now |
@@ -321,7 +322,7 @@ dialog and Related card of GraceUI §4.2.4.
 | **Problems** | 1 / 1 | Recent failures in words (EldenNet's failure contract): the model unreachable, a key refused, a read group off; each with its fix and a link; "No problems" in `moss` | `errors` | 0.2 |
 | **Lines** | 2 / 3 | Displayed lines (the speaker as shown, the line), conversations opened and closed, notices, reloads | `activity` | 0.2 |
 | **Recent events** | Full / 2 | The last ten perceived events in our labels | `monitor.events` (its tail) | 0.4 |
-| **Model calls** | Full / full | The last 20 calls: time, slot, purpose, speaker (as shown, SP3), model, first token, total, outcome (the words of AI › Requests); the displayed text only if it was shown; this hour's own-initiative calls against the bound | `calls`, `usage` | 0.2 |
+| **Model calls** | Full / full | The last 20 calls: time, slot, purpose, speaker (as shown, SP3), model, first token, total, outcome (the words of AI › Payloads); the displayed text only if it was shown; this hour's own-initiative calls against the bound | `calls`, `usage` | 0.2 |
 
 - **Grid.** Three columns under 1600 px, five at 1600 px and wider (CSS px at the effective scale, GraceUI §4.2.5). The
   default order is the table's. Cards are placed in that order with no packing (no `dense` flow), so the visual order
@@ -340,6 +341,12 @@ dialog and Related card of GraceUI §4.2.4.
 - *2026-11-21, as built (S11.4.a):* Status and Problems only. Problems reads "No problems." when there are none
   (GraceUI D186's empty words; the moss tone is GraceUI's to give), and holds a refused providers file with why in words
   and its line, beside a refused settings file. At L1 the page is greyed with the banner's words (§4.4).
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* one sentence says how EldenNet stands, in place of State, Why and
+  Pause AI; then Problems, Nearby, Happening now, Recent events, and the model calls in one line (how many this
+  session, and whether any failed). Nearby's How they feel shows only where someone has a feeling. With the game
+  closed Home keeps the saved characters and what can be done.
+- *2026-12-23 (GraceUI 0.2.158's D426, engine fcfa5189):* in a wide window Nearby and Happening now stand in the first
+  column and Recent events in the second; a narrow one has them one under the other, in that order.
 
 #### 4.6.2 AI
 
@@ -401,6 +408,8 @@ dialog and Related card of GraceUI §4.2.4.
 - *2026-11-22, GraceUI 0.2.18 (D214; WHY§378):* in game a row's key, a provider's form and EldenNet's other text and
   secret settings are typed too, a secret masked and never shown; the line "set in the browser view" and the form's
   "Filled in the browser view" give way to the fields themselves once EldenNet's floor reaches 0.2.18.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* one table (Provider, Key, How it stands, Jobs); the address, the
+  type, the requests at once and the JSON mode are in each row's drawer.
 
 **Models** (`ai.models`; 0.2 read-only, 0.6 writable).
 
@@ -429,7 +438,7 @@ dialog and Related card of GraceUI §4.2.4.
 - **Rules.** Pool lines are never listed before they play. Privacy as Providers; on a paired device (G9) whatever here
   writes `providers.update` is read-only, as on Providers.
 - **Keys and pad.** Pickers open as lists; type to filter in the browser.
-- **Related.** Providers, Self-test, Requests, Behaviour › Combat.
+- **Related.** Providers, Self-test, Payloads.
 - *2026-11-21, as built (S11.4.a's third slice):* sections Now, Preset (`ai.preset`: Cloud budget on OpenRouter, Cloud
   on NanoGPT, Custom), Jobs (a table: Job, Provider, Model, Fallback, State; five rows, "Same as Conversation" for a job
   that borrows) and Each job's model: five picker rows, `slots.<slot>.model` (§4.5's note), not cards per job. No
@@ -451,6 +460,9 @@ dialog and Related card of GraceUI §4.2.4.
   this session or not, with its moments ready and their lines (`ai.pools`; "Not met yet" for a kind not read this
   session; never a line), and "Prepare lines now" as its section action (`pools.prebake`, confirmed, refused in words
   away from rest), its batches outside the session's cap.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* a job's card shows its line and its status; its four choices are
+  behind Advanced, and every job's limits stand in one table at the page's end. The page leads with what stands in the
+  way, and with nothing while Conversation is ready, as every AI page does (WHY§1673).
 
 **Self-test** (`ai.selftest`; 0.2).
 
@@ -462,8 +474,11 @@ dialog and Related card of GraceUI §4.2.4.
 - **Data.** Reads `selftest`. Writes `selftest.run`.
 - **Rules.** The test line is shown here and in First light only (PV4), never logged.
 - **Related.** Models, System › Traces.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* one section, The last run: the verdict with the model and provider
+  it holds for, then the steps, each with its own figures; the earlier runs below.
 
-**Requests** (`ai.requests`; 0.2).
+**Requests** (`ai.requests`; 0.2). *Gone on 2026-12-23 (O239): AI › Payloads is the one page of the calls. What follows
+stands for its record, and for the calls' figures there; the note at its foot says how Payloads has them.*
 
 - **Purpose.** Every model call this session and what it cost, without prompt text.
 - **Tiles.** Calls · Tokens in · Tokens out · Failures · Own-initiative calls this hour (against the bound) · Cost
@@ -524,6 +539,16 @@ dialog and Related card of GraceUI §4.2.4.
   provider reported one, with how many calls did; the page is live.
 - *Since 2026-11-25, as built (engine e7e5a9e; GraceUI D256):* Why and Text shown are in each row's drawer (GraceUI's
   row drawer, keyed by the call's id as words); a row with neither still has an empty drawer.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* players read "unasked" where these documents say own-initiative:
+  the purpose "unasked line", the tile "Unasked lines, this hour". Cost, by the provider gives no currency.
+- *2026-12-23 (O239, engine 7d301d85):* AI › Payloads has two sections. **This session** has
+  Requests' tiles and the hour's sentence. **Calls** is every call the record lists, newest first, with its figures, its
+  filters (Job, How it ended) and its sorts, a call that carried no text included, such as a list of models. A row opens
+  to the call word for word; where only its figures were kept, it says so and gives them. After the answer as it came
+  stands what EldenNet made of it: the words shown, where they differ from it, and the light check's verdict. The topic
+  `calls` is gone with the page. *Then (engine 7d301d85):* the tile Unasked lines, this hour goes, for the sentence under
+  the tiles says it beside the bound; and that sentence says too that the cost is in the provider's own unit, since a
+  reply gives a number and no currency: a tile's caption and its few words must fit a phone and the game's menu.
 
 **Director** (`ai.director`; a later-version statement). A director that chooses who speaks next and starts scenes on
 its own is a later version (EldenNet DESIGN §13, the `Directed` class). In this version NPCs speak through greetings,
@@ -544,7 +569,7 @@ In v1 NPCs speak in text, so Voice opens with the text that carries their words;
   EldenNet's real surfaces for 3 s after the menu closes; in the browser a drawn sample).
 - **Data.** Reads `settings`. Writes `settings.set`, `preview.subtitle`.
 - **Rules.** The sample line is ours.
-- **Related.** Behaviour › Conversation, Behaviour › Combat, GraceUI › Menu.
+- **Related.** Behaviour › Conversation, GraceUI › Menu.
 
 **Text-to-speech** (`voice.tts`; v1.5, a statement page in v1). What v1.5 adds (a voice per persona and card through
 an out-of-process engine, page timing from the audio), and what never comes (cloning the cast's voices). A read-only
@@ -665,6 +690,10 @@ named boss (EldenNet O43, as updated; D67).
     a scene they are in; each takes the picture captured there, asked once a session. A stage's `journey_fell` is the
     line in the details of the chain's fell step when the person died at that stage and the Tarnished perceived it.
 - **Related.** Named NPCs, History › Memories, History › World.
+- *2026-12-23 (O239, engine 7d301d85):* gone into Named NPCs, whose first tab it is. Its rules above
+  hold there: only somebody met on the journey chosen has a word on how they are.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* How they are is one sentence (the state as last perceived, the
+  meetings, how they stand to you, what they saw of you); Has heard of follows, a line a change.
 
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole
 base-game roster by EldenNet v1.0).
@@ -701,8 +730,21 @@ base-game roster by EldenNet v1.0).
   show calm, that meeting, never a later fight (D67). Bosses and invaders without a bio stay out until the game names
   them (SP4).
 - **Keys and pad.** ↑↓ the list, → or A into the detail, LB/RB the tabs.
-- **Related** (per character): Playthrough (their row), History › Memories and History › Conversations filtered to
+- **Related** (per character): History › Memories and History › Conversations filtered to
   them, NPC types.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* the list is grouped (You, People you have met, Your own
+  characters, Others who can talk) with a search over name and role; the Tarnished's own card has no Profile line. A
+  row says nothing its heading has said: somebody met with no profile reads Not written yet, and the chip Yours stands
+  only among the people met.
+  Related: Conversations, Memories, Encyclopedia.
+- *2026-12-23 (O239, engine 7d301d85):* the page is scoped by the Journey, as Playthrough was, and a
+  person has three tabs: **How they are** (Playthrough's two sections), **Profile** and **Your notes**. A tab with
+  nothing in it is not there: nobody not met on that journey has a How they are (SP4, SP5), and somebody met whom nobody
+  has written has no Profile, so that Your notes, where the player writes them, comes next. People you have met are
+  those met on the journey chosen. Somebody met whom no row is of has a line by the name the game shows, with How they
+  are alone; so has one met under a name their own row does not have, since one line for both would tell that they are
+  one person (SP5). A profile and its notes belong to no journey, so an earlier one, read only, leaves the editor open.
+  At the title screen the list stands without a journey.
 
 **NPC types** (`characters.types`; 0.4 in the browser, 0.6 in game).
 
@@ -729,7 +771,7 @@ base-game roster by EldenNet v1.0).
   never name a place or a quest. Near counts follow SP7.
 - **Keys and pad.** Master–detail (D36); ← → cycles a tri-state; X resets the row. Wide browser windows add a grid
   view.
-- **Related.** Playthrough, Named NPCs, Behaviour › Reactions, Behaviour › Combat.
+- **Related.** Named NPCs, Behaviour › Reactions.
 - *Since 2026-12-22 (S13.3.a; WHY§1449):* built, in both views. The list has a row a kind ("Humanoid, every type"),
   then its types or its named characters by their first-meeting names, and last the locked Unknown row, with whether
   each speaks and how many choices are the player's. A row has two tabs, each GraceUI's editor (D217): What they may do,
@@ -738,6 +780,8 @@ base-game roster by EldenNet v1.0).
   named persons with no profile. Later the same day (WHY§1466): a third tab, Your notes, the player's own layer over a
   kind's card, with the profile editor's fields and commands (EldenNet NPC §4.5, §4.7); any other row says why it takes
   none.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* the list is grouped by kind, each kind's own row being "All of
+  them"; Your changes is empty while there are none; About this type is one sentence.
 
 #### 4.6.5 History
 
@@ -764,6 +808,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   event's frozen audience, three by name and the rest by their number. Words and names are Home's own (SP5). Read from
   the store when the page is first watched, then again at each refresh. Left: the region (once the game's place names
   are read, S14.3.a), and statuses, which are never stored. The tiles are dropped (WHY§1591).
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* the play time comes first, then Who, What, Kind and Who else
+  knows; How sure shows only where it is not certain. A play time reads "12 min" or "41 h 05" everywhere.
 
 **Conversations** (`history.conversations`; 0.3).
 
@@ -774,6 +820,11 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Rules.** Only lines that were shown, as they were shown (SP2). Chat text on screen only (PV4): never in search, a
   title or a URL; ids are opaque numbers.
 - **Related.** Memories, Characters › Named NPCs.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* the list is grouped by person, a row a conversation by the play
+  time it began at, with a search over names (WHY§1676). A row says how many lines it has and how it ended, never the
+  person again: the heading has said it.
+- *2026-12-23 (GraceUI 0.2.158's D427, engine fcfa5189):* the chosen conversation reads as one, not as a table: who spoke,
+  the line under the name and the play time at its side, the Tarnished's own lines set apart, and last how it ended.
 
 **Memories** (`history.memories`; 0.3).
 
@@ -807,6 +858,10 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   EldenNet O86). Model text on screen only (PV4); no paths.
 - **Keys and pad.** Forget: A, then a second A on the confirmation's focused "Forget" after 1 s.
 - **Related.** Conversations, Characters › Named NPCs, Settings › Developer.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* Their journal holds their own words alone; the facts stand under
+  Between you, with one line on memory work only while some is waiting; the backups are one sentence. The meetings are
+  one row, Met ("4 times, first after 10 min of play and last after 2 h 30"), and the disposition word stands under How
+  they feel, as on Home.
 
 **World** (`history.world`; 0.5).
 
@@ -820,6 +875,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   heard (person, change, how sure they are; filters by person and by change). `ui.show_world` is not built: the page
   holds nothing that has not come to pass.
 - **Related.** Characters › Named NPCs, Behaviour › Speaking up.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* Who has heard is a line a change ("Known for certain to …",
+  "Believed by …", "Heard as talk by …"), without the two filters.
 
 #### 4.6.6 Behaviour
 
@@ -835,6 +892,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   Tarnished wait while this menu is open (D34). A later-version line: choosing from a list of intents on a pad (v1.1).
 - **Data.** Reads `settings`. Writes `settings.set`.
 - **Related.** Settings › Hotkeys, Speaking up.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* `safety.level` has no row until it has an effect (WHY§1674); its
+  key stays in settings.toml. `knowledge.lines` reads "Things a character recalls for a reply".
 
 **Speaking up** (`behaviour.speaking`; 0.3 for named NPCs, 0.4 for all).
 
@@ -853,8 +912,11 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   line ending with ARCH §11.5's default ("Default: on, 10 min").
 - **Data.** Reads `settings`, `named` (readiness). Writes `settings.set`.
 - **Related.** Reactions, Pacing, Characters › NPC types, AI › Director (WIP).
+- *2026-12-23 (O239, engine 7d301d85):* each reaction shortcut here is its switch alone; how long
+  each waits is on Reactions.
 
-**Combat** (`behaviour.combat`; 0.4).
+**Combat** (`behaviour.combat`; 0.4). *Gone on 2026-12-23 (O239): every row was a shortcut. Its moments are on
+Reactions, its limits on Pacing, its switch on Speaking up. What follows stands for its record.*
 
 - **Purpose.** Combat lines for every combatant, either side, boss fights included (O42). A hub: every row is a
   shortcut to its home (D47).
@@ -895,6 +957,11 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Data.** Reads `settings`, `monitor.decisions` (session counts). Writes `settings.set`, `settings.reset`.
 - **Keys and pad.** ↑↓ rows, → across cells, ← → on a cooldown changes it, Shift for ten steps.
 - **Related.** Tools › Event monitor, History › Events, Characters › NPC types.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* a wait is at most 1,800 s, on the page and from the file, where a
+  longer one counts as 1,800. *Then (engine 7d301d85):* 300 s for the twelve that a fight or a status brings, whose waits
+  of 20 to 60 s stood at the foot of a slider to 1,800; and a wait stands on its switch's own row.
+- *2026-12-23 (GraceUI 0.2.158's D425, engine fcfa5189):* a reaction is one row, its switch and its Wait side by side, so the
+  page is half as long; the wait is dimmed while the switch is off, and may be set all the same.
 
 **Pacing** (`behaviour.pacing`; 0.4, tuned by testers, EldenNet X2).
 
@@ -917,6 +984,10 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   which has no effect while its list is empty (O107); no row for the light check until O224's default is settled.
   **Combat** is its shortcuts alone, and **Awareness** its two switches and the four statuses' rows: the kinds' own
   switches come with Characters › NPC types.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* the page opens on Now, one sentence: the preset in use and how
+  many of its values the player changed. The window is a minute, so `pacing.window_s` is no setting any more (a file
+  that has it is read past, WHY§1674), and the limits' labels say "a minute". What this means is gone, and a preset
+  writes five keys.
 
 **Acts** (`behaviour.acts`; a later-version statement). NPC acts and gestures (fleeing, healing, giving, gestures) are
 a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never writes to the game. The `actions` and
@@ -942,6 +1013,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   self-tests, whose empty words say they appear after the first reading; Compatibility as the same topic's
   `compatibility` member (GraceUI D185), so `system.status` is the page's one topic. Logs lists newest first in the
   browser (D187).
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* one list of EldenNet's parts and the read groups: what failed,
+  what waits, then "N others pass", with those that pass by name in a folded section, What passes (WHY§1673).
 
 **Performance** (`system.performance`; 0.2).
 
@@ -955,6 +1028,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   code in the game's frame and counts none of its memory (GraceUI D259's `on_present` gives the first, by its menu-open
   flag, once EldenNet takes it). Budgets holds C3's reader's mean and p99 as checks, Passed or a Warning; Tasks a row
   per kind of step (count, mean, p99, longest); Storage in words (the save databases have System › Status's own lines).
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* "p99" is no word of the page: the tiles read 99 in 100 core steps
+  within and 99 in 100 game readings within, and the table's column 99 in 100 within.
 
 **Traces** (`system.traces`; 0.2).
 
@@ -963,7 +1038,7 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
 - **Table.** Time, kind (reply, own-initiative, call-out), slot, queue, first token, first page shown, total, verdict
   (quick, acceptable, slow). No text.
 - **Data.** Reads `traces`.
-- **Related.** AI › Requests, AI › Self-test, Settings › Developer (latency toasts).
+- **Related.** AI › Payloads, AI › Self-test, Settings › Developer (latency toasts).
 - *Since 2026-11-24, as built (engine 0b0030b; WHY§640, §641; O128 open):* times run from the request's handover;
   Queue is the model client's wait before the first attempt left; the first page is the reply's first page committed,
   whatever it said. The p95 tile and its clause appear from 20 lines on, held to C5's p90 target; the targets follow
@@ -971,6 +1046,9 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   The slot is shown as its job ("Job"). As many lines as the calls' record keeps rows (20, 200 with Developer views).
 - *Since 2026-11-25 (O128):* the tile and the sentence give the first page's 90th percentile, as C5 gives its targets,
   from 10 lines on.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* the tiles read Half the lines show within, 9 in 10 lines show
+  within, and Half the answers start within; the sentence gives the aim for where the model runs and whether it is
+  met.
 
 **Logs** (`system.logs`; 0.2).
 
@@ -1010,6 +1088,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
 - *Since 2026-12-22 (engine ca620b5c, WHY§1591):* Events has History › Events' three sorts as a filter, in place of the family filter.
   Pause view is the top bar's Updates (GraceUI D252). No tiles on either page of events: shown beside total would count
   what happened unseen (SP7). Clear view is dropped.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* what each character had a mind to say, alone: its table of events
+  was History › Events' own, which Related names.
 
 **Bug report** (`tools.report`; 0.2 preview, 0.6 copy and save).
 
@@ -1028,6 +1108,15 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   value is scrubbed of a SteamID's, a path's and a local address's shape, and the typed words stay in memory for the
   preview alone. Related is System › Logs and Docs (Related names a page, not one document). `report.save` and
   `report.copy` come at 0.6, marked sensitive.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* Settings lists only what the player changed, and says how many are
+  as shipped.
+- *Later (2026-12-23, WHY§1651; engine 2d69cc0e):* Copy and Save are built, ahead of 0.6. The page's topic carries
+  GraceUI's `share`: the parts that are in, as plain text, or one sentence saying why there is nothing to share. GraceUI
+  copies in both views and downloads in the browser by itself, so `report.copy` is not a command. In game Save sends
+  `report.save` (sensitive, never from a paired device), and the file goes to `%APPDATA%\EldenNet\reports`, never over
+  another. Each configured key, the names the PC knows its user and itself by, the character's name and the host of a
+  server of the player's own are taken out of every text that is not EldenNet's, as PV5 asks; then the whole text is
+  looked over once more, and a part that still holds a key, a path, an address or an account number stops the report.
 
 **Workshop** (`tools.workshop`; 0.2; the browser only, with `debug.panel` on).
 
@@ -1068,6 +1157,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
 - **Data.** Reads `settings`. Writes `settings.set`, `settings.reset`.
 - **Keys and pad.** The navigator and the content are two scopes; → moves into the content; Enter on a link-out item
   opens its page.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* the pictures a journey keeps (`journey.pictures`) have their home
+  on Interface. Related names GraceUI's Menu page.
 
 **Docs** (`docs`; 0.2 in the browser, 0.6 in game).
 
@@ -1082,6 +1173,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
 - *Since 2026-11-24, as built (engine 0538221; GraceUI D250, D251):* a master page, its list's own search over titles
   and headings; each document a family member with one document block; the ten bundled in the DLL. It shows in game
   from 0.2 too, since a page cannot yet be kept out of one view.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* the list's second column says what each document is for; its
+  headings are found by the search, and no column shows them (WHY§1676).
 
 **Content packs** (`content`; 0.2).
 
@@ -1101,8 +1194,12 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   fixed words; cards and the turned-off knowledge, triggers and rules stay empty while the content layer gives none, and
   a layer's problem names its field without a line. The page is a category of its own after Settings, with no rule
   above it, until GraceUI draws a foot for a mod's categories.
+- *2026-12-23 (O238's pages job, engine 7d301d85):* each problem reads as a whole sentence: "voice.cadence is longer than
+  60 words.", "This folder is nested too deep: four levels are read."
 - *Since 2026-11-24, at GraceUI 0.2.44 (D248; engine 0538221):* Settings, Docs and Content packs are the rail's foot,
   under its rule, in that order.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* Your overrides come first, the refused files on top; then Turned
+  off, Reloads, and Shipped content in one sentence.
 
 **Plugins** (`plugins`; 1.1 for content plugins, code plugins after v1.0; D104).
 
@@ -1145,6 +1242,9 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
 - **Modals**: the Forget confirmations, Reset page or Reset all, key capture, the Workshop spoiler confirmation, and
   from 1.1 the plugins-stopped pop-up (D105).
 - **Search** (GraceUI §4.3) is a modal scope over the page.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* First light: Before you begin is one section of four statements;
+  This game is one line while nothing is wrong, else its problems alone; Your provider names the page each preset's
+  key is made on, with a server of one's own folded below; Ready names the pad's way to talk beside the key.
 
 #### 4.6.11 Encyclopedia
 
@@ -1171,6 +1271,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   `encyclopedia.whole`. It only reads: no model is asked, and no character learns anything by it. With the game closed
   it shows a saved character's journeys (O76).
 - **Related.** Characters › Named NPCs, History › Events.
+- *2026-12-23 (O238's pages job, engine 2d69cc0e):* with no journey loaded the switch for the whole book is not there;
+  with the whole book open each record says so first.
 
 ### 4.7 The settings row
 
@@ -1236,7 +1338,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   payload section (§4.6.2); the rest of this rule stands, so it is never in a log, report, URL, title, toast history,
   search or file.
   *Later, 2026-12-04 (proposal 0007 §9):* the payloads have a page of their own, AI › Payloads (§4.6.2), in place of
-  the drawer's section; the same holds for it.
+  the drawer's section; the same holds for it. *Since 2026-12-23 (O239)* it is the one page of the calls: AI › Requests
+  is gone.
 - **PV5. Scrubbing.** System › Logs and the Bug report scrub SteamID64, absolute paths and
   the Windows user name, the character's name, and base-URL hosts that are not a known public provider, and, with
   `dashboard.lan` (G9), the PC's network addresses and the paired devices' names.
@@ -1258,8 +1361,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 | The `decisions` slot: decision calls (the next speaker at a shared place and whom it addresses, and whom the player's line addresses, in v1, O97; the recall gate later) | AI › Models (the Decisions card) | — | 0.4 / 0.6 |
 | A provider's API style for decision calls, Chat or System One (O96) | AI › Providers (the provider's card) | AI › Models (the Decisions card, in words) | 0.4 / 0.6 |
 | Self-test (in First light, and silent at start-up) | AI › Self-test | Home › Setup, First light | 0.2 |
-| Model call log, usage, cost | AI › Requests | Home › Model calls | 0.2 |
-| Prepared lines (pools), preparing them | AI › Models (Prepared lines) | Behaviour › Combat | 0.4 |
+| Model call log, usage, cost | AI › Payloads (O239) | Home › Model calls | 0.2 |
+| Prepared lines (pools), preparing them | AI › Models (Prepared lines) | — | 0.4 |
 | A director (`Directed` class) | AI › Director (statement) | — | later |
 | Text presentation: subtitles, labels or feed, scale, HDR, a preview | Voice › Text and subtitles | — | 0.4 / 0.6 |
 | Text-to-speech (`SpeechSink`, the `tts` allowance) | Voice › Text-to-speech | NPC types (`tts`) | 1.5 |
@@ -1274,17 +1377,17 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 | Conversations | History › Conversations | Home › Lines | 0.3 |
 | Journals, keepsakes, facts, memory work, backups | History › Memories | — | 0.3 |
 | Forget this character, Forget this journey | History › Memories | — | 0.3 |
-| NG+ journeys | Top bar › Journey (scopes History, Playthrough, and Named NPCs' Met and Nearby chips) | — | 0.3 |
-| This playthrough: people met, their status, their stories as seen, the world now (G5, G8) | Characters › Playthrough | Named NPCs (a line per met character), Home › Nearby | 0.3 / 0.5 |
-| World stages and who has heard (quest and world awareness) | History › World | Characters › Playthrough (World now, has heard of) | 0.5 |
+| NG+ journeys | Top bar › Journey (scopes History, the Journey and Named NPCs) | — | 0.3 |
+| This playthrough: people met, their status, their stories as seen, the world now (G5, G8) | Characters › Named NPCs (How they are, O239) | Characters › Journey, Home › Nearby | 0.3 / 0.5 |
+| World stages and who has heard (quest and world awareness) | History › World | Characters › Named NPCs (has heard of) | 0.5 |
 | Quest business readiness | Behaviour › Speaking up | — | 0.3 |
 | The knowledge base | Encyclopedia, as far as the journey has come (O234, SP1's exception; never shown before 2026-12-23); its override files on Content packs | — | 0.4 |
 | Conversation (chat), call-out, content safety | Behaviour › Conversation | Quick switches | 0.2 / 0.6 |
 | Speaking up, greetings, news, NPC-to-NPC, autonomy, idle remarks | Behaviour › Speaking up | Quick switches | 0.3 / 0.4 |
-| Combat dialogue, boss fights, scripted-line holds | Behaviour › Combat | — | 0.4 |
+| Combat dialogue, boss fights | Behaviour › Reactions (its moments), Behaviour › Pacing (its limits), Behaviour › Speaking up (its switch; O239) | — | 0.4 |
 | Self-awareness, status awareness, the seven statuses | Behaviour › Awareness | Home › Nearby (statuses) | 0.4 |
-| Reactions and cooldowns per event type | Behaviour › Reactions | Combat, Awareness, Speaking up | 0.4 |
-| Pacing and reach, presets | Behaviour › Pacing | Combat, Speaking up, Conversation | 0.4 |
+| Reactions and cooldowns per event type | Behaviour › Reactions | Awareness, Speaking up (the switches alone, O239) | 0.4 |
+| Pacing and reach, presets | Behaviour › Pacing | Speaking up, Conversation | 0.4 |
 | Acts and gestures | Behaviour › Acts (statement) | NPC types (locked) | later |
 | Your own event rules | Behaviour › Reactions (a locked row) | — | later |
 | Thoughts (`npc_thought`), diaries, `@name` addressing, the pad intent list | No page: a later-version line on Awareness, Memories and Conversation (memories of scenes are in v1, one per witness, on History › Memories) | — | later / 1.1 |
@@ -1377,7 +1480,7 @@ The first proposal's flavour-named sections map to the new pages so:
 | Pacing | Behaviour › Pacing |
 | Reactions | Behaviour › Reactions |
 | Beckoning | Behaviour › Speaking up (self-awareness moves to Awareness) |
-| War cries | Behaviour › Combat |
+| War cries | Behaviour › Reactions |
 | Afflictions | Behaviour › Awareness |
 | Parley | Behaviour › Conversation |
 | Tidings | History › World |

@@ -1,0 +1,11 @@
+{
+  "format": "datapiler-job/1",
+  "id": "en-0062-finished-ground",
+  "title": "The ground of both maps, finished",
+  "about": "Draws the ground of the two maps above the ground once more. Two things are new in EldenNet's reader: where the game has no ground, it is filled in from the land around it, and the sea no longer ends in a straight step. Until now this was tried on your last pictures only, and here it runs on the game's own files. It needs EldenNet's devkit only: Smithbox can stay closed. The pictures stay on your PC; the log has counts alone.",
+  "needs": "0.2.57",
+  "ops": [
+    {"op": "draw_heights", "name": "base-ground", "sheet": 0},
+    {"op": "draw_heights", "name": "expansion-ground", "sheet": 10}
+  ]
+}
