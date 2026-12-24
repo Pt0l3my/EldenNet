@@ -11,6 +11,10 @@
 // - a host of letters, digits, '-' and '.', or a bracketed IPv6 address, with an optional port of 1 to 65535;
 // - a path of plain characters (letters, digits and `-._~/%`), with no query or fragment, since the client appends
 //   its own paths (`/chat/completions`, `/models`);
+// - it is taken as the player has it (the owner's first evening, WHY): a whole request address loses the path the client
+//   appends (`base_of_pasted`), one with no path gets `/v1`, where every server that speaks the OpenAI API has it, an
+//   Ollama address of its own API becomes the OpenAI one, and one with no scheme gets http:// for this PC or a private
+//   address and https:// for any other;
 // - at most 200 bytes (GraceUI's form field, D195); spaces round it and a trailing '/' are taken off.
 // en-llm's parse_config, for the player's own providers.toml, takes the same checks of a name or password and a query
 // or fragment (`url_extras`) and of where http:// goes (`reach_of`): never to a public host or a name, and to the home
@@ -49,6 +53,12 @@ struct BaseUrl {
 inline constexpr std::size_t kBaseUrlMax = 200;
 
 [[nodiscard]] BaseUrl check_base_url(std::string_view typed);
+
+// An address without the request path at its end, if it has one (`/chat/completions`, `/completions`, `/responses`,
+// `/embeddings` or `/models`, in any case), and without the slashes at its end: a server's own page and most guides
+// give the whole address of a request, and the client appends the path itself. The form's check and parse_config, for
+// the player's own providers.toml, share it.
+[[nodiscard]] std::string_view base_of_pasted(std::string_view url) noexcept;
 
 // The part of check_base_url that the player's own providers.toml meets too: Credentials when the address holds a name
 // or password before its host, QueryOrFragment when it holds '?' or '#', else None (a key is never written inline, ARCH

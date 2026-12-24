@@ -92,6 +92,7 @@ std::vector<LocalEndpoint> probe_local(TransportFactory& transports, const Probe
 struct ListModelsOptions {
   Millis connect_timeout{3000};  // as a chat request's (ARCH §11.1, impl)
   Millis total{10000};           // (impl)
+  Millis loaded{1000};           // for what a local server holds loaded, after its list (impl); 0: not asked
   ModelListLimits limits;
   std::shared_ptr<Clock> clock;  // the system's steady clock when null
   Millis poll_slice{50};         // the longest it goes without looking at the stop token
@@ -104,6 +105,8 @@ struct ModelsResult {
   std::string message;
   std::vector<std::string> models;  // the ids, within the limits
   std::size_t omitted = 0;          // as ModelList::omitted
+  std::vector<std::string> loaded;  // a local server's: those it holds in memory now, where it says
+  Millis time{0};                   // from the send to the list's end, the question of what is loaded left out
 
   bool ok() const { return error == ErrorClass::None; }
 };
@@ -112,7 +115,17 @@ struct ModelsResult {
 // the options' time. An HTTP error gives classify_http_status's class (401 and 403 are Auth); a failed connection or
 // an answer that is not a model list is Server; no answer in time is TotalTimeout; a stop is Cancelled. A provider
 // whose key did not resolve is Auth, and nothing is sent.
+//
+// A local provider that listed models is then asked which of them it holds in memory, on its own two endpoints that
+// say so, beside its /v1: LM Studio's GET /api/v0/models (each entry's `state`) and Ollama's GET /api/ps. A server that
+// answers neither, or not in time, leaves `loaded` empty: the list stands without it. So the pages can name the loaded
+// model, and offer it first, since asking for another would make the server load it.
 ModelsResult list_models(TransportFactory& transports, const ProviderConfig& provider,
                          const ListModelsOptions& options = {}, std::stop_token stop = {});
+
+// The model to start with on a server just listed, for a job that has none yet: the first it holds loaded, else the
+// first listed that writes text (an id that names an embedding, a reranking or a speech model is passed over); empty
+// when there is none.
+[[nodiscard]] std::string model_to_start(const std::vector<std::string>& models, const std::vector<std::string>& loaded);
 
 }  // namespace en::llm

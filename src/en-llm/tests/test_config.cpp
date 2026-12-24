@@ -324,7 +324,10 @@ TEST_CASE("provider rules: https for cloud keys, client fields stay the client's
   CHECK(error_of(providers_only("schema = 1\n[[provider]]\nid = \"x\"\nbase_url = \"https://x.example.invalid\"\n"
                                 "[[provider]]\nid = \"x\"\nbase_url = \"https://y.example.invalid\"\n"))
             .find("two providers") != std::string::npos);
-  CHECK(error_of(providers_only("schema = 1\n")).find("names no [[provider]]") != std::string::npos);
+  // No provider yet is no error: no job has a model until one is added. A preset still needs its own.
+  const Config none = make_config("schema = 1\n");
+  CHECK(none.providers.empty());
+  CHECK(none.slot(kDialogue).models.empty());
 
   const Config local = make_config(en::llm::test::kLocal);
   CHECK(local.providers[0].cache_marks == CacheMarks::CachePrompt);

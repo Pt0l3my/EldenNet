@@ -2320,15 +2320,16 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
     return answer(id, "", "");
   };
   const AiFacts* ai = facts.ai;
-  if (ai == nullptr || (facts.level == Level::Starting && facts.saved == nullptr)) {
-    return refuse("not_now", "EldenNet is still starting.");
-  }
-  if (facts.level == Level::Inactive) return refuse("not_now", banner_words(facts));
+  if (ai == nullptr) return refuse("not_now", "EldenNet is still starting.");  // its files are not read yet
+  const bool calls = name == "selftest.run" || name == "models.list";
+  // An inactive EldenNet makes no call, and says its reason. What only changes the player's own files (a provider added
+  // or removed, its key) is taken all the same: the set-up then stands for the day it runs, and the launcher's
+  // dashboard finds it (the owner's first evening, where Add did nothing under the banner's words).
+  if (facts.level == Level::Inactive && (calls || name == kPrebakeCommand)) return refuse("not_now", banner_words(facts));
   if (ai->files == AiFiles::Refused) {
     return refuse("not_now", "Your providers file has a problem: correct it first. System › Status says what.");
   }
   const bool running = ai->selftest.running || ai->listing;
-  const bool calls = name == "selftest.run" || name == "models.list";
   if (calls) {
     // Pause AI (D15): nothing is sent while it is on, in en-proto's words (the DLL refuses them too, and logs it).
     if (facts.ai_paused) {

@@ -122,6 +122,7 @@ ErrorClass LlmEvent::error() const {
   if (chat) return chat->error;
   if (pick) return pick->error;
   if (kind == EventKind::ModelsEnded) return models.error;
+  if (kind == EventKind::ProbeEnded) return probe.error;
   return kind == EventKind::WarmUpEnded ? warm_up.error : ErrorClass::None;
 }
 
@@ -193,6 +194,7 @@ const char* to_string(EventKind kind) {
     case EventKind::Ended: return "Ended";
     case EventKind::WarmUpEnded: return "WarmUpEnded";
     case EventKind::ModelsEnded: return "ModelsEnded";
+    case EventKind::ProbeEnded: return "ProbeEnded";
   }
   return "Unknown";
 }

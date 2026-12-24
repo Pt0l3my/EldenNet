@@ -45,7 +45,7 @@ const char* json_word(JsonMode m) {
 std::string normalised(std::string url) {
   while (!url.empty() && (url.back() == '/' || url.back() == ' ')) url.pop_back();
   while (!url.empty() && url.front() == ' ') url.erase(url.begin());
-  return url;
+  return std::string(proto::base_of_pasted(url));  // as parse_config reads it
 }
 
 bool known_slot(std::string_view slot) {
@@ -108,6 +108,7 @@ EditedText edit_providers(std::string_view text, const ProvidersEdit& edit) {
   }
   for (const ProviderEntry& e : edit.add) {
     if (!valid_name(e.id) || (e.base_url.rfind("https://", 0) != 0 && e.base_url.rfind("http://", 0) != 0) ||
+        (!e.name.empty() && !valid_provider_name(e.name)) ||
         (!e.key_ref.empty() && e.key_ref.rfind("secrets:", 0) != 0 && e.key_ref.rfind("env:", 0) != 0)) {
       out.why = "bad_entry";
       return out;
@@ -118,6 +119,7 @@ EditedText edit_providers(std::string_view text, const ProvidersEdit& edit) {
     }
     toml::table t;
     t.insert_or_assign("id", e.id);
+    if (!e.name.empty()) t.insert_or_assign("name", e.name);
     t.insert_or_assign("flavor", std::string(to_string(e.flavor)));
     t.insert_or_assign("kind", std::string(to_string(e.kind)));
     t.insert_or_assign("base_url", normalised(e.base_url));
@@ -130,20 +132,25 @@ EditedText edit_providers(std::string_view text, const ProvidersEdit& edit) {
     list = nullptr;
   }
 
-  // A [slots.*] entry that names a removed provider goes with it, so that the file still names only providers it has.
+  // A [slots.*] entry whose model is on a removed provider goes with it, and a fallback on one alone goes from its entry,
+  // so that the file still names only providers it has.
   if (!edit.remove.empty()) {
     if (toml::table* slots = root.get_as<toml::table>("slots")) {
       std::vector<std::string> gone;
       for (auto&& [name, value] : *slots) {
-        const toml::table* slot = value.as_table();
+        toml::table* slot = value.as_table();
         if (slot == nullptr) continue;
-        for (const std::string_view key : {std::string_view("provider"), std::string_view("fallback_provider")}) {
+        const auto on_removed = [&](std::string_view key) {
           const toml::node* p = slot->get(key);
-          if (p != nullptr && p->is_string() &&
-              std::find(edit.remove.begin(), edit.remove.end(), p->as_string()->get()) != edit.remove.end()) {
-            gone.emplace_back(name.str());
-            break;
-          }
+          return p != nullptr && p->is_string() &&
+                 std::find(edit.remove.begin(), edit.remove.end(), p->as_string()->get()) != edit.remove.end();
+        };
+        if (on_removed("provider")) {
+          gone.emplace_back(name.str());
+        } else if (on_removed("fallback_provider")) {
+          slot->erase("fallback");
+          slot->erase("fallback_provider");
+          if (slot->empty()) gone.emplace_back(name.str());
         }
       }
       for (const std::string& name : gone) slots->erase(name);
@@ -269,14 +276,85 @@ EditedText edit_providers(std::string_view text, const ProvidersEdit& edit) {
   return out;
 }
 
-ProviderEntry own_provider(std::string id, std::string base_url, bool local) {
+ProviderEntry own_provider(std::string id, std::string base_url, bool local, std::string name) {
   ProviderEntry e;
+  if (name != id) e.name = std::move(name);  // the pages show the id where there is no name
   e.flavor = Flavor::OpenAI;
   e.kind = local ? ProviderKind::Local : ProviderKind::Cloud;
   e.base_url = normalised(std::move(base_url));
   if (e.kind == ProviderKind::Cloud) e.key_ref = "secrets:" + id;
   e.id = std::move(id);
   return e;
+}
+
+std::string provider_id(std::string_view name, const std::vector<std::string>& taken) {
+  std::string base;
+  for (const char c : name) {
+    const char low = c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c;
+    if ((low >= 'a' && low <= 'z') || (low >= '0' && low <= '9')) {
+      base += low;
+    } else if (!base.empty() && base.back() != '-') {
+      base += '-';
+    }
+    if (base.size() == 28) break;  // room for a number
+  }
+  while (!base.empty() && base.back() == '-') base.pop_back();
+  if (base.empty()) base = "server";
+  const auto held = [&](const std::string& id) {
+    return std::any_of(taken.begin(), taken.end(), [&](const std::string& t) {
+      return t.size() == id.size() && std::equal(t.begin(), t.end(), id.begin(), [](char x, char y) {
+               return (x >= 'A' && x <= 'Z' ? static_cast<char>(x + 32) : x) == y;
+             });
+    });
+  };
+  std::string id = base;
+  for (int n = 2; held(id); ++n) id = base + "-" + std::to_string(n);
+  return id;
+}
+
+ProvidersEdit all_jobs_on(std::string_view provider, std::string_view model) {
+  ProvidersEdit edit;
+  edit.preset = "custom";
+  for (const std::string_view slot : known_slots()) edit.slots.push_back(SlotEdit{std::string(slot), {}, {}, {}});
+  edit.slots.push_back(SlotEdit{std::string(kDialogue), std::string(provider), std::string(model), {}});
+  return edit;
+}
+
+ProvidersEdit without_provider(const Config& config, std::string_view models_text, std::string_view id) {
+  ProvidersEdit edit;
+  edit.remove.emplace_back(id);
+  bool keeps_preset = config.preset != "custom";
+  if (keeps_preset) {
+    std::vector<ProviderConfig> staying;
+    for (const ProviderConfig& p : config.providers) {
+      if (p.id != id) staying.push_back(p);
+    }
+    try {
+      keeps_preset = preset_providers(models_text, config.preset, staying).empty();
+    } catch (const ConfigError&) {
+      keeps_preset = false;
+    }
+    if (!keeps_preset) edit.preset = "custom";
+  }
+  // Each job of its own choosing, or the preset's that goes: written with its provider named, or gone with it. An entry
+  // may name no provider (the file's only one, or the preset's), so its own text does not tell.
+  for (const auto& [name, slot] : config.slots) {
+    if (slot.models.empty() || config.borrowed.count(name) != 0) continue;
+    if (keeps_preset && config.picked.count(name) == 0 && config.picked_fallback.count(name) == 0) continue;
+    const ModelRef& first = slot.models.front();
+    if (first.provider == id) {
+      edit.slots.push_back(SlotEdit{name, {}, {}, {}});
+      continue;
+    }
+    if (!keeps_preset || config.picked.count(name) != 0) {
+      edit.slots.push_back(SlotEdit{name, first.provider, first.model, {}});
+    }
+    if (slot.models.size() < 2) continue;
+    const bool stands = slot.models[1].provider != id;
+    edit.fallbacks.push_back(FallbackEdit{name, stands ? slot.models[1].provider : std::string(),
+                                          stands ? slot.models[1].model : std::string()});
+  }
+  return edit;
 }
 
 std::vector<std::string> preset_ids(std::string_view models_text) {

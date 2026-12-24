@@ -200,7 +200,7 @@ bool valid_id(std::string_view id) {
 std::string normalise_base_url(std::string url) {
   while (!url.empty() && (url.back() == '/' || url.back() == ' ')) url.pop_back();
   while (!url.empty() && url.front() == ' ') url.erase(url.begin());
-  return url;
+  return std::string(proto::base_of_pasted(url));  // a whole request address: the client appends the path itself
 }
 
 template <typename Enum, std::size_t N>
@@ -232,13 +232,17 @@ ProviderConfig parse_provider(const toml::table& table, std::size_t index, const
                               const Ctx& file_ctx) {
   const Ctx ctx = file_ctx.sub("provider " + std::to_string(index + 1));
   check_keys(table,
-             {"id", "flavor", "kind", "base_url", "key_ref", "headers", "extra_body", "max_concurrency", "json_mode",
+             {"id", "name", "flavor", "kind", "base_url", "key_ref", "headers", "extra_body", "max_concurrency", "json_mode",
               "api_style", "quant_floor", "cache_marks", "logprobs"},
              ctx);
   ProviderConfig p;
   p.id = require_string(table, "id", ctx);
   if (!valid_id(p.id)) ctx.fail("id must be 1 to 64 letters, digits, '_', '-' or '.'");
   const Ctx pctx = file_ctx.sub("provider \"" + p.id + "\"");
+  p.name = get_string(table, "name", pctx).value_or("");
+  if (!valid_provider_name(p.name) && !p.name.empty()) {
+    pctx.fail("name must be 1 to 40 characters, with no line break", table.get("name"));
+  }
 
   p.flavor = parse_choice(get_string(table, "flavor", pctx).value_or("openai"), kFlavors, "flavor", pctx);
   p.base_url = normalise_base_url(require_string(table, "base_url", pctx));
@@ -623,6 +627,17 @@ void parse_settings(Config& cfg, const std::string& text) {
 
 }  // namespace
 
+bool valid_provider_name(std::string_view name) {
+  if (name.empty() || name.front() == ' ' || name.back() == ' ') return false;
+  std::size_t characters = 0;
+  for (const char c : name) {
+    const auto u = static_cast<unsigned char>(c);
+    if (u < 0x20 || u == 0x7F) return false;
+    if ((u & 0xC0) != 0x80) ++characters;
+  }
+  return characters <= 40 && name.size() <= 160;
+}
+
 const char* to_string(Flavor f) {
   for (const auto& [name, e] : kFlavors) {
     if (e == f) return name.data();
@@ -720,7 +735,8 @@ Config parse_config(const ConfigTexts& texts, const EnvLookup& env) {
       cfg.providers.push_back(std::move(p));
     }
   }
-  if (cfg.providers.empty()) ctx.fail("names no [[provider]]");
+  // No provider yet (each was removed, or the file holds the player's notes alone) is a set-up like any other: no slot
+  // has a model until one is added. A preset or a [slots.*] entry still needs the providers it names.
 
   PresetResult preset;
   if (cfg.preset != "custom") {

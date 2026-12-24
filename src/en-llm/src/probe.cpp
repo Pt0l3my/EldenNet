@@ -333,6 +333,34 @@ ModelsResult failed(ErrorClass error, std::string message, int status = 0) {
   return r;
 }
 
+// What LM Studio's GET /api/v0/models says is loaded: {"data": [{"id", "type", "state": "loaded"}, ...]}, an embedding
+// model left out, since no job can use one.
+void loaded_in_lmstudio(const json& doc, std::vector<std::string>& out) {
+  const auto data = doc.is_object() ? doc.find("data") : doc.end();
+  if (!doc.is_object() || data == doc.end() || !data->is_array()) return;
+  for (const json& e : *data) {
+    if (!e.is_object()) continue;
+    const auto id = e.find("id");
+    const auto state = e.find("state");
+    const auto type = e.find("type");
+    if (id == e.end() || !id->is_string() || state == e.end() || !state->is_string()) continue;
+    if (state->get_ref<const std::string&>() != "loaded") continue;
+    if (type != e.end() && type->is_string() && type->get_ref<const std::string&>() == "embeddings") continue;
+    out.push_back(id->get<std::string>());
+  }
+}
+
+// What Ollama's GET /api/ps says is loaded: {"models": [{"name", "model"}, ...]}.
+void loaded_in_ollama(const json& doc, std::vector<std::string>& out) {
+  const auto models = doc.is_object() ? doc.find("models") : doc.end();
+  if (!doc.is_object() || models == doc.end() || !models->is_array()) return;
+  for (const json& e : *models) {
+    if (!e.is_object()) continue;
+    const auto name = e.find("name");
+    if (name != e.end() && name->is_string()) out.push_back(name->get<std::string>());
+  }
+}
+
 // Our own words for an HTTP error: the server's text is never passed on, since it may echo a key.
 std::string http_error_text(int status, ErrorClass error) {
   const std::string code = "HTTP " + std::to_string(status);
@@ -411,6 +439,7 @@ ModelsResult list_models(TransportFactory& transports, const ProviderConfig& pro
   HttpRequest request = build_models_request(provider);
   request.connect_timeout = options.connect_timeout;
   std::optional<Gets::Answer> answer;
+  const TimePoint sent = clock->now();
   Gets gets(*transport, *clock, stop, clock->now() + options.total, slice_of(options.poll_slice));
   gets.start(0, request, options.limits.max_body_bytes);
   const Gets::End end = gets.run([&](int, Gets::Answer a) { answer = std::move(a); });
@@ -434,7 +463,47 @@ ModelsResult list_models(TransportFactory& transports, const ProviderConfig& pro
   result.http_status = answer->status;
   result.models = std::move(list->ids);
   result.omitted = list->omitted;
+  result.time = std::chrono::ceil<Millis>(clock->now() - sent);
+  constexpr std::string_view kV1 = "/v1";
+  const std::string& base = provider.base_url;
+  if (provider.kind != ProviderKind::Local || options.loaded.count() <= 0 || result.models.empty() ||
+      base.size() <= kV1.size() || base.compare(base.size() - kV1.size(), kV1.size(), kV1) != 0) {
+    return result;
+  }
+  // The same headers and key, to the same server: only the path is another.
+  const std::string root = base.substr(0, base.size() - kV1.size());
+  std::vector<std::string> said;
+  Gets more(*transport, *clock, stop, clock->now() + options.loaded, slice_of(options.poll_slice));
+  request.url = root + "/api/v0/models";
+  more.start(0, request, kMaxCheckBody);
+  request.url = root + "/api/ps";
+  more.start(1, request, kMaxCheckBody);
+  more.run([&](int tag, Gets::Answer a) {
+    const json doc = parse_check(a);
+    tag == 0 ? loaded_in_lmstudio(doc, said) : loaded_in_ollama(doc, said);
+  });
+  for (const std::string& id : result.models) {  // in the list's order, and only what it lists
+    if (std::find(said.begin(), said.end(), id) != said.end()) result.loaded.push_back(id);
+  }
   return result;
+}
+
+std::string model_to_start(const std::vector<std::string>& models, const std::vector<std::string>& loaded) {
+  const auto writes = [](const std::string& id) {
+    std::string low = id;
+    std::transform(low.begin(), low.end(), low.begin(),
+                   [](unsigned char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : static_cast<char>(c); });
+    for (const std::string_view word : {std::string_view("embed"), std::string_view("rerank"), std::string_view("whisper"),
+                                        std::string_view("bge-"), std::string_view("tts")}) {
+      if (low.find(word) != std::string::npos) return false;
+    }
+    return true;
+  };
+  for (const std::vector<std::string>* ids : {&loaded, &models}) {
+    const auto at = std::find_if(ids->begin(), ids->end(), writes);
+    if (at != ids->end()) return *at;
+  }
+  return {};
 }
 
 }  // namespace en::llm

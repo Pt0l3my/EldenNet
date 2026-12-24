@@ -27,6 +27,7 @@ struct ProviderEntry {
   std::string base_url;
   std::string key_ref;                       // "secrets:<id>" for a cloud provider; empty for none
   JsonMode json_mode = JsonMode::JsonSchema;  // PAGES §4.6.2's default
+  std::string name = {};                      // as the player calls it; empty: none written, and the pages show the id
 
   bool operator==(const ProviderEntry&) const = default;
 };
@@ -70,7 +71,8 @@ struct KeyRefEdit {
 struct ProvidersEdit {
   std::optional<std::string> preset;  // providers.toml's preset ("custom" or a preset of models.toml)
   std::vector<ProviderEntry> add;     // appended, each once: an id providers.toml has already is refused
-  std::vector<std::string> remove;    // by id, with every [slots.*] entry that names one of them
+  // By id, with every [slots.*] entry whose model is on one of them; a slot whose fallback alone is loses the fallback.
+  std::vector<std::string> remove;
   std::vector<SlotEdit> slots;        // made after the rest, in order
   std::vector<KeyRefEdit> key_refs;   // likewise
   std::vector<FallbackEdit> fallbacks;  // after the slots, in order
@@ -88,7 +90,21 @@ struct EditedText {
 // flavour), local when it is reached by http:// on this PC or the home network (one request at once, no key's place:
 // this PC's may take one on its row, the home network's never), and cloud otherwise, its key then in secrets:<id>.
 // `base_url` is as en-proto's check_base_url wrote it.
-[[nodiscard]] ProviderEntry own_provider(std::string id, std::string base_url, bool local);
+[[nodiscard]] ProviderEntry own_provider(std::string id, std::string base_url, bool local, std::string name = {});
+
+// The id of a provider the pages add, made from what the player calls it: small letters, digits and single dashes, at
+// most 32, numbered when one of `taken` (compared without case: provider ids and the names keys are kept under) has it
+// already: "Storeroom PC" is "storeroom-pc", then "storeroom-pc-2". A name with nothing to keep is "server".
+[[nodiscard]] std::string provider_id(std::string_view name, const std::vector<std::string>& taken);
+
+// Every job on one model: the preset "custom", every [slots.*] in use gone but Conversation's, which names it, so that
+// each other job borrows it. For the first server of a player who has no model yet, and for one who moves from a cloud
+// service to a server of their own.
+[[nodiscard]] ProvidersEdit all_jobs_on(std::string_view provider, std::string_view model);
+
+// A provider taken out with what depends on it, so that the file still reads: the preset, when it needs that provider,
+// becomes "custom", with the models it gave the jobs on other providers written as theirs.
+[[nodiscard]] ProvidersEdit without_provider(const Config& config, std::string_view models_text, std::string_view id);
 
 // providers.toml's text with `edit` made; an empty text makes a new file (`schema = 1` and the edit).
 [[nodiscard]] EditedText edit_providers(std::string_view text, const ProvidersEdit& edit);

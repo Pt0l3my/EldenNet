@@ -1294,10 +1294,27 @@ TEST_CASE("space: the AI pages' commands, each answered at once; the long ones h
   CHECK(answer_of("providers.remove", {{"id", "spare"}, {"confirm", true}})["detail"].get<std::string>().rfind(
             "Memory uses it:", 0) == 0);
 
-  // While EldenNet starts or is inactive, nothing; inactive, the banner's own words.
+  // Inactive, no call goes out, in the banner's own words; what only changes the player's own files is taken, and while
+  // EldenNet starts too, once it has read them (the owner's first evening: Add did nothing).
   f.level = Level::Inactive;
   f.stop_text = "EldenNet inactive: an invented reason";
   CHECK(answer_of("selftest.run")["detail"] == "EldenNet inactive: an invented reason");
+  CHECK(answer_of("models.list")["detail"] == "EldenNet inactive: an invented reason");
+  CHECK(s.take_requests().empty());
+  for (const Level level : {Level::Inactive, Level::Starting}) {
+    CAPTURE(static_cast<int>(level));
+    f.level = level;
+    ai.unused = {"spare"};
+    CHECK(answer_of("providers.add", {{"name", "storeroom"}, {"base_url", "http://127.0.0.1:1234"}})["ok"] == true);
+    CHECK(answer_of("providers.remove", {{"id", "spare"}, {"confirm", true}})["ok"] == true);
+    CHECK(answer_of("providers.key", {{"id", "openrouter"}, {"value", "invented"}})["ok"] == true);
+    const std::vector<AiRequest> taken = s.take_requests();
+    REQUIRE(taken.size() == 3);
+    CHECK(taken[0].base_url == "http://127.0.0.1:1234/v1");
+  }
+  f.gate_open = false;
+  CHECK(answer_of("models.list")["error"] == "not_now");
+  f.gate_open = true;
   f.ai = nullptr;
   f.level = Level::Observing;
   CHECK(answer_of("providers.add")["error"] == "not_now");
