@@ -1,0 +1,13 @@
+# V29 (the same thing told once and once more): a first journey, the first Great Rune is won.
+schema = 1
+state = "v29_rune"
+journey = 1
+region = "roundtable"
+reached = ["limgrave", "weeping_peninsula", "stormhill", "stormveil", "roundtable"]
+
+[flags]
+"melina.accord" = true
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"runes.ge1" = true

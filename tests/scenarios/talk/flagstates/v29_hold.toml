@@ -1,0 +1,10 @@
+# V29 (the same thing told once and once more): a first journey, the Hold is open.
+schema = 1
+state = "v29_hold"
+journey = 1
+region = "roundtable"
+reached = ["limgrave", "weeping_peninsula", "stormhill", "roundtable"]
+
+[flags]
+"melina.accord" = true
+"story.hub_open" = true
