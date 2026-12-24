@@ -1461,3 +1461,58 @@ refs: y1.62, y1.69; DP53; Lodestar's message 12
 - The library's README in DataPiler 0.2.69 names commit ae6de250. The branch has edd61609 in its place: one line of a test held an invented path on a drive that
   the privacy sweep takes for a real one, and neither commit had been pushed. The reader's own code is the same in both.
 - **For next time:** sweep the repository before a package is made from it, not only before the push.
+
+### y1.74 What starts the doll's two talks: 12019280 stands between them
+
+`2026-12-24` · FACT for what the scripts ask (en-0085; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.70; DP53; Lodestar's message 11
+
+- **The first, 12019271:** the talk sets it once 12019270 is set. Event 12010707 sets that, while 12012715 is set and 12019271 and 12019280 are clear.
+- **The second, 12019273:** the talk sets it once 12019272 is set, and either 12019271 is set or 12019270 clear. So the first needn't have been heard. Event
+  12010708 sets 12019272, while 12019280 is set and 12019273 clear.
+- **The second has two forms,** one with 1045379208 set (Blaidd was met) and one without. So LIKELY it is her word on the wolf, and 12019273 is `ranni.wolf_told`.
+  Four scripts of Blaidd's block set 1045379208.
+- **12012716** is set by event 12010706 while 12019280 is clear, and cleared by the doll's talk in the second telling alone.
+- **Not known:** what sets 12012715 and 12019280. LIKELY the first comes from the talk of the sites of grace (y1.77). Both are asked in the next run. Whether a third
+  telling is kept anywhere, no script that was read says.
+
+### y1.75 Steps that en-0085 and en-0086 settle: Enia's two, the prisoner's potion, D's second flag
+
+`2026-12-24` · FACT for what the scripts ask (game 2.7.2.0); LIKELY for which step a number is · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.69; DP53, DP54; tracks.md §16; Lore's messages 38 and 39
+
+- **Enia:** 3486 waits for 182, which the catalogue has as two great runes held, so LIKELY `enia.second_rune`. 3487 waits for 11000500, a flag of the capital, so
+  LIKELY `enia.refused`, and 3488, which waits for 110, comes after it. **This corrects y1.69,** which took 3488 for `enia.refused`. Both are set by event
+  3499, each only while 3480 is set, and no talk sets them.
+- **The prisoner beneath the capital:** 35009326 is set by his own talk alone, only in his stage 4249, right after the talk asks 3569, Seluvis's death. His last stage
+  waits for it (y1.69). So LIKELY it is `prisoner.potion`.
+- **D:** seven places in his talk set 1045399206 and six set 1045399205. Six are pairs that ask the same. The seventh sets 1045399206 alone, with 1045399209
+  set. So 1045399206 doesn't prove 1045399205, unless 1045399209 does; the next run asks.
+- **Latenna as a spirit:** the script of the body on m60_47_58 sets 1047589206 and 1047589205. The body in the west sets 1036419209, which her stage 4106 waits for, once
+  1036419205 is set.
+- **1039402710,** the lead to Boc's second talk: an event of the same shape on each of five maps sets it, while 3947 is set and 3943 and 1039409259 are clear.
+- **Still without a script that sets them,** in the maps' files: 4680, 400001, 400100, 400102, 400140, 400141, 400410, 400460. The numbers near 400000 are LIKELY set by the game
+  itself as an item is handed over. For 4680 see y1.77.
+
+### y1.76 The icons need no new unpacker: all that were opened are BC7, at 1024 or 512 pixels
+
+`2026-12-24` · FACT for what was opened, LIKELY for the rest (en-0088; game 2.7.2.0) · `#devkit` `#datapiler` `#images` · refs: 0013§18; DP55; K603
+
+- **Icons:** 3,079 packs in high quality and 3,082 in low, 2,972 different numbers, and 220 packs whose name has no icon's number. Of 200 opened, all could be read: one
+  image each, BC7, one level, 1024 × 1024 in high quality and 512 × 512 in low. The largest is 1,048,802 bytes. No pack lies in the place without a quality.
+- **Characters:** 390 numbers, each with a pack in high and one in low quality. Of 200 opened, all could be read: 2,928 images in 133 forms, nearly all BC7, BC1 or
+  BC4 with all their levels, 21 in BC5, two in plain pixels, and two of a format that the reader doesn't know (code 113). The largest pack takes 27,233,622 bytes, up to 4096 × 2048 an image.
+- **So the leads of 0013 §18 hold,** and the page for the icons, when it comes, can use what the reader has. The characters would need BC4 and BC5 unpacked.
+
+### y1.77 Some talks lie in no map's file, and the reader never looked for such a file: my omission
+
+`2026-12-24` · FACT that they are in none of the maps' files (en-0087, en-0089); LIKELY for where they are · `#devkit` `#datapiler` `#talk` ·
+refs: y1.33, y1.68, y1.69; DP52 to DP56; DataPiler S129
+
+- **What was found.** All 358 talk scripts lie in the files of 35 maps. The talk of the sites of grace (1000) isn't among them, though 292 maps use it, nor are 106126000
+  and 106111201, two of Ranni's bodies.
+- **Why.** DataPiler asked for one file of talks for each number that a map can have. A talk that many maps share LIKELY lies in a file that is no map's. From 0.2.70 on
+  it asks for those numbers too.
+- **What that changes.** Where y1.68 to y1.75 say that no talk sets a flag, that holds for the maps' own talks alone. Nothing that was found to be set is touched.
+- **The counts come out now.** In every run before this, 357 of the 358 scripts didn't come to two of the counts they state. With a copy of a script's first state looked
+  for behind its states (devkit.21), all 358 come to all of them. So the form is read whole.

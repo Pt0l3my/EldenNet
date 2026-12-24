@@ -1173,4 +1173,6 @@ The owner allowed the count on 2026-12-24 ("Allow both"), and it goes along with
 - **What is counted:** of up to 200 packs of a kind, spread evenly, how many images have which format, size and number of levels; the packs that could not be
   read, with the first reason; the images of several faces or slices; and the largest pack, unpacked.
 - **No new parser.** It uses the readers for the binder, the packed file, the pack of textures and its images, each with its fuzz target.
-- **Still open until the run:** everything in §18.5's first two points.
+- **What the run told (en-0088, y1.76):** the leads hold for both kinds, each with a pack in high and one in low quality, and none in the place without one. Of 200 icons'
+  packs every image is BC7 with one level, 1024 pixels a side in high quality and 512 in low, and the largest pack has 1,048,802 bytes. So the page
+  needs **no new unpacker** for them. The characters' textures are BC7, BC1 and BC4 but for 25 of 2,928, up to 4096 × 2048 and 27.2 MB a pack.
