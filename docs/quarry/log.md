@@ -1642,7 +1642,8 @@ refs: y1.70, y1.74, y1.79; DP53, DP56; O242, O244; tracks.md §18
 ### y1.84 The last steps from the talks: Iji, Gideon, the jars' child, Gostoc and Seluvis
 
 `2026-12-24` · FACT for what the scripts set and ask (en-0096 to en-0100; game 2.7.2.0); LIKELY for which step a number is, unless it says otherwise · `#devkit` `#datapiler` `#talk` `#quests` ·
-refs: y1.69, y1.81; DP52 to DP54; tracks.md §11, §16, §17, §22, §32
+refs: y1.69, y1.81; DP52 to DP54; tracks.md §11, §16, §17, §22, §32 · *Later (2026-12-24, Lore's 42):* 1034499241 is LIKELY his answer on why the half-wolf is in the gaol, not `iji.wolf_freed`.
+  Lore finds two talks of his on the half-wolf, that one and the news of the death, and none on the release. The scripts fit: one question opens after 1044359255, and no other of those read is left for a release
 
 - **`iji.sent_by_wolf`: 1034499212.** 1044349256, which Blaidd's talk sets in 3607 after the fight at the gaol, is asked right beside it.
 - **Iji on Blaidd, once the general has fallen (9130):** until Blaidd was spoken to in the gaol, his question ends in 1034499239, or in 1034499240 when 1034509412 is clear. Then
