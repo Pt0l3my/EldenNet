@@ -1908,7 +1908,8 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
 
 `2026-12-24` · FACT for what the engine does (wip/start 17a2a855, whose content is wip/b23's) and for what the scripts ask (en-0070, en-0076, en-0083, en-0084); LIKELY and SPECULATION where it says so · `#devkit` `#roster` `#quests` · refs: y1.62, y1.99, DESIGN §7.5, NPC §1.3, O63, O242, ER07 §4.2; Engine's K722
 
-**Who `identity/speech.toml` silences.** Every bound row of the shipped content, 417, went through the engine's own resolution:
+**Who `identity/speech.toml` silences.** Every bound row of the shipped content, 417, went through the engine's own resolution. 22 of them bind only from a later stage and were
+read by their number instead: none lies in a silent range. What came out:
 
 - **`iji`, all three rows** (46040000, 46040020, 46040220): perceived as "a troll", never speaks, never remembers. The entry for the trolls takes 46000000 to 46099999, the rows of ten models, and his model is 4604. An entry holds for a bound person too, unless one names them (DESIGN §7.5), and none names him.
 - **`melina`, row 21800000 alone:** not perceived, not speaking. That entry is older than O63 and O242, which let her talk. Her four other rows speak, and so does she with no body at a grace. No map places this row. But a body of hers on it would keep the one without a body away (`place_companions`), and she'd be mute while it stands.
