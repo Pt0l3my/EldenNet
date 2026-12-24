@@ -414,7 +414,7 @@ and `home`) until the content has its index of characters.
   shipped library stands in one record, a link has its way back, `opens` says what the texts do, a region has a name
   for the page, a profile has a public summary, and a locked text has a place or an event that can open it. KN17 holds
   a library entry's `called` to the text it is the name in, and whoever a profile calls by a name (`calls`) to the
-  characters of the indexes. KN18 reports a library text that no character is given at any of the states. Exit codes:
+  characters of the indexes. KN18 warns of a library text that no character is given at any of the states. Exit codes:
   0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,

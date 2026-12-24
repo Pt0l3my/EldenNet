@@ -93,11 +93,11 @@ std::string repeated(std::string_view word, std::size_t n) {
 
 }  // namespace
 
-TEST_CASE("KN: the fixtures lint with no error and no warning, and the profiles with no file are reported") {
+TEST_CASE("KN: the fixtures lint with no error, and no warning but of what nobody is given; no file: reported") {
   const std::vector<std::string>& found = lint_unchanged();
   for (const std::string& f : found) {
     // Every region has its gate since Lore's e76 (O207); what nobody is given (KN18) has a case of its own.
-    CHECK_MESSAGE((f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 report ", 0) == 0), f);
+    CHECK_MESSAGE((f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 warn ", 0) == 0), f);
   }
   CHECK_FALSE(finds(found, {"lantern_keeper"}));  // his file ships since M2
   CHECK_FALSE(finds(found, {"kale"}));  // the pilot's file ships, and lints clean
@@ -232,7 +232,7 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on a flag with no id 
     // KN10: only a shipped entry or file may still wait for the owner's review; a fixture's review is "fixture".
     const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
                        f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
-    const bool counted = f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 report ", 0) == 0;  // each has a case of its own
+    const bool counted = f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 warn ", 0) == 0;  // each has a case of its own
     CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || counted || waits), f);
   }
   CHECK_FALSE(finds(lint_unchanged(), {"KN6"}));
@@ -644,9 +644,9 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
 TEST_CASE("KN18: a library text that no character is given at any state is reported, by its part or its version") {
   const std::vector<std::string>& found = lint_unchanged();
   // A part no file links, an entry of its own that none links, and a version that wins at no state anybody is asked at.
-  CHECK(finds(found, {"KN18 report", "tollfolk.toml", "entry[0].part[1]: "}));
-  CHECK(finds(found, {"KN18 report", "snowfield.toml", "entry[0]: "}));
-  CHECK(finds(found, {"KN18 report", "test_bridge.toml", "entry[0].part[0].version[2]: "}));
+  CHECK(finds(found, {"KN18 warn", "tollfolk.toml", "entry[0].part[1]: "}));
+  CHECK(finds(found, {"KN18 warn", "snowfield.toml", "entry[0]: "}));
+  CHECK(finds(found, {"KN18 warn", "test_bridge.toml", "entry[0].part[0].version[2]: "}));
   // What the tollwarden or the stake is told of is no finding: the bridge, and the watch on it as it first was.
   CHECK_FALSE(finds(found, {"KN18", "test_bridge.toml", "entry[0]: "}));
   CHECK_FALSE(finds(found, {"KN18", "test_bridge.toml", "entry[0].part[0].version[0]: "}));

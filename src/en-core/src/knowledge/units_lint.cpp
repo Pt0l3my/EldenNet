@@ -537,11 +537,11 @@ struct UnitLint {
           if (held.count(held_key(id, p.versioned ? static_cast<int>(v) : -1)) == 0) lost.push_back(v);
         }
         if (lost.size() == p.versions.size()) {
-          add("KN18", LintLevel::Report, e.file, p.line, p.at + ": is given to nobody at any fixture state");
+          add("KN18", LintLevel::Warn, e.file, p.line, p.at + ": is given to nobody at any fixture state");
           continue;
         }
         for (const std::size_t v : lost) {
-          add("KN18", LintLevel::Report, e.file, p.versions[v].line, p.versions[v].at + ": is given to nobody at any fixture state");
+          add("KN18", LintLevel::Warn, e.file, p.versions[v].line, p.versions[v].at + ": is given to nobody at any fixture state");
         }
       }
     }
