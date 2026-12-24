@@ -68,6 +68,12 @@ def picture(wide, high, colour):
     return b"".join(struct.pack("<HHI", colour(x, y), 0, 0) for y in range(high) for x in range(wide)), tile
 
 
+def icon_pictures():
+    """The two pictures in the invented icons: one of 1200 by 300 pixels, and one of 12 by 8."""
+    return (picture(300, 75, lambda x, y: (x * 219 + y * 877) & 0xFFFF),
+            picture(3, 2, lambda x, y: 0x1234 * (x + y) & 0xFFFF))
+
+
 def model():
     """A model without a mesh."""
     head = b"FLVER\0L\0" + struct.pack("<9I", 0x2001A, 0, 0, 0, 0, 0, 0, 0, 0)[:36]
@@ -127,7 +133,8 @@ class Talk:
 
 
 def games(work, oodle):
-    """Two invented games: one with all that the tools need, and one with a fault nearly everywhere."""
+    """Two invented games: one with all that the tools need, and one with a fault nearly everywhere. The harness of
+    tests/fakegame takes them from here too."""
     h, lib = helpers("cli_test"), helpers("library_test")
     rng = random.Random(13)
     key = h.pair(rng)
@@ -157,8 +164,7 @@ def games(work, oodle):
         [("x\\MENU_MapTile_%s.tpf.dcx" % name, content) for name, content in tiles])
     # An icon of 1200 by 300 pixels and what else its pack holds; one in the low quality alone; one that is no pack; one
     # that says it is larger than the reader takes; and one without a number.
-    wide = picture(300, 75, lambda x, y: (x * 219 + y * 877) & 0xFFFF)
-    small = picture(3, 2, lambda x, y: 0x1234 * (x + y) & 0xFFFF)
+    wide, small = icon_pictures()
     icon = textures([("Quillonberry", 1200, 300, b"DXT1", wide[0]), ("Marrow", 8, 8, b"DXT5", bytes(64)),
                      ("Westfennel\n\u2014", 12, 8, b"DXT1", small[0])])
     low = textures([("Fen", 12, 8, b"DXT1", small[0])])
@@ -187,7 +193,7 @@ def games(work, oodle):
         if oodle:
             shutil.copy(oodle, os.path.join(folder, "oo2core_6_win64.dll"))
         out.append(os.path.join(folder, "agame.exe"))
-    return *out, first, lib.pixels_of(COLOURS, WIDE), lib.pixels_of([0] * 4096, WIDE), wide[1], small[1]
+    return *out, first, lib.pixels_of(COLOURS, WIDE), lib.pixels_of([0] * 4096, WIDE)
 
 
 def cut(pixels, columns):
@@ -215,7 +221,7 @@ def main():
     shutil.rmtree(a.work, ignore_errors=True)
     here = os.path.join(a.work, "here")
     os.makedirs(here)
-    whole, faulty, first, plain, dark, wide, small = games(os.path.abspath(a.work), a.oodle)
+    whole, faulty, first, plain, dark = games(os.path.abspath(a.work), a.oodle)
     before = {(d, f): os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(a.work) for f in fs}
     command = ([a.wine] if a.wine else []) + [os.path.abspath(a.child)]
     soon = a.soon or (5 if a.wine else 1)  # seconds to end in
@@ -304,6 +310,8 @@ def main():
                       ({"t": "text", "id": 20 + i, "has": has, "before": prev, "after": after}, text.encode())))
     asked.append(({"t": "text", "id": 40, "binder": "items", "table": 2, "number": 100},
                   {"t": "fault", "id": 40, "why": "not_found"}))
+
+    wide, small = (tile for _, tile in icon_pictures())
 
     def pack(id_, number, quality, before_, after, images=(), why="ok", more=0):
         return ({"t": "pack", "id": id_, "kind": "icons", "number": number},
