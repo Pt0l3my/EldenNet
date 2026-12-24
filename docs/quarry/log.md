@@ -1947,3 +1947,70 @@ read by their number instead: none lies in a silent range. What came out:
 - **What it found** on the content as it was: the faults of y1.101 and no other. With the mends of y1.101 in a copy it passes.
 - **One thing it makes plain:** `ranni` in her tower (3747) counts as away until 1034509405, 1034509410 or 1034509411 is set. That is LIKELY as it should be. The game's own first talk there sets one of them, and she gives her name in it.
 - **What it doesn't see:** a body that stands in two places at one step, where a flag of the person's own decides (`sellen`, 3466 and 3467), and any step that no script switches a body for and no stage names.
+- *Later (2026-12-24, Engine's K732, DECIDED):* DP50 lets EldenNet commit the numbers it uses, and 71 of the 160 steps had no alias then (67 since Lore's mends) and are read by nothing. So the table holds no number at all: a step stands there by its alias, or as a place in the order with its ground alone. That asks the same, since a number without an alias changes nothing when it is set. One of several unnamed steps running, with the same ground, is enough, which leaves 135 places, 93 of them by an alias. On Lore's mends (feat/lore 007e81e9) every step passes, so no unnamed step needs an alias of its own.
+
+### y1.103 Whom the player can call to a fight: Lore's fifteen are on the game's maps, 20 of their 24 rows are bound already, and none as a helper
+
+`2026-12-24` · FACT for the rows, the maps and what the scripts switch (en-0013, en-0014, en-0076, en-0102; game 2.7.2.0) and for the code read (wip/b24 2d7b0afb and before), LIKELY or SPECULATION where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#roster` · refs: O42, O85, NPC §1.3, DESIGN §7.6, y1.95, y1.98; Lore's sheet B88; Engine's K736
+
+- **How a helper's body is told:** its row has team 2, it is put away at the map's start, and the common event 90005781 brings it out while the fight's own fall is unset. On the festival's ground an event of that map does the same. So the
+  script itself says which fight a body belongs to.
+
+| Who | Row, and the fight by our own ids | Bound |
+|---|---|---|
+| `rogier` | 533250014 `margit` | yes |
+| `nepheli_loux` | 533340014 `godrick` · 533340020 `foe:cleaver_one` · 533340070 `foe:first_lord` | the first |
+| `d` | 533190020 `foe:drowned_mariner` · 533190120 `foe:catacomb_assassin` | yes |
+| `sellen` | 533160124 `foe:academy_wolf` | no |
+| `blaidd` | 20109310 `foe:gaol_prisoner` · 20109140 `radahn` | yes |
+| `alexander` | 44909040 `radahn` · 44909850 `fire_giant` | yes |
+| `patches` | 533090040 `radahn` | yes |
+| `melina` | 21801034 `morgott` | yes |
+| `yura` | 533181110 `agheel` | yes |
+| `edgar` | 533110012 `foe:headland_beast` | yes |
+| `boggart` | 533310026 `makar` | no; LIKELY his |
+| `millicent` | 533481026 `makar` · 533481030 `foe:windmill_one` · 533481033 `foe:gate_sentinel` · 533481050 one on the mountaintops that no list of ours has | yes |
+| `jerren` | 533121040 `radahn` | yes |
+| `bernahl` | 533260072 `foe:hooded_pair`, two bodies | yes |
+| `dung_eater` | 533230035 `foe:sewer_omen` · 533230034 `morgott` | yes |
+
+- **Against the wiki's list (B88):** every fight in it is borne out but one: `sellen`'s wolf is the academy's and not the capital's. `millicent` has a fourth. The library's fight between `sellen` and `jerren` is another thing: their bodies there, 533160024 and
+  533120024, are bound and have a talk number, and no script read switches them.
+- **Two more personas answer a call:** `devin`, 533190065, against `foe:falls_gargoyles`, and `shabriri`, 533181070, against `foe:first_lord`. Both rows are bound. Of the characters, `tragoth` (three fights), `istvan`, `okina`, `therolina` and `polyanna` do.
+- **Three rows want nothing but their binding:** 533160124, 533340020 and 533340070, whose names en-0102 settled.
+- **`boggart`'s was asked with the wrong word.** 133101 doesn't hold `boggart`, which y1.98 took as leaving it open. But his own number, 133100, doesn't hold it either (en-0047); it holds `blackguard` (en-0048). en-0103 now asks 133101 for that word.
+- **No row in the content has the form `summon`.** All are bound as `default`, where NPC §1.3 wants `form = "summon"` or `chr_type` 19. So it rests on the live `chr_type` alone that a called helper keeps to fight lines, holds no conversation and isn't
+  taken for the person at home. That value in our builds is still S1's to measure. If a called body has another one, the talk key could open a talk with `rogier` on the way to `margit`, as if he were at home in the castle.
+- **What the form can be set on:** a row that stands nowhere else. That holds for all of the table but five: 20109140, 44909040, 533121040 and 533090040 also stand on the festival's ground by themselves, the first three with a talk number of their own there,
+  and 533481030 has a second place that no script read switches. Those five have to wait for the live value.
+- **The stage doesn't hold a fight line.** The region's rule (O219) holds conversations and a person's own calm lines, and a fight's line is asked neither (gates.cpp). So `rogier` may speak against `margit` though his first stage stands in the castle.
+  Only a stage with `chat = "mute"` silences those too, and of these people `sellen` alone has any: `stone_given` and `ruined`.
+
+### y1.104 Three people whose body lies there after their death stand at a stage that talks, and nothing EldenNet reads would tell
+
+`2026-12-24` · FACT for what the scripts switch (en-0076, en-0083, en-0084; game 2.7.2.0), for the code and content read (wip/b24 2d7b0afb, feat/lore eb06a384) and for WHY§1266's body; LIKELY that these three bodies are of its kind; none of
+the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§1266, NPC §3.2, §5.3, y1.98; K737; Lore's tracks §20, rows.md
+
+- **Asked:** which bodies the scripts bring out while their person's own death number (+3 of the block) is set, and what EldenNet then holds them for. 227 bodies of ours are brought out by scripts; six of them with that number set. For ten bodies every
+  way in asks more than eight unnamed numbers, and of those this says nothing.
+
+| Who | Body, and when it is out though +3 is set | The stage there | Held back? |
+|---|---|---|---|
+| `diallos` | 523140220 in the jars' village: 3451 and 3443, until 1039449316 | `dying` | **no** |
+| `rya` | 39509138 in the manor: 3429 and 3423. No script read brings it out otherwise | `asks_death` | **no** |
+| `dung_eater` | 523230135 in the gaol: 4243 and 35009323 | `asks_curses` | **no** |
+| `boc` | 523420024 in the library: 3948 and 3943 | `reborn` | yes, `refuse` |
+| `boggart` | 523310033 at the moat: 4147 and 4143 | `dying` | yes, `refuse` |
+| `patches` | 523090310 in his first cave: 3683 with 3691 and 31000850 | `last_shop` | no, and LIKELY rightly: he keeps shop there again |
+
+- **The live reading doesn't hold them.** backend.cpp takes someone for dead with life at 0 and the dead bit, both. WHY§1266 measured one body that a quest left: full health, the dead bit clear. If these three are of that kind, the talk key opens
+  a talk with the dead `diallos`, and he may greet the Tarnished as a friend, from his stage's own seeds. rows.md calls a corpse that answers the worst mistake of all.
+- **NPC §5.3 has a second guard, which isn't built:** the block's +1, +2 and +3 bits (gating.cpp: "wait for the catalogue"). NPC §3.2 leans on it where it says that no persona needs a "dead" stage.
+- **`patches` is why that guard can't be one rule for all.** His +3 is set on the way to his last cave. A rule that reads +3 as dead for good would silence him in his shop.
+- **The small mend, in content alone.** `rya`: take the binding of 39509138 out, since the body is only ever a dead one; the other three of 131310 stay. `diallos` and `dung_eater` have one row alive and dead, so each wants a last stage with
+  `chat = "refuse"` and `state = "senseless"`: `passed('jar_bairn.after_raid') && passed('diallos.dying')`, and +3 of the prisoner's block, 4243, which has no alias yet.
+- **Such a stage needs a `road` of its own,** as `rya`'s `asleep` has. One that only restricts holds while its numbers can't be read (NPC §3.2), so without a road the two would be silent alive, too, until the flags are read.
+- **The six second bodies of y1.98 stay unbound,** and rightly but for `iji`'s sending, which is alive. With WHY§1266 and the numbers there, Lore's bodies found (tracks §20) have what they waited for: each is a character with a row of its own, and one
+  number brings it out.
+- **Tried** in a copy of feat/lore eb06a384 with GCC, nothing of it committed: the binding out, the two stages in, the new alias in the catalogue and, with an invented number, in the tests' own copy of it (pilot-overrides). The content loads and en-core's
+  suite passes but for test_content.cpp:271, which lists `diallos`' stages by name and wants the new one. The step-grounds test (y1.102) passes on eb06a384 as it stands.
