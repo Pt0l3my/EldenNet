@@ -9,6 +9,9 @@
 == roderika @ after_godrick
 self - - s0 text no_gift
     You see no gift in yourself: no courage and no craft, nothing anyone would have a use for.
+self - - s1 text companions
+    Your companions came over the sea for your sake, and up at the castle a many-limbed thing took them. You call it the
+    spider, and the folk grafted into it its chrysalids.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

@@ -74,6 +74,7 @@ text    = "The whole of this land, from sea to sea, is called the Lands Between.
 
   [[entry.part]]
   id      = "lie"
+  subjects = ["region:limgrave"]
   audience = ["kind:traveller", "kind:trader", "kind:tarnished", "kind:warrior", "kind:soldier", "kind:hunter", "kind:learned", "kind:folk~rumour"]
   topics  = ["lands between", "limgrave", "beyond limgrave", "north of here", "east of here", "lie of the land", "other region"]
   lexicon = ["Limgrave", "Liurnia", "Altus", "Plateau", "Caelid"]
