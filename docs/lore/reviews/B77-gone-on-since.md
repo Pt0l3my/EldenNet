@@ -19,4 +19,4 @@ LIKELY until play shows it). Each rumour now has a second version from his death
 **Beside it, one voice.** Rileigh's cadence said "Slow, with a sigh in front of it", and 126 of his 182 kept lines in
 V15 began with the written word. It says "Slow and trailing, as if each word cost him something" now.
 
-**Second reader:** not yet read.
+**Second reader:** read by the Engine session on 2026-12-24 (its K673): all three as they stand.
