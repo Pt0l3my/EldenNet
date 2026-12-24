@@ -59,8 +59,9 @@ settings and these guides. On Journey, Named NPCs and the pages of History, choo
   draft.
 
 With Developer views on (Settings › Developer), it also has EldenNet's tools for making and checking mods: Tools ›
-Devkit checks that they can read your copy of the game, Tools › Game texts shows what it says under a number, and
-Tools › Game map shows its whole map. They never change the game, and start only once you have agreed to their safe use.
+Devkit checks that they can read your copy of the game, Tools › Game texts shows what it says under a number, Tools ›
+Game map shows its whole map, and Tools › Game pictures shows an item's icon by its number. They never change the game,
+and start only once you have agreed to their safe use.
 
 It uses the GraceUI in the game's folder, so start the game with the launcher once before you use it.
 

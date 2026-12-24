@@ -300,7 +300,8 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
   const json game = json::parse(space_pages()), off = json::parse(off_game_pages());
   CHECK(game.dump().find("devkit") == std::string::npos);
   for (const std::string_view name :
-       {kDevkitAgree, kDevkitCheck, kDevkitTable, kDevkitText, kDevkitBefore, kDevkitAfter}) {
+       {kDevkitAgree, kDevkitCheck, kDevkitTable, kDevkitText, kDevkitBefore, kDevkitAfter, kDevkitPicture,
+        kDevkitPictureBefore, kDevkitPictureAfter, kDevkitPictureOpen}) {
     CHECK(std::count(off["commands"].begin(), off["commands"].end(), json(name)) == 1);
     CHECK(std::count(off["sensitive_commands"].begin(), off["sensitive_commands"].end(), json(name)) == 1);
   }
@@ -310,7 +311,7 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
     ++topics;
     CHECK(t["pc_only"] == true);
   }
-  CHECK(topics == 6);
+  CHECK(topics == 8);
   // The maps, as the reader's tiles have them: their levels' places, and the finest first.
   CHECK_FALSE(game.contains("maps"));
   REQUIRE(off["maps"].size() == kDevkitSheets.size());
@@ -318,6 +319,15 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
     const json& m = off["maps"][i];
     CHECK(m["id"] == json(kDevkitSheets[i]));
     CHECK(m["revision"] == json(kDevkitSheets[i]));
+    if (i == kDevkitMaps) {  // the square a picture lies on: each level half the one before, down to one tile
+      REQUIRE(m["levels"].size() == kDevkitPicturePlaces.size());
+      for (std::size_t level = 0; level < kDevkitPicturePlaces.size(); ++level) {
+        const std::uint32_t n = kDevkitPicturePlaces[level];
+        CHECK(n == 16u >> level);
+        CHECK(m["levels"][level] == json{{"tiles", {n, n}}, {"scale", 1.0 / (1 << level)}});
+      }
+      continue;
+    }
     REQUIRE(m["levels"].size() == kDevkitPlaces.size());
     for (std::size_t level = 0; level < kDevkitPlaces.size(); ++level) {
       CHECK(m["levels"][level]["tiles"] == json::array({kDevkitPlaces[level], kDevkitPlaces[level]}));
@@ -334,7 +344,10 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
       "images, captures or copies. The devkit is not built for any of these, and we will not help with them.";
   int pages = 0;
   for (const json& page : off["pages"]) {
-    if (page["id"] != "tools.devkit" && page["id"] != "tools.texts" && page["id"] != "tools.map") continue;
+    if (page["id"] != "tools.devkit" && page["id"] != "tools.texts" && page["id"] != "tools.map" &&
+        page["id"] != "tools.pictures") {
+      continue;
+    }
     ++pages;
     CHECK(page["browser_only"] == true);
     CHECK(page["pc_only"] == true);
@@ -356,7 +369,7 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
       CHECK(text == safe_use);
     }
   }
-  CHECK(pages == 3);
+  CHECK(pages == 4);
 }
 
 TEST_CASE("devkit: Game map in words") {
@@ -398,6 +411,20 @@ TEST_CASE("devkit: which tile a view asks for") {
   CHECK(read(good) == DevkitTile{DevkitSheet::Under, 1, 30, 2});
   CHECK(with("y", 30) == DevkitTile{DevkitSheet::Under, 1, 30, 30});
   CHECK_FALSE(with("map", "devkit.map").has_value());
+  CHECK_FALSE(with("map", "devkit.picture").has_value());  // whose places at this level end at 8
+  json picture = good;
+  picture["map"] = "devkit.picture";
+  for (std::uint32_t level = 0; level < kDevkitPicturePlaces.size(); ++level) {
+    picture["level"] = level;
+    picture["x"] = picture["y"] = kDevkitPicturePlaces[level] - 1;
+    const auto last = static_cast<std::uint8_t>(kDevkitPicturePlaces[level] - 1);
+    CHECK(read(picture) == DevkitTile{DevkitSheet::Picture, static_cast<std::uint8_t>(level), last, last});
+    picture["y"] = kDevkitPicturePlaces[level];
+    CHECK_FALSE(read(picture).has_value());
+  }
+  picture["level"] = kDevkitPicturePlaces.size();
+  picture["y"] = 0;
+  CHECK_FALSE(read(picture).has_value());
   CHECK_FALSE(with("kind", "height").has_value());
   CHECK_FALSE(with("level", 3).has_value());
   CHECK_FALSE(with("x", 31).has_value());
@@ -470,5 +497,170 @@ TEST_CASE("devkit: a map's revision goes up when its tiles come and when they go
   p.space.set_value("debug.panel", false);  // Developer views off
   CHECK(asked(4, 18) == Given::Stale);
   CHECK(revisions(1'800) == json{{base, 5}, {under, 5}});  // the expansion's was never told of
+  CHECK(p.space.take_devkit_tiles().empty());
+}
+
+TEST_CASE("devkit: Game pictures in words") {
+  DevkitFacts f = devkit_fixture();
+  auto& p = f.pictures;
+  json b = devkit_pictures_body(f, true);
+  CHECK(b["agreed"] == true);
+  CHECK(b["sentence"] == "Number 100.");
+  CHECK(item(b, "Size") == "1024 by 1024 pixels");
+  CHECK(item(b, "Format") == "BC7");
+  CHECK(item(b, "Mip levels in the file") == "1");
+  CHECK(item(b, "Quality") == "High");
+  CHECK(item(b, "Number before") == "99");
+  CHECK(item(b, "Number after") == "None");
+  CHECK(item(b, "Not in the list").is_null());
+  CHECK(b["columns"].size() == 4);
+  REQUIRE(b["rows"].size() == 1);
+  CHECK(b["rows"][0] == json{{"id", "0"}, {"picture", "1"}, {"name", "an_invented_icon"},
+                             {"size", "1024 by 1024 pixels"}, {"format", "BC7"}});
+
+  auto& s = *p.shown;
+  s.low = true;
+  s.images.push_back({"another", "BC4", 40, 20, 1, 1, false});
+  s.more = 3;
+  b = devkit_pictures_body(f, true);
+  CHECK(b["sentence"] == "Number 100, picture 1 of 5.");
+  CHECK(item(b, "Quality") == "Low: your game has no high one.");
+  CHECK(item(b, "Not in the list") == "3 more pictures");
+  p.failed = 1;
+  p.last = DevkitFault::Damaged;
+  CHECK(devkit_pictures_body(f, true)["sentence"].get<std::string>().find("Number 100: a piece of the picture") == 0);
+  p.failed = 4;
+  CHECK(devkit_pictures_body(f, true)["sentence"].get<std::string>().find("Number 100: 4 pieces of the picture") == 0);
+  s.ask.image = 1;  // of a form the reader can't unpack: its size is told, and nothing drawn
+  b = devkit_pictures_body(f, true);
+  CHECK(b["sentence"] == "Number 100: this picture is of a form that the viewer can't show.");
+  CHECK(item(b, "Size") == "40 by 20 pixels");
+  CHECK(devkit_picture(p) == nullptr);
+  CHECK(devkit_shows(f, DevkitSheet::Picture) == 0);
+  s.images.clear();
+  s.more = 0;
+  CHECK(devkit_pictures_body(f, true)["sentence"] == "Your game has number 100, with no picture in it.");
+  s.has = false;
+  b = devkit_pictures_body(f, true);
+  CHECK(b["sentence"] == "Your game has no picture under number 100.");
+  CHECK(item(b, "Number before") == "99");  // the way on
+  CHECK(b["rows"].empty());
+  s.why = DevkitFault::TooLarge;
+  b = devkit_pictures_body(f, true);
+  CHECK(b["sentence"] == "The pictures under number 100 are too large for the viewer.");
+  CHECK(b["items"].empty());
+  s.why = DevkitFault::Damaged;
+  CHECK(devkit_pictures_body(f, true)["sentence"].get<std::string>().find("Steam") != std::string::npos);
+
+  p.shown.reset();
+  CHECK(devkit_pictures_body(f, true)["sentence"] ==
+        "Your game has 1200 item icons. Type a number, or press Next to see the first.");
+  p.reading = true;
+  CHECK(devkit_pictures_body(f, true)["sentence"] == "Looking it up.");
+  p.count = 0;
+  CHECK(devkit_pictures_body(f, true)["sentence"] == "The devkit found no item icon in your copy of the game.");
+  p.why = DevkitFault::Busy;
+  CHECK(devkit_pictures_body(f, true)["sentence"].get<std::string>().find("Another program") != std::string::npos);
+  p = {};
+  CHECK(devkit_pictures_body(f, true)["sentence"] == "Reading the list of your game's pictures.");
+
+  // Without the agreement, or with no reader, nothing of the game is in it.
+  f = devkit_fixture();
+  b = devkit_pictures_body(f, false);
+  CHECK(b["sentence"].get<std::string>().find("Nothing has been read") == 0);
+  for (const char* member : {"rows", "items"}) CHECK(b[member].empty());
+  f.state = State::Stopped;
+  f.why = Why::Ended;
+  b = devkit_pictures_body(f, true);
+  CHECK(b["sentence"] == "The devkit has stopped. Press Open my game again to start it again.");
+  for (const char* member : {"rows", "items"}) CHECK(b[member].empty());
+  CHECK(devkit_shows(f, DevkitSheet::Picture) == 0);
+}
+
+TEST_CASE("devkit: Game pictures' commands: a number, those beside it, and another picture of the same number") {
+  Page p;
+  CHECK(p.send(kDevkitPicture, {{"number", "7"}})["error"] == "not_now");  // before the agreement
+  REQUIRE(p.send(kDevkitAgree, {{"on", true}})["ok"] == true);
+  p.space.watched(sub(kDevkitPictures));
+  CHECK(p.space.devkit_pictures_open());
+  CHECK_FALSE(p.space.devkit_map_open());
+  CHECK_FALSE(p.space.devkit_texts_open());
+  CHECK(p.send(kDevkitPicture, {{"number", "7"}})["ok"] == true);
+  CHECK(p.space.take_devkit_picture() == DevkitPictureAsk{7, 0});
+  CHECK_FALSE(p.space.take_devkit_picture().has_value());
+  CHECK(p.send(kDevkitPictureBefore, json::object())["ok"] == true);
+  CHECK(p.space.take_devkit_picture() == DevkitPictureAsk{99, 0});
+  json a = p.send(kDevkitPictureAfter, json::object());
+  CHECK(a["error"] == "not_now");
+  CHECK(a.dump().find("no picture after") != std::string::npos);
+  p.devkit.pictures.shown->images.push_back({"another", "BC7", 256, 256, 1, 1, true});
+  CHECK(p.send(kDevkitPictureOpen, {{"id", "1"}})["ok"] == true);
+  CHECK(p.space.take_devkit_picture() == DevkitPictureAsk{100, 1});
+  for (const json& id : {json("2"), json("-1"), json(""), json("x"), json(1), json()}) {
+    CHECK(p.send(kDevkitPictureOpen, {{"id", id}})["error"] == "invalid_value");
+  }
+  for (const json& number : {json(""), json("12a"), json(" 1"), json("-1"), json("2147483648"), json(12), json()}) {
+    CHECK(p.send(kDevkitPicture, {{"number", number}})["error"] == "invalid_value");
+  }
+  // The log names the command and how it went, never the number.
+  for (const auto& n : p.space.take_notes()) {
+    if (n.topic == kDevkitAgree) continue;
+    CHECK(n.key.empty());
+  }
+  p.devkit.pictures.shown->why = DevkitFault::Busy;
+  a = p.send(kDevkitPictureBefore, json::object());
+  CHECK(a["error"] == "not_now");
+  CHECK(a.dump().find("could not be read") != std::string::npos);
+
+  // With none shown yet, Next shows the first and Previous has nothing to go by.
+  p.devkit.pictures.shown.reset();
+  CHECK(p.send(kDevkitPictureBefore, json::object())["error"] == "not_now");
+  CHECK(p.send(kDevkitPictureOpen, {{"id", "0"}})["error"] == "invalid_value");
+  CHECK(p.send(kDevkitPictureAfter, json::object())["ok"] == true);
+  CHECK(p.send(kDevkitAgree, {{"on", false}})["ok"] == true);
+  CHECK_FALSE(p.space.take_devkit_picture().has_value());  // taken back with the agreement
+  REQUIRE(p.send(kDevkitAgree, {{"on", true}})["ok"] == true);
+  CHECK(p.send(kDevkitPictureAfter, json::object())["ok"] == true);
+  CHECK(p.space.take_devkit_picture() == DevkitPictureAsk{1, 0});
+  p.devkit.pictures.first.reset();
+  CHECK(p.send(kDevkitPictureAfter, json::object())["error"] == "not_now");
+}
+
+TEST_CASE("devkit: each picture shown is a revision of its own, and goes with the agreement") {
+  using Given = Space::TileGiven;
+  Page p;
+  const auto revision = [&](std::uint64_t now) {
+    std::uint32_t out = 0;
+    for (const std::string& f : p.frames(now)) {
+      const json frame = json::parse(f);
+      if (frame["topic"] == json(kDevkitSheets[3])) out = frame["body"]["rev"].get<std::uint32_t>();
+    }
+    return out;
+  };
+  const auto asked = [&](std::uint64_t rev, std::uint64_t reply) {
+    return p.space.tile(json{{"v", 1}, {"t", "tile"}, {"space", "eldennet"}, {"map", kDevkitSheets[3]},
+                             {"kind", "image"}, {"rev", rev}, {"level", 4}, {"x", 0}, {"y", 0}}.dump(),
+                        p.facts, reply);
+  };
+  p.space.watched(sub(kDevkitPictures));
+  p.space.watched(sub(kDevkitSheets[3]));
+  CHECK(revision(1'000) == 0);
+  REQUIRE(p.send(kDevkitAgree, {{"on", true}})["ok"] == true);
+  CHECK(revision(1'100) == 1);
+  CHECK(asked(1, 5) == Given::Later);
+  const auto tiles = p.space.take_devkit_tiles();
+  REQUIRE(tiles.size() == 1);
+  CHECK(tiles[0] == DevkitTileAsked{5, {DevkitSheet::Picture, 4, 0, 0}});
+  p.devkit.pictures.turn = 2;  // another picture
+  CHECK(asked(1, 6) == Given::Stale);
+  CHECK(revision(1'200) == 2);
+  p.devkit.pictures.shown->has = false;  // and a number the game hasn't: the last picture goes
+  CHECK(revision(1'300) == 3);
+  CHECK(asked(3, 7) == Given::None);
+  p.devkit.pictures.shown->has = true;
+  p.devkit.pictures.turn = 3;
+  CHECK(revision(1'400) == 4);
+  REQUIRE(p.send(kDevkitAgree, {{"on", false}})["ok"] == true);
+  CHECK(revision(1'500) == 5);
   CHECK(p.space.take_devkit_tiles().empty());
 }

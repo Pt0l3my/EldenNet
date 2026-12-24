@@ -48,7 +48,8 @@ WHOLE = ("home", "tools.workshop", "settings.developer", "characters.named", "hi
 
 
 # With the game closed, those too whose words are the closed game's: they have no golden in game to be held by.
-WHOLE_OFF_GAME = ("characters.journey", "system.status", "tools.report", "tools.devkit", "tools.texts", "tools.map")
+WHOLE_OFF_GAME = ("characters.journey", "system.status", "tools.report", "tools.devkit", "tools.texts", "tools.map",
+                  "tools.pictures")
 
 
 def whole(page, name):

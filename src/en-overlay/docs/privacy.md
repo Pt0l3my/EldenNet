@@ -72,7 +72,7 @@ With Developer views on, Tools › Workshop, in the browser, also shows the newe
 as the model wrote it, with your keys and your character's name left out. It keeps them in memory alone, until the
 next request or until the game closes, and writes them nowhere.
 
-Tools › Devkit, Tools › Game texts and Tools › Game map, in the browser while the game is closed and with Developer
+Tools › Devkit, Game texts, Game map and Game pictures, in the browser while the game is closed and with Developer
 views on, read your own game's files on this PC, once you have agreed to it there. What they read is shown to you alone
 and sent to nobody. It is in this PC's memory while you look at it, and EldenNet and GraceUI write it to no file.
 

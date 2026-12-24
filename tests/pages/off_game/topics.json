@@ -561,6 +561,63 @@
     ],
     "sentence": "The map as your copy of the game has it, with every map fragment found."
   },
+  "devkit.pictures": {
+    "agreed": true,
+    "columns": [
+      {
+        "id": "picture",
+        "label": "Picture"
+      },
+      {
+        "id": "name",
+        "label": "Name in the game"
+      },
+      {
+        "id": "size",
+        "label": "Size"
+      },
+      {
+        "id": "format",
+        "label": "Format"
+      }
+    ],
+    "items": [
+      {
+        "label": "Size",
+        "value": "1024 by 1024 pixels"
+      },
+      {
+        "label": "Format",
+        "value": "BC7"
+      },
+      {
+        "label": "Mip levels in the file",
+        "value": "1"
+      },
+      {
+        "label": "Quality",
+        "value": "High"
+      },
+      {
+        "label": "Number before",
+        "value": "99"
+      },
+      {
+        "label": "Number after",
+        "value": "None"
+      }
+    ],
+    "rows": [
+      {
+        "format": "BC7",
+        "id": "0",
+        "name": "an_invented_icon",
+        "picture": "1",
+        "size": "1024 by 1024 pixels"
+      }
+    ],
+    "sentence": "Number 100."
+  },
   "devkit.texts": {
     "agreed": true,
     "columns": [

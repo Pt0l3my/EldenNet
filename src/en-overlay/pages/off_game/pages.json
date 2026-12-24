@@ -79,7 +79,8 @@
         "tools.report",
         "tools.devkit",
         "tools.texts",
-        "tools.map"
+        "tools.map",
+        "tools.pictures"
       ]
     },
     {
@@ -3110,6 +3111,189 @@
       "pc_only": true
     },
     {
+      "id": "tools.pictures",
+      "category": "tools",
+      "name": "Game pictures",
+      "description": "An item's icon in your own copy of Elden Ring, by its number, for making and checking mods.",
+      "help": {
+        "purpose": "See the icon that a mod, a table or a report names by its number.",
+        "steps": [
+          "Read Safe use at the foot of the page, then turn on I agree to Safe use at the top. One agreement holds for all the devkit's tools.",
+          "Type a number and press Show. If your game has no picture under it, the page says so.",
+          "Previous and Next go to the nearest number that has a picture.",
+          "Zoom in with the wheel until you see single pixels, and drag to move over it. Where a picture is see-through, the ground behind it shows.",
+          "This page shows the pictures and never exports them."
+        ]
+      },
+      "related": [
+        "tools.devkit",
+        "tools.texts",
+        "settings.developer"
+      ],
+      "increment": "0.4",
+      "actions": [
+        {
+          "id": "agree",
+          "label": "I agree to Safe use",
+          "command": "devkit.agree",
+          "tone": "secondary",
+          "state": {
+            "topic": "devkit.pictures",
+            "field": "agreed"
+          }
+        },
+        {
+          "id": "check",
+          "label": "Open my game again",
+          "command": "devkit.check",
+          "tone": "secondary"
+        }
+      ],
+      "sections": [
+        {
+          "id": "picture",
+          "title": "The picture",
+          "description": "This page shows all that your game holds, places, words and pictures you haven't met yet among them.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "devkit.pictures"
+            },
+            {
+              "kind": "component",
+              "component": "map",
+              "topic": "devkit.picture",
+              "props": {
+                "map": "devkit.picture"
+              }
+            },
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "devkit.pictures",
+              "props": {
+                "empty": "Its size and the numbers beside it appear here."
+              }
+            },
+            {
+              "kind": "form",
+              "command": "devkit.picture",
+              "fields": [
+                {
+                  "id": "number",
+                  "label": "Number",
+                  "max": 10
+                }
+              ],
+              "submit": "Show"
+            }
+          ],
+          "actions": [
+            {
+              "id": "before",
+              "label": "Previous",
+              "command": "devkit.picture.before",
+              "tone": "secondary"
+            },
+            {
+              "id": "after",
+              "label": "Next",
+              "command": "devkit.picture.after",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "pack",
+          "title": "Under this number",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "devkit.pictures",
+              "props": {
+                "empty": "The pictures under the number shown appear here."
+              },
+              "row_actions": [
+                {
+                  "id": "open",
+                  "label": "Show",
+                  "command": "devkit.picture.open",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "safe_use",
+          "title": "Safe use",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install."
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "It never changes the game's files, keeps no keys and shares nothing."
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "The viewers are for looking at your own copy."
+              }
+            }
+          ]
+        },
+        {
+          "id": "condemned",
+          "title": "What we condemn",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;"
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;"
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "using the viewers to pass the game's assets on, as images, captures or copies."
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "The devkit is not built for any of these, and we will not help with them."
+              }
+            }
+          ]
+        }
+      ],
+      "browser_only": true,
+      "shown_with": "debug.panel",
+      "pc_only": true
+    },
+    {
       "id": "docs",
       "category": "docs",
       "name": "Docs",
@@ -3431,6 +3615,16 @@
       "id": "devkit.map.expansion",
       "shape": "state",
       "pc_only": true
+    },
+    {
+      "id": "devkit.pictures",
+      "shape": "state",
+      "pc_only": true
+    },
+    {
+      "id": "devkit.picture",
+      "shape": "state",
+      "pc_only": true
     }
   ],
   "commands": [
@@ -3463,7 +3657,11 @@
     "devkit.table",
     "devkit.text",
     "devkit.before",
-    "devkit.after"
+    "devkit.after",
+    "devkit.picture",
+    "devkit.picture.before",
+    "devkit.picture.after",
+    "devkit.picture.open"
   ],
   "slow_commands": [
     "profile.draft"
@@ -3481,7 +3679,11 @@
     "devkit.table",
     "devkit.text",
     "devkit.before",
-    "devkit.after"
+    "devkit.after",
+    "devkit.picture",
+    "devkit.picture.before",
+    "devkit.picture.after",
+    "devkit.picture.open"
   ],
   "scope": {
     "label": "Saved character",
@@ -3618,6 +3820,48 @@
             9
           ],
           "scale": 0.19875
+        }
+      ]
+    },
+    {
+      "id": "devkit.picture",
+      "revision": "devkit.picture",
+      "name": "The picture",
+      "levels": [
+        {
+          "tiles": [
+            16,
+            16
+          ],
+          "scale": 1
+        },
+        {
+          "tiles": [
+            8,
+            8
+          ],
+          "scale": 0.5
+        },
+        {
+          "tiles": [
+            4,
+            4
+          ],
+          "scale": 0.25
+        },
+        {
+          "tiles": [
+            2,
+            2
+          ],
+          "scale": 0.125
+        },
+        {
+          "tiles": [
+            1,
+            1
+          ],
+          "scale": 0.0625
         }
       ]
     }
