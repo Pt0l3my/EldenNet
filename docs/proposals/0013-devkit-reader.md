@@ -1160,3 +1160,17 @@ Three questions are added, and `v` goes up by one (§13.4):
 **Answered by Engine, 2026-12-24 (K603):** (1) it waits: O78 stands, but the playable version and the talks come first. (2) The icons alone in
 the first version. (3) DP55 may go to the owner, though not as a round of its own: it is asked when the next job for DataPiler is ready
 anyway, and the counts run along with that job.
+
+### 18.7 As built: the count (DP55)
+
+The owner allowed the count on 2026-12-24 ("Allow both"), and it goes along with the next run (en-0088, DataPiler 0.2.69 with devkit.22).
+
+- **In the reader:** `image_forms`, and `en_dk_forms` in the library (interface 16). It counts by itself and hands over finished counts, so no number of an
+  item or a character leaves the library, not even to DataPiler on the same PC. An icon's number is read from its file's name by one pattern, and a
+  character's packs are found by trying each number of four digits.
+- **The leads it tests:** three places for each kind (icons: high quality, without a quality, low; characters: high, low, without). A kind that lies in none of them
+  is an answer, not a fault. Packs in the icons' binder that are no icon by their name are counted apart, and opened only when there is no icon at all.
+- **What is counted:** of up to 200 packs of a kind, spread evenly, how many images have which format, size and number of levels; the packs that could not be
+  read, with the first reason; the images of several faces or slices; and the largest pack, unpacked.
+- **No new parser.** It uses the readers for the binder, the packed file, the pack of textures and its images, each with its fuzz target.
+- **Still open until the run:** everything in §18.5's first two points.
