@@ -1,12 +1,17 @@
 # V14c: a character looks at what has just happened before answering (docs/lore/reviews/V14c on docs/lore). V14's thirty
 # questions once more, in two arms: `positive` is the game as it ships, `now` has a Recall ask that names "Just now"
-# where the scene tells of anything (V14b's repair 2). Each question is asked twice in each arm.
+# where the scene tells of anything (V14b's repair 2). Each question is asked twice in each arm. Then the hunter of the
+# dead, asked about a living man killed beside him and, in the arm `dead`, about one of those who live in death.
 #   eldennet-engine eval --set tests/v14c/v14c.toml --jobpack <folder>
 schema = 1
 name = "v14c"
 
 [arm.now]
 overrides = "arms/now"
+
+# The watchman killed is one of those who live in death; nothing else differs from the game as it ships.
+[arm.dead]
+overrides = "arms/dead"
 
 [[run]]
 pack = "v14c-just-now"
@@ -87,3 +92,19 @@ kind = "test_question"
 scenario = "../scenarios/talk/v14-d.toml"
 arms = ["positive", "now"]
 repeat = 2
+
+[[run]]
+pack = "v14c-just-now"
+code = "ld"
+kind = "test_question"
+scenario = "../scenarios/talk/v14b-deed-d.toml"
+arms = ["positive", "dead"]
+repeat = 4
+
+[[run]]
+pack = "v14c-just-now"
+code = "lr"
+kind = "unasked"
+scenario = "../scenarios/talk/v14b-remark-d.toml"
+arms = ["positive", "dead"]
+repeat = 4
