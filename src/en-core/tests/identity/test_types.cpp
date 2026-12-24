@@ -165,9 +165,11 @@ TEST_CASE("types.toml: its lints, in fixed words") {
   };
   CHECK(has_problem(bad("id = \"creature:troll\"\nlabel = \"Troll\"\nkind = \"creature\"",
                         "id = \"creature:troll\"\nlabel = \"Troll\"\nkind = \"merchant\""),
-                    "type[8].kind: is not the kind its id names"));
+                    "type[9].kind: is not the kind its id names"));
   CHECK(has_problem(bad("match = { card = \"demi_human\" }", "match = { range = [41000000, 41099999] }"),
                     "a card's type matches its card, and only a card's does"));
+  CHECK(has_problem(bad("match = { range = [21600000, 21601099] }", "match = { card = \"demi_human\" }"),
+                    "type[8].match: a card's type matches its card, and only a card's does"));
   CHECK(has_problem(bad("label = \"Troll\"", "label = \"A label of far more than thirty-two characters\""),
                     "must be a label of 1 to 32 characters"));
   CHECK(has_problem(bad("[default.mount]", "[default.\"creature:wyrm\"]\nlook = true\n[default.mount]"),

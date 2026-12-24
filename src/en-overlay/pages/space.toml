@@ -752,7 +752,7 @@ key = "slots.dialogue.model"
 type = "text"
 default = ""
 label = "Dialogue: model name"
-help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"dialogue\". It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "conversation", "talk", "chat", "reply", "greeting"]
 home = "ai.models"
 effect = "next_request"
@@ -763,7 +763,7 @@ key = "slots.bark_pool.model"
 type = "text"
 default = ""
 label = "Combat: model name"
-help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"combat\", or the title you gave Dialogue while Combat has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "combat", "fight", "barks", "battle", "lines"]
 home = "ai.models"
 effect = "next_request"
@@ -774,7 +774,7 @@ key = "slots.decisions.model"
 type = "text"
 default = ""
 label = "Target selector: model name"
-help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"target-selector\", or the title you gave Dialogue while the target selector has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "target", "selector", "decisions", "addressee", "who", "next"]
 home = "ai.models"
 effect = "next_request"
@@ -785,7 +785,7 @@ key = "slots.actions.model"
 type = "text"
 default = ""
 label = "Actions: model name"
-help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"actions\". It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "actions", "gestures", "do"]
 home = "ai.models"
 effect = "next_request"
@@ -796,7 +796,7 @@ key = "slots.memory.model"
 type = "text"
 default = ""
 label = "Memory: model name"
-help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"memory\", or the title you gave Dialogue while Memory has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "memories", "remember", "diary"]
 home = "ai.models"
 effect = "next_request"
@@ -1981,12 +1981,12 @@ sections = [{ id = "status", title = "How EldenNet stands", blocks = [{ kind = "
 [[page.tabs]]
 id = "provider"
 name = "Where models run"
-sections = [{ id = "where", title = "Where models run", description = "Characters speak through AI models. Choose who runs them: you can change it at any time.", blocks = [{ kind = "shortcuts", keys = ["ai.where"] }, { kind = "component", component = "computed_sentence", topic = "ai.status" }] }, { id = "cloud", title = "In the cloud", shown_with = { topic = "ai.where", field = "cloud" }, description = "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "services", empty = "No service yet: add one under Another service." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "another", title = "Another service", shown_with = { topic = "ai.where", field = "cloud" }, description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.", collapsed = true, blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }] }, { id = "own", title = "Your own servers", shown_with = { topic = "ai.where", field = "own" }, description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "http://127.0.0.1:1234" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }] }]
+sections = [{ id = "where", title = "Where models run", description = "Characters speak through AI models. Choose who runs them: you can change it at any time.", blocks = [{ kind = "shortcuts", keys = ["ai.where"] }, { kind = "component", component = "computed_sentence", topic = "ai.status" }] }, { id = "cloud", title = "In the cloud", shown_with = { topic = "ai.where", field = "cloud" }, description = "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "services", empty = "No service yet: add one under Another service." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "another", title = "Another service", shown_with = { topic = "ai.where", field = "cloud" }, description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.", collapsed = true, blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }] }, { id = "own", title = "Your own servers", shown_with = { topic = "ai.where", field = "own" }, description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "http://127.0.0.1:1234" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }] }]
 
 [[page.tabs]]
 id = "selftest"
 name = "Who does what"
-sections = [{ id = "jobs", title = "Who does what", description = "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.", blocks = [{ kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.bark_pool.provider", "slots.decisions.provider", "slots.actions.provider", "slots.memory.provider"] }] }, { id = "try", title = "Try it", description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each job has a line here once it has been tried." } }], actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }] }]
+sections = [{ id = "jobs", title = "Who does what", description = "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.", blocks = [{ kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.bark_pool.provider", "slots.decisions.provider", "slots.actions.provider", "slots.memory.provider"] }] }, { id = "try", title = "Try it", description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Not tried yet." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }], actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }] }]
 
 [[page.tabs]]
 id = "lines"
@@ -2045,7 +2045,7 @@ blocks = [{ kind = "component", component = "table", topic = "providers", props 
 id = "another"
 title = "Another service"
 shown_with = { topic = "ai.where", field = "cloud" }
-description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced."
+description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced."
 collapsed = true
 blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }]
 
@@ -2067,7 +2067,7 @@ advanced = [{ kind = "settings", keys = ["slots.dialogue.model", "slots.bark_poo
 id = "try"
 title = "Try it"
 description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
-blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each job has a line here once it has been tried." } }]
+blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Not tried yet." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }]
 actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }]
 
 [[page.sections]]

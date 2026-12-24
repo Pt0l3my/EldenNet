@@ -4235,7 +4235,8 @@ def install_barks(scripted):
         install_graceui(paths)
         card, matched = re.subn(r"^match = \{[^\n]*\}", 'match = { params = [81300], verified = true, evidence = '
                                 '["ci: the fake game\'s invented row 81300"] }', castle_card(), count=1, flags=re.M)
-        card, recorded = re.subn(r'^scripted = "unknown"', 'scripted = "%s"' % scripted, card, count=1, flags=re.M)
+        card, recorded = re.subn(r'^scripted = "(?:unknown|none)"', 'scripted = "%s"' % scripted, card, count=1,
+                                 flags=re.M)
         assert matched == 1 and recorded == 1, "the castle soldiers' card has changed its form"
         folder = os.path.join(paths["appdata"], "EldenNet", "overrides", "archetypes")
         os.makedirs(folder)
@@ -6338,6 +6339,19 @@ def install_ai_own(paths):
     AI_RUNS[paths["case"]] = {"server": server}
 
 
+def try_every_job(view, out, name):
+    """Presses "Try every job" and keeps what the page says once each of the four has ended."""
+    give_up = time.monotonic() + 40
+    while time.monotonic() < give_up:
+        out[name + "_run"] = view.command("eldennet", "selftest.run", {})
+        if out[name + "_run"].get("error") != "not_now":
+            break
+        time.sleep(0.5)
+    view.wait("eldennet", "selftest", lambda b: any(c.get("state") == "wait" for c in b.get("checks", [])), timeout=15)
+    out[name] = view.wait("eldennet", "selftest", lambda b: len(b.get("checks", [])) == 4 and
+                          all(c.get("state") != "wait" for c in b["checks"]), timeout=60)
+
+
 def browse_ai_own(paths, out):
     port = grace_port(paths, time.monotonic() + 120)
     if port is None:
@@ -6349,17 +6363,6 @@ def browse_ai_own(paths, out):
     provider = lambda b, job: b.get("values", {}).get("slots.%s.provider" % job)
     pick = lambda key, value: view.command(E, "settings.set", {"key": key, "value": value})
     url = "http://127.0.0.1:%d/own/v1" % AI_RUNS[paths["case"]]["server"].port
-
-    def try_out(name):
-        give_up = time.monotonic() + 40
-        while time.monotonic() < give_up:
-            out[name + "_run"] = view.command(E, "selftest.run", {})
-            if out[name + "_run"].get("error") != "not_now":
-                break
-            time.sleep(0.5)
-        view.wait(E, "selftest", lambda b: any(c.get("state") == "wait" for c in b.get("checks", [])), timeout=15)
-        out[name] = view.wait(E, "selftest", lambda b: len(b.get("checks", [])) == 4 and
-                              all(c.get("state") != "wait" for c in b["checks"]), timeout=60)
 
     try:
         view = browser.Browser(port, timeout=10)
@@ -6377,11 +6380,11 @@ def browse_ai_own(paths, out):
         view.wait(E, "providers", lambda b: len(b.get("own", {}).get("rows", [])) == 2, timeout=15)
         out["memory"] = pick("slots.memory.provider", "memory-provider")
         out["shared"] = values(view.wait(E, "settings", lambda b: provider(b, "memory") == "memory-provider", timeout=15))
-        try_out("first")
+        try_every_job(view, out, "first")
         out["name"] = pick("slots.dialogue.model", OWN_TITLE)
         view.wait(E, "settings", lambda b: b.get("values", {}).get("slots.dialogue.model") == OWN_TITLE, timeout=15)
         time.sleep(0.5)
-        try_out("second")
+        try_every_job(view, out, "second")
         time.sleep(1.5)  # T11's last write
         with open(os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml"), "rb") as f:
             out["file"] = tomllib.load(f)
@@ -6417,7 +6420,9 @@ def check_graceui_ai_own(r):
     file = d.get("file") or {}
     need(file.get("slots") == {"dialogue": {"provider": "dialogue-provider", "model": OWN_TITLE},
                                "memory": {"provider": "memory-provider"}} and
-         [p.get("name") for p in file.get("provider", [])] == [OWN_FIRST, OWN_SECOND],
+         # A server found on LM Studio's own port is another case's, run beside this one.
+         [p.get("name") for p in file.get("provider", []) if ":%d/" % AI_FOUND_PORT not in p.get("base_url", "")] ==
+         [OWN_FIRST, OWN_SECOND],
          "providers.toml: %s" % {k: v for k, v in file.items() if k != "schema"}, failures)
     return failures + en_log_is_clean(r)
 
@@ -6429,6 +6434,171 @@ case("launcher-eldennet-graceui-ai-own", LGAME + ["--dll", "{eldennetdll}", "--c
      what="AI › Models and servers with providers alone, as the owner sets it up: a server that lists no model does every "
           "job as soon as it is added, a second one at the same address takes Memory, Try every job passes with each "
           "job asked for by its own title, then Dialogue by a name the player typed; providers.toml names no other model")
+
+# A server of the player's own that answers to its models' names alone, as some do. The jobs are given to it as to any
+# other, no name typed; Try every job is refused, so EldenNet names the model the server holds loaded, asks again by
+# itself, and the page shows the answers alone. A second provider there, taken for Memory, is named the same way.
+NAMED_MODELS = ["invented-embed-small", "invented-lantern-a", "invented-lantern-b"]
+
+
+def install_ai_named(paths):
+    install_graceui(paths)
+    server = fake_models.FakeModels("fk-unused", [], open_prefix="/own/", open_models=NAMED_MODELS,
+                                    loaded=NAMED_MODELS[2:], strict=True, decided=[(0.1, "B")] * 3)
+    AI_RUNS[paths["case"]] = {"server": server}
+
+
+def browse_ai_named(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E = "eldennet"
+    value = lambda b, key: b.get("values", {}).get("slots." + key)
+    pick = lambda key, chosen: view.command(E, "settings.set", {"key": key, "value": chosen})
+    url = "http://127.0.0.1:%d/own/v1" % AI_RUNS[paths["case"]]["server"].port
+    try:
+        view = browser.Browser(port, timeout=10)
+        for topic in ("settings", "ai.status", "providers", "selftest"):
+            view.sub(E, topic)
+        out["to_own"] = pick("ai.where", "own")
+        out["add"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_FIRST})
+        out["untold"] = value(view.wait(E, "settings", lambda b: value(b, "dialogue.provider") == "dialogue-provider",
+                                        timeout=15), "dialogue.model")
+        try_every_job(view, out, "first")
+        out["told"] = value(view.wait(E, "settings", lambda b: value(b, "dialogue.model"), timeout=15), "dialogue.model")
+        out["add_second"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_SECOND})
+        view.wait(E, "providers", lambda b: len(b.get("own", {}).get("rows", [])) == 2, timeout=15)
+        out["memory"] = pick("slots.memory.provider", "memory-provider")
+        view.wait(E, "settings", lambda b: value(b, "memory.provider") == "memory-provider", timeout=15)
+        try_every_job(view, out, "second")
+        time.sleep(1.5)  # T11's last write
+        with open(os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml"), "rb") as f:
+            out["file"] = tomllib.load(f)
+    except (browser.BrowserError, OSError, ValueError, KeyError, IndexError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_graceui_ai_named(r):
+    run = AI_RUNS.pop(r.paths["case"], None)
+    if run is None:
+        return ["the case's fake server was never made"]
+    names, counts = run["server"].names_seen(), run["server"].snapshot()
+    run["server"].close()
+    d = r.during
+    failures = ["the browser: %s" % d["error"]] if "error" in d else []
+    for name in ("to_own", "add", "add_second", "memory", "first_run", "second_run"):
+        need((d.get(name) or {}).get("ok") is True, "%s: %s" % (name, d.get(name)), failures)
+    need(d.get("untold") == "" and d.get("told") == NAMED_MODELS[2],
+         "Dialogue's name before and after: %r, %r" % (d.get("untold"), d.get("told")), failures)
+    for name in ("first", "second"):
+        st = d.get(name) or {}
+        need([(c.get("label"), c.get("state")) for c in st.get("checks", [])] == [(n, "pass") for n in AI_JOB_NAMES] and
+             st.get("sentence") == "Every job gets an answer.", "Try every job, %s: %s" % (name, st), failures)
+    need(counts["misnamed"] > 0 and names and set(names) == {NAMED_MODELS[2]},
+         "%d requests refused for their name, then: %s" % (counts["misnamed"], names), failures)
+    slots = (d.get("file") or {}).get("slots")
+    need(slots == {"dialogue": {"provider": "dialogue-provider", "model": NAMED_MODELS[2]},
+                   "memory": {"provider": "memory-provider", "model": NAMED_MODELS[2]}},
+         "providers.toml's jobs: %s" % slots, failures)
+    need(len([e for e in r.events("ELDENNET", "selftest") if e.get("result") == "started"]) == 4,
+         "the try-outs: two pressed, and one more after each naming", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-ai-named", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--grace-report", "600,900,1200,1500,1800,2460,3060", frames=3300),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
+     prepare=install_eldennet(AI_SETTINGS, then=install_ai_named), during=browse_ai_named, check=check_graceui_ai_named,
+     what="AI › Models and servers with a server that answers to its models' names alone: no name is typed, the title is "
+          "refused, EldenNet takes the model the server holds loaded and tries every job again by itself; a second "
+          "provider there, taken for Memory, likewise")
+
+# A file from an earlier version (2026-12-24): a service with its key beside servers of the player's own, and nobody on any
+# job. The player's own servers go before the service, which costs money: the first of them gets every job as the game
+# starts, and gives them up to the next, by itself, since nothing answers at its address. The service is never asked.
+def install_ai_both(paths):
+    install_graceui(paths)
+    key = "fk-invented-" + os.urandom(12).hex()
+    server = fake_models.FakeModels(key, AI_MODELS, open_prefix="/own/", open_models=NAMED_MODELS, decided=[(0.1, "B")])
+    AI_RUNS[paths["case"]] = {"server": server, "key": key}
+    with socket.socket() as s:  # a port of this PC's that nothing listens on
+        s.bind(("127.0.0.1", 0))
+        closed = s.getsockname()[1]
+    content = os.path.join(paths["endir"], "content", "eldenring")
+    os.makedirs(content)
+    cloud = 'name = "OpenRouter"\nflavor = "openai"\nkind = "cloud"\nbase_url = "http://127.0.0.1:%d/v1"\n' % server.port
+    with open(os.path.join(content, "models.toml"), "w") as f:
+        f.write('schema = 1\n\n[preset.cloud-budget.providers.openrouter]\n' + cloud +
+                '\n[preset.cloud-budget]\n'
+                'dialogue = { provider = "openrouter", model = "invented-talker-small" }\n')
+    cfg = os.path.join(paths["appdata"], "EldenNet", "config")
+    os.makedirs(cfg, exist_ok=True)
+    with open(os.path.join(cfg, "providers.toml"), "w") as f:
+        f.write('schema = 1\n\n[[provider]]\nid = "openrouter"\n' + cloud + 'key_ref = "secrets:openrouter"\n' +
+                "".join('\n[[provider]]\nid = "%s"\nname = "%s"\nflavor = "openai"\nkind = "local"\n'
+                        'base_url = "http://127.0.0.1:%d/own/v1"\njson_mode = "json_schema"\n' % own for own in
+                        (("old-box", "Old box", closed), (AI_OWN, AI_OWN_NAME, server.port))))
+    with open(os.path.join(cfg, "secrets.toml"), "w") as f:
+        f.write('[keys]\nopenrouter = "%s"\n' % key)
+
+
+def browse_ai_both(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E = "eldennet"
+    provider = lambda b, job: b.get("values", {}).get("slots.%s.provider" % job)
+    try:
+        view = browser.Browser(port, timeout=10)
+        for topic in ("settings", "ai.status", "selftest"):
+            view.sub(E, topic)
+        first = view.wait(E, "settings", lambda b: provider(b, "dialogue"), timeout=20)
+        out["first"] = [provider(first, j) for j in AI_JOBS]
+        out["where"] = first.get("values", {}).get("ai.where")
+        view.sub(E, "providers")  # the page opens: each server is asked for its models
+        moved = view.wait(E, "settings", lambda b: provider(b, "dialogue") == AI_OWN, timeout=30)
+        out["moved"] = [provider(moved, j) for j in AI_JOBS]
+        try_every_job(view, out, "try")
+    except (browser.BrowserError, OSError, ValueError, KeyError, IndexError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_graceui_ai_both(r):
+    run = AI_RUNS.pop(r.paths["case"], None)
+    if run is None:
+        return ["the case's fake server was never made"]
+    counts = run["server"].snapshot()
+    run["server"].close()
+    d = r.during
+    failures = ["the browser: %s" % d["error"]] if "error" in d else []
+    need(d.get("where") == "both", "where models run: %s" % d.get("where"), failures)
+    need(d.get("first") == ["old-box"] * len(AI_JOBS), "the jobs as the game started: %s" % d.get("first"), failures)
+    need(d.get("moved") == [AI_OWN] * len(AI_JOBS), "the jobs once that server did not answer: %s" % d.get("moved"),
+         failures)
+    st = d.get("try") or {}
+    need([(c.get("label"), c.get("state")) for c in st.get("checks", [])] == [(n, "pass") for n in AI_JOB_NAMES],
+         "Try every job: %s" % st, failures)
+    need(counts["chats"] == 0 and counts["json"] == 0 and counts["open_chats"] > 0, "who was asked: %s" % counts, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-ai-both", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--grace-report", "600,900,1200,1500,1800,2460,3060", frames=3300),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
+     prepare=install_eldennet(AI_SETTINGS, then=install_ai_both), during=browse_ai_both, check=check_graceui_ai_both,
+     what="AI › Models and servers with a file of an earlier version's: a service with its key, two servers of the "
+          "player's own and nobody on any job. The jobs go to the player's own, never to the service by themselves, and "
+          "from the first server, where nothing answers, to the one that does")
 # The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.126 with its listener at home on
 # 127.0.0.2 alone (the fake game's --grace-lan, GraceUI loaded first with the launcher's --also, Other devices on in its
 # own settings), with every shipped persona but the pilot turned off by a disable.toml of the case's own (Named NPCs
@@ -7779,20 +7949,21 @@ def check_read(result, by_flag=False, events=False, marks=False):
             failures += any_line(result, "LAUNCHER", "task", n=8, of=14, by="time", mark=1)  # a marked wait
             failures += any_line(result, "ELDENNET", "read", stage="mark", n=3)
             # The tree beside the flags: its head is the object the store's map points at (0x10 bytes in); the walk
-            # read the head and the three groups' records; the key is the field the tree is ordered by (0x18 bytes
+            # read the head and the records of a tree of the game's size (--full-tree: 11,928 groups and the fake
+            # game's two that are not among them, some thirteen steps down); the key is the field the tree is ordered by (0x18 bytes
             # into the fake game's record); and the flag's flip is joined to the record that names its block by the
             # block's index in the holder (3): group 7, mode 1; the reader's way down from the root by the key
             # arrives at the same record. The store keeps its divisor 8 bytes in.
             tree = d.get("tree") or {"joins": [], "records": 0, "done": False}
             joined = [j for j in tree["joins"] if j["flip"] == 375 + 15]
-            need(tree["done"] and tree.get("offset") == 0x10 and tree["records"] == 4 and tree["unreadable"] == 0 and
+            need(tree["done"] and tree.get("offset") == 0x10 and tree["records"] == 11931 and tree["unreadable"] == 0 and
                  len(tree["fields"]) == 16 and tree["order"] == 1 and tree["key_field"] == 0x18 and
                  tree["divisor_at"] == [8] and 1 <= len(joined) <= 8 and
                  all(j["match"] == "index" and j["field"] == 0x20 and j["target"] == 0x20 and j["bit"] == 4 and
                      j["values"][6] == 7 and j["values"][7] == 1 and j["values"][8] == 3 and j["values"][0] == 0 and
-                     j["reached"] is True and 1 <= j["depth"] <= 3 for j in joined),
+                     j["reached"] is True and 1 <= j["depth"] <= 14 for j in joined),
                  "the tree: %s" % {k: v for k, v in tree.items() if k != "fields"}, failures)
-            failures += want(result, "ELDENNET", "read", stage="tree_done", records=4, unreadable=0, capped=0)
+            failures += want(result, "ELDENNET", "read", stage="tree_done", records=11931, unreadable=0, capped=0)
             # EldenNet's own reader on the flags: discovery through the build's layout (a partial pass), the backend
             # built on it, its flags group read alone on the round's thread. The flag that is set in every
             # playthrough (100) reads set; and the flag the fake game set (7123), which the round found as a bit
@@ -11555,13 +11726,14 @@ def check_read_foes(result):
                                                  for e in mine], failures)
     # The flags: the sheet's 104 and the world's 104 (110 to 112, 118, 300 to 399). The fake game has the sheet's
     # group of the flags from 9000 to 9999 (9290 and 9291 among them) and the group of the flags below 1000, where
-    # the world's lie, and answers for no other; 9290 is set at the world's 25th second and cleared at its 45th, and
+    # the world's lie, and the many of its full tree (--full-tree: every 89th group, all clear), and answers for no
+    # other; 9290 is set at the world's 25th second and cleared at its 45th, and
     # the round tells both, twenty seconds apart, and counts them with the flag.
     rows = {r["flag"]: r for r in foes.get("flag_rows") or []}
     answered = sorted(f for f, r in rows.items() if r.get("answered"))
     world = sorted(f for f, r in rows.items() if r.get("flag_kind") == "world")
     need(foes.get("flags_asked") == 208 and len(rows) == 208 and foes.get("flag_reads", 0) >= 60 and
-         9290 in answered and 9291 in answered and answered == sorted(f for f in rows if f // 1000 in (0, 9)) and
+         9290 in answered and 9291 in answered and answered == sorted(f for f in rows if f // 1000 == 9 or f // 1000 % 89 == 0) and
          world == [110, 111, 112, 118] + list(range(300, 400)) and all(f in answered for f in world) and
          all(rows[f].get("flag_kind") == "bar_in_use" for f in (9290, 9291)) and
          rows[9290].get("changes_seen") == 2 and

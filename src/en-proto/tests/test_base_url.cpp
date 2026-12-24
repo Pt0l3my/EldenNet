@@ -3,6 +3,7 @@
 // invented (the .invalid and .example names are reserved for that).
 #include <doctest.h>
 
+#include <ostream>
 #include <string>
 
 #include "en/proto/base_url.hpp"

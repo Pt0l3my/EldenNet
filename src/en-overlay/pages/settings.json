@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "835b21d6bbdce8fc"
+    "hash": "e820ff387fdfd258"
   },
   "settings": [
     {
@@ -383,7 +383,7 @@
       "type": "text",
       "default": "",
       "label": "Dialogue: model name",
-      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it.",
+      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"dialogue\". It is sent as the model's name, so type a real one where a service asks for it.",
       "synonyms": [
         "model",
         "title",
@@ -404,7 +404,7 @@
       "type": "text",
       "default": "",
       "label": "Combat: model name",
-      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it.",
+      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"combat\", or the title you gave Dialogue while Combat has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it.",
       "synonyms": [
         "model",
         "title",
@@ -425,7 +425,7 @@
       "type": "text",
       "default": "",
       "label": "Target selector: model name",
-      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it.",
+      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"target-selector\", or the title you gave Dialogue while the target selector has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it.",
       "synonyms": [
         "model",
         "title",
@@ -447,7 +447,7 @@
       "type": "text",
       "default": "",
       "label": "Actions: model name",
-      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it.",
+      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"actions\". It is sent as the model's name, so type a real one where a service asks for it.",
       "synonyms": [
         "model",
         "title",
@@ -466,7 +466,7 @@
       "type": "text",
       "default": "",
       "label": "Memory: model name",
-      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it.",
+      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"memory\", or the title you gave Dialogue while Memory has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it.",
       "synonyms": [
         "model",
         "title",

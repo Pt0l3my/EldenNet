@@ -124,4 +124,12 @@ std::string describe_error_body(std::string_view body, int status);
 // Whether an error body names reasoning or thinking: the sign that the model refuses reasoning off (ARCH §11.2).
 bool names_reasoning(std::string_view body);
 
+// Whether an error body names the form an answer was asked for in (a schema, logprobs, a parameter): the sign that the
+// server refuses that, whatever it says of the model beside it.
+bool names_form(std::string_view body);
+
+// Whether an error body refuses the model by its name: a server that answers to its models' names alone was asked for
+// another, such as a job's title. It says nothing of what that server can do.
+bool refuses_model(std::string_view body, std::string_view model);
+
 }  // namespace en::llm

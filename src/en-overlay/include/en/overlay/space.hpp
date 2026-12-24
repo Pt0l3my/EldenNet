@@ -132,6 +132,7 @@ struct AiProvider {
   int listed = 0;
   std::int64_t list_ms = -1;        // Passed: how long the list took to come
   std::vector<std::string> loaded;  // the models a server on this PC or at home says it holds loaded
+  bool wants_name = false;          // it refused a job asked for by its title alone: it answers to a model's name
   // A service EldenNet's presets know that providers.toml has not: shown with its key's field, and written with the
   // key.
   bool offered = false;

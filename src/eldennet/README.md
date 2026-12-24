@@ -220,12 +220,14 @@ After each wake, once T1 has published the connection:
   configuration's `revision`, which rises with each edit taken; what each provider listed at its newest answered list,
   for the pickers and its row alone, never logged), and takes the space's changes and requests. Each is one edit of
   `providers.toml` (en-llm's `ProvidersEdit`), logged as `ai_change what=…`: where models run (`where`; a job still on
-  the side left follows Conversation, `jobs_kept`, and the picks made on a side come back with it this session,
+  the side left follows Dialogue, `jobs_kept`, and the picks made on a side come back with it this session,
   `jobs_back`), a service EldenNet knows with its key
   (`add_service`), one of the player's own (`add_own`: OpenAI-compatible, under an id of its own that never comes from
   its address; local when reached by http:// on this PC or the home network, with no key's place, which this PC's may
   get on its row once a call asks for a key and the home network's never; else cloud with its key in `secrets:<id>`),
-  a job's pick (`provider|model|job_reset`: a provider is all it needs), every job on one (`all_jobs`), Remove (`remove`:
+  a job's pick (`provider|model|job_reset`: a provider is all it needs), the jobs of a server of the player's own that
+  refused a title (`named`: by the model it holds loaded, or the first it lists; a try-out that met the refusal runs
+  again; a cloud service's refusal is told on the page instead), every job on one (`all_jobs`), Remove (`remove`:
   the jobs it did go to another one where there is one), and a key on a row (`key name=… set=…`: cleaned, the request's
   copy overwritten; a provider with no key's place gets `secrets:<id>` first, `key_place`, but only once a call was
   refused for want of a key; never one whose address is http:// to another computer or whose key is an environment
@@ -237,7 +239,9 @@ After each wake, once T1 has published the connection:
   provider), and while they are open and the player runs servers of their own with none on this PC yet, this PC is
   searched for one every fifteen seconds (`servers_found result=ok found=… added=… ms=…`; 127.0.0.1 alone, over once
   one was found or removed). While nobody does Dialogue, the first provider that may answer does every job at
-  once (`jobs_preset`, `jobs_server`, `jobs_service`), with no model asked for. The lists, the search and Try every job run on en-llm's
+  once (`jobs_server`, `jobs_preset`, `jobs_service`), with no model asked for: a server of the player's own before a
+  service, which costs money, and one that has listed its models before one that has not. A server that got the jobs so,
+  before it had ever answered, gives them up to one that does, should it not answer when it is asked. The lists, the search and Try every job run on en-llm's
   handle (T7–T8), which T6 makes when one first needs it (`ai_service ok=1 workers=…`) and tells the core's gate at
   each wake; its notify sets T6's wake. A try-out's end is one line of words and numbers (`selftest result=passed
   verdict=quick … first_token_ms=… tps=…`). en-llm's own log lines are not taken (a server's message could reach

@@ -48,6 +48,8 @@ names.
 - **Errors and health** (`errors.hpp`, `health.hpp`): ARCH §11.2's classes and the client's part of their actions.
   A rejected request is retried once without the optional fields, never without the reasoning switch or the floor; a
   model that refuses reasoning off is retried once at the lowest effort and starts there for the rest of the session.
+  A provider that refuses the JSON schema is asked without it from then on; one that refuses the model's name alone
+  (`refuses_model`) has said nothing of the schema, and is asked for it again.
   Failover follows the slot's model list; three counted failures cool a pair for 60 s; a 429 cools its provider
   (Retry-After, at most 300 s); a rejected key disables the provider until `reload`.
 - **Slots and budgets**: ARCH §11.4's budgets per slot (code, the same in every preset), concurrency per slot and per
@@ -164,10 +166,12 @@ A slot without a model borrows one: `decisions` takes `bark_live`'s, every other
 names in a request fall through to `dialogue`. `settings.toml` is read for `budget.requests_per_hour` (60 to 3600)
 only; its other tables belong to other modules.
 
-A slot of `providers.toml` that names a `provider` but no model is whole (the owner, 2026-12-24): its model is the
-preset's where the preset has that job on that same provider, and otherwise the job's own title (`job_title`: "dialogue",
-"combat", "target-selector", "actions", "memory"), which is what its requests ask by and what the logs and the payloads
-show. A server that runs one model answers whatever it is asked for by; one that wants a name is given it as `model`.
+A slot of `providers.toml` that names a `provider` but no model is whole (the owner, 2026-12-24): its model is the one a
+preset of `models.toml` gives that job at that provider, the preset in use first and then the others, since a cloud
+service answers to its models' names alone; and otherwise the job's own title (`job_title`: "dialogue", "combat",
+"target-selector", "actions", "memory"), which is what its requests ask by and what the logs and the payloads show. A
+server that runs one model answers whatever it is asked for by; one that wants a name is given it as `model`
+(`titles_named`: every job that has only its title there, at once).
 With `[slots.dialogue]` written, the other uses with no table of their own follow it, not the preset.
 
 A slot of `providers.toml` that names a model but no `provider` takes the provider its preset gives that slot, or

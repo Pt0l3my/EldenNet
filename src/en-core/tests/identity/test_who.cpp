@@ -25,7 +25,21 @@ std::string_view card_id(const Identity& id, const Resolved& r) {
 
 }  // namespace
 
-TEST_CASE("O162: before S1, every hostile soldier is the fallback card; a friendly one is no one") {
+TEST_CASE("O162: the castle soldiers the rounds met have their card in the game's realm; the next row over has not") {
+  const Identity id = loaded(builtin_content());
+  for (const std::uint32_t row : {43110010u, 43112010u, 43114010u}) {
+    CAPTURE(row);
+    const Resolved met = id.resolve_now(npc(1, row, kHostile), {}, "2.7.2.0-ww");
+    CHECK(card_id(id, met) == "godrick_soldier");
+    CHECK(met.path == IdPath::CardParam);
+    CHECK(met.verified);
+  }
+  // Rows of the range that no round has met: the last of it, and one that holds a boss's place on a map.
+  CHECK(card_id(id, id.resolve_now(npc(1, 43119999, kHostile), {}, "2.7.2.0-ww")) == "nameless_soldier");
+  CHECK(card_id(id, id.resolve_now(npc(1, 43113906, kHostile), {}, "2.7.2.0-ww")) == "nameless_soldier");
+}
+
+TEST_CASE("O162: before S1 has met it, every hostile soldier is the fallback card; a friendly one is no one") {
   const Identity id = loaded(builtin_content());
   const Resolved hostile = id.resolve_now(npc(1, kGodrickRow, kHostile), {}, "2.7.2.0-ww");
   CHECK(card_id(id, hostile) == "nameless_soldier");

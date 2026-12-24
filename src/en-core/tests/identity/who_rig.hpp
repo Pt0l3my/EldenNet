@@ -110,13 +110,29 @@ inline std::string with_replaced(std::string text, std::string_view from, std::s
   return text;
 }
 
+// A shipped file with one whole line replaced: the first that starts with `key`.
+inline std::string with_line(std::string text, std::string_view key, std::string_view line) {
+  const std::size_t at = text.find("\n" + std::string(key));
+  REQUIRE_MESSAGE(at != std::string::npos, "the line to replace is not there");
+  const std::size_t end = text.find('\n', at + 1);
+  text.replace(at + 1, end - at - 1, line);
+  return text;
+}
+
+// The shipped castle soldiers' card, whatever the rounds in the game have made of its records: its whole range matched by
+// a ci: record (so in the eval's realm alone), its scripted lines as told.
+inline std::string castle_card(std::string_view scripted) {
+  std::string card = with_line(shipped_text("archetypes/godrick_soldier.toml"), "match = ",
+                               "match = { ranges = [[43110000, 43119999]], verified = true, "
+                               "evidence = [\"ci: a fixture's range\"] }");
+  return with_line(std::move(card), "scripted = ", "scripted = \"" + std::string(scripted) + "\"");
+}
+
 // The shipped content and the tests' overrides (the test persona on row 81100), with the castle soldiers' range
 // verified by a ci: record (so in the eval's realm alone), and `more` after them.
 inline std::vector<ContentFile> verified_godrick(std::vector<ContentFile> more = {}) {
-  const std::string path = "archetypes/godrick_soldier.toml";
   std::vector<ContentFile> files = content_with_overrides();
-  files.push_back(over(path, with_replaced(shipped_text(path), "verified = false, evidence = []",
-                                           "verified = true, evidence = [\"ci: a fixture's range\"]")));
+  files.push_back(over("archetypes/godrick_soldier.toml", castle_card("unknown")));
   for (ContentFile& f : more) files.push_back(std::move(f));
   return files;
 }

@@ -333,7 +333,7 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
           errors.add(file.path, ty.line, at + ".kind: is not the kind its id names");
           continue;
         }
-        if ((ty.match.kind == TypeMatch::Kind::Card) != (ty.kind == NpcKind::Humanoid)) {
+        if ((ty.match.kind == TypeMatch::Kind::Card) != (ty.id.rfind("card:", 0) == 0)) {  // `folk` have no card
           errors.add(file.path, ty.line, at + ".match: a card's type matches its card, and only a card's does");
           continue;
         }

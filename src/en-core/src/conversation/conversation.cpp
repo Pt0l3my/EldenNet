@@ -31,6 +31,7 @@ constexpr std::string_view kTimedOut = "No answer: provider timed out";
 constexpr std::string_view kKeyRejected = "API key rejected: paste it again on AI › Models and servers";
 constexpr std::string_view kRateLimited = "Provider rate limit, try again shortly";
 constexpr std::string_view kProviderFailed = "No answer: the provider failed";
+constexpr std::string_view kRequestRefused = "No answer: request refused, see AI › Models and servers";
 constexpr std::string_view kNoPrompt = "No answer: the conversation's prompt could not be made";
 constexpr std::string_view kNoModel = "No answer: no model is ready";
 constexpr std::string_view kInputBusy = "Chat cannot take the keyboard just now.";
@@ -1465,6 +1466,9 @@ struct Conversation::Impl {
       case proto::ErrorClass::FirstTokenTimeout:
       case proto::ErrorClass::TotalTimeout:
         failure(ToastClass::Timeout, proto::ToastLevel::Error, kTimedOut);
+        return;
+      case proto::ErrorClass::BadRequest:  // a model it does not have, above all: the page says what to do
+        failure(ToastClass::Provider, proto::ToastLevel::Error, kRequestRefused);
         return;
       default:
         failure(ToastClass::Provider, proto::ToastLevel::Error, kProviderFailed);

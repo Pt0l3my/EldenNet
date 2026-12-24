@@ -288,14 +288,15 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   pages' (`SpaceFacts::ai`, en-overlay's own `AiFacts`, which the DLL maps from en-llm): `ai.status` the one sentence
   AI › Models and servers and First light's step lead with while something stands in the way (inactive, in the
   banner's own words, O95; AI paused; a refused providers file; nobody to run the models yet, by where the player has
-  them run; a server that waits for its key, refused it, or does not answer; no healthy model for Conversation; the
-  gate), with Conversation ready the first server in trouble and the jobs it does, or a job whose model rests, and an
+  them run; a server that waits for its key, refused it, or does not answer, or wants a model's name where a job
+  has only its title; no healthy model for Dialogue; the
+  gate), with Dialogue ready the first server in trouble and the jobs it does, or a job whose model rests, and an
   empty sentence, which draws nothing, when nothing does; `ai.where` {`cloud`, `own`}, which cards the page shows;
   `providers` two tables, `services` in the cloud, those of the presets offered with their key's field before they are
   added, and the player's `own` servers: name, key (the row's secret, D194 and D197, its cells "set", "refused" (its
   last call refused for its key, or for want of one), "none" (no key's place and none asked for, or http:// on another
   computer) or "", never a key), How it stands in the lamp's tones and in words (what it waits for, that it is asked,
-  why it failed, or how quickly it answers), its models (the one a local server holds loaded, or their number; never an
+  that it wants a model's name, why it failed, or how quickly it answers), its models (the one a local server holds loaded, or their number; never an
   id shaped like a path, PV5), its address (here alone, PV2) and, in the row's drawer, the jobs it does and when it
   last answered; three actions a row (D192): Look again, Use for every job, and Remove, the last two confirmed;
   `ai.budgets` Limits, the page's last table: a row per job, its fixed budgets from en-llm's slot table;
@@ -310,12 +311,10 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   `selftest` Try every job's: a sentence, then a line per job with how it went in seconds and words, by what the job is
   for (a reply's first words, a decision's whole answer, only that it comes for what is written in the background),
   nothing before the first run;
-  `ai.choices.<slot>` a job's model picker's choices (D193), what the job's provider (one chosen for it and waiting,
-  else its own) listed last, in its order, at most 256, any id that looks like a path left out (`pickable`: a
-  backslash, a leading '/' or '~', a drive's letter, a home folder; PV5); `ai.choices.<slot>.fallback` its fallback
-  picker's, what the fallback's provider (one chosen and waiting, else the fallback's own, else the job's) listed;
-  `ai.choices.providers` every server picker's, the providers but one whose key was refused, by the names the player
-  gave them. A picker with nothing to offer says why in its topic's `empty`. Never a key or the model's text. `space.state`, GraceUI's framework topic (GraceUI 0.2.7, D188): Home and the AI pages greyed at L1 with
+  `ai.choices.providers` every job's picker's choices (D193), the providers but one whose key was refused, by the names
+  the player gave them; with nothing to offer it says why in the topic's `empty`. A model's name is a text the player
+  may type, refused where it looks like a path (`pickable`: a backslash, a leading '/' or '~', a drive's letter, a home
+  folder; PV5). Never a key or the model's text. `space.state`, GraceUI's framework topic (GraceUI 0.2.7, D188): Home and the AI pages greyed at L1 with
   the banner's own words (PAGES §4.4, O95's one form), nothing greyed otherwise (at L2 every page stays usable, led by
   `ai.status`). Blocks whose topic can publish nothing for them carry `props.empty` words (D186): Home's Problems "No
   problems.", System's read groups before the first reading, the AI pages'; Logs' tail is newest first

@@ -113,6 +113,11 @@ struct EditedText {
 // player who tries the other choice of `where` and returns.
 [[nodiscard]] ProvidersEdit jobs_as_they_are(const Config& config);
 
+// Every job that has only its title on `provider` given a model's name there: for a server that refuses a name it does
+// not know. The jobs that follow Dialogue follow it still. Nothing when no job of the player's file is titled there.
+[[nodiscard]] std::optional<ProvidersEdit> titles_named(const Config& config, std::string_view provider,
+                                                        std::string_view model);
+
 // Every job kept to one kind of provider, the kind Conversation's is of: a job (or a fallback) on the other kind loses
 // its own pick, and has the preset's model or Conversation's again. Nothing when none is on the other kind, or when
 // Conversation is, or has no model: its new model is the caller's to choose (all_jobs_on, all_jobs_as).

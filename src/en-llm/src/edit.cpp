@@ -347,6 +347,19 @@ ProvidersEdit jobs_as_they_are(const Config& config) {
   return edit;
 }
 
+std::optional<ProvidersEdit> titles_named(const Config& config, std::string_view provider, std::string_view model) {
+  ProvidersEdit edit;
+  const auto name_it = [&](const std::string& slot, const std::vector<ModelRef>& models) {
+    if (config.picked.count(slot) == 0 || models.empty()) return;
+    const ModelRef& m = models.front();
+    if (m.titled && m.provider == provider) edit.slots.push_back(SlotEdit{slot, m.provider, std::string(model), {}});
+  };
+  for (const auto& [name, slot] : config.slots) name_it(name, slot.models);
+  for (const auto& [name, models] : config.reserved) name_it(name, models);
+  if (model.empty() || edit.slots.empty()) return std::nullopt;
+  return edit;
+}
+
 ProvidersEdit all_jobs_on(std::string_view provider, std::string_view model) {
   ProvidersEdit edit = all_jobs_as("custom");
   edit.slots.push_back(SlotEdit{std::string(kDialogue), std::string(provider), std::string(model), {}});

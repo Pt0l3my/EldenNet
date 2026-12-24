@@ -609,6 +609,7 @@ bool ai_ready(const SpaceFacts& f) {
   if (talk == ai.slots.end() || talk->model.empty() || !talk->healthy) return false;
   const AiProvider* p = provider_of(ai, talk->provider);
   if (p != nullptr && (p->key == AiKey::Missing || p->key == AiKey::Rejected)) return false;
+  if (p != nullptr && p->wants_name && talk->titled) return false;
   return f.saved != nullptr || f.level >= Level::SpeakingInPart;
 }
 
@@ -625,6 +626,12 @@ std::string provider_trouble(const AiProvider& p) {
   }
   if (p.asked == AiStep::Failed && p.why == AiFailure::TimedOut) return p.name + " takes too long to answer.";
   return {};
+}
+
+// A server that holds several models, or a service, may insist on a model's name: said with the way to give it one.
+std::string wants_name_words(const std::string& who, std::string_view jobs) {
+  return who + " wants a model's name: type one for " + std::string(jobs) +
+         " on AI › Models and servers, under Advanced.";
 }
 
 // What the AI can do now and why, which AI › Models and servers leads with (PAGES §4.4): what stands in the way (L2, no
@@ -675,6 +682,7 @@ std::string ai_cause(const SpaceFacts& f) {
   }
   if (p != nullptr) {
     if (std::string why = provider_trouble(*p); !why.empty()) return why;
+    if (p->wants_name && talk->titled) return wants_name_words(p->name, job_words(talk->slot));
   }
   if (!talk->healthy) {
     return "Nobody answers for Dialogue now: its provider rests after failures, and is tried again within a minute.";
@@ -709,8 +717,15 @@ std::string listed_jobs(const std::vector<std::string_view>& slots) {
 std::string job_trouble(const AiFacts& ai) {
   for (const AiProvider& p : ai.providers) {
     const std::string why = provider_trouble(p);
-    if (why.empty()) continue;
     std::vector<std::string_view> waiting, helped;
+    if (why.empty()) {
+      if (!p.wants_name) continue;
+      for (const AiSlot& s : ai.slots) {
+        if (s.titled && s.provider == p.id) waiting.push_back(s.slot);
+      }
+      if (!waiting.empty()) return wants_name_words(p.name, listed_jobs(waiting));
+      continue;
+    }
     for (const AiSlot& s : ai.slots) {
       if (s.model.empty() || s.provider != p.id) continue;
       (s.fallback.empty() || s.fallback_provider == p.id ? waiting : helped).push_back(s.slot);
@@ -745,6 +760,7 @@ Standing standing_of(const AiProvider& p) {
   if (p.key == AiKey::Missing) return {"Waits for its key", "ember"};
   if (p.asked == AiStep::Running) return {"Asking for its models", "glint"};
   if (key_refused(p)) return {p.key_place == AiKeyPlace::None ? "Asks for a key" : "Refused its key", "rot"};
+  if (p.wants_name) return {"Wants a model's name", "ember"};
   if (p.cooling_s != 0) return {"Cooling down, " + std::to_string(p.cooling_s) + " s left", "ember"};
   if (p.pairs_cooling != 0) {
     return {p.pairs_cooling == 1 ? "A model of it is resting after failures"
@@ -975,11 +991,9 @@ json tried_job(const AiFacts& ai, const AiSelfTest& run, const AiJob& j) {
       return check(label, "warn", "Not tried.");
     }
     case AiStep::Failed: {
-      // A server that holds several models, or a service, may insist on a name: said with the way to give it one.
       const AiSlot* slot = slot_of(ai, j.slot);
       if (j.why == AiFailure::BadRequest && slot != nullptr && slot->titled) {
-        return check(label, "fail", name_of(ai, j.provider) + " wants a model's name: type one for " + label +
-                                        " on AI › Models and servers, under Advanced.");
+        return check(label, "fail", wants_name_words(name_of(ai, j.provider), label));
       }
       const std::string who = proto::shown_model(j.model) ? j.model : std::string("Its model");
       return check(label, "fail", j.why == AiFailure::None

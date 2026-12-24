@@ -41,8 +41,7 @@ page ai.models:
   A service in the cloud
   My own servers
   Both
-  Nothing to show.
-  It appears here as soon as there is something to show.
+  Dialogue is ready for when you play. Try every job checks every provider now.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
   DETAILS
@@ -53,7 +52,7 @@ page ai.models:
   Save
   Answers in 0.6 s 214 models Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
   YOUR OWN SERVERS
   LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
   DETAILS
@@ -492,8 +491,7 @@ page ai.models:
   A service in the cloud
   My own servers
   Both
-  Nothing to show.
-  It appears here as soon as there is something to show.
+  Dialogue is ready for when you play. Try every job checks every provider now.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
   DETAILS
@@ -504,7 +502,7 @@ page ai.models:
   Save
   Answers in 0.6 s 214 models Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
   YOUR OWN SERVERS
   LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
   DETAILS
@@ -945,8 +943,7 @@ page ai.models:
   A service in the cloud
   My own servers
   Both
-  Nothing to show.
-  It appears here as soon as there is something to show.
+  Dialogue is ready for when you play. Try every job checks every provider now.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
   DETAILS
@@ -957,7 +954,7 @@ page ai.models:
   Save
   Answers in 0.6 s 214 models Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
   YOUR OWN SERVERS
   LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
   DETAILS

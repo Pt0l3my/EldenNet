@@ -1323,6 +1323,17 @@ TEST_CASE("space: with Dialogue ready, the lead names another job that nothing a
   ai.slots[1].titled = true;
   ai.providers[1].key = AiKey::Rejected;
   CHECK(lead() == "Lantern box asks for a key: paste it on its row. It does Combat and Memory.");
+  // A provider that refused a job's title: said with the way to give it a name, for the jobs that have none alone.
+  ai.providers[1].key = AiKey::NotNeeded;
+  ai.providers[1].wants_name = true;
+  CHECK(lead() == "Lantern box wants a model's name: type one for Combat on AI › Models and servers, under Advanced.");
+  const auto stands = [&]() { return s.body("providers", f)["own"]["rows"][0]["state"]; };
+  CHECK(stands() == "Wants a model's name");
+  ai.slots[1].titled = false;
+  CHECK(lead() == "Dialogue is ready: characters answer when you speak to them.");
+  ai.slots[0].provider = "lantern-box";
+  ai.slots[0].titled = true;
+  CHECK(lead() == "Lantern box wants a model's name: type one for Dialogue on AI › Models and servers, under Advanced.");
 }
 
 TEST_CASE("space: Try every job says one line for each, in seconds and in words") {
@@ -1476,7 +1487,7 @@ TEST_CASE("space: the AI page's commands, each answered at once; the long ones h
   ai.providers[1].asked = AiStep::Running;
   CHECK(answer_of("models.list", {{"id", "lantern-box"}})["ok"] == true);
   CHECK(answer_of("selftest.run")["ok"] == true);
-  s.take_requests();
+  (void)s.take_requests();
   ai.selftest.running = true;
   CHECK(answer_of("selftest.run")["error"] == "busy");
   CHECK(answer_of("models.list")["detail"] == "The jobs are being tried: a few seconds more.");

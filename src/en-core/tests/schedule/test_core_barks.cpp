@@ -44,12 +44,8 @@ proto::Chr soldier(std::uint64_t h, std::array<float, 3> pos, std::uint32_t hp) 
 
 // The castle soldiers verified (ci:) and recorded `scripted = "none"`, as S7's camps would.
 std::vector<ContentFile> camp_content() {
-  const std::string path = "archetypes/godrick_soldier.toml";
-  std::string card = with_replaced(shipped_text(path), "verified = false, evidence = []",
-                                   "verified = true, evidence = [\"ci: a fixture's range\"]");
-  card = with_replaced(card, "scripted = \"unknown\"", "scripted = \"none\"");
   std::vector<ContentFile> files = content_with_overrides();
-  files.push_back(over(path, card));
+  files.push_back(over("archetypes/godrick_soldier.toml", castle_card("none")));
   return files;
 }
 
@@ -307,7 +303,23 @@ TEST_CASE("core barks: floating labels off: the feed's line alone, and no head a
                      [](const proto::GameCommand::SetTracked& t) { return t.handles.size() != 0; }));
 }
 
-TEST_CASE("core barks: unknown means held: the shipped card, and the game's realm, say nothing") {
+TEST_CASE("core barks: a castle soldier as shipped speaks in the game's own realm, on a row the rounds met alone") {
+  for (const std::uint32_t row : {43112010u, 43119999u}) {
+    CAPTURE(row);
+    Field f;
+    f.start(builtin_content(), Realm::Game);
+    proto::Chr c = soldier(kSoldier, {6, 0, 0}, 500);
+    c.param = row;
+    c.model = 4311;
+    f.chars.push_back(c);
+    f.snaps(2);
+    f.strike(kSoldier, 40);
+    f.snaps(4);
+    CHECK(f.notes.empty() == (row == 43119999u));
+  }
+}
+
+TEST_CASE("core barks: unknown means held: a card not yet recorded, and a ci: record in the game's realm, say nothing") {
   {
     Field f;
     f.start(verified_godrick());  // verified, but its card not recorded `scripted = "none"`

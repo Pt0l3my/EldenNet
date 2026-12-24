@@ -8,7 +8,8 @@ events (a short line, or for a request with `response_format` the two-field obje
 for a request whose Authorization is the key it was made with: anything else is answered 401. Under `open_prefix`, if
 given, it is a server that takes no key instead (a local server's), listing `open_models` to any request and counted
 apart ("open_models", "open_chats"); of those, `loaded` is what it says it holds loaded, in LM Studio's words (GET
-<prefix>/api/v0/models). `port`, if given, is its port, for a case where EldenNet is to find it by itself. `scripted`, if given, is the replies a conversation's chats get in turn (each a
+<prefix>/api/v0/models); with `strict` it refuses a chat that asks for any other model than those it lists, as some
+servers do ("misnamed"; the name is not kept). `port`, if given, is its port, for a case where EldenNet is to find it by itself. `scripted`, if given, is the replies a conversation's chats get in turn (each a
 list of the pieces streamed, invented words of the tests' own), the default line once they are spent ("scripted"
 counts them); a request's `stop` sequences are counted ("stops"). A decision request (one that asks for `top_logprobs`, or
 whose `response_format` is the decision client's schema, `answer` its one property) never takes a scripted reply or shows in
@@ -34,7 +35,7 @@ import time
 
 class FakeModels:
     def __init__(self, key, models, first_s=0.15, gap_s=0.03, open_prefix=None, open_models=(), scripted=(),
-                 decided=(), memories=(), loaded=(), port=0):
+                 decided=(), memories=(), loaded=(), strict=False, port=0):
         self.key = key
         self.models = list(models)
         self.first_s = first_s
@@ -42,6 +43,7 @@ class FakeModels:
         self.open_prefix = open_prefix
         self.open_models = list(open_models)
         self.loaded = list(loaded)
+        self.strict = strict
         self.scripted = [list(r) for r in scripted]
         self.decided = [(float(s), str(t)) for s, t in decided]
         self.memories = [json.dumps(m) for m in memories]  # each asked for by the memory's schema, in turn
@@ -51,7 +53,7 @@ class FakeModels:
         self.lock = threading.Lock()
         self.counts = {"models": 0, "chats": 0, "json": 0, "refused": 0, "unknown": 0, "open_models": 0,
                        "open_chats": 0, "scripted": 0, "stops": 0, "decided": 0,
-                       "memories": 0}
+                       "memories": 0, "misnamed": 0}
         fake = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -115,6 +117,10 @@ class FakeModels:
                     body = json.loads(raw.decode("utf-8"))
                 except ValueError:
                     self.answer(400, {"error": {"message": "invented: not JSON"}})
+                    return
+                if self.open() and fake.strict and body.get("model") not in fake.open_models:
+                    self.count("misnamed")
+                    self.answer(404, {"error": {"message": "invented: no such model", "type": "invalid_request_error"}})
                     return
                 wants_json = "response_format" in body
                 fmt = body.get("response_format")
