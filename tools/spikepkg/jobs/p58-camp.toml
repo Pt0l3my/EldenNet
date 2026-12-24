@@ -1,0 +1,113 @@
+# Package 58's first job (JOB-FILES.md on docs/lodestar), at Engine's word (K650): common fighters. EldenNet holds their
+# lines in a fight, their answers to a call and every line of others near them for as long as nobody knows whether the
+# game gives them lines of its own. In rounds 38 to 41 castle soldiers stood alive within twenty metres for some seven
+# minutes and the talk record named none of them; DESIGN asks for ten minutes a kind, and the tester's ears. So: a camp of
+# them, in two visits, the second by night, fought slowly.
+# And who is asleep: a sellsword sleeps by a fire on the beach (the wiki, a lead). The lock-on says which body is meant,
+# so the tape has the same one asleep and then awake, and one of the soldiers on watch beside it: the four nearest
+# characters and their parts, with what stands behind each. The sleeper comes first, while the tape has room; the talk
+# record is read through the table to the end whether the tape is full or not.
+schema = 1
+id = "p58-camp"
+what = "soldiers at their camp, and one asleep"
+
+[seek]
+fields = ["player_character.locked_on", "talk_record.speaker", "talk_record.last_speaker", "talk_record.line",
+          "menus.subtitle_talk", "menus.subtitle_event", "menus.screen_state", "menus.open_kinds"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+behind = true
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load your character for tests"
+detail = "Equip a weapon that does little harm. Load it, or travel, to the grace nearest to the beach. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Creep up to the one who sleeps by a fire"
+detail = "On the beach, at its northern end. Crouch, go near enough to lock on to him without waking him, lock on, and press Pause. If he is awake or not there, look for another who sleeps, or just press."
+button = "I am locked on to a sleeper"
+expect = ["looks", "field:1"]
+
+[[step]]
+wait = 10
+title = "Let him sleep"
+detail = "Stay where you are, still locked on."
+
+[[step]]
+do = "Wake him"
+detail = "Walk up to him, or strike him once. When he is on his feet, press Pause."
+button = "He is awake"
+expect = ["looks"]
+
+[[step]]
+wait = 60
+title = "Fight him, slowly"
+detail = "Lock on again, block and dodge more than you strike. LISTEN: does he speak words, or only shout? If he falls sooner, stand still."
+
+[[step]]
+do = "Go to the soldiers' camp and lock on to one"
+detail = "The camp in the ruins before the great gate. Stay unseen, choose one who stands or walks his round, lock on and press Pause."
+button = "I am locked on to a guard"
+expect = ["looks", "field:1"]
+
+[[step]]
+wait = 10
+title = "Keep him locked on, unseen"
+
+[[step]]
+do = "Let them see you"
+detail = "Step out into the open. When they come at you, press Pause."
+button = "They have seen me"
+expect = ["looks"]
+
+[[step]]
+wait = 180
+title = "Fight them slowly, and let some live"
+detail = "Walk among them, block, dodge, strike now and then. LISTEN: words that you understand, and not only shouts? If you fall, go back to them."
+
+[[step]]
+do = "Hide until they give up"
+detail = "Get out of their sight, but stay near. When nobody follows you any more, press Pause."
+button = "They have given up"
+expect = ["looks"]
+
+[[step]]
+wait = 60
+title = "Listen from where you hide"
+
+[[step]]
+do = "Come back to them by night"
+detail = "Rest at a grace, pass the time until nightfall, and creep up to the camp. Lock on to one who sleeps, or to anyone if none does, and press Pause."
+button = "I am locked on to one"
+expect = ["looks", "field:1"]
+
+[[step]]
+wait = 180
+title = "Fight them slowly once more"
+detail = "As before, and listen. If you fall, go back to them."
+
+[[step]]
+do = "Did any of them speak words?"
+detail = "Press Scroll Lock and write one line: who spoke words that you understood, and when; or that nobody did. Then press Pause."
+button = "I have written it down"
+expect = ["looks"]
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

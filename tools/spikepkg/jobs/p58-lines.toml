@@ -1,0 +1,110 @@
+# Package 58's second job (JOB-FILES.md on docs/lodestar), at Engine's word (K648): lines that a character speaks with
+# no press of the talk key. Named characters may say nothing of their own accord until the talk observer is proven (spike
+# S3), and every talk it has covered so far began with the key, but for the half-wolf's before his fight. Four are
+# visited, each walked up to, listened to, left and visited again: a voice in a small tree and a great jar stuck in the
+# ground, who both call out by the wiki (leads), the jar over and over; a knight over a dead man, who may; and the
+# merchant at the ruined church, of whom nothing of the kind is known, as the counter-check. The jar is spoken with once
+# by the key as well, so that one speaker is seen both ways.
+# For each: does the talk record name the speaker and a line, as in a pressed talk; from how far, by the near list's
+# distances on the tape; how long after coming near; and whether it plays again at the second visit. A line outside a
+# talk may use the second place of the subtitle's state (menus.subtitle_event, a lead since round 27) and leave the
+# offer to talk up (speech_a), so both are read; each near character's part for speech is on the tape, which says whom
+# it speaks to in a talk.
+schema = 1
+id = "p58-lines"
+what = "lines spoken without the talk key"
+
+[seek]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "talk_record.line", "talk_record.fade",
+          "speech_a.offer_kind", "speech_a.offer_shown", "menus.subtitle_talk", "menus.subtitle_event",
+          "menus.screen_state", "menus.open_kinds"]
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[watch]]
+object = "menus"
+span = 0x400
+
+[[watch]]
+object = "near_parts"
+part = 10
+span = 0x100
+
+[[step]]
+do = "Load the new character"
+detail = "The one who met the witch at the church. Load it, or travel, to the grace nearest to the tree. When it stands in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Walk to the small tree that calls for help"
+detail = "On foot, and without the talk key. Press Pause AT THE FIRST WORD you hear or read. If nothing is said, go right up to it, count to ten and press. Do not strike the tree."
+button = "It speaks, or stays silent"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand there and listen"
+detail = "Press no key. It may say more, or the same again."
+
+[[step]]
+do = "Walk away and come back to it"
+detail = "Go until you cannot see it any more, count to ten, and walk back the same way. Press Pause at the first word, or beside it if it stays silent."
+button = "It speaks, or stays silent"
+expect = ["looks"]
+
+[[step]]
+do = "Walk to the great jar stuck in the ground"
+detail = "The same: on foot for the last stretch, no talk key, and press Pause at his first word. If he is silent, go right up to him, count to ten and press."
+button = "He speaks, or stays silent"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand there and listen"
+
+[[step]]
+do = "Walk away and come back to him"
+detail = "Until you cannot see him, count to ten, and back the same way. Press Pause at the first word, or beside him if he stays silent."
+button = "He speaks, or stays silent"
+expect = ["looks"]
+
+[[step]]
+do = "Now speak with him, with the talk key"
+detail = "One talk, to have him both ways. Hear him out, and leave him stuck: do not strike him. When he has finished, press Pause."
+button = "He has finished"
+expect = ["looks", "line"]
+
+[[step]]
+do = "Walk to the knight over the dead man"
+detail = "No talk key. Press Pause at his first word. If he is silent, go right up to him, count to ten and press. If he is not there, just press."
+button = "He speaks, or stays silent"
+expect = ["looks"]
+
+[[step]]
+do = "Walk away and come back to him"
+detail = "Until you cannot see him, count to ten, and back the same way. Press Pause at the first word, or beside him if he stays silent."
+button = "He speaks, or stays silent"
+expect = ["looks"]
+
+[[step]]
+do = "Walk to the merchant at the ruined church"
+detail = "He is the one we think stays silent. Go right up to him, no talk key, count to ten and press Pause. If he does speak, press at his first word."
+button = "He speaks, or stays silent"
+expect = ["looks"]
+
+[[step]]
+do = "Walk away and come back to him"
+detail = "Until you cannot see him, count to ten, and back. Beside him count to ten and press Pause, or at his first word."
+button = "He speaks, or stays silent"
+expect = ["looks"]
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

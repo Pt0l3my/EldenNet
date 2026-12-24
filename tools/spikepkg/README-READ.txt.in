@@ -3,15 +3,27 @@ EldenNet, the read-only round (package @LABEL@)
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-ONE JOB, about three minutes, on any day. It starts the game, asks a few things of you, and ends when you quit the
-game. EldenNet only reads. You need your usual character for tests, with a weapon or a shield in each hand, and best
-with a second weapon in the right hand's slots. No fight, and nothing is used up.
+FOUR JOBS, under an hour together, in any order and on any day. Each starts the game, asks a few things of you, and ends
+when you quit the game. EldenNet only reads. If you have time for one alone, take 1-camp.cmd: EldenNet waits for that
+answer most. You need:
+
+  - for 1-camp.cmd and 4-hands.cmd, your usual character for tests;
+  - for 2-lines.cmd and 3-foe.cmd, the new character who met the witch at the church in package 57, or another who is
+    early in the game. It must not have freed the great jar, struck the small tree or beaten the great foe before the
+    castle. What of these is done already may be left out.
+
+I tell you in the chat who is meant by each of these, and where they are.
 
 
-The job
--------
+The jobs
+--------
 
-  1-hands.cmd  a weapon held in one hand, and in both
+  1-camp.cmd   soldiers at their camp, by day and   about 20 minutes, slow fights
+               by night, and one who sleeps
+  2-lines.cmd  people who call out to you unasked   about 15 minutes, no fight
+  3-foe.cmd    a great foe who speaks               about 10 minutes, one hard fight that you may lose
+  4-hands.cmd  a weapon held in one hand, and in    about 3 minutes, no fight
+               both
 
 
 Before you start
@@ -35,7 +47,7 @@ Before you start
 The steps
 ---------
 
-1. Double-click 1-hands.cmd. The game starts. (The launcher asks where eldenring.exe is only if it cannot
+1. Double-click the job's start file. The game starts. (The launcher asks where eldenring.exe is only if it cannot
    find it through Steam.) The start file runs one command, the launcher with the job's own file from the jobs
    folder: a short text that says what the job reads and what it asks of you. You can open it and read it, but do
    not change it: the launcher refuses a job file that is not the one this package was made with.
@@ -51,7 +63,44 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-     Load your character at a grace, with a weapon or a shield in each hand. Press when you stand in the world, and
+   1-camp.cmd (with a weapon that does little harm):
+
+     Load the character near the beach, and stand still for 10 seconds.
+     Creep up to the one who sleeps by a fire at the beach's northern end, lock on to him without waking him, and
+     press. Stay locked on for 10 seconds.
+     Wake him, and press when he is on his feet. Fight him slowly for a minute.
+     Go to the soldiers' camp in the ruins before the great gate. Unseen, lock on to one who keeps watch, and press.
+     Stay so for 10 seconds.
+     Step out, and press when they come at you. Fight them slowly for three minutes, and let some live.
+     Hide, and press when nobody follows you any more. Listen from there for a minute.
+     Rest until nightfall, creep up again, lock on to one who sleeps, or to anyone, and press. Fight them for three
+     minutes more.
+     Write in a note who spoke WORDS that you understood, or that nobody did, and press.
+
+   2-lines.cmd (on foot for the last stretch, and NO TALK KEY but where the step asks for it):
+
+     Load the character near the small tree, and stand still for 10 seconds.
+     Walk up to the tree, and press AT THE FIRST WORD that you hear or read. If nothing is said, go right up to it,
+     count to ten and press. Stay there for 15 seconds. Then walk off until you cannot see it, come back, and do the
+     same.
+     The same with the great jar that is stuck in the ground. After it, speak with him once with the talk key, hear him
+     out, leave him stuck, and press.
+     The same with the knight who stands over a dead man, and with the merchant at the ruined church, who we think will
+     stay silent.
+
+   3-foe.cmd:
+
+     Load the character at the grace before the great foe who guards the castle's gate. Stand still for 10 seconds.
+     Go to him. When he has spoken and his bar shows, press.
+     Fight until he speaks again, which he does when he has lost about a third of his health, and press when you can.
+     If you cannot get him so far, just press.
+     Let him fell you, and press when you stand in the world again.
+     Go to him once more, and press when his bar has shown for five seconds.
+     Beat him if you like, or let him be, and press. Stand somewhere safe for 10 seconds.
+
+   4-hands.cmd:
+
+     Load the character at a grace, with a weapon or a shield in each hand. Press when you stand in the world, and
      stand still for 10 seconds.
      Hold your right hand's weapon in both hands, as you do in a fight, and press.
      Hold what is in your left hand in both hands, and press. If it can't be held so, just press.
@@ -83,9 +132,10 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folder in it, job-p58-hands.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p58-camp,
+   job-p58-lines, job-p58-foe and job-p58-hands. After all four or after each, as you like.
 
-   In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
+   In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
    (your notes, and the steps you were asked about: open it, and change or remove any line you like) and
    lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
@@ -106,8 +156,8 @@ job did not start. The logs hold numbers and fixed words; the launcher checks th
 that has a path, an address, or the name your PC knows you or itself by.
 
 
-What the job is after
----------------------
+What the jobs are after
+-----------------------
 
   WHAT PACKAGE 57 ANSWERED. All of it is done and needs no second run:
     - the items' names: the two kinds that you used up went down in the list by one each, and their names were the
@@ -115,6 +165,15 @@ What the job is after
     - the doll in the tower: which numbers the game sets after her first and her second talk there, and that it names
       her as the speaker when you choose her in the grace's list;
     - the half-wolf's death, the smith's word on it, and the smith's own end.
+  SOLDIERS AND SLEEPERS. EldenNet does not let a common soldier speak yet, because we do not know whether the game gives
+  such people lines of their own, and two voices at once would be wrong. In your earlier fights castle soldiers stood
+  near you for about seven minutes, and the game named none of them as a speaker. Three minutes more are needed, and
+  your ears: the files cannot tell a shout from a word. And a soldier who sleeps must not answer a call, so we look for
+  what changes in the game's memory when one wakes.
+  LINES THAT NOBODY ASKED FOR. EldenNet's people may only speak of their own accord when EldenNet knows for certain that
+  the game's own voice is not speaking. That is proven for talks that begin with the talk key. These people call out by
+  themselves, and the job shows whether the game keeps such a line in the same place, and from how far they start.
+  A GREAT FOE WHO SPEAKS. The same question for a line in the middle of a fight.
   A WEAPON IN BOTH HANDS. In package 57 one number of your character's sheet followed your hands exactly. Now
   EldenNet's own reader has it, and the job shows whether the reader sees the same as you do. After that a character
   can know whether you grip your weapon with both hands. Changing to another weapon must leave that number as it is,
@@ -128,8 +187,8 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). This job reads the first part of the character's sheet, and not the save
-data.
+data on 22 December ("Allow from now on"). Only 4-hands.cmd reads the sheet, its first part; none of the four reads
+the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
@@ -138,13 +197,15 @@ and its two numbers); the spirits you have called; 209 of the game's event flags
 game's display that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
-  gal\. The list is in the job's file, by our own labels: how your weapons are held, and which of each hand's three
-  slots is the one in use. The report says when each field changed and to what number.
+  gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
+  In the first three jobs one of them is the number of the line being spoken, a number and never a word: it stays in
+  the report, on your PC and in my scratch folder.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
-  thirty times a second, from the moment your save is loaded until two seconds after the last press: the first part of
-  your character's sheet, which says how your weapons are held. It also has the camera and the objects of the older
+  thirty times a second, from the moment your save is loaded until two seconds after the last press. In 1-camp.cmd the
+  four characters nearest to you, in 2-lines.cmd and 3-foe.cmd what the game keeps of a talk and of its menus, in
+  4-hands.cmd the first part of your character's sheet. Each tape also has the camera and the objects of the older
   tapes.
   Before anything reaches a tape, text is blanked, and so are your character's name and your account's number. The
   name is read for that at every look; where it cannot be read, that look is not kept. A tape is 512 MB at the very
@@ -176,7 +237,7 @@ What it never does
     The launcher holds two keys while the job runs, Pause and Scroll Lock, and gives them back when the game ends. The
     note box takes the keyboard only while it is open.
   - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
-    or a log. The pictures are pictures, and the only files of this job that can show one. Your notes are in notes.txt
+    or a log. The pictures are pictures, and the only files of these jobs that can show one. Your notes are in notes.txt
     alone, in your own words: I read them, write down what they teach me and not the words, and delete the file.
   - When the game's window closes, EldenNet writes its last files and touches nothing of the game after that.
 
@@ -187,11 +248,11 @@ alone, labelled @LABEL@.
 What is in it
 -------------
 
-  1-hands.cmd             The job's start file. JOBS.json lists it, with its SHA-256 and its folder.
-  jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
+  the four .cmd files     The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
+  jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
-  eldennet.dll            EldenNet in the game: the probe build, which runs such jobs and nothing else.
+  eldennet.dll            EldenNet in the game: the probe build, which runs these jobs and nothing else.
   eldennet-engine.exe     EldenNet's command-line tool: checks a report, and writes the page of a job's pictures.
   gal\                    What the round works from: your game's version, our own numbers and labels, and the table of
                           places found so far. Nothing taken from the game.
