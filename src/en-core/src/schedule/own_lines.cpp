@@ -5,6 +5,7 @@
 
 #include "en/core/barks.hpp"
 #include "en/core/next_speaker.hpp"
+#include "en/core/visits.hpp"  // VisitTimes
 
 namespace en::core {
 
@@ -32,6 +33,8 @@ augur::Motive augur_motive(OwnMotive m) noexcept {
       return augur::Motive::NewLand;
     case OwnMotive::TalkEnded:
       return augur::Motive::TalkEnded;
+    case OwnMotive::Visit:
+      return augur::Motive::Visit;
   }
   return augur::Motive::Autonomy;
 }
@@ -57,8 +60,9 @@ float reach(OwnMotive m, bool to_player, const Behaviour& b) noexcept {
 
 // What one with no body may speak up for (O242): its greeting where the Tarnished comes to it, the matter of its stage,
 // a thought, and what the Tarnished has just done; one who travels with them, their two moments besides. Never an
-// answer or a greeting to someone else, nor a word on a common kill.
+// answer or a greeting to someone else, nor a word on a common kill. One who visits (O245), what brought it alone.
 bool own_motive(const BarkActor& a, OwnMotive m) noexcept {
+  if (a.visiting || m == OwnMotive::Visit) return a.visiting && m == OwnMotive::Visit;
   const bool with = a.body == augur::Subject::Body::WithTarnished;
   switch (m) {
     case OwnMotive::NewLand:
@@ -678,7 +682,8 @@ void OwnLines::remarks(const OwnIn& in, const BarkWorld& w, const BarkContext& c
   });
   for (const Deed* deed : deeds) {
     const bool land = std::holds_alternative<augur::PlaceEntered>(deed->ev.kind);
-    const OwnMotive m = won(*deed)                  ? OwnMotive::SawVictory
+    const OwnMotive m = deed->visit                 ? OwnMotive::Visit
+                        : won(*deed)                ? OwnMotive::SawVictory
                         : land                      ? OwnMotive::NewLand
                         : companions_moment(*deed) ? OwnMotive::TalkEnded
                                                     : OwnMotive::SawKill;
@@ -735,7 +740,9 @@ void OwnLines::remarks(const OwnIn& in, const BarkWorld& w, const BarkContext& c
       if (first) out.refused.push_back(std::move(*first));
       continue;
     }
-    for (const Deed* d : deeds) deeds_seen_.insert(d->ev.id);
+    for (const Deed* d : deeds) {
+      if (d == deed || (!d->visit && !deed->visit)) deeds_seen_.insert(d->ev.id);  // a visit's is its own alone
+    }
     in_order(pairs);
     if (pairs.size() == 1 || !in.speech || !in.decisions || in.parts == nullptr) {
       for (const Pair& pr : pairs) {
@@ -794,7 +801,8 @@ void OwnLines::shown(Mono at, OwnOut& out) {
   out.said.push_back(
       OwnSaid{l.persona, l.speaker, augur_motive(l.motive), l.key, l.text, l.to_player, l.to_npc, l.seed, at});
   if (l.to_player) {
-    answer_ = OwnAnswer{l.persona, l.speaker, l.name, l.text, l.view, at + kAnswerMs};
+    answer_ = OwnAnswer{l.persona, l.speaker, l.name, l.text, l.view,
+                        at + (l.motive == OwnMotive::Visit ? VisitTimes::kStayMs : kAnswerMs)};
     page_until_ = at + l.hold_ms;
   } else {
     // A label line is let go once shown, its label kept to the feed's 4 s, so that an answer may follow it.

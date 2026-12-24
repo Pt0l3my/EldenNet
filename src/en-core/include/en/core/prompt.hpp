@@ -105,6 +105,9 @@ struct DialogueContext {
   // Met where its stage does not stand, a later one not being readable yet (Persona::may_have_left): block 5b gives the
   // stage's road as what it was until lately, and block 7 leaves out where the persona is.
   bool left_its_place = false;
+  // One who visits the Tarnished with no body (O245; visits.hpp): this whole sentence in block 7 in the place of the
+  // stage's `where`. Empty: none.
+  std::string_view visiting;
   Standing tied;    // block 5b: tied to the persona's own road
   Standing land;    // block 5b: the land's
   // Block 8 from the store (memory.hpp; MEM §4.3), composed by the core; null leaves it empty. Block 6 (a)'s header

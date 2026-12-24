@@ -19,6 +19,7 @@
 #include "en/core/core.hpp"  // builtin_content
 #include "en/core/next_speaker.hpp"
 #include "en/core/stubs.hpp"
+#include "en/core/visits.hpp"
 
 using namespace en;
 using namespace en::core;
@@ -50,6 +51,7 @@ struct Road {
   Mono decisions_bound = 1500;
   bool hostile = false;
   augur::Subject::Body body = augur::Subject::Body::Own;  // whether the keeper is there with one (O242)
+  bool visiting = false;  // or visits the Tarnished with none (O245)
   bool engaged = false;
   bool live = false;  // a call may go (L3 or above)
   bool conversation_open = false;
@@ -138,6 +140,7 @@ struct Road {
     a.dist_m = dist;
     a.on_screen = body == augur::Subject::Body::Own;
     a.body = body;
+    a.visiting = visiting;
     a.hostile = hostile;
     a.voice = true;
     a.slots.profile = a.slots.type = "persona:keeper_test";
@@ -326,6 +329,15 @@ struct Road {
     e.t_mono_ms = now;
     e.audience.push_back(augur::AudienceEntry{augur::PersonaId{0}});
     deeds.add(Deed{std::move(e), std::move(line), now, std::move(about)});
+  }
+  // What brings one who visits (O245), as the core keeps it.
+  void visit(std::string words) {
+    augur::Event e = came_near();
+    e.id = augur::EventId{next_event++, 0};
+    e.audience.push_back(augur::AudienceEntry{augur::PersonaId{0}});
+    Deed d{std::move(e), {}, now, std::move(words)};
+    d.visit = true;
+    deeds.add(std::move(d));
   }
   [[nodiscard]] std::size_t count(BarkNote::What w, std::string_view why = {}) const {
     return static_cast<std::size_t>(std::count_if(notes.begin(), notes.end(), [&](const BarkNote& n) {
@@ -1499,6 +1511,53 @@ TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land a
         CHECK(n.trigger != "talk_ended");
       }
     }
+  }
+}
+
+TEST_CASE("own lines: one who visits says what brought it, to the Tarnished, and nothing else unasked") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::WithTarnished;
+  r.visiting = true;
+  r.dist = 0.0f;
+  r.beckon = Beckon{"base", "a word about the lamp"};
+  SUBCASE("its line, and its answer's window as long as its stay") {
+    r.visit("A star fell. You may speak of it.");
+    r.at(1100);
+    REQUIRE(r.requests.size() == 1);
+    CHECK(r.notes.back().trigger == "visit");
+    CHECK(r.tasks.back().motive_line == "A star fell. You may speak of it.");
+    CHECK(r.tasks.back().to_whom == " to the Tarnished");
+    r.answer("So it fell at last.");
+    REQUIRE(r.page);
+    r.ack_page();
+    REQUIRE(r.said.size() == 1);
+    CHECK(r.said[0].motive == augur::Motive::Visit);
+    CHECK(r.said[0].to_tarnished);
+    const Mono shown = r.now;
+    r.at(shown + VisitTimes::kStayMs - 1);
+    CHECK(r.barks.own().answer().has_value());
+    r.at(shown + VisitTimes::kStayMs + 1);
+    CHECK_FALSE(r.barks.own().answer().has_value());
+  }
+  SUBCASE("neither a thought, a greeting nor a remark on what it did not come for") {
+    r.at(900, {r.came_near(), r.tick()});
+    r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
+    r.deed(true, {0});
+    r.at(1100, {r.tick()});
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("the line of a visit is no one's who does not visit") {
+    r.visiting = false;
+    r.visit("A star fell.");
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("autonomy off: none") {
+    r.behaviour.autonomy.enabled = false;
+    r.visit("A star fell.");
+    r.at(1100);
+    CHECK(r.requests.empty());
   }
 }
 

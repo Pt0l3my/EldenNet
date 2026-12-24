@@ -205,7 +205,7 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
       while (m < core::kOwnMotiveCount && motive != core::to_string(static_cast<core::OwnMotive>(m))) ++m;
       if (m == core::kOwnMotiveCount) {
         return proto::Unexpected{at(t, where + ".motive: must be one of greet_player, stage_talk, autonomy, answer, "
-                                               "greet_npc, saw_kill, saw_victory, new_land, talk_ended")};
+                                               "greet_npc, saw_kill, saw_victory, new_land, talk_ended, visit")};
       }
       st.motive = static_cast<core::OwnMotive>(m);
       st.subject = static_cast<std::size_t>(std::max<std::int64_t>(0, t["subject"].value_or(std::int64_t{1})));
@@ -238,9 +238,9 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
       const bool names = st.heard.empty() &&
                          (st.motive == core::OwnMotive::Answer || st.motive == core::OwnMotive::GreetNpc ||
                           st.motive == core::OwnMotive::NewLand || st.motive == core::OwnMotive::TalkEnded);
-      if (st.heard.empty() && names == st.other.empty()) {
+      if (st.heard.empty() && names == st.other.empty() && st.motive != core::OwnMotive::Visit) {
         return proto::Unexpected{at(t, where + ".other: an answer, greet_npc and talk_ended need the other's name, and "
-                                               "new_land the land's; no other motive takes one")};
+                                               "new_land the land's; no other motive but visit takes one")};
       }
     }
     if (const auto m = t["mode"].value<std::string>()) st.mode = *m;
@@ -897,6 +897,14 @@ class Runner {
       subject = (*subjects)[st.subject - 1].get<std::string>();
     }
     std::string other = st.other;
+    if (st.motive == core::OwnMotive::Visit) {  // what brings one who visits: its `subject`th moment, a land named in it
+      const core::Visits* v = p.presence && p.presence->visits ? &*p.presence->visits : nullptr;
+      if (v == nullptr || !v->at(p, host.stage(*who))) return fail("the persona does not visit at its stage");
+      if (st.subject == 0 || st.subject > v->moments.size()) return fail("the persona has no such moment");
+      const core::VisitMoment& m = v->moments[st.subject - 1];
+      if ((m.words.find("{}") != std::string::npos) == other.empty()) return fail("a land's moment needs its name, no other one");
+      other = core::visit_words(m, other);
+    }
     std::optional<augur::EventId> moment;
     if (!st.heard.empty()) {  // said near by a moment ago, by one who is there: what the answer is about
       std::optional<augur::ActorRef> whom;

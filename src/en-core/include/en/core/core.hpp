@@ -61,6 +61,7 @@
 #include "en/core/store_path.hpp"
 #include "en/core/there.hpp"
 #include "en/core/triggers.hpp"
+#include "en/core/visits.hpp"
 #include "en/core/who.hpp"
 #include "en/proto/command.hpp"
 #include "en/proto/lifecycle.hpp"
@@ -518,6 +519,8 @@ class Core {
   [[nodiscard]] StageHold stage_hold(std::size_t persona) const;
   [[nodiscard]] std::optional<Beckon> beckon_of(std::size_t persona) const;
   [[nodiscard]] std::optional<PlayMs> spoke_of(std::size_t persona, std::string_view key) const;
+  // Whether the Tarnished has attacked it, and the two haven't spoken since nor a later stage of its begun (O245).
+  [[nodiscard]] bool wronged(std::size_t persona) const;
   [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, const UnaskedTask& task) const;
   void speak_record(const std::vector<augur::Event>& events);
   void own_said(const OwnSaid& s, Outputs& out);
@@ -548,6 +551,11 @@ class Core {
   void follow_turns(const proto::WorldSnapshot& s);
   // Who travels with the Tarnished with no body (companions.hpp), put among the snapshot's characters where they are.
   void follow_companions(proto::WorldSnapshot& s);
+  // One who comes to them for a while before that (visits.hpp): what may bring her, her coming and her going.
+  void follow_visits(const proto::WorldSnapshot& s, std::string_view region);
+  // The box while she stays and no talk is open: the strip with her line, holding no input, and her portrait beside it.
+  void show_visit(Outputs& out) const;
+  void show_portrait(std::size_t persona, Outputs& out) const;  // beside the box, when this journey holds it (O243)
   [[nodiscard]] bool portrait_kept(const std::string& persona) const;  // this journey holds their portrait (O243)
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_met(const proto::WorldSnapshot& s, Mono now);
@@ -607,6 +615,8 @@ class Core {
   std::vector<ShownBy> shown_by_;  // by persona; empty before it was seen in this playthrough
   std::vector<bool> turned_;       // by persona: its bar shows the name of its fight's second part (kTurnStage)
   std::vector<augur::PersonaId> with_;  // the companions with no body at a stage of their presence (companions.hpp)
+  VisitRun visits_;                // and one who visits them now, who is then among those (O245)
+  std::vector<Tri> world_was_;     // by world stage: as last read on this journey, unknown where never
   std::string new_land_;           // a region first stood in this journey, not the journey's first: its key, one step
   MeetWatch meet_;
   StepWatch steps_;

@@ -1382,6 +1382,24 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (!b.region_index(r)) errors.add(p.file, p.presence->line, "presence.not_in: names no region of regions.toml");
       }
     }
+    if (p.presence && p.presence->visits) {
+      const Visits& v = *p.presence->visits;
+      for (const std::string& r : v.not_in) {
+        if (!k.regions_.empty() && !b.region_index(r)) {
+          errors.add(p.file, v.line, "presence.visits.not_in: names no region of regions.toml");
+        }
+      }
+      for (std::size_t i = 0; i < v.moments.size(); ++i) {
+        const VisitMoment& m = v.moments[i];
+        const std::string mat = "presence.visits.moment[" + std::to_string(i) + "].is";
+        if (m.on == VisitMoment::On::World && !b.world_index(m.is)) {
+          errors.add(p.file, m.line, mat + ": names no world stage");
+        }
+        if (m.on == VisitMoment::On::Land && !m.is.empty() && !k.regions_.empty() && !b.region_index(m.is)) {
+          errors.add(p.file, m.line, mat + ": names no region of regions.toml");
+        }
+      }
+    }
     k.personas_.push_back(std::move(info));
   }
   // The knowledge files (units.hpp): the library and each NPC's own file.

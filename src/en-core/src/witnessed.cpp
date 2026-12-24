@@ -152,7 +152,7 @@ bool companions_moment(const Deed& d) noexcept {
 }
 
 void Deeds::add(Deed d) {
-  if (d.line.empty() || augur::audience_size(d.ev) == 0) return;
+  if ((d.line.empty() && !d.visit) || augur::audience_size(d.ev) == 0) return;
   deeds_.push_back(std::move(d));
   while (deeds_.size() > kDeedsMax) deeds_.pop_front();
 }

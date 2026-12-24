@@ -539,7 +539,9 @@ its fall, the bar gone and the victory shown. `unasked` renders the prompt of a 
 through the core as a bark is (`Core::overhear`), to `heard_to` (the Tarnished, you, or no one). A `talk_ended`, for one
 who travels along with no body, may hold the talk's last lines in `heard`, one to four of them in order, each
 `["the Tarnished", "the words"]` or by the name in `other`; what she is told is built from the last two, as the game
-builds it (`Core::talk_ended`). `fights-kale` plays
+builds it (`Core::talk_ended`). A `visit`, of one who comes to the Tarnished before that (`[presence.visits]`), is asked
+by its moment: `subject` counts them from 1 in the profile's order, and `other` names the land where its words have a
+place for one. `fights-kale` plays
 them all, and holds the first meeting to its line in block 8 until a talk was held.
 
 **Memory** (v0.3; MEM §2.8, §3.8, §9; Q6: the design's names, the runner's TOML). `store = true` runs the core against

@@ -224,6 +224,19 @@ expiry_s = 25.0
 class = "autonomous"
 lines = "live_then_seed"
 
+# The one line of a companion who comes to the Tarnished now and then before it travels with them (O245): what brings it
+# is its own file's (`[presence.visits]`), and how often is the engine's (visits.hpp). To the Tarnished alone, under
+# autonomy's switch, with no seed: a line that does not come leaves no trace of the visit.
+[[trigger]]
+id = "visit"
+on = "CameNear"
+speaker = "subject"
+scope = "speaker"
+priority = 4
+expiry_s = 30.0
+class = "autonomous"
+lines = "live_then_seed"
+
 # A greeting between two personas, or two cards, of one side that have just come near each other (NPC §9.8; the pair
 # detector, pair_near.hpp): the one nearer the Tarnished greets the other, addressed to it, or the other way round where
 # it may not speak; the Tarnished within range.hear_m of the speaker. The pair's cooldown (`reactions.greet_npc`,

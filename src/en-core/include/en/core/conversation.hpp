@@ -224,6 +224,13 @@ struct ConversationWorld {
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
   const FlagState* flags = nullptr;
+  // One who visits the Tarnished with no body (O245; visits.hpp), by its index, and what its prompt says of where it is.
+  // The talk key never calls it: it speaks first, and is answered by rule 0.
+  struct Visitor {
+    std::size_t persona = 0;
+    std::string_view where;
+  };
+  std::optional<Visitor> visitor;
   // Target rule 0 (NPC §5.2, §5.9; v0.4 slice 4): a persona's line addressed to the Tarnished that showed within the
   // last 10 s. While it may be answered the hint reads "Answer", and the talk key opens a conversation with its speaker
   // (`opened_by = Npc(line)`), the line its first NPC turn in block 6.

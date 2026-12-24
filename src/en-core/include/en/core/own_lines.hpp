@@ -143,8 +143,8 @@ struct OwnIn {
   Safety safety = Safety::Faithful;  // Behaviour::safety, for the lint of a live line
 };
 
-// A line the Tarnished may answer for 10 s (NPC §5.9): the talk key opens a conversation with its speaker by target
-// rule 0, with the line as its first NPC turn.
+// A line the Tarnished may answer for 10 s (NPC §5.9), or for as long as a visitor stays (O245): the talk key opens a
+// conversation with its speaker by target rule 0, with the line as its first NPC turn.
 struct OwnAnswer {
   std::size_t persona = 0;
   proto::ChrHandle speaker;
@@ -196,6 +196,10 @@ class OwnLines {
   void forget(std::optional<std::size_t> persona, Pacer& pacer);
 
   [[nodiscard]] const std::optional<OwnAnswer>& answer() const noexcept { return answer_; }
+  // Whose own page is up, to the Tarnished.
+  [[nodiscard]] std::optional<std::size_t> page_of() const noexcept {
+    return page_ && line_ ? std::optional<std::size_t>(line_->persona) : std::nullopt;
+  }
   // The conversation took the answer (rule 0), or its window must close.
   void answered() noexcept { answer_.reset(); }
   [[nodiscard]] bool busy() const noexcept { return line_.has_value(); }
@@ -291,7 +295,8 @@ class OwnLines {
     return m == OwnMotive::StageTalk || m == OwnMotive::GreetPlayer;
   }
   [[nodiscard]] static bool on_deed(OwnMotive m) noexcept {
-    return m == OwnMotive::SawKill || m == OwnMotive::SawVictory || m == OwnMotive::NewLand || m == OwnMotive::TalkEnded;
+    return m == OwnMotive::SawKill || m == OwnMotive::SawVictory || m == OwnMotive::NewLand || m == OwnMotive::TalkEnded ||
+           m == OwnMotive::Visit;
   }
   [[nodiscard]] std::optional<Prepared> prepare(const BarkActor& a, OwnMotive m, const BarkWorld& w,
                                                const BarkContext& ctx, const OwnIn& in, const Triggers& triggers,

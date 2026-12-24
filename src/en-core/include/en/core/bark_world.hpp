@@ -116,6 +116,7 @@ struct BarkActor {
   // Whether it is there with a body (O242; companions.hpp). One without is heard by the Tarnished alone and speaks to
   // them alone, in the lower third; no one greets it, answers it or is held back by it, and no reaction is its own.
   augur::Subject::Body body = augur::Subject::Body::Own;
+  bool visiting = false;  // one of those, come for a while (O245; visits.hpp): its visit's line is its only one unasked
   bool hostile = false;   // to the Tarnished (teams.toml)
   augur::SideId side;     // the Tarnished's (none but the Tarnished before S7), its card, or its live team
   bool engaged = false;   // in a fight: an engagement's subject or opponent at 0.6 or more
