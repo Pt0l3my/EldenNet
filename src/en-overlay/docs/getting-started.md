@@ -57,7 +57,7 @@ first conversation.
    NPCs. When you are close, a hint shows the talk key: press **B**, type your line and press **Enter**. **Esc**
    closes the box. On a pad, hold D-pad Up and press View: [Keys and pad](doc:keys#Typing on a pad) says how to type.
 
-You can leave the setup at any step and come back: **Run setup again**, on Settings › Interface, opens it. All its
+You can leave the setup at any step and come back: **Run setup again**, on Settings › General, opens it. All its
 choices are also on one page: AI › Models and servers.
 
 > **Note.** Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you

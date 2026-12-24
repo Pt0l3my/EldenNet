@@ -289,7 +289,10 @@ TEST_CASE("saved: the pages with the game closed leave out what the game alone h
     CAPTURE(never);
     CHECK(std::find(off["commands"].begin(), off["commands"].end(), json(never)) == off["commands"].end());
   }
-  CHECK_FALSE(off.contains("quick"));
+  // The settings' shortcuts alone: Pause AI has nothing to pause.
+  REQUIRE(off["quick"].size() == 10);
+  CHECK(off["quick"].back() == json{{"key", "enabled"}});
+  for (const json& q : off["quick"]) CHECK_FALSE(q.contains("command"));
   CHECK(off["scope"]["label"] == "Saved character");
   // First light's tabs are the steps it stands on here.
   json setup;

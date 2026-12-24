@@ -22,7 +22,7 @@ using layer_read::toml_string;
 // Where each of kOwnFields stands in the file, and its caps: the bio's own (character.cpp's kCharacter, bio.hpp), with
 // the player's shorter notes and subjects as a layer's are.
 struct OwnField {
-  enum class Kind : std::uint8_t { Text, List, Choice, Number };
+  enum class Kind : std::uint8_t { Text, List, Later, Choice, Number };
   std::string_view id;
   std::string_view table;  // empty: at the top
   std::string_view key;
@@ -42,6 +42,7 @@ constexpr std::array<OwnField, kOwnFields.size()> kFields = {{
     {"cadence", "voice", "cadence", K::Text, 60},
     {"diction", "voice", "diction", K::Text, 40},
     {"knows", "", "knows", K::List, 20, 0, 6},
+    {"later", "", "knows_when", K::Later, 20, 0, static_cast<std::uint32_t>(kOwnLaterMax)},
     {"subjects", "", "subjects", K::List, static_cast<std::uint32_t>(kLayerSubjectWords),
      static_cast<std::uint32_t>(kLayerSubjectChars), static_cast<std::uint32_t>(kLayerSubjectsMax)},
     {"instructions", "", "instructions", K::Text, static_cast<std::uint32_t>(kLayerInstructionWords),
@@ -72,6 +73,40 @@ void caps(Findings& f, const OwnField& of, int item, std::string_view s) {
   if (of.chars != 0 && schema::chars_of(s) > of.chars) f.add(of.id, item, true, LayerProblem::TooManyChars, of.chars);
 }
 
+// The turn a later truth waits for: `when` is knows('<a world stage>') and nothing else.
+constexpr std::string_view kKnowsOpen = "knows('";
+constexpr std::string_view kKnowsShut = "')";
+std::string later_when(std::string_view turn) {
+  return std::string(kKnowsOpen) + std::string(turn) + std::string(kKnowsShut);
+}
+std::optional<std::string> turn_of(std::string_view when) {
+  if (!when.starts_with(kKnowsOpen) || !when.ends_with(kKnowsShut)) return std::nullopt;
+  if (when.size() <= kKnowsOpen.size() + kKnowsShut.size()) return std::nullopt;
+  when.remove_prefix(kKnowsOpen.size());
+  when.remove_suffix(kKnowsShut.size());
+  if (!schema::is_slug(when, 48)) return std::nullopt;
+  return std::string(when);
+}
+
+void read_later(Findings& f, const OwnField& of, const toml::node& n, nlohmann::json& fields) {
+  const auto* a = n.as_array();
+  if (a == nullptr) return f.add(of.id, -1, true, LayerProblem::WrongType);
+  if (a->size() > of.items) f.add(of.id, -1, true, LayerProblem::TooManyItems, of.items);
+  nlohmann::json items = nlohmann::json::array();
+  for (std::size_t i = 0; i < a->size(); ++i) {
+    const int item = static_cast<int>(i);
+    const auto* t = a->get(i)->as_table();
+    const auto when = t == nullptr ? std::optional<std::string>() : (*t)["when"].value<std::string>();
+    const auto text = t == nullptr ? std::optional<std::string>() : (*t)["text"].value<std::string>();
+    if (!when || !text || t->size() != 2) return f.add(of.id, item, true, LayerProblem::WrongType);
+    caps(f, of, item, *text);
+    const auto turn = turn_of(*when);
+    if (!turn) f.add(of.id, item, true, LayerProblem::NotAChoice);
+    items.push_back({{"text", *text}, {"choice", turn.value_or(std::string())}});
+  }
+  fields[std::string(of.id)] = std::move(items);
+}
+
 void read_field(Findings& f, const OwnField& of, const toml::node& n, nlohmann::json& fields) {
   const auto wrong = [&](int item = -1) { f.add(of.id, item, true, LayerProblem::WrongType); };
   const std::string id(of.id);
@@ -97,6 +132,7 @@ void read_field(Findings& f, const OwnField& of, const toml::node& n, nlohmann::
       fields[id] = std::move(items);
       return;
     }
+    case K::Later: return read_later(f, of, n, fields);
     case K::Choice: {
       const auto* v = n.as_string();
       if (v == nullptr) return wrong();
@@ -190,13 +226,23 @@ std::string fields_text(const PersonaLayer& layer, std::span<const OwnField> may
     std::string lines;
     for (const OwnField& f : may) {
       const auto it = layer.fields.find(std::string(f.id));
-      if (f.table == table && it != layer.fields.end()) lines += std::string(f.key) + " = " + value_text(*it) + "\n";
+      if (f.table != table || f.kind == K::Later || it == layer.fields.end()) continue;
+      lines += std::string(f.key) + " = " + value_text(*it) + "\n";
     }
     return lines;
   };
   std::string out = fields_of("");
   for (const std::string_view table : kTables) {
     if (const std::string lines = fields_of(table); !lines.empty()) out += "\n[" + std::string(table) + "]\n" + lines;
+  }
+  for (const OwnField& f : may) {
+    const auto it = layer.fields.find(std::string(f.id));
+    if (f.kind != K::Later || it == layer.fields.end() || !it->is_array()) continue;
+    for (const auto& x : *it) {
+      if (!x.is_object()) continue;  // never: the editor's glue writes objects
+      out += "\n[[" + std::string(f.key) + "]]\nwhen = " + toml_string(later_when(x.value("choice", std::string()))) +
+             "\ntext = " + toml_string(x.value("text", std::string())) + "\n";
+    }
   }
   return out;
 }
@@ -234,6 +280,25 @@ std::optional<OwnDefaults> read_own_defaults(const ContentFile& file, schema::Er
   schema::Checker(file.path, errors).check(*t, kDefaultsSpec, "");
   if (errors.count() != before) return std::nullopt;
   return OwnDefaults{(*t)["brief"].value_or(std::string()), schema::strings_at(*t, "deflections")};
+}
+
+std::vector<OwnTurn> own_turns(const ContentFile& stages) {
+  std::vector<OwnTurn> out;
+  if (stages.text.size() > kContentFileMaxBytes || proto::unsafe_for_toml(stages.text, proto::TomlText::Player)) {
+    return out;
+  }
+  const toml::parse_result parsed = toml::parse(stages.text);
+  const toml::array* all = parsed ? parsed.table()["world_stage"].as_array() : nullptr;
+  if (all == nullptr) return out;
+  for (const toml::node& n : *all) {
+    const toml::table* t = n.as_table();
+    if (t == nullptr) continue;
+    const std::string id = (*t)["id"].value_or(std::string());
+    if (!schema::is_slug(id, 48) || (*t)["reach"].value_or(std::string()) == "linked") continue;
+    const std::int64_t spoiler = std::clamp<std::int64_t>((*t)["spoiler"].value_or(std::int64_t{0}), 0, 3);
+    out.push_back({id, static_cast<std::uint8_t>(spoiler)});
+  }
+  return out;
 }
 
 std::optional<PersonaLayer> read_own(const ContentFile& file, const std::string& id,
@@ -295,7 +360,7 @@ std::string tarnished_text(const PersonaLayer& layer) {
 }
 
 std::optional<OwnCharacter> own_character(const PersonaLayer& layer, const OwnDefaults& defaults,
-                                          const ContentFile& file) {
+                                          const ContentFile& file, std::span<const OwnTurn> turns) {
   OwnCharacter out;
   out.row.id = layer.persona;
   out.row.file = file.path;
@@ -313,6 +378,19 @@ std::optional<OwnCharacter> own_character(const PersonaLayer& layer, const OwnDe
   for (const OwnField& f : kFields) {
     const auto it = layer.fields.find(std::string(f.id));
     if (it == layer.fields.end()) continue;
+    if (f.kind == K::Later) {
+      toml::array later;
+      for (const auto& x : *it) {
+        const std::string turn = x["choice"].get<std::string>();
+        const auto known = std::find_if(turns.begin(), turns.end(), [&](const OwnTurn& o) { return o.id == turn; });
+        if (known == turns.end()) continue;  // no turn this EldenNet has: left out, and said (content.cpp)
+        later.push_back(toml::table{{"when", later_when(turn)},
+                                    {"text", x["text"].get<std::string>()},
+                                    {"spoiler", static_cast<std::int64_t>(known->spoiler)}});
+      }
+      if (!later.empty()) t.insert_or_assign(f.key, std::move(later));
+      continue;
+    }
     toml::table* at = &t;
     if (!f.table.empty()) {
       if (!t.contains(f.table)) t.insert(f.table, toml::table{});

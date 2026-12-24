@@ -130,7 +130,7 @@ inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";
 [[nodiscard]] bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e);
 
 // Every setting that can change while the game runs or waits for its next start, with its value, as the change that gives
-// it: behaviour_values, debug.panel, debug.record_sessions, debug.log_level, journey.pictures, the chat box's five and
+// it: behaviour_values, enabled, debug.panel, debug.record_sessions, debug.log_level, journey.pictures, the chat box's five and
 // each `allow.<slot>` the file has.
 [[nodiscard]] std::vector<SettingsEdit> page_values(const Settings& s);
 // What the player changed in settings.toml by hand between two readings of it (ARCH §11.6): page_values' keys whose

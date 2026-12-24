@@ -90,6 +90,9 @@ struct ProfileRow {
   // kTarnishedDocFields. Nothing above but the name is there.
   bool tarnished = false;
   bool again = false;  // met since the last save where the file does not name them: a save adds that
+  // One of the player's own: the turns of the land `later` may wait for, {id, words}, those this journey has seen and
+  // any the file names already. No other is ever named (SP1); with none the document has no such field.
+  std::vector<std::pair<std::string, std::string>> turns;
   // The player's own layer (NPC §4.7):
   bool layer = false;          // a layer file of the player's is loaded and merged
   std::uint32_t rev = 0;       // its revision; 0 with none
@@ -140,9 +143,9 @@ struct ProfileAnswer {
 };
 
 // The fields of the document of one of the player's own, in its order: en-core's kOwnFields, each once.
-inline constexpr std::array<std::string_view, 12> kOwnDocFields = {
-    "identity", "summary",  "brief",        "pronouns", "personality", "cadence",
-    "diction",  "register", "instructions", "knows",    "subjects",    "reply_words_max"};
+inline constexpr std::array<std::string_view, 13> kOwnDocFields = {
+    "identity", "summary",      "brief", "pronouns", "personality", "cadence",        "diction",
+    "register", "instructions", "knows", "later",    "subjects",    "reply_words_max"};
 
 // The same of the Tarnished's own bio: en-core's kTarnishedFields.
 inline constexpr std::array<std::string_view, 2> kTarnishedDocFields = {"summary", "appearance"};

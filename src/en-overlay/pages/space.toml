@@ -55,14 +55,45 @@ scope = { label = "Journey", topic = "journeys" }
 # as debug.record_sessions is: recording.set, Workshop's Record this session, which writes to this PC's disk (PV8).
 
 # The top bar's Quick switches (GraceUI D252; PAGES §4.5, §4.6.1): Pause AI for this session, a session switch of the
-# space's own, never a setting (D15), its state `status.ai_paused`, living on Home. The settings PAGES gives a shortcut
-# there (EldenNet on, the features' switches) are not settings of this increment yet.
+# space's own, never a setting (D15), its state `status.ai_paused`, living on Home; then the settings PAGES gives a
+# shortcut there, each at home on its own page: who speaks, what they know, whether they remember, and last, away from
+# Pause AI, EldenNet itself. "They know of statuses" stays on its page alone until its check has passed (its `availability`).
 [[space.quick]]
 id = "pause"
 label = "Pause AI for this session"
 command = "ai.pause"
 state = { topic = "status", field = "ai_paused" }
 home = "home"
+
+[[space.quick]]
+key = "features.chat"
+
+[[space.quick]]
+key = "features.callout"
+
+[[space.quick]]
+key = "features.speak_up"
+
+[[space.quick]]
+key = "features.barks"
+
+[[space.quick]]
+key = "features.npc_to_npc"
+
+[[space.quick]]
+key = "autonomy.enabled"
+
+[[space.quick]]
+key = "features.self_awareness"
+
+[[space.quick]]
+key = "features.memory"
+
+[[space.quick]]
+key = "features.labels"
+
+[[space.quick]]
+key = "enabled"
 
 # ---- Topics (GraceUI DESIGN §6.5's names). System › Status's tabs read one topic, `system.status`, each block its own
 # member of the body (GraceUI D185's `props.field`): the Compatibility tab its `compatibility`. System › Performance
@@ -445,13 +476,13 @@ pages = ["home"]
 id = "ai"
 name = "AI"
 icon = "spark"
-pages = ["ai.models", "ai.payloads"]
+pages = ["ai.models", "ai.payloads", "ai.director"]
 
 [[category]]
 id = "voice"
 name = "Voice"
 icon = "voice"
-pages = []
+pages = ["voice.tts", "voice.stt"]
 
 [[category]]
 id = "characters"
@@ -463,7 +494,7 @@ pages = ["characters.journey", "characters.named", "characters.types"]
 id = "map"
 name = "Map"
 icon = "map"
-pages = []
+pages = ["map"]
 
 [[category]]
 id = "history"
@@ -481,7 +512,7 @@ pages = ["encyclopedia"]
 id = "behaviour"
 name = "Behaviour"
 icon = "sliders"
-pages = ["behaviour.conversation", "behaviour.speaking", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
+pages = ["behaviour.conversation", "behaviour.speaking", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing", "behaviour.acts"]
 
 [[category]]
 id = "system"
@@ -499,7 +530,7 @@ pages = ["tools.monitor", "tools.report", "tools.workshop"]
 id = "settings"
 name = "Settings"
 icon = "gear"
-pages = ["settings.interface", "settings.developer"]
+pages = ["settings.general", "settings.interface", "settings.developer"]
 foot = true
 
 [[category]]
@@ -515,6 +546,22 @@ name = "Content packs"
 icon = "cube"
 pages = ["content"]
 foot = true
+
+# EldenNet itself, on or off (PAGES §4.5's `enabled`; roadmap S15.2.b). Off, no model is called from the press on (Pause
+# AI, which turning it on again ends), and the game's next start stops at reading this file, with no page in game. The
+# dashboard with the game closed opens all the same (boot.cpp), so its help sends the player there to turn it on again.
+
+[[setting]]
+key = "enabled"
+type = "bool"
+default = true
+label = "EldenNet on"
+help = "Off: no more calls to a model from now on, and from the next time you play EldenNet does nothing and has no pages in game. To turn it on again, open EldenNet's dashboard with the game closed."
+synonyms = ["enable", "disable", "off", "turn off", "stop"]
+home = "settings.general"
+effect = "next_launch"
+availability = "live"
+sensitive = true  # another device could turn it off, and never on again: at this PC alone (D221)
 
 # ---- Settings: those v0.1 reads whose home is on these pages (PAGES §4.5's debug.*). Their effect is v0.1's own: the
 # F11 view is made at the connect and the recorder opened at the core's start, so both wait for the next launch, and
@@ -1901,6 +1948,39 @@ id = "detail"
 title = "Log detail"
 blocks = [{ kind = "shortcuts", keys = ["debug.log_level"] }]
 
+# Settings › General (PAGES §4.6.9): EldenNet on or off, and the first-run setup again.
+
+[[page]]
+id = "settings.general"
+category = "settings"
+name = "General"
+description = "EldenNet on or off, and its setup."
+increment = "0.4"
+related = ["settings.interface", "home"]
+help.purpose = "Turn EldenNet off or on, or go through its setup again."
+help.steps = [
+  "Turn EldenNet off to play without it: it stops calling models at once, and does nothing from the next start of the game.",
+  "To turn it on again, open EldenNet's dashboard with the game closed, and come back to this page.",
+  "Run setup again opens the steps EldenNet showed at the first start.",
+]
+
+[[page.sections]]
+id = "eldennet"
+title = "EldenNet"
+description = "Turned off, EldenNet has no pages in game from the next start: to turn it on again, open its dashboard with the game closed, on this page. To stop only the calls to a model, until you close the game, use Pause AI, on Home."
+blocks = [{ kind = "settings", keys = ["enabled"] }]
+
+[[page.sections]]
+id = "always"
+title = "Always on"
+blocks = [{ kind = "component", component = "statement", props = { text = "Two things have no switch: the rules that keep your journey's surprises, and that no model is called while you play with others." } }]
+
+[[page.sections]]
+id = "setup"
+title = "Setup"
+blocks = [{ kind = "component", component = "statement", props = { text = "The steps EldenNet showed at the first start: who runs the AI models, which does what, and how to talk. Nothing you have chosen is lost." } }]
+actions = [{ id = "again", label = "Run setup again", command = "wizard.restart", tone = "secondary", opens = "setup" }]
+
 # Settings › Interface (PAGES §4.5's chat.*; O218): the chat box's settings, their one home, and Reset, which puts the
 # box back at the bottom centre at its first width and rows (proposal 0012 §3.6, §3.9). The box's gear sheet (with the
 # pointer, a later part) holds shortcuts to these rows, never a second home.
@@ -1939,12 +2019,6 @@ title = "Your journey's pictures"
 description = "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › Installed mods."
 blocks = [{ kind = "settings", keys = ["journey.pictures"] }]
 
-[[page.sections]]
-id = "setup"
-title = "Setup"
-blocks = [{ kind = "component", component = "statement", props = { text = "The steps EldenNet showed at the first start: who runs the AI models, which does what, and how to talk. Nothing you have chosen is lost." } }]
-actions = [{ id = "again", label = "Run setup again", command = "wizard.restart", tone = "secondary", opens = "setup" }]
-
 # ---- First light (PAGES §4.6.10; GraceUI D278, protocol 1.23): the first-run setup, a flow outside the rail, its tabs
 # its steps (en-overlay's setup.hpp, which names the same ids in the same order). It homes no setting: its steps show
 # what the pages show, and settings as shortcuts. The first step's four notices are the launcher's (en-launcher's
@@ -1955,9 +2029,9 @@ category = "home"
 name = "Set up EldenNet"
 description = "A few short steps: what EldenNet does, who runs the AI models, which does what, and how to talk."
 increment = "0.4"
-related = ["settings.interface", "graceui/graceui.menu", "graceui/graceui.browser", "docs"]
+related = ["settings.general", "graceui/graceui.menu", "graceui/graceui.browser", "docs"]
 help.purpose = "Get EldenNet ready to talk, a step at a time. Everything here can be changed later on its own page."
-help.steps = ["Read each step and do what it asks. Next goes on, Back goes back.", "Skip passes over a step that can wait: where models run, who does what and combat lines.", "Come back at any time with Run setup again, on Settings › Interface."]
+help.steps = ["Read each step and do what it asks. Next goes on, Back goes back.", "Skip passes over a step that can wait: where models run, who does what and combat lines.", "Come back at any time with Run setup again, on Settings › General."]
 
 [page.flow]
 topic = "wizard"
@@ -2605,7 +2679,7 @@ category = "behaviour"
 name = "Speaking up"
 description = "Who speaks without being spoken to, and about what."
 increment = "0.4"
-related = ["behaviour.conversation", "behaviour.reactions", "behaviour.pacing", "characters.types"]
+related = ["behaviour.conversation", "behaviour.reactions", "behaviour.pacing", "characters.types", "ai.director"]
 help.purpose = "Choose who may start talking on their own. Replies to you are never affected."
 help.steps = [
   "Turn named characters, everyone else, or talk among themselves on or off at the top of each part.",
@@ -2646,7 +2720,7 @@ category = "behaviour"
 name = "Awareness"
 description = "What people know of their own state, of you, and of the statuses they and others suffer."
 increment = "0.4"
-related = ["behaviour.reactions", "behaviour.conversation", "characters.types"]
+related = ["behaviour.reactions", "behaviour.conversation", "characters.types", "behaviour.acts"]
 help.purpose = "Choose whether people take notice of wounds and statuses, and whether named characters remember you."
 help.steps = [
   "They know how they are lets a character you talk with speak of their wounds.",
@@ -3067,3 +3141,128 @@ filter_bar = { search = { columns = ["title", "headings"], label = "Find a docum
 id = "document"
 title = "Document"
 blocks = [{ kind = "document", topic = "docs" }]
+
+# ---- The pages for later versions (PAGES §4.1 item 8, §4.6; the owner's G7, G24; roadmap S15.2.b): five statements
+# with no control, each tagged "WIP" (a tagged page has no increment: it is there from the start), which say what is to
+# come, in which version where one is named, and what holds until then. A page leaves this list for one of its own when
+# its version is built. Never one for what is not planned (PAGES §4.11). Their words are drafts for the owner's review.
+
+[[page]]
+id = "ai.director"
+category = "ai"
+name = "Director"
+description = "Small scenes that begin by themselves, in a later version."
+tag = "wip"
+related = ["behaviour.speaking", "behaviour.pacing"]
+help.purpose = "Read what a director will add."
+help.steps = [
+  "Read what the later version adds, and what holds until then.",
+  "Until then, Behaviour › Speaking up holds what people say of their own accord.",
+  "Behaviour › Pacing sets how often they do.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In a later version"
+blocks = [{ kind = "component", component = "statement", props = { text = "When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them." } }]
+
+[[page]]
+id = "voice.tts"
+category = "voice"
+name = "Text-to-speech"
+description = "Characters who speak their lines aloud, in version 1.5."
+tag = "wip"
+related = ["behaviour.conversation", "settings.interface"]
+help.purpose = "Read what spoken voices will add."
+help.steps = [
+  "Read what version 1.5 adds, and what holds until then.",
+  "Until then, Settings › Interface holds how a line is shown.",
+  "A line you missed is on History › Conversations.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In version 1.5"
+blocks = [{ kind = "component", component = "statement", props = { text = "Characters will say their lines aloud, each in the voice the game gives them where it has one. The voices will be made on your PC from your own copy of the game, and stay there." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "Every line is text: in the chat box when you talk with somebody, and over the speaker's head or at the side of the screen when they speak up." } }]
+
+[[page]]
+id = "voice.stt"
+category = "voice"
+name = "Speech-to-text"
+description = "Talking to characters aloud, in version 1.5."
+tag = "wip"
+related = ["behaviour.conversation"]
+help.purpose = "Read what talking aloud will add."
+help.steps = [
+  "Read what version 1.5 adds, and what holds until then.",
+  "Until then, type what you want to say in the chat box.",
+  "GraceUI › Hotkeys names the talk key, and lets you change it.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In version 1.5"
+blocks = [{ kind = "component", component = "statement", props = { text = "You will hold a key and talk, and your words will reach the character as if you had typed them. Typing stays, for whoever prefers it." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "Press the talk key beside somebody and type. EldenNet never listens to a microphone." } }]
+
+[[page]]
+id = "map"
+category = "map"
+name = "Map"
+description = "The map of your journey, in version 1.1."
+tag = "wip"
+related = ["characters.journey", "characters.named"]
+help.purpose = "Read what the map will add."
+help.steps = [
+  "Read what version 1.1 adds, and what holds until then.",
+  "Until then, Characters › Journey shows whom you have met and how they stand to one another.",
+  "Choose somebody there to read how they are now and what you spoke of.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In version 1.1"
+blocks = [{ kind = "component", component = "statement", props = { text = "A map of the lands you have uncovered, drawn from your own copy of the game, with the people you have met and the places where you talked. It will show nothing that your journey has not shown you." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "The people of your journey stand on Characters › Journey, joined by what they are to one another." } }]
+
+[[page]]
+id = "behaviour.acts"
+category = "behaviour"
+name = "Acts"
+description = "Characters who act as well as speak, in a later version."
+tag = "wip"
+related = ["characters.types", "behaviour.speaking"]
+help.purpose = "Read what acts and gestures will add."
+help.steps = [
+  "Read what the later version adds, and what holds until then.",
+  "Until then, Acts and Gestures stay locked on Characters › NPC types.",
+  "What people say of their own accord is on Behaviour › Speaking up.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In a later version"
+blocks = [{ kind = "component", component = "statement", props = { text = "Characters will be able to do something about what is said: flee, heal, hand something over, or make a gesture as they talk." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "People only talk. EldenNet reads the game and changes nothing in it, so nothing you say can cost you an item, a quest or a character." } }]

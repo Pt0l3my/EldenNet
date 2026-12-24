@@ -674,7 +674,7 @@ shows what the pages show, by their own topics and commands, and settings as sho
   the world, for 20 s, naming the menu's key as GraceUI has it (F5 in words where GraceUI does not say, D393): GraceUI
   opens nothing by itself, and lands the menu's next opening on the flow.
 - **Done** is a change, `setup.done`, which the DLL writes to settings.toml with the session's others. Run setup again
-  (Settings › Interface, `wizard.restart`) goes back to the first step and clears no choice.
+  (Settings › General, `wizard.restart`) goes back to the first step and clears no choice.
 
 ## The journey's pictures (`pictures.hpp`, `overlay.hpp`; S14.3.e; WHY§1129; GraceUI D369)
 

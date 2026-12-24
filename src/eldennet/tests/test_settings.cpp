@@ -546,6 +546,40 @@ TEST_CASE("settings: the pages' edits, written over an accepted file and never o
   CHECK(en::shell::edit_settings("", {SettingsEdit{"schema", false, true, {}}}, false).why == "unknown_key");
 }
 
+TEST_CASE("settings: EldenNet itself, turned off and on from Settings › General (PAGES §4.5)") {
+  // The one key outside every table: in the file's own place when it is there, else before the first table, where a
+  // line after it would belong to that table.
+  const SettingsEdit off{"enabled", false, false, {}}, on{"enabled", false, true, {}};
+  const std::string mine = "schema = 2\n\n# The setup is done.\n[setup]\ndone = true\n";
+  const auto first = edit_settings(mine, {off}, false);
+  REQUIRE(first.ok);
+  CAPTURE(first.text);
+  CHECK(first.text.find("enabled = false") < first.text.find("[setup]"));
+  CHECK(first.text.find("# The setup is done.") != std::string::npos);
+  const auto read = en::shell::parse_settings(first.text, false);
+  CHECK(read.problems.empty());
+  CHECK_FALSE(read.settings.enabled);
+  CHECK(read.settings.setup_done);
+  const auto again = edit_settings(first.text, {on}, false);
+  REQUIRE(again.ok);
+  CHECK(again.text.find("enabled = false") == std::string::npos);
+  CHECK(en::shell::parse_settings(again.text, false).settings.enabled);
+  // A player's own line of it, with its comment, and no file at all.
+  const auto kept = edit_settings("schema = 2\nenabled = true  # mine\n", {off}, false);
+  REQUIRE(kept.ok);
+  CHECK(kept.text == "schema = 2\nenabled = false  # mine\n");
+  const auto made = edit_settings("", {off}, false);
+  REQUIRE(made.ok);
+  CHECK_FALSE(en::shell::parse_settings(made.text, false).settings.enabled);
+  // Whatever a page shows, the file takes: every one of page_values' keys, written into a file of its own.
+  for (const SettingsEdit& e : en::shell::page_values(en::shell::Settings{})) {
+    CAPTURE(e.key);
+    const auto one = edit_settings("schema = 2\n", {e}, false);
+    CHECK(one.why == "");
+    CHECK(one.ok);
+  }
+}
+
 TEST_CASE("settings: chat, the chat box's width, rows, text size, ground and times (proposal 0012 §3.6)") {
   const ChatBoxSettings defaults = parse_settings("", false).settings.chat;
   CHECK(defaults == ChatBoxSettings{46, 6, 1, 80, true});
@@ -664,10 +698,16 @@ TEST_CASE("settings: what changed by hand between two readings of the file, each
   }
   std::sort(keys.begin(), keys.end());
   CHECK(keys == std::vector<std::string>{"chat.rows", "debug.log_level", "features.callout", "journey.pictures"});
-  // A line taken out goes back to its default, and what has no page (enabled, overlay.connect) waits for the next start.
-  const std::vector<SettingsEdit> back = changed_by_hand(now, read("schema = 2\nenabled = false\n"));
-  CHECK(back.size() == 4);
-  for (const SettingsEdit& e : back) CHECK(e.key != "enabled");
+  // A line taken out goes back to its default, and what has no page (overlay.connect) waits for the next start.
+  const std::vector<SettingsEdit> back =
+      changed_by_hand(now, read("schema = 2\nenabled = false\noverlay = { connect = false }\n"));
+  CHECK(back.size() == 5);
+  int off = 0;
+  for (const SettingsEdit& e : back) {
+    CHECK(e.key != "overlay.connect");
+    if (e.key == "enabled" && !e.flag) ++off;
+  }
+  CHECK(off == 1);
 }
 
 TEST_CASE("settings: journey.pictures, a whole number from 10 to 2000, written back as one (S14.3.e)") {

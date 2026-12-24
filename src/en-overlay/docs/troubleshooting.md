@@ -270,8 +270,9 @@ It tells only of people on your screen and of those you have met, so an empty ta
   [Updating GraceUI](doc:installing#Updating GraceUI).
 - GraceUI may be older than EldenNet needs. GraceUI then shows a notice naming EldenNet and both versions: update
   GraceUI from EldenNet's download.
-- Your settings file may hold `enabled = false`, which turns EldenNet off, or `overlay = { connect = false }`, which
-  starts it with nothing shown.
+- EldenNet may be turned off. Close the game, open EldenNet's dashboard, and turn **EldenNet on** back on, on
+  Settings › General.
+- Your settings file may hold `overlay = { connect = false }`, which starts EldenNet with nothing shown.
 - With Easy Anti-Cheat running, only the banner shows.
 - The log says what happened: look in `eldennet.log` for the line that starts `ELDENNET connect`.
 
@@ -286,15 +287,13 @@ You may edit the file, `providers.toml` and `secrets.toml` beside it, and the fi
 play: EldenNet reads what you save within a few seconds. A setting that needs a restart on its page needs one here too.
 A mistake in the middle of play changes nothing: EldenNet keeps what it had, and System › Status says so.
 
-Two keys have no page, and may be set by hand. They count from the game's next start:
+One key has no page, and may be set by hand. It counts from the game's next start:
 
 ```
 schema = 2
-enabled = true
 overlay = { connect = true }
 ```
 
-- `enabled`: false turns EldenNet off.
 - `overlay.connect`: false starts EldenNet with nothing shown.
 
 ## The launcher's messages

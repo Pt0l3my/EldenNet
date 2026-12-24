@@ -1,14 +1,16 @@
 # eldennet: the browser view at increment 0.4, by GraceUI's space check (D265)
 == this PC's browser
 rail: Home (icon home): home
-rail: AI (icon spark): ai.models, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads, ai.director
+rail: Voice (icon voice): voice.tts, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
+rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
-rail: Settings (icon gear): settings.interface, settings.developer
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -147,6 +149,22 @@ page ai.payloads:
   RELATED
   Models and servers
   Who runs the AI models, and who does each job.
+page ai.director:
+  Director
+  WIP
+  (ARRIVES IN A LATER VERSION)
+  Small scenes that begin by themselves, in a later version.
+  IN A LATER VERSION
+  When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them.
+  UNTIL THEN
+  People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them.
+  RELATED
+  Speaking up
+  Who speaks without being spoken to, and about what. Changes apply the next time you play.
+  Pacing
+  How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
+page voice.tts: present
+page voice.stt: present
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -202,6 +220,7 @@ page characters.named:
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
+page map: present
 page history.events:
   Events
   What you saw happen on this journey, as EldenNet recorded it.
@@ -332,6 +351,7 @@ page behaviour.speaking: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
+page behaviour.acts: present
 page system.status:
   Status
   How EldenNet stands on this PC, and which versions are here.
@@ -385,7 +405,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 83
+  All 84
   As shipped
   Content
   Included
@@ -426,6 +446,7 @@ page tools.devkit: absent
 page tools.texts: absent
 page tools.map: absent
 page tools.pictures: absent
+page settings.general: present
 page settings.interface: present
 page settings.developer:
   Developer
@@ -451,14 +472,16 @@ page docs: present
 page content: present
 == a paired device
 rail: Home (icon home): home
-rail: AI (icon spark): ai.models, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads, ai.director
+rail: Voice (icon voice): voice.tts, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
+rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
-rail: Settings (icon gear): settings.interface, settings.developer
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -597,6 +620,22 @@ page ai.payloads:
   RELATED
   Models and servers
   Who runs the AI models, and who does each job.
+page ai.director:
+  Director
+  WIP
+  (ARRIVES IN A LATER VERSION)
+  Small scenes that begin by themselves, in a later version.
+  IN A LATER VERSION
+  When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them.
+  UNTIL THEN
+  People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them.
+  RELATED
+  Speaking up
+  Who speaks without being spoken to, and about what. Changes apply the next time you play.
+  Pacing
+  How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
+page voice.tts: present
+page voice.stt: present
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -652,6 +691,7 @@ page characters.named:
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
+page map: present
 page history.events:
   Events
   What you saw happen on this journey, as EldenNet recorded it.
@@ -782,6 +822,7 @@ page behaviour.speaking: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
+page behaviour.acts: present
 page system.status:
   Status
   How EldenNet stands on this PC, and which versions are here.
@@ -835,7 +876,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 83
+  All 84
   As shipped
   Content
   Included
@@ -873,6 +914,7 @@ page tools.devkit: absent
 page tools.texts: absent
 page tools.map: absent
 page tools.pictures: absent
+page settings.general: present
 page settings.interface: present
 page settings.developer:
   Developer
@@ -903,14 +945,16 @@ page setup#selftest: present
 page setup#ready: present
 == this PC's browser, debug.panel on
 rail: Home (icon home): home
-rail: AI (icon spark): ai.models, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads, ai.director
+rail: Voice (icon voice): voice.tts, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
+rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map, tools.pictures
-rail: Settings (icon gear): settings.interface, settings.developer
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -1049,6 +1093,22 @@ page ai.payloads:
   RELATED
   Models and servers
   Who runs the AI models, and who does each job.
+page ai.director:
+  Director
+  WIP
+  (ARRIVES IN A LATER VERSION)
+  Small scenes that begin by themselves, in a later version.
+  IN A LATER VERSION
+  When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them.
+  UNTIL THEN
+  People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them.
+  RELATED
+  Speaking up
+  Who speaks without being spoken to, and about what. Changes apply the next time you play.
+  Pacing
+  How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
+page voice.tts: present
+page voice.stt: present
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -1104,6 +1164,7 @@ page characters.named:
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
+page map: present
 page history.events:
   Events
   What you saw happen on this journey, as EldenNet recorded it.
@@ -1234,6 +1295,7 @@ page behaviour.speaking: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
+page behaviour.acts: present
 page system.status:
   Status
   How EldenNet stands on this PC, and which versions are here.
@@ -1287,7 +1349,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 83
+  All 84
   As shipped
   Content
   Included
@@ -1499,6 +1561,7 @@ page tools.pictures:
   A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
   Developer
   Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+page settings.general: present
 page settings.interface: present
 page settings.developer:
   Developer
