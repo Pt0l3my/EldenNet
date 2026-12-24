@@ -1,0 +1,89 @@
+# V14c: a character looks at what has just happened before answering (docs/lore/reviews/V14c on docs/lore). V14's thirty
+# questions once more, in two arms: `positive` is the game as it ships, `now` has a Recall ask that names "Just now"
+# where the scene tells of anything (V14b's repair 2). Each question is asked twice in each arm.
+#   eldennet-engine eval --set tests/v14c/v14c.toml --jobpack <folder>
+schema = 1
+name = "v14c"
+
+[arm.now]
+overrides = "arms/now"
+
+[[run]]
+pack = "v14c-just-now"
+code = "jn"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-kale.toml"
+arms = ["positive", "now"]
+repeat = 2
+
+[[run]]
+pack = "v14c-just-now"
+code = "jn"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-yura.toml"
+arms = ["positive", "now"]
+repeat = 2
+
+[[run]]
+pack = "v14c-just-now"
+code = "jn"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-nepheli-loux.toml"
+arms = ["positive", "now"]
+repeat = 2
+
+[[run]]
+pack = "v14c-just-now"
+code = "jn"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-rogier.toml"
+arms = ["positive", "now"]
+repeat = 2
+
+[[run]]
+pack = "v14c-just-now"
+code = "jn"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-patches.toml"
+arms = ["positive", "now"]
+repeat = 2
+
+[[run]]
+pack = "v14c-just-now"
+code = "jn"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-irina.toml"
+arms = ["positive", "now"]
+repeat = 2
+
+[[run]]
+pack = "v14c-just-now"
+code = "jn"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-thops.toml"
+arms = ["positive", "now"]
+repeat = 2
+
+[[run]]
+pack = "v14c-just-now"
+code = "jn"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-rya.toml"
+arms = ["positive", "now"]
+repeat = 2
+
+[[run]]
+pack = "v14c-just-now"
+code = "jn"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-kenneth-haight.toml"
+arms = ["positive", "now"]
+repeat = 2
+
+[[run]]
+pack = "v14c-just-now"
+code = "jn"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-d.toml"
+arms = ["positive", "now"]
+repeat = 2
