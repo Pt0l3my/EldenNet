@@ -34,9 +34,10 @@ BackendOptions own_thread_backend(const BackendOptions& base) noexcept {
   o.steady = true;
   // Room for the fullest reading there is. The default was set for the game's own frame: a flag frame alone walks the
   // game's tree of 11,928 groups once for each group watched, some 500 copies, and a budget spent drops the reading,
-  // whose gap shuts the gate for five seconds. The fullest measured takes 827 copies, and the deepest walks there can
-  // be some 1,300. No more than that needs: the proofs take what is left, and a full one must stay under slow_build_us.
-  o.budget = ReadBudget{2048, 256u << 10};
+  // whose gap shuts the gate for five seconds. With everything as large as the game's the fullest reading measured took
+  // 1,358 copies and 101 KiB, and with the deepest tree there can be it would be some 2,300. No reading is slower for
+  // the room: the proofs, which take what is left, stop at a share of their own.
+  o.budget = ReadBudget{4096, 1u << 20};
   // Ten readings a second: three seconds of what can't be, half a minute of a world, half a second of the same name.
   o.test_misses = 30;
   o.world_readings = 300;
