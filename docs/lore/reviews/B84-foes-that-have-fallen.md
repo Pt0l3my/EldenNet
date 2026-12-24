@@ -28,4 +28,4 @@ Sentinel's road and the ways to the academy. The late test state `ashen` has all
 - The troll above the Stormgate: a common foe, who comes back.
 - The beast of the sanctum, the lord of blood, the dead dragon on the capital's roofs: true at every step, or versioned.
 
-**Second reader:** not yet read.
+**Second reader:** read by the Engine session on 2026-12-24 (its K701), nothing against it.
