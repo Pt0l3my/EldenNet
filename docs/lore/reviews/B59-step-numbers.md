@@ -563,3 +563,7 @@ belong to `told_of_death`: sheet B67.
   this Tarnished a bell was you" to one she never met there. The new number goes with the gift itself.
 - **No stage waits for a talk that can be passed by.** `past_told` is a stage of its own between the doll's first answer
   and the shadow's fall, and both of those have numbers of their own.
+
+*Later the same day:* the record is on docs/lodestar and read. It bears out these four rows as they stand. 60110 and
+1042369407 came in one look, and no character had one without the other, so that a bought bell sets 60110 still rests
+on the wiki. What more it says of our steps, and a new one for her order, is in sheet B72.
