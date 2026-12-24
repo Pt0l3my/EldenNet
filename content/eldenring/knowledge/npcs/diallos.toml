@@ -5,7 +5,8 @@
 schema = 1
 npc    = "diallos"
 drafted = "assisted"
-review  = "P17-the-manors-people"
+# Then B64-the-middle-of-the-game, after P17-the-manors-people.
+review  = "B64-the-middle-of-the-game"
 
 # ---- Block 3, his own road (tracks.md §14): each opened by a stage of his persona's track ----
 
@@ -53,3 +54,12 @@ when    = ["during('dying')"]
 spoiler = 2
 lexicon = ["Jarburg"]
 text    = "Poachers have raided Jarburg. You stood against them for the jars, and you are dying of your wounds."
+
+# What the house's lady told him, and what he makes of it (B64).
+[[segment]]
+id      = "called"
+block   = "self"
+when    = ["during('joined')"]
+spoiler = 2
+lexicon = ["Tanith", "Lanya"]
+text    = "Tanith, the lady of the house, has told you that there is greatness in you, and you half believe it. You still grieve for Lanya, and tell yourself that whoever means to be great has to bear such things."

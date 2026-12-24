@@ -32,7 +32,7 @@ inside  = "You are of the nomadic merchants, who camp by the roads, each alone w
 
   [[entry.part]]
   id      = "welcome"
-  topics  = ["welcome", "distrust", "settled"]
+  topics  = ["welcomed", "not welcome", "made welcome", "are you welcome", "tarnished welcome", "distrust", "settled"]
   text    = "Settled folk do not welcome the road traders, and the traders do not ask to be welcomed."
   inside  = "Settled folk do not welcome your people, and your people do not ask to be welcomed."
 

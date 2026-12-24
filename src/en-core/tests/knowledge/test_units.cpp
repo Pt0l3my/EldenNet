@@ -592,7 +592,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B54 (what no one knows) gave the finger reader her line on who broke the Ring.
     // B60 (the first hours) gave three of them the line that their first meeting asks for.
     const bool hours = v == "varre" || v == "roderika" || v == "ranni";
+    // B64 (the middle of the game) gave six of them the line that the player comes to them for.
+    const bool middle = v == "boggart" || v == "rya" || v == "blaidd" || v == "diallos" || v == "ranni" ||
+                        v == "gideon_ofnir";
     CHECK_MESSAGE(n.review == (v == "enia" ? "B54-what-no-one-knows"
+                               : middle  ? "B64-the-middle-of-the-game"
                                : hours   ? "B60-the-first-hours"
                                : offers  ? "B33-what-they-offer-to-tell"
                                : holes   ? "R2-a-line-for-each-hole"

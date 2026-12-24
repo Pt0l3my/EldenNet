@@ -127,6 +127,12 @@ to     = "lore.figures.golden_lineage.malenia#carried"
 when   = ["false"]
 inside = true
 
+[[belongs.tie]]                     # where her road ends: she goes to it before she has seen it (B65)
+to      = "lore.places.haligtree.tale"
+when    = ["since('snows')"]
+spoiler = 3
+
+
 [[stages]]
 id = "in_the_church"
 when = "true"

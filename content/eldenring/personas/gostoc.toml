@@ -75,6 +75,12 @@ to      = "lore.figures.road.nepheli_court"
 when    = ["since('new_court')"]
 spoiler = 3
 
+[[belongs.tie]]                     # a stranger with two axes, until she is the lord he serves (B63, B65)
+to     = "lore.figures.as_found.nepheli"
+when   = ["!since('new_court')"]
+inside = true
+
+
 [[stages]]
 id = "at_the_gate"
 when = "true"

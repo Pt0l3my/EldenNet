@@ -92,7 +92,7 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
   # The lord, before and after the news of his fall: a reader gets the later version only when it has that news.
   [[entry.part]]
   id      = "lord"
-  topics  = ["lord", "ruler"]
+  topics  = ["ruler", "lord of the castle", "castle's lord", "lord here", "lord of stormveil", "lord of this castle", "who is the lord", "who is your lord", "lord like", "who rules"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."

@@ -93,7 +93,7 @@ journey = "She stood by the shore of the lake, and asked the Tarnished to get ba
 
 # Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §14, §20 and §21). The numbers found so far stand in the
 # catalogue (B59, en-0076); a step of her without one is never read in game (O209). Her shape and her true name open
-# once, at `true_shape`, and the house is "your mistress's house" until the plateau, where the game names it (rule 6).
+# once, at `true_shape`, and the house is "your mistress's house" until the invitation names it (rule 6).
 # What the thing from the altar told her is in no field: only that she learnt from it how she was born. Her hint
 # follows one of the house's requests, and her last choice is made in a room in the Manor's depths (F13). Killed,
 # spared and gone, or asleep, she has no line (§14).
@@ -101,7 +101,7 @@ journey = "She stood by the shore of the lake, and asked the Tarnished to get ba
 [[stages]]
 id = "invited"
 when = "passed('rya.invited')"         # by its item (B59; tracks.md §14): the necklace returned
-road = "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house. You mean to go on ahead of them."
+road = "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house, the Volcano Manor. You mean to go on ahead of them."
 where = "out on Liurnia's lake, about to go on ahead"
 mood = "grateful, shy"
 journey_title = "The invitation"

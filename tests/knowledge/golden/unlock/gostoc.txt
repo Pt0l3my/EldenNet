@@ -100,8 +100,6 @@ known topic fact s0 text lore.figures.as_found.boc
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic fact s0 text lore.figures.as_found.alexander
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
-known topic fact s0 text lore.figures.as_found.nepheli
-    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
 known topic fact s0 text lore.figures.as_found.rogier
     A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to
     trade.
@@ -493,6 +491,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 known topic rumour s0 text lore.things.wayside.sky_stones
     In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
     They are believed to come from a temple up there.
+known topic fact s0 text lore.figures.as_found.nepheli
+    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
 
 == gostoc @ after_godrick
 = as @ fresh
