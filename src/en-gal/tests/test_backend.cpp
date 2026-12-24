@@ -1801,7 +1801,8 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
       CHECK(one.type == same->type);
       CHECK(one.dead == same->dead);
       CHECK(one.on_screen == same->on_screen);
-      CHECK(one.felled == (i < 2 ? WA::NearOne::kNotRead : same->felled));
+      const std::uint8_t felled = i < 2 ? std::uint8_t{WA::NearOne::kNotRead} : same->felled;
+      CHECK(one.felled == felled);
       if (i < 2) CHECK(one.distance >= 0.0f);
     }
     CHECK(joined.near_ones[0].at == w.npcs[1]);
