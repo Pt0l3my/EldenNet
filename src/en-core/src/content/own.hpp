@@ -28,12 +28,21 @@ struct OwnDefaults {
 [[nodiscard]] std::optional<PersonaLayer> read_tarnished(const ContentFile& file, std::vector<LayerFinding>& findings);
 [[nodiscard]] std::string tarnished_text(const PersonaLayer& layer);
 
+// The turns of the land somebody the player wrote may come to hear of: the world stages of the pack's own file
+// (kWorldStagesPath) but those told through a tie alone (`reach = "linked"`), each with its spoiler level. Empty for a
+// file that does not read, which the knowledge's own load refuses. `later` keeps its items of these alone.
+struct OwnTurn {
+  std::string id;
+  std::uint8_t spoiler = 0;
+};
+[[nodiscard]] std::vector<OwnTurn> own_turns(const ContentFile& stages);
+
 // The row and the record of one that read, as a character's (character.hpp).
 struct OwnCharacter {
   PersonaRow row;
   Persona persona;
 };
 [[nodiscard]] std::optional<OwnCharacter> own_character(const PersonaLayer& layer, const OwnDefaults& defaults,
-                                                        const ContentFile& file);
+                                                        const ContentFile& file, std::span<const OwnTurn> turns);
 
 }  // namespace en::core

@@ -6983,7 +6983,13 @@ case("launcher-eldennet-graceui-editor", LGAME + ["--also", "{gracedll}", "--dll
 # nothing under Who they are), and the save makes characters/p81100.toml in the overrides folder, with this journey's
 # sighting in it. The content loads again, the talk key opens the chat box, and the line typed is answered from a prompt
 # that holds the player's words. No word of the character's, of the line or of the reply is in the log.
+# A turn of the land (S13.2.e): the document says nothing of any before one has come. 15 s on the general falls (the
+# shipped catalogue's own flag), the page then offers that turn and no other, and the truth written for it is in the
+# file as a later truth of a bio's and in the prompt.
 OWN_ID = "mine.p81100"
+OWN_TURN_FLAG = 9130  # boss.radahn
+OWN_TURN = "general_fallen"
+OWN_LATER = "Salt sells dear since the soldiers went home."
 OWN_IDENTITY = "You boil brine at the grey pans, and you have never left them for long."
 OWN_KNOWS = "The pans were deeper in your mother's day."
 OWN_TYPED = "Who tends these pans"
@@ -7026,11 +7032,14 @@ def browse_own(paths, out):
         while key_downs(paths, "0x42") < 1 and time.monotonic() < until:
             time.sleep(0.1)
         time.sleep(1.5)
-        doc = {f["id"]: None for f in out["doc0"]["fields"]}
+        out["turned"] = view.wait("eldennet", "profiles/" + OWN_ID, lambda b: any(
+            f.get("id") == "later" for f in b.get("fields", [])), timeout=20)
+        doc = {f["id"]: None for f in out["turned"]["fields"]}
         doc["identity"] = ""
         out["empty"] = view.command("eldennet", "profile.save", {"target": OWN_ID, "rev": 0, "doc": doc})
         doc["identity"] = OWN_IDENTITY
         doc["knows"] = [OWN_KNOWS]
+        doc["later"] = [{"text": OWN_LATER, "choice": OWN_TURN}]
         out["save"] = view.command("eldennet", "profile.save", {"target": OWN_ID, "rev": 0, "doc": doc})
         out["saved_before"] = key_downs(paths, "0x42")
         out["doc1"] = view.wait("eldennet", "profiles/" + OWN_ID, lambda b: b.get("rev") == 1, timeout=20)
@@ -7060,6 +7069,12 @@ def check_graceui_own(r):
     ids = [f.get("id") for f in (d.get("doc0") or {}).get("fields", [])]
     need(len(ids) == 12 and ids[0] == "identity" and "diction" in ids and (d.get("doc0") or {}).get("rev") == 0,
          "the document of somebody met: %s" % ids, failures)
+    need("later" not in ids, "the document names a turn of the land before one has come", failures)
+    turns = field(d.get("turned"), "later")
+    need([c.get("value") for c in turns.get("choices", [])] == [OWN_TURN] and turns.get("max_items") == 4,
+         "the turns offered: %s" % turns, failures)
+    need(field(d.get("doc1"), "later").get("value") == [{"text": OWN_LATER, "choice": OWN_TURN}],
+         "the later truth at 1: %s" % field(d.get("doc1"), "later"), failures)
     need((d.get("empty") or {}).get("ok") is not True, "a character with nothing under Who they are was saved", failures)
     need((d.get("save") or {}).get("ok") is True, "the save: %s" % d.get("save"), failures)
     need(d.get("saved_before") == 1, "the save came after the second press: %s" % d.get("saved_before"), failures)
@@ -7077,6 +7092,8 @@ def check_graceui_own(r):
     need(own.get("identity") == OWN_IDENTITY and own.get("knows") == [OWN_KNOWS] and own.get("rev") == 1 and
          len(seen) == 1 and seen[0].get("param") == 81100 and seen[0].get("name_id") == 1101,
          "the character's file: %s" % {k: own.get(k) for k in ("rev", "seen", "knows")}, failures)
+    need(own.get("knows_when") == [{"when": "knows('%s')" % OWN_TURN, "text": OWN_LATER}],
+         "the file's later truths: %s" % own.get("knows_when"), failures)
     # The talk key: no box before, a notice in its place; a box after, and the line answered.
     keys = [int(e["qpc_ms"]) for e in r.events("FAKEGAME", "key_down") if e.get("key") == "0x42"]
     opened = [int(e["submitted_ms"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
@@ -7087,25 +7104,26 @@ def check_graceui_own(r):
     failures += any_line(r, "ELDENNET", "content_load", why="profile", ok=1)
     failures += any_line(r, "ELDENNET", "commit", kind="player_said", chars=len(OWN_TYPED))
     failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
-    need(any(OWN_IDENTITY in p and OWN_KNOWS in p for p in prompts), "no prompt held the player's words, of %d" %
-         len(prompts), failures)
+    need(any(OWN_IDENTITY in p and OWN_KNOWS in p and OWN_LATER in p for p in prompts),
+         "no prompt held the player's words, of %d" % len(prompts), failures)
     need(not any("Brine Keeper" in p for p in prompts), "a prompt held the game's own name for them (NPC §2.7)", failures)
     failures += check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for words in (OWN_IDENTITY, OWN_KNOWS, OWN_TYPED, "Brine Keeper", OWN_REPLY[1].strip()):
+    for words in (OWN_IDENTITY, OWN_KNOWS, OWN_LATER, OWN_TYPED, "Brine Keeper", OWN_REPLY[1].strip()):
         need(words not in text and words.replace(" ", "_") not in text, "the log holds %r" % words, failures)
     return failures + en_log_is_clean(r)
 
 
 case("launcher-eldennet-graceui-own", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--press-keys", OWN_KEYS, "--type-at", "2760:" + OWN_TYPED,
-          "--grace-report", OWN_REPORTS, frames=3900),
+     game("--d3d12", "--calm", "--foe-flag", "%d,15" % OWN_TURN_FLAG, "--press-keys", OWN_KEYS,
+          "--type-at", "2760:" + OWN_TYPED, "--grace-report", OWN_REPORTS, frames=3900),
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=300,
      prepare=install_eldennet(TALK_SETTINGS, then=install_own), during=browse_own, check=check_graceui_own,
      what="A character of the player's own for somebody met: the talk key says they have nothing to say; Characters › "
           "Named NPCs lists them under the game's name, and who they are, written in a browser, is saved as a file of "
-          "the player's own, refused while empty; then the talk key opens the chat box and the line typed is answered "
-          "from the player's words, with none of them in the log")
+          "the player's own, refused while empty, with one truth for a turn of the land offered only once it has come; "
+          "then the talk key opens the chat box and the line typed is answered from the player's words, with none of "
+          "them in the log")
 # The overrides folder edited by hand while the game runs (ARCH §11.6), on a PC that has none when it starts. After the
 # first press of the talk key, which nobody answers, the tests write the same character's file as a person would, in a
 # folder made then: Content packs says it is loaded. A slip in it (a key no such file has) is refused by name, and its

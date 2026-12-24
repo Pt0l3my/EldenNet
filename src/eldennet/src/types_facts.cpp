@@ -168,6 +168,21 @@ overlay::TypeFacts type_facts(const core::TypeTable& types, const core::AllowTab
   return out;
 }
 
+std::vector<std::pair<std::string, std::string>> turns_for(std::span<const core::Knowledge::LandTurn> land,
+                                                           const nlohmann::json& fields) {
+  std::vector<std::string> named;
+  if (const auto it = fields.find("later"); fields.is_object() && it != fields.end() && it->is_array()) {
+    for (const auto& x : *it) {
+      if (x.is_object() && x.contains("choice") && x["choice"].is_string()) named.push_back(x["choice"].get<std::string>());
+    }
+  }
+  std::vector<std::pair<std::string, std::string>> out;
+  for (const auto& t : land) {
+    if (t.holds || std::find(named.begin(), named.end(), t.id) != named.end()) out.emplace_back(t.id, t.words);
+  }
+  return out;
+}
+
 std::optional<SettingsEdit> allow_edit(const std::string& key, const nlohmann::json& set) {
   if (!set.is_object()) return std::nullopt;
   SettingsEdit e;

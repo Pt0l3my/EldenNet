@@ -2317,6 +2317,17 @@ WorldView Knowledge::derive(const FlagState& fs) const {
   return v;
 }
 
+std::vector<Knowledge::LandTurn> Knowledge::land_turns(const FlagState& fs) const {
+  std::vector<std::optional<Tri>> read(stages_.size());
+  KnowledgeEval e{programs_, stage_when_, stages_, regions_, catalogue_, fs, std::move(read)};
+  std::vector<LandTurn> out;
+  for (std::size_t x = 0; x < stages_.size(); ++x) {
+    if (stages_[x].reach == Reach::Linked) continue;
+    out.push_back({stages_[x].id, stages_[x].short_text, fs.have_frame && e.world_stage(x) == Tri::T});
+  }
+  return out;
+}
+
 std::size_t Knowledge::active_stage(std::size_t persona, const FlagState& fs) const {
   if (persona >= personas_.size()) return 0;
   const KnowledgePersona& p = personas_[persona];

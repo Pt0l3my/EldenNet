@@ -262,6 +262,18 @@ TEST_CASE("types facts: every moment set alike is one switch in the file, and va
   CHECK_FALSE(shell::edit_behaviour(b, stray));
 }
 
+TEST_CASE("named facts: a later truth may wait for a turn this journey has seen, or for one the file names") {
+  using Pairs = std::vector<std::pair<std::string, std::string>>;
+  const std::vector<core::Knowledge::LandTurn> land = {
+      {"mill_burned", "the burning of the mill", true}, {"bridge_lost", "the loss of the bridge", false}};
+  CHECK(shell::turns_for(land, json::object()) == Pairs{{"mill_burned", "the burning of the mill"}});
+  const json other = {{"later", {{{"text", "It is gone."}, {"choice", "bridge_lost"}}}}};  // written on another journey
+  CHECK(shell::turns_for(land, other).size() == 2);
+  const json gone = {{"later", {{{"text", "It is gone."}, {"choice", "no_such_turn"}}}}};
+  CHECK(shell::turns_for(land, gone).size() == 1);
+  CHECK(shell::turns_for({}, other).empty());
+}
+
 TEST_CASE("named facts: the document of a character of the player's own holds the core's fields, by the core's caps") {
   // The two libraries know nothing of each other: the page's list and limits are checked here against the core's.
   REQUIRE(overlay::kOwnDocFields.size() == core::kOwnFields.size());
@@ -270,6 +282,7 @@ TEST_CASE("named facts: the document of a character of the player's own holds th
   r.key = "mine.p70100";
   r.name = "Reed Cutter";
   r.own = true;
+  r.turns = {{"castle_fallen", "the fall of the castle on the cliffs"}};
   f.rows.push_back(r);
   const json body = overlay::Characters::document_body(&f, r.key);
   REQUIRE(body.at("fields").size() == core::kOwnFields.size());

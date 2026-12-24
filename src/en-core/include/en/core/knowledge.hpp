@@ -668,6 +668,16 @@ class Knowledge {
                                      std::span<const std::string> reached = {}, bool near_grace = false) const;
 
   [[nodiscard]] WorldView derive(const FlagState& fs) const;
+  // The turns of the land somebody without a story of their own may hear of (WorldStage; not one told through a tie
+  // alone), in the file's order, each with its short words and whether it holds: a page offers those that do, and no
+  // other is to be named to the player (SP1).
+  struct LandTurn {
+    std::string id;
+    std::string words;  // WorldStage::short_text: "the fall of the red general"
+    bool holds = false;
+    friend bool operator==(const LandTurn&, const LandTurn&) = default;
+  };
+  [[nodiscard]] std::vector<LandTurn> land_turns(const FlagState& fs) const;
   [[nodiscard]] std::size_t active_stage(std::size_t persona, const FlagState& fs) const;
   [[nodiscard]] std::vector<Known> known(std::size_t persona, const FlagState& fs, const WorldView& view,
                                          std::span<const Seen> seen = {}) const;

@@ -12,6 +12,7 @@
 #include <toml.hpp>
 
 #include "en/core/cards.hpp"    // kPersonaCombatKeys
+#include "en/core/knowledge.hpp"  // kWorldStagesPath
 #include "en/core/profile.hpp"  // the player's layers
 #include "en/core/prompt.hpp"   // kRecordFields
 #include "belongs_read.hpp"  // proposal 0009 §2.1
@@ -934,6 +935,8 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
     const auto stock = by_path.find(std::string(kOwnDefaultsPath));
     std::optional<OwnDefaults> defaults;
     if (stock != by_path.end()) defaults = read_own_defaults(*stock->second, errors);
+    const auto stages = by_path.find(std::string(kWorldStagesPath));
+    const std::vector<OwnTurn> turns = stages == by_path.end() ? std::vector<OwnTurn>() : own_turns(*stages->second);
     std::size_t kept = 0;
     for (const auto& [path, f] : by_path) {
       const auto target = layer_target(path);
@@ -946,7 +949,15 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
       auto layer = read_layer(*f, pack.layer_findings);
       if (!layer) continue;
       std::optional<OwnCharacter> made;
-      if (defaults && kept < kOwnFilesMax) made = own_character(*layer, *defaults, *f);
+      if (defaults && kept < kOwnFilesMax) made = own_character(*layer, *defaults, *f, turns);
+      if (const auto later = layer->fields.find("later"); made && later != layer->fields.end()) {
+        for (std::size_t i = 0; i < later->size(); ++i) {
+          const std::string turn = (*later)[i]["choice"].get<std::string>();
+          if (std::any_of(turns.begin(), turns.end(), [&](const OwnTurn& o) { return o.id == turn; })) continue;
+          pack.layer_findings.push_back(
+              LayerFinding{path, "later", static_cast<int>(i), false, LayerProblem::NotAChoice, 0, 0});
+        }
+      }
       if (!made) {
         const bool many = kept >= kOwnFilesMax;
         pack.layer_findings.push_back(

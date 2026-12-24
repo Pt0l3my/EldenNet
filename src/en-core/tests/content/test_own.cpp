@@ -11,6 +11,7 @@
 #include "../test_files.hpp"
 #include "en/core/core.hpp"
 #include "en/core/identity.hpp"
+#include "en/core/knowledge.hpp"
 #include "en/core/npc_types.hpp"
 #include "en/core/own_list.hpp"
 #include "en/core/profile.hpp"
@@ -79,7 +80,7 @@ TEST_CASE("own: its id is the row they were met by, or their bar, and its path s
 
 TEST_CASE("own: a file reads whole, and its text reads back as it was") {
   std::optional<PersonaLayer> l;
-  REQUIRE(read(text(R"(pronouns = "she"
+  REQUIRE(read(text(R"x(pronouns = "she"
 brief = "the reed-cutter"
 knows = ["The lake was once a field.", "Reeds cut at dusk last longest."]
 subjects = ["the price of reeds"]
@@ -93,7 +94,10 @@ personality = "Patient, and proud of her work."
 [voice]
 cadence = "Slow, one thought at a time."
 diction = "Plain, with a cutter's words for weather."
-)"), &l).empty());
+[[knows_when]]
+when = "knows('castle_fallen')"
+text = "No one from the cliffs buys reeds any more."
+)x"), &l).empty());
   REQUIRE(l.has_value());
   CHECK(l->persona == "p70100");
   CHECK(l->of == LayerOf::Own);
@@ -101,6 +105,8 @@ diction = "Plain, with a cutter's words for weather."
   CHECK(l->seen == std::vector<SeenRecord>{{70100, 1201, 55, 0}});
   CHECK(l->fields.size() == kOwnFields.size());
   CHECK(l->fields["summary"].get<std::string>().starts_with("A woman"));
+  CHECK(l->fields["later"] == nlohmann::json::array({nlohmann::json{
+                                  {"text", "No one from the cliffs buys reeds any more."}, {"choice", "castle_fallen"}}}));
   l->assisted = true;
   l->fields["identity"] = "Two\nlines, \"quoted\" and a \\ in them.";
   l->seen.push_back({0, 0, 0, 905000});
@@ -129,6 +135,25 @@ TEST_CASE("own: what refuses a file, by its field and item") {
   CHECK(only(read(text("reply_words_max = 5\n")), "reply_words_max", LayerProblem::OutOfRange));
   CHECK(only(read(text("brief = \"someone with a very long name\"\n")), "brief", LayerProblem::TooManyChars));
   CHECK(only(read(text("knows = [\"One.\", 2]\n")), "knows", LayerProblem::WrongType, 1));
+  // A later truth waits for one turn of the land, by what they have heard of it alone (MEM §6.2).
+  const auto later = [](std::string_view when, std::string_view rest) {
+    return "[[knows_when]]\nwhen = \"" + std::string(when) + "\"\n" + std::string(rest);
+  };
+  for (const std::string_view when : {"world('castle_fallen')", "true", "knows('castle_fallen') || true", "knows('')",
+                                      "knows('Castle')", "", "castle_fallen"}) {
+    CAPTURE(when);
+    const std::vector<LayerFinding> found = read(text(later(when, "text = \"It fell.\"\n")));
+    CHECK(only(found, "later", LayerProblem::NotAChoice, 0));
+    CHECK(words(found.at(0)) == "Choose the turn of the land it waits for from the list.");
+  }
+  CHECK(only(read(text(later("knows('castle_fallen')", ""))), "later", LayerProblem::WrongType, 0));
+  CHECK(only(read(text(later("knows('castle_fallen')", "text = \"It fell.\"\nspoiler = 0\n"))), "later",
+             LayerProblem::WrongType, 0));
+  CHECK(only(read(text(later("knows('castle_fallen')", "text = \"\"\n"))), "later", LayerProblem::Empty, 0));
+  CHECK(only(read(text("knows_when = \"one\"\n")), "later", LayerProblem::WrongType));
+  std::string five;
+  for (int i = 0; i < 5; ++i) five += later("knows('castle_fallen')", "text = \"It fell.\"\n");
+  CHECK(only(read(text(five)), "later", LayerProblem::TooManyItems));
   CHECK(only(read(text("knows = [\"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\"]\n")), "knows", LayerProblem::TooManyItems));
   const std::vector<LayerFinding> f = read(text("pronouns = \"we\"\n"));
   CHECK(words(f.at(0)) == "Not one of he, she, they and it.");
@@ -202,6 +227,58 @@ TEST_CASE("own: an error refuses that file alone, a template mark in any field a
   CHECK(std::any_of(f.begin(), f.end(), [](const LayerFinding& x) {
     return x.file == kPath && x.field == "summary" && x.problem == LayerProblem::Template && x.error;
   }));
+}
+
+TEST_CASE("own: a later truth is said once they have heard of its turn, and one EldenNet has no turn for is left out") {
+  const std::string t = text(R"x(knows = ["Reeds cut at dusk last longest."]
+[[knows_when]]
+when = "knows('castle_fallen')"
+text = "No one from the cliffs buys reeds any more."
+[[knows_when]]
+when = "knows('mill_burned')"
+text = "The mill is ash."
+)x");
+  const ContentPack pack = pack_of(with({own(t)}));
+  const Persona* p = pack.persona("p70100");
+  REQUIRE(p != nullptr);
+  REQUIRE(p->character.has_value());
+  REQUIRE(p->character->knows_when.size() == 1);
+  CHECK(p->character->knows_when[0].when == "knows('castle_fallen')");
+  CHECK(p->character->knows_when[0].spoiler == 1);  // the turn's own (world/stages.toml)
+  REQUIRE(pack.layer_findings.size() == 1);
+  const LayerFinding& f = pack.layer_findings[0];
+  CHECK((f.file == kPath && f.field == "later" && f.item == 1 && f.problem == LayerProblem::NotAChoice && !f.error));
+  CHECK(words(f) == "Left out: this EldenNet has no such turn of the land.");
+
+  const auto k = Knowledge::build(pack);
+  REQUIRE(k.has_value());
+  const auto state = [&](const char* name) {
+    auto fs = k->fixture(test_file("tests/fixtures/flagstates/" + std::string(name) + ".toml"));
+    REQUIRE(fs.has_value());
+    return *fs;
+  };
+  const auto says = [&](const FlagState& fs) {
+    const auto lines = k->knowledge_lines(*k->subject("p70100"), fs, k->derive(fs), TurnTalk{});
+    return std::any_of(lines.begin(), lines.end(), [](const KnowledgeLine& l) { return l.id == "bio_knows_when_0"; });
+  };
+  CHECK_FALSE(says(state("fresh")));
+  CHECK(says(state("after_godrick")));
+
+  // The turns a page may offer: never one told through a tie alone, and no other said to hold before it does (SP1).
+  const auto held = [&](const FlagState& fs) {
+    std::vector<std::string> ids;
+    for (const Knowledge::LandTurn& x : k->land_turns(fs)) {
+      CHECK_FALSE(x.words.empty());
+      if (x.holds) ids.push_back(x.id);
+    }
+    return ids;
+  };
+  CHECK(held(FlagState{}).empty());
+  CHECK(held(state("fresh")).empty());
+  CHECK(held(state("after_godrick")) == std::vector<std::string>{"castle_fallen"});
+  const auto all = k->land_turns(state("fresh"));
+  CHECK(all.size() < k->stages().size());
+  CHECK(std::none_of(all.begin(), all.end(), [](const auto& x) { return x.id == "blood_lord_fallen"; }));
 }
 
 TEST_CASE("own: what is written warns past the prompt's room for it, and speaks as it stands (PL4, PL5, PL9)") {

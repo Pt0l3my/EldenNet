@@ -71,6 +71,7 @@ struct ProfilesState {
   ov::CharacterFacts facts;
   std::vector<ec::MetPerson> met;        // the journey's people, as last looked at (kMetEveryMs)
   std::uint64_t met_at = 0;
+  std::vector<ec::Knowledge::LandTurn> turns;  // the turns of the land, and which this journey has seen (as `met`)
   std::vector<ec::OwnListed> own;        // the player's own characters and whom one may be written for, by the rows
   std::map<std::string, LayerRead> reads;  // by path, while no file changes
   std::optional<std::map<std::string, ec::LayerCheck>> checks;  // one load's answer for all of them
@@ -235,6 +236,7 @@ std::vector<ov::ProfileRow> card_rows(ProfilesState& st, const ec::Core& core) {
 // them where it is known, else by the player's words.
 void own_rows(ProfilesState& st, const ec::Core& core, std::vector<ov::ProfileRow>& rows) {
   st.met = core.met();  // as the content loaded now binds them
+  st.turns = core.knowledge().land_turns(core.flags());
   st.own = ec::own_list(st.files, st.met, core.directory());
   for (const ec::OwnListed& o : st.own) {
     ov::ProfileRow r;
@@ -249,6 +251,7 @@ void own_rows(ProfilesState& st, const ec::Core& core, std::vector<ov::ProfileRo
     r.summary = string_at(r.fields, {"summary"});
     r.subjects = subjects_of(r.fields);
     r.register_id = string_at(r.fields, {"register"});
+    r.turns = en::shell::turns_for(st.turns, r.fields);
     rows.push_back(std::move(r));
   }
 }
@@ -571,6 +574,7 @@ const ov::CharacterFacts* profiles_facts(Shell& s, const ec::Core& core, bool ga
         st->met = std::move(met);
         st->rows_dirty = true;
       }
+      if (core.knowledge().land_turns(core.flags()) != st->turns) st->rows_dirty = true;
     }
     if (st->rows_dirty) work_out_rows(*st, core);
     // The draft helper's provider, and why it cannot run now (draft words, for the owner's review).

@@ -379,7 +379,7 @@ json own_fields(const ProfileRow& r) {
   brief.erase("max_words");
   json pronouns = json::array();
   for (const auto& [value, label] : kPronouns) pronouns.push_back(json{{"value", value}, {"label", label}});
-  return json::array({
+  json fields = json::array({
       std::move(identity),
       prose("summary", "What anyone sees of them", "Their looks and bearing at a first meeting.", 60, 420),
       std::move(brief),
@@ -408,7 +408,7 @@ json own_fields(const ProfileRow& r) {
             "conversation.",
             35, 210),
       list("knows", "What they know",
-           "One truth each, in a sentence. They hold to these in every conversation. They may tell you any of it.", 6,
+           "One truth each, in a sentence. They hold to these in every conversation. They may tell you any of them.", 6,
            20, 140),
       list("subjects", "What they like to talk about", "Short phrases, not sentences or questions.", 8, 10, 50),
       json{{"id", "reply_words_max"},
@@ -420,6 +420,17 @@ json own_fields(const ProfileRow& r) {
            {"max", 60},
            {"nullable", true}},
   });
+  if (r.turns.empty()) return fields;
+  json later = list("later", "What they learn later",
+                    "One truth each, in a sentence, and the turn of the land it waits for. They know it once they have "
+                    "heard of that turn. The list holds the turns your journey has seen.",
+                    4, 20, 140);
+  json turns = json::array();
+  for (const auto& [id, words] : r.turns) turns.push_back(json{{"value", id}, {"label", as_line(words)}});
+  later["choices"] = std::move(turns);
+  const auto at = std::find_if(fields.begin(), fields.end(), [](const json& f) { return f["id"] == "knows"; });
+  fields.insert(at + 1, std::move(later));
+  return fields;
 }
 
 }  // namespace
@@ -540,6 +551,15 @@ std::string Characters::command(std::string_view name, std::uint64_t id, const j
       } else if (k == "reply_words_max" || k == "bark_words_max") {
         if (!v.is_number()) return refuse("invalid_value", "");
         r.doc[k] = v;
+      } else if (k == "later") {  // {text, choice, ...}: a truth and the turn it waits for
+        if (!v.is_array()) return refuse("invalid_value", "");
+        json items = json::array();
+        for (const json& item : v) {
+          const auto held = [&](const char* m) { return item.is_object() && item.contains(m) && item[m].is_string(); };
+          if (!held("text") || !held("choice")) return refuse("invalid_value", "");
+          items.push_back(json{{"text", item["text"]}, {"choice", item["choice"]}});
+        }
+        r.doc[k] = std::move(items);
       } else if (k != "subjects" && k != "knows") {  // words, or a choice's id
         if (!v.is_string()) return refuse("invalid_value", "");
         r.doc[k] = v;
