@@ -109,3 +109,123 @@ characters' own files, each read on its sheet, and tells no more than a stranger
   (one Great Rune held).
 - **Versions:** none; it says what has been so or has been seen, and stays true.
 - **Leaves out:** what the house asks of its guests, and who its lord is.
+
+### varre: as anyone finds them
+- **Held to be so:**
+  - [seen] A courteous man in a white mask has been seen where newcomers first come up into Limgrave, greeting each
+    one and offering counsel.
+- **Rests on:** his persona's summary and first stage.
+- **Who would know it, and from when:** `home:limgrave`, `kind:trader`, `kind:traveller~rumour`; from the start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** whom he serves, his own name for a maidenless one, and where he goes.
+
+### kale: as anyone finds them
+- **Held to be so:**
+  - [seen] A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and
+    sells plain goods to whoever stops there.
+- **Rests on:** his persona's summary and first stage; the church from `places.limgrave.church`.
+- **Who would know it, and from when:** `home:limgrave`, `kind:trader`, `kind:traveller`, `home:stormhill~rumour`;
+  from the start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** what his people suffered, and whom he sends to the Mistwood.
+
+### yura: as anyone finds them
+- **Held to be so:**
+  - [seen] A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting
+    Tarnished who kill their own kind, and warned travellers of the dragon there.
+- **Rests on:** his persona's summary and first stage.
+- **Who would know it, and from when:** `home:limgrave`, `kind:trader`, `kind:traveller~rumour`, `kind:hunter~rumour`;
+  from the start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** whom above all he hunts, and how it ends.
+
+### boc: as anyone finds them
+- **Held to be so:**
+  - [seen] A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be
+    seen.
+- **Rests on:** his persona's first stage.
+- **Who would know it, and from when:** `home:limgrave`, `kind:trader~rumour`, `kind:traveller~rumour`; from the
+  start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** who it is, and what he lost.
+
+### irina: as anyone finds them
+- **Held to be so:**
+  - [seen] A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
+    Peninsula.
+- **Rests on:** her persona's first stage; the wiki on Irina: just past the bridge.
+- **Who would know it, and from when:** `home:limgrave~rumour`, `kind:trader~rumour`; from the start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** whose daughter she is, the letter, and her end.
+
+### alexander: as anyone finds them
+- **Held to be so:**
+  - [seen] A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by
+    for help.
+- **Rests on:** his persona's first stage; the wiki on Alexander: calls for help as one comes near.
+- **Who would know it, and from when:** `home:stormhill`, `kind:trader`, `home:limgrave~rumour`,
+  `kind:traveller~rumour`; from the start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** his name, where he was going, and what becomes of him.
+
+### nepheli: as anyone finds them
+- **Held to be so:**
+  - [seen] A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
+- **Rests on:** her persona's first stage.
+- **Who would know it, and from when:** `home:stormveil`, `home:stormhill~rumour`; from the start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** her name, whose ward she is, and what she comes to.
+
+### rogier: as anyone finds them
+- **Held to be so:**
+  - [seen] A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and
+    ready to trade.
+- **Rests on:** his persona's first stage.
+- **Who would know it, and from when:** `home:stormveil`; from the start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** his name, what he looks for, and his wound.
+
+### thops: as anyone finds them
+- **Held to be so:**
+  - [seen] A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers
+    for a spare key to his academy.
+- **Rests on:** his persona's first stage.
+- **Who would know it, and from when:** `home:liurnia`, `kind:sorcery~rumour`; from the start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** his name, his study, and his end.
+
+### miriel: as anyone finds them
+- **Held to be so:**
+  - [seen] The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+- **Rests on:** the persona's summary; the wiki on Miriel: never moves, teaches both.
+- **Who would know it, and from when:** `home:liurnia`, `kind:sorcery`, `kind:faithful~rumour`, `kind:learned~rumour`;
+  from the start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** the wedding, which the pastor tells.
+
+### boggart: as anyone finds them
+- **Held to be so:**
+  - [seen] A rough man, his face shut in an iron mask, has long boiled shellfish in the Boilprawn Shack, out in
+    Liurnia's shallows, and has met strangers with a challenge.
+- **Rests on:** his persona's first stage.
+- **Who would know it, and from when:** `home:liurnia`; from the start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** the necklace, the gaol, and his end.
+
+### gowry: as anyone finds them
+- **Held to be so:**
+  - [seen] An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers
+    for help with a sick girl.
+- **Rests on:** his persona's first stage.
+- **Who would know it, and from when:** `home:caelid`, `kind:sorcery~rumour`; from the start.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** her name, what he is, and what he wants with her.
+
+### hyetta: as anyone finds them
+- **Held to be so:**
+  - [seen] A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a
+    certain fruit to guide her to a far light.
+- **Rests on:** her persona's first stage; the wiki on Hyetta: stands there only once the letter has been taken.
+- **Who would know it, and from when:** `home:liurnia`; once `irina.letter_taken` has passed and Liurnia is reached.
+- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Leaves out:** what the fruit is, what the light is, and whose face she has.

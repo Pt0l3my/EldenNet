@@ -51,6 +51,7 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 ### church: the ruined church by the road
 - **Held to be so:**
   - [F ER04§2.2 s0] A merchant keeps a fire in the ruined church by the coast road.
+    (Later, 2026-12-24, sheet B63: told by the trader's own entry, `figures.as_found.kale`, and no part here.)
   - [GK s0] It is the first shelter north of the shore, and its anvil still serves.
 - **Who would know it, and from when:** anyone on the road, from the start.
 - **Leaves out:** who else comes there by night (questlines: ranni, step 1).
