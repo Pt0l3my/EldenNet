@@ -609,7 +609,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool again = v == "enia" || v == "nepheli_loux" || v == "ranni" || v == "roderika";
     // B75 (the middle and the late hours) gave one of these the name of the master he speaks of.
     const bool ash = v == "corhyn";
-    CHECK_MESSAGE(n.review == (ash       ? "B75-the-middle-hours"
+    // B83 (the girl in the shack) gave one of them the line on her name.
+    const bool name = v == "roderika";
+    CHECK_MESSAGE(n.review == (name      ? "B83-the-girl-in-the-shack"
+                               : ash     ? "B75-the-middle-hours"
                                : again   ? "B73-the-first-hours"
                                : late    ? "B65-the-late-game"
                                : middle  ? "B64-the-middle-of-the-game"
