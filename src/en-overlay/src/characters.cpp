@@ -3,9 +3,14 @@
 // the space's one entry point.
 #include "en/overlay/characters.hpp"
 
+#include "en/overlay/encyclopedia.hpp"
+#include "en/overlay/memory.hpp"
+
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <span>
+#include <system_error>
 #include <utility>
 
 namespace en::overlay {
@@ -33,6 +38,12 @@ constexpr std::array<RegisterWords, 5> kRegisters = {{
     {"chant", "Chanting, in refrains"},
 }};
 
+// A profile's phrase as a line of its own: "a ferryman" in the file, for a prompt's sentence, "A ferryman" on a page.
+std::string as_line(std::string words) {
+  if (!words.empty() && words[0] >= 'a' && words[0] <= 'z') words[0] = static_cast<char>(words[0] - 'a' + 'A');
+  return words;
+}
+
 std::string_view register_label(std::string_view id) {
   for (const RegisterWords& r : kRegisters) {
     if (r.id == id) return r.label;
@@ -47,9 +58,7 @@ constexpr std::array<std::pair<std::string_view, std::string_view>, 4> kPronouns
 // Whether the player has written a file for the row, one that does not load among them.
 bool written(const ProfileRow& r) { return r.layer || r.refused || r.newer; }
 
-std::string_view own_role(const ProfileRow& r) {
-  return written(r) ? "A character of your own" : "Someone you have met";
-}
+constexpr std::string_view kOwnRole = "A character of your own";
 
 // awareness.news (O30): which news the character raises unasked, in words.
 std::string_view news_words(std::string_view news) {
@@ -72,6 +81,37 @@ const ProfileRow* row_of(const CharacterFacts* facts, std::string_view key) {
     }
   }
   return nullptr;
+}
+
+// A journey's number as a topic writes it, the family's member or the part before its first dot; its facts, or none.
+const JourneyFacts* journey_of(const MemoryFacts* memory, std::string_view digits) {
+  std::uint16_t n = 0;
+  const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), n);
+  if (error != std::errc{} || end != digits.data() + digits.size() || digits.front() == '0') return nullptr;
+  return memory != nullptr && memory->loaded ? memory->journey(n) : nullptr;
+}
+
+// Whether a row's character is somebody met on a journey, to a player's eye. The list names them as a first meeting does
+// (SP3), the journey as the game shows them by now. Where the two are different names, one page for both would tell that
+// they are one person (SP5): then the row is nobody's here, and the one met stands on a line of their own (kMetKey).
+bool is_row_of(const ProfileRow& r, const MemberFacts& m) {
+  const std::size_t dot = r.key.find('.');
+  if (r.card || dot == std::string::npos) return false;  // a kind, or the Tarnished: nobody to meet
+  return m.met != 0 && std::string_view(r.key).substr(dot + 1) == m.persona &&
+         (says_name(m.name, r.name) || says_name(r.name, m.name));
+}
+
+// Whom a row's character was met as on a journey, or nobody.
+const MemberFacts* met_as(const ProfileRow& r, const JourneyFacts& journey) {
+  const auto m = std::find_if(journey.members.begin(), journey.members.end(),
+                              [&](const MemberFacts& each) { return is_row_of(r, each); });
+  return m == journey.members.end() ? nullptr : &*m;
+}
+
+// Whether somebody met on a journey stands on a row of the list.
+bool on_a_row(const CharacterFacts* facts, const MemberFacts& m) {
+  return facts != nullptr && std::any_of(facts->rows.begin(), facts->rows.end(),
+                                         [&](const ProfileRow& r) { return is_row_of(r, m); });
 }
 
 std::string_view member_key(std::string_view topic, std::string_view family) {
@@ -154,7 +194,11 @@ std::string result_frame(std::uint64_t id, std::string_view error, std::string_v
 }
 
 bool Characters::owns_topic(std::string_view topic) noexcept {
-  return topic == kNamedList || !member_key(topic, kNamedFamily).empty() || !member_key(topic, kProfilesFamily).empty();
+  if (topic == kNamedList) return true;
+  for (const std::string_view f : {kNamedFamily, kProfilesFamily, kNamedJourneyFamily, kMetFamily}) {
+    if (!member_key(topic, f).empty()) return true;
+  }
+  return false;
 }
 
 bool Characters::owns_command(std::string_view name) noexcept {
@@ -162,25 +206,80 @@ bool Characters::owns_command(std::string_view name) noexcept {
          name == "profile.draft";
 }
 
-json Characters::list_body(const CharacterFacts* facts) {
-  json rows = json::array();
+json Characters::list_body(const CharacterFacts* facts, const MemoryFacts* memory) {
+  return listed(facts, memory != nullptr && memory->loaded ? memory->journey(memory->current) : nullptr);
+}
+
+json Characters::journey_body(const CharacterFacts* facts, const MemoryFacts* memory, std::string_view member) {
+  const JourneyFacts* journey = journey_of(memory, member);
+  return journey == nullptr ? json::object() : listed(facts, journey);  // no such journey: absence is silent
+}
+
+json Characters::met_body(const CharacterFacts* facts, const MemoryFacts* memory, std::string_view member) {
+  const std::size_t dot = member.find('.');
+  if (dot == std::string_view::npos) return json::object();
+  const JourneyFacts* journey = journey_of(memory, member.substr(0, dot));
+  if (journey == nullptr) return json::object();
+  const std::string_view key = member.substr(dot + 1);
+  if (key.substr(0, kMetKey.size()) == kMetKey) {  // a line of their own, only where the list gives them one
+    for (const MemberFacts& m : journey->members) {
+      if (m.persona != key.substr(kMetKey.size()) || on_a_row(facts, m)) continue;
+      return how_they_are(*memory, *journey, m);
+    }
+    return json::object();
+  }
+  const ProfileRow* r = row_of(facts, key);
+  const MemberFacts* m = r != nullptr ? met_as(*r, *journey) : nullptr;
+  return m == nullptr ? json::object() : how_they_are(*memory, *journey, *m);
+}
+
+json Characters::listed(const CharacterFacts* facts, const JourneyFacts* journey) {
+  // In the order they stand in the list. Somebody met is in the second whoever wrote their profile, and one of the
+  // player's own whom they have not met on the journey is in the third.
+  static constexpr std::array<std::string_view, 4> kGroups = {"You", "People you have met", "Your own characters",
+                                                              "Others who can talk"};
+  std::array<json, kGroups.size()> groups;
+  groups.fill(json::array());
   bool tagged = false;
+  const auto met = [&](const ProfileRow& r) {
+    if (r.own && !written(r)) return true;  // listed because they were met
+    return journey != nullptr && met_as(r, *journey) != nullptr;
+  };
   if (facts != nullptr) {
     for (const ProfileRow& r : facts->rows) {
-      json row{{"id", r.key},
-               {"name", r.name},
-               {"role", r.tarnished ? "What any stranger sees of you" : r.own ? std::string(own_role(r)) : r.role}};
-      if (r.own) {
-        row["tag"] = written(r) ? "Yours" : "Met";
-        tagged = true;
+      const std::size_t group = r.tarnished ? 0 : met(r) ? 1 : r.own ? 2 : 3;
+      json row{{"id", r.key}, {"name", r.name}, {"role", r.tarnished ? "What any stranger sees of you" : as_line(r.role)}};
+      // One of the player's own, by what its heading does not say already.
+      if (r.own && group == 1) {
+        row["role"] = written(r) ? kOwnRole : std::string_view("Not written yet");
+        if (written(r)) {
+          row["tag"] = "Yours";
+          tagged = true;
+        }
       }
       // A boss the game never shows calm before its fight (D67), by its name as the rows give it (SP3).
       if (r.boss) {
         row["tag"] = "Boss";
         tagged = true;
       }
-      rows.push_back(std::move(row));
+      row["group"] = kGroups[group];
+      groups[group].push_back(std::move(row));
     }
+  }
+  // Whom no row is of: somebody met on a journey before this session with no profile written, or by another name than
+  // their row's. They have a line by the name the game shows, and on their page how they are, nothing else.
+  if (journey != nullptr) {
+    for (const MemberFacts& m : journey->members) {
+      if (m.met == 0 || on_a_row(facts, m)) continue;
+      groups[1].push_back(json{{"id", std::string(kMetKey) + m.persona}, {"name", m.name}, {"group", kGroups[1]}});
+    }
+    std::stable_sort(groups[1].begin(), groups[1].end(), [](const json& a, const json& b) {
+      return a["name"].get_ref<const std::string&>() < b["name"].get_ref<const std::string&>();
+    });
+  }
+  json rows = json::array();
+  for (json& g : groups) {
+    for (json& row : g) rows.push_back(std::move(row));
   }
   // The tag shows as a chip after the name (GraceUI 0.2.130, D360; eldennet-changes §160), and stays a column in the
   // row's drawer so that a filter can name it. Neither is there with no boss row: absence is silent. A GraceUI older
@@ -205,16 +304,17 @@ json Characters::general_body(const CharacterFacts* facts, std::string_view key)
       const json v = value_of(*r, id);
       return v.is_string() ? v.get<std::string>() : std::string();
     };
-    item("Profile", "Yourself, as anyone sees you");
     item("Who you appear to be", words("summary"));
     item("How you look", words("appearance"));
     return json{{"items", std::move(items)}};
   }
-  if (r->own) item("Profile", std::string(own_role(*r)));
+  // Somebody met whom nobody has written has no profile to show, and no tab for one (shown_with): the page opens on
+  // Your notes, where the player writes who they are.
+  if (r->own && written(*r)) item("Profile", std::string(kOwnRole));
   item("Title", r->title);  // O196: shown apart from the name, as the prompt keeps it
-  item("What they are", r->what_they_are);  // O193: as a stranger sees it; whom they serve is private, never here
+  item("What they are", as_line(r->what_they_are));  // O193: as a stranger sees it; whom they serve is private, never here
   item("What anyone sees of them", r->summary);
-  item("What they do", r->role);
+  item("What they do", as_line(r->role));
   std::string subjects;
   for (const std::string& s : r->subjects) subjects += (subjects.empty() ? "" : "; ") + s;
   item("What they like to talk about", subjects);
@@ -295,6 +395,7 @@ json own_fields(const ProfileRow& r) {
             "How their words sound: long or short sentences, quick or slow. Leave gestures out: a bow written here is "
             "acted out in most replies.",
             60, 420),
+      prose("diction", "The words they choose", "Plain or learned, a trade's own words, what they swear by.", 40, 280),
       json{{"id", "register"},
            {"label", "How they speak"},
            {"kind", "choice"},
@@ -385,6 +486,9 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
     for (json& f : fields) f["locked"] = "Written by a newer EldenNet: change it in its own file.";
   }
   json doc{{"target", r->key}, {"rev", r->rev}, {"state", state_of(*r)}, {"fields", std::move(fields)}};
+  // No file of the player's yet, so nothing to restore or reset (GraceUI's GS8): the revision can't say so, as a file
+  // written by hand may have none.
+  if (!r->layer && !r->refused && !r->newer) doc["saved"] = false;
   if (facts != nullptr && !facts->draft_blocked.empty()) {
     doc["draft_blocked"] = facts->draft_blocked;
   } else if (facts != nullptr && !facts->draft_provider.empty()) {
@@ -461,7 +565,11 @@ std::string Characters::command(std::string_view name, std::uint64_t id, const j
     const auto confirm = args.find("confirm");
     if (all == args.end() || !all->is_boolean() || !all->get<bool>()) return refuse("invalid_value", "");
     if (confirm == args.end() || !confirm->is_boolean() || !confirm->get<bool>()) return refuse("confirm_required", "");
-    if (!written(*row)) return refuse("not_now", "There are no notes of yours to reset.");
+    // Nothing of the player's to take away: done, so that the view lets go of what was typed (GraceUI's D436).
+    if (!written(*row)) {
+      result_word = "ok";
+      return result_frame(id, "", "", json::object());
+    }
   } else if (name == "profile.restore") {
     r.kind = ProfileRequest::Kind::Restore;
   } else {

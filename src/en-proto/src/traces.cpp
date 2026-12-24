@@ -41,7 +41,7 @@ std::int64_t percentile(std::vector<std::uint32_t> samples, std::uint32_t permil
 const char* words(LineKind k) noexcept {
   switch (k) {
     case LineKind::Reply: return "reply";
-    case LineKind::OwnInitiative: return "own-initiative";
+    case LineKind::OwnInitiative: return "unasked";
     case LineKind::CallOut: return "call-out";
   }
   return "reply";

@@ -168,7 +168,7 @@ TEST_CASE("what the Tarnished perceived lately: the ride in the core's own step,
   (void)s.feed(in(ride));
   CHECK(rides() == 1);  // Augur's own mark, kept with the short-lived entry
   // Numbered as the store and the pages number journeys: a row of another number is never shown.
-  for (const proto::SeenEvent& e : s.core.seen(s.t).all) CHECK(e.journey == s.core.store().journey());
+  for (const proto::SeenEvent& e : s.core.seen(s.t).now) CHECK(e.journey == s.core.store().journey());
   const proto::SeenEvents later = s.core.seen(s.t + 31000);
   CHECK(std::none_of(later.now.begin(), later.now.end(),
                      [](const proto::SeenEvent& e) { return e.kind == proto::SeenKind::Mounted; }));  // its 30 s over
@@ -212,7 +212,9 @@ TEST_CASE("the built-in content loads in the game's realm: the shipped rows bind
   // Kalé, forty-two drafts (S14.1.b) and the test persona.
   CHECK(persona_rows(core.directory().pack().rows) == 44);
   std::size_t rows = 0;
-  for (const PersonaRow& r : core.directory().pack().rows) rows += r.test_only ? 0 : r.npc_params.size();
+  for (const PersonaRow& r : core.directory().pack().rows) {
+    rows += r.test_only ? 0 : r.npc_params.size() + r.entity_ids.size() + r.bars.size();
+  }
   CHECK(rows > 0);
   CHECK(core.directory().index().rows() == rows);
   std::vector<ContentFile> broken = builtin_content();

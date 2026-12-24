@@ -95,14 +95,15 @@ TEST_CASE("workshop: the page data: Tools › Workshop in the browser alone, sho
     INFO(t["id"]);
     CHECK(t.value("pc_only", false) == (t["id"].get<std::string>().rfind("workshop.", 0) == 0));
   }
-  // Copy alone on the unknown characters' TOML (GraceUI 0.2.56's D263), and on no other block: the Bug report's copy
-  // and save wait for 0.6.
+  // Copy alone on the unknown characters' TOML (GraceUI 0.2.56's D263), copy and save on the Bug report (test_space.cpp),
+  // and neither on any other block.
   std::size_t shares = 0;
   for (const json& p : pages["pages"]) {
     for (const json& sec : p.value("sections", json::array())) {
       for (const json& b : sec["blocks"]) {
         if (!b.contains("share")) continue;
         ++shares;
+        if (p["id"] == "tools.report") continue;
         CHECK(p["id"] == "tools.workshop");
         CHECK(b["topic"] == "workshop.unknown");
         CHECK(b["props"]["field"] == "toml");
@@ -110,7 +111,7 @@ TEST_CASE("workshop: the page data: Tools › Workshop in the browser alone, sho
       }
     }
   }
-  CHECK(shares == 1);
+  CHECK(shares == 2);
   const json settings = json::parse(settings_description());
   for (const json& s : settings["settings"]) CHECK(s["home"] != "tools.workshop");
   std::vector<std::string> topics;

@@ -58,12 +58,22 @@ struct ContentError {
 
 inline constexpr std::size_t kContentFileMaxBytes = 64 * 1024;  // DESIGN §11.4
 inline constexpr std::size_t kPersonaFileMaxBytes = 16 * 1024;
+// The flag catalogue is one table for the whole game and grows with every road written down (MEM §6.1), so it has a cap
+// of its own. Whoever reads a content file reads up to its cap, by its path in the pack.
+inline constexpr std::string_view kCataloguePath = "flags/catalog.toml";
+inline constexpr std::size_t kCatalogueMaxBytes = 256 * 1024;
+[[nodiscard]] constexpr std::size_t content_file_cap(std::string_view path) noexcept {
+  return path == kCataloguePath ? kCatalogueMaxBytes : kContentFileMaxBytes;
+}
 inline constexpr std::string_view kPersonaIndexPath = "identity/personas.toml";
 // The character profiles (NPC §4.5): one bio a file, bound by an index of their own.
 inline constexpr std::string_view kCharacterIndexPath = "identity/characters.toml";
 inline constexpr std::string_view kCharacterFolder = "characters/";
 inline constexpr std::size_t kCharacterFileMaxBytes = 16 * 1024;
-inline constexpr std::string_view kCharacterStage = "base";  // the one stage a character has
+inline constexpr std::string_view kCharacterStage = "base";  // the one stage a character has, but for a fight's turn
+// The second stage of a character whose fight turns (NPC §4.5's `[turn]`): active while its boss bar shows the name of
+// the fight's second part, and never by a flag.
+inline constexpr std::string_view kTurnStage = "turned";
 inline constexpr std::string_view kDisablePath = "disable.toml";  // the overrides folder's (ARCH §11.6)
 
 // ---- identity/personas.toml (NPC §2.1) ----
@@ -282,8 +292,34 @@ struct CharacterFields {
   friend bool operator==(const CharacterFields&, const CharacterFields&) = default;
 };
 
+// `[portrait]` (O243; S14.1.v): the character has a portrait beside the chat box, for talks held without its body near,
+// and EldenNet takes it from the player's own screen, once a journey, while the character is at one of `stages` and in
+// sight. `low_m` and `high_m` are the band above its feet the portrait shows: head and shoulders.
+inline constexpr std::size_t kPortraitIdMax = 28;  // so that its note (proto's kPortraitNote) is a slug of 32 at most
+struct Portrait {
+  std::vector<std::string> stages;
+  float low_m = 0.9f;
+  float high_m = 2.1f;
+
+  friend bool operator==(const Portrait&, const Portrait&) = default;
+};
+
 // A profile's record: a persona's (NPC §3.1), or a character's bio, which is the same record with one stage and
 // `character` set (O45, O46), so that whatever serves a persona by its id serves a character too.
+// A persona who is there with no body, by a rule (O242; companions.hpp): beside a lit site of grace, or with the
+// Tarnished wherever they go; at the stages it names alone (each `shows`, so it waits for its flags; never the base
+// stage), and in no region of `not_in`.
+struct Persona;
+struct Presence {
+  enum class By : std::uint8_t { Grace, Tarnished };
+  By by = By::Grace;
+  std::vector<std::string> stages;
+  std::vector<std::string> not_in;
+  std::size_t line = 0;
+
+  [[nodiscard]] bool at(const Persona& p, std::size_t stage) const noexcept;  // whether `stage` is one of its stages
+};
+
 struct Persona {
   std::string id;
   std::string file;
@@ -310,6 +346,9 @@ struct Persona {
   // take its values, and resolved() renders its instructions and register. `record` stays as the file holds it.
   std::optional<PersonaLayer> layer;
   std::optional<CharacterFields> character;  // set for a character profile (NPC §4.5)
+  std::optional<Portrait> portrait;  // code only, never in resolved(): no prompt reads it
+  std::uint32_t turn_bar = 0;  // the name id its bar shows once its fight has turned (kTurnStage, its last stage); 0: none
+  std::optional<Presence> presence;  // `[presence]`: where it is there with no body (companions.hpp); none for the most
 
   // The record for a dialogue prompt at stage `active` (prompt.hpp's DialogueContext::record), exactly what the
   // renderer reads (prompt.hpp's kRecordFields) as the file holds it: `stage` is the active stage with §3.2's
@@ -318,8 +357,12 @@ struct Persona {
   // fields, `beckon` and the rest; the record's id, `seed` and `deflections` (shown directly, never prompted); its
   // knowledge and awareness. An index past the last stage is the last stage.
   // With `with_layer` (the default) the player's layer's instructions, register and reply length are its own; without, the
-  // record is the shipped one alone (the shipped content's lints).
-  [[nodiscard]] nlohmann::json resolved(std::size_t active, bool with_layer = true) const;
+  // record is the shipped one alone (the shipped content's lints). `region`, where the Tarnished stands, gives the
+  // stage's `where` as its `where_in` has it there.
+  [[nodiscard]] nlohmann::json resolved(std::size_t active, bool with_layer = true, std::string_view region = {}) const;
+  // `[awareness] sight`: false for one who cannot see. What happens near them reaches them by ear alone (witnessed.hpp's
+  // lines), and they are never told how the Tarnished looks.
+  [[nodiscard]] bool sees() const noexcept;
   // The gate fields at stage `active`, inheritance applied: the state (the base stage sets it), the approach (unset
   // reads unknown) and the chat mode.
   [[nodiscard]] Conscious state_at(std::size_t active) const noexcept;
@@ -327,8 +370,20 @@ struct Persona {
   [[nodiscard]] ChatMode chat_at(std::size_t active) const noexcept;
   // O219's guard: the stage at `active` stands in a region of its own (its `at`, inherited; not "here") and `region`,
   // the Tarnished's region key, is known and another. Such a persona does not talk until the game's own talk there
-  // moves its stage. An empty `region` (unknown) is never away.
-  [[nodiscard]] bool away_at(std::size_t active, std::string_view region) const noexcept;
+  // moves its stage. An empty `region` (unknown) is never away, nor is one whose stage stands in a region of `beside`:
+  // the neighbours of a region that only the nearest site of grace gives, which may lie over a border.
+  [[nodiscard]] bool away_at(std::size_t active, std::string_view region,
+                             std::span<const std::string> beside = {}) const noexcept;
+  // Whether one of the stages `unread` (Grounding's: after the active one, their condition not readable yet) would have
+  // the persona in `region` and talking: it stands there or "here", awake and not refusing. The persona may be at it.
+  [[nodiscard]] bool may_stand_in(std::string_view region, std::span<const std::size_t> unread,
+                                  std::span<const std::string> beside = {}) const noexcept;
+  // Both: the stage at `active` stands elsewhere and one not readable yet stands here. A prompt then tells of that
+  // stage's road as of the past and names no place of it.
+  [[nodiscard]] bool may_have_left(std::size_t active, std::string_view region, std::span<const std::size_t> unread,
+                                   std::span<const std::string> beside = {}) const noexcept {
+    return away_at(active, region, beside) && may_stand_in(region, unread, beside);
+  }
   // The fallback lines of `key` (`greet` or `beckon`) at stage `active` (NPC §5.9; P21 §3): the latest stage up to it
   // that sets its own `seed.<key>`, else the persona's [seed]; empty when neither does. Never rendered in a prompt.
   [[nodiscard]] std::vector<std::string> seed_at(std::size_t active, std::string_view key) const;

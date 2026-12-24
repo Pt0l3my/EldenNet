@@ -127,7 +127,11 @@ std::vector<LiveFile> live_files(const SaveFolder& folder) {
     const bool hex = !fp8.empty() && fp8.size() <= 16 && fp8.find_first_not_of("0123456789abcdef") == std::string::npos;
     if (!slot || *slot < 0 || *slot > 255 || !hex) continue;
     LiveFile f{static_cast<std::uint8_t>(*slot), fp8, wall_of(p)};
-    if (f.changed < wall_of(with_suffix(p, "-wal"))) f.changed = wall_of(with_suffix(p, "-wal"));
+    // What was played last may still lie in the log alone. An empty log says nothing: a reader of the file leaves one
+    // behind, and to be looked at is not to be played.
+    const fs::path log = with_suffix(p, "-wal");
+    std::error_code ec;
+    if (const auto held = fs::file_size(log, ec); !ec && held > 0) f.changed = std::max(f.changed, wall_of(log));
     // Only a name we would give ourselves: "pt-s03-..." is not slot 3's file.
     if (file_stem(f.slot, f.fp8) == stem) out.push_back(std::move(f));
   }
@@ -250,10 +254,20 @@ Result<void> rotate_backup(const Db& db, const SaveFolder& folder, std::uint8_t 
   fs::create_directories(folder.backups(), ec);
   const std::string stem = file_stem(slot, fp8);
   const auto nth = [&](int n) { return folder.backups() / (stem + "." + std::to_string(n) + ".sqlite"); };
+  // Written whole before the others move along: one that cannot be (no room, say) costs none of them, and never stands
+  // half written as the newest.
+  const fs::path fresh = folder.backups() / (stem + ".new");
+  remove_quietly(fresh);
+  if (auto r = backup_into(db, fresh); !r) {
+    remove_quietly(fresh);
+    return r;
+  }
   remove_quietly(nth(3));
   fs::rename(nth(2), nth(3), ec);
   fs::rename(nth(1), nth(2), ec);
-  return backup_into(db, nth(1));
+  fs::rename(fresh, nth(1), ec);
+  if (ec) return Unexpected{Fault::IoErr};
+  return {};
 }
 
 fs::path pre_migration_backup(const SaveFolder& folder, std::uint8_t slot, std::string_view fp8, std::uint32_t from,

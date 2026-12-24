@@ -32,7 +32,7 @@ stirs = ["a newcomer before her",
 
 [public]
 summary = "The lady of Volcano Manor, gracious and certain, who offers a newcomer a place in her house and its work."
-appearance = "A lady of grace and composure."
+appearance = "A lady of grace and composure, in white silk, her face behind the mask of a foreign queen."
 role = "the lady of Volcano Manor"
 what_they_are = "The lady of Volcano Manor, gracious in manner and wholly sure of her house's cause."
 
@@ -67,13 +67,13 @@ kinds = ["noble", "settled"]
 
 [[belongs.tie]]                     # the house's hunts, from outside, as fact, from the first letter's talk (§31): from inside it told her she was one (e175)
 to      = "lore.peoples.recusants.hunters_of_kin"
-when    = ["flag('tanith.first_letter')"]
+when    = ["passed('tanith.first_letter')"]
 inside  = false
 spoiler = 2
 
 [[belongs.tie]]                     # the same
 to      = "lore.peoples.recusants.hunters_of_kin#letters"
-when    = ["flag('tanith.first_letter')"]
+when    = ["passed('tanith.first_letter')"]
 inside  = false
 spoiler = 2
 
@@ -87,13 +87,12 @@ spoiler = 2
 id = "in_the_hall"
 when = "true"
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
-forbid = ["who her lord is, and what he has become", "what she does when he falls"]
+forbid = ["what her lord has become", "what she does when he falls"]
 at = "volcano_manor"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You sit in the manor's hall, a silent knight at your side, and receive newcomers, offering them a place in your house."
 where = "in the great hall of Volcano Manor"
 mood = "gracious, serene"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The Manor's lady"
 journey = "She received the Tarnished in the hall of the Volcano Manor, its lady, and offered them a place in the house."
 
@@ -106,7 +105,7 @@ journey = "She received the Tarnished in the hall of the Volcano Manor, its lady
 
 [[stages]]
 id = "joined"
-when = "flag('tanith.joined')"               # no lead yet (id 0; tracks.md §29): the Tarnished has taken a place in the house
+when = "flag('tanith.joined')"  # by its item (B59; tracks.md §29): the Tarnished has taken a place in the house
 road = "This Tarnished has taken a place in your house."
 where = "in the great hall of Volcano Manor"
 mood = "gracious, fervent"
@@ -117,7 +116,7 @@ journey = "She took the Tarnished into her house, and gave them the key to its d
 # hunt can be done from the letter alone; if it can, her talk when she pays for it sets the flag too.
 [[stages]]
 id = "first_letter"
-when = "flag('tanith.first_letter')"         # no lead yet (id 0; tracks.md §31): the first letter's talk
+when = "flag('tanith.first_letter')"         # by its item (B59; tracks.md §31): the first letter's talk
 road = "This Tarnished is of your house. You set its champions to hunt other Tarnished, each named in a letter, and reward the work yourself."
 where = "in the great hall of Volcano Manor"
 mood = "gracious, fervent"
@@ -126,7 +125,7 @@ journey = "She said the letter waiting on the table set out the house's task, th
 
 [[stages]]
 id = "lord_told"
-when = "flag('tanith.lord_told')"            # no lead yet (id 0; tracks.md §29): after the second hunt
+when = "flag('tanith.lord_told')"            # by its item (B59; tracks.md §29): after the second hunt
 where = "in the great hall of Volcano Manor"
 mood = "gracious, fervent"
 journey_title = "Her lord"
@@ -134,7 +133,7 @@ journey = "After the second hunt she told the Tarnished who truly ruled the hous
 
 [[stages]]
 id = "audience_offered"
-when = "flag('tanith.audience_offered')"     # no lead yet (id 0; tracks.md §29): the house's three hunts done
+when = "flag('tanith.audience_offered')"     # by its item (B59; tracks.md §29): the house's three hunts done
 road = "This Tarnished has done the three hunts you set them. You have offered to bring them before your lord."
 where = "in the great hall of Volcano Manor"
 mood = "gracious, intent"

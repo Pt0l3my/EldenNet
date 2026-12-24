@@ -90,6 +90,26 @@ bool contains(const std::vector<std::string>& v, std::string_view s) {
 
 }  // namespace
 
+std::optional<std::string> verify_card(std::vector<core::ContentFile>& files, const std::string& id) {
+  const std::string path = "archetypes/" + id + ".toml";
+  auto text = text_of(files, path);
+  if (!text) return "card names no card file: " + id;
+  constexpr std::string_view kLead = "verified = false, evidence = []";
+  const std::size_t at = text->find(kLead);
+  if (at == std::string::npos) return "card " + id + ": its match is not an unverified lead";
+  text->replace(at, kLead.size(), "verified = true, evidence = " + std::string(kCi));
+  put_override(files, path, std::move(*text));
+  return std::nullopt;
+}
+
+std::optional<std::uint32_t> card_row(const core::Identity& identity, std::string_view id) {
+  const core::Card* c = identity.cards().find(id);
+  if (c == nullptr) return std::nullopt;
+  if (!c->match.params.empty()) return c->match.params.front();
+  if (!c->match.ranges.empty()) return c->match.ranges.front().first;
+  return std::nullopt;
+}
+
 proto::Expected<std::vector<core::ContentFile>, std::string> core_content(const Scenario& sc, const fs::path& folder) {
   std::vector<core::ContentFile> files = core::builtin_content();
   if (sc.content) {
@@ -97,26 +117,17 @@ proto::Expected<std::vector<core::ContentFile>, std::string> core_content(const 
     if (!extra) return proto::Unexpected{"content: " + extra.error()};
     for (core::ContentFile& f : *extra) files.push_back(std::move(f));
   }
-  std::vector<std::string> cards = sc.verified_cards;
-  for (const std::string& c : sc.scripted_none) {
-    if (!contains(cards, c)) cards.push_back(c);
+  for (const std::string& id : sc.verified_cards) {
+    if (const auto bad = verify_card(files, id)) return proto::Unexpected{*bad};
   }
-  for (const std::string& id : cards) {
+  for (const std::string& id : sc.scripted_none) {
     const std::string path = "archetypes/" + id + ".toml";
     auto text = text_of(files, path);
     if (!text) return proto::Unexpected{"card names no card file: " + id};
-    if (contains(sc.verified_cards, id)) {
-      const std::string from = "verified = false, evidence = []";
-      const std::size_t at = text->find(from);
-      if (at == std::string::npos) return proto::Unexpected{"card " + id + ": its match is not an unverified lead"};
-      text->replace(at, from.size(), "verified = true, evidence = " + std::string(kCi));
-    }
-    if (contains(sc.scripted_none, id)) {
-      const std::string from = "scripted = \"unknown\"";
-      const std::size_t at = text->find(from);
-      if (at == std::string::npos) return proto::Unexpected{"card " + id + ": it is not recorded unknown"};
-      text->replace(at, from.size(), "scripted = \"none\"");
-    }
+    const std::string from = "scripted = \"unknown\"";
+    const std::size_t at = text->find(from);
+    if (at == std::string::npos) return proto::Unexpected{"card " + id + ": it is not recorded unknown"};
+    text->replace(at, from.size(), "scripted = \"none\"");
     put_override(files, path, std::move(*text));
   }
   auto checks = checks_text(sc);
@@ -240,6 +251,19 @@ std::string echo_line(const proto::ChatRequest& request) {
     if (k == std::string::npos) return std::nullopt;
     return motive.substr(k + key.size());
   };
+  // A remark on a deed (NPC §9.2): what block 9 says was just seen, its first line, so that the scenario shows it there.
+  if (motive.rfind("Something has just happened", 0) == 0) {
+    constexpr std::string_view kNow = "Just now: ";
+    for (const proto::Message& m : request.messages) {
+      for (const proto::Part& p : m.parts) {
+        const std::size_t at = p.text.find(kNow);
+        if (at == std::string::npos) continue;
+        const std::string_view line = std::string_view(p.text).substr(at + kNow.size());
+        return "I saw it: " + std::string(line.substr(0, line.find_first_of(";.\n"))) + ".";
+      }
+    }
+    return "I saw nothing.";
+  }
   if (const auto s = after("your thoughts may turn to ")) return "I think on " + *s + ".";
   if (const auto s = after("speak of with them: ")) return "A matter for you: " + *s + ".";
   if (motive.rfind("A moment passes", 0) == 0) return "The road is quiet.";
@@ -265,13 +289,7 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   }
   if (const auto bad = core.set_behaviour(behaviour)) return proto::Unexpected{"the settings are refused: " + *bad};
   core.set_line_seed(line_seed);
-  const CardRow rows = [&](std::string_view id) -> std::optional<std::uint32_t> {
-    const core::Card* c = core.identity().cards().find(id);
-    if (c == nullptr) return std::nullopt;
-    if (!c->match.params.empty()) return c->match.params.front();
-    if (!c->match.ranges.empty()) return c->match.ranges.front().first;
-    return std::nullopt;
-  };
+  const CardRow rows = [&](std::string_view id) { return card_row(core.identity(), id); };
   CoreRun run;
   // C7 over every seed of every card loaded.
   for (const core::Card& card : core.identity().cards().cards) {

@@ -99,6 +99,11 @@ spoiler = 2
 
 # The lake country, as one who keeps a chapel in it (tracks.md §8: level 1 lines behind a level 2 stage).
 [[belongs.tie]]
+to      = "lore.places.liurnia.shallows#rose"
+when    = ["since('rose_church')"]
+spoiler = 2
+
+[[belongs.tie]]
 to      = "lore.places.liurnia.lake_country#base"
 when    = ["since('rose_church')"]
 spoiler = 2
@@ -128,7 +133,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You wait where the Tarnished first come into the land, taking the measure of each newcomer and offering counsel as you see fit."
 where = "in Limgrave, where the Tarnished first come into the land"
 mood = "amused, condescending"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The first step"
 journey = "He met the Tarnished at their first steps in the land, told them they had no maiden to guide them, and pointed them to the castle on the cliffs."
 
@@ -193,7 +197,7 @@ journey = "He gave the Tarnished a white cloth to be stained with a maiden's blo
 
 [[stages]]
 id = "knighted"
-when = "flag('varre.knighted')"     # no lead yet (id 0; tracks.md §9)
+when = "flag('varre.knighted')"     # by its item (B59; tracks.md §9)
 road = "You have made this Tarnished a knight of your lord, and given them the means to reach his hidden home."
 where = "outside the Rose Church, on an island in Liurnia's lake"
 mood = "proud, solemn"

@@ -348,6 +348,12 @@ Result<std::uint64_t> trim(Playthrough& pt, const CutPlan& plan) {
       !r) {
     return Unexpected{r.error()};
   }
+  // The encyclopedia's open texts (PutBook), by the same rule: the game's own flags give again what still holds.
+  if (auto r = run_counting(pt.db, "DELETE FROM meta WHERE k GLOB 'book.*' AND (CAST(v AS INTEGER) > " + cut +
+                                       " OR CAST(substr(k, 6) AS INTEGER) NOT IN (SELECT journey FROM epochs))");
+      !r) {
+    return Unexpected{r.error()};
+  }
   // Whom the Tarnished had met (S15.1.c), by the same rule. Not counted either: numbers alone, met again in play.
   if (auto r = run_counting(pt.db, "DELETE FROM sightings WHERE first_pt > " + cut +
                                        " OR journey NOT IN (SELECT journey FROM epochs)");
@@ -439,15 +445,27 @@ Result<std::uint64_t> forget(Playthrough& pt, std::uint16_t journey, const std::
     auto met = run_counting(pt.db, "DELETE FROM sightings WHERE journey = " + j);
     if (!met) return Unexpected{met.error()};
     rows += *met;
+    // The notes of its portraits (O243), whose pictures GraceUI forgets with the journey's.
+    auto pictured = run_counting(pt.db, "DELETE FROM meta WHERE k GLOB 'reached." + j + "." +
+                                            std::string(proto::db::kPortraitNote) + "*'");
+    if (!pictured) return Unexpected{pictured.error()};
+    rows += *pictured;
   } else {
     for (const char* table :
-         {"npc_journal", "npc_lived", "npc_facts", "memory_progress", "memory_jobs", "conversations", "npc_intents"}) {
+         {"npc_journal", "npc_lived", "npc_facts", "memory_progress", "memory_jobs", "conversations", "npc_intents",
+          "memories"}) {
       auto s = Stmt::prepare(pt.db, std::string("DELETE FROM ") + table + " WHERE journey = ?1 AND persona = ?2");
       if (!s) return Unexpected{s.error()};
       s->bind(1, std::int64_t{journey}).bind(2, std::string_view(persona));
       if (auto r = s->run(); !r) return Unexpected{r.error()};
       rows += static_cast<std::uint64_t>(pt.db.changes());
     }
+    // What was decided about them (their id, or "persona:<id>").
+    auto d = Stmt::prepare(pt.db, "DELETE FROM decisions WHERE journey = ?1 AND subject IN (?2, 'persona:' || ?2)");
+    if (!d) return Unexpected{d.error()};
+    d->bind(1, std::int64_t{journey}).bind(2, std::string_view(persona));
+    if (auto r = d->run(); !r) return Unexpected{r.error()};
+    rows += static_cast<std::uint64_t>(pt.db.changes());
     auto ev = events::forget_persona(pt.db, journey, persona);
     if (!ev) return Unexpected{ev.error()};
     rows += *ev;

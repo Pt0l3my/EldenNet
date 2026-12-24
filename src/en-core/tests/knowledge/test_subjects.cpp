@@ -106,6 +106,6 @@ TEST_CASE("0010: the boss bars' table names each bar once, and a boss of the cat
   CHECK(any_has(with("[[bar]]\nname_id = 904100\nboss    = \"nobody\"\n"), "bar[0].boss: names no boss alias of the catalogue"));
   CHECK(any_has(with("[[bar]]\nname_id = 0\nboss    = \"godrick\"\n"), "bar[0].name_id: must be a whole number from 1 to 2147483647"));
   CHECK(any_has(with("[[bar]]\nname_id = 904100\n"), "bar[0]"));
-  // The shipped table holds no row until the ids are verified in game (S6; O48).
-  CHECK(units_world().knowledge.knowledge_files().bars.empty());
+  // The shipped table: every number of the twelve bosses of the catalogue, by the names check (WHY§1661).
+  CHECK(units_world().knowledge.knowledge_files().bars.size() == 17);
 }

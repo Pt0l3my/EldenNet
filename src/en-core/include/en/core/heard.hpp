@@ -14,6 +14,7 @@
 
 #include "en/augur/events.hpp"
 #include "en/core/gate.hpp"  // Mono
+#include "en/core/witnessed.hpp"  // JustNow
 
 namespace en::core {
 
@@ -49,9 +50,10 @@ class Heard {
   void expire(Mono now);
   void clear() noexcept { lines_.clear(); }
 
-  // Block 9's "just now" lines for persona p (MEM §1.4): the live lines it perceived (`visible_to`), never its own,
-  // the newest of each speaker, newest first, at most three. A line addressed to p names p "you".
-  [[nodiscard]] std::vector<std::string> just_now(augur::PersonaId p, Mono now) const;
+  // What persona p heard said lately, for block 9's "just now" lines (MEM §1.4; just_now_lines): the live lines it
+  // perceived (`visible_to`), never its own, the newest of each speaker, newest first. A line addressed to p names p
+  // "you".
+  [[nodiscard]] std::vector<JustNow> lately(augur::PersonaId p, Mono now) const;
   [[nodiscard]] const std::deque<HeardLine>& lines() const noexcept { return lines_; }
 
  private:

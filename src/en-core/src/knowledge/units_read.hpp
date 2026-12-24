@@ -17,4 +17,10 @@ namespace en::core {
 [[nodiscard]] KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std::string> regions,
                                                   std::span<const std::string> off, schema::Errors& errors);
 
+// The encyclopedia's files, once the library is read: their schema, each record in its kind's file, ids and titles once
+// each, themes of themes.toml's list, regions of regions.toml, and every entry and link resolved. What an author must also hold and a load can do without
+// (links both ways, every entry in a record, `opens` as the lines say) is KN15's.
+void read_book_files(const ContentPack& pack, std::span<const std::string> regions, schema::Errors& errors,
+                     KnowledgeFiles& out);
+
 }  // namespace en::core

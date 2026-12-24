@@ -60,6 +60,7 @@ struct SetupFacts {
   std::string verdict;      // Passed: "Quick", "Acceptable" or "Slow"
   bool lines_asked = false;  // "Prepare lines now" was pressed this session
   std::string talk_key;      // the talk key's words as GraceUI binds it; empty: it has none
+  std::string talk_pad;      // the pad's way to talk, likewise
 };
 
 class Setup {

@@ -5,10 +5,10 @@
 # Two parts:
 # - en_shell, portable and tested on Linux and under Wine in every build: settings.toml, the log lines, the channels,
 #   the recorder's lines, the safety checks' file names, the S0 runs' report (spikerun.hpp), Tools › Workshop's
-#   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), the read round's talk as events (talkevents.hpp) and its foes
-#   watch's tally (foeswatch.hpp). en-tools links it for the lint's recording and spike_run
-#   vocabularies; the read-only round's report is en-gal's offline part's (lodestar.hpp), so that the launcher lints it
-#   without en-core.
+#   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), what a bug report must not hold (report.hpp), the read
+#   round's talk as events (talkevents.hpp), its foes watch's tally (foeswatch.hpp) and Tools › Devkit's side of the
+#   devkit's reader (devkit.hpp). en-tools links it for the lint's recording and spike_run vocabularies; the read-only
+#   round's report is en-gal's offline part's (lodestar.hpp), so that the launcher lints it without en-core.
 # - eldennet.dll (win/), the clang-cl build's alone (NativeSys needs structured exception handling): the Win32 shell
 #   around en-core and en-gal. With the tests or EN_PROBE on, the same DLL is also built with the probe option
 #   (probe/eldennet.dll), which runs the read-only round.
@@ -24,14 +24,17 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikerun.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/report.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/steamid.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spill.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/c4.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/devkit.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/types_facts.cpp)
 en_dll_module(en_shell)
 target_include_directories(en_shell PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-# en_overlay for the pages' facts this library makes (types_facts.hpp).
-target_link_libraries(en_shell PUBLIC en_core en_gal en_overlay en_proto PRIVATE en_third_party)
+# en_overlay for the pages' facts this library makes (types_facts.hpp, devkit.hpp); en_dk_messages, of the devkit alone,
+# for what its reader's process is asked and says (proposal 0013 §13.5).
+target_link_libraries(en_shell PUBLIC en_core en_dk_messages en_gal en_overlay en_proto PRIVATE en_third_party)
 
 if(EN_BUILD_TESTS)
   add_executable(en_shell_tests
@@ -47,13 +50,28 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spikerun.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_report.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_steamid.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_facts.cpp)
   # en_overlay for its settings' description, whose bounds are held to the core's.
   target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_doctest)
   add_test(NAME en_shell_tests COMMAND en_shell_tests)
+endif()
+
+# The devkit's reader as the DLL runs it (win/reader_process.cpp), by itself on both Windows toolchains: with a process
+# of the test's own, and with eldennet-devkit.exe on an invented game (tests/fakegame/harness.py's reader-process).
+if(WIN32 AND EN_BUILD_TESTS)
+  add_executable(eldennet_reader_check ${CMAKE_CURRENT_SOURCE_DIR}/tests/reader_check.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/win/reader_process.cpp)
+  target_include_directories(eldennet_reader_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win)
+  target_compile_definitions(eldennet_reader_check PRIVATE EN_LABEL="${EN_VERSION_LABEL}")
+  target_link_libraries(eldennet_reader_check PRIVATE en_shell)
+  if(MINGW)
+    target_link_options(eldennet_reader_check PRIVATE -municode)  # the wide entry point, wmain
+  endif()
 endif()
 
 if(NOT MSVC)
@@ -79,6 +97,9 @@ set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/ai.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/profiles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/workshop.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/report.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/devkit.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/reader_process.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/probe_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/spike.cpp)
 # One DLL per flavour: `release` links en_gal_game, `probe` en_gal_game_probe and brings EN_PROBE (ARCH §2.5).
@@ -112,6 +133,16 @@ endif()
 if(EN_BUILD_TESTS)
   add_executable(eldennet_off_game_host ${CMAKE_CURRENT_SOURCE_DIR}/tests/off_game_host.cpp)
   target_link_libraries(eldennet_off_game_host PRIVATE en_proto)
+  # A graceui.dll of the tests' own for it, which plays a view's part from a file (tests/fake_graceui_dll.cpp).
+  add_library(eldennet_fake_graceui SHARED ${CMAKE_CURRENT_SOURCE_DIR}/tests/fake_graceui_dll.cpp
+    ${PROJECT_SOURCE_DIR}/src/en-overlay/tests/fake_grace.cpp)
+  target_include_directories(eldennet_fake_graceui PRIVATE ${PROJECT_SOURCE_DIR}/src/en-overlay/tests)
+  target_compile_definitions(eldennet_fake_graceui PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+  target_link_libraries(eldennet_fake_graceui PRIVATE en_graceui_sys en_third_party)
+  set_target_properties(eldennet_fake_graceui PROPERTIES OUTPUT_NAME graceui
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/fake-graceui
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/fake-graceui
+    ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/fake-graceui)
 endif()
 
 # ARCH §12.1's checks on the DLL: the greps (DllMain's body, the empty detach branch, no hook library) over win/ and,

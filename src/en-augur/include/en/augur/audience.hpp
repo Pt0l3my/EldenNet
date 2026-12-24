@@ -2,10 +2,12 @@
 // The one decision of what a persona may know about an event (MEM §1.3; ARCH §8.8; WHY§99), whether the event is in
 // RAM (Augur's `Event`) or stored (en-proto's `StoredEvent`), and the store's form of a frozen audience. Audiences are
 // Augur's: nothing outside en-augur reads an event's audience rows (a CI grep, since C++ has no module-private
-// members); the core reads an event only through `visible_to`, and writes its audience through `stored_audience`.
+// members); the core reads an event only through `visible_to`, and writes its audience through `stored_audience`
+// (and, for a moment it keeps and never stores, `tell_alone`).
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -60,7 +62,13 @@ void freeze_into(proto::StoredEvent& out, const Event& ev, const PersonaNamer& i
 // fold moves each perceiver's own facts by its own `how` and keeps nothing of who else perceived the event.
 [[nodiscard]] std::vector<std::pair<std::string, How>> perceivers(const proto::StoredEvent& ev, const VisCtx& ctx);
 
+// An event told to these personas alone, each as its witness: a moment the core keeps for a companion with no body
+// (O242), whatever audience the event it is made from had. It is never stored: the event itself is, as Augur froze it.
+void tell_alone(Event& ev, std::span<const PersonaId> who);
+
 // The audience's size, for the F11 view's counts: how many perceived it, never who.
 [[nodiscard]] std::size_t audience_size(const Event& ev) noexcept;
+// Takes one persona out of the event's audience: it has been made to forget (MEM §9.5). The others keep it.
+void leave_audience(Event& ev, PersonaId persona);
 
 }  // namespace en::augur

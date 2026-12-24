@@ -1,7 +1,8 @@
 # The character index (NPC §4.5): every named character of the base game who has a profile and no persona, by id and
-# never by name (O45). Our own file, written by Lore (O226) in batches from docs/authoring/lore/roster.md. Every
-# `bindings` is empty until an id has been read in game (O48). `boss` is the Named NPCs page's tag and nothing else, and
-# follows the first form met.
+# never by name (O45). Our own file, written by Lore (O226) in batches from docs/authoring/lore/roster.md. A row or a
+# bar goes in once the game's own text has answered that its number is this one's name (O48; DataPiler's DP38), or once
+# it has been seen in game; with `bindings = []` nothing in the game reaches the profile yet, and the release lint names
+# it (PL10). `boss` is the Named NPCs page's tag and nothing else, and follows the first form met.
 schema = 1
 
 # The first batch (docs/authoring/lore/npcs/roster-batch-01.md). The tenth of it, D's twin, is a persona.
@@ -33,6 +34,8 @@ bindings = [
   { param = 20310024, form = "boss", expect_name_id = 120000, verified = true },
   { param = 20310100, form = "default", expect_name_id = 120000, verified = true },
   { param = 20310124, form = "default", expect_name_id = 120000, verified = true },
+  { bar = 902030000, verified = true },
+  { bar = 902030001, verified = true },
 ]
 boss = true
 
@@ -49,7 +52,9 @@ bindings = [
 [[character]]
 id = "margit"
 file = "characters/margit.toml"
-bindings = []
+bindings = [
+  { bar = 902130000, verified = true },
+]
 boss = true
 
 [[character]]
@@ -64,13 +69,17 @@ bindings = [
 [[character]]
 id = "agheel"
 file = "characters/agheel.toml"
-bindings = []
+bindings = [
+  { bar = 904500600, verified = true },
+]
 boss = true
 
 [[character]]
 id = "darriwil"
 file = "characters/darriwil.toml"
-bindings = []
+bindings = [
+  { bar = 904290520, verified = true },
+]
 boss = true
 
 [[character]]
@@ -94,7 +103,9 @@ bindings = [
 [[character]]
 id = "godrick"
 file = "characters/godrick.toml"
-bindings = []
+bindings = [
+  { bar = 904750000, verified = true },
+]
 boss = true
 
 [[character]]
@@ -124,6 +135,7 @@ bindings = [
   { param = 523040020, form = "invader", expect_name_id = 130400, verified = true },
   { param = 523040050, form = "boss", expect_name_id = 130401, verified = true },
   { param = 533040100, form = "default", expect_name_id = 130401, verified = true },
+  { bar = 130401, verified = true },
 ]
 
 [[character]]
@@ -167,43 +179,59 @@ bindings = [
 [[character]]
 id = "loretta"
 file = "characters/loretta.toml"
-bindings = []
+bindings = [
+  { bar = 903252000, verified = true },
+  { bar = 903253500, verified = true },
+]
 boss = true
 
 [[character]]
 id = "alecto"
 file = "characters/alecto.toml"
-bindings = []
+bindings = [
+  { bar = 902100521, verified = true },
+]
 boss = true
 
 [[character]]
 id = "adan"
 file = "characters/adan.toml"
-bindings = []
+bindings = [
+  { bar = 900000520, verified = true },
+]
 boss = true
 
 [[character]]
 id = "bols"
 file = "characters/bols.toml"
-bindings = []
+bindings = [
+  { bar = 904600520, verified = true },
+]
 boss = true
 
 [[character]]
 id = "smarag"
 file = "characters/smarag.toml"
-bindings = []
+bindings = [
+  { bar = 904502600, verified = true },
+]
 boss = true
 
 [[character]]
 id = "adula"
 file = "characters/adula.toml"
-bindings = []
+bindings = [
+  { bar = 904502601, verified = true },
+  { bar = 904502602, verified = true },
+]
 boss = true
 
 [[character]]
 id = "makar"
 file = "characters/makar.toml"
-bindings = []
+bindings = [
+  { bar = 904910000, verified = true },
+]
 boss = true
 
 # The third batch (docs/authoring/lore/npcs/roster-batch-03.md): Caelid, the deep places and the Altus Plateau.
@@ -221,7 +249,9 @@ bindings = [
 [[character]]
 id = "lionel"
 file = "characters/lionel.toml"
-bindings = []
+bindings = [
+  { bar = 132900, verified = true },
+]
 
 [[character]]
 id = "therolina"
@@ -247,19 +277,25 @@ bindings = [
 [[character]]
 id = "hugues"
 file = "characters/hugues.toml"
-bindings = []
+bindings = [
+  { bar = 903704520, verified = true },
+]
 boss = true
 
 [[character]]
 id = "oneil"
 file = "characters/oneil.toml"
-bindings = []
+bindings = [
+  { bar = 903050600, verified = true },
+]
 boss = true
 
 [[character]]
 id = "radahn"
 file = "characters/radahn.toml"
-bindings = []
+bindings = [
+  { bar = 904730000, verified = true },
+]
 boss = true
 
 [[character]]
@@ -279,7 +315,9 @@ bindings = [
 [[character]]
 id = "greyll"
 file = "characters/greyll.toml"
-bindings = []
+bindings = [
+  { bar = 904500601, verified = true },
+]
 boss = true
 
 [[character]]
@@ -290,19 +328,25 @@ bindings = []
 [[character]]
 id = "ekzykes"
 file = "characters/ekzykes.toml"
-bindings = []
+bindings = [
+  { bar = 904501600, verified = true },
+]
 boss = true
 
 [[character]]
 id = "regal_ancestor"
 file = "characters/regal_ancestor.toml"
-bindings = []
+bindings = [
+  { bar = 904670001, verified = true },
+]
 boss = true
 
 [[character]]
 id = "astel"
 file = "characters/astel.toml"
-bindings = []
+bindings = [
+  { bar = 904620001, verified = true },
+]
 boss = true
 
 [[character]]
@@ -344,13 +388,17 @@ bindings = [
 [[character]]
 id = "elemer"
 file = "characters/elemer.toml"
-bindings = []
+bindings = [
+  { bar = 903100500, verified = true },
+]
 boss = true
 
 [[character]]
 id = "tricia"
 file = "characters/tricia.toml"
-bindings = []
+bindings = [
+  { bar = 903700300, verified = true },
+]
 boss = true
 
 [[character]]
@@ -365,19 +413,25 @@ boss = true
 [[character]]
 id = "godefroy"
 file = "characters/godefroy.toml"
-bindings = []
+bindings = [
+  { bar = 904750520, verified = true },
+]
 boss = true
 
 [[character]]
 id = "gilika"
 file = "characters/gilika.toml"
-bindings = []
+bindings = [
+  { bar = 904130540, verified = true },
+]
 boss = true
 
 [[character]]
 id = "lansseax"
 file = "characters/lansseax.toml"
-bindings = []
+bindings = [
+  { bar = 904510600, verified = true },
+]
 boss = true
 
 [[character]]
@@ -422,25 +476,33 @@ bindings = [
 [[character]]
 id = "margot"
 file = "characters/margot.toml"
-bindings = []
+bindings = [
+  { bar = 904130310, verified = true },
+]
 boss = true
 
 [[character]]
 id = "maggie"
 file = "characters/maggie.toml"
-bindings = []
+bindings = [
+  { bar = 904130600, verified = true },
+]
 boss = true
 
 [[character]]
 id = "rykard"
 file = "characters/rykard.toml"
-bindings = []
+bindings = [
+  { bar = 904710001, verified = true },
+]
 boss = true
 
 [[character]]
 id = "god_serpent"
 file = "characters/god_serpent.toml"
-bindings = []
+bindings = [
+  { bar = 904710000, verified = true },
+]
 boss = true
 
 [[character]]
@@ -462,25 +524,34 @@ bindings = [
 [[character]]
 id = "esgar"
 file = "characters/esgar.toml"
-bindings = []
+bindings = [
+  { bar = 138600, verified = true },
+]
 boss = true
 
 [[character]]
 id = "ordovis"
 file = "characters/ordovis.toml"
-bindings = []
+bindings = [
+  { bar = 902500300, verified = true },
+]
 boss = true
 
 [[character]]
 id = "morgott"
 file = "characters/morgott.toml"
-bindings = []
+bindings = [
+  { bar = 902130002, verified = true },
+  { bar = 902130003, verified = true },
+]
 boss = true
 
 [[character]]
 id = "mohg"
 file = "characters/mohg.toml"
-bindings = []
+bindings = [
+  { bar = 904800000, verified = true },
+]
 boss = true
 
 [[character]]
@@ -492,13 +563,17 @@ boss = true
 [[character]]
 id = "siluria"
 file = "characters/siluria.toml"
-bindings = []
+bindings = [
+  { bar = 902500600, verified = true },
+]
 boss = true
 
 [[character]]
 id = "fortissax"
 file = "characters/fortissax.toml"
-bindings = []
+bindings = [
+  { bar = 904510000, verified = true },
+]
 boss = true
 
 # The fifth batch (the same note): the Mountaintops to the ashen capital.
@@ -532,19 +607,25 @@ bindings = [
 [[character]]
 id = "niall"
 file = "characters/niall.toml"
-bindings = []
+bindings = [
+  { bar = 903050500, verified = true },
+]
 boss = true
 
 [[character]]
 id = "borealis"
 file = "characters/borealis.toml"
-bindings = []
+bindings = [
+  { bar = 904503600, verified = true },
+]
 boss = true
 
 [[character]]
 id = "fire_giant"
 file = "characters/fire_giant.toml"
-bindings = []
+bindings = [
+  { bar = 904760000, verified = true },
+]
 boss = true
 
 [[character]]
@@ -558,13 +639,17 @@ bindings = [
 [[character]]
 id = "theodorix"
 file = "characters/theodorix.toml"
-bindings = []
+bindings = [
+  { bar = 904911600, verified = true },
+]
 boss = true
 
 [[character]]
 id = "astel_dark"
 file = "characters/astel_dark.toml"
-bindings = []
+bindings = [
+  { bar = 904620320, verified = true },
+]
 boss = true
 
 [[character]]
@@ -600,35 +685,49 @@ bindings = [
 [[character]]
 id = "malenia"
 file = "characters/malenia.toml"
-bindings = []
+bindings = [
+  { bar = 902120000, verified = true },
+  { bar = 902120001, verified = true },
+]
 boss = true
 
 [[character]]
 id = "placidusax"
 file = "characters/placidusax.toml"
-bindings = []
+bindings = [
+  { bar = 904520000, verified = true },
+]
 boss = true
 
 [[character]]
 id = "maliketh"
 file = "characters/maliketh.toml"
-bindings = []
+bindings = [
+  { bar = 902110000, verified = true },
+  { bar = 902110001, verified = true },
+]
 boss = true
 
 [[character]]
 id = "godfrey"
 file = "characters/godfrey.toml"
-bindings = []
+bindings = [
+  { bar = 904720001, verified = true },
+]
 boss = true
 
 [[character]]
 id = "radagon"
 file = "characters/radagon.toml"
-bindings = []
+bindings = [
+  { bar = 902190000, verified = true },
+]
 boss = true
 
 [[character]]
 id = "elden_beast"
 file = "characters/elden_beast.toml"
-bindings = []
+bindings = [
+  { bar = 902200000, verified = true },
+]
 boss = true

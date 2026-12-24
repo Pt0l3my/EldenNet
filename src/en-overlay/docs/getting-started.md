@@ -7,7 +7,9 @@ first conversation.
 ## What this version does
 
 - The characters listed on **Characters › Named NPCs** answer when you speak to them.
-- They remember you from one evening to the next. **History › Memories** shows what each remembers.
+- Two of them can be spoken to with nobody standing there, once your story has come to it: one at sites of grace, one
+  wherever you go. Each has a switch under Companions on **Behaviour › Conversation**.
+- They remember you from one session to the next. **History › Memories** shows what each remembers.
 - Word of what changes in the land travels among them. **History › World** tells each change once it has come to pass,
   and which of the people you have met have heard.
 - People also speak unasked: a greeting, a call in a fight, a word between two of them. **Behaviour › Speaking up** says
@@ -22,8 +24,7 @@ first conversation.
 
 - Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and answer
   when you call out to them.
-- Nobody speaks up about a status such as poison or frost, or remarks on a foe they saw you defeat. Their rows on
-  **Behaviour › Reactions** say so.
+- Nobody speaks up about a status such as poison or frost. Their rows on **Behaviour › Reactions** say so.
 - There are no voices: lines are text only.
 - Characters speak and read English only, whatever language your game is in. Write to them in English. In a game set to
   a language with letters of its own, such as Russian, Japanese or Arabic, EldenNet shows their English names.
@@ -52,7 +53,7 @@ first conversation.
    quickly enough.
 6. Under **Prepared lines**, press **Prepare lines now** to have soldiers' short lines written ahead, or skip the step:
    EldenNet also prepares them while you rest. **Finish** ends the setup.
-7. Load your character. When Home's state reads **Speaking**, walk up to one of the characters on Characters › Named
+7. Load your character. When the menu's lamp reads **Ready to talk**, walk up to one of those on Characters › Named
    NPCs. When you are close, a hint shows the talk key: press **B**, type your line and press **Enter**. **Esc**
    closes the box.
 

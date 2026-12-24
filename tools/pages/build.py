@@ -14,7 +14,8 @@ The source is src/en-overlay/pages/space.toml, in GraceUI's page format. Its out
     format gives it, the first 16 hex digits of the SHA-256 of its settings' canonical JSON, and every setting with
     `synonyms` and `locked` filled in);
   - src/en-overlay/pages/off_game/pages.json: the pages of the dashboard with the game closed (O76; proposal 0014 §7):
-    space.toml's with what src/en-overlay/pages/off_game.toml leaves out taken away, and its words in their places;
+    space.toml's with what src/en-overlay/pages/off_game.toml leaves out taken away, its words in their places, and the
+    pages that are only there;
   - src/en-overlay/src/space_data.cpp: all three, compact, as the string views eldennet.dll hands to register_pages.
 
 The same JSON is what grace-dev reads from a space folder (GraceUI's §26): CTest assembles one for each fixture state
@@ -38,8 +39,11 @@ SETTINGS_JSON = ROOT / "src" / "en-overlay" / "pages" / "settings.json"
 OFF_GAME_JSON = ROOT / "src" / "en-overlay" / "pages" / "off_game" / "pages.json"
 SPACE_CPP = ROOT / "src" / "en-overlay" / "src" / "space_data.cpp"
 
-PROTOCOL_MINOR = 32  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.32's 128 topics a space (D379;
-#                     GraceUI 0.2.141, the floor since S13.3.a's History › Events); 1.31's node image (D370), a
+PROTOCOL_MINOR = 36  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.36's family of
+#                     a row and a scope, unscoped list and tab shown with a topic (D429 to D432; GraceUI 0.2.159); 1.35's setting
+#                     beside its switch, two columns and transcript (D425 to D427; GraceUI 0.2.158); 1.34's list with headings, filter
+#                     over several values and header switch that asks (D409, D410; GraceUI 0.2.153, the Encyclopedia); 1.33's row that opens a
+#                     document (D400; GraceUI 0.2.149, AI › Payloads as a list); 1.32's 128 topics a space (D379); 1.31's node image (D370), a
 #                     step's picture (S14.3.e); 1.30's chains and private detail
 #                     family (D368), the Journey's chains and steps (S14.3.c; GraceUI 0.2.135); 1.29's
 #                     graph in parts, scoped graph and six icons (D363 to D365) and 1.28's graphs (D361), the journey
@@ -57,7 +61,7 @@ SPACE_FIELDS = ("id", "name", "settings_schema", "commands", "slow_commands", "s
 PAGE_FIELDS = ("id", "category", "name", "description", "help", "related", "increment", "tag", "actions", "master",
                "tabs", "sections", "live", "browser_only", "shown_with", "gate", "ribbon", "pc_only", "flow", "scoped")
 SETTING_FIELDS = ("key", "type", "default", "min", "max", "step", "unit", "choices", "choices_from", "third", "label",
-                  "help", "synonyms", "home", "effect", "availability", "locked", "sensitive")
+                  "help", "synonyms", "home", "effect", "availability", "locked", "sensitive", "with")
 DELIMITER = ")space\""
 
 
@@ -174,7 +178,7 @@ DESCRIPTION_MAX = 160  # GraceUI refuses a space with a page's description longe
 def off_game(space_pages, settings, text):
     """The `space_pages` of the dashboard with the game closed (proposal 0014 §7)."""
     source = tomllib.loads(text)
-    only("off_game.toml", source, ("leave", "note", "scope", "topic", "section", "say"))
+    only("off_game.toml", source, ("leave", "note", "scope", "topic", "section", "commands", "map", "page", "say"))
     leave = source.get("leave", {})
     only("off_game.toml's [leave]", leave, ("pages", "quick", "actions", "tabs", "sections", "blocks"))
     full = space_pages
@@ -260,6 +264,23 @@ def off_game(space_pages, settings, text):
         if len(at) != 1:
             raise SourceError(f"off_game: there is no section {one['page']}/{one['after']}")
         at[0][0].insert(at[0][1] + 1, section)
+    for one in source.get("page", []):  # a page that is only here, after another of its category
+        where = f"off_game: page {one.get('id')}"
+        only(where, one, (*PAGE_FIELDS, "after"))
+        category = next((c for c in out["categories"] if c["id"] == one["category"]), None)
+        if category is None or one.get("after") not in category["pages"]:
+            raise SourceError(f"{where}: {one['category']} has no page {one.get('after')} to stand after")
+        if one["id"] in {p["id"] for p in full["pages"]} | {p["id"] for p in out["pages"]}:
+            raise SourceError(f"{where} is there already")
+        if len(one["description"].encode()) > DESCRIPTION_MAX:
+            raise SourceError(f"{where}'s description is over {DESCRIPTION_MAX} bytes")
+        category["pages"].insert(category["pages"].index(one["after"]) + 1, one["id"])
+        at = next(i for i, p in enumerate(out["pages"]) if p["id"] == one["after"])
+        out["pages"].insert(at + 1, {k: one[k] for k in PAGE_FIELDS if k in one})
+    if "map" in source:  # the maps its own pages draw (GraceUI D295): the game's pages have none so far
+        if "maps" in full:
+            raise SourceError("off_game: the game's pages have maps of their own now: say which of them stay")
+        out["maps"] = source["map"]
     if "scope" in source:
         only("off_game.toml's [scope]", source["scope"], ("label",))
         out["scope"] = {**out["scope"], **source["scope"]}
@@ -275,6 +296,19 @@ def off_game(space_pages, settings, text):
             out[optional] = [c for c in out[optional] if c not in lost]
             if not out[optional] and optional != "commands":
                 del out[optional]
+
+    # The commands of what is only here, each with a place that sends it and new to the pages.
+    here = source.get("commands", {})
+    only("off_game.toml's [commands]", here, ("names", "sensitive"))
+    sent = {s for part in ("pages", "quick") for s in texts(out.get(part, []))}
+    for name in here.get("names", []):
+        if name in full["commands"] or name not in sent:
+            raise SourceError(f"off_game: the command {name} is the game's own, or nothing here sends it")
+    if unknown := sorted(set(here.get("sensitive", [])) - set(here.get("names", []))):
+        raise SourceError(f"off_game: {unknown[0]} is no command of [commands]")
+    out["commands"] = out["commands"] + here.get("names", [])
+    if here.get("sensitive"):
+        out["sensitive_commands"] = out.get("sensitive_commands", []) + here["sensitive"]
 
     # Nothing left names what is gone.
     names = {c["id"]: c["name"] for c in full["categories"]}

@@ -217,6 +217,52 @@ bool PoolPath::on_result(const proto::DbResult& r, Mono at) {
   return true;
 }
 
+std::vector<PoolKey> pool_keys(const Card& card, std::string_view variant, const Triggers& triggers,
+                               std::string_view idle_ctx, const Persona* persona) {
+  std::vector<PoolKey> out;
+  // A persona who can be summoned meets other foes first: its `vs:other` keys come before its `vs:tarnished` ones.
+  const bool other_first = persona != nullptr && persona->record.contains("companion");
+  std::set<std::string_view> done;  // a trigger of several rows (one per kind) counts once
+  const std::span<const Trigger> rows = triggers.rows();
+  for (const Trigger& t : rows) {
+    if (t.lines != LineSource::Pool && t.lines != LineSource::PoolThenSeed) continue;
+    if (persona != nullptr && !persona_trigger(card, t)) continue;
+    if (!done.insert(t.id).second) continue;
+    const auto add = [&](std::string_view ctx) {
+      out.push_back(PoolKey{card.id, card.hash, std::string(variant), t.id, std::string(ctx)});
+    };
+    if (t.reaction == Reaction::Idle) {
+      if (card.ambient && !idle_ctx.empty()) add(idle_ctx);
+      continue;
+    }
+    // A trigger of several rows meets others when any of its kinds does.
+    const bool others = std::any_of(rows.begin(), rows.end(),
+                                    [&](const Trigger& u) { return u.id == t.id && meets_others(u); });
+    if (others && other_first) add("vs:other");
+    add("vs:tarnished");
+    if (others && !other_first) add("vs:other");
+  }
+  return out;
+}
+
+std::vector<PoolKey> calm_keys(const Card& card, std::string_view variant, const Triggers& triggers) {
+  std::vector<PoolKey> out;
+  if (!card.ambient) return out;
+  const auto live = [&](Reaction r) {
+    const Trigger* t = triggers.find(to_string(r));
+    return t != nullptr && t->lines == LineSource::LiveThenSeed;
+  };
+  const auto add = [&](std::string_view trigger) {
+    out.push_back(PoolKey{card.id, card.hash, std::string(variant), std::string(trigger), std::string(kCalmCtx)});
+  };
+  if (live(Reaction::GreetNpc)) add(to_string(Reaction::GreetNpc));
+  if (live(Reaction::Answer)) {
+    add(answer_key(motive_of(Reaction::Idle)));
+    if (live(Reaction::GreetNpc)) add(answer_key(motive_of(Reaction::GreetNpc)));
+  }
+  return out;
+}
+
 std::string PoolPath::running() const { return run_ ? run_->key.text() : std::string(); }
 
 std::optional<PoolKey> PoolPath::next_key(Mono at, const PoolJobInput& in) const {
@@ -232,50 +278,19 @@ std::optional<PoolKey> PoolPath::next_key(Mono at, const PoolJobInput& in) const
     if (card == nullptr || !card->may_speak() || !variant_index(*card, v.variant)) continue;
     const Persona* persona = persona_for(in, *card);
     if (!persona_of(*card).empty() && persona == nullptr) continue;
-    // A persona who can be summoned meets other foes first: its `vs:other` keys come before its `vs:tarnished` ones.
-    const bool other_first = persona != nullptr && persona->record.contains("companion");
-    std::set<std::string_view> done;  // a trigger of several rows (one per kind) counts once
-    for (const Trigger& t : in.triggers->rows()) {
-      if (t.lines != LineSource::Pool && t.lines != LineSource::PoolThenSeed) continue;
-      if (persona != nullptr && !persona_trigger(*card, t)) continue;
-      if (!done.insert(t.id).second) continue;
-      std::vector<std::string> ctxs;
-      if (t.reaction == Reaction::Idle) {
-        if (card->ambient && !in.idle_ctx.empty()) ctxs.emplace_back(in.idle_ctx);
-      } else {
-        ctxs.emplace_back("vs:tarnished");
-        // A trigger of several rows meets others when any of its kinds does.
-        for (const Trigger& u : in.triggers->rows()) {
-          if (u.id == t.id && meets_others(u)) {
-            ctxs.emplace_back("vs:other");
-            break;
-          }
-        }
-      }
-      if (other_first && ctxs.size() == 2) std::swap(ctxs[0], ctxs[1]);
-      for (std::string& ctx : ctxs) {
-        PoolKey k{v.card, v.hash, v.variant, t.id, std::move(ctx)};
-        if (wanted(k.text())) return k;
-      }
+    for (PoolKey& k : pool_keys(*card, v.variant, *in.triggers, in.idle_ctx, persona)) {
+      if (wanted(k.text())) return std::move(k);
     }
-    // Then what a card says to its own at rest (NPC §9.8): a greeting, and an answer once the line it answers has
-    // lines of its own (a mutter's in any place or hour).
-    if (persona != nullptr || !card->ambient) continue;
-    const auto live = [&](Reaction r) {
-      const Trigger* t = in.triggers->find(to_string(r));
-      return t != nullptr && t->lines == LineSource::LiveThenSeed;
-    };
-    const auto calm = [&](std::string_view trigger) {
-      return PoolKey{v.card, v.hash, v.variant, std::string(trigger), std::string(kCalmCtx)};
-    };
-    const PoolKey greet = calm(to_string(Reaction::GreetNpc));
-    if (live(Reaction::GreetNpc) && wanted(greet.text())) return greet;
-    if (!live(Reaction::Answer)) continue;
-    const std::string idle = variant_prefix(v.card, v.hash, v.variant) + "idle/";
-    const PoolKey to_idle = calm(answer_key(motive_of(Reaction::Idle)));
-    if (cache_.counts(idle).first != 0 && wanted(to_idle.text())) return to_idle;
-    const PoolKey to_greet = calm(answer_key(motive_of(Reaction::GreetNpc)));
-    if (!cache_.lines(greet.text()).empty() && wanted(to_greet.text())) return to_greet;
+    // Then what a card says to its own at rest: an answer once the line it answers has lines of its own (a mutter's in
+    // any place or hour).
+    if (persona != nullptr) continue;
+    const std::string prefix = variant_prefix(v.card, v.hash, v.variant);
+    for (PoolKey& k : calm_keys(*card, v.variant, *in.triggers)) {
+      if (k.base() == to_string(Reaction::Answer)) {
+        if (cache_.counts(prefix + std::string(k.detail()) + "/").first == 0) continue;
+      }
+      if (wanted(k.text())) return std::move(k);
+    }
   }
   return std::nullopt;
 }

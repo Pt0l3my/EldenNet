@@ -107,8 +107,13 @@ class StorePath {
   void resolve(proto::db::Choice choice);
   // MEM §9.5 (History › Memories' Forget): one persona of the open journey forgotten, or the whole journey when
   // `persona` is empty; the store takes a backup first. What the core holds of it goes with it (facts, bundles, open
-  // jobs, news). False, and nothing sent, unless the file is open on that journey.
-  bool forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt);
+  // jobs, news). False, and nothing sent, unless the file is open on that journey. How it ended comes back as an
+  // Effect's `forgot`, with `ask`; where the store could not (no room for the backup, say) it changed nothing, and what
+  // was held here is put back.
+  bool forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt, std::uint64_t ask = 0);
+  // The memory call's input in flight is not wanted any more (a Forget, a new journey): its answer is passed over, and
+  // the next may be asked at once.
+  void drop_inputs() noexcept { input_seq_ = lived_seq_ = 0; }
   // A picture GraceUI took for one of the open journey's moments (S14.3.e; WHY§1129): its record (db::PutPicture),
   // which the store keeps only for an event of that journey it holds. False, and nothing sent, unless the file is open
   // on that journey.
@@ -130,8 +135,16 @@ class StorePath {
   // RAM at once, and written once per journey and region to the file open on that journey (held while it opens; an
   // open forgets what was noted before it, as close does). A later journey starts empty.
   void note_reached(std::uint16_t journey, std::string_view region, proto::Pt pt);
-  // The regions stood in this journey, sorted: the file's and this session's.
+  // The steps of the characters' roads seen set are kept by it too, each by its flag's number (Knowledge::steps_set).
+  // The regions stood in this journey, and those steps, sorted: the file's and this session's.
   [[nodiscard]] const std::vector<std::string>& reached() const noexcept { return reached_; }
+  [[nodiscard]] std::uint16_t reached_journey() const noexcept { return reached_journey_; }  // 0: none noted yet
+  // The encyclopedia's locked texts open on a journey now (O234), whole each time: written when they differ from the
+  // ones kept, to the file open on that journey (held while it opens). A record's own text that was open on it stays
+  // (proto::book_note). And each journey's, as kept, sorted; the revision moves whenever any does.
+  void note_book(std::uint16_t journey, std::vector<std::string> open, proto::Pt pt);
+  [[nodiscard]] std::span<const std::string> book_open(std::uint16_t journey) const noexcept;
+  [[nodiscard]] std::uint64_t book_rev() const noexcept { return book_rev_; }
   // Someone the Tarnished meets (met.hpp; S15.1.c), kept and written by the same rules, once per journey and
   // SightingRow::same(); at most proto::kMaxSightings of them.
   void note_sighting(std::uint16_t journey, const proto::SightingRow& seen);
@@ -147,6 +160,13 @@ class StorePath {
     std::optional<std::vector<proto::StoredEvent>> recent_lines;
     std::optional<proto::db::LivedInputResult> lived_input;  // the lived job's (MEM §13.3)
     std::string lived_persona;
+    struct Forgot {
+      std::uint64_t ask = 0;
+      std::uint16_t journey = 1;
+      std::string persona;
+      bool done = false;
+    };
+    std::optional<Forgot> forgot;  // a Forget's end
   };
   Effect on_result(const proto::DbResult& result);
   // Time passing: a Busy open's retry.
@@ -257,6 +277,9 @@ class StorePath {
   std::uint16_t reached_journey_ = 0;                               // the journey they are of; 0: none yet
   std::vector<std::pair<std::string, proto::Pt>> unsent_reached_;  // noted while the file opens
   void take_reached();                                              // writes them once the file is open
+  std::map<std::uint16_t, std::vector<std::string>> books_;         // O234: each journey's open texts
+  std::optional<proto::db::PutBook> unsent_book_;                   // noted while no file is open
+  std::uint64_t book_rev_ = 0;
   std::vector<proto::SightingRow> sightings_;        // S15.1.c: whom the Tarnished met on sightings_journey_
   std::uint16_t sightings_journey_ = 0;              // 0: none yet
   std::vector<proto::SightingRow> unsent_sightings_;  // noted while the file opens
@@ -287,6 +310,21 @@ class StorePath {
   // had a job from side_job.
   std::map<proto::ConvId, std::map<std::string, int>> overheard_;
   std::map<std::string, proto::Pt, std::less<>> side_job_pt_;
+  // The Forgets in flight, by sequence number, each with what it took, for when the store could not.
+  struct Forgetting {
+    std::uint64_t ask = 0;
+    std::uint16_t journey = 1;
+    std::string persona;
+    std::optional<proto::Pt> before;  // the Forget before it
+    std::map<std::string, proto::PersonaFacts> facts;
+    std::map<std::string, proto::MemoryJob, std::less<>> jobs;
+    std::map<std::string, std::vector<std::pair<std::string, std::string>>, std::less<>> news;
+    std::map<std::string, proto::EventId, std::less<>> merge_after;
+    std::vector<proto::SightingRow> sightings;
+    std::vector<std::string> portraits;
+  };
+  std::map<std::uint64_t, Forgetting> forgetting_;
+  void put_back(Forgetting f);
   std::vector<Op> held_;
   std::vector<proto::DbRequest> queued_;
   bool urgent_ = false;  // speech is queued

@@ -12,7 +12,7 @@ review  = "P15-the-castle-and-the-headland"
 [[segment]]
 id      = "trading"
 block   = "self"
-when    = ["since('trading') && flag('gostoc.key_taken')"]
+when    = ["since('trading') && passed('gostoc.key_taken')"]
 spoiler = 1
 text    = "You shut this Tarnished in a dark room with one of the castle's knights, and laughed. They came out with the key, and you are ready to trade with them as if nothing had passed."
 

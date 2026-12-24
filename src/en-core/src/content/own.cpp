@@ -40,6 +40,7 @@ constexpr std::array<OwnField, kOwnFields.size()> kFields = {{
     {"identity", "", "identity", K::Text, 40},
     {"personality", "private", "personality", K::Text, 80},
     {"cadence", "voice", "cadence", K::Text, 60},
+    {"diction", "voice", "diction", K::Text, 40},
     {"knows", "", "knows", K::List, 20, 0, 6},
     {"subjects", "", "subjects", K::List, static_cast<std::uint32_t>(kLayerSubjectWords),
      static_cast<std::uint32_t>(kLayerSubjectChars), static_cast<std::uint32_t>(kLayerSubjectsMax)},

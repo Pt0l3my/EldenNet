@@ -29,8 +29,8 @@ namespace en::proto::watch {
 inline constexpr std::uint32_t kMagic = 0x42574E45u;  // "ENWB"
 // 2: probe_plan appended; 3: probe_gathered (both 2026-11-24); 4: the round's moments for a picture and the
 // launcher's counts of them (2026-12-19); 5: the round's looks and their bits, and the launcher's pictures kept
-// back and their cost (2026-12-20).
-inline constexpr std::uint32_t kVersion = 6;
+// back and their cost (2026-12-20). 6: a job file's job (2026-12-21); 7: the game's dashboard (2026-12-23).
+inline constexpr std::uint32_t kVersion = 7;
 // The read round's plans (Block::probe_plan): which tasks the launcher's panel lists, and so what the tester's marks
 // mean to the round. 0: the rounds up to the seventeenth (two characters; a stand, a walk, a hit, a heal). 1: the
 // character survey (one character; a stand, a look around, a kill). 2: the sheet (one character; a stand, a ride
@@ -374,6 +374,11 @@ struct Block {
   std::atomic<std::uint64_t> probe_job_sum;
   std::array<char, 32> probe_job_id;
   std::array<std::uint8_t, 32> probe_job_sha256;
+  // Appended (version 7): the game's dashboard (proposal 0014 §3). EldenNet's, once a second: the port GraceUI serves
+  // it at, 0 while it is not served, and how many browser tabs are on it. The launcher starts the dashboard's program
+  // after a session in which a tab was open, and that program opens the browser here while the game runs.
+  std::atomic<std::uint32_t> dash_port;
+  std::atomic<std::uint32_t> dash_tabs;
 };
 
 static_assert(std::atomic<std::uint32_t>::is_always_lock_free && std::atomic<std::uint64_t>::is_always_lock_free,
@@ -399,7 +404,8 @@ static_assert(offsetof(Block, probe_job_again) == 584);
 static_assert(offsetof(Block, probe_job_sum) == 592);
 static_assert(offsetof(Block, probe_job_id) == 600);
 static_assert(offsetof(Block, probe_job_sha256) == 632);
-static_assert(sizeof(Block) == 664);
+static_assert(offsetof(Block, dash_port) == 664);
+static_assert(sizeof(Block) == 672);
 static_assert(sizeof(Block) <= kBlockSize);
 
 // The creator's part, on memory it has just mapped (zero-filled): every field zero, then the header, magic last.

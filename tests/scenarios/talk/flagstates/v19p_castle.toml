@@ -1,0 +1,9 @@
+# A flag state of V19's questions (docs/lore/reviews/V19 on docs/lore): the start of a journey, with no Great Rune
+# held and nothing done; the two stand in stormveil. Invented test data, our own; an alias not listed reads false (verified).
+schema = 1
+state = "v19p_castle"
+journey = 1
+region = "stormveil"
+reached = ["limgrave", "stormhill", "stormveil"]    # the regions stood in so far (O207)
+
+[flags]

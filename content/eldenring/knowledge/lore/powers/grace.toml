@@ -8,7 +8,7 @@ id      = "lore.powers.grace.tarnished"
 audience = ["all"]
 when    = ["true"]
 spoiler = 0
-topics  = ["tarnished", "outlander", "outlanders", "exile"]
+topics  = ["the tarnished", "a tarnished", "are tarnished", "tarnished are", "other tarnished", "of tarnished", "hunt tarnished", "kill tarnished", "killing tarnished", "outlander", "outlanders", "exile"]
 src     = ["lore-note:powers.grace.tarnished"]
 content = "base"
 drafted = "assisted"
@@ -17,7 +17,7 @@ text    = "The Tarnished are outlanders whose forebears were sent away long ago,
 
   [[entry.part]]
   id      = "claim"
-  topics  = ["elden ring", "elden lord", "lord", "claim"]
+  topics  = ["elden ring", "elden lord", "claim", "become lord", "be lord", "be the lord"]
   text    = "Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are never heard of again."
 
   [[entry.part]]
@@ -30,13 +30,19 @@ text    = "The Tarnished are outlanders whose forebears were sent away long ago,
   topics  = ["hunt", "hunters"]
   text    = "Some Tarnished hunt their own kind."
 
+  # B55: an open question is said to be open (O237).
+  [[entry.part]]
+  id      = "why"
+  topics  = ["why was grace taken", "why were the tarnished sent away", "why were we sent away", "lost grace", "lose grace", "grace taken"]
+  text    = "Why grace was taken from the Tarnished's forebears, folk do not know."
+
 [[entry]]
 id      = "lore.powers.grace.guidance"
 audience = ["kind:tarnished", "kind:guided", "heard"]
 subjects = ["npc:melina"]
 when    = ["true"]
 spoiler = 0
-topics  = ["grace", "guidance", "gold light"]
+topics  = ["grace", "guidance", "gold light", "golden light", "golden ray", "ray of light"]
 src     = ["lore-note:powers.grace.guidance"]
 content = "base"
 drafted = "assisted"
@@ -45,7 +51,7 @@ text    = "The Tarnished follow a gold light that others cannot see, and call it
 
   [[entry.part]]
   id      = "rest"
-  topics  = ["resting", "to rest", "can rest", "site of grace"]
+  topics  = ["resting", "to rest", "can rest", "site of grace", "i rest", "place to rest"]
   text    = "Grace gathers at certain places, where a Tarnished can rest, and points onward from them."
 
   [[entry.part]]

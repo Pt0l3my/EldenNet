@@ -11,7 +11,7 @@ id      = "lore.history.shattering.war"
 audience = ["all"]
 when    = ["true"]
 spoiler = 0
-topics  = ["shattering", "shards", "great war"]
+topics  = ["shattering", "shards", "great war", "shattered", "broke the ring", "broke the elden ring", "ring break", "ring broke", "who rules", "land been like this", "happened to this land", "happened to the land"]
 see     = ["lore.peoples.commoners.folk", "lore.peoples.soldiery.hosts"]
 src     = ["lore-note:history.shattering.war"]
 content = "base"
@@ -31,10 +31,15 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
 
   [[entry.part]]
   id      = "queen"
-  audience = ["kind:folk"]
   topics  = ["queen", "the queen"]
   lexicon = ["Marika"]
   text    = "Of Marika, the queen whose Ring it was, folk say only that she is gone."
+
+  # B54: what the game leaves open is said to be open, so that a guess is told as a guess (O237).
+  [[entry.part]]
+  id      = "breaker"
+  topics  = ["who broke the elden ring", "who broke the ring", "who shattered", "why was the ring broken", "why was the elden ring broken", "break the elden ring", "break the ring"]
+  text    = "No one on the road can say who broke the Elden Ring, or why."
 
 # B10: the battle in the east, with its two names (O196), reviewed by Lore as the owner delegated (O194). It tells how
 # the rot came, so it waits until the journey is under way: one Great Rune held.
@@ -42,9 +47,9 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
 id      = "lore.history.shattering.caelid_battle"
 audience = ["kind:learned", "kind:warrior~rumour", "home:caelid"]
 subjects = ["region:caelid", "boss:radahn"]
-when    = ["runes >= 1"]
-spoiler = 1
-topics  = ["radahn", "malenia", "battle in caelid", "battle of caelid"]
+when    = ["true"]
+spoiler = 0
+topics  = ["radahn", "malenia", "battle in caelid", "battle of caelid", "greatest battle", "won the battle", "won that battle", "battle here"]
 see     = ["lore.powers.rot.scarlet_rot", "lore.figures.redmane.radahn", "lore.places.caelid.rot_country"]
 src     = ["lore-note:history.shattering.caelid_battle"]
 lexicon = ["Radahn", "Malenia"]

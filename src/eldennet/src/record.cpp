@@ -2,6 +2,7 @@
 #include "en/shell/record.hpp"
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <limits>
 #include <variant>
@@ -18,7 +19,9 @@ using report::Type;
 
 namespace {
 
-constexpr std::array<std::string_view, 7> kKinds = {"header", "snap", "life", "banner", "change", "cmd", "mark"};
+constexpr std::array<std::string_view, 8> kKinds = {"header", "snap", "life", "banner", "change", "cmd", "mark", "step"};
+constexpr std::array<std::string_view, 2> kSteps = {"met", "rose"};
+constexpr std::array<std::string_view, 4> kReadings = {"right", "wrong", "mixed", "unsure"};
 constexpr std::array<std::string_view, 4> kRegions = {"ww", "jp", "other", "none"};
 constexpr std::array<std::string_view, 9> kSpikes = {"none", "s0a",       "s0b", "s0c", "s0d",
                                                      "s0d-crash", "s0e", "s0e_alone", "s4"};
@@ -152,7 +155,7 @@ constexpr std::array<Key, 100> kKeys = {{
     {"n", Type::Unsigned},
 }};
 
-constexpr std::array<Key, 16> kMoreKeys = {{
+constexpr std::array<Key, 25> kMoreKeys = {{
     {"fmg", Type::Unsigned},
     {"id", Type::Unsigned},
     {"found", Type::Boolean},
@@ -169,6 +172,15 @@ constexpr std::array<Key, 16> kMoreKeys = {{
     {"to", Type::Unsigned},
     {"cmd", Type::Word, Type::Object, kCommands},
     {"version", Type::Unsigned},
+    {"step", Type::Word, Type::Object, kSteps},
+    {"reading", Type::Word, Type::Object, kReadings},
+    {"number", Type::Unsigned},
+    {"journey", Type::Unsigned},
+    {"likely", Type::Boolean},
+    {"moved", Type::Boolean},
+    {"against", Type::Array, Type::Unsigned},
+    {"unread", Type::Array, Type::Unsigned},
+    {"also", Type::Array, Type::Unsigned},
 }};
 
 // One vocabulary of both lists, built once at compile time.
@@ -287,7 +299,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   if (s.ui.banner) w.number("banner", *s.ui.banner);
   if (s.ui.popup_talk_id) w.number("popup_talk_id", *s.ui.popup_talk_id);
   w.boolean("talk_cam", s.ui.talk_cam);
-  w.boolean("subtitles_on", s.ui.subtitles_on);
+  if (s.ui.subtitles_on) w.boolean("subtitles_on", *s.ui.subtitles_on);
   if (s.ui.talk_speaker) w.number("talk_speaker", s.ui.talk_speaker->raw);
   if (s.ui.talk_line) w.number("talk_line", *s.ui.talk_line);
   if (s.ui.offer_kind) w.number("offer_kind", *s.ui.offer_kind);
@@ -468,6 +480,61 @@ std::string command_line(const proto::GameCommand& c, std::uint64_t t) {
   return finish(w);
 }
 
+std::string step_line(const core::StepSeen& s, std::uint64_t t) {
+  const bool met = s.what == core::StepSeen::What::Met;
+  report::Writer w = start(t, "step");
+  w.word("step", name_of(s.what, kSteps));
+  w.number("number", s.number);
+  w.number("journey", s.journey);
+  if (met) {
+    w.word("reading", name_of(s.reading, kReadings));
+    w.number("entity", s.body);
+    w.boolean("likely", s.likely);
+    w.boolean("moved", s.moved);
+  }
+  const auto numbers = [&](std::string_view key, const std::vector<std::uint32_t>& list) {
+    if (list.empty()) return;
+    w.begin_array(key);
+    for (const std::uint32_t n : list) w.number(n);
+    w.end_array();
+  };
+  numbers("against", s.against);
+  numbers("unread", s.unread);
+  numbers("also", s.also);
+  return finish(w);
+}
+
+Line step_note(const core::StepSeen& s) noexcept {
+  const bool met = s.what == core::StepSeen::What::Met;
+  Line l(met ? "step_met" : "step_rose");
+  l.num("step", s.number).num("journey", s.journey);
+  if (met) l.word("reading", core::to_string(s.reading)).num("body", s.body).flag("likely", s.likely).flag("moved", s.moved);
+  // As many of a list as a word holds.
+  const auto numbers = [&](std::string_view key, const std::vector<std::uint32_t>& list) {
+    std::array<char, kMaxWord> word{};
+    std::size_t n = 0;
+    for (const std::uint32_t v : list) {
+      std::array<char, 12> one{};
+      const auto end = std::to_chars(one.data(), one.data() + one.size(), v).ptr;
+      const auto size = static_cast<std::size_t>(end - one.data());
+      if (n + size + (n > 0 ? 1 : 0) > word.size()) break;
+      if (n > 0) word[n++] = '+';
+      std::copy(one.data(), end, word.data() + n);
+      n += size;
+    }
+    if (n > 0) l.word(key, std::string_view(word.data(), n));
+  };
+  numbers("against", s.against);
+  numbers("unread", s.unread);
+  numbers("also", s.also);
+  return l;
+}
+
+bool is_step_note(std::string_view line) noexcept {
+  const std::string_view event = line.substr(0, line.find(' '));
+  return event == "step_met" || event == "step_rose";
+}
+
 std::string mark_line(std::uint32_t n, std::uint64_t t) {
   report::Writer w = start(t, "mark");
   w.number("n", n);
@@ -591,7 +658,7 @@ bool read_snap(const Json& j, RecordedLine& out) {
   if (const auto ui = j.find("ui"); ui != j.end() && ui->is_object()) {
     s->ui.hud = static_cast<proto::HudState>(index_of(*ui, "hud", kHuds).value_or(0));
     s->ui.talk_cam = bool_of(*ui, "talk_cam");
-    s->ui.subtitles_on = bool_of(*ui, "subtitles_on");
+    if (ui->contains("subtitles_on")) s->ui.subtitles_on = bool_of(*ui, "subtitles_on");
     if (ui->contains("banner")) s->ui.banner = narrow<std::uint16_t>(unsigned_of(*ui, "banner"));
     if (ui->contains("popup_talk_id")) s->ui.popup_talk_id = narrow<std::uint32_t>(unsigned_of(*ui, "popup_talk_id"));
     if (ui->contains("talk_speaker")) s->ui.talk_speaker = proto::ChrHandle{unsigned_of(*ui, "talk_speaker")};
@@ -791,6 +858,29 @@ std::optional<RecordedLine> read_recorded_line(std::string_view line) {
     case RecordedLine::Kind::Mark:
       out.mark = narrow<std::uint32_t>(unsigned_of(j, "n"));
       return out;
+    case RecordedLine::Kind::Step: {
+      const auto what = index_of(j, "step", kSteps);
+      const auto reading = index_of(j, "reading", kReadings);
+      if (!what || (*what == 0 && !reading)) return std::nullopt;
+      out.step.what = static_cast<core::StepSeen::What>(*what);
+      out.step.reading = static_cast<core::StepSeen::Reading>(reading.value_or(0));
+      out.step.number = narrow<std::uint32_t>(unsigned_of(j, "number"));
+      out.step.body = narrow<std::uint32_t>(unsigned_of(j, "entity"));
+      out.step.journey = narrow<std::uint16_t>(unsigned_of(j, "journey"));
+      out.step.likely = bool_of(j, "likely");
+      out.step.moved = bool_of(j, "moved");
+      const auto numbers = [&](const char* key, std::vector<std::uint32_t>& list) {
+        const auto it = j.find(key);
+        for (std::size_t i = 0; it != j.end() && it->is_array() && i < it->size() && i < core::StepSeen::kMost; ++i) {
+          if ((*it)[i].is_number_unsigned()) list.push_back(narrow<std::uint32_t>((*it)[i].get<std::uint64_t>()));
+        }
+      };
+      numbers("against", out.step.against);
+      numbers("unread", out.step.unread);
+      numbers("also", out.step.also);
+      out.step.at = out.t;
+      return out;
+    }
   }
   return std::nullopt;
 }

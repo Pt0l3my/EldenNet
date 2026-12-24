@@ -48,13 +48,11 @@ if(EN_BUILD_TESTS AND NOT WIN32)
   # core mode (test_scn_core.cpp).
   # And the dialogue prompt on the shipped templates and the lexicon on the shipped lists (the first conversation's part
   # A: test_dialogue_prompt.cpp), which en-core's own tests leave to invented ones; and the eval (part B: test_eval.cpp).
-  add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scn.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scn_core.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_eval.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_dialogue_prompt.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tap.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_x1.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_oracle.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_probes.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_callout_set.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_speed.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_foes_sheet.cpp ${CMAKE_CURRENT_SOURCE_DIR}/probe/foes_sheet.cpp)
+  set(_en_tools_suites scn scn_core eval dialogue_prompt tap x1 oracle probes callout_set pool_set speed foes_sheet)
+  list(TRANSFORM _en_tools_suites PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ OUTPUT_VARIABLE _en_tools_files)
+  list(TRANSFORM _en_tools_files APPEND .cpp)
+  add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${_en_tools_files}
+    ${CMAKE_CURRENT_SOURCE_DIR}/probe/foes_sheet.cpp)
   target_include_directories(en_tools_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/probe)
   target_link_libraries(en_tools_tests PRIVATE en_tools_scn en_doctest)
   target_compile_definitions(en_tools_tests PRIVATE EN_TOOLS_SCENARIOS="${PROJECT_SOURCE_DIR}/tests/scenarios"
@@ -62,8 +60,18 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     EN_TOOLS_CONTENT="${PROJECT_SOURCE_DIR}/content/eldenring"
     EN_TOOLS_PROMPT_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/prompt"
     EN_TOOLS_X1="${PROJECT_SOURCE_DIR}/tests/x1" EN_TOOLS_C11="${PROJECT_SOURCE_DIR}/tests/c11"
-    EN_TOOLS_C14="${PROJECT_SOURCE_DIR}/tests/c14" EN_TOOLS_Q9="${PROJECT_SOURCE_DIR}/tests/q9")
-  add_test(NAME en_tools_tests COMMAND en_tools_tests)
+    EN_TOOLS_C14="${PROJECT_SOURCE_DIR}/tests/c14" EN_TOOLS_Q9="${PROJECT_SOURCE_DIR}/tests/q9"
+    EN_TOOLS_POOL="${PROJECT_SOURCE_DIR}/tests/pool")
+  # One test a file, and the scripted conversations in four parts, so that they run side by side: together they are the
+  # whole program.
+  foreach(_en_suite IN LISTS _en_tools_suites)
+    add_test(NAME en_tools_tests.${_en_suite} COMMAND en_tools_tests "--source-file=*test_${_en_suite}.cpp"
+      "--test-case-exclude=*every scripted conversation*")
+  endforeach()
+  foreach(_en_part RANGE 1 4)
+    add_test(NAME en_tools_tests.scripted${_en_part}
+      COMMAND en_tools_tests "--test-case=*every scripted conversation*part ${_en_part}")
+  endforeach()
   file(GLOB _en_routes CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/tests/scenarios/*.scn)
   foreach(_en_route IN LISTS _en_routes)
     get_filename_component(_en_name ${_en_route} NAME_WE)
@@ -136,6 +144,12 @@ if(EN_BUILD_TESTS AND NOT WIN32)
         --engine $<TARGET_FILE:eldennet-engine> --c11 ${PROJECT_SOURCE_DIR}/tests/c11/c11.toml
         --c14 ${PROJECT_SOURCE_DIR}/tests/c14/c14.toml --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
         --work ${CMAKE_CURRENT_BINARY_DIR}/probes_cli)
+    # The sets a reader answers by hand, end to end: the shouted questions (NPC 9.7) and the prepared lines (NPC 9.5).
+    add_test(NAME en_tools_read_sets
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/read_sets_cli_test.py
+        --engine $<TARGET_FILE:eldennet-engine> --callout ${PROJECT_SOURCE_DIR}/tests/q9/q9.toml
+        --pool ${PROJECT_SOURCE_DIR}/tests/pool/small.toml --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
+        --taste ${PROJECT_SOURCE_DIR}/tools/taste/taste.py --work ${CMAKE_CURRENT_BINARY_DIR}/read_sets_cli)
     # The speed test of a cloud preset's models (O88, O229), against a stand-in provider of the test's own.
     add_test(NAME en_tools_speed
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/speed_cli_test.py
@@ -147,11 +161,25 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     # Its package for the owner's PC (tools/speedpkg): an invented build tree and a stand-in engine.
     add_test(NAME en_tools_speed_package
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/speedpkg/test_build.py)
+    # The encyclopedia's labels (proposal 0015 §3), read apart from the engine: the shipped records, and the checker's own
+    # tests. What the engine's KN15 says of them must be the same.
+    add_test(NAME en_tools_encyclopedia
+      COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/check.py)
+    add_test(NAME en_tools_encyclopedia_check
+      COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/test_check.py)
+    # The bark taste test's sheet and its scoring (X2; tools/taste), on invented lines.
+    add_test(NAME en_tools_taste
+      COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/taste/test_taste.py)
     # The knowledge files (proposal 0006): the fixtures' lints and unlock golden, the shipped content's lints, a slip
     # and a changed criterion on copies of the fixtures.
     add_test(NAME en_tools_knowledge
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/knowledge_cli_test.py
         --engine $<TARGET_FILE:eldennet-engine> --root ${PROJECT_SOURCE_DIR}
         --work ${CMAKE_CURRENT_BINARY_DIR}/knowledge_cli)
+    # Each stage of a character's, early and late in a journey, read as the game reads it: a line that a step without a
+    # number keeps shut there, though the fixture states show it nowhere (MEM §6.6; Lore's B59).
+    add_test(NAME en_tools_stages_as_the_game
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/stages_as_the_game_test.py
+        --engine $<TARGET_FILE:eldennet-engine> --root ${PROJECT_SOURCE_DIR})
   endif()
 endif()

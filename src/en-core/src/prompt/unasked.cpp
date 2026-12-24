@@ -19,6 +19,14 @@ const char* to_string(OwnMotive m) noexcept {
       return "answer";
     case OwnMotive::GreetNpc:
       return "greet_npc";
+    case OwnMotive::SawKill:
+      return "saw_kill";
+    case OwnMotive::SawVictory:
+      return "saw_victory";
+    case OwnMotive::NewLand:
+      return "new_land";
+    case OwnMotive::TalkEnded:
+      return "talk_ended";
   }
   return "stage_talk";
 }
@@ -38,6 +46,16 @@ std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view s
       if (who[0] >= 'a' && who[0] <= 'z') who[0] = static_cast<char>(who[0] - 'a' + 'A');
       return who + (m == OwnMotive::Answer ? " has just said something you heard." : " is near you.");
     }
+    case OwnMotive::SawKill:
+    case OwnMotive::SawVictory:
+      return "Something has just happened near you, and you may remark on it.";
+    case OwnMotive::NewLand:
+      return speaker.empty() ? "You have come with the Tarnished into a land new to this journey, and you may remark on it."
+                             : "You have come with the Tarnished into a land new to this journey: " + std::string(speaker) +
+                                   ". You may remark on it.";
+    case OwnMotive::TalkEnded:  // its last lines stand in block 9 (core_own.cpp), or the moment is none
+      return "The Tarnished's talk with " + std::string(speaker.empty() ? std::string_view("someone") : speaker) +
+             " has just ended. You heard it, and you may remark on it.";
   }
   return {};
 }
@@ -45,12 +63,16 @@ std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view s
 UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view subject,
                          std::uint32_t reply_words_max, std::string_view speaker, std::string_view to) {
   UnaskedTask t;
+  t.motive = to_string(m);
+  t.about = m == OwnMotive::StageTalk ? beckon : m == OwnMotive::Autonomy ? subject : speaker;
   t.motive_line = motive_line(m, beckon, subject, speaker);
-  if (m == OwnMotive::Answer || m == OwnMotive::GreetNpc) {
+  if (m == OwnMotive::Answer || m == OwnMotive::GreetNpc || m == OwnMotive::SawKill || m == OwnMotive::SawVictory) {
     const std::string_view whom = to.empty() ? speaker : to;
     t.to_whom = whom.empty() ? std::string() : " to " + std::string(whom);
   } else {
-    t.to_whom = m == OwnMotive::Autonomy ? std::string() : std::string(" to the Tarnished");
+    t.to_whom = m != OwnMotive::Autonomy ? std::string(" to the Tarnished")
+                : to.empty()             ? std::string()
+                                         : " to " + std::string(to);
   }
   t.words = std::min(kUnaskedWordsMax, reply_words_max);
   return t;
@@ -65,6 +87,10 @@ std::optional<std::string_view> seed_key(OwnMotive m) noexcept {
     case OwnMotive::Autonomy:
     case OwnMotive::Answer:
     case OwnMotive::GreetNpc:
+    case OwnMotive::SawKill:
+    case OwnMotive::SawVictory:
+    case OwnMotive::NewLand:
+    case OwnMotive::TalkEnded:
       return std::nullopt;
   }
   return std::nullopt;

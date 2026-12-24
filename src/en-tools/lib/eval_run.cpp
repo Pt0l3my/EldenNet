@@ -19,9 +19,11 @@
 #include "en/store/playthrough.hpp"
 #include "en/store/store.hpp"
 #include "en/proto/toml_check.hpp"
+#include "as_table.hpp"
 #include "content_once.hpp"
 #include "golden_run.hpp"
 #include "prompt_fixture.hpp"  // find_flag_state
+#include "scn_core.hpp"        // verify_card, card_row
 
 namespace en::tools {
 
@@ -43,9 +45,10 @@ bool inside(const fs::path& p) {
   return true;
 }
 
-constexpr std::array<std::string_view, 18> kStepKinds = {
+constexpr std::array<std::string_view, 21> kStepKinds = {
     "open",        "say",    "wait",    "esc",    "skip", "move", "expect", "flags",    "restart",
-    "native_talk", "strike", "ng_plus", "reload", "kill", "load", "choose", "wait_jobs", "slay"};
+    "native_talk", "strike", "ng_plus", "reload", "kill", "load", "choose", "wait_jobs", "slay",
+    "unasked",     "attack", "fell"};
 
 }  // namespace
 
@@ -105,9 +108,10 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
         const toml::table& e = *n.as_table();
         EvalScenario::Extra x;
         x.param = static_cast<std::uint32_t>(e["param"].value_or(std::int64_t{0}));
+        x.card = e["card"].value_or(std::string());
         x.distance_m = static_cast<float>(e["distance_m"].value_or(10.0));
         x.bearing_deg = static_cast<float>(e["bearing_deg"].value_or(0.0));
-        if (x.param == 0) return proto::Unexpected{at(e, "world.extra: param is needed")};
+        if ((x.param == 0) == x.card.empty()) return proto::Unexpected{at(e, "world.extra: param or card is needed")};
         s.extras.push_back(x);
       }
     }
@@ -119,12 +123,12 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
   if (s.param == 0) return proto::Unexpected{std::string("world.param, the persona's invented row, is needed")};
   const toml::array* steps = root["step"].as_array();
   if (steps == nullptr || !steps->is_array_of_tables()) return proto::Unexpected{std::string("the scenario needs [[step]]s")};
-  constexpr std::array<std::string_view, 27> kStep = {
+  constexpr std::array<std::string_view, 33> kStep = {
       "do",       "text",          "ms",           "distance_m",  "state",    "box",    "ended",
       "last_npc", "toast",         "npc_lines",    "player_lines", "failures", "deflections",
       "regenerations", "cancels",  "note",         "at",          "flags",    "prompt_has",
       "prompt_lacks",  "name_prefixes", "who",     "pt",          "choice",   "mode",   "fact",
-      "audience"};
+      "audience", "motive",        "subject",      "other",       "to",       "heard",  "heard_to"};
   for (std::size_t i = 0; i < steps->size(); ++i) {
     const toml::table& t = *steps->get(i)->as_table();
     const std::string where = "step[" + std::to_string(i) + "]";
@@ -138,7 +142,7 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     if (k == kStepKinds.end()) {
       return proto::Unexpected{
           at(t, where + ".do: must be one of open, say, wait, esc, skip, move, expect, flags, restart, native_talk, "
-                        "strike, ng_plus, reload, kill, load, choose, wait_jobs, slay")};
+                        "strike, ng_plus, reload, kill, load, choose, wait_jobs, slay, unasked, attack, fell")};
     }
     st.kind = static_cast<EvalStep::Kind>(k - kStepKinds.begin());
     st.text = t["text"].value_or(std::string());
@@ -166,8 +170,10 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     if (st.kind == EvalStep::Kind::Say && st.text.empty()) return proto::Unexpected{at(t, where + ": say needs a text")};
     st.who = static_cast<std::size_t>(std::max<std::int64_t>(0, t["who"].value_or(std::int64_t{0})));
     if (st.who > s.extras.size()) return proto::Unexpected{at(t, where + ".who: no such extra")};
-    if (st.kind == EvalStep::Kind::Slay && st.who == 0) {
-      return proto::Unexpected{at(t, where + ".who: slay needs an extra, 1 or more")};
+    const bool extras_only =
+        st.kind == EvalStep::Kind::Slay || st.kind == EvalStep::Kind::Attack || st.kind == EvalStep::Kind::Fell;
+    if (extras_only && st.who == 0) {
+      return proto::Unexpected{at(t, where + ".who: " + kind + " needs an extra, 1 or more")};
     }
     st.pt = std::max<std::int64_t>(0, t["pt"].value_or(std::int64_t{0}));
     if (st.kind == EvalStep::Kind::Load && st.pt == 0) return proto::Unexpected{at(t, where + ": load needs a pt")};
@@ -176,6 +182,36 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
       return proto::Unexpected{at(t, where + ".choice: must be forget, keep or new")};
     }
     if (st.kind == EvalStep::Kind::NativeTalk && st.ms == 0) st.ms = 3000;
+    if (st.kind == EvalStep::Kind::Unasked) {
+      const std::string motive = t["motive"].value_or(std::string());
+      std::size_t m = 0;
+      while (m < core::kOwnMotiveCount && motive != core::to_string(static_cast<core::OwnMotive>(m))) ++m;
+      if (m == core::kOwnMotiveCount) {
+        return proto::Unexpected{at(t, where + ".motive: must be one of greet_player, stage_talk, autonomy, answer, "
+                                               "greet_npc, saw_kill, saw_victory, new_land, talk_ended")};
+      }
+      st.motive = static_cast<core::OwnMotive>(m);
+      st.subject = static_cast<std::size_t>(std::max<std::int64_t>(0, t["subject"].value_or(std::int64_t{1})));
+      st.other = t["other"].value_or(std::string());
+      st.to = t["to"].value_or(std::string());
+      st.heard = t["heard"].value_or(std::string());
+      if (!st.heard.empty()) {  // the speaker is there and says it: its name is the engine's own
+        if (st.motive != core::OwnMotive::Answer || st.who == 0 || !st.other.empty()) {
+          return proto::Unexpected{at(t, where + ".heard: an answer's alone, said by an extra (who), with no other")};
+        }
+      }
+      st.heard_to = t["heard_to"].value_or(std::string());
+      if (!st.heard_to.empty() && (st.heard.empty() || (st.heard_to != "the Tarnished" && st.heard_to != "you"))) {
+        return proto::Unexpected{at(t, where + ".heard_to: a heard line's alone, the Tarnished or you")};
+      }
+      const bool names = st.heard.empty() &&
+                         (st.motive == core::OwnMotive::Answer || st.motive == core::OwnMotive::GreetNpc ||
+                          st.motive == core::OwnMotive::NewLand || st.motive == core::OwnMotive::TalkEnded);
+      if (st.heard.empty() && names == st.other.empty()) {
+        return proto::Unexpected{at(t, where + ".other: an answer, greet_npc and talk_ended need the other's name, and "
+                                               "new_land the land's; no other motive takes one")};
+      }
+    }
     if (const auto m = t["mode"].value<std::string>()) st.mode = *m;
     if (const toml::table* f = t["fact"].as_table()) {
       st.fact = EvalStep::Fact{(*f)["persona"].value_or(std::string()), (*f)["key"].value_or(std::string()),
@@ -225,8 +261,12 @@ proto::Expected<std::vector<core::ContentFile>, std::string> read_content_folder
   for (const fs::path& f : files) {
     const fs::path rel = fs::relative(f, root, ec);
     if (ec || !inside(rel)) return proto::Unexpected{std::string("a content file lies outside its folder")};
-    auto text = read_file(f.string(), core::kContentFileMaxBytes);
-    if (!text) return proto::Unexpected{"a content file cannot be read, or is larger than 64 KB: " + rel.generic_string()};
+    const std::size_t cap = core::content_file_cap(rel.generic_string());
+    auto text = read_file(f.string(), cap);
+    if (!text) {
+      return proto::Unexpected{"a content file cannot be read, or is larger than " + std::to_string(cap / 1024) + " KB: " +
+                               rel.generic_string()};
+    }
     out.push_back(core::ContentFile{rel.generic_string(), std::move(*text), origin});
   }
   return out;
@@ -277,6 +317,12 @@ class RunFolder {
   bool keep_ = false;
 };
 
+// What the steps show the core of a fight: a team of the hostile set (world_facts), and a banner that is a victory's.
+constexpr std::uint8_t kHostileTeam = 6;
+constexpr std::uint16_t kVictoryBanner = 1;
+// The n-th extra's handle, n from 1 as the steps name it.
+constexpr proto::ChrHandle extra_handle(std::size_t n) { return proto::ChrHandle{0x600 + n}; }
+
 class Runner {
  public:
   Runner(const EvalScenario& s, EvalLlm llm, const EvalOptions& options) : s_(s), llm_(llm), options_(options) {}
@@ -296,6 +342,12 @@ class Runner {
       if (!extra) return proto::Unexpected{"the arm: " + extra.error()};
       for (core::ContentFile& f : *extra) files.push_back(std::move(f));
     }
+    std::vector<std::string> cards;
+    for (const EvalScenario::Extra& x : s_.extras) {
+      if (x.card.empty() || std::find(cards.begin(), cards.end(), x.card) != cards.end()) continue;
+      if (const auto bad = verify_card(files, x.card)) return proto::Unexpected{"world.extra: " + *bad};
+      cards.push_back(x.card);
+    }
     // The content, made once for these files whatever the number of runs, and its speech, so that the tap can wrap it
     // (Core(SpeechParts)).
     std::vector<core::ContentError> errors;
@@ -307,8 +359,14 @@ class Runner {
       new_store();
     }
     extras_.clear();
-    for (const EvalScenario::Extra& x : s_.extras) extras_.push_back(ExtraNow{x.distance_m});
+    for (const EvalScenario::Extra& x : s_.extras) extras_.push_back(ExtraNow{x.param, x.distance_m});
     fresh_core();
+    for (std::size_t i = 0; i < extras_.size(); ++i) {
+      if (s_.extras[i].card.empty()) continue;
+      const auto row = card_row(core_->identity(), s_.extras[i].card);
+      if (!row) return proto::Unexpected{"world.extra: the card has no row: " + s_.extras[i].card};
+      extras_[i].param = *row;
+    }
     if (s_.flags) {
       auto f = flag_state(*s_.flags);
       if (!f) return proto::Unexpected{f.error()};
@@ -354,7 +412,11 @@ class Runner {
     for (const EvalStep& st : s_.steps) {
       run_.step_pt.push_back(static_cast<std::int64_t>(play_ms()));
       if (st.kind == EvalStep::Kind::Restart) {
-        for (ExtraNow& x : extras_) x.hp = 100;
+        for (ExtraNow& x : extras_) {
+          x.hp = 100;
+          x.hostile = x.bar = false;
+        }
+        player_hp_ = 420;
         fresh_core();
         if (auto booted = boot(); !booted.empty()) return proto::Unexpected{std::move(booted)};
         continue;
@@ -474,7 +536,7 @@ class Runner {
     s.life.screen = proto::Screen::Title;
     s.player.reset();
     s.chars.clear();
-    feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
+    see(std::move(s));
   }
 
   // Boot: T1 ready, a healthy model, a playthrough, and the world until the gate has held and the observer allows.
@@ -514,7 +576,8 @@ class Runner {
     return std::move(*fs);
   }
 
-  // The game task's answer to the core's watch list: each watched id's bit as the state has its alias, every id valid.
+  // The game task's answer to the core's watch list: each watched id's bit as the state has its alias, every id valid
+  // but the state's `unproved` ones.
   std::optional<proto::FlagFrame> frame() const {
     if (!watch_ || !flags_) return std::nullopt;
     const core::WatchList& list = core_->watch_list();
@@ -522,7 +585,7 @@ class Runner {
     proto::FlagFrame f;
     f.watch_version = list.version;
     for (std::size_t b = 0; b < list.ids.size() && b < proto::kMaxWatchFlags; ++b) {
-      f.valid[b] = true;
+      f.valid[b] = list.flags[b] >= flags_->valid.size() || flags_->valid[list.flags[b]] != 0;  // not an `unproved` one
       f.bits[b] = list.flags[b] < flags_->bits.size() && flags_->bits[list.flags[b]] != 0;
     }
     return f;
@@ -551,9 +614,11 @@ class Runner {
     p.save_slot = 2;
     p.play_time_ms = play_ms();
     p.ng_lvl = ng_;
-    p.hp = proto::Meter{420, 420};
+    p.hp = proto::Meter{player_hp_, 420};
+    if (hurt_ && hurt_->first == seq_) p.last_hit_by = extra_handle(hurt_->second);
     s.player = p;
     if (talk_until_ && t_ < *talk_until_) s.ui.popup_talk_id = 1;
+    if (banner_until_ && t_ < *banner_until_) s.ui.banner = kVictoryBanner;
     s.clock = proto::Clock{s_.clock_h, s_.clock_m};
     proto::Chr c;
     c.handle = kPartner;
@@ -567,13 +632,18 @@ class Runner {
     (void)s.chars.try_push_back(c);
     for (std::size_t i = 0; i < s_.extras.size(); ++i) {
       proto::Chr x;
-      x.handle = proto::ChrHandle{0x601 + i};
-      x.param = s_.extras[i].param;
+      x.handle = extra_handle(i + 1);
+      x.param = extras_[i].param;
       x.dist_m = extras_[i].distance_m;
       x.bearing_deg = s_.extras[i].bearing_deg;
       x.hp = proto::Meter{extras_[i].hp, 100};
       x.on_screen = true;
       if (struck(i + 1)) x.last_hit_by = kPlayer;
+      if (extras_[i].hostile) x.team = kHostileTeam;
+      if (extras_[i].bar) {
+        (void)s.boss.bars.try_push_back(proto::BossBar{x.handle, static_cast<std::int32_t>(x.param), 0});
+        s.boss.active = true;
+      }
       if (extras_[i].hp == 0) {  // it lies there from then on, felled by the Tarnished
         x.dead = true;
         x.felled_by = kPlayer;
@@ -581,6 +651,11 @@ class Runner {
       (void)s.chars.try_push_back(x);
     }
     return s;
+  }
+
+  void see(proto::WorldSnapshot s) {
+    if (options_.as_table) as_table(s);
+    feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
   }
 
   void feed(core::CoreInput in) {
@@ -706,7 +781,7 @@ class Runner {
         ++seq_;
         proto::WorldSnapshot s = snapshot();
         s.place = walk_place();
-        feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
+        see(std::move(s));
       }
       std::vector<proto::LlmEvent> due;
       with_model([&](auto& m) { due = m.due(t_); });
@@ -730,6 +805,67 @@ class Runner {
   }
 
   void ui(proto::UiEvent e) { feed(core::CoreInput{std::move(e)}); }
+
+  // The prompt of a line said unasked, rendered as the scheduler would ask for it (own_lines.cpp's request) and kept:
+  // nothing is sent. What the persona could not be asked for in its stage fails the run.
+  void unasked(const EvalStep& st) {
+    const auto fail = [&](const char* what) {
+      run_.failed.push_back("line " + std::to_string(st.line) + ": unasked: " + what);
+    };
+    const auto who = core_->directory().find(s_.persona);
+    if (!who) return fail("no such persona");
+    const core::Persona& p = core_->directory().persona(*who);
+    const core::OwnHost host = core_->own_host();
+    std::string beckon, subject;
+    if (st.motive == core::OwnMotive::StageTalk) {
+      const auto stages = p.record.find("stages");
+      const std::size_t at = host.stage(*who);
+      if (stages != p.record.end() && stages->is_array() && at < stages->size()) {
+        beckon = (*stages)[at].value("beckon", std::string());
+      }
+      if (beckon.empty()) return fail("the active stage has no beckon");
+    } else if (st.motive == core::OwnMotive::Autonomy) {
+      const auto subjects = p.record.find("subjects");
+      if (subjects == p.record.end() || !subjects->is_array() || st.subject == 0 || st.subject > subjects->size()) {
+        return fail("the persona has no such subject");
+      }
+      subject = (*subjects)[st.subject - 1].get<std::string>();
+    }
+    std::string other = st.other;
+    std::optional<augur::EventId> moment;
+    if (!st.heard.empty()) {  // said near by a moment ago, by one who is there: what the answer is about
+      std::optional<augur::ActorRef> whom;
+      if (st.heard_to == "the Tarnished") whom = augur::ActorRef::player();
+      if (st.heard_to == "you") {
+        whom = augur::ActorRef{augur::ActorRef::Kind::Persona, kPartner, static_cast<std::uint32_t>(*who), 0};
+      }
+      const auto heard = core_->overhear(extra_handle(st.who), st.heard, whom);
+      if (!heard) return fail("that line has no named speaker, or no one hears it");
+      other = heard->speaker_name;
+      moment = heard->ev.id;
+    }
+    core::UnaskedTask task = core::unasked_task(st.motive, beckon, subject, p.reply_words_max, other, st.to);
+    task.moment = moment;
+    auto prompt = host.prompt(*who, kPartner, task);
+    if (!prompt) return fail("its prompt does not render");
+    EvalUnasked u;
+    u.motive = task.motive;
+    u.about = task.about;
+    u.flags = flags_name_;
+    const core::OwnReading read = core::own_reading(p, p.display_name_fallback);
+    u.context.names = read.self;
+    u.context.self_names = read.self;
+    u.context.lint_names = read.names;
+    u.context.tics = read.tics;
+    u.context.tic_max = read.tic_max;
+    u.context.openers = p.openers;
+    u.context.archaic = p.reg == core::Register::ArchaicRegal;
+    u.context.words_max = read.words;
+    last_prompt_.clear();
+    for (const proto::Message& m : prompt->messages) last_prompt_ += m.joined() + "\n";
+    u.prompt = std::move(prompt->messages);
+    run_.unasked.push_back(std::move(u));
+  }
 
   void do_step(const EvalStep& st) {
     switch (st.kind) {
@@ -775,6 +911,27 @@ class Runner {
         strike_ = {seq_ + 1, st.who};
         advance(1000);
         return;
+      case EvalStep::Kind::Attack:  // it turns on the Tarnished and lands its blow, never to the death
+        if (extras_[st.who - 1].hp == 0) return;
+        extras_[st.who - 1].hostile = true;
+        player_hp_ = player_hp_ > 42 ? player_hp_ - 42 : 1;
+        hurt_ = {seq_ + 1, st.who};
+        advance(1000);
+        return;
+      case EvalStep::Kind::Fell: {  // a great foe: its bar up, brought down, then the bar gone and the victory shown
+        ExtraNow& foe = extras_[st.who - 1];
+        if (foe.hp == 0) return;
+        foe.hostile = foe.bar = true;
+        advance(1500);
+        foe.hp = 0;
+        strike_ = {seq_ + 1, st.who};
+        advance(1000);
+        foe.bar = false;
+        banner_until_ = t_ + 3000;
+        advance(4000);
+        banner_until_.reset();
+        return;
+      }
       case EvalStep::Kind::NgPlus:
         ++ng_;
         advance(1000);
@@ -803,6 +960,9 @@ class Runner {
       }
       case EvalStep::Kind::Expect:
         expect(st);
+        return;
+      case EvalStep::Kind::Unasked:
+        unasked(st);
         return;
       case EvalStep::Kind::Restart:  // run() starts the fresh core
         return;
@@ -945,9 +1105,15 @@ class Runner {
   std::optional<Mono> talk_until_;      // a native talk with the partner until then
   std::optional<std::pair<std::uint64_t, std::size_t>> strike_;  // the snapshot the Tarnished's blow lands on, and on whom
   std::uint32_t partner_hp_ = 100;
+  std::uint32_t player_hp_ = 420;
+  std::optional<std::pair<std::uint64_t, std::size_t>> hurt_;  // the snapshot an extra's blow lands on the Tarnished
+  std::optional<Mono> banner_until_;                           // a great foe felled: the victory shown until then
   struct ExtraNow {
+    std::uint32_t param = 0;  // its row; a card's kind has the first its match takes
     float distance_m = 0;
     std::uint32_t hp = 100;
+    bool hostile = false;  // it has turned on the Tarnished
+    bool bar = false;      // a great foe, its bar shown
   };
   std::vector<ExtraNow> extras_;  // the extras as the steps have left them, alive again after a restart
 };

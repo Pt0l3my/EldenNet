@@ -1,11 +1,12 @@
 # en-launcher: eldennet-launcher.exe, our own launcher and crash watcher (ARCH §4, O5, O71; the first in-game build,
-# part 7). Two parts:
+# part 7). Three parts:
 # - en_launcher_core, portable and tested on Linux: Steam's KeyValues and the game's discovery, the save backups with
 #   their BLAKE3 manifests, GraceUI's pre-flight (graceui.toml, with our own SHA-256), the appid file and the
 #   launcher's state, launcher.toml, the command line, the texts, the watcher's records, the S0 spikes' tally, and the
 #   runs' folders and the game's environment (S0-E, S4, and S0-A to S0-D), the S0 kind's tasks, words and the facts of
 #   eldennet.dll's report of an S0 run (s0.hpp), and the console's bounded queue of lines (WHY§290).
 # - eldennet-launcher (Windows builds): processes, injection, the watch block, the dev console and the Mark (src/win/).
+# - eldennet-dashboard (Windows builds): the dashboard with the game closed (src/dash/, with dash.hpp's rules).
 # It depends on en-gal's offline part only (the PE reader, builds.toml's gate and the reports' vocabularies; ARCH §2.3),
 # and through it on en-proto, whose watch block it shares with EldenNet in the game: never on en-core, en_shell or any
 # other module of ours, which the link rules below refuse when the build is configured.
@@ -19,6 +20,7 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backup.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/appid.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/dash.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/options.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/texts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tasks.cpp
@@ -45,6 +47,8 @@ if(WIN32)
   set(EN_LAUNCHER_MANIFEST ${CMAKE_CURRENT_SOURCE_DIR}/src/win/launcher.manifest)
   set(EN_LAUNCHER_MANIFEST_RC "1 24 \"${EN_LAUNCHER_MANIFEST}\"")
   set(_en_manifest_source "")
+  set(EN_PROGRAM eldennet-launcher)
+  set(EN_PROGRAM_IS "EldenNet launcher and crash watcher")
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/win/launcher.rc.in ${CMAKE_CURRENT_BINARY_DIR}/launcher.rc @ONLY)
   set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/launcher.rc APPEND PROPERTY OBJECT_DEPENDS ${EN_LAUNCHER_MANIFEST})
   add_executable(eldennet-launcher WIN32 ${EN_LAUNCHER_WIN_SOURCES} ${CMAKE_CURRENT_BINARY_DIR}/launcher.rc
@@ -69,12 +73,32 @@ if(WIN32)
   if(NOT MSVC)
     target_link_options(eldennet-launcher PRIVATE -municode)  # MinGW: the wide entry point, wWinMain
   endif()
+
+  # eldennet-dashboard.exe: the dashboard with the game closed (O232; proposal 0014). It loads graceui.dll and
+  # eldennet.dll and links neither, nor anything of the engine; what it shares with the launcher is named here.
+  set(EN_PROGRAM eldennet-dashboard)
+  set(EN_PROGRAM_IS "EldenNet's dashboard, with the game closed")
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/win/launcher.rc.in ${CMAKE_CURRENT_BINARY_DIR}/dashboard.rc @ONLY)
+  set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/dashboard.rc APPEND PROPERTY OBJECT_DEPENDS ${EN_LAUNCHER_MANIFEST})
+  set(_en_shared ${EN_LAUNCHER_WIN_SOURCES})
+  list(FILTER _en_shared INCLUDE REGEX "/src/win/(dashboard|dialogs|game|out|sys)\\.cpp$")
+  add_executable(eldennet-dashboard WIN32 ${CMAKE_CURRENT_SOURCE_DIR}/src/dash/main.cpp ${_en_shared}
+    ${CMAKE_CURRENT_BINARY_DIR}/dashboard.rc)
+  target_link_libraries(eldennet-dashboard PRIVATE en_launcher_core comdlg32 shell32 ole32 advapi32 iphlpapi)
+  target_compile_definitions(eldennet-dashboard PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00
+    EN_LAUNCHER_VERSION="${EN_VERSION_LABEL}")
+  if(MSVC)
+    target_link_options(eldennet-dashboard PRIVATE /MANIFEST:NO)
+  else()
+    target_link_options(eldennet-dashboard PRIVATE -municode)
+  endif()
 endif()
 
 # ARCH §2.3: the launcher and its core link en-gal's offline part, en-proto and the header-only libraries, and no other
 # target of the build (cmake/link_rules.cmake). en_gal_game, the in-game part, is not among them either.
 en_link_rule(en_launcher_core ALLOW en_gal en_proto en_third_party)
 en_link_rule(eldennet-launcher ALLOW en_launcher_core en_gal en_proto en_third_party)
+en_link_rule(eldennet-dashboard ALLOW en_launcher_core en_gal en_proto en_third_party)
 
 if(EN_BUILD_TESTS)
   file(GLOB EN_LAUNCHER_TESTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
@@ -92,7 +116,7 @@ if(EN_BUILD_TESTS)
     endif()
   endif()
   # tests/graceui-manifest.toml: the graceui.toml GraceUI's tools/release/manifest.py wrote (GraceUI D165; at 3d474fb,
-  # GraceUI 0.2.141) for an invented GraceUI folder of ours, compiled into the tests byte for byte, so that every build
+  # GraceUI 0.2.154, its version since moved with EldenNet's floor) for an invented GraceUI folder of ours, compiled into the tests byte for byte, so that every build
   # reads the committed file itself, under Wine too, with no path to it.
   set(_en_fixture ${CMAKE_CURRENT_SOURCE_DIR}/tests/graceui-manifest.toml)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_en_fixture})

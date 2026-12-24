@@ -6,11 +6,7 @@
 //
 // - **The Journey** (the space's scope, GraceUI D254): `journeys`, {choices: [{id, label, read_only}], current}, every
 //   journey the file holds, an earlier one read only; empty before a playthrough is loaded.
-// - **Characters › Playthrough** (`characters.playthrough`): `playthrough/<journey>`, the people met on that journey
-//   (met at least once, SP4, SP5), each with its status word from perception alone (SP7: Here now, Fell, Away, Alive
-//   when last met, in that precedence), when last met and how often; `met/<journey>.<persona>`, the chosen one's Status card (times met, when
-//   first and last, the disposition word, the facts in words). Never a stage, a story line or a count of what is left
-//   (SP1, SP5): their story lines and World now come with S12.4 (0.5).
+// - **How somebody met is** (`how_they_are`): the words of Characters › Named NPCs' tab, whose topics are characters.hpp's.
 // - **History › Conversations** (`history.conversations`): `conversations/<journey>`, every conversation of the
 //   journey with a named NPC, newest first (the NPC as shown, when, how many lines, how it ended), its key the
 //   conversation's id as a string of digits; `conversation/<id>`, its lines as they were shown, the Tarnished's typed
@@ -56,6 +52,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/proto/book.hpp"
 #include "en/proto/fates.hpp"
 #include "en/proto/seen.hpp"
 #include "en/proto/store.hpp"
@@ -64,8 +61,6 @@
 namespace en::overlay {
 
 inline constexpr std::string_view kJourneysTopic = "journeys";
-inline constexpr std::string_view kPlaythroughFamily = "playthrough";
-inline constexpr std::string_view kMetFamily = "met";
 // "events/<journey>": what the Tarnished perceived on it (History › Events), read while a view watches it.
 inline constexpr std::string_view kPastFamily = "events";
 // History › World (PAGES §4.6.5; S14.3.a): what has changed in the land, and who among the people met has heard.
@@ -80,7 +75,7 @@ inline constexpr std::string_view kNowTopic = "shortlived";
 inline constexpr std::string_view kRecentTopic = "events.recent";
 inline constexpr std::size_t kNowRows = 8;
 inline constexpr std::size_t kRecentRows = 10;
-inline constexpr float kPastCertain = 0.9f;  // History › Events: an event this sure reads "Certain", any other "Likely"
+inline constexpr float kPastCertain = 0.9f;  // History › Events: an event less sure than this is marked "Likely"
 inline constexpr std::string_view kForgetNpc = "memory.forget_npc";
 inline constexpr std::string_view kForgetJourney = "memory.forget_journey";
 inline constexpr std::string_view kJourneyGraphFamily = "journey.graph";
@@ -109,6 +104,7 @@ struct KeepsakeFacts {
   bool kept = false;     // the protected one (MEM §2.3)
   std::uint64_t pt = 0;  // play time
   std::vector<std::uint64_t> convs;  // the conversations whose lines it cites (MEM §2.3's refs), each once
+  std::string about_persona = {};    // another NPC's profile id: named only once seen on the journey (SP4)
   bool operator==(const KeepsakeFacts&) const = default;
 };
 
@@ -132,6 +128,9 @@ struct MemberFacts {
   std::vector<KeepsakeFacts> keepsakes;
   std::uint32_t queued = 0, running = 0;  // its memory work
   std::string last_job;                   // the newest job's state in our word: "done", "parked", ...
+  // On the pages of its journey: met on it, or seen on it by who then reads what it remembers of them. One who only
+  // heard or saw the Tarnished from where they never showed themselves keeps memories too, and is not told of (SP4, SP5).
+  [[nodiscard]] bool listed() const noexcept { return met > 0 || (journal && seen > 0); }
   bool operator==(const MemberFacts&) const = default;
 };
 
@@ -296,6 +295,7 @@ struct JourneyFacts {
   bool moments_read = false;
   std::vector<PastEvent> past;  // newest first: History › Events, read while a view watches it
   bool past_read = false;
+  std::optional<proto::Book> book;  // the encyclopedia on it (encyclopedia.hpp), made while a view watches it
   bool operator==(const JourneyFacts&) const = default;
 };
 
@@ -313,23 +313,30 @@ struct MemoryFacts {
   std::vector<proto::LineFate> fates;  // what became of each line lately, from the core at each wake (monitor.hpp)
   proto::WorldNews world;  // the land's changes that hold now, and who of `heard_of()` has heard, from the core
   [[nodiscard]] const JourneyFacts* journey(std::uint16_t j) const noexcept;
+  [[nodiscard]] bool holds(std::uint64_t conversation) const noexcept;  // it is one of a journey's
   // The people the current journey's news is asked for: met on it (SP4), and not seen to fall. Profile ids, by name.
   [[nodiscard]] std::vector<std::string> heard_of() const;
 };
 
 // What a command or a watch asks the DLL for.
 struct MemoryRequest {
-  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript, Graph, Seen };
+  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript, Graph, Seen, Book };
   Kind kind = Kind::Transcript;
-  std::uint16_t journey = 1;  // and Graph's or Seen's journey
+  std::uint16_t journey = 1;  // and Graph's, Seen's or Book's journey
   std::string persona;    // ForgetNpc
   std::uint64_t conv = 0;  // Transcript
+  std::uint64_t ask = 0;   // a forget's, to answer it by (Space::forgotten)
   bool operator==(const MemoryRequest&) const = default;
 };
 
 // The words for the disposition (-2 to 2), as History › Memories and Nearby show it.
 [[nodiscard]] std::string_view disposition_word(int d) noexcept;
-// Play time as the pages write it: "1:02" (hours and minutes).
+[[nodiscard]] std::string_view disposition_line(int d) noexcept;  // the same as a sentence: "Warm towards you."
+// How somebody met on a journey is: {sentence, heard: {items}}, their state as last perceived (SP7: Here now, Fell, Away,
+// Alive when last met, in that precedence), the meetings, how they stand to the player and what they saw of them, and the
+// land's news come to them on the journey being played. Empty for somebody not met on it (SP4, SP5).
+[[nodiscard]] nlohmann::json how_they_are(const MemoryFacts& f, const JourneyFacts& journey, const MemberFacts& m);
+// Play time as the pages write it: "12 min", and from an hour on "41 h 05", which no clock's time can be taken for.
 [[nodiscard]] std::string play_clock(std::uint64_t ms);
 // An event's actor in the page's words, and who and what it was; an empty `who` is an event that is not told (S13.3.b;
 // SP5): shared by Home's cards and Tools › Event monitor.
@@ -345,11 +352,13 @@ class MemoryPages {
   [[nodiscard]] static nlohmann::json body(std::string_view topic, const MemoryFacts* facts);
   // A member's key, "<journey>.<persona>", split; none for anything else.
   [[nodiscard]] static std::optional<std::pair<std::uint16_t, std::string>> member_key(std::string_view key);
-  // One of the two forget commands: its error code and words, or "" with the request queued.
-  std::string command(std::string_view name, const nlohmann::json& args, const MemoryFacts* facts);
+  // One of the two forget commands: its error code and words, or "" with the request queued, `ask` in it.
+  std::string command(std::string_view name, const nlohmann::json& args, const MemoryFacts* facts,
+                      std::uint64_t ask = 0);
   // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once, as are the transcripts an
-  // opened `journey.step/<journey>.e.<id>` shows; and a watched `journey.graph/<journey>` or `events/<journey>`, once
-  // while the file stays open (the DLL then reads it again at each refresh).
+  // opened `journey.step/<journey>.e.<id>` shows; and a watched `journey.graph/<journey>`, `events/<journey>` or
+  // `encyclopedia/<journey>` (or a record of it), once while the file stays open (the DLL then reads it again at each
+  // refresh, and the book whenever it changes).
   void want(const std::set<std::string>& watched, const MemoryFacts* facts);
   [[nodiscard]] std::vector<MemoryRequest> take_requests();
 
@@ -358,6 +367,7 @@ class MemoryPages {
   std::set<std::uint64_t> asked_;
   std::set<std::uint16_t> graphs_;
   std::set<std::uint16_t> past_;
+  std::set<std::uint16_t> books_;
 };
 
 }  // namespace en::overlay

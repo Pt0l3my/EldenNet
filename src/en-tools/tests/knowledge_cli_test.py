@@ -63,7 +63,11 @@ def main():
     # `[belongs]`, since C9's set listed him in the pilot's index.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("170 entries, 130 NPC files, 12 states: 0 errors, 1 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    # Beside it, what the shipped content has waiting for a step's number (KN16): such a line stays shut in the game
+    # until the number is found, so it is shown each time and refuses nothing.
+    shut = [line for line in out.splitlines() if line.startswith("KN16 warn ")]
+    need("248 entries, 130 NPC files, 12 states: 0 errors, %d warnings" % (1 + len(shut)) in out,
+         "lint --knowledge, the fixtures: the summary")
     need("warning personas/x1_broken.toml:0: private.personality" in out, "lint --knowledge, the fixtures: the one warning")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
@@ -71,9 +75,10 @@ def main():
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, *layers(fixtures), *only, "--golden", golden)
     need(code == 0 and "agrees" in out, "golden check --unlock, the fixtures: exit %d (%s)" % (code, err.strip()))
 
-    # The shipped content: no error; both its profiles have their files.
+    # The shipped content: no error, and no warning but KN16's; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
-    need(code == 0 and "164 entries, 128 NPC files, 12 states: 0 errors, 0 warnings" in out,
+    shut = [line for line in out.splitlines() if line.startswith("KN16 warn ")]
+    need(code == 0 and "242 entries, 128 NPC files, 12 states: 0 errors, %d warnings" % len(shut) in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
 
     # The pilot's overrides replace the shipped index of characters whole, so it lists the same ones.
@@ -295,6 +300,27 @@ def main():
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--cases", cases,
                          "--golden", pick_golden)
     need(code == 2 and "usage:" in err, "golden --unlock with cases: exit %d" % code)
+
+    # The book golden (proposal 0015, 9): what is open of the encyclopedia at each state agrees; a record whose `opens`
+    # says something else than its lines is KN15's error, and one that opens sooner shows in the golden.
+    book_golden = os.path.join(a.root, "tests", "knowledge", "golden", "book.txt")
+    code, out, err = run(a.engine, "golden", "check", "--book", content, "--states", states, "--golden", book_golden)
+    need(code == 0 and "agrees" in out, "golden check --book, the shipped content: exit %d (%s)" % (code, err.strip()))
+    with open(book_golden, encoding="utf-8") as f:
+        need(all(len(line.rstrip("\n")) <= 120 for line in f), "the book golden: a line passes 120 columns")
+    book = os.path.join(a.work, "book")
+    shutil.copytree(content, book)
+    events = os.path.join(book, "encyclopedia", "event.toml")
+    with open(events, encoding="utf-8") as f:
+        events_text = f.read()
+    need('opens = "start"' in events_text, "the events' records: none that is open from the start")
+    with open(events, "w", encoding="utf-8", newline="\n") as f:
+        f.write(events_text.replace('opens = "start"', 'opens = "shut"', 1))
+    code, out, err = run(a.engine, "lint", "--knowledge", book, "--states", states)
+    need(code == 1 and "KN15" in out and "encyclopedia/event.toml" in out,
+         "lint --knowledge, a record's opens: exit %d (%s)" % (code, err.strip()))
+    code, out, err = run(a.engine, "golden", "check", "--book", content, "--states", states)
+    need(code == 2 and "usage:" in err, "golden --book with no golden: exit %d" % code)
 
     # Usage.
     code, out, err = run(a.engine, "lint", "--knowledge", content)

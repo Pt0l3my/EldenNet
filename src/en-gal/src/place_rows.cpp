@@ -6,8 +6,8 @@
 
 namespace en::gal {
 
-std::optional<float> place_distance(const PlaceRow& row, std::uint32_t map, const std::array<float, 3>& pos,
-                                    int squares) noexcept {
+std::optional<std::array<float, 3>> place_way(const PlaceRow& row, std::uint32_t map, const std::array<float, 3>& pos,
+                                              int squares) noexcept {
   const int area = static_cast<int>(map >> 24), east = static_cast<int>(map >> 16 & 0xFF), north = static_cast<int>(map >> 8 & 0xFF);
   const int x = row.east - east, z = row.north - north;
   if (row.area != area) return std::nullopt;
@@ -18,20 +18,27 @@ std::optional<float> place_distance(const PlaceRow& row, std::uint32_t map, cons
   const float dx = row.pos[0] + kPlaceSquare * static_cast<float>(x) - pos[0];
   const float dy = row.pos[1] - pos[1];
   const float dz = row.pos[2] + kPlaceSquare * static_cast<float>(z) - pos[2];
-  const float far = std::sqrt(dx * dx + dy * dy + dz * dz);
-  if (!std::isfinite(far)) return std::nullopt;
-  return far;
+  if (!std::isfinite(dx * dx + dy * dy + dz * dz)) return std::nullopt;
+  return std::array<float, 3>{dx, dy, dz};
+}
+
+std::optional<float> place_distance(const PlaceRow& row, std::uint32_t map, const std::array<float, 3>& pos,
+                                    int squares) noexcept {
+  const auto way = place_way(row, map, pos, squares);
+  if (!way) return std::nullopt;
+  return std::sqrt((*way)[0] * (*way)[0] + (*way)[1] * (*way)[1] + (*way)[2] * (*way)[2]);
 }
 
 namespace {
 
-// The nearest rows of one table with a name and a flag, and the first of them whose flag is set.
-std::optional<NearPlace> nearest_of(std::span<const PlaceRow> rows, PlaceKind kind, std::uint32_t map,
-                                    const std::array<float, 3>& pos, PlaceFlags& flags, float reach) {
-  struct Near {
-    float far = 0;
-    const PlaceRow* row = nullptr;
-  };
+struct Near {
+  float far = 0;
+  const PlaceRow* row = nullptr;
+};
+
+// The nearest rows of one table with a name and a flag, and the first of them whose flag is set; no row where none is.
+Near nearest_set(std::span<const PlaceRow> rows, std::uint32_t map, const std::array<float, 3>& pos, PlaceFlags& flags,
+                 float reach) {
   std::array<Near, kPlaceFlagsAsked> near{};
   std::size_t n = 0;
   for (const PlaceRow& row : rows) {
@@ -46,9 +53,16 @@ std::optional<NearPlace> nearest_of(std::span<const PlaceRow> rows, PlaceKind ki
     near[at] = {*far, &row};
   }
   for (std::size_t k = 0; k < n; ++k) {
-    if (flags.set(near[k].row->flag).value_or(false)) return NearPlace{kind, near[k].row->name, near[k].far};
+    if (flags.set(near[k].row->flag).value_or(false)) return near[k];
   }
-  return std::nullopt;
+  return {};
+}
+
+std::optional<NearPlace> nearest_of(std::span<const PlaceRow> rows, PlaceKind kind, std::uint32_t map,
+                                    const std::array<float, 3>& pos, PlaceFlags& flags, float reach) {
+  const Near n = nearest_set(rows, map, pos, flags, reach);
+  if (n.row == nullptr) return std::nullopt;
+  return NearPlace{kind, n.row->name, n.far};
 }
 
 }  // namespace
@@ -57,6 +71,13 @@ std::optional<NearPlace> nearest_place(std::span<const PlaceRow> points, std::sp
                                        const std::array<float, 3>& pos, PlaceFlags& flags, float reach) {
   if (const auto point = nearest_of(points, PlaceKind::Point, map, pos, flags, reach)) return point;
   return nearest_of(graces, PlaceKind::Grace, map, pos, flags, reach);
+}
+
+std::optional<PlaceRow> nearest_lit(std::span<const PlaceRow> graces, std::uint32_t map, const std::array<float, 3>& pos,
+                                    PlaceFlags& flags, float reach) {
+  const Near n = nearest_set(graces, map, pos, flags, reach);
+  if (n.row == nullptr) return std::nullopt;
+  return *n.row;
 }
 
 std::optional<NearArea> nearest_area(std::span<const PlaceRow> graces, std::uint32_t map,

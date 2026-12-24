@@ -28,9 +28,22 @@ struct MapId {
 inline constexpr std::string_view kCommonScriptPath = "/event/common.emevd.dcx";
 inline constexpr std::string_view kSharedScriptPath = "/event/common_func.emevd.dcx";
 
+// The binder with the talk scripts of a map, and the number of a talk by its script's name in there, "t123456789.esd" with
+// folders before it or none (ER08 §4.1: a lead that en/dk/talk.hpp's file bears out).
+[[nodiscard]] std::string talks_path(MapId map);
+[[nodiscard]] std::optional<std::uint32_t> talk_number(std::string_view name) noexcept;
+
 inline constexpr std::string_view kTileMasksPath = "/menu/71_maptile.mtmskbnd.dcx";
 inline constexpr std::string_view kTilesPath = "/menu/71_maptile.tpfbhd";  // the binder in two: its list, and its bytes
 inline constexpr std::string_view kTileBytesPath = "/menu/71_maptile.tpfbdt";
+
+// Images that a tool is to show (0013 §18.1): the icons in one binder in two, and each character's pack by its number.
+// Three places each, all of them leads, and the count of what lies there bears them out or not (§18.5).
+inline constexpr std::uint8_t kPackPlaces = 3;
+[[nodiscard]] std::string icons_path(std::uint8_t place, bool bytes);  // the binder's list, or its bytes
+[[nodiscard]] std::string character_images_path(std::uint16_t number, std::uint8_t place);
+// "MENU_Knowledge_00010.tpf.dcx", with any folders before it and either case: an icon's number, a lead likewise.
+[[nodiscard]] std::optional<std::uint32_t> icon_number(std::string_view file) noexcept;
 
 enum class TextBinder : std::uint8_t { Items, Menus };  // names and descriptions; talk, menus and events
 enum class TextLayer : std::uint8_t { Base, First, Second };  // each expansion's binder stands beside the base game's

@@ -113,11 +113,9 @@ std::optional<proto::SeenEvent> seen_event(const augur::Event& e, const Director
 }
 
 void SeenLog::note(const augur::Event& e, const Directory& cast, std::span<const Card> cards) {
+  if (e.event_class != augur::Class::P) return;  // a short-lived one is the live store's
   const auto s = seen_event(e, cast, cards);
   if (!s) return;
-  all_.push_back(*s);
-  while (all_.size() > kSeenAllKept) all_.pop_front();
-  if (e.event_class != augur::Class::P) return;
   kept_.push_back(*s);
   while (kept_.size() > kSeenKept) kept_.pop_front();
 }
@@ -135,7 +133,6 @@ proto::SeenEvents SeenLog::view(const augur::KStore& live, Mono now, const Direc
     if (auto s = seen_event(e->event, cast, cards)) out.now.push_back(std::move(*s));
   }
   out.recent.assign(kept_.rbegin(), kept_.rend());
-  out.all.assign(all_.rbegin(), all_.rend());
   return out;
 }
 

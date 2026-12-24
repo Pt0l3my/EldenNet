@@ -35,9 +35,12 @@ inline constexpr float kPlaceReach = 100.0F;       // metres (Engine's K478)
 inline constexpr float kPlaceSquare = 256.0F;      // a side of one of the open country's squares (round 39)
 inline constexpr std::size_t kPlaceFlagsAsked = 6;  // rows a table whose flags are asked, the nearest first
 
-// How far `row` lies from `pos` in map `map` (the character's own number: area, east, north, then one that is not
+// The way from `pos` to `row` in map `map` (the character's own number: area, east, north, then one that is not
 // looked at); none where the two are not on one map. In the open country, whose squares are counted by the number's
 // second and third bytes, a row of a square at most `squares` steps off is measured across the border.
+[[nodiscard]] std::optional<std::array<float, 3>> place_way(const PlaceRow& row, std::uint32_t map,
+                                                            const std::array<float, 3>& pos, int squares = 2) noexcept;
+// How far that is; none where place_way has none.
 [[nodiscard]] std::optional<float> place_distance(const PlaceRow& row, std::uint32_t map, const std::array<float, 3>& pos,
                                                   int squares = 2) noexcept;
 
@@ -51,6 +54,13 @@ class PlaceFlags {
 [[nodiscard]] std::optional<NearPlace> nearest_place(std::span<const PlaceRow> points, std::span<const PlaceRow> graces,
                                                      std::uint32_t map, const std::array<float, 3>& pos, PlaceFlags& flags,
                                                      float reach = kPlaceReach);
+
+// The nearest lit grace within `reach`, whatever point of the map is nearer (O242): the row, so that the way to it can be
+// measured again as the character walks, with no flag asked.
+inline constexpr float kGraceReach = 40.0F;  // metres: past every ring a companion at a grace is looked for in
+[[nodiscard]] std::optional<PlaceRow> nearest_lit(std::span<const PlaceRow> graces, std::uint32_t map,
+                                                  const std::array<float, 3>& pos, PlaceFlags& flags,
+                                                  float reach = kGraceReach);
 
 // The area's name at the nearest grace on the same map that has one, lit or not, however far off (Engine's K478): a key
 // from the game's numbers to the regions', which is never shown and says nothing of what has been found. No flag is

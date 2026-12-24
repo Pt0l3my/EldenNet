@@ -131,6 +131,7 @@ struct Surroundings {
   bool degraded = false;     // flags, ui or params tripped
   bool camera = false;       // the camera group reads: the cone rule
   std::string region;        // the Tarnished's region key as the flag state reads it (O198); empty while unknown
+  std::vector<std::string> beside;  // its neighbours, where only the nearest site of grace gives it (FlagState::beside)
 };
 
 [[nodiscard]] std::optional<Unsafe> safe_context(const Surroundings& w) noexcept;
@@ -157,12 +158,14 @@ inline constexpr std::string_view kBoxFault = "Conversation closed after a fault
 struct PartnerFacts {
   const Persona* persona = nullptr;
   std::size_t stage = 0;
+  std::span<const std::size_t> unread;  // the later stages it may stand at, their condition not readable (Grounding)
   const proto::Chr* chr = nullptr;
   bool summon = false;                  // the row's form is a summon
   bool hostile = false;                 // its live team is hostile
   bool holds_boss_bar = false;
   bool muted = false;                   // the player's `dialogue` allowance refuses it (DESIGN §7.6)
   std::optional<Mono> attacked_at;      // the Tarnished last struck it
+  bool companion = false;               // there with no body, by its own rule (companions.hpp): O219's guard passes it by
 };
 
 [[nodiscard]] std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundings& w, Mono now) noexcept;
@@ -213,8 +216,11 @@ struct ConversationWorld {
   // The store's spill ring is full (MEM §8.6): no new page shows; what waits is held as for a hidden overlay (§5.8).
   bool pages_held = false;
   // Memory (v0.3; MEM §4): the store path while its file is open, whose facts and bundles give block 8 and block 6 (a);
-  // null keeps block 8 empty and takes block 6 (a) from `log`.
+  // null takes block 6 (a) from `log`, and block 8 holds no more than `memory_off` gives it.
   const StorePath* store = nullptr;
+  // No memory at all (StorePath::Mode::Off): the persona then knows of the Tarnished what this session's log holds, and
+  // with nothing there block 8 says that they have never spoken, as an open store with no meeting does.
+  bool memory_off = false;
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
   const FlagState* flags = nullptr;
@@ -303,6 +309,13 @@ struct ConversationOutput {
   bool call = false;
 };
 
+// A line of an earlier session for the chat box's history, and whom it was with (its persona's id), for a Forget.
+struct PastLine {
+  PastLine(proto::HistoryLine l, std::string with = {}) : line(std::move(l)), persona(std::move(with)) {}
+  proto::HistoryLine line;
+  std::string persona;
+};
+
 class Conversation {
  public:
   explicit Conversation(SpeechParts parts);
@@ -318,13 +331,17 @@ class Conversation {
   void start_playthrough();
   // The earlier sessions' lines from the playthrough's file, oldest first (proposal 0012 §3.3), above this session's;
   // a second call replaces the first's. The history keeps the newest 200 in all.
-  void seed_history(std::vector<proto::HistoryLine> earlier);
+  void seed_history(std::vector<PastLine> earlier);
+  // A Forget (MEM §9.5): the box's lines with this persona, or all of them (empty), leave the history.
+  void forget(std::string_view persona);
 
   [[nodiscard]] const SpeechParts& parts() const noexcept { return parts_; }
   // For tests and the debug view.
   [[nodiscard]] proto::ConvState state() const noexcept;
   [[nodiscard]] bool box_open() const noexcept;
   [[nodiscard]] std::optional<std::string> partner() const;     // the partner's persona id
+  // The partner's index in the cast, when they are a companion with no body (O242; companions.hpp).
+  [[nodiscard]] std::optional<std::size_t> bodiless() const noexcept;
   [[nodiscard]] std::optional<std::string> queued() const;      // the line waiting in the queued slot
   [[nodiscard]] std::optional<Mono> barks_quiet_until() const noexcept;
   [[nodiscard]] std::uint64_t epoch() const noexcept;           // the input epoch: a box opening, an end

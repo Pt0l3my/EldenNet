@@ -33,7 +33,8 @@ constexpr std::array<const char*, 5> kLevels = {"Starting", "L1", "L2", "L3", "L
 constexpr std::array<const char*, kMotiveCount> kMotives = {
     "reply",       "engaged",     "struck_hard", "low_hp",     "ally_fell",    "foe_fell",   "player_fell", "foe_fled",
     "foe_healed",  "status_self", "status_plea", "status_warn", "status_foe",  "idle",       "greet_player",
-    "greet_npc",   "answer",      "stage_talk",  "news",        "saw_kill",    "saw_victory", "autonomy"};
+    "greet_npc",   "answer",      "stage_talk",  "news",        "saw_kill",    "saw_victory", "autonomy",
+    "new_land",    "talk_ended"};
 
 static_assert(kSources.size() == static_cast<std::size_t>(SourceId::Subscriber) + 1);
 static_assert(kRadii.size() == static_cast<std::size_t>(Radius::Subject) + 1);

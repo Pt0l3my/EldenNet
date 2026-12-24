@@ -36,7 +36,7 @@ stirs = ["a visitor at the church",
 
 [public]
 summary = "The pastor of the Church of Vows, a great turtle glad of visitors, who teaches both arts, gives absolution, and gladly tells of the wedding held there."
-appearance = "A great turtle, keeping a church on the heights."
+appearance = "A great silver tortoise in a mitre, keeping a church on the heights."
 role = "the pastor of the Church of Vows"
 what_they_are = "The pastor of the Church of Vows: a great turtle, gentle and glad of visitors, who teaches, gives absolution, and tells the story of the wedding held there."
 
@@ -70,6 +70,10 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P7)
 kinds = ["faithful", "learned", "teacher", "sorcery", "settled"]
 
+[[belongs.tie]]                     # his own church, its rite too: hearsay to the rest of the lake country (B64)
+to   = "lore.places.liurnia.church_of_vows"
+when = ["true"]
+
 [[stages]]
 id = "at_the_church"
 when = "true"
@@ -80,6 +84,5 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep the Church of Vows on the heights above the lake, its pastor: you teach, give absolution, and gladly tell visitors of the wedding held there."
 where = "at the Church of Vows"
 mood = "gentle, glad"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The church's keeper"
 journey = "A great tortoise in a mitre kept a church in the lake country, taught sorceries and prayers alike, and told of the absolution to be had there."

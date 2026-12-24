@@ -88,6 +88,12 @@ const Archive* Install::archive(std::size_t archive) const noexcept {
   return archive < archives_.size() && archives_[archive].archive ? &*archives_[archive].archive : nullptr;
 }
 
+void Install::keep_rows() {
+  for (Slot& slot : archives_) {
+    if (slot.archive) slot.archive->keep_rows();
+  }
+}
+
 proto::Expected<Entry, Fault> Install::find(std::string_view path, StopToken stop) const {
   const auto hash = hash_path(path);
   if (!hash) return proto::Unexpected{hash.error()};

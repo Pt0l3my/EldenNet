@@ -1,0 +1,66 @@
+# The talk guard where the step that brought somebody here can't be read yet (O219, O236): Roderika met in the
+# Roundtable Hold while her stage is still the shack's. She talks, and her prompt gives the shack as her road until
+# lately and names no place of hers. Once her flag is read (v8_new), it is the Hold's stage that speaks. Our own
+# scenario; the replies only end the run. Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "roderika_in_the_hold"
+persona = "roderika"
+overrides = "pilot-overrides"
+mock = "roderika_in_the_hold.mock.toml"
+
+[world]
+param = 81402
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "hold_unread"
+walk = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What brings you here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Your road until lately (you have left there since): You sit alone in a shack"]
+prompt_lacks = ["Your own road:", "You are in the Stormhill Shack"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v8_new"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What brings you here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["Your own road: You sit by the fire in the Roundtable Hold", "You are by the fire in the Roundtable Hold"]
+prompt_lacks = ["Your road until lately"]

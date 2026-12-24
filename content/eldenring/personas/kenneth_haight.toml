@@ -35,7 +35,7 @@ stirs = ["any slight to his house",
 
 [public]
 summary = "A grand-spoken nobleman standing on top of a ruin and calling down to passers-by, sure that the land is owed to his house."
-appearance = "A nobleman, standing tall."
+appearance = "A nobleman, standing tall in a rich robe."
 role = "a nobleman, heir of the house of Haight"
 what_they_are = "A nobleman, grand in speech and sure of being owed the land."
 
@@ -89,7 +89,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You stand on a ruin, calling to passers-by, heir of the house of Haight and rightful ruler of Limgrave. You want your fort won back from a knight gone bad."
 where = "on top of a ruin in the east of Limgrave"
 mood = "pompous, impatient"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The claimant"
 journey = "He hailed the Tarnished from the top of a ruin, called himself Limgrave's rightful ruler, and asked them to take back his fort from the knight who held it."
 
@@ -98,7 +97,7 @@ journey = "He hailed the Tarnished from the top of a ruin, called himself Limgra
 
 [[stages]]
 id = "fort_retaken"
-when = "flag('kenneth.fort_retaken')"  # no lead yet (id 0; tracks.md §12): told that the knight is beaten
+when = "passed('kenneth.fort_retaken')"  # LIKELY by its item (B59; tracks.md §12): told that the knight is beaten
 road = "This Tarnished has told you the knight who held your fort is beaten. You mean to have them in your service."
 where = "on top of a ruin in the east of Limgrave"
 mood = "gratified, grand"
@@ -107,7 +106,7 @@ journey = "Told that the knight was beaten, he owned himself in the Tarnished's 
 
 [[stages]]
 id = "at_fort"
-when = "flag('kenneth.at_fort')"    # no lead yet (id 0; tracks.md §12)
+when = "passed('kenneth.at_fort')"      # LIKELY (B59; tracks.md §12)
 road = "You are back in your fort, looking for a true lord for the grassland to serve."
 where = "in your fort, Fort Haight, in the south-east of Limgrave"
 mood = "restless, high-minded"
@@ -116,7 +115,7 @@ journey = "Back in his fort, he said he could knight no one until Limgrave had a
 
 [[stages]]
 id = "new_court"
-when = "flag('kenneth.in_court')"   # no lead yet (id 0; tracks.md §12)
+when = "passed('kenneth.in_court')"     # LIKELY (B59; tracks.md §12)
 summary = "A grand-spoken nobleman who stands behind the new lord's seat in the storm castle."
 at = "stormveil"
 road = "You have found the grassland's true lord, and you stand behind her seat in the storm castle."

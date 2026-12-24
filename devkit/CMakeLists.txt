@@ -6,16 +6,33 @@
 # - en_devkit_cmd, the devkit's commands, which eldennet-engine hands `devkit` to.
 # - en_devkit_library, eldennet-devkit.dll: the reader behind a C interface, for DataPiler's helper process (DataPiler
 #   DP39). No other target makes that file: it is left out of the default build, and tools/spikepkg asks for it by name.
+# - en_dk_messages, what the dashboard and the reader's own process say to each other: both sides link it, and it holds
+#   nothing of the reader (0013 §13.5).
+# - eldennet-devkit-child, eldennet-devkit.exe: that process, for the dashboard's tools while the game is closed.
 # None of the libraries can reach the game's memory: the link rules stop the configuration if one ever links
 # en_gal_game.
 add_library(en_devkit STATIC src/fault.cpp src/rsa.cpp src/keys.cpp src/index.cpp src/aes.cpp src/sha256.cpp
   src/file.cpp src/archive.cpp src/install.cpp src/dcx.cpp src/oodle.cpp src/bnd4.cpp src/model.cpp src/placement.cpp
   src/texture.cpp src/pixels.cpp src/tile_mask.cpp src/text.cpp src/paths.cpp src/game_files.cpp
-  src/map_tiles.cpp src/map_area.cpp)
+  src/map_tiles.cpp src/map_area.cpp src/player_game.cpp src/heights.cpp src/even_out.cpp src/land.cpp
+  src/caves.cpp src/script.cpp src/fights.cpp src/flags.cpp src/ways.cpp src/hearing.cpp src/event_flow.cpp src/switches.cpp
+  src/image_forms.cpp src/flag_asks.cpp src/talk.cpp src/talk_words.cpp src/talk_flags.cpp)
 en_dll_module(en_devkit)
 target_include_directories(en_devkit PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_devkit PUBLIC en_proto en_gal)
 en_link_rule(en_devkit ALLOW en_proto en_gal en_third_party)
+
+add_library(en_dk_messages STATIC messages/src/messages.cpp)
+en_dll_module(en_dk_messages)
+target_include_directories(en_dk_messages PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/messages/include)
+target_link_libraries(en_dk_messages PUBLIC en_proto PRIVATE en_third_party)
+en_link_rule(en_dk_messages ALLOW en_proto en_third_party)
+# Of the devkit, eldennet.dll and what it is made of may link the messages alone (Engine's K440): the reader parses the
+# game's files, and that happens in another process than the store's and the game's. The dashboard's program is the
+# store's too while the game is closed.
+foreach(_en_dk_side eldennet eldennet_probe en_shell en_overlay eldennet-dashboard)
+  en_link_never(${_en_dk_side} REACHES en_devkit en_devkit_trial en_devkit_cmd en_devkit_library)
+endforeach()
 
 add_library(en_devkit_trial STATIC src/trial.cpp)
 en_dll_module(en_devkit_trial)
@@ -59,6 +76,30 @@ if(WIN32)
   en_devkit_shared(en_devkit_library eldennet-devkit)
 endif()
 
+# The dashboard's reader. A program without a window or a console: a console would be a second process beside it, and the
+# job it runs in allows one.
+add_executable(eldennet-devkit-child WIN32 child/main.cpp child/reader.cpp child/system.cpp)
+set_target_properties(eldennet-devkit-child PROPERTIES OUTPUT_NAME eldennet-devkit)
+target_compile_definitions(eldennet-devkit-child PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")
+target_link_libraries(eldennet-devkit-child PRIVATE en_dk_messages en_devkit en_gal en_proto Threads::Threads)
+en_link_rule(eldennet-devkit-child ALLOW en_dk_messages en_devkit en_gal en_proto en_third_party Threads::Threads)
+if(WIN32)
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/child/child.rc.in ${CMAKE_CURRENT_BINARY_DIR}/child.rc @ONLY)
+  target_sources(eldennet-devkit-child PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/child.rc)
+  target_link_libraries(eldennet-devkit-child PRIVATE advapi32)
+  if(MSVC)
+    target_link_options(eldennet-devkit-child PRIVATE /ENTRY:mainCRTStartup)
+  endif()
+  if(CMAKE_OBJDUMP)
+    # It parses the game's files, so it may have no way to the network: the build stops when it imports anything but
+    # the system's plain libraries.
+    add_custom_command(TARGET eldennet-devkit-child POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -DOBJDUMP=${CMAKE_OBJDUMP} -DBINARY=$<TARGET_FILE:eldennet-devkit-child>
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/child/check_imports.cmake
+      VERBATIM)
+  endif()
+endif()
+
 if(EN_BUILD_TESTS)
   # The same library for the tests, under a name of its own, and a program that loads it.
   if(NOT WIN32)
@@ -75,12 +116,14 @@ if(EN_BUILD_TESTS)
     tests/test_install.cpp tests/test_dcx.cpp tests/test_bnd4.cpp tests/test_match.cpp tests/invented_map.cpp
     tests/test_model.cpp tests/test_placement.cpp tests/test_texture.cpp tests/test_tile_mask.cpp tests/test_text.cpp
     tests/test_paths.cpp tests/test_looks.cpp tests/test_pixels.cpp tests/test_map_tiles.cpp
-    tests/test_map_area.cpp tests/test_installed.cpp)
+    tests/test_map_area.cpp tests/test_installed.cpp tests/test_messages.cpp tests/test_heights.cpp
+    tests/test_caves.cpp tests/test_script.cpp tests/test_switches.cpp
+    tests/test_talk.cpp tests/test_image_forms.cpp tests/invented_talk.cpp)
   target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests)
-  target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit en_doctest)
+  target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit en_dk_messages en_doctest)
   # Two halves, so that they run side by side: finding the keys, and reading files with them.
   set(_en_devkit_reading "*test_ciphers*,*test_archive*,*test_install*,*test_dcx*,*test_bnd4*,*test_match*")
-  string(APPEND _en_devkit_reading ",*test_model*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*,*test_map_area*,*test_installed*")
+  string(APPEND _en_devkit_reading ",*test_model*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*,*test_map_area*,*test_installed*,*test_messages*,*test_heights*,*test_caves*,*test_script*,*test_switches*,*test_talk*,*test_image_forms*")
   add_test(NAME en_devkit_tests COMMAND en_devkit_tests --source-file-exclude=${_en_devkit_reading})
   add_test(NAME en_devkit_reading COMMAND en_devkit_tests --source-file=${_en_devkit_reading})
   if(WIN32)
@@ -128,5 +171,24 @@ if(EN_BUILD_TESTS)
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/library_test.py
         --library $<TARGET_FILE:en_devkit_library_tested> --checker $<TARGET_FILE:en_devkit_library_check>
         --work ${CMAKE_CURRENT_BINARY_DIR}/library-test ${_en_devkit_library_way})
+    # The dashboard's reader, through its pipes. ThreadSanitizer waits a second before it lets a program end.
+    set(_en_devkit_child_way)
+    if(EN_SANITIZE)
+      set(_en_devkit_child_way --soon 5)
+    endif()
+    add_test(NAME en_devkit_child
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/child_test.py
+        --child $<TARGET_FILE:eldennet-devkit-child> --work ${CMAKE_CURRENT_BINARY_DIR}/child-test
+        ${_en_devkit_child_way})
   endif()
+  # en_link_never's own test, beside those of en_link_rule (the top-level CMakeLists.txt).
+  add_test(NAME en_link_rules.never
+    COMMAND ${CMAKE_COMMAND} -S ${PROJECT_SOURCE_DIR}/tests/linkrules -B ${CMAKE_CURRENT_BINARY_DIR}/linkrules/never
+      -DEN_CASE=never)
+  set_tests_properties(en_link_rules.never PROPERTIES PASS_REGULAR_EXPRESSION
+    "shell[ \t\r\n]+reaches[ \t\r\n]+tool[ \t\r\n]+\\(shell[ \t\r\n]+->[ \t\r\n]+core[ \t\r\n]+->[ \t\r\n]+tool\\)")
+  add_test(NAME en_link_rules.never_kept
+    COMMAND ${CMAKE_COMMAND} -S ${PROJECT_SOURCE_DIR}/tests/linkrules
+      -B ${CMAKE_CURRENT_BINARY_DIR}/linkrules/never_kept -DEN_CASE=never_kept)
+  set_tests_properties(en_link_rules.never_kept PROPERTIES FAIL_REGULAR_EXPRESSION "reaches")
 endif()

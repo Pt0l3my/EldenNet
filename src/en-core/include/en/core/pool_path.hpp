@@ -61,6 +61,7 @@
 namespace en::core {
 
 struct Card;
+struct Persona;
 class Directory;
 class Triggers;
 
@@ -87,6 +88,17 @@ struct PoolJobInput {
   const LightList* light = nullptr;           // the light check's keys (O224); null while features.light_check is off
   Safety safety = Safety::Faithful;           // Behaviour::safety, for what a batch may hold
 };
+
+// The keys the job fills for a card's variant, in its order: each trigger with lines of its own, against the Tarnished
+// and, where the trigger meets others, against another foe (first for a persona who can be summoned); an idle key at
+// `idle_ctx` for a card that mutters. A persona's card gives its persona too. A set asks for the same ones outside the
+// game (eval_pool.hpp).
+[[nodiscard]] std::vector<PoolKey> pool_keys(const Card& card, std::string_view variant, const Triggers& triggers,
+                                             std::string_view idle_ctx, const Persona* persona);
+// What a common fighter who mutters says to its own at rest (NPC §9.8), in the job's order: a greeting, the answer to a
+// mutter, the answer to a greeting; the job fills an answer once the line it answers has lines of its own. None for a
+// card that doesn't mutter; a persona's says these live.
+[[nodiscard]] std::vector<PoolKey> calm_keys(const Card& card, std::string_view variant, const Triggers& triggers);
 
 class PoolCache {
  public:

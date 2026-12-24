@@ -195,15 +195,15 @@ def pack(files, folder, out, label):
 
 def launcher_checks(name, data, label):
     """What the kinds check in eldennet-launcher.exe and eldennet.dll: the label, no merged manifest, and the
-    launcher's own manifest embedded as written."""
+    launcher's own manifest, in it and in eldennet-dashboard.exe, embedded as written."""
     if label.encode("utf-16-le") not in data and label.encode() not in data:
         fail("%s does not carry the label %s" % (name, label))
     if b"ms_asmv1:" in data:  # a linker-merged manifest Windows refuses with a side-by-side error (spike.1)
         fail("%s carries a merged manifest with namespaced attributes" % name)
-    if name == "eldennet-launcher.exe":
+    if name in ("eldennet-launcher.exe", "eldennet-dashboard.exe"):
         with open(os.path.join(REPO, "src", "en-launcher", "src", "win", "launcher.manifest"), "rb") as f:
             if f.read().strip() not in data:
-                fail("eldennet-launcher.exe does not embed launcher.manifest as it stands")
+                fail("%s does not embed launcher.manifest as it stands" % name)
 
 
 def gal_files():
@@ -919,7 +919,11 @@ def library(a):
         data = f.read()
     launcher_checks(LIBRARY, data, label)
     with open(os.path.join(REPO, "devkit", "library", "eldennet_devkit.h"), encoding="utf-8") as f:
-        calls = re.findall(r"^EN_DK_API [^;(]*?(en_dk_\w+)\(", f.read(), re.M)
+        header = f.read()
+    calls = re.findall(r"^EN_DK_API [^;(]*?(en_dk_\w+)\(", header, re.M)
+    interface = re.search(r"^#define EN_DK_ABI (\d+)u$", header, re.M)
+    if not interface:
+        fail("eldennet_devkit.h names no interface")
     exports, imports = exports_and_imports(data)
     if not calls or sorted(exports) != sorted(calls):
         fail("%s exports %s, and its header has %s" % (LIBRARY, sorted(exports), sorted(calls)))
@@ -932,6 +936,7 @@ def library(a):
         title = "EldenNet's devkit, the reader for DataPiler (package %s)" % label
         readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@FOLDER@", LIBRARY_FOLDER)
+                  .replace("@INTERFACE@", interface.group(1))
                   .replace("@DISCLOSURE@", disclosure(os.path.join(REPO, "devkit", "cmd", "devkit.cpp"))))
     if re.search(r"@[A-Z]+@", readme):
         fail("README-LIBRARY.txt has a placeholder left")

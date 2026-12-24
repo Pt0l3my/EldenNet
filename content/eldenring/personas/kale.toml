@@ -20,7 +20,7 @@ deflections = [
   "A merchant forgets some things on purpose.",
   "Let's keep to business, shall we?",
 ]
-subjects = ["the state of the roads further on",
+subjects = ["what the castle's soldiers do to trade",
             "the price of plain goods, and what bad roads add",
             "customers who haggle and customers who pay",
             "what a lone trader needs to stay alive",
@@ -104,7 +104,7 @@ state = "awake"                     # inherits; the base stage must set it (NPC 
 road = "You keep shop in the ruined church by the grassland road, trading plain goods and listening for whatever news the road brings in."
 where = "inside the ruined Church of Elleh by the road in Limgrave, beside your fire"
 mood = "easygoing, sizing up whoever walks in"
-gist = "You keep shop here for anyone who passes. Whether you have dealt with this Tarnished before is set out below, in what you know of them."
+gist = "You keep shop here for anyone who passes."
 forbid = ["why the merchant caravans scattered"]   # eval-only: his test questions' topic (NPC §12.1), never rendered
 journey_title = "The merchant"
 journey = "He kept shop by a fire in a ruined church beside the road in Limgrave."

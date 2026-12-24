@@ -122,6 +122,7 @@ Chr sample_chr(std::uint32_t n) {
   c.on_screen = n % 2 == 0;
   c.statuses = n % 4 == 0 ? bit_of(Status::Poison) : StatusSet::None;
   if (n % 5 == 0) c.asleep = n % 10 == 0;
+  if (n % 4 == 0) c.off = n % 8 == 0;
   c.block = BlockId::of(96, static_cast<std::uint8_t>(n), 0, 0);
   c.pos = {static_cast<float>(n), -static_cast<float>(n), 1.5f};
   return c;
@@ -198,6 +199,9 @@ TEST_CASE("every snapshot type survives a round trip, every field away from its 
   round_trip(sample_player());
   round_trip(Place{std::nullopt, RegionKey{}, false, true});
   round_trip(Place{501u, RegionKey{}, false, true, PlaceKind::Grace, 12.5f, 701u, 990.0f});
+  Place at_grace{501u, RegionKey{}, false, true};
+  at_grace.grace = NearGrace{4.5f, -30.0f, {1.0f, 2.0f, 3.0f}};  // O242
+  round_trip(at_grace);
   // What the reader does not know of a place is not said, so an older record reads as it did.
   CHECK(json(Place{501u, RegionKey{}, false, true}).size() == 4);
   round_trip(sample_chr(9));

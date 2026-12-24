@@ -3,6 +3,8 @@
 // migrations' last two, and a corrupt file set aside for the newest backup. Every file and key is invented.
 #include <doctest.h>
 
+#include <fstream>
+
 #include <string>
 
 #include "en/store/files.hpp"
@@ -173,6 +175,20 @@ TEST_CASE("files: three rotating backups, the newest in .1; the migrations' last
   CHECK(info.count == 3);
   CHECK(info.walls.size() == 3);
   CHECK(newest_backup(f, 1, "eeeeeeee") == f.backups() / "pt-s1-eeeeeeee.1.sqlite");
+  // One that cannot be written (here something stands in its way) costs none of the three, however often it is tried.
+  const fs::path fresh = f.backups() / "pt-s1-eeeeeeee.new";
+  CHECK_FALSE(fs::exists(fresh));
+  fs::create_directories(fresh / "in the way");
+  for (int i = 0; i < 3; ++i) CHECK_FALSE(rotate_backup(*db, f, 1, "eeeeeeee"));
+  CHECK(tag_of(f.backups() / "pt-s1-eeeeeeee.1.sqlite") == "v4");
+  CHECK(tag_of(f.backups() / "pt-s1-eeeeeeee.3.sqlite") == "v2");
+  fs::remove_all(fresh);
+  // And one left half written by a crash is no backup, and goes at the next.
+  { std::ofstream(fresh) << "half"; }
+  CHECK(backups_of(f, 1, "eeeeeeee").count == 3);
+  REQUIRE(rotate_backup(*db, f, 1, "eeeeeeee"));
+  CHECK(tag_of(f.backups() / "pt-s1-eeeeeeee.1.sqlite") == "v4");
+  CHECK_FALSE(fs::exists(fresh));
   for (std::uint32_t v = 1; v <= 3; ++v) {
     const auto p = pre_migration_backup(f, 1, "eeeeeeee", v, v + 1);
     REQUIRE(backup_into(*db, p));

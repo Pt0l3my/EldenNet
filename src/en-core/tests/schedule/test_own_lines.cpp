@@ -5,7 +5,9 @@
 // fight); spoke_pt's cooldown; cancellation by a new epoch; the next-speaker decision among greeters (NPC §9.2); the
 // answer to a heard line (NPC §9.8): who may answer, its pairs and their decision, its display, the chain's end; a
 // greeting between two personas that came near each other (NPC §9.8's greet_npc): who greets whom, the pair's
-// cooldown either way round, its gates and its 8 s. Invented personas and invented lines; the stub speech.
+// cooldown either way round, its gates and its 8 s; a remark on a kill or a great foe's fall seen (NPC §9.2): who may
+// make it, to no one by its rule, its pairs and their decision, once a deed, its life. Invented personas and invented
+// lines; the stub speech.
 #include <doctest.h>
 
 #include <algorithm>
@@ -47,6 +49,7 @@ struct Road {
   bool decisions = false;  // the `decisions` slot usable
   Mono decisions_bound = 1500;
   bool hostile = false;
+  augur::Subject::Body body = augur::Subject::Body::Own;  // whether the keeper is there with one (O242)
   bool engaged = false;
   bool live = false;  // a call may go (L3 or above)
   bool conversation_open = false;
@@ -66,6 +69,9 @@ struct Road {
   std::optional<proto::PageView> page;
   std::vector<proto::BarkView> views;
   Heard heard;                     // NPC §9.8: the lines of earlier steps
+  Deeds deeds;                     // NPC §9.2: the deeds seen on earlier steps
+  bool banner = false;             // a victory banner is up
+  Mono engaged_last = 0;           // the keeper's own last fight
   std::vector<UnaskedTask> tasks;  // each live line's task, as its prompt got it
   const LightList* light = nullptr;  // the light check's keys (O224); null: off
   std::uint64_t next_event = 1;
@@ -124,12 +130,14 @@ struct Road {
     w.conversation_open = conversation_open;
     w.native_talk = native_talk;
     w.player_engaged = engaged;
+    if (banner) w.banner = std::uint16_t{1};
     BarkActor a;
     a.handle = proto::ChrHandle{kKeeper};
     a.ref = augur::ActorRef{augur::ActorRef::Kind::Persona, a.handle, 0, 0};
     a.pos = {dist, 0, 0};
     a.dist_m = dist;
-    a.on_screen = true;
+    a.on_screen = body == augur::Subject::Body::Own;
+    a.body = body;
     a.hostile = hostile;
     a.voice = true;
     a.slots.profile = a.slots.type = "persona:keeper_test";
@@ -138,6 +146,7 @@ struct Road {
     a.persona = 0;
     a.name = "Keeper";
     a.stage_hold = hold;
+    a.engaged_last = engaged_last;
     w.actors.push_back(a);
     if (second) {
       BarkActor b = a;
@@ -145,10 +154,13 @@ struct Road {
       b.ref = augur::ActorRef{augur::ActorRef::Kind::Persona, b.handle, 1, 0};
       b.pos = {0, dist2, 0};
       b.dist_m = dist2;
+      b.on_screen = true;
+      b.body = augur::Subject::Body::Own;
       b.slots.profile = b.slots.type = "persona:warden_test";
       b.kind_key = "persona:warden_test";
       b.persona = 1;
       b.name = "Warden";
+      b.engaged_last = 0;
       if (hold2) b.stage_hold = *hold2;
       b.asleep = asleep2;
       if (twice) {
@@ -210,6 +222,8 @@ struct Road {
     in.own.decisions_bound_ms = decisions_bound;
     heard.expire(now);
     in.own.heard = &heard;
+    deeds.expire(now);
+    in.own.deeds = &deeds;
     in.own.light = light;
     BarksOut out = barks.step(std::move(in), ctx);
     for (proto::DecisionPick& d : out.own.decided) decided.push_back(std::move(d));
@@ -284,6 +298,34 @@ struct Road {
     l.at = now;
     l.until = now + 6000;
     heard.add(std::move(l));
+  }
+  // A deed seen (NPC §9.2), as the core keeps it: a kill, its witnesses nearest it first, or a great foe's fall.
+  augur::EventId deed(bool victory, std::vector<std::uint32_t> saw) {
+    augur::Event e;
+    e.id = augur::EventId{next_event++, 0};
+    if (victory) {
+      e.kind = augur::BossFightEnded{augur::BossOutcome::Victory, {}};
+    } else {
+      augur::KilledNear k;
+      for (const std::uint32_t p : saw) k.witnesses.push_back(augur::PersonaId{p});
+      e.kind = std::move(k);
+    }
+    e.t_mono_ms = now;
+    for (const std::uint32_t p : saw) e.audience.push_back(augur::AudienceEntry{augur::PersonaId{p}});
+    const augur::EventId id = e.id;
+    deeds.add(Deed{std::move(e), victory ? "the Tarnished just brought down a great foe nearby"
+                                         : "the Tarnished just killed a foe nearby",
+                   now});
+    return id;
+  }
+  // The two moments kept for one who travels with the Tarnished with no body (O242), as the core keeps them.
+  void moment(augur::EventKind kind, std::string line, std::string about) {
+    augur::Event e;
+    e.id = augur::EventId{next_event++, 0};
+    e.kind = std::move(kind);
+    e.t_mono_ms = now;
+    e.audience.push_back(augur::AudienceEntry{augur::PersonaId{0}});
+    deeds.add(Deed{std::move(e), std::move(line), now, std::move(about)});
   }
   [[nodiscard]] std::size_t count(BarkNote::What w, std::string_view why = {}) const {
     return static_cast<std::size_t>(std::count_if(notes.begin(), notes.end(), [&](const BarkNote& n) {
@@ -598,6 +640,28 @@ TEST_CASE("own lines: a new input epoch cancels the call and discards the line; 
   CHECK(r.count(BarkNote::What::Dropped, "epoch") == 1);
   CHECK(r.barks.pacer().in_window(LineClass::Autonomous, 1100) == 1);
   CHECK(r.barks.pacer().key_free("greet_player|p:keeper_test", 1100));
+}
+
+TEST_CASE("own lines: a Forget lets go the line its persona was asked for, its call cancelled, and nobody else's") {
+  Road r;
+  r.live = true;
+  r.dist = 15.0f;
+  r.at(1000);
+  REQUIRE(r.requests.size() == 1);
+  r.barks.forget(std::size_t{99});  // another
+  r.at(1100);
+  CHECK(r.cancels.empty());
+  SUBCASE("this one") { r.barks.forget(std::size_t{0}); }
+  SUBCASE("everybody") { r.barks.forget(std::nullopt); }
+  r.at(1200);
+  REQUIRE(r.cancels.size() == 1);
+  CHECK(r.cancels[0] == r.requests[0].id);
+  r.answer("Ah, a traveller at last. Sit, if you will.");  // on its way as the cancel went
+  r.dist = 6.0f;
+  r.at(2000, {r.came_near()});
+  CHECK(std::none_of(r.said.begin(), r.said.end(),
+                     [](const auto& s) { return s.text.find("Ah, a traveller at last.") != std::string::npos; }));
+  CHECK((!r.page || r.page->text.find("Ah, a traveller at last.") == std::string::npos));
 }
 
 TEST_CASE("own lines: a conversation opening or native talk nearby discards a prepared line, and frees its key") {
@@ -950,7 +1014,7 @@ TEST_CASE("own lines: an answer with two legal pairs is the next-speaker decisio
   CHECK(call->options[2].key == "none");
   CHECK(call->rule == "1");
   REQUIRE(call->state.size() == 3);
-  CHECK(call->state[0].text == "B just called out: \"The road is quiet tonight.\"");
+  CHECK(call->state[0].text == "B just called out: \"The road is quiet tonight\"");
   CHECK(call->state[1].name == "A");
   CHECK(call->state[2].name == "B");
   CHECK(call->state[2].text == "A gate warden who trusts no one.");  // no stirs for one that may not speak
@@ -1189,5 +1253,367 @@ TEST_CASE("own lines: a greeting between personas: who greets whom, the pair's c
     r.conversation_open = false;
     r.at(10200);
     CHECK(r.requests.empty());
+  }
+}
+
+TEST_CASE("own lines: a remark on a kill seen, to no one, as a label that may be answered; once a kill, then 60 s") {
+  Road r = pair_road();
+  // No decisions slot: the rules' pair, the witness nearest the kill, to no one.
+  const augur::EventId kill = r.deed(false, {1, 0});
+  r.at(1100);
+  REQUIRE(r.requests.size() == 1);
+  CHECK(r.notes.back().trigger == "saw_kill");
+  CHECK(r.notes.back().cls == LineClass::Autonomous);
+  CHECK(r.tasks.back().motive_line == "Something has just happened near you, and you may remark on it.");
+  CHECK(r.tasks.back().to_whom.empty());
+  CHECK(r.tasks.back().moment == kill);  // its line leads block 9's "just now"
+  r.answer("One fewer on the road.");
+  CHECK_FALSE(r.page);
+  REQUIRE(r.views.size() == 1);
+  CHECK(r.views[0].speaker == proto::ChrHandle{kWarden});
+  r.ack_view();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].persona == 1);
+  CHECK(r.said[0].key == "saw_kill");
+  CHECK(r.said[0].motive == augur::Motive::SawKill);
+  CHECK_FALSE(r.said[0].to_tarnished);
+  CHECK_FALSE(r.said[0].to_npc);
+  CHECK_FALSE(r.said[0].seed);
+  // The kill was told: nobody else remarks on it.
+  r.at(5000);
+  r.at(8000);
+  CHECK(r.requests.size() == 1);
+  // The next kill: the warden is cooling down, so the keeper's turn; then both are.
+  r.now = 20000;
+  r.deed(false, {1, 0});
+  r.at(20100);
+  REQUIRE(r.requests.size() == 2);
+  r.answer("Quick work.");
+  r.ack_view();
+  CHECK(r.said.back().persona == 0);
+  r.now = 40000;
+  r.deed(false, {1, 0});
+  r.at(40100);
+  CHECK(r.requests.size() == 2);
+  REQUIRE(r.refused.size() == 1);
+  CHECK(r.refused[0].why == "pace:cooldown");
+}
+
+TEST_CASE("own lines: who remarks on a deed: one that saw it, at rest, in earshot; a kill's own fighters never") {
+  SUBCASE("one that did not see it says nothing") {
+    Road r = pair_road();
+    r.deed(false, {1});
+    r.at(1100);
+    REQUIRE(r.requests.size() == 1);
+    r.answer("Hm.");
+    REQUIRE(r.views.size() == 1);
+    CHECK(r.views[0].speaker == proto::ChrHandle{kWarden});
+  }
+  SUBCASE("one that fought in the last 30 s leaves a kill to its combat lines, and speaks of a victory") {
+    Road r = pair_road();
+    r.second = false;
+    r.now = 50000;
+    r.engaged_last = 30000;
+    r.deed(false, {0});
+    r.at(50100);
+    CHECK(r.requests.empty());
+    CHECK(r.refused.empty());
+    r.deed(true, {0});
+    r.at(50200);
+    REQUIRE(r.requests.size() == 1);
+    CHECK(r.notes.back().trigger == "saw_victory");
+  }
+  SUBCASE("a fight still on holds the kill, which waits its 8 s and no longer") {
+    Road r = pair_road();
+    r.engaged = true;
+    r.deed(false, {0});  // at 1000
+    r.at(1100);
+    CHECK(r.requests.empty());
+    REQUIRE(r.refused.size() == 1);
+    CHECK(r.refused[0].why == "gate:fight");
+    r.engaged = false;
+    SUBCASE("over in time") {
+      r.at(6000);
+      CHECK(r.requests.size() == 1);
+    }
+    SUBCASE("too late") {
+      r.at(9000);
+      CHECK(r.requests.empty());
+      CHECK(r.refused.empty());
+    }
+  }
+  SUBCASE("beyond the Tarnished's hearing") {
+    Road r = pair_road();
+    r.second = false;
+    r.dist = r.behaviour.range.hear_m + 1.0f;
+    r.deed(false, {0});
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("the reaction off") {
+    Road r = pair_road();
+    r.behaviour.reactions.at(Reaction::SawKill).on = false;
+    r.deed(false, {0, 1});
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+}
+
+TEST_CASE("own lines: one with no body at a grace greets the Tarnished there, on a page, and a person goes first") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::AtGrace;
+  r.dist = 40.0f;
+  r.at(1000);
+  r.dist = 6.0f;  // the Tarnished comes to the grace
+  r.at(1200, {r.came_near()});
+  REQUIRE(r.requests.size() == 1);
+  CHECK(r.notes.back().trigger == "greet_player");
+  r.answer("So, you have stopped to rest.");
+  REQUIRE(r.page);
+  CHECK(r.views.empty());  // never a label: there is no head to put it over
+  r.ack_page();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].to_tarnished);
+  // With a person there who would greet too, she waits: theirs is the line.
+  Road two;
+  two.live = true;
+  two.second = true;
+  two.body = augur::Subject::Body::AtGrace;
+  two.at(1000);
+  two.dist = 6.0f;
+  two.dist2 = 6.0f;
+  augur::Event warden = two.came_near();
+  std::get<augur::CameNear>(warden.kind).subject =
+      augur::ActorRef{augur::ActorRef::Kind::Persona, proto::ChrHandle{kWarden}, 1, 0};
+  two.at(1200, {two.came_near(), warden});
+  REQUIRE(two.requests.size() == 1);
+  CHECK(two.count(BarkNote::What::Admitted) == 1);
+  two.answer("Halt.");
+  if (two.page) two.ack_page();
+  REQUIRE(two.said.size() == 1);
+  CHECK(two.said[0].persona == 1);
+}
+
+TEST_CASE("own lines: one with no body says its thoughts to the Tarnished, in the lower third") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::WithTarnished;
+  r.dist = 0.0f;
+  r.at(1000, {r.came_near()});  // always there: nobody has come near
+  CHECK(r.requests.empty());
+  r.at(2000, {r.tick()});
+  REQUIRE(r.requests.size() == 1);
+  CHECK(r.tasks.back().to_whom == " to the Tarnished");
+  r.answer("The roads are long, are they not?");
+  REQUIRE(r.page);
+  CHECK(r.views.empty());
+  r.ack_page();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].to_tarnished);
+  CHECK(r.said[0].motive == augur::Motive::Autonomy);
+}
+
+TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land and on a talk just over, and no other") {
+  const auto land = [](Road& r) {
+    r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
+  };
+  const auto talk = [](Road& r) {
+    r.moment(augur::ConversationEnded{}, "the Tarnished just finished speaking with Warden", "Warden");
+  };
+  SUBCASE("a new land") {
+    Road r;
+    r.live = true;
+    r.body = augur::Subject::Body::WithTarnished;
+    r.dist = 0.0f;
+    land(r);
+    r.at(1100);
+    REQUIRE(r.requests.size() == 1);
+    CHECK(r.notes.back().trigger == "new_land");
+    CHECK(r.tasks.back().motive_line == "You have come with the Tarnished into a land new to this journey: Liurnia. You may remark on it.");
+    CHECK(r.tasks.back().to_whom == " to the Tarnished");
+    r.answer("So much water, and so little of it still.");
+    REQUIRE(r.page);
+    r.ack_page();
+    CHECK(r.said.back().motive == augur::Motive::NewLand);
+    // Its own period holds the next, as autonomy's holds a thought.
+    r.now = 30000;
+    land(r);
+    r.at(30100);
+    CHECK(r.requests.size() == 1);
+  }
+  SUBCASE("a talk just over") {
+    Road r;
+    r.live = true;
+    r.body = augur::Subject::Body::WithTarnished;
+    r.dist = 0.0f;
+    talk(r);
+    r.at(1100);
+    REQUIRE(r.requests.size() == 1);
+    CHECK(r.notes.back().trigger == "talk_ended");
+    CHECK(r.tasks.back().motive_line.find("Warden") != std::string::npos);
+  }
+  SUBCASE("autonomy off: neither") {
+    Road r;
+    r.live = true;
+    r.body = augur::Subject::Body::WithTarnished;
+    r.dist = 0.0f;
+    r.behaviour.autonomy.enabled = false;
+    land(r);
+    talk(r);
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("a person, or one at a grace: neither") {
+    for (const auto body : {augur::Subject::Body::Own, augur::Subject::Body::AtGrace}) {
+      Road r;
+      r.live = true;
+      r.body = body;
+      r.dist = 3.0f;
+      r.at(900);
+      land(r);
+      talk(r);
+      r.at(1100);
+      for (const BarkNote& n : r.notes) {
+        CHECK(n.trigger != "new_land");
+        CHECK(n.trigger != "talk_ended");
+      }
+    }
+  }
+}
+
+TEST_CASE("own lines: no one answers one with no body, greets it or remarks to it, nor it them") {
+  Road r;
+  r.live = true;
+  r.second = true;
+  r.body = augur::Subject::Body::AtGrace;
+  r.dist = 4.0f;
+  r.dist2 = 5.0f;
+  r.spoke["greet_player"] = 900;  // greeted already: cooling
+  r.at(1000);
+  // Heard by it: no answer of its own.
+  r.hear(kWarden, 1, std::nullopt, "A cold night.", {0}, "Warden");
+  r.at(1100);
+  CHECK(r.requests.empty());
+  // A kill it saw is no matter for a remark; a great foe's fall is, to the Tarnished.
+  r.deed(false, {0});
+  r.at(1200);
+  CHECK(r.requests.empty());
+  r.deed(true, {0});
+  r.at(1300);
+  REQUIRE(r.requests.size() == 1);
+  CHECK(r.tasks.back().to_whom == " to the Tarnished");
+  // Seen by a person too, it is theirs: no pair and no decision holds the one with no body, however near.
+  Road two;
+  two.live = true;
+  two.second = true;
+  two.decisions = true;
+  two.body = augur::Subject::Body::AtGrace;
+  two.dist = 1.0f;
+  two.dist2 = 5.0f;
+  two.deed(true, {0, 1});
+  two.at(1100);
+  REQUIRE(two.requests.size() == 1);
+  if (const proto::DecisionCall* call = decision_of(two.requests[0]); call != nullptr) {
+    for (const auto& o : call->options) CHECK(o.text.find("B") == std::string::npos);  // one speaker's pairs alone
+  } else {
+    CHECK(two.count(BarkNote::What::Admitted) == 1);
+  }
+}
+
+TEST_CASE("own lines: a great foe's fall outlasts its banner, and comes before a kill") {
+  Road r = pair_road();
+  r.second = false;
+  r.banner = true;
+  r.deed(true, {0});  // at 1000
+  r.at(1100);
+  CHECK(r.requests.empty());
+  REQUIRE(r.refused.size() == 1);
+  CHECK(r.refused[0].why == "gate:banner");
+  r.now = 9000;
+  r.deed(false, {0});
+  r.banner = false;
+  r.at(9500);
+  REQUIRE(r.requests.size() == 1);
+  CHECK(r.notes.back().trigger == "saw_victory");
+  r.answer("So it can be done.");
+  r.ack_view();
+  CHECK(r.said.back().key == "saw_victory");
+  CHECK(r.said.back().motive == augur::Motive::SawVictory);
+  r.at(16000);  // the kill went with it
+  CHECK(r.requests.size() == 1);
+  // Past its 20 s: nothing.
+  Road late = pair_road();
+  late.deed(true, {0});
+  late.banner = true;
+  late.at(20000);
+  late.banner = false;
+  late.at(21000);
+  CHECK(late.requests.empty());
+}
+
+TEST_CASE("own lines: a remark with two legal pairs is the next-speaker decision; to no one, the Tarnished or another") {
+  Road r = pair_road();
+  r.decisions = true;
+  r.deed(false, {1, 0});
+  r.at(1100);
+  REQUIRE(r.requests.size() == 1);
+  const proto::DecisionCall* call = decision_of(r.requests[0]);
+  REQUIRE(call != nullptr);
+  // The rules' pair, each other speaker to no one, each to the Tarnished, then each to the other; silence last.
+  std::vector<std::string> texts;
+  for (const auto& o : call->options) texts.push_back(o.text);
+  REQUIRE(texts.size() == 7);
+  CHECK(texts[0] == "A, to no one");
+  CHECK(texts[1] == "B, to no one");
+  CHECK(texts[2] == "A, to the Tarnished");
+  CHECK(texts[3] == "B, to the Tarnished");
+  CHECK(texts[4] == "A, to B");
+  CHECK(texts[5] == "B, to A");
+  CHECK(call->options[6].key == "none");
+  CHECK(call->rule == "1");
+  CHECK(call->state[0].text == "The Tarnished just killed a foe nearby.");
+  for (const auto& st : call->state) {
+    CHECK(st.text.find("Keeper") == std::string::npos);
+    CHECK(st.text.find("Warden") == std::string::npos);
+  }
+  SUBCASE("to another that saw it") {
+    r.pick("5", r.requests[0].id);
+    REQUIRE(r.requests.size() == 2);
+    CHECK(r.tasks.back().to_whom == " to Keeper");
+    r.answer("Did you see that?");
+    r.ack_view();
+    REQUIRE(r.said.size() == 1);
+    CHECK(r.said[0].persona == 1);
+    REQUIRE(r.said[0].to_npc);
+    CHECK(r.said[0].to_npc->id == 0);
+  }
+  SUBCASE("to the Tarnished: a page it may answer") {
+    r.pick("4", r.requests[0].id);
+    REQUIRE(r.requests.size() == 2);
+    CHECK(r.tasks.back().to_whom == " to the Tarnished");
+    r.answer("Cleanly done.");
+    REQUIRE(r.page);
+    r.ack_page();
+    CHECK(r.said[0].persona == 0);
+    CHECK(r.said[0].to_tarnished);
+    CHECK(r.barks.own().answer());
+  }
+  SUBCASE("to no one") {
+    r.pick("2", r.requests[0].id);
+    REQUIRE(r.requests.size() == 2);
+    CHECK(r.tasks.back().to_whom.empty());
+    r.answer("Another one gone.");
+    r.ack_view();
+    CHECK(r.said[0].persona == 0);
+    CHECK_FALSE(r.said[0].to_tarnished);
+    CHECK_FALSE(r.said[0].to_npc);
+  }
+  SUBCASE("silence, and the kill is not asked about again") {
+    r.pick("none", r.requests[0].id);
+    CHECK(r.requests.size() == 1);
+    CHECK(r.count(BarkNote::What::Dropped, "decided:silence") == 1);
+    r.at(3000);
+    CHECK(r.requests.size() == 1);
   }
 }

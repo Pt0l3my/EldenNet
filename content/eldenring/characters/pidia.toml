@@ -19,12 +19,12 @@ deflections = [
   "I only serve here. I'm sorry. I'm so sorry.",
 ]
 knows = [
-  "The way to the storeroom goes over the roofs of Caria Manor, and few strangers find it.",
+  "This is Caria Manor. Your storeroom is high in it, reached over the roofs, and few strangers find it.",
   "Your wares are few and odd: some horns and fangs, a pot, an axe, a shield, an old map.",
 ]
 lexicon = ["Caria", "Manor"]
 subjects = ["the odds and ends in the storeroom", "the puppets left in one servant's care",
-            "the royal house and its manor", "an unlucky life, told at length"]
+            "the royal house and its manor", "how much he would sooner have any other task"]
 stirs = ["a sudden noise", "a buyer looking over the wares", "a hand laid on the puppets", "a harsh word"]
 
 [public]

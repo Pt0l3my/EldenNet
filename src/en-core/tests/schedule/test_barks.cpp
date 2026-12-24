@@ -625,7 +625,8 @@ TEST_CASE("barks: a persona at a stage that bars its combat keys says none; at a
     f.host.stage = [stage](std::size_t) { return stage; };
     enum : std::uint64_t { M = 0x201, B = 0x301 };
     f.card(M, "vulgar_militia", {-8, 6, 0}, 2);
-    f.ally(B, {-5, 4, 0});
+    // Called to a fight far from where its stage stands: the talk guard (O219) holds its talk and own lines, not these.
+    f.ally(B, {-5, 4, 0}).stage_hold = StageHold::Away;
     const std::uint32_t militia = static_cast<std::uint32_t>(*f.id.cards().index("vulgar_militia"));
     const augur::ActorRef blaidd{augur::ActorRef::Kind::Persona, proto::ChrHandle{B}, 0, 0};
     f.step({f.event(augur::Struck{card_ref(M, militia), blaidd, true, false, 1, 0.35f, 0}, 0.9f)});

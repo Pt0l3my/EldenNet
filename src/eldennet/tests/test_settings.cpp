@@ -82,7 +82,6 @@ reactions = false
   CHECK(b.autonomy.period_s == 300);
   CHECK(b.pacing.gap_s == 4.0f);
   CHECK(b.pacing.group_gap_s == 12.5f);
-  CHECK(b.pacing.window_s == 90);
   CHECK(b.pacing.fight_max == 4);
   CHECK(b.pacing.idle_max == 0);
   CHECK(b.pacing.talk_max == 2);
@@ -103,7 +102,6 @@ reactions = false
   // Each out of bounds, of the wrong kind or no key of the file refuses the whole file, by its place.
   const std::vector<std::pair<const char*, const char*>> bad = {
       {"pacing = { gap_s = 0.2 }\n", "pacing.gap_s"},
-      {"pacing = { window_s = 30.5 }\n", "pacing.window_s"},
       {"pacing = { idle_max = 9 }\n", "pacing.idle_max"},
       {"pacing = { ambient = 2 }\n", "pacing.ambient"},
       {"autonomy = { period_s = 10 }\n", "autonomy.period_s"},
@@ -165,7 +163,7 @@ TEST_CASE("settings: features and range are read for the core, within its bounds
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});
   LoadedSettings s = parse_settings(R"(schema = 2
-features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false }
+features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false }
 range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
 )", false);
   REQUIRE_FALSE(s.refused);
@@ -177,6 +175,8 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
   CHECK(b.features.barks);
   CHECK(b.features.status_awareness);
   CHECK_FALSE(b.features.light_check);
+  CHECK_FALSE(b.features.at_graces);
+  CHECK_FALSE(b.features.in_doll);
   CHECK(b.range.talk_m == 3.0f);  // a whole number is a number too; the bounds are included
   CHECK(b.range.hear_m == 30.0f);
   CHECK(b.range.fight_m == 12.5f);
@@ -212,6 +212,8 @@ TEST_CASE("settings: a pages' change of a behaviour key, on the behaviour held; 
   CHECK(is_behaviour_key("features.chat"));
   CHECK(is_behaviour_key("features.status_awareness"));
   CHECK(is_behaviour_key("features.light_check"));
+  CHECK(is_behaviour_key("features.at_graces"));
+  CHECK(is_behaviour_key("features.in_doll"));
   CHECK(is_behaviour_key("range.fight_m"));
   for (const char* k : {"features", "features.", "features.ambient", "range.reach_m", "debug.panel", "chat", ""}) {
     CHECK_FALSE(is_behaviour_key(k));
@@ -245,11 +247,24 @@ TEST_CASE("settings: a pages' change of a behaviour key, on the behaviour held; 
 TEST_CASE("settings: Behaviour > Pacing's keys from a page: gaps, whole counts, bounds, the file, the values") {
   using en::core::Behaviour;
   const auto number = [](const char* key, double n) { return SettingsEdit{key, false, false, {}, true, n}; };
-  for (const char* k : {"pacing.gap_s", "pacing.group_gap_s", "pacing.window_s", "pacing.fight_max", "pacing.idle_max",
+  for (const char* k : {"pacing.gap_s", "pacing.group_gap_s", "pacing.fight_max", "pacing.idle_max",
                         "pacing.talk_max"}) {
     CHECK(is_behaviour_key(k));
   }
-  for (const char* k : {"pacing", "pacing.", "pacing.gap", "pacing.preset"}) CHECK_FALSE(is_behaviour_key(k));
+  for (const char* k : {"pacing", "pacing.", "pacing.gap", "pacing.preset", "pacing.window_s"}) {
+    CHECK_FALSE(is_behaviour_key(k));
+  }
+  // The window, a setting until 2026-12-23, is let be in a file that still has it; a wait above its most is that.
+  const auto once = parse_settings("schema = 2\npacing = { window_s = 90 }\n"
+                                   "reactions = { idle = { cooldown_s = 21600 }, news = { cooldown_s = 1801 }, "
+                                   "status_foe = { cooldown_s = 301 }, low_hp = { cooldown_s = 300 } }\n", false);
+  CHECK(once.problems.empty());
+  CHECK(once.settings.behaviour.pacing == en::core::Pacing{});
+  CHECK(once.settings.behaviour.reactions.at(en::core::Reaction::Idle).cooldown_s == 1800);
+  CHECK(once.settings.behaviour.reactions.at(en::core::Reaction::News).cooldown_s == 1800);
+  CHECK(once.settings.behaviour.reactions.at(en::core::Reaction::StatusFoe).cooldown_s == 300);  // a fight's, a status's
+  CHECK(once.settings.behaviour.reactions.at(en::core::Reaction::LowHp).cooldown_s == 300);
+  CHECK_FALSE(parse_settings("schema = 2\nreactions = { idle = { cooldown_s = 21601 } }\n", false).problems.empty());
   Behaviour b;
   // A change, on the behaviour held.
   CHECK(edit_behaviour(b, number("pacing.gap_s", 4.0)));
@@ -261,12 +276,12 @@ TEST_CASE("settings: Behaviour > Pacing's keys from a page: gaps, whole counts, 
   CHECK_FALSE(edit_behaviour(b, number("pacing.fight_max", 2.5)));  // a count is whole
   CHECK_FALSE(edit_behaviour(b, number("pacing.fight_max", -1.0)));
   CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pacing.gap_s", true, false, "4"}));
-  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pacing.window_s", false, true, {}}));
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pacing.fight_max", false, true, {}}));
   CHECK_FALSE(edit_behaviour(b, number("pacing.preset", 1.0)));
   CHECK(b == before);
   // Out of bounds: refused by the core's check, by its key.
-  CHECK(edit_behaviour(b, number("pacing.window_s", 20.0)));
-  CHECK(en::core::check_behaviour(b) == std::optional<std::string>("pacing.window_s"));
+  CHECK(edit_behaviour(b, number("pacing.fight_max", 21.0)));
+  CHECK(en::core::check_behaviour(b) == std::optional<std::string>("pacing.fight_max"));
   // A preset's edits written together, and read back.
   const auto written = edit_settings("schema = 2\n", {number("pacing.gap_s", 2.5), number("pacing.group_gap_s", 6.0),
                                                       number("pacing.fight_max", 8.0)}, false);
@@ -384,7 +399,7 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
     CHECK_FALSE(taken(held->first, lo - step));
     CHECK_FALSE(taken(held->first, hi + step));
   }
-  // Pacing's nine, the pools' limit, Speaking up's five, Reactions' forty, Conversation's four, Awareness's three
+  // Pacing's eight, the pools' limit, Speaking up's five, Reactions' forty, Conversation's five, Awareness's three
   // and Interface's switch for the labels; the light check's switch has no row yet.
   CHECK(seen == 63);
 }
@@ -581,6 +596,21 @@ TEST_CASE("settings: where the player left the chat box, settings.toml's alone (
   CHECK(back.settings.chat.y == 1.0f);
   CHECK(kChatAttachX[back.settings.chat.attach_x] == "left");
   CHECK(kChatAttachY[back.settings.chat.attach_y] == "free");
+}
+
+TEST_CASE("settings: encyclopedia.whole, the whole book's switch: read, refused when it is no boolean, and written") {
+  CHECK_FALSE(Settings{}.book_whole);
+  const LoadedSettings s = parse_settings("schema = 2\n[encyclopedia]\nwhole = true\n", false);
+  CHECK_FALSE(s.refused);
+  CHECK(s.settings.book_whole);
+  for (const char* bad : {"[encyclopedia]\nwhole = \"yes\"\n", "[encyclopedia]\nopen = true\n", "encyclopedia = true\n"}) {
+    INFO(bad);
+    CHECK(parse_settings(bad, false).refused);
+  }
+  const SettingsEdit on{"encyclopedia.whole", false, true, {}, false, 0};
+  const EditedSettings e = edit_settings("schema = 2\n[chat]\nwidth = 50\n", {on}, false);
+  REQUIRE(e.ok);
+  CHECK(parse_settings(e.text, false).settings.book_whole);
 }
 
 TEST_CASE("settings: setup.done, First light's mark: read, refused when it is no boolean, and written beside the rest") {

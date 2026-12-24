@@ -34,6 +34,43 @@ std::string all_text(const std::vector<proto::LlmEvent>& events) {
 
 const std::filesystem::path kTalk = std::filesystem::path(EN_TOOLS_SCENARIOS) / "talk";
 
+// Every fourth of the scripted conversations from the `first` on, each with its scripted model and, where it has one, its
+// recorded one. Four tests of one part each, so that they run side by side.
+void run_scripted(std::size_t first) {
+  std::vector<std::filesystem::path> scenarios;
+  for (const auto& e : std::filesystem::directory_iterator(kTalk)) {
+    const std::string f = e.path().filename().string();
+    if (e.path().extension() == ".toml" && f.find(".mock.") == std::string::npos) scenarios.push_back(e.path());
+  }
+  std::sort(scenarios.begin(), scenarios.end());
+  REQUIRE(scenarios.size() >= 4);
+  for (std::size_t at = first; at < scenarios.size(); at += 4) {
+    const std::filesystem::path& path = scenarios[at];
+    const std::string name = path.stem().string();
+    CAPTURE(name);
+    const auto text = read_file(path.string(), 256 * 1024);
+    REQUIRE(text.has_value());
+    auto scenario = parse_eval_scenario(*text, path.parent_path());
+    REQUIRE_MESSAGE(scenario.has_value(), (scenario.has_value() ? std::string() : scenario.error()));
+    for (const EvalLlm llm : {EvalLlm::Mock, EvalLlm::Recorded}) {
+      if (llm == EvalLlm::Recorded && !scenario->recorded) continue;
+      auto run = run_eval(*scenario, llm);
+      REQUIRE_MESSAGE(run.has_value(), (run.has_value() ? std::string() : run.error()));
+      for (const std::string& f : run->failed) FAIL_CHECK(f);
+      const nlohmann::json report = eval_report(*run);
+      CHECK(report["kind"] == "eval-local");
+      CHECK(report["persona"] == scenario->persona);
+      CHECK(report["metrics"]["requests"].get<std::size_t>() >= report["turns"].size());
+      // The summary is numbers only: no line of the conversation in it.
+      const std::string summary = eval_summary(*run);
+      for (const auto& t : report["turns"]) {
+        CHECK(summary.find(t["player"].get<std::string>()) == std::string::npos);
+        if (!t["reply"].get<std::string>().empty()) CHECK(summary.find(t["reply"].get<std::string>()) == std::string::npos);
+      }
+    }
+  }
+}
+
 }  // namespace
 
 TEST_CASE("the content's parts are made once for the same files, and a core that takes them is as one that loaded them") {
@@ -159,38 +196,17 @@ TEST_CASE("the recorded model replays a recording's events with the live ids") {
   CHECK_FALSE(parse_recorded("{\"request\": 0, \"after_ms\": 1, \"event\": {}}\n").has_value());
 }
 
-TEST_CASE("eval --llm mock and recorded run every scripted conversation to a report, every expectation holding") {
-  std::vector<std::filesystem::path> scenarios;
-  for (const auto& e : std::filesystem::directory_iterator(kTalk)) {
-    const std::string f = e.path().filename().string();
-    if (e.path().extension() == ".toml" && f.find(".mock.") == std::string::npos) scenarios.push_back(e.path());
-  }
-  std::sort(scenarios.begin(), scenarios.end());
-  REQUIRE(scenarios.size() >= 4);
-  for (const auto& path : scenarios) {
-    const std::string name = path.stem().string();
-    CAPTURE(name);
-    const auto text = read_file(path.string(), 256 * 1024);
-    REQUIRE(text.has_value());
-    auto scenario = parse_eval_scenario(*text, path.parent_path());
-    REQUIRE_MESSAGE(scenario.has_value(), (scenario.has_value() ? std::string() : scenario.error()));
-    for (const EvalLlm llm : {EvalLlm::Mock, EvalLlm::Recorded}) {
-      if (llm == EvalLlm::Recorded && !scenario->recorded) continue;
-      auto run = run_eval(*scenario, llm);
-      REQUIRE_MESSAGE(run.has_value(), (run.has_value() ? std::string() : run.error()));
-      for (const std::string& f : run->failed) FAIL_CHECK(f);
-      const nlohmann::json report = eval_report(*run);
-      CHECK(report["kind"] == "eval-local");
-      CHECK(report["persona"] == scenario->persona);
-      CHECK(report["metrics"]["requests"].get<std::size_t>() >= report["turns"].size());
-      // The summary is numbers only: no line of the conversation in it.
-      const std::string summary = eval_summary(*run);
-      for (const auto& t : report["turns"]) {
-        CHECK(summary.find(t["player"].get<std::string>()) == std::string::npos);
-        if (!t["reply"].get<std::string>().empty()) CHECK(summary.find(t["reply"].get<std::string>()) == std::string::npos);
-      }
-    }
-  }
+TEST_CASE("eval --llm mock and recorded run every scripted conversation to a report, every expectation holding: part 1") {
+  run_scripted(0);
+}
+TEST_CASE("eval --llm mock and recorded run every scripted conversation to a report, every expectation holding: part 2") {
+  run_scripted(1);
+}
+TEST_CASE("eval --llm mock and recorded run every scripted conversation to a report, every expectation holding: part 3") {
+  run_scripted(2);
+}
+TEST_CASE("eval --llm mock and recorded run every scripted conversation to a report, every expectation holding: part 4") {
+  run_scripted(3);
 }
 
 TEST_CASE("eval: the lint regenerating once, then deflecting; the pager's cap cancelling the stream") {
@@ -246,7 +262,7 @@ TEST_CASE("eval: a scenario's errors") {
       "schema = 1\nname = \"x\"\npersona = \"p\"\n[world]\nparam = 5\n[[step]]\ndo = \"dance\"\n", ".");
   REQUIRE_FALSE(bad.has_value());
   CHECK(bad.error() == "line 6: step[0].do: must be one of open, say, wait, esc, skip, move, expect, flags, restart, "
-                       "native_talk, strike, ng_plus, reload, kill, load, choose, wait_jobs, slay");
+                       "native_talk, strike, ng_plus, reload, kill, load, choose, wait_jobs, slay, unasked, attack, fell");
   // The memory steps' own (v0.3): a choice, a load's pt, an extra that is not there, an audience's how.
   const std::string head = "schema = 1\nname = \"x\"\npersona = \"p\"\nstore = true\n[world]\nparam = 5\n";
   const auto choice = parse_eval_scenario(head + "[[step]]\ndo = \"choose\"\nchoice = \"maybe\"\n", ".");
@@ -257,6 +273,15 @@ TEST_CASE("eval: a scenario's errors") {
         "line 7: step[0].who: no such extra");
   CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"slay\"\n", ".").error() ==
         "line 7: step[0].who: slay needs an extra, 1 or more");
+  CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"attack\"\n", ".").error() ==
+        "line 7: step[0].who: attack needs an extra, 1 or more");
+  CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"fell\"\n", ".").error() ==
+        "line 7: step[0].who: fell needs an extra, 1 or more");
+  // A heard line's words: an answer's alone, said by an extra whose name the engine holds.
+  CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"unasked\"\nmotive = \"answer\"\nheard = \"Halt.\"\n", ".").error() ==
+        "line 7: step[0].heard: an answer's alone, said by an extra (who), with no other");
+  CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"unasked\"\nmotive = \"autonomy\"\nheard_to = \"you\"\n", ".")
+            .error() == "line 7: step[0].heard_to: a heard line's alone, the Tarnished or you");
   CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"expect\"\naudience = { kind = \"NpcSaid\", persona = "
                                    "\"kale\", how = \"seen\" }\n",
                             ".")

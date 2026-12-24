@@ -1,0 +1,6 @@
+# The scripted model for v18-thops.toml (mockllm): one short reply, to end the scripted run. Our own words.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "That is a new name to me."

@@ -1,17 +1,16 @@
-# The library: places / mountaintops (proposal 0006 §3; B22, the late regions as places). Our own words, written from
-# the research note docs/authoring/lore/places/mountaintops.md and never from the game's text. Places are named as the
-# map names them (O191). The country itself is spoiler 1; the way to it and the forge are spoiler 2 and open on O207's
-# rule (two Great Runes held and the place reached). The hidden snowfield beside it is spoiler 3 (B25). What the forge's flame is for is spoiler 3 and is not here.
-# Reviewed by Lore, as the owner delegated (O194).
+# The library: places / mountaintops (proposal 0006 §3; B22, the late regions as places). Our own words, written
+# from the research note docs/authoring/lore/places/mountaintops.md and never from the game's text. Places are named
+# as the map names them (O191). Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or simply
+# so, waits on nothing: its audience says who knows it.
 schema = 1
 
-# Told once the journey is under way (one Great Rune held), or standing there.
+# Told, or standing there.
 [[entry]]
 id      = "lore.places.mountaintops.snows"
 audience = ["home:mountaintops", "kind:learned~rumour"]
-when    = ["runes >= 1", "region('mountaintops')"]
-spoiler = 1
-topics  = ["mountaintops", "mountaintops of the giants", "giants' country", "far north-east"]
+when    = ["true"]
+spoiler = 0
+topics  = ["mountaintops", "mountaintops of the giants", "giants' country", "far north-east", "so cold"]
 see     = ["lore.peoples.giants.trolls", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.mountaintops.snows"]
 lexicon = ["Mountaintops", "Giants"]
@@ -20,39 +19,31 @@ drafted = "assisted"
 review  = "B22-the-late-regions"
 text    = "The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country."
 
-  # The road leaves the capital (O207: two Great Runes and the capital reached). Level 2: what bars it is not here.
+  # The road leaves the capital. What bars it is not here.
   [[entry.part]]
   id      = "way"
   audience = ["home:leyndell", "kind:learned~rumour", "kind:guided~rumour"]
-  when    = ["runes >= 2 && reached('leyndell')"]
-  spoiler = 2
   topics  = ["way to the mountaintops", "road east", "second lift", "rold", "forbidden lands"]
   lexicon = ["Leyndell", "Forbidden", "Lands", "Grand", "Lift", "Rold"]
   text    = "The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the Grand Lift of Rold."
 
-  # The mountaintops' own (O207: two Great Runes and the mountaintops reached). Level 2: the place only, told as past
-  # so that it holds once the giant has fallen; who set him there and what the flame can do are level 3.
+  # The mountaintops' own. The place only, told as past so that it holds once the giant has fallen; who set him
+  # there and what the flame can do are level 3.
   [[entry.part]]
   id      = "forge"
-  when    = ["runes >= 2 && reached('mountaintops')"]
-  spoiler = 2
-  topics  = ["giants' forge", "forge of the giants", "flame peak", "last giant"]
+  topics  = ["giants' forge", "forge of the giants", "flame peak", "last giant", "to the forge", "at the forge", "the great forge", "giants' flame", "where is the forge", "guards the flame", "flame that burns"]
   lexicon = ["Flame", "Peak", "Forge"]
   text    = "On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the flame."
 
-  # B25: the north of the country (O207: two Great Runes and the mountaintops reached). Level 2.
+  # B25: the north of the country.
   [[entry.part]]
   id      = "lake"
-  when    = ["runes >= 2 && reached('mountaintops')"]
-  spoiler = 2
   topics  = ["frozen lake", "lake on the mountaintops", "first church"]
   lexicon = ["Mountaintops", "First", "Church", "Marika"]
   text    = "A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge."
 
   [[entry.part]]
   id      = "castle"
-  when    = ["runes >= 2 && reached('mountaintops')"]
-  spoiler = 2
   topics  = ["castle sol", "castle in the north", "chain bridges", "northern castle"]
   lexicon = ["Castle", "Sol"]
   text    = "Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges."
@@ -60,8 +51,6 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   # B28: a landmark.
   [[entry.part]]
   id      = "zamor"
-  when    = ["runes >= 2 && reached('mountaintops')"]
-  spoiler = 2
   topics  = ["zamor", "ruined town", "knights in the snow"]
   lexicon = ["Zamor", "Grand", "Lift", "Rold"]
   text    = "From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it yet."

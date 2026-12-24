@@ -157,6 +157,15 @@ std::string when_words(proto::Pt pt, proto::Pt now) {
   return "some time ago";
 }
 
+namespace {
+std::string region_name(const Knowledge& k, std::string_view key) {
+  for (const Region& r : k.regions()) {
+    if (r.key == key) return r.name;
+  }
+  return {};
+}
+}  // namespace
+
 bool starts_job(const proto::StoredEvent& ev, proto::How how) {
   if (how != proto::How::Witnessed) return false;
   return ev.kind == "PersonaAttacked" || ev.kind == "PersonaDied" ||
@@ -180,7 +189,7 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
     }
     if (const auto st = rec.find("stage"); st != rec.end() && st->is_object()) {
       in.gist = st->value("gist", std::string());
-      in.road = st->value("road", std::string());
+      if (!ctx.left_its_place) in.road = st->value("road", std::string());
     }
   }
   if (ctx.facts != nullptr) {
@@ -203,6 +212,7 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
   std::vector<Note> notes;
   std::map<proto::RowId, Note> overheard;  // grouped per conversation
   proto::Pt last_fall = -10 * kMin - 1;
+  std::string last_region;  // the last region a note told of (one who travels along with no body; O242)
   for (const proto::StoredEvent& e : r.evidence) {
     in.as_of_pt = std::max(in.as_of_pt, e.t_play_end_ms.value_or(e.t_play_ms));
     const auto v = augur::visible_to(e, r.job.persona, augur::VisCtx{e.journey});
@@ -258,8 +268,14 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
                   : e.kind == "PersonaDied" || e.kind == "PlayerDied"      ? "death"
                                                                            : "talk";
     if (e.kind == "PersonaAttacked") {
+      // Of another it says that they lived, unless a death of theirs is known too: told "strike the one and kill the
+      // other", a model names both as fallen (WHY§1633).
+      const bool died = std::any_of(r.evidence.begin(), r.evidence.end(), [&](const proto::StoredEvent& d) {
+        return d.kind == "PersonaDied" && d.subject == e.subject && d.t_play_ms >= e.t_play_ms;
+      });
       n.line.text = e.subject == self ? "The Tarnished struck you."
-                                      : "You saw the Tarnished strike " + name_of_actor(e.subject, ctx) + ".";
+                                      : "You saw the Tarnished strike " + name_of_actor(e.subject, ctx) +
+                                            (died ? "." : ", who lived.");
     } else if (e.kind == "FoughtBeside" && e.subject == self) {
       n.line.text = "You fought beside the Tarnished against a hard foe.";
     } else if (e.kind == "BossFightEnded" && payload_text(e, "outcome") == "Victory" && how == proto::How::Witnessed) {
@@ -272,6 +288,13 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
       if (e.t_play_ms - last_fall < 10 * kMin) continue;  // at most one fall per 10 min
       last_fall = e.t_play_ms;
       n.line.text = "You saw the Tarnished fall.";
+    } else if (e.kind == "PlaceEntered" && how == proto::How::Witnessed) {
+      // Only a companion who travels with the Tarnished witnesses a place reached (augur.cpp): one line a region, not
+      // one a place.
+      const std::string name = ctx.knowledge != nullptr ? region_name(*ctx.knowledge, e.region) : std::string();
+      if (name.empty() || e.region == last_region) continue;
+      last_region = e.region;
+      n.line.text = "You travelled with the Tarnished in " + name + ".";
     } else if (e.kind == "NativeTalkEnded" && e.subject == self) {
       n.line.text = "You and the Tarnished spoke in your usual way.";
       n.line.seen = false;

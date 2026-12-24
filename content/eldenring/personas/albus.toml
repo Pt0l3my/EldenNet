@@ -22,8 +22,8 @@ deflections = [
   "Please, do not ask me that.",
   "Leave it, I beg you.",
 ]
-subjects = ["his village",
-            "his people, the Albinaurics",
+subjects = ["the village, and those who lived there",
+            "kinship among the Albinaurics",
             "keeping out of sight"]
 stirs = ["a stranger in the village",
          "talk of his people",
@@ -75,11 +75,10 @@ to     = "lore.peoples.albinaurics.made_folk"
 when   = ["true"]
 inside = true
 
-[[belongs.tie]]                     # his people's haven, from inside, when its own line opens (the part's own criteria; sheet I2)
+[[belongs.tie]]                     # his people's haven, from inside (sheet I2; from the first meeting since O235)
 to      = "lore.peoples.albinaurics.made_folk#haven"
-when    = ["runes >= 2 && reached('altus')"]
+when    = ["true"]
 inside  = true
-spoiler = 2
 
 [[stages]]
 id = "in_hiding"
@@ -91,7 +90,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You hide in what is left of your village in the lake country, disguised so that no one finds you."
 where = "hiding in the ruins of your village, the Village of the Albinaurics"
 mood = "frightened, weary"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The elder"
 journey = "He was found hiding in the slaughtered village of his people in the shape of a large pot, an old man of the albinaurics."
 
@@ -102,7 +100,7 @@ journey = "He was found hiding in the slaughtered village of his people in the s
 
 [[stages]]
 id = "token_given"
-when = "flag('albus.token_given')"           # no lead yet (id 0; tracks.md §29): he has handed over his half
+when = "flag('albus.token_given')"           # by its item (B59; tracks.md §29): he has handed over his half
 road = "You hide in what is left of your village in the lake country. You have trusted this Tarnished, and shown yourself to them."
 where = "hiding in the ruins of your village, the Village of the Albinaurics"
 mood = "weary, at peace"

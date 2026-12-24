@@ -145,14 +145,17 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
     }
     if (const auto rs = p.record.find("stages"); rs != p.record.end() && rs->is_array()) {
       for (std::size_t i = 0; i < rs->size(); ++i) {
+        const auto check = [&](const std::string& t, std::string_view field) {
+          if (!banned(t)) return;
+          hard.push_back(ContentError{p.file, i < p.stages.size() ? p.stages[i].line : 0,
+                                      (p.character ? std::string() : "stages[" + std::to_string(i) + "].") + std::string(field) +
+                                          ": holds a banned word (PL5)"});
+        };
         for (const std::string_view field : kStageFacing) {
-          for (const std::string& t : texts_at((*rs)[i], field)) {
-            if (banned(t)) {
-              hard.push_back(ContentError{p.file, i < p.stages.size() ? p.stages[i].line : 0,
-                                          (p.character ? std::string() : "stages[" + std::to_string(i) + "].") + std::string(field) +
-                                              ": holds a banned word (PL5)"});
-            }
-          }
+          for (const std::string& t : texts_at((*rs)[i], field)) check(t, field);
+        }
+        if (const auto in = (*rs)[i].find("where_in"); in != (*rs)[i].end()) {
+          for (const nlohmann::json& w : *in) check(w.value("where", std::string()), "where_in");
         }
       }
     }
@@ -286,6 +289,11 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
     // long stand-in name, 32 bytes, for both.
     measure(OwnMotive::Answer, "", "", "answer", "a speaker with a long, long name");
     measure(OwnMotive::GreetNpc, "", "", "greet_npc", "a speaker with a long, long name");
+    measure(OwnMotive::SawKill, "", "", "saw_kill", "a speaker with a long, long name");
+    if (p.presence && p.presence->by == Presence::By::Tarnished) {
+      measure(OwnMotive::NewLand, "", "", "new_land", "a land with a long, long name");
+      measure(OwnMotive::TalkEnded, "", "", "talk_ended", "a speaker with a long, long name");
+    }
     if (broken) {
       errors.push_back(ContentError{p.file, 0, "the own-line task block (11_unasked) does not render"});
     } else if (largest > kUnaskedCap) {

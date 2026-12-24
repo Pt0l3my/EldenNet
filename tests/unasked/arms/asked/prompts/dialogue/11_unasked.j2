@@ -1,0 +1,7 @@
+{# Block 11 for an own-initiative line, the arm `asked` (tests/unasked/small.toml): the wording of review sheet T2. It
+   words each motive itself, from `unasked.motive` and `unasked.about`; the deed remarks and the last sentence's words
+   are otherwise the shipped ones. #}
+[ user ]
+No one has asked you anything, but you may speak:
+{% if unasked.motive == "greet_player" %}The Tarnished has just come near, and neither of you has spoken yet.{% else if unasked.motive == "stage_talk" %}The Tarnished is near, and there is a matter you would raise with them: {{ unasked.about }}.{% else if unasked.motive == "answer" %}You have just heard {{ unasked.about }} speak.{% else %}{{ unasked.motive_line }}{% endif %}
+Say one line{{ unasked.to_whom }}, as {{ name }}, in {{ possessive }} own voice, in at most {{ unasked.words }} words. If you would rather say nothing, answer with a single full stop.

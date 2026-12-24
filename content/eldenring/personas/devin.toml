@@ -95,18 +95,17 @@ chat = "refuse"
 road = "You sit asleep on a ledge by a great waterfall, deep under the earth."
 where = "asleep on a ledge by the great waterfall of the Siofra Aqueduct, under the earth"
 mood = "asleep"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_on = "seen"                 # no talk opens with a sleeper, so the step stands at the first sighting
 journey_title = "The sleeper by the falls"
 journey = "On a ledge by a great waterfall, deep under the earth, a man sat asleep, and no word woke him."
 
-# His track (O226; NPC §3.6, docs/authoring/lore/tracks.md §33). The research holds three steps for him that match
-# nothing yet, so every alias is at id 0 and never read in game (O209). Whom he means to find is named only once it is
-# done (rule 5). That this Tarnished carried the blade that killed his brother he does not know: an eval topic.
+# His track (O226; NPC §3.6, docs/authoring/lore/tracks.md §33). The numbers of `avenged` and `gone` are in
+# the catalogue (en-0075, en-0076); `armed` has none and is proved by them. Whom he means to find is named only once
+# it is done (rule 5). That this Tarnished carried the blade that killed his brother he does not know: an eval topic.
 
 [[stages]]
 id = "armed"
-when = "flag('devin.armed')"        # no lead yet (id 0): his brother's armour given to him
+when = "passed('devin.armed')"        # no lead yet (id 0): his brother's armour given to him
 state = "awake"
 chat = "refuse"                     # a few broken sounds, and no talk
 road = "You have been given your twin brother's armour, and know by it that he is dead. You mean to find who killed him. You will fight beside this Tarnished meanwhile."
@@ -118,7 +117,7 @@ journey = "Given the armour of the hunter of the dead, he stirred, and could bri
 
 [[stages]]
 id = "over_her_body"
-when = "flag('devin.avenged')"      # no lead yet (id 0): the companion's rune taken, and the armour given
+when = "passed('devin.avenged')" # read in the scripts (en-0076): the companion's rune taken, and the armour given
 fights = false
 at = "depths"
 chat = "allowed"                    # the one stage that opens talk: his rage is over
@@ -133,7 +132,7 @@ journey = "He stood over Fia's dead body among the great roots: he had killed he
 
 [[stages]]
 id = "gone"
-when = "flag('devin.gone')"         # no lead yet (id 0): the place left and entered again
+when = "passed('devin.gone')" # by the armour left there (en-0075)
 fights = false
 chat = "refuse"
 road = "You are gone from the roots."

@@ -1,0 +1,45 @@
+# The gods the land speaks of (proposal 0006 par. 5; batch B48). Our own words throughout, written from
+# docs/authoring/lore/powers/gods.md and never from the game's text: what the faithful hold, and what the learned have
+# read. Whose god is whose, where a person's story turns on it, stays with that person's own lines.
+schema = 1
+
+[[entry]]
+id      = "lore.powers.gods.greater_will"
+audience = ["kind:faithful", "kind:guided", "kind:learned"]
+when    = ["true"]
+spoiler = 0
+topics  = ["greater will", "gods", "highest god"]
+see     = ["lore.powers.fingers.two_fingers"]
+src     = ["lore-note:powers.gods.greater_will"]
+lexicon = ["Greater", "Will", "Erdtree", "Fingers"]
+content = "base"
+drafted = "assisted"
+review  = "B48-the-wide-world"
+text    = "The Greater Will is held to be the power behind the Erdtree and its Order. No one has seen it: it speaks through the Fingers alone."
+
+  [[entry.part]]
+  id      = "star"
+  audience = ["kind:learned~rumour", "kind:faithful~rumour"]
+  topics  = ["elden ring", "greater will", "old tale", "golden star", "star"]
+  lexicon = ["Erdtree", "Elden", "Ring"]
+  text    = "The oldest prayers of the Erdtree's faith tell that the Elden Ring was not made in this land, but fell from the sky as a star."
+
+[[entry]]
+id      = "lore.powers.gods.outer"
+audience = ["kind:learned~rumour", "kind:sorcery~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["outer god", "other god", "gods"]
+see     = ["lore.powers.gods.greater_will"]
+src     = ["lore-note:powers.gods.outer"]
+lexicon = []
+content = "base"
+drafted = "assisted"
+review  = "B48-the-wide-world"
+text    = "There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship them."
+
+  [[entry.part]]
+  id      = "kinds"
+  topics  = ["outer god", "other god", "gods", "god of rot", "god of fire", "god of death"]
+  lexicon = []
+  text    = "The rot, the giants' fire and the oldest rites of the dead are each said to have a god of their own behind them."

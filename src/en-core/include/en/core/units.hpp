@@ -38,6 +38,9 @@ inline constexpr std::string_view kAudienceFile = "knowledge/audience.toml";  //
 inline constexpr std::string_view kBossBarsFile = "knowledge/bosses.toml";  // proposal 0010 §2.3: a bar to its boss
 inline constexpr std::string_view kFloorsFile = "knowledge/floors.toml";  // O207: what spoiler 2 and 3 each ask
 inline constexpr std::string_view kFoesFile = "knowledge/foes.toml";  // O216: the great foes on the journey's road
+// Proposal 0015: the encyclopedia's records, `encyclopedia/<kind>.toml`, and the themes they may name.
+inline constexpr std::string_view kBookDir = "encyclopedia/";
+inline constexpr std::string_view kBookThemesFile = "encyclopedia/themes.toml";
 inline constexpr std::size_t kNpcKnowledgeMaxBytes = 16 * 1024;  // 0006 §4.1
 inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
@@ -53,6 +56,12 @@ inline constexpr std::size_t kSelfWordsMax = 80;    // 0006 §5: the open `self`
 // O174: closed; a category is added by decision only.
 inline constexpr std::string_view kLoreCategories[] = {"places", "peoples", "figures", "history",
                                                        "powers", "beasts",  "things",  "customs"};
+// Proposal 0015 §3: closed, in the order the page lists them.
+inline constexpr std::string_view kBookKinds[] = {"place",  "person", "people",   "beast", "power",
+                                                  "custom", "thing",  "material", "event"};
+inline constexpr std::size_t kBookIdChars = 38;     // GraceUI's topic of a record: its family, the journey and this
+inline constexpr std::size_t kBookTitleChars = 40;
+inline constexpr std::size_t kBookNoteChars = 700;  // a record's own account: about 120 words, read on the page alone
 
 // The segments a character's bio gives its own file (NPC §4.5): `knows`, one part a line, and "knows_when_<n>" each.
 inline constexpr std::string_view kBioKnows = "bio_knows";
@@ -133,6 +142,7 @@ struct LoreEntry {
   std::vector<KnPart> parts;      // never empty
   std::size_t line = 0;
   std::string at;                 // "entry[i]", its key in its file
+  bool shipped = true;            // from the shipped content, not from the player's own overrides
 
   [[nodiscard]] const KnPart* part(std::string_view id) const noexcept;
 };
@@ -260,6 +270,44 @@ struct KnowledgeFiles {
   };
   std::vector<Foe> foes;
   std::string foes_drafted, foes_review;  // provenance (PL12), for the whole file
+  // encyclopedia/<kind>.toml (proposal 0015; O234): one record a subject, laid over the library, whose texts it shows
+  // and never copies. `opens` is what the file says of itself, held by KN15; a record's own notes are for the reader
+  // alone, and no character is given one.
+  struct BookNote {
+    std::string id, text;
+    std::uint8_t spoiler = 0;
+    Criteria when;
+    std::string item_list;   // the thing it tells of, by its list and its number in the player's own game, proved: its
+    std::uint32_t item = 0;  // name there is shown once a reader of names is built. 0: none
+    std::size_t line = 0;
+    std::string at;
+  };
+  // Somebody's profile, whose public summary stands first in the record: a persona's or a character's file.
+  struct BookProfile {
+    std::string id;
+    std::string text;  // that summary; empty where the pack has no such profile (one a player has turned off)
+    std::uint8_t spoiler = 0;
+    Criteria when;
+    std::size_t line = 0;
+    std::string at;
+  };
+  struct BookRecord {
+    std::string id;                    // "<kind>.<slug>"
+    std::string kind;                  // one of kBookKinds
+    std::string title;
+    std::vector<std::string> themes;   // of `book_themes`
+    std::vector<std::string> regions;  // regions.toml's keys
+    std::vector<std::size_t> entries;  // in `entries`
+    std::vector<std::size_t> see;      // in `records`
+    std::string opens;                 // start | part | shut
+    std::vector<BookProfile> profiles;
+    std::vector<BookNote> notes;
+    std::string file;
+    std::size_t line = 0;
+    std::string at;
+  };
+  std::vector<std::string> book_themes;
+  std::vector<BookRecord> records;
   bool has_foes = false;                  // the file is in the pack
 
   [[nodiscard]] const LoreEntry* entry(std::string_view id) const noexcept;

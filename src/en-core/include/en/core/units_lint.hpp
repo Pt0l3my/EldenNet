@@ -21,6 +21,14 @@
 // - KN9 Coverage (report): profiles with no knowledge file, and census ids no entry holds.
 // - KN11 Aliases: a word of the Tarnished's under two alias tables, compared as the matcher compares it (a plural's
 //   ending aside): an error where the tables name different topics, a warning where it is only said twice.
+// - KN15 The encyclopedia (proposal 0015 §3, §4; O234): every entry of the library stands in a record, a record has a
+//   link and every link comes back, `opens` says what the record's texts do, and a locked text names the place or the
+//   event that opens it. A record's own notes keep KN8 as the library's texts do, and have for a lexicon the names of
+//   the library's texts: an open note those of the open ones alone.
+// - KN16 (warn): a unit that can never open in the game, or a stage that can never hold, though a fixture state shows
+//   it, since it asks "not yet" (`!flag()`, `!passed()`) of a step with no number: Unknown is never False (MEM §6.6),
+//   and at spoiler 2 or more a criterion with such a step in it opens nothing (MEM §7.4). It ends once the step has a
+//   number, or the condition has a criterion of its own that asks only what can be read.
 //
 // The library is read through the land's own view (Knowledge::kLand), a personal file through its own NPC. A finding
 // names its file, its line and its key in fixed words, never a value of the file.
@@ -60,6 +68,8 @@ struct UnitLintOptions {
   bool release = false;                          // KN6, and KN10: a review of "pending" is an error
   std::vector<std::string> public_lexicon;       // more public words, beside the content's lexicon/public.toml
   std::vector<std::int64_t> census;              // the census's ids, once a census file exists (KN9)
+  std::vector<std::string> npcs;                 // the NPCs whose files are read, by id (empty: every one). For a test
+                                                 // that changes one file: the walks of all the others are most of the time
 };
 
 [[nodiscard]] std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states,
@@ -71,6 +81,11 @@ struct UnitLintOptions {
 // both, and a test's profile needs none.
 [[nodiscard]] std::vector<UnitFinding> lint_reviews(std::span<const ContentFile> files);
 
+// PL10 (release, report): who of the shipped cast nothing in the game reaches yet, one finding for the profiles with no
+// verified row, placement or bar, and one for the great foes of the journey (knowledge/foes.toml) no bar of ours
+// names. Each names them all: a profile without a number is written in vain until it has one.
+[[nodiscard]] std::vector<UnitFinding> lint_reach(std::span<const ContentFile> files, const KnowledgeFiles& k);
+
 // The unlock golden (0006 §9.4; MEM §7.8): per NPC with a knowledge file and fixture state, the open units with their
 // block, mode, certainty, effective spoiler, the version given, their id and their text. A character's first section
 // is the state at which the fewest units are open, in full; each other state lists what differs from it (`+` open
@@ -80,6 +95,10 @@ struct UnitLintOptions {
 // not move with the shipped content it is laid over.
 [[nodiscard]] std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
                                         std::span<const std::string> only = {});
+
+// The encyclopedia's golden (proposal 0015 §9): each locked text with what opens it and the fixture states at which it
+// is open, so that a change of a condition shows as a diff. Made by `eldennet-engine golden update --book`.
+[[nodiscard]] std::string book_golden(const Knowledge& k, std::span<const LintState> states);
 
 // The unlock golden as one file per character, so that no one file grows with the roster: the NPCs it covers, sorted
 // by id (those with a knowledge file and a profile; `only` as above), and the index that lists their files, one

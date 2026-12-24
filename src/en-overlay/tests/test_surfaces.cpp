@@ -212,6 +212,66 @@ TEST_CASE("surfaces: the lower third clear of the box: 16 px above it, or below 
   CHECK(page_clear_of(kHd, page, top).y == page.y);
 }
 
+TEST_CASE("surfaces: a portrait stands beside the box, on the side with more room") {
+  const auto left_of = [](const Display& d, const GraceUiPanelDesc& p) {
+    return std::floor((d.width - p.width) * 0.5f) + p.x;
+  };
+  // The box as it is at first (883 px, centred): the right, 8 px beside it, as high as the box, their feet level.
+  const GraceUiPanelDesc box = box_panel(kHd);
+  const auto p = portrait_panel(kHd, box);
+  REQUIRE(p);
+  CHECK(portrait_side(kHd, box) == PortraitSide::Right);
+  CHECK(p->width == p->height);
+  CHECK(p->height == doctest::Approx(box.height));
+  CHECK(left_of(kHd, *p) == doctest::Approx(left_of(kHd, box) + box.width + 8));
+  CHECK(p->y == box.y);
+  CHECK(p->anchor == GRACEUI_ANCHOR_BOTTOM);
+  CHECK(p->layer == GRACEUI_LAYER_PANEL);
+  CHECK((p->flags & GRACEUI_PANEL_TAKES_INPUT) == 0);
+  // A low box and a high one: never under 240 px nor over 360.
+  GraceUiPanelDesc low = box;
+  low.height = 120;
+  CHECK(portrait_panel(kHd, low)->height == doctest::Approx(240));
+  GraceUiPanelDesc high = box;
+  high.height = 700;
+  CHECK(portrait_panel(kHd, high)->height == doctest::Approx(360));
+  // The box moved to the right: the left side, its right edge 8 px before the box. A side given is kept.
+  GraceUiPanelDesc right = box;
+  right.x = 1920 - box.width - std::floor((1920 - box.width) * 0.5f);
+  const auto l = portrait_panel(kHd, right);
+  REQUIRE(l);
+  CHECK(portrait_side(kHd, right) == PortraitSide::Left);
+  CHECK(left_of(kHd, *l) + l->width == doctest::Approx(left_of(kHd, right) - 8));
+  CHECK_FALSE(portrait_panel(kHd, right, PortraitSide::Right));  // no room there while it is dragged
+  // Little room beside a wide box: narrower, its foot still level, 16 px free at the screen's edge; under 160 px none.
+  GraceUiPanelDesc wide = box;
+  wide.x = 0;
+  wide.width = 1920 - 2 * (200 + 8 + 16);
+  const auto n = portrait_panel(kHd, wide);
+  REQUIRE(n);
+  CHECK(n->width == doctest::Approx(200));
+  CHECK(n->height == doctest::Approx(200));
+  CHECK(left_of(kHd, *n) + n->width == doctest::Approx(1920 - 16));
+  wide.width = 1920 - 2 * (150 + 8 + 16);
+  CHECK_FALSE(portrait_panel(kHd, wide));
+  // The box near the screen's top: no part of the picture over the edge.
+  GraceUiPanelDesc up = low;
+  up.y = 1080 - 120;
+  CHECK_FALSE(portrait_panel(kHd, up));
+  // At 4K and a larger Menu size every size by the content scale (2.4).
+  const Display uhd{3840, 2160, 2.4f, 2.4f};
+  GraceUiPanelDesc small = box_panel(uhd);
+  small.height = 100;
+  const auto u = portrait_panel(uhd, small);
+  REQUIRE(u);
+  CHECK(u->height == doctest::Approx(576));
+  // No display yet, and another anchor: none.
+  CHECK_FALSE(portrait_panel(Display{}, box));
+  GraceUiPanelDesc top = box;
+  top.anchor = GRACEUI_ANCHOR_TOP;
+  CHECK_FALSE(portrait_panel(kHd, top));
+}
+
 TEST_CASE("surfaces: text, decoded, upper-cased and wrapped") {
   CHECK(decode("Kal\xC3\xA9") == U"Kalé");
   CHECK(decode("a\xFF" "b") == U"a�b");                 // a byte that starts nothing
@@ -1037,7 +1097,7 @@ TEST_CASE("surfaces: the rollback choice: centred on the modal layer, its bullet
   panel.id = 3;
   panel.title = "An invented title";
   panel.lead = "An invented lead that runs on.";
-  panel.bullets = {proto::ChoiceBullet{proto::ChoiceTone::Save, "This save: journey 1, 0:10 of play."},
+  panel.bullets = {proto::ChoiceBullet{proto::ChoiceTone::Save, "This save: journey 1, 10 min of play."},
                    proto::ChoiceBullet{proto::ChoiceTone::Stage, "A story would go back."}};
   panel.answers = {"Forget what came after", "Keep everything", "This is a new character"};
   Painter p;
@@ -1058,7 +1118,7 @@ TEST_CASE("surfaces: the rollback choice: centred on the modal layer, its bullet
   CHECK_FALSE(has(tone_colour(proto::ChoiceTone::Undone)));
   CHECK(has(kChoiceFocus));  // the focused answer's fill
   // More bullets than fit: only whole ones, the answers' row kept.
-  panel.bullets.assign(200, proto::ChoiceBullet{proto::ChoiceTone::Undone, "A conversation, at 0:12 of play."});
+  panel.bullets.assign(200, proto::ChoiceBullet{proto::ChoiceTone::Undone, "A conversation, after 12 min of play."});
   p.reset(c.width, c.height, kWhite, 0.5f, 0.5f);
   paint_choice(p, faces, kHd, panel, 0);
   CHECK_MESSAGE(valid(p, c.width, c.height, why), why);

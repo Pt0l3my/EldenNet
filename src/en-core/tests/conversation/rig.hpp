@@ -129,6 +129,7 @@ class Rig {
     w.log = &log;
     w.answer = answer;
     if (flags) w.flags = &*flags;
+    if (knowledge) w.knowledge = &*knowledge;
     w.decisions = decisions;
     w.decisions_bound_ms = decisions_bound_ms;
     if (hears) {
@@ -257,6 +258,7 @@ class Rig {
   bool gap_hold = false;  // dormant only because the gate closed on a gap alone (S14.1.q)
   PredicateFacts facts;
   std::optional<FlagState> flags;  // the flag state, where a case reads the Tarnished's region (O219)
+  std::optional<KnowledgeView> knowledge;  // the core's view of it, where a case gives each persona's stages by hand
   std::optional<ConversationWorld::Answer> answer;  // target rule 0's line, while it may be answered
   std::optional<std::vector<std::string>> hears;     // who hears the Tarnished (Augur's in_hearing), by persona id
   bool decisions = false;           // the `decisions` slot usable (NPC §9.2's addressee)

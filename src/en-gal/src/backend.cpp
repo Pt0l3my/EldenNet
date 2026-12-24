@@ -897,7 +897,7 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
     const auto s = save->ptr(b_.field(Fld::SaveSettings));
     if (s && *s != 0 && b_.cls(Cls::Settings) != nullptr) {
       if (const auto set = object(gt, Group::Ui, Cls::Settings, *s, kSettings)) {
-        out.ui.subtitles_on = set->integer(b_.field(Fld::Subtitles)).value_or(0) != 0;
+        if (const auto on = set->integer(b_.field(Fld::Subtitles))) out.ui.subtitles_on = *on != 0;
       }
     }
   }
@@ -931,6 +931,14 @@ void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {
     if (near_area_) {
       place.area_id = static_cast<std::uint32_t>(near_area_->name);
       place.area_m = near_area_->metres;
+    }
+    if (grace_way_ && out.player) {  // the two frames' axes are taken as the same: only the bearing rests on it
+      const auto& [dx, dy, dz] = *grace_way_;
+      const float fx = cam_ok_ ? cam_[8] : 0.0F, fz = cam_ok_ ? cam_[10] : 0.0F;
+      place.grace = proto::NearGrace{
+          std::sqrt(dx * dx + dy * dy + dz * dz),
+          cam_ok_ ? std::atan2(dx * fz - dz * fx, dx * fx + dz * fz) * 57.29578F : std::numeric_limits<float>::quiet_NaN(),
+          {out.player->pos[0] + dx, out.player->pos[1] + dy, out.player->pos[2] + dz}};
     }
   }
   out.place = place;  // the region, legacy and overworld are the core's, from the block (regions.toml)

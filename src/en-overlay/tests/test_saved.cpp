@@ -103,7 +103,7 @@ TEST_CASE("saved: the scope offers the open character's journeys, then each othe
   CHECK(b["choices"][2] == json{{"id", "c1-1"}, {"label", "Slot 4 · Journey 1"}});
 
   // The other one chosen: until its journeys are here it stands as itself, chosen, under the new count.
-  CHECK(saved_pick(f, "playthrough/c1-1") == 1u);
+  CHECK(saved_pick(f, "named.journey/c1-1") == 1u);
   f.shown = 1;
   f.opened = 2;
   b = saved_scope(f, nullptr);
@@ -112,14 +112,14 @@ TEST_CASE("saved: the scope offers the open character's journeys, then each othe
   CHECK(b["choices"][0]["id"] == "c0-2");
   CHECK(b["choices"][1]["id"] == "c1-2");
   // Whoever still watches the old name, or the one shown, asks for nothing.
-  CHECK_FALSE(saved_pick(f, "playthrough/c1-1"));
-  CHECK_FALSE(saved_pick(f, "playthrough/c1-2"));
-  CHECK_FALSE(saved_pick(f, "playthrough/c0-1"));
+  CHECK_FALSE(saved_pick(f, "named.journey/c1-1"));
+  CHECK_FALSE(saved_pick(f, "named.journey/c1-2"));
+  CHECK_FALSE(saved_pick(f, "named.journey/c0-1"));
   CHECK(saved_pick(f, "events/c0-2") == 0u);
   // Nor does a journey, a file that does not open, a row that is none, or a name of another shape.
-  for (const char* t : {"playthrough/2", "playthrough/c2-2", "playthrough/c3-2", "playthrough/c9-2", "playthrough/c-2",
-                        "playthrough/c0", "playthrough/c0-", "playthrough/c0-2x", "playthrough/x0-2", "journeys", "saved",
-                        "playthrough/", "playthrough/c99999999999999999999-2"}) {
+  for (const char* t : {"named.journey/2", "named.journey/c2-2", "named.journey/c3-2", "named.journey/c9-2", "named.journey/c-2",
+                        "named.journey/c0", "named.journey/c0-", "named.journey/c0-2x", "named.journey/x0-2", "journeys", "saved",
+                        "named.journey/", "named.journey/c99999999999999999999-2"}) {
     CAPTURE(t);
     CHECK_FALSE(saved_pick(f, t));
   }
@@ -143,13 +143,13 @@ TEST_CASE("saved: a view that watches another character's member asks for it onc
   SpaceFacts f = closed(saved, saved_memory_fixture());
   std::vector<std::string> frames;
   s.watched(sub("journeys"));
-  s.watched(sub("playthrough/2"));
+  s.watched(sub("named.journey/2"));
   s.collect(f, 0, frames);
   CHECK(frames.size() == 2);
   CHECK_FALSE(s.take_pick());
 
-  s.unwatched(sub("playthrough/2", "unsub"));
-  s.watched(sub("playthrough/c1-1"));
+  s.unwatched(sub("named.journey/2", "unsub"));
+  s.watched(sub("named.journey/c1-1"));
   s.collect(f, 1000, frames);
   CHECK(s.take_pick() == 1u);
   CHECK_FALSE(s.take_pick());
@@ -175,10 +175,21 @@ TEST_CASE("saved: with the game closed the pages say so, and nothing of a start,
   const json status = s.body("status", f);
   CHECK(status["word"] == "Game closed");
   CHECK_FALSE(status.contains("ai_paused"));
-  CHECK(status["items"].back() ==
-        json{{"label", "Saved character"}, {"value", "Slot 1, last played 27 November 2026, 14:05"}});
+  CHECK(status["sentence"].get<std::string>().find("Shown now: Slot 1, last played 27 November 2026, 14:05.") !=
+        std::string::npos);
+  CHECK(status["sentence"].get<std::string>().find("write your notes on characters") != std::string::npos);
   const json system = s.body("system.status", f);
   CHECK(system["items"].back() == json{{"label", "Game build, last played"}, {"value", "3.14.15.0"}});
+  // Its parts in one line, in words that count one as one.
+  REQUIRE(system["checks"].size() == 1);
+  SpaceFacts alone = f;
+  alone.graceui = 0;
+  const json one = s.body("system.status", alone);
+  CHECK(one["checks"] == json::array({json{{"label", "Its one part passes"}, {"state", "pass"}}}));
+  CHECK(one["passed"]["checks"].size() == 1);
+  SpaceFacts both = f;
+  both.graceui = GRACEUI_VERSION_PACK(0, 2, 12);
+  CHECK(s.body("system.status", both)["checks"][0]["label"] == "All 2 parts pass");
   const json report = s.body("report", f);
   for (const json& body : {status, system, report, s.body("wizard", f), s.body("errors", f), s.body("space.state", f)}) {
     const std::string text = body.dump();
@@ -234,7 +245,7 @@ TEST_CASE("saved: the self-test runs with the game closed, and First light leave
   SpaceFacts f = closed(saved);
   f.ai = &ai;
   Space s;
-  CHECK(s.body("ai.status", f)["sentence"].get<std::string>().find("Conversation is ready for when you play") == 0);
+  CHECK(s.body("ai.status", f)["sentence"] == "");  // ready for when they play: nothing to lead with
   CHECK(answered(s.command(cmd("selftest.run", json::object()), f))["ok"] == true);
   const auto asked = s.take_requests();
   REQUIRE(asked.size() == 1);
@@ -271,6 +282,8 @@ TEST_CASE("saved: the pages with the game closed leave out what the game alone h
     CAPTURE(gone);
     CHECK_FALSE(ids.contains(gone));
   }
+  // Only here (test_devkit.cpp).
+  for (const char* here : {"tools.devkit", "tools.texts", "tools.map"}) CHECK(ids.erase(here) == 1);
   CHECK(ids.size() + 5 == game["pages"].size());
   for (const char* never : {"memory.forget_npc", "memory.forget_journey", "pools.prebake", "ai.pause", "recording.set"}) {
     CAPTURE(never);

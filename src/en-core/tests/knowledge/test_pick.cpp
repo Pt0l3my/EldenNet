@@ -223,6 +223,26 @@ TEST_CASE("0010: a line shown last turn leads its equals, and stays for nothing 
   CHECK(pick(w, stays) == kPost);
 }
 
+TEST_CASE("0010: among equals, the line that holds more of the question's own words goes first") {
+  const UnitsWorld w = pick_world();
+  // All three are about the one near (2). The castle stands in the watch's text and in the stranger's, in no topic of
+  // theirs; the stranger's segment has a lower priority, which goes before.
+  Moment m;
+  m.nearby = {"test_stake"};
+  m.player = {"Whom does the castle send?"};
+  CHECK(pick(w, m) == kPost + " " + kWatch + "=2 " + kBridge + "=2 " + kStranger + "=2");
+  // It chooses nothing by itself, and gives no point.
+  m.nearby.clear();
+  CHECK(pick(w, m) == kPost);
+  // The words any question has say nothing: by id, as before.
+  m.nearby = {"test_stake"};
+  m.player = {"What would you know about this?"};
+  CHECK(pick(w, m) == kPost + " " + kBridge + "=2 " + kWatch + "=2 " + kStranger + "=2");
+  // An older line's words don't count: the newest asks.
+  m.player = {"Whom does the castle send?", "What would you know about this?"};
+  CHECK(pick(w, m) == kPost + " " + kBridge + "=2 " + kWatch + "=2 " + kStranger + "=2");
+}
+
 TEST_CASE("0010: the pick opens nothing") {
   const UnitsWorld w = pick_world();
   const FlagState fs = units_state(w, "fresh");
@@ -345,7 +365,7 @@ TEST_CASE("O216: a fight's great foe, by its bars' ids or its boss's, and by reg
 TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's own `where` has for it") {
   // The one who waits stands with the bridge's watch: their line of it, linked from the library, is about the region.
   // Their line of the road holds two words of the sentence too, and is about no region.
-  const auto world = [](const std::string& here, const std::string& at) {
+  const auto world = [](const std::string& here, const std::string& at, const std::string& more = "") {
     return units_world_with([&](std::vector<ContentFile>& files) {
       for (ContentFile& f : files) {
         if (f.path == kAliasesPath) f.text = "schema = 1\n" + here;
@@ -354,7 +374,7 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
           const std::size_t from = f.text.find(base);
           REQUIRE(from != std::string::npos);
           f.text.replace(from, base.size(),
-                         "at = \"" + at + "\"\nwhere = \"on the watch among the guards, by the gate of the castle road\"\n");
+                         "at = \"" + at + "\"\nwhere = \"on the watch among the guards, by the gate of the castle road\"\n" + more);
         }
       }
       after(files, kBridgeFile, "  id     = \"watch\"\n", "  subjects = [\"region:limgrave\"]\n");
@@ -365,7 +385,9 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
     Moment m;
     m.region = std::move(region);
     m.player = std::move(player);
-    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      if (!m.region.empty()) fs.region = m.region;  // as the core has it: one region for both
       return shape(w.knowledge.knowledge_lines(units_subject(w, "test_stake"), fs, w.knowledge.derive(fs), talk));
     });
   };
@@ -373,6 +395,7 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
   REQUIRE(w.knowledge.here().size() == 2);
   CHECK(asked(w, {"What is this place?"}) == kWatch + "=3");  // two words of it, no more than 3, and nothing beside it
   CHECK(asked(w, {"Where are we?"}, "limgrave") == kWatch + "=4");  // and the region the two stand in
+  CHECK(asked(w, {"Where are we?"}, "caelid").empty());  // met on other ground (O219's guard): that is not this place
   CHECK(asked(w, {"What a fine day."}).empty());
   CHECK(asked(w, {"What is this place?", "What a fine day."}).empty());  // the newest line alone asks
   // What the line names counts as ever and comes first; a word it names is not counted again for the place.
@@ -383,4 +406,77 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
   CHECK(asked(world(phrases, "caelid"), {"What is this place?"}).empty());
   // "here" is the ground of the meeting: the Tarnished's region, unknown in this state, and no stage gave another.
   CHECK(asked(world(phrases, "here"), {"What is this place?"}).empty());
+  // Met there, its words count; where the stage has a sentence of its own for the region (`where_in`), that one's do.
+  CHECK(asked(world(phrases, "here"), {"Where are we?"}, "limgrave") == kWatch + "=4");
+  const std::string mill = "where_in = [{ region = \"limgrave\", where = \"in the old mill\" }]\n";
+  CHECK(asked(world(phrases, "here", mill), {"Where are we?"}, "limgrave").empty());
+}
+
+TEST_CASE("B57: a thing described and not named, by the question's own words") {
+  // `described` in aliases.toml lets it, up to so many lines; `more` stand in the library and are open to nobody here.
+  // Words the shipped library has nowhere, since how many of its units hold a word is what counts.
+  const auto world = [](const std::string& described, int more = 0) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + described;
+        if (f.path == kBridgeFile) f.text.replace(f.text.find("asked at its gate."), 18, "asked by the brindled quern.");
+        if (f.path == "knowledge/lore/figures/strangers.toml") {
+          f.text.replace(f.text.find("the same question."), 18, "of a wimpled gnomon.");
+        }
+      }
+      for (int i = 0; i < more; ++i) {
+        const std::string n = std::to_string(i);
+        for (ContentFile& f : files) {
+          if (f.path != kBridgeFile) continue;
+          f.text += "\n[[entry]]\nid = \"lore.things.test_bridge.pillar_" + n +
+                    "\"\nwhen = [\"true\"]\nspoiler = 0\ntopics = [\"pillar\", \"column\"]\nsrc = [\"lore-note:test.bridge\"]\n" +
+                    "drafted = \"hand\"\nreview = \"fixture\"\ntext = \"A brindled pillar and a quern.\"\n";
+        }
+      }
+    });
+  };
+  const auto asked = [](const UnitsWorld& w, std::vector<std::string> player, std::size_t lines = kKnowledgeLinesDefault) {
+    Moment m;
+    m.player = std::move(player);
+    m.lines = lines;
+    return pick(w, m);
+  };
+  const UnitsWorld w = world("described = 3\n");
+  REQUIRE(w.knowledge.described() == 3);
+  const std::string bridge = kPost + " " + kBridge + "=0";
+  // Two words of its text, neither of them a topic; it brings nothing beside it, and gives the turn no key.
+  CHECK(asked(w, {"What is that brindled thing like a quern?"}) == bridge);
+  Moment m;
+  m.player = {"What is that brindled thing like a quern?"};
+  CHECK(keys(w, m).empty());
+  // A word's endings aside, and "you" is a word any question has.
+  CHECK(asked(w, {"Do you know those brindling querns?"}) == bridge);
+  // One word is not enough, nor the same word twice; and only a question asks, the newest line's.
+  CHECK(asked(w, {"What is that brindled thing?"}) == kPost);
+  CHECK(asked(w, {"What is so brindled, and brindling?"}) == kPost);
+  CHECK(asked(w, {"I saw a brindled thing like a quern."}) == kPost);
+  CHECK(asked(w, {"What is that brindled thing like a quern?", "Never mind."}) == kPost);
+  // Small talk brings nothing.
+  CHECK(asked(w, {"Is it always this quiet?"}) == kPost);
+  CHECK(asked(w, {"How do you pass the time?"}) == kPost);
+  CHECK(asked(w, {}) == kPost);
+  // What a topic word finds goes first, and where that fills the turn's lines nothing more comes.
+  const std::string road = kPost + " " + kStranger + "=4";
+  CHECK(asked(w, {"Is there a brindled quern on the road?"}) == road + " " + kBridge + "=0");
+  CHECK(asked(w, {"Is there a brindled quern on the road?"}, 2) == road);
+  // Where the lines are full it takes the place of one that merely stands beside another, never of one the talk found.
+  const std::string watch = kPost + " " + kWatch + "=4";
+  const std::string both = "Does the watch know of a wimpled gnomon?";
+  CHECK(asked(w, {both}) == watch + " " + kTrade + "=2 " + kBridge + "=2 " + kStranger + "=0");
+  CHECK(asked(w, {both}, 4) == watch + " " + kTrade + "=2 " + kStranger + "=0");
+  CHECK(asked(w, {both}, 3) == watch + " " + kStranger + "=0");
+  CHECK(asked(w, {both}, 2) == watch);
+  // It opens nothing: the masons' line is not open yet.
+  CHECK(asked(w, {"Are those masons from the lake country?"}) == kPost);
+  // Off without the key, and at 0.
+  CHECK(asked(world(""), {"What is that brindled thing like a quern?"}) == kPost);
+  CHECK(asked(world("described = 0\n"), {"What is that brindled thing like a quern?"}) == kPost);
+  // Two words that many of the library's units hold say too little: twice one by the root of 11 is 0.603, of 12 0.577.
+  CHECK(asked(world("described = 3\n", 10), {"What is that brindled thing like a quern?"}) == bridge);
+  CHECK(asked(world("described = 3\n", 11), {"What is that brindled thing like a quern?"}) == kPost);
 }

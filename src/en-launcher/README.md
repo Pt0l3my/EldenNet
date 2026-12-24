@@ -16,6 +16,7 @@ It is built in two parts (the first in-game build, part 7):
   game's environment (`spikes`).
 - `eldennet-launcher` (`src/win/`), the Windows builds' program: processes, injection, the watch block's mapping,
   the watch loop with the dev console and the Mark, the dialogs and the flow.
+- `eldennet-dashboard` (`src/dash/`), a second program beside it: the dashboard with the game closed (below).
 
 It depends on en-gal's offline part (the PE reader, `builds.toml`'s gate and the read-only round's report vocabulary,
 `lodestar.hpp`'s; ARCH §2.3's dotted edge), and through it on en-proto, whose watch block (`watch.hpp`) it
@@ -68,7 +69,7 @@ loads a DLL that is not ours (a stand-in for another mod, such as the tests' `ve
    GraceUI's own `tools/release/manifest.py` writes it in every GraceUI build's folder (D165): `graceui`, `abi`, and
    `[files]` with each file's size and SHA-256 are read; `protocol`, `caps` and `released` are GraceUI's, accepted
    whatever they hold and never a failure. Every listed file must match (in the order of their names; a name outside the
-   folder refuses the file), its ABI major 1 and its version at least EldenNet's floor, 0.2.141 (en-proto's
+   folder refuses the file), its ABI major 1 and its version at least EldenNet's floor, 0.2.159 (en-proto's
    `graceui_pin.hpp`). The log says `preflight graceui=ok|no_folder|no_manifest|unreadable|
    file_missing|size_differs|hash_differs|abi_major|too_old version=… abi=… files=… checked=…`. What fails is told in
    **E12**, in E08's manner (what is missing or damaged, by its name inside GraceUI's folder, never a path, and what to
@@ -121,6 +122,30 @@ the newest one.
 
 Under another loader, EldenNet starts the watcher itself: `eldennet-launcher --watch <pid>` opens or makes the block
 and watches the same way.
+
+## The dashboard with the game closed (O232; proposal 0014, S7.12.j)
+
+`eldennet-dashboard.exe` serves the menu's pages in the browser while the game is closed. It has no window and no tray
+icon: it loads `graceui.dll` by its full path, tells it to serve only, loads `eldennet.dll` with a host of its own
+(`offgame.hpp`), opens the browser at the address and waits. Its rules are in `dash.hpp`, tested on Linux; its Windows
+part is `src/dash/main.cpp` with the launcher's own `win/` files.
+
+- **One at a time.** A second start asks the first to open the browser, and ends. While the game runs with EldenNet
+  in it, a start opens the game's own dashboard; with the game but no EldenNet, it says so.
+- **Its end.** Ten minutes after the last tab closed, or at once when the game starts: the address and the files are
+  the game's then. EldenNet has 5 s to close its files. The launcher asks it to end before the pre-flight, and waits up
+  to 3 s, since it holds `graceui.dll`, which the pre-flight may replace.
+- **After a session** the launcher starts it with `--after-game` if a browser tab was open on the game's dashboard
+  (`dash_tabs` of the watch block), so that the tab goes on working; no browser is opened then.
+- **What it says.** One dialog for what stands in the way (no game folder, no GraceUI, another program at the address),
+  in `dash_text`'s words. Its log is `dashboard-program.log`; EldenNet's own there is `dashboard.log`.
+
+```text
+eldennet-dashboard [--game PATH] [--dll PATH] [--steam DIR] [--appdata DIR]
+tests: [--no-dialogs] [--no-browser] [--idle-ms N]    the launcher's: [--after-game]
+```
+
+Exit codes: 0 done, 2 a usage error, 3 it could not serve.
 
 ## The dev console and the Mark (O90)
 

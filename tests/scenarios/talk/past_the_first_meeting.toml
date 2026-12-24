@@ -1,0 +1,67 @@
+# One who has travelled with the Tarnished before EldenNet was there to count a meeting (Lore's e457): past his road's
+# first stage the prompt leaves what has passed to the stage, and at the first it says they have never spoken. Our own
+# scenario; the replies only end the run. Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "past_the_first_meeting"
+persona = "blaidd"
+overrides = "pilot-overrides"
+mock = "past_the_first_meeting.mock.toml"
+
+[world]
+param = 81407
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "fresh"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What are you watching for?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You have never spoken with this Tarnished."]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "after_radahn"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What are you watching for?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = [
+  "What has passed between you and this Tarnished is told above, and you remember no talk with them beyond it.",
+]
+prompt_lacks = ["You have never spoken"]

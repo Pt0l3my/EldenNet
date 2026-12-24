@@ -10,6 +10,7 @@
 
 #include "devkit_cmd.hpp"
 #include "en/dk/install.hpp"
+#include "invented_game.hpp"
 #include "invented_map.hpp"
 #include "map_check.hpp"
 #include "say.hpp"
@@ -18,34 +19,9 @@
 namespace cmd = en::dk::cmd;
 using namespace en::dk;
 using invented::Bytes;
+using invented::Game;
 
 namespace {
-
-// A game in memory: one archive with the files a test puts in it.
-struct Game {
-  std::vector<invented::Stored> files;
-  std::optional<Install> install;
-  invented::StandInKraken kraken;
-
-  void put(const std::string& path, const Bytes& bytes, bool packed = true) {
-    files.push_back({path, packed ? pack(bytes) : bytes, true, true});
-  }
-  static Bytes pack(const Bytes& bytes) {
-    return invented::dcx("KRAK", invented::squeeze(bytes), static_cast<std::uint32_t>(bytes.size()));
-  }
-  GameFiles open(bool oodle = true) {
-    invented::Rng rng(330);
-    const invented::Packed p = invented::pack(rng, files, 7);
-    InstallFiles f;
-    f.executable = std::make_unique<invented::MemoryFile>(Bytes(100));
-    f.archives.push_back({std::make_unique<invented::MemoryFile>(invented::write(p.index).plain),
-                          std::make_unique<invented::MemoryFile>(p.data), std::nullopt});
-    auto game = open_install(std::move(f));
-    REQUIRE(game);
-    install.emplace(std::move(*game));
-    return GameFiles(*install, oodle ? &kraken : nullptr);
-  }
-};
 
 // A flat square of land, `side` metres across, at one height.
 Bytes land(float side, float height) {

@@ -15,7 +15,7 @@ src     = ["lore-note:beasts.shore_and_marsh.shallows"]
 content = "base"
 drafted = "assisted"
 review  = "B7-tarnished-ground"
-text    = "Great crabs lie under the mud of lakes and shallows, and seize whoever wades past."
+text    = "Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close."
 
   [[entry.part]]
   id      = "octopus"

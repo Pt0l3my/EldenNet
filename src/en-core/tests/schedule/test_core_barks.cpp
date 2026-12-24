@@ -180,6 +180,26 @@ TEST_CASE("core: a fight is over once the last foe has fallen, or is gone from t
   }
 }
 
+TEST_CASE("core: a character never drawn since they came near is not there, until they are drawn") {
+  Field f;
+  f.start(camp_content());
+  f.chars = {soldier(kSoldier, {6, 0, 0}, 500), soldier(kOther, {3, 0, 0}, 500)};
+  f.chars[1].on_screen = false;
+  const auto near = [&](std::uint64_t h) {
+    const auto all = f.core.augur().world().trackers();
+    return std::any_of(all.begin(), all.end(), [&](const augur::Tracker& tr) { return tr.present && tr.handle.raw == h; });
+  };
+  f.snaps(4);
+  CHECK(near(kSoldier));
+  CHECK_FALSE(near(kOther));
+  f.chars[1].on_screen = true;
+  f.snaps(1);
+  CHECK(near(kOther));
+  f.chars[1].on_screen = false;  // turned away from
+  f.snaps(4);
+  CHECK(near(kOther));
+}
+
 TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and heard as a K NpcSaid") {
   Field f;
   f.start(camp_content());
@@ -356,7 +376,7 @@ TEST_CASE("core barks: a soldier's own quiet line: its tick, one bark_live call,
   CHECK(call.id < kPoolRequests);
   const auto& chat = std::get<proto::ChatRequest>(call.body);
   CHECK(chat.purpose == proto::Purpose::OwnInitiative);
-  // Its row on AI › Requests: the core's note, with the card's label as its speaker.
+  // Its row on AI › Payloads: the core's note, with the card's label as its speaker.
   CHECK(std::find_if(f.calls.begin(), f.calls.end(), [&](const CallNote& n) {
           return n.request == call.id && n.speaker == "Castle soldier" && n.slot == proto::kBarkLive;
         }) != f.calls.end());
@@ -724,7 +744,7 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   const std::string key = f.core.pools().running();
   CHECK(key.starts_with("godrick_soldier@" + c.hash + "/"));
   CHECK(key.ends_with("/player_fell/vs:tarnished"));
-  // Its row on AI › Requests (part d): the core's note, the card's label as its speaker.
+  // Its row on AI › Payloads (part d): the core's note, the card's label as its speaker.
   const auto noted = [&](CallNote::What what, proto::RequestId id) {
     return std::count_if(f.calls.begin(), f.calls.end(),
                          [&](const CallNote& n) { return n.what == what && n.request == id; });

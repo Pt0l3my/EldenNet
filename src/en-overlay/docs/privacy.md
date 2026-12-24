@@ -15,7 +15,11 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | crashes | A record of each time the game ended badly: the newest 20 |
 | save-backups | Copies of your saves: the newest 10 |
 | recordings | Recordings of each session's numbers, only if you turn Record sessions on |
+| reports | The bug reports you saved from the menu in game, until you delete them |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
+
+Beside the folders, `pools.sqlite` holds the lines prepared for each kind of character: nothing you typed, and nothing
+of your journey.
 
 In `config`, `settings.toml` holds your settings, `providers.toml` your providers and each job's choices, and
 `secrets.toml` your keys, which only your Windows user may read. The launcher's two files hold where the game is,
@@ -31,6 +35,18 @@ name, a key, what you typed or what a character said. Anything else that would r
 `redacted`. A conversation is logged by its kinds of step and its counts alone. System › Logs shows the log of this
 session, scrubbed again of anything shaped like a Steam account's number, and **Log detail** on Settings › Developer
 chooses how much it writes. The launcher's log follows the same rules.
+
+## Bug reports
+
+A report on Tools › Bug report holds what its preview shows and nothing else: the words you type there, versions,
+EldenNet's state, and, unless you switch them off, your settings, counts of the content you use and the newest lines of
+the log. It never holds a key, what you or a character said, or your notes. In the words you type, your Windows user
+name, this PC's name, your character's name, a key, a file path, an address and a Steam account's number are replaced,
+which the preview shows. Before a report can be copied or saved, EldenNet looks over the whole text once more, and
+refuses if it finds one of these. EldenNet sends a report nowhere: you copy it, or save it, and choose who gets it.
+
+The words are kept in memory until the game closes. Read them once more before you share them: EldenNet cannot know
+the name of a friend, or a street.
 
 ## Crash records
 
@@ -55,6 +71,10 @@ With Developer views on, Tools › Workshop, in the browser, also shows the newe
 as the model wrote it, with your keys and your character's name left out. It keeps them in memory alone, until the
 next request or until the game closes, and writes them nowhere.
 
+Tools › Devkit, Tools › Game texts and Tools › Game map, in the browser while the game is closed and with Developer
+views on, read your own game's files on this PC, once you have agreed to it there. What they read is shown to you alone
+and sent to nobody. It is in this PC's memory while you look at it, and EldenNet and GraceUI write it to no file.
+
 AI › Payloads, in game and in the browser, shows each model call EldenNet keeps: the request exactly as it was sent,
 your own words in it, and the model's whole answer as it came back, its reasoning and what EldenNet removed before a
 line was shown included. It keeps the last 20 calls, or 200 with Developer views on, in memory alone: a forget on
@@ -67,6 +87,14 @@ Each character's file in saves holds what the people you met remember of you, on
 shows it, and its Forget makes one person, or everyone, forget a journey. Forgetting takes a backup first: that
 backup keeps the forgotten memories until three newer backups replace it. With **They remember you** off, under
 Behaviour › Awareness, nothing more is written to the file or read from it, and it stays on this PC.
+
+## Pictures of your journey
+
+At certain moments, such as a great foe's fall or the end of a talk, EldenNet has a picture of the game taken for
+**Characters › Journey**, without the menu or the chat box in it. GraceUI keeps the pictures on this PC, in `pictures`
+inside its `user` folder. They go to no provider and into no log, report or recording. Making everyone forget a journey
+also deletes its pictures. **Pictures per journey**, on Settings › Interface, says how many are kept, and GraceUI ›
+Installed mods turns them off.
 
 ## Your character's name
 

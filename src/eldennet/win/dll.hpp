@@ -48,6 +48,10 @@
 #include "en/shell/settings.hpp"
 #include "en/shell/spikerun.hpp"
 
+namespace en::overlay {
+class Overlay;  // overlay.hpp: en-overlay's connection, for devkit_tiles
+}
+
 namespace eldennet {
 
 inline constexpr std::array<std::uint16_t, 3> kVersion = {0, 1, 0};
@@ -119,6 +123,20 @@ struct ProfileWritten {
 bool post_profile_write(ProfileWrite& write) noexcept;
 // T6: the next write T11 made; false when none waits.
 bool take_profile_written(ProfileWritten& out) noexcept;
+// The bug report the player saves in game (report.cpp; PAGES §4.6.8): T11 writes it into `folder` under `file`, or under
+// the next free name of the day, never over another.
+struct ReportWrite {
+  std::wstring folder;
+  std::string file;  // "eldennet-report-2026-11-25.txt"
+  std::string text;
+};
+struct ReportWritten {
+  std::string file;  // the name it took; empty: it could not be written
+};
+// T6: false while one waits.
+bool post_report_write(ReportWrite write) noexcept;
+// T6: the one T11 made; false when none waits.
+bool take_report_written(ReportWritten& out) noexcept;
 
 // ---- Paths and the process (platform.cpp) ----
 struct Paths {
@@ -130,6 +148,8 @@ struct Paths {
   std::wstring data_root;  // what `data` was made from (the launcher's --appdata for the watcher)
 };
 [[nodiscard]] Paths find_paths(HMODULE module);
+// A text of Windows' as UTF-8; empty for one that is no valid UTF-16.
+[[nodiscard]] std::string utf8_of(std::wstring_view w);
 [[nodiscard]] std::optional<std::string> read_text(const std::wstring& path, std::size_t max_bytes);
 bool write_text(const std::wstring& path, std::string_view text);  // to path.part, then renamed over path
 // The same with an access list that grants this user alone (no entry inherited from the folder): secrets.toml.
@@ -163,6 +183,7 @@ void counts(std::uint64_t snapshots, std::uint64_t faults, std::uint64_t tripped
 void core(std::uint32_t phase, std::uint32_t level, std::uint32_t banner, std::uint32_t flags) noexcept;
 void game_thread(std::uint32_t tid) noexcept;    // the game's own: its window's
 void reader_thread(std::uint32_t tid) noexcept;  // T2, EldenNet's reader
+void dashboard(std::uint32_t port, std::uint32_t tabs) noexcept;  // the browser view as GraceUI serves it (O76)
 void init_thread(std::uint32_t tid) noexcept;
 [[nodiscard]] en::proto::watch::Spike spike() noexcept;
 [[nodiscard]] bool crash_requested() noexcept;
@@ -292,11 +313,15 @@ struct Shell {
   en::gal::Histogram core_us;
   // T6's: the memory pages' forgets the space took (memory.cpp), for the core after overlay_tick.
   std::vector<en::core::CoreInput::Forget> forgets_asked;
+  std::vector<en::core::Outputs::Forgot> forgets_ended;  // for the pages' answers (memory_requests)
   // T6's: the journey's pictures (en-overlay's pictures.hpp; S14.3.e, WHY§1129): the moments that asked a capture, each
   // journey's count against journey.pictures (the memory pages' read gives the store's), and the pictures GraceUI
   // took, for the core after overlay_tick, which records them.
   en::overlay::Pictures pictures;
   std::vector<en::core::CoreInput::Picture> pictures_taken;
+  // T6's: the portraits of those without a body near (O243): the one waiting, and those taken, for the core likewise.
+  en::overlay::Portraits portraits;
+  std::vector<en::core::CoreInput::PortraitTaken> portraits_taken;
   // T6's: the core's gate and dormancy after its last step, and the own-initiative lines' requests the DLL let through
   // or refused for them (C4, widened to bark_live and bark_pool at v0.4; c4.hpp).
   bool gate_open = false;
@@ -327,17 +352,24 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
 // lines' (with the newest render feed for the labels, or null, and whether the camera group reads in the newest
 // snapshot), and the events that raised (PageShown, Close, BarkShown, BarkDropped) for the core; nothing without
 // GraceUI. Each line's BarkShown and BarkDropped is logged by its id, its surface and its reason, never its text.
+// The browser view's port and tabs, for the launcher's block, or, with the game closed, for the program (O76): T6, at
+// most once a second.
+void overlay_served(Shell& s, std::uint64_t now) noexcept;
+// The dashboard's end with the game closed: what the pages changed handed to T11, then GraceUI's server stopped, its
+// port free. No command comes after it. T6, once.
+void overlay_stop(Shell& s, std::uint64_t now) noexcept;
 std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now,
                                              const en::proto::RenderFeed* feed, bool camera_up) noexcept;
 // T6, after each step of the core, before its store requests go (S14.3.e; WHY§1129): a capture of the frame asked for
 // each moment the Journey draws (pictures.hpp's rules), against the newest snapshot's play time (none without a
 // player: none asked), dropped when GraceUI answers anything but ok (busy included: a later frame would stand for it);
-// and a journey's forget (the core's db::Forget with no persona) deleting its pictures by `j<journey>.`. Nothing is
+// and a journey's forget deleting its pictures by `j<journey>.`, once the store has done it (`forgot`). Nothing is
 // asked without GraceUI's pictures. Logged as counts and statuses alone, never a key.
 // A sighting or a stage change asks one only for the step its stage's Journey lines stand at it (stage_line).
 // A moment's character is framed by a crop of its box (pictures.hpp's crop_of, from the core's framing and the display's
 // aspect), the whole frame where any of them is missing; each capture asked is logged with whether it was cropped.
 void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en::proto::DbRequest>& db,
+                      const std::vector<en::core::Outputs::Forgot>& forgot,
                       std::optional<std::uint64_t> play_ms) noexcept;
 // T6: GraceUI's wait handle for EldenNet's events (ABI 1.5), or null before the connect or without it.
 [[nodiscard]] HANDLE overlay_wake(Shell& s) noexcept;
@@ -355,11 +387,28 @@ void workshop_sent(Shell& s, const en::proto::LlmRequest& request, en::proto::Ca
 void workshop_llm(Shell& s, const en::proto::LlmEvent& event) noexcept;
 // T6, after each step of the core: its events, for Workshop's stream.
 void workshop_events(Shell& s, const std::vector<en::augur::Event>& events) noexcept;
+// T6, once the core took a forget: the newest exchange, gone.
+void workshop_forget(Shell& s) noexcept;
 // T6, each wake before the space's step: Workshop's facts, or null while Developer views are off (the keeping emptied
 // the moment they go off); the world view, the known sets and the kinds built while watched, at most once a second.
 const en::proto::WorkshopView* workshop_tick(Shell& s, const en::core::Core& core,
                                              const en::proto::WorldSnapshot* latest, en::overlay::Space& space,
                                              std::uint64_t now) noexcept;
+
+// ---- Tools › Bug report (report.cpp; PAGES §4.6.8) ----
+// T6, each wake before the space's step: today's date and what the DLL keeps out of a report.
+void report_facts(Shell& s, const en::core::Core& core, en::overlay::SpaceFacts& facts) noexcept;
+// T6, each wake after it: a report the player saved handed to T11, and T11's answer to the space.
+void report_tick(const Shell& s, en::overlay::Space& space) noexcept;
+
+// ---- Tools › Devkit (devkit.cpp; proposal 0013 §13): the devkit's reader, for the dashboard with the game closed ----
+// T6, each wake before the space's step: the reader started, asked or ended as the page and the player's agreement say
+// (en-shell's devkit.hpp), and its facts; null in the game, where it never runs.
+const en::overlay::DevkitFacts* devkit_tick(Shell& s, en::overlay::Space& space, std::uint64_t now) noexcept;
+// T6, once, at the dashboard's end: the reader ended.
+void devkit_stop(std::uint64_t now) noexcept;
+// Game map: the tiles the views asked for in this tick's step, asked of the reader; and those it has drawn, answered.
+void devkit_tiles(en::overlay::Space& space, en::overlay::Overlay& overlay, std::uint64_t now) noexcept;
 
 // ---- The config folder while the game runs (ARCH §11.6) ----
 // Its files as they were at `at_ms`; none for a file that is not there, or could not be read then.
@@ -406,6 +455,9 @@ void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& req
 // T6: a text for AI › Payloads with each configured key's value replaced by en-proto's kKeyMask, and nothing else
 // changed: a payload is shown as it was sent and as it came (O183), the Tarnished's name included.
 [[nodiscard]] std::string ai_mask_keys(Shell& s, std::string_view text) noexcept;
+// T6: the hosts of the providers' base addresses that no preset EldenNet ships names, this PC's own aside: the player's
+// own servers, which a bug report never holds (PV5).
+[[nodiscard]] std::vector<std::string> ai_own_hosts(Shell& s) noexcept;
 
 // ---- Pause AI and the model calls' record (ai.cpp; PAGES §4.6.1, §4.6.2; D15, D18): what the pages bind ----
 // T6: Pause AI for this session, as the space's `ai.pause` with {"on": bool} asks: the core takes it in the same wake
@@ -489,7 +541,8 @@ void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept;
 void saved_tick(Shell& s, const en::core::Core& core) noexcept;
 // T6: one of T9's answers to the pages' own queries (kPageSeq up), taken into the facts; false for the core's.
 bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r) noexcept;
-// T6, after the space's step: its forgets for the core (Shell::forgets_asked) and its transcripts for T9.
+// T6, after the space's step: how its last forgets ended (Shell::forgets_ended), the new ones for the core
+// (Shell::forgets_asked), and its transcripts for T9.
 void memory_requests(Shell& s, en::overlay::Space& space) noexcept;
 // T6: the pages' facts, or null before the first tick.
 [[nodiscard]] const en::overlay::MemoryFacts* memory_facts() noexcept;

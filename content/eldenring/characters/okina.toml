@@ -55,15 +55,21 @@ deflection = "Speaks politely of swords instead."
 skills = "Waits, sheathed, for the opening; then one long drawn cut, and the blade is home. Fast, and thinly armoured."
 beside = "Keeps a little apart, very still. Names the moment to strike, and admires it when it is taken."
 
-[[knows_when]]                      # the festival, while it is on
-when = "flag('story.festival_on') && !boss('radahn')"
+[[knows_when]]                      # V12: where they stand, held only there, for a sign can call them elsewhere
+when = "flag('story.festival_on') && !boss('radahn') && region('caelid')"
 spoiler = 2
-text = "The festival here at Redmane Castle is one great fight, with the general Radahn, whose mind the rot has taken."
+lexicon = ["Redmane", "Castle"]
+text = "This is Redmane Castle, and the festival is held here. You wait among the fighters for it to begin."
 
 [[knows_when]]                      # the festival, while it is on
 when = "flag('story.festival_on') && !boss('radahn')"
 spoiler = 2
-text = "You came to this castle to see that fight, and to draw in it."
+text = "The festival at Redmane Castle is one great fight, with the general Radahn, whose mind the rot has taken."
+
+[[knows_when]]                      # the festival, while it is on
+when = "flag('story.festival_on') && !boss('radahn')"
+spoiler = 2
+text = "You came to Redmane Castle to see that fight, and to draw in it."
 
 [seed]
 greet_player = ["Your hands are steady. Good.", "Stand there. Let me look at you.", "We are well met, I think."]
@@ -89,6 +95,10 @@ kinds = ["warrior", "traveller"]
 to     = "lore.peoples.invaders.bloody_fingers"
 when   = ["false"]
 inside = true
+
+# His own homeland, which he knows and has not only heard of (B39).
+[[belongs.tie]]
+to = "lore.peoples.homelands.land_of_reeds"
 
 # The festival is told to them by their own lines while it is on.
 [[belongs.tie]]

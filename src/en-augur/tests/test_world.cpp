@@ -81,6 +81,44 @@ TEST_CASE("ends: beyond 30 m (fled), after 12 s with no exchange and no lock-on 
     r.step(at(t += 250, {chr(kA, {6, 0, 0})}));
     CHECK(r.of<Engaged>().size() == 2);
   }
+  SUBCASE("a build that can't say who struck: the foe's dropping health keeps the fight, and begins it again") {
+    Rig r;
+    std::uint32_t hp = 1000;
+    const auto fight = [&](Mono t, bool blow, bool known) {
+      if (blow) hp -= 10;
+      proto::WorldSnapshot s = at(t, {chr(kA, {6, 0, 0}, 6, hp)});
+      s.health.strikers_known = known;
+      r.step(s);
+    };
+    Mono t = 0;
+    for (; t <= 30000; t += 250) fight(t, t % 4000 == 0, false);
+    CHECK(r.of<Disengaged>().empty());
+    for (; t <= 45000; t += 250) fight(t, false, false);  // the blows end: 12 s, as ever
+    REQUIRE(r.of<Disengaged>().size() == 1);
+    CHECK(r.of<Engaged>().size() == 1);
+    fight(t += 250, true, false);
+    CHECK(r.of<Engaged>().size() == 2);  // struck again where it stands
+    // Struck from afar while locked on to, as with a bow: the fight begins there.
+    Rig far;
+    for (Mono u = 0; u <= 500; u += 250) {
+      proto::WorldSnapshot s = at(u, {chr(kA, {18, 0, 0}, 6, u == 500 ? 900 : 1000)});
+      s.player->locked_on = proto::ChrHandle{kA};
+      s.health.strikers_known = false;
+      far.step(s);
+    }
+    const auto begun = far.of<Engaged>();
+    REQUIRE(begun.size() == 2);  // the lock alone, 0.3, then the blow
+    CHECK(std::get<Engaged>(begun[1].kind).via == EngageVia::Hit);
+    CHECK(begun[1].confidence == doctest::Approx(0.6f));
+    // A build that says who struck: a blow with no name on it is not the Tarnished's fight.
+    Rig known;
+    hp = 1000;
+    for (Mono u = 0; u <= 13000; u += 250) {
+      if (u % 4000 == 0) hp -= 10;
+      known.step(at(u, {chr(kA, {6, 0, 0}, 6, hp)}));
+    }
+    CHECK(known.of<Disengaged>().size() == 1);
+  }
   SUBCASE("death: no Disengaged") {
     Rig r;
     r.step(at(0, {chr(kA, {5, 0, 0})}));

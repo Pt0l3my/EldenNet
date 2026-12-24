@@ -9,6 +9,7 @@ bindings = [
   { param = 99000100, form = "default", expect_name_id = 99000100, verified = true },
   { param = 99000101, form = "second", expect_name_id = 99000100, verified = true },
   { bar = 999000100, expect_param = 99000102, verified = true, note = "a fixture's bar name id" },
+  { bar = 999000101, expect_param = 99000102, verified = true, note = "the name its bar shows once its fight has turned" },
 ]
 test_only = true
 boss = true

@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "en/overlay/characters.hpp"
+#include "en/overlay/devkit.hpp"
 #include "en/overlay/memory.hpp"
 #include "en/overlay/payloads.hpp"
 #include "en/overlay/saved.hpp"
@@ -210,6 +211,8 @@ struct AiFacts {
   std::vector<AiModels> models;        // each provider's ids, from its newest answered list (the list or a self-test)
 };
 
+class ReportGuard;  // Tools › Bug report's, below
+
 struct SpaceFacts {
   std::array<std::uint16_t, 3> version{};  // EldenNet's
   std::string_view label;                  // the build's label (EN_VERSION_LABEL): Docs' About and the bug report
@@ -222,6 +225,7 @@ struct SpaceFacts {
   Where where = Where::Starting;
   bool gate_open = false;
   std::string_view talk_key = "B";  // its words as GraceUI binds it (Surfaces::key_words); empty: it has none
+  std::string_view talk_pad;        // the pad's way to it, likewise (Surfaces::pad_words)
   Unclean gate_why = Unclean::Loading;
   bool dormant = true;
   bool badge = false;  // "paused (multiplayer)"
@@ -256,7 +260,7 @@ struct SpaceFacts {
   // The Content packs page's projection (en-proto's content_view.hpp, built by en-core on each load); null before the
   // first load (the topic publishes nothing).
   const proto::ContentView* content = nullptr;
-  // The model calls' record and the session's usage (en-proto's calls.hpp, kept by the DLL on T6): AI › Requests and
+  // The model calls' record and the session's usage (en-proto's calls.hpp, kept by the DLL on T6): AI › Payloads and
   // Home's Model calls card, the topics `calls` and `usage`; null before the DLL keeps one (they publish nothing).
   const proto::CallsView* calls = nullptr;
   // AI › Payloads' (en-proto's payloads.hpp; payloads.hpp): the kept rows' requests as sent and answers as they came,
@@ -277,9 +281,16 @@ struct SpaceFacts {
   // AI › Models' Prepared lines card (en-proto's pools.hpp, PAGES §4.6.2): the pools' state and counts, filled by the
   // DLL from the core each wake; null before it does (the topic publishes nothing).
   const proto::PoolsView* pools = nullptr;
+  // Tools › Bug report's: today as the PC has it, "2026-11-25", for its file's name; empty, nothing can be shared. And
+  // what the DLL keeps out of it; null, the shapes alone are looked for.
+  std::string_view today;
+  const ReportGuard* report = nullptr;
   // The dashboard with the game closed (saved.hpp): the account's saved characters. Null in the game; not null, the game
   // is closed, and the bodies say so and nothing of a start, a reading or a session.
   const SavedFacts* saved = nullptr;
+  // Tools › Devkit's (devkit.hpp): the reader of the game's files, as the DLL has it; null in the game, where there is
+  // none (the page is off game's alone, the topic publishes nothing and its commands are refused).
+  const DevkitFacts* devkit = nullptr;
 };
 
 // ---- AI › Models' Prepared lines card (PAGES §4.6.2; NPC §9.5): the topic `ai.pools`, {sentence, columns, rows}: the
@@ -291,37 +302,27 @@ struct SpaceFacts {
 inline constexpr std::string_view kPoolsTopic = "ai.pools";
 inline constexpr std::string_view kPrebakeCommand = "pools.prebake";
 
-// Behaviour › Pacing (PAGES §4.6.6): its values in words, and its presets, each writing the six pacing keys (GraceUI
-// D20; O167's provisional values, over a window of a minute).
+// Behaviour › Pacing (PAGES §4.6.6): which preset holds, in one sentence, and the presets, each writing the five pacing
+// keys (GraceUI D20; O167's provisional values, over the window of a minute).
 inline constexpr std::string_view kPacingWords = "pacing.words";
 struct PacingPreset {
   std::string_view command;
+  std::string_view name;
   double gap_s, group_gap_s;
   int fight_max, idle_max, talk_max;
 };
-inline constexpr int kPresetWindowS = 60;
 inline constexpr std::array<PacingPreset, 3> kPacingPresets = {{
-    {"pacing.quiet", 4.0, 12.0, 4, 1, 2},
-    {"pacing.default", 2.5, 8.0, 6, 2, 4},
-    {"pacing.lively", 2.0, 6.0, 8, 4, 6},
+    {"pacing.quiet", "Quiet", 4.0, 12.0, 4, 1, 2},
+    {"pacing.default", "Default", 2.5, 8.0, 6, 2, 4},
+    {"pacing.lively", "Lively", 2.0, 6.0, 8, 4, 6},
 }};
 
-// ---- AI › Requests and Home's Model calls card (PAGES §4.6.1, §4.6.2): the topic `calls`, a member per table (GraceUI
-// D185's props.field), {columns, rows}: `requests`, every row kept (20, or 200 with Developer views), each with its
-// hidden sort keys (at_ms, first_token_ms, total_ms, tokens; a key it has no value for left out, so that it sorts last,
-// GraceUI D250); `home`, the newest 20. Every row has its call's id as words, which its drawer follows (GraceUI D256:
-// Why and Text shown are drawer columns, shown under an opened row). A row's text is the displayed text of a reply
-// whose pages reached the screen, and nothing else of the model's or the player's (PV4): never a prompt, an unshown
-// answer, a key, a base URL or a server's message; a failure is its error class in words. A call's prompt and whole
-// answer, a reply's Recall line (O181) among it, are AI › Payloads' alone (payloads.hpp; O183). The topic `usage`:
-// Requests' tiles and the hour's line, own-initiative calls and every request sent against the bound, which Home's card
-// shows too; cost only where a provider reported one (D18). The body stays within GraceUI's frame to a page (256 KiB):
-// past kCallsBodyMax, the oldest rows of `requests` give up their text, then go (a session's rows as they come are far
-// below it).
-inline constexpr std::string_view kCallsTopic = "calls";
+// ---- The session's model calls in figures (PAGES §4.6.1, §4.6.2; O239): the topic `usage`, the tiles and the hour's
+// line over AI › Payloads' list, own-initiative calls and every request sent against the bound, and `home`, Home's one
+// line: how many calls, and whether any failed; cost only where a provider reported one (D18). Each call's own figures,
+// its prompt and its whole answer are AI › Payloads' (payloads.hpp).
 inline constexpr std::string_view kUsageTopic = "usage";
-inline constexpr std::size_t kCallsHomeRows = 20;          // Home's card: the last 20 (PAGES §4.6.1)
-inline constexpr std::size_t kCallsBodyMax = 240 * 1024;  // bytes of the body, below GRACEUI_FRAME_TO_PAGE_MAX's
+
 // ---- System › Performance and System › Traces (PAGES §4.6.7; DESIGN §1.3's C3 and C5): the topics
 // `system.performance` and `traces`, one body each, a member per block that needs its own (GraceUI D185's props.field).
 //
@@ -352,7 +353,7 @@ inline constexpr std::string_view kChatReset = "chat.reset";
 inline constexpr std::array<std::string_view, 2> kChatResetKeys = {"chat.width", "chat.rows"};
 inline constexpr std::string_view kChatPlace = "chat.place";
 
-// ---- Tools › Bug report (PAGES §4.6.8; GraceUI D251): the bundle's preview, the topic `report`, a part a member of
+// ---- Tools › Bug report (PAGES §4.6.8; GraceUI D251, D263): the bundle's preview, the topic `report`, a part a member of
 // its `parts`, each {id, label, optional, included, fields: [{label, value, code}]}. What it holds is what EldenNet
 // already has in plain data, in our words and numbers: its versions and the build's label, GraceUI's, the game's build;
 // the state and the start; the settings with no secret, their values as settings.toml would hold them (a value shaped
@@ -360,12 +361,44 @@ inline constexpr std::string_view kChatPlace = "chat.place";
 // privacy); and the log's newest lines, scrubbed again (a SteamID64's shape, an IPv4 address). Never chat or model
 // text, a key, a SteamID, a path, the Windows user name, the character's name or a local address (PV5, PV7). The
 // player's words ("What happened", the form's prose field, `report.build` {what}) are kept here, in memory, for the
-// preview alone: never logged (a command's note names it alone), recorded, published to another topic or written to a
-// file. The optional parts (the settings, the content and the log) are switched by `report.part` {id, on}. Copying and
-// saving it come in 0.6, after EldenNet's scan.
+// report alone: never logged (a command's note names it alone), recorded, published to another topic or written to a
+// file but the one the player saves. The optional parts (the settings, the content and the log) are switched by
+// `report.part` {id, on}.
+//
+// Copy and Save (D263) take the report from the body's `share`: {text, file}, the parts that are in as plain text, in
+// the preview's order, and the file's name; or {blocked}, a sentence that says why not: nothing typed yet, or a part
+// that still holds what a report never does (report_never). Every foreign text (the player's words, a setting's text,
+// the log's lines) is masked on its way in, by the DLL's own knowledge of the keys and the names (ReportGuard) and by
+// its shape; the look at the whole text comes after that, and is there for a mistake of ours. GraceUI copies it in both
+// views and downloads it in the browser, and tells EldenNet nothing of either; in game its Save sends `report.save`,
+// which goes to the DLL (take_report_save) and is answered once the file is written (report_saved).
 inline constexpr std::string_view kReportTopic = "report";
+inline constexpr std::string_view kReportSave = "report.save";
 inline constexpr std::size_t kReportWhatMax = 2000;  // characters: the form's prose field's max (D251)
 inline constexpr std::size_t kReportLogLines = 30;   // the log's newest lines in the preview
+inline constexpr std::string_view kReportFolder = "%APPDATA%\\EldenNet\\reports";  // as the answer names it (PV5)
+
+// What the DLL alone knows of what a report must not hold: the keys, the names the PC knows its user and itself by, the
+// playthrough's name and the player's own servers. It gives texts back masked, and never says what it found.
+class ReportGuard {
+ public:
+  ReportGuard() = default;
+  ReportGuard(const ReportGuard&) = delete;
+  ReportGuard& operator=(const ReportGuard&) = delete;
+  // The text with each of those replaced; `typed` for the player's own words, where anything shaped like a key goes too.
+  [[nodiscard]] virtual std::string masked(std::string_view text, bool typed) const = 0;
+  // Whether a key's value stands in the text.
+  [[nodiscard]] virtual bool holds_key(std::string_view text) const = 0;
+
+ protected:
+  ~ReportGuard() = default;  // never deleted through this
+};
+
+// The report to save, as its preview's `share` had it, for the DLL to write.
+struct ReportSave {
+  std::string file;  // "eldennet-report-2026-11-25.txt"
+  std::string text;
+};
 
 // A long command the space took (selftest.run, models.list) or a change of providers.toml or secrets.toml it asked for
 // (providers.add, providers.remove, providers.key), Pause AI (ai.pause) or Prepare lines now (pools.prebake): answered
@@ -459,9 +492,16 @@ class Space {
   // Overlay to hand to GraceUI with their reply handles.
   [[nodiscard]] std::vector<ProfileRequest> take_profile_requests() { return characters_.take_requests(); }
   void answer_profile(const ProfileRequest& request, const ProfileAnswer& a) { characters_.answer(request, a); }
-  [[nodiscard]] std::vector<std::pair<std::uint64_t, std::string>> take_answers() { return characters_.take_answers(); }
+  [[nodiscard]] std::vector<std::pair<std::uint64_t, std::string>> take_answers();
+  // The report the player saves in game, for the DLL to write; and its answer once that is done: the name the file took
+  // (another of the day may stand there), or "" when it could not be written. One at a time.
+  [[nodiscard]] std::optional<ReportSave> take_report_save() { return std::exchange(report_save_, std::nullopt); }
+  void report_saved(std::string_view file);
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
+  // How a forget ended, by its request's `ask` (MEM §9.5): its answer waits for the store, so that "ok" means done.
+  enum class Forgot : std::uint8_t { Done, Refused, Failed };
+  void forgotten(std::uint64_t ask, Forgot end);
   // The saved character the player chose in a page's header (saved.hpp), by its place in the facts' rows, for the DLL to
   // open.
   [[nodiscard]] std::optional<std::size_t> take_pick() noexcept { return std::exchange(pick_, std::nullopt); }
@@ -469,6 +509,9 @@ class Space {
   // ---- First light, the first-run setup (setup.hpp): whether settings.toml says it was done (set at the start), and
   // true once, when the setup first asks to be shown, for the DLL's invitation.
   void set_setup_done(bool done) noexcept { setup_.set_kept(done); }
+  // The Encyclopedia's whole book (encyclopedia.hpp), as settings.toml keeps it; the DLL makes the book by it.
+  void set_book_whole(bool whole) noexcept { book_whole_ = whole; }
+  [[nodiscard]] bool book_whole() const noexcept { return book_whole_; }
   [[nodiscard]] bool take_setup_invite() noexcept { return std::exchange(setup_invite_, false); }
 
   // ---- Tools › Workshop (workshop.hpp): whether Developer views are on, as the space publishes `debug.panel` (the page
@@ -478,6 +521,21 @@ class Space {
   void workshop_event(const proto::WorkshopEvent& e);
   [[nodiscard]] std::vector<RecordingRequest> take_recording_requests();
   [[nodiscard]] nlohmann::json workshop_rows() const { return workshop_.rows(); }
+
+  // ---- Tools › Devkit, Game texts and Game map (devkit.hpp), for the DLL: whether the reader may run at all
+  // (Developer views are on and the player has agreed to Safe use, since the dashboard opened), which of its tools is
+  // open in a view, and, once each, whether the player asked for a check and the text asked for last.
+  [[nodiscard]] bool devkit_allowed() const { return devkit_agreed_ && workshop_on(); }
+  [[nodiscard]] bool devkit_open() const { return watching(kDevkitTopic); }
+  [[nodiscard]] bool devkit_texts_open() const { return watching(kDevkitTexts); }
+  [[nodiscard]] bool devkit_map_open() const { return watching(kDevkitMap); }
+  [[nodiscard]] bool take_devkit_check() noexcept { return std::exchange(devkit_check_, false); }
+  [[nodiscard]] std::optional<DevkitAsk> take_devkit_ask() noexcept { return std::exchange(devkit_ask_, std::nullopt); }
+  // A map's tile a view asks for (GraceUI D298), `frame` as the event has it. Every one is answered once: now, with
+  // none or as a stale one, or later by the DLL, which has it from take_devkit_tiles.
+  enum class TileGiven : std::uint8_t { None, Stale, Later };
+  [[nodiscard]] TileGiven tile(std::string_view frame, const SpaceFacts& facts, std::uint64_t reply);
+  [[nodiscard]] std::vector<DevkitTileAsked> take_devkit_tiles() { return std::exchange(devkit_tiles_, {}); }
 
   // ---- The logs stream: one of the log's lines (its text, `<event> key=value ...`, EldenNet's own), `t_ms` since T1's
   // start, and its level, the logger's. The ring holds the newest 500, whether or not anyone watches.
@@ -490,6 +548,7 @@ class Space {
 
   // ---- The bodies, as collect publishes them (the tests and the fixtures read them).
   [[nodiscard]] nlohmann::json body(std::string_view topic, const SpaceFacts& facts) const;
+  [[nodiscard]] nlohmann::json book_body(std::string_view topic, const SpaceFacts& facts) const;
   [[nodiscard]] nlohmann::json settings_body() const;
   [[nodiscard]] nlohmann::json log_rows() const;  // every row held, oldest first
 
@@ -524,16 +583,26 @@ class Space {
   // Docs' documents (docs.hpp): `docs.list` and each watched `docs/<id>`, published when watched and, for About, when
   // its slots' values change.
   void collect_docs(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
-  // Tools › Bug report: its two commands, and the preview's body.
-  std::string report_command(const nlohmann::json& id, std::string_view name, nlohmann::json& args);
+  // Tools › Bug report: its three commands, and the preview's body.
+  std::string report_command(const nlohmann::json& id, std::string_view name, nlohmann::json& args,
+                             const SpaceFacts& facts, std::uint64_t reply);
   // Tools › Workshop: recording.set, and its topics' frames (cleared the moment Developer views go off).
   std::string workshop_command(const nlohmann::json& id, const nlohmann::json& args);
   void collect_workshop(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
+  // The maps' revisions (devkit.hpp), published to a new watcher and whenever one changes, also one that was watched
+  // and no longer is: that is what lets GraceUI's tiles go once the reader has.
+  void collect_devkit_maps(const SpaceFacts& facts, std::vector<std::string>& frames);
+  [[nodiscard]] std::uint32_t devkit_map_of(const SpaceFacts& facts, std::size_t sheet) const;
+  // Tools › Devkit's commands and Game texts'.
+  std::string devkit_command(const nlohmann::json& id, std::string_view name, const nlohmann::json& args,
+                             const SpaceFacts& facts);
   // AI › Payloads' members (payloads.hpp): each watched one when its call changed, at most every 250 ms; for a call
   // the record does not keep, payload_gone() once ("This call is no longer kept.").
   void collect_payloads(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
   nlohmann::json report_body(const SpaceFacts& facts) const;
   nlohmann::json pacing_body() const;  // kPacingWords
+  // Whether the player changed a setting from what this version ships (GraceUI D198).
+  bool is_changed(const Setting& s) const;
 
   const Setting* find(std::string_view key) const;
   std::string answer(const nlohmann::json& id, std::string_view error, std::string_view detail) const;
@@ -570,28 +639,48 @@ class Space {
   Characters characters_;  // the Characters pages and the profile editor (characters.hpp)
   MemoryPages memory_;     // the memory pages (memory.hpp)
   std::string about_slots_;  // About's slots' values when it was last published (collect_docs)
-  std::string report_what_;  // the player's words for the bug report: in memory, for its preview alone
+  std::string report_what_;  // the player's words for the bug report, masked: in memory, for it alone
   std::set<std::string, std::less<>> report_off_;  // the optional parts of the bug report left out
+  std::optional<ReportSave> report_save_;          // the report to save, until the DLL takes it
+  std::optional<std::pair<std::uint64_t, nlohmann::json>> report_saving_;  // the save on its way: its reply, its id
+  std::vector<std::pair<std::uint64_t, std::string>> answers_;             // the space's own late answers
+  std::map<std::uint64_t, std::pair<std::uint64_t, nlohmann::json>> forgetting_;  // the forgets on their way, by ask
+  std::uint64_t forget_seq_ = 0;
   Workshop workshop_;           // Tools › Workshop's events stream (workshop.hpp)
   bool workshop_was_on_ = false;  // Developer views at the last collect: going off clears what was published
   // Each watched payload member's call revision when it was last published; a member's entry, and the body its Topic
   // last published, go when it is no longer watched (PV4: nothing of a payload is kept past its use).
-  std::map<std::string, std::uint64_t> payload_revs_;
+  std::map<std::string, std::pair<std::uint64_t, std::uint64_t>> payload_revs_;
   std::vector<RecordingRequest> recording_requests_;
   Setup setup_;                // First light: where the player is among its steps (setup.hpp)
   bool setup_invite_ = false;  // it has just asked to be shown
+  bool book_whole_ = false;    // the Encyclopedia shows the whole book (encyclopedia.hpp)
   bool lines_asked_ = false;   // "Prepare lines now" was taken this session
   std::optional<std::size_t> pick_;  // the saved character asked for
+  bool devkit_agreed_ = false;       // to Safe use, until the dashboard closes
+  bool devkit_check_ = false;        // Check my game was pressed
+  std::optional<DevkitAsk> devkit_ask_;  // Game texts: the text asked for
+  struct DevkitRevision {
+    std::uint32_t rev = 0;  // published last; 0: none yet
+    std::uint32_t of = 0;   // the opening of the game whose tiles it has; 0: none
+  };
+  std::array<DevkitRevision, kDevkitSheets.size()> devkit_revisions_{};
+  std::vector<DevkitTileAsked> devkit_tiles_;  // Game map: asked for by the views
   bool valid_ = false;
 };
 
 // The time since T1's start as the log page shows it: "0:12:03".
 [[nodiscard]] std::string clock_of(std::uint64_t ms);
+// A request's slot as the player reads it, the job it does: "Conversation", "Quick lines"; empty for none of them.
+[[nodiscard]] const char* job_words(std::string_view slot) noexcept;
 // A log line as the logs stream holds it: any run of 17 digits starting 7656119 (a SteamID64's shape) "redacted" (PV5).
 [[nodiscard]] std::string scrubbed(std::string_view line);
 // A text scrubbed as the bug report's are: a SteamID64's shape, and each word shaped like a path or a local address,
 // "redacted"; spaces and line breaks kept (PV5). Workshop's prompt and reply go through it.
 [[nodiscard]] std::string words_scrubbed(std::string_view text);
+// What stands in a text that a shared bug report never holds, by its shape: "Steam account number", "path", "address"
+// (a link's, or a home network's) or "key"; empty for none. EldenNet's own words pass it, its versions among them.
+[[nodiscard]] std::string_view report_never(std::string_view text);
 // Whether an id a server listed may be one of a picker's choices: 1 to 200 bytes, and nothing that looks like a path
 // (a local server's ids can be its model files' paths, which hold the Windows user name: PV5).
 [[nodiscard]] bool pickable(std::string_view id) noexcept;

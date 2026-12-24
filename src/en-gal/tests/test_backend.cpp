@@ -90,7 +90,7 @@ TEST_CASE("backend: in the world, every group's fields come from the world as th
   CHECK(s.session.player_set_len == 1);
   CHECK(s.life.screen == en::proto::Screen::InGame);
   CHECK(s.ui.hud == en::proto::HudState::Default);
-  CHECK(s.ui.subtitles_on);
+  CHECK(s.ui.subtitles_on == std::optional<bool>(true));
   CHECK_FALSE(s.ui.talk_cam);
   CHECK_FALSE(s.ui.popup_talk_id.has_value());
   REQUIRE(s.boss.bars.size() == 1);
@@ -453,6 +453,32 @@ TEST_CASE("backend: a layout without the journey's number or the banner's reads 
   }
 }
 
+TEST_CASE("backend: a layout with no place for the subtitles' setting says that it was not read, never that it is off") {
+  for (const int kept : {0, 1, 2}) {  // the setting on, off, and no place for it, as in a layout that is not whole yet
+    CAPTURE(kept);
+    FakeWorld w;
+    if (kept == 2) {
+      const std::size_t link = w.layout.find("\nsettings = ");
+      REQUIRE(link != std::string::npos);
+      w.layout.erase(link, w.layout.find('\n', link + 1) - link);
+      const std::size_t from = w.layout.find("\n[class.settings]");
+      REQUIRE(from != std::string::npos);
+      w.layout.erase(from, w.layout.find("\n[", from + 1) - from);
+    }
+    const Discovery d = discovered(w);
+    REQUIRE(d.ready());
+    FakeIo io;
+    GalTask task(*w.sys, d, io);
+    REQUIRE(install_task(*w.sys, d, task).has_value());
+    w.world();
+    if (kept == 1) w.mem.put<std::uint8_t>(w.mem.get<std::uint64_t>(w.instance("save_data") + 0x28) + 0x3, 0);
+    for (int i = 0; i < 120; ++i) w.sys->tick(kFrame);
+    CHECK(task.backend().book().state(Group::Ui) == GroupState::Ok);
+    REQUIRE(io.last().player.has_value());
+    CHECK(io.last().ui.subtitles_on == (kept == 2 ? std::nullopt : std::optional<bool>(kept == 0)));
+  }
+}
+
 TEST_CASE("backend: the main player's death is its health at nothing; the dead bit is the world's characters' alone") {
   // The twentieth round in the game (WHY§655, §657): the main player's health read nothing for eleven seconds with
   // the bit that marks a dead character of the world clear in every frame. So the player's death is read from its
@@ -801,9 +827,12 @@ TEST_CASE("backend: the place is the nearest found point's, else the nearest lit
   CHECK(r.io.last().place->area_m == std::optional(5.0f));
   CHECK_FALSE(r.io.last().place->place_kind);
   CHECK_FALSE(r.io.last().place->place_m);
+  CHECK_FALSE(r.io.last().place->grace);
   // A lit grace; then a found point, which comes first though it lies farther off.
   r.w.set_flag(5000020, true);
   CHECK(place() == std::optional(602u));
+  REQUIRE(r.io.last().place->grace.has_value());
+  CHECK(r.io.last().place->grace->m == 8.0f);
   CHECK(r.task.backend().near_place()->kind == PlaceKind::Grace);
   CHECK(r.task.backend().near_place()->metres == 8.0f);
   CHECK(r.io.last().place->place_kind == std::optional(PlaceKind::Grace));
@@ -811,12 +840,19 @@ TEST_CASE("backend: the place is the nearest found point's, else the nearest lit
   r.w.set_flag(1234010, true);
   CHECK(place() == std::optional(501u));
   CHECK(r.task.backend().near_place()->kind == PlaceKind::Point);
+  // The lit grace is told beside it, and in the snapshot's own metres: from where the player reads as standing.
+  REQUIRE(r.io.last().place->grace.has_value());
+  REQUIRE(r.io.last().player.has_value());
+  CHECK(r.io.last().place->grace->m == 8.0f);
+  CHECK(r.io.last().place->grace->pos[0] == doctest::Approx(r.io.last().player->pos[0] + 8.0f));
+  CHECK(r.io.last().place->grace->pos[2] == doctest::Approx(r.io.last().player->pos[2]));
   // Over the border's other side: the point of the next square is the nearest there, once found.
   r.w.stand(kSquareHere, {120, 0, 0});
   CHECK(place() == std::optional(501u));
   r.w.set_flag(1234011, true);
   CHECK(place() == std::optional(502u));
   CHECK(r.task.backend().near_place()->metres == 10.0f);
+  CHECK_FALSE(r.io.last().place->grace);  // 112 m off: past a companion's reach
   // Out of reach of all, and on a map of its own.
   r.w.stand(kSquareHere, {0, 0, -110});
   CHECK_FALSE(place().has_value());

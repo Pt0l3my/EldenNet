@@ -7,8 +7,16 @@ schema = 1
 # (their profile's active stage) choose among what they know of its region.
 here = [
   "this place", "these parts", "around here", "round here", "hereabouts", "happened here", "what is here",
-  "where are we", "where am I",
+  "where are we", "where am I", "this village", "this castle", "this town",
 ]
+
+# Asked after the speaker's own people, which names nobody: it chooses the lines the speaker is told from inside (`inside`
+# in the library), and no line that others hold of the same people (Lore's sheet B56).
+kin = ["your people", "your kind", "your folk", "your kin", "those like you", "others like you"]
+
+# A thing described and not named ("What is that burning snake in the graveyard?"): the most library lines a turn takes
+# by the words of the question itself, where no topic word finds them (0 or no key: none). Lore's B57 holds the rule.
+described = 3
 
 [[alias]]
 says  = ["forest", "trees"]
@@ -65,7 +73,7 @@ says  = ["cart", "coach"]
 topic = "carriage"
 
 [[alias]]
-says  = ["demihuman", "demi human"]
+says  = ["demihuman", "demi human", "goblin", "little creatures", "small creatures"]
 topic = "demi-human"
 
 [[alias]]
@@ -83,7 +91,7 @@ says  = ["peasants", "townsfolk", "ordinary folk"]
 topic = "commoners"
 
 [[alias]]
-says  = ["nobility", "aristocrat", "lords and ladies"]
+says  = ["nobility", "aristocrat", "lords and ladies", "fine clothes", "rich clothes"]
 topic = "noble"
 
 [[alias]]
@@ -192,3 +200,230 @@ topic = "stargazer"
 [[alias]]
 says  = ["catapult", "bolt-thrower"]
 topic = "ballista"
+
+# B48: the widest questions, as a newcomer asks them.
+[[alias]]
+says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the past", "olden days"]
+topic = "old tale"
+
+[[alias]]
+says  = ["happened to this land", "happened to the land", "happened to this world"]
+topic = "shattering"
+
+[[alias]]
+says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital"]
+topic = "who rules leyndell"
+
+[[alias]]
+says  = ["dead rise", "dead walk", "dead get up", "rise from the dead", "dead come back"]
+topic = "undead"
+
+[[alias]]
+says  = ["mends the ring", "mends the elden ring"]
+topic = "mended"
+
+# B50: the wider world and the daily one.
+[[alias]]
+says  = ["people eat", "you eat", "they eat", "eat here", "to eat", "food here"]
+topic = "what people eat"
+
+[[alias]]
+says  = ["sing"]
+topic = "song"
+
+[[alias]]
+says  = ["first thing alive", "how life began", "how was the world made", "beginning of the world"]
+topic = "beginning of life"
+
+[[alias]]
+says  = ["primordial current"]
+topic = "primeval current"
+
+[[alias]]
+says  = ["crossed the sea", "sail away", "sailed"]
+topic = "cross the sea"
+
+[[alias]]
+says  = ["holiday"]
+topic = "feast day"
+
+[[alias]]
+says  = ["criminal"]
+topic = "crime"
+
+[[alias]]
+says  = ["legendary weapons", "best sword ever", "best blade", "strongest sword", "strongest weapon", "powerful weapon", "powerful sword"]
+topic = "legendary weapon"
+
+# What a newcomer calls a thing whose name they do not know (B57).
+[[alias]]
+says  = ["frog", "toad"]
+topic = "basilisk"
+
+[[alias]]
+says  = ["insect", "bug"]
+topic = "beetle"
+
+[[alias]]
+says  = ["doorway fog", "door full of fog", "fog in the door", "fog in the doorway", "wall of fog", "wall of mist"]
+topic = "mist door"
+
+[[alias]]
+says  = ["treasure chest", "a chest", "the chest", "that chest"]
+topic = "trapped chest"
+
+[[alias]]
+says  = ["charm", "pendant", "necklace"]
+topic = "talisman"
+
+[[alias]]
+says  = ["plants", "green leaves", "these leaves", "forage", "can I gather", "worth picking"]
+topic = "herb"
+
+[[alias]]
+says  = ["am hurt", "badly hurt", "got hurt", "injured", "wounded"]
+topic = "heal"
+
+[[alias]]
+says  = ["iron lady", "metal woman", "metal women", "iron women"]
+topic = "iron maiden"
+
+[[alias]]
+says  = ["huge hand", "big hand", "hand that grabbed", "made of fingers"]
+topic = "giant hand"
+
+[[alias]]
+says  = ["glowing gate", "shining gate", "gate that glows", "ring of light"]
+topic = "waygate"
+
+[[alias]]
+says  = ["sword stronger", "weapon stronger", "blade stronger", "improve my weapon", "improve my sword", "upgrade my weapon"]
+topic = "strengthen weapon"
+
+[[alias]]
+says  = ["red ghost", "red man", "red spirit", "broke into my world"]
+topic = "invader"
+
+[[alias]]
+says  = ["outsider"]
+topic = "outlander"
+
+[[alias]]
+says  = ["golden writing", "writing on the ground", "glowing writing"]
+topic = "gold sign"
+
+[[alias]]
+says  = ["help me in a fight", "call for help", "call someone to help"]
+topic = "summon sign"
+
+[[alias]]
+says  = ["half dead", "like zombies", "zombie"]
+topic = "common folk"
+
+[[alias]]
+says  = ["painted"]
+topic = "painter"
+
+[[alias]]
+says  = ["round building"]
+topic = "arena"
+
+[[alias]]
+says  = ["saint of sleep"]
+topic = "saint trina"
+
+[[alias]]
+says  = ["animal faces", "animal men", "beast men", "look like beasts"]
+topic = "misbegotten"
+
+[[alias]]
+says  = ["throw powder", "throwing powder", "coloured smoke"]
+topic = "perfume"
+
+[[alias]]
+says  = ["white skin", "robe of skin"]
+topic = "pale skins"
+
+[[alias]]
+says  = ["made of glass", "glass people"]
+topic = "crystal people"
+
+[[alias]]
+says  = ["cannot walk", "can't walk", "use of their legs"]
+topic = "made folk"
+
+[[alias]]
+says  = ["eyes burning", "burning eyes", "fire from their eyes", "flaming eyes"]
+topic = "yellow eyes"
+
+[[alias]]
+says  = ["night sky"]
+topic = "stars"
+
+[[alias]]
+says  = ["ring that was broken", "ring was broken"]
+topic = "broken ring"
+
+[[alias]]
+says  = ["pulling the wagon", "pull the wagon", "pulling the carriage", "huge men"]
+topic = "troll"
+
+[[alias]]
+says  = ["what country", "which country", "name of this country"]
+topic = "land called"
+
+[[alias]]
+says  = ["glowing tree", "big tree", "giant tree", "shining tree", "huge tree", "enormous tree"]
+topic = "great tree"
+
+[[alias]]
+says  = ["black plant", "plant with eyes"]
+topic = "deathroot"
+
+[[alias]]
+says  = ["riders in black", "black armour", "riders at night"]
+topic = "black rider"
+
+[[alias]]
+says  = ["glowing floor", "ring of stones", "circle of stones"]
+topic = "stone ring"
+
+[[alias]]
+says  = ["samurai", "swords from the east", "men from the east"]
+topic = "land of reeds"
+
+[[alias]]
+says  = ["lords still fight", "lords still fighting", "still at war"]
+topic = "great war"
+
+[[alias]]
+says  = ["steal death", "death be stolen", "stole death"]
+topic = "death sealed"
+
+[[alias]]
+says  = ["skeletal bird", "skeleton bird", "bird of bones", "bird made of bones"]
+topic = "death bird"
+
+[[alias]]
+says  = ["building with legs", "tomb with legs", "house that walks"]
+topic = "walking building"
+
+[[alias]]
+says  = ["moving statue", "statue that moves", "statue got up"]
+topic = "golem"
+
+[[alias]]
+says  = ["wind blowing up", "wind from below"]
+topic = "rising wind"
+
+[[alias]]
+says  = ["crater"]
+topic = "fall from the sky"
+
+[[alias]]
+says  = ["stone key"]
+topic = "stonesword key"
+
+[[alias]]
+says  = ["black fumes", "breathe smoke", "breathed smoke"]
+topic = "black smoke"

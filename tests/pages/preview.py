@@ -36,32 +36,30 @@ import browser  # noqa: E402
 # A page dumped over a second state has its golden named for it too (ai.selftest.banner and home.banner: greyed at L1,
 # GraceUI 0.2.7's space.state, D188; ai.providers.world: a key refused, GraceUI 0.2.9's D197; ai.models.world: the
 # cards' status on a provider cooling down, GraceUI 0.2.12's D202).
-# Characters › Named NPCs over the title (the first row chosen: a character with no notes of the player's), over the world
-# (the draft blocked) and over the starting state (no content loaded yet: the list's own words, GraceUI D215).
+# Characters › Named NPCs over the title (the plain list, no journey to choose; the first row chosen: a character with no
+# notes of the player's), over the world (its second journey's list; the draft blocked) and over the starting state (no content loaded yet: the list's own words, GraceUI D215).
 # Content packs (PAGES §4.6.9) over the title (the start's load: a layer of the player's refused alone, a persona and a
 # card turned off), over the world (a reload refused at a line, the other files waiting, one left out) and over the
 # starting state (nothing loaded yet: each section's own words).
 # Docs (PAGES §4.6.9) over the title (its list and the first document, Getting started, chosen: GraceUI D251's reader);
 # Tools › Bug report (PAGES §4.6.8) over the title (nothing typed: the five parts) and over the world (the player's
 # words of the fixture's own, and the content left out: drawn in the muted ink, its fields hidden).
-# AI › Requests (PAGES §4.6.2) over the title (the self-test's run and a model list: no cost reported) and over the
-# world (a conversation's replies before AI was paused: shown, by the fallback, not shown, timed out, failed, waiting,
-# a cost reported); Home over the world too (its Model calls card with the replies' text, and Pause AI on).
-# AI › Payloads (PAGES §4.6.2; O183) over the title (the self-test's two requests, the first row chosen: its JSON check,
-# a response format among its fields) and over the world (the first row chosen: a reply still streaming, its prompt
-# whole and its answer so far).
+# AI › Payloads (PAGES §4.6.2; O183, O239) over the title (the self-test's run and two model lists: no cost reported)
+# and over the world (a conversation's replies before AI was paused: shown, by the fallback, not shown, timed out,
+# failed, waiting, a cost reported); Home over the world too (its line on the calls, and Pause AI on).
 # System › Performance (PAGES §4.6.7) over the title (every kind of step within C3's limits, the log empty) and over the
 # world (the reader's p99 over its limit: a warning; the log's entries); System › Traces over the title (no line yet:
 # the lines' tile alone and each section's own words) and over the world (a conversation's lines, the 90th percentile
 # over its target, a line waiting, two with no page).
 # Tools › Workshop has no golden: it is in the browser alone (GraceUI D258), so its dump is refused in every state.
-# The memory pages (PAGES §4.6.4, §4.6.5; S12.2): Characters › Playthrough, History › Conversations and History ›
-# Memories (and since S14.3.a History › World) over the title (greyed: "Load a character to see this.") and over the
+# The memory pages (PAGES §4.6.5; S12.2): History › Conversations and History › Memories (and since S14.3.a History › World) over the title (greyed: "Load a character to see this.") and over the
 # world, where the file holds two journeys after NG+ (the spoiler goldens: the current, second journey in view, the
 # first read only, and a person met only on the first absent from the second's pages; the first row chosen: a
 # conversation still open, its transcript).
+# Encyclopedia (PAGES §4.6.11) over the title (greyed likewise) and over the world (the list under its kinds' headings, and
+# the first record: its lines, what people say, and See also; nothing still to come).
 # Tools › Event monitor (PAGES §4.6.8) over the title (nothing perceived yet: each view's own words) and over the world.
-# Behaviour's six pages (PAGES §4.6.6) over the world alone: settings and shortcuts, the same in every state but for
+# Behaviour's five pages (PAGES §4.6.6) over the world alone: settings and shortcuts, the same in every state but for
 # Pacing's words, which follow the pacing keys; of Reactions the first tab, In battle.
 # First light (PAGES §4.6.10), a flow's step in each state: the notices, this game under a banner, the provider's, the
 # self-test's, and the last.
@@ -71,16 +69,17 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("characters.named", "title"), ("characters.named", "world"), ("characters.named", "starting"),
          ("characters.types", "title"), ("characters.types", "world"),
          ("content", "title"), ("content", "world"), ("content", "starting"), ("docs", "title"),
-         ("tools.report", "title"), ("tools.report", "world"), ("ai.requests", "title"), ("ai.requests", "world"),
+         ("tools.report", "title"), ("tools.report", "world"),
          ("ai.payloads", "title"), ("ai.payloads", "world"),
          ("home", "world"), ("system.performance", "title"), ("system.performance", "world"),
-         ("system.traces", "title"), ("system.traces", "world"), ("characters.playthrough", "title"),
-         ("characters.playthrough", "world"), ("history.events", "title"), ("history.events", "world"),
+         ("system.traces", "title"), ("system.traces", "world"), 
+         ("history.events", "title"), ("history.events", "world"),
          ("history.conversations", "title"), ("history.conversations", "world"),
          ("history.memories", "title"), ("history.memories", "world"),
-         ("history.world", "title"), ("history.world", "world"), ("characters.journey", "title"),
+         ("history.world", "title"), ("history.world", "world"), ("encyclopedia", "title"), ("encyclopedia", "world"),
+         ("characters.journey", "title"),
          ("characters.journey", "world"), ("tools.monitor", "title"), ("tools.monitor", "world"),
-         ("behaviour.conversation", "world"), ("behaviour.speaking", "world"), ("behaviour.combat", "world"),
+         ("behaviour.conversation", "world"), ("behaviour.speaking", "world"),
          ("behaviour.awareness", "world"), ("behaviour.reactions", "world"), ("behaviour.pacing", "world"),
          ("settings.interface", "title"), ("setup", "starting"), ("setup", "banner"), ("setup", "title"),
          ("setup", "multiplayer"), ("setup", "world"))

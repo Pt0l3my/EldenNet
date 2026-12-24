@@ -93,7 +93,46 @@ std::optional<std::string> piece_path(MapId map, std::string_view model) {
 
 std::string script_path(MapId map) { return "/event/" + name(map) + ".emevd.dcx"; }
 
+std::string talks_path(MapId map) { return "/script/talk/" + name(map) + ".talkesdbnd.dcx"; }
+
+std::optional<std::uint32_t> talk_number(std::string_view name) noexcept {
+  if (const auto folder = name.find_last_of("/\\"); folder != name.npos) name.remove_prefix(folder + 1);
+  if (name.size() != 14 || (name[0] != 't' && name[0] != 'T') || name.substr(10) != ".esd") return std::nullopt;
+  std::uint32_t out = 0;
+  for (const char c : name.substr(1, 9)) {
+    if (!digit(c)) return std::nullopt;
+    out = out * 10 + static_cast<std::uint32_t>(c - '0');
+  }
+  return out;
+}
+
 std::string area_image_path(MapId map) { return "/other/mapinfotex/" + name(map) + ".mapinfotexbnd.dcx"; }
+
+std::string icons_path(std::uint8_t place, bool bytes) {
+  constexpr std::string_view kFolders[kPackPlaces] = {"hi/", "", "low/"};
+  std::string out = "/menu/";
+  out += kFolders[place % kPackPlaces];
+  return out + (bytes ? "00_solo.tpfbdt" : "00_solo.tpfbhd");
+}
+
+std::string character_images_path(std::uint16_t number, std::uint8_t place) {
+  constexpr std::string_view kEndings[kPackPlaces] = {"_h", "_l", ""};
+  std::string out = "/chr/c";
+  two(out, static_cast<std::uint8_t>(number / 100 % 100));
+  two(out, static_cast<std::uint8_t>(number % 100));
+  out += kEndings[place % kPackPlaces];
+  return out + ".texbnd.dcx";
+}
+
+std::optional<std::uint32_t> icon_number(std::string_view file) noexcept {
+  Walk w{without_folders(file)};
+  if (!w.take("menu_knowledge_")) return std::nullopt;
+  const std::string_view number = w.rest.substr(0, w.rest.find('.'));
+  if (number.empty() || number.size() > 9 || !std::all_of(number.begin(), number.end(), digit)) return std::nullopt;
+  std::uint32_t out = 0;
+  for (const char c : number) out = out * 10 + static_cast<std::uint32_t>(c - '0');
+  return out;
+}
 
 std::string text_path(std::string_view language, TextBinder binder, TextLayer layer) {
   std::string out = "/msg/";

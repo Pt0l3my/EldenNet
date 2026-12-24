@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "65483ec886bedae1"
+    "hash": "21e2be5b23b6c90e"
   },
   "settings": [
     {
@@ -62,7 +62,7 @@
         }
       ],
       "label": "Log detail",
-      "help": "How much EldenNet writes to its log. Detailed helps with a bug report; Normal is enough otherwise. Changes at once.",
+      "help": "How much EldenNet writes to its log. Detailed helps with a bug report; Normal is enough otherwise. Takes effect at once.",
       "synonyms": [
         "log",
         "logging",
@@ -82,7 +82,7 @@
       "max": 2000,
       "step": 10,
       "label": "Pictures per journey",
-      "help": "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about a tenth of a MiB, so 300 come to about 30 MiB. At the limit a journey takes no more, and its later steps show their icon. Changes at once.",
+      "help": "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about 0.1 MB, so 300 come to about 30 MB. At the limit a journey takes no more, and its later steps show their icon. Takes effect at once.",
       "synonyms": [
         "pictures",
         "screenshots",
@@ -90,7 +90,7 @@
         "images",
         "limit"
       ],
-      "home": "characters.journey",
+      "home": "settings.interface",
       "effect": "now",
       "availability": "live",
       "locked": false,
@@ -125,7 +125,7 @@
       "step": 1,
       "unit": "%",
       "label": "Width",
-      "help": "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Changes at once.",
+      "help": "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -145,8 +145,8 @@
       "min": 2,
       "max": 16,
       "step": 1,
-      "label": "History rows",
-      "help": "How many rows of the conversation the chat box shows above the line you type. Older rows are a scroll away. Changes at once.",
+      "label": "Lines kept in view",
+      "help": "How many lines of the conversation the chat box shows above the one you type. Older ones are a scroll away. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -179,7 +179,7 @@
         }
       ],
       "label": "Text size",
-      "help": "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Changes at once.",
+      "help": "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -202,8 +202,8 @@
       "max": 95,
       "step": 5,
       "unit": "%",
-      "label": "Ground opacity",
-      "help": "How dark the ground behind the chat box's words is: the higher, the less of the game shows through. Changes at once.",
+      "label": "Background",
+      "help": "How dark the background behind the chat box's words is: the higher, the less of the game shows through. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -221,8 +221,8 @@
       "key": "chat.times",
       "type": "bool",
       "default": true,
-      "label": "Times",
-      "help": "Shows the time of day in the game beside each line in the chat box. Changes at once.",
+      "label": "Show the time of each line",
+      "help": "Shows the time of day in the game beside each line in the chat box. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -553,13 +553,48 @@
       "locked": false
     },
     {
+      "key": "features.at_graces",
+      "type": "bool",
+      "default": true,
+      "label": "Melina speaks at graces",
+      "help": "Where your story allows it, she is there to talk to beside a lit site of grace, and may speak first. Off, she says nothing there; what she remembers is kept. Takes effect at once.",
+      "synonyms": [
+        "melina",
+        "grace",
+        "companion",
+        "maiden",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.in_doll",
+      "type": "bool",
+      "default": true,
+      "label": "Ranni speaks through the doll",
+      "help": "Where your story has come to it, she can be spoken to wherever you are, with nobody else near. Off, she says nothing that way; what she remembers is kept. Takes effect at once.",
+      "synonyms": [
+        "ranni",
+        "doll",
+        "companion",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
       "key": "knowledge.lines",
       "type": "integer",
       "default": 10,
       "min": 4,
       "max": 16,
       "step": 1,
-      "label": "What comes to mind",
+      "label": "Things a character recalls for a reply",
       "help": "How many lines of what a character knows go into each reply. More lets them bring more to a talk, and makes each reply cost a little more and start a little later. Takes effect from the next reply.",
       "synonyms": [
         "knowledge",
@@ -572,36 +607,6 @@
       "home": "behaviour.conversation",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
-    },
-    {
-      "key": "safety.level",
-      "type": "choice",
-      "default": "faithful",
-      "choices": [
-        {
-          "value": "faithful",
-          "label": "Faithful"
-        },
-        {
-          "value": "gentle",
-          "label": "Gentle"
-        }
-      ],
-      "label": "Content safety",
-      "help": "Faithful keeps the dark tone of the game; Gentle is to refuse graphic gore too. The list of words it works by is still empty, so the two act alike in this version.",
-      "synonyms": [
-        "safety",
-        "gore",
-        "violence",
-        "mature",
-        "filter",
-        "gentle",
-        "faithful"
-      ],
-      "home": "behaviour.conversation",
-      "effect": "next_request",
-      "availability": "inert",
       "locked": false
     },
     {
@@ -780,7 +785,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: enters a fight",
@@ -795,7 +800,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.engaged.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.engaged.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.struck_hard.on",
@@ -818,7 +827,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: takes a heavy blow",
@@ -833,7 +842,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.struck_hard.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.struck_hard.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.low_hp.on",
@@ -856,7 +869,7 @@
       "type": "integer",
       "default": 60,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: badly hurt",
@@ -871,7 +884,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.low_hp.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.low_hp.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.ally_fell.on",
@@ -894,7 +911,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: sees one of their own fall",
@@ -909,7 +926,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.ally_fell.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.ally_fell.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.foe_fell.on",
@@ -932,7 +953,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: fells a foe",
@@ -947,7 +968,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.foe_fell.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_fell.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.player_fell.on",
@@ -970,7 +995,7 @@
       "type": "integer",
       "default": 0,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: sees you fall",
@@ -985,7 +1010,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.player_fell.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.player_fell.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.foe_fled.on",
@@ -1008,7 +1037,7 @@
       "type": "integer",
       "default": 30,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: a foe breaks away",
@@ -1023,7 +1052,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.foe_fled.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_fled.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.foe_healed.on",
@@ -1046,7 +1079,7 @@
       "type": "integer",
       "default": 30,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: a foe heals",
@@ -1061,7 +1094,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.foe_healed.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_healed.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_self.on",
@@ -1084,7 +1121,7 @@
       "type": "integer",
       "default": 30,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: suffers a status",
@@ -1099,7 +1136,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_self.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_plea.on",
@@ -1122,7 +1163,7 @@
       "type": "integer",
       "default": 45,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: asks for help with a status",
@@ -1137,7 +1178,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_plea.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_warn.on",
@@ -1160,7 +1205,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: warns of a status",
@@ -1175,7 +1220,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_warn.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_foe.on",
@@ -1198,7 +1247,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 21600,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: remarks on a foe's status",
@@ -1213,7 +1262,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_foe.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.greet_player.on",
@@ -1236,7 +1289,7 @@
       "type": "integer",
       "default": 600,
       "min": 0,
-      "max": 21600,
+      "max": 1800,
       "step": 5,
       "unit": "s",
       "label": "Wait: greets you",
@@ -1251,7 +1304,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.greet_player.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.greet_player.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.stage_talk.on",
@@ -1274,7 +1331,7 @@
       "type": "integer",
       "default": 300,
       "min": 0,
-      "max": 21600,
+      "max": 1800,
       "step": 5,
       "unit": "s",
       "label": "Wait: has business with you",
@@ -1289,7 +1346,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.stage_talk.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.stage_talk.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.news.on",
@@ -1312,7 +1373,7 @@
       "type": "integer",
       "default": 60,
       "min": 0,
-      "max": 21600,
+      "max": 1800,
       "step": 5,
       "unit": "s",
       "label": "Wait: brings up news",
@@ -1327,7 +1388,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.news.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.news.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.greet_npc.on",
@@ -1350,7 +1415,7 @@
       "type": "integer",
       "default": 300,
       "min": 0,
-      "max": 21600,
+      "max": 1800,
       "step": 5,
       "unit": "s",
       "label": "Wait: greets another",
@@ -1365,7 +1430,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.greet_npc.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.greet_npc.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.answer.on",
@@ -1388,7 +1457,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 21600,
+      "max": 1800,
       "step": 5,
       "unit": "s",
       "label": "Wait: answers a line they heard",
@@ -1403,7 +1472,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.answer.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.answer.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.idle.on",
@@ -1426,7 +1499,7 @@
       "type": "integer",
       "default": 90,
       "min": 0,
-      "max": 21600,
+      "max": 1800,
       "step": 5,
       "unit": "s",
       "label": "Wait: remarks at rest",
@@ -1441,7 +1514,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:sleep",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.idle.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.saw_kill.on",
@@ -1456,7 +1533,7 @@
       ],
       "home": "behaviour.reactions",
       "effect": "next_moment",
-      "availability": "inert",
+      "availability": "requires:features.speak_up",
       "locked": false
     },
     {
@@ -1464,7 +1541,7 @@
       "type": "integer",
       "default": 60,
       "min": 0,
-      "max": 21600,
+      "max": 1800,
       "step": 5,
       "unit": "s",
       "label": "Wait: remarks on a kill",
@@ -1478,8 +1555,12 @@
       ],
       "home": "behaviour.reactions",
       "effect": "next_moment",
-      "availability": "inert",
-      "locked": false
+      "availability": "requires:reactions.saw_kill.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.saw_kill.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.saw_victory.on",
@@ -1494,7 +1575,7 @@
       ],
       "home": "behaviour.reactions",
       "effect": "next_moment",
-      "availability": "inert",
+      "availability": "requires:features.speak_up",
       "locked": false
     },
     {
@@ -1502,7 +1583,7 @@
       "type": "integer",
       "default": 600,
       "min": 0,
-      "max": 21600,
+      "max": 1800,
       "step": 5,
       "unit": "s",
       "label": "Wait: remarks on a victory",
@@ -1516,8 +1597,12 @@
       ],
       "home": "behaviour.reactions",
       "effect": "next_moment",
-      "availability": "inert",
-      "locked": false
+      "availability": "requires:reactions.saw_victory.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.saw_victory.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "pacing.gap_s",
@@ -1565,35 +1650,14 @@
       "locked": false
     },
     {
-      "key": "pacing.window_s",
-      "type": "integer",
-      "default": 60,
-      "min": 30,
-      "max": 300,
-      "step": 10,
-      "unit": "s",
-      "label": "Window",
-      "help": "The stretch of time the three limits below count over. Takes effect from the next line.",
-      "synonyms": [
-        "pacing",
-        "window",
-        "minute",
-        "limit"
-      ],
-      "home": "behaviour.pacing",
-      "effect": "next_moment",
-      "availability": "live",
-      "locked": false
-    },
-    {
       "key": "pacing.fight_max",
       "type": "integer",
       "default": 6,
       "min": 0,
       "max": 20,
       "step": 1,
-      "label": "Lines in a fight",
-      "help": "How many lines may be said in one window during a fight, both sides together. At 0 nobody speaks up in a fight. Takes effect from the next line.",
+      "label": "Lines in a fight, a minute",
+      "help": "How many lines may be said in a minute during a fight at most, both sides together. At 0 nobody speaks up in a fight. Takes effect from the next line.",
       "synonyms": [
         "pacing",
         "fight",
@@ -1613,8 +1677,8 @@
       "min": 0,
       "max": 8,
       "step": 1,
-      "label": "Remarks at rest",
-      "help": "How many remarks soldiers and passers-by may make in one window while nothing is happening. At 0 they make none. Takes effect from the next line.",
+      "label": "Remarks at rest, a minute",
+      "help": "How many remarks soldiers and passers-by may make in a minute at most while nothing is happening. At 0 they make none. Takes effect from the next line.",
       "synonyms": [
         "pacing",
         "idle",
@@ -1634,8 +1698,8 @@
       "min": 0,
       "max": 12,
       "step": 1,
-      "label": "Lines from named characters",
-      "help": "How many lines named characters may say in one window without being spoken to: greetings, thoughts aloud and talk among themselves. At 0 they wait for you to speak. Takes effect from the next line.",
+      "label": "Named characters' lines, a minute",
+      "help": "How many lines named characters may say in a minute at most without being spoken to: greetings, thoughts aloud and talk among themselves. At 0 they wait for you to speak. Takes effect from the next line.",
       "synonyms": [
         "pacing",
         "greetings",

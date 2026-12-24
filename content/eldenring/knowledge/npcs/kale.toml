@@ -74,7 +74,7 @@ text      = "A road trader buys what travellers bring in from the wilds and sell
 # The howl (level 0; B31): by topic alone, until the two have met. In the game he names no one here.
 [[segment]]
 id        = "howler"
-when      = ["!flag('blaidd.darriwil')"]
+when      = ["!passed('blaidd.darriwil')"]
 certainty = "fact"
 topics    = ["howl", "howling"]
 lexicon   = ["Mistwood"]
@@ -83,7 +83,7 @@ text      = "The howling in the Mistwood is no beast's. The one who howls there 
 # Blaidd, once he and this Tarnished have met (level 1; B31): by topic alone.
 [[segment]]
 id        = "blaidd"
-when      = ["flag('blaidd.darriwil')"]
+when      = ["passed('blaidd.darriwil')"]
 spoiler   = 1
 certainty = "fact"
 topics    = ["blaidd", "half-wolf", "wolf-headed"]

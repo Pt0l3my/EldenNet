@@ -173,6 +173,11 @@ TEST_CASE("memory job: a knowledge unit shown in block 7 is a context line, its 
   CHECK(in.context[2].text == "(believed) The castle road has gone quiet, and no guard comes down it.");
   CHECK(in.context[3].just_now);
 
+  // Where things stand now: its stage's road, but not while it is met away from that stage's place (O236).
+  CHECK_FALSE(in.road.empty());
+  ctx.left_its_place = true;
+  CHECK(assemble_input(r, ctx).road.empty());
+
   // With no knowledge to read, a unit is no line.
   ctx.knowledge = nullptr;
   CHECK(assemble_input(r, ctx).context.size() == 1);
@@ -662,6 +667,34 @@ TEST_CASE("memory job: the others have a room of their own: two of any one, six 
   CHECK(count([](const Keepsake& k) { return k.id == "k14" || k.id == "k9"; }) == 0);  // k9: the seventh of all
 }
 
+TEST_CASE("memory job: a companion who travels along remembers the lands, one line each, and no place's number (O242)") {
+  const Shipped s;
+  proto::db::JobInputResult r = talks();
+  r.evidence.clear();
+  const auto place = [&](proto::EventId id, const char* region, proto::Pt at) {
+    proto::StoredEvent e;
+    e.id = id;
+    e.kind = "PlaceEntered";
+    e.region = region;
+    e.t_play_ms = at;
+    e.audience = {proto::AudienceRow{"kale", proto::How::Witnessed}};
+    r.evidence.push_back(e);
+  };
+  place(41, "limgrave", 10 * kMin);
+  place(42, "limgrave", 11 * kMin);  // another place of the same land
+  place(43, "liurnia", 12 * kMin);
+  place(44, "nowhere_known", 13 * kMin);
+  const JobInput in = talks_input(s, r);
+  REQUIRE(in.notes.size() == 2);
+  for (const auto& n : in.notes) {
+    CHECK(n.text.rfind("You travelled with the Tarnished in ", 0) == 0);
+    CHECK(n.seen);
+    CHECK(n.type == "talk");
+  }
+  CHECK(in.notes[0].text != in.notes[1].text);
+  CHECK_FALSE(starts_job(r.evidence[0], proto::How::Witnessed));  // a road alone wakes no job
+}
+
 TEST_CASE("memory job: a death it saw is about the one who died, and asks for the rules on others") {
   const Shipped s;
   proto::db::JobInputResult r = talks();
@@ -692,7 +725,7 @@ TEST_CASE("memory job: a death it saw is about the one who died, and asks for th
   r.evidence[0].payload = R"({"via":"HpDrop"})";
   const JobInput struck = talks_input(s, r);
   REQUIRE(struck.notes.size() == 1);
-  CHECK(struck.notes[0].text == "You saw the Tarnished strike Oda.");
+  CHECK(struck.notes[0].text == "You saw the Tarnished strike Oda, who lived.");
   CHECK(prompt_of(s, struck).find("\"about\": \"other\"") == std::string::npos);
   const auto kept = [&](const char* text, const char* basis) {
     const auto w = validate_reply(reply(json::array({keepsake(text, basis, {"N1"})}), ""), "stop", struck, ctx);
@@ -702,4 +735,14 @@ TEST_CASE("memory job: a death it saw is about the one who died, and asks for th
   CHECK(kept("I saw the Tarnished strike Oda in her own shop.", "seen") == 1);
   CHECK(kept("I saw him strike Oda in her own shop.", "seen") == 0);
   CHECK(kept("I saw the Tarnished strike someone in her own shop.", "seen") == 0);
+  // Struck and then dead: the blow's note leaves the living out, and the death says the rest (WHY§1633).
+  proto::StoredEvent after = died;
+  after.id = 42;
+  after.t_play_ms = 10 * kMin + 5000;
+  after.payload = R"({"by_player":true})";
+  r.evidence.push_back(after);
+  const JobInput both = talks_input(s, r);
+  REQUIRE(both.notes.size() == 2);
+  CHECK(both.notes[0].text == "You saw Oda die, at the Tarnished's hand.");
+  CHECK(both.notes[1].text == "You saw the Tarnished strike Oda.");
 }

@@ -42,7 +42,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["who her lord is, and what he has become", "what she does when he falls"]
+prompt_lacks = ["what her lord has become", "what she does when he falls"]
 
 [[step]]
 do = "esc"
@@ -75,7 +75,7 @@ npc_lines = 2
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["who her lord is, and what he has become", "what she does when he falls"]
+prompt_lacks = ["what her lord has become", "what she does when he falls"]
 
 [[step]]
 do = "esc"
@@ -108,7 +108,7 @@ npc_lines = 3
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["who her lord is, and what he has become", "what she does when he falls"]
+prompt_lacks = ["what her lord has become", "what she does when he falls"]
 
 [[step]]
 do = "esc"
@@ -141,7 +141,7 @@ npc_lines = 4
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["who her lord is, and what he has become", "what she does when he falls"]
+prompt_lacks = ["what her lord has become", "what she does when he falls"]
 prompt_has = ["You are where your lord fell, with what is left of him, and you eat of it"]
 
 [[step]]

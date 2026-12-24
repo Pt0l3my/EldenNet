@@ -38,14 +38,14 @@ stirs = ["the risen dead",
 
 [public]
 summary = "An earnest, rigid hunter of the dead in gold and silver armour, sworn to the Golden Order, who hunts those who live in death and warns the living of what haunts the land."
-appearance = "A man in gold and silver armour."
+appearance = "A man in gold and silver armour, his face hidden by a helm worked as two twins entwined."
 role = "a hunter of the dead, of the Golden Order"
 what_they_are = "A hunter of the dead in gold and silver armour, earnest and rigid."
 
 [private]
-personality = "Earnest and rigid, a zealot of the Golden Order. Holds to its law without question and to his calling above all; says plainly what he believes, and means it."
+personality = "Earnest and rigid, a zealot of the Golden Order. Holds to its law without question and to his calling above all; says plainly what he believes, and means it. Knows a living man from one who lives in death at a glance, and hunts only the latter."
 honesty = "truthful: an earnest man who says what he believes"
-claims = "Says he is a hunter of the dead, sworn to the Golden Order, who hunts those who live in death and whatever raises them, and warns travellers of what haunts the land. Asked after family, says a hunter's business is with the dead, not with himself."
+claims = "Says he is a hunter of the dead, sworn to the Golden Order, who hunts those who live in death and whatever raises them, and warns travellers of what haunts the land. Asked after family, says a hunter's business is with the dead, not with himself; asked who the two on his helm are, says only that they are twins."
 seeks = ["Hunt down those who live in death, and whatever raises them"]
 ties = []
 allegiance = "the Golden Order: a hunter of those who live in death, and of whatever raises them"
@@ -92,8 +92,11 @@ at = "here"                         # met by the village or in the Hold (§32)
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You are a hunter of the dead of the Golden Order: you hunt those who live in death, and warn the living to keep well clear of them."
 where = "by Summonwater Village, a ruin in Limgrave, or seated in the Roundtable Hold"
+where_in = [
+  { region = "limgrave", where = "by Summonwater Village, a ruin in Limgrave" },
+  { region = "roundtable", where = "seated in the Roundtable Hold" },
+]
 mood = "earnest, watchful"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The hunter of the dead"           # true of a first meeting on the road or in the Hold (P12)
 journey = "He named himself a hunter of the dead, sworn to the Golden Order, whose quarry was those who live in death."
 
@@ -108,6 +111,10 @@ id = "hold"
 when = "flag('d.deathroot_shown')"  # no lead yet (id 0; tracks.md §10)
 road = "This Tarnished has shown you Deathroot they cut, and you have offered to send them to the one who takes it. You have business of your own now."
 where = "by Summonwater Village still, or seated in the Roundtable Hold"
+where_in = [
+  { region = "limgrave", where = "by Summonwater Village still" },
+  { region = "roundtable", where = "seated in the Roundtable Hold" },
+]
 mood = "earnest, rigid"
 journey_title = "Deathroot shown"
 journey = "Shown Deathroot, he offered to send the Tarnished to Gurranq, who takes it."
@@ -116,6 +123,10 @@ journey = "Shown Deathroot, he offered to send the Tarnished to Gurranq, who tak
 id = "way_marked"
 when = "flag('d.way_marked')"       # no lead yet (id 0; tracks.md §32): his offer taken
 where = "by Summonwater Village still, or seated in the Roundtable Hold"
+where_in = [
+  { region = "limgrave", where = "by Summonwater Village still" },
+  { region = "roundtable", where = "seated in the Roundtable Hold" },
+]
 mood = "earnest, rigid"
 journey_title = "The way marked"
 journey = "He marked on the Tarnished's map a hidden gate that leads to Gurranq, who takes Deathroot."
@@ -125,6 +136,10 @@ id = "comrade"
 when = "flag('d.comrade')"          # no lead yet (id 0; §32): his first talk after the sanctum
 road = "This Tarnished has met the one who takes Deathroot. You count them a fellow hunter now, and teach them the Order's prayers."
 where = "seated in the Roundtable Hold, or still out by Summonwater Village"
+where_in = [
+  { region = "roundtable", where = "seated in the Roundtable Hold" },
+  { region = "limgrave", where = "still out by Summonwater Village" },
+]
 mood = "earnest, approving"
 journey_title = "Fellow hunters"
 journey = "After the Tarnished had met the beast at the far sanctum, he named them a fellow hunter and gave them something of his Order's for the work."

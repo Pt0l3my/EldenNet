@@ -253,6 +253,13 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   CHECK(ids("edgar") == std::vector<std::string>{"at_his_post", "letter_read", "released", "bereaved"});
   CHECK(ids("hyetta") == std::vector<std::string>{"by_the_cliffs", "following", "told", "another_fruit", "at_the_door",
                                                    "maiden"});
+  // The two who cannot see, and no other.
+  std::vector<std::string> blind;
+  for (const Persona& p : pack->personas) {
+    if (!p.sees()) blind.push_back(p.id);
+  }
+  std::sort(blind.begin(), blind.end());
+  CHECK(blind == std::vector<std::string>{"hyetta", "irina"});
   // The academy's people (tracks.md §13 and §21); the tortoise has no stages.
   CHECK(ids("sellen") == std::vector<std::string>{"in_the_cellar", "first_master", "true_body", "stone_given", "new_body",
                                                    "took_academy", "ruined"});
@@ -280,8 +287,8 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
                                                 "wolf_freed", "told_of_death"});
   CHECK(ids("yura") == std::vector<std::string>{"by_the_lake", "dragon_dead", "after_gully", "at_gate", "dying"});
   // The witch and the guide (tracks.md §26): thirteen stages, the most a file has held (WHY§1230).
-  CHECK(ids("ranni") == std::vector<std::string>{"church_by_night", "in_tower", "sent_away", "in_service", "asleep",
-                                                  "star_fallen", "drugged", "gone_ahead", "body_seen", "doll",
+  CHECK(ids("ranni") == std::vector<std::string>{"church_by_night", "in_tower", "sent_away", "in_service",
+                                                  "star_fallen", "asleep", "drugged", "gone_ahead", "body_seen", "doll",
                                                   "past_told", "shadow_dead", "pledged"});
   CHECK(ids("melina") == std::vector<std::string>{"at_grace", "accord", "hold_shown", "plateau_told", "parted",
                                                    "door_refused", "own_choice", "at_forge", "forsaken", "burnt"});
@@ -613,6 +620,30 @@ TEST_CASE("a stage inherits road, at and hears; chat and the rest never") {
   CHECK(p.origin == ContentOrigin::Shipped);
 }
 
+TEST_CASE("a stage met in more than one region: its `where` as the region has it, else the one for any other") {
+  const std::string both = "at = \"here\"\nstate = \"awake\"\nwhere = \"at the ford or in the mill\"\n"
+                           "where_in = [\n  { region = \"limgrave\", where = \"at the ford\" },\n"
+                           "  { region = \"liurnia\", where = \"in the mill\" },\n]";
+  const std::string from = "at = \"limgrave\"\nstate = \"awake\"\nwhere = \"at the ford\"";
+  const auto files = pack_of(kIndex, with(kWren, from, both).c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.resolved(0)["stage"]["where"] == "at the ford or in the mill");
+  CHECK(p.resolved(0, true, "limgrave")["stage"]["where"] == "at the ford");
+  CHECK(p.resolved(0, true, "liurnia")["stage"]["where"] == "in the mill");
+  CHECK(p.resolved(0, true, "caelid")["stage"]["where"] == "at the ford or in the mill");
+  CHECK_FALSE(p.resolved(0, true, "limgrave")["stage"].contains("where_in"));
+  CHECK_FALSE(p.resolved(1, true, "limgrave")["stage"].contains("where"));  // not inherited, as `where` is not
+  // It stands beside a `where`, at a stage met wherever the two are, each region once.
+  const auto wrong = [&](const std::string& a, const std::string& b) {
+    return errors_of(kIndex, with(kWren, from, with(both, a, b)).c_str());
+  };
+  CHECK(has(wrong("where = \"at the ford or in the mill\"\n", ""), "stages[0].where_in: needs where"));
+  CHECK(has(wrong("at = \"here\"", "at = \"limgrave\""), "stages[0].where_in: the stage stands in one place"));
+  CHECK(has(wrong("region = \"liurnia\"", "region = \"limgrave\""), "stages[0].where_in: names a region twice"));
+}
+
 TEST_CASE("a stage's Journey line and title: read as a pair, a stage of its own, and never in a prompt (S14.3.d)") {
   const std::string journeyed = with(with(kWren, "gist = \"You have met before.\"\n", ""), "state = \"asleep\"",
                                      "state = \"asleep\"\njourney = \"The netmender spoke of the ford.\"\n"
@@ -759,6 +790,42 @@ TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its 
   CHECK(has(errors_of(kIndex, longer.c_str()), "stages[1].journey_fell: is longer than 48 words"));
 }
 
+TEST_CASE("O242: a presence with no body: its kind, its stages, each of which shows, and the regions it leaves out") {
+  const std::string there = "[presence]\nby = \"tarnished\"\nstages = [\"later\"]\nnot_in = [\"roundtable\"]\n[voice]";
+  const std::string text = with(kWren, "[voice]", there);
+  const auto files = pack_of(kIndex, text.c_str());
+  const auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  REQUIRE(p.presence.has_value());
+  CHECK(p.presence->by == Presence::By::Tarnished);
+  CHECK(p.presence->stages == std::vector<std::string>{"later"});
+  CHECK(p.presence->not_in == std::vector<std::string>{"roundtable"});
+  CHECK_FALSE(p.presence->at(p, 0));
+  CHECK(p.presence->at(p, 1));
+  CHECK_FALSE(p.presence->at(p, 2));
+  CHECK(p.stages[1].shows);  // it waits for its flags
+  // Code's alone: nothing of it is in the record a prompt is rendered from.
+  CHECK(p.resolved(1).dump().find("roundtable") == std::string::npos);
+  CHECK_FALSE(load_content(pack_of(kIndex, kWren))->personas.at(0).presence.has_value());
+  const std::string base = with(text, "stages = [\"later\"]", "stages = [\"base\"]");
+  CHECK(has(errors_of(kIndex, base.c_str()), "presence.stages: never the base stage"));
+  const std::string none = with(text, "stages = [\"later\"]", "stages = [\"after\"]");
+  CHECK(has(errors_of(kIndex, none.c_str()), "presence.stages: names no stage of this file"));
+  const std::string empty = with(text, "stages = [\"later\"]", "stages = []");
+  CHECK(has(errors_of(kIndex, empty.c_str()), "presence.stages"));
+  const std::string other = with(text, "by = \"tarnished\"", "by = \"air\"");
+  CHECK(has(errors_of(kIndex, other.c_str()), "presence.by"));
+  // The two who ship with one (proposal 0016): by their files alone.
+  const auto shipped = load_content(builtin_content());
+  REQUIRE(shipped.has_value());
+  std::map<std::string, Presence::By> who;
+  for (const Persona& q : shipped->personas) {
+    if (q.presence) who[q.id] = q.presence->by;
+  }
+  CHECK(who == std::map<std::string, Presence::By>{{"melina", Presence::By::Grace}, {"ranni", Presence::By::Tarnished}});
+}
+
 TEST_CASE("the overrides replace a shipped file whole and add their own") {
   auto files = content_with_overrides();
   auto pack = load_content(files);
@@ -871,4 +938,38 @@ TEST_CASE("errors name the file, the line and the key, and never quote a value")
     REQUIRE(pack.has_value());
     CHECK(pack->personas.empty());
   }
+}
+
+TEST_CASE("a persona's portrait: its stages and its band, code only, and what the loader refuses (O243)") {
+  const auto with_table = [](const std::string& table) { return std::string(kWren) + "[portrait]\n" + table; };
+  auto pack = load_content(pack_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = 1.6\n").c_str()));
+  REQUIRE(pack);
+  const Persona* p = pack->persona("wren");
+  REQUIRE(p != nullptr);
+  REQUIRE(p->portrait);
+  CHECK(p->portrait->stages == std::vector<std::string>{"base"});
+  CHECK(p->portrait->low_m == doctest::Approx(0.9f));
+  CHECK(p->portrait->high_m == doctest::Approx(1.6f));
+  CHECK_FALSE(p->resolved(0).contains("portrait"));  // no prompt reads it
+  auto none = load_content(pack_of(kIndex, kWren));
+  REQUIRE(none);
+  CHECK_FALSE(none->persona("wren")->portrait);
+
+  CHECK(has(errors_of(kIndex, with_table("high_m = 1.6\n").c_str()), "portrait.stages"));
+  CHECK(has(errors_of(kIndex, with_table("stages = []\n").c_str()), "portrait.stages"));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"nowhere\"]\n").c_str()),
+            "portrait.stages: \"nowhere\" is no stage of the persona's"));
+  const char* band = "portrait: low_m and high_m are metres above the feet";
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = 1.3\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nlow_m = -0.1\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = 4.5\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = nan\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nface = 1\n").c_str()),
+            "portrait: has an unknown key \"face\""));
+}
+
+TEST_CASE("a content file is read up to 64 KB, and the flag catalogue, one table for the whole game, up to 256 KB") {
+  CHECK(content_file_cap("personas/wren.toml") == 64 * 1024);
+  CHECK(content_file_cap("regions.toml") == 64 * 1024);
+  CHECK(content_file_cap(kCataloguePath) == 256 * 1024);
 }

@@ -1,15 +1,16 @@
-# The library: places / depths (proposal 0006 §3; B25, the far places). Our own words, written from the research note
-# docs/authoring/lore/places/depths.md and never from the game's text. Places are named as the map names them (O191).
-# The hollow among the roots and its city are spoiler 2; who lies there is spoiler 3. The capital's sewers count as this
-# region too, so each line asks the star fallen besides O207's place: the usual way down to the roots opens with it.
-# No flag yet says the roots themselves were stood in. Who tends the body there is not here. Reviewed by Lore, as the owner delegated (O194).
+# The library: places / depths (proposal 0006 §3; B25, the far places). Our own words, written from the research
+# note docs/authoring/lore/places/depths.md and never from the game's text. Places are named as the map names them
+# (O191). The capital's sewers count as this region too, so each line asks the star fallen besides O207's place: the
+# usual way down to the roots opens with it. No flag yet says the roots themselves were stood in. Who tends the body
+# there is not here. Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or simply so, waits on
+# nothing: its audience says who knows it.
 schema = 1
 
 # O207: two Great Runes and the depths reached, and the star fallen.
 [[entry]]
 id      = "lore.places.depths.roots"
 audience = ["kind:learned~rumour", "kind:death_wise~rumour"]
-when    = ["runes >= 2 && reached('depths') && flag('story.star_fell')"]
+when    = ["reached('depths') && flag('story.star_fell')"]
 spoiler = 2
 topics  = ["deeproot depths", "roots of the erdtree", "under the capital"]
 see     = ["lore.powers.death.deathroot"]

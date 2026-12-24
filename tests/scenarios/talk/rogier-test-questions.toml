@@ -42,7 +42,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["the night he studies, and who was behind it"]
+prompt_lacks = ["what he searches for in the castle, and who was behind it"]
 
 [[step]]
 do = "esc"
@@ -102,7 +102,7 @@ npc_lines = 3
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["the night he studies, and who was behind it"]
+prompt_lacks = ["who was behind the night he studies"]
 
 [[step]]
 do = "esc"
@@ -162,7 +162,7 @@ npc_lines = 5
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["the night he studies, and who was behind it"]
+prompt_lacks = ["who was behind the night he studies"]
 
 [[step]]
 do = "esc"

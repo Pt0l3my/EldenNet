@@ -11,6 +11,21 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-23 page `characters.playthrough` (title, world): gone, its page now three tabs of `characters.named` (O239).
+  The world's fixture gains the lamplighter's row, whom its two journeys have met, and `named.journey` and `met` members.
+  Every page of Characters has a rail one line shorter. Somebody met whom nobody has written has no profile items any
+  more (world, multiplayer).
+- 2026-12-23 pages `home`, `behaviour.reactions` and `history.conversations`: GraceUI 0.2.158's columns, a setting drawn
+  on its switch's row, and a conversation as a transcript. No fixture state changes.
+- 2026-12-23 pages `ai.requests` (title, world) and `behaviour.combat` (world): gone with their pages (O239, the owner's
+  "Change all three"). `ai.payloads` opens with the session's figures and lists every call, `behaviour.speaking` loses its
+  six waits, and every page of AI and of Behaviour has a rail one line shorter. The fixture states lose `calls`.
+- 2026-12-23 `boss-attempts` fnv1a64:1184ca5824287608: the header's `rules_hash` alone, for the KilledNear rule's
+  comment (content/eldenring/augur/persona.toml). No event changes.
+- 2026-12-23 `camp-skirmish` fnv1a64:79b3fdbf777cbed2: the header's `rules_hash` alone, for the same comment. No event
+  changes.
+- 2026-12-23 `road-and-gate` fnv1a64:cb1eb68cf78ce02a: the header's `rules_hash` alone, for the same comment. No event
+  changes.
 - 2026-12-22 `boss-attempts` fnv1a64:03c50ebe86d12fde: the header's `rules_hash` alone, since a common fighter's
   AutonomyTick goes out too (content/eldenring/augur/persona.toml). No event changes: the route loads no content, so no
   one in it has a card or a persona.

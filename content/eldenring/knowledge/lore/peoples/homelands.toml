@@ -1,0 +1,101 @@
+# The library: peoples / homelands (proposal 0006 §3; B39, B41). Other lands, as far as anyone here has heard of them.
+# Our own words, from the research note docs/authoring/lore/peoples/homelands.md. Reviewed by Lore, as the owner
+# delegated (O194).
+schema = 1
+
+# That a given swordsman comes from there is his own to say.
+[[entry]]
+id      = "lore.peoples.homelands.land_of_reeds"
+audience = ["kind:far", "kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["land of reeds", "reedland", "over the sea", "beyond the sea", "across the sea", "other land", "other country", "samurai"]
+src     = ["lore-note:peoples.homelands.land_of_reeds"]
+lexicon = ["Land", "Reeds"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its neighbours know little of it."
+
+  # B50, later: its fighters, as anyone who has met one tells of them.
+  [[entry.part]]
+  id       = "fighters"
+  audience = ["kind:far", "kind:warrior~rumour", "kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
+  topics   = ["land of reeds", "reedland", "samurai", "curved sword", "wear in the land of reeds"]
+  text     = "Fighters from the Land of Reeds wear plates of iron laced together, often under a cloak of straw. Their curved blades leave wounds that bleed and bleed."
+
+  # B50, later: hearsay for all, for the reference too has it so.
+  [[entry.part]]
+  id       = "blood"
+  audience = ["kind:far~rumour", "kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
+  topics   = ["land of reeds", "reedland", "war in the land of reeds"]
+  text     = "Some say that the war in the Land of Reeds has gone on so long that the whole country is mad with blood."
+
+# B41: whose country it was is told nowhere here (level 3).
+[[entry]]
+id      = "lore.peoples.homelands.badlands"
+audience = ["kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["badlands", "chieftain", "other land", "other country"]
+src     = ["lore-note:peoples.homelands.badlands"]
+content = "base"
+drafted = "assisted"
+review  = "B41-people-powers-and-old-days"
+text    = "The badlands are hard country, outside this land. Chieftains lead its people, and its bravest are those who have killed the most."
+
+# B41: the queen's own stock. Where they lived, and what befell them, is told nowhere.
+[[entry]]
+id      = "lore.peoples.homelands.numen"
+audience = ["kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["numen", "where the queen came from", "queen's people"]
+src     = ["lore-note:peoples.homelands.numen"]
+lexicon = ["Numen", "Marika"]
+content = "base"
+drafted = "assisted"
+review  = "B41-people-powers-and-old-days"
+text    = "The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one of them."
+
+# B48: the land as a whole, for whoever asks what it is called and what lies further off (the owner, 2026-12-23).
+[[entry]]
+id      = "lore.peoples.homelands.this_land"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["lands between", "land called", "name of this land"]
+src     = ["lore-note:peoples.homelands.this_land"]
+lexicon = ["Lands", "Between"]
+content = "base"
+drafted = "assisted"
+review  = "B48-the-wide-world"
+text    = "The whole of this land, from sea to sea, is called the Lands Between."
+
+  [[entry.part]]
+  id      = "lie"
+  subjects = ["region:limgrave"]
+  audience = ["kind:traveller", "kind:trader", "kind:tarnished", "kind:warrior", "kind:soldier", "kind:hunter", "kind:learned", "kind:folk~rumour"]
+  topics  = ["lands between", "limgrave", "beyond limgrave", "north of here", "east of here", "lie of the land", "other region"]
+  lexicon = ["Limgrave", "Liurnia", "Altus", "Plateau", "Caelid"]
+  text    = "Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with the capital. Caelid lies east."
+
+  [[entry.part]]
+  id      = "over_sea"
+  topics  = ["other land", "other country", "beyond the sea", "across the sea", "over the sea", "outlander", "cross the sea", "sail", "beyond the fog", "other countries"]
+  lexicon = []
+  text    = "There are other lands over the sea, and whoever comes from them is an outlander here."
+
+# B50: the realm, not the man from it.
+[[entry]]
+id      = "lore.peoples.homelands.eochaid"
+audience = ["kind:learned", "kind:crafter~rumour", "kind:warrior~rumour", "kind:noble~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["eochaid", "lost kingdom", "vanished kingdom", "other land", "other country"]
+src     = ["lore-note:peoples.homelands.eochaid"]
+lexicon = ["Eochaid"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "Eochaid was a small realm that is long gone. Its swords are told of still: they left the hand, and fought by their owner's will alone."

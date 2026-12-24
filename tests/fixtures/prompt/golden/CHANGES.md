@@ -5,6 +5,12 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-23 `pilot_middle` fnv1a64:59d7930a95793ebd and `pilot_start` fnv1a64:aec4e2f9a65f33f5: block 7 no longer
+  points at block 8 for whether the two have met. Where that block was empty, a model filled the pointer with a past of
+  its own (Lore's e398); block 8 says it itself.
+- 2026-12-23 `pilot_middle` fnv1a64:5e2e5e23d3fef01b: block 7 alone. Among lines of one score, the ones that hold more
+  of the question's own words go first: asked for the talk on the road by one back from the east, the lines on that road
+  and its east stand where those on cellars, black riders and the hearts of dragons stood.
 - 2026-12-22 `pilot_start` fnv1a64:ac272235210964cb: block 7 names the place he stands in as the map does, the Church
   of Elleh (Lore's sheet B36); three tokens more.
 - 2026-12-22 `pilot_middle` fnv1a64:6b3681dba01fdf39: the same.

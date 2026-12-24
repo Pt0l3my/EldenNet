@@ -9,6 +9,7 @@
 #include "dll.hpp"
 #include "en/core/profile.hpp"
 #include "en/proto/ffi_guard.hpp"
+#include "en/shell/report.hpp"
 
 namespace eldennet {
 
@@ -39,6 +40,9 @@ using ProfileRing = en::shell::SpscRing<ProfileWrite, 8>;
 using ProfileDoneRing = en::shell::SpscRing<ProfileWritten, 8>;
 constinit std::atomic<ProfileRing*> g_profile_writes{nullptr};
 constinit std::atomic<ProfileDoneRing*> g_profile_done{nullptr};
+// The bug report to save (report.cpp), one at a time, and what T11 made of it.
+constinit std::atomic<ReportWrite*> g_report_write{nullptr};
+constinit std::atomic<ReportWritten*> g_report_done{nullptr};
 constinit wchar_t g_ai_folder[MAX_PATH] = {};
 constinit bool g_probe_build = false;
 constinit std::atomic<int> g_level{static_cast<int>(en::shell::LogLevel::Info)};
@@ -176,6 +180,34 @@ ProfileWritten write_profile(const ProfileWrite& w) {
   return out;
 }
 
+// The report's file, made anew: a name taken already is passed over for the day's next, up to the 99th.
+ReportWritten write_report(const ReportWrite& w) {
+  ReportWritten out;
+  const std::wstring stem = w.folder + L"\\";
+  bool ok = !w.folder.empty() && make_dirs(w.folder);
+  int copy = 0;
+  while (ok && out.file.empty() && ++copy < 100) {
+    const std::string name = en::shell::report_file(w.file, copy);
+    const std::wstring path = stem + std::wstring(name.begin(), name.end());  // ASCII: the space made it
+    HANDLE f = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE) {
+      ok = GetLastError() == ERROR_FILE_EXISTS;
+      continue;
+    }
+    DWORD put = 0;
+    ok = WriteFile(f, w.text.data(), static_cast<DWORD>(w.text.size()), &put, nullptr) != 0 && put == w.text.size();
+    CloseHandle(f);
+    if (ok) {
+      out.file = name;
+    } else {
+      DeleteFileW(path.c_str());  // the part of it that was written
+    }
+  }
+  log(en::shell::Line("report").flag("saved", !out.file.empty()).num("bytes", w.text.size()).num("copy", copy),
+      out.file.empty() ? en::shell::LogLevel::Warn : en::shell::LogLevel::Info);
+  return out;
+}
+
 HANDLE open_log() noexcept {
   HANDLE f = CreateFileW(g_file, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_ALWAYS,
                          FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -258,6 +290,10 @@ DWORD WINAPI writer_main(void*) noexcept {
           if (Shell* sh = shell(); sh != nullptr && sh->wake != nullptr) SetEvent(sh->wake);  // T6 answers at once
         }
       }
+      if (const std::unique_ptr<ReportWrite> w{g_report_write.exchange(nullptr, std::memory_order_acq_rel)}) {
+        delete g_report_done.exchange(new ReportWritten(write_report(*w)), std::memory_order_acq_rel);
+        if (Shell* sh = shell(); sh != nullptr && sh->wake != nullptr) SetEvent(sh->wake);  // T6 answers at once
+      }
       g_working.store(false);
       Sleep(50);
     }
@@ -324,6 +360,22 @@ bool take_profile_written(ProfileWritten& out) noexcept {
   return back != nullptr && back->try_pop(out);
 }
 
+bool post_report_write(ReportWrite write) noexcept {
+  return en::proto::ffi_guard(en::proto::Component::DllMain, false, [&] {
+    auto w = std::make_unique<ReportWrite>(std::move(write));
+    ReportWrite* none = nullptr;
+    if (!g_report_write.compare_exchange_strong(none, w.get(), std::memory_order_acq_rel)) return false;
+    (void)w.release();  // T11's now
+    return true;
+  });
+}
+
+bool take_report_written(ReportWritten& out) noexcept {
+  const std::unique_ptr<ReportWritten> done{g_report_done.exchange(nullptr, std::memory_order_acq_rel)};
+  if (done) out = std::move(*done);
+  return done != nullptr;
+}
+
 std::uint64_t log_dropped() noexcept {
   en::shell::LogRing* r = g_ring.load(std::memory_order_acquire);
 #if EN_PROBE
@@ -337,7 +389,7 @@ bool logger_busy() noexcept {
   if (!g_started.load()) return false;
   // The queues first: one T11 has emptied by then was taken after it said it was working.
   if (const en::shell::LogRing* r = g_ring.load(); r != nullptr && r->waiting()) return true;
-  if (g_edits.load() != nullptr || g_ai_writes.load() != nullptr) return true;
+  if (g_edits.load() != nullptr || g_ai_writes.load() != nullptr || g_report_write.load() != nullptr) return true;
   if (const ProfileRing* q = g_profile_writes.load(); q != nullptr && q->size() != 0) return true;
   return g_working.load();
 }

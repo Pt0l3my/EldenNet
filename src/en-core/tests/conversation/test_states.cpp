@@ -38,6 +38,23 @@ TEST_CASE("Closed to Open: the talk key on a conversable persona in a safe conte
   CHECK(r.requests.empty());
 }
 
+TEST_CASE("a reply shows in the lower third unless the game says that its subtitles are off") {
+  // Not read is not off: the shipped layout may have no place for the setting (snapshot.hpp's Ui).
+  const auto shown_on = [](std::optional<bool> setting) {
+    Rig r;
+    r.snap.ui.subtitles_on = setting;
+    r.open_box();
+    r.say("Where does the road go?");
+    r.delta("The road runs east. ");
+    REQUIRE(r.page().has_value());
+    REQUIRE(r.page()->kind == proto::PageKind::Speech);
+    return r.page()->surface;
+  };
+  CHECK(shown_on(std::nullopt) == proto::Surface::LowerThird);
+  CHECK(shown_on(true) == proto::Surface::LowerThird);
+  CHECK(shown_on(false) == proto::Surface::HistoryStrip);
+}
+
 TEST_CASE("Open to Awaiting to Streaming to Paging to Open: a reply's pages, each committed when it shows") {
   Rig r;
   r.open_box();
@@ -144,8 +161,11 @@ TEST_CASE("The history's earlier sessions (proposal 0012 §3.3): the file's line
     CHECK_FALSE(h[2].earlier);
   }
   // A second seed replaces the first's lines; with 200 in all, the oldest earlier ones go first.
-  std::vector<proto::HistoryLine> many;
-  for (int i = 0; i < 250; ++i) many.emplace_back(Who::Npc, "Lantern-Keeper", "Earlier " + std::to_string(i) + ".");
+  std::vector<PastLine> many;
+  for (int i = 0; i < 250; ++i) {
+    many.emplace_back(proto::HistoryLine{Who::Npc, "Lantern-Keeper", "Earlier " + std::to_string(i) + "."},
+                      i % 2 == 0 ? "lantern_keeper" : "ferry_warden");
+  }
   r.conv.seed_history(many);
   r.wait(250);
   const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
@@ -153,6 +173,16 @@ TEST_CASE("The history's earlier sessions (proposal 0012 §3.3): the file's line
   CHECK(h[0].text == "Earlier 51.");
   CHECK(h[198].text == "Earlier 249.");
   CHECK(h[199].text == "Still?");
+  // A Forget (MEM §9.5) takes the lines with that character, earlier and today's; the others' stay.
+  r.conv.forget("lantern_keeper");
+  r.wait(250);
+  const std::vector<proto::HistoryLine>& left = r.last.ui.chat.history;
+  REQUIRE(left.size() == 100);
+  CHECK(left.front().text == "Earlier 51.");
+  CHECK(left.back().text == "Earlier 249.");
+  r.conv.forget("");
+  r.wait(250);
+  CHECK(r.last.ui.chat.history.empty());
 }
 
 TEST_CASE("The names in hearing (proposal 0012 §3.2): the partner first, whoever is nearer; none when no one hears") {

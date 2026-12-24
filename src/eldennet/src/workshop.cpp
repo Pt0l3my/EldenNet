@@ -52,7 +52,9 @@ const char* ng_word(core::Ng ng) noexcept {
 
 }  // namespace
 
-std::string mask_name(std::string_view text, std::string_view name) {
+std::string mask_name(std::string_view text, std::string_view name) { return mask_word(text, name, kNameMask); }
+
+std::string mask_word(std::string_view text, std::string_view name, std::string_view mask) {
   if (name.empty() || text.size() < name.size()) return std::string(text);
   std::string out;
   out.reserve(text.size());
@@ -61,7 +63,7 @@ std::string mask_name(std::string_view text, std::string_view name) {
     if (i + name.size() <= text.size() && same_ascii(text.substr(i, name.size()), name) &&
         (i == 0 || !word_byte(text[i - 1])) &&
         (i + name.size() == text.size() || !word_byte(text[i + name.size()]))) {
-      out += kNameMask;
+      out += mask;
       i += name.size();
       continue;
     }
@@ -84,6 +86,11 @@ std::string unknown_toml(std::uint32_t param, std::uint32_t entity) {
 void Workshop::clear() {
   view_ = proto::WorkshopView{};
   handles_.clear();
+  stream_.clear();
+}
+
+void Workshop::forget() {
+  view_.exchange = proto::WorkshopExchange{};
   stream_.clear();
 }
 

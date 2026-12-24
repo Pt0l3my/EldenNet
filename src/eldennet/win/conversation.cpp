@@ -37,17 +37,6 @@ constexpr std::size_t kMaxOverrideFiles = 256;
 constexpr std::size_t kMaxLeftOut = 64;  // the files left out that the Content packs page names; the rest are counted
 constexpr int kMaxDepth = 4;
 
-std::string utf8_of(std::wstring_view w) {
-  if (w.empty()) return {};
-  const int n = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, w.data(), static_cast<int>(w.size()), nullptr, 0,
-                                    nullptr, nullptr);
-  if (n <= 0) return {};
-  std::string out(static_cast<std::size_t>(n), '\0');
-  WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, w.data(), static_cast<int>(w.size()), out.data(), n, nullptr,
-                      nullptr);
-  return out;
-}
-
 // The tests' switch: ELDENNET_TEST_REALM=eval in the environment (only a probe build takes it).
 bool eval_asked() {
   wchar_t buf[16];
@@ -122,8 +111,8 @@ void read_folder(const std::wstring& root, const std::wstring& rel, int depth, C
         leave_out(out, path, "is past the 256 files read");
         continue;
       }
-      std::optional<std::string> text = read_text(root + L"\\" + path, en::core::kContentFileMaxBytes);
       std::string key = key_of(path);
+      std::optional<std::string> text = read_text(root + L"\\" + path, en::core::content_file_cap(key));
       if (!text || key.empty()) {
         leave_out(out, path, "could not be read");  // one past its cap is given, at its cap, for the load to refuse
         continue;

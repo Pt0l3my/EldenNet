@@ -1,12 +1,14 @@
 #pragma once
 // The map's files as the leads describe them, written by us with invented numbers and names (0013 §12).
 #include <cstdint>
+#include <initializer_list>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "en/dk/geometry.hpp"
 #include "en/dk/placement.hpp"
+#include "en/dk/script.hpp"
 #include "invented.hpp"
 
 namespace invented {
@@ -85,6 +87,24 @@ struct TextGroup {
   std::vector<std::optional<std::u16string>> texts;
 };
 Bytes text_table(const std::vector<TextGroup>& groups);
+
+// A script's numbers are given as they stand in the file: `numbers({{1, 1}, {77, 4}})` is one byte, then four, each at a
+// place that its own size divides, as the game's are.
+struct Wide {
+  std::uint64_t value = 0;
+  unsigned bytes = 4;
+};
+Bytes numbers(std::initializer_list<Wide> list);
+struct ScriptStep {
+  std::uint32_t bank = 0, kind = 0;
+  Bytes numbers = {};
+};
+struct ScriptEvent {
+  std::uint32_t number = 0;
+  std::vector<ScriptStep> steps = {};
+  std::vector<en::dk::Script::Put> puts = {};
+};
+Bytes script(const std::vector<ScriptEvent>& events);
 
 // A little-endian number written over what stands there, for a file with one thing wrong.
 void set(Bytes& bytes, std::size_t at, std::uint64_t value, unsigned length);

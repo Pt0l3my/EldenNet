@@ -1,8 +1,8 @@
 # O207 (the owner's decision of 2026-12-06): what every unit of spoiler 2 or 3 asks somewhere on its chain, besides
 # its own place reached (reached(), the playthrough's latch of the regions stood in) or its event seen (an outcome
-# flag, a boss, a stage, a world stage's news). With `event_opens`, its event seen opens it alone, as what the
-# Tarnished has seen spoils nothing. The lint's KN12 reports a unit that asks neither. A unit's floor is the highest
-# one at or below its spoiler.
+# flag, a step of a character's own story, a boss, a stage, a world stage's news). With `event_opens`, its event seen
+# opens it alone, as what has happened spoils nothing (O207, O235). The lint's KN12 reports a unit that asks neither. A
+# unit's floor is the highest one at or below its spoiler.
 #
 # Level 2: two Great Runes held, as the capital's gate asks, and the place reached; or the event seen. A line about no
 # one place asks the plateau reached.
@@ -112,9 +112,13 @@ when   = "flag('boss.radahn') && flag('boss.mohg_lord')"
 region = "shadow_legacy"
 when   = "flag('boss.radahn') && flag('boss.mohg_lord')"
 
-[[gate]]                            # offered at the first grace outside the first country, or after its gatekeeper
+# Offered at the first grace outside the first country, or after its gatekeeper. It has a map of its own (m11_10), so
+# whoever is seen to stand there has been let in, and the place reached is enough. The flag this gate asked before
+# (story.hub_open) is set by no event script of the game (docs/quarry, y1.58), and it would have kept the Hold's later
+# lines shut for good if nothing else sets it.
+[[gate]]
 region = "roundtable"
-when   = "flag('story.hub_open')"
+open   = true
 
 [[gate]]                            # the first river's well is open from the start; the city above it asks the star
 region = "underground"

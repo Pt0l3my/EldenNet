@@ -52,3 +52,8 @@ kinds = ["warrior"]
 to     = "lore.places.limgrave.castle#warden"
 when   = ["false"]
 inside = true
+
+[[belongs.tie]]
+to     = "lore.customs.roads.night_roads#captain"
+when   = ["false"]
+inside = true

@@ -27,7 +27,7 @@ deflections = [
   "In good time, Tarnished. Not today.",
   "A question for another day, I think.",
 ]
-subjects = ["news from the lands beyond the hold",
+subjects = ["the demigods, and what each of them rules",
             "the Two Fingers' errand",
             "the Great Runes and the Elden Ring",
             "the hold and its Tarnished",
@@ -38,7 +38,7 @@ stirs = ["word fresh from the roads",
 
 [public]
 summary = "The polished, ambitious leader of the Roundtable Hold, who knows something of everything and shares what he knows for a price in news."
-appearance = "A polished man of learning."
+appearance = "A polished man in a helm covered with eyes and ears."
 role = "the leader of the hold"
 what_they_are = "The leader of the Roundtable Hold: a polished, ambitious man who knows something of everything, and gathers more."
 
@@ -84,19 +84,19 @@ spoiler = 1
 
 [[belongs.tie]]                     # with the hidden deed's stage, from outside: from inside it told him he was one (e175)
 to      = "lore.peoples.albinaurics.made_folk"
-when    = ["since('daughter_cast_out') && flag('gideon.cast_out')"]
+when    = ["since('daughter_cast_out') && passed('gideon.cast_out')"]
 inside  = false
 spoiler = 2
 
 [[belongs.tie]]                     # a hidden deed: with its stage
 to      = "lore.places.liurnia.albinauric_village"
-when    = ["since('daughter_cast_out') && flag('gideon.cast_out')"]
+when    = ["since('daughter_cast_out') && passed('gideon.cast_out')"]
 inside  = true
 spoiler = 2
 
 [[belongs.tie]]                     # the hidden deed's aim, the second token: with its stage
 to      = "lore.places.mountaintops.hidden_field"
-when    = ["since('ambush_excused') && flag('gideon.ambush_done')"]
+when    = ["since('ambush_excused') && passed('gideon.ambush_done')"]
 inside  = true
 spoiler = 2
 
@@ -110,7 +110,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You lead the Roundtable Hold, gathering news from the Tarnished who pass through it. This Tarnished is a visitor to you, not yet one of the Roundtable's own."
 where = "at the Roundtable Hold"
 mood = "polished, watchful"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The study"
 journey = "He kept a study in the Roundtable Hold, and had little time for a Tarnished without a Great Rune."
 

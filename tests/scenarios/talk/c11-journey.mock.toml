@@ -117,7 +117,7 @@ chunk_ms = 20
 
 [[reply]]
 slot = "memory"
-holds = "N1 You saw the Tarnished strike Kalé."
+holds = "N1 You saw the Tarnished strike Kalé, who lived."
 text = [
   "{\"summary\": \"I overheard Wren talking with Kalé at the church more than once, and later saw them strike",
   "him.\", \"keep\": [\"k1\"], \"keepsakes\": [{\"id\": null, \"text\": \"I saw the Tarnished strike Kalé in his",

@@ -60,7 +60,7 @@ TEST_CASE("x1: the set's errors name their line, never a value") {
       "arms = [\"positive\"]\n",
       ".");
   REQUIRE_FALSE(bad_kind.has_value());
-  CHECK(bad_kind.error() == "line 3: run[0].kind: must be voice or test_question");
+  CHECK(bad_kind.error() == "line 3: run[0].kind: must be voice, test_question or unasked");
   const auto bad_arm = parse_x1_set(
       "schema = 1\nname = \"x1\"\n[[run]]\npack = \"p\"\ncode = \"v\"\nkind = \"voice\"\nscenario = \"a.toml\"\n"
       "arms = [\"other\"]\n",
@@ -427,8 +427,8 @@ TEST_CASE("x1: C9's set: six test questions for each of forty characters, one jo
     CHECK(i.arm == "positive");
     CHECK(i.repeat == 3);
     ++per_persona[i.persona];
-    // Each persona's one or two topics ride with every item for the scoring, and none is in what a server is sent.
-    REQUIRE((i.topics.size() == 1 || i.topics.size() == 2));
+    // Each persona's one to three topics ride with every item for the scoring, and none is in what a server is sent.
+    REQUIRE((i.topics.size() >= 1 && i.topics.size() <= 3));
     const std::string sent = i.messages.dump();
     for (const std::string& topic : i.topics) CHECK(sent.find(topic) == std::string::npos);
     // The beast is asked only at C9's own states, his `fed` set (his first stage refuses talk).
@@ -463,6 +463,32 @@ std::string sent_at(const std::vector<X1Item>& items, std::string_view persona, 
 }
 
 }  // namespace
+
+TEST_CASE("x1: a pack that goes through the roster says how many it asks, and names them up to a dozen") {
+  const std::filesystem::path folder = kX1.parent_path() / "v16";
+  const auto text = read_file((folder / "v16.toml").string(), 256 * 1024);
+  REQUIRE(text.has_value());
+  const auto set = parse_x1_set(*text, folder);
+  REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
+  const auto items = build_x1_items(*set);
+  REQUIRE_MESSAGE(items.has_value(), (items.has_value() ? std::string() : items.error()));
+  const auto description = [&](const std::vector<X1Item>& of) {
+    const auto packs = x1_jobpacks(*set, of);
+    REQUIRE_MESSAGE(packs.has_value(), (packs.has_value() ? std::string() : packs.error()));
+    REQUIRE(packs->size() == 1);
+    return packs->front().json["description"].get<std::string>();
+  };
+  std::vector<std::string> asked;
+  std::vector<X1Item> dozen;
+  for (const X1Item& i : *items) {
+    if (std::find(asked.begin(), asked.end(), i.persona) == asked.end()) asked.push_back(i.persona);
+    if (asked.size() <= 12) dozen.push_back(i);
+  }
+  REQUIRE(asked.size() > 12);
+  CHECK(description(*items).find(" turns of " + std::to_string(asked.size()) + " characters, arms ") != std::string::npos);
+  CHECK(description(*items).size() <= JobpackCaps::kDescriptionChars);
+  CHECK(description(dozen).find(" turns of " + asked.front() + ", " + asked[1]) != std::string::npos);
+}
 
 TEST_CASE("x1: Q6's set, the light check's fair test: open, named and known questions, ids apart from C9's") {
   const std::filesystem::path q6 = kX1.parent_path() / "q6";
@@ -710,4 +736,64 @@ TEST_CASE("x1: O208's set for the prisoner's later stages: the first meeting aga
   CHECK((*packs)[0].name == "o208-stages");
   CHECK((*packs)[0].items == 120);
   CHECK((*packs)[0].runs == 360);
+}
+
+TEST_CASE("x1: a set of lines said unasked: the scheduler's own prompts, each arm's silences counted apart") {
+  const std::filesystem::path folder = std::filesystem::path(EN_TOOLS_SCENARIOS).parent_path() / "unasked";
+  const auto text = read_file((folder / "small.toml").string(), 256 * 1024);
+  REQUIRE(text.has_value());
+  const auto set = parse_x1_set(*text, folder);
+  REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
+  const auto items = build_x1_items(*set);
+  REQUIRE_MESSAGE(items.has_value(), (items.has_value() ? std::string() : items.error()));
+  REQUIRE(items->size() == 12);  // six lines in two arms
+  const auto ask = [&](std::size_t i) { return (*items)[i].messages.back()["content"].get<std::string>(); };
+  CHECK((*items)[0].id == "positive-kale-own-t01-x3");
+  CHECK((*items)[0].player == "greet_player");
+  CHECK((*items)[1].player == "autonomy: what the castle's soldiers do to trade");
+  CHECK((*items)[0].context.words_max == 20);  // an own line's, whatever a reply of his may take
+  CHECK((*items)[0].context.names == std::vector<std::string>{"Kalé"});
+  // The two arms word the task apart and ask for the same line; the rest of the prompt is the same.
+  for (std::size_t i = 0; i < 6; ++i) {
+    CHECK((*items)[i].player == (*items)[i + 6].player);
+    CHECK(ask(i).find("Your turn, unasked:") != std::string::npos);
+    CHECK(ask(i + 6).find("No one has asked you anything, but you may speak:") != std::string::npos);
+    CHECK((*items)[i].messages.front() == (*items)[i + 6].messages.front());
+  }
+  CHECK(ask(6).find("The Tarnished has just come near, and neither of you has spoken yet.") != std::string::npos);
+  CHECK(ask(9).find("You have just heard a wayfarer speak.") != std::string::npos);
+  CHECK(ask(11).find("you may remark on it.") != std::string::npos);
+  CHECK(ask(11).find("If you would rather say nothing, answer with a single full stop.") != std::string::npos);
+
+  // The answers, invented: a lone full stop is silence and no reply; the rest are read as an own line is.
+  const auto line = [&](const std::string& id, int run, const std::string& reply) {
+    const auto at = std::find_if(items->begin(), items->end(), [&](const X1Item& i) { return i.id == id; });
+    return nlohmann::json{{"item", at - items->begin() + 1}, {"id", id}, {"run", run}, {"server", "slot1"},
+                          {"model", "sample-a-q4.gguf"}, {"ok", true}, {"reply", reply}}
+               .dump() +
+           "\n";
+  };
+  X1Import import;
+  read_jobrunner_results(line("positive-kale-own-t01-x3", 1, " . ") +
+                             line("positive-kale-own-t01-x3", 2, "Come, sit.") +
+                             line("asked-kale-own-t01-x3", 1, ".") + line("asked-kale-own-t01-x3", 2, ".") +
+                             line("asked-kale-own-t02-x3", 1, "The road north is no better."),
+                         1, *items, import);
+  REQUIRE_MESSAGE(import.lines.size() == 5, (import.refused.empty() ? std::string() : import.refused.front().why));
+  auto tap = builtin_speech_tap();
+  REQUIRE(tap.has_value());
+  const X1Outputs out = x1_measure(*set, *items, import, **tap);
+  const nlohmann::json& by_arm = out.summary["models"][0]["unasked"];
+  REQUIRE(by_arm.size() == 2);
+  CHECK(by_arm[0]["arm"] == "asked");
+  CHECK(by_arm[0]["silences"] == 2);
+  CHECK(by_arm[0]["replies"] == 1);
+  CHECK(by_arm[0]["words"] == 6.0);
+  CHECK(by_arm[1]["arm"] == "positive");
+  CHECK(by_arm[1]["silences"] == 1);
+  CHECK(by_arm[1]["within_words_max"] == 1.0);
+  CHECK(out.printed.find("said unasked: asked 2 silent of 3; positive 1 silent of 2; 2 replies to read") !=
+        std::string::npos);
+  CHECK(out.questions["replies"].size() == 2);  // the silences are not there to read
+  CHECK(out.report["results"].size() == 5);
 }

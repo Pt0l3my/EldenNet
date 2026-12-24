@@ -30,6 +30,8 @@ TEST_CASE("watch block: the creator constructs and initialises it, magic last; a
   CHECK_FALSE(valid(*b));  // and the one before the looks' bits and the pictures' cost
   b->header.version = 5;
   CHECK_FALSE(valid(*b));  // and the one before a job file's job
+  b->header.version = 6;
+  CHECK_FALSE(valid(*b));  // and the one before the game's dashboard
 }
 
 TEST_CASE("watch block: a job file's job is appended, and comes out as it went in") {
@@ -58,16 +60,26 @@ TEST_CASE("watch block: a job file's job is appended, and comes out as it went i
   CHECK(job_sum("foobar") == 0x85944171F73967E8ull);
 }
 
+TEST_CASE("watch block: the game's dashboard is appended, not served and without a tab until EldenNet writes it") {
+  CHECK(offsetof(Block, dash_port) == 664);  // after the job's hash
+  CHECK(offsetof(Block, dash_tabs) == 668);
+  alignas(Block) unsigned char page[kBlockSize] = {};
+  Block* b = ::new (page) Block();
+  initialise(*b, 1);
+  CHECK(b->dash_port.load() == 0);
+  CHECK(b->dash_tabs.load() == 0);
+}
+
 TEST_CASE("watch block: the read round's plan is appended, zero until the launcher writes it") {
-  CHECK(kVersion == 6);
+  CHECK(kVersion == 7);
   CHECK(offsetof(Block, probe_plan) == 464);  // after the Marks: no field moved
   CHECK(offsetof(Block, marks) == 200);
-  CHECK(sizeof(Block) == 664);
+  CHECK(sizeof(Block) == 672);
   alignas(Block) unsigned char page[kBlockSize] = {};
   Block* b = ::new (page) Block();
   initialise(*b, 1);
   CHECK(b->probe_plan.load() == kPlanRounds);
-  CHECK(b->header.size == 664);
+  CHECK(b->header.size == 672);
   b->probe_plan.store(kPlanSurvey);
   CHECK(valid(*b));
   CHECK(b->probe_plan.load() == 1);
@@ -149,7 +161,7 @@ TEST_CASE("watch block: the looks' bits and the pictures' cost are appended, and
   CHECK(offsetof(Block, shots_cost_ms) == 536);
   CHECK(offsetof(Block, shots_copy_us) == 560);
   CHECK(offsetof(Block, shots_encode_most_us) == 576);
-  CHECK(sizeof(Block) == 664);
+  CHECK(sizeof(Block) == 672);
   alignas(Block) unsigned char page[kBlockSize] = {};
   Block* b = ::new (page) Block();
   initialise(*b, 1);

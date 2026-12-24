@@ -1,7 +1,7 @@
-# The library: customs / burial (proposal 0006 §3; B6, what everyone knows). Our own words, written from the research
-# note docs/authoring/lore/customs/burial.md and never from the game's text. How the land buries its dead, and what has
-# come of it; the older rites are spoiler 1 and wait until the journey is under way (one Great Rune held). Reviewed by
-# the owner on 2026-12-04 (docs/lore/reviews/B6-basics.md; PL12).
+# The library: customs / burial (proposal 0006 §3; B6, what everyone knows). Our own words, written from the
+# research note docs/authoring/lore/customs/burial.md and never from the game's text. How the land buries its dead,
+# and what has come of it; Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B6-basics.md; PL12). Since B46
+# what is past, or simply so, waits on nothing: its audience says who knows it.
 schema = 1
 
 [[entry]]
@@ -9,7 +9,7 @@ id      = "lore.customs.burial.rites"
 audience = ["all"]
 when    = ["true"]
 spoiler = 0
-topics  = ["burial", "buried", "funeral", "graveyard"]
+topics  = ["burial", "buried", "funeral", "graveyard", "dead be brought back", "come back to life", "the soul", "to souls", "souls go", "soul go"]
 see     = ["lore.powers.erdtree.tree", "lore.beasts.the_dead.risen"]
 src     = ["lore-note:customs.burial.rites"]
 content = "base"
@@ -31,7 +31,19 @@ text    = "The dead of the faith are laid in catacombs dug down to the Erdtree's
   [[entry.part]]
   id      = "old_rites"
   audience = ["kind:death_wise", "kind:learned"]
-  when    = ["runes >= 1"]
-  spoiler = 1
   topics  = ["old rites", "pale flame", "grave keeper", "deathbird", "death bird", "death rite bird"]
   text    = "Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves."
+
+  # B39: what the guardians look like, for whoever has met one.
+  [[entry.part]]
+  id      = "watchdogs"
+  audience = ["kind:death_wise", "kind:traveller", "kind:tarnished", "kind:folk~rumour"]
+  topics  = ["watchdog", "stone cat", "cat statue", "imp"]
+  text    = "The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near them."
+
+  # B40: the graves of heroes; who lies in one is not told.
+  [[entry.part]]
+  id      = "heroes"
+  audience = ["kind:death_wise", "kind:tarnished", "kind:traveller~rumour", "kind:learned~rumour"]
+  topics  = ["hero's grave", "heroes' graves", "grave of a hero", "chariot"]
+  text    = "Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever comes in."

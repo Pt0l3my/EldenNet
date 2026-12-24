@@ -35,8 +35,23 @@ struct Change {
   std::string path, from, to;
 };
 
-// What the lints say of the fixtures once each change has replaced its first `from` by `to`.
-std::vector<std::string> lint_with(const std::vector<Change>& changes, const UnitLintOptions& options = {}) {
+// The NPCs a change is for: the fixtures' own, and the one whose file it changes. The others are what the lint of the
+// unchanged files reads (lint_unchanged() below).
+std::vector<std::string> npcs_of(const std::vector<Change>& changes) {
+  std::vector<std::string> out = {"test_stake", "test_tollwarden"};
+  for (const Change& c : changes) {
+    for (const std::string_view folder : {"knowledge/npcs/", "personas/", "characters/"}) {
+      if (c.path.rfind(folder, 0) != 0 || c.path.size() < folder.size() + 5) continue;
+      out.push_back(c.path.substr(folder.size(), c.path.size() - folder.size() - 5));  // less ".toml"
+    }
+  }
+  return out;
+}
+
+// What the lints say of the fixtures once each change has replaced its first `from` by `to`: of every NPC's file with
+// no change, else of the library and of the NPCs the changes are for (npcs_of).
+std::vector<std::string> lint_with(const std::vector<Change>& changes, UnitLintOptions options = {}) {
+  if (!changes.empty()) options.npcs = npcs_of(changes);
   const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
     for (const Change& c : changes) {
       bool changed = false;
@@ -56,6 +71,12 @@ std::vector<std::string> lint_with(const std::vector<Change>& changes, const Uni
   return out;
 }
 
+// The same with no change, read once: every NPC's file, which takes seconds in a debug build.
+const std::vector<std::string>& lint_unchanged() {
+  static const std::vector<std::string> found = lint_with({});
+  return found;
+}
+
 // One finding holds every one of the words.
 bool finds(const std::vector<std::string>& findings, std::initializer_list<std::string_view> words) {
   return std::any_of(findings.begin(), findings.end(), [&](const std::string& f) {
@@ -72,7 +93,7 @@ std::string repeated(std::string_view word, std::size_t n) {
 }  // namespace
 
 TEST_CASE("KN: the fixtures lint with no error and no warning, and the profiles with no file are reported") {
-  const std::vector<std::string> found = lint_with({});
+  const std::vector<std::string>& found = lint_unchanged();
   for (const std::string& f : found) {
     CHECK_MESSAGE(f.rfind("KN9 report ", 0) == 0, f);  // every region has its gate since Lore's e76 (O207)
   }
@@ -182,7 +203,7 @@ TEST_CASE("KN5: a level's spoiler is at least what its criteria read, and a spoi
     const std::vector<std::string> found = lint_with({{drift, "spoiler = 1", "spoiler = 2"}});
     CHECK_MESSAGE(finds(found, {"KN5 error", drift, "entry[0].when[1]: region() opens library ground of spoiler 1 at most (O198)"}),
                   joined(found));
-    CHECK_FALSE(finds(lint_with({}), {"(O198)"}));
+    CHECK_FALSE(finds(lint_unchanged(), {"(O198)"}));
   }
 }
 
@@ -211,8 +232,85 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on a flag with no id 
                        f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
     CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits), f);
   }
-  CHECK_FALSE(finds(lint_with({}), {"KN6"}));
-  CHECK_FALSE(finds(lint_with({}), {"KN10"}));
+  CHECK_FALSE(finds(lint_unchanged(), {"KN6"}));
+  CHECK_FALSE(finds(lint_unchanged(), {"KN10"}));
+}
+
+TEST_CASE("KN16: what asks \"not yet\" of a step with no number can never open in the game, and is a warning") {
+  // Two steps of the test's own: one with a number and one with none, which a later one may prove.
+  const std::string first = "[[flag]]\nalias = \"";
+  const auto step = [](const std::string& alias, int id, const std::string& more = "") {
+    return "[[flag]]\nalias = \"" + alias + "\"\nid = " + std::to_string(id) +
+           "\nkind = \"state\"\nng = \"unknown\"\nsrc = [\"invented\"]\nverified = false\nspoiler = 0\nevidence = []\n" + more + "\n";
+  };
+  const std::string steps = step("weir.read", 990123) + step("weir.unread", 0) + step("weir.late", 990124) +
+                            step("weir.proved", 0, "proved_by = [\"weir.late\"]\n") + first;
+  const auto with = [&](const std::string& when) {
+    return lint_with({{"flags/catalog.toml", first, steps},
+                      {kWarden, "id        = \"post\"\nwhen      = [\"true\"]", "id        = \"post\"\nwhen      = [" + when + "]"}});
+  };
+  const auto warns = [&](const std::string& when) {
+    return finds(with(when), {"KN16 warn " + kWarden, "segment[0].when: never opens in the game", "weir.unread"});
+  };
+  CHECK(warns("\"!passed('weir.unread')\""));
+  CHECK(warns("\"!flag('weir.unread')\""));
+  CHECK(warns("\"passed('weir.read') && !passed('weir.unread')\""));
+  CHECK(warns("\"!(passed('weir.read') || passed('weir.unread'))\""));
+  // A step that can be read may well not have come, and one criterion that can hold is enough.
+  CHECK_FALSE(warns("\"!passed('weir.read')\""));
+  CHECK_FALSE(warns("\"!passed('weir.read') || !passed('weir.unread')\""));
+  CHECK_FALSE(warns("\"!passed('weir.unread')\", \"passed('weir.read')\""));
+  // One that waits for its own step waits for its number (KN6), and is no finding here.
+  CHECK_FALSE(warns("\"passed('weir.unread')\""));
+  CHECK_FALSE(warns("\"passed('weir.unread') && !passed('weir.proved')\""));
+  // At spoiler 2 every step of a criterion must be read (MEM 7.4), so there an `||` opens nothing by itself, whether it
+  // asks "not yet" or not.
+  const auto deep = [&](const std::string& when) {
+    return finds(lint_with({{"flags/catalog.toml", first, steps},
+                            {kWarden, "when      = [\"knows('castle_fallen')\"]\ncertainty = \"belief\"\nspoiler   = 1",
+                             "when      = [" + when + "]\ncertainty = \"belief\"\nspoiler   = 2"}}),
+                 {"KN16 warn " + kWarden, "segment[2].when: never opens in the game", "weir.unread"});
+  };
+  CHECK(deep("\"!passed('weir.read') || !passed('weir.unread')\""));
+  CHECK(deep("\"passed('weir.read') || passed('weir.unread')\""));
+  CHECK_FALSE(deep("\"!passed('weir.read')\", \"!passed('weir.unread')\""));
+  CHECK_FALSE(deep("\"passed('weir.read') || passed('weir.proved')\""));  // it may be proved
+  // A step that a later one proves can be true, and never "not yet".
+  CHECK_FALSE(finds(with("\"passed('weir.proved')\""), {"KN16"}));
+  CHECK(finds(with("\"!passed('weir.proved')\""), {"KN16 warn", "weir.proved"}));
+  // A character's stage can wait for good in the same way.
+  const auto stage = [&](const std::string& when) {
+    return finds(lint_with({{"flags/catalog.toml", first, steps}, {"personas/test_stake.toml", "when = \"world('castle_fallen')\"", "when = \"" + when + "\""}}),
+                 {"KN16 warn personas/test_stake.toml", "stages[1].when: never holds in the game", "weir.unread"});
+  };
+  CHECK(stage("world('castle_fallen') && !flag('weir.unread')"));
+  CHECK_FALSE(stage("world('castle_fallen') && !flag('weir.read')"));
+  // A deep line of a stage asks that the stage's own steps are read too (Lore's 7): the stage opens by the other side
+  // of its `||`, and the line on it does not.
+  const auto on_stage = [&](const std::string& when, int spoiler) {
+    return finds(lint_with({{"flags/catalog.toml", first, steps},
+                            {"personas/test_stake.toml", "when = \"world('castle_fallen')\"", "when = \"" + when + "\""},
+                            {"knowledge/npcs/test_stake.toml", "when    = [\"since('castle_news')\"]\n  spoiler = 1",
+                             "when    = [\"since('castle_news')\"]\n  spoiler = " + std::to_string(spoiler)}}),
+                 {"KN16 warn knowledge/npcs/test_stake.toml", "segment[0].part[0].when: never opens in the game: at spoiler 2", "weir.unread"});
+  };
+  CHECK(on_stage("world('castle_fallen') || passed('weir.unread')", 2));
+  CHECK_FALSE(on_stage("world('castle_fallen') || passed('weir.unread')", 1));
+  CHECK_FALSE(on_stage("world('castle_fallen') || passed('weir.proved')", 2));
+  // One that waits for its own step is no finding, and nor is a line on it (Melina's story from the bargain on).
+  CHECK_FALSE(on_stage("passed('weir.unread')", 2));
+  // A level is read at the deepest spoiler below it: this one opens for itself, and not for the part that stands in it.
+  const auto part = [&](int spoiler) {
+    return finds(lint_with({{"flags/catalog.toml", first, steps},
+                            {kWarden, "id        = \"post\"\nwhen      = [\"true\"]",
+                             "id        = \"post\"\nwhen      = [\"passed('weir.read') || passed('weir.unread')\"]"},
+                            {kWarden, "id      = \"slack\"\n  when    = [\"knows('castle_fallen')\", \"knows('queen_fallen')\"]\n  spoiler = 1",
+                             "id      = \"slack\"\n  when    = [\"knows('castle_fallen')\", \"knows('queen_fallen')\"]\n  spoiler = " +
+                                 std::to_string(spoiler)}}),
+                 {"KN16 warn " + kWarden, "segment[0].part[0]", "never opens in the game: at spoiler 2", "weir.unread"});
+  };
+  CHECK(part(2));
+  CHECK_FALSE(part(1));
 }
 
 // Gates for the places the KN12 cases name (O207): the plateau's and the mountaintops' on an event, the burnt land's
@@ -227,7 +325,10 @@ TEST_CASE("KN12: a unit of spoiler 2 or 3 asks its floor and its place reached o
     return lint_with({{kAge, when, to}, {kAge, "spoiler = 2", spoiler}, {std::string(kFloorsFile), shipped_gates(), kTestGates}});
   };
   const std::string_view at = "KN12 error knowledge/lore/history/test_age.toml";
-  CHECK_FALSE(finds(lint_with({}), {at}));  // its event seen opens it alone at level 2
+  CHECK_FALSE(finds(lint_unchanged(), {at}));  // its event seen opens it alone at level 2
+  // A step of a character's own story has happened as well, so it opens a line alone (O235); while it has not, no.
+  CHECK_FALSE(finds(age("when = [\"flag('tanith.devouring')\"]"), {at}));
+  CHECK(finds(age("when = [\"!flag('tanith.devouring')\"]"), {at, "its chain lacks runes >= 2"}));
   CHECK(finds(age("when = [\"runes >= 2\"]"), {at, "its chain lacks a place reached or an event seen"}));
   CHECK(finds(age("when = [\"reached('altus')\"]"), {at, "its chain lacks runes >= 2"}));
   CHECK_FALSE(finds(age("when = [\"runes >= 2 && reached('altus')\"]"), {at}));
@@ -297,6 +398,38 @@ TEST_CASE("KN10: a release refuses a profile and a card whose review is still to
                    "KN10 error archetypes/unread.toml:2: review: is still to come (PL12; O166)",
                    "KN10 error archetypes/sheet.toml:2: review: is still to come (PL12; O166)",
                });
+}
+
+TEST_CASE("PL10: a release names the profiles and the great foes that nothing in the game reaches") {
+  const auto file = [](const char* path, const char* text) { return ContentFile{path, text, ContentOrigin::Shipped}; };
+  const std::vector<ContentFile> files{
+      file("identity/personas.toml",
+           "schema = 1\n"
+           "[[persona]]\nid = \"sure\"\nfile = \"personas/sure.toml\"\nenabled = true\n"
+           "npc_params = [{ param = 11, form = \"default\", verified = true }]\n"
+           "[[persona]]\nid = \"lead\"\nfile = \"personas/lead.toml\"\nenabled = true\n"
+           "npc_params = [{ param = 12, form = \"default\", verified = false }]\n"
+           "[[persona]]\nid = \"lamp\"\nfile = \"personas/lamp.toml\"\nenabled = true\ntest_only = true\n"),
+      file("identity/characters.toml",
+           "schema = 1\n"
+           "[[character]]\nid = \"barred\"\nfile = \"characters/barred.toml\"\n"
+           "bindings = [{ bar = 900000001, verified = true }]\n"
+           "[[character]]\nid = \"nobody\"\nfile = \"characters/nobody.toml\"\nbindings = []\n"),
+  };
+  KnowledgeFiles k;
+  k.bars = {{900000001, "reed"}};
+  k.foes.resize(3);
+  k.foes[0].key = "by_boss", k.foes[0].boss = "reed";
+  k.foes[1].key = "by_bar", k.foes[1].bars = {900000002};
+  k.foes[2].key = "unknown", k.foes[2].boss = "other";
+  std::vector<std::string> out;
+  for (const UnitFinding& f : lint_reach(files, k)) out.push_back(describe(f));
+  CHECK(out == std::vector<std::string>{
+                   "PL10 report identity:0: 2 of 4 profiles have no verified row, placement or bar: lead, nobody",
+                   "PL10 report knowledge/foes.toml:0: 1 of 3 great foes have no verified bar: unknown",
+               });
+  k.foes.pop_back();
+  CHECK(lint_reach({}, k).empty());
 }
 
 TEST_CASE("KN10: a release refuses a review that is still to come, in the library and in an NPC's file") {
@@ -470,6 +603,7 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
 TEST_CASE("KN9: the census's ids no entry holds are counted, never listed") {
   UnitLintOptions census;
   census.census = {900001, 900002, 900003};
+  census.npcs = {"test_stake"};  // the census is the library's
   const std::vector<std::string> found = lint_with({}, census);
   CHECK_MESSAGE(finds(found, {"KN9 report knowledge/lore/:0: 2 census ids have no entry"}), joined(found));
   CHECK_FALSE(finds(found, {"900002"}));
@@ -486,7 +620,10 @@ TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the com
     REQUIRE_MESSAGE(fs.has_value(), name);
     states.push_back(LintState{name, std::move(*fs)});
   }
+  // Lines that wait for a step's number and are known to (KN16), by their file; another file's is a finding to mend.
+  const std::vector<std::string> waiting = {"knowledge/npcs/tanith.toml"};
   for (const UnitFinding& f : lint_units(*k, states)) {
+    if (f.rule == "KN16" && std::find(waiting.begin(), waiting.end(), f.file) != waiting.end()) continue;
     CHECK_MESSAGE(f.level == LintLevel::Report, describe(f));  // KN9: the profiles still without a file
   }
   // One golden file per character, listed by an index in order by id, so that no one file grows with the roster.
@@ -644,7 +781,7 @@ TEST_CASE("O216: a great foe's title and lines are worded for the player, and a 
 TEST_CASE("KN13: the news of a great foe who has a profile says whom it is of") {
   const std::string path(kWorldStagesPath);
   const auto without = [&](const char* about) { return lint_with({{path, about, ""}}); };
-  CHECK_FALSE(finds(lint_with({}), {"KN13"}));  // the shipped stages say so
+  CHECK_FALSE(finds(lint_unchanged(), {"KN13"}));  // the shipped stages say so
   const auto castle = without("about   = \"godrick\"\n");
   CHECK_MESSAGE(finds(castle, {"KN13 warn world/stages.toml:", "world_stage[0].about: missing", "\"godrick\""}), joined(castle));
   // The foe's key names a form of them; the profile is the one whose id begins it.

@@ -32,7 +32,7 @@ import time
 
 class FakeModels:
     def __init__(self, key, models, first_s=0.15, gap_s=0.03, open_prefix=None, open_models=(), scripted=(),
-                 decided=()):
+                 decided=(), memories=()):
         self.key = key
         self.models = list(models)
         self.first_s = first_s
@@ -41,11 +41,13 @@ class FakeModels:
         self.open_models = list(open_models)
         self.scripted = [list(r) for r in scripted]
         self.decided = [(float(s), str(t)) for s, t in decided]
+        self.memories = [json.dumps(m) for m in memories]  # each asked for by the memory's schema, in turn
         self.prompts = []  # each chat request's messages, as JSON text, in order: for a case that reads its prompt
         self.decision_prompts = []  # each decision request's messages, likewise
         self.lock = threading.Lock()
         self.counts = {"models": 0, "chats": 0, "json": 0, "refused": 0, "unknown": 0, "open_models": 0,
-                       "open_chats": 0, "scripted": 0, "stops": 0, "decided": 0}
+                       "open_chats": 0, "scripted": 0, "stops": 0, "decided": 0,
+                       "memories": 0}
         fake = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -122,6 +124,11 @@ class FakeModels:
                         first_s, text = fake.decided.pop(0) if fake.decided else (fake.first_s, "")
                         pieces = [text] if text else []
                         fake.counts["decided"] += 1
+                if isinstance(fields, dict) and "disposition_delta" in fields:
+                    with fake.lock:
+                        if fake.memories:
+                            pieces = [fake.memories.pop(0)]
+                            fake.counts["memories"] += 1
                 if not wants_json and not decision:
                     with fake.lock:
                         if fake.scripted:

@@ -25,7 +25,7 @@ deflections = [                     # P28: read at every stage, so they hold wit
 ]
 subjects = ["the bow, and the hunt",
             "the lake country's wilds",
-            "her wolf, and her grief for it"]
+            "a lost wolf, and the grief for it"]
 stirs = ["a Tarnished drawing near",
          "talk of her people",
          "word of a wolf"]
@@ -70,11 +70,10 @@ to     = "lore.peoples.albinaurics.made_folk"
 when   = ["true"]
 inside = true
 
-[[belongs.tie]]                     # her people's haven, from inside, when its own line opens (the part's own criteria; sheet I2)
+[[belongs.tie]]                     # her people's haven, from inside (sheet I2; from the first meeting since O235)
 to      = "lore.peoples.albinaurics.made_folk#haven"
-when    = ["runes >= 2 && reached('altus')"]
+when    = ["true"]
 inside  = true
-spoiler = 2
 
 [[belongs.tie]]                     # the old man who kept half of the token (B30)
 to      = "lore.figures.road.albus"
@@ -91,19 +90,18 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You sit before a shack by the lake, reached only through a cave, beside the body of your wolf. You want no company."
 where = "before a shack by Liurnia's lake, beside your dead wolf"
 mood = "bitter, grieving"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The archer"
 journey = "An archer of the albinaurics, she sat before a shack by the lake beside her dead wolf, and would have nothing to do with a stranger."
 
-# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20, §22 and §29). No research gives her steps
-# a number yet, so her aliases are at id 0 and never read in game (O209).
-# `trusting` is set on her joining, not on the showing of the token; from then on she travels as a spirit, and
-# her two later steps are her voice, heard where she is carried (tracks.md §29). Never joining is left without a
-# line, and her death before she is met is held with the bodies, untried.
+# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20, §22 and §29). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of her without one is never read in game (O209). `trusting` is set on her joining,
+# not on the showing of the token; from then on she travels as a spirit, and her two later steps are her voice, heard
+# where she is carried (tracks.md §29). Never joining is left without a line, and her death before she is met is held
+# with the bodies, untried.
 
 [[stages]]
 id = "trusting"
-when = "flag('latenna.trusting')"            # no lead yet (id 0; tracks.md §29): she has joined, shown half of the token
+when = "passed('latenna.trusting')"  # by its item (B59; tracks.md §29): she has joined, shown half of the token
 at = "here"                         # called up wherever the Tarnished calls her (§32)
 road = "You travel with this Tarnished as a spirit, called up where they call you, towards the far northern land you set out from, where you must return."
 where = "called up as a spirit beside this Tarnished"
@@ -115,7 +113,7 @@ greet  = ["I am here.", "You called.", "Onward, then."]
 
 [[stages]]
 id = "on_the_mountaintops"
-when = "flag('latenna.on_the_mountaintops')" # no lead yet (id 0; tracks.md §29): her voice on the Mountaintops
+when = "passed('latenna.on_the_mountaintops')" # no lead yet (id 0; tracks.md §29): her voice on the Mountaintops
 at = "here"
 journey_on = "event"                # her voice, not a talk: the step stands at its change
 where = "called up as a spirit beside this Tarnished"
@@ -125,7 +123,7 @@ journey = "On the Mountaintops of the Giants her voice told the Tarnished that t
 
 [[stages]]
 id = "in_the_snowfield"
-when = "flag('latenna.in_the_snowfield')"    # no lead yet (id 0; tracks.md §29): her voice on reaching the snowfield
+when = "passed('latenna.in_the_snowfield')"    # no lead yet (id 0; tracks.md §29): her voice on reaching the snowfield
 at = "here"
 journey_on = "event"                # her voice, as on the Mountaintops
 road = "You have come back with this Tarnished, as a spirit, to the land you set out from. Your errand lies ahead."
@@ -136,7 +134,7 @@ journey = "On reaching the hidden snowfield her voice said that this was the lan
 
 [[stages]]
 id = "errand_done"
-when = "flag('latenna.errand_done')"         # no lead yet (id 0; tracks.md §29): what she carried passed on in the hidden snowfield
+when = "passed('latenna.errand_done')" # read in the scripts (en-0076; tracks.md §29): what she carried passed on
 at = "here"
 road = "Your errand is done. You stay with this Tarnished as a spirit, called up where they call you."
 where = "called up as a spirit beside this Tarnished"

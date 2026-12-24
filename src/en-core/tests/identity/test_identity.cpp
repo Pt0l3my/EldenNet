@@ -116,6 +116,15 @@ TEST_CASE("every shipped character's rows resolve to them alone, in either realm
         CHECK(shipped.personas[b->persona].id == r.id);
         CHECK(b->path == Binding::Path::Param);
       }
+      // A name on a health bar binds whoever holds that bar, a body in no row included (WHY§1647, WHY§1661).
+      for (const BarRow& n : r.bars) {
+        CAPTURE(n.name_id);
+        ++rows;
+        const auto b = ix.resolve_bar(chr(1), static_cast<std::int32_t>(n.name_id));
+        REQUIRE(b.has_value());
+        CHECK(shipped.personas[b->persona].id == r.id);
+        CHECK(b->path == Binding::Path::Bar);
+      }
     }
     CHECK(ix.rows() == rows);  // no row under two characters
     ix.at_stages([](std::size_t) { return std::size_t{0}; });

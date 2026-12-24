@@ -69,8 +69,9 @@ struct FileIdentity {
 // MEM §8.3's soft match: the name's hash and the archetype equal; the gifts equal, or 0xFF on either side.
 [[nodiscard]] bool soft_match(const FileIdentity& file, const proto::PlaythroughKey& key) noexcept;
 
-// The rotating backups (MEM §8.1): `.3` dropped, `.2` → `.3`, `.1` → `.2`, then a consistent copy of the open file into
-// `.1`. A playthrough start's and a forget's alike.
+// The rotating backups (MEM §8.1): a consistent copy of the open file, written beside them first, then `.3` dropped,
+// `.2` → `.3`, `.1` → `.2` and the copy → `.1`. One that cannot be written leaves the three as they were. A playthrough
+// start's and a forget's alike.
 [[nodiscard]] Result<void> rotate_backup(const Db& db, const SaveFolder& folder, std::uint8_t slot,
                                          std::string_view fp8);
 // The path for the backup before a migration from `from` to `to`, the older ones of the file beyond the last

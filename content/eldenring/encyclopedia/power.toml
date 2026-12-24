@@ -1,0 +1,262 @@
+# SPDX-License-Identifier: MIT
+# The encyclopedia's records of the kind "power". The rules are in themes.toml.
+
+schema = 1
+
+[[record]]
+id = "power.power_of_blood"
+kind = "power"
+title = "The power of blood"
+themes = ["blood"]
+entries = ["lore.powers.blood.blades", "lore.powers.blood.mother"]
+see = ["people.bloody_fingers", "place.palace_of_blood"]
+opens = "start"
+
+[[record]]
+id = "power.crucible_and_its_knights"
+kind = "power"
+title = "The crucible and its knights"
+themes = ["war", "nature"]
+entries = ["lore.powers.crucible.knights"]
+see = [
+  "person.godfrey", "people.soldiers_of_the_hosts", "power.erdtree", "power.golden_order", "person.ordovis",
+  "person.siluria",
+]
+opens = "start"
+
+[[record]]
+id = "power.deathroot"
+kind = "power"
+title = "Deathroot"
+themes = ["death"]
+entries = ["lore.powers.death.deathroot"]
+see = ["beast.risen_dead", "place.deeproot_depths", "place.bestial_sanctum", "person.gurranq"]
+opens = "start"
+
+[[record]]
+id = "power.death_sealed_away"
+kind = "power"
+title = "Death, sealed away"
+themes = ["death", "rule"]
+entries = ["lore.powers.death.sealed"]
+see = ["person.queen_marika", "person.godwyn", "people.godskins", "power.elden_ring"]
+opens = "start"
+
+[[record]]
+id = "power.dragon_communion"
+kind = "power"
+title = "Dragon communion"
+themes = ["dragons", "faith"]
+entries = ["lore.powers.dragons.communion"]
+see = [
+  "beast.dragons", "place.cathedral_of_dragon_communion", "material.beast_blood_horns_and_fangs", "beast.makar",
+  "beast.theodorix",
+]
+opens = "start"
+
+[[record]]
+id = "power.ancient_dragons"
+kind = "power"
+title = "The ancient dragons"
+themes = ["dragons"]
+entries = ["lore.powers.dragons.ancient"]
+see = [
+  "beast.dragons", "person.godwyn", "event.shattering", "place.crumbling_farum_azula",
+  "place.leyndell_the_royal_capital", "power.erdtree", "material.lightning_flowers", "material.dragon_gravel",
+  "beast.fortissax", "beast.lansseax", "beast.placidusax", "event.war_with_the_ancient_dragons",
+]
+opens = "start"
+
+[[record]]
+id = "power.erdtree"
+kind = "power"
+title = "The Erdtree"
+themes = ["faith", "grace"]
+entries = ["lore.powers.erdtree.tree"]
+see = [
+  "beast.tree_spirits", "custom.burial_and_the_catacombs", "custom.churches", "person.shardbearers",
+  "person.corhyn", "people.albinaurics", "people.trolls", "place.altus_plateau", "place.deeproot_depths",
+  "place.haligtree", "place.leyndell_the_royal_capital", "place.roundtable_hold", "place.rivers_under_the_earth",
+  "place.volcano_manor", "power.crucible_and_its_knights", "power.ancient_dragons", "power.golden_order",
+  "power.tarnished", "power.grace", "material.dull_yellow_flowers", "material.sunflowers", "material.root_resin",
+  "material.fireflies", "person.melina", "power.greater_will", "event.war_with_the_giants",
+]
+opens = "part"
+
+  [[record.note]]
+  id = "burning"
+  spoiler = 3
+  when = ["world('erdtree_burned')"]
+  text = "With the king dead, the way into the Erdtree should have been open. Thorns barred it, and no weapon could cut them. One thing could: the flame in the giants' forge, which an order of monks had kept watch over so that nobody should use it. The Tarnished climbed the frozen mountains and killed the last giant. Such a fire does not wake for a torch. It was given what it asked for, and it woke. The Erdtree caught, and has burned over the land since, seen from every country in it."
+
+[[record]]
+id = "power.two_fingers"
+kind = "power"
+title = "The Two Fingers"
+themes = ["faith", "grace"]
+regions = ["roundtable"]
+entries = ["lore.powers.fingers.two_fingers"]
+see = [
+  "person.enia", "people.people_of_the_night", "place.roundtable_hold", "power.tarnished", "power.grace",
+  "thing.remembrances", "power.greater_will",
+]
+opens = "part"
+
+[[record]]
+id = "power.flame_of_frenzy"
+kind = "power"
+title = "The flame of frenzy"
+themes = ["frenzy", "danger"]
+entries = ["lore.powers.frenzy.yellow_madness"]
+see = [
+  "people.common_folk", "place.frenzy_flaming_tower", "power.three_fingers", "material.fruit_of_the_yellow_madness",
+  "person.shabriri", "person.vyke",
+]
+opens = "start"
+
+[[record]]
+id = "power.three_fingers"
+kind = "power"
+title = "The Three Fingers"
+themes = ["frenzy"]
+entries = ["lore.powers.frenzy.three_fingers"]
+see = ["place.leyndell_the_royal_capital", "power.flame_of_frenzy"]
+opens = "shut"
+
+[[record]]
+id = "power.golden_order"
+kind = "power"
+title = "The Golden Order"
+themes = ["faith", "rule"]
+entries = ["lore.powers.golden_order.order"]
+see = [
+  "person.radagon", "person.corhyn", "person.d", "event.wars_of_the_lake_country", "event.shattering",
+  "people.albinaurics", "people.fire_monks", "people.misbegotten", "people.omens", "place.church_of_vows",
+  "place.volcano_manor", "power.crucible_and_its_knights", "power.erdtree", "material.golden_centipedes",
+  "person.devin", "person.goldmask",
+]
+opens = "start"
+
+[[record]]
+id = "power.tarnished"
+kind = "power"
+title = "The Tarnished"
+themes = ["grace", "outcasts"]
+entries = ["lore.powers.grace.tarnished"]
+see = [
+  "custom.summoning_signs", "custom.runes_as_coin", "person.godfrey", "person.nepheli_loux", "person.hewg",
+  "person.enia", "person.fia", "person.rogier", "people.bloody_fingers", "people.recusants",
+  "place.tree_sentinel_s_road", "place.roundtable_hold", "place.volcano_manor", "power.erdtree",
+  "power.two_fingers", "power.grace", "power.elden_ring", "power.spirit_ashes", "thing.flasks_of_tears",
+  "person.alberich", "person.anastasia", "person.henricus", "person.istvan", "person.juno_hoslow",
+  "person.magnus", "person.rileigh", "person.vargram", "person.wilhelm", "place.limgrave",
+]
+opens = "start"
+
+[[record]]
+id = "power.grace"
+kind = "power"
+title = "Grace"
+themes = ["grace", "travel"]
+entries = ["lore.powers.grace.guidance"]
+see = ["power.erdtree", "power.two_fingers", "power.tarnished", "thing.flasks_of_tears", "person.melina"]
+opens = "start"
+
+[[record]]
+id = "power.stars_and_fate"
+kind = "power"
+title = "Stars and fate"
+themes = ["stars", "sorcery"]
+entries = ["lore.powers.moon_and_stars.stars"]
+see = ["beast.fallen_star_beasts", "person.radahn", "power.glintstone_sorcery"]
+opens = "part"
+
+[[record]]
+id = "power.elden_ring"
+kind = "power"
+title = "The Elden Ring"
+themes = ["rule", "grace"]
+entries = ["lore.powers.ring_and_runes.ring"]
+see = [
+  "custom.runes_as_coin", "person.queen_marika", "person.godwyn", "person.shardbearers", "person.radagon",
+  "event.shattering", "place.leyndell_the_royal_capital", "power.death_sealed_away", "power.tarnished",
+  "power.greater_will",
+]
+opens = "start"
+
+[[record]]
+id = "power.scarlet_rot"
+kind = "power"
+title = "The scarlet rot"
+themes = ["rot"]
+regions = ["caelid"]
+entries = ["lore.powers.rot.scarlet_rot"]
+see = [
+  "person.malenia", "person.shardbearers", "event.battle_of_caelid", "place.caelid", "place.swamp_of_aeonia",
+  "thing.cures_for_the_rot", "material.blood_red_leaves", "material.butterflies", "person.gowry",
+  "person.millicent", "beast.ekzykes",
+]
+opens = "start"
+
+[[record]]
+id = "power.glintstone_sorcery"
+kind = "power"
+title = "Glintstone sorcery"
+themes = ["sorcery", "stars"]
+regions = ["raya_lucaria"]
+entries = ["lore.powers.sorcery.glintstone"]
+see = [
+  "person.sellen", "people.sorcerers_of_the_academy", "place.sellia_town_of_sorcery", "place.liurnia_of_the_lakes",
+  "place.ways_to_the_academy", "place.academy_of_raya_lucaria", "power.stars_and_fate",
+  "power.first_masters_of_the_academy", "material.crystal_buds", "material.cracked_crystal", "material.fireflies",
+  "person.miriam", "people.crystalians",
+]
+opens = "start"
+
+[[record]]
+id = "power.teachers_of_sorcery_and_prayer"
+kind = "power"
+title = "Teachers of sorcery and prayer"
+themes = ["sorcery", "faith", "trade"]
+entries = ["lore.powers.sorcery.teachers"]
+see = ["thing.arts_of_battle", "person.miriel", "person.thops"]
+opens = "start"
+
+[[record]]
+id = "power.first_masters_of_the_academy"
+kind = "power"
+title = "The first masters of the academy"
+themes = ["sorcery", "stars"]
+entries = ["lore.powers.sorcery.cast_out", "lore.powers.sorcery.first_masters"]
+see = ["power.glintstone_sorcery", "person.azur", "person.lusat"]
+opens = "start"
+
+[[record]]
+id = "power.spirit_ashes"
+kind = "power"
+title = "Spirit ashes"
+themes = ["death", "war"]
+entries = ["lore.powers.spirits.ashes"]
+see = [
+  "beast.spirit_beasts", "beast.risen_dead", "person.roderika", "power.tarnished", "person.ranni",
+  "person.aureliette", "person.niall",
+]
+opens = "start"
+
+[[record]]
+id = "power.greater_will"
+kind = "power"
+title = "The Greater Will"
+themes = ["faith"]
+entries = ["lore.powers.gods.greater_will"]
+see = ["power.two_fingers", "power.erdtree", "power.elden_ring", "power.outer_gods"]
+opens = "start"
+
+[[record]]
+id = "power.outer_gods"
+kind = "power"
+title = "The gods outside the world"
+themes = ["faith"]
+entries = ["lore.powers.gods.outer"]
+see = ["power.greater_will"]
+opens = "start"

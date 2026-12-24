@@ -44,8 +44,9 @@ struct Options {
   std::uint32_t retitle_for_s = 10;    // and how long it stays there before it loads the world again
   // The parts watch's phases, in seconds of the world (they run on through a return to the title): the player moves
   // only from walk_from_s to walk_to_s (always, where both are 0), loses health at hit_at_s and has it back at
-  // heal_at_s (never, where 0).
+  // heal_at_s (never, where 0). --hit-at-frame F: loses it at frame F, for a case whose checks read set frames.
   std::uint32_t walk_from_s = 0, walk_to_s = 0, hit_at_s = 0, heal_at_s = 0;
+  std::uint64_t hit_at_frame = 0;
   // The character survey's world (the eighteenth read-only round), by the world's seconds: from screen_from_s to
   // screen_to_s the characters near pass on and off the screen, each every two seconds (the tester looks around;
   // outside it they are on screen by their distance, as always); at kill_at_s the first of them dies (never, where 0).
@@ -310,19 +311,22 @@ struct Options {
   // --pad-chord-at F,F... presses the chat box's pad chord (D-pad Up, then View: GraceUI D204) from each frame listed,
   // one read of pad 0 a frame through the test build's XInput filter (GraceUI_Test_PadRead; Wine has no pad): Up alone
   // for 250 ms, then both for 650 ms, then neither; one `pad_chord` line of what the game read.
-  // --lock-on-at F[,G]: in the world the player locks on to the first NPC from frame F (until frame G): what EldenNet's
-  // world-state provider claims as danger in v0.1 (en-overlay's world.hpp), while its conversation's own rules do not.
+  // --lock-on-at F[,G]: in the world the player locks on to the foe (--foe-actor), or to the first NPC, from frame F
+  // (until frame G): what EldenNet's world-state provider claims as danger in v0.1 (en-overlay's world.hpp), while its
+  // conversation's own rules do not.
   std::vector<std::uint64_t> grace_copy_at;
   std::vector<std::uint64_t> pad_chord_at;
   std::vector<std::uint64_t> lock_on_at;
   // Own-initiative lines (v0.4 slice 3; the barks' cases): --foe-actor I puts the I-th character near (from 1) on a
   // hostile team, 6 (a number of ours that EldenNet's core counts hostile, as its teams.toml would); --hit-foe-at F has
   // the player strike it at frame F (its health a tenth of its most lower, its last hit the player's), with one
-  // `foe_hit` line; --no-camera leaves the camera's view unset, so that the camera group reads nothing. --foe-ahead M
+  // `foe_hit` line, and --fell-foe-at F kills it at frame F by the player's hand, with one `foe_felled` line;
+  // --no-camera leaves the camera's view unset, so that the camera group reads nothing. --foe-ahead M
   // (the call-out's case) keeps it M metres ahead of the player along the camera's view, instead of on its ring.
   std::uint32_t foe_actor = 0;
   std::uint32_t foe_ahead = 0;
   std::uint64_t hit_foe_at = 0;
+  std::uint64_t fell_foe_at = 0;
   bool no_camera = false;
   // --one-block: every character near in the player's own block (0x0A1B0000, outside the open world's areas), so that
   // all of them are in one place for Augur's hearing and witness tests (the chat box's crowd case); otherwise each

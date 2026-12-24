@@ -17,6 +17,12 @@ build/src/en-proto/en_proto_tests && build/src/en-prompt/en_prompt_tests && buil
 (cd build && ctest -R compile_fail)               # R1's compile-fail tests: they only compile, so every build runs them
 ```
 
+For work, two options make it faster. `-DCMAKE_BUILD_TYPE=Debug` optimises a little (`-O1 -g1`), and the core suite
+runs eight times faster so. `-DEN_PCH=ON` precompiles the standard headers and JSON's (`cmake/precompiled.cmake`): with
+clang-cl that halves a Debug compile and takes a third off a Release one, with GCC it saves a tenth. A file that forgets
+an include still builds with it, so build once without before a push; `tools/verify` does so with both standard
+libraries.
+
 The configure step downloads SQLite 3.54.1's amalgamation from www.sqlite.org into the build tree (`_deps/`), checked
 by the SHA3-256 SQLite publishes and our SHA-256, and builds it as the build's one C target (`en_sqlite`, its warnings
 off; `cmake/sqlite.cmake`, THIRD_PARTY.md). Every toolchain below compiles it: GCC and Clang, MinGW-w64's gcc and
@@ -66,16 +72,16 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 9b0a605 (GraceUI 0.2.148, protocol 1.32, ABI 1.21). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 9b0a605 (GraceUI 0.2.148, protocol 1.32, ABI 1.21),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 2087add (GraceUI 0.2.162, protocol 1.36, ABI 1.23). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 2087add (GraceUI 0.2.162, protocol 1.36, ABI 1.23),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
-(D375, the chat box's sheet opening its settings' page) and 1.21's menu key in a notice (D393, the setup's
-invitation), likewise, so EldenNet connects at ABI 1.21 and still works with
+(D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
+invitation) and 1.22's browser view with no game (D408, the dashboard with the game closed), likewise, so EldenNet connects at ABI 1.23 and still works with
 its floor, and a space with no maps registers as before. It uses none of their uploads, on_present, pad_keyboard,
-set_hotkey_enabled, flows, map tiles, page keys, 0.2.129's desktop of windows (ABI 1.16) or 1.18's capture bytes
-(D373). graceui_sys.h is unchanged
-since beca859. The fake game's `graceui_test.h` is taken at each pin that changes it for EldenNet, 0.2.139's now, unchanged at the pin (since 0.2.91, D315, the test
+set_hotkey_enabled, flows, map tiles, page keys, 0.2.129's desktop of windows (ABI 1.16), 1.18's capture bytes
+(D373) or, so far, 1.23's kept picture in a panel (D434). graceui_sys.h is unchanged
+since beca859. The fake game's `graceui_test.h` is taken at each pin that changes it for EldenNet, 0.2.161's now (since 0.2.91, D315, the test
 build's sized exports fill as far as an older header's size reaches). `en_overlay_tests.exe` runs the connection's tests
 against a fake GraceUI table of our own under Wine; on Linux, `en_overlay_tests` runs the view's lines (Augur's events
 and en-core's changes among them), its rings and the world-state claims.
@@ -167,17 +173,19 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (9b0a605, GraceUI 0.2.148; third_party/graceui-sys holds its ABI 1.21 headers), so the space and the
+  (2087add, GraceUI 0.2.162; third_party/graceui-sys holds its ABI 1.23 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
-  (`tests/pages/lint.py`): the page data is protocol 1.32's since History › Events (S13.3.a, GraceUI D379: a space
-  of more than 64 topics), which an older registration refuses, so the GraceUI floor is 0.2.141 and the page data's
-  minor its floor's (before it, 1.31's step's picture, D370; 1.30's Journey chains, D368; 1.29's journey graph in
+  (`tests/pages/lint.py`): the page data is protocol 1.36's since Named NPCs is of the journey and of the
+  person at once (GraceUI D429 to D432), which an older registration refuses, so the GraceUI floor is 0.2.159 and the
+  page data's minor its floor's (before it, 1.35's wait on its reaction's row, two columns and transcript, D425 to
+  D427, with Reactions, Home and Conversations; 1.34's list
+  under headings, D409, with the Encyclopedia; 1.33's rows that open a call, D400, with AI › Payloads; 1.32's 128 topics a space, D379, with History › Events; 1.31's step's picture, D370; 1.30's Journey chains, D368; 1.29's journey graph in
   parts, D361 to D365; 1.22's rail icons, the owner's O149, GraceUI D277, and
   1.21's memory pages: History › Memories' Forget waits 1 s before its second press counts and the
   conversations' and journals' topics are private, D274).
   `launcher-eldennet-graceui-pages` drives EldenNet's pages through that GraceUI, Content
   packs, Docs, Bug report and Logs drawn in game among them, `-pause` Pause AI by its quick switch's command and by
-  Home's header switch's, `-talk-calls` AI › Requests after a reply and `-talk-traces` System › Traces and Performance
+  Home's header switch's, `-talk-calls` AI › Payloads after a reply and `-talk-traces` System › Traces and Performance
   after one, `-workshop` Tools › Workshop (its page data, its topics while Developer views are on, Record this session
   off and on, never in game by its words and by its id, GraceUI 0.2.62's `GraceUI_Test_MenuPage` through the fake
   game's `FAKEGAME_PAGES`, cleared once the switch is off) and `-talk-workshop` Workshop's request and reply after
@@ -244,9 +252,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 9b0a605>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 2087add>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at 9b0a605>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at 2087add>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps), and no text of any page is cut short in the menu, at its own size and at its largest (`--cut-words`, GraceUI
@@ -333,7 +341,7 @@ cmake --build build-cl
 gate with its hysteresis, L1, L2 and Dormant; pure, so `en_core_tests` runs in every build. `src/en-launcher/` builds
 `en_launcher_core` everywhere (Steam's library files, the save backups with their BLAKE3 manifests, the appid file and
 its record, launcher.toml, the command line, the texts, the watcher's records and the spikes' tally;
-`en_launcher_tests`) and, in the two Windows builds, `eldennet-launcher.exe` (part 7). The launcher shares en-proto's watch block with
+`en_launcher_tests`) and, in the two Windows builds, `eldennet-launcher.exe` (part 7) and `eldennet-dashboard.exe` (O232). The launcher shares en-proto's watch block with
 EldenNet in the game. Its README has the command line and what each step does. Both link en-gal's offline part,
 en-proto and the header-only libraries alone (ARCH §2.3): `en_link_rule` (`cmake/link_rules.cmake`) stops the
 configuration if either reaches any other target of the build, en-core or en_shell among them, and names the chain;
@@ -514,8 +522,9 @@ holds them, started from the package's folder; GraceUI's own harness cases on th
 
 ### The player's package
 
-`tools/release/build.py` packs what a player unpacks (DESIGN §3.2, ARCH §2.5): the launcher, `eldennet.dll`, gal/, the
-pinned GraceUI's folder, the licences, `README.txt` (from `README.txt.in`) and `SHA256SUMS`, in one folder, `EldenNet`.
+`tools/release/build.py` packs what a player unpacks (DESIGN §3.2, ARCH §2.5): the launcher, the dashboard program,
+`eldennet.dll`, gal/, the pinned GraceUI's folder, the licences, `README.txt` (from `README.txt.in`) and `SHA256SUMS`,
+in one folder, `EldenNet`.
 
 ```sh
 cmake -S . -B build-cl-rel -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-xwin.cmake -DEN_WITH_CURL=OFF \

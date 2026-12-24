@@ -46,6 +46,9 @@ class AugurCtx {
   // The last-seen points PersonaAway watches (DESIGN §6.5): each met persona's whose point has not fired yet, from the
   // facts (MEM §2.2). None by default: no memory, no watch.
   [[nodiscard]] virtual std::span<const AwayPoint> away_points() const { return {}; }
+  // Who travels with the Tarnished with no body (O242), near a grace or not: a deed the Tarnished sees, and a place they
+  // reach, reaches these too. None by default.
+  [[nodiscard]] virtual std::span<const PersonaId> travelling() const { return {}; }
 
  protected:
   ~AugurCtx() = default;
@@ -87,6 +90,14 @@ class Augur {
   [[nodiscard]] EventId next_id() noexcept { return EventId{step_, next_index_++}; }
 
   [[nodiscard]] const KStore& kstore() const noexcept { return kstore_; }
+  // A Forget (MEM §9.5): what the persona perceived lately goes from the K store; none given, what everybody did.
+  void forget(std::optional<PersonaId> persona) {
+    if (persona) {
+      kstore_.forget(*persona);
+    } else {
+      kstore_.clear();
+    }
+  }
   [[nodiscard]] const WorldModel& world() const noexcept { return world_; }
   [[nodiscard]] const AugurStats& stats() const noexcept { return stats_; }
 

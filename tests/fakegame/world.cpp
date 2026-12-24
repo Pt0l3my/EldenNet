@@ -903,11 +903,15 @@ void FG::ClockTask::run(const FrameInfo* frame) {
       if (at(foe[1])) fakegame::set_flag(foe[0], true);
       if (foe.size() == 3 && at(foe[2])) fakegame::set_flag(foe[0], false);
     }
-    // --hit-at-s, --heal-at-s: the player loses 200 of its health, and has it back.
+    // --hit-at-s, --heal-at-s: the player loses 200 of its health, and has it back. --hit-at-frame: at a frame, for a
+    // case whose checks read set frames (a slow machine's seconds and frames don't keep step).
     const auto crossed = [&](std::uint32_t at) {
       return at != 0 && before < static_cast<float>(at) && w.world_s >= static_cast<float>(at);
     };
-    if (w.player != nullptr && crossed(fakegame::options().hit_at_s)) w.player->a.parts->vitals->hp -= 200;
+    if (w.player != nullptr && (crossed(fakegame::options().hit_at_s) ||
+                                (fakegame::options().hit_at_frame != 0 && frame->frame == fakegame::options().hit_at_frame))) {
+      w.player->a.parts->vitals->hp -= 200;
+    }
     if (w.player != nullptr && crossed(fakegame::options().heal_at_s)) w.player->a.parts->vitals->hp += 200;
     // --kill-at-s: the first character near dies: its health goes to nothing and its dead bit is set, and it names
     // the player as who struck it last and who felled it. --live-at-s: it lives again and names no one.
@@ -924,14 +928,22 @@ void FG::ClockTask::run(const FrameInfo* frame) {
       a.last_hit_by = a.felled_by = 0;
     }
     // --hit-foe-at F: the player strikes the hostile actor (--foe-actor): its health down a tenth, its last hit the
-    // player's (the barks' cases).
+    // player's (the barks' cases). --fell-foe-at F: it dies by the player's hand.
     if (const fakegame::Options& o = fakegame::options();
-        o.hit_foe_at != 0 && frame->frame == o.hit_foe_at && w.player != nullptr && o.foe_actor != 0 &&
-        o.foe_actor <= w.npcs.size()) {
-      FG::Actor* foe = w.npcs[o.foe_actor - 1];
-      foe->a.parts->vitals->hp -= foe->a.parts->vitals->max_hp / 10;
-      foe->a.last_hit_by = w.player->a.handle;
-      fakegame::status("foe_hit frame=%llu actor=%u", static_cast<unsigned long long>(frame->frame), o.foe_actor);
+        w.player != nullptr && o.foe_actor != 0 && o.foe_actor <= w.npcs.size()) {
+      FG::ActorFields& foe = w.npcs[o.foe_actor - 1]->a;
+      const auto now = static_cast<unsigned long long>(frame->frame);
+      if (o.hit_foe_at != 0 && frame->frame == o.hit_foe_at) {
+        foe.parts->vitals->hp -= foe.parts->vitals->max_hp / 10;
+        foe.last_hit_by = w.player->a.handle;
+        fakegame::status("foe_hit frame=%llu actor=%u", now, o.foe_actor);
+      }
+      if (o.fell_foe_at != 0 && frame->frame == o.fell_foe_at) {
+        foe.parts->vitals->hp = 0;
+        foe.flags = static_cast<std::uint8_t>(foe.flags | (1u << FG::kActorDeadBit));
+        foe.last_hit_by = foe.felled_by = w.player->a.handle;
+        fakegame::status("foe_felled frame=%llu actor=%u", now, o.foe_actor);
+      }
     }
     // --near-blows: one near strikes another, or the player does.
     {
@@ -1527,11 +1539,13 @@ void FG::MotionTask::run(const FrameInfo* frame) {
       p[2] = pp[2] + static_cast<float>(o.foe_ahead) * fz / len;
     }
   }
-  // --lock-on-at F[,G]: the player locked on to the first NPC from frame F, until frame G; a line at each change.
+  // --lock-on-at F[,G]: the player locked on to the foe (--foe-actor), or to the first NPC, from frame F, until frame G;
+  // a line at each change.
   if (!o.lock_on_at.empty()) {
     const bool on = !w.npcs.empty() && frame->frame >= o.lock_on_at[0] &&
                     (o.lock_on_at.size() < 2 || frame->frame < o.lock_on_at[1]);
-    const std::uint64_t target = on ? w.npcs.front()->a.handle : 0;
+    const std::size_t whom = o.foe_actor != 0 && o.foe_actor <= w.npcs.size() ? o.foe_actor - 1 : 0;
+    const std::uint64_t target = on ? w.npcs[whom]->a.handle : 0;
     if (w.player->p.locked_on != target) {
       w.player->p.locked_on = target;
       fakegame::status("lock_on frame=%llu on=%d", static_cast<unsigned long long>(frame->frame), on ? 1 : 0);

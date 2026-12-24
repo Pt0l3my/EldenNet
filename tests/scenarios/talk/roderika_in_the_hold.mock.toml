@@ -1,0 +1,13 @@
+# The scripted model for roderika_in_the_hold.toml (mockllm): two short replies in our own words.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "I was too long alone up there. There is a fire here, at least."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The fire, mostly. And nobody asks me to go on."
+first_token_ms = 600
+chunk_ms = 40

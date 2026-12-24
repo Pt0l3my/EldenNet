@@ -141,31 +141,37 @@ to      = "lore.figures.road.jerren"
 when    = ["during('festival')"]
 spoiler = 2
 
+[[belongs.tie]]                     # the falling city, as one who has come to stand in it (B65)
+to      = "lore.places.farum_azula.city#base"
+when    = ["since('duel')"]
+spoiler = 3
+
+
 [[stages]]
 id = "stuck"
 when = "true"
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
-forbid = ["which great battle he left home to fight", "where his road ends, and what he asks there"]
-at = "limgrave"
+forbid = ["where his road ends, and what he asks there"]
+at = "stormhill"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You are stuck fast in the ground on the grassland, and can only wait for someone strong enough to free you."
+# Where he is bound he tells anyone, once he is freed (B46; O235).
+road = "You were on your way to the festival of arms at Redmane Castle in Caelid when you stuck fast in the ground. You need someone strong enough to free you."
 where = "stuck fast in the ground in the north of Stormhill"
 mood = "cheerful, though stuck fast"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "Stuck fast"
 journey = "He was wedged fast in a hole in the ground, and called for someone strong to knock him free."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §3, §9 and §20). The whole block is a lead (ER07 §4.7),
-# read in game as it is (O209); his three later steps have no lead yet (id 0) and are never shown in game until research
-# gives one. File order: `after_fall` (freed, and the general fell without him) comes before `festival`, so that what
-# opens `since('festival')` never reaches one who missed the battle (MEM §6.5: `since` reads file order).
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §3, §9 and §20). His numbers are leads, read in game as
+# they are (O209): two from the game's scripts (en-0076), the later ones by their order (B59). File order:
+# `after_fall` (freed, and the general fell without him) comes before `festival`, so that what opens
+# `since('festival')` never reaches one who missed the battle (MEM §6.5: `since` reads file order).
 
 [[stages]]
 id = "tunnel"
-when = "flag('alexander.tunnel')"   # +6, a lead (ER07 §4.7)
+when = "passed('alexander.tunnel')"   # +6, a lead (ER07 §4.7); kept, as +7 is no step of ours
 at = "caelid"                       # LIKELY (NPC §3.6)
-road = "Freed at last, you have set off east in search of battles worthy of a warrior of your kind."
+road = "Freed at last, you have set off for the festival of arms at Redmane Castle in Caelid, to test yourself against the strongest."
 where = "by the Gael Tunnel, on the border of Limgrave and Caelid"
 mood = "hearty, spoiling for a fight"
 journey_title = "The road east"
@@ -173,7 +179,7 @@ journey = "He waited behind a tunnel on the edge of the rotted east, and spoke o
 
 [[stages]]                          # bridging (W10): freed, and the general fell; +6 says nothing of the festival
 id = "after_fall"
-when = "flag('alexander.tunnel') && world('general_fallen')"
+when = "passed('alexander.tunnel') && world('general_fallen')" # kept as tunnel is
 road = "The general is dead, and you are on the dunes below his castle, gathering up what the fallen left."
 where = "on the Wailing Dunes below Redmane Castle"
 mood = "restless, looking for the next trial"
@@ -182,7 +188,7 @@ journey = "After the general fell, he stayed on the dunes to gather up what the 
 
 [[stages]]
 id = "festival"
-when = "flag('alexander.festival')" # +8, a lead (ER07 §4.7)
+when = "passed('alexander.festival')" # +7, read in the game's scripts (en-0076); +8 is the field after
 awaits = "w:general_fallen"
 road = "You have come to the festival at the general's castle in the east to test yourself against the general, as warriors from every road have done."
 where = "among the fighters gathered at Redmane Castle, in Caelid"
@@ -192,7 +198,7 @@ journey = "He stood among the fighters in the castle in the east, come to fight 
 
 [[stages]]                          # bridging (W10): the general is dead, and he fought in it
 id = "after_festival"
-when = "flag('alexander.festival') && world('general_fallen')"
+when = "passed('alexander.festival') && world('general_fallen')"
 road = "The battle against the general is over and you came through it whole. A warrior could not ask for a finer trial."
 where = "on the Wailing Dunes below Redmane Castle, in Caelid"
 mood = "satisfied, hungry for more"
@@ -201,7 +207,7 @@ journey = "After the general fell, he stayed on the dunes to gather up what the 
 
 [[stages]]
 id = "stuck_again"
-when = "flag('alexander.stuck_again')"  # no lead yet (id 0; tracks.md §9)
+when = "passed('alexander.stuck_again')" # LIKELY (B59; tracks.md §9)
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 at = "liurnia"
 road = "You are stuck fast again, and wait for someone strong enough to knock you free."
@@ -212,7 +218,7 @@ journey = "He was stuck fast in a hole again, in the lake country, and asked to 
 
 [[stages]]
 id = "lava"
-when = "flag('alexander.lava')"     # no lead yet (id 0; tracks.md §9)
+when = "passed('alexander.lava')"       # LIKELY (B59; tracks.md §9)
 at = "gelmir"
 road = "You sit in the burning mountain's molten rock, hardening yourself for the battles ahead."
 where = "sitting in molten rock on Mount Gelmir"
@@ -222,7 +228,7 @@ journey = "He sat in molten rock on the mountain, to harden himself against crac
 
 [[stages]]
 id = "duel"
-when = "flag('alexander.duel')"     # no lead yet (id 0; tracks.md §9)
+when = "passed('alexander.duel')"       # LIKELY (B59; tracks.md §9)
 hears = "sky"                       # a city apart from the land: no word of the road, but open sky (W1 §1)
 at = "farum_azula"
 road = "You have come to the falling city for one last fight, and mean to have it."

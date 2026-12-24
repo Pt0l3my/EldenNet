@@ -38,7 +38,9 @@ enum {
   GRACEUI_TEST_HOST_STARTED = 1,    /* this copy holds the mutex; its init thread runs */
   GRACEUI_TEST_HOST_HOOKED = 2,     /* the hooks are installed */
   GRACEUI_TEST_HOST_FAILED = 3,     /* the init thread gave up (no window, no vtables, a hook refused) */
-  GRACEUI_TEST_HOST_IDLE_COPY = 4   /* another copy holds the mutex: this one idles (D72) */
+  GRACEUI_TEST_HOST_IDLE_COPY = 4,  /* another copy holds the mutex: this one idles (D72) */
+  GRACEUI_TEST_HOST_SERVING = 5,    /* not the game's process: its pages served, nothing hooked (D408) */
+  GRACEUI_TEST_HOST_STOPPED = 6     /* stop_serving ended it (D408) */
 };
 
 /* How the present queue was found (D116). */
@@ -131,6 +133,9 @@ typedef struct GraceUiTestState {
   /* Appended for a graph's pictures in game (G47, D371): */
   uint32_t picture_uploads;       /* picture batches recorded for the GPU (G47's upload counter, invariant 11) */
   uint32_t pictures_drawn;        /* 1 while a picture batch is drawable */
+  /* Appended for the kept pictures mods show in their own panels (D434): */
+  uint32_t panel_picture_uploads; /* recorded for the GPU (O243's upload counter, invariant 11) */
+  uint32_t panel_pictures_drawn;  /* the mods' slots that draw one now */
 } GraceUiTestState;
 
 /* Whether GraceUI runs on a Steam Deck (D338), as GraceUI's Steam check answers: unknown while it cannot ask. */
@@ -140,7 +145,12 @@ enum { GRACEUI_TEST_DECK_UNKNOWN = 0, GRACEUI_TEST_DECK_NO = 1, GRACEUI_TEST_DEC
 enum { GRACEUI_TEST_PROLOGUE_UNKNOWN = 0, GRACEUI_TEST_PROLOGUE_PLAIN = 1, GRACEUI_TEST_PROLOGUE_JUMP = 2 };
 
 /* What the anti-cheat check found (D133). */
-enum { GRACEUI_TEST_ANTI_CHEAT_NONE = 0, GRACEUI_TEST_ANTI_CHEAT_MODULE = 1, GRACEUI_TEST_ANTI_CHEAT_PARENT = 2 };
+enum {
+  GRACEUI_TEST_ANTI_CHEAT_NONE = 0,
+  GRACEUI_TEST_ANTI_CHEAT_MODULE = 1,
+  GRACEUI_TEST_ANTI_CHEAT_PARENT = 2,
+  GRACEUI_TEST_ANTI_CHEAT_UNKNOWN = 3 /* no answer from Windows, taken as a hit (D401) */
+};
 
 /* Turns the test panel on (1) or off (0). */
 GRACEUI_API void GraceUI_Test_SetPanel(uint32_t on);
@@ -323,6 +333,10 @@ GRACEUI_API uint32_t GraceUI_Test_GetInputCosts(uint32_t kind, uint32_t* out, ui
  * image name), so that a test simulates a hit with no anti-cheat software present. Before the first
  * GraceUI_RequestApi only; null keeps the real name. */
 GRACEUI_API void GraceUI_Test_SetAntiCheatNames(const wchar_t* module_prefix, const wchar_t* parent_name);
+
+/* The next `times` lists of the process's modules the check asks for are refused, as Windows can refuse one while a
+ * module is being loaded (D401); UINT32_MAX for all of them. At any time. */
+GRACEUI_API void GraceUI_Test_RefuseModuleLists(uint32_t times);
 
 /* Steam's floating keyboard (D275) is looked for in this module instead of steam_api64.dll: the harness's stand-in,
  * which exports the flat API's names and records its calls, so that no file of the harness bears Steam's name. Before

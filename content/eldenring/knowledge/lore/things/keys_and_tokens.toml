@@ -23,8 +23,8 @@ text    = "Some doors are barred by a mist and a stone imp, and open only to a s
 id      = "lore.things.keys_and_tokens.remembrances"
 audience = ["kind:guided", "kind:tarnished~rumour"]
 subjects = ["npc:enia"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["remembrance", "memory of the fallen", "what a demigod leaves", "finger reader's trade"]
 see     = ["lore.powers.fingers.two_fingers"]
 src     = ["lore-note:things.keys_and_tokens.remembrances"]

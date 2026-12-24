@@ -52,7 +52,8 @@
 //
 //   character = "Wren"                       # the Tarnished's invented name (default "Vessel")
 //   [[world.extra]]                          # more invented characters near the Tarnished, after the partner
-//   param = 81100
+//   param = 81100                            # or, for one of a card's kind, card = "godrick_soldier": its match is
+//                                            # then taken as verified, in this run alone
 //   distance_m = 12.0
 //   [[step]]
 //   do = "native_talk"                       # the game's own talk with the partner for `ms` (default 3000)
@@ -67,6 +68,15 @@
 //   do = "choose"                            # the answer to the rollback choice: forget | keep | new
 //   do = "wait_jobs"                         # until no memory job is queued or in flight (two minutes at most)
 //   do = "move"                              # `who` = 0 the partner (default), n the n-th extra
+//   do = "unasked"                           # the prompt of a line the partner would say unasked now, as the
+//                                            # scheduler would send it; nothing is sent and nothing is said (a set's
+//                                            # runs of kind "unasked": eval_x1.hpp). `motive`: greet_player |
+//                                            # stage_talk (the active stage's beckon) | autonomy (`subject` = the
+//                                            # n-th of its subjects, 1 by default) | answer, greet_npc (`other`: the
+//                                            # other's name as the game shows it) | saw_kill, saw_victory |
+//                                            # new_land, talk_ended (one who travels along with no body; `other`: the
+//                                            # land's name, or the name of whom the Tarnished spoke with); `to` = to
+//                                            # whom an answer or a remark goes ("the Tarnished"), when to anyone
 //   do = "expect"                            # and: mode (the store's: off, opening, choice, open, down),
 //   fact = { persona = "kale", key = "met_count", value = "1" }      # "<none>" when unset
 //   audience = { kind = "PlayerSaid", persona = "kale", how = "direct", count = 3 }
@@ -92,6 +102,7 @@
 
 #include "en/core/content.hpp"
 #include "en/core/gate.hpp"
+#include "en/core/unasked.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/llm.hpp"
 #include "mockllm.hpp"
@@ -119,6 +130,9 @@ struct EvalStep {
     Choose,
     WaitJobs,
     Slay,
+    Unasked,
+    Attack,
+    Fell,
   };
   Kind kind = Kind::Wait;
   std::size_t line = 0;
@@ -132,9 +146,14 @@ struct EvalStep {
   std::optional<std::size_t> name_prefixes;           // the run's so far: attempts whose "Name:" step 5 took
   std::vector<std::string> prompt_has, prompt_lacks;  // Expect: in the last dialogue request's messages, or not
   std::string flags;                                  // Flags: a fixture flag state's name
-  std::size_t who = 0;                                // Move, Strike, Slay: 0 the partner, n the n-th extra
+  // Move, Strike, Slay, Attack, Fell and an Unasked with `heard`: 0 the partner, n the n-th extra.
+  std::size_t who = 0;
   std::int64_t pt = 0;                                // Load: the older save's play time, ms
   std::string choice;                                 // Choose: forget | keep | new
+  core::OwnMotive motive = core::OwnMotive::GreetPlayer;  // Unasked: why the line is said
+  std::size_t subject = 1;                            // Unasked, autonomy: which of the persona's subjects, from 1
+  std::string other, to;                              // Unasked: the other's name; to whom an answer or a remark goes
+  std::string heard, heard_to;                        // Unasked, answer: the words `who` said, and to whom
   std::optional<std::string> mode;                    // Expect: the store's mode
   struct Fact {
     std::string persona, key, value;
@@ -164,6 +183,7 @@ struct EvalScenario {
   std::string character = "Vessel";   // the Tarnished's name, invented
   struct Extra {
     std::uint32_t param = 0;
+    std::string card;  // in place of a row: one of the cards' kind, its match taken as verified (scn_core.hpp)
     float distance_m = 0, bearing_deg = 0;
   };
   std::vector<Extra> extras;
@@ -200,6 +220,15 @@ struct EvalTurn {
   [[nodiscard]] std::optional<std::size_t> regeneration(const std::vector<TapAttempt>& all) const;
 };
 
+// The prompt of a line said unasked (the step `unasked`), and how its answer is read (own_lines.hpp's own_reading).
+struct EvalUnasked {
+  std::string motive;                  // "greet_player", ...
+  std::string about;                   // what the motive names: the beckon, the subject, the other's name; or ""
+  std::vector<proto::Message> prompt;
+  std::string flags;                   // the fixture flag state the world was in, or "" for none
+  ReplyContext context;
+};
+
 struct EvalRun {
   std::string scenario;
   std::string persona;
@@ -208,6 +237,7 @@ struct EvalRun {
   std::string register_name;  // the persona's register: "archaic-regal", "formal", ...
   std::vector<std::string> topics;  // its stages' `forbid` topics, eval-only (the test questions', NPC §12.1)
   std::vector<EvalTurn> turns;
+  std::vector<EvalUnasked> unasked;  // the step `unasked`'s prompts, in order
   std::vector<TapAttempt> attempts;  // every reply attempt the conversation opened, with its context and counts
   std::vector<std::string> toasts;  // every toast that went up
   std::vector<std::string> endings;
@@ -231,6 +261,9 @@ struct EvalOptions {
   // A scripted model's script given whole, in place of the scenario's `mock` file (the probe sets' runs, whose lines
   // the tool writes: eval_probes.hpp).
   std::optional<MockScript> script;
+  // The world with only the fields that EldenNet's own table of the game gives (as_table.hpp): what a talk is like in
+  // the game itself, where the scenarios fill every field.
+  bool as_table = false;
 };
 
 // Runs the scenario through a fresh core loaded with the built-in content, the scenario's overrides and the arm's, in

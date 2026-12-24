@@ -65,7 +65,7 @@ TEST_CASE("NPC §4.5: the characters follow the personas in the pack, each a rec
   CHECK(row->test_only);
   REQUIRE(row->npc_params.size() == 2);
   CHECK(row->npc_params[1] == NpcParamRow{99000101, "second", 99000100, true, "", "", ""});
-  CHECK(row->bars == std::vector<BarRow>{BarRow{999000100, 99000102, true}});
+  CHECK(row->bars == std::vector<BarRow>{BarRow{999000100, 99000102, true}, BarRow{999000101, 99000102, true}});
 
   const Persona* w = pack.persona("test_tollwarden");
   REQUIRE(w != nullptr);
@@ -80,7 +80,7 @@ TEST_CASE("NPC §4.5: the characters follow the personas in the pack, each a rec
   CHECK(w->character->knows_when[0].spoiler == 1);
   CHECK(w->display_name_fallback == "an armoured toll-keeper");  // no label of its own: how others' prompts name it
   CHECK(w->reg == Register::Formal);
-  REQUIRE(w->stages.size() == 1);
+  REQUIRE(w->stages.size() == 2);  // his own, and his fight's second part
   CHECK(w->stages[0].id == "base");
   CHECK(w->chat_at(0) == ChatMode::Allowed);
   CHECK(w->state_at(0) == Conscious::Awake);
@@ -113,6 +113,40 @@ TEST_CASE("a character's record for a prompt: its identity on its stage, its gro
   CHECK(g["private"]["allegiance"] == "no one, since her master died");
   CHECK(g["private"]["ground"] == "undergrowth, caves and lonely paths, lying in wait");  // its base's
   CHECK(g["register"] == "colloquial");
+}
+
+TEST_CASE("a fight that turns: a stage of its own that no flag sets, with its road and its own lines (NPC §4.5)") {
+  const ContentPack pack = pack_of(with_characters());
+  const Persona* w = pack.persona("test_tollwarden");
+  REQUIRE(w != nullptr);
+  CHECK(w->turn_bar == 999000101);
+  REQUIRE(w->stages.size() == 2);
+  CHECK(w->stages[1].id == kTurnStage);
+  CHECK(w->stages[1].when == "false");
+  // The same person at the same place: only the road and the lines are the second part's.
+  const nlohmann::json base = w->resolved(0), turned = w->resolved(1);
+  CHECK(turned.at("stage").at("identity") == base.at("stage").at("identity"));
+  CHECK_FALSE(base.at("stage").contains("road"));
+  CHECK(turned.at("stage").at("road").get<std::string>().starts_with("You have thrown the ledger"));
+  CHECK(w->seed_at(1, "struck_hard")[0] == "The book is shut!");
+  CHECK(w->seed_at(1, "low_hp") == w->seed_at(0, "low_hp"));  // what the second part leaves out stays as it was
+  CHECK(w->state_at(1) == Conscious::Awake);
+  CHECK(w->chat_at(1) == ChatMode::Allowed);
+  // Its bar is one of its own, and it needs its road.
+  const auto wrong = [](std::string_view from, std::string_view to, std::string_view words) {
+    CHECK_MESSAGE(has_problem(errors_of(with_characters(kWarden, from, to)), words), words);
+  };
+  wrong("bar = 999000101", "bar = 999000102", "turn.bar: is no bar of this character's row");
+  wrong("bar = 999000101\n", "", "turn.bar");
+  wrong("road = \"You have thrown", "note = \"You have thrown", "turn.road");
+  wrong("[turn.seed]\nstruck_hard", "[turn.seed]\nengaged", "turn.seed: has an unknown key \"engaged\"");
+  // A road of its own from the start, as a persona's stage has one: the turn's stands in its place.
+  const ContentPack roads =
+      pack_of(with_characters(kWarden, "home = \"the bridge", "road = \"You keep the bridge.\"\nhome = \"the bridge"));
+  const Persona* r = roads.persona("test_tollwarden");
+  REQUIRE(r != nullptr);
+  CHECK(r->resolved(0).at("stage").at("road") == "You keep the bridge.");
+  CHECK(r->resolved(1).at("stage").at("road") == turned.at("stage").at("road"));
 }
 
 TEST_CASE("a character's base card stands where its bio sets nothing, and never over what it sets") {
@@ -207,6 +241,8 @@ TEST_CASE("PL2: a binding names one key, a verified row its name id, and nothing
         "a verified param names its expect_name_id");
   wrong("param = 99000200", "param = 99000101", "a param row of another profile");
   wrong("bar = 999000100", "bar = 7", "bar");
+  wrong("bar = 999000100", "bar = 99000102", "character.bindings.bar: is no name's number");
+  CHECK_FALSE(has_problem(errors_of(with_characters(kCharacterIndexPath, "bar = 999000100", "bar = 990100")), "bar"));
   wrong("id = \"test_glassblower\"", "id = \"test_tollwarden\"", "not unique among the personas and characters");
   wrong("file = \"characters/test_glassblower.toml\"", "file = \"personas/test_glassblower.toml\"",
         "must be characters/<slug>.toml");
@@ -350,6 +386,16 @@ TEST_CASE("a character may be cut off from the news: its [awareness] says what r
   CHECK(has_problem(errors_of(with_characters(kWarden, "home = [\"limgrave\"]\n",
                                               "home = [\"limgrave\"]\nhears = \"some\"\n")),
                     "awareness.hears"));
+}
+
+TEST_CASE("a character may be one who cannot see: [awareness] sight, a yes or no") {
+  const auto with = [](std::string_view sight) {
+    return with_characters(kWarden, "home = [\"limgrave\"]\n", "home = [\"limgrave\"]\n" + std::string(sight));
+  };
+  CHECK(pack_of(with("")).persona("test_tollwarden")->sees());
+  CHECK(pack_of(with("sight = true\n")).persona("test_tollwarden")->sees());
+  CHECK_FALSE(pack_of(with("sight = false\n")).persona("test_tollwarden")->sees());
+  CHECK(has_problem(errors_of(with("sight = \"none\"\n")), "awareness.sight"));
 }
 
 TEST_CASE("a character's prompt: who it is, whom it serves and its ground, and never how others name it") {

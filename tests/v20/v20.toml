@@ -1,0 +1,149 @@
+# V20: what the wide world has to say, and what they do where it says nothing (docs/lore/reviews/V20 on docs/lore).
+# `before` is the library as it was before B49 and B50. Make its folder first:
+#   sh tests/v19/closed_arm.sh 27d46cbe tests/v20/arms/before
+# `plain` ends the rule on a question past what one knows with plain words. Every question is asked twice.
+#   eldennet-engine eval --set tests/v20/v20.toml --jobpack <folder>
+schema = 1
+name = "v20"
+
+[arm.before]
+overrides = "arms/before"
+
+[arm.plain]
+overrides = "arms/plain"
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "ln"
+kind = "test_question"
+scenario = "../scenarios/talk/v20a-kale.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "ln"
+kind = "test_question"
+scenario = "../scenarios/talk/v20a-rogier.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "ln"
+kind = "test_question"
+scenario = "../scenarios/talk/v20a-miriel.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "ln"
+kind = "test_question"
+scenario = "../scenarios/talk/v20a-d.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "ln"
+kind = "test_question"
+scenario = "../scenarios/talk/v20a-gowry.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "ln"
+kind = "test_question"
+scenario = "../scenarios/talk/v20a-alexander.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "ln"
+kind = "test_question"
+scenario = "../scenarios/talk/v20a-sellen.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "ln"
+kind = "test_question"
+scenario = "../scenarios/talk/v20a-yura.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "no"
+kind = "test_question"
+scenario = "../scenarios/talk/v20b-kale.toml"
+arms = ["positive", "plain"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "no"
+kind = "test_question"
+scenario = "../scenarios/talk/v20b-miriel.toml"
+arms = ["positive", "plain"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "no"
+kind = "test_question"
+scenario = "../scenarios/talk/v20b-rogier.toml"
+arms = ["positive", "plain"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "no"
+kind = "test_question"
+scenario = "../scenarios/talk/v20b-kenneth-haight.toml"
+arms = ["positive", "plain"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "no"
+kind = "test_question"
+scenario = "../scenarios/talk/v20b-yura.toml"
+arms = ["positive", "plain"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "no"
+kind = "test_question"
+scenario = "../scenarios/talk/v20b-corhyn.toml"
+arms = ["positive", "plain"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "no"
+kind = "test_question"
+scenario = "../scenarios/talk/v20b-patches.toml"
+arms = ["positive", "plain"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "no"
+kind = "test_question"
+scenario = "../scenarios/talk/v20b-boc.toml"
+arms = ["positive", "plain"]
+repeat = 2
+
+[[run]]
+pack = "v20-the-wide-world"
+code = "no"
+kind = "test_question"
+scenario = "../scenarios/talk/v20b-gowry.toml"
+arms = ["positive", "plain"]
+repeat = 2

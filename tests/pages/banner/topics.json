@@ -1,125 +1,79 @@
 {
   "ai.budgets": {
-    "bark_live": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "32 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.9"
-        },
-        {
-          "label": "First token within",
-          "value": "1.5 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "3 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    },
-    "bark_pool": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "600 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "1"
-        },
-        {
-          "label": "First token within",
-          "value": "15 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "60 s"
-        },
-        {
-          "label": "Retries",
-          "value": "1"
-        }
-      ]
-    },
-    "dialogue": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "140 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.8"
-        },
-        {
-          "label": "First token within",
-          "value": "6 s, 10 s on a local server"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "20 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    },
-    "memory": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "500 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.3"
-        },
-        {
-          "label": "First token within",
-          "value": "20 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "60 s"
-        },
-        {
-          "label": "Retries",
-          "value": "2"
-        }
-      ]
-    },
-    "selftest": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "32 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0"
-        },
-        {
-          "label": "First token within",
-          "value": "10 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "20 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    }
+    "columns": [
+      {
+        "id": "job",
+        "label": "Job"
+      },
+      {
+        "id": "longest",
+        "label": "Longest answer"
+      },
+      {
+        "id": "temperature",
+        "label": "Temperature",
+        "numeric": true
+      },
+      {
+        "id": "first",
+        "label": "First token within"
+      },
+      {
+        "id": "whole",
+        "label": "Whole answer within"
+      },
+      {
+        "id": "retries",
+        "label": "Retries"
+      }
+    ],
+    "rows": [
+      {
+        "first": "6 s, 10 s on a local server",
+        "id": "dialogue",
+        "job": "Conversation",
+        "longest": "140 tokens",
+        "retries": "None",
+        "temperature": "0.8",
+        "whole": "20 s"
+      },
+      {
+        "first": "1.5 s",
+        "id": "bark_live",
+        "job": "Quick lines",
+        "longest": "32 tokens",
+        "retries": "None",
+        "temperature": "0.9",
+        "whole": "3 s"
+      },
+      {
+        "first": "15 s",
+        "id": "bark_pool",
+        "job": "Prepared lines",
+        "longest": "600 tokens",
+        "retries": "1",
+        "temperature": "1",
+        "whole": "60 s"
+      },
+      {
+        "first": "20 s",
+        "id": "memory",
+        "job": "Memory",
+        "longest": "500 tokens",
+        "retries": "2",
+        "temperature": "0.3",
+        "whole": "60 s"
+      },
+      {
+        "first": "10 s",
+        "id": "selftest",
+        "job": "Self-test",
+        "longest": "32 tokens",
+        "retries": "None",
+        "temperature": "0",
+        "whole": "20 s"
+      }
+    ]
   },
   "ai.choices.bark_live": {
     "choices": []
@@ -178,111 +132,6 @@
   "ai.status": {
     "sentence": "EldenNet inactive: game build 3.14.15.0 not supported yet"
   },
-  "calls": {
-    "home": {
-      "columns": [
-        {
-          "id": "time",
-          "label": "Time"
-        },
-        {
-          "id": "slot",
-          "label": "Job"
-        },
-        {
-          "id": "purpose",
-          "label": "Purpose"
-        },
-        {
-          "id": "speaker",
-          "label": "Speaker"
-        },
-        {
-          "id": "model",
-          "label": "Model"
-        },
-        {
-          "id": "first_token",
-          "label": "First token",
-          "numeric": true
-        },
-        {
-          "id": "total",
-          "label": "Total",
-          "numeric": true
-        },
-        {
-          "id": "outcome",
-          "label": "Outcome"
-        },
-        {
-          "drawer": true,
-          "id": "text",
-          "label": "Text shown"
-        }
-      ],
-      "rows": []
-    },
-    "requests": {
-      "columns": [
-        {
-          "id": "time",
-          "label": "Time"
-        },
-        {
-          "id": "slot",
-          "label": "Job"
-        },
-        {
-          "id": "purpose",
-          "label": "Purpose"
-        },
-        {
-          "id": "speaker",
-          "label": "Speaker"
-        },
-        {
-          "id": "provider_model",
-          "label": "Provider and model"
-        },
-        {
-          "id": "first_token",
-          "label": "First token",
-          "numeric": true
-        },
-        {
-          "id": "total",
-          "label": "Total",
-          "numeric": true
-        },
-        {
-          "id": "tokens",
-          "label": "Tokens",
-          "numeric": true
-        },
-        {
-          "id": "outcome",
-          "label": "Outcome"
-        },
-        {
-          "drawer": true,
-          "id": "why",
-          "label": "Why"
-        },
-        {
-          "drawer": true,
-          "id": "light",
-          "label": "Light check"
-        },
-        {
-          "drawer": true,
-          "id": "text",
-          "label": "Text shown"
-        }
-      ],
-      "rows": []
-    }
-  },
   "content": {
     "off": {
       "items": [
@@ -317,16 +166,16 @@
       ],
       "rows": [
         {
-          "file": "disable.toml",
-          "line": "Line 3",
-          "problem": "cards[1]: names no shipped card, so nothing is turned off",
-          "state": "Loaded"
-        },
-        {
           "file": "layers/persona-ferryman.toml",
           "line": "",
           "problem": "reply_words_max: refused: Must be a whole number from 10 to 60.",
           "state": "Refused"
+        },
+        {
+          "file": "disable.toml",
+          "line": "Line 3",
+          "problem": "cards[1] names no shipped card, so nothing is turned off.",
+          "state": "Loaded"
         },
         {
           "file": "layers/persona-weaver.toml",
@@ -360,36 +209,7 @@
       ]
     },
     "shipped": {
-      "items": [
-        {
-          "label": "Name",
-          "value": "EldenNet's own content"
-        },
-        {
-          "label": "Version",
-          "value": "0.1.0"
-        },
-        {
-          "label": "Credit",
-          "value": "Written for EldenNet, in its own words"
-        },
-        {
-          "label": "Personas",
-          "value": "2"
-        },
-        {
-          "label": "Cards",
-          "value": "3"
-        },
-        {
-          "label": "Knowledge",
-          "value": "Included"
-        },
-        {
-          "label": "Event rules",
-          "value": "Included"
-        }
-      ]
+      "sentence": "EldenNet 0.1.0 brings 2 personas, 3 cards, what characters know and the event rules, written for it in its own words."
     }
   },
   "docs.list": {
@@ -399,57 +219,73 @@
         "label": "Document"
       },
       {
-        "id": "headings",
-        "label": "Covers"
+        "id": "about",
+        "label": "What it is for"
       }
     ],
     "rows": [
       {
+        "about": "From a fresh install to your first conversation",
         "headings": "What this version does · What it does not do yet · What you need · Your first conversation · If something goes wrong · See also",
         "id": "getting-started",
         "title": "Getting started"
       },
       {
-        "headings": "What is in the download · Installing · Starting the game · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
+        "about": "What is in the download, and what each part does",
+        "headings": "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
         "id": "installing",
         "title": "Installing and starting EldenNet, and updating GraceUI"
       },
       {
+        "about": "What leaves this PC, where it goes and when",
         "headings": "Where your provider can be · When EldenNet calls a model · What a conversation sends · What quick lines, prepared lines and decisions send · What a memory sends · What a profile draft sends · What the self-test and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
         "id": "provider",
         "title": "What is sent to your provider"
       },
       {
-        "headings": "What EldenNet keeps on this PC · The logs · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "about": "What EldenNet keeps on this PC, and how to clear it",
+        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
       {
+        "about": "Why nobody tells you what lies ahead",
         "headings": "Each character knows what they would know · What the model may know · On the pages · No spoiler setting · See also",
         "id": "spoilers",
         "title": "Spoilers: how EldenNet keeps them"
       },
       {
+        "about": "Every key and button, and where to change them",
         "headings": "The defaults · Talking to a character · Calling out · In GraceUI's menu · Changing a key · See also",
         "id": "keys",
         "title": "Keys and pad"
       },
       {
-        "headings": "Where to look first · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · Home's state · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "about": "What each message means, and what to do",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
       {
+        "about": "A profile for somebody you have met",
+        "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also",
+        "id": "writing-character",
+        "title": "Writing your own character"
+      },
+      {
+        "about": "Your own notes and files in place of EldenNet's",
         "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · A character of your own · Yourself, as others see you · By hand · Turning content off · What characters know · Writing well · Not in this version · See also",
         "id": "writing-content",
         "title": "Writing content"
       },
       {
+        "about": "What EldenNet is made of, and whom it credits",
         "headings": "EldenNet · What EldenNet contains · GraceUI · Design credit · The game · AI assistance · See also",
         "id": "licences",
         "title": "Licences and credits"
       },
       {
+        "about": "The versions you run",
         "headings": "The project · See also",
         "id": "about",
         "title": "About"
@@ -583,7 +419,19 @@
           ],
           [
             {
-              "text": "They remember you from one evening to the next. "
+              "text": "Two of them can be spoken to with nobody standing there, once your story has come to it: one at sites of grace, one wherever you go. Each has a switch under Companions on "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Conversation"
+            },
+            {
+              "text": "."
+            }
+          ],
+          [
+            {
+              "text": "They remember you from one session to the next. "
             },
             {
               "strong": true,
@@ -674,7 +522,7 @@
           ],
           [
             {
-              "text": "Nobody speaks up about a status such as poison or frost, or remarks on a foe they saw you defeat. Their rows on "
+              "text": "Nobody speaks up about a status such as poison or frost. Their rows on "
             },
             {
               "strong": true,
@@ -853,14 +701,14 @@
           ],
           [
             {
-              "text": "Load your character. When Home's state reads "
+              "text": "Load your character. When the menu's lamp reads "
             },
             {
               "strong": true,
-              "text": "Speaking"
+              "text": "Ready to talk"
             },
             {
-              "text": ", walk up to one of the characters on Characters › Named NPCs. When you are close, a hint shows the talk key: press "
+              "text": ", walk up to one of those on Characters › Named NPCs. When you are close, a hint shows the talk key: press "
             },
             {
               "strong": true,
@@ -966,6 +814,7 @@
     ],
     "title": "Getting started"
   },
+  "encyclopedia.state": {},
   "errors": {
     "checks": [
       {
@@ -983,37 +832,16 @@
   "events.recent": {
     "columns": [
       {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
         "id": "who",
         "label": "Who"
       },
       {
         "id": "what",
         "label": "What"
-      },
-      {
-        "id": "when",
-        "label": "Play time"
-      }
-    ],
-    "rows": []
-  },
-  "health": {
-    "columns": [
-      {
-        "id": "id",
-        "label": "Provider"
-      },
-      {
-        "id": "state",
-        "label": "State"
-      },
-      {
-        "id": "answered",
-        "label": "Last answered"
-      },
-      {
-        "id": "jobs",
-        "label": "Jobs"
       }
     ],
     "rows": []
@@ -1054,9 +882,12 @@
     }
   ],
   "memory.state": {
-    "can_forget": false,
-    "items": []
+    "can_forget": false
   },
+  "met/1.persona.ferryman": {},
+  "met/1.persona.weaver": {},
+  "met/2.persona.ferryman": {},
+  "met/2.persona.weaver": {},
   "monitor.decisions": {
     "columns": [
       {
@@ -1086,27 +917,6 @@
     ],
     "rows": []
   },
-  "monitor.events": {
-    "columns": [
-      {
-        "id": "who",
-        "label": "Who"
-      },
-      {
-        "id": "what",
-        "label": "What"
-      },
-      {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
-        "id": "sort",
-        "label": "Sort"
-      }
-    ],
-    "rows": []
-  },
   "named.list": {
     "columns": [
       {
@@ -1120,14 +930,16 @@
     ],
     "rows": [
       {
+        "group": "Others who can talk",
         "id": "persona.ferryman",
         "name": "Old Bram",
-        "role": "a ferryman on the grey river"
+        "role": "A ferryman on the grey river"
       },
       {
+        "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
-        "role": "a weaver of fishing nets"
+        "role": "A weaver of fishing nets"
       }
     ]
   },
@@ -1139,7 +951,7 @@
       },
       {
         "label": "What they do",
-        "value": "a ferryman on the grey river"
+        "value": "A ferryman on the grey river"
       },
       {
         "label": "What they like to talk about",
@@ -1163,7 +975,7 @@
       },
       {
         "label": "What they do",
-        "value": "a weaver of fishing nets"
+        "value": "A weaver of fishing nets"
       },
       {
         "label": "What they like to talk about",
@@ -1184,47 +996,55 @@
       {
         "id": "state",
         "label": "Now"
-      },
-      {
-        "id": "disposition",
-        "label": "Disposition"
       }
     ],
     "rows": []
   },
   "pacing.words": {
-    "items": [
-      {
-        "label": "In a fight",
-        "value": "At most 6 lines a minute."
-      },
-      {
-        "label": "At rest",
-        "value": "At most 2 remarks a minute."
-      },
-      {
-        "label": "Named characters",
-        "value": "At most 4 lines a minute."
-      },
-      {
-        "label": "Between two lines",
-        "value": "At least 2.5 s, and 8 s within one group in a fight."
-      },
-      {
-        "label": "Replies to you",
-        "value": "Never limited."
-      }
-    ]
+    "sentence": "Default, unchanged."
   },
   "payloads": {
     "columns": [
       {
+        "dot": "ended_tone",
         "id": "call",
-        "label": "Call"
+        "label": "Call",
+        "tag": "job",
+        "tag_tone": "job_tone"
       },
       {
-        "id": "detail",
-        "label": "Speaker, model and outcome"
+        "id": "who",
+        "label": "Speaker"
+      },
+      {
+        "id": "model",
+        "label": "Model"
+      },
+      {
+        "id": "first",
+        "label": "First words",
+        "numeric": true,
+        "tone": "first_tone"
+      },
+      {
+        "id": "total",
+        "label": "In all",
+        "numeric": true
+      },
+      {
+        "id": "tokens",
+        "label": "Tokens",
+        "numeric": true
+      },
+      {
+        "id": "ended",
+        "label": "Ended",
+        "tone": "ended_tone"
+      },
+      {
+        "id": "time",
+        "label": "Time",
+        "numeric": true
       }
     ],
     "rows": []
@@ -1305,6 +1125,7 @@
       }
     ],
     "rev": 0,
+    "saved": false,
     "state": {
       "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
       "tone": "glint",
@@ -1405,27 +1226,45 @@
         "label": "Provider"
       },
       {
-        "id": "kind",
-        "label": "Kind"
-      },
-      {
-        "id": "type",
-        "label": "Server type"
-      },
-      {
-        "id": "address",
-        "label": "Address"
-      },
-      {
         "id": "key",
         "label": "Key"
       },
       {
-        "id": "requests",
-        "label": "Requests at once",
-        "numeric": true
+        "id": "state",
+        "label": "How it stands",
+        "tone": "state_tone"
       },
       {
+        "id": "jobs",
+        "label": "Jobs"
+      },
+      {
+        "drawer": true,
+        "id": "kind",
+        "label": "Kind"
+      },
+      {
+        "drawer": true,
+        "id": "type",
+        "label": "Server type"
+      },
+      {
+        "drawer": true,
+        "id": "address",
+        "label": "Address"
+      },
+      {
+        "drawer": true,
+        "id": "answered",
+        "label": "Last answered"
+      },
+      {
+        "drawer": true,
+        "id": "requests",
+        "label": "Requests at once"
+      },
+      {
+        "drawer": true,
         "id": "json",
         "label": "JSON answers"
       }
@@ -1517,9 +1356,8 @@
             "value": "Refused: EldenNet uses its defaults"
           },
           {
-            "code": true,
-            "label": "Values",
-            "value": "debug.panel = false\ndebug.record_sessions = false\ndebug.log_level = \"info\"\njourney.pictures = 300\nfeatures.labels = true\nchat.width = 46\nchat.rows = 6\nchat.text_size = \"medium\"\nchat.opacity = 80\nchat.times = true\nai.preset = \"cloud-budget\"\nslots.dialogue.provider = \"\"\nslots.dialogue.model = \"\"\nslots.dialogue.fallback_provider = \"\"\nslots.dialogue.fallback = \"\"\nslots.bark_live.provider = \"\"\nslots.bark_live.model = \"\"\nslots.bark_live.fallback_provider = \"\"\nslots.bark_live.fallback = \"\"\nslots.bark_pool.provider = \"\"\nslots.bark_pool.model = \"\"\nslots.bark_pool.fallback_provider = \"\"\nslots.bark_pool.fallback = \"\"\npools.max_jobs_per_session = 60\nfeatures.chat = true\nfeatures.callout = true\nknowledge.lines = 10\nsafety.level = \"faithful\"\nfeatures.self_awareness = true\nfeatures.status_awareness = true\nfeatures.memory = true\nfeatures.speak_up = true\nfeatures.barks = true\nfeatures.npc_to_npc = true\nautonomy.enabled = true\nautonomy.period_s = 120\nreactions.engaged.on = true\nreactions.engaged.cooldown_s = 20\nreactions.struck_hard.on = true\nreactions.struck_hard.cooldown_s = 20\nreactions.low_hp.on = true\nreactions.low_hp.cooldown_s = 60\nreactions.ally_fell.on = true\nreactions.ally_fell.cooldown_s = 20\nreactions.foe_fell.on = true\nreactions.foe_fell.cooldown_s = 20\nreactions.player_fell.on = true\nreactions.player_fell.cooldown_s = 0\nreactions.foe_fled.on = true\nreactions.foe_fled.cooldown_s = 30\nreactions.foe_healed.on = true\nreactions.foe_healed.cooldown_s = 30\nreactions.status_self.on = true\nreactions.status_self.cooldown_s = 30\nreactions.status_plea.on = true\nreactions.status_plea.cooldown_s = 45\nreactions.status_warn.on = true\nreactions.status_warn.cooldown_s = 20\nreactions.status_foe.on = true\nreactions.status_foe.cooldown_s = 20\nreactions.greet_player.on = true\nreactions.greet_player.cooldown_s = 600\nreactions.stage_talk.on = true\nreactions.stage_talk.cooldown_s = 300\nreactions.news.on = true\nreactions.news.cooldown_s = 60\nreactions.greet_npc.on = true\nreactions.greet_npc.cooldown_s = 300\nreactions.answer.on = true\nreactions.answer.cooldown_s = 20\nreactions.idle.on = true\nreactions.idle.cooldown_s = 90\nreactions.saw_kill.on = true\nreactions.saw_kill.cooldown_s = 60\nreactions.saw_victory.on = true\nreactions.saw_victory.cooldown_s = 600\npacing.gap_s = 2.5\npacing.group_gap_s = 8\npacing.window_s = 60\npacing.fight_max = 6\npacing.idle_max = 2\npacing.talk_max = 4\nrange.talk_m = 8\nrange.hear_m = 20\nrange.fight_m = 40\nslots.memory.provider = \"\"\nslots.memory.model = \"\"\nslots.memory.fallback_provider = \"\"\nslots.memory.fallback = \"\"\nslots.selftest.provider = \"\"\nslots.selftest.model = \"\"\nslots.selftest.fallback_provider = \"\"\nslots.selftest.fallback = \"\""
+            "label": "All 93",
+            "value": "As shipped"
           }
         ],
         "id": "settings",
@@ -1580,7 +1418,10 @@
         "label": "Recent log",
         "optional": true
       }
-    ]
+    ],
+    "share": {
+      "blocked": "Say what happened first: write it above, then press Add to the report."
+    }
   },
   "selftest": {},
   "shortlived": {
@@ -1601,9 +1442,8 @@
       "ai.models": "EldenNet inactive: game build 3.14.15.0 not supported yet",
       "ai.payloads": "EldenNet inactive: game build 3.14.15.0 not supported yet",
       "ai.providers": "EldenNet inactive: game build 3.14.15.0 not supported yet",
-      "ai.requests": "EldenNet inactive: game build 3.14.15.0 not supported yet",
       "ai.selftest": "EldenNet inactive: game build 3.14.15.0 not supported yet",
-      "characters.playthrough": "Load a character to see this.",
+      "encyclopedia": "Load a character to see this.",
       "history.conversations": "Load a character to see this.",
       "history.events": "Load a character to see this.",
       "history.memories": "Load a character to see this.",
@@ -1613,38 +1453,9 @@
   },
   "status": {
     "ai_paused": false,
-    "items": [
-      {
-        "label": "State",
-        "value": "Inactive"
-      },
-      {
-        "label": "Why",
-        "value": "EldenNet inactive: game build 3.14.15.0 not supported yet"
-      },
-      {
-        "label": "EldenNet",
-        "value": "0.1.0"
-      },
-      {
-        "label": "GraceUI",
-        "value": "0.2.12"
-      },
-      {
-        "label": "Game build",
-        "value": "3.14.15.0, not supported yet"
-      },
-      {
-        "label": "This session",
-        "value": "Under a minute"
-      },
-      {
-        "label": "Pause AI",
-        "value": "Off"
-      }
-    ],
     "page": "system.status",
     "reason": "EldenNet inactive: game build 3.14.15.0 not supported yet",
+    "sentence": "EldenNet inactive: game build 3.14.15.0 not supported yet",
     "tone": "rot",
     "word": "Inactive"
   },
@@ -1682,7 +1493,7 @@
         },
         {
           "id": "p99",
-          "label": "p99",
+          "label": "99 in 100 within",
           "numeric": true
         },
         {
@@ -1703,7 +1514,7 @@
     },
     "tiles": [
       {
-        "label": "The core's steps, p99",
+        "label": "99 in 100 core steps within",
         "value": "0.03 ms"
       }
     ]
@@ -1721,34 +1532,8 @@
         "state": "fail"
       },
       {
-        "detail": "Running",
-        "label": "The core",
+        "label": "4 others pass",
         "state": "pass"
-      },
-      {
-        "detail": "Checks the game's modules every minute",
-        "label": "Anti-cheat watch",
-        "state": "pass"
-      },
-      {
-        "detail": "Writing",
-        "label": "The log",
-        "state": "pass"
-      },
-      {
-        "detail": "Connected, version 0.2.12",
-        "label": "GraceUI",
-        "state": "pass"
-      }
-    ],
-    "columns": [
-      {
-        "id": "group",
-        "label": "Group"
-      },
-      {
-        "id": "state",
-        "label": "Self-test"
       }
     ],
     "compatibility": {
@@ -1780,15 +1565,38 @@
         "value": "EldenNet inactive: game build 3.14.15.0 not supported yet"
       },
       {
-        "label": "Start",
-        "value": "Stopped (Home's Problems say why)"
-      },
-      {
         "label": "Game build",
         "value": "3.14.15.0, not supported yet"
+      },
+      {
+        "label": "This session",
+        "value": "Under a minute"
       }
     ],
-    "rows": []
+    "passed": {
+      "checks": [
+        {
+          "detail": "Running",
+          "label": "The core",
+          "state": "pass"
+        },
+        {
+          "detail": "Checks the game's modules every minute",
+          "label": "Anti-cheat watch",
+          "state": "pass"
+        },
+        {
+          "detail": "Writing",
+          "label": "The log",
+          "state": "pass"
+        },
+        {
+          "detail": "Connected, version 0.2.12",
+          "label": "GraceUI",
+          "state": "pass"
+        }
+      ]
+    }
   },
   "traces": {
     "columns": [
@@ -1826,7 +1634,8 @@
       },
       {
         "id": "verdict",
-        "label": "Verdict"
+        "label": "Verdict",
+        "tone": "verdict_tone"
       }
     ],
     "rows": [],
@@ -1861,59 +1670,59 @@
     "rows": [
       {
         "id": "kind.named",
-        "kind": "Named",
-        "name": "Named, every NPC",
+        "kind": "Named characters",
+        "name": "All of them",
         "speaks": "Speaks",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "persona.ferryman",
-        "kind": "Named",
+        "kind": "Named characters",
         "name": "Old Bram",
         "speaks": "Speaks",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "persona.weaver",
-        "kind": "Named",
+        "kind": "Named characters",
         "name": "Ysolde",
         "speaks": "Speaks",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "kind.humanoid",
-        "kind": "Humanoid",
-        "name": "Humanoid, every type",
+        "kind": "Humanoids",
+        "name": "All of them",
         "speaks": "Speaks",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "card.river_warden",
-        "kind": "Humanoid",
+        "kind": "Humanoids",
         "name": "River warden",
         "speaks": "Speaks",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "kind.summon",
-        "kind": "Summon",
-        "name": "Summon, every type",
+        "kind": "Summons",
+        "name": "All of them",
         "speaks": "Differs by type",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "summon.spirit",
-        "kind": "Summon",
+        "kind": "Summons",
         "name": "Summoned spirit",
         "speaks": "Silent",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "unknown",
-        "kind": "Unknown",
+        "kind": "Others",
         "name": "Unknown",
         "speaks": "Never",
-        "yours": "None"
+        "yours": ""
       }
     ]
   },
@@ -2873,6 +2682,7 @@
       }
     ],
     "rev": 0,
+    "saved": false,
     "state": {
       "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
       "tone": "glint",
@@ -3193,21 +3003,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Humanoid"
-      },
-      {
-        "label": "Tags",
-        "value": "Human, River wardens"
-      },
-      {
-        "label": "Lines",
-        "value": "Their type's: short lines, prepared or written."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for this type alone. They say short lines, prepared or written ahead.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -3458,21 +3255,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Humanoid"
-      },
-      {
-        "label": "Lines",
-        "value": "Those of each type below."
-      },
-      {
-        "label": "Sets",
-        "value": "Every type of this kind that sets nothing of its own."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for every humanoid you have not set by itself.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -3763,21 +3547,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Named"
-      },
-      {
-        "label": "Lines",
-        "value": "Those of each type below."
-      },
-      {
-        "label": "Sets",
-        "value": "Every type of this kind that sets nothing of its own."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for every named character you have not set by itself.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -4028,21 +3799,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Summon"
-      },
-      {
-        "label": "Lines",
-        "value": "None in this version: nothing gives them a voice yet, whatever is set here."
-      },
-      {
-        "label": "Sets",
-        "value": "Every type of this kind that sets nothing of its own."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for every summon you have not set by itself. Nothing gives them a voice in this version.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -4333,17 +4091,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Named"
-      },
-      {
-        "label": "Lines",
-        "value": "Their own, from their profile on Named NPCs."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for this character alone. Their profile is on Named NPCs.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -4634,17 +4383,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Named"
-      },
-      {
-        "label": "Lines",
-        "value": "Their own, from their profile on Named NPCs."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for this character alone. Their profile is on Named NPCs.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -4903,17 +4643,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Summon"
-      },
-      {
-        "label": "Lines",
-        "value": "None in this version: nothing gives them a voice yet, whatever is set here."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for this type alone. Nothing gives them a voice in this version.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -4923,21 +4654,15 @@
   },
   "types/unknown": {
     "fields": [],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Unknown"
-      },
-      {
-        "label": "Lines",
-        "value": "None: EldenNet cannot tell who this is, so they never speak. There is nothing to set."
-      }
-    ],
     "rev": 1,
+    "sentence": "EldenNet cannot tell who this is, so they never speak, and there is nothing to set.",
     "target": "unknown"
   },
   "usage": {
-    "sentence": "In the last hour: no own-initiative calls, and no requests sent.",
+    "home": {
+      "sentence": "No call to a model yet this session."
+    },
+    "sentence": "In the last hour: no calls for unasked lines, and no requests sent.",
     "tiles": [
       {
         "label": "Calls",
@@ -4953,10 +4678,6 @@
       },
       {
         "label": "Failures",
-        "value": "0"
-      },
-      {
-        "label": "Own-initiative this hour",
         "value": "0"
       }
     ]
@@ -4987,6 +4708,20 @@
     "done": [
       "notices"
     ],
+    "game": {
+      "checks": [
+        {
+          "detail": "An update of EldenNet adds this build once it has been checked. The game itself runs as usual.",
+          "label": "EldenNet inactive: game build 3.14.15.0 not supported yet",
+          "state": "fail"
+        },
+        {
+          "detail": "System › Logs names the setting. Correct it in settings.toml, then start the game again.",
+          "label": "Your settings file has a problem, so EldenNet uses its defaults.",
+          "state": "warn"
+        }
+      ]
+    },
     "sentence": "Without a provider nobody can hold a conversation yet. Soldiers and passers-by still say the short lines EldenNet ships with.",
     "start": false,
     "step": "status"
@@ -4996,21 +4731,7 @@
       "items": []
     },
     "heard": {
-      "columns": [
-        {
-          "id": "who",
-          "label": "Who"
-        },
-        {
-          "id": "what",
-          "label": "Of what"
-        },
-        {
-          "id": "sure",
-          "label": "How sure they are"
-        }
-      ],
-      "rows": []
+      "items": []
     }
   }
 }

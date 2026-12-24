@@ -54,6 +54,9 @@ class Install {
   // An archive that can be used; nullptr for one that can't.
   [[nodiscard]] const Archive* archive(std::size_t archive) const noexcept;
 
+  // Archive::keep_rows for each: for whoever looks up thousands of paths. Before a second thread uses the install.
+  void keep_rows();
+
   // The first archive that holds the path. NotFound only when every archive was asked and none refused: else it is the
   // first refusal, as the file may lie there.
   [[nodiscard]] proto::Expected<Entry, Fault> find(std::string_view path, StopToken stop = {}) const;

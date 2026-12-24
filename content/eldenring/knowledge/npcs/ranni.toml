@@ -6,8 +6,10 @@
 schema = 1
 npc    = "ranni"
 drafted = "assisted"
-# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P26-the-witch-the-guide-and-the-voice.
-review  = "B33-what-they-offer-to-tell"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P26-the-witch-the-guide-and-the-voice, and
+# B60-the-first-hours (who the bell is from).
+# Then B64-the-middle-of-the-game, after B60-the-first-hours.
+review  = "B64-the-middle-of-the-game"
 
 # ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
 
@@ -20,11 +22,19 @@ spoiler = 0
 lexicon = ["Torrent"]
 text    = "The horned steed this Tarnished can call is named Torrent, and you asked after him by that name."
 
+# Who the bell is from (level 0; B60): she says at the church that she was asked to give it, and does not say by whom.
+[[segment]]
+id      = "bell_sender"
+block   = "self"
+when    = ["during('church_by_night')"]
+spoiler = 0
+text    = "The bell is no gift of your own choosing: the one who rode the steed before asked you to see it given to this Tarnished. Who that was, you leave unsaid."
+
 # The bell (level 2): from `in_tower` until `gone_ahead`, and only if the bell was taken at the church.
 [[segment]]
 id      = "bell"
 block   = "self"
-when    = ["since('in_tower') && !since('gone_ahead') && flag('ranni.bell_given')"]
+when    = ["since('in_tower') && !since('gone_ahead') && passed('ranni.bell_given')"]
 spoiler = 2
 text    = "The witch who gave this Tarnished a bell at the ruined church was you."
 
@@ -41,7 +51,7 @@ text    = "This Tarnished came to you seeking death's brand. You owned your part
 [[segment]]
 id      = "night_kept"
 block   = "self"
-when    = ["since('in_service') && flag('ranni.sent_away')"]
+when    = ["since('in_service') && passed('ranni.sent_away')"]
 spoiler = 3
 lexicon = ["Night", "Black", "Knives"]
 text    = "You owned to this Tarnished your part in the Night of the Black Knives."
@@ -64,11 +74,15 @@ spoiler = 2
 lexicon = ["Nokron", "Eternal", "City"]
 text    = "The treasure you want lies in Nokron, the Eternal City, under the earth; to find it is this Tarnished's task. You tell them where, and not why."
 
-# The body (level 3): from the climb until she tells her past; not that she knows of the climb.
+# The body (level 3): from the climb until she tells her past; not that she knows of the climb. The telling has no
+# number yet, so before its stage only the stages are asked (B59).
 [[segment]]
 id      = "body"
 block   = "self"
-when    = ["since('body_seen') && flag('ranni.body_seen') && !flag('ranni.past_told')"]
+when    = [
+    "since('body_seen') && passed('ranni.body_seen') && !since('past_told')",
+    "since('body_seen') && passed('ranni.body_seen') && !passed('ranni.past_told')",
+]
 spoiler = 3
 text    = "You gave this Tarnished the means to climb the tower over the lake. Your first body lies dead at its top, and bore death's brand."
 
@@ -76,7 +90,7 @@ text    = "You gave this Tarnished the means to climb the tower over the lake. Y
 [[segment]]
 id      = "past"
 block   = "self"
-when    = ["since('doll') && flag('ranni.past_told')"]
+when    = ["since('doll') && passed('ranni.past_told')"]
 spoiler = 3
 lexicon = ["Two", "Fingers", "Rune", "Death"]
 text    = "You told this Tarnished your past: Two Fingers of your own meant you to be god after the queen, and you refused them; you killed your first body with a stolen piece of the Rune of Death. The Fingers have been your enemies since; the shadows are theirs."
@@ -85,7 +99,7 @@ text    = "You told this Tarnished your past: Two Fingers of your own meant you 
 [[segment]]
 id      = "wolf"
 block   = "self"
-when    = ["since('doll') && flag('ranni.wolf_told')"]
+when    = ["since('doll') && passed('ranni.wolf_told')"]
 spoiler = 3
 lexicon = ["Fingers"]
 text    = "The Fingers made Blaidd to serve you as they meant; they failed, for he has been yours."
@@ -107,3 +121,19 @@ by        = "own"
 when      = ["since('star_fallen')"]
 news      = "w:star_fallen"
 spoiler   = 2
+
+# Asked of what anyone can see, a model would make up a reason (B64).
+[[segment]]
+id      = "arms"
+block   = "self"
+when    = ["during('church_by_night') || during('in_tower') || during('sent_away')"]
+spoiler = 0
+text    = "Of your four arms, and of the second face that shows beside your own, you give no account to anyone you have not taken into your service."
+
+# What she offers at that meeting, and says of herself (B64).
+[[segment]]
+id      = "offer"
+block   = "self"
+when    = ["during('in_tower')"]
+spoiler = 2
+text    = "You offer this Tarnished a place in your service. You own that death itself was once stolen by your hand, and that you now look, out of sight, for a way to overturn the whole order of things."

@@ -1,17 +1,16 @@
-# The library: powers / frenzy (proposal 0006 §3; B12, the feared, and the castle within). Our own words, written from
-# the research note docs/authoring/lore/powers/frenzy.md and never from the game's text. Only what a traveller sees of
-# the madness is spoiler 1 and waits until the journey is under way (one Great Rune held). What the flame promises and
-# where it began are parts of level 2, and whose it is an entry of level 3 (B26, sheet B26-the-flame-and-the-caravan).
-# Reviewed by Lore, as the owner delegated (O194).
+# The library: powers / frenzy (proposal 0006 §3; B12, the feared, and the castle within). Our own words, written
+# from the research note docs/authoring/lore/powers/frenzy.md and never from the game's text. What the flame
+# promises and where it began are parts of level 2, and whose it is an entry of level 3 (B26, sheet
+# B26-the-flame-and-the-caravan). Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or simply
+# so, waits on nothing: its audience says who knows it.
 schema = 1
 
-# Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.powers.frenzy.yellow_madness"
 audience = ["kind:learned~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
-topics  = ["madness", "yellow flame", "yellow eyes", "frenzy", "frenzied flame", "flame of frenzy"]
+when    = ["true"]
+spoiler = 0
+topics  = ["madness", "yellow flame", "yellow eyes", "eyes yellow", "frenzy", "frenzied flame", "flame of frenzy"]
 see     = ["lore.peoples.commoners.folk"]
 src     = ["lore-note:powers.frenzy.yellow_madness"]
 content = "base"
@@ -19,12 +18,10 @@ drafted = "assisted"
 review  = "B12-the-feared"
 text    = "In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness on."
 
-  # B26: what the flame promises (O207: two Great Runes and the plateau reached; the madness has no one place).
+  # B26: what the flame promises.
   [[entry.part]]
   id      = "teaching"
   audience = ["kind:learned~rumour"]
-  when    = ["runes >= 2 && reached('altus')"]
-  spoiler = 2
   topics  = ["what the yellow flame promises", "what the mad want", "end of every difference"]
   text    = "The yellow flame is said to promise an end to every difference, with nothing left apart from anything else."
 
@@ -32,8 +29,6 @@ text    = "In a few places the folk have gone mad, with a yellow flame burning i
   [[entry.part]]
   id      = "first_man"
   audience = ["kind:learned~rumour"]
-  when    = ["runes >= 2 && reached('altus')"]
-  spoiler = 2
   topics  = ["where the madness began", "first sufferer", "the slanderer"]
   text    = "It is told that the yellow madness had a first sufferer: a slanderer whose eyes were put out in punishment, and whom no one has forgiven."
 

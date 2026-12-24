@@ -259,12 +259,18 @@ DWORD WINAPI core_main(void* param) noexcept {
         if (rec.on()) rec.put(en::shell::change_line(c, now));
         overlay_change(en::core::to_string(c.what), change_word(c), c.at);  // the F11 view's list
       }
+      for (const en::core::StepSeen& n : out.steps) {  // the steps' numbers borne out or not (step_watch.hpp)
+        const bool odd = n.reading == en::core::StepSeen::Reading::Wrong && !n.moved;  // of a rise it is Right
+        log(en::shell::step_note(n), odd ? LogLevel::Warn : LogLevel::Info);
+        if (rec.on()) rec.put(en::shell::step_line(n, now));
+      }
       for (const en::augur::Event& e : out.events) overlay_event(e);  // Augur's events, for the F11 view's list
       workshop_events(s, out.events);  // and every one of them, unfiltered, for Tools › Workshop while it is on
       conversation_out(s, out);  // its requests to the model client, its cancels, its commits logged as numbers
       // The journey's pictures (S14.3.e): a capture for each moment the Journey draws, a journey's forget's deleted.
-      overlay_pictures(s, *core, out.db,
+      overlay_pictures(s, *core, out.db, out.forgot,
                        latest->player ? std::optional<std::uint64_t>(latest->player->play_time_ms) : std::nullopt);
+      s.forgets_ended.insert(s.forgets_ended.end(), out.forgot.begin(), out.forgot.end());  // for the pages' answers
       store_send(s, out.db);     // its requests to the store (T9), through the spill ring
       ui_model = std::move(out.ui);
     };
@@ -451,9 +457,14 @@ DWORD WINAPI core_main(void* param) noexcept {
       // The pictures GraceUI took (S14.3.e), through the core alone, which writes their records.
       for (const en::core::CoreInput::Picture& p : s.pictures_taken) step(en::core::CoreInput{p}, now);
       s.pictures_taken.clear();
+      for (en::core::CoreInput::PortraitTaken& p : s.portraits_taken) step(en::core::CoreInput{std::move(p)}, now);
+      s.portraits_taken.clear();
       // A forget the store took (this NPC's, or the journey's) takes every payload kept with it: the record's rows
       // name speakers as shown, never a persona, so no payload can be told to be another's (AI › Payloads, PV4).
-      if (core->forgets() != forgets) s.payloads.clear(s.calls);
+      if (core->forgets() != forgets) {
+        s.payloads.clear(s.calls);
+        workshop_forget(s);
+      }
       // The pages' behaviour changes, each on the behaviour the core holds now, from the next step (ARCH §11.6).
       for (const en::shell::SettingsEdit& e : s.behaviour_edits) {
         en::core::Behaviour b = core->behaviour();
@@ -475,13 +486,16 @@ DWORD WINAPI core_main(void* param) noexcept {
         ui_in = overlay_show(s, ui_model, now, have_render ? render.get() : nullptr, camera_up);
         if (ui_in.empty()) break;
       }
-      // The program ends the dashboard (offgame.hpp): the file read is closed, and once the store has nothing left and
-      // T11 has written every setting, or two seconds later, it may end the process.
+      overlay_served(s, now);  // the browser's view: its port and its tabs, once a second
+      // The program ends the dashboard (offgame.hpp): GraceUI's server first, so that no command comes after it and its
+      // port is free for the game's; the file read is closed, and once the store has nothing left and T11 has written
+      // every setting, or two seconds later, it may end the process.
       if (off_game && s.host->stop.load(std::memory_order_acquire) != 0) {
         if (stop_since == 0) {
-          stop_since = now;
           step(en::core::CoreInput{en::core::CoreInput::Browse{}}, now);
           log(Line("off_game").word("state", "stopping"));
+          overlay_stop(s, now);
+          stop_since = mono_ms();
         } else if ((store_idle() && !logger_busy()) || now - stop_since >= 2000) {
           s.host->state.store(static_cast<std::uint32_t>(en::proto::offgame::State::Stopped), std::memory_order_release);
         }

@@ -1,18 +1,15 @@
 # The library: places / underground (proposal 0006 §3; B11, the lands further on). Our own words, written from the
-# research note docs/authoring/lore/places/underground.md and never from the game's text. Places are named as the map
-# names them (O191). Everything here is spoiler 1 and waits until the journey is under way (one Great Rune held). The
-# horned folk by the first river are spoiler 1 too. What else lies by the rivers is spoiler 2 and opens on O207's rule
-# (two Great Runes held and the underground reached): the city on the heights and the red lake (B22). Who built there
-# is peoples/ancients'. Reviewed by Lore, as the owner delegated (O194).
+# research note docs/authoring/lore/places/underground.md and never from the game's text. Places are named as the
+# map names them (O191). Who built there is peoples/ancients'. Reviewed by Lore, as the owner delegated (O194).
+# Since B46 what is past, or simply so, waits on nothing: its audience says who knows it.
 schema = 1
 
-# Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.places.underground.rivers"
 audience = ["kind:learned~rumour"]
-when    = ["runes >= 1", "region('underground')"]
-spoiler = 1
-topics  = ["siofra", "ainsel", "underground river", "river under the land"]
+when    = ["true"]
+spoiler = 0
+topics  = ["siofra", "ainsel", "underground river", "river under the land", "underground", "under the ground"]
 see     = ["lore.places.limgrave.river"]
 src     = ["lore-note:places.underground.rivers"]
 lexicon = ["Siofra", "Ainsel"]
@@ -26,38 +23,37 @@ text    = "Two rivers, the Siofra and the Ainsel, run deep under the land, and o
   topics  = ["stars underground", "false sky", "sky below"]
   text    = "By the rivers under the land there seems to be a night sky overhead, with stars in it."
 
-  # B22: the horned folk by the first river, as they are met. Level 1, with the entry.
+  # B22: the horned folk by the first river, as they are met.
   [[entry.part]]
   id      = "ancestors"
-  topics  = ["horned folk", "ancestor rites", "people by the siofra", "ancestral", "ancestral follower"]
+  topics  = ["horned folk", "ancestor rites", "people by the siofra", "ancestral", "ancestral follower", "hallowhorn grounds"]
   text    = "By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs."
 
-  # B22: the city on the heights (O207: two Great Runes and the underground reached). Level 2: who built it is
-  # peoples/ancients'.
+  # B22: the city on the heights. Who built it is peoples/ancients'.
   [[entry.part]]
   id      = "city"
-  when    = ["runes >= 2 && reached('underground')"]
-  spoiler = 2
-  topics  = ["nokron", "city underground", "city above the siofra"]
+  topics  = ["nokron", "city underground", "city above the siofra", "night's sacred ground"]
   lexicon = ["Nokron"]
   text    = "Nokron, an old city, stands on the heights above the Siofra, under the stars of the underground."
 
-  # B22: the red lake (O207: two Great Runes and the underground reached). Level 2.
+  # B22: the red lake.
   [[entry.part]]
   id      = "lake"
-  when    = ["runes >= 2 && reached('underground')"]
-  spoiler = 2
-  topics  = ["red lake", "lake of rot", "down the ainsel"]
+  topics  = ["red lake", "lake of rot", "down the ainsel", "grand cloister"]
   text    = "Far down the Ainsel lies a red lake that rots whatever stands in it."
 
-  # B25: the second city (O207: two Great Runes and the underground reached). Level 2: it bears no name, since the
-  # first well already counts as the underground reached.
+  # B25: the second city. It bears no name, since the first well already counts as the underground reached.
   [[entry.part]]
   id      = "second_city"
-  when    = ["runes >= 2 && reached('underground')"]
-  spoiler = 2
   topics  = ["nokstella", "second city", "city on the ainsel"]
   text    = "A second old city stands on the main reach of the Ainsel, above the red lake."
+
+  # B37: the waterfall under the earth. As the city is.
+  [[entry.part]]
+  id      = "aqueduct"
+  topics  = ["siofra aqueduct", "aqueduct", "waterfall"]
+  lexicon = ["Aqueduct", "Nokron"]
+  text    = "The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below."
 
 # B25: the palace by the lake of blood (O207: its lord fallen, which is its own event seen; the underground reached
 # would open it at the first well). Level 3: it bears no name, since the palace's name holds its lord's. Hearsay to

@@ -1,0 +1,94 @@
+# The prompts of the lines Kalé would say with nobody asking (NPC §7.8), through the eval runner's `unasked` step: a
+# greeting, a passing thought from two of his subjects, an answer to a line he overheard, a word to another who came
+# near, and a remark on a kill he has just seen. Nothing is sent and nothing is said: a set's run of kind "unasked"
+# (tests/unasked/small.toml) puts these prompts to a model, in the shipped wording and in an arm's, so what is held here
+# is what every wording must have: whom the line is to, what it is about and what stands above it. The shipped words are
+# held by en-core's test_unasked. Our own scenario, invented data.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "unasked-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "unasked-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [19, 0]
+subtitles = true
+flags = "fresh"
+
+[[world.extra]]
+card = "godrick_soldier"
+distance_m = 12.0
+bearing_deg = 40.0
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "unasked"
+motive = "greet_player"
+
+[[step]]
+do = "expect"
+prompt_has = ["The Tarnished has just come near", "Say one line to the Tarnished, as Kalé"]
+prompt_lacks = ["Just now:", "Recall:"]
+
+[[step]]
+do = "unasked"
+motive = "autonomy"
+
+[[step]]
+do = "expect"
+prompt_has = ["your thoughts may turn to what the castle's soldiers do to trade.", "Say one line, as Kalé"]
+
+[[step]]
+do = "unasked"
+motive = "autonomy"
+subject = 3
+
+[[step]]
+do = "expect"
+prompt_has = ["your thoughts may turn to customers who haggle and customers who pay."]
+
+[[step]]
+do = "unasked"
+motive = "answer"
+other = "a wayfarer"
+to = "a wayfarer"
+
+[[step]]
+do = "expect"
+prompt_has = ["Say one line to a wayfarer, as Kalé"]
+
+[[step]]
+do = "unasked"
+motive = "greet_npc"
+other = "a wayfarer"
+to = "a wayfarer"
+
+[[step]]
+do = "expect"
+prompt_has = ["A wayfarer is near you."]
+
+[[step]]
+do = "slay"
+who = 1
+
+[[step]]
+do = "wait"
+ms = 1000
+
+[[step]]
+do = "unasked"
+motive = "saw_kill"
+to = "the Tarnished"
+
+[[step]]
+do = "expect"
+prompt_has = ["Just now: the Tarnished just killed", "you may remark on it.", "Say one line to the Tarnished, as Kalé"]
+npc_lines = 0
+player_lines = 0

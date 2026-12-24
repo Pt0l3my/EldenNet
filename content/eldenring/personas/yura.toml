@@ -27,14 +27,14 @@ deflections = [
 subjects = ["the hunt for those who kill their own",
             "the dragon of the lake",
             "courtesy on a lonely road",
-            "the far country of his arms"]
+            "a far country, and the arms it makes"]
 stirs = ["talk of a Tarnished who has killed another",
          "a dragon's shadow over the water",
          "rudeness to a stranger"]
 
 [public]
 summary = "A courteous warrior armed in the fashion of a far country, camped alone under a ruined road by the lake, who warns travellers of the dragon there."
-appearance = "A warrior in the arms and armour of a far country."
+appearance = "A warrior in the arms and armour of a far country, his iron hat shaped like one of woven straw."
 role = "a hunter of Tarnished who kill their own kind"
 what_they_are = "A warrior armed and armoured in the fashion of a far country, courteous in speech."
 
@@ -88,21 +88,20 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You camp alone under a ruined road by the lake, warning travellers of the dragon there, and hunting those Tarnished who kill their own kind."
 where = "under a ruined road by Agheel Lake, in Limgrave"
 mood = "courteous, watchful"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The hunter's warning"
 journey = "He sat under a ruined overpass by the lake in Limgrave, and warned the Tarnished off the dragon there."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §17, §19 and §20). No research gives his steps a number
-# yet, so his aliases are at id 0 and never read in game (O209). `dragon_dead` closes when he leaves the overpass, the
-# talk lost then. At the academy's gate he speaks of the one he has followed above all, a `during` segment, so that it
-# can never stand in the prompt of the voice that later has his body; `dying` carries the tie itself (the one he tracked
-# so long). Neither names her, says where she is, or that she will come; his last words are to her, and in no line. The
-# voice in his body is a file of its own (WHY§1222), not a stage here: in one file his profile would sit in the same
-# prompt as the voice's denial of him.
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §17, §19 and §20). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of his without one is never read in game (O209). `dragon_dead` closes when he
+# leaves the overpass, the talk lost then. At the academy's gate he speaks of the one he has followed above all, a
+# `during` segment, so that it can never stand in the prompt of the voice that later has his body; `dying` carries the
+# tie itself (the one he tracked so long). Neither names her, says where she is, or that she will come; his last words
+# are to her, and in no line. The voice in his body is a file of its own (WHY§1222), not a stage here: in one file his
+# profile would sit in the same prompt as the voice's denial of him.
 
 [[stages]]
 id = "dragon_dead"
-when = "flag('yura.dragon_dead')"   # no lead yet (id 0; tracks.md §17): the lake's dragon killed, while he is still under the overpass
+when = "flag('yura.dragon_dead')"   # by the dragon's fall (B59; tracks.md §17), while he is still under the overpass
 road = "The dragon of the lake is dead by this Tarnished's hand, and you respect them for it. You are ready to tell them of a church of dragon communion."
 where = "under a ruined road by Agheel Lake, in Limgrave"
 mood = "courteous, respectful"
@@ -111,16 +110,16 @@ journey = "With the lake's dragon dead, he gave the Tarnished his respect, and t
 
 [[stages]]
 id = "after_gully"
-when = "flag('yura.after_gully')"   # no lead yet (id 0; tracks.md §17): the invader has come by the river
+when = "flag('yura.after_gully')"   # by its item (B59; tracks.md §17): the invader has come by the river
 road = "A Bloody Finger set on this Tarnished in the river gully. Hunting their kind is your business."
-where = "under a ruin north of the river gully, or back at your camp by Agheel Lake"
+where = "in the country about Agheel Lake and the river gully"
 mood = "courteous, grim"
 journey_title = "The invader"
 journey = "A Bloody Finger set on the Tarnished in the river gully; he was found close by afterwards, and said hunting that kind was his business."
 
 [[stages]]
 id = "at_gate"
-when = "flag('yura.at_gate')"       # no lead yet (id 0; tracks.md §17): the fight at the academy's gate won
+when = "flag('yura.at_gate')"       # LIKELY by its item (B59; tracks.md §17): the fight at the academy's gate won
 at = "liurnia"
 road = "This Tarnished came into your fight at the academy's gate and helped you bring down one of the Bloody Fingers you hunt. You owe them thanks."
 where = "near the gate of the academy of Raya Lucaria"
@@ -130,7 +129,7 @@ journey = "The Tarnished came into his fight at the academy's gate, helped him b
 
 [[stages]]
 id = "dying"
-when = "flag('yura.dying')"         # no lead yet (id 0; tracks.md §17): he lies in the church on the plateau
+when = "passed('yura.dying')" # read in the scripts (en-0076; tracks.md §17): in the church on the plateau
 hears = "none"                      # he lies dying; nothing more reaches him (W1 §1)
 at = "altus"
 road = "You lie dying in a church on the Altus Plateau. The one you tracked so long was more than your match, and you mean this Tarnished to have your sword."

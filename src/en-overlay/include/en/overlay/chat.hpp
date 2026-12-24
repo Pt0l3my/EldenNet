@@ -156,6 +156,7 @@ class Surfaces {
   [[nodiscard]] std::uint32_t talk_hotkey() const noexcept { return talk_; }
   [[nodiscard]] std::uint32_t skip_hotkey() const noexcept { return skip_; }
   [[nodiscard]] const std::string& key_words() const noexcept { return key_words_; }
+  [[nodiscard]] const std::string& pad_words() const noexcept { return pad_words_; }
   // The last open: when its talk key was polled, and when the box's first frame was submitted (T6's mono ms).
   struct Opened {
     std::uint64_t pressed = 0;
@@ -191,6 +192,15 @@ class Surfaces {
   // is on the screen: the tests' probe build writes them for the fake game's pointer).
   [[nodiscard]] surfaces::BoxRect box_on_screen() const noexcept;
   [[nodiscard]] surfaces::BoxRect sheet_on_screen() const noexcept;
+  // The picture beside the box while the one it talks with has no body near (O243): GraceUI's texture of it, or 0 for
+  // none. It stands there from their first words in this opening until the box closes, and moves with the box; no
+  // portrait before ABI 1.15, whose panels cannot move. The panel's id for the tests (0 before its first showing).
+  void portrait(std::uint64_t texture) noexcept { portrait_texture_ = texture; }
+  [[nodiscard]] std::uint64_t portrait_panel() const noexcept { return portrait_.id; }
+  // The side, in the display's pixels, of the picture as the box stood at the last `show`, for the texture's size: the
+  // panel's less its ground's edge, 16 to 512; kept while the player drags or resizes the box; 0 where no portrait has
+  // a place (no box, a call-out's, no room beside it).
+  [[nodiscard]] std::uint32_t portrait_px() const noexcept { return portrait_px_; }
   // The box's settings (proposal 0012 §3.6), taken within their bounds: a change moves and redraws the box at the next
   // show, while it is open too (set_panel_bounds, ABI 1.15); before 1.15, at the next display.
   // While the player drags the box, or before the DLL took where they left it, its place and size stay the box's own
@@ -267,6 +277,7 @@ class Surfaces {
   void sheet_do(surfaces::HitKind kind, std::size_t row);
   void open_settings_page();
   void show_sheet(std::uint64_t now);
+  void show_portrait(const proto::UiModel& model, std::uint64_t now);
   void submit_line(std::vector<proto::UiEvent>& out);
   [[nodiscard]] bool due(const Panel& p, std::uint64_t now) const noexcept;
 
@@ -287,6 +298,7 @@ class Surfaces {
   std::uint32_t skip_ = 0;
   std::uint32_t talk_vk_ = kKeyTalk;
   std::string key_words_ = "B";
+  std::string pad_words_;  // the pad's chord; empty: none, or GraceUI does not say
   void* wake_ = nullptr;
   surfaces::Display display_;
   surfaces::Display made_for_;
@@ -395,6 +407,15 @@ class Surfaces {
   std::uint64_t sheet_moves_ = 0;
   std::uint64_t sheet_drawn_ = 0;
   std::optional<surfaces::BoxStyle> sheet_style_;
+  // The portrait (O243): its panel (made at its first showing), the texture asked for and the one last drawn with its
+  // strength then, and the side it keeps while the player drags the box.
+  Panel portrait_;
+  std::uint64_t portrait_texture_ = 0;
+  std::uint64_t portrait_drawn_ = 0;
+  float portrait_alpha_ = 0.0f;
+  std::uint32_t portrait_px_ = 0;
+  surfaces::PortraitFade portrait_fade_;
+  std::optional<surfaces::PortraitSide> portrait_side_;
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

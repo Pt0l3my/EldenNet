@@ -30,7 +30,7 @@ text    = "This Tarnished gave you the fruit you asked for. It lets you see a fa
 [[segment]]
 id      = "told"
 block   = "self"
-when    = ["since('told') && flag('hyetta.told')"]
+when    = ["since('told') && passed('hyetta.told')"]
 spoiler = 1
 lexicon = ["Fingers"]
 text    = "This Tarnished has told you what the fruit is: human eyes. It sickened you. Then you took it as the reason you can follow the light, and as the price of becoming a maiden of the Fingers."

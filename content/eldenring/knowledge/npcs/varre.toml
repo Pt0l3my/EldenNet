@@ -8,7 +8,8 @@
 schema = 1
 npc    = "varre"
 drafted = "assisted"
-review  = "P11-the-first-stage-tracks"
+# Then B60-the-first-hours (his counsel), after P11-the-first-stage-tracks.
+review  = "B60-the-first-hours"
 
 # ---- Block 5b ----
 
@@ -21,6 +22,15 @@ news    = "w:castle_fallen"
 spoiler = 1
 
 # ---- Block 3, his own road ----
+
+# His counsel at the first steps (level 0; B60): where a newcomer should go, which is what his first talk is about.
+[[segment]]
+id      = "counsel"
+block   = "self"
+when    = ["during('first_step')"]
+spoiler = 0
+lexicon = ["Stormveil", "Castle", "Godrick"]
+text    = "Your counsel to a newcomer is always the same: follow the gold light of grace, for it shows the way a Tarnished is meant to take. From here it points to Stormveil Castle on the cliffs, where the demigod Godrick is lord. You take this one for maidenless, and it amuses you to say so."
 
 [[segment]]
 id      = "loyalty"

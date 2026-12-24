@@ -11,8 +11,9 @@
 # provider's row, a small form for a provider of one's own, and a model picker for each job, its choices what the job's
 # provider lists. The fourth, on GraceUI 0.2.9 (D197, D198): a provider picker for each job, a key's Refused and Not
 # needed, and the changed mark of a job's rows only where the player's providers file holds a pick for it. The fifth, on
-# GraceUI 0.2.12 (D202, protocol 1.3): AI › Models as one card per job, each a section with the job's slot as its chip,
-# its state as its live status, its provider, model and fallback, and its fixed budgets.
+# GraceUI 0.2.12 (D202, protocol 1.3): AI › Models as one card per job, each a section with its state as its live
+# status, a line on which model does it, its provider, model and fallback behind Advanced, and every job's fixed budgets
+# in one table at the end.
 # The profile editor (S7.2.b), on GraceUI 0.2.22 (D215 to D218, protocol 1.7): Characters › Named NPCs, the roster as the
 # page's master list (`named.list`), each profile's general profile (the family `named`) and the player's own layer in an
 # editor block (the family `profiles`), with its five commands, `profile.draft` a slow one (D216). And, for GraceUI
@@ -21,14 +22,13 @@
 # Docs and Tools › Bug report (S11.4.a), on GraceUI 0.2.44 (D251, protocol 1.12): the bundled documents as a master
 # page whose one section holds the chosen row's document, with a search on the list's titles and headings (D250); and a
 # bug report's preview, the player's words in a prose field and the bundle's parts, the optional ones switched.
-# AI › Requests and Home's Model calls card (S11.4.a), on GraceUI 0.2.46 (D252, protocol 1.13, which an older GraceUI
-# reads past): every model call this session as a table with its filter bar (D250), the session's usage as tiles, both
-# pages live (Live updates holds them), and Pause AI for this session as a quick switch of the space's own.
+# The model calls' figures, over AI › Payloads' list and on Home (S11.4.a; O239), on GraceUI 0.2.46 (D252, protocol
+# 1.13, which an older GraceUI reads past): the session's usage as tiles, both pages live (Live updates holds them), and
+# Pause AI for this session as a quick switch of the space's own.
 # System › Performance and System › Traces (S11.4.a), on the same: EldenNet's own steps' times this session against
 # C3's limits, and what this version keeps; and how long each line took to reach the screen against C5's targets. Both
 # live, and both with EldenNet's own figures alone.
-# On GraceUI 0.2.49 and 0.2.50 (D256, D257; protocol 1.15 and 1.16): Requests' and Home's card's Why and Text shown in
-# each row's drawer, Pause AI as Home's header switch beside its quick switch, and Logs' filter bar on its log tail (a
+# On GraceUI 0.2.49 and 0.2.50 (D256, D257; protocol 1.15 and 1.16): Pause AI as Home's header switch beside its quick switch, and Logs' filter bar on its log tail (a
 # level filter and a search in the scrubbed tail, in place of PAGES' level tiles), which an older GraceUI refuses.
 # The rail holds every category of PAGES §4.2.1 in its order; a category with no page yet holds none,
 # and GraceUI shows no category that is empty (D173). Every word a player reads here is a draft for the owner's review
@@ -40,16 +40,18 @@ name = "EldenNet"
 settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
             "providers.key", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
-            "report.build", "report.part", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
+            "report.build", "report.part", "report.save", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
             "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
-            "wizard.step", "wizard.restart"]
+            "wizard.step", "wizard.restart", "encyclopedia.whole"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
 slow_commands = ["profile.draft"]
 # From this PC alone, never a paired device (G9, D221; S11.4.e): a provider of one's own with its address, a provider's
 # removal, and a key (a row secret, which GraceUI refuses from a device whether marked or not); and, by the owner's O112
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
-                      "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey"]
+                      "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey",
+                      "report.save"]
+# And report.save (PAGES §4.6.8, GraceUI D263): the report's file is written on this PC, on its player's own press.
 # (allow.save and allow.reset are not here: an allowance is a behaviour setting like any other, open as those are.)
 # The memory pages' forgets (PAGES §4.6.5) likewise: they change this PC's files, from this PC alone.
 # The top bar's Journey (GraceUI D254; PAGES §4.6.4, §4.6.5): the journeys the playthrough's file holds, an earlier one
@@ -115,10 +117,6 @@ id = "providers"
 shape = "state"
 
 [[topic]]
-id = "health"
-shape = "state"
-
-[[topic]]
 id = "ai.jobs"
 shape = "state"
 
@@ -143,18 +141,14 @@ shape = "state"
 id = "wizard"
 shape = "state"
 
-# AI › Requests' and Home's Model calls card's (GraceUI DESIGN §6.5's `calls` and `usage`; GraceUI proposal 0012 §7):
-# `calls` the whole set kept, a member per table (D185's props.field), `usage` the tiles and the hour's line.
-
-[[topic]]
-id = "calls"
-shape = "state"
+# The session's model calls in figures (GraceUI DESIGN §6.5's `usage`; O239): the tiles and the hour's line over AI ›
+# Payloads' list, and Home's one line on the calls.
 
 [[topic]]
 id = "usage"
 shape = "state"
 
-# AI › Payloads' (PAGES §4.6.2; O183 to O187): `payloads`, the calls kept as the page's master list (GraceUI D215), and
+# AI › Payloads' (PAGES §4.6.2; O183 to O187): `payloads`, every call the record keeps as the page's list, and
 # the family `payload`, each call's prompt as sent and whole answer as received, keyed by the record's row id: private
 # (GraceUI D274), since it holds the player's and the model's words (invariant 1's one exception, PAGES §3).
 
@@ -234,11 +228,13 @@ shape = "state"
 id = "named"
 shape = "state"
 family = true
+of = "row"
 
 [[topic]]
 id = "profiles"
 shape = "state"
 family = true
+of = "row"
 
 # Characters › NPC types (PAGES §4.6.4): the master list, each row's general profile with the editor's first document
 # (what it may do), and the second (what moves it). With these the space has 64 topics, GraceUI's most.
@@ -265,8 +261,8 @@ id = "types.notes"
 shape = "state"
 family = true
 
-# The memory pages (PAGES §4.6.1, §4.6.4, §4.6.5; S12.2.a, S12.2.b): the scope's journeys; Characters › Playthrough's
-# people met by journey and each one's status; History › Conversations' list by journey and each transcript (private:
+# The memory pages (PAGES §4.6.1, §4.6.4, §4.6.5; S12.2.a, S12.2.b): the scope's journeys; Characters › Named NPCs'
+# list by journey and how each one met is on it; History › Conversations' list by journey and each transcript (private:
 # the Tarnished's and the NPCs' words, PV4, GraceUI D274); History › Memories' NPCs by journey and each one's card,
 # keepsakes, memory work and Forget (private: the memory job's words); the backups and whether a forget may go now;
 # Home's Nearby. Families keyed by the journey's number, by "<journey>.<persona>", or by a conversation's id.
@@ -276,7 +272,7 @@ id = "journeys"
 shape = "state"
 
 [[topic]]
-id = "playthrough"
+id = "named.journey"
 shape = "state"
 family = true
 
@@ -284,6 +280,7 @@ family = true
 id = "met"
 shape = "state"
 family = true
+of = "both"
 
 # The journey graph (S14.3.b; memory.hpp; GraceUI D361 to D365): a journey's body by its number, and the parts a long
 # journey's body names, keyed "<journey>.<stretch>.<run>" (a family's members are shared by every journey).
@@ -361,16 +358,30 @@ shape = "state"
 id = "monitor.decisions"
 shape = "state"
 
-[[topic]]
-id = "monitor.events"
-shape = "state"
-
 # History › World's (S14.3.a): the land's changes that hold, and who of the people met has heard.
 [[topic]]
 id = "world"
 shape = "state"
 
 # Content packs (PAGES §4.6.9): one topic, a member per section (GraceUI D185's props.field).
+
+# The Encyclopedia (proposal 0015; O234; encyclopedia.hpp): what a journey has opened of EldenNet's own texts on the land,
+# by its number; each record's document, "<journey>.<number>", a number and never the file's own word (SP9); and whether
+# the player shows the whole book.
+
+[[topic]]
+id = "encyclopedia"
+shape = "state"
+family = true
+
+[[topic]]
+id = "encyclopedia.record"
+shape = "state"
+family = true
+
+[[topic]]
+id = "encyclopedia.state"
+shape = "state"
 
 [[topic]]
 id = "content"
@@ -481,7 +492,7 @@ pages = ["home"]
 id = "ai"
 name = "AI"
 icon = "spark"
-pages = ["ai.providers", "ai.models", "ai.selftest", "ai.requests", "ai.payloads"]
+pages = ["ai.providers", "ai.models", "ai.selftest", "ai.payloads"]
 
 [[category]]
 id = "voice"
@@ -493,7 +504,7 @@ pages = []
 id = "characters"
 name = "Characters"
 icon = "people"
-pages = ["characters.journey", "characters.playthrough", "characters.named", "characters.types"]
+pages = ["characters.journey", "characters.named", "characters.types"]
 
 [[category]]
 id = "map"
@@ -508,10 +519,16 @@ icon = "history"
 pages = ["history.events", "history.conversations", "history.memories", "history.world"]
 
 [[category]]
+id = "encyclopedia"
+name = "Encyclopedia"
+icon = "lamp"
+pages = ["encyclopedia"]
+
+[[category]]
 id = "behaviour"
 name = "Behaviour"
 icon = "sliders"
-pages = ["behaviour.conversation", "behaviour.speaking", "behaviour.combat", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
+pages = ["behaviour.conversation", "behaviour.speaking", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
 
 [[category]]
 id = "system"
@@ -582,7 +599,7 @@ type = "choice"
 default = "info"
 choices = [{ value = "error", label = "Errors only" }, { value = "warn", label = "Warnings" }, { value = "info", label = "Normal" }, { value = "debug", label = "Detailed" }]
 label = "Log detail"
-help = "How much EldenNet writes to its log. Detailed helps with a bug report; Normal is enough otherwise. Changes at once."
+help = "How much EldenNet writes to its log. Detailed helps with a bug report; Normal is enough otherwise. Takes effect at once."
 synonyms = ["log", "logging", "verbose", "level"]
 home = "settings.developer"
 effect = "now"
@@ -600,9 +617,9 @@ min = 10
 max = 2000
 step = 10
 label = "Pictures per journey"
-help = "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about a tenth of a MiB, so 300 come to about 30 MiB. At the limit a journey takes no more, and its later steps show their icon. Changes at once."
+help = "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about 0.1 MB, so 300 come to about 30 MB. At the limit a journey takes no more, and its later steps show their icon. Takes effect at once."
 synonyms = ["pictures", "screenshots", "captures", "images", "limit"]
-home = "characters.journey"
+home = "settings.interface"
 effect = "now"
 availability = "live"
 sensitive = true
@@ -633,7 +650,7 @@ max = 70
 step = 1
 unit = "%"
 label = "Width"
-help = "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Changes at once."
+help = "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Takes effect at once."
 synonyms = ["chat", "box", "width", "wide", "size"]
 home = "settings.interface"
 effect = "now"
@@ -646,8 +663,8 @@ default = 6
 min = 2
 max = 16
 step = 1
-label = "History rows"
-help = "How many rows of the conversation the chat box shows above the line you type. Older rows are a scroll away. Changes at once."
+label = "Lines kept in view"
+help = "How many lines of the conversation the chat box shows above the one you type. Older ones are a scroll away. Takes effect at once."
 synonyms = ["chat", "box", "history", "rows", "lines", "height"]
 home = "settings.interface"
 effect = "now"
@@ -659,7 +676,7 @@ type = "choice"
 default = "medium"
 choices = [{ value = "small", label = "Small" }, { value = "medium", label = "Medium" }, { value = "large", label = "Large" }]
 label = "Text size"
-help = "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Changes at once."
+help = "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Takes effect at once."
 synonyms = ["chat", "box", "text", "font", "size", "larger", "smaller"]
 home = "settings.interface"
 effect = "now"
@@ -673,8 +690,8 @@ min = 60
 max = 95
 step = 5
 unit = "%"
-label = "Ground opacity"
-help = "How dark the ground behind the chat box's words is: the higher, the less of the game shows through. Changes at once."
+label = "Background"
+help = "How dark the background behind the chat box's words is: the higher, the less of the game shows through. Takes effect at once."
 synonyms = ["chat", "box", "opacity", "transparency", "background", "dark"]
 home = "settings.interface"
 effect = "now"
@@ -684,8 +701,8 @@ availability = "live"
 key = "chat.times"
 type = "bool"
 default = true
-label = "Times"
-help = "Shows the time of day in the game beside each line in the chat box. Changes at once."
+label = "Show the time of each line"
+help = "Shows the time of day in the game beside each line in the chat box. Takes effect at once."
 synonyms = ["chat", "box", "time", "clock", "timestamps"]
 home = "settings.interface"
 effect = "now"
@@ -898,6 +915,30 @@ home = "behaviour.conversation"
 effect = "next_moment"
 availability = "live"
 
+# The two companions with no body (O242; companions.hpp), whose switches stand together. Lore's words (proposal 0016),
+# drafts for the owner's review: the help says no more of either's story than its label does.
+[[setting]]
+key = "features.at_graces"
+type = "bool"
+default = true
+label = "Melina speaks at graces"
+help = "Where your story allows it, she is there to talk to beside a lit site of grace, and may speak first. Off, she says nothing there; what she remembers is kept. Takes effect at once."
+synonyms = ["melina", "grace", "companion", "maiden", "features"]
+home = "behaviour.conversation"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "features.in_doll"
+type = "bool"
+default = true
+label = "Ranni speaks through the doll"
+help = "Where your story has come to it, she can be spoken to wherever you are, with nobody else near. Off, she says nothing that way; what she remembers is kept. Takes effect at once."
+synonyms = ["ranni", "doll", "companion", "features"]
+home = "behaviour.conversation"
+effect = "next_moment"
+availability = "live"
+
 [[setting]]
 key = "knowledge.lines"
 type = "integer"
@@ -905,24 +946,12 @@ default = 10
 min = 4
 max = 16
 step = 1
-label = "What comes to mind"
+label = "Things a character recalls for a reply"
 help = "How many lines of what a character knows go into each reply. More lets them bring more to a talk, and makes each reply cost a little more and start a little later. Takes effect from the next reply."
 synonyms = ["knowledge", "lines", "lore", "prompt", "memory", "tokens"]
 home = "behaviour.conversation"
 effect = "next_request"
 availability = "live"
-
-[[setting]]
-key = "safety.level"
-type = "choice"
-default = "faithful"
-choices = [{ value = "faithful", label = "Faithful" }, { value = "gentle", label = "Gentle" }]
-label = "Content safety"
-help = "Faithful keeps the dark tone of the game; Gentle is to refuse graphic gore too. The list of words it works by is still empty, so the two act alike in this version."
-synonyms = ["safety", "gore", "violence", "mature", "filter", "gentle", "faithful"]
-home = "behaviour.conversation"
-effect = "next_request"
-availability = "inert"
 
 [[setting]]
 key = "features.self_awareness"
@@ -947,8 +976,9 @@ effect = "next_moment"
 availability = "check:statuses"
 
 # Whether named characters remember (D45; PAGES §4.6.5 and §4.6.6). Off closes the character's file at once and reads
-# nothing from it, and the pages read from it (Journey, Playthrough, History, the event monitor, Home's two cards) are
-# empty; on opens it at the next load, since a file is opened where a playthrough starts (store_path.hpp).
+# nothing from it, and the pages read from it (Journey, How they are on Named NPCs, History, the event monitor, Home's
+# two cards) are empty; on opens it at the next load, since a file is opened where a playthrough starts
+# (store_path.hpp).
 [[setting]]
 key = "features.memory"
 type = "bool"
@@ -1039,7 +1069,7 @@ key = "reactions.engaged.cooldown_s"
 type = "integer"
 default = 20
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: enters a fight"
@@ -1048,6 +1078,7 @@ synonyms = ["reaction", "engaged", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.engaged.on"
+with = { key = "reactions.engaged.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.struck_hard.on"
@@ -1065,7 +1096,7 @@ key = "reactions.struck_hard.cooldown_s"
 type = "integer"
 default = 20
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: takes a heavy blow"
@@ -1074,6 +1105,7 @@ synonyms = ["reaction", "struck hard", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.struck_hard.on"
+with = { key = "reactions.struck_hard.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.low_hp.on"
@@ -1091,7 +1123,7 @@ key = "reactions.low_hp.cooldown_s"
 type = "integer"
 default = 60
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: badly hurt"
@@ -1100,6 +1132,7 @@ synonyms = ["reaction", "low hp", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.low_hp.on"
+with = { key = "reactions.low_hp.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.ally_fell.on"
@@ -1117,7 +1150,7 @@ key = "reactions.ally_fell.cooldown_s"
 type = "integer"
 default = 20
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: sees one of their own fall"
@@ -1126,6 +1159,7 @@ synonyms = ["reaction", "ally fell", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.ally_fell.on"
+with = { key = "reactions.ally_fell.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.foe_fell.on"
@@ -1143,7 +1177,7 @@ key = "reactions.foe_fell.cooldown_s"
 type = "integer"
 default = 20
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: fells a foe"
@@ -1152,6 +1186,7 @@ synonyms = ["reaction", "foe fell", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.foe_fell.on"
+with = { key = "reactions.foe_fell.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.player_fell.on"
@@ -1169,7 +1204,7 @@ key = "reactions.player_fell.cooldown_s"
 type = "integer"
 default = 0
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: sees you fall"
@@ -1178,6 +1213,7 @@ synonyms = ["reaction", "player fell", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.player_fell.on"
+with = { key = "reactions.player_fell.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.foe_fled.on"
@@ -1195,7 +1231,7 @@ key = "reactions.foe_fled.cooldown_s"
 type = "integer"
 default = 30
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: a foe breaks away"
@@ -1204,6 +1240,7 @@ synonyms = ["reaction", "foe fled", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.foe_fled.on"
+with = { key = "reactions.foe_fled.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.foe_healed.on"
@@ -1221,7 +1258,7 @@ key = "reactions.foe_healed.cooldown_s"
 type = "integer"
 default = 30
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: a foe heals"
@@ -1230,6 +1267,7 @@ synonyms = ["reaction", "foe healed", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.foe_healed.on"
+with = { key = "reactions.foe_healed.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.status_self.on"
@@ -1247,7 +1285,7 @@ key = "reactions.status_self.cooldown_s"
 type = "integer"
 default = 30
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: suffers a status"
@@ -1256,6 +1294,7 @@ synonyms = ["reaction", "status self", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "check:statuses"
+with = { key = "reactions.status_self.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.status_plea.on"
@@ -1273,7 +1312,7 @@ key = "reactions.status_plea.cooldown_s"
 type = "integer"
 default = 45
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: asks for help with a status"
@@ -1282,6 +1321,7 @@ synonyms = ["reaction", "status plea", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "check:statuses"
+with = { key = "reactions.status_plea.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.status_warn.on"
@@ -1299,7 +1339,7 @@ key = "reactions.status_warn.cooldown_s"
 type = "integer"
 default = 20
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: warns of a status"
@@ -1308,6 +1348,7 @@ synonyms = ["reaction", "status warn", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "check:statuses"
+with = { key = "reactions.status_warn.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.status_foe.on"
@@ -1325,7 +1366,7 @@ key = "reactions.status_foe.cooldown_s"
 type = "integer"
 default = 20
 min = 0
-max = 21600
+max = 300
 step = 5
 unit = "s"
 label = "Wait: remarks on a foe's status"
@@ -1334,6 +1375,7 @@ synonyms = ["reaction", "status foe", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "check:statuses"
+with = { key = "reactions.status_foe.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.greet_player.on"
@@ -1351,7 +1393,7 @@ key = "reactions.greet_player.cooldown_s"
 type = "integer"
 default = 600
 min = 0
-max = 21600
+max = 1800
 step = 5
 unit = "s"
 label = "Wait: greets you"
@@ -1360,6 +1402,7 @@ synonyms = ["reaction", "greet player", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.greet_player.on"
+with = { key = "reactions.greet_player.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.stage_talk.on"
@@ -1377,7 +1420,7 @@ key = "reactions.stage_talk.cooldown_s"
 type = "integer"
 default = 300
 min = 0
-max = 21600
+max = 1800
 step = 5
 unit = "s"
 label = "Wait: has business with you"
@@ -1386,6 +1429,7 @@ synonyms = ["reaction", "stage talk", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.stage_talk.on"
+with = { key = "reactions.stage_talk.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.news.on"
@@ -1403,7 +1447,7 @@ key = "reactions.news.cooldown_s"
 type = "integer"
 default = 60
 min = 0
-max = 21600
+max = 1800
 step = 5
 unit = "s"
 label = "Wait: brings up news"
@@ -1412,6 +1456,7 @@ synonyms = ["reaction", "news", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.news.on"
+with = { key = "reactions.news.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.greet_npc.on"
@@ -1429,7 +1474,7 @@ key = "reactions.greet_npc.cooldown_s"
 type = "integer"
 default = 300
 min = 0
-max = 21600
+max = 1800
 step = 5
 unit = "s"
 label = "Wait: greets another"
@@ -1438,6 +1483,7 @@ synonyms = ["reaction", "greet npc", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.greet_npc.on"
+with = { key = "reactions.greet_npc.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.answer.on"
@@ -1455,7 +1501,7 @@ key = "reactions.answer.cooldown_s"
 type = "integer"
 default = 20
 min = 0
-max = 21600
+max = 1800
 step = 5
 unit = "s"
 label = "Wait: answers a line they heard"
@@ -1464,6 +1510,7 @@ synonyms = ["reaction", "answer", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.answer.on"
+with = { key = "reactions.answer.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.idle.on"
@@ -1481,7 +1528,7 @@ key = "reactions.idle.cooldown_s"
 type = "integer"
 default = 90
 min = 0
-max = 21600
+max = 1800
 step = 5
 unit = "s"
 label = "Wait: remarks at rest"
@@ -1490,6 +1537,7 @@ synonyms = ["reaction", "idle", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "check:sleep"
+with = { key = "reactions.idle.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.saw_kill.on"
@@ -1500,14 +1548,14 @@ help = "A named character remarks on a foe they saw you bring down. Takes effect
 synonyms = ["reaction", "saw kill", "react"]
 home = "behaviour.reactions"
 effect = "next_moment"
-availability = "inert"
+availability = "requires:features.speak_up"
 
 [[setting]]
 key = "reactions.saw_kill.cooldown_s"
 type = "integer"
 default = 60
 min = 0
-max = 21600
+max = 1800
 step = 5
 unit = "s"
 label = "Wait: remarks on a kill"
@@ -1515,7 +1563,8 @@ help = "How long before the same person speaks up for this again, in time played
 synonyms = ["reaction", "saw kill", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
-availability = "inert"
+availability = "requires:reactions.saw_kill.on"
+with = { key = "reactions.saw_kill.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.saw_victory.on"
@@ -1526,14 +1575,14 @@ help = "A named character remarks on a great foe they saw you defeat. Takes effe
 synonyms = ["reaction", "saw victory", "react"]
 home = "behaviour.reactions"
 effect = "next_moment"
-availability = "inert"
+availability = "requires:features.speak_up"
 
 [[setting]]
 key = "reactions.saw_victory.cooldown_s"
 type = "integer"
 default = 600
 min = 0
-max = 21600
+max = 1800
 step = 5
 unit = "s"
 label = "Wait: remarks on a victory"
@@ -1541,7 +1590,8 @@ help = "How long before the same person speaks up for this again, in time played
 synonyms = ["reaction", "saw victory", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
-availability = "inert"
+availability = "requires:reactions.saw_victory.on"
+with = { key = "reactions.saw_victory.on", label = "Wait" }
 
 # Behaviour › Pacing's nine (PAGES §4.6.6; NPC §9.4): settings.toml's `[pacing]` and `[range]`, behaviour keys the core
 # takes at its next step. Their bounds are en-core's (behaviour.hpp).
@@ -1576,29 +1626,14 @@ effect = "next_moment"
 availability = "live"
 
 [[setting]]
-key = "pacing.window_s"
-type = "integer"
-default = 60
-min = 30
-max = 300
-step = 10
-unit = "s"
-label = "Window"
-help = "The stretch of time the three limits below count over. Takes effect from the next line."
-synonyms = ["pacing", "window", "minute", "limit"]
-home = "behaviour.pacing"
-effect = "next_moment"
-availability = "live"
-
-[[setting]]
 key = "pacing.fight_max"
 type = "integer"
 default = 6
 min = 0
 max = 20
 step = 1
-label = "Lines in a fight"
-help = "How many lines may be said in one window during a fight, both sides together. At 0 nobody speaks up in a fight. Takes effect from the next line."
+label = "Lines in a fight, a minute"
+help = "How many lines may be said in a minute during a fight at most, both sides together. At 0 nobody speaks up in a fight. Takes effect from the next line."
 synonyms = ["pacing", "fight", "combat", "limit", "barks"]
 home = "behaviour.pacing"
 effect = "next_moment"
@@ -1611,8 +1646,8 @@ default = 2
 min = 0
 max = 8
 step = 1
-label = "Remarks at rest"
-help = "How many remarks soldiers and passers-by may make in one window while nothing is happening. At 0 they make none. Takes effect from the next line."
+label = "Remarks at rest, a minute"
+help = "How many remarks soldiers and passers-by may make in a minute at most while nothing is happening. At 0 they make none. Takes effect from the next line."
 synonyms = ["pacing", "idle", "ambient", "remarks", "limit"]
 home = "behaviour.pacing"
 effect = "next_moment"
@@ -1625,8 +1660,8 @@ default = 4
 min = 0
 max = 12
 step = 1
-label = "Lines from named characters"
-help = "How many lines named characters may say in one window without being spoken to: greetings, thoughts aloud and talk among themselves. At 0 they wait for you to speak. Takes effect from the next line."
+label = "Named characters' lines, a minute"
+help = "How many lines named characters may say in a minute at most without being spoken to: greetings, thoughts aloud and talk among themselves. At 0 they wait for you to speak. Takes effect from the next line."
 synonyms = ["pacing", "greetings", "talk", "autonomy", "limit"]
 home = "behaviour.pacing"
 effect = "next_moment"
@@ -1780,16 +1815,16 @@ id = "home"
 live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
 category = "home"
 name = "Home"
-description = "Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model."
+description = "Whether characters can talk with you now, what to do if they can't, and what is happening around you."
 increment = "0.1"
-related = ["system.status", "ai.requests", "system.logs"]
-help.purpose = "See at a glance whether EldenNet is working, what to do when something is wrong, and its model calls."
+related = ["system.status", "ai.payloads", "system.logs"]
+help.purpose = "See at a glance whether EldenNet is working, what to do when something is wrong, and what is happening around you."
 help.steps = [
-  "Read the Status card: its first line says how EldenNet stands, the next one why.",
+  "Read How it stands: it says whether characters can talk with you now, and if not, what EldenNet waits for.",
   "Look at Problems: each says what went wrong and what to do about it.",
-  "Read Model calls for the last calls to a model; open a row for the text that reached the screen.",
+  "Look down Nearby, Happening now and Recent events for the people you have met and what you have just seen.",
   "Pause AI for this session with its switch at the top or in the quick switches: no model is called until it is off.",
-  "Open System for the details: the start, EldenNet's parts and its log.",
+  "Open System for the details: the start, EldenNet's parts and its log. AI › Payloads has each call to a model.",
 ]
 
 # Pause AI for this session (PAGES §4.6.1's chip; GraceUI D256's header switch): the quick switch's command, with the
@@ -1802,40 +1837,24 @@ command = "ai.pause"
 tone = "secondary"
 state = { topic = "status", field = "ai_paused" }
 
+# One sentence: how EldenNet stands and why. Its versions, the game's build and the session are on System › Status.
 [[page.sections]]
 id = "status"
-title = "Status"
-blocks = [{ kind = "component", component = "key_value_list", topic = "status" }]
+title = "How it stands"
+blocks = [{ kind = "component", component = "computed_sentence", topic = "status" }]
 
 [[page.sections]]
 id = "problems"
 title = "Problems"
 blocks = [{ kind = "component", component = "check_list", topic = "errors", props = { empty = "No problems." } }]
 
-# Home's Model calls card (PAGES §4.6.1): the last 20, in AI › Requests' words, and the hour's own-initiative calls
-# against the bound; the text shown is each row's drawer (GraceUI D256), AI › Requests has every call.
-[[page.sections]]
-id = "calls"
-title = "Model calls"
-description = "The last 20 calls to a model, newest first. A reply's text shows only once it reached the screen."
-
-[[page.sections.blocks]]
-kind = "component"
-component = "table"
-topic = "calls"
-props = { field = "home", empty = "No model call yet this session." }
-
-[[page.sections.blocks]]
-kind = "component"
-component = "computed_sentence"
-topic = "usage"
-
 # Home's Nearby (PAGES §4.6.1; SP7): the met NPCs perceived now, "speaking" in a conversation, and the disposition word
-# once a journal holds one; no distance, no number. Characters › Playthrough lists everyone met.
+# once a journal of somebody here holds one; no distance, no number. Characters › Named NPCs lists everyone met.
 [[page.sections]]
 id = "nearby"
 title = "Nearby"
 description = "The people you have met who are near you now."
+column = 1  # with Happening now, beside Recent events (GraceUI D426)
 
 [[page.sections.blocks]]
 kind = "component"
@@ -1849,6 +1868,7 @@ props = { empty = "Nobody you have met is near you now." }
 id = "now"
 title = "Happening now"
 description = "What you have just seen or felt. Each goes once its moment has passed."
+column = 1
 
 [[page.sections.blocks]]
 kind = "component"
@@ -1860,12 +1880,19 @@ props = { empty = "Nothing right now." }
 id = "events"
 title = "Recent events"
 description = "The last ten events you saw for yourself since you loaded in."
+column = 2
 
 [[page.sections.blocks]]
 kind = "component"
 component = "table"
 topic = "events.recent"
 props = { empty = "Nothing yet since you loaded in." }
+
+# Last, and one line: what matters of the calls here is whether they work. AI › Payloads has each of them.
+[[page.sections]]
+id = "calls"
+title = "Model calls"
+blocks = [{ kind = "component", component = "computed_sentence", topic = "usage", props = { field = "home" } }]
 
 [[page]]
 id = "system.status"
@@ -1875,12 +1902,12 @@ description = "Whether EldenNet is healthy on this PC and game build, and if not
 increment = "0.1"
 related = ["system.performance", "system.logs", "home"]
 help.purpose = "Check, part by part, whether EldenNet runs as it should on this game build."
-help.steps = ["On Health, read the state and its reason, then whether this game build is supported.", "Look down EldenNet's parts: each says whether it runs and what it is doing.", "On Compatibility, check the versions of EldenNet and GraceUI, and how the game was started."]
+help.steps = ["On Health, read the state and its reason, then whether this game build is supported.", "Look down EldenNet's parts: what has stopped or still waits stands first. What passes is in the folded list below.", "On Compatibility, check the versions of EldenNet and GraceUI, and how the game was started."]
 
 [[page.tabs]]
 id = "health"
 name = "Health"
-sections = [{ id = "health", title = "Health", blocks = [{ kind = "component", component = "key_value_list", topic = "system.status" }] }, { id = "parts", title = "EldenNet's parts", blocks = [{ kind = "component", component = "check_list", topic = "system.status" }] }, { id = "reads", title = "What EldenNet reads", description = "Each group of the game's state EldenNet reads, with its self-test.", blocks = [{ kind = "component", component = "table", topic = "system.status", props = { empty = "Each group appears here after EldenNet's first reading of the game." } }] }]
+sections = [{ id = "health", title = "Health", blocks = [{ kind = "component", component = "key_value_list", topic = "system.status" }] }, { id = "parts", title = "EldenNet's parts", blocks = [{ kind = "component", component = "check_list", topic = "system.status" }] }, { id = "passed", title = "What passes", collapsed = true, blocks = [{ kind = "component", component = "check_list", topic = "system.status", props = { field = "passed", empty = "Nothing yet." } }] }]
 
 [[page.tabs]]
 id = "compatibility"
@@ -1906,7 +1933,7 @@ help.steps = [
   "Read the tiles: the time within which 99 in 100 of the core's steps and of the reader's finish.",
   "EldenNet reads the game on a thread of its own, and GraceUI draws its panels: none of it runs in the game's frame.",
   "Look down Budgets: each of EldenNet's limits beside what it measured, passed or a warning.",
-  "Read Tasks for each kind of step: how many ran, their mean, their p99 and the longest.",
+  "Read Tasks for each kind of step: how many ran, their mean, the time 99 in 100 finish within, and the longest.",
   "Storage says what this version keeps, and until when.",
 ]
 
@@ -1930,7 +1957,7 @@ props = { field = "budgets", empty = "Each limit appears here once EldenNet has 
 [[page.sections]]
 id = "tasks"
 title = "Tasks"
-description = "p99 is the time within which 99 steps in 100 finish. The reader steps about 30 times a second."
+description = "The reader steps about 30 times a second."
 
 [[page.sections.blocks]]
 kind = "component"
@@ -1955,13 +1982,13 @@ category = "system"
 name = "Traces"
 description = "How long each line took, from its request to the screen."
 increment = "0.2"
-related = ["ai.requests", "ai.selftest", "settings.developer"]
+related = ["ai.payloads", "ai.selftest", "settings.developer"]
 help.purpose = "See how quickly each line reached the screen this session, against EldenNet's targets."
 help.steps = [
-  "Read the tiles: the first page's median, its 90th percentile from 10 lines on, the first token's and the lines.",
-  "The sentence under them holds the first pages against the targets for where your Conversation model runs.",
+  "Read the tiles: how soon half the lines show, how soon 9 in 10 do (from 10 lines on), and how many there were.",
+  "The sentence under them says what EldenNet aims for where your Conversation model runs, and whether it does.",
   "Read Lines: each line's wait to be sent, its first token, its first page on screen, its total and its verdict.",
-  "Quick is a first page within 1.6 s, acceptable within 3.0 s, slow beyond. AI › Requests says how each call ended.",
+  "Quick is a first page within 1.6 s, acceptable within 3.0 s, slow beyond. AI › Payloads says how each call ended.",
 ]
 
 [[page.sections]]
@@ -2040,9 +2067,9 @@ category = "settings"
 name = "Interface"
 description = "How EldenNet looks in game: its chat box, and where people's lines show."
 increment = "0.2"
-related = ["characters.named"]
-help.purpose = "Set how the chat box looks in game: how wide it is, how many rows of the conversation it shows, the size of its text, how dark its ground is, and whether each line shows its time. Choose too where the lines people say unasked show."
-help.steps = ["Choose how wide the chat box is, as a share of the screen, and how many rows of the conversation it shows.", "Choose the size of its text and how dark its ground is; turn Times off to leave the time out of each line.", "Each change takes effect at once, also while the box is open.", "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six rows."]
+related = ["graceui/graceui.menu", "characters.journey"]
+help.purpose = "Set how the chat box looks in game: how wide it is, how many lines of the conversation it keeps in view, the size of its text, how dark its background is, and whether each line shows its time. Choose too where the lines people say unasked show."
+help.steps = ["Choose how wide the chat box is, as a share of the screen, and how many lines of the conversation it keeps in view.", "Choose the size of its text and how dark its background is; turn Show the time of each line off to leave the time out.", "Each change takes effect at once, also while the box is open.", "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six lines."]
 
 [[page.actions]]
 id = "reset"
@@ -2059,6 +2086,14 @@ blocks = [{ kind = "settings", keys = ["chat.width", "chat.rows", "chat.text_siz
 id = "lines"
 title = "What people say unasked"
 blocks = [{ kind = "settings", keys = ["features.labels"] }]
+
+# The journey's pictures (S14.3.e; WHY§1129; GraceUI D369): EldenNet's setting is the count alone; GraceUI's Pictures
+# switch for each mod, on its Installed mods page, is the one way to turn them off, so this section names it.
+[[page.sections]]
+id = "pictures"
+title = "Your journey's pictures"
+description = "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › Installed mods."
+blocks = [{ kind = "settings", keys = ["journey.pictures"] }]
 
 [[page.sections]]
 id = "setup"
@@ -2090,17 +2125,17 @@ then = "home"
 [[page.tabs]]
 id = "notices"
 name = "Before you begin"
-sections = [{ id = "offline", title = "EldenNet runs offline only", blocks = [{ kind = "component", component = "statement", props = { text = "The game starts without Easy Anti-Cheat and cannot reach FromSoftware's servers. Never take a save you played with mods into online play." } }] }, { id = "saves", title = "Your saves are backed up, not separated", blocks = [{ kind = "component", component = "statement", props = { text = "EldenNet's launcher keeps the last 10 copies of your saves. EldenNet never edits a save." } }] }, { id = "sent", title = "What you type is sent to the AI provider you choose", blocks = [{ kind = "component", component = "statement", props = { text = "That may be a cloud service or a program on your own PC." } }] }, { id = "ai", title = "NPC lines are generated by AI", blocks = [{ kind = "component", component = "statement", props = { text = "They are not written by FromSoftware, and they can be wrong." } }] }]
+sections = [{ id = "notices", title = "What to know first", blocks = [{ kind = "component", component = "statement", props = { text = "EldenNet runs offline only: the game starts without Easy Anti-Cheat and cannot reach FromSoftware's servers. Never take a save you played with mods into online play." } }, { kind = "component", component = "statement", props = { text = "You play on your own saves. EldenNet never edits one, and its launcher keeps the last 10 copies of them." } }, { kind = "component", component = "statement", props = { text = "What you type is sent to the AI provider you choose: a cloud service, or a program on your own PC." } }, { kind = "component", component = "statement", props = { text = "What characters say is generated by AI. It is not written by FromSoftware, and it can be wrong." } }] }]
 
 [[page.tabs]]
 id = "status"
 name = "This game"
-sections = [{ id = "status", title = "How EldenNet stands", blocks = [{ kind = "component", component = "key_value_list", topic = "status" }] }, { id = "problems", title = "Problems", blocks = [{ kind = "component", component = "check_list", topic = "errors", props = { empty = "No problems." } }] }]
+sections = [{ id = "status", title = "How EldenNet stands", blocks = [{ kind = "component", component = "check_list", topic = "wizard", props = { field = "game" } }] }]
 
 [[page.tabs]]
 id = "provider"
 name = "Your provider"
-sections = [{ id = "preset", title = "Choose where the model runs", description = "Characters speak through an AI model, which runs at a provider: a service on the internet, or a program on your own PC. Choose a preset, press Add the preset's provider, then paste its key.", blocks = [{ kind = "component", component = "statement", props = { text = "Cloud budget suits most players: it runs on OpenRouter, with a key of your own." } }, { kind = "shortcuts", keys = ["ai.preset"] }], actions = [{ id = "add", label = "Add the preset's provider", command = "providers.add", tone = "primary" }] }, { id = "key", title = "Paste its key", description = "A cloud provider's key is made on its own site, and you pay it for what you use: AI › Requests shows what each call cost, where the provider says. Each key is kept on this PC, sent to its provider alone, and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { empty = "No provider yet: add the preset's provider first." }, row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "own", title = "Or use a server of your own", description = "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose Conversation's provider and model.", blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "name", label = "Name", max = 32 }, { id = "base_url", label = "Base URL", max = 200 }], submit = "Add" }, { kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.dialogue.model"] }], actions = [{ id = "list", label = "List models", command = "models.list", tone = "secondary" }] }]
+sections = [{ id = "preset", title = "Choose where the model runs", description = "Characters speak through an AI model, which runs at a provider: a service on the internet, or a program on your own PC. Choose a preset, press Add the preset's provider, then paste your key for it.", blocks = [{ kind = "component", component = "statement", props = { text = "Cloud budget suits most players: it runs on OpenRouter, with a key of your own. A dollar there pays for roughly a thousand replies, at the prices of December 2026." } }, { kind = "shortcuts", keys = ["ai.preset"] }], actions = [{ id = "add", label = "Add the preset's provider", command = "providers.add", tone = "primary" }] }, { id = "key", title = "Paste your key", description = "A key is made on the provider's own site: OpenRouter's at openrouter.ai/keys, NanoGPT's at nano-gpt.com/api. You pay the provider for what you use. The key is kept on this PC, sent to that provider alone, and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { empty = "No provider yet: add the preset's provider first." }, row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "own", title = "Or use a server of your own", collapsed = true, description = "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose Conversation's provider and model.", blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "name", label = "Name", max = 32 }, { id = "base_url", label = "Base URL", max = 200 }], submit = "Add" }, { kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.dialogue.model"] }], actions = [{ id = "list", label = "List models", command = "models.list", tone = "secondary" }] }]
 
 [[page.tabs]]
 id = "selftest"
@@ -2143,7 +2178,7 @@ description = "Where EldenNet's model calls go, with whose key, and whether each
 increment = "0.2"
 related = ["ai.models", "ai.selftest"]
 help.purpose = "Set up where EldenNet's model calls go: your preset's provider or one of your own, and each one's key."
-help.steps = ["Press Add the preset's provider, or fill in a name and a base URL under Your own provider.", "Paste each provider's key on its row. It is kept on this PC and never shown again.", "Press List models to check that every provider answers and serves the models your jobs use.", "Remove a provider no job uses with Remove on its row; its key goes with it."]
+help.steps = ["Press Add the preset's provider, or fill in a name and a base URL under Your own provider.", "Paste each provider's key on its row. It is kept on this PC and never shown again.", "Press List models to check that every provider answers and serves the models your jobs use.", "How it stands says whether a provider answers; open its row for its address and when it last answered.", "Remove a provider no job uses with Remove on its row; its key goes with it."]
 
 [[page.actions]]
 id = "add"
@@ -2179,11 +2214,6 @@ id = "listed"
 title = "Models listed"
 blocks = [{ kind = "component", component = "check_list", topic = "providers", props = { empty = "Press List models to ask each provider for its models." } }]
 
-[[page.sections]]
-id = "health"
-title = "Health"
-blocks = [{ kind = "component", component = "table", topic = "health", props = { empty = "No provider yet." } }]
-
 [[page]]
 id = "ai.models"
 category = "ai"
@@ -2192,7 +2222,7 @@ description = "Which model does each job, and the preset that sets them all."
 increment = "0.2"
 related = ["ai.providers", "ai.selftest"]
 help.purpose = "See which model does each job, choose the preset that sets them all, and choose a job's provider, model and fallback yourself."
-help.steps = ["Choose a preset. Cloud budget, on OpenRouter, suits most players.", "Read each job's card: its state, its provider, model and fallback, and its limits. A job with no model of its own uses Conversation's.", "Choose a job's provider, then its model from what that provider lists: press List models on Providers first. Its fallback likewise. Reset a row, or choose Default, to use the preset's again.", "Open Self-test to check that the models answer quickly enough."]
+help.steps = ["Choose a preset. Cloud budget, on OpenRouter, suits most players.", "Read each job's card: its state, and which model does it. A job with no model of its own uses Conversation's, and so do the drafts of your notes; who speaks next is Quick lines' choice.", "To choose for yourself, open Advanced on a job's card: its provider first, then its model from what that provider lists (press List models on Providers first), and its fallback likewise. Reset a row, or choose Default, to use the preset's again.", "Open Self-test to check that the models answer quickly enough."]
 
 [[page.sections]]
 id = "now"
@@ -2204,60 +2234,66 @@ id = "preset"
 title = "Preset"
 blocks = [{ kind = "settings", keys = ["ai.preset"] }]
 
-# One card per job (PAGES §4.6.2; GraceUI D202): the player's label as its title, the slot as its chip, the job's state
-# as its live status, its four rows, and its fixed budgets read-only. The blocks come before the new fields, in the
-# schema's order (WHY§298).
+# One card per job (PAGES §4.6.2; GraceUI D202): the player's label as its title, the job's state as its live status, a
+# line on which model does it, and its four rows behind Advanced. The fixed budgets are one table at the page's end.
 
 [[page.sections]]
 id = "dialogue"
 title = "Conversation"
-description = "Replies when you talk to a character. Its limits are the same in every preset."
-blocks = [{ kind = "settings", keys = ["slots.dialogue.provider", "slots.dialogue.model", "slots.dialogue.fallback_provider", "slots.dialogue.fallback"] }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "dialogue" } }]
-chip = "dialogue"
+description = "Replies when you talk to a character."
+blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "dialogue" } }]
+advanced = [{ kind = "settings", keys = ["slots.dialogue.provider", "slots.dialogue.model", "slots.dialogue.fallback_provider", "slots.dialogue.fallback"] }]
 status = { topic = "ai.jobs", field = "dialogue" }
 
 [[page.sections]]
 id = "bark_live"
 title = "Quick lines"
-description = "Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset."
-blocks = [{ kind = "settings", keys = ["slots.bark_live.provider", "slots.bark_live.model", "slots.bark_live.fallback_provider", "slots.bark_live.fallback"] }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "bark_live" } }]
-chip = "bark_live"
+description = "Short lines said in the moment, such as the answer when you call out to someone."
+blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "bark_live" } }]
+advanced = [{ kind = "settings", keys = ["slots.bark_live.provider", "slots.bark_live.model", "slots.bark_live.fallback_provider", "slots.bark_live.fallback"] }]
 status = { topic = "ai.jobs", field = "bark_live" }
 
 [[page.sections]]
 id = "bark_pool"
 title = "Prepared lines"
-description = "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset."
-blocks = [{ kind = "settings", keys = ["slots.bark_pool.provider", "slots.bark_pool.model", "slots.bark_pool.fallback_provider", "slots.bark_pool.fallback", "pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "bark_pool" } }]
-chip = "bark_pool"
+description = "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow."
+blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "bark_pool" } }, { kind = "settings", keys = ["pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }]
+advanced = [{ kind = "settings", keys = ["slots.bark_pool.provider", "slots.bark_pool.model", "slots.bark_pool.fallback_provider", "slots.bark_pool.fallback"] }]
 status = { topic = "ai.jobs", field = "bark_pool" }
 actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?" }]
 
 [[page.sections]]
 id = "memory"
 title = "Memory"
-description = "Writes what characters remember of what happened. Its limits are the same in every preset."
-blocks = [{ kind = "settings", keys = ["slots.memory.provider", "slots.memory.model", "slots.memory.fallback_provider", "slots.memory.fallback"] }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "memory" } }]
-chip = "memory"
+description = "Writes what characters remember of what happened."
+blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "memory" } }]
+advanced = [{ kind = "settings", keys = ["slots.memory.provider", "slots.memory.model", "slots.memory.fallback_provider", "slots.memory.fallback"] }]
 status = { topic = "ai.jobs", field = "memory" }
 
 [[page.sections]]
 id = "selftest"
 title = "Self-test"
-description = "What the self-test measures. Its limits are the same in every preset."
-blocks = [{ kind = "settings", keys = ["slots.selftest.provider", "slots.selftest.model", "slots.selftest.fallback_provider", "slots.selftest.fallback"] }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "selftest" } }]
-chip = "selftest"
+description = "What the self-test measures."
+blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "selftest" } }]
+advanced = [{ kind = "settings", keys = ["slots.selftest.provider", "slots.selftest.model", "slots.selftest.fallback_provider", "slots.selftest.fallback"] }]
 status = { topic = "ai.jobs", field = "selftest" }
+
+[[page.sections]]
+id = "limits"
+title = "Limits"
+description = "How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset."
+collapsed = true
+blocks = [{ kind = "component", component = "table", topic = "ai.budgets", props = { empty = "Each job appears here once EldenNet has read your providers." } }]
 
 [[page]]
 id = "ai.selftest"
 category = "ai"
 name = "Self-test"
-description = "Is the model fast and well-formed enough for conversation?"
+description = "Does the model answer fast enough, and in the form EldenNet needs?"
 increment = "0.2"
 related = ["ai.models", "ai.providers", "system.traces"]
 help.purpose = "Check that your provider answers, how quickly, and that its answers come in the form EldenNet needs."
-help.steps = ["Press Run self-test. It takes a few seconds, and works at the title screen too.", "Read the verdict: quick, acceptable or slow, for the first words of a reply.", "Look down the steps: each says what it checked, and what went wrong if it failed."]
+help.steps = ["Press Run self-test. It takes a few seconds, and works at the title screen too.", "Read the verdict: quick, acceptable or slow, for a reply in a conversation.", "Look down the steps below it: each says what it checked, and what went wrong if it failed."]
 
 [[page.actions]]
 id = "run"
@@ -2272,83 +2308,18 @@ blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.sta
 
 [[page.sections]]
 id = "verdict"
-title = "Verdict"
-blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Run self-test to check your provider." } }]
-
-[[page.sections]]
-id = "steps"
-title = "Steps"
-blocks = [{ kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each step appears here once the self-test has run." } }]
-
-[[page.sections]]
-id = "figures"
-title = "Figures"
-blocks = [{ kind = "component", component = "key_value_list", topic = "selftest", props = { empty = "The figures appear here once the self-test has run." } }]
+title = "The last run"
+blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Run self-test to check your provider." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each step appears here once the self-test has run." } }]
 
 [[page.sections]]
 id = "earlier"
 title = "Earlier runs this session"
 blocks = [{ kind = "component", component = "table", topic = "selftest", props = { empty = "No earlier run this session." } }]
 
-# AI › Requests (PAGES §4.6.2): the session's usage as tiles, cost only where a provider reported one (D18), and the
-# hour's line; every call kept as a table with its filter bar (GraceUI D250: by job, purpose and outcome, sorted on the
-# rows' hidden keys, no search, by PV4). Why a call failed and the text shown are each row's drawer (GraceUI D256),
-# which holds only what the row holds; no prompt, unshown text or base URL is ever in a row (invariant 1).
-[[page]]
-id = "ai.requests"
-live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
-category = "ai"
-name = "Requests"
-description = "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
-increment = "0.2"
-related = ["ai.payloads", "ai.models", "system.traces", "system.logs"]
-help.purpose = "See every call EldenNet made to a model this session: what it was for, how long it took, how it ended."
-help.steps = [
-  "Read the tiles: this session's calls, the tokens they used, the failures, and the last hour's own-initiative calls.",
-  "Narrow the table to one job, purpose or outcome, and sort it by time, first token, total or tokens.",
-  "Open a row for Why, what went wrong, and Text shown: a reply's text once it reached the screen, and nothing else.",
-  "With Developer views on (Settings › Developer), the next start keeps the last 200 calls rather than 20.",
-]
-
-[[page.sections]]
-id = "now"
-title = "Now"
-blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.status" }]
-
-[[page.sections]]
-id = "usage"
-title = "This session"
-
-[[page.sections.blocks]]
-kind = "component"
-component = "stat_tiles"
-topic = "usage"
-
-[[page.sections.blocks]]
-kind = "component"
-component = "computed_sentence"
-topic = "usage"
-
-[[page.sections]]
-id = "calls"
-title = "Calls"
-description = "Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole."
-
-[[page.sections.blocks]]
-kind = "component"
-component = "table"
-topic = "calls"
-props = { field = "requests", empty = "No model call yet this session." }
-
-[page.sections.blocks.filter_bar]
-filters = [{ column = "slot", label = "Job" }, { column = "purpose", label = "Purpose" },
-           { column = "outcome", label = "Outcome" }]
-sort = [{ key = "at_ms", label = "Time", direction = "descending" }, { key = "first_token_ms", label = "First token" },
-        { key = "total_ms", label = "Total" }, { key = "tokens", label = "Tokens", direction = "descending" }]
-
-# AI › Payloads (PAGES §4.6.2; O183 to O187; proposal 0007 §9; roadmap S13.2.k): each call the record keeps (20, or 200
-# with Developer views) as the master list (GraceUI D215, as History › Conversations), and the chosen call's payload as
-# the detail: its requests exactly as they were sent and its answers exactly as they came, the reasoning and all the
+# AI › Payloads (PAGES §4.6.2; O183 to O187, O239; proposal 0007 §9; roadmap S13.2.k): the session's figures (cost only
+# where a provider reported one, D18), then each call the record keeps (20, or 200 with Developer views) as a line of one compact list, its speeds and how it ended in sight (the owner's word of
+# 2026-12-22; GraceUI 0.2.149's row_detail and tones), and below the line a player opens the call's payload:
+# its requests exactly as they were sent and its answers exactly as they came, the reasoning and all the
 # speech pipeline removed included, a regeneration as a request of its own. Both views, no gate and no ribbon (O185 b,
 # the owner's word: payloads are seen whole, and the player may choose not to look). Never a key, a base URL, a
 # server's message or a path-shaped model id (PV5); the topic `payload` is private (GraceUI D274). Its name, its
@@ -2359,38 +2330,50 @@ id = "ai.payloads"
 live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
 category = "ai"
 name = "Payloads"
-description = "What each model call sent and what came back, word for word."
+description = "What this session's model calls came to, and what each one sent and got back, word for word."
 increment = "0.2"
-related = ["ai.requests", "tools.workshop"]
+related = ["ai.models", "system.traces", "tools.workshop"]
 help.purpose = "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept."
 help.steps = [
-  "Choose a call in the list: the newest is first, with who spoke, the model and how it ended.",
-  "Read Sent: the request's settings, then each message in order, as the model read it.",
-  "Read Received: the whole answer as it came, with any reasoning, before EldenNet cut or checked anything.",
+  "Read the figures at the top: this session's calls, the tokens they used, and how many failed.",
+  "Under Calls, each call has a line: what it was for, its speed, its tokens and how it ended. Narrow or sort it as you like.",
+  "Open a call: Sent holds its settings and each message as the model read it, Received the whole answer as it came.",
   "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
   "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the game closes.",
 ]
-master = { topic = "payloads", key = "id", detail = "payload", label = "Calls", empty = "No model call yet this session.", none = "Choose a call to see what it sent and received." }
 
-# The chosen call as one document (GraceUI D251; a document block takes no props, so one section): Sent, its settings
-# and its messages, then Received, the answer, the reasoning and how it ended; each text in code blocks, line breaks
-# kept, within the document's caps (payloads.hpp).
+# An opened call is one document (GraceUI D251): Sent, its settings and its messages, and beside it Received, the
+# answer, the reasoning and how it ended; each text in code blocks, line breaks kept, within the document's caps
+# (payloads.hpp).
 [[page.sections]]
-id = "payload"
-title = "Sent and received"
-description = "The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything."
-blocks = [{ kind = "document", topic = "payload" }]
+id = "usage"
+title = "This session"
+blocks = [{ kind = "component", component = "stat_tiles", topic = "usage" }, { kind = "component", component = "computed_sentence", topic = "usage" }]
 
-# ---- Characters › Named NPCs (PAGES §4.6.4; NPC §4.7; S7.2.b): the roster as the master list (D215), the chosen row's
-# general profile and the player's own notes on it in an editor (D217). PAGES ships the page in 0.3 for the pilot; it
-# ships in 0.2 here, with the editor, at the owner's wish to edit profiles now. The Allowances and Reactions tabs wait
-# for the allowances (NPC §1.4), and Met and Nearby for the sightings store (MEM §8.7): absent until then (SP5).
+[[page.sections]]
+id = "calls"
+title = "Calls"
+description = "Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "payloads"
+props = { empty = "No model call yet this session." }
+row_detail = { family = "payload", key = "id" }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "job", label = "Job" }, { column = "ended", label = "How it ended" }]
+sort = [{ key = "at_ms", label = "Time", direction = "descending" },
+        { key = "total_ms", label = "In all", direction = "descending" },
+        { key = "first_ms", label = "First words", direction = "descending" },
+        { key = "tokens_sum", label = "Tokens", direction = "descending" }]
 
 # ---- Characters › Journey (PAGES §4.6.4; S14.3.b, S14.3.c; O210, O212, O213; WHY§1117, §1118, §1126), scoped by the
 # Journey: the journey graph with its chains' rows, and below it the chosen step's details from the private step family,
 # unshown until a step is chosen (GraceUI D361, D368): its card (who, when, what of note, or a person's Status), its
-# talks, the words said in them and the memories kept from them. A page of its own because Playthrough's sections are
-# its chosen row's detail (D215); Playthrough is the list, one switch away.
+# talks, the words said in them and the memories kept from them. A page of its own because Named NPCs' sections are
+# its chosen row's detail (D215); Named NPCs is the list, one switch away.
 [[page]]
 id = "characters.journey"
 category = "characters"
@@ -2399,14 +2382,14 @@ description = "The people you have met on this journey and what happened with th
 increment = "0.3"
 scoped = true
 live = true
-related = ["characters.playthrough", "characters.named", "history.conversations"]
+related = ["characters.named", "history.conversations", "settings.interface"]
 help.purpose = "See your journey as one picture: the people you met and what happened with them, in the order of play."
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
   "Drag to turn the picture, scroll to zoom, and use the range beneath it to narrow the play time.",
   "Each person you met has a row beneath the picture, and so do the great foes you faced and the other foes you felled: choose a title to bring its chain to the screen, and choose it again to let it go.",
-  "Choose a step to see its details below: who and when, the talks and what was said in them, and what the NPC kept of it.",
-  "Open Playthrough for the same people as a list.",
+  "Choose a step to see its details below: who and when, the talks and what was said in them, and what the character kept of it.",
+  "Open Named NPCs for the same people as a list, and how each of them is.",
 ]
 
 [[page.sections]]
@@ -2434,70 +2417,48 @@ id = "memories"
 title = "What they kept"
 blocks = [{ kind = "component", component = "table", topic = "journey.step", props = { field = "memories", empty = "No memory kept from this step." } }]
 
-# The journey's pictures (S14.3.e; WHY§1129; GraceUI D369): EldenNet's setting is the count alone; GraceUI's Pictures
-# switch for each mod, on its Installed mods page, is the one way to turn them off, so this section names it.
-[[page.sections]]
-id = "pictures"
-title = "Pictures"
-description = "A picture of the game is taken at each step of a chain and kept on this PC. To take none, turn EldenNet's pictures off on GraceUI › Installed mods."
-blocks = [{ kind = "settings", keys = ["journey.pictures"] }]
-
-# ---- Characters › Playthrough (PAGES §4.6.4; S12.2.a), scoped by the Journey: the people met on the journey in view,
-# each by the name the game shows, their status from what the Tarnished perceived alone (SP7), and when last met; the
-# chosen one's Status card. Their story lines, Related and World now come with 0.5 (S12.4): absent until then.
-[[page]]
-id = "characters.playthrough"
-category = "characters"
-name = "Playthrough"
-description = "The people you have met on this journey, and how they are as far as you have seen."
-increment = "0.3"
-scoped = true
-live = true
-related = ["characters.named", "history.memories", "history.conversations"]
-help.purpose = "See who you have met on this journey and how they were when you last saw them."
-help.steps = [
-  "Choose a journey at the top: the current one shows first; an earlier one is read only.",
-  "Choose someone in the list.",
-  "Read their Status: whether they are here now, when you last met them and how often.",
-  "Open History › Memories to see what they remember of you.",
-]
-master = { topic = "playthrough", key = "id", detail = "met", label = "People met", empty = "You have met nobody on this journey yet.", none = "Choose someone to see how they are." }
-
-[[page.sections]]
-id = "status"
-title = "Status"
-
-[[page.sections.blocks]]
-kind = "component"
-component = "key_value_list"
-topic = "met"
-
-[[page.sections]]
-id = "heard"
-title = "Has heard of"
-description = "What has changed in the land, as far as word of it has come to them. History › World tells each change."
-
-[[page.sections.blocks]]
-kind = "component"
-component = "key_value_list"
-topic = "met"
-props = { field = "heard", empty = "None of the land's news." }
-
+# ---- Characters › Named NPCs (PAGES §4.6.4; S7.2.b, S12.2.a; O239), scoped by the Journey: who can talk with the player
+# and who was met on the journey in view, and of the chosen one how they are on it, their general profile and the
+# player's own layer. How somebody is stands there for those met on it alone (SP5); a profile and its notes belong to no
+# journey, so an earlier one, read only, does not close the editor.
+# The chosen row's detail follows the list (D215), its editor the player's file (D217). The page ships in 0.2, with the
+# editor, at the owner's wish to edit profiles now (PAGES had it in 0.3, for the pilot).
 [[page]]
 id = "characters.named"
 category = "characters"
 name = "Named NPCs"
-description = "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them."
+description = "You, the named characters who can talk with you and the people you have met: how they are, and your notes on each."
 increment = "0.2"
-related = ["ai.models", "home"]
-help.purpose = "See who each character appears to be at a first meeting, add notes of your own on how they speak, or write someone EldenNet has no profile for."
-help.steps = ["Choose a character in the list, and read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.", "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them.", "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."]
-master = { topic = "named.list", key = "id", detail = "named", label = "Named NPCs", empty = "No character EldenNet voices is loaded yet.", none = "Choose a character to see their profile." }
+scoped = true
+live = true
+related = ["history.conversations", "history.memories", "encyclopedia"]
+help.purpose = "See how the people you have met are, and who a character appears to be at a first meeting; add notes of your own on how they speak, or write someone EldenNet has no profile for."
+help.steps = [
+  "Choose a journey at the top: the current one shows first. Then choose a character in the list, or find one by name or by what they do.",
+  "Read how they are, for the people you met on that journey: whether they are here now, when you met them and how often. Profile is what anyone would see on meeting them.",
+  "Under Your notes, write how they speak and what they like to talk about, or let Draft with AI turn rough notes into a draft to take from. Check shows any problem; Save keeps it in a file of your own.",
+  "Somebody you have met whom EldenNet has no profile for has Not written yet beside their name. Under Your notes, write who they are, and you can talk with them. Docs › Writing your own character goes through the fields.",
+  "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so.",
+]
+master = { topic = "named.journey", unscoped = "named.list", key = "id", detail = "named", label = "Named NPCs", group = "group", filter_bar = { search = { columns = ["name", "role"], label = "Find a character" } }, empty = "No character who can talk with you is loaded yet.", none = "Choose a character to see their profile." }
+
+[[page.tabs]]
+id = "how"
+name = "How they are"
+shown_with = { topic = "met", field = "sentence" }
+sections = [{ id = "status", title = "Now", blocks = [{ kind = "component", component = "computed_sentence", topic = "met" }] }, { id = "heard", title = "Has heard of", description = "What has changed in the land, as far as word of it has come to them. History › World tells each change.", blocks = [{ kind = "component", component = "key_value_list", topic = "met", props = { field = "heard", empty = "None of the land's news." } }] }]
 
 [[page.tabs]]
 id = "profile"
 name = "Profile"
-sections = [{ id = "general", title = "General profile", description = "What anyone would see on meeting them.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }, { id = "yours", title = "Your notes", description = "What you write, kept in a file of your own. Over a profile of EldenNet's, a field left unset keeps EldenNet's.", blocks = [{ kind = "editor", topic = "profiles", editor = { save = "profile.save", check = "profile.check", reset = "profile.reset", restore = "profile.restore", draft = "profile.draft", notes_label = "Your rough notes for a draft", notes_max = 400 } }] }]
+shown_with = { topic = "named", field = "items" }
+sections = [{ id = "general", title = "General profile", description = "What anyone sees at a first meeting.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }]
+
+[[page.tabs]]
+id = "notes"
+name = "Your notes"
+shown_with = { topic = "profiles", field = "fields" }
+sections = [{ id = "yours", title = "Your notes", description = "What you write, kept in a file of your own. For a character EldenNet wrote, a field you leave empty keeps EldenNet's words.", blocks = [{ kind = "editor", topic = "profiles", editor = { save = "profile.save", check = "profile.check", reset = "profile.reset", restore = "profile.restore", draft = "profile.draft", notes_label = "Your rough notes for a draft", notes_max = 400 } }] }]
 
 # ---- Characters › NPC types (PAGES §4.6.4; O38), increment 0.4: every kind and type and every named character's slot,
 # and what each may do; the home of every allowance. Its words are drafts for the owner's review.
@@ -2508,7 +2469,7 @@ name = "NPC types"
 description = "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight."
 increment = "0.4"
 related = ["characters.named", "behaviour.speaking", "behaviour.reactions"]
-help.purpose = "Choose what each type of NPC may do. A choice here only holds them back: it never gives a voice to somebody who has none."
+help.purpose = "Choose what each type of character may do. A choice here only holds them back: it never gives a voice to somebody who has none."
 help.steps = [
   "Choose a kind, a type or a named character in the list.",
   "Under What they may do, set each row on or off, or leave it: a row left alone follows its type, then its kind, then EldenNet's own choice, and says which.",
@@ -2516,12 +2477,12 @@ help.steps = [
   "Under Your notes, write how a type of fighter speaks, in your own words: a model reads it when it prepares their lines.",
   "Save keeps your choices; Reset clears yours for the row chosen.",
 ]
-master = { topic = "types.list", key = "id", detail = "types", label = "NPC types", empty = "No NPC types are loaded yet.", none = "Choose a type to see what it may do." }
+master = { topic = "types.list", key = "id", detail = "types", label = "NPC types", group = "kind", empty = "No types are loaded yet.", none = "Choose a type to see what it may do." }
 
 [[page.tabs]]
 id = "may"
 name = "What they may do"
-sections = [{ id = "about", title = "About this type", blocks = [{ kind = "component", component = "key_value_list", topic = "types" }] }, { id = "allow", title = "What they may do", description = "Left unset, a row follows what it inherits.", blocks = [{ kind = "editor", topic = "types", editor = { save = "allow.save", reset = "allow.reset" } }] }]
+sections = [{ id = "about", title = "About this type", blocks = [{ kind = "component", component = "computed_sentence", topic = "types" }] }, { id = "allow", title = "What they may do", description = "A row you leave alone follows its type, then its kind, then EldenNet's own choice.", blocks = [{ kind = "editor", topic = "types", editor = { save = "allow.save", reset = "allow.reset" } }] }]
 
 [[page.tabs]]
 id = "moves"
@@ -2548,7 +2509,7 @@ help.purpose = "Look back at what happened around you on this journey: the peopl
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
   "Read the table from the top: the newest first, each with its play time.",
-  "Narrow it to one sort of event, to one person, or to what one of them did.",
+  "Narrow it to one kind of event, to one person, or to what one of them did. Likely marks an event EldenNet is not certain of.",
   "Who else knows names the people you have met who were there: they may speak of it.",
 ]
 
@@ -2564,7 +2525,7 @@ topic = "events"
 props = { empty = "Nothing has happened on this journey yet." }
 
 [page.sections.blocks.filter_bar]
-filters = [{ column = "sort", label = "Sort" }, { column = "who", label = "Who" }, { column = "what", label = "What" }]
+filters = [{ column = "sort", label = "Kind" }, { column = "who", label = "Who" }, { column = "what", label = "What" }]
 
 # ---- History › Conversations (PAGES §4.6.5; S12.2.b), scoped by the Journey: every conversation with a named NPC,
 # newest first, and the chosen one's lines as they were shown (SP2); chat text on screen alone (PV4: private topics).
@@ -2572,18 +2533,18 @@ filters = [{ column = "sort", label = "Sort" }, { column = "who", label = "Who" 
 id = "history.conversations"
 category = "history"
 name = "Conversations"
-description = "Every conversation you had with a named NPC on this journey, as it was shown."
+description = "Every conversation you had with a named character on this journey, as it was shown."
 increment = "0.3"
 scoped = true
 live = true
 related = ["history.memories", "characters.named"]
-help.purpose = "Read again what you and a named NPC said to each other on this journey."
+help.purpose = "Read again what you and a named character said to each other on this journey."
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
-  "Choose a conversation in the list: who it was with, when, and how it ended.",
+  "Under a person's name, choose a conversation by the play time it began at, or find the person by name.",
   "Read its lines: yours as you typed them, and theirs as they were shown.",
 ]
-master = { topic = "conversations", key = "id", detail = "conversation", label = "Conversations", empty = "No conversation on this journey yet.", none = "Choose a conversation to read it." }
+master = { topic = "conversations", key = "id", detail = "conversation", label = "Conversations", group = "with", filter_bar = { search = { columns = ["with"], label = "Find a person" } }, empty = "No conversation on this journey yet.", none = "Choose a conversation to read it." }
 
 [[page.sections]]
 id = "lines"
@@ -2591,7 +2552,7 @@ title = "What was said"
 
 [[page.sections.blocks]]
 kind = "component"
-component = "table"
+component = "transcript"
 topic = "conversation"
 props = { empty = "Reading this conversation…" }
 
@@ -2604,20 +2565,20 @@ props = { empty = "Reading this conversation…" }
 id = "history.memories"
 category = "history"
 name = "Memories"
-description = "What each NPC with a profile remembers of this journey, and the means to make them forget."
+description = "What each character remembers of this journey. You can also make them forget it here."
 increment = "0.3"
 scoped = true
 live = true
-related = ["history.conversations", "characters.named", "characters.playthrough", "behaviour.awareness"]
-help.purpose = "See what each NPC remembers of this journey, and make one forget, or everyone, if you wish."
+related = ["history.conversations", "characters.named", "behaviour.awareness"]
+help.purpose = "See what each character remembers of this journey, and make one forget, or everyone, if you wish."
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
-  "Choose an NPC: their journal, keepsakes and memory work show beside the list.",
-  "To make one NPC forget this journey, use Forget this NPC, and press again to confirm.",
+  "Choose a character: their journal, in their own words, and what they keep show beside the list.",
+  "To make one character forget this journey, use Forget this character, and press again to confirm.",
   "To make everyone forget this journey, use Forget this journey at the top, and press again to confirm.",
   "Each forget takes a backup first; Backups says how many are kept.",
 ]
-master = { topic = "memories", key = "id", detail = "journal", label = "NPCs", empty = "Nobody remembers anything of this journey yet.", none = "Choose an NPC to see what they remember." }
+master = { topic = "memories", key = "id", detail = "journal", label = "Characters", empty = "Nobody remembers anything of this journey yet.", none = "Choose a character to see what they remember." }
 
 [[page.actions]]
 id = "forget_journey"
@@ -2628,8 +2589,17 @@ confirm = "Everyone forgets everything of this journey: facts, journals, keepsak
 confirm_after_ms = 1000
 
 [[page.sections]]
-id = "card"
+id = "journal"
 title = "Their journal"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "computed_sentence"
+topic = "journal"
+
+[[page.sections]]
+id = "card"
+title = "Between you"
 
 [[page.sections.blocks]]
 kind = "component"
@@ -2649,16 +2619,6 @@ topic = "journal"
 props = { field = "keepsakes", empty = "No keepsake yet." }
 
 [[page.sections]]
-id = "work"
-title = "Memory work"
-
-[[page.sections.blocks]]
-kind = "component"
-component = "key_value_list"
-topic = "journal"
-props = { field = "work" }
-
-[[page.sections]]
 id = "forget"
 title = "Forget"
 description = "A backup is taken first, and it keeps what was forgotten until three newer backups replace it."
@@ -2667,17 +2627,17 @@ description = "A backup is taken first, and it keeps what was forgotten until th
 kind = "component"
 component = "table"
 topic = "journal"
-props = { field = "forget" }
-row_actions = [{ id = "forget", label = "Forget this NPC", command = "memory.forget_npc", key = "id", tone = "destructive", confirm = "They forget everything of this journey: their facts, journal, keepsakes and conversations. A backup is taken first.", confirm_after_ms = 1000 }]
+props = { field = "forget", empty = "An earlier journey is read only." }
+row_actions = [{ id = "forget", label = "Forget this character", command = "memory.forget_npc", key = "id", tone = "destructive", confirm = "They forget everything of this journey: their facts, journal, keepsakes and conversations. A backup is taken first.", confirm_after_ms = 1000 }]
 
 [[page.sections]]
 id = "backups"
 title = "Backups"
-description = "Diaries: later version."
+description = "Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it."
 
 [[page.sections.blocks]]
 kind = "component"
-component = "key_value_list"
+component = "computed_sentence"
 topic = "memory.state"
 
 # ---- History › World (PAGES §4.6.5; S14.3.a), increment 0.4: the changes in the land that hold by the game's own flags
@@ -2696,7 +2656,6 @@ help.purpose = "See what has changed in the land, and who may speak of it."
 help.steps = [
   "Read What has changed from the top: the weightiest first.",
   "Under Who has heard, see who knows of each change, and how sure of it they are.",
-  "Narrow the list to one person or to one change.",
   "Speak with them to hear what they make of it.",
 ]
 
@@ -2717,12 +2676,56 @@ description = "The people you have met on this journey. Word travels by who they
 
 [[page.sections.blocks]]
 kind = "component"
-component = "table"
+component = "key_value_list"
 topic = "world"
 props = { field = "heard", empty = "Nobody you have met has news of it." }
 
-[page.sections.blocks.filter_bar]
-filters = [{ column = "who", label = "Who" }, { column = "what", label = "Of what" }]
+# ---- Encyclopedia (PAGES §4.6.11; proposal 0015; S15.1.h; O234), scoped by the Journey, on GraceUI 0.2.153's list with
+# headings, filters over several values and links to another page's row (D409): the knowledge library as the player may
+# read it on that journey, the texts the characters' own knowledge comes from. What is not open is not there: no row, no
+# count, no greyed line (SP5). "Show the whole book" is the one exception, the player's own, asked once each time it is
+# turned on and never when it is turned off (D410); it is kept in settings.toml and moves this page alone. It reads
+# only: no model is asked, and no character learns anything by it.
+
+[[page]]
+id = "encyclopedia"
+category = "encyclopedia"
+name = "Encyclopedia"
+description = "What is known of the land, its people, its powers and its past, as far as this journey has come."
+increment = "0.4"
+scoped = true
+live = true
+related = ["characters.named", "history.events"]
+help.purpose = "Look up places, people, powers and events. More opens as you reach places and as your story moves on."
+help.steps = [
+  "Choose a subject in the list, or find one by its name or by a word of its text.",
+  "Narrow the list to a theme or to a region.",
+  "Follow See also at the end of a text to what belongs with it.",
+  "Choose an earlier journey at the top to read what was open on it.",
+]
+
+[[page.actions]]
+id = "whole"
+label = "Show the whole book"
+command = "encyclopedia.whole"
+tone = "secondary"
+state = { topic = "encyclopedia.state", field = "whole" }
+confirm = "The whole book tells the whole story: who people are, and what becomes of them and of the land. Show it?"
+
+[page.master]
+topic = "encyclopedia"
+key = "id"
+detail = "encyclopedia.record"
+label = "Subjects"
+group = "kind"
+empty = "Nothing is open on this journey yet."
+none = "Choose a subject to read about it."
+filter_bar = { filters = [{ column = "themes", label = "Theme" }, { column = "regions", label = "Region" }], search = { columns = ["title", "words"], label = "Find a subject" } }
+
+[[page.sections]]
+id = "record"
+title = "What is known"
+blocks = [{ kind = "document", topic = "encyclopedia.record" }]
 
 # ---- The foot: Content packs (PAGES §4.6.9; S11.4.a), read-only: the shipped content, the player's overrides, what
 # disable.toml turns off and this session's loads, from the topic `content`, a member per section (GraceUI D185). No
@@ -2738,21 +2741,11 @@ increment = "0.2"
 related = ["characters.named", "system.logs"]
 help.purpose = "See what content EldenNet runs: its own, your files in its overrides folder, and what you turned off."
 help.steps = [
-  "Read Shipped content: EldenNet's own personas and cards, and the knowledge and rules it ships with.",
-  "Look down Your overrides: each of your files, and whether it loaded; a refused one names its line and problem.",
+  "Look down Your overrides: each of your files, and whether it loaded. A refused one stands first, with its problem.",
   "Read Turned off for what your disable.toml turns off.",
   "Read Reloads for each time EldenNet loaded its content this session, and how it went.",
+  "Shipped content, at the end, says what EldenNet brings itself.",
 ]
-
-[[page.sections]]
-id = "shipped"
-title = "Shipped content"
-
-[[page.sections.blocks]]
-kind = "component"
-component = "key_value_list"
-topic = "content"
-props = { field = "shipped", empty = "Shown once EldenNet has loaded its content." }
 
 [[page.sections]]
 id = "overrides"
@@ -2787,8 +2780,18 @@ component = "table"
 topic = "content"
 props = { field = "reloads", empty = "EldenNet has not loaded its content yet." }
 
-# ---- Behaviour › Conversation (PAGES §4.6.6), increment 0.4: talking with named characters. `safety.level` is read and
-# applied, and has no effect until lexicon/safety.toml has entries (O107, the owner's step). No row for the light check
+[[page.sections]]
+id = "shipped"
+title = "Shipped content"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "computed_sentence"
+topic = "content"
+props = { field = "shipped", empty = "Shown once EldenNet has loaded its content." }
+
+# ---- Behaviour › Conversation (PAGES §4.6.6), increment 0.4: talking with named characters. `safety.level` is read from
+# settings.toml and has no row until lexicon/safety.toml has entries (O107, the owner's step). No row for the light check
 # (`features.light_check`), whose default the owner settles after the fair test (O224), nor for call-outs, which come
 # with GraceUI 0.6. Its words are drafts for the owner's review.
 
@@ -2802,8 +2805,8 @@ related = ["behaviour.speaking", "characters.named", "ai.models"]
 help.purpose = "Set how conversations with named characters work."
 help.steps = [
   "Turn conversations on or off, and set how close you must be.",
+  "Choose whether the talk key calls out to a soldier or passer-by when nobody else is there.",
   "Set how much of what a character knows goes into each reply.",
-  "Content safety has no effect yet; your choice is kept for the version that fills its list.",
 ]
 
 [[page.sections]]
@@ -2817,12 +2820,17 @@ title = "Call-out"
 blocks = [{ kind = "settings", keys = ["features.callout"] }]
 
 [[page.sections]]
+id = "companions"
+title = "Companions"
+blocks = [{ kind = "settings", keys = ["features.at_graces", "features.in_doll"] }]
+
+[[page.sections]]
 id = "replies"
 title = "Their replies"
-blocks = [{ kind = "settings", keys = ["knowledge.lines", "safety.level"] }]
+blocks = [{ kind = "settings", keys = ["knowledge.lines"] }]
 
-# ---- Behaviour › Speaking up (PAGES §4.6.6), increment 0.4: who speaks unasked, and each kind of line they start, its
-# reactions' rows as shortcuts to Reactions. Its words are drafts for the owner's review.
+# ---- Behaviour › Speaking up (PAGES §4.6.6; O239), increment 0.4: who speaks unasked, and each kind of line they start,
+# its reactions' switches as shortcuts to Reactions, where their waits stand. Its words are drafts for the owner's review.
 
 [[page]]
 id = "behaviour.speaking"
@@ -2834,7 +2842,7 @@ related = ["behaviour.conversation", "behaviour.reactions", "behaviour.pacing", 
 help.purpose = "Choose who may start talking on their own. Replies to you are never affected."
 help.steps = [
   "Turn named characters, everyone else, or talk among themselves on or off at the top of each part.",
-  "Under each kind of line, set whether they may start it and how long they wait before the next.",
+  "Under each kind of line, set whether they may start it. Reactions has the rest: the moments of a fight, and how long each waits before the next.",
   "Pacing sets how much may be said in all, whoever says it.",
 ]
 
@@ -2846,12 +2854,12 @@ blocks = [{ kind = "settings", keys = ["features.speak_up", "features.barks"] },
 [[page.sections]]
 id = "you"
 title = "To you"
-blocks = [{ kind = "shortcuts", keys = ["reactions.greet_player.on", "reactions.greet_player.cooldown_s", "reactions.stage_talk.on", "reactions.stage_talk.cooldown_s", "reactions.news.on", "reactions.news.cooldown_s"] }]
+blocks = [{ kind = "shortcuts", keys = ["reactions.greet_player.on", "reactions.stage_talk.on", "reactions.news.on"] }]
 
 [[page.sections]]
 id = "among"
 title = "Among themselves"
-blocks = [{ kind = "settings", keys = ["features.npc_to_npc"] }, { kind = "shortcuts", keys = ["reactions.greet_npc.on", "reactions.greet_npc.cooldown_s", "reactions.answer.on", "reactions.answer.cooldown_s", "range.hear_m"] }]
+blocks = [{ kind = "settings", keys = ["features.npc_to_npc"] }, { kind = "shortcuts", keys = ["reactions.greet_npc.on", "reactions.answer.on", "range.hear_m"] }]
 
 [[page.sections]]
 id = "thoughts"
@@ -2861,39 +2869,7 @@ blocks = [{ kind = "settings", keys = ["autonomy.enabled", "autonomy.period_s"] 
 [[page.sections]]
 id = "rest"
 title = "At rest"
-blocks = [{ kind = "shortcuts", keys = ["reactions.idle.on", "reactions.idle.cooldown_s", "pacing.idle_max"] }]
-
-# ---- Behaviour › Combat (PAGES §4.6.6; O42), increment 0.4: a hub, each row a shortcut to its home (D47). The kinds'
-# own switches join it with Characters › NPC types.
-
-[[page]]
-id = "behaviour.combat"
-category = "behaviour"
-name = "Combat"
-description = "Lines in a fight, on either side, great foes included."
-increment = "0.4"
-related = ["behaviour.reactions", "behaviour.pacing", "ai.models", "characters.types"]
-help.purpose = "Everything about lines in a fight, in one place. Each row is kept on another page, and changes there too."
-help.steps = [
-  "Turn call-outs in a fight on or off for everyone but named characters.",
-  "Choose which moments of a fight make people speak.",
-  "Set how often they may, and how close you must be to see it.",
-]
-
-[[page.sections]]
-id = "who"
-title = "Who speaks"
-blocks = [{ kind = "shortcuts", keys = ["features.barks", "pools.max_jobs_per_session"] }]
-
-[[page.sections]]
-id = "moments"
-title = "In a fight"
-blocks = [{ kind = "shortcuts", keys = ["reactions.engaged.on", "reactions.struck_hard.on", "reactions.low_hp.on", "reactions.ally_fell.on", "reactions.foe_fell.on", "reactions.player_fell.on", "reactions.foe_fled.on", "reactions.foe_healed.on"] }]
-
-[[page.sections]]
-id = "often"
-title = "How often, and how near"
-blocks = [{ kind = "shortcuts", keys = ["pacing.group_gap_s", "pacing.fight_max", "range.fight_m"] }]
+blocks = [{ kind = "shortcuts", keys = ["reactions.idle.on", "pacing.idle_max"] }]
 
 # ---- Behaviour › Awareness (PAGES §4.6.6; O35, O40), increment 0.4: what people know of how they and others are.
 
@@ -2971,7 +2947,7 @@ name = "At rest"
 sections = [{ id = "rest", title = "At rest", blocks = [{ kind = "settings", keys = ["reactions.idle.on", "reactions.idle.cooldown_s", "reactions.saw_kill.on", "reactions.saw_kill.cooldown_s", "reactions.saw_victory.on", "reactions.saw_victory.cooldown_s"] }] }]
 
 # ---- Behaviour › Pacing (PAGES §4.6.6; GraceUI D20; O167's provisional presets), increment 0.4: how often anyone speaks
-# unasked and how far lines reach, three presets at the top, and the values in words. Its words are drafts for the
+# unasked and how far lines reach, three presets at the top, and the one in use. Its words are drafts for the
 # owner's review.
 
 [[page]]
@@ -2983,8 +2959,8 @@ increment = "0.4"
 related = ["behaviour.speaking", "behaviour.reactions", "tools.monitor"]
 help.purpose = "Make the people around you speak up less, or more. It never limits their replies to you."
 help.steps = [
-  "Choose Quiet, Default or Lively at the top: each sets the two gaps, the window and the three limits together.",
-  "Or set each one yourself; What this means puts them in words.",
+  "Choose Quiet, Default or Lively at the top: each sets the two gaps and the three limits together.",
+  "Or set each one yourself: the first line says which of the three you are nearest to.",
   "Under Reach, set how close you must be to talk, and how far a line carries.",
   "If somebody stayed quiet, Tools › Event monitor names the rule that held them back.",
 ]
@@ -3008,6 +2984,11 @@ command = "pacing.lively"
 tone = "secondary"
 
 [[page.sections]]
+id = "now"
+title = "Now"
+blocks = [{ kind = "component", component = "computed_sentence", topic = "pacing.words" }]
+
+[[page.sections]]
 id = "gaps"
 title = "Gaps"
 blocks = [{ kind = "settings", keys = ["pacing.gap_s", "pacing.group_gap_s"] }]
@@ -3015,12 +2996,7 @@ blocks = [{ kind = "settings", keys = ["pacing.gap_s", "pacing.group_gap_s"] }]
 [[page.sections]]
 id = "limits"
 title = "Limits"
-blocks = [{ kind = "settings", keys = ["pacing.window_s", "pacing.fight_max", "pacing.idle_max", "pacing.talk_max"] }]
-
-[[page.sections]]
-id = "words"
-title = "What this means"
-blocks = [{ kind = "component", component = "key_value_list", topic = "pacing.words" }]
+blocks = [{ kind = "settings", keys = ["pacing.fight_max", "pacing.idle_max", "pacing.talk_max"] }]
 
 [[page.sections]]
 id = "reach"
@@ -3028,23 +3004,23 @@ title = "Reach"
 blocks = [{ kind = "settings", keys = ["range.talk_m", "range.hear_m", "range.fight_m"] }]
 
 # ---- Tools › Event monitor (PAGES §4.6.8; S13.3.a), increment 0.4: what became of each line somebody had a mind to say,
-# with the rule that held it back, and every event the Tarnished perceived this session. Two tables, the decisions first
-# (the question this page is for); SP5 and SP7 bind both (monitor.hpp). Its words are drafts for the owner's review.
+# with the rule that held it back; what the Tarnished perceived is History › Events'. SP5 and SP7 bind it (monitor.hpp).
+# Its words are drafts for the owner's review.
 
 [[page]]
 id = "tools.monitor"
 live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
 category = "tools"
 name = "Event monitor"
-description = "What EldenNet noticed around you and what it decided: why a line did or did not play."
+description = "What EldenNet decided about each line somebody had a mind to say: why it did or did not play."
 increment = "0.4"
-related = ["history.events", "behaviour.reactions", "behaviour.pacing", "ai.requests"]
+related = ["history.events", "behaviour.reactions", "behaviour.pacing", "ai.payloads"]
 help.purpose = "Find out why somebody spoke, or why they stayed quiet."
 help.steps = [
   "Read Decisions from the top: the newest moment somebody might have said something.",
   "Why names the rule that held a line back, and how long it still had to run then.",
   "Narrow the table to one result, moment or speaker.",
-  "Under Events, see what you have seen and felt yourself since you loaded in: what others know stays theirs.",
+  "History › Events has what you have seen and felt yourself: what others know stays theirs.",
   "Set Updates at the top to Paused to read in peace: it counts what came meanwhile.",
 ]
 
@@ -3063,39 +3039,27 @@ props = { empty = "Nobody has had anything to say yet." }
 filters = [{ column = "result", label = "Result" }, { column = "moment", label = "Moment" },
            { column = "who", label = "Who" }]
 
-[[page.sections]]
-id = "events"
-title = "Events"
-description = "Newest first, the last 100 you saw or felt yourself."
-
-[[page.sections.blocks]]
-kind = "component"
-component = "table"
-topic = "monitor.events"
-props = { empty = "Nothing yet since you loaded in." }
-
-[page.sections.blocks.filter_bar]
-filters = [{ column = "sort", label = "Sort" }, { column = "who", label = "Who" }, { column = "what", label = "What" }]
-
 # ---- Tools › Bug report (PAGES §4.6.8; S11.4.a), increment 0.2: what happened in the player's own words, a form whose
-# one prose field (GraceUI D251) the space keeps in memory for the preview alone (never logged, recorded, published to
-# another topic or written to a file), and the bundle's preview (D251's report_preview), each optional part switched by
-# report.part. Copying and saving it come in 0.6, after EldenNet's scan: absent until then (PAGES §4.6.8).
+# one prose field (GraceUI D251) the space keeps in memory for the report alone (never logged, recorded or published to
+# another topic), and the bundle's preview (D251's report_preview), each optional part switched by report.part. Its Copy
+# and Save (D263, floor 0.2.56; at first planned for 0.6, brought forward for the first testers) take the text from the
+# body's `share`, which stands there once something is typed and the last look at the whole text finds nothing a report
+# never holds (space.hpp); on a paired device neither button is drawn.
 
 [[page]]
 id = "tools.report"
 category = "tools"
 name = "Bug report"
-description = "What a bug report would hold: your own words, EldenNet's versions and state, and its recent log."
+description = "Write a bug report, see everything it holds, then copy it or save it."
 increment = "0.2"
 related = ["system.logs", "docs"]
-help.purpose = "See everything a bug report would hold before you share one."
+help.purpose = "Make a report of what went wrong, and see everything in it before you share it."
 help.steps = [
   "Under What happened, write what you did, what you expected and what happened instead.",
   "Press Add to the report: your words join the preview below, kept only until the game closes.",
   "Read the preview: it shows every field the report would hold, as it would be shared.",
   "Switch off a part you would rather leave out.",
-  "This version shows the report only: copying or saving it comes later.",
+  "Copy the report, or save it as a file, and send it yourself: EldenNet sends it nowhere.",
 ]
 
 [[page.sections]]
@@ -3119,13 +3083,14 @@ kind = "component"
 component = "report_preview"
 topic = "report"
 command = "report.part"
+share = { copy = true, save = "report.save" }
 
 # GraceUI's own log files (GraceUI D282), in the owner's words (O154 (a)): a section of their own, since the page's
 # help has its five steps and no other line here has room for both sentences.
 [[page.sections]]
 id = "graceui_log"
 title = "GraceUI's own log"
-description = "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong."
+description = "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser."
 blocks = []
 
 # ---- Tools › Workshop (PAGES §4.6.8, SP8; S11.4.a; GraceUI D258, protocol 1.17), increment 0.2: EldenNet's raw
@@ -3186,7 +3151,7 @@ props = { field = "parts" }
 [[page.sections]]
 id = "events"
 title = "Every event"
-description = "Augur's events as the golden files write them, unfiltered, newest first."
+description = "EldenNet's events as the golden files write them, unfiltered, newest first."
 
 [[page.sections.blocks]]
 kind = "component"
@@ -3289,7 +3254,7 @@ keys = ["debug.record_sessions"]
 [[page.sections]]
 id = "kinds"
 title = "Event kinds"
-description = "Every kind of event Augur knows, what builds it and its payload's fields, and the rules loaded."
+description = "Every kind of event EldenNet knows, what builds it and its payload's fields, and the rules loaded."
 
 [[page.sections.blocks]]
 kind = "component"
@@ -3318,7 +3283,7 @@ increment = "0.2"
 related = ["home", "tools.report"]
 help.purpose = "Read EldenNet's own guides here, with nothing fetched from anywhere."
 help.steps = [
-  "Choose a document in the list, or find one by its title or a heading.",
+  "Choose a document in the list: what each is for stands under its title. Find looks through their headings too.",
   "Follow a link to another document, or to one of its headings.",
   "Return to the list with Esc or the left arrow.",
 ]

@@ -173,6 +173,7 @@ bool parse_keys(const std::wstring& list, std::vector<Options::KeyPress>& out) {
                                     {L"right", VK_RIGHT, 0x4D}, {L"return", VK_RETURN, 0x1C},
                                     {L"escape", VK_ESCAPE, 0x01}, {L"t", 0x54, 0x14}, {L"v", 0x56, 0x2F},
                                     {L"b", 0x42, 0x30},           {L"tab", VK_TAB, 0x0F},   {L"f11", VK_F11, 0x57},
+                                    {L"e", 0x45, 0x12},
                                     {L"end", VK_END, 0x4F},       {L"back", VK_BACK, 0x0E}, {L"space", VK_SPACE, 0x39},
                                     {L"ctrl_down", VK_CONTROL, 0x1D}, {L"ctrl_up", VK_CONTROL, 0x1D}};
   std::size_t at = 0;
@@ -414,6 +415,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--walk-from-s") ok = p.number(o.walk_from_s);
     else if (n == L"--walk-to-s") ok = p.number(o.walk_to_s);
     else if (n == L"--hit-at-s") ok = p.number(o.hit_at_s);
+    else if (n == L"--hit-at-frame") ok = p.number(o.hit_at_frame);
     else if (n == L"--heal-at-s") ok = p.number(o.heal_at_s);
     else if (n == L"--screen-from-s") ok = p.number(o.screen_from_s);
     else if (n == L"--screen-to-s") ok = p.number(o.screen_to_s);
@@ -591,6 +593,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--pad-chord-at") ok = p.numbers(o.pad_chord_at);
     else if (n == L"--foe-actor") ok = p.number(o.foe_actor);
     else if (n == L"--hit-foe-at") ok = p.number(o.hit_foe_at);
+    else if (n == L"--fell-foe-at") ok = p.number(o.fell_foe_at);
     else if (n == L"--foe-ahead") ok = p.number(o.foe_ahead);
     else if (n == L"--no-camera") o.no_camera = true;
     else if (n == L"--lock-on-at") {
@@ -735,7 +738,7 @@ void print_usage() {
   static const char* const kUsage[] = {
       "usage: fakegame [options]   (README.md describes each)",
       "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
-      "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
+      "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
       "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --summons-apart  --bag T1,T2  --hands S,V[,...]",
       "  --title-frames N  --load-frames N  --stay-title  --reload-every N  --actors N  --online  --online-at F",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
@@ -749,7 +752,8 @@ void print_usage() {
       "  --d3d12  --press-f11-at F,F...  --grace-report F,F...  --grace-probe x0,y0,x1,y1,r,g,b[,tol] (up to 3 times)",
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
-      "  --foe-actor I  --hit-foe-at F  --foe-ahead M  --no-camera  --one-block  --near-ring  --block-at-frame F",
+      "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --no-camera",
+      "  --one-block  --near-ring  --block-at-frame F",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --cursor-once",
       "  --describe  --verbose"};

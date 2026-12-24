@@ -10,7 +10,7 @@ audience = ["kind:folk", "kind:crafter", "kind:warrior", "kind:tarnished"]
 subjects = ["npc:hewg"]
 when    = ["true"]
 spoiler = 0
-topics  = ["smithing", "forge", "strengthen weapon", "whetstone"]
+topics  = ["smithing", "forge", "strengthen weapon", "whetstone", "better sword", "better blade", "better weapon", "mend my blade", "mend my sword", "strengthen my weapon", "sword better", "weapon better"]
 see     = ["lore.places.limgrave.church", "lore.places.roundtable.hold"]
 src     = ["lore-note:things.crafts.smithing"]
 content = "base"
@@ -35,10 +35,38 @@ audience = ["kind:teacher", "kind:warrior", "kind:crafter", "kind:tarnished", "k
 subjects = ["npc:bernahl"]
 when    = ["true"]
 spoiler = 0
-topics  = ["arts of battle", "battle art", "ash of war", "ashes of war", "skill of arms", "weapon skill"]
+topics  = ["arts of battle", "battle art", "ash of war", "ashes of war", "skill of arms", "weapon skill", "weapon get a skill", "skill for a weapon", "skills for my weapon"]
 see     = ["lore.things.crafts.smithing"]
 src     = ["lore-note:things.crafts.battle_arts"]
 content = "base"
 drafted = "assisted"
 review  = "B14-arts-and-signs"
 text    = "The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon."
+
+# B40: what helps against poison. The rot is another matter (powers/rot).
+[[entry]]
+id      = "lore.things.crafts.poison_cure"
+audience = ["kind:traveller", "kind:trader", "kind:crafter", "kind:tarnished", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["cure poison", "poisoned", "antidote", "moss", "poison"]
+src     = ["lore-note:things.crafts.poison_cure"]
+content = "base"
+drafted = "assisted"
+review  = "B40-what-a-newcomer-asks"
+text    = "Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body."
+
+# B41: what helps while the rot is new. That it cannot be ended once settled is powers/rot's to say; what may hold even
+# that back is a questline's, and is told nowhere here.
+[[entry]]
+id      = "lore.things.crafts.rot_cure"
+audience = ["kind:learned", "kind:traveller", "kind:trader", "kind:crafter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["cure the rot", "rot be cured", "cure for the rot", "caught the rot"]
+see     = ["lore.powers.rot.scarlet_rot"]
+src     = ["lore-note:things.crafts.rot_cure"]
+content = "base"
+drafted = "assisted"
+review  = "B41-people-powers-and-old-days"
+text    = "The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of flame."

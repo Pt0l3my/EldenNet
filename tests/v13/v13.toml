@@ -1,0 +1,124 @@
+# V13: the queen's house, and the ground they stand on (docs/lore/reviews/V13 on docs/lore), twice on every server.
+#   eldennet-engine eval --set tests/v13/v13.toml --jobpack <folder>
+schema = 1
+name = "v13"
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-corhyn.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-miriel.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-d.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-sellen.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-rogier.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-iji.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-bernahl.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-kale.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-varre.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-patches.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-boc.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-yura.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-irina.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v13-the-queens-house"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v13-jerren.toml"
+arms = ["positive"]
+repeat = 2

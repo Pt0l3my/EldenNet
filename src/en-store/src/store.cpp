@@ -311,6 +311,9 @@ Result<db::Opened> StoreCore::gather(db::Opened opened) {
   auto stood = reached(pt_->db, pt_->journey);
   if (!stood) return Unexpected{stood.error()};
   opened.reached = std::move(*stood);
+  auto kept = books(pt_->db);
+  if (!kept) return Unexpected{kept.error()};
+  opened.books = std::move(*kept);
   auto met = sightings(pt_->db, pt_->journey);
   if (!met) return Unexpected{met.error()};
   opened.sightings = std::move(*met);
@@ -410,7 +413,12 @@ db::Opened StoreCore::do_resolve(const db::Resolve& r, std::optional<Fault>& fau
 
 Result<std::uint64_t> StoreCore::forget(const db::Forget& f) {
   // MEM §9.5: a backup first (the undo), then one transaction, then the WAL emptied so the rows do not linger in it.
-  if (auto b = rotate_backup(pt_->db, pt_->folder, pt_->key.slot, pt_->key.fp8); !b) return Unexpected{b.error()};
+  // A copy that cannot be written is no fault of the file it copies, which is as it was: nothing is forgotten, and
+  // memory goes on. Only a file found corrupt as it is read trips the breaker here.
+  if (auto b = rotate_backup(pt_->db, pt_->folder, pt_->key.slot, pt_->key.fp8); !b) {
+    const Fault f = b.error();
+    return Unexpected{f == Fault::Corrupt || f == Fault::NotADb ? f : Fault::Backup};
+  }
   Rewind rewind(*pt_);
   auto tx = Transaction::immediate(pt_->db);
   if (!tx) return Unexpected{tx.error()};
@@ -438,7 +446,8 @@ Result<void> StoreCore::append_all(const std::vector<db::Append>& appends) {
 }
 
 bool Breaker::counts(Fault f) noexcept {
-  return f != Fault::Busy && f != Fault::Invalid && f != Fault::NotOpen && f != Fault::TooNew && f != Fault::Reading;
+  return f != Fault::Busy && f != Fault::Invalid && f != Fault::NotOpen && f != Fault::TooNew && f != Fault::Reading &&
+         f != Fault::Backup;
 }
 
 bool Breaker::note(Fault f, std::uint64_t mono_ms) {
@@ -595,6 +604,7 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                         [&](const db::PutFacts& f) { return write([&] { return put_facts(*pt_, f); }); },
                         [&](const db::PutFirstFrame& f) { return write([&] { return put_first_frame(*pt_, f); }); },
                         [&](const db::PutReached& r) { return write([&] { return put_reached(*pt_, r); }); },
+                        [&](const db::PutBook& b) { return write([&] { return put_book(*pt_, b); }); },
                         [&](const db::PutSighting& p) { return write([&] { return put_sighting(*pt_, p); }); },
                         [&](const db::PutPicture& p) { return write([&] { return put_picture(*pt_, p); }); },
                         [&](const db::PutDecision& d) { return write([&] { return put_decision(*pt_, d); }); },

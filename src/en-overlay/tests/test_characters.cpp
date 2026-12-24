@@ -12,6 +12,8 @@
 #include <vector>
 
 #include "characters_fixture.hpp"
+#include "en/overlay/memory.hpp"
+#include "memory_fixture.hpp"
 #include "types_fixture.hpp"
 #include "en/overlay/space.hpp"
 
@@ -63,12 +65,28 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   }
   REQUIRE(page != nullptr);
   CHECK((*page)["increment"] == "0.2");
-  CHECK((*page)["master"]["topic"] == std::string(kNamedList));
+  CHECK((*page)["scoped"] == true);  // the journey is chosen at its top (O239)
+  CHECK((*page)["master"]["topic"] == std::string(kNamedJourneyFamily));
+  CHECK((*page)["master"]["unscoped"] == std::string(kNamedList));  // over the title, no journey to choose
   CHECK((*page)["master"]["detail"] == std::string(kNamedFamily));
   CHECK((*page)["master"]["key"] == "id");
-  const json& tab = (*page)["tabs"][0];
-  CHECK(tab["sections"][0]["blocks"][0]["topic"] == std::string(kNamedFamily));
-  const json& editor = tab["sections"][1]["blocks"][0];
+  // Three tabs, each there only for a row it has something of: how they are is of the row and the journey, the others of
+  // the row alone.
+  REQUIRE((*page)["tabs"].size() == 3);
+  const std::array<std::array<std::string, 3>, 3> tabs = {{{"how", std::string(kMetFamily), "sentence"},
+                                                           {"profile", std::string(kNamedFamily), "items"},
+                                                           {"notes", std::string(kProfilesFamily), "fields"}}};
+  for (std::size_t i = 0; i < tabs.size(); ++i) {
+    const json& tab = (*page)["tabs"][i];
+    CHECK(tab["id"] == tabs[i][0]);
+    CHECK(tab["shown_with"] == json{{"topic", tabs[i][1]}, {"field", tabs[i][2]}});
+    CHECK(tab["sections"][0]["blocks"][0]["topic"] == tabs[i][1]);
+  }
+  for (const json& t : pages["topics"]) {
+    if (t["id"] == std::string(kMetFamily)) CHECK(t["of"] == "both");
+    if (t["id"] == std::string(kNamedFamily) || t["id"] == std::string(kProfilesFamily)) CHECK(t["of"] == "row");
+  }
+  const json& editor = (*page)["tabs"][2]["sections"][0]["blocks"][0];
   CHECK(editor["kind"] == "editor");
   CHECK(editor["topic"] == std::string(kProfilesFamily));
   CHECK(editor["editor"]["save"] == "profile.save");
@@ -77,8 +95,9 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   int families = 0;
   for (const json& t : pages["topics"]) families += t.value("family", false) ? 1 : 0;
   // named and profiles; NPC types' three (types_page.hpp); Docs' documents (docs.hpp); the memory pages' seven, the
-  // journey graph's two and its step family (memory.hpp); and AI › Payloads' payload
-  CHECK(families == 17);
+  // journey graph's two and its step family (memory.hpp); AI › Payloads' payload; and the Encyclopedia's list and
+  // record (encyclopedia.hpp)
+  CHECK(families == 19);
   // The Journey's step details hold the player's and the NPCs' words and the memory job's (WHY§1126, GraceUI D368):
   // private, so they are drawn only in their own blocks (D274).
   bool step_private = false;
@@ -89,11 +108,11 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(pages["slow_commands"] == json{"profile.draft"});
   // The player's notes are saved, reset and restored on this PC alone (the owner's O112 (b)); a check and a draft write
   // nothing and stay open to a paired device, as Pause AI does (ai.pause). Workshop's recording.set writes to this PC's
-  // disk, as debug.record_sessions does (D221).
+  // disk, as debug.record_sessions does (D221), and so does a bug report saved in game (D263).
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
-                                            "memory.forget_journey"});
-  CHECK(pages["minor"] == 32);  // the floor's (GraceUI 0.2.141, D379), on 1.31's to 1.8's marks
+                                            "memory.forget_journey", "report.save"});
+  CHECK(pages["minor"] == 36);  // the floor's (GraceUI 0.2.159, D429), on 1.33's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
   }
@@ -111,7 +130,8 @@ TEST_CASE("characters: the list and a general profile hold what a first meeting 
   const CharacterFacts* f = test::characters_fixture("title");
   const json list = Characters::list_body(f);
   REQUIRE(list["rows"].size() == 2);
-  CHECK(list["rows"][0] == json{{"id", "persona.ferryman"}, {"name", "Old Bram"}, {"role", "a ferryman on the grey river"}});
+  CHECK(list["rows"][0] == json{{"id", "persona.ferryman"}, {"name", "Old Bram"},
+                                {"role", "A ferryman on the grey river"}, {"group", "Others who can talk"}});
   CHECK(list["columns"][0]["id"] == "name");
   const json general = Characters::general_body(f, "persona.ferryman");
   REQUIRE(general["items"].size() == 5);
@@ -165,11 +185,154 @@ TEST_CASE("characters: a boss row is tagged \"Boss\" by its name as the rows giv
   CHECK(Characters::general_body(&f, "persona.millreeve") == Characters::general_body(&f, "persona.ferryman"));
 }
 
+TEST_CASE("characters: the list in groups: you, the people met on this journey, your own, everyone else (GR89's 10)") {
+  const CharacterFacts* f = test::characters_fixture("world");
+  const auto group_of = [&](const MemoryFacts& m, std::string_view key) {
+    const json list = Characters::list_body(f, &m);
+    for (const json& r : list["rows"]) {
+      if (r["id"] == std::string(key)) return r["group"].get<std::string>();
+    }
+    return std::string("(none)");
+  };
+  const auto met = [](std::string persona, std::string name, std::uint32_t times) {
+    MemberFacts m;
+    m.persona = std::move(persona);
+    m.name = std::move(name);
+    m.met = times;
+    return m;
+  };
+  MemoryFacts memory;
+  memory.loaded = true;
+  memory.current = 2;
+  JourneyFacts before;
+  before.journey = 1;
+  before.members = {met("weaver", f->rows[4].name, 3)};
+  JourneyFacts now;
+  now.journey = 2;
+  now.current = true;
+  now.members = {met("ferryman", "Old Bram", 1), met("p70100", "Reed Cutter", 1)};
+  memory.journeys = {before, now};
+  // Of this journey alone: whoever was met on another one only is with everyone else.
+  CHECK(group_of(memory, "persona.ferryman") == "People you have met");
+  CHECK(group_of(memory, "persona.weaver") == "Others who can talk");
+  CHECK(group_of(memory, "mine.p70100") == "People you have met");  // one of the player's own, once met on it
+  CHECK(group_of(memory, "mine.p70200") == "People you have met");
+  CHECK(group_of(memory, "tarnished") == "You");
+  // The rows stand in the groups' order, by name in each, as the facts give them.
+  std::vector<std::string> ids;
+  const json list = Characters::list_body(f, &memory);
+  for (const json& r : list["rows"]) ids.push_back(r["id"].get<std::string>());
+  CHECK(ids == std::vector<std::string>{"tarnished", "persona.ferryman", "mine.p70100", "mine.p70200", "persona.weaver",
+                                        "persona.lantern_keeper"});
+  // Seen and never met, or met by a name the list does not have for them: the group tells nothing of it (SP5).
+  memory.journeys[1].members[0].met = 0;
+  CHECK(group_of(memory, "persona.ferryman") == "Others who can talk");
+  memory.journeys[1].members[0].met = 2;
+  memory.journeys[1].members[0].name = "The Drowned King";
+  CHECK(group_of(memory, "persona.ferryman") == "Others who can talk");
+  memory.journeys[1].members[0].name = "Old Bram of the Grey River";
+  CHECK(group_of(memory, "persona.ferryman") == "People you have met");
+  // Before a playthrough nobody of EldenNet's was met.
+  memory.loaded = false;
+  CHECK(group_of(memory, "persona.ferryman") == "Others who can talk");
+}
+
+TEST_CASE("characters: the list as a journey has it, and how each one met on it is (O239)") {
+  const CharacterFacts* f = test::characters_fixture("world");
+  const MemoryFacts* m = test::memory_fixture("world");
+  const auto met_on = [&](std::string_view journey, const CharacterFacts* facts) {
+    std::vector<std::string> out;
+    const json body = Characters::journey_body(facts, m, journey);
+    for (const json& r : body["rows"]) {
+      if (r["group"] == "People you have met") out.push_back(r["id"].get<std::string>());
+    }
+    return out;
+  };
+  // The first journey met two, the second one of them. Whoever has a row stands on it; the ferry's warden, whom no
+  // profile is of, has a line of their own. Everybody else is listed on every journey.
+  CHECK(met_on("1", f) == std::vector<std::string>{"met.ferry_warden", "persona.lantern_keeper", "mine.p70200"});
+  CHECK(met_on("2", f) == std::vector<std::string>{"persona.lantern_keeper", "mine.p70200"});
+  const json first = Characters::journey_body(f, m, "1");
+  CHECK(first["rows"].size() == f->rows.size() + 1);
+  CHECK(first["rows"][1] == json{{"id", "met.ferry_warden"}, {"name", "Merrit of the Ferry"}, {"group", "People you have met"}});
+  CHECK(Characters::journey_body(f, m, "2")["rows"].size() == f->rows.size());
+  // No such journey, or none yet: no list, and the page draws the plain one.
+  for (const char* none : {"3", "0", "01", "1x", "", "65537", "c1-1"}) {
+    CAPTURE(none);
+    CHECK(Characters::journey_body(f, m, none).empty());
+  }
+  CHECK(Characters::journey_body(f, nullptr, "1").empty());
+
+  // How they are: whoever was met on that journey, on the row the list gives them, and nobody else (SP4, SP5).
+  const auto how = [&](std::string_view member) { return Characters::met_body(f, m, member); };
+  CHECK(how("2.persona.lantern_keeper")["sentence"].get<std::string>().rfind("Here now.", 0) == 0);
+  CHECK(how("1.persona.lantern_keeper")["sentence"].get<std::string>().rfind("Alive when last met.", 0) == 0);
+  CHECK(how("1.met.ferry_warden")["sentence"].get<std::string>().find("Met once") != std::string::npos);
+  for (const char* none : {"2.met.ferry_warden", "1.met.lantern_keeper", "1.persona.ferry_warden", "1.persona.weaver",
+                           "1.tarnished", "1.mine.p70200", "1.card.river_warden", "3.persona.lantern_keeper",
+                           "persona.lantern_keeper", "1", "1.", ".persona.lantern_keeper", "1.met."}) {
+    CAPTURE(none);
+    CHECK(how(none).empty());
+  }
+  // Their line has nothing but how they are: no profile and no notes, so the page leaves those tabs out.
+  CHECK(Characters::general_body(f, "met.ferry_warden").empty());
+  CHECK(Characters::document_body(f, "met.ferry_warden").empty());
+
+  // Met under a name the list does not have for them: a line of their own by that name, and their row, with everyone
+  // else's, says nothing of how they are. The two are never told to be one person (SP5).
+  CharacterFacts other = *f;
+  other.rows.back().name = "A thin man with oil on his sleeves";
+  CHECK(met_on("2", &other) == std::vector<std::string>{"met.lantern_keeper", "mine.p70200"});
+  CHECK(Characters::met_body(&other, m, "2.persona.lantern_keeper").empty());
+  CHECK(Characters::met_body(&other, m, "2.met.lantern_keeper")["sentence"].get<std::string>().rfind("Here now.", 0) == 0);
+}
+
+TEST_CASE("characters: how somebody is goes when a save is loaded in which they were not met (SP5)") {
+  Space s;
+  const CharacterFacts* people = test::characters_fixture("world");
+  MemoryFacts lived = *test::memory_fixture("world");
+  SpaceFacts f = facts_with(people);
+  f.memory = &lived;
+  std::vector<std::string> frames;
+  s.watched(sub("met/1.persona.lantern_keeper"));
+  // Never met, no such journey and nobody by that name are answered alike, once: nothing, so their tab goes at once.
+  const std::vector<std::string> nothing = {"met/1.persona.weaver", "met/9.persona.weaver", "met/1.persona.nobody",
+                                            "named/persona.nobody", "profiles/persona.nobody"};
+  for (const std::string& topic : nothing) s.watched(sub(topic));
+  s.collect(f, 0, frames);
+  REQUIRE(frames.size() == 1 + nothing.size());
+  std::vector<std::string> empty;
+  for (const std::string& frame : frames) {
+    const json j = json::parse(frame);
+    if (j["topic"] == "met/1.persona.lantern_keeper") {
+      CHECK(j["body"].contains("sentence"));
+    } else {
+      CHECK(j["body"] == json::object());
+      empty.push_back(j["topic"]);
+    }
+  }
+  std::sort(empty.begin(), empty.end());
+  std::vector<std::string> wanted = nothing;
+  std::sort(wanted.begin(), wanted.end());
+  CHECK(empty == wanted);
+  // Another save: the row is there still, and what the server holds of them is taken back, once.
+  for (JourneyFacts& j : lived.journeys) j.members.clear();
+  frames.clear();
+  s.collect(f, 1000, frames);
+  REQUIRE(frames.size() == 1);
+  CHECK(json::parse(frames[0])["topic"] == "met/1.persona.lantern_keeper");
+  CHECK(json::parse(frames[0])["body"].empty());
+  frames.clear();
+  s.collect(f, 2000, frames);
+  CHECK(frames.empty());
+}
+
 TEST_CASE("characters: the editor's document: the four fields, null where left to the shipped profile, its state") {
   const CharacterFacts* f = test::characters_fixture("title");
   const json none = Characters::document_body(f, "persona.ferryman");
   CHECK(none["target"] == "persona.ferryman");
   CHECK(none["rev"] == 0);
+  CHECK(none["saved"] == false);  // nothing to restore or reset yet
   CHECK(none["state"]["word"] == "Not written yet");
   CHECK(none["draft_help"].get<std::string>().find("cloud-one") != std::string::npos);
   CHECK_FALSE(none.contains("draft_blocked"));
@@ -186,6 +349,7 @@ TEST_CASE("characters: the editor's document: the four fields, null where left t
   CHECK(doc_of(none, "instructions")["max_words"] == 35);
   const json mine = Characters::document_body(f, "persona.weaver");
   CHECK(mine["rev"] == 3);
+  CHECK_FALSE(mine.contains("saved"));
   CHECK(mine["state"]["word"] == "Saved, with warnings");
   CHECK(mine["state"]["tone"] == "ember");
   CHECK(doc_of(mine, "instructions")["value"].is_string());
@@ -202,21 +366,23 @@ TEST_CASE("characters: the editor's document: the four fields, null where left t
   const json newer = Characters::document_body(&odd, "persona.ferryman");
   CHECK(newer["state"]["word"] == "Newer file");
   for (const json& field : newer["fields"]) CHECK(field.contains("locked"));
-  CHECK(Characters::document_body(&odd, "persona.weaver")["state"]["word"] == "Not loaded");
+  const json refused = Characters::document_body(&odd, "persona.weaver");
+  CHECK(refused["state"]["word"] == "Not loaded");
+  CHECK_FALSE(newer.contains("saved"));  // the file is there, though nothing of it is used
+  CHECK_FALSE(refused.contains("saved"));
 }
 
 TEST_CASE("characters: somebody met with no profile of ours, before and after the player writes one (S15.1.c)") {
   Space s;
   const SpaceFacts f = facts_with(test::characters_fixture("world"));
   const json list = Characters::list_body(f.characters);
-  REQUIRE(list["rows"].size() == 5);
-  CHECK(list["rows"][2] ==
-        json{{"id", "mine.p70100"}, {"name", "Reed Cutter"}, {"role", "A character of your own"}, {"tag", "Yours"}});
-  CHECK(list["rows"][3] ==
-        json{{"id", "mine.p70200"}, {"name", "Tollhouse Maud"}, {"role", "Someone you have met"}, {"tag", "Met"}});
-  // Only met: that alone, never a word of theirs or ours on who they are.
-  CHECK(Characters::general_body(f.characters, "mine.p70200")["items"] ==
-        json::array({json{{"label", "Profile"}, {"value", "Someone you have met"}}}));
+  REQUIRE(list["rows"].size() == 6);
+  CHECK(list["rows"][2] == json{{"id", "mine.p70100"}, {"name", "Reed Cutter"}, {"role", ""},
+                                {"group", "Your own characters"}});  // the heading says whose
+  CHECK(list["rows"][1] == json{{"id", "mine.p70200"}, {"name", "Tollhouse Maud"}, {"role", "Not written yet"},
+                                {"group", "People you have met"}});
+  // Only met: nothing to show, so no Profile tab, and never a word of theirs or ours on who they are.
+  CHECK(Characters::general_body(f.characters, "mine.p70200") == json{{"items", json::array()}});
   CHECK(Characters::general_body(f.characters, "mine.p70100")["items"].size() == 3);
   const json blank = s.body("profiles/mine.p70200", f);
   CHECK(blank["state"]["word"] == "Not written yet");
@@ -231,6 +397,7 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   CHECK(doc_of(blank, "identity")["value"] == "");
   CHECK(doc_of(blank, "brief")["kind"] == "line");
   CHECK(doc_of(blank, "knows")["max_items"] == 6);
+  CHECK(doc_of(blank, "diction")["max_words"] == 40);
   const json mine = s.body("profiles/mine.p70100", f);
   CHECK(mine["state"]["word"] == "Met elsewhere");
   CHECK(mine["rev"] == 2);
@@ -243,8 +410,25 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   odd.rows[2].refused = true;
   CHECK(Characters::document_body(&odd, "mine.p70100")["state"]["line"] ==
         "Your file holds a problem, so they have no profile for now. Check shows what to fix.");
-  CHECK(Characters::list_body(&odd)["rows"][2]["tag"] == "Yours");
-  // The commands take all of its fields, each of its kind, and nothing else; there is nothing to reset before a save.
+  CHECK_FALSE(Characters::list_body(&odd)["rows"][2].contains("tag"));
+  // One of theirs met on this journey stands among the people met, and says there whose it is.
+  JourneyFacts journey;
+  MemberFacts met;
+  met.persona = "p70100";
+  met.name = "Reed Cutter";
+  met.met = 1;
+  journey.members.push_back(met);
+  MemoryFacts lived;
+  lived.loaded = true;
+  lived.journeys.push_back(journey);
+  const json among = Characters::list_body(f.characters, &lived)["rows"];
+  const auto cutter = std::find_if(among.begin(), among.end(), [](const json& r) { return r["id"] == "mine.p70100"; });
+  REQUIRE(cutter != among.end());
+  CHECK((*cutter)["group"] == "People you have met");
+  CHECK((*cutter)["tag"] == "Yours");
+  CHECK((*cutter)["role"] == "A character of your own");
+  CHECK(Characters::list_body(&odd)["rows"][2]["id"] == "mine.p70100");  // refused, and still theirs
+  // The commands take all of its fields, each of its kind, and nothing else; a reset before a save has nothing to do.
   const auto error_of = [&](std::string_view name, json args) {
     const std::string r = s.command(cmd(name, args), f, 77);
     return r.empty() ? std::string("deferred") : json::parse(r).value("error", std::string("ok"));
@@ -261,7 +445,7 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   CHECK(save("mine.p70200", {{"identity", json::array({"one"})}}) == "invalid_value");
   CHECK(save("mine.p70200", {{"stages", "one"}}) == "invalid_value");
   CHECK(save("persona.weaver", {{"identity", "You weave."}}) == "invalid_value");  // never over one of ours
-  CHECK(error_of("profile.reset", {{"target", "mine.p70200"}, {"all", true}, {"confirm", true}}) == "not_now");
+  CHECK(error_of("profile.reset", {{"target", "mine.p70200"}, {"all", true}, {"confirm", true}}) == "ok");
   CHECK(error_of("profile.reset", {{"target", "mine.p70100"}, {"all", true}, {"confirm", true}}) == "deferred");
   const std::vector<ProfileRequest> rs = s.take_profile_requests();
   REQUIRE(rs.size() == 2);
@@ -273,10 +457,10 @@ TEST_CASE("characters: the Tarnished's own bio: the list's first row, its two fi
   Space s;
   const SpaceFacts f = facts_with(test::characters_fixture("world"));
   CHECK(Characters::list_body(f.characters)["rows"][0] ==
-        json{{"id", "tarnished"}, {"name", "You, the Tarnished"}, {"role", "What any stranger sees of you"}});
+        json{{"id", "tarnished"}, {"name", "You, the Tarnished"}, {"role", "What any stranger sees of you"},
+             {"group", "You"}});
   CHECK(Characters::general_body(f.characters, "tarnished")["items"] ==
-        json::array({json{{"label", "Profile"}, {"value", "Yourself, as anyone sees you"}},
-                     json{{"label", "Who you appear to be"},
+        json::array({json{{"label", "Who you appear to be"},
                           {"value", "A wanderer who talks little and pays in full."}}}));
   const json doc = s.body("profiles/tarnished", f);
   CHECK(doc["state"]["word"] == "Saved");
@@ -326,7 +510,7 @@ TEST_CASE("characters: a kind's notes: its own document on NPC types, and why an
   CHECK(words["min"] == 6);
   CHECK(words["max"] == 12);
   // A kind's card is no named NPC: it stands in neither of that page's lists.
-  CHECK(Characters::list_body(f.characters)["rows"].size() == 5);
+  CHECK(Characters::list_body(f.characters)["rows"].size() == 6);
   CHECK(Characters::notes_body(f.characters, "persona.ferryman").empty());
   // Every other row: no field, and why.
   for (const auto& [key, why] : std::vector<std::pair<std::string, std::string>>{
@@ -395,7 +579,8 @@ TEST_CASE("characters: the commands, checked at the one entry point, then handed
     CHECK(error_of("profile.check", {{"target", "persona.ferryman"}, {"rev", 0}, {"doc", {{"subjects", {1, 2}}}}}) ==
           "invalid_value");
     CHECK(error_of("profile.reset", {{"target", "persona.weaver"}, {"all", true}}) == "confirm_required");
-    CHECK(error_of("profile.reset", {{"target", "persona.ferryman"}, {"all", true}, {"confirm", true}}) == "not_now");
+    CHECK(error_of("profile.reset", {{"target", "persona.ferryman"}, {"all", true}, {"confirm", true}}) == "ok");
+    CHECK(error_of("profile.reset", {{"target", "persona.ferryman"}, {"all", true}}) == "confirm_required");
     CHECK(error_of("profile.draft", {{"target", "persona.ferryman"}, {"notes", std::string(401, 'n')}}) ==
           "invalid_value");
     CHECK(error_of("profile.draft", {{"target", "persona.ferryman"}, {"notes", "   "}}) == "invalid_value");
@@ -495,13 +680,14 @@ TEST_CASE("characters: the list and each member watched are published on change,
   CHECK(frames.empty());
   s.watched(sub(kNamedList));
   s.watched(sub("profiles/persona.weaver"));
-  s.watched(sub("named/persona.nobody"));  // no such row: no body, nothing published
+  s.watched(sub("named/persona.nobody"));  // no such row: said once to have nothing (its tab goes, GraceUI's D432)
+  s.watched(sub("types/card.nobody"));     // a kind has no tabs: nothing published
   s.collect(f, 10, frames);
-  REQUIRE(frames.size() == 2);
+  REQUIRE(frames.size() == 3);
   std::vector<std::string> topics;
   for (const std::string& t : frames) topics.push_back(json::parse(t)["topic"]);
   std::sort(topics.begin(), topics.end());
-  CHECK(topics == std::vector<std::string>{"named.list", "profiles/persona.weaver"});
+  CHECK(topics == std::vector<std::string>{"named.list", "named/persona.nobody", "profiles/persona.weaver"});
   frames.clear();
   s.collect(f, 20, frames);
   CHECK(frames.empty());  // nothing changed
@@ -521,6 +707,7 @@ TEST_CASE("characters: the list and each member watched are published on change,
   // Before the content loads, the list is published empty.
   Space before;
   before.watched(sub(kNamedList));
+  before.watched(sub("named/persona.weaver"));  // not known yet: nothing said of them
   frames.clear();
   before.collect(SpaceFacts{}, 0, frames);
   REQUIRE(frames.size() == 1);

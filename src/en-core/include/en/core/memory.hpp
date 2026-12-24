@@ -128,6 +128,9 @@ struct BlockNow {
   proto::Pt pt = 0;                                // the play time now
   std::string looks;                               // the block's `looks`, never trimmed: the player's own words
   std::map<std::int32_t, std::string> boss_names;  // runtime NpcName by name id, as the bars showed them
+  // The persona stands past its road's first stage (Lore's e457): what passed with the Tarnished before EldenNet was
+  // there to count a meeting is told by its stage, so no meeting counted is not said as never having spoken.
+  bool past_first_stage = false;
   // MEM §2.5's promotion at render: whether a claim's check key holds now; unset, the `verified:` facts decide.
   std::function<bool(std::string_view)> proved;
 };
@@ -138,8 +141,9 @@ inline constexpr std::uint32_t kBlock8Cap = 450;
 
 // The persona's block 8 from its facts and journal (either may be absent), trimmed to its cap by MEM §4.4's order:
 // keepsakes by lowest weight down to the protected one, then the fact sentences other than the name, the meetings and
-// the attacks. With neither a journal nor a meeting, the single line "You have never spoken with this Tarnished."
-// (and the sightings' line when it applies).
+// the attacks. With neither a journal nor a meeting, the single line "You have never spoken with this Tarnished." (and
+// the sightings' line when it applies), or for a persona past its first stage (`past_first_stage`) one that leaves what
+// passed to the stage told above.
 [[nodiscard]] TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* journal,
                                              const BlockNow& now, std::vector<std::string> lived = {});
 // What the persona remembers of the NPCs in `people` (profile ids: those near, and those the talk touches), under a

@@ -1,4 +1,4 @@
-// Tools › Event monitor's two tables (monitor.hpp).
+// Tools › Event monitor's table (monitor.hpp).
 #include "en/overlay/monitor.hpp"
 
 #include <algorithm>
@@ -12,7 +12,7 @@ using nlohmann::json;
 using proto::LineFate;
 using Words = std::pair<std::string_view, std::string_view>;
 
-constexpr std::array<Words, 17> kMoments{{
+constexpr std::array<Words, 19> kMoments{{
     {"player_fell", "You fell"},
     {"ally_fell", "One of theirs fell"},
     {"foe_fell", "A foe of theirs fell"},
@@ -29,6 +29,8 @@ constexpr std::array<Words, 17> kMoments{{
     {"answer", "Answering another"},
     {"saw_kill", "Saw a kill"},
     {"saw_victory", "Saw a victory"},
+    {"new_land", "A new land"},
+    {"talk_ended", "After your talk with another"},
     {"addressed", "Answering your call"},
 }};
 
@@ -140,26 +142,6 @@ json decisions_body(const MemoryFacts* f) {
   return json{{"columns", json::array({column("who", "Who"), column("moment", "Moment"), column("result", "Result"),
                                        column("why", "Why"), column("when", "Play time"),
                                        column("source", "Source")})},
-              {"rows", std::move(rows)}};
-}
-
-json events_body(const MemoryFacts* f) {
-  json rows = json::array();
-  if (f != nullptr && f->loaded) {
-    const JourneyFacts* journey = f->journey(f->current);
-    for (const proto::SeenEvent& e : f->seen.all) {
-      if (e.journey != f->current) continue;
-      auto [who, what] = seen_words(e, journey);
-      if (who.empty()) continue;
-      rows.push_back(json{{"id", std::to_string(rows.size())},
-                          {"when", play_clock(e.t_play_ms)},
-                          {"who", std::move(who)},
-                          {"what", std::move(what)},
-                          {"sort", seen_sort(e.kind)}});
-    }
-  }
-  return json{{"columns", json::array({column("who", "Who"), column("what", "What"), column("when", "Play time"),
-                                       column("sort", "Sort")})},
               {"rows", std::move(rows)}};
 }
 

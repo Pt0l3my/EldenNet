@@ -9,6 +9,7 @@ TEST_CASE("paths: a map's files by its numbers") {
   CHECK(placement_path(square) == "/map/mapstudio/m60_01_09_02.msb.dcx");
   CHECK(placement_path({61, 0, 0, 99}) == "/map/mapstudio/m61_00_00_99.msb.dcx");
   CHECK(script_path(square) == "/event/m60_01_09_02.emevd.dcx");
+  CHECK(talks_path(square) == "/script/talk/m60_01_09_02.talkesdbnd.dcx");
   CHECK(area_image_path(square) == "/other/mapinfotex/m60_01_09_02.mapinfotexbnd.dcx");
   CHECK(piece_path(square, "m12345678") == "/map/m60/m60_01_09_02/m60_01_09_02_12345678.mapbnd.dcx");
   CHECK(piece_path({12, 3, 0, 0}, "M000001") == "/map/m12/m12_03_00_00/m12_03_00_00_000001.mapbnd.dcx");
@@ -19,6 +20,20 @@ TEST_CASE("paths: a map's files by its numbers") {
   CHECK(text_path("engus", TextBinder::Items, TextLayer::Base) == "/msg/engus/item.msgbnd.dcx");
   CHECK(text_path("engus", TextBinder::Menus, TextLayer::First) == "/msg/engus/menu_dlc01.msgbnd.dcx");
   CHECK(text_path("deude", TextBinder::Items, TextLayer::Second) == "/msg/deude/item_dlc02.msgbnd.dcx");
+}
+
+TEST_CASE("paths: a talk's number out of its script's name") {
+  for (const char* name :
+       {"t123000789.esd", "T123000789.esd", "some\\folder\\t123000789.esd", "some/t123000789.esd"}) {
+    CAPTURE(name);
+    CHECK(talk_number(name) == 123'000'789);
+  }
+  CHECK(talk_number("t000001000.esd") == 1000);
+  for (const char* name : {"", "t.esd", "t12300078.esd", "t1230007891.esd", "t12300078x.esd", "123000789.esd",
+                           "t123000789.txt", "t123000789.esd\\"}) {
+    CAPTURE(name);
+    CHECK_FALSE(talk_number(name));
+  }
 }
 
 TEST_CASE("paths: a tile's and a ground piece's numbers out of their names") {

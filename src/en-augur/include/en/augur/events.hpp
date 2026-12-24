@@ -71,8 +71,10 @@ enum class Motive : std::uint8_t {
   SawKill,
   SawVictory,
   Autonomy,
+  NewLand,    // a companion with no body (O242): a land the Tarnished has not stood in before, or a talk just over
+  TalkEnded,
 };
-inline constexpr std::size_t kMotiveCount = static_cast<std::size_t>(Motive::Autonomy) + 1;
+inline constexpr std::size_t kMotiveCount = static_cast<std::size_t>(Motive::TalkEnded) + 1;
 struct Opener {
   enum class Kind : std::uint8_t { Player, Npc };
   Kind kind = Kind::Player;
@@ -405,6 +407,9 @@ using EventBatch = std::vector<Event>;
 
 // Whether the persona perceived the event: one function for every reader (ARCH §8.8; WHY§99).
 [[nodiscard]] bool visible_to(const Event& ev, PersonaId persona) noexcept;
+
+// Whether that persona saw it: in its audience, and not by ear alone.
+[[nodiscard]] bool seen_by(const Event& ev, PersonaId persona) noexcept;
 
 // The event kind's own interrupt set (ARCH §8.8's table): Engaged with confidence ≥ 0.6 within 25 m, PlayerDied,
 // LoadingStarted, NativeTalkStarted and NativeLineHeard{Started}.

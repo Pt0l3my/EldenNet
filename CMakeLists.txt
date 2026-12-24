@@ -6,6 +6,13 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# A Debug build of GCC's or Clang's is optimised a little: the tests read the whole content again and again, and the core
+# suite runs eight times faster so, for the same time to build. The asserts stay, and a trace still names its lines. For
+# a debugger that shows every variable, configure with -DCMAKE_CXX_FLAGS_DEBUG=-g3, or any flags but the plain -g.
+if(CMAKE_CXX_FLAGS_DEBUG STREQUAL "-g")
+  set(CMAKE_CXX_FLAGS_DEBUG "-O1 -g1")
+endif()
+
 option(EN_BUILD_TESTS "Build the unit tests" ON)
 # The version the programs report: eldennet-launcher's log, eldennet-engine version, eldennet.dll's version resource and
 # log. A spike package is labelled 0.1.0-spikes.N, 0.1.0-lodestar.N, 0.1.0-s0.N or 0.1.0-devkit.N (the plan's part 10;
@@ -21,6 +28,20 @@ option(EN_WITH_CURL "Build the libcurl transport (Linux and test builds)" ON)
 # are downloaded at configure time from their original projects, pinned by SHA-256, into the build tree, so that the
 # repository holds no third-party author's contact details (the privacy sweep's rule).
 set(EN_DEPS ${CMAKE_BINARY_DIR}/_deps)
+# A site turns a request away now and then: up to three tries, a little apart. `out` is the last one's status, for the
+# caller to judge; its first item is 0 when the file came.
+function(en_download url file out)
+  foreach(wait 5 15 0)
+    file(DOWNLOAD ${url} ${file} TLS_VERIFY ON STATUS st)
+    list(GET st 0 code)
+    if(code EQUAL 0 OR wait EQUAL 0)
+      break()
+    endif()
+    message(STATUS "${url} did not come (${st}): asked again in ${wait} s")
+    execute_process(COMMAND ${CMAKE_COMMAND} -E sleep ${wait})
+  endforeach()
+  set(${out} "${st}" PARENT_SCOPE)
+endfunction()
 function(en_fetch url path sha256)
   # A file kept from an earlier configure is used only if it still has its hash: a failed download can leave an empty
   # or partial file behind, which the next configure would otherwise keep (WHY§500).
@@ -33,7 +54,7 @@ function(en_fetch url path sha256)
   endif()
   if(NOT EXISTS ${EN_DEPS}/${path})
     # Checked here rather than by EXPECTED_HASH, which stops the configure before a failed file can be removed.
-    file(DOWNLOAD ${url} ${EN_DEPS}/${path} TLS_VERIFY ON STATUS st)
+    en_download(${url} ${EN_DEPS}/${path} st)
     list(GET st 0 code)
     if(NOT code EQUAL 0)
       file(REMOVE ${EN_DEPS}/${path})
@@ -84,32 +105,35 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 9b0a605 (0.2.148;
-# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is 9b0a605's (its
-# words last changed at 0.2.147, ABI 1.21, D393, its table at 0.2.140, D375): 1.17's pictures' capture (cap "pictures",
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 2087add (0.2.162;
+# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is 2087add's (its
+# table last changed at 0.2.161, ABI 1.23, D434): 1.17's pictures' capture (cap "pictures",
 # D369), which EldenNet asks
 # behind has_cap, so that an older GraceUI, which has no such slot, gives it no pictures and the floor does not move;
 # 1.18's capture bytes (D373), which EldenNet does not take until the vision work calls them; 1.19's pointer (cap
 # "pointer": a holder's pointer start, set_input_wants and set_pointer_shape, D374), which the chat box takes behind
 # its has_cap; 1.20's open_page (cap "open-page", D375), with which the chat box's sheet opens its settings' page,
-# its last line plain words without it; and 1.21's menu key in a notice (cap "notice-keys", D393), for the setup's
-# invitation, F5 in words without it. It also declares ABI 1.12's map tiles (D298), 1.13's page keys (D306), 1.14's
-# log (D323), 1.15's set_panel_bounds (D350) and 1.16's desktop of windows (G46), which EldenNet does not take; so
-# EldenNet connects at ABI 1.21, and a space with no maps registers as before.
-# graceui_sys.hpp and graceui_imgui.hpp are 9b0a605's (both last changed at 16d1084, 0.2.129,
-# G46: the windows' wrappers and a window's events, unused; and the ImGui helper's pointer in the layout's units,
+# its last line plain words without it; 1.21's menu key in a notice (cap "notice-keys", D393), for the setup's
+# invitation, F5 in words without it; and 1.22's browser view with its state and its end (cap "browser-view", D408), for
+# the dashboard with the game closed (O76, O232), whose program asks for GraceUI_ServeOnly by its name. It also declares ABI 1.12's map tiles (D298), 1.13's page keys (D306), 1.14's
+# log (D323), 1.15's set_panel_bounds (D350) and 1.16's desktop of windows (G46), which EldenNet does not take, and
+# 1.23's kept picture in a mod's own panel (cap "panel-picture", D434), which it does not take yet; so
+# EldenNet connects at ABI 1.23, and a space with no maps registers as before.
+# graceui_sys.hpp and graceui_imgui.hpp are 2087add's (the first last changed at
+# 0.2.154, a poll with pages and no hotkeys, D411; the second at 16d1084, 0.2.129, G46: the windows' wrappers and a
+# window's events, unused; and the ImGui helper's pointer in the layout's units,
 # D351, which a panel at scale 1 reads as before). graceui_sys.h is unchanged since beca859. graceui_test.h is
-# 9b0a605's (last changed at 98c720c, 0.2.139, the pointer's shape and the cursor's confinement, D374), taken with each
+# 2087add's (last changed at 0.2.161, the kept pictures' two counts, D434), taken with each
 # pin: since 0.2.91 (D315) the test build's sized exports fill
 # as far as the caller's size reaches, so an older one would read every field it knows.
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
 foreach(pin IN ITEMS
     "LICENSE|8cdd091310968c1af65a292fad858fb4a13509d829e4d1e5594f3a391028a4e0"
-    "graceui.h|b5db9dc684902f59f66d5394d02f01eda770bbfdd10085a2b1f4fd2edfdc3e38"
+    "graceui.h|6a0e00c948c9975b0657597ede5312a622f89502856bb3231c63146bfd1e2d4a"
     "graceui_sys.h|ceb0caa996291b1d60b0e3b5e7f3d61dda0b1b50db6126d4333a9353dfdd1e0e"
-    "graceui_sys.hpp|33e9392a502eddc98882732a4f648f23da514bfffeeb7d8f0e1d4b65af9c3019"
+    "graceui_sys.hpp|59d87e79237acb253648a966eb197f90e6d1f0980d1d5315f271f7c6b6a95e5a"
     "graceui_imgui.hpp|52180b6cc5348f563c3e17bb8770ca0a007a491d794bce14bf70f1b543e3f4bb"
-    "graceui_test.h|cccfd5a74955dd9d280674b6ef379a6c2c699fc74cc07e0377d07ad1b69951d4")
+    "graceui_test.h|0fb14aef3978aa9fe1be4a96eeb9c81916f62efa0595679cb8e6a691ca097c06")
   string(REPLACE "|" ";" pin "${pin}")
   list(GET pin 0 _en_path)
   list(GET pin 1 _en_sha256)
@@ -142,6 +166,7 @@ else()
 endif()
 include(cmake/sanitizers.cmake)  # EN_SANITIZE and EN_FUZZ, for Clang on Linux (ARCH §12.1)
 include(cmake/embed_files.cmake)  # en_embed_files: text files built in (Augur's rule files)
+include(cmake/precompiled.cmake)  # EN_PCH: the standard headers precompiled, for the trees that needn't catch a missing one
 include(cmake/link_rules.cmake)  # en_link_rule: ARCH §2.3's rules on the link graph, checked at configure time
 include(cmake/sqlite.cmake)  # SQLite 3.54.1's amalgamation (O146), en-store's alone: the build's one C target
 
@@ -176,6 +201,9 @@ add_subdirectory(src/eldennet)  # eldennet.dll (part 6) and its portable shell, 
 add_subdirectory(devkit)  # the devkit's reader, its trial and its commands (proposal 0013), which en-tools dispatches to
 add_subdirectory(src/en-tools)
 add_subdirectory(src/en-launcher)  # eldennet-launcher and its crash watcher (part 7)
+en_precompile(en_prompt en_proto en_proto_tests en_llm en_llm_tests en_augur en_augur_tests en_core en_core_tests en_store
+  en_store_tests en_gal en_gal_tests en_overlay en_overlay_tests en_shell en_shell_tests en_tools_scn eldennet-engine
+  en_tools_tests en_launcher_core en_launcher_tests)
 # The Windows headers define `near` and `far` as nothing, and the DLL includes them before ours, so a name of ours so
 # spelt vanishes there alone (WHY§478, §858, §990). One generated file defines both so and then includes every public
 # header of the libraries the DLL links, so such a name fails in every build, the quick GCC one first. A header that

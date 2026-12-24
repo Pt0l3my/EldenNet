@@ -1,0 +1,49 @@
+# V15: the twenty-nine of the roster who only shout in a fight, on the game's own prompt (docs/lore/reviews/V15 on
+# docs/lore). Every one is asked for a fight's first line and for a heavy blow; the third moment goes round three. The
+# two who come to a Tarnished's side are asked for what they say against another foe.
+schema = 1
+name   = "roster29"
+kind   = "pool"
+pack   = "v15-the-shouters"
+seed   = 20261223
+seeds  = 2
+
+[[ask]]
+who     = [
+       "alberich", "amy", "anastasia", "arghanthy", "eleonora", "ghiza", "godfrey", "godrick", "henricus",
+       "juno_hoslow", "magnus", "maleigh_marais", "malenia", "maliketh", "margit", "mary", "maureen",
+       "miriam", "mohg", "moongrum", "nerijus", "ravenmount", "rileigh", "rykard", "vargram", "vyke",
+       "wilhelm",
+]
+moments = ["engaged", "struck_hard"]
+note    = "the two moments a player hears most"
+
+[[ask]]
+who     = [
+       "alberich", "arghanthy", "godfrey", "juno_hoslow", "malenia", "mary", "mohg", "ravenmount", "vargram",
+]
+moments = ["low_hp"]
+note    = "the third moment, by turns: badly hurt"
+
+[[ask]]
+who     = [
+       "amy", "eleonora", "godrick", "magnus", "maliketh", "maureen", "moongrum", "rileigh", "vyke",
+]
+moments = ["foe_fell"]
+note    = "the third moment, by turns: their foe is down"
+
+[[ask]]
+who     = [
+       "anastasia", "ghiza", "henricus", "maleigh_marais", "margit", "miriam", "nerijus", "rykard",
+       "wilhelm",
+]
+moments = ["player_fell"]
+note    = "the third moment, by turns: the Tarnished is down"
+
+[[ask]]
+who     = [
+       "istvan", "polyanna",
+]
+moments = ["engaged", "struck_hard", "ally_fell"]           # an answer is never prepared: it is asked for live
+against = ["other"]
+note    = "the two who fight beside the Tarnished"

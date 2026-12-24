@@ -22,7 +22,7 @@ if(NOT EXISTS ${EN_SQLITE_DIR}/sqlite3.c OR NOT EXISTS ${EN_SQLITE_DIR}/sqlite3.
     endif()
   endif()
   if(NOT EXISTS ${_en_zip})
-    file(DOWNLOAD https://www.sqlite.org/2026/${EN_SQLITE_ZIP} ${_en_zip} TLS_VERIFY ON STATUS _en_st)
+    en_download(https://www.sqlite.org/2026/${EN_SQLITE_ZIP} ${_en_zip} _en_st)
     list(GET _en_st 0 _en_code)
     if(NOT _en_code EQUAL 0)
       file(REMOVE ${_en_zip})

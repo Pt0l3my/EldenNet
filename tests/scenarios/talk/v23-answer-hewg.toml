@@ -1,0 +1,38 @@
+# hewg: what happens nearby (V23, docs/lore/reviews on docs/lore).
+# Our own scenario, invented data; the reply is our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v23-answer-hewg"
+persona = "hewg"
+overrides = "pilot-overrides"
+mock = "v23-answer-hewg.mock.toml"
+
+[world]
+param = 81424
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_hold"
+walk = true
+meet = true
+
+[[world.extra]]
+param = 81403
+distance_m = 3.0
+bearing_deg = 30.0
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "unasked"
+motive = "answer"
+who = 1
+heard = "Are you at your anvil still?"
+heard_to = "you"
+
+[[step]]
+do = "expect"
+prompt_has = ["Gideon Ofnir just said to you", "Say one line to Gideon Ofnir"]

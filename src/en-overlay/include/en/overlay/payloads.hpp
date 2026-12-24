@@ -1,19 +1,25 @@
 #pragma once
-// AI › Payloads (PAGES §4.6.2; O183 to O187; proposal 0007 §9): the calls the model calls' record keeps, as the page's
-// master list, and the chosen call's payload, its requests exactly as they were sent and its answers exactly as they
-// came, as the detail (GraceUI D215), in both views and with no gate. The DLL keeps the payloads (en-shell's
-// payloads.hpp) and hands them over in the facts (en-proto's PayloadsView).
+// AI › Payloads (PAGES §4.6.2; O183 to O187; proposal 0007 §9): the calls the model calls' record keeps, as one
+// compact list, a line each, and the call a player opens in it: its requests exactly as they were sent and its answers
+// exactly as they came, below its line (GraceUI 0.2.149's row_detail; the owner's word of 2026-12-22), in both views
+// and with no gate. The DLL keeps the payloads (en-shell's payloads.hpp) and hands them over in the facts (en-proto's
+// PayloadsView).
 //
-// - `payloads`: the master's table, {columns, rows}, a row per call kept that has a payload (a model list has none),
-//   newest first, keyed by the record's row id as words: its first column the time and the purpose ("1:00:55 ·
-//   reply"), its second the speaker as shown, the model as the configuration names it and the outcome, which both
-//   views show of a master row. No text of the call's: the same words AI › Requests shows.
-// - `payload/<row>`: the chosen call's, published only while watched, a document (GraceUI D251's, its document.h):
+// - `payloads`: the table, {columns, rows}, a row per call the record keeps (CallsView; O239), newest first, keyed by
+//   the record's row id as words: what the call was for with its job as a chip and how it ended as a dot, the speaker as
+//   shown, the model as the configuration names it (a model list has none: its provider), its first words, its total,
+//   its tokens, how it ended and when it was sent. A figure the record hasn't is left out. Colour says nothing its words don't: a job's chip has its own, how it ended
+//   and the times a player waits on (System › Traces' rule: a reply's first words, a quick answer's whole) are moss,
+//   ember or rot. No text of the call's.
+// - `payload/<row>`: the opened call's, published only while watched, a document (GraceUI D251's, its document.h):
 //   "Sent" (each request's settings as the body carried them, then each message, its role a heading and its text in
-//   code blocks, line breaks kept), then "Received" (the whole answer and the reasoning in code blocks, then how it
-//   ended, its tokens and its times). A call with two requests shows each in turn, labelled ("First request",
-//   "Regeneration"). Once the record no longer keeps the call, the member is a document of one line, "This call is no
-//   longer kept." (a document block has no empty words of its own).
+//   code blocks, line breaks kept), and beside it, where there is the width, "Received" (the whole answer and the
+//   reasoning in code blocks, then how it ended, its tokens and its times). A call with two requests shows each in
+//   turn, labelled ("First request", "Regeneration"). Last, "What EldenNet made of it" (O239, from the record): the words
+//   that reached the screen, where they are not the answer's own, and what the light check caught (O224), by what came of
+//   each and its keys' short ids, never a word. A call with no payload kept (a model list's always) shows its figures
+//   alone, a failure as its error class in words. Once the record no longer keeps the call, the member is a document of
+//   one line, "This call is no longer kept." (a document block has no empty words of its own).
 // - Invariant 1's one exception (PAGES §3, SP1; the owner's word, O183): the prompt and the whole answer, as sent and
 //   as received, the Tarnished's name with them. The DLL masked each configured key's value (kKeyMask); here, as it is
 //   published, each word shaped like a path is kPathMask, like a local address kAddressMask, and a SteamID64's shape
@@ -31,11 +37,12 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/proto/calls.hpp"
 #include "en/proto/payloads.hpp"
 
 namespace en::overlay {
 
-inline constexpr std::string_view kPayloadsTopic = "payloads";  // the master list
+inline constexpr std::string_view kPayloadsTopic = "payloads";  // the list
 inline constexpr std::string_view kPayloadFamily = "payload";   // each call's payload: payload/<row>
 
 // GraceUI's caps on a document member (its document.h and web/src/model/document.ts, which measure alike).
@@ -52,11 +59,12 @@ inline constexpr std::size_t kPayloadBlocksMax = kDocBlocksMax - 10;
 inline constexpr std::size_t kPayloadCodeMax = kDocCodeMax - 1024;      // 15 KiB a code block
 inline constexpr std::size_t kPayloadKeepFloor = 1024;                  // bytes a text keeps before the next is cut
 
-// The master's body; an empty list without facts.
-[[nodiscard]] nlohmann::json payloads_body(const proto::PayloadsView* view);
-// A call's payload by its key (the row id as words), a document within kPayloadDocMax; payload_gone() when the record
-// no longer keeps it, or for a key that names no row.
-[[nodiscard]] nlohmann::json payload_body(const proto::PayloadsView* view, std::string_view key);
+// The list's body, from the calls' record; without one, the payloads' own words; an empty list without facts.
+[[nodiscard]] nlohmann::json payloads_body(const proto::PayloadsView* view, const proto::CallsView* calls);
+// A call's payload by its key (the row id as words), a document within kPayloadDocMax; its figures alone when no payload
+// was kept; payload_gone() when the record no longer keeps it, or for a key that names no row.
+[[nodiscard]] nlohmann::json payload_body(const proto::PayloadsView* view, const proto::CallsView* calls,
+                                          std::string_view key);
 // The document that stands for a call the record no longer keeps: "This call is no longer kept."
 [[nodiscard]] nlohmann::json payload_gone();
 // The row id a member's key names; 0 for anything but a row id's digits.

@@ -289,6 +289,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   json stage;
   stage["road"] = r.text("stage.road");
   stage["where"] = r.text("stage.where", true);
+  stage["left"] = context.left_its_place;
+  if (context.left_its_place) stage["where"] = nullptr;
   stage["mood"] = r.text("stage.mood", true);
   stage["gist"] = r.text("stage.gist");
   const json register_name = r.text("register");
@@ -361,6 +363,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   }
   d["kb"] = {{"lines", std::move(kb_lines)}};
   regroup_knowledge(d);
+  d["asked"] = {{"unknown", json::array()}};
+  for (const std::string& title : context.asked_unknown) d["asked"]["unknown"].push_back(title);
   json self = json::array();
   for (const std::string& l : context.self_lines) {
     if (!l.empty()) self.push_back(l);
@@ -408,7 +412,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   // The own-initiative task (unasked.hpp; NPC §7.8): its names always present, empty for a reply.
   const UnaskedTask none;
   const UnaskedTask& u = context.unasked != nullptr ? *context.unasked : none;
-  d["unasked"] = {{"motive_line", u.motive_line}, {"to_whom", u.to_whom}, {"words", context.unasked ? u.words : 0}};
+  d["unasked"] = {{"motive", u.motive},           {"about", u.about}, {"motive_line", u.motive_line},
+                  {"to_whom", u.to_whom}, {"words", context.unasked ? u.words : 0}};
   return d;
 }
 
@@ -622,7 +627,9 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
     while (tokens[kScene] > kBlocks[kScene].cap && trim_nearby()) render_block(kScene);
     while (tokens[kKnowledge] > kBlocks[kKnowledge].cap && trim_topic()) render_block(kKnowledge);
     std::vector<prompt::Message> all = assembled();
-    while (tokens_of(all) > kPromptTarget) {
+    const json& note = data["persona"]["instructions"];
+    const std::uint32_t note_room = note.is_string() && !note.get_ref<const std::string&>().empty() ? kNoteRoom : 0;
+    while (tokens_of(all) > kPromptTarget + note_room) {
       if (trim_history()) {
         render_block(kHistory);
       } else if (trim_tarnished()) {
@@ -637,13 +644,14 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       all = assembled();
     }
     const std::uint32_t total = tokens_of(all);
-    if (total > kPromptHardCap) {
+    if (total > kPromptHardCap + note_room) {
       return proto::Unexpected{refusal(PromptRefusal::OverCap, "persona " + persona + ": about " +
                                                                    std::to_string(total) + " tokens after every trim")};
     }
     for (std::size_t i = 0; i < kBlockCount; ++i) {
       // An own line's task block has its own cap (NPC §7.8).
-      const std::uint32_t cap = own && kBlocks[i].block == Block::Task ? kUnaskedCap : kBlocks[i].cap;
+      const std::uint32_t cap = own && kBlocks[i].block == Block::Task ? kUnaskedCap
+                                : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));

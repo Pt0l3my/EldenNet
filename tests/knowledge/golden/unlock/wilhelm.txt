@@ -6,7 +6,10 @@
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== wilhelm @ fresh
+== wilhelm @ after_godrick
+known topic fact s0 text lore.beasts.horrors.star_beasts
+    Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
+    them without a touch.
 known topic fact s0 text lore.beasts.vermin.scarabs
     Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
 known topic fact s0 text lore.customs.burial.rites
@@ -16,6 +19,15 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
     lie still.
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.burial.rites#watchdogs
+    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
+    them.
+known topic fact s0 text lore.customs.burial.rites#heroes
+    Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
+    comes in.
+known topic fact s0 text lore.customs.daily.food
+    Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
+    pickle birds' feet and pick them clean.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -34,23 +46,57 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.as_found.miriel
+    The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
     The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
+known topic fact s0 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.history.shattering.war#queen
+    Of Marika, the queen whose Ring it was, folk say only that she is gone.
+known topic fact s0 text lore.history.shattering.war#breaker
+    No one on the road can say who broke the Elden Ring, or why.
+known topic fact s0 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
+known topic fact s0 text lore.peoples.homelands.this_land
+    The whole of this land, from sea to sea, is called the Lands Between.
+known topic fact s0 text lore.peoples.homelands.this_land#lie
+    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
+    the capital. Caelid lies east.
+known topic fact s0 text lore.peoples.homelands.this_land#over_sea
+    There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
+    The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
+    at anything.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#cuckoos
+    The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
+known topic fact s0 text lore.peoples.sorcerers.crystal_folk
+    Crystalians are people of living crystal, few and silent, met in caves and mines. A blade slides off them, and a
+    hammer cracks them.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -64,12 +110,17 @@ known topic fact s0 text lore.places.roundtable.hold#peace
     No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
 known topic fact s0 text lore.places.roundtable.hold#folk
     Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
+known topic fact s0 text lore.powers.erdtree.tree#within
+    What lies within the Erdtree, no one on the road can say.
 known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.fingers.two_fingers#readers
@@ -89,6 +140,8 @@ known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.grace.tarnished#why
+    Why grace was taken from the Tarnished's forebears, folk do not know.
 known topic fact s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic fact s0 text lore.powers.grace.guidance#rest
@@ -97,6 +150,8 @@ known topic fact s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stand still, held there by a great general's strength.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -107,12 +162,17 @@ known topic fact s0 text lore.powers.sorcery.glintstone
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.sorcery.glintstone#beginning
+    Sorcery is held to have begun with an astrologer, long ago, who caught sight of the primeval current, which runs
+    behind the stars.
 known topic fact s0 text lore.powers.sorcery.teachers
     Sorceries and incantations are learned from those who teach them, for a price in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic fact s0 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#miners
@@ -121,6 +181,11 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.crafts.poison_cure
+    Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
+known topic fact s0 text lore.things.crafts.rot_cure
+    The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
+    flame.
 known topic fact s0 text lore.things.flasks.tears
     A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
     grace refills them.
@@ -130,9 +195,10 @@ known topic fact s0 text lore.things.keys_and_tokens.imp_seals
     Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
     opening.
 known topic fact s0 text lore.things.wayside.map_pillars
-    Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
+    Tall slabs of stone stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic fact s0 text lore.things.wayside.pointing_statues
-    By some roads stands a stone figure with an arm raised, pointing the way to the nearest catacomb.
+    By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
+    the nearest catacomb.
 known topic fact s0 text lore.things.wayside.waygates
     Here and there a gate of pale light stands between old stones, and whoever steps through it comes out somewhere far
     away.
@@ -142,58 +208,94 @@ known topic fact s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
 known topic fact s0 text lore.things.wayside.updraughts
     Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
-
-== wilhelm @ after_godrick
-= as @ fresh
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.demi_humans.packs#staff
-    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stand still, held there by a great general's strength.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 v0 lore.figures.carian.rennala#queen
+known topic fact s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
+known topic fact s0 text lore.things.wayside.talismans
+    Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic fact s0 text lore.things.wayside.lone_towers
+    Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
+    works out the riddle set at the door.
+known topic rumour s0 text lore.beasts.horrors.tree_serpents
+    Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
+    sores.
+known topic rumour s0 text lore.beasts.horrors.creeping_hands
+    About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
+    come in numbers, and the largest could hold a man.
+known topic rumour s0 text lore.figures.as_found.seluvis
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
+known topic rumour s0 text lore.figures.as_found.tanith
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
+known topic rumour s0 text lore.figures.as_found.thops
+    A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
+    spare key to his academy.
+known topic rumour s0 text lore.figures.as_found.gowry
+    An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
+    with a sick girl.
+known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
+known topic rumour s0 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
+known topic rumour s0 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic rumour s0 text lore.peoples.ancients.night_folk
+    A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
+    had angered the Greater Will and were driven below for it.
+known topic rumour s0 text lore.peoples.ancients.night_folk#lord
+    The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
+    that takes shapes.
+known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
+    Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
+    things than true dragons.
+known topic rumour s0 text lore.peoples.ancients.night_folk#offence
+    What the people of the night did to anger the Greater Will, the tale does not say.
+known topic rumour s0 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
+known topic rumour s0 text lore.peoples.ancients.clay_priests
+    The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
+    of it, and went down there to look for a revelation.
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
+known topic rumour s0 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
+known topic rumour s0 text lore.peoples.recusants.hunters_of_kin#letters
     It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
     done.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
+known topic rumour s0 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
+known topic rumour s0 text lore.powers.gods.outer
+    There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
+    them.
+known topic rumour s0 text lore.powers.gods.outer#kinds
+    The rot, the giants' fire and the oldest rites of the dead are each said to have a god of their own behind them.
+known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
+known topic rumour s0 text lore.powers.sorcery.first_masters
+    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
+    and the academy put them out.
+known topic rumour s0 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
+known topic rumour s0 text lore.things.arms.storied
+    A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
+    of House Marais; one hewn from a ruin that fell out of the sky.
+known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
 
 == wilhelm @ after_mohg
-= as @ fresh
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.demi_humans.packs#staff
-    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
+= as @ after_godrick
+- known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -201,58 +303,13 @@ known topic fact s0 text lore.things.wayside.updraughts
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s2 text lore.peoples.ancients.night_folk
-    A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
-    had angered the Greater Will and were driven below for it.
-+ known topic rumour s2 text lore.peoples.ancients.night_folk#lord
-    The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
-    that takes shapes.
-+ known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
-    Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
-    things than true dragons.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
-    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
-+ known topic rumour s2 text lore.powers.sorcery.first_masters
-    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
-    and the academy put them out.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == wilhelm @ after_morgott
-= as @ fresh
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.demi_humans.packs#staff
-    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
+= as @ after_godrick
+- known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -260,137 +317,26 @@ known topic fact s0 text lore.things.wayside.updraughts
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
-    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
-+ known topic rumour s2 text lore.powers.sorcery.first_masters
-    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
-    and the academy put them out.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == wilhelm @ after_radahn
-= as @ fresh
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.demi_humans.packs#staff
-    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
+= as @ after_godrick
+- known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 v0 lore.figures.carian.rennala#queen
-    Rennala is the queen who keeps to the great library of the lake's academy.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
-    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == wilhelm @ after_rykard
-= as @ fresh
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.demi_humans.packs#staff
-    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stand still, held there by a great general's strength.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+= as @ after_godrick
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
-    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
-+ known topic rumour s2 text lore.powers.sorcery.first_masters
-    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
-    and the academy put them out.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == wilhelm @ ashen
-= as @ fresh
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.demi_humans.packs#staff
-    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
+- known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -402,101 +348,20 @@ known topic fact s0 text lore.things.wayside.updraughts
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s2 text lore.peoples.ancients.night_folk
-    A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
-    had angered the Greater Will and were driven below for it.
-+ known topic rumour s2 text lore.peoples.ancients.night_folk#lord
-    The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
-    that takes shapes.
-+ known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
-    Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
-    things than true dragons.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
-    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
-+ known topic rumour s2 text lore.powers.sorcery.first_masters
-    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
-    and the academy put them out.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == wilhelm @ capital_reached
-= as @ fresh
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.demi_humans.packs#staff
-    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stand still, held there by a great general's strength.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+= as @ after_godrick
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
-    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == wilhelm @ erdtree_burned
-= as @ fresh
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.demi_humans.packs#staff
-    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
+- known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -508,125 +373,23 @@ known topic fact s0 text lore.things.wayside.updraughts
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s2 text lore.peoples.ancients.night_folk
-    A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
-    had angered the Greater Will and were driven below for it.
-+ known topic rumour s2 text lore.peoples.ancients.night_folk#lord
-    The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
-    that takes shapes.
-+ known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
-    Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
-    things than true dragons.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
-    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
-+ known topic rumour s2 text lore.powers.sorcery.first_masters
-    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
-    and the academy put them out.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == wilhelm @ festival
-= as @ fresh
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.demi_humans.packs#staff
-    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stand still, held there by a great general's strength.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+= as @ after_godrick
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
-    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
+
+== wilhelm @ fresh
+= as @ after_godrick
 
 == wilhelm @ lake_no_rune
-= as @ fresh
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
+= as @ after_godrick
 
 == wilhelm @ two_runes
-= as @ fresh
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.demi_humans.packs#staff
-    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stand still, held there by a great general's strength.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+= as @ after_godrick
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
-+ known topic rumour s1 text lore.places.liurnia.manor#knights
-    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
-+ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
-    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.

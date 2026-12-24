@@ -1,0 +1,395 @@
+# SPDX-License-Identifier: MIT
+# The encyclopedia's records of the kind "beast". The rules are in themes.toml.
+
+schema = 1
+
+[[record]]
+id = "beast.bears"
+kind = "beast"
+title = "Bears"
+themes = ["nature", "danger"]
+entries = ["lore.beasts.bears.bears"]
+see = ["place.mistwood", "material.bones"]
+opens = "start"
+
+[[record]]
+id = "beast.eagles_and_other_birds"
+kind = "beast"
+title = "Eagles and other birds"
+themes = ["nature"]
+entries = ["lore.beasts.birds.birds"]
+see = ["place.stormhill", "material.feathers_and_fowls_feet", "material.eggs_and_roe"]
+opens = "start"
+
+[[record]]
+id = "beast.dragons"
+kind = "beast"
+title = "Dragons"
+themes = ["dragons", "danger"]
+entries = ["lore.beasts.dragons.dragons"]
+see = [
+  "place.dragonbarrow", "place.leyndell_the_royal_capital", "place.roads_of_limgrave", "place.dragon_burnt_ruins",
+  "place.ways_to_the_academy", "power.dragon_communion", "power.ancient_dragons", "material.dragon_gravel",
+  "beast.adula", "beast.agheel", "beast.borealis", "beast.ekzykes", "beast.greyll", "beast.greyoll", "beast.smarag",
+]
+opens = "start"
+
+[[record]]
+id = "beast.wild_herds"
+kind = "beast"
+title = "Wild herds"
+themes = ["nature"]
+entries = ["lore.beasts.grazers.herds"]
+see = [
+  "beast.wolves_and_hounds", "thing.smithing_and_the_mines", "material.meat_and_liver",
+  "material.beast_blood_horns_and_fangs",
+]
+opens = "start"
+
+[[record]]
+id = "beast.basilisks"
+kind = "beast"
+title = "Basilisks"
+themes = ["danger", "death"]
+entries = ["lore.beasts.horrors.basilisks"]
+see = ["beast.risen_dead", "beast.vermin"]
+opens = "start"
+
+[[record]]
+id = "beast.deathbirds"
+kind = "beast"
+title = "Deathbirds"
+themes = ["death", "danger"]
+entries = ["lore.beasts.horrors.deathbirds"]
+see = ["custom.burial_and_the_catacombs", "custom.roads_by_night"]
+opens = "start"
+
+[[record]]
+id = "beast.iron_women"
+kind = "beast"
+title = "The iron women"
+themes = ["danger"]
+entries = ["lore.beasts.horrors.iron_women"]
+see = ["place.academy_of_raya_lucaria", "place.volcano_manor"]
+opens = "start"
+
+[[record]]
+id = "beast.fallen_star_beasts"
+kind = "beast"
+title = "Fallen star beasts"
+themes = ["stars", "danger"]
+entries = ["lore.beasts.horrors.star_beasts"]
+see = ["power.stars_and_fate", "thing.golems", "beast.astel"]
+opens = "start"
+
+[[record]]
+id = "beast.gargoyles"
+kind = "beast"
+title = "Gargoyles"
+themes = ["danger", "war"]
+entries = ["lore.beasts.horrors.stone_gargoyles"]
+see = ["place.leyndell_the_royal_capital", "thing.golems"]
+opens = "start"
+
+[[record]]
+id = "beast.tree_spirits"
+kind = "beast"
+title = "Tree spirits"
+themes = ["death", "danger"]
+entries = ["lore.beasts.horrors.tree_serpents"]
+see = ["custom.burial_and_the_catacombs", "power.erdtree"]
+opens = "start"
+
+[[record]]
+id = "beast.worm_faced"
+kind = "beast"
+title = "The worm-faced"
+themes = ["death", "danger"]
+entries = ["lore.beasts.horrors.worm_faces"]
+see = ["place.altus_plateau"]
+opens = "start"
+
+[[record]]
+id = "beast.beasts_of_shore_and_marsh"
+kind = "beast"
+title = "Beasts of shore and marsh"
+themes = ["nature", "danger"]
+entries = ["lore.beasts.shore_and_marsh.shallows"]
+see = [
+  "place.coast_of_limgrave", "place.lake_of_liurnia", "material.meat_and_liver", "material.eggs_and_roe",
+  "person.boggart",
+]
+opens = "start"
+
+[[record]]
+id = "beast.spirit_beasts"
+kind = "beast"
+title = "Spirit beasts"
+themes = ["nature", "death"]
+entries = ["lore.beasts.spirit_beasts.spirits"]
+see = ["beast.risen_dead", "power.spirit_ashes", "thing.spirit_springs", "beast.regal_ancestor"]
+opens = "start"
+
+[[record]]
+id = "beast.risen_dead"
+kind = "beast"
+title = "The risen dead"
+themes = ["death", "danger"]
+entries = ["lore.beasts.the_dead.risen"]
+see = [
+  "beast.basilisks", "beast.spirit_beasts", "custom.burial_and_the_catacombs", "event.shattering",
+  "place.summonwater_village", "power.deathroot", "power.spirit_ashes", "material.grave_violets",
+  "material.sunflowers", "material.bones", "person.garris",
+]
+opens = "start"
+
+[[record]]
+id = "beast.vermin"
+kind = "beast"
+title = "Vermin"
+themes = ["nature", "danger"]
+entries = ["lore.beasts.vermin.vermin"]
+see = ["beast.basilisks", "custom.burial_and_the_catacombs", "custom.roads_by_night"]
+opens = "start"
+
+[[record]]
+id = "beast.scarabs"
+kind = "beast"
+title = "Scarabs"
+themes = ["nature"]
+entries = ["lore.beasts.vermin.scarabs"]
+see = ["thing.arts_of_battle"]
+opens = "start"
+
+[[record]]
+id = "beast.wolves_and_hounds"
+kind = "beast"
+title = "Wolves and hounds"
+themes = ["nature", "danger"]
+entries = ["lore.beasts.wolves_and_hounds.wolves"]
+see = [
+  "beast.wild_herds", "custom.roads_by_night", "material.beast_blood_horns_and_fangs", "person.latenna",
+  "person.esgar",
+]
+opens = "start"
+
+[[record]]
+id = "beast.adula"
+kind = "beast"
+title = "Adula"
+themes = ["dragons", "stars"]
+regions = ["liurnia"]
+see = ["beast.dragons", "place.three_sisters"]
+opens = "start"
+
+  [[record.profile]]
+  id = "adula"
+
+[[record]]
+id = "beast.agheel"
+kind = "beast"
+title = "Agheel"
+themes = ["dragons"]
+regions = ["limgrave"]
+see = ["beast.dragons", "place.dragon_burnt_ruins", "place.roads_of_limgrave"]
+opens = "start"
+
+  [[record.profile]]
+  id = "agheel"
+
+[[record]]
+id = "beast.astel"
+kind = "beast"
+title = "Astel"
+themes = ["stars"]
+regions = ["underground", "snowfield"]
+see = ["beast.fallen_star_beasts", "place.rivers_under_the_earth", "place.consecrated_snowfield"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "astel"
+  spoiler = 2
+  when = ["reached('underground')"]
+
+  [[record.profile]]
+  id = "astel_dark"
+  spoiler = 2
+  when = ["reached('snowfield')"]
+
+[[record]]
+id = "beast.borealis"
+kind = "beast"
+title = "Borealis"
+themes = ["dragons"]
+regions = ["mountaintops"]
+see = ["beast.dragons", "place.mountaintops_of_the_giants"]
+opens = "start"
+
+  [[record.profile]]
+  id = "borealis"
+
+[[record]]
+id = "beast.ekzykes"
+kind = "beast"
+title = "Ekzykes"
+themes = ["dragons", "rot"]
+regions = ["caelid"]
+see = ["beast.dragons", "place.caelid_highway", "power.scarlet_rot"]
+opens = "start"
+
+  [[record.profile]]
+  id = "ekzykes"
+
+[[record]]
+id = "beast.fortissax"
+kind = "beast"
+title = "Fortissax"
+themes = ["dragons", "death"]
+regions = ["depths"]
+see = ["power.ancient_dragons", "place.deeproot_depths"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "fortissax"
+  spoiler = 2
+  when = ["reached('depths')"]
+
+[[record]]
+id = "beast.god_serpent"
+kind = "beast"
+title = "The great serpent"
+themes = ["danger"]
+regions = ["volcano_manor"]
+see = ["place.volcano_manor", "person.rykard"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "god_serpent"
+  spoiler = 2
+  when = ["world('manor_lord_fallen')"]
+
+[[record]]
+id = "beast.greyll"
+kind = "beast"
+title = "Greyll"
+themes = ["dragons"]
+regions = ["dragonbarrow"]
+see = ["beast.dragons", "place.dragonbarrow"]
+opens = "start"
+
+  [[record.profile]]
+  id = "greyll"
+
+[[record]]
+id = "beast.greyoll"
+kind = "beast"
+title = "Greyoll"
+themes = ["dragons"]
+regions = ["dragonbarrow"]
+see = ["beast.dragons", "place.dragonbarrow"]
+opens = "start"
+
+  [[record.profile]]
+  id = "greyoll"
+
+[[record]]
+id = "beast.lansseax"
+kind = "beast"
+title = "Lansseax"
+themes = ["dragons"]
+regions = ["altus"]
+see = ["power.ancient_dragons", "place.altus_plateau"]
+opens = "start"
+
+  [[record.profile]]
+  id = "lansseax"
+
+[[record]]
+id = "beast.makar"
+kind = "beast"
+title = "Makar"
+themes = ["dragons"]
+regions = ["liurnia"]
+see = ["power.dragon_communion", "place.liurnia_of_the_lakes"]
+opens = "start"
+
+  [[record.profile]]
+  id = "makar"
+
+[[record]]
+id = "beast.placidusax"
+kind = "beast"
+title = "Placidusax"
+themes = ["dragons"]
+regions = ["farum_azula"]
+see = ["power.ancient_dragons", "place.crumbling_farum_azula"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "placidusax"
+  spoiler = 2
+  when = ["reached('farum_azula')"]
+
+  [[record.note]]
+  id = "fall"
+  spoiler = 3
+  when = ["boss('placidusax')"]
+  text = "There was an Elden Lord before there was an Erdtree, and he was a dragon. Placidusax ruled from Farum Azula beside a god whose name nobody remembers. One day the god was gone. He stayed where he was, at the still middle of the storm that is breaking his city to pieces, and waited for it through all the ages after. The Tarnished found the way in to him. He had already lost some of his heads by then, and he fought with what he had left."
+
+[[record]]
+id = "beast.regal_ancestor"
+kind = "beast"
+title = "The antlered spirit"
+themes = ["death", "nature"]
+regions = ["underground"]
+see = ["beast.spirit_beasts", "place.rivers_under_the_earth"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "regal_ancestor"
+  spoiler = 2
+  when = ["reached('underground')"]
+
+[[record]]
+id = "beast.smarag"
+kind = "beast"
+title = "Smarag"
+themes = ["dragons", "sorcery"]
+regions = ["liurnia"]
+see = ["beast.dragons", "place.lake_of_liurnia"]
+opens = "start"
+
+  [[record.profile]]
+  id = "smarag"
+
+[[record]]
+id = "beast.theodorix"
+kind = "beast"
+title = "Theodorix"
+themes = ["dragons"]
+regions = ["snowfield"]
+see = ["power.dragon_communion", "place.consecrated_snowfield"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "theodorix"
+  spoiler = 2
+  when = ["reached('snowfield')"]
+
+[[record]]
+id = "beast.creeping_hands"
+kind = "beast"
+title = "The creeping hands"
+themes = ["danger"]
+entries = ["lore.beasts.horrors.creeping_hands"]
+see = ["beast.revenants"]
+opens = "start"
+
+[[record]]
+id = "beast.revenants"
+kind = "beast"
+title = "Revenants"
+themes = ["danger", "death"]
+entries = ["lore.beasts.horrors.revenants"]
+see = ["beast.creeping_hands"]
+opens = "start"

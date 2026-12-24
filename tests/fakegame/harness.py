@@ -18,9 +18,11 @@ import importlib.util
 import json
 import math
 import os
+import pwd
 import re
 import shutil
 import signal
+import socket
 import struct
 import subprocess
 import sys
@@ -884,7 +886,7 @@ def install_eldennet(settings="", probe=False, gal_change=None, copies=(), then=
         dll = os.path.join(folder, "eldennet.dll")
         shutil.copy2(paths["eldennet_probe" if probe else "eldennet"], dll)
         shutil.copytree(paths["galdir"], os.path.join(folder, "gal"))
-        with open(os.path.join(paths["case"], "gal-leads.toml")) as f:
+        with open(paths["galleads"]) as f:
             leads = f.read()
         with open(os.path.join(folder, "gal", "leads.toml"), "w") as f:
             f.write(leads)
@@ -1817,9 +1819,9 @@ def check_graceui_events(r):
 
 # EldenNet's pages (S11.4.a; GraceUI D169, D171), at the title screen (in the world the fake game's player reads as in
 # danger, which keeps GraceUI's menu shut, invariant 9): F5 opens GraceUI's menu on EldenNet's Home; Page Down past AI's
-# five pages, Characters › Journey, Playthrough, Named NPCs and NPC types (S14.3, S7.2.b, S12.2.a, S13.3.a), History's
-# four pages (S12.2.b, S13.3.a, S14.3.a, greyed at the title: "Load a character to see this.") and Behaviour's six
-# (S13.3.a) to System › Status, then Performance and Traces (PAGES §4.6.7), and once more to Logs, drawn in game since
+# four pages, Characters › Journey, Named NPCs and NPC types (S14.3, S7.2.b, S13.3.a), History's
+# four pages (S12.2.b, S13.3.a, S14.3.a, greyed at the title: "Load a character to see this."), Encyclopedia (S15.1.h,
+# greyed as they are) and Behaviour's five (S13.3.a) to System › Status, then Performance and Traces (PAGES §4.6.7), and once more to Logs, drawn in game since
 # GraceUI 0.2.50 (D257: its rows, as the browser's are, and its filter bar), where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes
 # before its rows, and the first focus is the body's first control). ↓ reads on through the tail, which is as long as
 # the log has lines (GraceUI 0.2.143, D383), so ↓ is pressed to the page's end, where it stays, and ↑ twice, past the
@@ -1833,7 +1835,7 @@ def check_graceui_events(r):
 # gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no file. The
 # overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past the four
 # levels the DLL reads, which it leaves out.
-PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 14 * i) for i in range(20)) + ",990:next,"
+PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 13 * i) for i in range(18)) + ",990:next,"
               "1050:next,1140:next," + ",".join("%d:down" % (1146 + 2 * i) for i in range(30)) + ",1208:up,1212:up,"
               "1260:return,1380:right,1500:prior,"
               "1525:prior,1600:next,1625:next,1680:next,1800:next,1920:f5")
@@ -1843,6 +1845,9 @@ PAGES_FRAMES = 2100
 PAGES_TYPED = ("The lamplighter's line stopped halfway, after I asked about the teal kettle.\n"
                "Pressing Esc closed the box.")
 PAGES_TYPED_BIT = "teal kettle"
+PAGES_USER = os.environ.get("USER") or pwd.getpwuid(os.getuid()).pw_name  # what Wine calls its user too
+PAGES_NAMED_BIT = "The brass bell rang, and nobody came."
+PAGES_TYPED_NAMED = PAGES_NAMED_BIT + " Written by %s at C:\\users\\%s\\bell.txt." % (PAGES_USER, PAGES_USER)
 PAGES_DISABLE = 'personas = ["lantern_keeper"]\n'
 PAGES_DEEP = "drafts/old/a/b/c"  # the fifth level of folders, which the DLL does not read
 # What the menu draws on Logs in game (GraceUI 0.2.6's MenuShows): a row the DLL writes at every start, and the search
@@ -1948,6 +1953,12 @@ def browse_eldennet(paths, out):
         out["report_left_out"] = view.wait("eldennet", "report", lambda b: any(
             p.get("id") == "log" and p.get("included") is False for p in b.get("parts", [])), timeout=10)
         out["report_always"] = view.command("eldennet", "report.part", {"id": "versions", "on": False})
+        # Its Save (GraceUI D263), sent as GraceUI's menu sends it in game: the words written again with the PC's own
+        # name of its user in them, then two saves of a day, the second beside the first.
+        out["report_named"] = view.command("eldennet", "report.build", {"what": PAGES_TYPED_NAMED})
+        out["report_share"] = (view.wait("eldennet", "report", lambda b: PAGES_NAMED_BIT in b.get("share", {}).get(
+            "text", ""), timeout=10) or {}).get("share", {})
+        out["report_saved"] = [view.command("eldennet", "report.save", {}) for _ in range(2)]
         out["set_ok"] = view.command("eldennet", "settings.set", {"key": "debug.record_sessions", "value": False})
         out["set_bad"] = view.command("eldennet", "settings.set", {"key": "debug.log_level", "value": "loud"})
         out["reset_unconfirmed"] = view.command("eldennet", "settings.reset",
@@ -1976,22 +1987,31 @@ def check_graceui_pages(r):
     need(spaces.get("eldennet", {}).get("increment") == "0.4" and spaces["eldennet"].get("version") == "0.1.0",
          "the welcome named %s" % sorted(spaces), failures)
     status = body("status")
-    items = {i.get("label"): i.get("value") for i in status.get("items", [])}
-    need(status.get("word") == "Dormant" and status.get("tone") == "glint" and status.get("page") == "system.status" and
+    items = {i.get("label"): i.get("value") for i in body("system.status").get("items", [])}
+    need(status.get("word") == "Waiting for a character" and status.get("tone") == "glint" and
+         status.get("page") == "system.status" and
          "title screen" in status.get("reason", ""), "the status lamp: %s" % {k: status.get(k) for k in
                                                                               ("word", "tone", "page", "reason")},
          failures)
-    need(items.get("EldenNet") == "0.1.0" and items.get("Game build") == "3.14.15.0, supported" and
-         items.get("GraceUI") == graceui_version(r)[0], "Home's Status card: %s" % items, failures)
+    # Home's How it stands is one sentence; the versions and the session are System › Status's.
+    need(status.get("sentence") == "At the title screen: EldenNet waits until a character is loaded." and
+         "items" not in status, "Home's How it stands: %s" % status, failures)
+    need(items.get("Game build") == "3.14.15.0, supported" and items.get("This session"),
+         "System › Status's state: %s" % items, failures)
     need(body("errors").get("checks") == [], "Problems: %s" % body("errors"), failures)
-    parts = {c.get("label"): c.get("state") for c in body("system.status").get("checks", [])}
-    need(parts.get("Start") == "pass" and parts.get("Reading the game") == "pass" and parts.get("Recording") == "pass" and
-         parts.get("GraceUI") == "pass", "EldenNet's parts: %s" % parts, failures)
-    need(len(body("system.status").get("rows", [])) == 11, "the read groups: %d rows" %
-         len(body("system.status").get("rows", [])), failures)
+    # EldenNet's parts: what wants a look first (this game has no statuses to read, and no fault either), what waits,
+    # then one line for those that pass, which the folded section has by name.
+    first = body("system.status").get("checks", [])
+    parts = {c.get("label"): c.get("state") for c in body("system.status").get("passed", {}).get("checks", [])}
+    need(all(parts.get(x) == "pass" for x in ("Start", "Reading the game", "Recording", "GraceUI")) and
+         set(parts.values()) == {"pass"}, "EldenNet's parts that pass: %s" % parts, failures)
+    need(first and re.match(r"^(All )?%d (others|parts) pass$" % len(parts), first[-1].get("label", "")) is not None and
+         {"label": "Statuses", "state": "warn", "detail": "Not read on this game build"} in first and
+         all(c.get("state") in ("warn", "wait") for c in first[:-1]), "EldenNet's parts, first: %s" % first, failures)
     # System › Status's Compatibility tab reads the topic's `compatibility` member (GraceUI D185's props.field).
     compatibility = [c.get("label") for c in body("system.status").get("compatibility", {}).get("checks", [])]
-    need("Game build 3.14.15.0" in compatibility and "EldenNet 0.1.0" in compatibility,
+    need("Game build 3.14.15.0" in compatibility and "EldenNet 0.1.0" in compatibility and
+         "GraceUI %s" % graceui_version(r)[0] in compatibility,
          "Compatibility: %s" % compatibility, failures)
     logs = d.get("logs", {})
     lines = [row.get("line", "") for row in logs.get("rows", [])]
@@ -2016,10 +2036,9 @@ def check_graceui_pages(r):
     # knowledge and rules as included; the overrides by their paths relative to the folder (PV5), disable.toml loaded
     # and the folder nested too deep left out; the test persona turned off by id; the start's load.
     content = body("content")
-    shipped = {i.get("label"): i.get("value") for i in content.get("shipped", {}).get("items", [])}
-    need(shipped.get("Version") == "0.1.0" and shipped.get("Personas") == str(shipped_cast()) and
-         shipped.get("Knowledge") == "Included" and shipped.get("Event rules") == "Included" and "Cards" not in shipped,
-         "Content packs' shipped content: %s" % shipped, failures)
+    shipped = content.get("shipped", {}).get("sentence", "")
+    need(shipped.startswith("EldenNet 0.1.0 brings %d personas" % shipped_cast()) and " cards" not in shipped and
+         "what characters know and the event rules" in shipped, "Content packs' shipped content: %s" % shipped, failures)
     files = {row.get("file"): row for row in content.get("overrides", {}).get("rows", [])}
     need(sorted(files) == ["disable.toml", PAGES_DEEP] and files["disable.toml"].get("state") == "Loaded" and
          files[PAGES_DEEP].get("state") == "Not read" and "too deep" in files[PAGES_DEEP].get("problem", ""),
@@ -2033,10 +2052,10 @@ def check_graceui_pages(r):
     text = json.dumps(content, ensure_ascii=False)
     need("\\" not in text and ":/" not in text and "Users" not in text and "AppData" not in text and
          os.environ.get("USER", "\0") not in text, "Content packs' body holds a path or a name: %s" % text, failures)
-    # Docs (PAGES §4.6.9; GraceUI D251): the ten documents in their order, bundled in the DLL; About with the versions
+    # Docs (PAGES §4.6.9; GraceUI D251): the eleven documents in their order, bundled in the DLL; About with the versions
     # and the build's label filled in; a document whole, within GraceUI's 64 KiB.
     ids = [row.get("id") for row in body("docs.list").get("rows", [])]
-    need(ids[:1] == ["getting-started"] and ids[-1:] == ["about"] and len(ids) == 10 and
+    need(ids[:1] == ["getting-started"] and ids[-1:] == ["about"] and len(ids) == 11 and
          all(row.get("title") and row.get("headings") for row in body("docs.list").get("rows", [])),
          "Docs' list: %s" % ids, failures)
     about = {}
@@ -2072,6 +2091,34 @@ def check_graceui_pages(r):
     need("\\" not in text and ":/" not in text and "Users" not in text and "AppData" not in text and
          "Wanderer" not in text and os.environ.get("USER", "\0") not in text,
          "Bug report's preview holds a path or a name: %s" % text[:2000], failures)
+    # Saved: two files of the day under EldenNet's own folder, each the text the page shared, with no path in the answer
+    # but EldenNet's own and no name of the PC's user in the file.
+    share = d.get("report_share") or {}
+    day = re.match(r"^eldennet-report-([0-9]{4}-[0-9]{2}-[0-9]{2})\.txt$", share.get("file", ""))
+    need(day is not None, "the report's file name: %s" % share.get("file"), failures)
+    if day:
+        names = ["eldennet-report-%s.txt" % day.group(1), "eldennet-report-%s-2.txt" % day.group(1)]
+        need([(a.get("ok"), a.get("detail")) for a in d.get("report_saved", [])] ==
+             [(True, "Saved as %s in %%APPDATA%%\\EldenNet\\reports." % n) for n in names],
+             "the saves' answers: %s" % d.get("report_saved"), failures)
+        folder = os.path.join(r.paths["appdata"], "EldenNet", "reports")
+        need(os.path.isdir(folder) and sorted(os.listdir(folder)) == sorted(names),
+             "the reports kept: %s" % (os.listdir(folder) if os.path.isdir(folder) else None), failures)
+        for name in names:
+            with open(os.path.join(folder, name), encoding="utf-8", newline="") as f:
+                saved = f.read()
+            need(saved.startswith("EldenNet bug report, %s\n\nWhat happened\n" % day.group(1)) and
+                 PAGES_NAMED_BIT + " Written by redacted at redacted" in saved and "\nVersions\nEldenNet: 0.1.0\n" in saved
+                 and "\r" not in saved and "\nSettings\n" in saved and "log\nNewest lines" not in saved,
+                 "a saved report: %r" % saved[:600], failures)
+            need("\\" not in saved and ":/" not in saved and "Wanderer" not in saved and
+                 re.search(r"\b%s\b" % re.escape(PAGES_USER), saved) is None, "a saved report holds a path or a name",
+                 failures)
+        need(share.get("text", "").split("\nVersions\n")[0] == saved.split("\nVersions\n")[0],
+             "the saved report's words are not the shared ones", failures)
+    failures += any_line_kv(r, "ELDENNET", "page", {"what": "command", "name": "report.save", "result": "ok"})
+    failures += any_line_kv(r, "ELDENNET", "report", {"saved": 1, "copy": 2})
+    need(not any(PAGES_NAMED_BIT in line for line in r.lines), "a log or report line holds the words", failures)
     # The words nowhere but Bug report's preview: no other topic's frame, no log or report line, no recording, no file.
     bit = PAGES_TYPED_BIT
     for frame_text in d.get("received", []):
@@ -2116,7 +2163,7 @@ def check_graceui_pages(r):
     failures += any_line_kv(r, "ELDENNET", "page", {"what": "command", "name": "report.part", "result": "invalid_value"})
     # Bug report's words: the command named alone, never its words (space.hpp).
     typed = [e for e in r.events("ELDENNET", "page") if e.get("name") == "report.build"]
-    need(len(typed) == 1 and typed[0].get("result") == "ok" and "key" not in typed[0],
+    need(len(typed) == 2 and all(e.get("result") == "ok" and "key" not in e for e in typed),
          "report.build's log line: %s" % typed, failures)
     failures += any_line_kv(r, "ELDENNET", "setting", {"key": "debug.log_level", "effect": "now"})
     failures += any_line(r, "ELDENNET", "page", what="watched", topic="settings")
@@ -2132,7 +2179,7 @@ def check_graceui_pages(r):
          re.search(r"panel = true", written) and re.search(r"schema = 2", written),
          "settings.toml after the pages: %r" % written, failures)
     answered = [e for e in r.events("ELDENNET", "page") if e.get("what") == "command"]
-    need(len(answered) == 7, "%d commands answered, wanted 7" % len(answered), failures)
+    need(len(answered) == 10, "%d commands answered, wanted 10" % len(answered), failures)
     return failures + en_log_is_clean(r)
 
 
@@ -2157,16 +2204,16 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down 24 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
+# Page Down 23 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
 # to Settings › Developer, whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the
 # menu has closed, the browser turns Developer views off: each watched Workshop state topic is published empty, the
 # events stream cleared by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is
 # off. The page and its topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor
 # case's paired device checks that the device sees none of it. The gate drawn before the page and the ribbon at its top
 # are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
-# Twenty-five Page Downs from Home to Tools › Bug report: AI's five, Characters' four, History's four, Behaviour's six,
-# System's four and Tools' Event monitor.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (668 + 19 * i) for i in range(25)) + ",1200:next,1230:next,1320:f5"
+# Twenty-three Page Downs from Home to Tools › Bug report: AI's four, Characters' three, History's four, Encyclopedia,
+# Behaviour's five, System's four and Tools' Event monitor.
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (668 + 18 * i) for i in range(23)) + ",1200:next,1230:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -2254,6 +2301,9 @@ def check_graceui_setup(r):
         else:
             need(answer.get("ok") is True, "%s on %s: %s" % (go, step, answer), failures)
     last = (walk[-1][3] if walk else None) or {}
+    # This game: one line while nothing is wrong (at the title screen here).
+    need([c.get("label") for c in first.get("game", {}).get("checks", [])] == ["Everything is in place."],
+         "the setup's This game: %s" % first.get("game"), failures)
     need(last.get("step") == "ready" and last.get("done") == ["notices", "status", "ready"] and
          last.get("start") is False, "the setup at its end: %s" % last, failures)
     failures += (want_grace(r, 360, eldennet=1, server=1, spaces=1, menu_open=0) +
@@ -2543,8 +2593,8 @@ case("launcher-eldennet-graceui-plain", LGAME + ["--dll", "{eldennetdll}", "--co
 # EldenNet's AI pages (S11.4.a's second to fourth slices; PAGES §4.6.2), at the title screen, against a fake model
 # server of the tests' own on loopback (tests/pages/fake_models.py) with invented models, which the models.toml installed
 # beside the DLL names for the Cloud budget preset's provider. A browser of the tests' own adds the preset's provider and
-# sets a wrong invented key on its row (GraceUI D194), whose model list is refused: the row reads Refused (D197) and
-# Health and the lead say why; sets the right key, runs the self-test once the gate allows network and lists the models;
+# sets a wrong invented key on its row (GraceUI D194), whose model list is refused: the row reads Refused (D197) and,
+# with the lead, says why; sets the right key, runs the self-test once the gate allows network and lists the models;
 # adds a server of its own on this PC through the form (D195), refused first for a public address over http:// and for
 # one holding a password, whose row reads Not needed (D197) and takes no key, and lists again (that server takes none);
 # gives Prepared lines that provider (refused first for one not in the file), whose list lacks the job's model, so it
@@ -2552,24 +2602,25 @@ case("launcher-eldennet-graceui-plain", LGAME + ["--dll", "{eldennetdll}", "--co
 # job's rows alone (D198); and is refused Remove on a row unconfirmed (GraceUI's server) and on providers jobs use
 # (EldenNet's words). Then GraceUI's menu opens AI › Providers (F5, Page Down), which draws Set and Not needed, tries
 # Remove on the server of its own (Up to it, Enter twice: D192), refused, opens Models, steps Memory's provider picker
-# on to that server (Down to it, →) and its model picker on to the first of its models (Down, →), whose help ends with
-# the default in words, and runs the self-test from Self-test's header action (Enter). Then the browser sees both jobs'
+# on to that server (Down to it past the cards, Enter on its Advanced, Down, →) and its model picker on to the first of
+# its models (Down, →), whose help ends with the default in words, and runs the self-test from Self-test's header action (Enter). Then the browser sees both jobs'
 # rows changed, resets each job (one by its model row, one by its provider row), sees no row changed, removes the server
 # of its own, chooses the NanoGPT preset, whose provider joins, and removes the unused one with its key, confirmed. Both
 # keys' values must then be nowhere: no topic, log line, recording, report or file.
 # On Providers, Up once from the preset's shortcut, the page's first focus since GraceUI 0.2.55 (D262: its body's first
 # control, never a header action; Add was it before), to the server of its own's Remove, the row's stop before it.
-# On Models, Down 20 times from the preset to Memory's provider: each card's head and its four rows (GraceUI D202), in
-# Prepared lines two stops more, its header button and its number of batches, and one press that reads on through its
-# table, longer than the screen's room (D383).
+# On Models, Down 10 times from the preset to Memory's Advanced: each card's head and its Advanced, the four rows behind
+# it folded (GR89's point 28), and in Prepared lines two stops more, its header button and its number of batches. Enter
+# opens Memory's, and Down is its provider.
 # On Self-test, Up once from its first section's label (its first focus since D262) to its header action, Run.
 AI_KEYS = ("3120:f5,3240:next,3360:up,3600:return,3660:return,"
            "3780:next,"
-           + ",".join("%d:down" % (3900 + 28 * i) for i in range(20)) + ",4500:right,4620:down,4680:left,4800:next,"
+           + ",".join("%d:down" % (3900 + 28 * i) for i in range(10)) + ",4260:return,4320:down,"
+           "4500:right,4620:down,4680:left,4800:next,"
            "4830:up,4920:return,5400:f5")
 # The early reports name GraceUI's server to the browser (grace_port), so that its first part ends long before the menu's
 # presses need the provider it adds.
-AI_REPORTS = "600,900,1200,1500,1800,2460,3060,3180,3300,3540,3720,3840,4440,4560,4740,4860,5340,5460"
+AI_REPORTS = "600,900,1200,1500,1800,2460,3060,3180,3300,3540,3720,3840,4230,4440,4560,4740,4860,5340,5460"
 AI_SETTINGS = 'schema = 2\ndebug = { panel = true, record_sessions = true, log_level = "debug" }\n'
 AI_MODELS = ["invented-talker-small", "invented-talker-large", "invented-keeper"]
 AI_OWN = "lantern-box"  # the provider of the case's own: an invented name, on the fake server's own path
@@ -2586,8 +2637,8 @@ def install_ai(paths):
     AI_RUNS[paths["case"]] = {"key": key, "wrong": wrong, "server": server}
     # What the menu's report looks for (GraceUI_Test_MenuShows, at most four texts): a fragment both keys hold, which it
     # must never draw, and texts of the pages' that it must: a row's key state (D197; its status alone in its slot, its
-    # label Key in the table's header, since GraceUI 0.2.53's D260), a card's chip and a card's live status (D202).
-    paths["text_ai_shows"] = "|".join((key[12:24], "Not needed", "bark_pool", "Ready"))
+    # label Key in the table's header, since GraceUI 0.2.53's D260), a card's line on its model and its live status (D202).
+    paths["text_ai_shows"] = "|".join((key[12:24], "Not needed", "As Conversation", "Ready"))
     content = os.path.join(paths["endir"], "content", "eldenring")
     os.makedirs(content)
     with open(os.path.join(content, "models.toml"), "w") as f:
@@ -2637,7 +2688,7 @@ def browse_ai(paths, out):
     try:
         view = browser.Browser(port, timeout=10)
         out["welcome"] = view.welcome
-        for topic in ("settings", "ai.status", "providers", "health", "ai.jobs", "ai.budgets", "selftest",
+        for topic in ("settings", "ai.status", "providers", "ai.jobs", "ai.budgets", "selftest",
                       "ai.choices.bark_pool", "ai.choices.providers", "ai.choices.dialogue.fallback", "pages"):
             view.sub(E, topic)
         out["pages"] = view.wait(E, "pages", lambda b: bool(b.get("pages")))
@@ -2649,7 +2700,7 @@ def browse_ai(paths, out):
         out["jobs_no_key"] = view.wait(E, "ai.jobs", lambda b: word(b, "dialogue") == "No key yet", timeout=15)
         # A wrong key on the provider's row (D194): its cell says "set", never the key; the model list, once the gate
         # allows network (at the title, after 5 s of clean readings), is refused for it: the row reads "refused"
-        # (D197), Health and the lead say why, and the provider is no job's choice meanwhile.
+        # (D197) and it and the lead say why, and the provider is no job's choice meanwhile.
         out["set_wrong"] = view.command(E, "providers.key", {"id": "openrouter", "value": run["wrong"]})
         out["with_wrong"] = view.wait(E, "providers", lambda b: row_of(b, "openrouter").get("key") == "set", timeout=15)
         tries, answer, give_up = 0, {}, time.monotonic() + 60
@@ -2662,8 +2713,6 @@ def browse_ai(paths, out):
         out["list_wrong"], out["list_wrong_tries"] = answer, tries
         out["refused"] = view.wait(E, "providers", lambda b: row_of(b, "openrouter").get("key") == "refused",
                                    timeout=30)
-        out["refused_health"] = view.wait(E, "health", lambda b: row_of(b, "openrouter").get("state", "")
-                                          .startswith("Failing"), timeout=15)
         out["refused_status"] = view.wait(E, "ai.status", lambda b: "refused its key" in b.get("sentence", ""),
                                           timeout=15)
         out["refused_choices"] = view.wait(E, "ai.choices.providers", lambda b: b.get("choices") == [], timeout=15)
@@ -2765,8 +2814,8 @@ def browse_ai(paths, out):
         out["fallback_default"] = view.command(E, "settings.set", {"key": "slots.dialogue.fallback", "value": ""})
         out["changed_none"] = view.wait(E, "settings", lambda b: changed(b) == [], timeout=15)
         out["reset"] = values(out["changed_none"])
-        out["budgets_reset"] = view.wait(E, "ai.budgets", lambda b: b.get("bark_pool", {}).get("items", [{}])[0] ==
-                                         {"label": "Models", "value": "Same as Conversation"}, timeout=15)
+        out["jobs_reset"] = view.wait(E, "ai.jobs", lambda b: b.get("bark_pool", {}).get("sentence", "").startswith(
+            "As Conversation: "), timeout=15)
         out["remove_own"] = view.command(E, "providers.remove", {"id": AI_OWN, "confirm": True})
         out["own_gone"] = view.wait(E, "providers", lambda b: len(rows(b)) == 1, timeout=15)
         out["preset"] = view.command(E, "settings.set", {"key": "ai.preset", "value": "cloud-nanogpt"})
@@ -2774,7 +2823,7 @@ def browse_ai(paths, out):
         out["remove"] = view.command(E, "providers.remove", {"id": "openrouter", "confirm": True})
         out["one"] = view.wait(E, "providers", lambda b: len(rows(b)) == 1, timeout=15)
         out["jobs"] = view.latest.get((E, "ai.jobs"))
-        out["health"] = view.latest.get((E, "health"))
+        out["budgets"] = view.latest.get((E, "ai.budgets"))
     except (browser.BrowserError, OSError, ValueError, KeyError, IndexError) as e:
         out["error"] = repr(e)
     finally:
@@ -2814,17 +2863,19 @@ def check_graceui_ai(r):
     spaces = {s.get("id"): s for s in d.get("welcome", {}).get("spaces", [])}
     need(spaces.get("eldennet", {}).get("increment") == "0.4", "the welcome named %s" % sorted(spaces), failures)
     # AI › Models as the browser view has it (GraceUI's pages topic, D169): one card per job, in PAGES' order, each with
-    # its slot as its chip and its live status from ai.jobs (D202), and no Jobs table.
+    # its live status from ai.jobs (D202), its line on the job's model in sight and its rows behind Advanced; the limits
+    # one table at the end.
     models = next((pg for pg in body("pages").get("pages", []) if pg.get("id") == "ai.models"), {})
-    cards = [(s.get("id"), s.get("title"), s.get("chip"), (s.get("status") or {}).get("topic"),
-              (s.get("status") or {}).get("field")) for s in models.get("sections", []) if "chip" in s]
-    need(cards == [(slot, title, slot, "ai.jobs", slot) for slot, title in (
+    cards = [(s.get("id"), s.get("title"), (s.get("status") or {}).get("topic"), (s.get("status") or {}).get("field"),
+              (s.get("blocks") or [{}])[0].get("component"), len((s.get("advanced") or [{}])[0].get("keys", [])))
+             for s in models.get("sections", []) if "status" in s]
+    need(cards == [(slot, title, "ai.jobs", slot, "computed_sentence", 4) for slot, title in (
         ("dialogue", "Conversation"), ("bark_live", "Quick lines"), ("bark_pool", "Prepared lines"),
         ("memory", "Memory"), ("selftest", "Self-test"))], "the Models page's cards: %s" % cards, failures)
     # The page data's minor: the floor's, protocol 1.22's (GraceUI D277: the rail's icons).
     need(body("pages").get("minor") == pages_minor() and
          [s.get("id") for s in models.get("sections", [])][:2] == ["now", "preset"] and
-         len(models.get("sections", [])) == 7, "the Models page's sections: %s (minor %s)" %
+         [s.get("id") for s in models.get("sections", [])][7:] == ["limits"], "the Models page's sections: %s (minor %s)" %
          ([s.get("id") for s in models.get("sections", [])], body("pages").get("minor")), failures)
     need(body("first_status").get("sentence", "").startswith("No provider yet"),
          "the first lead: %s" % body("first_status"), failures)
@@ -2833,43 +2884,51 @@ def check_graceui_ai(r):
     added = body("added").get("rows", [{}])[0]
     need(added.get("id") == "openrouter" and added.get("key") == "" and added.get("kind") == "Cloud",
          "the provider added: %s" % added, failures)
-    # A wrong key: set, then refused by the model list (D197's Refused), Health and the lead saying why.
+    # A wrong key: set, then refused by the model list (D197's Refused), its row and the lead saying why.
     need(d.get("set_wrong", {}).get("ok") is True and row_of(body("with_wrong"), "openrouter").get("key") == "set",
          "the wrong key set on its row: %s" % d.get("set_wrong"), failures)
     need(d.get("list_wrong", {}).get("ok") is True, "models.list with the wrong key: %s after %s tries" %
          (d.get("list_wrong"), d.get("list_wrong_tries")), failures)
     need(row_of(body("refused"), "openrouter").get("key") == "refused", "the refused key's row: %s" %
          row_of(body("refused"), "openrouter"), failures)
-    need(row_of(body("refused_health"), "openrouter").get("state") == "Failing: it refused its key",
-         "Health on a refused key: %s" % body("refused_health"), failures)
+    need(row_of(body("refused"), "openrouter").get("state") == "Failing: it refused its key",
+         "How it stands on a refused key: %s" % row_of(body("refused"), "openrouter"), failures)
     need(body("refused_status").get("sentence") ==
          "openrouter refused its key: paste it again on its row on Providers.",
          "the lead on a refused key: %s" % body("refused_status"), failures)
     need(body("refused_choices").get("choices") == [], "a refused provider is a job's choice: %s" %
          body("refused_choices"), failures)
     # A card's status, as its provider fails and recovers: no key yet, failing on the refused key, ready on the right one.
-    need(body("jobs_no_key").get("dialogue") == {"word": "No key yet", "tone": "glint"} and
-         body("jobs_no_key").get("memory") == {"word": "No key yet", "tone": "glint"},
+    status_of = lambda b, slot: (b.get(slot, {}).get("word"), b.get(slot, {}).get("tone"))
+    need(status_of(body("jobs_no_key"), "dialogue") == ("No key yet", "glint") and
+         status_of(body("jobs_no_key"), "memory") == ("No key yet", "glint"),
          "the cards' status with no key: %s" % body("jobs_no_key"), failures)
-    need(body("jobs_failing").get("dialogue") == {"word": "Failing", "tone": "rot"} and
-         body("jobs_failing").get("selftest") == {"word": "Failing", "tone": "rot"},
+    need(status_of(body("jobs_failing"), "dialogue") == ("Failing", "rot") and
+         status_of(body("jobs_failing"), "selftest") == ("Failing", "rot"),
          "the cards' status on a refused key: %s" % body("jobs_failing"), failures)
-    need(all(body("jobs_ready").get(slot) == {"word": "Ready", "tone": "moss"} for slot in
+    need(all(status_of(body("jobs_ready"), slot) == ("Ready", "moss") for slot in
              ("dialogue", "bark_live", "bark_pool", "memory", "selftest")),
          "the cards' status with the right key: %s" % body("jobs_ready"), failures)
+    # Each card's line: which model does the job, which stands in, and whose models it borrows.
+    lines = {slot: body("jobs_ready").get(slot, {}).get("sentence") for slot in ("dialogue", "memory", "selftest")}
+    need(lines["dialogue"] == "invented-talker-small on openrouter; if it fails, invented-talker-large." and
+         lines["memory"].startswith("invented-keeper on openrouter") and
+         lines["selftest"].startswith("As Conversation: invented-talker-small on openrouter"),
+         "the cards' lines: %s" % lines, failures)
+    need([x.get("job") for x in body("budgets").get("rows", [])] == ["Conversation", "Quick lines", "Prepared lines",
+                                                                    "Memory", "Self-test"],
+         "the limits' table: %s" % body("budgets").get("rows"), failures)
     need(d.get("set_key", {}).get("ok") is True and "body" not in d.get("set_key", {}),
          "the key set on its row: %s" % d.get("set_key"), failures)
     need(row_of(body("with_key"), "openrouter").get("key") == "set", "the key's status", failures)
     need(d.get("run", {}).get("ok") is True, "selftest.run: %s after %s tries" % (d.get("run"), d.get("run_tries")),
          failures)
     st = body("selftest")
-    need(re.match(r"^(Quick|Acceptable|Slow): the first words of a reply come in about [0-9.]+ s\.",
-                  st.get("sentence", "")) is not None, "the verdict: %s" % st.get("sentence"), failures)
-    need([c.get("state") for c in st.get("checks", [])] == ["pass", "pass", "pass"],
-         "the self-test's steps: %s" % st.get("checks"), failures)
-    figures = {i.get("label"): i.get("value") for i in st.get("items", [])}
-    need(figures.get("Model") == "invented-talker-small" and figures.get("Provider") == "openrouter" and
-         "First token" in figures and figures.get("JSON check") == "Passed", "the figures: %s" % figures, failures)
+    need(re.match(r"^(Quick|Acceptable|Slow): invented-talker-small on openrouter ", st.get("sentence", "")) is not None,
+         "the verdict: %s" % st.get("sentence"), failures)
+    need([c.get("state") for c in st.get("checks", [])] == ["pass", "pass", "pass"] and
+         re.match(r"^The first words show after about [0-9.]+ s\. It writes [0-9]+ tokens a second\.$",
+                  st["checks"][1].get("detail", "")) is not None, "the self-test's steps: %s" % st.get("checks"), failures)
     need(d.get("list", {}).get("ok") is True, "models.list: %s" % d.get("list"), failures)
     checks = body("listed").get("checks", [])
     need(len(checks) == 1 and checks[0].get("state") == "pass" and
@@ -2958,7 +3017,7 @@ def check_graceui_ai(r):
          back.get("slots.dialogue.fallback") == "invented-talker-large" and
          back.get("slots.dialogue.fallback_provider") == "openrouter",
          "the jobs after the resets: %s" % {k: v for k, v in back.items() if k.startswith("slots.")}, failures)
-    need("budgets_reset" in d, "Prepared lines' card never said Same as Conversation again", failures)
+    need("jobs_reset" in d, "Prepared lines' card never said As Conversation again", failures)
     need(d.get("remove_own", {}).get("ok") is True and len(body("own_gone").get("rows", [])) == 1,
          "Remove of the server of the case's own: %s" % d.get("remove_own"), failures)
     need(d.get("preset", {}).get("ok") is True, "the NanoGPT preset: %s" % d.get("preset"), failures)
@@ -2974,8 +3033,8 @@ def check_graceui_ai(r):
          "the fake server answered %s" % counts, failures)
     # In game: F5's menu on Home; AI › Providers, which draws a row's key as Not needed, never a key's fragment; Up to
     # the server of the case's own's Remove, Enter twice, refused (a job uses it); Models, Down past each card's head and
-    # rows to Memory's provider picker, →, Down to its model picker, ←, the cards drawing a chip and a live status
-    # (D202); Self-test's Run self-test. The menu watched the pages' topics.
+    # its Advanced to Memory's, which Enter opens, Down to its provider picker, →, Down to its model picker, ←, the cards
+    # drawing their lines and a live status (D202); Self-test's Run self-test. The menu watched the pages' topics.
     failures += (want_grace(r, 3060, eldennet=1, server=1, spaces=1, menu_open=0) +
                  want_grace(r, 3180, menu_open=1, menu_page="home") +
                  want_grace(r, 3300, menu_open=1, menu_page="ai.providers", menu_focused="shortcut:ai.preset",
@@ -2985,6 +3044,7 @@ def check_graceui_ai(r):
                  want_grace(r, 3720, menu_open=1, menu_page="ai.providers", menu_refusals=1) +
                  want_grace(r, 3840, menu_open=1, menu_page="ai.models", menu_focused="setting:ai.preset",
                             shows="0011") +
+                 want_grace(r, 4230, menu_open=1, menu_page="ai.models", menu_focused="advanced:memory") +
                  want_grace(r, 4440, menu_open=1, menu_page="ai.models",
                             menu_focused="setting:slots.memory.provider") +
                  want_grace(r, 4560, menu_open=1, menu_page="ai.models", menu_refusals=1) +
@@ -3098,7 +3158,9 @@ def install_overrides(paths):
                     os.path.join(paths["appdata"], "EldenNet", "overrides"))
 
 
-def check_talk(r):
+def check_talk(r, rows=1, files=None, later=0):
+    """The first conversation. `rows`: the game rows its own persona is bound to (none for a companion with no body);
+    `files`: the overrides folder's; `later`: how many frames after the first case's its keys are pressed."""
     server = TALK_RUNS.pop(r.paths["case"], None)
     counts = server.snapshot() if server is not None else {}
     if server is not None:
@@ -3118,9 +3180,9 @@ def check_talk(r):
                                                    "tarnished": "EBGaramond-Italic" if italic else
                                                    "EBGaramond-Regular"}),
                             ("ELDENNET", "realm", {"asked": "eval", "accepted": 1}),
-                            ("ELDENNET", "content", {"overrides": 1, "files": 1, "realm": "eval"}),
+                            ("ELDENNET", "content", {"overrides": 1, "files": files or (1 if rows else 3), "realm": "eval"}),
                             ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(),
-                                                          "bound": 1 + shipped_rows()}),
+                                                          "bound": rows + shipped_rows()}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "net", dialogue=1)
     # B: GraceUI's hotkey, the box opened by the core, its first frame submitted, input held with the holder's events.
@@ -3132,14 +3194,14 @@ def check_talk(r):
         latency = int(opened[0]["submitted_ms"]) - int(keys[0]["qpc_ms"])
         print("talk key to the box's first submitted frame: %d ms (T6's part %s ms)" % (latency, opened[0].get("ms")))
         need(0 <= latency <= 50, "the box's first frame %d ms after the talk key (NPC 5.1: 50 ms)" % latency, failures)
-    failures += want_grace(r, 1440, holder=0)
-    failures += want_grace(r, 1530, holder=2, refused=0)
+    failures += want_grace(r, 1440 + later, holder=0)
+    failures += want_grace(r, 1530 + later, holder=2, refused=0)
     # The line typed and sent, the talk key's own character never in it; the request to the model and its reply.
     failures += want(r, "ELDENNET", "chat", which="first", what="submit", chars=str(len(TALK_TYPED)))
-    failures += want_grace(r, 1680, holder=2, probe=0)
+    failures += want_grace(r, 1680 + later, holder=2, probe=0)
     # The typed line in the box's input row, in place of the placeholder that stood there at 1530 (the line empty).
-    before = next((e for e in r.events("FAKEGAME", "grace") if e.get("frame") == "1530"), {})
-    failures += want_grace(r, 1680, probe2=lambda v: int(v) > 0 and v != before.get("probe2"))
+    before = next((e for e in r.events("FAKEGAME", "grace") if e.get("frame") == str(1530 + later)), {})
+    failures += want_grace(r, 1680 + later, probe2=lambda v: int(v) > 0 and v != before.get("probe2"))
     failures += any_line(r, "ELDENNET", "commit", kind="player_said", chars=len(TALK_TYPED))
     need(counts.get("open_chats", 0) >= 1 and counts.get("scripted", 0) == 1,
          "the model server answered %s" % counts, failures)
@@ -3148,13 +3210,13 @@ def check_talk(r):
     failures += any_line(r, "ELDENNET", "chat", what="page_shown", index=0)
     failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
     page_frames = [e for e in r.events("FAKEGAME", "grace") if e.get("probe") not in (None, "0")
-                   and 1760 <= int(e.get("frame", "0")) <= 1920]
-    need(page_frames, "the lower third's text on no frame from 1760 to 1920: %s" %
+                   and 1760 + later <= int(e.get("frame", "0")) <= 1920 + later]
+    need(page_frames, "the lower third's text on no frame from %d to %d: %s" % (1760 + later, 1920 + later,
          [(e.get("frame"), e.get("panels"), e.get("shown"), e.get("submitted"), e.get("refused"), e.get("probe"),
-           e.get("probe2")) for e in r.events("FAKEGAME", "grace")], failures)
+           e.get("probe2")) for e in r.events("FAKEGAME", "grace")]), failures)
     # Esc: the box closed with its reason, input given back.
     failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
-    failures += want_grace(r, 2460, holder=0)
+    failures += want_grace(r, 2460 + later, holder=0)
     failures += en_log_is_clean(r)
     # No chat text in the log: neither the typed line nor the reply's words.
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
@@ -3212,7 +3274,7 @@ case("launcher-eldennet-graceui-talk-paused", LGAME + ["--dll", "{eldennetdll}",
 # server of the tests' own on this PC that takes no key (providers.toml names its path for the dialogue slot). A browser
 # of the tests' own reads the page data's quick switch (Pause AI, its state status.ai_paused, living on Home) and the
 # live pages, sends the switch's command, ai.pause {"on": true}, as GraceUI's quick switches do, and sees
-# status.ai_paused flip and Home's Status card say so; the self-test and the model list are refused in en-proto's words,
+# status.ai_paused flip and Home's How it stands say so; the self-test and the model list are refused in en-proto's words,
 # and the model server is asked nothing. Then ai.pause {"on": false}: the state flips back, and a model list, once the
 # gate allows network, reaches the server and joins the calls' record as a model list's row. Last, Home's header switch
 # (GraceUI D256), read from the page data: its command sent as GraceUI sends it, {"on": ...} flipped from what
@@ -3249,12 +3311,13 @@ def browse_pause(paths, out):
     paused = lambda b: b.get("ai_paused")
     try:
         view = browser.Browser(port, timeout=10)
-        for topic in ("pages", "status", "ai.status", "calls", "usage"):
+        for topic in ("pages", "status", "ai.status", "payloads", "usage"):
             view.sub(E, topic)
         out["pages"] = view.wait(E, "pages", lambda b: bool(b.get("pages")))
-        out["before"] = view.wait(E, "status", lambda b: paused(b) is False, timeout=30)
+        out["before"] = view.wait(E, "status", lambda b: paused(b) is False and "title screen" in b.get("sentence", ""),
+                                  timeout=30)
         out["asked_before"] = server.snapshot()
-        out["calls_before"] = view.wait(E, "calls", lambda b: "requests" in b, timeout=15)
+        out["calls_before"] = view.wait(E, "payloads", lambda b: "rows" in b, timeout=15)
         out["on"] = view.command(E, "ai.pause", {"on": True})
         out["paused"] = view.wait(E, "status", lambda b: paused(b) is True, timeout=15)
         out["lead"] = view.wait(E, "ai.status", lambda b: b.get("sentence", "").startswith("AI is paused"), timeout=15)
@@ -3262,7 +3325,7 @@ def browse_pause(paths, out):
         out["list"] = view.command(E, "models.list", {})
         time.sleep(1.0)  # what a refused call would have sent by now
         out["asked_paused"] = server.snapshot()
-        out["calls_paused"] = view.latest.get((E, "calls"))
+        out["calls_paused"] = view.latest.get((E, "payloads"))
         out["off"] = view.command(E, "ai.pause", {"on": False})
         out["resumed"] = view.wait(E, "status", lambda b: paused(b) is False, timeout=15)
         tries, answer, give_up = 0, {}, time.monotonic() + 60
@@ -3273,9 +3336,8 @@ def browse_pause(paths, out):
                 break
             time.sleep(0.5)
         out["list_after"], out["list_tries"] = answer, tries
-        out["calls_after"] = view.wait(E, "calls", lambda b: any(
-            r.get("purpose") == "model list" and r.get("outcome") != "waiting"
-            for r in b.get("requests", {}).get("rows", [])), timeout=30)
+        out["calls_after"] = view.wait(E, "payloads", lambda b: any(
+            r.get("call") == "model list" and r.get("ended") != "waiting" for r in b.get("rows", [])), timeout=30)
         out["asked_after"] = server.snapshot()
         # Home's header switch: its command and state from the page data, its press as GraceUI makes it.
         home = next((pg for pg in out["pages"].get("pages", []) if pg.get("id") == "home"), {})
@@ -3307,17 +3369,17 @@ def check_graceui_pause(r):
                                  "state": {"topic": "status", "field": "ai_paused"}, "home": "home"}],
          "the quick switches: %s" % pages.get("quick"), failures)
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
-         ["home", "system.performance", "system.traces", "ai.requests", "ai.payloads", "characters.journey",
-          "characters.playthrough", "history.events", "history.conversations", "history.memories",
-          "history.world", "tools.monitor", "tools.workshop"],
+         ["home", "system.performance", "system.traces", "ai.payloads", "characters.journey",
+          "characters.named", "history.events", "history.conversations", "history.memories",
+          "history.world", "encyclopedia", "tools.monitor", "tools.workshop"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
-    items = lambda b: {i.get("label"): i.get("value") for i in (b or {}).get("items", [])}
-    need(items(d.get("before")).get("Pause AI") == "Off", "the Status card before: %s" % items(d.get("before")),
-         failures)
+    stands = lambda name: (d.get(name) or {}).get("sentence", "")
+    at_title = "At the title screen: EldenNet waits until a character is loaded."
+    need(stands("before") == at_title, "How it stands before: %s" % stands("before"), failures)
     need(d.get("on", {}).get("ok") is True, "ai.pause on: %s" % d.get("on"), failures)
-    need(items(d.get("paused")).get("Pause AI") == "On, for this session",
-         "the Status card while paused: %s" % items(d.get("paused")), failures)
+    need(stands("paused") == at_title + " AI is paused for this session.",
+         "How it stands while paused: %s" % stands("paused"), failures)
     need((d.get("selftest") or {}).get("error") == "not_now" and (d.get("selftest") or {}).get("detail") ==
          PAUSE_SELFTEST, "selftest.run while paused: %s" % d.get("selftest"), failures)
     need((d.get("list") or {}).get("error") == "not_now" and (d.get("list") or {}).get("detail") == PAUSE_LIST,
@@ -3325,12 +3387,11 @@ def check_graceui_pause(r):
     asked, before = d.get("asked_paused") or {}, d.get("asked_before") or {}
     need(asked and asked == before, "the model server was asked while paused: %s, then %s" % (before, asked),
          failures)
-    ids = lambda b: [x.get("id") for x in (b or {}).get("requests", {}).get("rows", [])]
+    ids = lambda b: [x.get("id") for x in (b or {}).get("rows", [])]
     need(ids(d.get("calls_paused")) == ids(d.get("calls_before")),
          "a call recorded while paused: %s" % d.get("calls_paused"), failures)
     need(d.get("off", {}).get("ok") is True, "ai.pause off: %s" % d.get("off"), failures)
-    need(items(d.get("resumed")).get("Pause AI") == "Off", "the Status card after: %s" % items(d.get("resumed")),
-         failures)
+    need(stands("resumed") == at_title, "How it stands after: %s" % stands("resumed"), failures)
     need((d.get("list_after") or {}).get("ok") is True, "models.list after: %s after %s tries" %
          (d.get("list_after"), d.get("list_tries")), failures)
     need((d.get("asked_after") or {}).get("open_models", 0) >= 1, "the model server after: %s" % d.get("asked_after"),
@@ -3344,13 +3405,13 @@ def check_graceui_pause(r):
         need((d.get(step) or {}).get("ok") is True and (d.get(step + "_state") or {}).get("ai_paused") is want,
              "the header switch's %s: %s, then %s" % (step, d.get(step), (d.get(step + "_state") or {}).get(
                  "ai_paused")), failures)
-    rows = (d.get("calls_after") or {}).get("requests", {}).get("rows", [])
-    need(any(x.get("purpose") == "model list" and x.get("provider_model") == "lantern-box" and
-             x.get("outcome") == "answered" for x in rows), "the calls after: %s" % rows, failures)
+    rows = (d.get("calls_after") or {}).get("rows", [])
+    need(any(x.get("call") == "model list" and x.get("model") == "lantern-box" and
+             x.get("ended") == "answered" for x in rows), "the calls after: %s" % rows, failures)
     # PV4 and PV2: no frame of the calls or the usage holds the server's address.
     for text in d.get("received", []):
         frame = json.loads(text)
-        if frame.get("topic") in ("calls", "usage"):
+        if frame.get("topic") in ("payloads", "usage"):
             need("127.0.0.1" not in text and "/own/" not in text, "a %s frame holds the address" % frame.get("topic"),
                  failures)
     for word in ("on", "off"):
@@ -3373,7 +3434,7 @@ case("launcher-eldennet-graceui-pause", LGAME + ["--dll", "{eldennetdll}", "--co
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, then=install_pause), during=browse_pause, check=check_graceui_pause,
      what="Pause AI for this session from a browser, by the quick switch's command (GraceUI D252): status.ai_paused "
-          "and Home's Status card flip, the self-test and the model list are refused in en-proto's words and the "
+          "and Home's How it stands flip, the self-test and the model list are refused in en-proto's words and the "
           "local model server is asked nothing; resumed, the state flips back and a model list reaches the server "
           "and the calls' record; then on and off by Home's header switch (D256), status.ai_paused following")
 
@@ -3499,11 +3560,12 @@ case("launcher-eldennet-graceui-by-hand", LGAME + ["--dll", "{eldennetdll}", "--
           "change written beside the player's lines")
 
 
-# AI › Requests after a conversation's reply (PAGES §4.6.2; S11.4.a): the first conversation's run (above), with a
-# browser of the tests' own on GraceUI's server reading `calls` and `usage` once the reply is shown: a row for the reply
-# (Conversation, a reply, the persona as shown, the model on its provider, its first token and total, the tokens the
-# server reported, shown) whose text is the page shown and nothing else, and no frame of either topic holding the line
-# typed, the persona's prompt words or the server's address (PV4, PV2).
+# AI › Payloads after a conversation's reply (PAGES §4.6.2; S11.4.a, S13.2.k, O239): the first conversation's run (above),
+# with a browser of the tests' own on GraceUI's server reading `payloads` and `usage` once the reply is shown: a line for
+# the reply (Conversation, a reply, the persona as shown, the model, its first words and its time in all, the tokens the
+# server reported, shown), and no frame of either topic holding the line typed, the persona's prompt words or the
+# server's address (PV4, PV2); then that line opened: the call's payload, the line typed and the persona's words in what
+# was sent, the reply as the server wrote it in what came back, and the address nowhere (PV2, O183).
 TALK_CALLS_REPORTS = "600,900," + TALK_REPORTS
 TALK_PROMPT_BIT = "Patient and dry"  # the test persona's personality: in its prompt, never on a page
 
@@ -3515,13 +3577,16 @@ def browse_talk_calls(paths, out):
         return
     view = None
     E = "eldennet"
-    reply = lambda b: next((x for x in b.get("requests", {}).get("rows", []) if x.get("purpose") == "reply"), None)
+    reply = lambda b: next((x for x in b.get("rows", []) if x.get("call") == "reply"), None)
     try:
         view = browser.Browser(port, timeout=10)
-        for topic in ("calls", "usage"):
+        for topic in ("payloads", "usage"):
             view.sub(E, topic)
-        out["calls"] = view.wait(E, "calls", lambda b: (reply(b) or {}).get("outcome") == "shown" and
-                                 bool((reply(b) or {}).get("text")) and "total" in (reply(b) or {}), timeout=150)
+        out["calls"] = view.wait(E, "payloads", lambda b: (reply(b) or {}).get("ended") == "shown" and
+                                 "total" in (reply(b) or {}), timeout=150)
+        opened = "payload/" + reply(out["calls"])["id"]
+        view.sub(E, opened)
+        out["opened"] = view.wait(E, opened, lambda b: "Ended: Answered." in json.dumps(b), timeout=15)
         # The usage once a second (it may lag the row): the reply's reported tokens counted.
         out["usage"] = view.wait(E, "usage", lambda b: any(
             t.get("label") == "Tokens in" and t.get("value") != "0" for t in b.get("tiles", [])), timeout=15)
@@ -3538,28 +3603,31 @@ def check_talk_calls(r):
     d = r.during
     if "error" in d:
         failures.append("the browser: %s" % d["error"])
-    rows = (d.get("calls") or {}).get("requests", {}).get("rows", [])
-    row = next((x for x in rows if x.get("purpose") == "reply"), {})
+    rows = (d.get("calls") or {}).get("rows", [])
+    row = next((x for x in rows if x.get("call") == "reply"), {})
     # The speaker as the fake game names its row 81100 (world.cpp's text table), never by the test persona's own record.
-    need(row.get("slot") == "Conversation" and row.get("speaker") == "Brine Keeper" and
-         row.get("provider_model") == "invented-lantern-a on lantern-box" and row.get("outcome") == "shown" and
-         row.get("tokens") == 36 and "first_token" in row and "first_token_ms" in row and "why" not in row,
-         "the reply's row: %s" % row, failures)
+    need(row.get("job") == "Conversation" and row.get("who") == "Brine Keeper" and
+         row.get("model") == "invented-lantern-a" and row.get("ended") == "shown" and
+         row.get("tokens") == "36" and "first" in row and "first_ms" in row, "the reply's row: %s" % row, failures)
+    blocks = (d.get("opened") or {}).get("blocks", [])
+    code = "\n".join(b["code"] if isinstance(b.get("code"), str) else json.dumps(b.get("code")) for b in blocks
+                     if "code" in b)
     shown = "".join(TALK_REPLY).strip()
-    need(row.get("text") and shown.startswith(row["text"].split(" ")[0]) and
-         all(word in shown.split() for word in row.get("text", "").split()), "the reply's text: %r" % row.get("text"),
-         failures)
-    home = next((x for x in (d.get("calls") or {}).get("home", {}).get("rows", []) if x.get("purpose") == "reply"), {})
-    need(home.get("text") == row.get("text") and home.get("model") == "invented-lantern-a",
-         "Home's card's row: %s" % home, failures)
+    need(TALK_TYPED in code and TALK_PROMPT_BIT in code and shown.split("\n")[0] in code and
+         any(b.get("paragraph", "").startswith("Provider: lantern-box") for b in blocks),
+         "the opened call: %s" % json.dumps(blocks)[:2000], failures)
+    home = (d.get("usage") or {}).get("home", {}).get("sentence", "")
+    need(re.match(r"^([0-9]+ calls? to a model this session, (and it worked|none failed)\.)$", home) is not None,
+         "Home's line on the calls: %s" % home, failures)
     tiles = {t.get("label"): t.get("value") for t in (d.get("usage") or {}).get("tiles", [])}
     need(int(tiles.get("Tokens in", "0").replace(",", "")) >= 24 and "Cost reported" not in tiles,
          "the tiles: %s" % tiles, failures)
     for text in d.get("received", []):
         frame = json.loads(text)
-        if frame.get("topic") not in ("calls", "usage"):
+        opened = str(frame.get("topic")).startswith("payload/")
+        if not opened and frame.get("topic") not in ("payloads", "usage"):
             continue
-        for bit in (TALK_TYPED, TALK_PROMPT_BIT, "127.0.0.1", "/own/"):
+        for bit in ("127.0.0.1", "/own/") if opened else (TALK_TYPED, TALK_PROMPT_BIT, "127.0.0.1", "/own/"):
             need(bit not in text, "a %s frame holds %r" % (frame.get("topic"), bit), failures)
     return failures
 
@@ -3572,10 +3640,10 @@ case("launcher-eldennet-graceui-talk-calls", LGAME + ["--dll", "{eldennetdll}", 
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), during=browse_talk_calls,
      check=check_talk_calls,
-     what="AI › Requests after the first conversation's reply: a browser reads the calls' record, the reply's row in "
-          "PAGES' words with the persona as shown, the model on its provider, its times and reported tokens, shown, "
-          "its text the page shown alone; no frame of the calls or the usage holds the line typed, the prompt's words "
-          "or the server's address")
+     what="AI › Payloads after the first conversation's reply: a browser reads the calls' list, the reply's line in "
+          "PAGES' words with the persona as shown, the model, its times and reported tokens, shown; no frame of the "
+          "list or the usage holds the line typed, the prompt's words or the server's address; the line opened has "
+          "the call whole, and no address")
 
 
 # Tools › Workshop after a conversation's reply (PAGES §4.6.8; S11.4.a): the first conversation's run with Developer
@@ -3733,9 +3801,9 @@ def check_talk_traces(r):
          all(seconds.match(row.get(k, "")) for k in ("queue", "first_token", "first_page", "total")),
          "the reply's line: %s" % row, failures)
     tiles = {t.get("label"): t.get("value") for t in traces.get("tiles", [])}
-    need(tiles.get("Lines this session") == "1" and seconds.match(tiles.get("First page, median") or "") and
-         "First page, 90th percentile" not in tiles, "the traces' tiles: %s" % tiles, failures)
-    need((traces.get("sentence") or "").startswith("Against the target for a local model, the median first page is "),
+    need(tiles.get("Lines this session") == "1" and seconds.match(tiles.get("Half the lines show within") or "") and
+         "9 in 10 lines show within" not in tiles, "the traces' tiles: %s" % tiles, failures)
+    need((traces.get("sentence") or "").startswith("With a local model EldenNet aims to show half the lines within "),
          "the traces' sentence: %s" % traces.get("sentence"), failures)
     perf = d.get("performance") or {}
     tasks = {x.get("task"): x for x in perf.get("tasks", {}).get("rows", [])}
@@ -3744,7 +3812,7 @@ def check_talk_traces(r):
                                     x.get("p99", "").endswith(" ms") for x in tasks.values()),
          "Performance's tasks: %s" % sorted(tasks), failures)
     labels = [t.get("label") for t in perf.get("tiles", [])]
-    need(labels == ["The core's steps, p99", "Reading the game, p99"], "Performance's tiles: %s" % labels, failures)
+    need(labels == ["99 in 100 core steps within", "99 in 100 game readings within"], "Performance's tiles: %s" % labels, failures)
     budgets = [c.get("label") for c in perf.get("budgets", {}).get("checks", [])]
     need(budgets == ["Reading the game: the mean step", "Reading the game: 99 steps in 100"],
          "Performance's budgets: %s" % budgets, failures)
@@ -3800,6 +3868,171 @@ case("launcher-eldennet-graceui-talk", LGAME + ["--dll", "{eldennetdll}", "--con
           "realm, the talk key opening the chat box within 50 ms, a line typed and sent with the key's own character "
           "swallowed, a scripted reply from a local model server shown in the lower third, acknowledged on its first "
           "frame and committed on display, and Esc closing the box; no chat text in the log")
+
+
+# The same conversation with a table that has only the rows EldenNet's own table of the game has (as_table), as a player
+# meets it: what the reader has no place for must not read as an answer. A talk that asks the game whether its subtitles
+# are on, and takes no answer for no, shows no line in the lower third.
+case("launcher-eldennet-graceui-talk-as-table", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk,
+     what="The first conversation on the fake game with only the fields that the game's own table has: the same talk, "
+          "its reply in the lower third too")
+
+
+# A companion with no body (O242; en-core's companions.hpp): the test persona bound to no character at all, there by its
+# own rule wherever the player goes, once a flag of the fake game's (4321010, which stands from the start) puts it at the
+# stage its rule names. The flag's alias is a test's own: its evidence is a `ci:` record, read in the tests' realm alone.
+ALONG_FLAG = """
+[[flag]]
+alias = "ci.along"
+id = 4321010
+kind = "outcome"
+ng = "unknown"
+spoiler = 0
+src = ["ci:talk_along"]
+verified = true
+evidence = ["ci:talk_along"]
+note = "The fake game's own flag, for the test persona's stage with no body."
+"""
+ALONG_STAGE = """
+[[stages]]
+id = "along"
+when = "flag('ci.along')"
+gist = "You go with the Tarnished, and nobody sees you."
+where = "wherever the Tarnished goes"
+at = "here"
+
+[presence]
+by = "tarnished"
+stages = ["along"]
+"""
+
+
+def install_talk_along(paths):
+    """The first conversation's set-up, with the persona's row taken away, its stage and rule added, and the flag."""
+    install_talk(paths)
+    over = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    for folder in ("identity", "personas", "flags"):
+        os.makedirs(os.path.join(over, folder), exist_ok=True)
+    with open(os.path.join(over, "identity", "personas.toml"), "w", encoding="utf-8") as f:
+        f.write('schema = 1\n\n[[persona]]\nid = "lantern_keeper"\nfile = "personas/lantern_keeper.toml"\n'
+                'test_only = true\n')
+    for name, more in (("personas/lantern_keeper.toml", ALONG_STAGE), ("flags/catalog.toml", ALONG_FLAG)):
+        with open(source_path("content", "eldenring", *name.split("/")), encoding="utf-8") as f:
+            text = f.read()
+        with open(os.path.join(over, *name.split("/")), "w", encoding="utf-8") as f:
+            f.write(text + more)
+
+
+def check_talk_along(r):
+    """The talk key with nobody bound near opens the box on the one who travels along; the talk is anyone's. A step's
+    number of the shipped catalogue is set in play, which the step watch (S14.1.a) tells the log, once."""
+    failures = check_talk(r, rows=0)
+    rose = [e for e in r.events("ELDENNET", "step_rose") if e.get("step") == "400480"]
+    need(len(rose) == 1, "the step that rose in play, in the log: %s" % rose, failures)
+    return failures
+
+
+case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--foe-flag", "400480,15", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_along), check=check_talk_along,
+     what="The first conversation with a companion who has no body (O242): the test persona bound to no character, there "
+          "by its own rule once a flag is read, the talk key opening the box on it with nobody near, and the reply shown "
+          "and committed as anyone's; and a step's number, set in play, told in the log")
+
+
+# The portrait beside the box (O243; GraceUI's D434): the test persona in its own body first, going round the player before
+# a camera that follows them, its head and shoulders (here all of it: the fake game's screen is small) taken from the
+# frame once they lie whole and still in it; then the flag, 23 s on, by which its body is no one's (`until_stage`) and
+# it goes along unseen; and the talk of the first case, 300 frames later, with the picture beside the box while it
+# speaks.
+PORTRAIT_FLAG = 4000123  # of a group the fake game makes for it (--foe-flag)
+PORTRAIT_LATER = 300
+
+
+def later(keys):
+    """The first case's `frame:what` list, or its frames, PORTRAIT_LATER frames on."""
+    return ",".join(":".join([str(int(part.split(":")[0]) + PORTRAIT_LATER)] + part.split(":")[1:])
+                    for part in keys.split(","))
+
+
+# The ground around the picture, #0B0A08: right of the box (its right edge at 701 px on this frame) and level with it.
+PORTRAIT_PROBE = "704,392,853,540,11,10,8,8"
+
+
+def install_talk_portrait(paths):
+    """The companion's set-up, its row kept until its stage, and the portrait's table."""
+    install_talk_along(paths)
+    over = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    with open(os.path.join(over, "identity", "personas.toml"), "w", encoding="utf-8") as f:
+        f.write('schema = 1\n\n[[persona]]\nid = "lantern_keeper"\nfile = "personas/lantern_keeper.toml"\n'
+                'npc_params = [ { param = 81100, form = "default", expect_name_id = 0, verified = true, '
+                'until_stage = "along" } ]\ntest_only = true\n')
+    with open(os.path.join(over, "personas", "lantern_keeper.toml"), "a", encoding="utf-8") as f:
+        f.write('\n[portrait]\nstages = ["default"]\nlow_m = 0.0\nhigh_m = 3.6\n')
+    path = os.path.join(over, "flags", "catalog.toml")
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    assert text.count("id = 4321010") == 1
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text.replace("id = 4321010", "id = %d" % PORTRAIT_FLAG))
+
+
+def check_talk_portrait(r):
+    failures = check_talk(r, rows=1, files=3, later=PORTRAIT_LATER)
+    said = [(e.get("capture"), e.get("shown")) for e in r.events("ELDENNET", "portrait")]
+    need(said.count(("asked", None)) >= 1 and said.count(("taken", None)) == 1 and said.count((None, "ready")) == 1 and
+         not [x for x in said if x[1] not in (None, "ready")], "the portrait's lines: %s" % said, failures)
+    # Beside the box while it speaks, and on no frame before its first words or after the box closed.
+    probes = {int(e["frame"]): int(e.get("probe3") or 0) for e in r.events("FAKEGAME", "grace")}
+    words, end = 1760 + PORTRAIT_LATER, 1920 + PORTRAIT_LATER
+    need(any(n > 0 for f, n in probes.items() if words <= f <= end), "no portrait beside the box: %s" % probes, failures)
+    need(not any(n for f, n in probes.items() if f < 1700 + PORTRAIT_LATER or f > 2400 + PORTRAIT_LATER),
+         "a portrait with no words or no box: %s" % probes, failures)
+    return failures
+
+
+case("launcher-eldennet-graceui-talk-portrait", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--foe-flag", "%d,23" % PORTRAIT_FLAG,
+          "--press-keys", later(TALK_KEYS), "--type-at", later("1560:" + TALK_TYPED),
+          "--grace-report", later(TALK_REPORTS), "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          "--grace-probe", PORTRAIT_PROBE, frames=2700 + PORTRAIT_LATER),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_portrait), check=check_talk_portrait,
+     what="A companion with no body has their portrait beside the chat box (O243): taken from the player's own frame while "
+          "the character stood in it, kept by GraceUI, and shown while they speak")
+
+
+def check_talk_after_fight(r):
+    """The first conversation as its own case checks it, once a foe the player fought has fallen."""
+    failures = check_talk(r)
+    failures += any_line(r, "FAKEGAME", "foe_hit", frame=600, actor=3)
+    failures += any_line(r, "FAKEGAME", "foe_felled", frame=660, actor=3)
+    return failures
+
+
+case("launcher-eldennet-graceui-talk-after-fight", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--foe-actor", "3", "--hit-foe-at", "600", "--fell-foe-at", "660",
+          "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk_after_fight,
+     what="The first conversation, 14 s after the player killed a foe they fought in sight of the persona: a death "
+          "ends the fight, so the talk key opens the box as ever")
+
+
 # ---- Own-initiative lines in the DLL (v0.4 slice 3; S13.2.a; NPC §9.4, §10.3, §10.4; DESIGN §9.5, §1.3's C4) -------
 # The fake game's third character near (its invented row 81300, 10 m from the player, beyond Augur's 8 m of nearness)
 # on a hostile team (--foe-actor 3), struck by the player at frame 1500 (--hit-foe-at), in a calm world (--calm: no
@@ -3870,7 +4103,7 @@ def check_barks(kind):
             [reports.get(f, {}).get("probe2") for f in sorted(reports)], sorted(reports)))
         need(before.get("probe") == "0", "the feed's region holds ink before the hit: %s" % before, failures)
         need(after.get("probe") == "0", "the feed's line outlived its 4 s: %s" % after, failures)
-        if kind in ("shows", "no_camera"):
+        if kind in ("shows", "no_camera", "as_table"):
             need(len(admitted) == 1 and admitted[0].get("trigger") == "engaged" and admitted[0].get("seed") == "1",
                  "the lines admitted: %s" % admitted, failures)
             need(len(shown) == 1, "the lines shown: %s" % shown, failures)
@@ -3879,7 +4112,7 @@ def check_barks(kind):
             if shown and admitted:
                 need(shown[0].get("id") == admitted[0].get("id"), "shown %s for admitted %s" % (shown, admitted),
                      failures)
-            if kind == "shows":
+            if kind != "no_camera":
                 # The camera reads: the core tracked the speaker, the render feed carried its head, and it had a label.
                 need(shown and shown[0].get("label") == "1" and shown[0].get("render") == "1",
                      "no label with the camera: %s" % shown, failures)
@@ -3921,7 +4154,10 @@ for _kind, _what, _extra, _scripted in (
         ("no_camera", "the same with a camera that holds no view: the feed's line alone, no label",
          ("--no-camera",), "none"),
         ("online", "the session online before the hit: dormant, nothing shows, and no request on bark_live or "
-                   "bark_pool (C4)", ("--online-at", "1400"), "none")):
+                   "bark_pool (C4)", ("--online-at", "1400"), "none"),
+        ("as_table", "the first again with the fake game's table cut to the fields that the game's own has, which can't "
+                     "say who struck whom: the player locks on to the foe and strikes it, and it speaks",
+         ("--lock-on-at", str(BARK_HIT - 60)), "none")):
     case("launcher-eldennet-graceui-barks" + ("" if _kind == "shows" else "-" + _kind.replace("_", "-")),
          LGAME + ["--dll", "{eldennetdll}", "--console"] + game(*(BARK_GAME + _extra), frames=2100),
          program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
@@ -3938,7 +4174,8 @@ for _kind, _what, _extra, _scripted in (
 CALLOUT_TYPED = "Who holds this gate"
 CALLOUT_REPLY = ["None that ", "you will pass, ", "Tarnished."]
 CALLOUT_KEYS = "1500:b,1700:return,2300:b"
-CALLOUT_REPORTS = "1440,1530,1680,1760,1800,1840,1880,1920,2360"
+# The box has a second to open before it is looked at and typed into: half of one was missed once, three cases at a time.
+CALLOUT_REPORTS = "1440,1560,1680,1760,1800,1840,1880,1920,2360"
 # The box's edge, #9E3B32, along the foot of the frame (0.36 W centred: from x 307 to 653; 46 px tall).
 CALLOUT_EDGE_PROBE = "300,488,660,540,158,59,50,40"
 
@@ -3972,7 +4209,7 @@ def check_callout(r):
     # The box: input held, the mouse left to the game, its red edge on the frame.
     opened = [e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
     need(len(opened) == 1, "boxes opened: %s" % opened, failures)
-    failures += want_grace(r, 1530, holder=2, cursor=0, probe=lambda v: int(v) > 100)
+    failures += want_grace(r, 1560, holder=2, cursor=0, probe=lambda v: int(v) > 100)
     failures += want(r, "ELDENNET", "chat", which="first", what="submit", chars=str(len(CALLOUT_TYPED)))
     failures += want_grace(r, 1760, holder=0, probe=0)
     # One request, on the quick lines' slot, with the line called in it; its answer in the feed as the foe's.
@@ -3999,7 +4236,7 @@ def check_callout(r):
 
 case("launcher-eldennet-graceui-callout", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--foe-actor", "3", "--foe-ahead", "14", "--press-keys", CALLOUT_KEYS, "--type-at",
-          "1560:" + CALLOUT_TYPED, "--lock-on-at", "2200", "--grace-report", CALLOUT_REPORTS,
+          "1590:" + CALLOUT_TYPED, "--lock-on-at", "2200", "--grace-report", CALLOUT_REPORTS,
           "--grace-probe", CALLOUT_EDGE_PROBE, "--grace-probe", BARK_INK_PROBE, frames=2420),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
@@ -4137,22 +4374,24 @@ case("launcher-eldennet-graceui-store", LGAME + ["--dll", "{eldennetdll}", "--co
 # byte and time for time what it was; a log's index (-shm) is SQLite's scratch, which a reader makes again. A program of
 # another release, and one with no GraceUI, are each told why the dashboard does not open.
 def files_state(folder):
+    """Every file under a folder with its time and its bytes, without what SQLite's readers leave beside a file: a log's
+    index, and a log that holds nothing (en-store's test_browse.cpp says the same)."""
     out = {}
     for at, _, names in os.walk(folder):
         for n in names:
-            if n.endswith("-shm"):
-                continue
             path = os.path.join(at, n)
+            if n.endswith("-shm") or n.endswith("-wal") and os.path.getsize(path) == 0:
+                continue
             with open(path, "rb") as f:
                 out[os.path.relpath(path, folder)] = (os.stat(path).st_mtime_ns, hashlib.sha256(f.read()).hexdigest())
     return out
 
 
-def off_game(r, *more):
+def off_game(r, *more, program=None):
     """The program's exit code and lines, with those of EldenNet's dashboard log (both parsed as a session's are)."""
     log = os.path.join(r.paths["appdata"], "EldenNet", "logs", "dashboard.log")
     at = os.path.getsize(log) if os.path.exists(log) else 0
-    argv = [r.paths["off_game_host"], "--dll", r.as_win(r.paths["eldennetdll"])] + list(more)
+    argv = [program or r.paths["off_game_host"], "--dll", r.as_win(r.paths["eldennetdll"])] + list(more)
     code, out, err, killed = launch(r.args, argv, r.env, 100, None, False, None, None)
     text = ""
     if os.path.exists(log):
@@ -4182,15 +4421,27 @@ def check_off_game(r):
                             ("ELDENNET", "content_load", {"ok": 1}))(d)
     failures += any_line(d, "ELDENNET", "off_game", state="open")
     failures += any_line(d, "ELDENNET", "off_game", state="stopping")
+    failures += any_line_kv(d, "ELDENNET", "served", {"what": "stopped", "status": "0"})
+    need(re.search(r"served port=[1-9]\d* tabs=0", d.out) is not None and re.search(r"stopped=1 ms=\d+ port=0", d.out)
+         is not None, "the program was not told its port, or not that it is free: %s" % d.out[-600:], failures)
     for never in ("gate", "discovery", "reader", "commit", "store_failed", "store_tripped", "banner"):
         need(not d.events("ELDENNET", never), "off game the log has %s" % d.events("ELDENNET", never), failures)
     need(files_state(os.path.join(data, "saves")) == before, "the look changed a saved file", failures)
-    for why, more in (("version", ("--version", "2")), ("graceui", ())):
+    for why, more in (("version", ("--version", "1")), ("graceui", ())):
         n = off_game(r, *more)
         need(n.code == 3 and "failed why=%s" % why in n.out, "wanted a refusal for %s: exit %s, %s" %
              (why, n.code, n.out[-400:]), failures)
         failures += any_line(n, "ELDENNET", "off_game", state="failed", why=why)
         failures += store_log_is_clean(n)
+    # GraceUI serves alone only where nothing has asked for its table yet, and never in the game's own program (D408).
+    program = r.paths["off_game_host"]
+    as_game = os.path.join(r.paths["case"], "as_game", "eldenring.exe")
+    os.makedirs(os.path.dirname(as_game), exist_ok=True)
+    shutil.copyfile(program, as_game)
+    for what, answer, exe, more in (("late", 10, program, ("--late", "1")), ("the game's name", 4, as_game, ())):
+        n = off_game(r, "--grace", r.as_win(r.paths["graceui"]), *more, program=exe)
+        need(n.code == 2 and "serve_only known=1 answer=%d" % answer in n.out, "GraceUI did not refuse to serve alone "
+             "(%s): exit %s, %s" % (what, n.code, n.out[-400:]), failures)
     need(files_state(os.path.join(data, "saves")) == before, "a refused start changed a saved file", failures)
     need(os.path.getsize(game_log) == log_before, "the dashboard wrote to the game's log", failures)
     return failures + store_log_is_clean(d)
@@ -4205,6 +4456,535 @@ case("launcher-eldennet-graceui-off-game", LGAME + ["--dll", "{eldennetdll}", "-
      what="The dashboard with the game closed: after a session with a conversation, a program with no game loads "
           "GraceUI and the DLL; the saved character is opened for reading alone, the pages are with GraceUI, the "
           "program ends when asked, and no saved file has changed")
+
+
+# --- The devkit's reader and its page (proposal 0013 §13; O75, O78, O79) ---------------------------------------------------
+# The invented games are the devkit's own tests' (devkit/tests/child_test.py): one with all that the tools read, one
+# with a fault nearly everywhere.
+
+
+def devkit_games(paths):
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "devkit", "tests", "child_test.py")
+    spec = importlib.util.spec_from_file_location("en_devkit_child_test", here)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    folder = os.path.join(paths["case"], "games")
+    os.makedirs(folder)
+    paths["whole_game"], paths["faulty_game"], _, plain, dark = module.games(folder, "")
+    paths["devkit_tiles"] = {"plain": plain, "dark": dark, "cut": module.cut(plain, 169)}
+    paths["devkit_words"] = module.WORDS
+
+
+def install_reader(paths):
+    devkit_games(paths)
+    for name in ("reader-check.exe", "reader-double.exe"):
+        shutil.copy2(paths["reader_check"], os.path.join(paths["case"], name))
+    with open(os.path.join(paths["case"], "not-a-program.exe"), "w") as f:
+        f.write("not a program")
+    paths["reader_own"] = os.path.join(paths["case"], "reader-check.exe")
+
+
+def check_reader(r):
+    failures = []
+    said = dict(l.split("=", 1) for l in r.out.splitlines() if "=" in l and not l.startswith("FAILED"))
+    failures += [l for l in r.out.splitlines() if l.startswith("FAILED")]
+    # Wine gives every process variables of its own, and it takes a job's limits without keeping to them: what the job
+    # refuses is seen on Windows alone. That the reader goes with the job is seen here too (the check's `left`).
+    env = [e for e in said.get("environment", "").split("|") if e and (r.args.native or not e.startswith(("WINE", "SystemDrive=")))]
+    need(len(env) == 1 and re.fullmatch(r"SystemRoot=[A-Za-z]:\\[^\\]+", env[0]) is not None,
+         "its environment is %r" % env, failures)
+    need(said.get("folder", "").lower().endswith("\\system32"), "its folder is %r" % said.get("folder"), failures)
+    if r.args.native:
+        need(said.get("start") == "refused", "it could start a process", failures)
+        need(said.get("memory") == "refused", "it could take more memory than its share", failures)
+    else:
+        print("not shown under Wine: that the job lets it start no process and take no more memory than its share")
+    good = "none " * 7
+    for what, reader, game, wants in (
+            ("the whole game", "devkit_child", r.paths["whole_game"],
+             {"state": "2", "archives": "1", "usable": "1", "oodle": "no_oodle", "checked": "1", "parts": good,
+              "notes": "0::ok 1:open:ok 1:check:ok 3::ok "}),
+            ("the faulty game", "devkit_child", r.paths["faulty_game"],
+             {"state": "2", "checked": "1", "parts": "none none unsupported no_oodle unsupported none not_found "}),
+            ("no game there", "devkit_child", os.path.join(r.paths["case"], "agame.exe"),
+             {"state": "3", "why": "3", "game": "not_found", "checked": "0"}),
+            ("another program", "vehprobe", r.paths["whole_game"], {"state": "3", "why": "2"})):
+        code, out, err, killed = launch(r.args, [r.paths["reader_own"], "kit", r.as_win(r.paths[reader]), r.as_win(game)],
+                                        r.env, 90)
+        need(code == 0 and not killed, "%s: exit %s, %s" % (what, code, out[-400:]), failures)
+        got = dict(l.split("=", 1) for l in out.splitlines() if "=" in l)
+        for key, value in wants.items():
+            need(got.get(key) == value, "%s: %s=%r, wanted %r" % (what, key, got.get(key), value), failures)
+    return failures
+
+
+case("launcher-devkit-reader", ["own"], program="{reader_own}", needs=("reader_check", "devkit_child"),
+     prepare=install_reader, timeout=120, check=check_reader,
+     what="the devkit's reader as the DLL runs it: its two pipes and no other handle, an environment of SystemRoot "
+          "alone, no process and no more memory than its share, gone when it is ended and when whoever started it dies; "
+          "then the devkit's own program on invented games")
+
+
+# The page through the DLL: a view's part, played from a file by the graceui.dll of the tests' own.
+DEVKIT_PLAY = """watch devkit
+until devkit Nothing has been read
+cmd devkit.check {}
+cmd devkit.agree {"on":true}
+until devkit SENTENCE
+cmd devkit.check {}
+wait 300
+until devkit SENTENCE
+unwatch devkit
+wait 1000
+watch devkit
+until devkit SENTENCE
+cmd devkit.agree {"on":false}
+until devkit Nothing has been read
+cmd devkit.agree {"on":true}
+until devkit SENTENCE
+cmd settings.set {"key":"debug.panel","value":false}
+until devkit "body":{}
+cmd devkit.check {}
+cmd settings.set {"key":"debug.panel","value":true}
+until devkit SENTENCE
+"""
+
+
+# Tools › Game texts on the same invented game: a table's first text, a number, the texts beside it, and what is not there.
+TEXTS_PLAY = """watch devkit.texts
+until devkit.texts Nothing has been read
+cmd devkit.table {"id":"items/0"}
+cmd devkit.agree {"on":true}
+until devkit.texts "menus/0"
+cmd devkit.text {"number":"103"}
+cmd devkit.table {"id":"items/0"}
+until devkit.texts Number 100 in table 0
+cmd devkit.before {}
+cmd devkit.after {}
+until devkit.texts Number 101 in table 0 of the item texts: its text is empty
+cmd devkit.after {}
+until devkit.texts Number 103 in table 0
+cmd devkit.text {"number":"102"}
+until devkit.texts has the number 102, without a text
+cmd devkit.text {"number":"104"}
+until devkit.texts has no number 104
+cmd devkit.text {"number":"a word"}
+cmd devkit.table {"id":"menus/0"}
+until devkit.texts Number 100 in table 0 of the menu texts
+cmd devkit.agree {"on":false}
+until devkit.texts Nothing has been read
+"""
+
+
+# Tools › Game map on the same game: its tiles, those it has none of, the map's edge, a revision that is not the map's,
+# the expansion's map, which it hasn't, and none once the agreement is taken back.
+MAP_PLAY = """watch devkit.map
+watch devkit.map.base
+until devkit.map Nothing has been read
+tile devkit.map.base 0 0 3 33
+cmd devkit.agree {"on":true}
+until devkit.map.base "body":{"rev":1}
+until devkit.map The map as your copy of the game has it
+tile devkit.map.base 1 0 3 33
+tile devkit.map.base 1 0 3 32
+tile devkit.map.base 1 0 37 0
+tile devkit.map.base 1 0 3 31
+tile devkit.map.base 1 2 8 8
+tile devkit.map.base 2 0 3 33
+tile devkit.map.expansion 1 0 3 33
+watch devkit.map.under
+until devkit.map.under "body":{"rev":1}
+tile devkit.map.under 1 0 3 33
+cmd devkit.agree {"on":false}
+until devkit.map.base "body":{"rev":2}
+until devkit.map.under "body":{"rev":2}
+until devkit.map Nothing has been read
+tile devkit.map.base 1 0 3 33
+tile devkit.map.base 2 0 3 33
+"""
+
+
+def tile_sum(pixels):
+    """FNV-1a, as the tests' graceui.dll writes it of a tile's bytes."""
+    out = 2166136261
+    for byte in pixels:
+        out = (out ^ byte) * 16777619 & 0xFFFFFFFF
+    return out
+
+
+def install_devkit_page(paths):
+    devkit_games(paths)
+    folder, grace = os.path.join(paths["case"], "eldennet"), os.path.join(paths["case"], "grace")
+    os.makedirs(folder), os.makedirs(grace)
+    paths["eldennetdll"] = shutil.copy2(paths["eldennet"], os.path.join(folder, "eldennet.dll"))
+    paths["reader"] = shutil.copy2(paths["devkit_child"], os.path.join(folder, "eldennet-devkit.exe"))
+    paths["grace"] = shutil.copy2(paths["fake_graceui"], os.path.join(grace, "graceui.dll"))
+    shutil.copytree(paths["galdir"], os.path.join(folder, "gal"))
+    config = os.path.join(paths["appdata"], "EldenNet", "config")
+    os.makedirs(config)
+    with open(os.path.join(config, "settings.toml"), "w") as f:
+        f.write(EN_PANEL + "[setup]\ndone = true\n")
+
+
+def play_for(paths, text):
+    with open(os.path.join(os.path.dirname(paths["grace"]), "script.txt"), "w") as f:
+        f.write(text)
+
+
+def played(paths, topic="devkit"):
+    """What the view saw: each frame of the page's body, each command's result, and whether the play came to its end."""
+    with open(os.path.join(os.path.dirname(paths["grace"]), "played.txt"), encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    frames = [json.loads(l[6:]) for l in lines if l.startswith("frame ")]
+    answers = [(l.split(" ", 2)[1], json.loads(l.split(" ", 2)[2])) for l in lines if l.startswith("answer ")]
+    return [f["body"] for f in frames if f["topic"] == topic], answers, lines[-1:] == ["done"], lines
+
+
+def check_devkit_page(r):
+    failures = []
+    # The log and the page say "folder" themselves, so the games' folders are looked for by their whole names.
+    folders = [os.path.basename(os.path.dirname(r.paths[g])) for g in ("whole_game", "faulty_game")]
+    words = [w for w in r.paths["devkit_words"] if w != "folder"] + folders + ["eldennet-devkit"]
+
+    def clean(result, bodies):
+        """Neither the log nor the page has a path or a word of the game's, but for the text that Game texts shows."""
+        text = "\n".join(l for l in result.lines if l.startswith("ELDENNET "))
+        need(":\\" not in text and not any(w in text for w in words), "the log holds a path or a word of the game's", failures)
+        bodies = [{k: v for k, v in b.items() if k != "parts"} for b in bodies]
+        page = json.dumps(bodies, ensure_ascii=False)
+        need("\\" not in page and not any(w in page for w in words[:-1]), "the page holds a path or a word of the game's",
+             failures)
+
+    def look(what, script, *more, topic="devkit"):
+        play_for(r.paths, script)
+        seconds = {"the whole game": "12", "the texts": "8", "the map": "8"}.get(what, "6")
+        result = off_game(r, "--grace", r.as_win(r.paths["grace"]), "--seconds", seconds, *more)
+        bodies, answers, done, lines = played(r.paths, topic)
+        need(result.code == 0 and not result.killed, "%s: exit %s, %s" % (what, result.code, result.out[-400:]), failures)
+        need(done, "%s: the play stopped after: %s" % (what, [l[:200] for l in lines[-3:]]), failures)
+        clean(result, bodies)
+        return result, bodies, answers
+
+    whole = ("--game", r.as_win(r.paths["whole_game"]))
+    result, bodies, answers = look("the whole game", DEVKIT_PLAY.replace("SENTENCE", "The devkit can read"), *whole)
+    need([(n, a.get("error", "ok")) for n, a in answers] ==
+         [("devkit.check", "not_now"), ("devkit.agree", "ok"), ("devkit.check", "ok"), ("devkit.agree", "ok"),
+          ("devkit.agree", "ok"), ("settings.set", "ok"), ("devkit.check", "not_now"), ("settings.set", "ok")],
+         "the commands' results: %s" % answers, failures)
+    need(bodies and bodies[0]["checks"] == [] and bodies[0]["agreed"] is False, "the first body is %s" % bodies[:1], failures)
+    full = [b for b in bodies if len(b.get("checks", [])) == 9 and all(c["state"] != "wait" for c in b["checks"])]
+    need(full and [c["state"] for c in full[-1]["checks"]] == ["pass", "fail"] + ["pass"] * 7,
+         "the self-test's lines: %s" % full[-1:], failures)  # the invented game has no unpacker, and needs none
+    asked = [(e.get("what"), e.get("result", e.get("why"))) for e in result.events("ELDENNET", "devkit")]
+    need(asked == [("start", None), ("open", "ok"), ("check", "ok"), ("closed", None)] * 4,
+         "the log's devkit lines: %s" % asked, failures)  # the check asked for opens the game anew
+
+    result, bodies, answers = look("the texts", TEXTS_PLAY, *whole, topic="devkit.texts")
+    need([(n, a.get("error", "ok")) for n, a in answers] ==
+         [("devkit.table", "not_now"), ("devkit.agree", "ok"), ("devkit.text", "not_now"), ("devkit.table", "ok"),
+          ("devkit.before", "not_now"), ("devkit.after", "ok"), ("devkit.after", "ok"), ("devkit.text", "ok"),
+          ("devkit.text", "ok"), ("devkit.text", "invalid_value"), ("devkit.table", "ok"), ("devkit.agree", "ok")],
+         "the texts' commands: %s" % answers, failures)
+    need(bodies[0]["rows"] == [] and bodies[-1]["rows"] == [] and bodies[-1]["parts"] == [],
+         "without the agreement the page has nothing of the game's: %s" % bodies[-1:], failures)
+    full = [b for b in bodies if len(b["rows"]) == 3]
+    need(full and [(x["id"], x["numbers"], x["texts"]) for x in full[0]["rows"]] ==
+         [("items/0", "4", "3"), ("items/1", "30", "30"), ("menus/0", "4", "4")], "the tables: %s" % full[:1], failures)
+    shown = [b["parts"][0]["fields"][0]["value"] for b in bodies if b["parts"]]
+    need(shown and all(any(w in s for w in r.paths["devkit_words"]) for s in shown), "the texts shown: %d" % len(shown),
+         failures)
+    asked = [(e.get("what"), e.get("result", e.get("why"))) for e in result.events("ELDENNET", "devkit")]
+    need(asked[:4] == [("start", None), ("open", "ok"), ("tables", "ok"), ("tables", "ok")] and
+         asked[-1] == ("closed", None) and set(asked[4:-1]) == {("text", "ok")}, "the texts' log lines: %s" % asked, failures)
+
+    result, bodies, _ = look("the map", MAP_PLAY, *whole, topic="devkit.map")
+    need(bodies[0]["items"] == [] and bodies[-1]["items"] == [], "without the agreement: %s" % bodies[-1:], failures)
+    known = [b["items"] for b in bodies if b["items"]]
+    need(known and [i["value"] for i in known[-1]] ==
+         ["3 pictures at the finest size.", "1 picture at the finest size.", "Not in your copy of the game."],
+         "the maps: %s" % known[-1:], failures)
+    shown, none, stale = 1, "2 0", "3 0"  # GRACEUI_TILE_*
+    plain, dark, cut = ("%d %d" % (shown, tile_sum(r.paths["devkit_tiles"][k])) for k in ("plain", "dark", "cut"))
+    answered = [l[5:].split(": ") for l in played(r.paths)[3] if l.startswith("tile ")]  # in the order of the answers
+    tiles = dict(answered)
+    want = {"base 0 0 3 33": none, "base 1 0 3 32": dark, "base 1 0 37 0": cut, "base 1 0 3 31": none,
+            "base 1 2 8 8": none, "expansion 1 0 3 33": stale, "under 1 0 3 33": plain, "base 2 0 3 33": none}
+    got = {k: tiles.get("devkit.map." + k) for k in want}
+    need(got == want, "the tiles: %s, wanted %s" % (got, want), failures)
+    twice = [[how for tile, how in answered if tile == "devkit.map.base " + t] for t in ("1 0 3 33", "2 0 3 33")]
+    need(twice == [[plain, stale], [stale, none]], "a tile, another revision's, and both without the agreement: %s" %
+         twice, failures)
+    asked = [(e.get("what"), e.get("result", e.get("why"))) for e in result.events("ELDENNET", "devkit")]
+    need(asked[:3] == [("start", None), ("open", "ok"), ("maps", "ok")] and asked[-1] == ("closed", None) and
+         set(asked[3:-1]) == {("tiles", "ok")}, "the map's log lines: %s" % asked, failures)
+    need(sum(int(e.get("count", 0)) for e in result.events("ELDENNET", "devkit")) == 6, "the tiles the log counts",
+         failures)
+
+    agreed = "watch devkit\ncmd devkit.agree {\"on\":true}\n"
+    faulty = look("the faulty game", agreed + "until devkit only a part\n", "--game", r.as_win(r.paths["faulty_game"]))[1]
+    need(faulty and [c["state"] for c in faulty[-1]["checks"]].count("fail") > 3, "the faulty game: %s" % faulty[-1:],
+         failures)
+    look("no game", agreed + "until devkit no copy of Elden Ring\n")
+    os.remove(r.paths["reader"])
+    look("no reader", agreed + "until devkit not beside eldennet.dll\ncmd devkit.check {}\nwait 300\n"
+         "until devkit not beside eldennet.dll\n", *whole)
+    return failures
+
+
+case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1"], exit=3,
+     program="{off_game_host}", needs=("eldennet", "off_game_host", "fake_graceui", "devkit_child"),
+     toolchains=("clang-cl",), env=EN_ENV, timeout=120, prepare=install_devkit_page, check=check_devkit_page,
+     what="Tools › Devkit with the game closed, after a program of another release is refused: nothing starts before the "
+          "agreement; then the reader opens an invented game and the self-test's lines are on the page; it ends when the "
+          "agreement is taken back and when Developer views go off; Game texts lists the tables and shows a text and those "
+          "beside it, none of them in the log; Game map answers each tile once, to the byte, and has none left without "
+          "the agreement; and what is said of a faulty game, of none and of a reader that is not there")
+
+
+# The dashboard's own program (O232; proposal 0014 §3 to §5), after the same session: eldennet-dashboard.exe loads GraceUI
+# and EldenNet with no game and serves the pages. A second start of it has the first open the browser and ends; a
+# browser of the tests' own reads the pages and the saved character's journey; and it ends by itself once no tab has
+# been on it for a while. Then it is started again, and the launcher asks it to end before it looks at the files of the
+# game it starts; a tab is on that game's dashboard as the game ends, so the launcher starts the program again, and the
+# tab finds the pages at the address it had. A last start of the launcher ends it. No start of it changes a saved file.
+DASH_IDLE_MS = 6000
+
+
+def dash_program(r, *more):
+    """The command line of the dashboard's program, over the case's own files, with no dialog and no browser."""
+    return [r.paths["dashboard"], "--no-dialogs", "--no-browser", "--appdata", r.as_win(r.paths["appdata"]), "--game",
+            r.as_win(r.paths["game"]), "--dll", r.as_win(r.paths["eldennetdll"])] + list(more)
+
+
+def log_from(path, at):
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        f.seek(at)
+        return f.read()
+
+
+class Dashboards:
+    """The logs of the dashboard's program and of EldenNet in it, from this moment on."""
+
+    def __init__(self, r):
+        folder = os.path.join(r.paths["appdata"], "EldenNet", "logs")
+        self.paths = [os.path.join(folder, n) for n in ("dashboard-program.log", "dashboard.log", "launcher.log")]
+        self.at = [os.path.getsize(p) if os.path.exists(p) else 0 for p in self.paths]
+
+    def result(self, code=0, out="", err="", killed=False):
+        return Result(code, out, err, killed, "".join(log_from(p, a) for p, a in zip(self.paths, self.at)))
+
+    def wait(self, event, timeout=60, **want):
+        """The first line of the program's own with these values, or None."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            for e in self.result().events("DASHBOARD", event):
+                if all(e.get(k) == str(v) for k, v in want.items()):
+                    return e
+            time.sleep(0.25)
+        return None
+
+
+def free_port():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def beside(r, argv, timeout=100):
+    """A second program in the prefix a first one runs in (launch() ends the prefix's programs before its own)."""
+    cmd = argv if r.args.native else [r.args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24", r.args.wine] + argv
+    done = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=r.env, timeout=timeout, check=False)
+    return done.returncode, done.stdout.decode("utf-8", "replace")
+
+
+# A second character of the same account, played an hour before the first: its file is the first's, told apart by the
+# save slot, by the Tarnished's line, and by one subject of the Encyclopedia its journey has opened.
+SECOND_SLOT, SECOND_SUBJECT = 7, "person.maliketh"
+
+
+def second_character(first):
+    import sqlite3
+    path = os.path.join(os.path.dirname(first), "pt-s%d-0badcafe.sqlite" % SECOND_SLOT)
+    rows = store_query(first, "SELECT v FROM meta WHERE k = 'current_journey'")
+    source, copy = sqlite3.connect("file:%s?mode=ro" % first, uri=True), sqlite3.connect(path)
+    try:
+        source.backup(copy)
+        with copy:
+            copy.execute("INSERT INTO meta (k, v) VALUES (?, '1')",
+                         ("book.%s.%s@%s" % (rows[0][0], SECOND_SUBJECT, SECOND_SUBJECT.split(".")[1]),))
+    finally:
+        copy.close()
+        source.close()
+    before = os.path.getmtime(first) - 3600
+    os.utime(path, (before, before))
+
+
+def dash_character(view):
+    """What the header and the Encyclopedia show of the character that is open: its journey's label and the subjects."""
+    journeys = view.wait("eldennet", "journeys", lambda b: b.get("current") and not b["current"].startswith("c"), 20)
+    label = next(c["label"] for c in journeys["choices"] if c["id"] == journeys["current"])
+    topic = "encyclopedia/%s" % journeys["current"]
+    view.sub("eldennet", topic)
+    book = view.wait("eldennet", topic, lambda b: bool(b.get("rows")), 20)
+    view.unsub("eldennet", topic)
+    view.latest.pop(("eldennet", topic), None)
+    return label, [row["title"] for row in book["rows"]]
+
+
+def dash_served(r, d, out):
+    """Beside the first start: a second one, then a browser that reads, picks the other character and leaves."""
+    try:
+        out["served"] = d.wait("served", port=DASH_PORTS[r.paths["case"]], tabs=0)
+        out["second"] = beside(r, dash_program(r))
+        out["shown"] = d.wait("browser", opened=0)
+        view = browser.Browser(DASH_PORTS[r.paths["case"]], timeout=10)
+        out["welcome"] = view.welcome
+        for topic in ("status", "journeys", "settings"):
+            view.sub("eldennet", topic)
+            out[topic] = view.state("eldennet", topic, timeout=10)
+        scope = out["journeys"].get("body", {}).get("current")
+        topic = "named.journey/%s" % scope
+        view.sub("eldennet", topic)
+        out["people"] = view.state("eldennet", topic, timeout=10)
+        out["first_shown"] = dash_character(view)
+        # The header's pick, as a page makes it: it watches its topic under the id picked, and the choices follow.
+        other = [c for c in view.latest[("eldennet", "journeys")]["choices"] if c["id"].startswith("c")]
+        out["others"] = [c["label"] for c in other]
+        view.unsub("eldennet", topic)
+        view.latest.pop(("eldennet", "journeys"))
+        view.sub("eldennet", "named.journey/%s" % other[0]["id"])
+        out["second_shown"] = dash_character(view)
+        out["tab"] = d.wait("served", port=DASH_PORTS[r.paths["case"]], tabs=1)
+        view.close()
+    except (browser.BrowserError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
+        out["error"] = repr(e)
+
+
+def dash_gives_way(r, d, out):
+    """Beside the next start: the launcher and a game with a tab on its dashboard, then the pages once it has ended, then
+    the launcher once more, with no tab."""
+    port = DASH_PORTS[r.paths["case"]]
+    start = lambda frames: [r.paths["launcher"]] + [
+        r.as_win(r.paths[a[1:-1]]) if re.fullmatch(r"\{\w+\}", a) else a
+        for a in LGAME + ["--dll", "{eldennetdll}"] + game("--d3d12", "--calm", frames=frames)]
+    try:
+        out["served"] = d.wait("served", port=port, tabs=0)
+        played = {}
+        session = threading.Thread(target=lambda: played.update(zip(("code", "out"), beside(r, start(1500), 200))),
+                                   daemon=True)
+        session.start()
+        out["asked"] = d.wait("end", why="asked")
+        deadline, view = time.monotonic() + 60, None
+        while view is None and time.monotonic() < deadline:
+            try:
+                view = browser.Browser(port, timeout=5)
+                view.sub("eldennet", "status")
+                out["in_game"] = view.state("eldennet", "status", timeout=10)
+                if out["in_game"].get("body", {}).get("word") == "Game closed":  # the program, on its way out
+                    view.close()
+                    raise browser.BrowserError("the program that gives way still answers")
+            except (browser.BrowserError, OSError):
+                view = None
+                time.sleep(0.5)
+        try:
+            while True:
+                view.frame(timeout=60)  # until the game ends and the connection with it
+        except (browser.BrowserError, OSError, AttributeError):
+            pass
+        session.join(timeout=60)
+        out["played"] = played
+        out["again"] = d.wait("begin", after_game=1)
+        deadline, view = time.monotonic() + 60, None
+        while view is None and time.monotonic() < deadline:  # as the page does: it tries the same address again
+            try:
+                view = browser.Browser(port, timeout=5)
+            except (browser.BrowserError, OSError):
+                time.sleep(0.5)
+        out["back"] = view is not None
+        if view is not None:
+            view.sub("eldennet", "status")
+            out["after"] = view.state("eldennet", "status", timeout=10)
+            view.close()
+        out["last"] = beside(r, start(300), 200)
+    except (browser.BrowserError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
+        out["error"] = repr(e)
+
+
+DASH_PORTS = {}  # by the case's folder: the one address of its game and of its dashboard
+
+
+def install_dashboard(paths):
+    DASH_PORTS[paths["case"]] = free_port()
+    paths["text_port"] = str(DASH_PORTS[paths["case"]])
+
+
+def check_dashboard(r):
+    failures = check_store_open(r)
+    port = DASH_PORTS.pop(r.paths["case"])
+    DASH_PORTS[r.paths["case"]] = port
+    saves = os.path.join(r.paths["appdata"], "EldenNet", "saves")
+    second_character(store_files(r)[0])
+    before = files_state(saves)
+
+    d, out = Dashboards(r), {}
+    ran = launch(r.args, dash_program(r, "--idle-ms", str(DASH_IDLE_MS)), r.env, 120, None, False, None,
+                 lambda: dash_served(r, d, out))
+    one = d.result(*ran)
+    need("error" not in out, "the browser: %s" % out.get("error"), failures)
+    need(one.code == 0 and not one.killed, "the program: exit %s, %s" % (one.code, one.out[-600:]), failures)
+    failures += any_line_kv(one, "DASHBOARD", "first", {"step": "serve", "game": "0"})
+    failures += any_line_kv(one, "DASHBOARD", "serve_only", {"known": "1", "answer": "0"})
+    failures += any_line_kv(one, "DASHBOARD", "browser", {"opened": "0", "port": str(port)})
+    failures += any_line_kv(one, "DASHBOARD", "end", {"why": "idle"})
+    failures += any_line_kv(one, "DASHBOARD", "stopped", {"ok": "1"})
+    need(out.get("second", (None,))[0] == 0, "the second start: %s" % (out.get("second"),), failures)
+    failures += any_line_kv(one, "DASHBOARD", "first", {"step": "other"})
+    need(len(one.events("DASHBOARD", "browser")) == 2, "the browser opened %d times, wanted at the start and at the "
+         "second start" % len(one.events("DASHBOARD", "browser")), failures)
+    need(out.get("tab") is not None, "no tab was counted", failures)
+    need("closed" in str(out.get("status", {}).get("body", {}).get("reason", "")), "Home's state: %s" %
+         out.get("status", {}).get("body"), failures)
+    need(bool(out.get("people", {}).get("body", {}).get("rows")), "the saved character's page is empty", failures)
+    slot = lambda label: label.startswith("Slot %d " % (SECOND_SLOT + 1))
+    (first, book), (second, opened) = out.get("first_shown", ("", [])), out.get("second_shown", ("", []))
+    need(first and not slot(first) and len(out["others"]) == 1 and slot(out["others"][0]) and slot(second),
+         "the header: first %r, offered %r, picked %r" % (first, out.get("others"), second), failures)
+    need(len(book) > 100 and set(opened) - set(book) == {"Maliketh"} and not set(book) - set(opened),
+         "the Encyclopedia of the two: %d and %d subjects, %s" % (len(book), len(opened),
+                                                                sorted(set(opened) ^ set(book))), failures)
+    for never in ("gate", "discovery", "reader", "commit", "store_failed", "store_tripped", "banner"):
+        need(not one.events("ELDENNET", never), "off game the log has %s" % one.events("ELDENNET", never), failures)
+    need(files_state(saves) == before, "the look changed a saved file", failures)
+
+    d, out = Dashboards(r), {}
+    ran = launch(r.args, dash_program(r), r.env, 120, None, True, None, lambda: dash_gives_way(r, d, out))
+    two = d.result(*ran)
+    need("error" not in out, "beside the game: %s" % out.get("error"), failures)
+    need(two.code == 0 and out.get("asked") is not None, "it did not give way: exit %s" % two.code, failures)
+    failures += any_line_kv(two, "LAUNCHER", "dashboard", {"asked": "1", "gone": "1"})
+    shown = out.get("in_game", {}).get("body") or {}
+    need(shown and shown.get("word") != "Game closed", "the game's dashboard was not at the same address: %s" % shown,
+         failures)
+    failures += any_line_kv(two, "LAUNCHER", "dashboard", {"started": "1", "tabs": "1"})
+    need(out.get("again") is not None and out.get("back"), "after the session the tab found nothing: %s" % out, failures)
+    need(len(two.events("DASHBOARD", "browser")) == 1, "a browser was opened after the session", failures)
+    need(out.get("last", (None,))[0] == 0 and len(two.events("LAUNCHER", "dashboard", "asked")) == 2,
+         "the last start of the launcher: %s" % (out.get("last"),), failures)
+    return failures + store_log_is_clean(one) + store_log_is_clean(two)
+
+
+case("launcher-eldennet-graceui-dashboard", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", TALK_KEYS,
+          "--type-at", "1560:" + TALK_TYPED, "--grace-report", TALK_REPORTS, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "dashboard"), toolchains=("clang-cl",),
+     env=dict(STORE_ENV, GRACEUI_TEST_PORT="{text_port}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=lambda paths: (install_store([TALK_REPLY])(paths),
+                                                                             install_dashboard(paths))),
+     check=check_dashboard,
+     what="eldennet-dashboard.exe: the pages with the game closed, a second start, its tabs counted, its end by itself, "
+          "its end when the launcher starts the game, and its start after a session with a tab open")
 
 
 # Two sessions of the same save: the first's conversation, then a second session an hour and a bit in, its file found
@@ -4345,6 +5125,121 @@ case("launcher-eldennet-graceui-store-rollback", LGAME + ["--dll", "{eldennetdll
           "later, and Forget answered with Enter: the conversation forgotten")
 
 
+# A memory written, and Forget from the pages (MEM §3, §9.5; S12.3.b), through GraceUI, the space, the core and the
+# store's thread. A conversation of two lines each way makes a memory job (§3.1); a local model writes it once the game
+# has been calm for 45 s (§3.2), and it shows on the character's page. Forget is refused while they talk and while it is
+# not confirmed, then answered once the store has done it: the backup taken first holds the conversation and the journal,
+# the file and every page the browser watches no longer do. Then the journey's.
+FORGET_KEEPER = "1.lantern_keeper"
+FORGET_KEYS = "1500:b,1700:return,2300:return,2900:escape"
+FORGET_TYPED = "Does the lamp ever go out"
+FORGET_REPLY = ["Not while I sit by it. ", "Ask me again in winter."]
+FORGET_MEMORY = {"summary": "A traveller asked after the lamp, and stayed to hear the answer.", "keep": [],
+                 "keepsakes": [{"id": None, "text": "They asked whether the lamp ever goes out.", "basis": "said",
+                                "weight": 0.5, "about": "tarnished", "emotion": "calm", "tags": [],
+                                "refs": ["L3"], "check_key": None}],
+                 "told_name": None, "disposition_delta": 1}
+
+
+def install_forget(paths):
+    install_store([TALK_REPLY, FORGET_REPLY])(paths)
+    TALK_RUNS[paths["case"]].memories = [json.dumps(FORGET_MEMORY)]
+    path = os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml")
+    with open(path) as f:
+        text = f.read()
+    with open(path, "w") as f:  # by its schema the fake server knows a memory's call from a talk's
+        f.write(text.replace('kind = "local"\n', 'kind = "local"\njson_mode = "json_schema"\n') +
+                '\n[slots.memory]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n')
+
+
+def browse_forget(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E = "eldennet"
+    rows = lambda b: b.get("rows", [])
+    try:
+        view = browser.Browser(port, timeout=15)
+        for topic in ("payloads", "memories/1", "conversations/1", "journal/" + FORGET_KEEPER):
+            view.sub(E, topic)
+        view.wait(E, "payloads", lambda b: any(x.get("ended") == "shown" for x in rows(b)), timeout=150)
+        ask = lambda name, **args: view.command(E, name, args)
+        out["open"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
+        view.wait(E, "memories/1", lambda b: any(x.get("id") == FORGET_KEEPER for x in rows(b)), timeout=60)
+        listed = view.wait(E, "conversations/1", lambda b: len(rows(b)) == 1, timeout=15)
+        talk = "conversation/" + rows(listed)[0]["id"]
+        view.sub(E, talk)
+        out["said"] = view.wait(E, talk, lambda b: len(b.get("lines", [])) >= 4, timeout=60)
+        out["journal"] = view.wait(E, "journal/" + FORGET_KEEPER,
+                                   lambda b: b.get("sentence") == FORGET_MEMORY["summary"], timeout=60)
+        out["unconfirmed"] = ask("memory.forget_npc", key=FORGET_KEEPER)
+        out["npc"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
+        out["memories"] = view.wait(E, "memories/1", lambda b: not rows(b), timeout=15)
+        out["conversations"] = view.wait(E, "conversations/1", lambda b: not rows(b), timeout=15)
+        for topic in (talk, "journal/" + FORGET_KEEPER):  # the pages open on them emptied, not left as they were
+            view.wait(E, topic, lambda b: b == {}, timeout=15)
+        out["journey"] = ask("memory.forget_journey", confirm=True)
+    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_forget(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
+    if server is not None:
+        server.close()
+    d = r.during
+    if "error" in d:
+        return ["the browser: %s" % d["error"]]
+    failures = check_lines(("ELDENNET", "store_open", {"rollback": "clean", "created": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    need(d["open"].get("error") == "busy", "a Forget while they talk: %s" % d["open"], failures)
+    need(d["unconfirmed"].get("error") == "confirm_required", "one not confirmed: %s" % d["unconfirmed"], failures)
+    for which in ("npc", "journey"):
+        need(d[which].get("ok") is True, "the %s's Forget: %s" % (which, d[which]), failures)
+        failures += any_line(r, "ELDENNET", "memory_forget", what=which, end="done")
+    need(any(TALK_TYPED in line.get("text", "") for line in d["said"].get("lines", [])),
+         "the conversation as read before: %s" % d["said"], failures)
+    need(counts.get("memories") == 1, "the model server answered %s" % counts, failures)
+    need([k.get("keepsake") for k in (d["journal"].get("keepsakes") or {}).get("rows", [])] ==
+         [FORGET_MEMORY["keepsakes"][0]["text"]], "the memory on its page: %s" % d["journal"], failures)
+    files = store_files(r)
+    need(len(files) == 1, "playthrough files: %s" % files, failures)
+    if len(files) == 1:
+        count = lambda path, table: store_query(path, "SELECT count(*) FROM %s" % table)[0][0]
+        for table in ("conversations", "npc_facts", "npc_journal", "memory_jobs", "events"):
+            need(count(files[0], table) == 0, "%s after the Forgets: %d" % (table, count(files[0], table)), failures)
+        need(count(files[0], "forgotten") == 2, "the acts' own rows: %d" % count(files[0], "forgotten"), failures)
+        folder, name = os.path.split(files[0])
+        nth = lambda n: os.path.join(folder, "backups", name[:-len(".sqlite")] + ".%d.sqlite" % n)
+        need(os.path.exists(nth(1)) and os.path.exists(nth(2)), "the two backups: %s" %
+             (os.listdir(os.path.join(folder, "backups")) if os.path.isdir(os.path.join(folder, "backups")) else None),
+             failures)
+        if os.path.exists(nth(2)):  # the first Forget's, moved along by the second's
+            for table in ("conversations", "npc_journal"):
+                need(count(nth(2), table) == 1, "the first Forget's backup holds %d of %s" %
+                     (count(nth(2), table), table), failures)
+    return failures + store_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-forget", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", FORGET_KEYS,
+          "--type-at", "1560:" + TALK_TYPED + ",2160:" + FORGET_TYPED, "--grace-report", TALK_CALLS_REPORTS,
+          frames=5400),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_forget),
+     during=browse_forget, check=check_forget,
+     what="A memory written after a conversation, on the character's page; then Forget this character and Forget this "
+          "journey from the pages: refused while they talk, asked to be confirmed, answered once the store has done "
+          "it, the conversation and the journal gone from the file and from every page open on them, and still in the "
+          "backup taken first")
+
+
 # No input leaks across the box, GraceUI's menu and F11's view (GraceUI's invariants 7, 8 and 17): the box takes the
 # typing and F11 while it holds input, and the game's window gets none of it; the player's exit (the menu key twice)
 # ends the box's holder with its draft kept, which the box opened again gives back; Esc closes the box and never reaches
@@ -4454,11 +5349,12 @@ case("launcher-eldennet-graceui-talk-chord", LGAME + ["--dll", "{eldennetdll}", 
           "opens the chat box with no key pressed, the game seeing the anchor and never View; a line typed and sent, "
           "none of it the game's, and Esc closing the box")
 # A blow closes the menu (GraceUI's invariant 9, D78; en-core's Conversation::danger): the menu open in the world on F5,
-# the player struck at the world's second 17 (frame 1061), with no lock-on, no boss and no fight read; EldenNet claims
-# danger for three seconds after the health was lost, GraceUI closes the menu at once, F5 during them opens nothing, and
-# F5 after them opens it again.
-BLOW_KEYS = "900:f5,1130:f5,1330:f5,1420:f5"
-BLOW_REPORTS = "860,1040,1110,1170,1310,1390,1470"
+# the player struck at frame 1061, with no lock-on, no boss and no fight read; EldenNet claims danger for three seconds
+# after the health was lost, GraceUI closes the menu at once, F5 during them opens nothing, and F5 after them opens it
+# again. The blow falls at a frame and the claim's checks come soon after it: on a busy machine three seconds are far
+# fewer frames than 180.
+BLOW_KEYS = "900:f5,1090:f5,1330:f5,1420:f5"
+BLOW_REPORTS = "860,1040,1080,1110,1310,1390,1470"
 
 
 def check_menu_blow(r):
@@ -4466,15 +5362,15 @@ def check_menu_blow(r):
     failures += want_grace(r, 860, menu_open=0, world="0x0")
     failures += want_grace(r, 1040, menu_open=1, world="0x0")  # open: a calm world
     failures += any_line(r, "ELDENNET", "world", flags="0x1", status=0)
-    failures += want_grace(r, 1110, menu_open=0, world="0x1", close_reason=3)  # struck: closed for danger
-    failures += want_grace(r, 1170, menu_open=0, world="0x1")  # F5 at 1130: not now
+    failures += want_grace(r, 1080, menu_open=0, world="0x1", close_reason=3)  # struck: closed for danger
+    failures += want_grace(r, 1110, menu_open=0, world="0x1")  # F5 at 1090: not now
     failures += want_grace(r, 1310, menu_open=0, world="0x0")  # the three seconds over
     failures += want_grace(r, 1390, menu_open=1) + want_grace(r, 1470, menu_open=0)
     return failures + en_log_is_clean(r)
 
 
 case("launcher-eldennet-graceui-menu-blow", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--press-keys", BLOW_KEYS, "--hit-at-s", "17", "--grace-report", BLOW_REPORTS,
+     game("--d3d12", "--calm", "--press-keys", BLOW_KEYS, "--hit-at-frame", "1061", "--grace-report", BLOW_REPORTS,
           frames=1540),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
@@ -5134,7 +6030,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
      env=dict(GRACE_ENV, FAKEGAME_SHOWS="{text_ai_shows}"), timeout=300,
      prepare=install_eldennet(AI_SETTINGS, then=install_ai), during=browse_ai, check=check_graceui_ai,
      what="EldenNet's AI pages through GraceUI 0.2.126 against a fake model server on loopback: AI › Models as one "
-          "card per job with its chip and live status, a provider added from its preset (No key yet), a wrong key on "
+          "card per job with its live status and its line, a provider added from its preset (No key yet), a wrong key on "
           "its row refused (Refused; the cards Failing) and the right one set (Ready), a server of the case's own "
           "on this PC from the form (Not needed, no key), the self-test and the model lists, a job given that server "
           "and a model from its list, Conversation's fallback on it, the changed mark on each card's own rows alone, "
@@ -5157,20 +6053,20 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # may read the pages and check a profile; Tools › Workshop is not in its page data and its watch of a Workshop topic is
 # refused (pc_only, GraceUI 0.2.57's D264), while this PC's page data holds the page. No player's text, notes or draft
 # in the log.
-# The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's five pages, Journey and
-# Playthrough to Named NPCs; ↓ from the list's first row, the Tarnished's own, to the pilot's; → into the detail, on
-# the Profile tab; nine ↓ past the General profile and Your notes sections and the editor's Save, Check, Restore, Reset,
-# notes and Draft to the notes' field; Enter edits it, the typing goes in at its end, Enter ends it; six ↑ back to Save,
-# Enter saves. Then Page Down past NPC types, History's four pages and Behaviour's six to System › Status, ← into the
+# The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's four pages and Journey to
+# Named NPCs; ↓ from the list's first row, the Tarnished's own, to the pilot's; E to the next tab, from
+# Profile to Your notes, with the focus on its name (nobody is met at the title, so How they are is not there, GraceUI
+# 0.2.159's D432); eight ↓ past the section's name and the editor's Save, Check, Restore, Reset, notes and Draft to the
+# notes' field; Enter edits it, the typing goes in at its end, Enter ends it; six ↑ back to Save, Enter saves. Then Page Down past NPC types, History's four pages, Encyclopedia and Behaviour's five to System › Status, ← into the
 # rail, eight ↓ (Performance, Traces, Logs, Tools, Settings, Docs, Content packs) to GraceUI's own pages at its foot
 # (WHY§600: a ↓ a row of the rail), Enter, two Page Down to Browser view, → into the page, on its first control (Browser view's
 # switch, since GraceUI 0.2.55's D262, never its header action), three ↓ to Pair a device, Enter: the sheet shows the
 # code.
-EDITOR_KEYS = ("600:f5,700:next,730:next,760:next,790:next,820:next,850:next,880:next,910:next,940:down,1020:right,"
-               "1080:down,1110:down,1140:down,"
+EDITOR_KEYS = ("600:f5,760:next,790:next,820:next,850:next,880:next,910:next,940:down,1020:e,"
+               "1110:down,1140:down,"
                "1170:down,1200:down,1230:down,1260:down,1290:down,1320:down,1440:return,1800:return,1920:up,1950:up,"
                "1980:up,2010:up,2040:up,2070:up,2160:return,"
-               + ",".join("%d:next" % (2288 + 12 * i) for i in range(12)) + ","
+               + ",".join("%d:next" % (2288 + 11 * i) for i in range(12)) + ","
                "2460:left,2520:down,2550:down,2580:down,"
                "2610:down,2640:down,2670:down,2700:down,2730:down,2760:return,"
                "2880:next,2940:next,3060:right,3120:down,3150:down,3180:down,3300:return")
@@ -5350,16 +6246,17 @@ def check_graceui_editor(r):
     # The draft offered, with its provider named, once EldenNet may call a model (the gate's hold, ARCH §5.1).
     need("lantern-box" in d.get("offered", {}).get("draft_help", ""), "the draft offered: %s" %
          json.dumps(d.get("offered", {}))[:400], failures)
-    # The check: a banned word and block 4 past its cap, warnings; the save, its row; the document at 1.
+    # The check: a banned word, one warning, for a note has room of its own beside block 4; the save, its row; the
+    # document at 1.
     warned = [(m.get("field"), m.get("level")) for m in body("check").get("messages", [])]
-    need(d.get("check", {}).get("ok") is True and warned == [("instructions", "warning")] * 2,
+    need(d.get("check", {}).get("ok") is True and warned == [("instructions", "warning")],
          "the check: %s" % d.get("check"), failures)
     need(d.get("save", {}).get("ok") is True and body("save").get("chosen") == "persona.kale",
          "the save: %s" % d.get("save"), failures)
     doc1 = d.get("doc1", {})
     need(field(doc1, "instructions").get("value") == EDITOR_NOTES and
          field(doc1, "subjects").get("value") == ["the road east and its tolls", "rope, oil and good boots"] and
-         doc1.get("state", {}).get("word") == "Saved, with warnings",
+         doc1.get("state", {}).get("word") == "Saved",
          "the document at 1: %s" % json.dumps(doc1)[:300], failures)
     need(d.get("stale", {}).get("error") == "conflict", "a stale save: %s" % d.get("stale"), failures)
     need(d.get("range", {}).get("error") == "invalid_value" and
@@ -5374,7 +6271,8 @@ def check_graceui_editor(r):
     need(field(doc2, "instructions").get("value") == EDITOR_NOTES + EDITOR_TYPED,
          "the document at 2: %s" % field(doc2, "instructions"), failures)
     failures += (want_grace(r, 960, menu_open=1, menu_page="characters.named",
-                            menu_focused="item:named.list/persona.kale", shows=lambda s: s.startswith("11")) +
+                            menu_focused="item:named.journey/persona.kale", shows="100") +  # the first tab is Profile
+                 want_grace(r, 1050, menu_focused="tab:notes", shows=lambda s: s.startswith("11")) +
                  want_grace(r, 1380, menu_focused="editor:yours/0/f/instructions") +
                  want_grace(r, 2130, menu_focused="editor:yours/0/save") +
                  want_grace(r, 2280, menu_page="characters.named", shows="111") +
@@ -5546,7 +6444,7 @@ def check_graceui_own(r):
     # Met, under the game's own name for them; the document is a whole character's, and nothing is written yet.
     need("Brine Keeper" in json.dumps(d.get("met")), "the row of somebody met: %s" % d.get("met"), failures)
     ids = [f.get("id") for f in (d.get("doc0") or {}).get("fields", [])]
-    need(len(ids) == 11 and ids[0] == "identity" and (d.get("doc0") or {}).get("rev") == 0,
+    need(len(ids) == 12 and ids[0] == "identity" and "diction" in ids and (d.get("doc0") or {}).get("rev") == 0,
          "the document of somebody met: %s" % ids, failures)
     need((d.get("empty") or {}).get("ok") is not True, "a character with nothing under Who they are was saved", failures)
     need((d.get("save") or {}).get("ok") is True, "the save: %s" % d.get("save"), failures)
@@ -5992,7 +6890,7 @@ def install_package(paths):
     shutil.copytree(paths["pkg"], pkg)
     shutil.rmtree(os.path.join(pkg, "gal"))
     shutil.copytree(paths["galdir"], os.path.join(pkg, "gal"))
-    shutil.copy2(os.path.join(paths["case"], "gal-leads.toml"), os.path.join(pkg, "gal", "leads.toml"))
+    shutil.copy2(paths["galleads"], os.path.join(pkg, "gal", "leads.toml"))
     shutil.copytree(os.path.join(pkg, "GraceUI"), os.path.join(paths["gamedir"], "GraceUI"))
     cfg = os.path.join(paths["appdata"], "EldenNet", "config")
     os.makedirs(cfg)
@@ -6187,7 +7085,7 @@ def install_s0_package(drop):
         shutil.copytree(paths["pkg"], pkg)
         shutil.rmtree(os.path.join(pkg, "gal"))
         shutil.copytree(paths["galdir"], os.path.join(pkg, "gal"))
-        shutil.copy2(os.path.join(paths["case"], "gal-leads.toml"), os.path.join(pkg, "gal", "leads.toml"))
+        shutil.copy2(paths["galleads"], os.path.join(pkg, "gal", "leads.toml"))
         paths["endir"] = pkg
         s0_table(drop)(paths)
         with_saves(paths)
@@ -7323,15 +8221,16 @@ def check_read_tour(result):
                      "the verdict on mark %d changed from %d to %d" % (mark, said.get(mark), verdict), failures)
     need(not [e for e in result.events("ELDENNET", "read") if e.get("stage") == "stay_slowed"],
          "the tour's plan slowed the survey", failures)
-    # The flags' tree is long here (--big-tree), as the game's is: its walk takes twenty seconds or more, and the
-    # watch goes on making its passes through it. In the twenty-first round the walk took every step the scans left
-    # for five minutes, the watch made none, and the stay's verdict came late.
+    # The flags' tree is long here (--big-tree), as the game's is: its walk takes some twenty seconds, and never under
+    # ten (18.6 on a quick machine, 2026-12-24), and the watch goes on making its passes through it. In the
+    # twenty-first round the walk took every step the scans left for five minutes, the watch made none, and the stay's
+    # verdict came late.
     reads = result.events("ELDENNET", "read")
     began = [int(e.get("t", "0")) for e in reads if e.get("stage") == "tree"]
     ended = [int(e.get("t", "0")) for e in reads if e.get("stage") == "tree_done" and e.get("records") == "30004"]
     during = [int(e.get("watch_passes", "0")) for e in reads
               if e.get("stage") == "held" and began and ended and began[0] <= int(e.get("t", "0")) <= ended[0]]
-    need(began and ended and ended[0] - began[0] >= 20000 and len(during) >= 2 and during[-1] - during[0] >= 8,
+    need(began and ended and ended[0] - began[0] >= 10000 and len(during) >= 2 and during[-1] - during[0] >= 8,
          "the watch through the tree's walk: began %s ended %s watch passes %s" % (began, ended, during), failures)
     folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
     report = os.path.join(folder, "lodestar-found.json")
@@ -11373,20 +12272,24 @@ def as_table(text, table):
     return "\n".join(out) + "\n"
 
 
-def make_gal(args, env, folder, real=False):
+def make_gal(args, env, real=False):
     """gal/ for fakegame.exe as the derivation round gives it: probe-exe --derive with the leads (decoys left out) and
     the AOB statics' slots (from --describe, standing in for the in-game round), then builds.toml, patterns.toml,
-    recipes.toml (the accessor as a shape) and layouts/fakegame.toml from derive.json and the template. Answers the folder of gal/ and --describe's truth.
-    All of it goes into the case's own `folder`: lanes that share one work folder must not read each other's table."""
+    recipes.toml (the accessor as a shape) and layouts/fakegame.toml from derive.json and the template. All of it goes in
+    a folder of the case's own, so that cases run side by side never read each other's half-written files. Answers gal/
+    and --describe's truth; set_paths' `galleads` is the leads without the decoys."""
     truth = describe_truth(args, env)
+    own = os.path.join(args.work, "gal", "%s-%s" % (args.toolchain, args.case))
+    shutil.rmtree(own, ignore_errors=True)
+    os.makedirs(own)
     leads = read_leads(args.set_paths["leads"])
     as_win = lambda p: windows_path(p, args.native)
-    clean = os.path.join(folder, "gal-leads.toml")
+    clean = args.set_paths["galleads"] = os.path.join(own, "leads.toml")
     with open(args.set_paths["leads"]) as f:
         text = "".join(l for l in f if not re.match(r"^(duplicata|strayling|rockbound) ", l))
     with open(clean, "w") as f:
         f.write(text)
-    out = os.path.join(folder, "gal-derive.json")
+    out = os.path.join(own, "derive.json")
     statics = [a for a in truth["aob"] if a["kind"] == "static"]
     argv = ["probe-exe", as_win(args.exe), "--derive", "--out", as_win(out), "--leads", as_win(clean)]
     for (label, _), a in zip(STATIC_ITEMS, statics):
@@ -11396,7 +12299,7 @@ def make_gal(args, env, folder, real=False):
         raise ValueError("probe-exe --derive: exit %s" % code)
     with open(out) as f:
         d = json.load(f)
-    gal = os.path.join(folder, "gal")
+    gal = os.path.join(own, "gal")
     os.makedirs(os.path.join(gal, "layouts"), exist_ok=True)
     img = d["image"]
     version = ".".join(str(v) for v in img["file_version"])
@@ -11477,7 +12380,9 @@ def launcher_setup(args, env, c, paths):
     paths.update(case=case_dir, game=game_exe, gamedir=game_dir, appdata=appdata)
     truth = None
     if "gallayout" in c.needs:
-        paths["galdir"], truth = make_gal(args, env, case_dir)
+        # FAKEGAME_AS_TABLE=1 cuts the table of any case so, for a look at what the game's own table still lacks.
+        real = c.name.endswith("-as-table") or os.environ.get("FAKEGAME_AS_TABLE") == "1"
+        paths["galdir"], truth = make_gal(args, env, real)
         paths["truth"] = truth  # for a prepare that writes the build's table (s0_table)
     else:
         paths["galdir"] = write_builds(os.path.join(case_dir, "gal"), args.exe)
@@ -11690,7 +12595,7 @@ def cmd_run(args, rerun=False):
             folder = os.path.join(args.work, "%s-%s" % (args.toolchain, c.name))
             shutil.rmtree(folder, ignore_errors=True)
             os.makedirs(folder)
-            paths["galdir"], truth = make_gal(args, env, folder, c.name.endswith("-as-table"))
+            paths["galdir"], truth = make_gal(args, env, c.name.endswith("-as-table"))
         except (OSError, ValueError, KeyError, IndexError) as e:
             print("case %s: making gal/ failed: %r" % (c.name, e))
             print("FAILED")

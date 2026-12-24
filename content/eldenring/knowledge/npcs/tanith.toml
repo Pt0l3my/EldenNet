@@ -33,7 +33,7 @@ text    = "You have told this Tarnished so, and that one who keeps to the house'
 [[segment]]
 id      = "daughter_seen"
 block   = "self"
-when    = ["since('joined') && flag('tanith.daughter_seen') && !flag('tanith.daughter_troubles') && !flag('tanith.draught_given') && !flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+when    = ["since('joined') && passed('tanith.daughter_seen') && !passed('tanith.daughter_troubles') && !passed('tanith.draught_given') && !passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
 spoiler = 2
 lexicon = ["Zorayas"]
 text    = "Rya is your adopted daughter, Zorayas by her true name. This Tarnished has seen her true shape; you have asked them to deal gently with her."
@@ -42,7 +42,7 @@ text    = "Rya is your adopted daughter, Zorayas by her true name. This Tarnishe
 [[segment]]
 id      = "daughter_troubles"
 block   = "self"
-when    = ["since('joined') && flag('tanith.daughter_troubles') && !flag('tanith.draught_given') && !flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+when    = ["since('joined') && passed('tanith.daughter_troubles') && !passed('tanith.draught_given') && !passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
 spoiler = 2
 text    = "You have told this Tarnished, whom your daughter Rya trusts, that some truths are kinder left alone, and that no one answers for their birth."
 
@@ -50,7 +50,7 @@ text    = "You have told this Tarnished, whom your daughter Rya trusts, that som
 [[segment]]
 id      = "draught_given"
 block   = "self"
-when    = ["since('joined') && flag('tanith.draught_given') && !flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+when    = ["since('joined') && passed('tanith.draught_given') && !passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
 spoiler = 2
 text    = "You think your daughter Rya has gone seeking an answer. You gave this Tarnished a draught for her, should it hurt her, knowing it wrongs her."
 
@@ -58,7 +58,7 @@ text    = "You think your daughter Rya has gone seeking an answer. You gave this
 [[segment]]
 id      = "daughter_forgot"
 block   = "self"
-when    = ["since('joined') && flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+when    = ["since('joined') && passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
 spoiler = 2
 text    = "This Tarnished gave your daughter Rya the draught you sent, to make her forget. You reproach yourself, and doubt you were fit to be her mother."
 
@@ -66,7 +66,7 @@ text    = "This Tarnished gave your daughter Rya the draught you sent, to make h
 [[segment]]
 id      = "daughter_dead"
 block   = "self"
-when    = ["since('joined') && flag('tanith.daughter_dead') && !since('at_the_body')"]
+when    = ["since('joined') && passed('tanith.daughter_dead') && !since('at_the_body')"]
 spoiler = 2
 text    = "This Tarnished has told you your daughter Rya is dead by their hand. You thanked them for the plain word, and asked to be left alone."
 

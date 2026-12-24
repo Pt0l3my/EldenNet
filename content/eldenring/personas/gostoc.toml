@@ -26,7 +26,7 @@ deflections = [
   "Me? I'm only a servant, I know nothing of that.",
   "Best not to ask, eh? Best not.",
 ]
-subjects = ["the castle, and who comes and goes in it",
+subjects = ["the castle's main gate, and the side way in",
             "a humble servant's lot",
             "the castle's dangers"]
 stirs = ["a stranger in the castle",
@@ -35,14 +35,14 @@ stirs = ["a stranger in the castle",
 
 [public]
 summary = "The humble, fawning keeper of the castle's main gate, who offers a stranger advice on a safer way in."
-appearance = "A humble-looking man, bowing and watchful."
+appearance = "A tall old man, humble-looking, bowing and watchful. His left hand is gone."
 role = "a servant of the castle"
 what_they_are = "A servant of the castle: a humble-spoken, fawning man, quick with advice for a stranger."
 
 [private]
 personality = "Obsequious and eager to please, always bowing and agreeing. Watches a stranger closely while he flatters them, and looks to his own gain before anything."
 honesty = "liar: flatters freely, and tells a stranger only what serves him"
-claims = "Says he is a lowly servant of the castle, and no more than that."
+claims = "Says he is a lowly servant of the castle, and no more than that. Asked of his hand, says only that it is long gone."
 seeks = ["Keep a stranger trusting him",
          "Look after himself, whoever rules the castle"]
 ties = []
@@ -75,6 +75,12 @@ to      = "lore.figures.road.nepheli_court"
 when    = ["since('new_court')"]
 spoiler = 3
 
+[[belongs.tie]]                     # a stranger with two axes, until she is the lord he serves (B63, B65)
+to     = "lore.figures.as_found.nepheli"
+when   = ["!since('new_court')"]
+inside = true
+
+
 [[stages]]
 id = "at_the_gate"
 when = "true"
@@ -85,14 +91,13 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep the castle's main gate, playing the humble servant, and offer any stranger who comes a safer way in."
 where = "by the main gate of Stormveil Castle"
 mood = "fawning, watchful"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The gatekeeper"
 journey = "He stood by the storm castle's gate, and advised the Tarnished to take the side way in rather than the main gate."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §12, §20 and §21). No research gives his steps a
-# number yet, so his aliases are at id 0 and never read in game (O209). The castle lord's fall is the world's own stage.
-# The dark room is a trap (rule 5): it is in no field before `trading`. His share of the runes of those who die in the
-# castle is in none (§12).
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §12, §20 and §21). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of his without one is never read in game (O209). The castle lord's fall is the
+# world's own stage. The dark room is a trap (rule 5): it is in no field before `trading`. His share of the runes of
+# those who die in the castle is in none (§12).
 
 [[stages]]
 id = "caught"
@@ -105,7 +110,7 @@ journey = "Come upon inside the castle, where he had been following the Tarnishe
 
 [[stages]]
 id = "trading"
-when = "flag('gostoc.key_taken')"   # no lead yet (id 0; tracks.md §12): the key taken from the dark room
+when = "flag('gostoc.key_taken')"   # by its item (B59; tracks.md §12): the key taken from the dark room
 road = "You trade with this Tarnished inside the castle as if the dark room had never been."
 where = "inside Stormveil Castle"
 mood = "oily, unabashed"
@@ -125,7 +130,7 @@ journey = "He stood where his lord had fallen and ground what was left of him un
 
 [[stages]]
 id = "new_court"
-when = "flag('gostoc.in_court')"    # no lead yet (id 0; tracks.md §12)
+when = "passed('gostoc.in_court')" # LIKELY read in the scripts (en-0076; tracks.md §12)
 summary = "A humble, fawning servant in the storm castle's hall, once its gatekeeper, with things to sell."
 road = "You serve in the hall of the castle's new lord, and still keep things to sell."
 where = "in Stormveil Castle's throne room"

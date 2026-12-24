@@ -42,5 +42,7 @@ struct Model {
 
 // Faults: Malformed; Unsupported, for a byte order or a version this reader doesn't know; TooLarge.
 [[nodiscard]] proto::Expected<Model, Fault> read_model(std::span<const std::byte> file, const ModelLimits& limits = {});
+// The first model in a binder, which is how a piece of a map lies in the archives. Also NotFound, and open_binder's.
+[[nodiscard]] proto::Expected<Model, Fault> model_in(std::span<const std::byte> binder);
 
 }  // namespace en::dk

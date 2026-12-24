@@ -1,0 +1,5 @@
+# The scripted model for fights-kale.toml (mockllm): one reply, for the one line said.
+schema = 1
+
+[[reply]]
+text = "Aye, I saw it, and kept well behind my wares."

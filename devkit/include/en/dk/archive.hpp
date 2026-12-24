@@ -3,12 +3,13 @@
 //
 // A look-up opens only the blocks of the index that it needs: the bucket's row, the bucket's entries up to the one it
 // wants, and that entry's digest and key. The rest stays closed, and nothing that was opened is kept: about half a
-// dozen blocks, a millisecond.
+// dozen blocks, a millisecond. Whoever looks up thousands of paths asks for keep_rows() first.
 //
 // Never look a file up, or read one, on a thread of the game's, however short it is: it reads the disk.
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string_view>
@@ -80,6 +81,8 @@ struct FileBytes {
   SizeFrom size_from = SizeFrom::Nowhere;
 };
 
+class OpenRows;  // archive.cpp
+
 class Archive {
  public:
   // The key opens the index's blocks; none for an index that was never encrypted. Checks once what the header says:
@@ -93,6 +96,11 @@ class Archive {
   [[nodiscard]] unsigned number() const noexcept { return number_; }
   [[nodiscard]] std::uint32_t buckets() const noexcept { return buckets_; }
   [[nodiscard]] std::span<const std::byte> salt() const noexcept { return salt_; }
+
+  // From here on the blocks with the table of buckets and the files' rows stay in memory once a look-up has opened them,
+  // until the archive goes, and are wiped then. Room is taken for the whole index. A block that is opened only for a
+  // digest or a file's key isn't kept. Called before a second thread looks anything up.
+  void keep_rows();
 
   // NotFound only when the bucket was read whole and holds no such hash. A block that doesn't open, or a number that
   // can't be so, is Damaged: the index is not what it was when it was made, or a tool has changed it. Also TooLarge, Io
@@ -133,6 +141,7 @@ class Archive {
   std::uint32_t buckets_ = 0;
   std::uint64_t buckets_at_ = 0;
   std::vector<std::byte> salt_;
+  std::shared_ptr<OpenRows> rows_;  // none until keep_rows()
 };
 
 }  // namespace en::dk

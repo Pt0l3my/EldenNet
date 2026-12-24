@@ -61,7 +61,7 @@ struct StoredEvent {
   std::string payload = "{}";
   std::vector<AudienceRow> audience;
   // The Tarnished perceived it (DESIGN §5.4; MEM §8.7's `seen`): Augur's audience rule for the Tarnished, which has no
-  // row of its own. The live views, History › Events and the Playthrough page's Fell read it.
+  // row of its own. The live views, History › Events and Fell on Named NPCs read it.
   bool seen = false;
   friend bool operator==(const StoredEvent&, const StoredEvent&) = default;
 };
@@ -94,6 +94,13 @@ struct ForgotRow {
   std::string persona;  // empty: the whole journey
   Pt at_pt = 0;         // the latest
   friend bool operator==(const ForgotRow&, const ForgotRow&) = default;
+};
+
+// A journey's open texts of the encyclopedia, as kept (db::PutBook), sorted by id; a journey with none has no entry.
+struct BookHeld {
+  std::uint16_t journey = 1;
+  std::vector<std::string> open;
+  bool operator==(const BookHeld&) const = default;
 };
 
 // Someone the Tarnished has met (NPC §4.7; MEM §8.7's `sightings`): the character's NpcParam row, its row's name id, its
@@ -271,7 +278,8 @@ struct PutFacts {
   std::uint16_t journey = 1;
   std::vector<PersonaFacts> personas;
 };
-// Forget one profiled NPC, or the whole journey when `persona` is empty (MEM §9.5).
+// Forget one profiled NPC, or the whole journey when `persona` is empty (MEM §9.5): with the journey, the notes of the
+// portraits taken on it (kPortraitNote), whose pictures go with its own, so that each may be taken again.
 struct Forget {
   std::uint16_t journey = 1;
   std::string persona;
@@ -284,11 +292,21 @@ struct PutFirstFrame {
   FirstFrame frame;
   bool replace = false;
 };
+// The latch's note that a character's portrait was taken on the journey (O243): "pic_<persona>".
+inline constexpr std::string_view kPortraitNote = "pic_";
 // A region the Tarnished stood in (O207's latch for spoiler levels 2 and 3): kept in `meta` as
 // `reached.<journey>.<region>` with the play time it was first stood in. The first one written stands.
 struct PutReached {
   std::uint16_t journey = 1;
-  std::string region;  // a key of regions.toml
+  std::string region;  // a key of regions.toml, "f<number>": a step of a character's road, by its flag, or kPortraitNote's
+  Pt pt = 0;
+};
+// The encyclopedia's locked texts that are open on a journey, by id (O234; book.hpp), whole each time: kept in `meta` as
+// `book.<journey>.<id>`, the play time each was first open at; one no longer in the list goes. An earlier journey, and
+// one looked at with the game closed, so reads as it stood.
+struct PutBook {
+  std::uint16_t journey = 1;
+  std::vector<std::string> open;
   Pt pt = 0;
 };
 // Someone met for the first time in the journey (S15.1.c), into `sightings`. The first one written stands; one with
@@ -394,7 +412,7 @@ struct DbRequest {
   using Op = std::variant<db::Open, db::Resolve, db::Close, db::Characters, db::Browse, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
-                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutSighting, db::PutPicture,
+                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutBook, db::PutSighting, db::PutPicture,
                           db::PutDecision, db::PoolPut, db::PoolKeyState, db::PoolRetire, db::PoolQuery>;
   std::uint64_t seq = 0;
   Op op;
@@ -418,6 +436,7 @@ enum class Fault : std::uint8_t {
   NotOpen,     // no playthrough file is open, or the store tripped
   Invalid,     // a request the store refuses before SQL: a cap, an unknown persona key
   Reading,     // the open file is a saved character looked at off game (Browse): nothing is written to it
+  Backup,      // the copy a Forget takes first could not be written: nothing was changed; never counted
   Other,
 };
 [[nodiscard]] const char* to_string(Fault f) noexcept;
@@ -516,6 +535,7 @@ struct Opened {
   std::optional<FirstFrame> first_frame;    // the current journey's, as kept (PutFirstFrame)
   std::vector<ForgotRow> forgotten;         // the current journey's, the latest per persona, in persona order
   std::vector<std::string> reached;         // the current journey's regions stood in, sorted (PutReached)
+  std::vector<BookHeld> books;              // every journey's open texts of the encyclopedia, in order (PutBook)
   std::vector<SightingRow> sightings;       // whom the Tarnished has met on it, the first met first (PutSighting)
   // The chat box's history (proposal 0012 §3.3): the current journey's newest 200 conversation lines, oldest first,
   // without audiences; once the timeline is settled (none while a Choice waits).

@@ -49,7 +49,7 @@ struct Binding {
   std::size_t persona = 0;  // the persona's index in the directory's pack
   std::string form;         // the row's form: default, summon, ...
   bool verified = false;    // the row, entity id or bar is verified
-  enum class Path : std::uint8_t { Param, Entity, Bar } path = Path::Param;
+  enum class Path : std::uint8_t { Param, Entity, Bar, Presence } path = Path::Param;
   bool character = false;   // a character profile's (NPC §4.5)
 
   friend bool operator==(const Binding&, const Binding&) = default;

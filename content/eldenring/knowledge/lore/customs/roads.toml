@@ -18,8 +18,15 @@ text    = "Few travel the roads by night: worse things are abroad then than by d
 
   [[entry.part]]
   id      = "riders"
-  topics  = ["black rider", "night rider", "black knight", "horseman", "night's cavalry"]
+  topics  = ["black rider", "night rider", "black knight", "horseman", "night's cavalry", "riders in the night"]
   text    = "Riders in black armour hold certain roads and bridges after dark, and are gone by morning."
+
+  # B55: who led them, as the game tells it, without a name.
+  [[entry.part]]
+  id      = "captain"
+  audience = ["kind:warrior~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
+  topics  = ["who leads the riders", "riders serve", "black riders", "night's cavalry"]
+  text    = "The black riders of the night once had an omen for their captain, and were the death of many a great warrior."
 
   [[entry.part]]
   id      = "cellars"

@@ -92,6 +92,7 @@ summary = "A woman knee-deep in the shallows, with a curved knife and a bundle o
 personality = "Patient, and proud of her work."
 [voice]
 cadence = "Slow, one thought at a time."
+diction = "Plain, with a cutter's words for weather."
 )"), &l).empty());
   REQUIRE(l.has_value());
   CHECK(l->persona == "p70100");
@@ -147,8 +148,9 @@ TEST_CASE("own: its caps are the bio's, so whatever reads makes a bio") {
   };
   const std::string t = std::string(kHead) + "identity = \"" + many(40) + "\"\nbrief = \"a reed-cutter by the la\"\n" +
                         "pronouns = \"it\"\nknows = " + lines(6, 20) + "\nsubjects = " + lines(8, 10) +
-                        "\ninstructions = \"" + many(35) + "\"\nregister = \"chant\"\nreply_words_max = 60\n[public]\nsummary = \"" +
-                        many(60) + "\"\n[private]\npersonality = \"" + many(80) + "\"\n[voice]\ncadence = \"" + many(60) + "\"\n";
+                        "\ninstructions = \"" + many(35) + "\"\nregister = \"chant\"\nreply_words_max = 60\n" +
+                        "[public]\nsummary = \"" + many(60) + "\"\n[private]\npersonality = \"" + many(80) +
+                        "\"\n[voice]\ncadence = \"" + many(60) + "\"\ndiction = \"" + many(40) + "\"\n";
   CHECK(read(t).empty());
   const ContentPack pack = pack_of(with({own(t)}));
   CHECK(pack.layer_findings.empty());

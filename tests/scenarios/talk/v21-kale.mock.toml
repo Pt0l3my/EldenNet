@@ -1,0 +1,13 @@
+# The scripted model for v21-kale.toml (mockllm): a short reply to each question, to end the scripted run. Our own
+# words.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "There are things the road never told me, friend."
+
+[[reply]]
+text = "There are things the road never told me, friend."
+
+[[reply]]
+text = "There are things the road never told me, friend."

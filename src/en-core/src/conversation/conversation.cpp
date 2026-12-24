@@ -11,10 +11,12 @@
 #include <unordered_map>
 #include <variant>
 
+#include "en/core/companions.hpp"
 #include "en/core/facts.hpp"
 #include "en/core/lived.hpp"
 #include "en/core/speech_lint.hpp"  // DeflectionRing
 #include "en/core/toasts.hpp"
+#include "en/core/witnessed.hpp"  // aged_line
 
 namespace en::core {
 
@@ -299,6 +301,7 @@ struct Conversation::Impl {
   // of it is up, so it joins when its pages end.
   struct Said {
     proto::HistoryLine line;
+    std::string persona;  // whom it was with, by id
     proto::ConvId conv = 0;
     proto::ReplyId reply = 0;  // a reply's line; 0 for the Tarnished's and rule 0's
   };
@@ -347,7 +350,10 @@ struct Conversation::Impl {
                s.ui.talk_speaker.has_value();  // the game's talk record, as Augur's world reads it
     w.hidden = s.ui.hud == proto::HudState::HideAll || s.ui.hud == proto::HudState::Unknown || s.ui.banner.has_value();
     w.caps_conversation = true;
-    if (const FlagState* fs = in->world.flags; fs != nullptr && fs->region) w.region = *fs->region;  // O219's guard
+    if (const FlagState* fs = in->world.flags; fs != nullptr && fs->region) {  // O219's guard
+      w.region = *fs->region;
+      w.beside = fs->beside;
+    }
     for (const proto::Group g : {proto::Group::Session, proto::Group::World, proto::Group::Player, proto::Group::Flags,
                                  proto::Group::Ui, proto::Group::Place, proto::Group::Params}) {
       w.caps_conversation = w.caps_conversation && group_ok(s, g);
@@ -356,7 +362,7 @@ struct Conversation::Impl {
       w.degraded = w.degraded || s.health.of(g).state == proto::GroupState::Tripped;
     }
     for (const proto::Chr& c : s.chars) {
-      if (c.dead || !hostile(c)) continue;
+      if (c.dead || c.off == true || !hostile(c)) continue;
       w.hostile_m = std::min(w.hostile_m, c.dist_m);
       const bool engaged = (c.last_hit_by && *c.last_hit_by == player) ||
                            (s.player && s.player->last_hit_by && *s.player->last_hit_by == c.handle);
@@ -394,7 +400,7 @@ struct Conversation::Impl {
     if (cast() != nullptr) {
       for (std::size_t i = 0; i < s.chars.size(); ++i) {
         const proto::Chr& c = s.chars[i];
-        if (s.player && c.handle == player) continue;
+        if ((s.player && c.handle == player) || c.off == true) continue;
         const auto b = cast()->index().resolve(c);
         if (!b) continue;
         candidates.push_back(Candidate{i, *b});
@@ -437,10 +443,27 @@ struct Conversation::Impl {
     return nullptr;
   }
 
-  // NPC §5.2, rules 3 to 5 with the game's offer between 3 and 4 (rule 0 is `answerable`, v0.4 slice 4; 1 and 2 wait
-  // for S3's observer; 6, the call-out, for v0.6).
+  // Where a companion with no body is (O242; companions.hpp); none for a candidate the game has a character for.
+  [[nodiscard]] std::optional<Presence::By> presence_of(const Candidate& c) const {
+    if (!companion_of(snap()->chars[c.chr].handle)) return std::nullopt;
+    const std::optional<Presence>& p = cast()->persona(c.binding.persona).presence;
+    return p ? std::optional<Presence::By>(p->by) : std::nullopt;
+  }
+
+  // Whom the Tarnished would speak to where they stand: a person first, then a companion at a lit grace by the same reach
+  // (O242). One who travels with them is never here: the talk key comes to them last (key_target).
   [[nodiscard]] std::optional<proto::ChrHandle> choose(const proto::WorldSnapshot& s) const {
-    const auto eligible = [&](const Candidate& c) { return c.binding.form != "summon" && !s.chars[c.chr].dead; };
+    if (const auto person = choose(s, std::nullopt)) return person;
+    return choose(s, Presence::By::Grace);
+  }
+
+  // NPC §5.2, rules 3 to 5 with the game's offer between 3 and 4 (rule 0 is `answerable`, v0.4 slice 4; 1 and 2 wait
+  // for S3's observer; 6, the call-out, for v0.6), among those there by `by` (none: those with a body).
+  [[nodiscard]] std::optional<proto::ChrHandle> choose(const proto::WorldSnapshot& s,
+                                                       std::optional<Presence::By> by) const {
+    const auto eligible = [&](const Candidate& c) {
+      return c.binding.form != "summon" && !s.chars[c.chr].dead && presence_of(c) == by;
+    };
     const auto among = [&](proto::ChrHandle h) -> std::optional<proto::ChrHandle> {
       for (const Candidate& c : candidates) {
         if (eligible(c) && s.chars[c.chr].handle == h) return h;
@@ -501,9 +524,13 @@ struct Conversation::Impl {
     PartnerFacts f;
     f.persona = &cast()->persona(c.binding.persona);
     f.stage = stage_of(c.binding.persona);
+    if (const KnowledgeView* k = in->world.knowledge; k != nullptr && c.binding.persona < k->personas.size()) {
+      f.unread = k->personas[c.binding.persona].unread;
+    }
     f.chr = &snap()->chars[c.chr];
     f.summon = c.binding.form == "summon";
     f.hostile = hostile(*f.chr);
+    f.companion = companion_of(f.chr->handle).has_value();
     f.muted = !allows(c.binding.persona, Allow::Dialogue);
     for (const proto::BossBar& bar : snap()->boss.bars) f.holds_boss_bar = f.holds_boss_bar || bar.handle == f.chr->handle;
     if (const auto it = attacked_at.find(f.chr->handle.raw); it != attacked_at.end()) f.attacked_at = it->second;
@@ -622,6 +649,7 @@ struct Conversation::Impl {
     // The NPCs the moment is about, by profile id: those near, then those the turn's keys name. What the speaker
     // remembers of them is block 8's last part (add_others).
     std::vector<std::string> people;
+    TurnAsked asked;  // what the newest line names (proposal 0015 §6)
   };
   [[nodiscard]] KnowledgeTurn knowledge(const DialogueContext& ctx, const ReplyRun& r) const {
     KnowledgeTurn t;
@@ -659,6 +687,7 @@ struct Conversation::Impl {
     }
     t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
     if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall);
+    if (!player.empty()) t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall);
     t.people = situation.nearby;
     for (const std::string_view key : t.keys) {
       constexpr std::string_view kNpc = "npc:";
@@ -696,9 +725,14 @@ struct Conversation::Impl {
     }
     conv->shown_items.emplace_back(item, std::move(certainty));
   }
+  // A deed told again once it is "a moment ago" is the one already noted, never a second of its kind.
   void note_line(const std::string& line) {
     const auto& lines = conv->shown_lines;
-    if (line.empty() || std::find(lines.begin(), lines.end(), line) != lines.end()) return;
+    if (line.empty() || std::any_of(lines.begin(), lines.end(), [&](const std::string& l) {
+          return l == line || aged_line(l) == aged_line(line);
+        })) {
+      return;
+    }
     conv->shown_lines.push_back(line);
   }
 
@@ -765,10 +799,21 @@ struct Conversation::Impl {
   // ---- Opening ----
 
   // Whom the talk key would speak to (NPC §5.2): rule 0's speaker, else the hint's target; none with features.chat off.
-  [[nodiscard]] std::optional<proto::ChrHandle> key_target() const {
+  [[nodiscard]] std::optional<proto::ChrHandle> near_target() const {
     if (snap() == nullptr || cast() == nullptr || !in->world.chat) return std::nullopt;
     if (const ConversationWorld::Answer* a = answerable(); a != nullptr) return a->speaker;
     return stable && candidate_of(*stable) ? stable : best;
+  }
+
+  // The same, and with nobody near and no one to call out to, the companion who travels with the Tarnished (O242): last,
+  // since they are always there, and with no hint, which would stand on the screen for good.
+  [[nodiscard]] std::optional<proto::ChrHandle> key_target() const {
+    if (const auto near = near_target()) return near;
+    if (snap() == nullptr || cast() == nullptr || !in->world.chat || in->world.callout) return std::nullopt;
+    for (const Candidate& c : candidates) {
+      if (c.chr < snap()->chars.size() && presence_of(c) == Presence::By::Tarnished) return snap()->chars[c.chr].handle;
+    }
+    return std::nullopt;
   }
 
   void on_open_chat() {
@@ -781,7 +826,7 @@ struct Conversation::Impl {
       toast(ToastClass::Status, proto::ToastLevel::Info, in->world.chat_held);
       return;
     }
-    const std::optional<proto::ChrHandle> target = key_target();
+    const std::optional<proto::ChrHandle> target = conv ? near_target() : key_target();
     const ConversationWorld::Answer* answering = answerable();  // rule 0: the line just addressed to the Tarnished
     if (conv) {
       if (conv->box_open || conv->ending) return;
@@ -909,7 +954,7 @@ struct Conversation::Impl {
     // The box's history strip shows it too, as the line the Tarnished answers.
     if (answering != nullptr) {
       a.turns.push_back(Turn{Turn::Who::Persona, answering->text});
-      said(proto::HistoryLine::Who::Npc, a.name, answering->text, a.id, 0);
+      said(proto::HistoryLine::Who::Npc, a.name, a.persona_id, answering->text, a.id, 0);
     }
     conv = std::move(a);
     ++epoch;  // a box opening is an input epoch (§5.9)
@@ -1004,7 +1049,8 @@ struct Conversation::Impl {
   }
 
   [[nodiscard]] proto::Surface surface() const {
-    return snap() != nullptr && !snap()->ui.subtitles_on ? proto::Surface::HistoryStrip : proto::Surface::LowerThird;
+    return snap() != nullptr && !snap()->ui.subtitles_on.value_or(true) ? proto::Surface::HistoryStrip
+                                                                        : proto::Surface::LowerThird;
   }
 
   [[nodiscard]] proto::PageView page_view(const ReplyRun& r, std::uint8_t index) const {
@@ -1091,7 +1137,8 @@ struct Conversation::Impl {
   // Renders and sends a request for the current reply; false when nothing went (a failed render sends nothing).
   bool send(ReplyRun& r) {
     const Persona& p = cast()->persona(conv->persona);
-    const nlohmann::json record = p.resolved(stage_of(conv->persona));
+    const std::size_t stage = stage_of(conv->persona);
+    const nlohmann::json record = p.resolved(stage, true, around.region);
     // Block 6 (b) is what came before the newest run of the Tarnished's lines, which block 10 recaps (its last three).
     std::size_t split = conv->turns.size();
     while (split > 0 && conv->turns[split - 1].who == Turn::Who::Tarnished) --split;
@@ -1103,7 +1150,9 @@ struct Conversation::Impl {
     // ended conversation, across sessions; without the store, block 8 holds the player's own words of them alone, and
     // the tail is this session's.
     std::optional<TarnishedBlock> tarnished;
-    const std::string looks = in->world.cast != nullptr ? in->world.cast->pack().tarnished_seen : std::string();
+    // One who cannot see is never told how the Tarnished looks.
+    const std::string looks =
+        in->world.cast != nullptr && p.sees() ? in->world.cast->pack().tarnished_seen : std::string();
     bool moved_on = false;
     const MemoryBundle* bundle = nullptr;
     if (const StorePath* st = in->world.store) {
@@ -1113,6 +1162,7 @@ struct Conversation::Impl {
       BlockNow at;
       at.pt = snap() != nullptr && snap()->player ? static_cast<proto::Pt>(snap()->player->play_time_ms) : 0;
       at.looks = looks;
+      at.past_first_stage = stage_of(conv->persona) != 0;
       // MEM §2.5 at render: slew:<boss> holds when the boss's flag holds and the persona knows that boss's world stage.
       const Knowledge* model = in->world.world_model;
       const FlagState* fs = in->world.flags;
@@ -1152,6 +1202,13 @@ struct Conversation::Impl {
         moved_on = seen != nullptr && stage < p.stages.size() && seen->value != p.stages[stage].id;
       }
     }
+    if (!tarnished && in->world.memory_off && in->world.log != nullptr &&
+        in->world.log->last_lines(conv->persona_id, conv->id, 1).empty()) {
+      BlockNow first;
+      first.looks = looks;
+      first.past_first_stage = stage_of(conv->persona) != 0;
+      tarnished = tarnished_block(nullptr, nullptr, first, {});  // a first meeting, said outright (Lore's e398)
+    }
     if (!tarnished && !looks.empty()) tarnished.emplace().looks = looks;
     if (bundle != nullptr) {
       for (const proto::StoredEvent& e : bundle->prev_tail) {
@@ -1181,10 +1238,13 @@ struct Conversation::Impl {
     if (const KnowledgeView* k = in->world.knowledge; k != nullptr && conv->persona < k->personas.size()) {
       ctx.tied = k->personas[conv->persona].tied;
       ctx.land = k->personas[conv->persona].land;
+      // O219's guard let the talk through on a stage that can't be read yet (O236): the old stage's place is not here.
+      ctx.left_its_place = p.may_have_left(stage, around.region, k->personas[conv->persona].unread, around.beside);
     }
     // Block 7's knowledge lines and block 3's later truths (MEM §5.4; proposal 0006 §5).
     const KnowledgeTurn known = knowledge(ctx, r);
     ctx.knowledge = known.texts;
+    ctx.asked_unknown = known.asked.unknown;
     ctx.self_lines = known.self;
     if (tarnished && bundle != nullptr && bundle->journal) {  // what it remembers of the others (MEM §4.3)
       std::vector<std::string> towards;
@@ -1326,7 +1386,7 @@ struct Conversation::Impl {
     commit(std::move(c));
     ++conv->player_lines;
     ++conv->committed;
-    said(proto::HistoryLine::Who::Tarnished, conv->name, line, conv->id, 0, time);
+    said(proto::HistoryLine::Who::Tarnished, conv->name, conv->persona_id, line, conv->id, 0, time);
     conv->turns.push_back(Turn{Turn::Who::Tarnished, std::move(line)});
     conv->idle_from = now;
     if (!in->world.speech || in->world.dormant) {  // C4: nothing goes out while gated
@@ -1601,7 +1661,7 @@ struct Conversation::Impl {
     commit(std::move(c));
     if (index == 0) {
       ++conv->committed;
-      said(proto::HistoryLine::Who::Npc, conv->name, text, conv->id, reply);
+      said(proto::HistoryLine::Who::Npc, conv->name, conv->persona_id, text, conv->id, reply);
       conv->turns.push_back(Turn{Turn::Who::Persona, text});
     } else {
       // A later page: its reply's line, wherever it stands (the Tarnished's queued line may have followed it).
@@ -1632,8 +1692,8 @@ struct Conversation::Impl {
 
   // A committed line into the history (proposal 0012 §3.2, §3.3): the Tarnished's for `partner`, an NPC's for the
   // Tarnished, each with the game's clock as the newest snapshot read it.
-  void said(proto::HistoryLine::Who who, const std::string& partner, const std::string& text, proto::ConvId c,
-            proto::ReplyId reply, std::optional<proto::Clock> at = {}) {
+  void said(proto::HistoryLine::Who who, const std::string& partner, const std::string& persona,
+            const std::string& text, proto::ConvId c, proto::ReplyId reply, std::optional<proto::Clock> at = {}) {
     proto::HistoryLine l;
     l.who = who;
     l.text = text;
@@ -1649,7 +1709,7 @@ struct Conversation::Impl {
     } else if (snap() != nullptr) {
       l.time = snap()->clock;
     }
-    history.push_back(Said{std::move(l), c, reply});
+    history.push_back(Said{std::move(l), persona, c, reply});
     while (history.size() > kHistoryCap) history.pop_front();
   }
 
@@ -2298,7 +2358,7 @@ struct Conversation::Impl {
                 (!w.sheltered && w.engaged_hostile_m <= 25.0f));
     }
     listen();
-    o.nobody = !conv && input.world.chat_held.empty() && !key_target();
+    o.nobody = !conv && input.world.chat_held.empty() && !near_target();  // the call-out goes before one who travels along
     o.ui = model();
     in = nullptr;
     out = nullptr;
@@ -2317,13 +2377,17 @@ void Conversation::notice(ToastClass cls, proto::ToastLevel level, std::string t
 
 void Conversation::start_playthrough() { impl_->history.clear(); }
 
-void Conversation::seed_history(std::vector<proto::HistoryLine> earlier) {
+void Conversation::forget(std::string_view persona) {
+  std::erase_if(impl_->history, [&](const Impl::Said& s) { return persona.empty() || s.persona == persona; });
+}
+
+void Conversation::seed_history(std::vector<PastLine> earlier) {
   auto& h = impl_->history;
   std::erase_if(h, [](const Impl::Said& s) { return s.line.earlier; });
   for (auto it = earlier.rbegin(); it != earlier.rend(); ++it) {
     if (h.size() >= Impl::kHistoryCap) break;  // this session's lines first, then the newest of the earlier
-    it->earlier = true;
-    h.push_front(Impl::Said{std::move(*it), 0, 0});
+    it->line.earlier = true;
+    h.push_front(Impl::Said{std::move(it->line), std::move(it->persona), 0, 0});
   }
 }
 
@@ -2332,6 +2396,10 @@ bool Conversation::box_open() const noexcept { return impl_->conv && impl_->conv
 std::optional<std::string> Conversation::partner() const {
   if (!impl_->conv) return std::nullopt;
   return impl_->conv->persona_id;
+}
+std::optional<std::size_t> Conversation::bodiless() const noexcept {
+  if (!impl_->conv) return std::nullopt;
+  return companion_of(impl_->conv->handle);
 }
 std::optional<std::string> Conversation::queued() const {
   if (!impl_->conv) return std::nullopt;

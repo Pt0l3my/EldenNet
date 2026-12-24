@@ -76,8 +76,25 @@ struct UnitLint {
     return m;
   }
 
-  // KN5 (its own criteria) and KN6, for one level.
-  void level(const Criteria& c, std::uint8_t spoiler, const std::string& file, std::size_t line, const std::string& at) {
+  // KN16: shut in the game for good, whatever the fixture states show, by a step nothing reads.
+  void shut(const Knowledge::Shut& by, const std::string& file, std::size_t line, const std::string& what) {
+    const auto list = [&](const std::vector<std::size_t>& steps) {
+      std::string words;
+      for (const std::size_t f : steps) words += (words.empty() ? "" : ", ") + k.catalogue().flags[f].alias;
+      return words;
+    };
+    if (!by.not_yet.empty()) {
+      add("KN16", LintLevel::Warn, file, line, what + " in the game: it asks \"not yet\" of a step with no number: " + list(by.not_yet));
+    }
+    if (!by.named.empty()) {
+      add("KN16", LintLevel::Warn, file, line,
+          what + " in the game: at spoiler 2 or more its condition and its stage's may name no step without a number: " + list(by.named));
+    }
+  }
+
+  // KN5 (its own criteria), KN6 and KN16, for one level. `above`: the highest spoiler of the levels it stands in.
+  void level(const Criteria& c, std::uint8_t spoiler, const std::string& file, std::size_t line, const std::string& at,
+             std::size_t reader, std::uint8_t above = 0) {
     if (spoiler < most(c)) add("KN5", LintLevel::Error, file, line, at + ".spoiler: lower than the flags and world stages its criteria read");
     // KN12 (O207): a place reached asks the event that opens its part of the game, from knowledge/floors.toml.
     for (std::size_t i = 0; i < c.programs.size(); ++i) {
@@ -86,6 +103,7 @@ struct UnitLint {
             at + ".when[" + std::to_string(i) + "]: reached('" + region + "') waits for its gate in knowledge/floors.toml (O207)");
       }
     }
+    shut(k.shut_for_good(c, std::max(spoiler, above), reader), file, line, at + ".when: never opens");
     if (!options.release || spoiler < 2) return;
     for (std::size_t i = 0; i < c.programs.size(); ++i) {
       for (const std::size_t f : k.flags_read(c, i)) {
@@ -98,7 +116,8 @@ struct UnitLint {
 
   // KN12 (O207): a unit of spoiler 2 or more opens on its level's floor (knowledge/floors.toml) and its own place
   // reached or its event seen, asked somewhere on its chain; where the floor says so, its event seen opens it alone.
-  // Reported where the unit's spoiler is set: at its part, or at a version that raises it.
+  // A step of a character's own story is an event as a boss's fall is: it has happened (O235). Reported where the
+  // unit's spoiler is set: at its part, or at a version that raises it.
   const KnowledgeFiles::Floor* floor_of(std::uint8_t spoiler) const {
     const KnowledgeFiles::Floor* best = nullptr;
     for (const auto& f : k.knowledge_files().floors) {
@@ -158,7 +177,8 @@ struct UnitLint {
                              options.public_lexicon.end() ||
                          std::find(names.begin(), names.end(), w) != names.end();
       if (!known) {
-        add("KN8", LintLevel::Error, file, line, at + ": a capitalised word is in neither its lexicon nor the public one (W6)");
+        add("KN8", LintLevel::Error, file, line,
+            at + ": a capitalised word is in neither its lexicon nor the public one (W6): " + w);
         break;
       }
     }
@@ -211,13 +231,13 @@ struct UnitLint {
   void parts(const std::vector<KnPart>& ps, const Criteria& parent, std::uint8_t parent_spoiler, std::size_t reader, char kind,
              const std::vector<std::string>& lexicon, const std::string& file) {
     for (const KnPart& p : ps) {
-      if (p.when.given) level(p.when, p.spoiler, file, p.line, p.at);
+      if (p.when.given) level(p.when, p.spoiler, file, p.line, p.at, reader, parent_spoiler);
       if (kind != 'n') floors(parent, p, file);
       if (kind == 'l') own_region(p.when, std::max(parent_spoiler, p.spoiler), file, p.line, p.at);
       std::vector<std::string> part_lexicon = lexicon;
       part_lexicon.insert(part_lexicon.end(), p.lexicon.begin(), p.lexicon.end());
       for (const KnVersion& v : p.versions) {
-        if (v.when.given) level(v.when, v.spoiler, file, v.line, v.at);
+        if (v.when.given) level(v.when, v.spoiler, file, v.line, v.at, reader, std::max(parent_spoiler, p.spoiler));
         if (kind == 'l') own_region(v.when, std::max({parent_spoiler, p.spoiler, v.spoiler}), file, v.line, v.at);
         std::vector<std::string> lx = part_lexicon;
         lx.insert(lx.end(), v.lexicon.begin(), v.lexicon.end());
@@ -287,9 +307,15 @@ struct UnitLint {
   void library() {
     const KnowledgeFiles& files = k.knowledge_files();
     for (const LoreEntry& e : files.entries) {
-      level(e.when, e.spoiler, e.file, e.line, e.at);
+      level(e.when, e.spoiler, e.file, e.line, e.at, Knowledge::kLand);
       own_region(e.when, e.spoiler, e.file, e.line, e.at);
       parts(e.parts, e.when, e.spoiler, Knowledge::kLand, 'l', e.lexicon, e.file);
+      for (const KnPart& p : e.parts) {
+        for (const KnVersion& v : p.versions) {
+          chain_shut({{&e.when, e.spoiler}, {&p.when, std::max(e.spoiler, p.spoiler)}}, std::max({e.spoiler, p.spoiler, v.spoiler}),
+                     Knowledge::kLand, e.file, v.line, v.at);
+        }
+      }
     }
     // KN9: the census's ids no entry holds.
     std::size_t missing = 0;
@@ -300,6 +326,18 @@ struct UnitLint {
       if (!held) ++missing;
     }
     if (missing > 0) add("KN9", LintLevel::Report, std::string(kLoreDir), 0, std::to_string(missing) + " census ids have no entry");
+  }
+
+  // KN16 for a whole chain: a level that can open for its own spoiler may be shut for a deeper unit below it, since each
+  // level of a chain is read at the unit's spoiler (MEM §7.4). Each level comes with the highest spoiler it has been
+  // looked at for already.
+  void chain_shut(const std::vector<std::pair<const Criteria*, std::uint8_t>>& levels, std::uint8_t spoiler, std::size_t reader,
+                  const std::string& file, std::size_t line, const std::string& at) {
+    if (spoiler < 2) return;
+    for (const auto& [c, seen] : levels) {
+      if (seen >= 2 || !k.shut_for_good(*c, seen, reader).empty()) continue;  // named already, at its own table
+      shut(k.shut_for_good(*c, spoiler, reader), file, line, at + ": never opens");
+    }
   }
 
   // KN5's chain rule: a unit of an effective spoiler of 1 or more has, somewhere on its chain, no `true` criterion.
@@ -318,13 +356,15 @@ struct UnitLint {
     // A derived segment stands at its membership's line, in the file that gives the [belongs] (a persona's own).
     const auto file_of = [&](const Segment& seg) -> const std::string& { return n.file_of(seg); };
     for (const Segment& seg : n.segments) {
-      level(seg.when, seg.spoiler, file_of(seg), seg.line, seg.at);
+      level(seg.when, seg.spoiler, file_of(seg), seg.line, seg.at, *subject);
       const char kind = seg.bio ? 'b' : seg.block == UnitBlock::Known ? 'k' : seg.block == UnitBlock::Self ? 's' : 'n';
       parts(seg.parts, seg.when, seg.spoiler, *subject, kind, seg.lexicon, n.file);
       if (seg.block == UnitBlock::News) continue;
       for (const KnPart& p : seg.parts) {
         for (const KnVersion& v : p.versions) {
-          chain({&seg.when, &p.when, &v.when}, std::max({seg.spoiler, p.spoiler, v.spoiler}), n.file, v.line, v.at);
+          const std::uint8_t deepest = std::max({seg.spoiler, p.spoiler, v.spoiler});
+          chain({&seg.when, &p.when, &v.when}, deepest, n.file, v.line, v.at);
+          chain_shut({{&seg.when, seg.spoiler}, {&p.when, std::max(seg.spoiler, p.spoiler)}}, deepest, *subject, n.file, v.line, v.at);
         }
       }
       for (const auto& hide : seg.hides) {
@@ -349,6 +389,9 @@ struct UnitLint {
           spoiler = std::max(spoiler, seg.parts[l.part].spoiler);
         }
         chain(levels, spoiler, file_of(seg), seg.line, seg.at + ".link");
+        const std::uint8_t of_entry = std::max({e.spoiler, p.spoiler, v.spoiler});
+        chain_shut({{&seg.when, seg.spoiler}, {&e.when, of_entry}, {&p.when, of_entry}, {&v.when, of_entry}}, spoiler, *subject,
+                   file_of(seg), seg.line, seg.at + ".link");
       }
     }
     // KN7: what is open together. Words are counted by spaces, as the schema's caps and block 3's cut in play count
@@ -381,6 +424,13 @@ struct UnitLint {
       }
     }
     walk_stages(n, *subject);
+    const std::vector<Knowledge::StageFlags> stages = k.stage_flags(*subject);
+    for (std::size_t i = 0; i < stages.size(); ++i) {
+      Criteria c;
+      c.programs = {stages[i].when};
+      c.reads = {0};  // a stage shows by its condition alone
+      shut(k.shut_for_good(c, 0), "personas/" + n.npc + ".toml", 0, "stages[" + std::to_string(i) + "].when: never holds");
+    }
   }
 
   // KN7 by stage (WHY§1242): a fixture state reaches only the stages its flags set, and a stage on a step of no id
@@ -475,7 +525,9 @@ struct UnitLint {
       add("KN1", n.unheld ? LintLevel::Warn : LintLevel::Report, n.at.file, n.at.line, n.at.problem);
     }
     library();
-    for (const NpcKnowledge& n : k.knowledge_files().npcs) npc(n);
+    for (const NpcKnowledge& n : k.knowledge_files().npcs) {
+      if (options.npcs.empty() || std::find(options.npcs.begin(), options.npcs.end(), n.npc) != options.npcs.end()) npc(n);
+    }
     // KN9: profiles with no knowledge file.
     for (std::size_t s = 0; s < k.subjects(); ++s) {
       const std::string id(k.subject_id(s));
@@ -513,6 +565,77 @@ struct UnitLint {
       if (!foe.title.empty()) wording(foe.title, 'f', foe.lexicon, file, foe.line, at + ".title");
       if (!foe.faced.empty()) wording(foe.faced, 'f', foe.lexicon, file, foe.line, at + ".faced");
       if (!foe.felled.empty()) wording(foe.felled, 'f', foe.lexicon, file, foe.line, at + ".felled");
+    }
+    // KN15: the encyclopedia's records, over the library as it stands.
+    if (const KnowledgeFiles& files = k.knowledge_files(); !files.records.empty()) {
+      std::vector<bool> placed(files.entries.size(), false);
+      std::vector<std::size_t> open(files.records.size(), 0), locked(files.records.size(), 0);
+      // The names a note may use: those of the library's texts and the records' titles that are open when it is. So no
+      // note tells a name early.
+      std::vector<std::string> early, any;
+      for (const Knowledge::BookText& t : k.book_texts()) {
+        ++(t.locked ? locked : open)[t.record];
+        if (t.entry != kNoPart) {
+          const LoreEntry& e = files.entries[t.entry];
+          const KnPart& p = e.parts[t.part];
+          for (const std::vector<std::string>* names : {&e.lexicon, &p.lexicon, &p.versions[t.version].lexicon}) {
+            any.insert(any.end(), names->begin(), names->end());
+            if (!t.locked) early.insert(early.end(), names->begin(), names->end());
+          }
+        }
+        if (t.opener) continue;
+        const KnowledgeFiles::BookRecord& r = files.records[t.record];
+        const auto shut = [&](const std::string& file, const auto& text) {
+          add("KN15", LintLevel::Error, file, text.line,
+              text.at + ": is locked in the encyclopedia, and neither a place nor an event opens it");
+        };
+        if (t.profile) {
+          shut(r.file, r.profiles[t.version]);
+        } else if (t.entry == kNoPart) {
+          shut(r.file, r.notes[t.version]);
+        } else {
+          shut(files.entries[t.entry].file, files.entries[t.entry].parts[t.part].versions[t.version]);
+        }
+      }
+      for (std::size_t i = 0; i < files.records.size(); ++i) {
+        const KnowledgeFiles::BookRecord& r = files.records[i];
+        for (const std::string& w : wording::proper_words(r.title, true)) {
+          any.push_back(w);
+          if (open[i] != 0) early.push_back(w);
+        }
+        for (const std::size_t e : r.entries) placed[e] = true;
+        const std::string_view opens = locked[i] == 0 ? "start" : open[i] == 0 ? "shut" : "part";
+        if (r.opens != opens) {
+          add("KN15", LintLevel::Error, r.file, r.line, r.at + ".opens: the texts say \"" + std::string(opens) + "\"");
+        }
+        for (const std::string& key : r.regions) {
+          const auto reg = std::find_if(k.regions().begin(), k.regions().end(), [&](const Region& g) { return g.key == key; });
+          if (reg == k.regions().end() || reg->name.empty()) {
+            add("KN15", LintLevel::Error, r.file, r.line, r.at + ".regions: \"" + key + "\" has no name in regions.toml");
+          }
+        }
+        for (const KnowledgeFiles::BookProfile& p : r.profiles) {
+          if (p.text.empty()) add("KN15", LintLevel::Error, r.file, p.line, p.at + ".id: names no profile with a public summary");
+        }
+        if (r.see.empty()) add("KN15", LintLevel::Error, r.file, r.line, r.at + ".see: leads to no other record");
+        for (std::size_t n = 0; n < r.see.size(); ++n) {
+          const std::vector<std::size_t>& back = files.records[r.see[n]].see;
+          if (std::find(back.begin(), back.end(), i) == back.end()) {
+            add("KN15", LintLevel::Error, r.file, r.line, r.at + ".see[" + std::to_string(n) + "]: does not lead back");
+          }
+        }
+      }
+      for (const Knowledge::BookText& t : k.book_texts()) {
+        if (t.entry != kNoPart || t.profile) continue;  // a profile's words are its own file's to hold
+        const KnowledgeFiles::BookRecord& r = files.records[t.record];
+        const KnowledgeFiles::BookNote& n = r.notes[t.version];
+        wording(n.text, 'l', t.locked ? any : early, r.file, n.line, n.at);
+      }
+      for (std::size_t e = 0; e < placed.size(); ++e) {
+        const LoreEntry& entry = files.entries[e];
+        if (placed[e] || !entry.shipped) continue;  // an entry of the player's own needs no place in the book
+        add("KN15", LintLevel::Error, entry.file, entry.line, entry.at + ": stands in no record of the encyclopedia");
+      }
     }
     // KN13: news of a great foe who has a profile says so (`about`), or their own fall would come to them as news. A
     // foe's key is its profile's id, or that id and what tells this form of them apart ("<id>_lord").
@@ -575,6 +698,36 @@ std::vector<UnitFinding> lint_reviews(std::span<const ContentFile> files) {
   return out;
 }
 
+std::vector<UnitFinding> lint_reach(std::span<const ContentFile> files, const KnowledgeFiles& k) {
+  std::vector<UnitFinding> out;
+  const auto tell = [&](const char* file, std::size_t of, const char* what, const std::vector<std::string>& who) {
+    if (who.empty()) return;
+    std::string words = std::to_string(who.size()) + " of " + std::to_string(of) + what;
+    for (std::size_t i = 0; i < who.size(); ++i) words += (i == 0 ? " " : ", ") + who[i];
+    out.push_back({"PL10", LintLevel::Report, file, 0, std::move(words)});
+  };
+  const auto sure = [](const auto& rows) {
+    return std::any_of(rows.begin(), rows.end(), [](const auto& r) { return r.verified; });
+  };
+  std::vector<std::string> lost;
+  std::size_t cast = 0;
+  for (const PersonaRow& r : shipped_index(files)) {
+    if (!r.enabled || r.test_only) continue;
+    ++cast;
+    if (!sure(r.npc_params) && !sure(r.entity_ids) && !sure(r.bars)) lost.push_back(r.id);
+  }
+  tell("identity", cast, " profiles have no verified row, placement or bar:", lost);
+  lost.clear();
+  for (const KnowledgeFiles::Foe& f : k.foes) {
+    const bool named = !f.bars.empty() || (!f.boss.empty() && std::any_of(k.bars.begin(), k.bars.end(), [&](const auto& b) {
+      return b.second == f.boss;
+    }));
+    if (!named) lost.push_back(f.key);
+  }
+  tell("knowledge/foes.toml", k.foes.size(), " great foes have no verified bar:", lost);
+  return out;
+}
+
 std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states, const UnitLintOptions& options) {
   UnitLint lint{k, states, options, {}, {}, {}};
   for (const std::string& name : k.persona_names()) {
@@ -593,6 +746,41 @@ std::vector<std::string> unlock_npcs(const Knowledge& k, std::span<const std::st
   }
   std::sort(out.begin(), out.end());  // by id, so that the index never changes by order alone
   return out;
+}
+
+std::string book_golden(const Knowledge& k, std::span<const LintState> states) {
+  std::string out =
+      "# The encyclopedia's golden (proposal 0015 9): each locked text, as <id> <place|event>: the fixture states at\n"
+      "# which it is open, folded at 120 columns. A text not listed is open from the start. Made by\n"
+      "# `eldennet-engine golden update --book`; read it, never edit it.\n\n";
+  std::vector<std::set<std::string>> open;
+  for (const LintState& s : states) {
+    const std::vector<std::string> ids = k.book_open(s.state, k.derive(s.state));
+    out += "@ " + s.name + ": " + std::to_string(k.book(ids, false).records.size()) + " records, " + std::to_string(ids.size()) +
+           " locked texts open\n";
+    open.emplace_back(ids.begin(), ids.end());
+  }
+  std::size_t locked = 0, started = 0;
+  std::string rows;
+  for (const Knowledge::BookText& t : k.book_texts()) {
+    if (!t.locked) {
+      ++started;
+      continue;
+    }
+    ++locked;
+    std::string row = t.id + (t.by_event ? " event:" : " place:");
+    bool any = false;
+    for (std::size_t i = 0; i < states.size(); ++i) {
+      if (open[i].count(t.id) == 0) continue;
+      if (any) row += ",";
+      any = true;
+      if (row.size() - (row.rfind('\n') + 1) + states[i].name.size() + 2 > 120) row += "\n   ";  // the comma to come counts
+      row += " " + states[i].name;
+    }
+    rows += row + (any ? "\n" : " -\n");
+  }
+  out += "= " + std::to_string(started) + " texts open from the start, " + std::to_string(locked) + " locked\n\n";
+  return out + rows;
 }
 
 std::string unlock_index(const Knowledge& k, std::string_view folder, std::span<const std::string> only) {

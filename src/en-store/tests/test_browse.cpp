@@ -261,6 +261,32 @@ TEST_CASE("browse: a character's file opens for reading: its pages answer, and e
   CHECK(l.fault(db::PageQuery{db::PageQuery::What::Journeys}) == Fault::NotOpen);
 }
 
+TEST_CASE("browse: to be looked at is not to be played: the order and the times stay as they were") {
+  Saves s;
+  const proto::PlaythroughKey first = key_of(0, "0a1b2c3d"), second = key_of(4, "11112222");
+  s.play(first, kHour);
+  s.play(second, 2 * kHour);
+  set_time(s.folder.live(first.slot, first.fp8), 9);
+  set_time(s.folder.live(second.slot, second.fp8), 30);
+  std::vector<std::int64_t> times;
+  for (int look = 0; look < 3; ++look) {
+    Looker l{s.cfg};
+    const auto rows = l.list();
+    REQUIRE(rows.size() == 2);
+    CHECK(rows[0].slot == first.slot);
+    CHECK_FALSE(l.fault(l.look(second)).has_value());  // the older one is opened, each time
+    if (look == 0) times = {rows[0].last_played, rows[1].last_played};
+    CHECK(std::abs(rows[0].last_played - times[0]) <= 1);  // by two clocks, read one after the other
+    CHECK(std::abs(rows[1].last_played - times[1]) <= 1);
+  }
+  // A log that holds something is what was played last.
+  const fs::path log = fs::path(s.folder.live(second.slot, second.fp8)).concat("-wal");
+  test::write_file(log, "x");
+  CHECK(live_files(s.folder).size() == 2);
+  for (const LiveFile& f : live_files(s.folder)) {
+    if (f.slot == second.slot) CHECK(f.changed - times[1] >= 29 * 3600);
+  }
+}
 TEST_CASE("browse: listing and looking change no byte of any file, a log left by a crash among them") {
   Saves s;
   const proto::PlaythroughKey k = key_of(2, "0a1b2c3d"), other = key_of(5, "99990000");

@@ -1,5 +1,5 @@
 #pragma once
-// The model calls' record and Pause AI (PAGES §4.6.1's Model calls card and Pause AI, §4.6.2's AI › Requests; D15,
+// The model calls' record and Pause AI (PAGES §4.6.1's Model calls card and Pause AI, §4.6.2's AI › Payloads; D15,
 // D18; roadmap S11.4.a): one row per call EldenNet made this session and the session's usage, as en-core builds them
 // (calls.hpp there) and the DLL keeps them on T6, in plain data that en-overlay's space publishes (it links no en-core,
 // ARCH §2.3); and the words the pages show for them and for a call Pause AI refused. Every word a player reads here is
@@ -33,7 +33,7 @@ inline constexpr std::uint64_t kCallHourMs = 3'600'000;  // "this hour": the las
 // profile drafts, and the rest arrive with their features.
 enum class CallPurpose : std::uint8_t {
   Reply,          // "reply": the Tarnished's line answered
-  OwnInitiative,  // "own-initiative line": an NPC's own line
+  OwnInitiative,  // "unasked line": an NPC's own line
   CallOut,        // "call-out reply"
   PreparedBatch,  // "prepared-line batch": lines for a pool
   Memory,         // "memory work"
@@ -99,7 +99,7 @@ struct CallRow {
   // word.
   std::array<std::uint32_t, kLightEnds> light{};
   std::vector<std::string> light_ids;
-  // System › Traces' two (traces.hpp; AI › Requests shows neither): from at_ms to its first request's first attempt
+  // System › Traces' two (traces.hpp): from at_ms to its first request's first attempt
   // sent, -1 until that request ended or when none left; and, for a line, to its first page's showing, -1 before.
   std::int64_t queue_ms = -1;
   std::int64_t first_page_ms = -1;
@@ -139,7 +139,7 @@ struct CallsView {
 
 // ---- The words the pages show (drafts for the owner's review) ----
 
-[[nodiscard]] const char* words(CallPurpose p) noexcept;  // "reply", "own-initiative line", ..., "profile draft"
+[[nodiscard]] const char* words(CallPurpose p) noexcept;  // "reply", "unasked line", ..., "profile draft"
 [[nodiscard]] const char* words(CallOutcome o) noexcept;  // "waiting", "shown", "not shown", ..., "answered"
 [[nodiscard]] const char* words(LightEnd e) noexcept;     // "asked again", "turned aside", "cut short", "left out"
 // The error class in words, a sentence of ours, as the row drawer says why (an HTTP status tells a server that could

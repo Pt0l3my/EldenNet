@@ -46,6 +46,8 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "self_awareness") return &f.self_awareness;
   if (key == "status_awareness") return &f.status_awareness;
   if (key == "light_check") return &f.light_check;
+  if (key == "at_graces") return &f.at_graces;
+  if (key == "in_doll") return &f.in_doll;
   return nullptr;
 }
 
@@ -59,7 +61,7 @@ std::optional<RangeKey> range_key(core::Ranges& r, std::string_view key) noexcep
   if (key == "fight_m") return RangeKey{&r.fight_m, core::Ranges::kFight};
   return std::nullopt;
 }
-// pacing's two gaps in seconds (NPC §9.4), and its window and caps in whole numbers.
+// pacing's two gaps in seconds (NPC §9.4), and its caps in whole numbers.
 std::optional<RangeKey> pacing_gap(core::Pacing& p, std::string_view key) noexcept {
   if (key == "gap_s") return RangeKey{&p.gap_s, core::Pacing::kGap};
   if (key == "group_gap_s") return RangeKey{&p.group_gap_s, core::Pacing::kGroupGap};
@@ -70,7 +72,6 @@ struct CountKey {
   core::WholeBounds bounds;
 };
 std::optional<CountKey> pacing_count(core::Pacing& p, std::string_view key) noexcept {
-  if (key == "window_s") return CountKey{&p.window_s, core::Pacing::kWindow};
   if (key == "fight_max") return CountKey{&p.fight_max, core::Pacing::kFightMax};
   if (key == "idle_max") return CountKey{&p.idle_max, core::Pacing::kIdleMax};
   if (key == "talk_max") return CountKey{&p.talk_max, core::Pacing::kTalkMax};
@@ -110,7 +111,8 @@ std::optional<CountKey> count_key(core::Behaviour& b, std::string_view key) noex
   if (key == kPoolJobsKey) return CountKey{&b.pools.max_jobs_per_session, core::Pools::kMaxJobs};
   if (key == "knowledge.lines") return CountKey{&b.knowledge.lines, core::KnowledgeLimits::kLines};
   if (core::ReactionSetting* set = reaction_key(b, key, "cooldown_s")) {
-    return CountKey{&set->cooldown_s, core::Reactions::kCooldown};
+    const auto at = static_cast<core::Reaction>(set - b.reactions.by_id.data());
+    return CountKey{&set->cooldown_s, core::Reactions::cooldown(at)};
   }
   return std::nullopt;
 }
@@ -302,7 +304,8 @@ void read_range(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
-// pacing (NPC §9.4): the two gaps in seconds, the window and the caps in whole numbers, within the core's bounds.
+// pacing (NPC §9.4): the two gaps in seconds and the caps in whole numbers, within the core's bounds. `window_s`, a
+// setting until 2026-12-23, is let be: the window is a minute.
 void read_pacing(Reader& r, const toml::table& t, Settings& s) {
   core::Pacing& p = s.behaviour.pacing;
   for (const auto& [k, v] : t) {
@@ -312,7 +315,7 @@ void read_pacing(Reader& r, const toml::table& t, Settings& s) {
       if (const auto n = r.number(v, where, gap->bounds)) *gap->value = *n;
     } else if (const std::optional<CountKey> count = pacing_count(p, key)) {
       if (const auto n = r.count(v, where, count->bounds)) *count->value = *n;
-    } else {
+    } else if (key != "window_s") {
       r.problem(where, "is not a key of settings.toml");
     }
   }
@@ -335,7 +338,9 @@ void read_reactions(Reader& r, const toml::table& t, Settings& s) {
       if (rk.str() == "on") {
         if (const auto b = r.boolean(rv, at)) set.on = *b;
       } else if (rk.str() == "cooldown_s") {
-        if (const auto n = r.count(rv, at, core::Reactions::kCooldown)) set.cooldown_s = *n;
+        if (const auto n = r.count(rv, at, core::WholeBounds{0, core::Reactions::kCooldownOnce})) {
+          set.cooldown_s = std::min(*n, core::Reactions::cooldown(*id).hi);
+        }
       } else {
         r.problem(at, "is not a key of settings.toml");
       }
@@ -510,6 +515,16 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_journey(r, *t, s);
         } else if (key == "chat") {
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
+        } else if (key == "encyclopedia") {  // the whole book's switch (en-overlay's encyclopedia.hpp)
+          if (const toml::table* t = r.table(v, key)) {
+            for (const auto& [ek, ev] : *t) {
+              if (ek.str() != "whole") {
+                r.problem("encyclopedia." + std::string(ek.str()), "is not a key of settings.toml");
+              } else if (const auto b = r.boolean(ev, "encyclopedia.whole")) {
+                s.book_whole = *b;
+              }
+            }
+          }
         } else if (key == "setup") {  // First light's mark (en-overlay's setup.hpp)
           if (const toml::table* t = r.table(v, key)) {
             for (const auto& [sk, sv] : *t) {
@@ -566,12 +581,12 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   core::Behaviour held = b;
   std::vector<std::string> keys;
   for (const char* k : {"chat", "barks", "speak_up", "callout", "memory", "labels", "npc_to_npc", "self_awareness",
-                        "status_awareness", "light_check"}) {
+                        "status_awareness", "light_check", "at_graces", "in_doll"}) {
     keys.push_back(std::string("features.") + k);
   }
   for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",
-                        "pacing.window_s", "pacing.fight_max", "pacing.idle_max", "pacing.talk_max",
-                        "autonomy.enabled", "autonomy.period_s"}) {
+                        "pacing.fight_max", "pacing.idle_max", "pacing.talk_max", "autonomy.enabled",
+                        "autonomy.period_s"}) {
     keys.emplace_back(k);
   }
   keys.emplace_back(kPoolJobsKey);

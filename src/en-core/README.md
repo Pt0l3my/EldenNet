@@ -304,7 +304,7 @@ the conversation part B's (above); the core holds both.
   one with the pick, the line its first. While it runs the box shows the line as a picking row
   (`HistoryLine::picking`); a line sent meanwhile waits, to go through its own pick after the partner's reply, or to
   come back as the new box's draft after a retarget; Esc cancels the call and keeps the line as the draft. Each call
-  is noted for AI › Requests (`CallNote::Decision`: a `decision` row of its own), and its end, in time or after the
+  is noted for AI › Payloads (`CallNote::Decision`: a `decision` row of its own), and its end, in time or after the
   conversation cancelled it, goes out in `ConversationOutput::decided`; the core writes it as the call's one row in
   the playthrough's `decisions` table (`StorePath::decision`, `db::PutDecision`; ARCH §11.8): the labels, the pick,
   its probability where logprobs gave one, `chat` or `rules`, the latency and the prompt's hash, never a name.
@@ -705,6 +705,39 @@ behind its in-game check, as the shipped checks record holds nothing.
   the usual checks; silence, or a pick the checks no longer admit, is a `Dropped` note (`decided:silence`,
   `decided:held`) and reserves nothing. A new epoch or an open conversation cancels it with no line. Each call is a
   `CallNote::Decision`, and its end, in time or late, goes to the store's `decisions` table as the addressee's does.
+- **What was just seen** (S13.2.n; MEM §1.4, `witnessed.hpp`). Block 9's "Just now:" line holds, beside what was
+  heard, what the persona saw in the last 120 s: a blow, a fight begun or left, a kill, a fall, the steed, a great
+  foe's fall, at most three in all, the newest first. A line past 10 s stands in the past, after "a moment ago"; the
+  kills of one stretch are one line; one no name is held for has a form without a name, or no line. It goes only to a
+  persona in the event's frozen audience that saw it. One who cannot see (`[awareness] sight = false`,
+  `Persona::sees`) has one line at most, of what is heard of a fight, never who; and no prompt of theirs says how the
+  Tarnished looks.
+- **Remarks on a deed** (`saw_kill`, `saw_victory`): a kill, or a great foe's fall, may move the personas that saw it
+  to a line of their own, to nobody: the nearest, or the next speaker's call where two or more may speak. Never one
+  engaged now, nor for a kill one that fought in the last 30 s. A deed is put once, for 8 s (a victory for 20 s, past
+  its banner), and has no seed. In game no shipped character says one yet: S3 records nobody's approach.
+
+## The companions with no body (O242; docs/proposals/0016-companions-without-a-body.md; `companions.hpp`)
+
+A persona's file may hold a `[presence]`: `by` (`grace`, beside a lit site of grace, or `tarnished`, wherever the
+Tarnished goes), the `stages` it is there at (each of its own, never the base one; each counts as showing, so that it
+waits for its flags) and the regions it is `not_in`. No id stands in the code.
+
+- **Where they are.** At each snapshot, once the flags are read, `Core::follow_companions` lists who travels along and
+  puts them among the snapshot's characters under a handle no game object can have (`companion_handle`): at the nearest
+  lit grace (`Place::grace`, within 40 m) or where the Tarnished stands. Range, talk, hearing and memory read them as
+  they read anyone. None is there with its switch off (`features.at_graces`, `features.in_doll`), nor beside a body of
+  its own. Nothing of the game's is read as theirs: no sighting, no name by a row, no fight, no picture, no head to
+  follow.
+- **Who hears whom.** What a companion says, and what is said to it, reaches it and the Tarnished alone. It hears those
+  near it. A deed the Tarnished sees and a place they reach are witnessed by whoever travels along, near a grace or not;
+  the memory keeper is told of a place by its region, one line each.
+- **The talk key.** A person first; then the one at a grace, by the same cone and ring; then the call-out; and last, with
+  nobody near, the one who travels along, who has no hint.
+- **Their own lines** go to the Tarnished on a page of the lower third, never to a label, and only when no person has a
+  line of their own in the same step. They greet and answer nobody, and nobody greets or answers them. The one who travels
+  along has two motives more, by the Autonomy switch and its period: `new_land` (a region new to the journey, but for the
+  first one read in it) and `talk_ended` (a talk of ours with someone else, whose last two lines stand in block 9).
 
 ## Tests
 

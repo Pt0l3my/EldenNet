@@ -90,6 +90,8 @@ const char* db::to_string(Fault f) noexcept {
       return "invalid";
     case Fault::Reading:
       return "reading";
+    case Fault::Backup:
+      return "backup";
     case Fault::Other:
       return "other";
   }

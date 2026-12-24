@@ -1,14 +1,9 @@
-# The witch met by night at the church on the grassland, a v0.5 persona (S14.1.b): original text, written from our own
-# spec and research notes (ER04 §1, §2.2, §7; Lore's note docs/authoring/lore/npcs/ranni.md), never from the game's
-# text. Its id is the roster's; every field is the stranger's: a regal, aloof witch with a gift for the Tarnished who
-# rides the horned steed, met under the name she gives at that meeting (ER04 §1, §2.2), which is her display name. An
-# unbound draft: the persona index gives her no NpcParam row yet, so nothing resolves her in game until S1 captures her
-# rows and S6 reads her block (her stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first
-# meeting is here: who she is, what she is and what she means to do wait for the stage that shows them, as one `self`
-# segment of her knowledge file (WHY§978), and the library's lines that would point at them stay unlinked until then
-# (Lore's note). No race tag until her stage and S6's look at her row (WHY§975). Her title is the one our research holds
-# for that first meeting (ER04 §7: the display name's "Witch"; O196). What she is and whom she serves are Lore's values,
-# verbatim (O193). Read field by field on Lore's P5 sheet (O194).
+# The witch met by night at the church on the grassland (S14.1.b): original text, from our own spec and notes (ER04
+# §1, §2.2, §7; docs/authoring/lore/npcs/ranni.md), never the game's text. The fields are what a stranger meets, under
+# the name she gives at that meeting. Who she is, what she is and what she means to do wait for the stage that shows
+# them, as one `self` segment of her knowledge file (WHY§978); the library's lines that would point at them stay
+# unlinked until then. An unbound draft: no NpcParam row yet (S1, S6), and no race tag until then (WHY§975). Her title
+# is O196's; what she is and whom she serves are Lore's values, verbatim (O193). Read on sheet P5 (O194).
 id = "ranni"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -37,7 +32,7 @@ stirs = ["a Tarnished who rides the horned steed",
 
 [public]
 summary = "A regal, aloof witch who speaks in old, high words and keeps her own counsel; her gift to the rider of the horned steed is a bell that calls spirits."
-appearance = "A witch of regal, aloof bearing."
+appearance = "A witch of regal, aloof bearing, in a pointed hat, with four arms."
 role = "a witch who gives little away"
 what_they_are = "A witch, regal and aloof, who speaks in old, high words and keeps her own counsel."
 
@@ -66,6 +61,10 @@ beckon = ["Tarnished. A word with thee.", "Hold a moment, Tarnished.", "Come hit
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
 news = "close"                      # O30: code only, never rendered
+
+[presence]                          # O242 (proposal 0016): with no body, wherever the Tarnished goes, at these stages
+by     = "tarnished"
+stages = ["doll", "past_told", "pledged"]
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 ground = []                         # met where it stands, it knows no country as its own
@@ -121,6 +120,36 @@ when    = ["since('in_tower')"]
 inside  = true
 spoiler = 2
 
+[[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
+to     = "lore.figures.as_found.iji"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.as_found.blaidd"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.as_found.seluvis"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.golden_lineage.radagon_champion"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.peoples.ancients.night_tale"
+when   = ["false"]
+inside = true
+
+[portrait]                          # O243: taken where she is met awake and as herself, for the talks held far from her
+stages = ["in_tower", "in_service", "star_fallen"]
+low_m = 0.5                         # LIKELY seated there; the first picture decides
+high_m = 1.9
+
 [[stages]]
 id = "church_by_night"
 when = "true"
@@ -131,7 +160,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "By night you are at the ruined church on the grassland, a witch with a gift for the Tarnished who rides the horned steed: a bell that calls spirits."
 where = "in the ruined Church of Elleh, by night"
 mood = "regal, aloof"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The witch at the church"
 journey = "By night a witch sat on the wall of a ruined church in Limgrave, asked whether the Tarnished could call Torrent, the horned steed, and gave them a bell that calls spirits."
 
@@ -139,16 +167,16 @@ journey = "By night a witch sat on the wall of a ruined church in Limgrave, aske
 # yet, so her aliases are at id 0 and never read in game (O209). Each road holds her state and each `self` line what was
 # told or done, under the 80-word cap (§26). From `in_tower` every stage carries her name as its identity, and nothing
 # more: the bell's line owns the church. The talk stage `past_told` owns no road; `wolf_told` is its segment's flag
-# alone, not a stage, since it would show nothing of its own and a file holds twelve stages at most. `asleep` closes the
-# talk from her warning to the bringing of the blade; `star_fallen` asks that she be awake, so that her sleep wins over
-# it while it lasts (the file order keeps `since('star_fallen')` from opening the stilled stars early), and sets her
-# awake again for the stages after it. `gone_ahead` and the body's, the shadow's and the sleep's steps stand at their
-# change: she is not met again until the doll, the body and the shadow are not her, and no talk reaches her sleep.
+# alone, not a stage, since it would show nothing of its own and a file holds twelve stages at most. `asleep` closes
+# the talk from her warning to the bringing of the blade; it stands after `star_fallen`, so that her sleep wins over
+# it while it lasts and the star's stage asks for no step without a number (KN16); `drugged` sets her awake again for
+# the stages after it. `gone_ahead` and the body's, the shadow's and the sleep's steps stand at their change: she is
+# not met again until the doll, the body and the shadow are not her, and no talk reaches her sleep.
 # `drugged` names no maker, and holds until she absolves.
 
 [[stages]]
 id = "in_tower"
-when = "flag('ranni.met_in_tower')"   # no lead yet (id 0; tracks.md §18): met at the top of her tower
+when = "passed('ranni.met_in_tower')" # LIKELY (B59; tracks.md §18): met at the top of her tower; kept (B59)
 identity = "You are Ranni."
 at = "liurnia"
 road = "You have received this Tarnished in your tower under your own name."
@@ -159,7 +187,7 @@ journey = "She received the Tarnished at the top of her tower under her own name
 
 [[stages]]
 id = "sent_away"
-when = "flag('ranni.sent_away')"      # no lead yet (id 0; tracks.md §18): the Tarnished came on another's errand
+when = "flag('ranni.sent_away')"      # LIKELY by her talk (B59; tracks.md §18): the Tarnished came on another's errand
 identity = "You are Ranni."
 road = "This Tarnished came to your tower on another's errand, and you have sent them away."
 where = "at the top of your tower among the Three Sisters"
@@ -171,7 +199,7 @@ greet  = ["Thy errand is done here, Tarnished.", "Thou hast my answer.", "Still 
 
 [[stages]]
 id = "in_service"
-when = "flag('ranni.in_service')"     # no lead yet (id 0; tracks.md §18): she has taken the Tarnished into her service
+when = "passed('ranni.in_service')"   # LIKELY (B59; tracks.md §18): the Tarnished in her service; kept (B59)
 identity = "You are Ranni."
 road = "You wait in your tower while this Tarnished, now in your service, seeks the treasure of a hidden city under the earth."
 where = "at the top of your tower among the Three Sisters"
@@ -180,6 +208,14 @@ journey_title = "In her service"
 journey = "She took the Tarnished into her service beside her three, and set the Tarnished to find the treasure of a hidden city under the earth."
 [stages.seed]                       # P26: kept at `star_fallen`
 greet  = ["Thou hast come, then.", "Ah. Tarnished.", "Well met, Tarnished."]
+
+[[stages]]
+id = "star_fallen"
+when = "passed('ranni.in_service') && world('star_fallen')" # her sleep, after it, wins over it (B59)
+identity = "You are Ranni."
+road = "The general in the east has fallen and a star with him, and the way into the hidden city lies open. You wait in your tower for the treasure."
+where = "at the top of your tower among the Three Sisters"
+mood = "regal, expectant"
 
 [[stages]]
 id = "asleep"
@@ -194,18 +230,10 @@ journey = "Once the Tarnished had spoken with those who serve her and come back,
 journey_on = "event"                  # the warning sets it, and no talk reaches her sleep
 
 [[stages]]
-id = "star_fallen"
-when = "flag('ranni.in_service') && world('star_fallen') && !flag('ranni.asleep')"   # her sleep wins while it lasts
-identity = "You are Ranni."
-state = "awake"                       # her sleep, above, is over for every stage below
-road = "The general in the east has fallen and a star with him, and the way into the hidden city lies open. You wait in your tower for the treasure."
-where = "at the top of your tower among the Three Sisters"
-mood = "regal, expectant"
-
-[[stages]]
 id = "drugged"
 when = "flag('ranni.drugged') && !flag('ranni.absolved')"   # no lead yet (id 0; tracks.md §18): the draught given
 identity = "You are Ranni."
+state = "awake"                       # her sleep, above, is over for every stage below
 road = "This Tarnished gave you a draught that was meant for you. You woke grieved and angry, and you have ordered them out of your tower."
 where = "at the top of your tower among the Three Sisters"
 mood = "grieved, angry"
@@ -216,7 +244,7 @@ greet  = ["I have no word for thee.", "Thou art not welcome here.", "Leave my to
 
 [[stages]]
 id = "gone_ahead"
-when = "flag('ranni.blade_given')"    # no lead yet (id 0; tracks.md §26): the treasure handed over
+when = "flag('ranni.blade_given')"    # by its item (B59; tracks.md §26): the treasure handed over
 identity = "You are Ranni."
 road = "This Tarnished brought you the hidden city's treasure. You have left your tower, and gone on alone."
 mood = "regal, aloof"
@@ -226,7 +254,7 @@ journey_on = "event"                  # the handover sets it; she is not met aga
 
 [[stages]]
 id = "body_seen"
-when = "flag('ranni.body_seen')"      # no lead yet (id 0; tracks.md §18): the tower over the lake climbed
+when = "flag('ranni.body_seen')"      # LIKELY by its item (B59; tracks.md §18): the tower over the lake climbed
 identity = "You are Ranni."
 journey_title = "The body in the tower"
 journey = "The Tarnished climbed the tower over the lake by the means she gave, and found a body lying dead at its top, bearing death's brand."
@@ -234,11 +262,11 @@ journey_on = "event"                  # the body is found, not her
 
 [[stages]]
 id = "doll"
-when = "flag('ranni.doll_found')"     # no lead yet (id 0; tracks.md §18): the doll found by the second river
+when = "flag('ranni.doll_answered')"  # no lead yet (id 0; tracks.md §18, Later; O242): her first answer from the doll
 identity = "You are Ranni."
-at = "underground"
+at = "here"                           # O242: from her first answer on, wherever the Tarnished is
 road = "You travel as a small doll with this Tarnished, who serves you. A shadow waits further along the river under the earth, and you want them to destroy it."
-where = "under the earth, by the Ainsel, with this Tarnished"
+where = "in the small doll that this Tarnished carries"
 mood = "cool, measured"
 journey_title = "The doll"
 journey = "By the second river under the earth she travelled with the Tarnished in the shape of a small doll, and asked them to destroy a shadow that waited further on."
@@ -248,17 +276,18 @@ greet  = ["Well? Speak.", "What now, Tarnished?", "Be brief."]
 
 [[stages]]
 id = "past_told"
-when = "flag('ranni.past_told')"      # no lead yet (id 0; tracks.md §18, Later): the doll spoken to at the eternal city's grace
+when = "passed('ranni.past_told')"      # no lead yet (id 0; tracks.md §18, Later): the doll spoken to at the eternal city's grace
 identity = "You are Ranni."
-where = "under the earth, by the Ainsel, with this Tarnished"   # P26
+where = "in the small doll that this Tarnished carries"   # O242
 mood = "grave, candid"
 journey_title = "The witch's past"
 journey = "Travelling as the doll, she told her past: marked out by Two Fingers of her own as one who might take the queen's place, she had refused them, stolen the Rune of Death, and with it killed her own body and cast it off."
 
 [[stages]]
 id = "shadow_dead"
-when = "flag('ranni.shadow_dead')"    # no lead yet (id 0; tracks.md §18): the shadow has fallen
+when = "flag('ranni.shadow_dead')"    # by its item (B59; tracks.md §18): the shadow has fallen
 identity = "You are Ranni."
+at = "underground"                    # gone from the doll (O242)
 road = "This Tarnished destroyed the shadow that waited under the earth. You thanked them, gave them a key, and left the doll to go on alone."
 # no `where` (P26): she is not met again until the ring
 mood = "cool, measured"
@@ -268,11 +297,11 @@ journey_on = "event"                  # the shadow falls; she is not the one met
 
 [[stages]]
 id = "pledged"
-when = "flag('ranni.pledged')"        # no lead yet (id 0; tracks.md §18): the ring put on her finger
+when = "flag('ranni.pledged')"        # by its item (B59; tracks.md §18): the ring put on her finger
 identity = "You are Ranni."
-at = "liurnia"
+at = "here"                           # O242: through the doll, wherever the Tarnished is
 road = "This Tarnished came to you on the moonlit height and put the ring on your finger. You have taken them as your consort, and promised to meet them again."
-where = "at the top of your tower among the Three Sisters, speaking through the small doll"   # P26: after the ring, only through the doll
+where = "gone ahead on a road of your own, speaking through the small doll that this Tarnished carries"   # P26, O242
 mood = "regal, warmer"
 journey_title = "The ring"
 journey = "On the moonlit height the Tarnished put the ring on her finger, and she took them as her consort and promised that the two would meet again."

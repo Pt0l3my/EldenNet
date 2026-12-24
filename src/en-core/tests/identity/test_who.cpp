@@ -274,8 +274,10 @@ TEST_CASE("a character bound by a boss bar: its holder alone, while the bar show
   // Another row under the same bar, another bar, and no bar at all.
   CHECK(profile_of(pack, id.resolve_now(npc(1, 99000103, kHostile), bar, {})) == nullptr);
   Sighting other = bar;
-  other.bar_name_id = 999000101;
+  other.bar_name_id = 999000102;
   CHECK(profile_of(pack, id.resolve_now(c, other, {})) == nullptr);
+  other.bar_name_id = 999000101;  // the name of his fight's second part is his too (NPC §4.5's `[turn]`)
+  CHECK(profile_of(pack, id.resolve_now(c, other, {})) != nullptr);
   CHECK(profile_of(pack, id.resolve_now(c, {}, {})) == nullptr);
   // The cache answers each as it stands: the bar's name id is in its key.
   IdCache cache;
@@ -353,8 +355,11 @@ TEST_CASE("NPC §4.5: a character who fights has a card of its lines, its base c
   CHECK(w->bark_words_max == 10);
   CHECK(w->reg == Register::Formal);
   CHECK(w->lexicon.empty());  // its label names no one
-  REQUIRE(w->variants.size() == 1);
+  REQUIRE(w->variants.size() == 2);
   CHECK(w->variants[0].id == "base");
+  CHECK(w->variants[1].id == kTurnStage);
+  REQUIRE(w->seed_of(kTurnStage, "struck_hard") != nullptr);
+  CHECK((*w->seed_of(kTurnStage, "struck_hard"))[0] == "The book is shut!");
   REQUIRE(w->seed_of("base", "engaged") != nullptr);
   CHECK((*w->seed_of("base", "engaged"))[0] == "The toll is due.");
   CHECK(w->seed_of("base", "ally_fell") == nullptr);  // no base card, and no line of its own: silent
