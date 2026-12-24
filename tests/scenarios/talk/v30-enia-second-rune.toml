@@ -1,0 +1,60 @@
+# V30 (docs/lore/reviews/V30 on docs/lore): three plain questions at a stage whose road and own line told the same.
+schema = 1
+name = "v30-enia-second-rune"
+persona = "enia"
+overrides = "pilot-overrides"
+mock = "v30-said-once.mock.toml"
+
+[world]
+param = 81425
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "w3_s12"
+walk = true
+meet = true
+
+[world.look]
+body = "A"
+worn = "Weathered Coat"
+held = "Plain Sword"
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How do you fare?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+# The stage meant: words that both arms hold.
+[[step]]
+do = "expect"
+prompt_has = ["This Tarnished holds two Great Runes", "As you read the Fingers, this Tarnished has earned the"]
+
+[[step]]
+do = "say"
+text = "What has happened to you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "What will you do now?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"

@@ -1,7 +1,7 @@
 # The library: history / age_of_the_tree (proposal 0006 §3; B16, the lake country from within). Our own words,
 # written from the research note docs/authoring/lore/history/age_of_the_tree.md and never from the game's text: the
 # old war between the Golden Order and the lake country, as the lake country tells it. The champion is not named
-# (WHY§945), and what became of the marriage is not here. It waits until the journey is under way. Reviewed by Lore,
+# (WHY§945), and what became of the marriage is not here. Open since B46 (O235). Reviewed by Lore,
 # as the owner delegated (O194).
 schema = 1
 
@@ -18,3 +18,31 @@ content = "base"
 drafted = "assisted"
 review  = "B16-the-lake-country-from-within"
 text    = "Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its queen."
+
+  # B85: how often, and how it ended.
+  [[entry.part]]
+  id      = "twice"
+  topics  = ["two wars on the lake", "second war on the lake", "won the war on the lake", "ended the war on the lake", "how many wars"]
+  text    = "The Golden Order made war on the lake country twice. Nobody won the second war, and a wedding ended it."
+
+# B85: the first lord's wars.
+[[entry]]
+id      = "lore.history.age_of_the_tree.godfreys_wars"
+audience = ["kind:learned", "kind:warrior~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["godfrey's wars", "godfrey's last war", "golden host", "godfrey's host", "where godfrey lost his grace", "undefeated"]
+see     = ["lore.figures.golden_lineage.godfrey"]
+src     = ["lore-note:history.age_of_the_tree.godfreys_wars"]
+lexicon = ["Godfrey"]
+content = "base"
+drafted = "assisted"
+review  = "B85-the-old-battles"
+text    = "Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his grace began to fade."
+
+  [[entry.part]]
+  id      = "morne"
+  audience = ["home:weeping_peninsula", "home:limgrave~rumour", "kind:learned", "kind:warrior~rumour"]
+  topics  = ["siege of morne", "siege of castle morne", "battle at castle morne", "old war at castle morne", "godfrey at castle morne"]
+  lexicon = ["Godfrey", "Castle", "Morne"]
+  text    = "Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone, for revenge, until Godfrey killed him."

@@ -249,6 +249,15 @@ RUNS = [
 ]
 
 
+def read_number():
+    """The read package's own number, from its jobs' names (p59-...): two packages may carry the same programs, whose
+    label is then the first one's."""
+    numbers = {job.split("-")[0] for _, job, _ in READ_JOBS}
+    if len(numbers) != 1 or not re.fullmatch(r"p[0-9]+", min(numbers)):
+        fail("the read jobs are not of one package: %s" % sorted(numbers))
+    return min(numbers)[1:]
+
+
 def run_cmd(run, what, options, label):
     """One run's .cmd file: from the package's own folder (%~dp0), the launcher with the run's options, then a pause so
     that its console stays readable."""
@@ -442,12 +451,20 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("3-bag.cmd", "p57-bag", True),
-    ("5-tower.cmd", "p57-tower", False),
+    ("1-margit.cmd", "p59-margit", True),
+    ("2-shack.cmd", "p59-shack", False),
+    ("3-hold.cmd", "p59-hold", False),
+    ("4-road.cmd", "p59-road", False),
 ]
-# The jobs of packages 57 to 50 that are done, in no package now: the harness still runs them, package 50's four as the proof that a
+# The jobs of packages 58 to 50 that are done, in no package now: the harness still runs them, package 50's four as the proof that a
 # job file does what the compiled job did (JOB-FILES.md, section 7).
 PROOF_JOBS = [
+    ("1-camp.cmd", "p58-camp", False),
+    ("2-lines.cmd", "p58-lines", False),
+    ("3-foe.cmd", "p58-foe", False),
+    ("4-hands.cmd", "p58-hands", True),
+    ("3-bag.cmd", "p57-bag", True),
+    ("5-tower.cmd", "p57-tower", False),
     ("1-blows.cmd", "p57-blows", False),
     ("2-doll.cmd", "p57-doll", False),
     ("4-church.cmd", "p57-church", False),
@@ -507,7 +524,8 @@ def read_cmd(label, name, job, word):
                                                                  "does not need" if word else "needs"))
     return crlf("\n".join([
         "@echo off",
-        "rem EldenNet's package %s, %s: %s. README-READ.txt has the steps." % (label, name[:-4], parsed["what"]),
+        "rem EldenNet's package %s (%s), %s: %s. README-READ.txt has the steps." % (
+            read_number(), label, name[:-4], parsed["what"]),
         "rem It starts the game offline with EldenNet loaded. EldenNet only reads: it calls nothing in the game.",
         "rem When the game has closed, a page that lays the job's pictures beside the report's rows is written.",
         "setlocal",
@@ -612,8 +630,8 @@ def read(a):
     files += read_job_files(label)
     files += gal_files()
     with open(os.path.join(HERE, "README-READ.txt.in"), encoding="utf-8") as f:
-        title = "EldenNet, the read-only round (package %s)" % label
-        readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
+        title = "EldenNet, the read-only round: package %s" % read_number()
+        readme = (f.read().replace("@LABEL@", label).replace("@PACKAGE@", read_number()).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", disclosure()))
     for name, job, _ in READ_JOBS:
         if name not in readme or "job-" + job not in readme:

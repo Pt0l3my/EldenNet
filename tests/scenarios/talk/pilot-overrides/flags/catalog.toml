@@ -228,6 +228,33 @@ evidence = ["ci:pilot"]
 spoiler = 1
 
 [[flag]]
+alias = "boss.drowned_mariner"
+id = 990994
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
+alias = "boss.road_sentinel"
+id = 990995
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
+alias = "boss.islet_dragon"
+id = 990996
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
 alias = "story.hub_open"
 id = 990020
 kind = "outcome"

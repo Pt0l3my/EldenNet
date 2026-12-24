@@ -245,7 +245,7 @@ see = [
   "place.divine_tower_of_limgrave", "place.weeping_peninsula", "thing.map_stones", "material.roadside_berries",
   "person.varre", "person.boc", "person.henricus", "beast.agheel", "place.limgrave",
 ]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "place.mistwood"
@@ -316,7 +316,7 @@ themes = ["death"]
 regions = ["limgrave"]
 entries = ["lore.places.limgrave.summonwater"]
 see = ["beast.risen_dead", "place.roads_of_limgrave", "place.limgrave"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "place.fort_haight"
@@ -356,7 +356,7 @@ themes = ["danger", "travel"]
 regions = ["limgrave"]
 entries = ["lore.places.limgrave.sentinel_road"]
 see = ["place.roads_of_limgrave", "place.church_of_elleh", "power.tarnished"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "place.waypoint_ruins"
@@ -485,7 +485,7 @@ themes = ["travel", "sorcery"]
 regions = ["liurnia"]
 entries = ["lore.places.liurnia.academy_ways"]
 see = ["beast.dragons", "place.lake_of_liurnia", "place.academy_of_raya_lucaria", "power.glintstone_sorcery"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "place.three_sisters"

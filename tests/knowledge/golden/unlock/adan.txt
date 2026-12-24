@@ -16,6 +16,8 @@ known topic fact s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#tubes
+    Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -82,6 +84,8 @@ known topic fact s0 text lore.figures.golden_lineage.marika#churches
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
+known topic fact s0 text lore.history.age_of_the_tree.lake_wars#twice
+    The Golden Order made war on the lake country twice. Nobody won the second war, and a wedding ended it.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -143,6 +147,8 @@ known topic fact s0 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 known topic fact s0 text lore.places.liurnia.manor#seat
     Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
+known topic fact s0 text lore.places.liurnia.manor#siege
+    The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
 known topic fact s0 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -238,6 +244,8 @@ known topic fact s0 text lore.things.arms.storied
     of House Marais; one hewn from a ruin that fell out of the sky.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.smithing#stones
+    The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other.
 known topic fact s0 text lore.things.crafts.smithing#miners
     Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
 known topic fact s0 text lore.things.crafts.smithing#making
@@ -250,6 +258,9 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
+known topic fact s0 text lore.things.wayside.sword_mounds
+    Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
+    say who fought there.
 known topic rumour s0 text lore.beasts.horrors.iron_women
     Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
     man up inside them.
@@ -283,8 +294,21 @@ known topic rumour s0 v1 lore.figures.redmane.radahn#general
 known topic rumour s0 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
+known topic rumour s0 text lore.figures.redmane.radahn#stars
+    The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
+    Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his grace began
+    to fade.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars#morne
+    Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
+    for revenge, until Godfrey killed him.
 known topic rumour s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
+known topic rumour s0 text lore.history.shattering.malenias_march
+    Late in the Shattering Malenia led her knights all the way south to Caelid. They passed through Liurnia, and no host
+    there could hold them.
+known topic rumour s0 text lore.history.shattering.malenias_march#godrick
+    Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
 known topic rumour s0 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 known topic rumour s0 text lore.peoples.albinaurics.made_folk#scorned
@@ -321,10 +345,15 @@ known topic rumour s0 text lore.places.altus.plateau#dominula
     warned away.
 known topic rumour s0 text lore.places.altus.plateau#second_church
     The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
+known topic rumour s0 text lore.places.caelid.redmane_castle#host
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
     There is talk among warriors of a festival of arms at Redmane Castle.
 known topic rumour s0 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
+known topic rumour s0 text lore.places.dragonbarrow.heights
+    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
     Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
     who wed the queen did so once, and those who were wronged let their grudge go.
@@ -332,7 +361,7 @@ known topic rumour s0 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 known topic rumour s0 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
-known topic rumour s0 text lore.places.liurnia.academy_ways#key_where
+known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 known topic rumour s0 text lore.places.stormveil.within
     Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds
@@ -424,6 +453,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -437,6 +467,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 
 == adan @ capital_reached
 = as @ after_godrick

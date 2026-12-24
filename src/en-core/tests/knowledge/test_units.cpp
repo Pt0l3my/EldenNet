@@ -220,6 +220,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                     in(".customs.faith.") || in(".grazers.");
     const bool b9 = in(".sorcerers.") || in(".omens.") || in(".albinaurics.") || in(".customs.war.") ||
                     in(".spirit_beasts.") || in(".moon_and_stars.");
+    const bool b85 = e.id == "lore.history.age_of_the_tree.godfreys_wars" || e.id == "lore.history.shattering.malenias_march" ||
+                     e.id == "lore.history.shattering.sieges" || e.id == "lore.things.wayside.sword_mounds";
     const bool b10 = in(".figures.") || e.id == "lore.history.shattering.caelid_battle";
     const bool b11 = in(".raya_lucaria.") || in(".altus.") || in(".leyndell.") || in(".gelmir.") ||
                      in(".dragonbarrow.") || in(".underground.") || e.id == "lore.places.liurnia.manor" ||
@@ -296,9 +298,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.peoples.sorcerers.crystal_folk";
     const bool b48 = in(".powers.gods.") || e.id == "lore.peoples.homelands.this_land";
     const bool b43 = in(".things.from_the_land.");
+    // Sheet B77, the two in the storm castle, who have gone on once its lord has fallen.
+    const bool b77 = e.id == "lore.figures.as_found.nepheli" || e.id == "lore.figures.as_found.rogier";
     // Sheet B63, the people met on the road: as a stranger has seen them, like B42's.
-    static constexpr std::string_view kMet[] = {"varre", "kale", "yura", "boc", "irina", "alexander", "nepheli",
-                                                "rogier", "thops", "miriel", "boggart", "gowry", "hyetta"};
+    static constexpr std::string_view kMet[] = {"varre", "kale", "yura", "boc", "irina", "alexander", "thops",
+                                                "miriel", "boggart", "gowry", "hyetta"};
     const bool b63 = std::any_of(std::begin(kMet), std::end(kMet), [&](std::string_view who) {
       return e.id == "lore.figures.as_found." + std::string(who);
     });
@@ -352,16 +356,21 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                     e.id == "lore.peoples.giants.trolls" || e.id == "lore.places.stormhill.hill" ||
                     e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.caelid.redmane_castle" ||
                     e.id == "lore.figures.carian.rennala" || e.id == "lore.places.limgrave.castle";
-    const char* sheet = a1    ? "A1-the-late-state-audit"
+    // Sheet B75, the middle and the late hours: two entries with a line or two more, and one that closes in time.
+    const bool b75 = e.id == "lore.powers.ring_and_runes.ring" || e.id == "lore.things.crafts.smithing";
+    const char* sheet = b75   ? "B75-the-middle-hours"
+                        : a1  ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
                         : b43 ? "B43-what-the-land-gives"
                         : e.id == "lore.powers.grace.road" ? "B73-the-first-hours"
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
+                        : b85 ? "B85-the-old-battles"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
                         : b50 ? "B50-the-wider-world"
                         : b49 ? "B49-the-later-regions"
                         : b48 ? "B48-the-wide-world"
+                        : b77 ? "B77-gone-on-since"
                         : b63 ? "B63-the-people-on-the-road"
                         : b42 ? "B42-without-the-spoiler"
                         : b41 ? "B41-people-powers-and-old-days"
@@ -455,8 +464,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",
                    "lore.figures.the_hold.roderika", "lore.figures.the_hold.twin_maidens",
                    "lore.figures.the_hold.ensha",
-                   "lore.history.age_of_the_tree.lake_wars",
+                   "lore.history.age_of_the_tree.lake_wars", "lore.history.age_of_the_tree.godfreys_wars",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
+                   "lore.history.shattering.malenias_march", "lore.history.shattering.sieges",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk", "lore.peoples.ancients.night_tale",
                    "lore.peoples.ancients.clay_priests",
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins", "lore.peoples.clergy.pale_skins",
@@ -530,7 +540,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts",
-                   "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones"});
+                   "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones",
+                   "lore.things.wayside.sword_mounds"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch
@@ -601,7 +612,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool late = v == "enia" || v == "rya" || v == "corhyn" || v == "ranni";
     // B73 (the first hours again) gave two of them a line, and said two more plainly.
     const bool again = v == "enia" || v == "nepheli_loux" || v == "ranni" || v == "roderika";
-    CHECK_MESSAGE(n.review == (again     ? "B73-the-first-hours"
+    // B75 (the middle and the late hours) gave one of these the name of the master he speaks of.
+    const bool ash = v == "corhyn";
+    // B83 (the girl in the shack) gave one of them the line on her name.
+    const bool name = v == "roderika";
+    CHECK_MESSAGE(n.review == (name      ? "B83-the-girl-in-the-shack"
+                               : ash     ? "B75-the-middle-hours"
+                               : again   ? "B73-the-first-hours"
                                : late    ? "B65-the-late-game"
                                : middle  ? "B64-the-middle-of-the-game"
                                : hours   ? "B60-the-first-hours"

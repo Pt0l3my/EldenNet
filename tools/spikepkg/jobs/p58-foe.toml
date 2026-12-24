@@ -1,0 +1,75 @@
+# Package 58's third job (JOB-FILES.md on docs/lodestar), at Engine's word (K648.2c): a great foe who speaks. The one
+# before the castle's gate, by the wiki (leads), speaks as he comes, once in the fight when he has lost about a third of
+# his health, when he fells the player, and at his own end; and he can be met again until he is beaten. Does the talk
+# record name him and a line, or does a foe's line go another way: the second place of the subtitle's state, or neither?
+# His bar is read beside it, so that a line can be tied to the foe whose bar is up.
+schema = 1
+id = "p58-foe"
+what = "a great foe who speaks in the fight"
+
+[seek]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "talk_record.line", "talk_record.fade",
+          "speech_a.offer_kind", "menus.subtitle_talk", "menus.subtitle_event", "menus.screen_state",
+          "menus.open_kinds", "boss_bar.name_id[0]", "boss_bar.handle[0]"]
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[watch]]
+object = "menus"
+span = 0x400
+
+[[watch]]
+object = "near_parts"
+part = 10
+span = 0x100
+
+[[step]]
+do = "Load the new character before the castle"
+detail = "At the grace nearest to the great foe who guards the castle's gate. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Go to the great foe"
+detail = "He speaks when he comes. When he has finished and his bar shows, press Pause. Do not skip a scene if there is one."
+button = "He has spoken"
+expect = ["looks", "bar"]
+
+[[step]]
+do = "Fight him until he speaks again"
+detail = "He does when he has lost about a third of his health. Press Pause when you can, after his words. If he fells you first, go back and try once more, or just press."
+button = "He spoke, or I leave it"
+expect = ["looks"]
+
+[[step]]
+do = "Let him fell you"
+detail = "He has something to say then too. Press Pause when you stand in the world again."
+button = "I am back in the world"
+expect = ["looks"]
+
+[[step]]
+do = "Go to him once more"
+detail = "Does he say the same as he comes? When his bar shows, count to five and press Pause."
+button = "His bar shows"
+expect = ["looks", "bar"]
+
+[[step]]
+do = "Beat him, or let him be"
+detail = "Only if you like: he speaks at his end, and then he is gone for this journey. When it is over, or if you leave it, press Pause."
+button = "It is over"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+detail = "Somewhere safe."
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

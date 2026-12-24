@@ -49,12 +49,13 @@ opens = "shut"
 
 
 class Check(unittest.TestCase):
-    def run_on(self, records=RECORDS, library=LIBRARY):
+    def run_on(self, records=RECORDS, library=LIBRARY, aliases="schema = 1\n"):
         with tempfile.TemporaryDirectory() as folder:
             content = pathlib.Path(folder)
             (content / "knowledge" / "lore").mkdir(parents=True)
             (content / "encyclopedia").mkdir()
             (content / "knowledge" / "lore" / "a.toml").write_text(library, "utf-8")
+            (content / "knowledge" / "aliases.toml").write_text(aliases, "utf-8")
             (content / "personas").mkdir()
             (content / "personas" / "miller.toml").write_text('[public]\nsummary = "A miller."\n', "utf-8")
             (content / "regions.toml").write_text('[[region]]\nkey = "coast"\n', "utf-8")
@@ -110,6 +111,17 @@ class Check(unittest.TestCase):
         self.assertEqual([f for f in faults if "the texts say part" not in f], [])
         self.found('opens = "shut"\n', note + "  spoiler = 2\n", "neither a place nor an event opens it")
         self.found('opens = "shut"\n', note + '  item = { list = "herbs", id = 7 }\n', "one of the game's five lists")
+
+    def test_names_typed_in_a_hurry(self):
+        records = RECORDS.replace('title = "The far mill"', 'title = "The Millbrook and the Harvest"')
+        library = LIBRARY.replace('when = ["true"]\nspoiler = 0\n', 'when = ["true"]\nspoiler = 0\ntopics = ["ossiel"]\n')
+        said = 'schema = 1\nnames = ["millbrook", "ossiel"]\nordinary = ["harvest home"]\n'
+        self.assertEqual(self.run_on(records, library, said)[0], [])
+        self.assertEqual(self.run_on(records, library)[0], [])  # no names: no line is read so
+        self.assertIn("aliases.toml: names: ossiel is no word of a topic, an alias or a title",
+                      self.run_on(records, LIBRARY, said)[0])
+        self.assertIn("aliases.toml: harvest stands in a title, and in neither names nor ordinary",
+                      self.run_on(records, library, said.replace("harvest ", ""))[0])
 
     def test_profiles(self):
         who = 'opens = "shut"\n  [[record.profile]]\n  id = "miller"\n'

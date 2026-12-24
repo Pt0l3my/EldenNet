@@ -6,7 +6,7 @@
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== juno_hoslow @ after_godrick
+== juno_hoslow @ fresh
 known topic fact s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic fact s0 text lore.beasts.the_dead.risen
@@ -76,8 +76,8 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
     The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
-known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 known topic fact s0 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 known topic fact s0 text lore.history.shattering.war
@@ -182,8 +182,8 @@ known topic fact s0 text lore.powers.grace.guidance#blessing
 known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
-known topic rumour s1 v1 lore.powers.grace.road#on
-    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
+known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -202,6 +202,8 @@ known topic fact s0 text lore.things.arms.storied
     of House Marais; one hewn from a ruin that fell out of the sky.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.smithing#stones
+    The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other.
 known topic fact s0 text lore.things.crafts.smithing#miners
     Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
 known topic fact s0 text lore.things.crafts.smithing#making
@@ -243,6 +245,9 @@ known topic fact s0 text lore.things.wayside.talismans
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
+known topic fact s0 text lore.things.wayside.sword_mounds
+    Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
+    say who fought there.
 known topic rumour s0 text lore.beasts.horrors.tree_serpents
     Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
     sores.
@@ -264,8 +269,26 @@ known topic rumour s0 v1 lore.figures.redmane.radahn#general
 known topic rumour s0 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
+known topic rumour s0 text lore.figures.redmane.radahn#stars
+    The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
+    Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his grace began
+    to fade.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars#morne
+    Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
+    for revenge, until Godfrey killed him.
 known topic rumour s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
+known topic rumour s0 text lore.history.shattering.malenias_march
+    Late in the Shattering Malenia led her knights all the way south to Caelid. They passed through Liurnia, and no host
+    there could hold them.
+known topic rumour s0 text lore.history.shattering.malenias_march#godrick
+    Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
+known topic rumour s0 text lore.history.shattering.sieges
+    The first host to march on Leyndell in the Shattering was a league of lords. It fell apart from within before it
+    could take the city, and treachery is spoken of.
+known topic rumour s0 text lore.history.shattering.sieges#second
+    When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the city held.
 known topic rumour s0 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds#fighters
@@ -281,6 +304,8 @@ known topic rumour s0 text lore.peoples.invaders.bloody_fingers#hunters
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers#lord
     The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
     in it.
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers#nobles
+    Hooded nobles serve the lord of blood as well. They spring up out of a stain of blood on the ground.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -299,12 +324,21 @@ known topic rumour s0 text lore.peoples.recusants.hunters_of_kin#letters
     done.
 known topic rumour s0 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+known topic rumour s0 text lore.places.caelid.redmane_castle#host
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
     There is talk among warriors of a festival of arms at Redmane Castle.
 known topic rumour s0 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
+known topic rumour s0 text lore.places.dragonbarrow.heights
+    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
+known topic rumour s0 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
+known topic rumour s0 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.roundtable.hold#peace
@@ -314,6 +348,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 known topic rumour s0 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
+known topic rumour s0 text lore.places.volcano_manor.house
+    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 known topic rumour s0 text lore.powers.crucible.knights#lord
@@ -324,11 +360,25 @@ known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
 
+== juno_hoslow @ after_godrick
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v1 lore.powers.grace.road#on
+    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
+
 == juno_hoslow @ after_mohg
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -338,12 +388,17 @@ known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == juno_hoslow @ after_morgott
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -353,12 +408,17 @@ known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == juno_hoslow @ after_radahn
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -369,20 +429,30 @@ known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == juno_hoslow @ after_rykard
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == juno_hoslow @ ashen
-= as @ after_godrick
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -396,20 +466,30 @@ known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == juno_hoslow @ capital_reached
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == juno_hoslow @ erdtree_burned
-= as @ after_godrick
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -423,38 +503,35 @@ known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == juno_hoslow @ festival
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
-
-== juno_hoslow @ fresh
-= as @ after_godrick
-- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s1 v1 lore.powers.grace.road#on
-+ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
-+ known topic fact s0 v0 lore.powers.grace.road#on
-    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == juno_hoslow @ lake_no_rune
-= as @ after_godrick
-- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s1 v1 lore.powers.grace.road#on
-+ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
-+ known topic fact s0 v0 lore.powers.grace.road#on
-    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
+= as @ fresh
 
 == juno_hoslow @ two_runes
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.

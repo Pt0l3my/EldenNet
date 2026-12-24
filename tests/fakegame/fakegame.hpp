@@ -590,6 +590,8 @@ struct HeroFields {           // from +0x08
   std::uint32_t gear[6];      // 0x40
   std::uint32_t left_slot;    // 0x58: which of its slots each hand uses
   std::uint32_t right_slot;   // 0x5C
+  std::uint32_t hold;         // 0x60: 1 a weapon in each hand, 3 the right hand's in both, 2 the left hand's
+  std::uint32_t spare2;       // 0x64
 };
 class HeroSheet {
  public:

@@ -1,12 +1,11 @@
 # Hewg, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/hewg.md), never from the game's text. The rough-spoken smith of the Roundtable Hold, chained
-# to his forge, with no talk for anything but the work. An unbound draft: the persona index gives him no NpcParam row
-# yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his stage track came with
-# S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: who bound him and to what work, and
-# what becomes of him, wait for his stages (levels 2 and 3), and he speaks of nothing beyond the forge. No race tag
-# until S1's rows bear out the word Lore's note proposes (WHY§975). No title: none is held in our notes (O196). What he
-# is and whom he serves are Lore's values, verbatim, as reworded in the note for PL5 (O193). Read field by field on
-# Lore's P5 sheet (O194).
+# to his forge, with no talk for anything but the work. Bound by identity/personas.toml, each row held to its name by
+# the names' check (DP38; his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first
+# meeting is here: who bound him and to what work, and what becomes of him, wait for his stages (levels 2 and 3), and he
+# speaks of nothing beyond the forge. No race tag until S1's rows bear out the word Lore's note proposes (WHY§975). No
+# title: none is held in our notes (O196). What he is and whom he serves are Lore's values, verbatim, as reworded in the
+# note for PL5 (O193). Read field by field on Lore's P5 sheet (O194).
 id = "hewg"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

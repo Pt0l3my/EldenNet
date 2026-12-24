@@ -126,6 +126,8 @@ known topic fact s0 text lore.things.arms.storied
     of House Marais; one hewn from a ruin that fell out of the sky.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.smithing#stones
+    The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other.
 known topic fact s0 text lore.things.crafts.smithing#miners
     Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
 known topic fact s0 text lore.things.crafts.smithing#making
@@ -135,6 +137,9 @@ known topic fact s0 text lore.things.crafts.battle_arts
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
+known topic fact s0 text lore.things.wayside.sword_mounds
+    Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
+    say who fought there.
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
@@ -150,8 +155,21 @@ known topic rumour s0 v1 lore.figures.redmane.radahn#general
 known topic rumour s0 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
+known topic rumour s0 text lore.figures.redmane.radahn#stars
+    The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
+    Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his grace began
+    to fade.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars#morne
+    Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
+    for revenge, until Godfrey killed him.
 known topic rumour s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
+known topic rumour s0 text lore.history.shattering.malenias_march
+    Late in the Shattering Malenia led her knights all the way south to Caelid. They passed through Liurnia, and no host
+    there could hold them.
+known topic rumour s0 text lore.history.shattering.malenias_march#godrick
+    Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
 known topic rumour s0 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds#fighters
@@ -168,10 +186,15 @@ known topic rumour s0 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 known topic rumour s0 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
+known topic rumour s0 text lore.places.caelid.redmane_castle#host
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
     There is talk among warriors of a festival of arms at Redmane Castle.
 known topic rumour s0 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
+known topic rumour s0 text lore.places.dragonbarrow.heights
+    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 known topic rumour s0 text lore.powers.crucible.knights#lord

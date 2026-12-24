@@ -75,6 +75,65 @@ TEST_CASE("the game first: its own line for them ends the wait, another's begins
   CHECK_FALSE(n.held(2100));
 }
 
+TEST_CASE("the game first: whoever the game speaks for again and again waits until it has long been silent") {
+  Meeting m(Approach::Unknown);
+  m.one().dist_m = 60.0f;  // heard from far beyond a visit
+  m.says(kOne);
+  CHECK_FALSE(m.held(1000));
+  m.says(std::nullopt);
+  CHECK_FALSE(m.held(5000));  // once: it has spoken
+  m.says(kOne);
+  CHECK(m.held(15000));
+  m.says(std::nullopt);
+  CHECK(m.held(18000));
+  m.one().dist_m = 7.0f;  // now with them, and the 5 s are long over
+  CHECK(m.held(19000));
+  CHECK(m.held(19000 + kGameFirstMs));
+  CHECK(m.held(18000 + kGameAgainMs - 1));
+  CHECK_FALSE(m.held(18000 + kGameAgainMs));
+  // Silent as long as that, the next is a first one again.
+  m.says(kOne);
+  CHECK(m.held(60000));  // while it speaks
+  m.says(std::nullopt);
+  CHECK_FALSE(m.held(61000));
+}
+
+TEST_CASE("the game first: a talk's own pauses are no second call, and another's lines are the other's") {
+  Meeting m(Approach::Unknown);
+  m.one().dist_m = 5.0f;
+  m.w.actors[1].dist_m = 6.0f;
+  m.says(kOne);
+  CHECK(m.held(1000));
+  m.w.native_speaker.reset();  // between two lines of one talk
+  CHECK(m.held(2000));
+  m.w.native_speaker = proto::ChrHandle{kOne};
+  CHECK(m.held(3000));
+  m.says(std::nullopt);
+  CHECK_FALSE(m.held(4000));
+  m.says(kOther);
+  CHECK_FALSE(m.held(9000));
+  m.says(std::nullopt);
+  CHECK_FALSE(m.held(10000));
+  m.says(kOther);
+  CHECK_FALSE(m.held(15000));
+  CHECK(m.w.actors[1].game_first);  // the other's second
+}
+
+TEST_CASE("the game first: loading ends the count of calls too") {
+  Meeting m(Approach::Unknown);
+  for (const Mono t : {1000, 9000}) {
+    m.says(kOne);
+    (void)m.held(t);
+    m.says(std::nullopt);
+    (void)m.held(t + 1000);
+  }
+  CHECK(m.held(11000));
+  m.w.active = false;
+  CHECK_FALSE(m.held(12000));
+  m.w.active = true;
+  CHECK_FALSE(m.held(13000));
+}
+
 TEST_CASE("the game first: a new stage may have a line of its own") {
   Meeting m(Approach::Unknown);
   m.one().dist_m = 5.0f;

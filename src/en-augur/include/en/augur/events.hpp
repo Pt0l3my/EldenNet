@@ -35,6 +35,7 @@ struct TalkSignals {
   bool talk_cam = false;  // ui.talk_cam
   bool popup_menu = false;  // hud == PopupMenu with a persona within 3 m (needs personas: never at v0.1)
   bool record = false;      // ui.talk_speaker is set: the game's talk record names a speaker (WHY§1309)
+  bool subtitle = false;    // ui.subtitle: a line of the game's own on the screen (WHY§1748)
   friend constexpr bool operator==(const TalkSignals&, const TalkSignals&) = default;
 };
 // The ladder's levels as events name them (ARCH §6.8).

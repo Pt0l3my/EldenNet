@@ -330,17 +330,6 @@ struct Journey {
     for (ContentFile& f : files_under("tests/scenarios/talk/pilot-overrides/", ContentOrigin::Override)) {
       files.push_back(std::move(f));
     }
-    for (std::size_t i = 0; i < files.size(); ++i) {  // no persona speaks unasked before the observer is proved (S3)
-      if (files[i].path != "checks/2.7.2.0-ww.toml") continue;
-      ContentFile f = files[i];
-      f.origin = ContentOrigin::Override;
-      const std::string was = "observer = { verified = false, evidence = [] }";
-      const auto at = f.text.find(was);
-      REQUIRE(at != std::string::npos);
-      f.text.replace(at, was.size(), "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }");
-      files.push_back(std::move(f));
-      break;
-    }
     const std::vector<ContentError> errors = core.load_content(files, Realm::Eval);
     for (const ContentError& e : errors) MESSAGE(describe(e));
     REQUIRE(errors.empty());

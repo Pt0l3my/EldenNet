@@ -16,6 +16,7 @@ namespace {
 using namespace schema;
 
 constexpr std::array<std::string_view, 2> kScriptedNames = {"none", "unknown"};
+constexpr std::array<std::string_view, 2> kLifeNames = {"living", "in_death"};
 
 std::string at_index(std::string_view key, std::size_t i) { return std::string(key) + "[" + std::to_string(i) + "]"; }
 
@@ -28,7 +29,7 @@ std::optional<NpcKind> kind_of_id(std::string_view id) {
   const std::size_t colon = id.find(':');
   if (colon == std::string_view::npos || !is_slug(id.substr(colon + 1), 32)) return std::nullopt;
   const std::string_view head = id.substr(0, colon);
-  if (head == "card") return NpcKind::Humanoid;
+  if (head == "card" || head == "folk") return NpcKind::Humanoid;  // `folk`: people of no card, who have nothing to say
   if (head == "creature") return NpcKind::Creature;
   if (head == "merchant") return NpcKind::Merchant;
   if (head == "summon") return NpcKind::Summon;
@@ -244,8 +245,8 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
             const auto* s = tv.as_string();
             if (s == nullptr || !kind_of_id(s->get())) {
               check.error(tv, path,
-                          "must be a type's id: card:, creature:, merchant: or summon: and an id, or boss, "
-                          "invader, mount or unknown");
+                          "must be a type's id: card:, folk:, creature:, merchant: or summon: and an id, or "
+                          "boss, invader, mount or unknown");
               ok = false;
             } else {
               ty.id = s->get();
@@ -285,6 +286,15 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
               }
               ty.tags.emplace(std::string(gk.str()), s->get());
             }
+          } else if (tkey == "life") {
+            const auto* s = tv.as_string();
+            const auto word = s == nullptr ? kLifeNames.end() : std::find(kLifeNames.begin(), kLifeNames.end(), s->get());
+            if (word == kLifeNames.end()) {
+              check.error(tv, path, "must be one of living, in_death");
+              ok = false;
+              continue;
+            }
+            ty.life = word == kLifeNames.begin() ? Life::Living : Life::InDeath;
           } else if (tkey == "match") {
             const auto m = read_id_match(tv, path, check, IdMatchKeys::Types);
             if (!m) {
@@ -323,7 +333,7 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
           errors.add(file.path, ty.line, at + ".kind: is not the kind its id names");
           continue;
         }
-        if ((ty.match.kind == TypeMatch::Kind::Card) != (ty.kind == NpcKind::Humanoid)) {
+        if ((ty.match.kind == TypeMatch::Kind::Card) != (ty.id.rfind("card:", 0) == 0)) {  // `folk` have no card
           errors.add(file.path, ty.line, at + ".match: a card's type matches its card, and only a card's does");
           continue;
         }

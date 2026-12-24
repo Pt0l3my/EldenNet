@@ -746,7 +746,15 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
     };
     const auto& worn = places->armour;
     pl.gear = proto::Gear{held(places->right, Fld::RightSlot), held(places->left, Fld::LeftSlot), piece(worn[0]),
-                          piece(worn[1]), piece(worn[2]), piece(worn[3])};
+                          piece(worn[1]), piece(worn[2]), piece(worn[3]), proto::Hold::Unknown};
+    if (const auto* hold = b_.table(Enum::Hold)) {
+      const auto raw = pd->integer(b_.field(Fld::HowHeld));
+      pl.gear.hold = enum_of<proto::Hold>(raw ? hold->name_of(*raw) : std::nullopt,
+                                          {{"OneEach", proto::Hold::OneEach},
+                                           {"RightInBoth", proto::Hold::RightInBoth},
+                                           {"LeftInBoth", proto::Hold::LeftInBoth}},
+                                          proto::Hold::Unknown);
+    }
   }
   note_identity(*pd, pl);
   pl.statuses = proto::StatusSet::None;  // status stays off until S8 (O40)
@@ -766,9 +774,9 @@ void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot& out) {
   for (std::size_t i = 0; i < 16; ++i) cam_[i] = view->f32(b_.field(Fld::ViewMatrix), i).value_or(NAN);
   cam_fov_ = view->f32(b_.field(Fld::ViewFov)).value_or(NAN);
   cam_aspect_ = view->f32(b_.field(Fld::ViewAspect)).value_or(0.0f);
-  // ARCH §6.7: an orthonormal rotation (rows of length 1 ± 0.01, orthogonal within 0.01), and a field of view of 0.3
-  // to 2.5 rad.
-  bool ok = std::isfinite(cam_fov_) && cam_fov_ >= 0.3f && cam_fov_ <= 2.5f;
+  // ARCH §6.7: an orthonormal rotation (rows of length 1 ± 0.01, orthogonal within 0.01), and a field of view of 0.02
+  // to 2.5 rad: the game films its own scenes through a long lens (WHY§1746), and three faults trip the group for good.
+  bool ok = std::isfinite(cam_fov_) && cam_fov_ >= 0.02f && cam_fov_ <= 2.5f;
   for (std::size_t r = 0; r < 3 && ok; ++r) {
     const float len = std::sqrt(cam_[4 * r] * cam_[4 * r] + cam_[4 * r + 1] * cam_[4 * r + 1] +
                                 cam_[4 * r + 2] * cam_[4 * r + 2]);
@@ -930,6 +938,12 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
         const auto talk = p->integer(b_.field(Fld::PopupTalk));
         if (talk && *talk >= 0) out.ui.popup_talk_id = static_cast<std::uint32_t>(*talk);
       }
+    }
+    // A subtitle of the game's own on the screen, a talk's or an event's: its place holds this value while one stands,
+    // and another after the session's first (the layout's notes; WHY§1005, WHY§1748).
+    constexpr std::int64_t kSubtitleShown = 3;
+    for (const Fld place : {Fld::SubtitleTalk, Fld::SubtitleEvent}) {
+      out.ui.subtitle = out.ui.subtitle || menus->integer(b_.field(place)) == kSubtitleShown;
     }
   }
   if (const auto game = item_object(gt, Group::Ui, Item::GameState)) {

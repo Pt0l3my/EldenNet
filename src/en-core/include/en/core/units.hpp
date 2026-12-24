@@ -46,7 +46,9 @@ inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
 inline constexpr std::size_t kVersionsMax = 4;
 inline constexpr std::size_t kLinkedUnitsMax = 128;  // 0006 §5, O192: what one NPC's file links by hand
-inline constexpr std::size_t kDerivedUnitsMax = 512;  // proposal 0009: what the deriver gives one character
+// Proposal 0009: what the deriver gives one character. A guard against a slip in an audience, not a budget: by O201 the
+// count is not the question, since the pick alone decides what a turn shows. 512 until B85.
+inline constexpr std::size_t kDerivedUnitsMax = 768;
 // The deriver groups what it gives by certainty and by the membership that opens it, one segment a group: so a file
 // gains at most this many, beside the kSegmentsMax of its own that the reader allows.
 inline constexpr std::size_t kDerivedSegmentsMax = 3 * (1 + kAlsoMax + kTieMax);

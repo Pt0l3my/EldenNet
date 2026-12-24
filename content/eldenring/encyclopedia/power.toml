@@ -150,6 +150,7 @@ see = [
   "power.two_fingers", "power.grace", "power.elden_ring", "power.spirit_ashes", "thing.flasks_of_tears",
   "person.alberich", "person.anastasia", "person.henricus", "person.istvan", "person.juno_hoslow",
   "person.magnus", "person.rileigh", "person.vargram", "person.wilhelm", "place.limgrave",
+  "event.godfreys_wars",
 ]
 opens = "start"
 
@@ -182,7 +183,7 @@ see = [
   "event.shattering", "place.leyndell_the_royal_capital", "power.death_sealed_away", "power.tarnished",
   "power.greater_will",
 ]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "power.scarlet_rot"

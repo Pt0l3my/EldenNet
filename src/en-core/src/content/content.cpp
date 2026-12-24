@@ -44,13 +44,14 @@ constexpr std::string_view kMovedKnows =
 constexpr std::string_view kMovedUnlock =
     "is no key of a stage since proposal 0006: write a segment of block \"self\", opened by since('<stage>'), in the "
     "NPC's knowledge file (knowledge/npcs/<id>.toml)";
-constexpr std::array<Field, 6> kAwareness = {
+constexpr std::array<Field, 7> kAwareness = {
     regions("home", 3),
     moved("tie", kMovedTie),
     list("skip", 0, 12, 0, 120),
     list("sleep_leads", 0, 20, 0, 8),
     choice("news", kNews),
-    boolean("sight"),  // false: one who cannot see (Persona::sees)
+    boolean("sight"),       // false: one who cannot see (Persona::sees)
+    boolean("tells_dead"),  // true: one who tells the living from those who live in death (Persona::tells_dead)
 };
 // The persona's own [seed]: its greetings and, for a persona who fights, the combat keys of NPC §9.11 (cards.hpp's
 // kPersonaCombatKeys, all of them or none; one breath each, held to the seed rules when the identity is built).
@@ -752,12 +753,19 @@ std::vector<std::string> Persona::seed_at(std::size_t active, std::string_view k
   return out;
 }
 
-bool Persona::sees() const noexcept {
+namespace {
+// A yes or no of `[awareness]`; `unset` where the record has none.
+bool awareness_flag(const nlohmann::json& record, const char* key, bool unset) noexcept {
   const auto aw = record.find("awareness");
-  if (aw == record.end() || !aw->is_object()) return true;
-  const auto sight = aw->find("sight");
-  return sight == aw->end() || !sight->is_boolean() || sight->get<bool>();
+  if (aw == record.end() || !aw->is_object()) return unset;
+  const auto it = aw->find(key);
+  return it == aw->end() || !it->is_boolean() ? unset : it->get<bool>();
 }
+}  // namespace
+
+bool Persona::sees() const noexcept { return awareness_flag(record, "sight", true); }
+
+bool Persona::tells_dead() const noexcept { return awareness_flag(record, "tells_dead", false); }
 
 std::string visit_words(const VisitMoment& m, std::string_view land) {
   std::string out = m.words;

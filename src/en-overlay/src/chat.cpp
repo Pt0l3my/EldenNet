@@ -440,13 +440,23 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
           }
           break;
         }
-        case A::Ended:
+        case A::Ended: {
+          // Behind another window the box stays, for a picture of the screen (the owner's first test, point 2).
+          const bool away = m.reason == proto::CloseReason::FocusLost;
+          const bool mouse = mouse_asked_;
           holding_ = false;
           caret_ = {};
           forget_pointer();
           close_sheet();
-          if (m.reason) out.push_back(close_event(*m.reason, editor_.text()));
+          if (away) {
+            away_ = true;
+            away_mouse_ = mouse;
+            away_ask_ = now + kAwayAskMs;
+          } else if (m.reason) {
+            out.push_back(close_event(*m.reason, editor_.text()));
+          }
           break;
+        }
       }
       return true;
     }
@@ -1204,10 +1214,47 @@ void Surfaces::address(std::size_t who) {
   ++address_moves_;
 }
 
+// Input for the box, whose panel is shown: `holding_` once it is granted, with the pointer when `mouse`.
+GraceUiStatus Surfaces::take_input(bool mouse, GraceUiInputAnswer& a) {
+  GraceUiInputRequest req{};
+  req.size = sizeof req;
+  req.kind = GRACEUI_HOLDER_PANEL;
+  req.wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | (mouse ? GRACEUI_WANT_MOUSE : 0u);
+  req.panel = box_.id;
+  req.flags = GRACEUI_INPUT_EVENTS | (mouse ? GRACEUI_INPUT_POINTER_AT : 0u);
+  if (mouse) {
+    const float w = static_cast<float>(box_.desc.width);
+    const float h = static_cast<float>(box_.desc.height);
+    const std::optional<surfaces::Hit> in = hits_.find(surfaces::HitKind::Input);
+    const float x = in ? hits_.row_x1 - 16.0f * display_.content_scale : w * 0.5f;  // the gear's place
+    const float y = in ? (in->y0 + in->y1) * 0.5f : h * 0.5f;
+    req.pointer_x = std::clamp(x, 0.0f, std::max(0.0f, w - 1.0f));
+    req.pointer_y = std::clamp(y, 0.0f, std::max(0.0f, h - 1.0f));
+  }
+  GraceUiStatus st = api_.request_input(me_, req, a);
+  if (mouse && st == GRACEUI_REFUSED) {  // a GraceUI that will not place the pointer: no mouse, as before
+    mouse = false;
+    req.wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD;
+    req.flags = GRACEUI_INPUT_EVENTS;
+    req.pointer_x = req.pointer_y = 0;
+    a = GraceUiInputAnswer{};
+    st = api_.request_input(me_, req, a);
+  }
+  if (st == GRACEUI_OK && a.answer == GRACEUI_INPUT_GRANTED) {
+    holding_ = true;
+    forget_pointer();
+    mouse_asked_ = mouse_ = mouse;
+    box_grant_ = granted();
+    caret(caret_);
+  }
+  return st;
+}
+
 void Surfaces::release(std::vector<proto::UiEvent>* out, std::optional<proto::CloseReason> reason) {
-  if (!holding_) return;
-  (void)api_.release_input(me_);
+  if (!holding_ && !away_) return;
+  if (holding_) (void)api_.release_input(me_);
   holding_ = false;
+  away_ = false;
   caret_ = {};
   forget_pointer();
   close_sheet();
@@ -1218,6 +1265,7 @@ void Surfaces::fault() noexcept {
   // First, then the report (NPC §5.5: ffi_guard releases input first).
   if (holding_ || choice_holding_) (void)api_.release_input(me_);
   holding_ = false;
+  away_ = false;
   choice_holding_ = false;
   faulted_ = true;
   forget_pointer();
@@ -1225,11 +1273,12 @@ void Surfaces::fault() noexcept {
 }
 
 void Surfaces::lost(std::vector<proto::UiEvent>& out) {
-  if (holding_) out.push_back(close_event(proto::CloseReason::InputLost, editor_.text()));
+  if (holding_ || away_) out.push_back(close_event(proto::CloseReason::InputLost, editor_.text()));
   if (choice_holding_ && last_choice_) {
     out.emplace_back(proto::UiEvent::ChoiceClosed{last_choice_->id, proto::CloseReason::InputLost, std::string()});
   }
   holding_ = false;
+  away_ = false;
   choice_holding_ = false;
   caret_ = {};
   forget_pointer();
@@ -1671,11 +1720,11 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     if (box.view == proto::BoxView::Open) {
       opening = !holding_ && !asked_;
       if (opening) hands_ = surfaces::BoxHands{pressed_ != 0 && now <= pressed_ + 1000 && !pressed_by_key_};
-      if (holding_ && box.conv != box_conv_) {
+      if ((holding_ || away_) && box.conv != box_conv_) {
         editor_.set(box.draft, box.max_chars, box.max_bytes);  // another conversation in the same box
         box_conv_ = box.conv;
       }
-      if (holding_ && box.returned != returned_) {
+      if ((holding_ || away_) && box.returned != returned_) {
         // A line the core gave back, its addressee gone (§3.5): in the input again, with its note.
         returned_ = box.returned;
         editor_.set(box.returned_text, box.max_chars, box.max_bytes);
@@ -1810,39 +1859,11 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
         // GraceUI's pointer then starts at the input row's right end, never at the screen's centre. Opened by the pad
         // chord, or with a GraceUI before 0.2.139, no pointer shows and the mouse stays the game's, as before; and for a
         // call-out (NPC §9.7), whose box has nothing to click, while the world does not wait: the camera is the player's.
-        bool mouse = pointer_cap_ && pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_ && !box.callout;
-        GraceUiInputRequest req{};
-        req.size = sizeof req;
-        req.kind = GRACEUI_HOLDER_PANEL;
-        req.wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | (mouse ? GRACEUI_WANT_MOUSE : 0u);
-        req.panel = box_.id;
-        req.flags = GRACEUI_INPUT_EVENTS | (mouse ? GRACEUI_INPUT_POINTER_AT : 0u);
-        if (mouse) {
-          const float w = static_cast<float>(box_.desc.width);
-          const float h = static_cast<float>(box_.desc.height);
-          const std::optional<surfaces::Hit> in = hits_.find(surfaces::HitKind::Input);
-          const float x = in ? hits_.row_x1 - 16.0f * display_.content_scale : w * 0.5f;  // the gear's place
-          const float y = in ? (in->y0 + in->y1) * 0.5f : h * 0.5f;
-          req.pointer_x = std::clamp(x, 0.0f, std::max(0.0f, w - 1.0f));
-          req.pointer_y = std::clamp(y, 0.0f, std::max(0.0f, h - 1.0f));
-        }
+        const bool mouse = pointer_cap_ && pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_ && !box.callout;
         GraceUiInputAnswer a{};
-        GraceUiStatus st = api_.request_input(me_, req, a);
-        if (mouse && st == GRACEUI_REFUSED) {  // a GraceUI that will not place the pointer: no mouse, as before
-          mouse = false;
-          req.wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD;
-          req.flags = GRACEUI_INPUT_EVENTS;
-          req.pointer_x = req.pointer_y = 0;
-          a = GraceUiInputAnswer{};
-          st = api_.request_input(me_, req, a);
-        }
-        if (st == GRACEUI_OK && a.answer == GRACEUI_INPUT_GRANTED) {
-          holding_ = true;
-          forget_pointer();
-          mouse_asked_ = mouse_ = mouse;
-          box_grant_ = granted();
+        const GraceUiStatus st = take_input(mouse, a);
+        if (holding_) {
           opened_ = Opened{pressed_, box_.last_submit};
-          caret(caret_);
           if (hands_.pad) ask_keyboard();  // NPC §5.6: opened by the pad's chord
         } else {
           hide(box_);
@@ -1855,6 +1876,23 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
                                       st == GRACEUI_OK ? not_now_word(a.why) : "not_now"));
           }
         }
+      }
+    } else if (away_ && now >= away_ask_) {
+      // The game may be in front again. While it is not, GraceUI is not ready for the box; anything else that keeps
+      // input from it (its menu open, danger, a loading screen) closes the box as a lost focus did before.
+      GraceUiInputAnswer a{};
+      const GraceUiStatus st = take_input(away_mouse_, a);
+      if (holding_) {
+        away_ = false;
+        if (hands_.keyboard == surfaces::BoxHands::Keyboard::Shown) {  // shut with the focus: A brings it back
+          hands_.keyboard = surfaces::BoxHands::Keyboard::Unasked;
+          ++address_moves_;
+        }
+      } else if (st == GRACEUI_OK && a.answer == GRACEUI_INPUT_NOT_NOW && a.why == GRACEUI_NOT_NOW_NOT_READY) {
+        away_ask_ = now + kAwayAskMs;
+      } else {
+        away_ = false;
+        out.push_back(close_event(proto::CloseReason::FocusLost, editor_.text()));
       }
     }
   }

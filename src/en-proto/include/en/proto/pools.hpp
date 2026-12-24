@@ -33,7 +33,7 @@ enum class PoolState : std::uint8_t {
 };
 
 struct PoolCardRow {
-  std::string label;        // the card's own words
+  std::string label;        // the card's own words, or a named character's name
   bool met = false;         // a variant of it was read this session
   std::size_t moments = 0;  // its keys with lines, as read this session
   std::size_t lines = 0;    // the lines they hold
@@ -43,14 +43,14 @@ struct PoolCardRow {
 
 struct PoolsView {
   PoolState state = PoolState::Closed;
-  std::string preparing;         // Preparing: the card's words of the batch in flight
+  std::string preparing;         // Preparing: the row's label of the batch in flight; empty for one with no row
   bool prebake = false;          // "Write lines now" runs
   std::uint32_t jobs = 0;        // batches started this session, within the cap
   std::uint32_t prebake_jobs = 0;  // batches "Write lines now" started, outside it
   std::uint32_t max_jobs = 0;    // pools.max_jobs_per_session
   std::size_t filled = 0;        // batches whose lines went in, this session
   std::size_t failed = 0;        // moments that failed twice and wait an hour
-  std::vector<PoolCardRow> cards;  // each card that may speak, in the content's order
+  std::vector<PoolCardRow> cards;  // each card that may speak, in the content's order, then who was met of the named
 
   friend bool operator==(const PoolsView&, const PoolsView&) = default;
 };

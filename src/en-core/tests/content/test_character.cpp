@@ -396,6 +396,11 @@ TEST_CASE("a character may be one who cannot see: [awareness] sight, a yes or no
   CHECK(pack_of(with("sight = true\n")).persona("test_tollwarden")->sees());
   CHECK_FALSE(pack_of(with("sight = false\n")).persona("test_tollwarden")->sees());
   CHECK(has_problem(errors_of(with("sight = \"none\"\n")), "awareness.sight"));
+  // And one who tells the living from those who live in death, which nobody does unless it is written.
+  CHECK_FALSE(pack_of(with("")).persona("test_tollwarden")->tells_dead());
+  CHECK_FALSE(pack_of(with("tells_dead = false\n")).persona("test_tollwarden")->tells_dead());
+  CHECK(pack_of(with("tells_dead = true\n")).persona("test_tollwarden")->tells_dead());
+  CHECK(has_problem(errors_of(with("tells_dead = \"yes\"\n")), "awareness.tells_dead"));
 }
 
 TEST_CASE("a character's prompt: who it is, whom it serves and its ground, and never how others name it") {

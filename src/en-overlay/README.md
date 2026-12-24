@@ -307,7 +307,8 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   `ai.pools` Combat lines' (PAGES §4.6.2; en-proto's `pools.hpp`, from `Core::pools_view`): its state in
   words (the first that holds of the core's order, then the session's batches and the moments that failed twice) and a
   table of every kind of character that may speak, met or not (G5), with its moments ready and their lines, "Not met
-  this session" for one not read in it; never a line, a key or a prompt, and nothing before the DLL fills the facts.
+  this session" for one not read in it, then of each named character who fights, only once met on this journey (SP4);
+  never a line, a key or a prompt, and nothing before the DLL fills the facts.
   `pools.prebake` is its "Write lines now", refused (not_now, in words) while AI is paused, with no provider, the
   gate shut, the pools closed, unavailable or off, or not at rest (held, a conversation on a local model, a fight),
   busy while it runs, else handed to the DLL (`AiRequest::Kind::Prebake`), which gives it to the core in that wake;

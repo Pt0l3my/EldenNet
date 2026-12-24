@@ -3128,6 +3128,7 @@ def check_talk(r, rows=1, files=None, later=0, replies=1):
     failures += any_line(r, "ELDENNET", "net", dialogue=1)
     # B: GraceUI's hotkey, the box opened by the core, its first frame submitted, input held with the holder's events.
     failures += any_line(r, "ELDENNET", "chat", what="open_key", via="talk_key")
+    failures += any_line(r, "ELDENNET", "key", what="opened")  # what the core made of the press, for the log
     opened = [e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
     keys = [e for e in r.events("FAKEGAME", "key_down") if e.get("key") == "0x42"]
     need(opened and keys, "no box opened (%d) or no B pressed (%d)" % (len(opened), len(keys)), failures)
@@ -3976,7 +3977,7 @@ case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", 
 # player yet, comes of its own accord when a stage of the world is reached: the general's fall, whose flag (the shipped
 # catalogue's own number) the game sets 15 s on. Its line stands in the strip of the history, which holds no input; the
 # talk key, 14 s after it, well past the ten seconds any other line may be answered in, opens the box on it, and the
-# talk of the first case goes on from there, 300 frames later. The observer's check is a `ci:` record, in the tests' realm.
+# talk of the first case goes on from there, 300 frames later. The observer's check is the shipped record's.
 VISIT_FLAG = 9130  # boss.radahn
 VISIT_LATER = 300
 VISIT_LINE = ["Fallen, that great one. ", "And here thou standest."]
@@ -4026,11 +4027,9 @@ def install_talk_visit(paths):
     # A record of the fake game's own build: the shipped one is of the real game's, which this process is not.
     with open(source_path("content", "eldenring", "checks", "2.7.2.0-ww.toml"), encoding="utf-8") as f:
         text = f.read()
-    for was, now in (('build = "2.7.2.0-ww"', 'build = "3.14.15.0-ww"'),
-                     ("observer = { verified = false, evidence = [] }",
-                      'observer = { verified = true, evidence = ["ci:talk_visit"] }')):
-        assert text.count(was) == 1
-        text = text.replace(was, now)
+    was, now = 'build = "2.7.2.0-ww"', 'build = "3.14.15.0-ww"'
+    assert text.count(was) == 1 and "observer = { verified = true" in text  # no line unasked without it
+    text = text.replace(was, now)
     with open(os.path.join(over, "checks", "3.14.15.0-ww.toml"), "w", encoding="utf-8") as f:
         f.write(text)
 
@@ -5827,9 +5826,12 @@ case("launcher-eldennet-graceui-chatbox", LGAME + ["--dll", "{eldennetdll}", "--
 # opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
 # whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the
 # pointer and gives the mouse to the game, the box keeping the keyboard; let go, the pointer is back where it was.
-CHATPLACE_KEYS = "1500:b,1740:escape,1800:b,1900:ctrl_down,1960:ctrl_up,2020:escape"
+# Then another window lies in front for a hundred frames, as at an Alt+Tab: the box stays on the screen and holds nothing,
+# and has its input and its pointer again with the game (the owner's first test, point 2; GraceUI's G49).
+CHATPLACE_KEYS = "1500:b,1740:escape,1800:b,1900:ctrl_down,1960:ctrl_up,2200:escape"
+CHATPLACE_BEHIND = "2020,2120"
 CHATPLACE_POINTER = "1560:hit:box:0:0:0:3:3,1600:down,1610:hit:box:0:0:0:-97:-57,1660:up,1700:hit:box:0,1860:hit:box:0"
-CHATPLACE_REPORTS = "1440,1530,1690,1770,1830,1890,1930,1990,2060"
+CHATPLACE_REPORTS = "1440,1530,1690,1770,1830,1890,1930,1990,2070,2110,2180,2240"
 
 
 def check_chatbox_place(r):
@@ -5860,8 +5862,13 @@ def check_chatbox_place(r):
     need(at(1990) == at(1890), "the pointer at %s after Ctrl, at %s before" % (at(1990), at(1890)), failures)
     need(grace.get("1990", {}).get("game_keys") == grace.get("1830", {}).get("game_keys"),
          "keys reached the game while the box held", failures)
-    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
-    failures += want_grace(r, 2060, holder=0)
+    behind = [(e.get("on"), e.get("front")) for e in r.events("FAKEGAME", "behind")]
+    need(behind == [("1", "1"), ("0", "1")], "the other window's lines: %s" % behind, failures)
+    failures += want_grace(r, 2070, holder=0, shown=1) + want_grace(r, 2110, holder=0, shown=1)
+    failures += want_grace(r, 2180, holder=2, cursor=1, shown=1)
+    closes = [e.get("reason") for e in r.events("ELDENNET", "chat") if e.get("what") == "close"]
+    need(closes == ["escape", "escape"], "the box closed for %s, wanted Esc alone, twice" % closes, failures)
+    failures += want_grace(r, 2240, holder=0)
     path = os.path.join(r.paths["appdata"], "EldenNet", "config", "settings.toml")
     try:
         with open(path, "rb") as f:
@@ -5875,13 +5882,13 @@ def check_chatbox_place(r):
 
 case("launcher-eldennet-graceui-chatbox-place", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--press-keys", CHATPLACE_KEYS, "--cursor-once", "--pointer", CHATPLACE_POINTER,
-          "--hits-file", "{hits}", "--grace-report", CHATPLACE_REPORTS, frames=2100),
+          "--hits-file", "{hits}", "--grace-report", CHATPLACE_REPORTS, "--behind", CHATPLACE_BEHIND, frames=2280),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox_place,
      what="The chat box's size and kept place through GraceUI's test build: a corner's drag resizing it with the "
-          "opposite corner staying, the box opened again where it was left, and Ctrl hiding the pointer while held "
-          "and giving it back where it was")
+          "opposite corner staying, the box opened again where it was left, Ctrl hiding the pointer while held and "
+          "giving it back where it was, and the box still on the screen while another window lies in front")
 # The box's snaps and its place across sessions (proposal 0012 §3.9), through GraceUI's test build, on the 960 by 540
 # back buffer (content scale 0.5, so a snap of 8 px): B opens the box at home, centred; dragged 100 px left it stays
 # where it was let go; dragged 96 px back, its centre 4 px from the screen's, it snaps home to the centre line; dragged
@@ -13532,7 +13539,9 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p51-names": [1, 1, 1, 1, 2, 2, 1, 1], "p51-character": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 1],
                 "p51-great": [1, 2, 2, 2, 1, 1, 1],
                 "p50-tables": [1, 1, 1, 1], "p50-place": [1, 2, 2, 2] + [1] * 7, "p50-great": [1] * 5,
-                "p50-settings": [1, 2, 2, 2, 2, 2, 1]}
+                "p50-settings": [1, 2, 2, 2, 2, 2, 1], "p58-hands": [1] * 5, "p58-lines": [1] * 10,
+                "p58-foe": [1] * 6, "p58-camp": [1] * 8,
+                "p59-margit": [1] * 4, "p59-shack": [1] * 7, "p59-hold": [1] * 6, "p59-road": [1] * 7}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -13877,13 +13886,14 @@ def job_tower(result, d, foes, pictured, folder):
 
 
 def job_talk_flags(foes, stands, pictured, asked, answered, one, presses=7):
-    """What the three jobs of a talk's flags have alike: 46 flags of their own, last in the report and in the file's order;
-    those of the fake game's group answered and clear at first, and `one` of them set, once, and nothing else; a
+    """What the jobs of a talk's flags have alike: flags of their own, 46 at most, last in the report and in the file's
+    order; those of the fake game's group answered and clear at first, and `one` of them set, once, and nothing else; a
     speaker, a line, and the presses with their pictures."""
     failures = []
     rows = foes.get("flag_rows") or []
     own = [r for r in rows if r.get("flag_kind") == "job"]
-    need([r["flag"] for r in own] == asked and own == rows[-46:] and foes.get("flags_asked") == len(rows) == 208 + 46,
+    need([r["flag"] for r in own] == asked and own == rows[-len(asked):] and
+         foes.get("flags_asked") == len(rows) == 208 + len(asked),
          "the job's flags: %d of %d" % (len(own), len(rows)), failures)
     need([r["flag"] for r in own if r.get("answered")] == answered, "answered: %s" % [
         r["flag"] for r in own if r.get("answered")], failures)
@@ -13897,6 +13907,60 @@ def job_talk_flags(foes, stands, pictured, asked, answered, one, presses=7):
          stands.get("talk_record.line"), failures)
     need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
     return failures
+
+
+def job_margit(result, d, foes, pictured, folder):
+    """A great foe beaten and what he leaves (package 59): the job's flag of his fall, once; his bar, which comes and
+    goes, with a line of his while it stands; and one number of the sheet that rises by one, on the tape alone."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p59-margit")[0].decode())
+    failures += job_talk_flags(foes, stands, pictured, [61100], [61100], 61100, 4)
+    bars = [s[7] for s in stands.get("boss_bar.name_id[0]", []) if s[5] == 3]
+    need(bars == [0xFFFFFFFF, 9100, 0xFFFFFFFF], "the bar's name's numbers: %s" % bars, failures)
+    # The level stands for the number that a pouch raises: found the same way, as the one word that rises by one.
+    tool, _ = load_tape_tool()
+    with open(os.path.join(folder, "lodestar-tape.bin"), "rb") as f:
+        tape = tool.Tape(f.read())
+    held, rises = {}, []
+    for record in tape.records():
+        if record[0] == tool.CHANGES and record[1] == 0:  # (the job's first watch, the sheet, is the tape's first root)
+            for word, value in record[2]:
+                if word in held:
+                    rises.append((word, value - held[word]))
+                held[word] = value
+    need(len(rises) == 1 and rises[0][1] == 1, "what changed in the sheet on the tape: %s" % rises, failures)
+    return failures
+
+
+def job_shack(result, d, foes, pictured, folder):
+    """A first meeting (package 59): the job's own flags after the round's, the one that sends her on told with its time,
+    those of her talk's block answered and the others told as not; and while someone speaks, whom the talk's record
+    names, and a line."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p59-shack")[0].decode())
+    talk = list(range(1041389400, 1041389420))
+    asked = list(range(3700, 3710)) + talk + list(range(1041382730, 1041382740)) + [3062, 11109213, 60803, 60835]
+    return failures + job_talk_flags(foes, stands, pictured, asked, talk, 1041389413)
+
+
+def job_hold(result, d, foes, pictured, folder):
+    """The same woman in the Hold (package 59): the job's own flags after the round's, a stage of hers told with its time,
+    those of the stages' group answered and the others told as not; a speaker and a line."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p59-hold")[0].decode())
+    stages = list(range(3700, 3710))
+    asked = stages + list(range(1041389400, 1041389420)) + [3062] + list(range(11109210, 11109220)) + [11109279]
+    return failures + job_talk_flags(foes, stands, pictured, asked, stages + [3062], 3708, 6)
+
+
+def job_road(result, d, foes, pictured, folder):
+    """A first meeting on the road, and two foes locked on to (package 59): the job's own flags as in the others; and the
+    lock-on names a character near in the two steps that ask for it, and nobody between them."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p59-road")[0].decode())
+    talk = list(range(1044399200, 1044399214))
+    asked = list(range(4040, 4050)) + [1051439205] + talk + list(range(1045399200, 1045399210)) + list(
+        range(1044392700, 1044392704)) + list(range(1045392700, 1045392704))
+    locked = [s for s in stands.get("player_character.locked_on", []) if s[5] == 3 and s[6] in (4, 5)]
+    need([s[1] for s in locked] == [4, 5] and all(s[6] == 4 for s in locked), "whom the lock names: %s" %
+         stands.get("player_character.locked_on"), failures)
+    return failures + job_talk_flags(foes, stands, pictured, asked, talk, 1044399206)
 
 
 def job_blows(result, d, foes, pictured, folder):
@@ -14021,6 +14085,67 @@ def job_holds(result, d, foes, pictured, folder):
     return failures + check_store_reads(folder)
 
 
+def job_hands(result, d, foes, pictured, folder):
+    """How the weapons are held: EldenNet's own reader has one in each hand, the right's in both, the left's in both and
+    one in each again, a step apiece; and the right hand's other weapon, which moves its slot and nothing else."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p58-hands")[0].decode())
+    for name, want in (("player_data.hold", [(0, 1), (1, 3), (2, 2), (3, 1)]), ("player_data.left_slot", [(0, 0)]),
+                       ("player_data.right_slot", [(0, 0), (4, 1)])):
+        told = [(s[1], s[7]) for s in stands.get(name, []) if s[5] == 3]
+        need(told == want, "%s: %s" % (name, told), failures)
+    need(pictured == list(range(1, 6)), "the presses' pictures: %s" % pictured, failures)
+    return failures
+
+
+def job_spoken(stands, spans):
+    """While someone speaks the talk's record names a character near and a line stands, in the spans told and in no other;
+    and the offer to talk, which the fake game takes away for a talk's length, was read."""
+    failures = []
+    who = [s for s in stands.get("talk_record.speaker", []) if s[5] == 3 and s[6] in (4, 5)]
+    lines = [s for s in stands.get("talk_record.line", []) if s[5] == 3 and s[7] not in (0, 0xFFFFFFFF)]
+    need(sorted({s[1] for s in who}) == spans and all(s[6] == 4 for s in who), "whom the speaker's field names: %s" %
+         stands.get("talk_record.speaker"), failures)
+    need(sorted({s[1] for s in lines}) == spans, "the lines: %s" % stands.get("talk_record.line"), failures)
+    need({s[7] for s in stands.get("speech_a.offer_kind", []) if s[5] == 3} >= {3, 0xFFFFFFFF}, "the offer: %s" %
+         stands.get("speech_a.offer_kind"), failures)
+    return failures, who
+
+
+def job_lines(result, d, foes, pictured, folder):
+    """Lines without the talk key (package 58): one while the first is visited and one in the talk that is asked for, by
+    two speakers, each named with its line in its own step and nobody in the others."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p58-lines")[0].decode())
+    more, who = job_spoken(stands, [1, 5])
+    need(len({s[7] for s in who}) == 2, "the two speakers: %s" % who, failures)
+    need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
+    return failures + more
+
+
+def job_camp(result, d, foes, pictured, folder):
+    """Soldiers and a sleeper (package 58): the lock-on names a character near in the three steps that ask for it and
+    nobody between them, and the talk's record names nobody in the whole run."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p58-camp")[0].decode())
+    locked = [s for s in stands.get("player_character.locked_on", []) if s[5] == 3 and s[6] in (4, 5)]
+    need([s[1] for s in locked] == [1, 3, 6] and all(s[6] == 4 for s in locked), "whom the lock names: %s" %
+         stands.get("player_character.locked_on"), failures)
+    need(not [s for s in stands.get("talk_record.speaker", []) if s[6] in (4, 5)], "someone is said to speak: %s" %
+         stands.get("talk_record.speaker"), failures)
+    need(pictured == list(range(1, 9)), "the presses' pictures: %s" % pictured, failures)
+    return failures
+
+
+def job_foe(result, d, foes, pictured, folder):
+    """A great foe who speaks (package 58): three lines by one speaker, as he comes, in the fight and at the player's fall,
+    with the bar's name's number beside them."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p58-foe")[0].decode())
+    more, who = job_spoken(stands, [1, 2, 3])
+    need(len({s[7] for s in who}) == 1, "the speaker: %s" % who, failures)
+    names = {s[7] for s in stands.get("boss_bar.name_id[0]", []) if s[5] == 3}
+    need(names == {9100, 0xFFFFFFFF}, "the bar's name's numbers: %s" % names, failures)
+    need(pictured == list(range(1, 7)), "the presses' pictures: %s" % pictured, failures)
+    return failures + more
+
+
 def job_fight(result, d, foes, pictured, folder):
     """The hands and the fight: each hand's slot changes in its own step and comes back; who struck the player last names
     the three that struck, in order, by the number of their kinds; and the great foe's bar with its name's number."""
@@ -14126,6 +14251,21 @@ JOB_CASES = {
                   job_great),
     "p50-settings": ("5", ["--families", "4,10,16", "--menu-spans", "10,16", "--menu-kinds", "32784"], 5400,
                      job_settings),
+    "p58-hands": ("5", ["--hands", "10,3,15,2,20,1", "--slot-spans", "25,600,1"], 4200, job_hands),
+    "p58-camp": ("5", ["--lock-spans", "10,20,30,40,60,70"], 6000, job_camp),
+    "p58-lines": ("5", ["--talk-spans", "10,12,40,43", "--talk-lines", "--talk-who", "1,0", "--voice", "--prompt"], 5700,
+                  job_lines),
+    "p58-foe": ("5", ["--talk-spans", "10,12,15,17,20,22", "--talk-lines", "--talk-who", "1,1,1", "--voice",
+                      "--prompt", "--bar-span", "9,31,0"], 4500, job_foe),
+    # (The bar and the line in the step that beats him; the flag, and the sheet's number, just before its press.)
+    "p59-margit": ("5", ["--bar-span", "13,18,0", "--talk-spans", "16,18", "--talk-lines", "--talk-who", "1", "--voice",
+                         "--foe-flag", "61100,18", "--level-at-s", "18"], 3600, job_margit),
+    "p59-shack": ("5", ["--foe-flag", "1041389413,20", "--talk-spans", "16,19", "--talk-lines", "--talk-who", "0", "--voice"],
+                  4200, job_shack),
+    "p59-hold": ("5", ["--foe-flag", "3708,18", "--talk-spans", "16,19", "--talk-lines", "--talk-who", "0", "--voice"], 3900,
+                 job_hold),
+    "p59-road": ("5", ["--foe-flag", "1044399206,18", "--talk-spans", "16,19", "--talk-lines", "--talk-who", "0", "--voice",
+                       "--lock-spans", "28,33,38,43"], 4800, job_road),
 }
 for number, job in enumerate(READ_JOBS, 1):
     pace, happen, close_at, more = JOB_CASES[job]

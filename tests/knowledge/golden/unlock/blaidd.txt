@@ -41,10 +41,15 @@ known topic fact s0 text lore.beasts.horrors.creeping_hands
 known topic fact s0 text lore.beasts.horrors.revenants
     Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing
     prayer does them more harm than a sword.
+known topic fact s0 text lore.beasts.horrors.revenants#bells
+    Hunched figures with a bell are met in ruins, often near revenants. When one rings it, pale wraiths go after whoever
+    is in sight.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#tubes
+    Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -148,6 +153,8 @@ known topic fact s0 text lore.figures.golden_lineage.marika#churches
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
+known topic fact s0 text lore.history.age_of_the_tree.lake_wars#twice
+    The Golden Order made war on the lake country twice. Nobody won the second war, and a wedding ended it.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -239,7 +246,7 @@ known topic fact s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic fact s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
-known topic fact s0 text lore.places.limgrave.summonwater#boatman
+known topic fact s0 v0 lore.places.limgrave.summonwater#boatman
     A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
 known topic fact s0 text lore.places.limgrave.fort_haight
     Fort Haight stands on a cliff in the south-east of Limgrave.
@@ -248,7 +255,7 @@ known topic fact s0 text lore.places.limgrave.burnt_ruins
 known topic fact s0 text lore.places.limgrave.third_church
     The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
     in it.
-known topic fact s0 text lore.places.limgrave.sentinel_road
+known topic fact s0 v0 lore.places.limgrave.sentinel_road#rider
     A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never
     been a friend to Tarnished.
 known topic fact s0 text lore.places.limgrave.sentinel_road#first_step
@@ -386,6 +393,8 @@ known topic fact s0 text lore.things.arms.storied
     of House Marais; one hewn from a ruin that fell out of the sky.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.smithing#stones
+    The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other.
 known topic fact s0 text lore.things.crafts.smithing#miners
     Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
 known topic fact s0 text lore.things.crafts.smithing#making
@@ -452,6 +461,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 known topic fact s0 text lore.things.wayside.sky_stones
     In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
     They are believed to come from a temple up there.
+known topic fact s0 text lore.things.wayside.sword_mounds
+    Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
+    say who fought there.
 known topic rumour s0 text lore.beasts.horrors.basilisks
     Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
     in it.
@@ -461,6 +473,8 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 known topic rumour s0 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
+known topic rumour s0 text lore.beasts.vermin.vermin#ants
+    Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin.
 known topic rumour s0 text lore.customs.burial.rites#heroes
     Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
     comes in.
@@ -510,10 +524,23 @@ known topic rumour s0 v1 lore.figures.redmane.radahn#general
 known topic rumour s0 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
+known topic rumour s0 text lore.figures.redmane.radahn#stars
+    The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic rumour s0 text lore.figures.road.alexander_jarburg
     Alexander is a great living jar and a warrior, who went out into the world to test himself.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
+    Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his grace began
+    to fade.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars#morne
+    Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
+    for revenge, until Godfrey killed him.
 known topic rumour s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
+known topic rumour s0 text lore.history.shattering.malenias_march
+    Late in the Shattering Malenia led her knights all the way south to Caelid. They passed through Liurnia, and no host
+    there could hold them.
+known topic rumour s0 text lore.history.shattering.malenias_march#godrick
+    Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
 known topic rumour s0 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 known topic rumour s0 text lore.peoples.albinaurics.made_folk#scorned
@@ -560,6 +587,8 @@ known topic rumour s0 text lore.peoples.homelands.eochaid
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers#lord
     The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
     in it.
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers#nobles
+    Hooded nobles serve the lord of blood as well. They spring up out of a stain of blood on the ground.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -639,6 +668,8 @@ known topic rumour s0 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 known topic rumour s0 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
+known topic rumour s0 text lore.places.dragonbarrow.heights
+    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
@@ -650,7 +681,7 @@ known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-known topic rumour s0 text lore.places.limgrave.roads#dragon
+known topic rumour s0 v0 lore.places.limgrave.roads#dragon
     A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
@@ -665,7 +696,7 @@ known topic rumour s0 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 known topic rumour s0 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
-known topic rumour s0 text lore.places.liurnia.academy_ways#key_where
+known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
@@ -866,13 +897,22 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 
 == blaidd @ ashen
 = as @ after_godrick
+- known topic fact s0 v0 lore.places.limgrave.summonwater#boatman
+- known topic fact s0 v0 lore.places.limgrave.sentinel_road#rider
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.limgrave.roads#dragon
+- known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s0 v1 lore.places.limgrave.summonwater#boatman
+    The boatman of bones who rowed among the ruins of Summonwater Village is gone from there, and his horn is heard no
+    more.
++ known topic fact s0 v1 lore.places.limgrave.sentinel_road#rider
+    The Tree Sentinel, the knight in gold who long rode the road to the Church of Elleh, is seen there no more.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -888,8 +928,12 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.limgrave.roads#dragon
+    The dragon that used to hunt over Agheel Lake is seen there no more.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 + known topic rumour s3 text lore.places.underground.blood_palace
     In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his
     dynasty to begin.

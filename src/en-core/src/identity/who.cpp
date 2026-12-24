@@ -243,7 +243,7 @@ IdKey Identity::key_of(const proto::Chr& c, const Sighting& seen) const noexcept
   k.bar_holder = seen.bar_holder;
   k.bar = seen.bar_holder ? seen.bar_name_id : 0;
   const bool hostile_now = hostile(c.team);
-  k.hostile_for_fallback = hostile_now && cards_.humanoid_model(c.model);
+  k.hostile_for_fallback = hostile_now && cards_.falls_back(c.param, c.model);
   k.named_friendly = seen.has_name && !hostile_now;
   k.gen = gen_;
   return k;
@@ -301,8 +301,8 @@ Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::s
     try_cards(IdPath::CardModel, [&](const CardMatch& m) {
       return std::find(m.models.begin(), m.models.end(), c.model) != m.models.end();
     });
-    // 4. The fallback card for a hostile character of a humanoid model.
-    if (!at && cards_.fallback && hostile_now && cards_.humanoid_model(c.model)) {
+    // 4. The fallback card for a hostile character of a humanoid model, or of a card's match that is still a lead.
+    if (!at && cards_.fallback && hostile_now && cards_.falls_back(c.param, c.model)) {
       at = *cards_.fallback;
       path = IdPath::Fallback;
     }

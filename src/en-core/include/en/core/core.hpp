@@ -54,6 +54,7 @@
 #include "en/core/pool_path.hpp"
 #include "en/proto/pools.hpp"
 #include "en/core/predicates.hpp"
+#include "en/core/scene.hpp"
 #include "en/core/situation.hpp"
 #include "en/core/seen.hpp"
 #include "en/core/fates.hpp"
@@ -272,6 +273,8 @@ struct Outputs {
   // recording or a numbers-only report (PV rules).
   std::vector<Commit> commits;
   std::optional<EndReason> ended;  // a conversation ended on this step
+  std::optional<KeyNote> key;      // the talk key went down on this step, and what came of it: for the log
+  std::optional<bool> filmed;      // a filmed scene of the game's began or ended on this step (scene.hpp): for the log
   // C8: the requests for the store, in order (store_path.hpp). Chat text and the file's key: never logged.
   std::vector<proto::DbRequest> db;
   // The bark scheduler's notes of the step (barks.hpp; v0.4): each line admitted, shown or dropped, with its text, so
@@ -500,6 +503,7 @@ class Core {
 
  private:
   void place_in(proto::WorldSnapshot& s) const;
+  void scene_in(proto::WorldSnapshot& s, Outputs& out);
   void on_flags(const proto::WorldSnapshot& s);
   void forget_flags();
   void on_snapshot(const proto::WorldSnapshot& s, Outputs& out);
@@ -541,6 +545,9 @@ class Core {
   [[nodiscard]] std::vector<std::string> just_now(std::size_t persona, Mono at,
                                                   const augur::EventId* moment = nullptr) const;
   [[nodiscard]] std::string actor_named(const augur::ActorRef& r) const;
+  // Whether a character near the Tarnished lives or lives in death, by its card's type, else the type of its row or
+  // model (types.toml's `life`). A profile's own character has no type: nothing is said of it.
+  [[nodiscard]] Life life_of(const augur::ActorRef& r) const;
   // What `persona` calls others: another persona by its own word for them (Persona::calls), else by the name what it
   // knows gives them (Knowledge::names_known), else by what it sees of them (seen_as), and by the name of actor_named
   // only where nobody has written that; everyone else as actor_named has it. Made for one prompt, never kept.
@@ -707,6 +714,7 @@ class Core {
   // Quest and world awareness, and the behaviour settings.
   Knowledge knowledge_;
   There there_;  // whom the game has loaded and switched off, as well as can be told
+  FilmedScene scene_;  // whether the game's own camera films (scene.hpp)
   Realm realm_ = Realm::Game;
   WatchList watch_;
   std::uint32_t watch_version_ = 0;

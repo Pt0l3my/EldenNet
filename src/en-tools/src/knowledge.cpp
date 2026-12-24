@@ -36,6 +36,7 @@
 // Exit codes: 0 no error (warnings and reports are printed), or the golden agrees or was written; 1 an error, or the
 // golden differs; 2 a usage error, or an input that cannot be read.
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -83,6 +84,7 @@ struct Args {
   std::vector<std::pair<std::string, std::string>> binds;
   std::vector<std::string> npcs;
   std::string unit;      // explain: a library reference
+  std::vector<std::string> lines;  // explain --line: what the Tarnished types, for the names read in it
   bool explain = false;
   bool inside = false;   // explain --inside: every tie from inside, beside the text it gives
   bool release = false;
@@ -232,6 +234,8 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
       a.npcs.emplace_back(argv[++i]);
     } else if (s == "--unit" && more && explain && a.unit.empty()) {
       a.unit = argv[++i];
+    } else if (s == "--line" && more && explain) {
+      a.lines.emplace_back(argv[++i]);
     } else if (s == "--inside" && explain) {
       a.inside = true;
     } else if (s == "--release" && !golden) {
@@ -245,7 +249,7 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
     }
   }
   if (explain) {
-    const bool ok = a.inside ? a.unit.empty() : a.npcs.size() == 1;
+    const bool ok = a.inside || !a.lines.empty() ? a.unit.empty() : a.npcs.size() == 1;
     return ok && !a.content.empty() && a.states.empty() ? std::optional(a) : std::nullopt;
   }
   if (a.content.empty() || a.states.empty() || (golden && a.golden.empty())) return std::nullopt;
@@ -511,7 +515,8 @@ int run_explain(int argc, char** argv) {
   if (!args) {
     std::fputs("usage: eldennet-engine explain --knowledge <content folder> --npc ID [--unit lore.<...>[#part]]\n"
                "                               [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n"
-               "       eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]\n",
+               "       eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]\n"
+               "       eldennet-engine explain --knowledge <content folder> --line TEXT... [layers]\n",
                stderr);
     return 2;
   }
@@ -519,6 +524,27 @@ int run_explain(int argc, char** argv) {
   const auto world = build(*args, code);
   if (!world) return code;
   if (args->inside) return explain_inside(*args, *world);
+  if (!args->lines.empty()) {  // the names the pick reads in a line typed in a hurry (spelling.hpp)
+    for (const std::string& line : args->lines) {
+      std::string read;
+      for (const core::NameReading& r : world->knowledge.spelling().read(core::topic_words(line)).read) {
+        read += (read.empty() ? "" : ", ") + ("\"" + r.typed + "\" read as \"" + r.name + "\"");
+      }
+      std::printf("%s: %s\n", line.c_str(), read.empty() ? "as typed" : read.c_str());
+    }
+    // It runs before a reply's first word: how long the longest of them takes (a Release build's figure counts).
+    const std::string& longest = *std::max_element(args->lines.begin(), args->lines.end(),
+                                                   [](const auto& a, const auto& b) { return a.size() < b.size(); });
+    const std::vector<std::string> words = core::topic_words(longest);
+    constexpr int kTimes = 200;
+    std::size_t read = 0;
+    const auto start = std::chrono::steady_clock::now();
+    for (int i = 0; i < kTimes; ++i) read += world->knowledge.spelling().read(words).read.size();
+    const std::chrono::duration<double, std::micro> took = std::chrono::steady_clock::now() - start;
+    std::printf("explain: %zu lines; the longest, %zu words, took %.0f us (the mean of %d; %zu names read in it)\n",
+                args->lines.size(), words.size(), took.count() / kTimes, kTimes, read / kTimes);
+    return 0;
+  }
   const core::KnowledgeFiles& files = world->knowledge.knowledge_files();
   const core::NpcKnowledge* n = files.npc(args->npcs[0]);
   if (n == nullptr) {

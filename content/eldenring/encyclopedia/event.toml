@@ -10,7 +10,7 @@ title = "The wars of the lake country"
 themes = ["war", "rule", "sorcery"]
 regions = ["liurnia", "raya_lucaria"]
 entries = ["lore.history.age_of_the_tree.lake_wars"]
-see = ["person.rennala", "place.church_of_vows", "power.golden_order"]
+see = ["person.rennala", "place.church_of_vows", "power.golden_order", "thing.sword_mounds"]
 opens = "start"
 
   [[record.note]]
@@ -22,12 +22,13 @@ id = "event.shattering"
 kind = "event"
 title = "The Shattering"
 themes = ["war", "rule"]
-entries = ["lore.history.shattering.war"]
+entries = ["lore.history.shattering.war", "lore.history.shattering.sieges"]
 see = [
   "beast.risen_dead", "custom.hosts_and_their_camps", "person.queen_marika", "person.godwyn",
   "event.battle_of_caelid", "people.perfumers", "people.common_folk", "people.soldiers_of_the_hosts",
   "place.mount_gelmir", "place.leyndell_the_royal_capital", "power.ancient_dragons", "power.golden_order",
   "power.elden_ring", "event.night_of_the_black_knives",
+  "thing.sword_mounds",
 ]
 opens = "start"
 
@@ -41,7 +42,7 @@ kind = "event"
 title = "The battle of Caelid"
 themes = ["war", "rot"]
 regions = ["caelid"]
-entries = ["lore.history.shattering.caelid_battle"]
+entries = ["lore.history.shattering.caelid_battle", "lore.history.shattering.malenias_march"]
 see = ["person.malenia", "person.radahn", "event.shattering", "place.caelid", "power.scarlet_rot"]
 opens = "start"
 
@@ -86,3 +87,13 @@ opens = "start"
   [[record.note]]
   id = "account"
   text = "One cold night killers struck at the queen's house, with knives that carried a stolen piece of Death. Godwyn the Golden was the first to fall, and the first demigod who ever died: until then nobody had thought that one of them could. Others of the queen's kin fell after him. He was buried at the roots of the Erdtree, as the great dead are. Who had sent the knives was never made known. The breaking of the Elden Ring came after it, and then the war."
+
+[[record]]
+id = "event.godfreys_wars"
+kind = "event"
+title = "Godfrey's wars"
+themes = ["war", "rule"]
+regions = ["weeping_peninsula", "caelid"]
+entries = ["lore.history.age_of_the_tree.godfreys_wars"]
+see = ["person.godfrey", "people.trolls", "power.tarnished", "thing.sword_mounds"]
+opens = "start"

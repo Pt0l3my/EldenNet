@@ -563,6 +563,10 @@ EldenNet keeps every request and every answer in `requests.log` and `replies.log
 (`--show 17`), or the times and failures by job (`--summary`). Its tests need no build:
 `python3 -I tools/calls/test_calls.py`. The files hold what the player typed, so they stay out of every commit and issue.
 
+`tools/calls/play.py` reads `eldennet.log` as a story: could anyone talk and from when, what each press of the talk key
+came to, which calls failed, how the readings went, and then the lines that say so. Its tests:
+`python3 -I tools/calls/test_play.py`.
+
 ## Checks: compile-fail tests and CI greps
 
 R1's compile-fail tests (ARCH §10.1): CTest builds `src/en-proto/tests/compile_fail/game_thread.cpp` once as a control,

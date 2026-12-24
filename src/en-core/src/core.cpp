@@ -503,6 +503,17 @@ bool on_a_map(const proto::WorldSnapshot& s) {
 
 }  // namespace
 
+// A filmed scene of the game's hides the HUD for everything the core does, whatever the game says of it (scene.hpp).
+void Core::scene_in(proto::WorldSnapshot& s, Outputs& out) {
+  const bool was = scene_.on();
+  if (!s.life.main_player || state_.phase != Phase::InWorld) {
+    scene_.clear();
+  } else if (scene_.look(s) && s.ui.hud == proto::HudState::Default) {
+    s.ui.hud = proto::HudState::HideAll;
+  }
+  if (scene_.on() != was) out.filmed = scene_.on();
+}
+
 void Core::place_in(proto::WorldSnapshot& s) const {
   if (!on_a_map(s)) return;
   if (!s.place) s.place.emplace();
@@ -748,6 +759,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                      at = s->mono_ms;
                      snapshot = s.get();
                      place_in(*s);
+                     scene_in(*s, out);
                      if (!s->life.main_player || state_.phase == Phase::Loading) there_.clear();
                      there_.mark(*s);
                      on_snapshot(*s, out);
@@ -1203,6 +1215,7 @@ BarkWorld Core::bark_world(Mono at) const {
   w.active = state_.phase == Phase::InWorld && !state_.dormant && s != nullptr && s->player.has_value();
   if (s == nullptr || !s->player || !identity_.loaded()) return w;
   w.hud_default = s->ui.hud == proto::HudState::Default;
+  w.hud_hidden = s->ui.hud == proto::HudState::HideAll;
   w.banner = s->ui.banner;
   w.player_pos = s->player->pos;
   w.player_dead = s->player->dead;
@@ -1527,10 +1540,12 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   if (store_.mode() == StorePath::Mode::Choice) w.chat_held = kChoicePending;
   w.mute_near = w.in_world && mute_near_;
   w.pages_held = backlog_.pages_held;
+  w.observer = identity_.loaded() && identity_.checks().passed(view_.build, "s3.observer", realm_);
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
   w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (content_loaded_) {
     w.world_model = &knowledge_;
+    if (current_) w.player_name = std::string(current_->name.view());
     w.flags = &flags_;
     // A turn's keys, stored with its reply for the memory job (O202; proposal 0010 §2.3: the knowledge model's).
     w.turn_keys = [this](std::size_t persona, const FlagState& fs, const WorldView& view, const TurnTalk& talk,
@@ -1585,6 +1600,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   out.cancels.insert(out.cancels.end(), co.cancels.begin(), co.cancels.end());  // after a memory call let go, if any
   out.commits = std::move(co.commits);
   out.ended = co.ended;
+  out.key = std::move(co.key);
   // C4: nothing goes out while gated, nor while AI is paused (D15); the conversation sends none then (below L3), and
   // a request dropped here takes its note with it.
   if (!out.ai_allowed || state_.ai_paused) {
@@ -2118,15 +2134,25 @@ proto::PoolsView Core::pools_view() const {
   v.failed = pools_.failed();
   if (!content_loaded_) return v;
   const std::string running = pools_.running();
-  for (const Card& c : identity_.cards().cards) {
-    if (!c.may_speak()) continue;
+  const auto add = [&](const Card& c, std::string label) {
     const std::string prefix = c.id + "@" + c.hash + "/";
-    if (!running.empty() && running.starts_with(prefix)) v.preparing = c.label_fallback;
+    if (!running.empty() && running.starts_with(prefix)) v.preparing = label;
     proto::PoolCardRow row;
-    row.label = c.label_fallback;
+    row.label = std::move(label);
     row.met = pools_.met(c.id, c.hash);
     std::tie(row.moments, row.lines) = pools_.cache().counts(prefix);
     v.cards.push_back(std::move(row));
+  };
+  for (const Card& c : identity_.cards().cards) {
+    if (c.may_speak()) add(c, c.label_fallback);
+  }
+  // Then each named character who fights, by the name their lines wear, once read this session and met on this journey:
+  // whom the Tarnished has not met is told by no name here (PAGES SP4), nor by the sentence.
+  for (std::size_t i = 0; i < directory_.size(); ++i) {
+    const Card* c = identity_.persona_card(i);
+    if (c == nullptr || !pools_.met(c->id, c->hash)) continue;
+    const auto f = store_.facts().find(directory_.persona(i).id);
+    if (f != store_.facts().end() && find_fact(f->second, fact::kFirstMetPt) != nullptr) add(*c, shown_name(i));
   }
   return v;
 }

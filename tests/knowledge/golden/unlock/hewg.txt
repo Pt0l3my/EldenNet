@@ -113,6 +113,8 @@ known topic fact s0 text lore.things.arms.storied
     of House Marais; one hewn from a ruin that fell out of the sky.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.smithing#stones
+    The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other.
 known topic fact s0 text lore.things.crafts.smithing#miners
     Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
 known topic fact s0 text lore.things.crafts.smithing#making
@@ -157,8 +159,8 @@ known topic fact s0 text lore.figures.the_hold.enia
 known topic fact s0 text lore.figures.the_hold.corhyn
     Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
 known topic fact s0 text lore.figures.the_hold.gideon
-    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
-    bring him some.
+    It is Gideon Ofnir who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it
+    with those who bring him some.
 known topic fact s0 text lore.figures.the_hold.fia
     Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
     something taken.
@@ -257,6 +259,8 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic fact s3 text lore.figures.the_hold.gideon#left
+    Gideon Ofnir has gone from the Roundtable Hold.
 
 == hewg @ capital_reached
 = as @ fresh

@@ -406,6 +406,9 @@ struct Persona {
   // `[awareness] sight`: false for one who cannot see. What happens near them reaches them by ear alone (witnessed.hpp's
   // lines), and they are never told how the Tarnished looks.
   [[nodiscard]] bool sees() const noexcept;
+  // `[awareness] tells_dead`: true for one who knows the living from those who live in death at a glance. Of one who
+  // fell near them they are told which it was, where its type says (witnessed.hpp's lines).
+  [[nodiscard]] bool tells_dead() const noexcept;
   // The gate fields at stage `active`, inheritance applied: the state (the base stage sets it), the approach (unset
   // reads unknown) and the chat mode.
   [[nodiscard]] Conscious state_at(std::size_t active) const noexcept;

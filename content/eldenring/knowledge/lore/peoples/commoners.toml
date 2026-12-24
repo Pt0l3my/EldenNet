@@ -18,7 +18,7 @@ text    = "Most ordinary folk lost their wits in the years since the Shattering:
 
   [[entry.part]]
   id      = "wary"
-  topics  = ["wits", "sane", "witless"]
+  topics  = ["witless", "lost their wits", "kept their wits", "out of their wits", "anyone sane", "still sane", "sane people", "sane folk"]
   text    = "The few common folk who kept their wits live apart, and trust no one who walks the roads armed."
 
   # Asked of every newcomer to the empty roads (B73).

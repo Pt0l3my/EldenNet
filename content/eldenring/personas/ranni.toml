@@ -1,9 +1,10 @@
-# The witch met by night at the church on the grassland (S14.1.b): original text, from our own spec and notes (ER04
-# §1, §2.2, §7; docs/authoring/lore/npcs/ranni.md), never the game's text. The fields are what a stranger meets, under
-# the name she gives at that meeting. Who she is, what she is and what she means to do wait for the stage that shows
-# them, as one `self` segment of her knowledge file (WHY§978); the library's lines that would point at them stay
-# unlinked until then. An unbound draft: no NpcParam row yet (S1, S6), and no race tag until then (WHY§975). Her title
-# is O196's; what she is and whom she serves are Lore's values, verbatim (O193). Read on sheet P5 (O194).
+# The witch met by night at the church on the grassland (S14.1.b): original text, from our own spec and notes (ER04 §1,
+# §2.2, §7; docs/authoring/lore/npcs/ranni.md), never the game's text. The fields are what a stranger meets, under the
+# name she gives at that meeting. Who she is, what she is and what she means to do wait for the stage that shows them,
+# as one `self` segment of her knowledge file (WHY§978); the library's lines that would point at them stay unlinked
+# until then. Bound by identity/personas.toml, each row held to its name by the names' check (DP38). No race tag yet
+# (WHY§975). Her title is O196's; what she is and whom she serves are Lore's values, verbatim (O193). Read on sheet P5
+# (O194).
 id = "ranni"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -332,7 +333,7 @@ id = "pledged"
 when = "flag('ranni.pledged')"        # by its item (B59; tracks.md §18): the ring put on her finger
 identity = "You are Ranni."
 at = "here"                           # O242: through the doll, wherever the Tarnished is
-road = "On the moonlit height this Tarnished gave you a ring, and you wear it. You took them as your consort, and promised to meet them again."
+road = "You took this Tarnished as your consort, and promised to meet them again."
 where = "gone ahead on a road of your own, speaking through the small doll that this Tarnished carries"   # P26, O242
 mood = "regal, warmer"
 journey_title = "The ring"

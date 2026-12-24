@@ -39,7 +39,7 @@ TEST_CASE("O162: the castle soldiers the rounds met have their card in the game'
   CHECK(card_id(id, id.resolve_now(npc(1, 43113906, kHostile), {}, "2.7.2.0-ww")) == "nameless_soldier");
 }
 
-TEST_CASE("O162: before S1 has met it, every hostile soldier is the fallback card; a friendly one is no one") {
+TEST_CASE("O162: until S1 has met their row, a hostile soldier is the fallback card; a friendly one is no one") {
   const Identity id = loaded(builtin_content());
   const Resolved hostile = id.resolve_now(npc(1, kGodrickRow, kHostile), {}, "2.7.2.0-ww");
   CHECK(card_id(id, hostile) == "nameless_soldier");
@@ -55,6 +55,18 @@ TEST_CASE("O162: before S1 has met it, every hostile soldier is the fallback car
   CHECK_FALSE(friendly.perceivable);
   CHECK_FALSE(friendly.may_speak);
   CHECK(friendly.slots.type == "unknown");
+  // The game's own soldiers have a model of their own, which no list of ours names: their row is in a card's range.
+  const Resolved real = id.resolve_now(npc(4, kGodrickRow, kHostile, 4311), {}, "2.7.2.0-ww");
+  CHECK(card_id(id, real) == "nameless_soldier");
+  CHECK(real.path == IdPath::Fallback);
+  CHECK_FALSE(real.verified);
+  CHECK(std::holds_alternative<Target::Unresolved>(
+      id.resolve_now(npc(5, kGodrickRow, kFriendly, 4311), {}, "2.7.2.0-ww").target.v));
+  // One of the eight met since is the soldiers' own card, and a row of theirs nobody has met yet is not.
+  const Resolved met = id.resolve_now(npc(6, 43112010, kHostile, 4311), {}, "2.7.2.0-ww");
+  CHECK(card_id(id, met) == "godrick_soldier");
+  CHECK(met.path == IdPath::CardParam);
+  CHECK(met.verified);
   // A hostile character of a model that is not humanoid is no one either.
   const Resolved beast = id.resolve_now(npc(3, 12345678, kHostile, 4500), {}, "2.7.2.0-ww");
   CHECK(std::holds_alternative<Target::Unresolved>(beast.target.v));
@@ -114,10 +126,44 @@ TEST_CASE("speech.toml over what resolved: a silent family mutes a card inside i
   CHECK(troll.brief == "a troll");
   CHECK(troll.slots.type == "creature:troll");
   CHECK(troll.slots.kind == NpcKind::Creature);
-  // A nomadic merchant: nothing to say.
-  const Resolved m = id.resolve_now(npc(3, 528010042, kFriendly), {}, "");
-  CHECK(m.hint == Hint::NothingToSay);
-  CHECK(m.slots.type == "merchant:nomadic");
+  // A nomadic merchant, by the first and the last of their rows: nothing to say.
+  for (const std::uint32_t row : {32001110u, 32003010u}) {
+    const Resolved m = id.resolve_now(npc(3, row, kFriendly), {}, "");
+    CHECK(m.hint == Hint::NothingToSay);
+    CHECK(m.slots.type == "merchant:nomadic");
+    CHECK(m.brief == "a travelling merchant");
+  }
+  // One who reads fingers, the same.
+  for (const std::uint32_t row : {21600000u, 21601010u, 21601066u, 21601099u}) {
+    const Resolved m = id.resolve_now(npc(4, row, kFriendly), {}, "");
+    CHECK(m.hint == Hint::NothingToSay);
+    CHECK(m.slots.type == "folk:finger_reader");
+    CHECK(m.brief == "an old finger reader");
+  }
+}
+
+TEST_CASE("speech.toml as shipped: every shipped persona speaks and remembers by each of its rows, whatever its kind") {
+  // The troll smith stood mute inside his family's range until his own entry came: no family may silence a person whom
+  // we gave a voice. A summon's row speaks in a fight alone, and still speaks.
+  const Identity id = loaded(builtin_content());
+  std::size_t rows = 0;
+  for (const PersonaRow& p : shipped_index(builtin_content())) {
+    if (p.character) continue;  // a character speaks as its own file says
+    for (const NpcParamRow& row : p.npc_params) {
+      CAPTURE(p.id);
+      CAPTURE(row.param);
+      // Asked of the table itself: a row that binds from a later step of their story on resolves to nobody here.
+      const SpeechEntry* e = id.speech().find(SpeechKey{p.id, row.form, row.param, 0});
+      CHECK((e == nullptr || (e->perceivable && e->may_speak && e->may_remember)));
+      ++rows;
+    }
+  }
+  CHECK(rows > 40);
+  const Resolved smith = id.resolve_now(npc(1, 46040000, kFriendly, 4604), {}, "2.7.2.0-ww");
+  REQUIRE(std::holds_alternative<Target::Persona>(smith.target.v));
+  CHECK(smith.perceivable);
+  CHECK(smith.may_speak);
+  CHECK(smith.may_remember);
 }
 
 TEST_CASE("built-in rules (a) and (c): a bar holder and a persona's summon row speak combat lines only") {

@@ -244,6 +244,51 @@ TEST_CASE("seen_lately: one the Tarnished only struck still stands, beside a dea
   CHECK(s.told(0, then).size() == 1);
 }
 
+TEST_CASE("seen_lately: who fell is one of the living, or of those who live in death, to one who can tell") {
+  Seen s;
+  const ActorRef guard = soldier(41), rider = knight(42), foe = mute(43);
+  const auto told = [&](Mono now, bool tells) {
+    return just_now_lines({}, seen_lately(augur::PersonaId{0}, now, s.live, s.deeds, names, true, tells));
+  };
+  s.kill(guard, 1000);
+  s.deeds.fell(guard.handle, Life::InDeath, 1000);
+  CHECK(told(1100, true) == std::vector<std::string>{
+                                "the Tarnished just killed a castle soldier nearby, one of those who live in death"});
+  CHECK(told(1100, false) == std::vector<std::string>{"the Tarnished just killed a castle soldier nearby"});
+  CHECK(told(20000, true) ==
+        std::vector<std::string>{
+            "a moment ago the Tarnished killed a castle soldier nearby, one of those who live in death"});
+  SUBCASE("of several, it is said of the last; a type that doesn't say adds nothing") {
+    s.kill(rider, 1200);
+    CHECK(told(1300, true) ==
+          std::vector<std::string>{"the Tarnished just killed two nearby, the last a road knight"});
+    s.deeds.fell(rider.handle, Life::Living, 1200);
+    CHECK(told(1300, true) ==
+          std::vector<std::string>{"the Tarnished just killed two nearby, the last a road knight, one of the living"});
+  }
+  SUBCASE("of several whose last has no name, nothing is said") {
+    s.kill(foe, 1200);
+    s.deeds.fell(foe.handle, Life::InDeath, 1200);
+    CHECK(told(1300, true) == std::vector<std::string>{"the Tarnished just killed two foes nearby"});
+  }
+  SUBCASE("a foe with no name, alone") {
+    Seen other;
+    other.kill(foe, 1200);
+    other.deeds.fell(foe.handle, Life::InDeath, 1200);
+    CHECK(just_now_lines({}, seen_lately(augur::PersonaId{0}, 1300, other.live, other.deeds, names, true, true)) ==
+          std::vector<std::string>{"the Tarnished just killed a foe nearby, one of those who live in death"});
+  }
+  SUBCASE("kept as long as a deed, and gone with the rest") {
+    s.deeds.expire(1000 + kDeedKeptMs - 1);
+    CHECK(s.deeds.life_of(guard.handle) == Life::InDeath);
+    s.deeds.expire(1000 + kDeedKeptMs);
+    CHECK(s.deeds.life_of(guard.handle) == Life::Unsaid);
+    s.deeds.fell(guard.handle, Life::Living, 2000);
+    s.deeds.clear();
+    CHECK(s.deeds.life_of(guard.handle) == Life::Unsaid);
+  }
+}
+
 TEST_CASE("seen_line: a great foe that fell is told by its name: a character's, else the one its bar showed") {
   Seen s;
   augur::BossFightEnded be;

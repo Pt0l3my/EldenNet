@@ -119,8 +119,8 @@ id = "ai.budgets"
 shape = "state"
 
 # AI › Models and servers' Combat lines (PAGES §4.6.2; NPC §9.5): the pools' state in words and a row per kind of character
-# that may speak, met or not (G5), its moments and lines counted; never a line (pool lines are never listed before they
-# play).
+# that may speak, met or not (G5), then per named one who fights, once met (SP4), its moments and lines counted; never a
+# line (pool lines are never listed before they play).
 [[topic]]
 id = "ai.pools"
 shape = "state"

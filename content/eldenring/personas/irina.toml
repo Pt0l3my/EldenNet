@@ -1,12 +1,12 @@
 # Irina, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/irina.md), never from the game's text. A blind woman waiting alone by the road on the rainy
-# headland, fled from the castle its servants have taken, with a letter for her father, its castellan. An unbound draft:
-# the persona index gives her no NpcParam row yet, so nothing resolves her in game until S1 captures her rows and S6
-# reads her block (her stage track came with S14.1.c, 2026-12-11: her letter and her plea, in her words). She cannot
-# see, so nothing in these fields is held as seen. Her father is not named, since his name is his own profile's to give.
-# A later character shares her talk code (ER04 §1): the persona index binds each by NpcParam rows, never by the code, so
-# neither reads the other's file (WHY§975). No title: none is held in our notes (O196). What she is and whom she serves,
-# and her tags, are Lore's values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
+# headland, fled from the castle its servants have taken, with a letter for her father, its castellan. Bound by
+# identity/personas.toml, each row held to its name by the names' check (DP38; her stage track came with S14.1.c,
+# 2026-12-11: her letter and her plea, in her words). She cannot see, so nothing in these fields is held as seen. Her
+# father is not named, since his name is his own profile's to give. A later character shares her talk code (ER04 §1):
+# the persona index binds each by NpcParam rows, never by the code, so neither reads the other's file (WHY§975). No
+# title: none is held in our notes (O196). What she is and whom she serves, and her tags, are Lore's values, verbatim
+# (O193). Every field waits for review (O43, O45, O46, O194).
 id = "irina"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

@@ -643,6 +643,10 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
       }
     }
     else if (n == L"--shot-at") ok = p.numbers(o.shot_at);
+    else if (n == L"--behind") {
+      ok = p.numbers(o.behind) && o.behind.size() == 2 && o.behind[0] < o.behind[1];
+      if (!ok && error.empty()) error = "--behind is two frames, the first before the second";
+    }
     else if (n == L"--shot-dir") ok = p.value(o.shot_dir);
     else if (n == L"--cursor-once") o.cursor_once = true;
     else if (n == L"--one-block") o.one_block = true;
@@ -762,7 +766,7 @@ void print_usage() {
       "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --no-camera",
       "  --one-block  --near-ring  --block-at-frame F",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N",
-      "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --cursor-once",
+      "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --behind F,F  --cursor-once",
       "  --describe  --verbose"};
   for (const char* line : kUsage) status("usage %s", line);
 }
@@ -905,6 +909,24 @@ int run(HINSTANCE instance) {
         SetWindowPos(window, nullptr, under ? wide - width : 0, under ? 0 : high - height, width, height,
                      SWP_NOZORDER | SWP_NOACTIVATE);
         status("window under=%d frame=%llu", lies, static_cast<unsigned long long>(frame));
+      }
+    }
+    if (!o.behind.empty()) {
+      static HWND other = nullptr;
+      if (frame == o.behind[0]) {
+        other = CreateWindowExW(0, L"STATIC", L"Another program", WS_POPUP | WS_VISIBLE, 0, 0, 200, 100, nullptr, nullptr,
+                                GetModuleHandleW(nullptr), nullptr);
+        SetForegroundWindow(other);
+        SetFocus(other);
+        status("behind on=1 front=%d frame=%llu", GetForegroundWindow() == other ? 1 : 0,
+               static_cast<unsigned long long>(frame));
+      } else if (frame == o.behind[1] && other != nullptr) {
+        DestroyWindow(other);
+        other = nullptr;
+        SetForegroundWindow(window);
+        SetFocus(window);
+        status("behind on=0 front=%d frame=%llu", GetForegroundWindow() == window ? 1 : 0,
+               static_cast<unsigned long long>(frame));
       }
     }
     hub_run_frame(frame, static_cast<float>(dt_s > 0.25 ? 0.25 : dt_s));

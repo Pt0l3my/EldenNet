@@ -28,7 +28,8 @@ using en::core::Phase;
 namespace {
 
 struct Both {
-  explicit Both(bool managers_classes = true) : r(as_shipped(), managers_classes) {
+  explicit Both(bool managers_classes = true, const BackendOptions& backend = own_thread_backend())
+      : r(as_shipped(), managers_classes, backend) {
     r.on_published = [this] { published(); };
   }
 
@@ -111,38 +112,6 @@ class Flicker {
   std::uint64_t at_ = 0, was_ = 0, put_ = 0;
   std::uint32_t left_ = 0;
 };
-
-// The event flags as the game holds them: a tree of 11,928 groups of a thousand (the ninth read-only round counted
-// them) in the place of the rig's three, the groups of `ids` among them. The game's is a red-black tree and this one is
-// as flat as a tree can be, which is within half a step of it. Flag 100, the known one, is set and every other clear.
-void flags_as_many_as_the_games(FakeWorld& w, const std::vector<std::uint32_t>& ids) {
-  constexpr std::uint32_t kGroups = 11'928, kNode = 0x30, kBlock = 125;
-  std::vector<std::uint32_t> groups{0};
-  for (const std::uint32_t id : ids) groups.push_back(id / 1000);
-  for (std::uint32_t more = 1; more <= kGroups; ++more) groups.push_back(more * 7);
-  std::ranges::sort(groups);
-  groups.erase(std::ranges::unique(groups).begin(), groups.end());
-  const std::uint64_t head = w.mem.alloc((groups.size() + 1) * kNode), blocks = w.mem.alloc(groups.size() * kBlock);
-  const std::function<std::uint64_t(std::size_t, std::size_t, std::uint64_t)> put =
-      [&](std::size_t from, std::size_t to, std::uint64_t parent) -> std::uint64_t {
-    if (from == to) return head;  // a leaf points at the head
-    const std::size_t mid = from + (to - from) / 2;
-    const std::uint64_t at = head + (mid + 1) * kNode;
-    w.mem.put<std::uint64_t>(at + 0x0, put(from, mid, at));
-    w.mem.put<std::uint64_t>(at + 0x8, parent);
-    w.mem.put<std::uint64_t>(at + 0x10, put(mid + 1, to, at));
-    w.mem.put<std::uint32_t>(at + 0x18, groups[mid]);
-    w.mem.put<std::uint32_t>(at + 0x1C, 1);  // the value is the block's index in the holder
-    w.mem.put<std::uint64_t>(at + 0x20, mid);
-    return at;
-  };
-  w.mem.put<std::uint64_t>(head + 0x8, put(0, groups.size(), head));
-  w.mem.put<std::uint8_t>(blocks + 100 / 8, 1u << (7 - 100 % 8));
-  const std::uint64_t flags = w.instance("event_flags");
-  w.mem.put<std::uint64_t>(flags + 0x10, head);
-  w.mem.put<std::uint64_t>(flags + 0x18, groups.size());
-  w.mem.put<std::uint64_t>(flags + 0x20, blocks);
-}
 
 }  // namespace
 
@@ -336,9 +305,14 @@ TEST_CASE(
 TEST_CASE("seam: the shipped content's flags, in a tree as large as the game's, with many characters near") {
   // Three groups in the rig's tree hid what the game's would do: a flag frame looks for each group from the root, and a
   // reading that runs out of copies is dropped whole. One in four was, and the gate never opened.
-  for (const bool many : {false, true}) {
+  // With the old budget it wakes all the same, and tells the flags once it has remembered where they are.
+  const std::uint32_t shipped = own_thread_backend().budget.copies;
+  for (const auto& [many, copies] : {std::pair{false, shipped}, {true, shipped}, {false, 512u}, {true, 512u}}) {
     CAPTURE(many);
-    Both b;
+    CAPTURE(copies);
+    BackendOptions backend = own_thread_backend();
+    backend.budget.copies = copies;
+    Both b(true, backend);
     Start& r = b.r;
     REQUIRE(b.core.load_content(en::core::builtin_content(), en::core::Realm::Game).empty());
     const std::vector<std::uint32_t>& ids = b.core.watch_list().ids;
@@ -351,24 +325,35 @@ TEST_CASE("seam: the shipped content's flags, in a tree as large as the game's, 
     r.load();
     for (std::size_t i = 0; i < people; ++i)
       r.w.mem.put<float>(r.w.near + 0x10 * i + 8, 3.0F + 0.5F * static_cast<float>(i));
-    std::uint32_t most = 0, told = 0;  // the most copies of a reading; the list that the last flags are of
+    // The most copies of a reading, and of one without the flags; the list that the last flags are of.
+    std::uint32_t most = 0, plain = 0, told = 0;
     b.after = [&] {
-      most = std::max(most, r.task.backend().reader().copies());
+      const std::uint32_t took = r.task.backend().reader().copies();
+      most = std::max(most, took);
+      if (!r.io.last().flags) plain = std::max(plain, took);
       if (r.io.last().flags) told = r.io.last().flags->watch_version;
     };
     r.seconds(10);
     CHECK_MESSAGE(b.awake_for("Tess Wayfarer"), b.how());
     int asleep = 0;
+    const std::uint32_t most_at_first = most;
+    most = plain = 0;
     for (int i = 0; i < 30 * 30; ++i) {
       r.steps(1);
       asleep += b.awake() ? 0 : 1;
     }
     CHECK(asleep == 0);
     const TaskStatus& st = r.task.status();
+    CHECK(st.abandoned.load() < 5);  // a load's second sighting, and no more
+    if (many && copies != shipped) {
+      CHECK(st.flags_short.load() > 80);  // no room for them beside so many: given up, and the reading stands
+      continue;
+    }
     CHECK(st.flag_frames.load() > 80);  // one in four of some ten a second
     CHECK(told == b.core.watch_list().version);
-    CHECK(st.abandoned.load() < 5);  // a load's second sighting, and no more
+    // The nodes are remembered: a group costs its node and its block, and one of them the way from the root as well.
+    CHECK_MESSAGE(most <= plain + 2 * 34 + 24, most);
     // As much again to spare: the tables grow, and the game's tree is no flatter than this one.
-    CHECK_MESSAGE(most * 2 <= own_thread_backend().budget.copies, most);
+    CHECK_MESSAGE(std::max(most, most_at_first) * 2 <= shipped, most_at_first);
   }
 }

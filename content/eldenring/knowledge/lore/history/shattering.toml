@@ -26,7 +26,7 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
 
   [[entry.part]]
   id      = "linger"
-  topics  = ["wither", "linger", "proper death", "old age"]
+  topics  = ["wither", "proper death", "old age", "linger on", "dead linger", "old linger", "people linger", "no one die"]
   text    = "Folk say no one dies as they should any more: the old wither and linger on."
 
   [[entry.part]]
@@ -43,7 +43,7 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
   tales   = ["Some blame one of the queen's own children.", "Some blame an enemy from outside the land."]   # B68
 
 # B10: the battle in the east, with its two names (O196), reviewed by Lore as the owner delegated (O194). It tells how
-# the rot came, so it waits until the journey is under way: one Great Rune held.
+# the rot came. It waited for one Great Rune until B46 (O235).
 [[entry]]
 id      = "lore.history.shattering.caelid_battle"
 audience = ["kind:learned", "kind:warrior~rumour", "home:caelid"]
@@ -58,3 +58,48 @@ content = "base"
 drafted = "assisted"
 review  = "B10-the-queens-house"
 text    = "In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her."
+
+# B85: the war's other fields, as any who know its tale would tell them.
+[[entry]]
+id      = "lore.history.shattering.malenias_march"
+audience = ["kind:learned", "kind:warrior~rumour", "kind:soldier~rumour", "home:liurnia~rumour"]
+subjects = ["region:liurnia"]
+when    = ["true"]
+spoiler = 0
+topics  = ["malenia's march", "march south", "marched south", "malenia's knights", "knights of malenia", "malenia came through"]
+see     = ["lore.history.shattering.caelid_battle"]
+src     = ["lore-note:history.shattering.malenias_march"]
+lexicon = ["Malenia"]
+content = "base"
+drafted = "assisted"
+review  = "B85-the-old-battles"
+text    = "Late in the Shattering Malenia led her knights all the way south to Caelid. They passed through Liurnia, and no host there could hold them."
+
+  [[entry.part]]
+  id      = "godrick"
+  audience = ["kind:learned", "kind:warrior~rumour", "kind:soldier~rumour", "home:limgrave~rumour", "home:stormhill~rumour", "home:stormveil~rumour"]
+  topics  = ["godrick's defeat", "godrick was beaten", "who beat godrick", "godrick and malenia", "godrick begged"]
+  lexicon = ["Godrick", "Malenia"]
+  text    = "Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him."
+
+# B85: the two assaults on the capital.
+[[entry]]
+id      = "lore.history.shattering.sieges"
+audience = ["kind:learned", "kind:soldier~rumour", "kind:noble~rumour", "home:leyndell", "home:altus~rumour"]
+subjects = ["region:leyndell", "region:altus"]
+when    = ["true"]
+spoiler = 0
+topics  = ["siege of leyndell", "attacked the capital", "capital was attacked", "capital attacked", "assault on the capital", "march on leyndell", "war for the capital", "besieged the capital"]
+see     = ["lore.places.leyndell.capital", "lore.history.shattering.war"]
+src     = ["lore-note:history.shattering.sieges"]
+lexicon = ["Leyndell"]
+content = "base"
+drafted = "assisted"
+review  = "B85-the-old-battles"
+text    = "The first host to march on Leyndell in the Shattering was a league of lords. It fell apart from within before it could take the city, and treachery is spoken of."
+
+  [[entry.part]]
+  id      = "second"
+  topics  = ["fell omen", "second siege", "who defended the capital", "defended leyndell", "defended the capital"]
+  lexicon = ["Fell", "Omen", "Leyndell"]
+  text    = "When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the city held."

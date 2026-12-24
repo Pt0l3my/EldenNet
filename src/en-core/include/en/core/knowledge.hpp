@@ -41,6 +41,7 @@
 #include <vector>
 
 #include "en/core/content.hpp"
+#include "en/core/spelling.hpp"
 #include "en/core/identity.hpp"  // Realm
 #include "en/core/prompt.hpp"    // Standing
 #include "en/core/step_watch.hpp"
@@ -448,6 +449,7 @@ struct KnowledgeLine {
 // holds, and nothing of what it doesn't: a title is the Tarnished's own word.
 struct TurnAsked {
   std::vector<std::string> unknown;  // the speaker holds no line on it
+  std::vector<NameReading> read{};   // the names read for what was typed (spelling.hpp): for the pages alone
 
   friend bool operator==(const TurnAsked&, const TurnAsked&) = default;
 };
@@ -519,6 +521,7 @@ struct TurnTalk {
                                             // them
   const TurnSituation* situation = nullptr;  // proposal 0010: where the two stand, who is near, what happened
   std::size_t lines = kKnowledgeLinesDefault;  // the setting `knowledge.lines`: all of the turn's lines, standing within
+  std::span<const std::string> leave;  // the Tarnished's own name and those in hearing: never read as another name
 };
 
 // knowledge/aliases.toml (MEM §5.4): words of the Tarnished's that stand for a topic word. For matching only, never
@@ -750,7 +753,7 @@ class Knowledge {
   // has a topic that is the title or part of it.
   [[nodiscard]] TurnAsked turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view,
                                      std::string_view newest, std::span<const Seen> seen = {},
-                                     const Recall& recall = {}) const;
+                                     const Recall& recall = {}, std::span<const std::string> leave = {}) const;
   // A turn's subject keys (proposal 0010 §2.3; O202's memory half, MEM §2.3 `keys`), from the talk and the situation
   // the pick reads: the situation's keys in the pick's order (the event that prompted the line, what was lately
   // perceived, those near, the region, the affairs newly learned), then what each open line the talk touches is about
@@ -791,6 +794,8 @@ class Knowledge {
   // Its `described`: the most library lines a turn takes by a question's own words where no topic word finds them (a
   // thing described and not named); 0, or no such key, takes none.
   [[nodiscard]] std::size_t described() const noexcept { return described_; }
+  // The names of knowledge/aliases.toml and the words that are none (spelling.hpp), for a line typed in a hurry.
+  [[nodiscard]] const NameSpelling& spelling() const noexcept { return spelling_; }
   // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
   [[nodiscard]] std::span<const std::string> public_lexicon() const noexcept { return public_lexicon_; }
   // The pack's personas' names (each display_name_fallback, in the pack's order; O196): KN8 knows their words as it
@@ -853,6 +858,7 @@ class Knowledge {
   std::vector<TopicAlias> aliases_;
   std::vector<std::vector<std::string>> here_;
   std::vector<std::vector<std::string>> kin_;
+  std::vector<std::vector<std::string>> back_;
   std::size_t described_ = 0;
   // For `described`, built at load: the library's texts by word, each word by its stems, and each text's unit. A text is
   // one version of a part, its `inside` apart; they stand by entry, part and version.
@@ -866,6 +872,8 @@ class Knowledge {
   std::vector<std::pair<std::string, std::vector<std::size_t>>> texts_with_;  // by stem: into texts_, ascending
   std::vector<std::pair<std::string, std::size_t>> text_of_;                   // by unit id: its first text
   void index_texts();
+  NameSpelling spelling_;
+  void index_names();  // the words that are no misspelled name: what the library writes small, and every search word
   std::vector<std::string> public_lexicon_;
   std::vector<std::string> persona_names_;
   std::vector<BookText> book_texts_;  // by record, by its entries' order, then its notes

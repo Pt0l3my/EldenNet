@@ -99,4 +99,5 @@ block   = "self"
 when    = ["during('sworn')"]
 spoiler = 2
 lexicon = ["Nokron", "Eternal", "City", "Limgrave", "Mistwood"]
+over    = ["lore.powers.grace.road#on"]   # B75: this errand, not the common road
 text    = "The two of you are to find Nokron, the Eternal City, for your lady. It lies somewhere under Limgrave. You mean to go down by the well in the Mistwood and look for the road from there."

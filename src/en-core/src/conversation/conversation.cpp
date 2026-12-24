@@ -272,6 +272,8 @@ struct Conversation::Impl {
   std::optional<Mono> native_free_since;
   std::optional<Mono> native_ended_at;  // the first step free of native talk while the offer is awaited
   bool awaiting_offer = false;          // a native talk was seen where the build reads the offer
+  std::optional<proto::ChrHandle> native_by;  // Surroundings::native_by, kept while the talk lasts
+  std::optional<Mono> offered_at;             // the last step the game offered an act with somebody
   bool offer_gone = false;              // the offer was absent at some step since that talk began
   std::unordered_map<std::uint64_t, Mono> approached_at;
   std::unordered_map<std::uint64_t, Mono> attacked_at;
@@ -340,7 +342,14 @@ struct Conversation::Impl {
     w.menu = s.ui.hud != proto::HudState::Default;
     w.banner = s.ui.banner.has_value();
     w.native = s.ui.hud == proto::HudState::PopupMenu || s.ui.talk_cam || s.ui.popup_talk_id.has_value() ||
-               s.ui.talk_speaker.has_value();  // the game's talk record, as Augur's world reads it
+               s.ui.talk_speaker.has_value() || s.ui.subtitle;  // the game's talk record, as Augur's world reads it
+    if (!w.native) {
+      native_by.reset();
+    } else if (in->world.observer && s.ui.talk_speaker) {
+      native_by = s.ui.talk_speaker;
+    }
+    w.native_by = native_by;
+    w.hud_off = s.ui.hud == proto::HudState::HideAll;
     w.hidden = s.ui.hud == proto::HudState::HideAll || s.ui.hud == proto::HudState::Unknown || s.ui.banner.has_value();
     w.caps_conversation = true;
     if (const FlagState* fs = in->world.flags; fs != nullptr && fs->region) {  // O219's guard
@@ -367,20 +376,25 @@ struct Conversation::Impl {
     // follows, and the offer returns once the player may act again (1.3 to 2.2 s after the rest in round 34). The
     // offer must have been gone at some step since the talk began; if it has not come back within kOfferWaitMs (the
     // Tarnished walked off, or no one is at hand), the talk counts as over then.
+    // Once S3's observer has passed, a line nobody asked for, called out with no offer at hand or with the offer up
+    // all through it, has no such rest: only a talk that took an offer away waits for it.
     const bool offer_read = s.ui.offer_shown.has_value();
     const bool offered = s.ui.offer_kind.has_value();
+    const bool asked = !in->world.observer || (offered_at && now - *offered_at <= T::kOfferBeforeMs);
+    if (offered) offered_at = now;
     if (w.native) {
       native_free_since.reset();
       native_ended_at.reset();
       if (!awaiting_offer) {
-        awaiting_offer = offer_read;
+        awaiting_offer = offer_read && asked;
         offer_gone = false;
       }
       offer_gone = offer_gone || !offered;
     } else if (awaiting_offer) {
       if (!native_ended_at) native_ended_at = now;
       offer_gone = offer_gone || !offered;
-      if (!offer_read || (offer_gone && offered) || now - *native_ended_at >= T::kOfferWaitMs) {
+      const bool stayed = in->world.observer && !offer_gone;
+      if (!offer_read || stayed || (offer_gone && offered) || now - *native_ended_at >= T::kOfferWaitMs) {
         awaiting_offer = false;
         native_free_since = now;
       }
@@ -530,13 +544,32 @@ struct Conversation::Impl {
     return f;
   }
 
-  // The fail-closed observer (DESIGN §8.7, NPC §5.8): the HUD at Default, 3 s free of the pop-up and the talk camera,
-  // and 3 s since the persona came within reach (time for a greeting without a menu to play).
-  [[nodiscard]] bool observer_allows(proto::ChrHandle h) const {
-    if (snap() == nullptr || snap()->ui.hud != proto::HudState::Default) return false;
-    if (!native_free_since || now - *native_free_since < T::kObserverMs) return false;
+  // The observer (DESIGN §8.7, NPC §5.8): the HUD at Default and no talk of the game's own. Before S3 it fails closed:
+  // 3 s free of the pop-up and the talk camera, and 3 s since the persona came within reach (time for a greeting without
+  // a menu to play). After it, the record tells of every line, so the talk need only have been over for a moment.
+  [[nodiscard]] bool observer_allows(proto::ChrHandle h) const { return observer_holds(h).empty(); }
+  // What holds it, as KeyNote names it; empty: nothing does.
+  [[nodiscard]] std::string_view observer_holds(proto::ChrHandle h) const {
+    if (snap() == nullptr || snap()->ui.hud != proto::HudState::Default) return "hud";
+    const bool told = in->world.observer;
+    if (!native_free_since || now - *native_free_since < (told ? T::kTalkRestMs : T::kObserverMs)) return "talk_rest";
+    if (told) return {};
     const auto it = approached_at.find(h.raw);
-    return it != approached_at.end() && now - it->second >= T::kObserverMs;
+    return it != approached_at.end() && now - it->second >= T::kObserverMs ? std::string_view() : "just_met";
+  }
+
+  // The press's word for the log (KeyNote), with whom it was for, or who stood nearest when it was for no one.
+  void note_key(std::string_view what, const Candidate* c = nullptr) {
+    KeyNote k{what, c != nullptr ? cast()->persona(c->binding.persona).id : std::string()};
+    if (c == nullptr && snap() != nullptr) {
+      const proto::Chr* near = nullptr;
+      for (const proto::Chr& ch : snap()->chars) {
+        if (ch.dead || ch.off == true || (snap()->player && ch.handle == snap()->player->handle)) continue;
+        if (near == nullptr || ch.dist_m < near->dist_m) near = &ch;
+      }
+      if (near != nullptr) k.row = near->param, k.model = near->model, k.m = near->dist_m;
+    }
+    out->key = std::move(k);
   }
 
   [[nodiscard]] bool would_open(const Candidate& c) const {
@@ -668,6 +701,12 @@ struct Conversation::Impl {
     TurnTalk talk;
     talk.situation = &situation;
     talk.lines = in->world.knowledge_lines;
+    // Never read as another name in what the Tarnished types: their own, the speaker's and those of the ones near.
+    std::vector<std::string> leave = {in->world.player_name, shown(conv->persona)};
+    for (const std::string& id : situation.nearby) {
+      if (const auto who = model->subject(id)) leave.push_back(shown(*who));
+    }
+    talk.leave = leave;
     talk.player = player;
     talk.npc_last = npc_last;
     talk.shown_last = conv->knowledge_last;
@@ -680,7 +719,7 @@ struct Conversation::Impl {
     }
     t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
     if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall);
-    if (!player.empty()) t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall);
+    if (!player.empty()) t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall, leave);
     t.people = situation.nearby;
     for (const std::string_view key : t.keys) {
       constexpr std::string_view kNpc = "npc:";
@@ -786,6 +825,8 @@ struct Conversation::Impl {
   }
 
   void toast(ToastClass cls, proto::ToastLevel level, std::string_view text, Mono hold = Toasts::kHoldMs) {
+    // What the player tried just now is stale once a scene of the game's is over.
+    if (around.hud_off && (cls == ToastClass::Status || cls == ToastClass::Danger || cls == ToastClass::Input)) return;
     toasts.post(cls, level, std::string(text), now, hold);
   }
 
@@ -811,21 +852,22 @@ struct Conversation::Impl {
   }
 
   void on_open_chat() {
-    if (snap() == nullptr) return;
+    if (snap() == nullptr) return note_key("not_active");
     if (cast() == nullptr || !in->world.chat) {  // features.chat off: the key speaks to no one, and may still call out
       out->call = !conv && in->world.callout && in->world.chat_held.empty();
-      return;
+      return note_key(out->call ? "call" : "chat_off");
     }
     if (!in->world.chat_held.empty()) {
       toast(ToastClass::Status, proto::ToastLevel::Info, in->world.chat_held);
-      return;
+      return note_key("held");
     }
     const std::optional<proto::ChrHandle> target = conv ? near_target() : key_target();
     const ConversationWorld::Answer* answering = answerable();  // rule 0: the line just addressed to the Tarnished
     if (conv) {
-      if (conv->box_open || conv->ending) return;
+      if (conv->box_open || conv->ending) return note_key(conv->box_open ? "again" : "ending");
       if (target && *target != conv->handle) {
         if (const Candidate* c = candidate_of(*target); c != nullptr && would_open(*c)) {
+          note_key("retarget", c);
           conv->retarget = *target;  // §5.7: end after the current page, then open the new one
           end(EndReason::Retarget, false);
           return;
@@ -833,15 +875,16 @@ struct Conversation::Impl {
       }
       // Reopens on the same target with its draft, once danger has cleared (§5.4).
       const Candidate* c = candidate_of(conv->handle);
-      if (c == nullptr) return;
+      if (c == nullptr) return note_key("nobody");
       if (const auto why = conversable(facts_of(*c), around, now)) {
         refuse(*why, *c);
-        return;
+        return note_key(to_string(*why), c);
       }
       if (const auto unsafe = safe_context(around)) {
         refuse_unsafe(*unsafe);
-        return;
+        return note_key(to_string(*unsafe), c);
       }
+      note_key("again", c);
       conv->box_open = true;
       conv->box_draft = kept_draft(conv->persona_id);
       conv->esc_closed = false;  // opened again while its reply paces: the conversation goes on
@@ -851,22 +894,24 @@ struct Conversation::Impl {
     if (!target) {  // nobody to talk with: rule 6's call-out, or one who has nothing to say, or no response
       if (in->world.callout) {
         out->call = true;
-        return;
+        return note_key("call");
       }
       if (in->world.mute_near) toast(ToastClass::Status, proto::ToastLevel::Info, kNothingToSay, 2000);
-      return;
+      return note_key(in->world.mute_near ? "mute" : "nobody");
     }
     const Candidate* c = candidate_of(*target);
-    if (c == nullptr) return;
+    if (c == nullptr) return note_key("nobody");
     if (const auto why = conversable(facts_of(*c), around, now)) {
       refuse(*why, *c);
-      return;
+      return note_key(to_string(*why), c);
     }
     if (const auto unsafe = safe_context(around)) {
       refuse_unsafe(*unsafe);
-      return;
+      return note_key(to_string(*unsafe), c);
     }
-    if (!observer_allows(*target)) return;  // fail closed, silently: the game may be talking
+    // Fail closed, silently: the game may be talking.
+    if (const std::string_view holds = observer_holds(*target); !holds.empty()) return note_key(holds, c);
+    note_key("opened", c);
     open(*c, answering);
   }
 
@@ -1920,8 +1965,11 @@ struct Conversation::Impl {
           st == Conscious::Asleep || st == Conscious::Senseless) {
         return end(EndReason::NpcState, true);
       }
-      // Native talk with the partner (before S3: any native talk while the partner is within 3 m).
-      if (around.native && f.chr->dist_m <= T::kNativePartnerM) return end(EndReason::NativeTalk, true);
+      // Native talk with the partner: the one the game's record names, or, while it names nobody (and before S3), any
+      // native talk while the partner is within 3 m. Another's holds the pages (hold()).
+      if (around.native && (around.native_by ? *around.native_by == conv->handle : f.chr->dist_m <= T::kNativePartnerM)) {
+        return end(EndReason::NativeTalk, true);
+      }
       if (f.chr->dist_m > T::kWalkAwayM) {
         if (!conv->far_since) conv->far_since = now;
         if (now - *conv->far_since >= T::kWalkAwayMs) return end(EndReason::WalkedAway, true);
@@ -2349,7 +2397,7 @@ struct Conversation::Impl {
     }
     if (input.llm != nullptr) on_llm(*input.llm);
     advance();
-    toasts.step(now, around.boss);
+    toasts.step(now, around.boss || around.banner, around.hud_off);
     {
       Surroundings w = around;
       w.active = true;  // the ladder's clause aside: the choice needs no model

@@ -88,7 +88,12 @@ enum class PoolReject : std::uint8_t {
   Meta,           // step 9
   Duplicate,      // step 10
   NearDuplicate,  // step 10
+  ThirdPerson,    // said to the Tarnished, and of them as of someone else (of_the_tarnished)
 };
+// Whether a line speaks of the Tarnished as of someone not there: "the Tarnished", "this Tarnished", "that Tarnished", or
+// the bare word with a verb of the third person after it ("Tarnished hits hard"). Said to their face it is "Tarnished"
+// alone (Lore's V15). "Tarnished, this ends here" and "Tarnished blood" are no such lines.
+[[nodiscard]] bool of_the_tarnished(std::string_view text);
 [[nodiscard]] const char* to_string(PoolReject v) noexcept;  // "empty", "rule", "hard", ...
 
 struct PoolRejection {

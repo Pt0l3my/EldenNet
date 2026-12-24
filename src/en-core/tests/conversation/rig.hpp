@@ -128,6 +128,7 @@ class Rig {
     w.hostile_teams = hostile_;
     w.log = &log;
     w.answer = answer;
+    w.observer = observer;
     if (flags) w.flags = &*flags;
     if (knowledge) w.knowledge = &*knowledge;
     w.decisions = decisions;
@@ -255,6 +256,7 @@ class Rig {
   proto::WorldSnapshot snap;
   Mono now = 0;
   bool in_world = true, loading = false, dormant = false, speech = true, combat = false, died = false;
+  bool observer = false;  // S3's talk observer has passed for the build
   bool gap_hold = false;  // dormant only because the gate closed on a gap alone (S14.1.q)
   PredicateFacts facts;
   std::optional<FlagState> flags;  // the flag state, where a case reads the Tarnished's region (O219)

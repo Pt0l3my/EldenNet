@@ -75,6 +75,28 @@ def list_size(records, library, people):
     return len(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
 
+def spelling(content, library, records):
+    """knowledge/aliases.toml's `names`, for lines typed in a hurry (src/en-core's spelling.hpp): each is a word the
+    library is searched by, and each name in a record's title is there, or in `ordinary` where it is an everyday word."""
+    word = re.compile(r"[^\W\d_]+")
+    aliases = tomllib.loads((content / "knowledge" / "aliases.toml").read_text(encoding="utf-8"))
+    names = {w.lower() for n in aliases.get("names", []) for w in word.findall(n)}
+    if not names:
+        return []
+    ordinary = {w for some in aliases.get("ordinary", []) for w in some.lower().split()}
+    searched = {w.lower() for a in aliases.get("alias", []) for t in (a["topic"], *a["says"]) for w in word.findall(t)}
+    small = set()
+    for e in library.values():
+        for unit in (e, *e.get("part", [])):
+            searched.update(w.lower() for t in unit.get("topics", []) for w in word.findall(t))
+        for text in words(e):
+            small.update(w for w in word.findall(text) if w[0].islower())
+    titled = {w.lower() for r in records for w in word.findall(r["title"].replace("'s", "")) if w[0].isupper() and len(w) > 4}
+    known = names | {n + "s" for n in names} | ordinary | small
+    return ([f"aliases.toml: names: {n} is no word of a topic, an alias or a title" for n in sorted(names - searched - titled)] +
+            [f"aliases.toml: {w} stands in a title, and in neither names nor ordinary" for w in sorted(titled - known)])
+
+
 def check(content):
     faults, lines, wrong_opens = [], collections.Counter(), {}
     library = {}
@@ -175,6 +197,7 @@ def check(content):
 
     for e in sorted(set(library) - set(used)):
         faults.append(f"{e} stands in no record")
+    faults += spelling(content, library, records)
     links = sum(len(r.get("see", [])) for r in records) // 2
     size = list_size(records, library, people)
     if size > LIST_MAX:

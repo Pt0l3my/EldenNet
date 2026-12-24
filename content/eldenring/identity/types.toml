@@ -80,7 +80,15 @@ id = "merchant:nomadic"
 label = "Travelling merchant"
 kind = "merchant"
 tags = { faction = "merchants" }
-match = { range = [528010000, 528019999] }   # talk code 801's rows; UNVERIFIED (S1)
+match = { range = [32001100, 32003099] }     # as in speech.toml: named so by the game
+
+[[type]]
+id = "folk:finger_reader"
+label = "Finger reader"
+kind = "humanoid"
+tags = { race = "human", faction = "two_fingers" }
+life = "living"
+match = { range = [21600000, 21601099] }     # as in speech.toml; not yet seen in game (S1)
 
 [[type]]
 id = "creature:troll"

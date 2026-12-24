@@ -102,4 +102,4 @@ npc_lines = 3
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["Gideon Ofnir leads"]
+prompt_has = ["Gideon Ofnir who has led"]

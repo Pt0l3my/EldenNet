@@ -191,8 +191,8 @@ struct Options {
   // as both of the game's tapes have it (rounds 44 and 45); at the world's second T1 there is one fewer of its first
   // goods (eleven of them), at T2 of its second (six).
   std::vector<std::uint32_t> bag;
-  // --hands S,V[,...] (with wide_sheet): at the world's second S the sheet's word at 0x324 becomes V: how the weapons
-  // are held.
+  // --hands S,V[,...] (with wide_sheet): at the world's second S the sheet's word at 0x324 becomes V, and `hold`
+  // with it: how the weapons are held.
   std::vector<std::uint32_t> hands;
   std::uint32_t clock_rate = 60;       // game seconds a second of real time in the world (a game minute a second)
   bool day_book = false;               // the first decoy static holds a plain block that keeps the clock's packed word
@@ -364,6 +364,9 @@ struct Options {
   std::uint32_t swap_height = 540;
   std::uint32_t swap_format = 28;  // DXGI_FORMAT_R8G8B8A8_UNORM; 24, DXGI_FORMAT_R10G10B10A2_UNORM, on request
   std::vector<std::uint64_t> shot_at;
+  // --behind F,F: from the first frame until the second another window of ours lies in front with the keyboard, as when
+  // the player goes to another program (Alt+Tab).
+  std::vector<std::uint64_t> behind;
   std::wstring shot_dir;
   // --cursor-once: the cursor put in the window at the first key press alone (as GraceUI's harness puts it), so that
   // the later presses move no mouse; otherwise it is put there before every press.

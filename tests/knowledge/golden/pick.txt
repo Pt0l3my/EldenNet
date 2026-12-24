@@ -121,10 +121,10 @@ always  fact    trade
 =6      fact    lore.figures.the_hold.hewg
 =6      fact    lore.things.crafts.smithing#making
 =6      fact    lore.things.crafts.smithing#miners
+=6      fact    lore.things.crafts.smithing#stones
 =4      rumour  lore.places.stormhill.hill#carriages
 =4      fact    lore.places.roundtable.hold
 =4      fact    lore.places.roundtable.hold#errand
-=4      fact    lore.places.roundtable.hold#peace
 
 == irina_after_a_fight_near: irina at fresh
 =3      fact    lore.places.weeping_peninsula.headland#castle
@@ -190,6 +190,7 @@ always  fact    trade
 
 == thops_asked_of_the_champion_by_his_name: thops at after_godrick
 =5      fact    lore.history.age_of_the_tree.lake_wars
+=5      fact    lore.history.age_of_the_tree.lake_wars#twice
 =5      fact    lore.places.liurnia.church_of_vows#wedding
 =4      fact    lore.figures.golden_lineage.radagon
 =4      fact    lore.figures.golden_lineage.radagon#since
@@ -198,7 +199,6 @@ always  fact    trade
 =4      fact    lore.figures.golden_lineage.radagon_champion
 =2      fact    lore.figures.carian.rennala#children
 =2      fact    lore.figures.carian.rennala#left
-=2      fact    lore.figures.carian.rennala#queen
 
 == gideon_asked_of_the_second_lift: gideon_ofnir at after_morgott
 =4      rumour  lore.places.mountaintops.snows#way

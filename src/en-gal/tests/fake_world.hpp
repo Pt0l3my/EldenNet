@@ -28,6 +28,7 @@ struct WorldOptions {
   bool role = true, my_world = true, lobby = true;  // and for the three that say whether play is solo (O230)
   bool place_id = true;     // and for the area's own number of the place's name
   bool place_rows = false;  // and for the two tables of places, which the param store then holds beside the other
+  std::uint32_t place_points = 3, place_graces = 2;  // and how many rows its layout gives each of their tables
   std::uint32_t param_rows = 3;  // the rows of the one it holds, and the layout's word of them
   std::uint32_t text_groups = 1;  // the groups of text table 5 (two ids each, from 7001 on, ten apart)
 };

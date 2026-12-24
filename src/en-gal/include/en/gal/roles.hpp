@@ -112,6 +112,8 @@ enum class Fld : std::uint8_t {
   ChrFelledBy,
   // Round 39's leads: which of its three slots each hand uses, and who struck the player last (roles.cpp).
   LeftSlot, RightSlot, PlayerStruckBy,
+  // How the weapons are held: one in each hand, or one in both (round 45's tape; roles.cpp).
+  HowHeld,
   // The main player's place in its own map, and that map's number (round 40's tapes; roles.cpp).
   MapPos, MapId,
   // What the grab's part leads to, which holds the throw's state (round 39's tape; roles.cpp).
@@ -142,8 +144,8 @@ struct FieldSpec {
 [[nodiscard]] bool kind_matches(Kind kind, FieldType type) noexcept;
 
 // The enum tables the groups map raw values through (ARCH §6.3), each with the names it may give.
-enum class Enum : std::uint8_t { Lobby, Role, Screen, Hud, Body, Ride };
-inline constexpr std::size_t kEnumCount = 6;
+enum class Enum : std::uint8_t { Lobby, Role, Screen, Hud, Body, Ride, Hold };
+inline constexpr std::size_t kEnumCount = 7;
 struct EnumSpec {
   std::string_view table;
   Fld field;

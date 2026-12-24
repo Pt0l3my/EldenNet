@@ -411,6 +411,71 @@ TEST_CASE("the observer and the game's talk record and offer: free 3 s after the
   }
 }
 
+TEST_CASE("the observer passed: the key waits for the game's own talk alone, told by its record and its subtitle") {
+  const auto offer = [](Rig& r, bool on) {
+    r.snap.ui.offer_shown = on;
+    r.snap.ui.offer_kind = on ? std::optional<std::uint32_t>(3u) : std::nullopt;
+    r.snap.ui.offer_at_hand = on ? std::optional<proto::ChrHandle>(kKeeper) : std::nullopt;
+  };
+  Rig r;
+  r.observer = true;
+  SUBCASE("no wait for one who has just come near") {
+    r.keeper(20.0f);
+    r.wait(5000);
+    r.keeper(2.0f);
+    r.wait(250);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+  SUBCASE("the subtitle that outlasts the record's speaker is the talk still, and one second after it the key is free") {
+    r.wait(3250);
+    r.snap.ui.talk_speaker = kKeeper;
+    r.snap.ui.subtitle = true;
+    r.wait(500);
+    r.snap.ui.talk_speaker.reset();
+    r.wait(4000);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);
+    r.snap.ui.subtitle = false;
+    r.wait(750);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);
+    r.wait(500);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+  SUBCASE("a talk that took the offer away is over when the offer is back") {
+    offer(r, true);
+    r.wait(3250);
+    r.snap.ui.talk_speaker = kKeeper;
+    offer(r, false);
+    r.wait(1000);
+    r.snap.ui.talk_speaker.reset();
+    r.wait(2500);  // the character's own menu, for all the record knows
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);
+    offer(r, true);
+    r.wait(1250);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+  SUBCASE("a line called out with the offer up all through it, or with none at hand, leaves nothing to wait for") {
+    for (const bool up : {true, false}) {
+      CAPTURE(up);
+      Rig q;
+      q.observer = true;
+      offer(q, up);
+      q.wait(3250);
+      q.snap.ui.talk_speaker = kKeeper;
+      q.wait(1000);
+      q.snap.ui.talk_speaker.reset();
+      q.wait(1250);
+      q.open();
+      CHECK(q.conv.state() == proto::ConvState::Open);
+    }
+  }
+}
+
 TEST_CASE("the target order: the game's offer after the lock-on and before the cone, while it is on screen") {
   Rig r;
   r.keeper(4.0f, 40.0f);                       // outside the cone, within 5 m

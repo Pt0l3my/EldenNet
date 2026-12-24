@@ -796,17 +796,7 @@ TEST_CASE("chat: danger ends the holder and keeps the draft; the model's Shut ke
   const std::uint32_t requests = s.g.requests;
   CHECK(s.show(open_box()).empty());
   CHECK(s.g.requests == requests);
-  // Focus lost.
   proto::UiModel closed_model;
-  CHECK(s.show(closed_model).empty());
-  s.g.press("talk");
-  (void)s.poll();
-  CHECK(s.show(open_box(1, "Wait for me")).empty());
-  s.g.end_input(GRACEUI_CLOSED_FOCUS_LOST);
-  closed = find<proto::UiEvent::Close>(s.poll());
-  REQUIRE(closed);
-  CHECK(closed->reason == proto::CloseReason::FocusLost);
-  CHECK(closed->draft == "Wait for me");
   // The model closes the box while it holds input (danger, an ending): Shut, with the draft, and input given back.
   CHECK(s.show(closed_model).empty());
   s.g.press("talk");
@@ -820,6 +810,69 @@ TEST_CASE("chat: danger ends the holder and keeps the draft; the model's Shut ke
   CHECK(closed->reason == proto::CloseReason::Shut);
   CHECK(closed->draft == "Wait here");
   CHECK_FALSE(s.g.holding);
+}
+
+TEST_CASE("chat: behind another window the box stays with its words, and has input again with the game (GraceUI's G49)") {
+  Session s;
+  s.open();
+  s.g.type("Wait for me");
+  (void)s.poll();
+  const auto shown = [&] {
+    return std::any_of(s.g.panels.begin(), s.g.panels.end(), [](const auto& p) { return p.second.shown; });
+  };
+  s.g.end_input(GRACEUI_CLOSED_FOCUS_LOST);
+  s.g.input_answer = GRACEUI_INPUT_NOT_NOW;
+  s.g.not_now_why = GRACEUI_NOT_NOW_NOT_READY;
+  CHECK(s.poll().empty());
+  CHECK(s.o->surfaces()->away());
+  const std::uint32_t requests = s.g.requests;
+  for (int i = 0; i < 100; ++i) {  // ten seconds behind it, at ten frames a second
+    s.now += 100;
+    CHECK(s.show(open_box()).empty());
+    CHECK(shown());
+  }
+  CHECK(s.g.requests >= requests + 30);  // four times a second at most, never each frame
+  CHECK(s.g.requests <= requests + 40);
+  CHECK_FALSE(s.o->surfaces()->holding());
+  SUBCASE("in front again: the same words, typed on") {
+    s.g.input_answer = GRACEUI_INPUT_GRANTED;
+    s.now += 300;
+    CHECK(s.show(open_box()).empty());
+    CHECK(s.g.holding);
+    CHECK_FALSE(s.o->surfaces()->away());
+    s.g.type(", then");
+    (void)s.poll();
+    s.g.key(0x0D, true);
+    const auto sent = find<proto::UiEvent::Submit>(s.poll());
+    REQUIRE(sent);
+    CHECK(sent->text == "Wait for me, then");
+  }
+  SUBCASE("someone else has the input on the way back: closed, as a lost focus closed it before") {
+    s.g.input_answer = GRACEUI_INPUT_REFUSED;
+    s.now += 300;
+    const auto closed = find<proto::UiEvent::Close>(s.show(open_box()));
+    REQUIRE(closed);
+    CHECK(closed->reason == proto::CloseReason::FocusLost);
+    CHECK(closed->draft == "Wait for me");
+    CHECK(s.show(open_box()).empty());  // said once
+  }
+  SUBCASE("danger while the game is behind: closed too") {
+    s.g.not_now_why = GRACEUI_NOT_NOW_DANGER;
+    s.now += 300;
+    const auto closed = find<proto::UiEvent::Close>(s.show(open_box()));
+    REQUIRE(closed);
+    CHECK(closed->reason == proto::CloseReason::FocusLost);
+  }
+  SUBCASE("the core closes the box meanwhile: the draft goes with it, and nothing is released twice") {
+    const std::uint32_t releases = s.g.releases;
+    const auto closed = find<proto::UiEvent::Close>(s.show(proto::UiModel{}));
+    REQUIRE(closed);
+    CHECK(closed->reason == proto::CloseReason::Shut);
+    CHECK(closed->draft == "Wait for me");
+    CHECK(s.g.releases == releases);
+    CHECK_FALSE(shown());
+    CHECK_FALSE(s.o->surfaces()->away());
+  }
 }
 
 TEST_CASE("chat: refused and not now answered as Close, the holder named; the box never shows") {
@@ -2342,6 +2395,22 @@ TEST_CASE("chat: on a pad the box asks GraceUI for Steam's keyboard beside its l
     CHECK(s.g.keyboard_calls == calls);
     (void)s.show(proto::UiModel{});
     CHECK_FALSE(s.g.keyboard_up);
+  }
+  {  // Behind another window the box stays and its keyboard goes with GraceUI's holder: in front again, A asks anew.
+    Session s(with_keyboard(true));
+    by_chord(s, open_box());
+    REQUIRE(s.o->surfaces()->hands().keyboard == K::Shown);
+    s.g.end_input(GRACEUI_CLOSED_FOCUS_LOST);
+    CHECK(s.poll().empty());
+    REQUIRE(s.o->surfaces()->away());
+    s.now += 300;
+    CHECK(s.show(open_box()).empty());
+    CHECK(s.g.holding);
+    CHECK(s.o->surfaces()->hands().keyboard == K::Unasked);
+    CHECK(s.g.keyboards.size() == 1);  // nothing comes up by itself
+    (void)press(s, kA);
+    CHECK(s.g.keyboards.size() == 2);
+    CHECK(s.o->surfaces()->hands().keyboard == K::Shown);
   }
   {  // A call-out's box likewise (NPC §9.7).
     Session s(with_keyboard(true));

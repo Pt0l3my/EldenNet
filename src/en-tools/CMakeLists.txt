@@ -179,11 +179,16 @@ if(EN_BUILD_TESTS AND NOT WIN32)
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/check.py)
     add_test(NAME en_tools_encyclopedia_check
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/test_check.py)
+    # Everybody with a profile is bound to every body the census says they can talk with (O45, O59), or it is left out
+    # with a reason: the checker's own tests, the shipped files among them.
+    add_test(NAME tools_bindings COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/bindings/test_check.py)
     # The search for views of texts that are gone (tools/views), on its sample; skipped where there is no clang-query.
     add_test(NAME tools_views COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/views/test_check.py)
     set_tests_properties(tools_views PROPERTIES SKIP_RETURN_CODE 77)
     # The reader of requests.log and replies.log (tools/calls; O240), on invented entries.
     add_test(NAME tools_calls COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/calls/test_calls.py)
+    # The reader of eldennet.log (could anyone talk, and what stood in the way), on invented lines.
+    add_test(NAME tools_play COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/calls/test_play.py)
     # The bark taste test's sheet and its scoring (X2; tools/taste), on invented lines.
     add_test(NAME en_tools_taste
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/taste/test_taste.py)

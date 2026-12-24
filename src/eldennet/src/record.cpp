@@ -33,6 +33,7 @@ constexpr std::array<std::string_view, 5> kLobbies = {"Unknown", "None", "Hostin
 constexpr std::array<std::string_view, 4> kScreens = {"Unknown", "InGame", "Loading", "Title"};
 constexpr std::array<std::string_view, 5> kHuds = {"Unknown", "HideAll", "ShowAll", "PopupMenu", "Default"};
 constexpr std::array<std::string_view, 3> kBodies = {"Unknown", "A", "B"};
+constexpr std::array<std::string_view, 4> kHolds = {"Unknown", "OneEach", "RightInBoth", "LeftInBoth"};
 constexpr std::array<std::string_view, 7> kStatuses = {"Frostbite", "Poison",  "ScarletRot", "Sleep",
                                                        "Hemorrhage", "Madness", "DeathBlight"};
 constexpr std::array<std::string_view, 4> kParams = {"NpcParam", "BonfireWarpParam", "WorldMapPlaceNameParam",
@@ -48,7 +49,7 @@ constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "g
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 99> kKeys = {{
+constexpr std::array<Key, 101> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -96,6 +97,7 @@ constexpr std::array<Key, 99> kKeys = {{
     {"subtitles_on", Type::Boolean},
     {"talk_speaker", Type::Unsigned},
     {"talk_line", Type::Unsigned},
+    {"subtitle", Type::Boolean},
     {"offer_kind", Type::Unsigned},
     {"offer_shown", Type::Boolean},
     {"offer_at_hand", Type::Unsigned},
@@ -126,6 +128,7 @@ constexpr std::array<Key, 99> kKeys = {{
     {"block", Type::Unsigned},
     {"pos", Type::Array, Type::Float},
     {"gear", Type::Array, Type::Unsigned},
+    {"hold", Type::Word, Type::Object, kHolds},
     {"boss_flag", Type::Boolean},
     {"place", Type::Object},
     {"place_id", Type::Unsigned},
@@ -300,6 +303,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   if (s.ui.subtitles_on) w.boolean("subtitles_on", *s.ui.subtitles_on);
   if (s.ui.talk_speaker) w.number("talk_speaker", s.ui.talk_speaker->raw);
   if (s.ui.talk_line) w.number("talk_line", *s.ui.talk_line);
+  if (s.ui.subtitle) w.boolean("subtitle", true);
   if (s.ui.offer_kind) w.number("offer_kind", *s.ui.offer_kind);
   if (s.ui.offer_shown) w.boolean("offer_shown", *s.ui.offer_shown);
   if (s.ui.offer_at_hand) w.number("offer_at_hand", s.ui.offer_at_hand->raw);
@@ -336,6 +340,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
       w.number(g);
     }
     w.end_array();
+    if (p.gear.hold != proto::Hold::Unknown) w.word("hold", name_of(p.gear.hold, kHolds));
     w.boolean("boss_flag", p.boss_flag);
     w.end_object();
   }
@@ -660,6 +665,7 @@ bool read_snap(const Json& j, RecordedLine& out) {
     if (ui->contains("popup_talk_id")) s->ui.popup_talk_id = narrow<std::uint32_t>(unsigned_of(*ui, "popup_talk_id"));
     if (ui->contains("talk_speaker")) s->ui.talk_speaker = proto::ChrHandle{unsigned_of(*ui, "talk_speaker")};
     if (ui->contains("talk_line")) s->ui.talk_line = narrow<std::uint32_t>(unsigned_of(*ui, "talk_line"));
+    if (ui->contains("subtitle")) s->ui.subtitle = bool_of(*ui, "subtitle");
     if (ui->contains("offer_kind")) s->ui.offer_kind = narrow<std::uint32_t>(unsigned_of(*ui, "offer_kind"));
     if (ui->contains("offer_shown")) s->ui.offer_shown = bool_of(*ui, "offer_shown");
     if (ui->contains("offer_at_hand")) s->ui.offer_at_hand = proto::ChrHandle{unsigned_of(*ui, "offer_at_hand")};
@@ -692,8 +698,9 @@ bool read_snap(const Json& j, RecordedLine& out) {
     if (const auto g = p->find("gear"); g != p->end() && g->is_array() && g->size() == 6) {
       std::array<std::uint32_t, 6> v{};
       for (std::size_t i = 0; i < 6; ++i) v[i] = (*g)[i].is_number_unsigned() ? narrow<std::uint32_t>((*g)[i].get<std::uint64_t>()) : 0;
-      pl.gear = proto::Gear{v[0], v[1], v[2], v[3], v[4], v[5]};
+      pl.gear = proto::Gear{v[0], v[1], v[2], v[3], v[4], v[5], proto::Hold::Unknown};
     }
+    pl.gear.hold = static_cast<proto::Hold>(index_of(*p, "hold", kHolds).value_or(0));
     pl.boss_flag = bool_of(*p, "boss_flag");
     s->player = pl;
   }
