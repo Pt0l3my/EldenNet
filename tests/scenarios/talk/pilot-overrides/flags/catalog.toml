@@ -2340,6 +2340,16 @@ alias = "melina.parted"
 id = 990161
 kind = "state"
 ng = "unknown"
+proved_by = ["melina.parted_too"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "melina.parted_too"
+id = 992053
+kind = "state"
+ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
