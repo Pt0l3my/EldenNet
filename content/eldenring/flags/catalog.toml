@@ -1129,13 +1129,23 @@ note = "The seamster told he is beautiful as he is."
 
 [[flag]]
 alias = "boc.reborn"
-id = 3949  # LIKELY
+id = 3948  # LIKELY: it brings out his new body, near the queen (Quarry, y1.117)
 kind = "state"
 ng = "unknown"
-src = ["ER07 §4.6", "en-0076"]
+src = ["ER07 §4.6", "en-0076", "A4"]
 verified = false
 spoiler = 3
 note = "The seamster made anew, sitting silent beside the academy's queen."
+
+[[flag]]
+alias = "boc.at_queens_door"
+id = 3949  # LIKELY: it brings out his old body, by the library (Quarry, y1.117)
+kind = "state"
+ng = "unknown"
+src = ["en-0076", "A4"]
+verified = false
+spoiler = 3
+note = "The seamster, neither made anew nor told that he is beautiful, outside the queen's library."
 
 [[flag]]
 alias = "alexander.tunnel"

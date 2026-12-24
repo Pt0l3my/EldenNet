@@ -847,6 +847,15 @@ evidence = ["ci:pilot"]
 spoiler = 3
 
 [[flag]]
+alias = "boc.at_queens_door"
+id = 992054
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
 alias = "alexander.tunnel"
 block = "alexander"
 offset = 6
