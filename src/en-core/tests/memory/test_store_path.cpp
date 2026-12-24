@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "../identity/who_rig.hpp"
 #include "../snapshots.hpp"
 #include "../test_files.hpp"
 #include "en/core/choice.hpp"
@@ -66,9 +67,10 @@ proto::WorldSnapshot with_keeper(proto::WorldSnapshot s) {
   return s;
 }
 
-store::StoreCfg config(const fs::path& saves) {
+store::StoreCfg config(const fs::path& saves, bool pools = false) {
   store::StoreCfg c;
   c.saves = saves;
+  if (pools) c.pools = saves / "pools.sqlite";
   c.build = "test-build";
   c.wall = [] { return std::int64_t{1764201600}; };
   c.mono_ms = [] { return std::uint64_t{0}; };
@@ -80,8 +82,8 @@ store::StoreCfg config(const fs::path& saves) {
 // A session: the core, the stubs' speech, and the store answering every request in order. `play` is the save's play
 // time at the first snapshot.
 struct Session {
-  explicit Session(const fs::path& saves, proto::Pt play = 600000, bool attach = true)
-      : store(config(saves)), play0(play) {
+  explicit Session(const fs::path& saves, proto::Pt play = 600000, bool attach = true, bool pools = false)
+      : store(config(saves, pools)), play0(play) {
     REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
     if (attach) (void)feed(CoreInput{CoreInput::Account{kAccount, "newest"}});
   }
@@ -1810,6 +1812,41 @@ TEST_CASE("store path: one who only witnessed a deed, a death or a talk has a jo
   REQUIRE(saved.size() == 1);  // the one spoken with had too few lines for a job of its own
   CHECK(saved[0].persona == id(2));
   CHECK(saved[0].cause == proto::JobCause::Witness);
+}
+
+TEST_CASE("store path: the Prepared lines card names one who fights only once met on this journey") {
+  // The Lantern-Keeper with a line for each moment of a fight.
+  std::vector<ContentFile> files = content_with_overrides();
+  std::string text(shipped_text("personas/lantern_keeper.toml"));
+  const std::size_t seed = text.find("[seed]");
+  REQUIRE(seed != std::string::npos);
+  std::string lines;
+  for (const std::string_view key : kPersonaCombatKeys) {
+    lines.append(key).append(" = [\"The lamp holds.\", \"Mind the lamp.\", \"Not by my lamp.\"]\n");
+  }
+  text.insert(text.find('\n', seed) + 1, lines);
+  files.push_back(over("personas/lantern_keeper.toml", text));
+  TempDir dir;
+  Session s(dir.path(), 600000, true, true);
+  const auto errors = s.core.load_content(files, Realm::Eval);
+  for (const ContentError& e : errors) MESSAGE(describe(e));
+  REQUIRE(errors.empty());
+  const auto rows = [&s] {
+    std::vector<std::string> named;
+    for (const proto::PoolCardRow& r : s.core.pools_view().cards) {
+      if (r.label == "Lantern-Keeper") named.push_back(r.met ? "met" : "not met");
+    }
+    return named;
+  };
+  CHECK(rows().empty());  // nobody met: no row, and no word that there will be one
+  s.boot();
+  s.world(40);
+  REQUIRE(s.core.pools().attached());
+  CHECK(rows() == std::vector<std::string>{"met"});
+  const std::size_t kinds = static_cast<std::size_t>(
+      std::count_if(s.core.identity().cards().cards.begin(), s.core.identity().cards().cards.end(),
+                    [](const Card& c) { return c.may_speak(); }));
+  CHECK(s.core.pools_view().cards.size() == kinds + 1);
 }
 
 TEST_CASE("store path (0014): off game a saved character is read as in the game, and nothing is ever written") {

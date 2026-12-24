@@ -2118,15 +2118,25 @@ proto::PoolsView Core::pools_view() const {
   v.failed = pools_.failed();
   if (!content_loaded_) return v;
   const std::string running = pools_.running();
-  for (const Card& c : identity_.cards().cards) {
-    if (!c.may_speak()) continue;
+  const auto add = [&](const Card& c, std::string label) {
     const std::string prefix = c.id + "@" + c.hash + "/";
-    if (!running.empty() && running.starts_with(prefix)) v.preparing = c.label_fallback;
+    if (!running.empty() && running.starts_with(prefix)) v.preparing = label;
     proto::PoolCardRow row;
-    row.label = c.label_fallback;
+    row.label = std::move(label);
     row.met = pools_.met(c.id, c.hash);
     std::tie(row.moments, row.lines) = pools_.cache().counts(prefix);
     v.cards.push_back(std::move(row));
+  };
+  for (const Card& c : identity_.cards().cards) {
+    if (c.may_speak()) add(c, c.label_fallback);
+  }
+  // Then each named character who fights, by the name their lines wear, once read this session and met on this journey:
+  // whom the Tarnished has not met is told by no name here (PAGES SP4), nor by the sentence.
+  for (std::size_t i = 0; i < directory_.size(); ++i) {
+    const Card* c = identity_.persona_card(i);
+    if (c == nullptr || !pools_.met(c->id, c->hash)) continue;
+    const auto f = store_.facts().find(directory_.persona(i).id);
+    if (f != store_.facts().end() && find_fact(f->second, fact::kFirstMetPt) != nullptr) add(*c, shown_name(i));
   }
   return v;
 }

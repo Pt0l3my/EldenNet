@@ -906,7 +906,7 @@ std::string counted(std::size_t n, std::string_view one, std::string_view many) 
 }
 
 // AI › Models' Prepared lines card (kPoolsTopic): the pools' state in words, then a row per kind of character that may
-// speak, its moments and lines counted. Never a line, a key or a prompt; nothing before the DLL fills the facts.
+// speak and per named one met who fights, its moments and lines counted. Never a line, a key or a prompt; nothing before the DLL fills the facts.
 json pools_body(const SpaceFacts& f) {
   if (f.pools == nullptr) return json::object();  // absence is silent
   const proto::PoolsView& p = *f.pools;
@@ -943,7 +943,7 @@ json pools_body(const SpaceFacts& f) {
       s = "Prepare lines now is running: each kind of character's lines are prepared in turn.";
       break;
     case S::Ready:
-      s = "Ready: every kind of character met so far has its lines.";
+      s = "Ready: everyone met so far has their lines.";
       break;
     case S::Spent:
       s = "This session's " + counted(p.max_jobs, "batch is", "batches are") +
@@ -972,7 +972,7 @@ json pools_body(const SpaceFacts& f) {
                          : json{{"kind", c.label}, {"moments", "Not met this session"}, {"lines", ""}});
   }
   return json{{"sentence", std::move(s)},
-              {"columns", json::array({json{{"id", "kind"}, {"label", "Kind of character"}},
+              {"columns", json::array({json{{"id", "kind"}, {"label", "Character"}},
                                        json{{"id", "moments"}, {"label", "Moments ready"}, {"numeric", true}},
                                        json{{"id", "lines"}, {"label", "Lines"}, {"numeric", true}}})},
               {"rows", std::move(rows)}};

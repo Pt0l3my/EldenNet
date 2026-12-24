@@ -297,10 +297,11 @@ struct SpaceFacts {
 
 // ---- AI › Models' Prepared lines card (PAGES §4.6.2; NPC §9.5): the topic `ai.pools`, {sentence, columns, rows}: the
 // pools' state in words and a row per kind of character that may speak, met this session or not (G5: every kind
-// listed), with its moments ready and their lines, counted; never a line, a key or a prompt (PAGES §4.6.2's rule: pool
-// lines are never listed before they play). And "Prepare lines now", `pools.prebake` (no args): answered at once, at
-// the title or at rest only, for the DLL to hand to the core; its progress follows on `ai.pools`. Not sensitive: a
-// paired device may start it as it may run the self-test, and it writes nothing of the player's.
+// listed), then per named character who fights and was met on this journey, with its moments ready and their lines,
+// counted; never a line, a key or a prompt (PAGES §4.6.2's rule: pool lines are never listed before they play). And
+// "Prepare lines now", `pools.prebake` (no args): answered at once, at the title or at rest only, for the DLL to hand
+// to the core; its progress follows on `ai.pools`. Not sensitive: a paired device may start it as it may run the
+// self-test, and it writes nothing of the player's.
 inline constexpr std::string_view kPoolsTopic = "ai.pools";
 inline constexpr std::string_view kPrebakeCommand = "pools.prebake";
 

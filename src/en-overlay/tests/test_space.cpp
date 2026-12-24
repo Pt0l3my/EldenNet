@@ -3804,7 +3804,7 @@ TEST_CASE("space: the Prepared lines card's state in words and every kind counte
       {PoolState::Talk, "Waiting while you talk: your local model serves the conversation alone."},
       {PoolState::Fight, "Paused in a fight: preparing resumes after a minute of calm."},
       {PoolState::Prebake, "Prepare lines now is running: each kind of character's lines are prepared in turn."},
-      {PoolState::Ready, "Ready: every kind of character met so far has its lines."},
+      {PoolState::Ready, "Ready: everyone met so far has their lines."},
       {PoolState::Away, "Batches start in the world after a minute of calm, or at once with Prepare lines now."},
       {PoolState::Calming, "Waiting for a minute of calm before the next batch."},
   };
