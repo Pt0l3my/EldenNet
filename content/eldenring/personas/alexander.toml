@@ -141,6 +141,12 @@ to      = "lore.figures.road.jerren"
 when    = ["during('festival')"]
 spoiler = 2
 
+[[belongs.tie]]                     # the falling city, as one who has come to stand in it (B65)
+to      = "lore.places.farum_azula.city#base"
+when    = ["since('duel')"]
+spoiler = 3
+
+
 [[stages]]
 id = "stuck"
 when = "true"

@@ -17,7 +17,7 @@ text    = "The Tarnished are outlanders whose forebears were sent away long ago,
 
   [[entry.part]]
   id      = "claim"
-  topics  = ["elden ring", "elden lord", "lord", "claim"]
+  topics  = ["elden ring", "elden lord", "claim", "become lord", "be lord", "be the lord"]
   text    = "Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are never heard of again."
 
   [[entry.part]]

@@ -10,6 +10,7 @@ schema = 1
 id      = "lore.places.farum_azula.city"
 audience = ["kind:learned~rumour"]
 when    = ["flag('boss.morgott') && reached('farum_azula')"]
+subjects = ["region:farum_azula"]
 spoiler = 3
 topics  = ["farum azula", "crumbling farum azula", "dragons' city", "city in the storm", "city in the sky"]
 see     = ["lore.powers.dragons.ancient"]

@@ -71,6 +71,12 @@ kinds  = ["guided"]
 faction = "roundtable"
 when    = ["true"]
 
+[[belongs.tie]]                     # the Death that was locked away: she names it once the tree burns, as in the game (B65)
+to      = "lore.powers.death.sealed#base"
+when    = ["since('waiting')"]
+spoiler = 3
+
+
 [[stages]]
 id = "at_the_hold"
 when = "true"                       # the base stage's (NPC §3.2); the game shows her only to a rune-bearer

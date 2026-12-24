@@ -307,6 +307,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s3 text lore.powers.death.sealed
+    Death itself was long kept under guard, where no one could use it.
 
 == enia @ capital_reached
 = as @ fresh
@@ -356,6 +358,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s3 text lore.powers.death.sealed
+    Death itself was long kept under guard, where no one could use it.
 
 == enia @ festival
 = as @ fresh
