@@ -1,0 +1,24 @@
+# A character as the content ships it speaks first with others standing by (DESIGN §9.4's scripted-line rule; WHY§1801):
+# one the roster names, whom no spike has measured, and a travelling merchant, both at peace and both nearer than 20 m.
+# What the game says for people like them is a talk, and the shipped observer tells every talk; so they hold nobody's
+# line by standing there. Before this rule nobody at the Roundtable spoke first. Our own positions.
+route speak-up-beside-others
+mode core
+seeds 3
+step 250
+end 60000
+check s3.observer
+flags on
+play_time 2000
+
+at 0       spawn player hp=1000/1000 pos=0,0,40
+at 0       place 61001
+at 0       spawn kale param=32000000 team=1 pos=0,0,0 hp=100/100
+at 0       spawn bystander param=523390079 team=1 pos=8,0,0 hp=100/100
+at 0       spawn merchant param=32001100 team=1 pos=-9,0,0 hp=100/100
+at 20000   move player to=0,0,5
+
+expect no line within 0..24000
+expect line trigger=greet_player speaker=kale within 24000..30000
+expect no line speaker=bystander within 0..60000
+expect no line speaker=merchant within 0..60000

@@ -322,6 +322,31 @@ augur::ActorRef card_ref(std::uint64_t h) {
 
 }  // namespace
 
+TEST_CASE("gates: once every talk is told, someone at peace nearby holds no line, and a foe still does") {
+  for (const Voicer kind : {Voicer::Named, Voicer::Merchant}) {
+    Rig r;
+    r.soldier(1, {5, 0, 0});
+    r.other(2, {5, 6, 0}, kind, "bystander");
+    CHECK(r.held("engaged", 1) != Held::None);
+    r.checks.s3_observer = Rig::ci();
+    CHECK(r.held("engaged", 1) == Held::None);
+    r.w.native_talk = true;  // heard: the talk itself holds it
+    CHECK(r.held("engaged", 1) == Held::NativeTalk);
+    r.w.native_talk = false;
+    // A foe's shouts are no talk: its own kind's detector is still asked for.
+    r.w.actors[1].hostile = true;
+    CHECK(r.held("engaged", 1) == Held::ScriptedNear);
+    r.w.actors[1].hostile = false;
+    r.w.actors[1].engaged = true;
+    CHECK(r.held("engaged", 1) == Held::ScriptedNear);
+  }
+  Rig r;  // and a kind that may shout at any time
+  r.checks.s3_observer = Rig::ci();
+  r.soldier(1, {5, 0, 0});
+  r.other(2, {5, 6, 0}, Voicer::Invader, "invader");
+  CHECK(r.held("engaged", 1) == Held::ScriptedNear);
+}
+
 TEST_CASE("gates: a call-out's: a calm card's voice with nothing scripted near, and no sleep signal asked for") {
   const auto held = [](auto change) {
     Rig r;
