@@ -1,6 +1,7 @@
 // The devkit's packed pixels (en/dk/pixels.hpp): the first five bytes choose the format and the size, and the rest are
 // the blocks. A result has the size asked for, and each of its pixels is its own block's. Made smaller, it has the size
-// that gives, and no colour outside those it was made from. Cut to the map, each pixel is nothing or opaque.
+// that gives, and no colour outside those it was made from. Cut to the map, each pixel is nothing or opaque. A tile of
+// it is that part of the whole at the first level, and clear past the edge at each.
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -48,6 +49,28 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     if (opaque != *map) std::abort();
   } else if (cut != *all) {
     std::abort();
+  }
+  constexpr std::uint32_t kSide = 16;
+  for (const std::uint32_t level : {0u, 1u, 3u, 11u}) {
+    const std::uint32_t width = std::max(image.width >> level, 1u), height = std::max(image.height >> level, 1u);
+    const std::uint32_t column = (width - 1) / kSide, row = (height - 1) / kSide;  // the last, which has the edges
+    if (en::dk::picture_tile(image, level, column + 1, row, kSide)) std::abort();
+    const auto piece = en::dk::picture_tile(image, level, column, row, kSide);
+    if (!piece || piece->pixels.size() != std::size_t{kSide} * kSide * 4) std::abort();
+    std::uint32_t seen = 0;
+    for (std::uint32_t y = 0; y < kSide; ++y) {
+      for (std::uint32_t x = 0; x < kSide; ++x) {
+        const std::uint8_t* const p = piece->pixels.data() + (std::size_t{y} * kSide + x) * 4;
+        const std::uint32_t px = column * kSide + x, py = row * kSide + y;
+        const bool there = px < width && py < height;
+        if (!there && (p[0] | p[1] | p[2] | p[3]) != 0) std::abort();
+        if (level == 0 && there && !std::equal(p, p + 4, all->data() + (std::size_t{py} * width + px) * 4)) {
+          std::abort();
+        }
+        seen += p[3] != 0 ? 1 : 0;
+      }
+    }
+    if (seen != piece->seen) std::abort();
   }
   // The corners and the middle.
   for (const std::uint32_t y : {0u, image.height / 2, image.height - 1}) {

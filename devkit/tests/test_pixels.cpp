@@ -2,6 +2,7 @@
 // every way to part a block against the digest of what another decoder makes of the same blocks (pixels_check.py).
 #include <doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <string>
@@ -250,4 +251,111 @@ TEST_CASE("pixels: a picture made smaller, each colour counted by its alpha") {
   for (const std::uint32_t by : {0u, 3u, 4u}) CHECK(shrink_rgba(in, 4, 2, by).error().kind == FaultKind::Malformed);
   CHECK(shrink_rgba(std::span(in).first(31), 4, 2, 2).error().kind == FaultKind::Malformed);
   CHECK(shrink_rgba(std::span(in).first(28), 4, 2, 2).error().kind == FaultKind::Malformed);
+}
+
+TEST_CASE("pixels: a piece of an image is what the whole has there") {
+  const std::vector<std::byte> blocks = blocks_of(5, 12, 16);
+  const Image image{
+      .format = PixelFormat::Bc7, .code = 98, .width = 14, .height = 10, .row_bytes = 64, .pixels = blocks};
+  const auto all = to_rgba(image);
+  REQUIRE(all);
+  for (const PixelArea& area : {PixelArea{0, 0, 14, 10}, PixelArea{3, 2, 6, 7}, PixelArea{13, 9, 1, 1},
+                                PixelArea{4, 4, 4, 4}, PixelArea{5, 5, 2, 2}, PixelArea{2, 0, 12, 1}}) {
+    const auto piece = to_rgba(image, area);
+    REQUIRE(piece);
+    REQUIRE(piece->size() == std::size_t{area.width} * area.height * 4);
+    bool same = true;
+    for (std::size_t y = 0; y < area.height; ++y) {
+      for (std::size_t i = 0; i < area.width * 4; ++i) {
+        same = same && (*piece)[y * area.width * 4 + i] == (*all)[((area.y + y) * 14 + area.x) * 4 + i];
+      }
+    }
+    CHECK(same);
+  }
+  CHECK(to_rgba(image, {14, 10, 0, 0})->empty());
+  for (const PixelArea& past : {PixelArea{0, 0, 15, 1}, PixelArea{0, 0, 1, 11}, PixelArea{0xffff'ffff, 0, 2, 1},
+                                PixelArea{0, 0xffff'ffff, 1, 2}}) {
+    CHECK(to_rgba(image, past).error().kind == FaultKind::Malformed);
+  }
+  CHECK(to_rgba(image, {0, 0, 4, 4}, {.max_bytes = 63}).error().kind == FaultKind::TooLarge);
+}
+
+TEST_CASE("pixels: a picture tile by tile, each level made from the one it has") {
+  // 33 by 18, one level: the tiles of 8 by 8 of each level are those of the whole picture made smaller.
+  const std::vector<std::byte> blocks = blocks_of(9, 9 * 5, 16);
+  const Image image{
+      .format = PixelFormat::Bc7, .code = 98, .width = 33, .height = 18, .row_bytes = 144, .pixels = blocks};
+  const auto all = to_rgba(image);
+  REQUIRE(all);
+  std::uint32_t tiles = 0;
+  for (std::uint32_t level = 0; level < 7; ++level) {
+    const std::uint32_t by = 1u << level, width = std::max(33u >> level, 1u), height = std::max(18u >> level, 1u);
+    for (std::uint32_t row = 0; row * 8 < height; ++row) {
+      for (std::uint32_t column = 0; column * 8 < width; ++column, ++tiles) {
+        const auto tile = picture_tile(image, level, column, row, 8);
+        REQUIRE(tile);
+        REQUIRE(tile->pixels.size() == 8 * 8 * 4);
+        std::uint32_t seen = 0;
+        bool same = true;
+        for (std::uint32_t y = 0; y < 8; ++y) {
+          for (std::uint32_t x = 0; x < 8; ++x) {
+            const std::uint32_t px = column * 8 + x, py = row * 8 + y;
+            std::array<std::uint64_t, 4> sum{};
+            std::uint64_t each = 0;
+            if (px < width && py < height) {
+              // The last of a row or a column has the odd ones too.
+              const std::uint32_t right = px + 1 == width ? 33 : (px + 1) * by;
+              const std::uint32_t end = py + 1 == height ? 18 : (py + 1) * by;
+              for (std::uint32_t v = py * by; v < end; ++v) {
+                for (std::uint32_t u = px * by; u < right; ++u, ++each) {
+                  const std::uint8_t* const p = all->data() + (v * 33 + u) * 4;
+                  const std::uint64_t counts = level == 0 ? 1 : p[3];
+                  for (std::size_t part = 0; part < 3; ++part) sum[part] += p[part] * counts;
+                  sum[3] += p[3];
+                }
+              }
+            }
+            const std::uint64_t weight = level == 0 ? 1 : sum[3];
+            const std::uint8_t* const got = tile->pixels.data() + (y * 8 + x) * 4;
+            for (std::size_t part = 0; part < 3; ++part) {
+              same = same && got[part] == (weight == 0 ? 0 : (sum[part] + weight / 2) / weight);
+            }
+            same = same && got[3] == (each == 0 ? 0 : (sum[3] + each / 2) / each);
+            seen += got[3] != 0 ? 1 : 0;
+          }
+        }
+        CAPTURE(level);
+        CHECK(same);
+        CHECK(tile->seen == seen);
+      }
+    }
+  }
+  CHECK(tiles == 5 * 3 + 2 * 2 + 1 * 1 * 5);
+  CHECK(picture_tile(image, 0, 5, 0, 8).error().kind == FaultKind::Malformed);
+  CHECK(picture_tile(image, 0, 0, 3, 8).error().kind == FaultKind::Malformed);
+  CHECK(picture_tile(image, 6, 1, 0, 8).error().kind == FaultKind::Malformed);
+  CHECK(picture_tile(image, 32, 0, 0, 8).error().kind == FaultKind::Malformed);
+  CHECK(picture_tile(image, 0, 0, 0, 0).error().kind == FaultKind::Malformed);
+  CHECK(picture_tile(image, 31, 0, 0, 8));
+}
+
+TEST_CASE("pixels: a level the image has itself is the one shown, and what past the last is made from that") {
+  // 16 by 8 with two levels that have nothing in common, as BC1 blocks of one colour: red, then blue.
+  std::vector<std::byte> blocks(10 * 8);
+  for (std::size_t i = 0; i < 10; ++i) blocks[i * 8 + (i < 8 ? 1 : 0)] = static_cast<std::byte>(i < 8 ? 0xf8 : 0x1f);
+  Image image{.format = PixelFormat::Bc1, .code = 71, .width = 16, .height = 8, .levels = 2, .row_bytes = 32,
+              .pixels = blocks};
+  const auto first = [&](std::uint32_t level) {
+    const auto tile = picture_tile(image, level, 0, 0, 16);
+    REQUIRE(tile);
+    CHECK(tile->seen == (16u >> level) * (8u >> level));
+    return Pixel{tile->pixels[0], tile->pixels[1], tile->pixels[2], tile->pixels[3]};
+  };
+  CHECK(first(0) == Pixel{255, 0, 0, 255});
+  CHECK(first(1) == Pixel{0, 0, 255, 255});
+  CHECK(first(2) == Pixel{0, 0, 255, 255});
+  image.levels = 1;
+  CHECK(first(1) == Pixel{255, 0, 0, 255});
+  image.format = PixelFormat::Bc3;
+  CHECK(picture_tile(image, 0, 0, 0, 16).error().kind == FaultKind::Unsupported);
 }

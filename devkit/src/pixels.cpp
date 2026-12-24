@@ -128,6 +128,25 @@ std::uint8_t between(std::uint32_t a, std::uint32_t b, std::uint32_t index, std:
   return static_cast<std::uint8_t>(((64 - w) * a + w * b + 32) >> 6);
 }
 
+// The mean of a picture's pixels from (x0, y0) to before (x1, y1), a colour counted by its alpha; nothing at all where
+// none is seen. The picture is `width` pixels wide.
+void mean_of(std::span<const std::uint8_t> pixels, std::uint64_t width, std::uint64_t x0, std::uint64_t y0,
+             std::uint64_t x1, std::uint64_t y1, std::uint8_t* to) noexcept {
+  std::uint64_t sum[3] = {}, seen = 0;
+  for (std::uint64_t y = y0; y < y1; ++y) {
+    const std::uint8_t* p = pixels.data() + (y * width + x0) * 4;
+    for (std::uint64_t x = x0; x < x1; ++x, p += 4) {
+      for (std::size_t part = 0; part < 3; ++part) sum[part] += std::uint64_t{p[part]} * p[3];
+      seen += p[3];
+    }
+  }
+  const std::uint64_t each = (x1 - x0) * (y1 - y0);
+  for (std::size_t part = 0; part < 3; ++part) {
+    to[part] = seen == 0 ? std::uint8_t{0} : static_cast<std::uint8_t>((sum[part] + seen / 2) / seen);
+  }
+  to[3] = static_cast<std::uint8_t>((seen + each / 2) / each);
+}
+
 }  // namespace
 
 void read_bc7(std::span<const std::byte, 16> block, BlockPixels& out) noexcept {
@@ -202,34 +221,85 @@ void read_bc1(std::span<const std::byte, 8> block, BlockPixels& out) noexcept {
 }
 
 proto::Expected<std::vector<std::uint8_t>, Fault> to_rgba(const Image& image, const PixelLimits& limits) {
+  return to_rgba(image, PixelArea{0, 0, image.width, image.height}, limits);
+}
+
+proto::Expected<std::vector<std::uint8_t>, Fault> to_rgba(const Image& image, const PixelArea& area,
+                                                          const PixelLimits& limits) {
   const bool bc1 = image.format == PixelFormat::Bc1;
   if (!bc1 && image.format != PixelFormat::Bc7) {
     return proto::Unexpected(Fault{FaultKind::Unsupported, 0, static_cast<std::uint64_t>(image.format), 0});
   }
-  const std::uint64_t width = image.width, height = image.height, bytes = width * height * 4;
-  if (width > 0x10000 || height > 0x10000 || bytes > limits.max_bytes) {
+  const std::uint64_t bytes = std::uint64_t{area.width} * area.height * 4;
+  if (image.width > 0x10000 || image.height > 0x10000 || bytes > limits.max_bytes) {
     return proto::Unexpected(Fault{FaultKind::TooLarge, 0, bytes, limits.max_bytes});
   }
-  const std::uint64_t across = (width + 3) / 4, down = (height + 3) / 4, size = bc1 ? 8 : 16;
+  const std::uint64_t right = std::uint64_t{area.x} + area.width, bottom = std::uint64_t{area.y} + area.height;
+  if (right > image.width || bottom > image.height) {
+    return proto::Unexpected(Fault{FaultKind::Malformed, 0, std::max(right, bottom), 0});
+  }
+  const std::uint64_t across = (std::uint64_t{image.width} + 3) / 4, down = (std::uint64_t{image.height} + 3) / 4;
+  const std::uint64_t size = bc1 ? 8 : 16;
   if (image.pixels.size() < across * down * size) {
     return proto::Unexpected(Fault{FaultKind::Malformed, 0, image.pixels.size(), across * down * size});
   }
   std::vector<std::uint8_t> out(static_cast<std::size_t>(bytes));
+  if (out.empty()) return out;
   BlockPixels block;
-  for (std::uint64_t y = 0; y < height; y += 4) {
-    for (std::uint64_t x = 0; x < width; x += 4) {
+  for (std::uint64_t y = area.y / 4 * 4; y < bottom; y += 4) {
+    for (std::uint64_t x = area.x / 4 * 4; x < right; x += 4) {
       const auto from = image.pixels.subspan(static_cast<std::size_t>((y / 4 * across + x / 4) * size));
       if (bc1) {
         read_bc1(from.first<8>(), block);
       } else {
         read_bc7(from.first<16>(), block);
       }
-      // The last blocks reach over the edge of an image whose sides are no multiples of 4.
-      const std::uint64_t columns = std::min<std::uint64_t>(4, width - x);
-      const std::uint64_t rows = std::min<std::uint64_t>(4, height - y);
-      for (std::uint64_t row = 0; row < rows; ++row) {
-        const auto* const line = block.data() + 16 * row;
-        std::copy(line, line + 4 * columns, out.begin() + static_cast<std::ptrdiff_t>(((y + row) * width + x) * 4));
+      // The first and the last blocks may reach over the piece's edges, and the last over the image's too.
+      const std::uint64_t left = std::max<std::uint64_t>(x, area.x), end = std::min(x + 4, right);
+      for (std::uint64_t line = std::max<std::uint64_t>(y, area.y); line < std::min(y + 4, bottom); ++line) {
+        const auto* const first = block.data() + 4 * ((line - y) * 4 + left - x);
+        std::copy(first, first + 4 * (end - left),
+                  out.begin() + static_cast<std::ptrdiff_t>(((line - area.y) * area.width + left - area.x) * 4));
+      }
+    }
+  }
+  return out;
+}
+
+proto::Expected<PictureTile, Fault> picture_tile(const Image& image, std::uint32_t level, std::uint32_t column,
+                                                 std::uint32_t row, std::uint32_t side) {
+  const std::uint32_t held = std::min(level, std::max(image.levels, 1u) - 1);
+  const Image from = level_of(image, held);
+  const std::uint64_t left = std::uint64_t{column} * side, top = std::uint64_t{row} * side;
+  const std::uint64_t width = level > 31 ? 0 : std::max(image.width >> level, 1u);
+  const std::uint64_t height = level > 31 ? 0 : std::max(image.height >> level, 1u);
+  if (side == 0 || side > 0x1000 || left >= width || top >= height) {
+    return proto::Unexpected{Fault{FaultKind::Malformed, 0, std::max(left, top), std::max(width, height)}};
+  }
+  const std::uint64_t by = std::uint64_t{1} << (level - held);  // pixels of `from` along one of the tile's
+  // Where a pixel of the level begins, and where the last of a row or a column ends.
+  const auto at = [by](std::uint64_t n, std::uint64_t all, std::uint32_t whole) { return n == all ? whole : n * by; };
+  const std::uint64_t right = std::min(left + side, width), bottom = std::min(top + side, height);
+  const std::uint64_t x0 = left * by, x1 = at(right, width, from.width);
+  PictureTile out;
+  out.pixels.resize(std::size_t{side} * side * 4);
+  const std::uint64_t strip = std::max<std::uint64_t>(4 / by, 1);  // rows of the tile that take whole blocks
+  for (std::uint64_t begin = top; begin < bottom; begin += strip) {
+    const std::uint64_t end = std::min(begin + strip, bottom), y0 = begin * by, y1 = at(end, height, from.height);
+    const PixelArea area{static_cast<std::uint32_t>(x0), static_cast<std::uint32_t>(y0),
+                         static_cast<std::uint32_t>(x1 - x0), static_cast<std::uint32_t>(y1 - y0)};
+    const auto pixels = to_rgba(from, area);
+    if (!pixels) return proto::Unexpected{pixels.error()};
+    for (std::uint64_t y = begin; y < end; ++y) {
+      for (std::uint64_t x = left; x < right; ++x) {
+        std::uint8_t* const to = out.pixels.data() + ((y - top) * side + x - left) * 4;
+        if (by == 1) {  // as it is stored, and a colour that can't be seen with it
+          std::copy_n(pixels->data() + ((y - y0) * area.width + x - x0) * 4, 4, to);
+        } else {
+          mean_of(*pixels, area.width, x * by - x0, y * by - y0, at(x + 1, width, from.width) - x0,
+                  at(y + 1, height, from.height) - y0, to);
+        }
+        if (to[3] != 0) ++out.seen;
       }
     }
   }
@@ -246,21 +316,9 @@ proto::Expected<std::vector<std::uint8_t>, Fault> shrink_rgba(std::span<const st
   if (by == 1) return std::vector<std::uint8_t>(pixels.begin(), pixels.end());
   const std::size_t across = width / by, down = height / by;
   std::vector<std::uint8_t> out(across * down * 4);
-  const std::uint64_t each = std::uint64_t{by} * by;
   for (std::size_t y = 0; y < down; ++y) {
     for (std::size_t x = 0; x < across; ++x) {
-      std::uint64_t sum[3] = {}, seen = 0;
-      for (std::size_t row = 0; row < by; ++row) {
-        const std::uint8_t* p = pixels.data() + ((y * by + row) * width + x * by) * 4;
-        for (std::size_t i = 0; i < by; ++i, p += 4) {
-          for (std::size_t part = 0; part < 3; ++part) sum[part] += std::uint64_t{p[part]} * p[3];
-          seen += p[3];
-        }
-      }
-      std::uint8_t* const to = out.data() + (y * across + x) * 4;
-      if (seen == 0) continue;
-      for (std::size_t part = 0; part < 3; ++part) to[part] = static_cast<std::uint8_t>((sum[part] + seen / 2) / seen);
-      to[3] = static_cast<std::uint8_t>((seen + each / 2) / each);
+      mean_of(pixels, width, x * by, y * by, (x + 1) * by, (y + 1) * by, out.data() + (y * across + x) * 4);
     }
   }
   return out;

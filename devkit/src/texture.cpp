@@ -119,6 +119,21 @@ Image::Colour Image::at(std::uint32_t x, std::uint32_t y) const noexcept {
   return format == PixelFormat::Rgba8 ? Colour{a, b, c} : Colour{c, b, a};
 }
 
+Image level_of(const Image& image, std::uint32_t level) noexcept {
+  if (level == 0) return image;
+  const Unit u = unit(image.format);
+  if (u.bytes == 0 || level >= image.levels || image.levels > 32) return {};
+  const std::uint64_t before = bytes_of(u, image.width, image.height, level);
+  if (before > image.pixels.size()) return {};
+  Image out = image;
+  out.width = std::max(image.width >> level, 1u);
+  out.height = std::max(image.height >> level, 1u);
+  out.levels = image.levels - level;
+  out.row_bytes = (out.width + u.side - 1) / u.side * u.bytes;
+  out.pixels = image.pixels.subspan(static_cast<std::size_t>(before));
+  return out;
+}
+
 proto::Expected<Image, Fault> read_dds(Bytes b, const TextureLimits& limits) {
   constexpr std::uint64_t kHeader = 128, kLonger = 20;
   if (b.size() < kHeader || !little::begins(b, "DDS ")) {
