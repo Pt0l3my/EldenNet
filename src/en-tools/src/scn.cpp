@@ -1,13 +1,14 @@
 // eldennet-engine scn: a core-mode scenario (scn.hpp, scn_core.hpp; NPC §9.6; v0.4 slice 2), and the eval's barks
 // (C7 and C8 for seeds, barks and ambient lines; DESIGN §1.3, §16.3).
 //
-//   eldennet-engine scn <scenario.scn> [--seeds N] [--trace]
+//   eldennet-engine scn <scenario.scn> [--seeds N] [--as-table] [--trace]
 //   eldennet-engine eval --barks <folder> [--seeds N]
 //
 // `scn` plays a `mode core` scenario through the core with the shipped content and the scenario's own records, once
 // for each seed root of line choice (the scenario's `seeds`, 5 by default, or --seeds), and checks its expectations:
 // the event ones (`expect event`, `expect no`, `expect count`) and the line ones (`expect line`, `expect lines`,
-// `expect dropped`); --trace prints, for the first seed, each event's time, kind and subject and each line's time,
+// `expect dropped`); --as-table plays it as `table shipped` does, with only the fields EldenNet's own table of the game
+// has (as_table.hpp: an expectation may then fail for a field that is missing); --trace prints, for the first seed, each event's time, kind and subject and each line's time,
 // trigger, speaker and fate, by the scenario's names (to write a scenario's expectations). `eval --barks` plays every
 // core-mode scenario of the folder the same way and counts C7 (every line shown and every seed of every card loaded: at
 // most 120 bytes, untouched by the sanitizer) and C8 (no line from a dead, asleep, gone or voiceless character, over a
@@ -35,9 +36,10 @@ namespace fs = std::filesystem;
 
 void usage() {
   std::fputs(
-      "usage: eldennet-engine scn <scenario.scn> [--seeds N] [--trace]\n"
+      "usage: eldennet-engine scn <scenario.scn> [--seeds N] [--as-table] [--trace]\n"
       "  plays a `mode core` scenario through the core, once for each seed root of line choice (the scenario's\n"
-      "  `seeds`, 5 by default), and checks its event and line expectations\n"
+      "  `seeds`, 5 by default), and checks its event and line expectations; --as-table gives the core only the\n"
+      "  fields EldenNet's own table of the game has\n"
       "exit codes: 0 every expectation held; 1 one failed; 2 usage, or a scenario that cannot be read or run\n",
       stderr);
 }
@@ -48,7 +50,8 @@ struct Tally {
 };
 
 // One scenario over its seeds; false when it cannot be read, parsed or run.
-bool play(const fs::path& path, std::optional<std::size_t> seeds, Tally& t, bool quiet, bool trace = false) {
+bool play(const fs::path& path, std::optional<std::size_t> seeds, Tally& t, bool quiet, bool trace = false,
+          bool as_table = false) {
   const auto text = en::tools::read_file(path.string(), 256 * 1024);
   if (!text) {
     std::fprintf(stderr, "scn: %s: the scenario cannot be read, or is larger than 256 KiB\n",
@@ -66,6 +69,7 @@ bool play(const fs::path& path, std::optional<std::size_t> seeds, Tally& t, bool
                  path.filename().string().c_str());
     return false;
   }
+  sc->as_table = sc->as_table || as_table;
   const std::size_t n = seeds.value_or(sc->seeds);
   for (std::size_t seed = 0; seed < n; ++seed) {
     auto run = en::tools::run_core_mode(*sc, path.parent_path(), seed);
@@ -109,6 +113,7 @@ int run_scn(int argc, char** argv) {
   std::optional<std::string> file;
   std::optional<std::size_t> seeds;
   bool trace = false;
+  bool as_table = false;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     if (a == "--help") {
@@ -117,6 +122,8 @@ int run_scn(int argc, char** argv) {
     }
     if (a == "--trace") {
       trace = true;
+    } else if (a == "--as-table") {
+      as_table = true;
     } else if (a == "--seeds" && i + 1 < argc && !seeds) {
       const long v = std::strtol(argv[++i], nullptr, 10);
       if (v < 1 || v > 16) {
@@ -136,7 +143,7 @@ int run_scn(int argc, char** argv) {
     return 2;
   }
   Tally t;
-  if (!play(*file, seeds, t, false, trace)) return 2;
+  if (!play(*file, seeds, t, false, trace, as_table)) return 2;
   for (const std::string& f : t.failures) std::fprintf(stderr, "%s\n", f.c_str());
   std::printf("scn: %zu runs, %zu lines shown, %zu dropped, %zu expectations failed\n", t.runs, t.shown, t.dropped,
               t.failures.size());

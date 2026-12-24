@@ -439,7 +439,7 @@ agreement); en-core's `test_units_lint.cpp` trips each lint by one change and co
 ## scn and eval --barks: own-initiative lines, offline (v0.4 slice 2; NPC §9.6; DESIGN C6 to C8)
 
 ```text
-eldennet-engine scn <scenario.scn> [--seeds N] [--trace]
+eldennet-engine scn <scenario.scn> [--seeds N] [--as-table] [--trace]
 eldennet-engine eval --barks <folder> [--seeds N]
 ```
 
@@ -447,7 +447,8 @@ eldennet-engine eval --barks <folder> [--seeds N]
 loaded in the eval's realm, plus `content <folder>` (an overrides folder, relative to the scenario's) and its own
 records as overrides: `card <id> verified` (its `match` verified by a `ci:` record), `card <id> scripted=none`, `check
 <name>` (a check of the checks record verified: `s3.observer`, `s3.detector.<kind key>`, `s8.sleep.<kind key>`,
-`s7.*`, `conceal.*`), `off <reaction>` and `seeds <n>` (line choice's seed roots, 5 by default). `spawn` takes
+`s7.*`, `conceal.*`), `off <reaction>`, `table shipped` (each snapshot with only the fields EldenNet's own table of the game has; `--as-table`
+plays any scenario so) and `seeds <n>` (line choice's seed roots, 5 by default). `spawn` takes
 `card=<id>` (the card's first row), `model=<n>` and `asleep=true|false`. A stand-in surface draws each line on the next
 snapshot's frame (BarkShown), or drops it past its deadline (BarkDropped{Late}); `at <ms> stall <ms>` stops its frames.
 Line expectations: `expect line [trigger= speaker= class=] count <a>[..<b>]`, `... within <a>..<b>`, `... of <Kind>

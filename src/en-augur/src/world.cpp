@@ -176,6 +176,7 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
   const bool was_active = world_.has_snapshot && world_.boss.active;
   world_.has_snapshot = true;
   world_.t = t;
+  strikers_known_ = s.health.strikers_known;
   world_.line_speaker_before = world_.ui.talk_speaker;
   world_.ui = s.ui;
   world_.boss = s.boss;
@@ -311,13 +312,17 @@ void WorldModel::update_engagement(Tracker& tr, Mono t) {
     }
   }
   const bool near = dist <= kNearM;
+  // A build that can't say who struck (ReadHealth::strikers_known) still shows the blows: with a foe that is near, or
+  // that the Tarnished is locked on to, a fight begins and goes on as its health drops, whoever's blows they are.
+  const bool struck = !strikers_known_ && (near || lock) && tr.hp_delta_valid && tr.hp_delta > 0;
   // Start conditions, strongest first (DESIGN §5.3).
   std::optional<std::pair<EngageVia, float>> best;
   if (hit) {
     best = {EngageVia::Hit, 0.9f};
-  } else if (!e.rearm) {
+  } else if (!e.rearm || struck) {
     if (closing) best = {EngageVia::LockClosing, 0.6f};
     else if (near) best = {EngageVia::Near, 0.6f};
+    else if (struck) best = {EngageVia::Hit, 0.6f};
     else if (lock) best = {EngageVia::LockOnly, 0.3f};
   }
   if (e.rearm && !near && !lock) e.rearm = false;
@@ -334,7 +339,7 @@ void WorldModel::update_engagement(Tracker& tr, Mono t) {
     tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad};
     return;
   }
-  if (hit || lock) e.last_activity = t;
+  if (hit || lock || struck) e.last_activity = t;
   if (best && best->second > e.conf) {
     const float old = e.conf;
     e.conf = best->second;

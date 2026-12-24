@@ -300,6 +300,7 @@ class WorldModel {
   std::vector<AwayWatch> away_;         // PersonaAway's watch, in en-core's order
   std::uint64_t away_due_ = 0;          // how many points have come due (away_due: count_increment fires on it)
   Tuning tuning_;
+  bool strikers_known_ = true;  // the last snapshot said who struck whom (ReadHealth)
   std::optional<BossFight> fight_;
   std::uint32_t fights_ = 0;
 };
