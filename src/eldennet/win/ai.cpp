@@ -715,6 +715,11 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
                       en::shell::request_entry(s.calls, scrub, when, at, b.id, b.attempt, b.info, b.body));
     }
     for (const llm::LlmEvent& e : ends) {
+      // One that failed, by its class (not one let go on purpose): replies.log has the whole, but may not be to hand.
+      const llm::ErrorClass error = e.chat ? e.chat->error : e.pick ? e.pick->error : llm::ErrorClass::None;
+      if (error != llm::ErrorClass::None && error != llm::ErrorClass::Cancelled) {
+        log(Line("llm").word("what", "failed").word("error", llm::to_string(error)).num("id", e.id), LogLevel::Warn);
+      }
       post_call_entry(en::shell::CallFile::Replies, en::shell::reply_entry(s.calls, scrub, when, at, e));
     }
     s.payloads.sync(s.calls);

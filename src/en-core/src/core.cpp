@@ -1585,6 +1585,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   out.cancels.insert(out.cancels.end(), co.cancels.begin(), co.cancels.end());  // after a memory call let go, if any
   out.commits = std::move(co.commits);
   out.ended = co.ended;
+  out.key = std::move(co.key);
   // C4: nothing goes out while gated, nor while AI is paused (D15); the conversation sends none then (below L3), and
   // a request dropped here takes its note with it.
   if (!out.ai_allowed || state_.ai_paused) {

@@ -531,11 +531,27 @@ struct Conversation::Impl {
 
   // The fail-closed observer (DESIGN §8.7, NPC §5.8): the HUD at Default, 3 s free of the pop-up and the talk camera,
   // and 3 s since the persona came within reach (time for a greeting without a menu to play).
-  [[nodiscard]] bool observer_allows(proto::ChrHandle h) const {
-    if (snap() == nullptr || snap()->ui.hud != proto::HudState::Default) return false;
-    if (!native_free_since || now - *native_free_since < T::kObserverMs) return false;
+  [[nodiscard]] bool observer_allows(proto::ChrHandle h) const { return observer_holds(h).empty(); }
+  // What holds it, as KeyNote names it; empty: nothing does.
+  [[nodiscard]] std::string_view observer_holds(proto::ChrHandle h) const {
+    if (snap() == nullptr || snap()->ui.hud != proto::HudState::Default) return "hud";
+    if (!native_free_since || now - *native_free_since < T::kObserverMs) return "talk_rest";
     const auto it = approached_at.find(h.raw);
-    return it != approached_at.end() && now - it->second >= T::kObserverMs;
+    return it != approached_at.end() && now - it->second >= T::kObserverMs ? std::string_view() : "just_met";
+  }
+
+  // The press's word for the log (KeyNote), with whom it was for, or who stood nearest when it was for no one.
+  void note_key(std::string_view what, const Candidate* c = nullptr) {
+    KeyNote k{what, c != nullptr ? cast()->persona(c->binding.persona).id : std::string()};
+    if (c == nullptr && snap() != nullptr) {
+      const proto::Chr* near = nullptr;
+      for (const proto::Chr& ch : snap()->chars) {
+        if (ch.dead || ch.off == true || (snap()->player && ch.handle == snap()->player->handle)) continue;
+        if (near == nullptr || ch.dist_m < near->dist_m) near = &ch;
+      }
+      if (near != nullptr) k.row = near->param, k.model = near->model, k.m = near->dist_m;
+    }
+    out->key = std::move(k);
   }
 
   [[nodiscard]] bool would_open(const Candidate& c) const {
@@ -810,21 +826,22 @@ struct Conversation::Impl {
   }
 
   void on_open_chat() {
-    if (snap() == nullptr) return;
+    if (snap() == nullptr) return note_key("not_active");
     if (cast() == nullptr || !in->world.chat) {  // features.chat off: the key speaks to no one, and may still call out
       out->call = !conv && in->world.callout && in->world.chat_held.empty();
-      return;
+      return note_key(out->call ? "call" : "chat_off");
     }
     if (!in->world.chat_held.empty()) {
       toast(ToastClass::Status, proto::ToastLevel::Info, in->world.chat_held);
-      return;
+      return note_key("held");
     }
     const std::optional<proto::ChrHandle> target = conv ? near_target() : key_target();
     const ConversationWorld::Answer* answering = answerable();  // rule 0: the line just addressed to the Tarnished
     if (conv) {
-      if (conv->box_open || conv->ending) return;
+      if (conv->box_open || conv->ending) return note_key(conv->box_open ? "again" : "ending");
       if (target && *target != conv->handle) {
         if (const Candidate* c = candidate_of(*target); c != nullptr && would_open(*c)) {
+          note_key("retarget", c);
           conv->retarget = *target;  // §5.7: end after the current page, then open the new one
           end(EndReason::Retarget, false);
           return;
@@ -832,15 +849,16 @@ struct Conversation::Impl {
       }
       // Reopens on the same target with its draft, once danger has cleared (§5.4).
       const Candidate* c = candidate_of(conv->handle);
-      if (c == nullptr) return;
+      if (c == nullptr) return note_key("nobody");
       if (const auto why = conversable(facts_of(*c), around, now)) {
         refuse(*why, *c);
-        return;
+        return note_key(to_string(*why), c);
       }
       if (const auto unsafe = safe_context(around)) {
         refuse_unsafe(*unsafe);
-        return;
+        return note_key(to_string(*unsafe), c);
       }
+      note_key("again", c);
       conv->box_open = true;
       conv->box_draft = kept_draft(conv->persona_id);
       conv->esc_closed = false;  // opened again while its reply paces: the conversation goes on
@@ -850,22 +868,24 @@ struct Conversation::Impl {
     if (!target) {  // nobody to talk with: rule 6's call-out, or one who has nothing to say, or no response
       if (in->world.callout) {
         out->call = true;
-        return;
+        return note_key("call");
       }
       if (in->world.mute_near) toast(ToastClass::Status, proto::ToastLevel::Info, kNothingToSay, 2000);
-      return;
+      return note_key(in->world.mute_near ? "mute" : "nobody");
     }
     const Candidate* c = candidate_of(*target);
-    if (c == nullptr) return;
+    if (c == nullptr) return note_key("nobody");
     if (const auto why = conversable(facts_of(*c), around, now)) {
       refuse(*why, *c);
-      return;
+      return note_key(to_string(*why), c);
     }
     if (const auto unsafe = safe_context(around)) {
       refuse_unsafe(*unsafe);
-      return;
+      return note_key(to_string(*unsafe), c);
     }
-    if (!observer_allows(*target)) return;  // fail closed, silently: the game may be talking
+    // Fail closed, silently: the game may be talking.
+    if (const std::string_view holds = observer_holds(*target); !holds.empty()) return note_key(holds, c);
+    note_key("opened", c);
     open(*c, answering);
   }
 

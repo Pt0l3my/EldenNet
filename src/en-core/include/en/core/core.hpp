@@ -271,6 +271,7 @@ struct Outputs {
   // recording or a numbers-only report (PV rules).
   std::vector<Commit> commits;
   std::optional<EndReason> ended;  // a conversation ended on this step
+  std::optional<KeyNote> key;      // the talk key went down on this step, and what came of it: for the log
   // C8: the requests for the store, in order (store_path.hpp). Chat text and the file's key: never logged.
   std::vector<proto::DbRequest> db;
   // The bark scheduler's notes of the step (barks.hpp; v0.4): each line admitted, shown or dropped, with its text, so

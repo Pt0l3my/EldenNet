@@ -38,6 +38,50 @@ TEST_CASE("Closed to Open: the talk key on a conversable persona in a safe conte
   CHECK(r.requests.empty());
 }
 
+TEST_CASE("the talk key tells the log what came of it, whom it was for, and who stood nearest when it was for no one") {
+  Rig r;
+  r.snapshot();
+  CHECK(!r.last.key);
+  r.open();  // too soon after the game's own talk may have been: silent on the screen
+  REQUIRE(r.last.key);
+  CHECK(r.last.key->what == "talk_rest");
+  CHECK(r.last.key->who == "lantern_keeper");
+  CHECK(r.last.key->row == 0);
+  CHECK(r.toasts.empty());
+  r.step();
+  CHECK(!r.last.key);
+
+  r.keeper(30.0f);
+  r.wait(3250);
+  r.open();
+  REQUIRE(r.last.key);
+  CHECK(r.last.key->what == "nobody");
+  CHECK(r.last.key->who.empty());
+  CHECK(r.last.key->row == 81100);
+  CHECK(r.last.key->m == doctest::Approx(30.0f));
+
+  r.keeper(2.5f);
+  r.wait(500);
+  r.open();
+  REQUIRE(r.last.key);
+  CHECK(r.last.key->what == "just_met");
+  r.wait(3000);
+  r.snap.ui.hud = proto::HudState::ShowAll;
+  r.wait(250);
+  r.open();
+  REQUIRE(r.last.key);
+  CHECK(r.last.key->what == "menu");
+  r.snap.ui.hud = proto::HudState::Default;
+  r.wait(3250);
+  r.open();
+  REQUIRE(r.last.key);
+  CHECK(r.last.key->what == "opened");
+  CHECK(r.last.key->who == "lantern_keeper");
+  r.open();
+  REQUIRE(r.last.key);
+  CHECK(r.last.key->what == "again");
+}
+
 TEST_CASE("a reply shows in the lower third unless the game says that its subtitles are off") {
   // Not read is not off: the shipped layout may have no place for the setting (snapshot.hpp's Ui).
   const auto shown_on = [](std::optional<bool> setting) {

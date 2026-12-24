@@ -3198,6 +3198,7 @@ def check_talk(r, rows=1, files=None, later=0, replies=1):
     failures += any_line(r, "ELDENNET", "net", dialogue=1)
     # B: GraceUI's hotkey, the box opened by the core, its first frame submitted, input held with the holder's events.
     failures += any_line(r, "ELDENNET", "chat", what="open_key", via="talk_key")
+    failures += any_line(r, "ELDENNET", "key", what="opened")  # what the core made of the press, for the log
     opened = [e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
     keys = [e for e in r.events("FAKEGAME", "key_down") if e.get("key") == "0x42"]
     need(opened and keys, "no box opened (%d) or no B pressed (%d)" % (len(opened), len(keys)), failures)

@@ -175,6 +175,8 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     set_tests_properties(tools_views PROPERTIES SKIP_RETURN_CODE 77)
     # The reader of requests.log and replies.log (tools/calls; O240), on invented entries.
     add_test(NAME tools_calls COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/calls/test_calls.py)
+    # The reader of eldennet.log (could anyone talk, and what stood in the way), on invented lines.
+    add_test(NAME tools_play COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/calls/test_play.py)
     # The bark taste test's sheet and its scoring (X2; tools/taste), on invented lines.
     add_test(NAME en_tools_taste
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/taste/test_taste.py)

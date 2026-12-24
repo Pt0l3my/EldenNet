@@ -305,6 +305,18 @@ struct CallNote {
   friend bool operator==(const CallNote&, const CallNote&) = default;
 };
 
+// What a press of the talk key came to, for the log alone: a press that opens nothing is often silent on the screen
+// (NPC §5.1), and a player's log is the only witness to why. `what` is a fixed word: opened, again, retarget or call;
+// chat_off, held (the content's own hold), ending, nobody or mute; a refusal's (NotConversable's or Unsafe's); or the
+// observer's: hud, talk_rest (3 s after the game's own talk) or just_met (3 s since they came within reach).
+struct KeyNote {
+  std::string_view what;
+  std::string who;          // the persona it would have opened on, by id; empty: no one
+  std::uint32_t row = 0;    // nobody, mute: the nearest living character, whom the content may not know
+  std::uint32_t model = 0;
+  float m = 0.0f;           // how far they stand
+};
+
 struct ConversationOutput {
   proto::UiModel ui;                        // what the surfaces show after the step
   std::vector<proto::LlmRequest> requests;  // to submit, in order (C9)
@@ -319,6 +331,7 @@ struct ConversationOutput {
   // call-out's; and the talk key went down so, with someone to call out to at hand.
   bool nobody = false;
   bool call = false;
+  std::optional<KeyNote> key;  // the talk key went down on this step
 };
 
 // A line of an earlier session for the chat box's history, and whom it was with (its persona's id), for a Forget.
