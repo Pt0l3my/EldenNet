@@ -271,3 +271,31 @@ read. The stages `plateau_told` and `past_told` ask `passed()` for the same reas
 **Still shut:** Tanith's line on the draught (it waits for `tanith.daughter_forgot` and `tanith.daughter_dead`;
 without the "not yet" her lines pass the 80 words of KN7), and those whose own step has no number either: Nepheli
 heartsick, Roderika the newcomer, and three more of Tanith's on her daughter. DP50 may give their numbers.
+
+**A line of level 2 or 3 asks for more (2026-12-24, Engine Support's KN16).** It opens only if every step that its
+criterion names can be read, and every step in the condition of the stage the character stands in, also where an
+"or" would let it pass (MEM §7.4). So the "or" that let Iji's and the jar child's stages be read from others' steps
+(K548) opened the stages and kept their lines of level 2 shut.
+
+**Mended:** the other's step is now a proof in the catalogue, and the stage asks `passed()` of its own step.
+`iji.in_service` is proved by `ranni.in_service`, `jar_bairn.keeper_come` by `diallos.in_jarburg`,
+`jar_bairn.raided` by `diallos.dying`; Gowry's row was there already. That opens three lines of Iji's (whom he
+serves, the hidden city, his lady's childhood) and two of the child's. Ranni's line on her first body stands as two
+criteria, since one with an "or" stays shut at level 3. Melina's `hold_shown` keeps its "or": no line of level 2
+rests on it.
+
+**The rule for a new row:** a step told by another character's step goes into `proved_by`, never into an "or" of the
+stage.
+
+**Checked as the game sees it.** A test state reads a step without a number as "not set", the game as Unknown, so a
+test can show a line open that stays shut in play. A state with `unproved = [...]` over all 107 steps without a
+number reads as the game does. Eight such states, the content before against after: Iji's three lines open, the
+child's two and the library's `living_jars#poachers`, Ranni's line on her body, and in her star's stage four she had
+never had in the game: the news of the general and of the star, his fate, and the stars that move again. Nothing
+closed.
+
+**The way to the doll's first dialogue** (from the wiki's page on her, in our words): the general in Caelid beaten;
+the hidden city's treasure brought to Ranni in her tower; she is gone, and the tower beside hers is open; at its top
+a portal leads under the earth, where the doll lies in an open stone coffin close by; at the grace of Ainsel River
+Main the list has an entry for speaking to the doll; the third time it is chosen, she answers. A save made at that
+grace, with the doll taken and the entry not yet chosen, serves a round.

@@ -882,6 +882,12 @@ her first miniature dialogue to finish (the one where the player has to interact
 doll begins dialogue)." So the stage `doll` stays on `ranni.doll_answered` alone and opens once that dialogue is
 over. Until the step can be read she is silent in the game, but for the time after the ring.
 
+Later (2026-12-24, KN16). Ranni's stage `asleep` now stands after `star_fallen`. Her sleep still wins over the
+fallen star while it lasts, by the order of the file, and `star_fallen` no longer asks "not asleep", which has no
+number and kept the stage shut in the game. `drugged` sets her awake again. A line that asks `since('star_fallen')`
+could now open while she sleeps before the star has fallen; no talk reaches her then, and the tie on the stilled
+stars asks `knows()` as well.
+
 Later (2026-12-23, K542). A stage whose next step has no number asks `passed()`, so that the character keeps the
 last step seen and doesn't fall back to the first (sheet B59). Melina's `parted` asks for the accord and for the
 capital stood in, `reached('leyndell')`; her `forsaken` and `burnt` are each made of two flags.
