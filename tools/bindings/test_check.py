@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Tests of check.py, on made-up rows, then on the shipped files. Run: python3 -I tools/bindings/test_check.py"""
+import importlib.util
+import pathlib
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("bindings_check", HERE / "check.py")
+c = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(c)
+
+
+def name(number, *rows):
+    return {"nameId": number, "rows": [[row, 0, 0, places] for row, places in rows]}
+
+
+def at(talk, map_id=60420000):
+    return [map_id, 1, talk, 0]
+
+
+class Check(unittest.TestCase):
+    CENSUS = {"names": [
+        name(100, (1, [at(500006000)]), (2, [at(0)]), (3, [])),
+        name(101, (4, [at(500016000)])),
+        name(200, (5, [at(600006000)])),
+        name(300, (6, [at(700006100, 61440000)])),
+    ]}
+
+    def run_on(self, bound, left):
+        return c.check(bound, left, c.talking(self.CENSUS))
+
+    def test_a_body_under_another_name_number_is_found_by_its_talk_group(self):
+        faults, nobody, known = self.run_on({1: "ann"}, {})
+        self.assertEqual(known, 1)
+        self.assertEqual(len(faults), 1)
+        self.assertIn("row 4 (name number 101, on 60420000) can talk and is likely ann", faults[0])
+        self.assertEqual([n[0] for n in nobody], [5, 6])
+
+    def test_one_that_cannot_talk_or_is_placed_nowhere_is_no_fault(self):
+        self.assertEqual(self.run_on({1: "ann", 4: "ann"}, {})[0], [])
+
+    def test_left_out_with_a_reason(self):
+        self.assertEqual(self.run_on({1: "ann"}, {4: "ann"})[0], [])
+        self.assertIn("left out as bob, whose it is not", self.run_on({1: "ann"}, {4: "bob"})[0][0])
+        self.assertIn("bound to ann and left out as well", self.run_on({1: "ann", 4: "ann"}, {4: "ann"})[0][0])
+        self.assertIn("no body of that row can talk", self.run_on({1: "ann", 4: "ann"}, {2: "ann"})[0][0])
+
+    def test_the_shipped_files(self):
+        self.assertEqual(c.main([]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

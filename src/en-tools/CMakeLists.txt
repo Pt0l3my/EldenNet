@@ -167,6 +167,9 @@ if(EN_BUILD_TESTS AND NOT WIN32)
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/check.py)
     add_test(NAME en_tools_encyclopedia_check
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/test_check.py)
+    # Everybody with a profile is bound to every body the census says they can talk with (O45, O59), or it is left out
+    # with a reason: the checker's own tests, the shipped files among them.
+    add_test(NAME tools_bindings COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/bindings/test_check.py)
     # The search for views of texts that are gone (tools/views), on its sample; skipped where there is no clang-query.
     add_test(NAME tools_views COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/views/test_check.py)
     set_tests_properties(tools_views PROPERTIES SKIP_RETURN_CODE 77)
