@@ -21,7 +21,7 @@ in other words. The drafts were tried in a copy.
 A changed request holds 704 words where it held 740 (medians of 30 requests, two talks of 15 characters). The 47 fields
 themselves hold 518 words where they held 927. Only the lines "What you tell a stranger", "Whom you serve", "What you
 want", "Others in your life" and "Your own road" are touched. Lint: 0/0/0, over the 12 states and over the 232 of the
-talks. No model was asked, so whether a reply gets better or loses something is not known.
+talks. No model was asked, so whether a reply gets better or loses something is not known: V29 asks it.
 
 ## How it was cut
 
@@ -88,3 +88,18 @@ forge by name. The first two come from the manner of speech, which is not touche
 | Irina | `claims` | Says she is the castellan's daughter, fled from the castle at the land's end when its servants rose, while her father stayed. Asked of the ribbon, says only that she is blind. | Says she is the castellan's daughter, and that her father stayed at the castle. Asked of the ribbon, says only that she is blind. |
 | Irina | `allegiance` | the castle at the land's end and its castellan, a father who stayed at the post | her father, and the castle he keeps |
 | Irina | `ties` | Edgar, her father, the castellan of the castle at the land's end, who stayed at his post | Edgar, her father, who stayed at his post |
+
+## Later, 2026-12-24: two drafts changed after B76
+
+B76 made eight lasting fields hold at every stage, and two of the drafts above would undo that. When B74 goes in, they
+read:
+
+| Who | Field | Draft now | Why |
+|---|---|---|---|
+| Nepheli | `allegiance` | no lord of her own | She breaks with her foster-father before she holds the castle |
+| Diallos | `allegiance` | his family, whose name he means to be worthy of | He leaves all standing behind to look after the jars |
+
+V29 asks with the drafts as they stood in the table above: it was built before B76. The marks stay as they are.
+
+**Closed on 2026-12-24, after V29:** nothing of this sheet goes in. Five of the fifteen name their one thing less often
+with the shorter notes, and the gain is small (V29-results).
