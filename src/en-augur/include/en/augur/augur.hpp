@@ -46,6 +46,9 @@ class AugurCtx {
   // The last-seen points PersonaAway watches (DESIGN §6.5): each met persona's whose point has not fired yet, from the
   // facts (MEM §2.2). None by default: no memory, no watch.
   [[nodiscard]] virtual std::span<const AwayPoint> away_points() const { return {}; }
+  // Who travels with the Tarnished with no body (O242), near a grace or not: a deed the Tarnished sees, and a place they
+  // reach, reaches these too. None by default.
+  [[nodiscard]] virtual std::span<const PersonaId> travelling() const { return {}; }
 
  protected:
   ~AugurCtx() = default;

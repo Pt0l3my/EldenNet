@@ -110,7 +110,15 @@ constexpr std::array<Field, 31> kStage = {
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kAwarenessSpec{kAwareness};
-constexpr std::array<Field, 25> kPersona = {
+// `[presence]` (O242; companions.hpp): a persona who is there with no body, beside a lit grace or with the Tarnished.
+constexpr std::array<std::string_view, 2> kPresenceBy = {"grace", "tarnished"};
+constexpr std::array<Field, 3> kPresence = {
+    required(choice("by", kPresenceBy)),
+    required(list("stages", 1, 16, 0, 32)),
+    regions("not_in", 8),
+};
+constexpr Spec kPresenceSpec{kPresence};
+constexpr std::array<Field, 26> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),  // provenance, code only (PL12; NPC §4.5): how it was drafted
@@ -134,6 +142,7 @@ constexpr std::array<Field, 25> kPersona = {
     moved("knowledge", kMovedKnowledge),
     table("awareness", &kAwarenessSpec),
     table("companion", &kCompanionSpec),
+    table("presence", &kPresenceSpec),
     table("seed", &kPersonaSeedSpec),
     required(tables("stages", 1, 16, &kStageSpec)),  // NPC §3.2: 16 since WHY§1230 (the witch's track has 13)
 };
@@ -465,6 +474,29 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     }
     p.stages.push_back(std::move(s));
   }
+  if (const auto* pr = t["presence"].as_table()) {
+    Presence q;
+    q.line = line_of(*pr);
+    q.by = (*pr)["by"].value_or(std::string()) == "tarnished" ? Presence::By::Tarnished : Presence::By::Grace;
+    const auto words = [&](const char* key, std::vector<std::string>& to) {
+      if (const auto* a = (*pr)[key].as_array()) {
+        for (const toml::node& n : *a) to.push_back(n.value_or(std::string()));
+      }
+    };
+    words("stages", q.stages);
+    words("not_in", q.not_in);
+    for (const std::string& id : q.stages) {
+      const auto at = std::find_if(p.stages.begin(), p.stages.end(), [&](const PersonaStage& s) { return s.id == id; });
+      if (at == p.stages.end()) {
+        errors.add(file.path, q.line, "presence.stages: names no stage of this file");
+      } else if (at == p.stages.begin()) {
+        errors.add(file.path, q.line, "presence.stages: never the base stage, which stands while no flag is read");
+      } else {
+        at->shows = true;  // it is there at this stage alone: never on a flag that cannot be read
+      }
+    }
+    p.presence = std::move(q);
+  }
   if (errors.count() != before) return std::nullopt;
   p.record = to_json_value(t);
   return p;
@@ -583,6 +615,10 @@ bool Persona::sees() const noexcept {
   if (aw == record.end() || !aw->is_object()) return true;
   const auto sight = aw->find("sight");
   return sight == aw->end() || !sight->is_boolean() || sight->get<bool>();
+}
+
+bool Presence::at(const Persona& p, std::size_t stage) const noexcept {
+  return stage < p.stages.size() && std::find(stages.begin(), stages.end(), p.stages[stage].id) != stages.end();
 }
 
 Conscious Persona::state_at(std::size_t active) const noexcept {

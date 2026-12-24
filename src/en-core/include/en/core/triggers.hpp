@@ -41,7 +41,7 @@ enum class SpeakerRule : std::uint8_t {
   Killer,                     // FoeKilled's `by`
   NearestSideEngaged,         // on the Tarnished's side, engaged in the last 30 s
   AddresseeOrSideListener,    // a heard line's `to`, else the nearest listener ≤ 16 m on the speaker's side
-  NearestWitness,             // the nearest persona that saw the deed (a kill, a great foe's fall)
+  NearestWitness,             // the nearest persona that saw the deed, or a companion's moment (O242)
 };
 inline constexpr std::size_t kSpeakerRuleCount = 11;
 [[nodiscard]] const char* to_string(SpeakerRule r) noexcept;  // "subject", "nearest_engaged_recent", ...

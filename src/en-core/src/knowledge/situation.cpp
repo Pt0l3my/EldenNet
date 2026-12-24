@@ -8,6 +8,7 @@
 #include <nlohmann/json.hpp>
 
 #include "en/augur/words.hpp"  // to_string(BossOutcome)
+#include "en/core/companions.hpp"
 
 namespace en::core {
 
@@ -117,6 +118,7 @@ TurnSituation situation_of(const proto::WorldSnapshot* snap, const Directory& ca
     for (const proto::Chr& c : snap->chars) {  // nearest first
       if (s.nearby.size() >= kNearMax) break;
       if (c.dist_m > kNearM || c.dead || (snap->player && c.handle == snap->player->handle)) continue;
+      if (companion_of(c.handle)) continue;  // no one but the Tarnished knows of a companion with no body
       const auto b = cast.index().resolve(c);
       if (!b || b->persona == speaker || b->persona >= cast.size()) continue;
       const std::string& id = cast.persona(b->persona).id;

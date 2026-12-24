@@ -790,6 +790,42 @@ TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its 
   CHECK(has(errors_of(kIndex, longer.c_str()), "stages[1].journey_fell: is longer than 48 words"));
 }
 
+TEST_CASE("O242: a presence with no body: its kind, its stages, each of which shows, and the regions it leaves out") {
+  const std::string there = "[presence]\nby = \"tarnished\"\nstages = [\"later\"]\nnot_in = [\"roundtable\"]\n[voice]";
+  const std::string text = with(kWren, "[voice]", there);
+  const auto files = pack_of(kIndex, text.c_str());
+  const auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  REQUIRE(p.presence.has_value());
+  CHECK(p.presence->by == Presence::By::Tarnished);
+  CHECK(p.presence->stages == std::vector<std::string>{"later"});
+  CHECK(p.presence->not_in == std::vector<std::string>{"roundtable"});
+  CHECK_FALSE(p.presence->at(p, 0));
+  CHECK(p.presence->at(p, 1));
+  CHECK_FALSE(p.presence->at(p, 2));
+  CHECK(p.stages[1].shows);  // it waits for its flags
+  // Code's alone: nothing of it is in the record a prompt is rendered from.
+  CHECK(p.resolved(1).dump().find("roundtable") == std::string::npos);
+  CHECK_FALSE(load_content(pack_of(kIndex, kWren))->personas.at(0).presence.has_value());
+  const std::string base = with(text, "stages = [\"later\"]", "stages = [\"base\"]");
+  CHECK(has(errors_of(kIndex, base.c_str()), "presence.stages: never the base stage"));
+  const std::string none = with(text, "stages = [\"later\"]", "stages = [\"after\"]");
+  CHECK(has(errors_of(kIndex, none.c_str()), "presence.stages: names no stage of this file"));
+  const std::string empty = with(text, "stages = [\"later\"]", "stages = []");
+  CHECK(has(errors_of(kIndex, empty.c_str()), "presence.stages"));
+  const std::string other = with(text, "by = \"tarnished\"", "by = \"air\"");
+  CHECK(has(errors_of(kIndex, other.c_str()), "presence.by"));
+  // The two who ship with one (proposal 0016): by their files alone.
+  const auto shipped = load_content(builtin_content());
+  REQUIRE(shipped.has_value());
+  std::map<std::string, Presence::By> who;
+  for (const Persona& q : shipped->personas) {
+    if (q.presence) who[q.id] = q.presence->by;
+  }
+  CHECK(who == std::map<std::string, Presence::By>{{"melina", Presence::By::Grace}, {"ranni", Presence::By::Tarnished}});
+}
+
 TEST_CASE("the overrides replace a shipped file whole and add their own") {
   auto files = content_with_overrides();
   auto pack = load_content(files);

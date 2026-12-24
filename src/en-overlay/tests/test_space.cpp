@@ -604,6 +604,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"range.talk_m", 8}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
                 {"features.barks", true}, {"features.npc_to_npc", true}, {"autonomy.enabled", true},
                 {"autonomy.period_s", 120}, {"features.chat", true}, {"features.callout", true},
+                {"features.at_graces", true}, {"features.in_doll", true},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
@@ -624,11 +625,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 91);
+  CHECK(s.values().size() == 93);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 91);
+  CHECK(body["description"].size() == 93);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();

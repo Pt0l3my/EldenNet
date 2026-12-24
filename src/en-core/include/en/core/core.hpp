@@ -39,6 +39,7 @@
 #include "en/core/barks.hpp"
 #include "en/core/behaviour.hpp"
 #include "en/core/content.hpp"
+#include "en/core/companions.hpp"
 #include "en/core/conversation.hpp"
 #include "en/core/event_log.hpp"
 #include "en/core/gate.hpp"
@@ -269,6 +270,8 @@ class AugurView final : public augur::AugurCtx {
   [[nodiscard]] std::uint64_t rng(augur::EventId ev, std::uint32_t salt) const override;
   // PersonaAway's points (DESIGN §6.5): the core's, from the open file's facts (facts.hpp's away_watch).
   [[nodiscard]] std::span<const augur::AwayPoint> away_points() const override { return away; }
+  // The companions with no body whom the Tarnished travels with (companions.hpp; O242): the core's, from the flags read.
+  [[nodiscard]] std::span<const augur::PersonaId> travelling() const override { return with; }
 
   std::optional<proto::ChrHandle> player;  // the Tarnished's handle at the last snapshot
   proto::Boss boss;                         // the boss bars at the last snapshot (built-in rule (a))
@@ -280,6 +283,7 @@ class AugurView final : public augur::AugurCtx {
   IdCache* cache = nullptr;              // its cache, the core's
   std::string build;                     // the game build's key, for the checks record ("" before it is known)
   std::span<const augur::AwayPoint> away;  // the core's away_, set before each step
+  std::span<const augur::PersonaId> with;  // the core's with_, set at each snapshot
 
  private:
   [[nodiscard]] std::size_t active_stage(std::size_t persona) const noexcept;
@@ -392,6 +396,10 @@ class Core {
   // of play between a person's updates, or by a failed one's wait, is not waiting.
   [[nodiscard]] bool lived_waiting() const noexcept;
   [[nodiscard]] const Conversation& conversation() const noexcept { return conversation_; }
+  // The newest snapshot, the companions with no body among its characters (companions.hpp); null before the first. And
+  // the deeds kept for those who saw them, a companion's own two moments among them (witnessed.hpp).
+  [[nodiscard]] const proto::WorldSnapshot* snapshot() const noexcept { return last_.get(); }
+  [[nodiscard]] const Deeds& deeds() const noexcept { return deeds_; }
   [[nodiscard]] proto::NetHealth net() const noexcept { return net_; }
 
   // Quest and world awareness (knowledge.hpp; S11.3.c). A load builds the knowledge with the content (its errors refuse
@@ -478,6 +486,7 @@ class Core {
   // Heard lines (heard.hpp; NPC §9.8) and deeds seen (witnessed.hpp): the step's NpcSaid events, kills and victories
   // kept for the next steps' readers, the old ones gone.
   void hear(Mono at, const Outputs& out);
+  void note_moments(Mono at, const Outputs& out);
   // Block 9's "just now" lines for a persona (MEM §1.4): what it heard and saw lately, `moment`'s line first.
   [[nodiscard]] std::vector<std::string> just_now(std::size_t persona, Mono at,
                                                   const augur::EventId* moment = nullptr) const;
@@ -489,6 +498,8 @@ class Core {
   void check_identity(Mono now);
   void follow_bodies();
   void follow_turns(const proto::WorldSnapshot& s);
+  // Who travels with the Tarnished with no body (companions.hpp), put among the snapshot's characters where they are.
+  void follow_companions(proto::WorldSnapshot& s);
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_met(const proto::WorldSnapshot& s, Mono now);
   void run_memory(Mono at, Outputs& out);
@@ -541,6 +552,8 @@ class Core {
   };
   std::vector<ShownBy> shown_by_;  // by persona; empty before it was seen in this playthrough
   std::vector<bool> turned_;       // by persona: its bar shows the name of its fight's second part (kTurnStage)
+  std::vector<augur::PersonaId> with_;  // the companions with no body at a stage of their presence (companions.hpp)
+  std::string new_land_;           // a region first stood in this journey, not the journey's first: its key, one step
   MeetWatch meet_;
   bool mute_near_ = false;     // one with nothing to say in the talk key's reach, at the newest snapshot (NPC §5.1)
   std::size_t met_named_ = 0;  // how many of the journey's rows had their names asked for

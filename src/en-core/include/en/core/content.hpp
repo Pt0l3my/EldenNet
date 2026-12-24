@@ -287,6 +287,20 @@ struct CharacterFields {
 
 // A profile's record: a persona's (NPC §3.1), or a character's bio, which is the same record with one stage and
 // `character` set (O45, O46), so that whatever serves a persona by its id serves a character too.
+// A persona who is there with no body, by a rule (O242; companions.hpp): beside a lit site of grace, or with the
+// Tarnished wherever they go; at the stages it names alone (each `shows`, so it waits for its flags; never the base
+// stage), and in no region of `not_in`.
+struct Persona;
+struct Presence {
+  enum class By : std::uint8_t { Grace, Tarnished };
+  By by = By::Grace;
+  std::vector<std::string> stages;
+  std::vector<std::string> not_in;
+  std::size_t line = 0;
+
+  [[nodiscard]] bool at(const Persona& p, std::size_t stage) const noexcept;  // whether `stage` is one of its stages
+};
+
 struct Persona {
   std::string id;
   std::string file;
@@ -314,6 +328,7 @@ struct Persona {
   std::optional<PersonaLayer> layer;
   std::optional<CharacterFields> character;  // set for a character profile (NPC §4.5)
   std::uint32_t turn_bar = 0;  // the name id its bar shows once its fight has turned (kTurnStage, its last stage); 0: none
+  std::optional<Presence> presence;  // `[presence]`: where it is there with no body (companions.hpp); none for the most
 
   // The record for a dialogue prompt at stage `active` (prompt.hpp's DialogueContext::record), exactly what the
   // renderer reads (prompt.hpp's kRecordFields) as the file holds it: `stage` is the active stage with §3.2's

@@ -1293,6 +1293,11 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (!k.regions_.empty() && !b.region_index(h)) errors.add(p.file, 0, "awareness.home: names no region of regions.toml");
       }
     }
+    if (p.presence && !k.regions_.empty()) {
+      for (const std::string& r : p.presence->not_in) {
+        if (!b.region_index(r)) errors.add(p.file, p.presence->line, "presence.not_in: names no region of regions.toml");
+      }
+    }
     k.personas_.push_back(std::move(info));
   }
   // The knowledge files (units.hpp): the library and each NPC's own file.

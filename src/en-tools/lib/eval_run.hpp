@@ -73,7 +73,9 @@
 //                                            # runs of kind "unasked": eval_x1.hpp). `motive`: greet_player |
 //                                            # stage_talk (the active stage's beckon) | autonomy (`subject` = the
 //                                            # n-th of its subjects, 1 by default) | answer, greet_npc (`other`: the
-//                                            # other's name as the game shows it) | saw_kill, saw_victory; `to` = to
+//                                            # other's name as the game shows it) | saw_kill, saw_victory |
+//                                            # new_land, talk_ended (one who travels along with no body; `other`: the
+//                                            # land's name, or the name of whom the Tarnished spoke with); `to` = to
 //                                            # whom an answer or a remark goes ("the Tarnished"), when to anyone
 //   do = "expect"                            # and: mode (the store's: off, opening, choice, open, down),
 //   fact = { persona = "kale", key = "met_count", value = "1" }      # "<none>" when unset

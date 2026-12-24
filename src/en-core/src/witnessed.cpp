@@ -137,6 +137,11 @@ std::string aged_line(std::string_view line) {
   return std::string(kAgo) + out;
 }
 
+bool companions_moment(const Deed& d) noexcept {
+  return std::holds_alternative<augur::PlaceEntered>(d.ev.kind) ||
+         std::holds_alternative<augur::ConversationEnded>(d.ev.kind);
+}
+
 void Deeds::add(Deed d) {
   if (d.line.empty() || augur::audience_size(d.ev) == 0) return;
   deeds_.push_back(std::move(d));
@@ -182,6 +187,10 @@ std::vector<JustNow> seen_lately(augur::PersonaId p, Mono now, const augur::KSto
     if (std::holds_alternative<augur::KilledNear>(s.ev->kind) && bosses.count(*who) == 0) kills.push_back(s.ev);
   }
   std::vector<JustNow> out;
+  for (const Deed& d : deeds.deeds()) {  // a companion's own two moments, told as they were noted
+    if (!companions_moment(d) || now >= d.at + kDeedKeptMs || !augur::seen_by(d.ev, p)) continue;
+    out.push_back(JustNow{now - d.at > kJustNowMs ? aged_line(d.line) : d.line, d.at, d.ev.priority, {d.ev.id}});
+  }
   if (!sees) {
     // What is heard of all of it: a fight that goes on, of one who has not fallen, else its end.
     JustNow line;

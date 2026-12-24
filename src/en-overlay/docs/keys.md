@@ -29,6 +29,9 @@ For the pad, hold D-pad Up, then press View. The first press of D-pad Up still r
 | Close the box | Esc | B |
 | Skip to the next page of a reply | Tab | None |
 
+One companion goes where you go, once your story has come to it. With nobody else near, **B** speaks to her, and no hint
+shows.
+
 While the box is open, your keys, pad and mouse go to the box, not the game. Danger closes the box, and ends the
 conversation if it lasts. A conversation also ends when you walk away, after two minutes without a line from you, on a
 loading screen and when you die.

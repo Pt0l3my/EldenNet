@@ -2350,6 +2350,19 @@
           ]
         },
         {
+          "id": "companions",
+          "title": "Companions",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.at_graces",
+                "features.in_doll"
+              ]
+            }
+          ]
+        },
+        {
           "id": "replies",
           "title": "Their replies",
           "blocks": [

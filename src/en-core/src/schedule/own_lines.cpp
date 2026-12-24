@@ -28,6 +28,10 @@ augur::Motive augur_motive(OwnMotive m) noexcept {
       return augur::Motive::SawKill;
     case OwnMotive::SawVictory:
       return augur::Motive::SawVictory;
+    case OwnMotive::NewLand:
+      return augur::Motive::NewLand;
+    case OwnMotive::TalkEnded:
+      return augur::Motive::TalkEnded;
   }
   return augur::Motive::Autonomy;
 }
@@ -44,11 +48,31 @@ std::string named(const BarkActor& a) {
 // an autonomy remark; for an answer or a remark on a deed talk_m to the Tarnished, else hear_m (the Tarnished overhears
 // it); and hear_m for a greeting to another persona.
 float reach(OwnMotive m, bool to_player, const Behaviour& b) noexcept {
-  if (m == OwnMotive::Answer || m == OwnMotive::SawKill || m == OwnMotive::SawVictory) {
+  if (m != OwnMotive::StageTalk && m != OwnMotive::GreetPlayer && m != OwnMotive::Autonomy && m != OwnMotive::GreetNpc) {
     return to_player ? b.range.talk_m : b.range.hear_m;
   }
   if (m == OwnMotive::GreetNpc) return b.range.hear_m;
   return to_player ? b.range.talk_m + kPrepareAddM : b.range.talk_m;
+}
+
+// What one with no body may speak up for (O242): its greeting where the Tarnished comes to it, the matter of its stage,
+// a thought, and what the Tarnished has just done; one who travels with them, their two moments besides. Never an
+// answer or a greeting to someone else, nor a word on a common kill.
+bool own_motive(const BarkActor& a, OwnMotive m) noexcept {
+  const bool with = a.body == augur::Subject::Body::WithTarnished;
+  switch (m) {
+    case OwnMotive::NewLand:
+    case OwnMotive::TalkEnded:
+      return with;
+    case OwnMotive::GreetPlayer:
+      return !with;
+    case OwnMotive::Answer:
+    case OwnMotive::GreetNpc:
+    case OwnMotive::SawKill:
+      return !a.bodiless();
+    default:
+      return true;
+  }
 }
 
 std::string trim(std::string_view s) {
@@ -227,6 +251,7 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
   };
   const Trigger* t = triggers.find(trigger_id(m));
   if (t == nullptr || t->lines != LineSource::LiveThenSeed || a.persona >= personas.size()) return std::nullopt;
+  if (!own_motive(a, m)) return std::nullopt;
   const bool answer = m == OwnMotive::Answer;
   const bool greet = m == OwnMotive::GreetNpc;
   const bool deed = on_deed(m);
@@ -237,7 +262,9 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
   }
   const Behaviour defaults;
   const Behaviour& b = ctx.behaviour != nullptr ? *ctx.behaviour : defaults;
-  const bool to_player = answer || deed ? aim->to_player : !greet && to_tarnished(m);
+  if (a.bodiless() && deed && !aim->to_player) return std::nullopt;  // the Tarnished alone hears it
+  if (aim != nullptr && aim->to != nullptr && aim->to->bodiless()) return std::nullopt;
+  const bool to_player = answer || deed ? aim->to_player : a.bodiless() || (!greet && to_tarnished(m));
   if (a.dist_m > reach(m, to_player, b)) return std::nullopt;
   if (answer && w.now.mono >= aim->heard->at + kAnswerExpiryMs) return std::nullopt;
   const Mono moment_expiry = static_cast<Mono>(t->expiry_s * 1000.0f + 0.5f);
@@ -273,8 +300,8 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
     reverse = std::string(trigger_id(m)) + ":" + p.id;
     out.pace_key = std::string(trigger_id(m)) + "|pair:" + std::min(p.id, q.id) + "/" + std::max(p.id, q.id);
   }
-  const PlayMs cooldown = m == OwnMotive::Autonomy ? PlayMs{b.autonomy.period_s} * 1000
-                                                    : PlayMs{b.reactions.at(*t->reaction).cooldown_s} * 1000;
+  const PlayMs cooldown = !t->reaction ? PlayMs{b.autonomy.period_s} * 1000  // autonomy, and a companion's two
+                                       : PlayMs{b.reactions.at(*t->reaction).cooldown_s} * 1000;
   if (in.host.spoke) {
     if (const auto pt = in.host.spoke(a.persona, out.key); pt && *pt + cooldown > w.now.play) {
       return refuse(why_word(PaceHold::Cooldown), *pt + cooldown);
@@ -333,7 +360,8 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
   l.reservation = *res;
   l.epoch = w.epoch;
   l.sent_at = w.now.mono;
-  l.to_player = m == OwnMotive::Answer || on_deed(m) ? aim->to_player : m != OwnMotive::GreetNpc && to_tarnished(m);
+  l.to_player = m == OwnMotive::Answer || on_deed(m) ? aim->to_player
+                                                     : a.bodiless() || (m != OwnMotive::GreetNpc && to_tarnished(m));
   if (m == OwnMotive::Answer) {
     if (!aim->to_player && aim->to != nullptr) l.to_npc = aim->to->ref;
     l.expires = aim->heard->at + kAnswerExpiryMs;
@@ -365,7 +393,8 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
   UnaskedTask task =
       m == OwnMotive::Answer     ? unasked_task(m, {}, {}, p.reply_words_max, aim->heard->speaker_name, aim->to_name)
       : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, p.reply_words_max, aim->to_name, aim->to_name)
-      : on_deed(m)               ? unasked_task(m, {}, {}, p.reply_words_max, {}, aim->to_name)
+      : on_deed(m)               ? unasked_task(m, {}, {}, p.reply_words_max, aim->deed->about, aim->to_name)
+      : a.bodiless()             ? unasked_task(m, beckon, subject, p.reply_words_max, {}, "the Tarnished")
                                  : unasked_task(m, beckon, subject, p.reply_words_max);
   if (m == OwnMotive::Answer) task.moment = aim->heard->ev.id;
   if (on_deed(m)) task.moment = aim->deed->ev.id;
@@ -486,7 +515,7 @@ void OwnLines::answers(const OwnIn& in, const BarkWorld& w, const BarkContext& c
     const BarkActor* sp = w.find(s.speaker.handle);
     const auto heard_by = [&](const BarkActor& a) {
       if (s.speaker.kind == augur::ActorRef::Kind::Persona && s.speaker.id == a.persona) return false;  // their own
-      return a.is_persona() && a.present && !a.dead && a.handle != s.speaker.handle &&
+      return a.is_persona() && a.present && !a.dead && !a.bodiless() && a.handle != s.speaker.handle &&
              augur::visible_to(hl.ev, augur::PersonaId{static_cast<std::uint32_t>(a.persona)});
     };
     std::vector<const BarkActor*> answerers;
@@ -520,6 +549,7 @@ void OwnLines::answers(const OwnIn& in, const BarkWorld& w, const BarkContext& c
       legal(Aim{nullptr, true, nullptr, "the Tarnished"}, 1, from);
       for (const BarkActor& o : w.actors) {
         if (o.handle == a.handle || o.handle == s.speaker.handle || (!o.is_persona() && !o.is_card())) continue;
+        if (o.bodiless()) continue;
         if (same_person(o, a) || (sp != nullptr && same_person(o, *sp))) continue;
         if (sp != nullptr && dist3(o.pos, sp->pos) > kSpeechM) continue;
         legal(Aim{nullptr, false, &o, named(o)}, 2, dist3(o.pos, a.pos));
@@ -619,7 +649,11 @@ void OwnLines::remarks(const OwnIn& in, const BarkWorld& w, const BarkContext& c
     return x->at > y->at;
   });
   for (const Deed* deed : deeds) {
-    const OwnMotive m = won(*deed) ? OwnMotive::SawVictory : OwnMotive::SawKill;
+    const bool land = std::holds_alternative<augur::PlaceEntered>(deed->ev.kind);
+    const OwnMotive m = won(*deed)                  ? OwnMotive::SawVictory
+                        : land                      ? OwnMotive::NewLand
+                        : companions_moment(*deed) ? OwnMotive::TalkEnded
+                                                    : OwnMotive::SawKill;
     const auto* kill = std::get_if<augur::KilledNear>(&deed->ev.kind);
     const auto place = [&](const BarkActor& a) {
       if (kill == nullptr) return std::size_t{0};
@@ -660,8 +694,14 @@ void OwnLines::remarks(const OwnIn& in, const BarkWorld& w, const BarkContext& c
       legal(false, nullptr, {}, 0, 0);
       legal(true, nullptr, "the Tarnished", 1, 0);
       for (const BarkActor* o : saw) {
-        if (o->handle != a.handle && !same_person(*o, a)) legal(false, o, named(*o), 2, dist3(o->pos, a.pos));
+        if (o->handle != a.handle && !same_person(*o, a) && !a.bodiless() && !o->bodiless()) {
+          legal(false, o, named(*o), 2, dist3(o->pos, a.pos));
+        }
       }
+    }
+    // A person who saw it goes before a companion with no body (O242), who is then no option at all.
+    if (std::any_of(pairs.begin(), pairs.end(), [](const Pair& p) { return !p.a->bodiless(); })) {
+      std::erase_if(pairs, [](const Pair& p) { return p.a->bodiless(); });
     }
     if (pairs.empty()) {  // nothing admits a remark now (the banner, the gap, say): the deed waits while it lives
       if (first) out.refused.push_back(std::move(*first));
@@ -907,10 +947,12 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
     Track& t = tracks_[a.handle.raw];
     const bool in_ring = a.dist_m <= talk + kPrepareAddM;
     Edge e{&a};
-    e.ring = in_ring && !t.in_ring;
+    // One who travels with the Tarnished is always there: no ring is entered, and nobody comes near.
+    const bool with = a.body == augur::Subject::Body::WithTarnished;
+    e.ring = in_ring && !t.in_ring && !with;
     t.in_ring = in_ring;
     e.came = came.count(a.handle.raw) != 0;
-    if (e.came) t.came = true;
+    if (e.came || with) t.came = true;
     if (a.dist_m > talk + 4.0f) t.came = false;
     e.staged = in_ring && staged.count(a.persona) != 0;
     e.tick = ticks.count(a.handle.raw) != 0;
@@ -928,8 +970,8 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       // waits for the lower third.
       show = sp->dist_m <= reach(line_->motive, line_->to_player, b);
       if (line_->to_player && (!in.page_free || page_)) show = false;
-    } else if (sp != nullptr && !line_->to_player) {
-      show = sp->dist_m <= talk;
+    } else if (sp != nullptr && line_->motive == OwnMotive::Autonomy) {
+      show = sp->dist_m <= talk && (!line_->to_player || (in.page_free && !page_));
     } else if (sp != nullptr) {
       show = came.count(sp->handle.raw) != 0 || (t != tracks_.end() && t->second.came && sp->dist_m <= talk);
       if (!in.page_free) show = false;
@@ -1058,6 +1100,10 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
         if (no) refused.push_back(std::move(*no));
       }
       if (!picked_one) std::move(refused.begin(), refused.end(), std::back_inserter(out.refused));
+    }
+    // A person who stands there goes before a companion with no body (O242).
+    if (std::any_of(picks.begin(), picks.end(), [](const auto& p) { return !p.first->bodiless(); })) {
+      std::erase_if(picks, [](const auto& p) { return p.first->bodiless(); });
     }
     const auto greeters = std::count_if(picks.begin(), picks.end(),
                                         [](const auto& p) { return p.second == OwnMotive::GreetPlayer; });

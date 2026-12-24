@@ -7,6 +7,8 @@ first conversation.
 ## What this version does
 
 - The characters listed on **Characters › Named NPCs** answer when you speak to them.
+- Two of them can be spoken to with nobody standing there, once your story has come to it: one at sites of grace, one
+  wherever you go. Each has a switch under Companions on **Behaviour › Conversation**.
 - They remember you from one session to the next. **History › Memories** shows what each remembers.
 - Word of what changes in the land travels among them. **History › World** tells each change once it has come to pass,
   and which of the people you have met have heard.

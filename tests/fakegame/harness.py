@@ -3158,7 +3158,8 @@ def install_overrides(paths):
                     os.path.join(paths["appdata"], "EldenNet", "overrides"))
 
 
-def check_talk(r):
+def check_talk(r, rows=1):
+    """The first conversation. `rows`: the game rows its own persona is bound to (none for a companion with no body)."""
     server = TALK_RUNS.pop(r.paths["case"], None)
     counts = server.snapshot() if server is not None else {}
     if server is not None:
@@ -3178,9 +3179,9 @@ def check_talk(r):
                                                    "tarnished": "EBGaramond-Italic" if italic else
                                                    "EBGaramond-Regular"}),
                             ("ELDENNET", "realm", {"asked": "eval", "accepted": 1}),
-                            ("ELDENNET", "content", {"overrides": 1, "files": 1, "realm": "eval"}),
+                            ("ELDENNET", "content", {"overrides": 1, "files": 1 if rows else 3, "realm": "eval"}),
                             ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(),
-                                                          "bound": 1 + shipped_rows()}),
+                                                          "bound": rows + shipped_rows()}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "net", dialogue=1)
     # B: GraceUI's hotkey, the box opened by the core, its first frame submitted, input held with the holder's events.
@@ -3866,6 +3867,68 @@ case("launcher-eldennet-graceui-talk", LGAME + ["--dll", "{eldennetdll}", "--con
           "realm, the talk key opening the chat box within 50 ms, a line typed and sent with the key's own character "
           "swallowed, a scripted reply from a local model server shown in the lower third, acknowledged on its first "
           "frame and committed on display, and Esc closing the box; no chat text in the log")
+
+# A companion with no body (O242; en-core's companions.hpp): the test persona bound to no character at all, there by its
+# own rule wherever the player goes, once a flag of the fake game's (4321010, which stands from the start) puts it at the
+# stage its rule names. The flag's alias is a test's own: its evidence is a `ci:` record, read in the tests' realm alone.
+ALONG_FLAG = """
+[[flag]]
+alias = "ci.along"
+id = 4321010
+kind = "outcome"
+ng = "unknown"
+spoiler = 0
+src = ["ci:talk_along"]
+verified = true
+evidence = ["ci:talk_along"]
+note = "The fake game's own flag, for the test persona's stage with no body."
+"""
+ALONG_STAGE = """
+[[stages]]
+id = "along"
+when = "flag('ci.along')"
+gist = "You go with the Tarnished, and nobody sees you."
+where = "wherever the Tarnished goes"
+at = "here"
+
+[presence]
+by = "tarnished"
+stages = ["along"]
+"""
+
+
+def install_talk_along(paths):
+    """The first conversation's set-up, with the persona's row taken away, its stage and rule added, and the flag."""
+    install_talk(paths)
+    over = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    for folder in ("identity", "personas", "flags"):
+        os.makedirs(os.path.join(over, folder), exist_ok=True)
+    with open(os.path.join(over, "identity", "personas.toml"), "w", encoding="utf-8") as f:
+        f.write('schema = 1\n\n[[persona]]\nid = "lantern_keeper"\nfile = "personas/lantern_keeper.toml"\n'
+                'test_only = true\n')
+    for name, more in (("personas/lantern_keeper.toml", ALONG_STAGE), ("flags/catalog.toml", ALONG_FLAG)):
+        with open(source_path("content", "eldenring", *name.split("/")), encoding="utf-8") as f:
+            text = f.read()
+        with open(os.path.join(over, *name.split("/")), "w", encoding="utf-8") as f:
+            f.write(text + more)
+
+
+def check_talk_along(r):
+    """The talk key with nobody bound near opens the box on the one who travels along; the talk is anyone's."""
+    return check_talk(r, rows=0)
+
+
+case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_along), check=check_talk_along,
+     what="The first conversation with a companion who has no body (O242): the test persona bound to no character, there "
+          "by its own rule once a flag is read, the talk key opening the box on it with nobody near, and the reply shown "
+          "and committed as anyone's")
+
 
 def check_talk_after_fight(r):
     """The first conversation as its own case checks it, once a foe the player fought has fallen."""

@@ -245,10 +245,16 @@ bool region_key_ok(std::string_view key) {
   return true;
 }
 
+void read(const json& j, const At& at, NearGrace& out) {
+  out = NearGrace{};
+  Fields(j, at)("m", out.m)("bearing_deg", out.bearing_deg)("pos", out.pos).done();
+}
+
 void read(const json& j, const At& at, Place& out) {
   out = Place{};
   Fields(j, at)("place_id", out.place_id)("region", out.region)("legacy", out.legacy)("overworld", out.overworld)(
-      "place_kind", out.place_kind)("place_m", out.place_m)("area_id", out.area_id)("area_m", out.area_m)
+      "place_kind", out.place_kind)("place_m", out.place_m)("area_id", out.area_id)("area_m", out.area_m)(
+      "grace", out.grace)
       .done();
   if (!region_key_ok(out.region.view())) {
     fail(At{&at, "region", 0}, "must hold lower-case letters, digits and _ only");
@@ -611,6 +617,11 @@ void to_json(json& j, const Player& v) {
 }
 void from_json(const json& j, Player& v) { detail::read_root(j, "Player", v); }
 
+void to_json(json& j, const NearGrace& v) {
+  j = {{"m", number(v.m)}, {"bearing_deg", number(v.bearing_deg)}, {"pos", numbers(v.pos)}};
+}
+void from_json(const json& j, NearGrace& v) { detail::read_root(j, "NearGrace", v); }
+
 void to_json(json& j, const Place& v) {
   j = {{"place_id", or_null(v.place_id)}, {"region", text(v.region)}, {"legacy", v.legacy}, {"overworld", v.overworld}};
   // Said only where they are known.
@@ -618,6 +629,7 @@ void to_json(json& j, const Place& v) {
   if (v.place_m) j["place_m"] = *v.place_m;
   if (v.area_id) j["area_id"] = *v.area_id;
   if (v.area_m) j["area_m"] = *v.area_m;
+  if (v.grace) j["grace"] = json(*v.grace);
 }
 void from_json(const json& j, Place& v) { detail::read_root(j, "Place", v); }
 

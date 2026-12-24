@@ -49,7 +49,13 @@ struct Deed {
   augur::Event ev;
   std::string line;  // seen_line's
   Mono at = 0;
+  // Two more moments are kept so, for a companion who travels with the Tarnished with no body (O242; core_own.cpp): a
+  // land new to the journey (a PlaceEntered) and a talk just over (a ConversationEnded), with its last lines. `line`
+  // says it, and `about` is the land's name, or the other's.
+  std::string about = {};
 };
+// Whether it is one of those two.
+[[nodiscard]] bool companions_moment(const Deed& d) noexcept;
 
 class Deeds {
  public:

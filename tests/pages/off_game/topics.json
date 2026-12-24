@@ -838,6 +838,18 @@
           ],
           [
             {
+              "text": "Two of them can be spoken to with nobody standing there, once your story has come to it: one at sites of grace, one wherever you go. Each has a switch under Companions on "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Conversation"
+            },
+            {
+              "text": "."
+            }
+          ],
+          [
+            {
               "text": "They remember you from one session to the next. "
             },
             {
@@ -3135,7 +3147,7 @@
             "value": "Read"
           },
           {
-            "label": "All 91",
+            "label": "All 93",
             "value": "As shipped"
           }
         ],

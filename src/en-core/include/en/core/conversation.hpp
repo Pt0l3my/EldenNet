@@ -165,6 +165,7 @@ struct PartnerFacts {
   bool holds_boss_bar = false;
   bool muted = false;                   // the player's `dialogue` allowance refuses it (DESIGN §7.6)
   std::optional<Mono> attacked_at;      // the Tarnished last struck it
+  bool companion = false;               // there with no body, by its own rule (companions.hpp): O219's guard passes it by
 };
 
 [[nodiscard]] std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundings& w, Mono now) noexcept;

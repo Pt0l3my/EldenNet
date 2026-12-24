@@ -621,6 +621,8 @@ class ErBackend final : public proto::GameBackend {
   std::vector<PlaceTable> places_;  // the points, then the graces; empty: the layout has no [place_rows]
   std::optional<NearPlace> near_place_;
   std::optional<NearArea> near_area_;
+  std::optional<PlaceRow> near_lit_;                 // the nearest lit grace's row
+  std::optional<std::array<float, 3>> grace_way_;    // and the way to it, as of this read
   bool place_known_ = false;  // near_place_ and near_area_ hold for place_map_ as of place_ms_, none included
   std::uint32_t place_map_ = 0;
   std::uint64_t place_ms_ = 0;

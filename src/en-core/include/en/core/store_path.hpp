@@ -133,6 +133,7 @@ class StorePath {
   // The steps of the characters' roads seen set are kept by it too, each by its flag's number (Knowledge::steps_set).
   // The regions stood in this journey, and those steps, sorted: the file's and this session's.
   [[nodiscard]] const std::vector<std::string>& reached() const noexcept { return reached_; }
+  [[nodiscard]] std::uint16_t reached_journey() const noexcept { return reached_journey_; }  // 0: none noted yet
   // The encyclopedia's locked texts open on a journey now (O234), whole each time: written when they differ from the
   // ones kept, to the file open on that journey (held while it opens). A record's own text that was open on it stays
   // (proto::book_note). And each journey's, as kept, sorted; the revision moves whenever any does.

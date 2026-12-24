@@ -411,7 +411,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 91
+  All 93
   As shipped
   Content
   Included
@@ -886,7 +886,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 91
+  All 93
   As shipped
   Content
   Included
@@ -1363,7 +1363,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 91
+  All 93
   As shipped
   Content
   Included
