@@ -32,7 +32,10 @@ The six packs were exported again: two prompts of V11b and one of V22 differ, th
 V21's older arm loads the library of its day, so a tie may not name a part that is newer than it: the pastor's tie names
 his whole church, and the new part's audience names that tie.
 
-## For the Engine's yes (its files, e466)
+## In the Engine's files (e466): read by Engine, 2026-12-24 (K613)
+
+Five as they stood, two with changes: Rya tells of the tunnel as what she knows and not as an errand already given, and
+Gideon says who keeps hidden "as far as he knows", since the player may have found one of them first.
 
 | File | Stage, level | Why |
 |---|---|---|

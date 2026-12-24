@@ -3109,3 +3109,16 @@ meeting in the game, on the saved wiki pages, in our words.
 
 Miriel's part on absolution (`places.liurnia.church_of_vows#dew`) says what is done and with what. It leaves out the
 price of the dew and where it is found.
+
+## 40. The late game's own words (2026-12-24; sheet B65)
+
+| Who, stage | What they hold | Leaves out |
+|---|---|---|
+| Enia, `waiting` | The Rune of Death's second name, that the Golden Order left it out, and that she stands in nobody's way now | Who keeps it, and where |
+| Rya, `true_shape` | Tanith is her mother; she was told of a great king's favour; why she goes about as a girl | How she was truly born: `asks_death` |
+| Corhyn, `capital` | The riddle itself: one god, and Radagon's name beside hers | The answer: he never hears it |
+| Ranni, `pledged` | The order of moon and stars, and that it is to be carried away from the land | That the Tarnished may bring it about at the end |
+
+The doll's talks: the first answer can come at any of the three graces, and once she was spoken to at a later one she
+keeps to that talk at the earlier ones as well. So `past_told` may never come, and `wolf_told` can stand without it; no
+line or stage here asks for the first before the second (Lodestar's question, 2026-12-24).
