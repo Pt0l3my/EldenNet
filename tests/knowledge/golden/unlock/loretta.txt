@@ -336,7 +336,7 @@ known topic rumour s0 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 known topic rumour s0 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
-known topic rumour s0 text lore.places.liurnia.academy_ways#key_where
+known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 known topic rumour s0 text lore.places.stormveil.within
     Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds
@@ -428,6 +428,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -441,6 +442,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 
 == loretta @ capital_reached
 = as @ after_godrick

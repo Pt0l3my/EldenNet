@@ -605,7 +605,7 @@ known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic rumour s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
-known topic rumour s0 text lore.places.limgrave.summonwater#boatman
+known topic rumour s0 v0 lore.places.limgrave.summonwater#boatman
     A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
 known topic rumour s0 text lore.places.limgrave.fort_haight
     Fort Haight stands on a cliff in the south-east of Limgrave.
@@ -614,7 +614,7 @@ known topic rumour s0 text lore.places.limgrave.burnt_ruins
 known topic rumour s0 text lore.places.limgrave.third_church
     The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
     in it.
-known topic rumour s0 text lore.places.limgrave.sentinel_road
+known topic rumour s0 v0 lore.places.limgrave.sentinel_road#rider
     A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never
     been a friend to Tarnished.
 known topic rumour s0 text lore.places.limgrave.sentinel_road#first_step
@@ -947,6 +947,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.summonwater#boatman
+- known topic rumour s0 v0 lore.places.limgrave.sentinel_road#rider
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -999,6 +1001,11 @@ known topic rumour s0 text lore.things.wayside.talismans
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s0 v1 lore.places.limgrave.summonwater#boatman
+    The boatman of bones who rowed among the ruins of Summonwater Village is gone from there, and his horn is heard no
+    more.
++ known topic rumour s0 v1 lore.places.limgrave.sentinel_road#rider
+    The Tree Sentinel, the knight in gold who long rode the road to the Church of Elleh, is seen there no more.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
     The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
     it only for one who shows a second, secret token.

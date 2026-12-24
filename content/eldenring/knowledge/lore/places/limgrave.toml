@@ -33,7 +33,14 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
   id      = "dragon"
   audience = ["home:limgrave~rumour", "home:stormhill~rumour"]
   topics  = ["dragon", "lake"]
-  text    = "A dragon is said to hunt over Agheel Lake."
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A dragon is said to hunt over Agheel Lake."
+    [[entry.part.version]]
+    # B84: he has fallen. It says neither who felled him nor that anyone did.
+    when    = ["flag('yura.dragon_dead')"]
+    spoiler = 1
+    text    = "The dragon that used to hunt over Agheel Lake is seen there no more."
 
 [[entry]]
 id      = "lore.places.limgrave.east_woods"
@@ -189,7 +196,13 @@ text    = "Summonwater Village, in the north-east of Limgrave, lies in ruins und
   [[entry.part]]
   id      = "boatman"
   topics  = ["boatman", "boat", "tibia mariner", "mariner", "a horn", "that horn", "the horn"]
-  text    = "A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead."
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead."
+    [[entry.part.version]]
+    # B84: he has fallen. It says neither who felled him nor that anyone did.
+    when    = ["flag('boss.drowned_mariner')"]
+    text    = "The boatman of bones who rowed among the ruins of Summonwater Village is gone from there, and his horn is heard no more."
 
 # B27: a lord's fort, and from inside for the lord whose it is. Who holds it, and what he asks, are his own road's.
 [[entry]]
@@ -247,7 +260,17 @@ lexicon = ["Tree", "Sentinel", "Church", "Elleh"]
 content = "base"
 drafted = "assisted"
 review  = "B37-the-ground-they-stand-on"
-text    = "A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never been a friend to Tarnished."
+
+  [[entry.part]]
+  id      = "rider"
+  topics  = ["tree sentinel", "golden knight", "knight in gold", "golden horseman", "golden rider", "road to the church"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never been a friend to Tarnished."
+    [[entry.part.version]]
+    # B84: he has fallen. It says neither who felled him nor that anyone did.
+    when    = ["flag('boss.road_sentinel')"]
+    text    = "The Tree Sentinel, the knight in gold who long rode the road to the Church of Elleh, is seen there no more."
 
   [[entry.part]]
   id      = "first_step"

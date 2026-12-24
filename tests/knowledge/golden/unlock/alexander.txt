@@ -202,7 +202,7 @@ known topic fact s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic fact s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
-known topic fact s0 text lore.places.limgrave.summonwater#boatman
+known topic fact s0 v0 lore.places.limgrave.summonwater#boatman
     A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
 known topic fact s0 text lore.places.limgrave.fort_haight
     Fort Haight stands on a cliff in the south-east of Limgrave.
@@ -211,7 +211,7 @@ known topic fact s0 text lore.places.limgrave.burnt_ruins
 known topic fact s0 text lore.places.limgrave.third_church
     The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
     in it.
-known topic fact s0 text lore.places.limgrave.sentinel_road
+known topic fact s0 v0 lore.places.limgrave.sentinel_road#rider
     A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never
     been a friend to Tarnished.
 known topic fact s0 text lore.places.limgrave.sentinel_road#first_step
@@ -405,7 +405,7 @@ known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
-known topic rumour s0 text lore.places.limgrave.roads#dragon
+known topic rumour s0 v0 lore.places.limgrave.roads#dragon
     A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
@@ -577,12 +577,20 @@ known topic fact s0 text lore.peoples.jars.living_jars#filled
 
 == alexander @ ashen
 = as @ after_godrick
+- known topic fact s0 v0 lore.places.limgrave.summonwater#boatman
+- known topic fact s0 v0 lore.places.limgrave.sentinel_road#rider
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.limgrave.roads#dragon
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s0 v1 lore.places.limgrave.summonwater#boatman
+    The boatman of bones who rowed among the ruins of Summonwater Village is gone from there, and his horn is heard no
+    more.
++ known topic fact s0 v1 lore.places.limgrave.sentinel_road#rider
+    The Tree Sentinel, the knight in gold who long rode the road to the Church of Elleh, is seen there no more.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -596,6 +604,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#filled
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.limgrave.roads#dragon
+    The dragon that used to hunt over Agheel Lake is seen there no more.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 

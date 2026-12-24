@@ -266,7 +266,13 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
   id      = "key_where"
   audience = ["home:liurnia~rumour", "home:raya_lucaria~rumour"]    # "is said to lie": hearsay to those who live there
   topics  = ["where a key lies", "islet", "sleeping dragon"]
-  text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."
+    [[entry.part.version]]
+    # B84: he has fallen. It says neither who felled him nor that anyone did.
+    when    = ["flag('boss.islet_dragon')"]
+    text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep."
 
 # B18: the towers behind the manor, as the map names them: where three of the eight first met at level 2 stand.
 [[entry]]

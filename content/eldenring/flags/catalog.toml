@@ -455,6 +455,36 @@ spoiler = 1
 note = "The castle's gatekeeper gone from his gate: set at his own defeat and, by the scripts, at the capital's king's fall too (y1.56). The way is open (O207); not that the Tarnished beat him."
 
 [[flag]]
+alias = "boss.drowned_mariner"
+id = 1045390800
+kind = "outcome"
+ng = "unknown"
+src = ["y1.94"]
+verified = false
+spoiler = 0
+note = "The boatman of the drowned village defeated: his own fall."
+
+[[flag]]
+alias = "boss.road_sentinel"
+id = 1042360800
+kind = "outcome"
+ng = "unknown"
+src = ["ER05 §7", "en-0067"]
+verified = false
+spoiler = 0
+note = "The knight in gold on the road by the first church defeated: his own fall."
+
+[[flag]]
+alias = "boss.islet_dragon"
+id = 1034450800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067"]
+verified = false
+spoiler = 0
+note = "The dragon asleep west of the academy defeated: its own fall."
+
+[[flag]]
 alias = "story.hub_open"
 id = 104
 kind = "outcome"
