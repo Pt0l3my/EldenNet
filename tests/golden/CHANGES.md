@@ -11,6 +11,13 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-24 `boss-attempts` fnv1a64:044dd2603d0fc9d7: the header's `rules_hash` alone, for the comment on PlayerDied's
+  three rules (content/eldenring/augur/world.toml): one death is told once, until the Tarnished lives again. No event
+  changes: the route's one death was told once already.
+- 2026-12-24 `camp-skirmish` fnv1a64:e90cb2142c214117: the header's `rules_hash` alone, for the same rule file. No event
+  changes: no one but the soldiers falls.
+- 2026-12-24 `road-and-gate` fnv1a64:9424520dd51b4316: the header's `rules_hash` alone, for the same rule file. No event
+  changes: the Tarnished does not fall.
 - 2026-12-24 `road-and-gate` fnv1a64:468b3144d13043c1: line 15 alone, NativeTalkStarted's payload gains `subtitle` (false
   there: the route shows none). The observer's record names the game's own subtitle as a second witness of a talk
   (S13.2.q).

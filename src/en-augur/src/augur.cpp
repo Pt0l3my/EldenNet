@@ -635,6 +635,11 @@ bool Augur::admit(const Rule& rule, const Pending& p, Event ev, const std::strin
     ++stats_.by_requires;
     return false;
   }
+  // One death is told once: its other signs come before the Tarnished lives again.
+  if (std::holds_alternative<PlayerDied>(ev.kind) && world_.death_told()) {
+    ++stats_.by_dedup;
+    return false;
+  }
   // cooldown, per (rule, subject), in mono time: suppressed, never deferred.
   if (cooldowns_.cooling(rule.index, subject_key(p.subject), now, rule.cooldown_s)) {
     ++stats_.by_cooldown;

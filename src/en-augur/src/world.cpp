@@ -232,6 +232,7 @@ void WorldModel::update_fight(Mono t) {
 
 void WorldModel::note_player_died(Mono t) {
   if (fight_ && !fight_->died_at) fight_->died_at = t;
+  death_told_ = true;
 }
 
 void WorldModel::update_player(const proto::WorldSnapshot& s, Mono t) {
@@ -241,6 +242,7 @@ void WorldModel::update_player(const proto::WorldSnapshot& s, Mono t) {
     return;
   }
   const proto::Player& p = *s.player;
+  if (!p.dead && p.hp.cur > 0) death_told_ = false;
   player_.hp_delta_valid = false;
   if (player_.has_prev && p.hp.max > 0) {
     player_.hp_delta = (static_cast<float>(player_.prev_hp) - static_cast<float>(p.hp.cur)) / static_cast<float>(p.hp.max);

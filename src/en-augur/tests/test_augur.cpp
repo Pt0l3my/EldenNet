@@ -139,6 +139,35 @@ TEST_CASE("PlayerDied: the dead bit, the death count and banner 5 give one event
   CHECK(r.augur.stats().by_dedup >= 2);
 }
 
+TEST_CASE("PlayerDied: one a death, however late its other signs come; the next is told; a rise of the count alone too") {
+  Rig r;
+  Mono t = 0;
+  std::uint32_t deaths = 0;
+  const auto at = [&](Mono next, bool dead, std::optional<std::uint16_t> banner = std::nullopt) {
+    t = next;
+    proto::WorldSnapshot s = with_foe(t, 5);
+    s.player->play_time_ms = 100000 + t;
+    s.player->dead = dead;
+    if (dead) s.player->hp.cur = 0;
+    s.player->deaths = deaths;
+    s.ui.banner = banner;
+    r.step(s);
+    return r.of<PlayerDied>().size();
+  };
+  (void)at(0, false);
+  CHECK(at(250, true) == 1);
+  for (Mono u = 500; u < 6250; u += 250) CHECK(at(u, true) == 1);
+  deaths = 1;
+  CHECK(at(6250, true, 5) == 1);  // the count and the banner, 6 s after the fall: of the same death
+  CHECK(at(12000, true) == 1);
+  CHECK(at(15000, false) == 1);
+  CHECK(at(23500, true) == 2);  // the next, whose count never rises
+  CHECK(at(38000, false) == 2);
+  deaths = 2;
+  CHECK(at(50000, false) == 3);  // a fall nobody saw: the count alone tells it
+  CHECK(at(50250, false) == 3);
+}
+
 TEST_CASE("PlayerDied: the death's own mark names the killer, over whoever struck last") {
   const auto killer = [](std::optional<std::uint32_t> felled) {
     Rig r;

@@ -69,7 +69,9 @@ confidence = 0.6
 audience = { radius = "speech" }
 priority = 10
 
-# PlayerDied: the dead bit rising, deaths + 1, or banner 5; one event, by the dedup of 5 s of play time (P, 1.0).
+# PlayerDied: health at nothing or the dead bit rising, deaths + 1, or banner 5 (P, 1.0). One event a death: the first of
+# them tells it, and whatever comes before the Tarnished is alive again belongs to it (the count may come 6 s after the
+# fall, and at some deaths not at all). The dedup of 5 s of play time is for a health that flickers.
 [[rule]]
 id = "player_died"
 emits = "PlayerDied"
