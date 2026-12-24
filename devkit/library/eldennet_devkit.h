@@ -444,7 +444,8 @@ enum {
   EN_DK_TALK_ASKS = 3,
   EN_DK_TALK_COUNTS = 4 /* it asks for the number that begins at this flag, many flags read as its bits: a lead */
 };
-enum { EN_DK_TALKS_MOST = 10, EN_DK_TALK_FLAGS_MOST = 500 };
+/* The flags of one talk: one more than DataPiler may tell of it, so that it sees when there are more. */
+enum { EN_DK_TALKS_MOST = 10, EN_DK_TALK_FLAGS_MOST = 501 };
 typedef struct en_dk_talk_flag {
   uint32_t talk; /* the talk's number. A record with nothing else says that its script is there and could be read */
   uint32_t turn; /* the talk's flags as the script comes to them, from 1 */
