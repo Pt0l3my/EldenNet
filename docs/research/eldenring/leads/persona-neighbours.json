@@ -13,7 +13,7 @@
   ],
   "game": "2.7.2.0"
  },
- "covers": "Bodies whose row has a name of its own, and bodies with a talk number of nine digits. Enemies, animals and bystanders with neither are not in it, nor are bodies that a map's file sets aside. 218 of the 1,315 map files could not be read when the bodies were listed.",
+ "covers": "Bodies whose row has a name of its own, and bodies with a talk number of nine digits. Enemies, animals and bystanders with neither are not in it, nor are bodies that a map's file sets aside. The 218 map files that could not be read when the bodies were listed hold no character that any later reading found (y1.34).",
  "columns": [
   "who",
   "map",
