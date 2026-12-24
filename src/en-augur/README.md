@@ -143,7 +143,8 @@ through the catalogue's aliases; WHY§474) until Augur reads the catalogue and r
   lands on the first input past its second: deterministic for every replay.
 - **First samples.** No detector fires on one; the engagement machine is not a detector, so a hostile first seen
   within 8 m engages on that snapshot.
-- **Engagement.** Only with a live character on a hostile live team, and a Tarnished present. A stronger condition
+- **Engagement.** Only with a live character on a hostile live team, or one who has struck the Tarnished, and a Tarnished
+  present. A foe whose live team names no side stays one for 10 s of it (`kSideGapMs`; seen in play for 3.6 s). A stronger condition
   raises the confidence and re-emits only when it crosses 0.6. `LockClosing` compares with the oldest sample within the
   last 2 s. After a Timeout, Near and lock-on start it again only once neither holds (else a hostile standing near would
   engage every 12 s); a hit always does. A character lost (absent 2 s), no longer hostile, or with no Tarnished, ends

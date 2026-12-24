@@ -391,6 +391,7 @@ struct Actor {
   std::array<float, 3> pos{};
   bool on_screen = true;
   bool boss = false;
+  bool bar_stays = false;  // gone, with its bar still up
   std::int32_t bar = 0;  // its bar's name id; 0: its param
   std::optional<bool> asleep;  // S8's reading (the core mode)
   Motion motion;
@@ -501,7 +502,9 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
   if (a.verb == "despawn") {
     if (auto e = need(arg(0))) return e;
     if (arg(0) == "player") return "the Tarnished cannot despawn";
+    if (a.args.size() > 2 || (a.args.size() == 2 && a.args[1] != "bar=stays")) return "despawn takes <name> [bar=stays]";
     who(arg(0))->present = false;
+    who(arg(0))->bar_stays = a.args.size() == 2;
     return std::nullopt;
   }
   if (a.verb == "move") {
@@ -774,6 +777,10 @@ std::optional<ScnError> simulate_each(const Scenario& sc, unsigned drop_percent,
     }
     std::stable_sort(present.begin(), present.end(),
                      [&](const Actor* a, const Actor* b) { return dist(a->pos, w.player.pos) < dist(b->pos, w.player.pos); });
+    const auto show_bar = [&s](const Actor& a) {
+      const std::int32_t name = a.bar != 0 ? a.bar : static_cast<std::int32_t>(a.param);
+      if (a.boss) (void)s->boss.bars.try_push_back(proto::BossBar{proto::ChrHandle{a.handle}, name, 0});
+    };
     for (const Actor* a : present) {
       proto::Chr c;
       c.handle.raw = a->handle;
@@ -792,9 +799,10 @@ std::optional<ScnError> simulate_each(const Scenario& sc, unsigned drop_percent,
       c.block = proto::BlockId::of(60, 40, 36, 0);
       c.pos = a->pos;
       (void)s->chars.try_push_back(c);
-      if (a->boss) {
-        (void)s->boss.bars.try_push_back(proto::BossBar{c.handle, a->bar != 0 ? a->bar : static_cast<std::int32_t>(a->param), 0});
-      }
+      show_bar(*a);
+    }
+    for (const Actor& a : w.actors) {
+      if (!a.present && a.bar_stays) show_bar(a);
     }
     s->boss.active = !s->boss.bars.empty();
     if (sc.as_table) as_table(*s);

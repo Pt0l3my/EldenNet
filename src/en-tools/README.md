@@ -368,7 +368,7 @@ action by default), then `at <ms> <verb> ...`, applied at the first snapshot at 
 | Verb | What it does |
 |---|---|
 | `spawn <name> team=<n> pos=x,y,z [hp=c/m] [param=<n>] [offscreen]` | a character (handles are invented, from 0x1000); `spawn player hp=.. pos=..` sets the Tarnished's |
-| `despawn <name>`, `move <who> to=x,y,z [over=<ms>]` | gone; moved, in a straight line over the time |
+| `despawn <name> [bar=stays]`, `move <who> to=x,y,z [over=<ms>]` | gone, with its boss bar still up if it stays; moved, in a straight line over the time |
 | `hit <a> -> <b> dmg=<n>`, `heal <who> amount=<n>`, `kill <who> [by=<a>]` | HP down with `last_hit_by` set; up; 0 with the dead bit (the Tarnished's death count + 1) |
 | `lock <name>`, `unlock`, `throw <who> <n>` | the Tarnished's lock-on; a throw state |
 | `ride on\|off`, `place <id>\|none`, `banner <n>\|none`, `talk on\|off`, `ng <n>` | the ride, the place, the banner, a popup's talk id, the journey |

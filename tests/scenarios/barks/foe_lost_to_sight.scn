@@ -18,13 +18,13 @@ at 0     spawn keeper param=900100 team=6 pos=6,0,0 hp=5000/5000
 at 0     spawn ravener param=900101 team=6 pos=60,0,60 hp=5000/5000
 at 4000  boss keeper on
 at 8000  hit player -> keeper dmg=4900
-at 12000 despawn keeper
+at 12000 despawn keeper bar=stays
 at 18000 set_flag boss.margit on
 at 18000 boss keeper off
 at 40000 move ravener to=6,0,0 over=1000
 at 44000 boss ravener on
 at 50000 hit player -> ravener dmg=4900
-at 54000 despawn ravener
+at 54000 despawn ravener bar=stays
 at 60000 boss ravener off
 
 expect count 2 BossFightEnded
