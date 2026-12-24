@@ -184,7 +184,7 @@ On each row, How it stands says what went wrong with that service or server:
 - "Wants a model's name": type one under Who does what, Advanced.
 - "Cooling down" or "Asked EldenNet to wait: too many requests.": wait a little; the service limits how often it may be
   asked.
-- "Answers, but it has no model yet": download or load a model in your server's own program, then press Look again.
+- "Answers, but it has no model yet" (Ollama): download a model with Ollama, then press Look again.
 - "Took too long to answer.": the model may be too large or too busy. Try a smaller or faster one.
 - "Refused the request: the model may not exist there.": press Look again, and choose a model it lists.
 - "Answered with something EldenNet could not read." or "Declined to answer.": try again, or choose another model.

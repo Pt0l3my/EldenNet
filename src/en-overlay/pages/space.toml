@@ -97,7 +97,7 @@ id = "logs"
 shape = "stream"
 ring = 500
 
-# AI › Models and servers' (GraceUI DESIGN §6.5's `providers` and `selftest`; `ai.status`, the cause the page leads with
+# AI › Models and servers' (GraceUI DESIGN §6.5's `providers` and `selftest`; `ai.status`, the line the page leads with
 # (PAGES §4.4), is EldenNet's own: one body per topic, Q4 of the first slice). `providers` holds two tables, a member
 # each: the services in the cloud and the player's own servers (D185's field); `ai.where`, which of their cards are
 # there; `selftest`, a line for each job that was tried; `ai.budgets`, each job's fixed budgets.

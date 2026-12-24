@@ -80,7 +80,7 @@
     "empty": "Add a server first"
   },
   "ai.status": {
-    "sentence": ""
+    "sentence": "Dialogue is ready for when you play. Try every job checks every provider now."
   },
   "ai.where": {
     "cloud": true,
