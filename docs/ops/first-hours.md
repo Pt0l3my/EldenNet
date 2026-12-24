@@ -27,17 +27,20 @@ be made. It comes as `EldenNet-Play.zip`, with its own README on how to install 
 
 ## 2. The first talk
 
-The merchant at the ruined church, near where a new game begins, is the one to begin with.
+On a new character the man in the white mask is the first you meet, a few steps from where the game begins. The
+merchant at the ruined church comes next, and is the one to take your time with.
 
 | Do | Should happen | Write down |
 |---|---|---|
-| Walk up to him | A hint shows the talk key within a few seconds | How long it took, and how close you were |
+| On a new character, ask the man in the white mask where you should go | He points you along the light, to the castle | Any other counsel |
+| Walk up to the merchant | A hint shows the talk key within a few seconds | How long it took, and how close you were |
 | Press **B**, ask him something, press Enter | The first words within about two seconds, three at most | An answer that felt slow |
 | Ask what he sells, then where to go | An answer from the land, short, in his own voice | Words nobody there would use; a thing he can't know |
 | Ask him about the howl in the woods | He tells you of it, and what you might do about it | Whether you would have known where to go |
 | Ask of something late in the story | He turns it his own way, or tells it as hearsay | A thing told that has not happened yet: the worst fault there is |
 | Walk away in the middle | The talk ends by itself | A box that stays |
 | Come back later and ask what you spoke of | He remembers, roughly | A memory of what never happened |
+| Once you have taken Melina's offer, rest at a grace and speak to her | She answers there, and knows that you agreed | An offer she makes a second time |
 
 Listen, here and later, for two faults that read well and are still faults: goods offered that he does not have, and
 customs or tales nobody in this land has. The words are enough; we look up the rest.
@@ -80,12 +83,12 @@ Four roads begin early, and each asks something else of the people on it. Take t
 |---|---|---|
 | Talk with Roderika in her shack, and again wherever you next find her | She speaks of the place she is in now | Her words, if she still speaks from the shack |
 | Hear Kenneth Haight on his fort, and come back once it is taken | He knows that it is, and what he wants next | What he still asks for |
-| Take Irina's letter where she asks, then come back to her | She knows whether you have been there | What she thinks has happened |
+| Take Irina's letter where she asks, then come back to her | She knows that you took it, and waits for word of her father | Anything she claims to know of the castle since |
 | Ask Irina what she sees | Nothing: she is blind, and says so or lives by it | Anything she has seen |
 
 **Whoever has moved:** write down the name and the place of anyone who speaks as if they were still where you first met
-them. Two to look at: Roderika at the Roundtable Hold, and Bernahl at the manor. We know that some of them can't tell
-yet, and your list says which matter.
+them. Roderika at the Roundtable Hold and Bernahl at the manor should be right now. Of the people of these first
+hours three can't tell yet: D, Rogier later on at the Hold, and Edgar, who won't know that you brought him the letter.
 
 ## 7. Later in the story
 
@@ -99,6 +102,8 @@ line is all we need: who, what they said, and what you have done.
 - No voices. Text only, in English.
 - People say nothing of poison, frost and the like yet.
 - Nobody sees what you wear. That comes with vision, within the alpha.
+- Someone you strike may not know that it was you.
+- Ranni's doll says nothing yet.
 - The picking of who answers reads each person's first impression, whatever has happened since. If the wrong one answers
   you late in the story, that is the likely cause, and we want to know.
 
