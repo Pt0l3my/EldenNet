@@ -594,3 +594,33 @@ TEST_CASE("start: a structure that changes while it is read is read again at onc
   CHECK(gaps == 1);
   CHECK(r.all_well());
 }
+
+TEST_CASE("start: a name asked for while a structure changes is answered by the first reading that stands") {
+  Start r;
+  r.good_world();
+  const std::uint64_t slot = r.w.at("st_characters");
+  const std::uint64_t manager = r.w.instance("characters");
+  int torn_now = 0;
+  int left = 9;  // three periods, each read three times
+  r.w.sys->fake_copier().before_copy = [&](std::uint64_t address) {
+    if (torn_now == 2) r.w.mem.put<std::uint64_t>(slot, manager);
+    if (torn_now == 2) torn_now = 0;
+    if (torn_now == 1 && address == slot) torn_now = 2;
+    if (torn_now == 0 && address == r.w.near && left > 0) {
+      --left;
+      torn_now = 1;
+      r.w.mem.put<std::uint64_t>(slot, 0);
+    }
+  };
+  bool answered = false;
+  r.on_published = [&] {
+    for (const auto& t : r.io.last().new_text) answered = answered || (t.id == 7001 && t.text.has_value());
+  };
+  en::proto::GameCommand::ResolveText ask;
+  ask.fmg = 5;
+  REQUIRE(ask.ids.try_push_back(7001));
+  r.io.push_command(en::proto::GameCommand{ask});
+  r.seconds(3);
+  CHECK(left == 0);
+  CHECK(answered);
+}

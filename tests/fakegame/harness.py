@@ -1961,6 +1961,8 @@ def browse_eldennet(paths, out):
         out["report_share"] = (view.wait("eldennet", "report", lambda b: PAGES_NAMED_BIT in b.get("share", {}).get(
             "text", ""), timeout=10) or {}).get("share", {})
         out["report_saved"] = [view.command("eldennet", "report.save", {}) for _ in range(2)]
+        # System › Logs' button (PAGES §4.6.7): the folder opens in the system's own file window, a program of its own.
+        out["logs_opened"] = view.command("eldennet", "logs.open", {})
         out["set_ok"] = view.command("eldennet", "settings.set", {"key": "debug.record_sessions", "value": False})
         out["set_bad"] = view.command("eldennet", "settings.set", {"key": "debug.log_level", "value": "loud"})
         out["reset_unconfirmed"] = view.command("eldennet", "settings.reset",
@@ -2119,6 +2121,9 @@ def check_graceui_pages(r):
         need(share.get("text", "").split("\nVersions\n")[0] == saved.split("\nVersions\n")[0],
              "the saved report's words are not the shared ones", failures)
     failures += any_line_kv(r, "ELDENNET", "page", {"what": "command", "name": "report.save", "result": "ok"})
+    opened = d.get("logs_opened") or {}
+    need((opened.get("ok"), opened.get("detail")) == (True, "Opened on this PC. Send eldennet.log and launcher.log."),
+         "the logs folder's answer: %s" % opened, failures)
     failures += any_line_kv(r, "ELDENNET", "report", {"saved": 1, "copy": 2})
     need(not any(PAGES_NAMED_BIT in line for line in r.lines), "a log or report line holds the words", failures)
     # The words nowhere but Bug report's preview: no other topic's frame, no log or report line, no recording, no file.
