@@ -518,7 +518,8 @@ ended elsewhere would leave a character of another region with no talk. That reg
 stood in. An alias without a number is not read in a state, as in the game, unless the state says something of it
 (`true` or `false` in `[flags]`, `passed`, a block's offset, a track's step). A state's `unproved` lists further ones
 that the runner's FlagFrame marks as not read: `roderika_in_the_hold` meets a character so, moved by a step nothing can read yet (O236), and
-`d_in_two_places` one whose stage says where he is by region (`where_in`). A failed
+`d_in_two_places` one whose stage says where he is by region (`where_in`), and
+`past_the_first_meeting` one who knew the Tarnished before EldenNet did. A failed
 `prompt_has` names its line and index.
 `tests/scenarios/talk/` holds five: `pilot-two-states` (the pilot asked for news on a fresh journey and again after the
 general's fall and the star: his prompt holds his road alone, then the star as known and the two falls as heard),

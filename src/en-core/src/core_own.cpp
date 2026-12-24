@@ -165,6 +165,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
     if (earlier.empty()) {
       BlockNow first;
       first.looks = looks;
+      first.past_first_stage = persona_stage(persona) != 0;
       tarnished = tarnished_block(nullptr, nullptr, first, {});  // never spoken with, said outright
     }
   }
@@ -183,6 +184,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
     BlockNow at;
     at.pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
     at.looks = looks;
+    at.past_first_stage = persona_stage(persona) != 0;
     at.proved = [this, persona](std::string_view key) { return claim_holds(persona, key); };
     std::vector<std::string> lived;
     if (bundle != nullptr && bundle->lived) {

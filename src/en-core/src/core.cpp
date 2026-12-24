@@ -2410,6 +2410,7 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
   facts.facts = r.facts;
   BlockNow now;
   now.pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  now.past_first_stage = persona_stage(*idx) != 0;
   const TarnishedBlock words = tarnished_block(&facts, &in.journal, now);
   in.facts = words.facts;
   in.feeling_words = words.disposition;
