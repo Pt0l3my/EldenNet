@@ -1408,3 +1408,18 @@ In the table a flag in **bold** is set by a talk, "any" means one of these, and 
   `gideon.ambush_done`. 11109959 is `prisoner.asks_curses`; the potion is LIKELY given later, SPECULATION 35009326. 11109506 is Rogier's
   second errand, the witch's mark, and `rogier.mark_sought` is his first, so that stays open. `gowry.weeping` is 1050389227, not 4170.
   Rya's stage 3428 is `rya.hint_ready`.
+
+### y1.70 The doll's talk sets two flags, 12019271 and 12019273, and no talk that was read clears them
+
+`2026-12-24` · FACT for what the script does (en-0081; game 2.7.2.0); LIKELY for what each flag means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: 0013§17.6; DP54; y1.67 to y1.69; K593
+
+- **The script** is the fourth of block 106. It asks 12019270 to 12019273 and 1045379208, sets 12019271 and 12019273, clears 12012716, and does
+  nothing else with a flag. Of the two talks of the bodies near the graces (y1.67), 106101201 and 106111201, only one is there as a script. LIKELY it is
+  the first, which four of the five bodies have.
+- **LIKELY two talks in turn:** 12019270 lets the first begin and 12019271 says that it was heard; 12019272 and 12019273 do the same for the second.
+  12019271 would then be `ranni.doll_answered`. An event has to set 12019270 and 12019272, as no part of this script does.
+- **For telling the two apart in play:** 12019271 is a flag that is set once she has answered. Her talk in the tower asks none of the four.
+- **1045379208** is asked by the script of block 216 as well (y1.69: before 1034509205), so LIKELY it says that Blaidd was met, and part of what the doll says hangs on it.
+- **What would settle it:** which event sets 12019270 and 12019272, and what it asks. DP53 allows that question, and it goes along with the next run.
+- **D's two talks** hold the same flags in the same order, 69 rows each. So which of them stands in the Hold makes no difference to the numbers.
