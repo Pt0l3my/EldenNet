@@ -1439,3 +1439,25 @@ refs: 0013§17.6; DP54; y1.67 to y1.69; K593
   none": whoever counts must be able to see one more than the bound.
 - **The invented game found a second one:** a talk that stands twice in one map's file made the job fail. Each script now counts as one of its own. Nobody knows
   whether the game has such a file.
+
+### y1.72 Whether Ranni was met at the church: 1042369407 or 1042369410, and the second may come without her stage
+
+`2026-12-24` · FACT for what the talk asks (en-0082; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.62, y1.69; DP53; Lodestar's message 12
+
+- **1042369407** is set in two places of the witch's talk at the church. Both ask 3746 set and 1042369407 itself clear, one with 1042369408 clear and one with it
+  set.
+- **1042369410** is set in four: with 3746 and 1042369407; with 3746 and 1042369408 while 1042369407 is clear; with 3746, 1042369407 and 1042369415; and with
+  1042369401 set and 1042362734 clear, where **no stage is asked**. LIKELY the last is the road without the bell.
+- **So "she was met" is LIKELY either of the two,** which is better than her stage: 3747 is set by either, but only while 3746 stands. No talk that was read clears
+  them.
+- **Not known:** what sets 1042369401, 1042369408 and 1042369415, and whether an event clears 1042369407 or 1042369410. Lodestar's job watches them in play. If it
+  doesn't settle them, they go into the next run that is needed anyway (DP53, DP54).
+
+### y1.73 The commit that a package names can be gone: devkit.22 was packed from one that was replaced before its first push
+
+`2026-12-24` · FACT · `#devkit` `#datapiler` · refs: y1.71; 0013§18.7
+
+- The library's README in DataPiler 0.2.69 names commit ae6de250. The branch has edd61609 in its place: one line of a test held an invented path on a drive that
+  the privacy sweep takes for a real one, and neither commit had been pushed. The reader's own code is the same in both.
+- **For next time:** sweep the repository before a package is made from it, not only before the push.
