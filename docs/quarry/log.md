@@ -1922,3 +1922,18 @@ read by their number instead: none lies in a silent range. What came out:
 - **What hangs on it:** his body at the church is out while 4705 or 4717 stands, and put away while neither does. And event 4719 sets 4705 once 4700 and 4717 both stand.
 - **What it LIKELY is:** a step before his usual one, at which he is there, and which ends by itself. The label that others give it, asleep in the church, fits that. "Away" doesn't: he is away when neither stands.
 - **Open:** what event 4719 checks before it sets 4717. en-0103 asks that now, and whether another talk sets it.
+
+### y1.101 Two people fall back to an earlier stage at a step that nothing names: Patches would be silent, and Tanith in the wrong room
+
+`2026-12-24` · FACT for the scripts (en-0050, en-0076, en-0082, en-0084) and for what the engine does with the content (feat/lore d9736851), LIKELY where it says so; nothing here was seen in play · `#devkit` `#quests` · refs: y1.62, y1.97, ER04 §4.4, ER07 §4.4, MEM §12.4, B59
+
+- **What was asked:** 134 step numbers bring a body out, and 68 of them have no alias in the catalogue. A stage read with `passed(…)` holds through such a step. One read with `flag(…)` ends as the game takes its number back,
+  and the person falls to an earlier stage. All 68 were held against the stages of their people. Two go wrong.
+- **`patches`, 3694** (offset 14). His last cave brings the same body out, 523090310 on `m31_00`, for 3692 and for 3694. His stage `last_shop` reads 3691 or 3692 alone. At 3694, the contract taken, the engine gives `manor_gift`,
+  whose ground is `volcano_manor`: in his cave he counts as away and stays silent. Without the contract he falls to `cave`, which is the right ground.
+- **`tanith`, 3110 and 3111** (offsets 10 and 11). Her second body, 523000138, is out at 3109, 3110 and 3111 alike. `at_the_body` reads 3109 alone, so at the two later ones she is back in `lord_fallen`, "in the great hall", and
+  may talk of leaving the house. The manor's track loses its `vigil` in the same way.
+- **The mend:** a third alias in `last_shop`'s `when` for 3694, and `passed('tanith.devouring')` in both places in place of `flag(…)`.
+- **`tanith.hosting` can have its numbers.** ER04 §4.4 left open which of two label sets the game reads. The scripts settle it: her body in the hall, 523000038, is out at 3105 to 3108 and at no other step, and the one far below, at
+  her lord's side, at 3109 to 3111. So she hosts while any of 3105 to 3108 stands: 3105 first, 3106 from the first letter (400073), 3108 from her talk after her lord's fall (16009208 with 16000800).
+- **Open:** what 3107 and 3694 wait for, and what sets 16009265, which 3110 waits for. en-0103 asks it, beside Kalé's whole block.
