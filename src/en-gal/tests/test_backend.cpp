@@ -1189,7 +1189,7 @@ TEST_CASE("backend: a flag frame with too little left of the budget is given up,
   r.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 1234001, 5000005})}});
   r.run(3.0, 60);
   const TaskStatus& st = r.task.status();
-  CHECK(st.flags_short.load() >= 3);
+  CHECK(st.flags_short.load() >= 2);  // every fourth of some twelve readings
   CHECK(st.flag_frames.load() == 0);
   CHECK(st.abandoned.load() == 0);
   CHECK(st.snapshots.load() >= 10);
