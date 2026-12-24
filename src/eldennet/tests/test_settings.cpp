@@ -413,7 +413,7 @@ TEST_CASE("settings: an empty model name shows the title the job then has (Grace
     const std::size_t end = key.rfind(".model");
     if (key.rfind("slots.", 0) != 0 || end == std::string::npos) continue;
     ++seen;
-    CHECK(row["example"] == en::llm::job_title(std::string_view(key).substr(6, end - 6)));
+    CHECK(row["example"].get<std::string>() == en::llm::job_title(std::string_view(key).substr(6, end - 6)));
   }
   CHECK(seen == 5);
 }
