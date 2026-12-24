@@ -53,9 +53,22 @@ deflection = "Refuses flatly and says no more; a word of his own quoted back at 
 openers = []
 tics = []
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A long jagged greatsword that looks torn out of some huge body. Slow, heavy strokes, with nothing held back."
+beside = "Fights beside another without regard for them. Says little, thanks nobody, and finds friend and foe alike beneath him."
+
 [seed]
 greet  = ["Go away.", "You are nothing to me.", "Be gone from my door."]
 # no beckoning line: he calls no one to him at this stage
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["Come and be nothing.", "Another one. Very well.", "Not worth the blade."]
+struck_hard = ["It changes nothing.", "Is that all there is?", "I felt it. No more."]
+low_hp      = ["I do not end here.", "Blood. Only blood.", "This flesh is nothing."]
+ally_fell   = ["Weak.", "Leave it where it lies.", "Nothing is lost."]
+foe_fell    = ["Now lie there.", "Worthless.", "So it ends. As it should."]
+status_self = ["Filth in the blood. Let it stay.", "This? This is little.", "Rot or venom. All one to me."]
+status_warn = ["It has you already.", "You sicken. See to it, or don't.", "It eats at you."]
+answer      = ["Be silent.", "I heard.", "Speak less."]
 
 [awareness]
 home = []                               # apart from every common life
@@ -78,6 +91,7 @@ at = "roundtable"
 state = "awake"
 road = "A red shade in a room of the Roundtable Hold, you have had no rest for a long while and want your quiet kept. The Hold's truce binds you too."
 where = "in a room of the Roundtable Hold"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "cold, contemptuous"
 journey_title = "The locked room"
 journey = "A red phantom kept to a room of the Roundtable Hold that had stood locked, hateful to all comers, and sent the Tarnished away."
@@ -93,6 +107,7 @@ id = "key_given"
 when = "passed('prisoner.key_given')"          # by its item (B59; tracks.md §30): he scented the curse, gave the key
 road = "A red shade in a room of the Roundtable Hold, you wait for this Tarnished to free your body from its gaol. The Hold's truce binds you too."
 where = "in a room of the Roundtable Hold"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "curt, expectant"
 journey_title = "The gaol key"
 journey = "He scented a curse of his kind on the Tarnished, gave them a gaol key, and bade them free his body from a gaol under the capital."

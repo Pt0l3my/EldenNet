@@ -137,12 +137,12 @@ std::vector<std::string> fighting_personas(const std::vector<ContentFile>& files
 
 TEST_CASE("pool persona: a persona who fights seeds all eight combat keys or none, each line held to the seed rules") {
   // The shipped personas: the four who fight (Lore's S1), the sleeping knight,
-  // and the four who answer a call (Lore's B88), every line clean.
+  // and the thirteen who answer a call (Lore's B88), every line clean.
   const Identity shipped = loaded(builtin_content());
-  CHECK(fighting_personas(builtin_content(), shipped).size() == 9);
+  CHECK(fighting_personas(builtin_content(), shipped).size() == 18);
   // All eight: one card, its seeds clean (the others keep theirs).
   const Identity id = loaded(fighting());
-  REQUIRE(fighting_personas(fighting(), id).size() == 9);
+  REQUIRE(fighting_personas(fighting(), id).size() == 18);
   // Seven of eight: the content load refuses the file.
   std::string seven(kCombat);
   seven.erase(seven.find("answer"));
@@ -169,7 +169,7 @@ TEST_CASE("pool persona: its card: its stages as variants, its own name, its see
   CHECK(persona_fights(p));
   const Card* c = id.persona_card(i);
   REQUIRE(c != nullptr);
-  CHECK(id.persona_card(persona_index(pack, "melina")) == nullptr);  // one who never fights
+  CHECK(id.persona_card(persona_index(pack, "gideon_ofnir")) == nullptr);  // one who never fights
   CHECK(c->id == "persona:blaidd");
   CHECK(persona_of(*c) == "blaidd");
   CHECK(persona_of(*id.cards().find("vulgar_militia")).empty());
@@ -483,9 +483,12 @@ TEST_CASE("pool persona: those who fight (Lore's S1): a stage's own set served t
   const ContentPack pack = pack_of(files);
   const Identity id = loaded(files);  // every line of theirs held to the seed rules, each stage's set too
   const std::vector<std::string> fighters = fighting_personas(files, id);
-  CHECK(fighters == std::vector<std::string>{"persona:alexander", "persona:blaidd", "persona:d", "persona:devin",
-                                             "persona:nepheli_loux", "persona:patches", "persona:rogier",
-                                             "persona:sellen", "persona:varre"});
+  CHECK(fighters == std::vector<std::string>{"persona:alexander", "persona:bernahl", "persona:blaidd",
+                                             "persona:boggart", "persona:d", "persona:devin", "persona:dung_eater",
+                                             "persona:edgar", "persona:jerren", "persona:melina",
+                                             "persona:millicent", "persona:nepheli_loux", "persona:patches",
+                                             "persona:rogier", "persona:sellen", "persona:shabriri", "persona:varre",
+                                             "persona:yura"});
   const auto variant_ids = [](const Card& c) {
     std::vector<std::string> out;
     for (const CardVariant& v : c.variants) out.push_back(v.id);
@@ -497,7 +500,12 @@ TEST_CASE("pool persona: those who fight (Lore's S1): a stage's own set served t
       {"varre", {"maze_beaten"}}, {"d", {}},
       {"nepheli_loux", {"hold_after_castle", "heartsick", "restored"}},
       {"rogier", {"hold", "mark_sought", "named", "counsel", "sleeping", "asleep"}},
-      {"sellen", {"true_body", "stone_given", "ruined"}}};
+      {"sellen", {"true_body", "stone_given", "ruined"}},
+      {"millicent", {"in_the_church", "after_sisters"}}, {"boggart", {"dying"}}, {"yura", {"dying"}},
+      {"dung_eater", {"in_the_hold", "key_given"}},
+      {"melina", {"at_grace", "accord", "hold_shown", "plateau_told", "door_refused", "own_choice", "at_forge",
+                  "forsaken", "burnt"}},
+      {"bernahl", {}}, {"edgar", {}}, {"jerren", {}}, {"shabriri", {}}};
   for (const auto& [who, stages] : barred) {
     CAPTURE(who);
     const std::size_t i = persona_index(pack, who);
@@ -554,8 +562,10 @@ TEST_CASE("pool persona: who answers a call meets other foes first (Lore's B88);
   const Identity id = loaded(files);
   const Triggers triggers = *Triggers::from(pack.others);
   const std::vector<std::pair<std::string_view, bool>> called = {
-      {"alexander", true}, {"blaidd", true}, {"d", true},      {"devin", true}, {"nepheli_loux", true},
-      {"patches", true},   {"rogier", true}, {"sellen", true}, {"varre", false}};
+      {"alexander", true}, {"bernahl", true},   {"blaidd", true},    {"boggart", true},      {"d", true},
+      {"devin", true},     {"dung_eater", true}, {"edgar", true},    {"jerren", true},       {"melina", true},
+      {"millicent", true}, {"nepheli_loux", true}, {"patches", true}, {"rogier", true},      {"sellen", true},
+      {"shabriri", true},  {"varre", false},    {"yura", true}};
   REQUIRE(called.size() == fighting_personas(files, id).size());
   for (const auto& [who, answers] : called) {
     CAPTURE(who);

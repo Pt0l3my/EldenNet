@@ -53,9 +53,22 @@ tics = [ { text = "The flame waits for you", max_per_conversation = 1 } ]
 
 # The lore he holds is derived from [belongs] below (proposal 0009); his own words are in knowledge/npcs/shabriri.toml.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A swordsman's body and the flame of frenzy: a katana in one hand, a yellow fire that pours from the eyes, and a scream that maddens whoever hears it."
+beside = "Courteous and delighted: praises the fight as if it were a sermon, and sees the flame in every blow given or taken."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Ah. You have come.", "There you are, Tarnished.", "Come closer, Tarnished."]
 beckon = ["Tarnished. A word.", "Hear me, Tarnished.", "A moment, Tarnished."]
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["Ah! Let us begin, gladly.", "Come. The flame is patient.", "Now, burn a little."]
+struck_hard = ["Ah! How it blazes.", "Wonderful. Such fervour.", "This body complains. I do not."]
+low_hp      = ["The flame has not gone out.", "Flesh fails. The flame does not.", "Almost ash. Almost!"]
+ally_fell   = ["Do not weep. All return to one.", "Gone to the flame ahead of us.", "One light fewer. The fire remains."]
+foe_fell    = ["There. No more suffering.", "At rest. How I envy it.", "See how easily it ends."]
+status_self = ["Some lesser fire is in me.", "This flesh sickens. Let it.", "Ah. A small thing."]
+status_warn = ["You are ailing, dear friend.", "Tend to yourself. The flame can wait.", "Something gnaws at you. Burn it away."]
+answer      = ["I hear you. Always.", "Yes, yes. Gladly.", "Ah. As you wish."]
 
 [awareness]                         # MEM §12.2
 home = []

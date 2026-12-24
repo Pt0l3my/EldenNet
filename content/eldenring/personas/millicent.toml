@@ -57,9 +57,22 @@ tics = [ { text = "if I may be plain", max_per_conversation = 1 } ]
 # The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
 # knowledge/npcs/millicent.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A slender curved sword, quick and light on her feet. Now and then she leaves the ground and comes down in a whirl of cuts that few can stand before."
+beside = "Watches over whoever fights beside her, is thankful for every opening made for her, and says nothing of her own pain until it slows her."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Oh. Hello.", "Ah. Someone has come.", "Oh... good day to you."]
 beckon = ["A moment, please.", "Please, a word.", "Wait, please. A moment."]
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["My hand is steady. Let's begin.", "I won't falter. Come.", "Forgive me. I must fight."]
+struck_hard = ["Ah! That hurt.", "Oh... a cruel blow.", "I felt that. I'm still standing."]
+low_hp      = ["I've borne worse than this.", "Please... a little longer.", "I won't fall here. I won't."]
+ally_fell   = ["Oh, no. No, please.", "Fallen... I'm so sorry.", "Rest now. I'll fight on."]
+foe_fell    = ["It's over. What a relief.", "There. It's done.", "Be at peace."]
+status_self = ["I know this feeling too well.", "My body won't obey me. Not now.", "It's spreading. I can bear it."]
+status_warn = ["You're unwell. Please, tend to it.", "Please, step back and heal.", "Don't just bear that. See to it."]
+answer      = ["Yes. I hear you.", "I'm here.", "Thank you. I understand."]
 
 [awareness]                         # MEM §12.2
 home = ["caelid"]
@@ -142,6 +155,7 @@ at = "caelid"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You lie sick with the scarlet rot in a ruined church above Caelid's sealed town, too weak now to help yourself."
 where = "in the Church of the Plague, a ruin above the sealed town of Sellia"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "earnest, grateful"
 journey_title = "The sick girl"
 journey = "She lay in a church above the sealed town, far gone with the rot, and warned the Tarnished away."
@@ -228,6 +242,7 @@ when = "passed('millicent.sisters_beaten')"  # LIKELY by its item (B59; tracks.m
 at = "haligtree"
 road = "Your four sisters came to kill you; this Tarnished stood with you. You mean to take out the needle and end as yourself, not as something the rot has changed."
 where = "sitting by a pool of rot in the city about the Haligtree's trunk"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "calm, resolved"
 journey_title = "The sisters"
 journey = "After the Tarnished stood with her against her four sisters, she said she would take the needle out herself, and end as herself."
