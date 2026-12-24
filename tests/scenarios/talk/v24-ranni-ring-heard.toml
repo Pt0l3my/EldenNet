@@ -1,0 +1,37 @@
+# ranni: what one with no body says while with the Tarnished (V24, docs/lore/reviews on docs/lore; O242).
+# Our own scenario, invented data; the replies are our own. The test tool stands them there with a body: their prompt
+# is the same.
+# Here: a talk of the Tarnished's with someone else has just ended, and its last lines are given.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v24-ranni-ring-heard"
+persona = "ranni"
+overrides = "pilot-overrides"
+mock = "v24-ranni-ring-heard.mock.toml"
+
+[world]
+param = 81420
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [9, 10]
+subtitles = true
+flags = "v24_ring"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "unasked"
+motive = "talk_ended"
+other = "Roderika"
+heard = [
+  ["the Tarnished", "What became of the ones you came with?"],
+  ["Roderika", "They went up to the castle before me, and none of them came back."],
+]
+
+[[step]]
+do = "expect"
+prompt_has = ["You heard it", "none of them came back", "small doll"]

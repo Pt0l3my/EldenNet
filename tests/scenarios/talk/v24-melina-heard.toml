@@ -1,0 +1,37 @@
+# melina: what one with no body says while with the Tarnished (V24, docs/lore/reviews on docs/lore; O242).
+# Our own scenario, invented data; the replies are our own. The test tool stands them there with a body: their prompt
+# is the same.
+# Here: a talk of the Tarnished's with someone else has just ended, and its last lines are given.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v24-melina-heard"
+persona = "melina"
+overrides = "pilot-overrides"
+mock = "v24-melina-heard.mock.toml"
+
+[world]
+param = 81419
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v24_accord"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "unasked"
+motive = "talk_ended"
+other = "Kalé"
+heard = [
+  ["the Tarnished", "Where does this road lead?"],
+  ["Kalé", "North, past the soldiers, and up to the castle on the cliffs."],
+]
+
+[[step]]
+do = "expect"
+prompt_has = ["You heard it", "castle on the cliffs", "at grace"]
