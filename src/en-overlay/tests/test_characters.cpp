@@ -428,7 +428,7 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   CHECK((*cutter)["tag"] == "Yours");
   CHECK((*cutter)["role"] == "A character of your own");
   CHECK(Characters::list_body(&odd)["rows"][2]["id"] == "mine.p70100");  // refused, and still theirs
-  // The commands take all of its fields, each of its kind, and nothing else; there is nothing to reset before a save.
+  // The commands take all of its fields, each of its kind, and nothing else; a reset before a save has nothing to do.
   const auto error_of = [&](std::string_view name, json args) {
     const std::string r = s.command(cmd(name, args), f, 77);
     return r.empty() ? std::string("deferred") : json::parse(r).value("error", std::string("ok"));
@@ -445,7 +445,7 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   CHECK(save("mine.p70200", {{"identity", json::array({"one"})}}) == "invalid_value");
   CHECK(save("mine.p70200", {{"stages", "one"}}) == "invalid_value");
   CHECK(save("persona.weaver", {{"identity", "You weave."}}) == "invalid_value");  // never over one of ours
-  CHECK(error_of("profile.reset", {{"target", "mine.p70200"}, {"all", true}, {"confirm", true}}) == "not_now");
+  CHECK(error_of("profile.reset", {{"target", "mine.p70200"}, {"all", true}, {"confirm", true}}) == "ok");
   CHECK(error_of("profile.reset", {{"target", "mine.p70100"}, {"all", true}, {"confirm", true}}) == "deferred");
   const std::vector<ProfileRequest> rs = s.take_profile_requests();
   REQUIRE(rs.size() == 2);
@@ -579,7 +579,8 @@ TEST_CASE("characters: the commands, checked at the one entry point, then handed
     CHECK(error_of("profile.check", {{"target", "persona.ferryman"}, {"rev", 0}, {"doc", {{"subjects", {1, 2}}}}}) ==
           "invalid_value");
     CHECK(error_of("profile.reset", {{"target", "persona.weaver"}, {"all", true}}) == "confirm_required");
-    CHECK(error_of("profile.reset", {{"target", "persona.ferryman"}, {"all", true}, {"confirm", true}}) == "not_now");
+    CHECK(error_of("profile.reset", {{"target", "persona.ferryman"}, {"all", true}, {"confirm", true}}) == "ok");
+    CHECK(error_of("profile.reset", {{"target", "persona.ferryman"}, {"all", true}}) == "confirm_required");
     CHECK(error_of("profile.draft", {{"target", "persona.ferryman"}, {"notes", std::string(401, 'n')}}) ==
           "invalid_value");
     CHECK(error_of("profile.draft", {{"target", "persona.ferryman"}, {"notes", "   "}}) == "invalid_value");
