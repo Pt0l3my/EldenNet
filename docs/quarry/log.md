@@ -2104,3 +2104,14 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **A call from beyond 8 m keeps the talk key from nobody.** y1.108's own trial put the caller in the snapshot 85 m off, which never happens: the reader lists nobody past 40 m, and 32 at the most (16 while throttled). A mend for listed callers alone would have passed that trial and changed nothing in play.
   So a named speaker whom the snapshot doesn't list counts as far off, unless the list was cut short within 8 m or the characters weren't read this once. A line whose speaker nobody names, one with the talk camera or the pop-up, and any line before S3 has passed keep the key as before.
   *What it risks:* somebody near whom the reader drops for odd values. A talk with another could then open during their line, and its pages would wait for its end.
+
+### y1.110 A line sent while the pages are held ended the talk as idle; and the calling tree does go on calling
+
+`2026-12-24` · FACT for the code and its cases · `#engine` `#speech` `#test` · refs: y1.108, y1.109, Lodestar 23, NPC §5.7, NPC §5.8, S14.1.q
+
+- Lodestar 23 answers y1.108's first question for `boc`: as the tree he goes on calling with the Tarnished beside him (package 59). For `alexander` it stays open. So before the mend of y1.109 no talk with Boc could last.
+- **Replayed with his own times against that mend, the talk still ended,** twice in 100 s, as `idle`. Each time the player had sent a line while the pages were held.
+- **Why:** the talk's timers stand still during a hold, and all moved on by the whole time held. One that the player's own line had set during the hold landed ahead of the clock, and the unsigned difference to it read as past any limit.
+  It met every hold, so a line sent under a banner ended the talk too (conversation.cpp, `hold()`; the same sum stood in `gap_reopen()`).
+- **The mend** (ac2b7aad on test/unasked): each timer moves by its own share of the hold. The same replay then ends no talk, and all ten lines of the player's are answered. Two cases stand for it, one by the game's talk and a banner, one with a caller and eight lines sent during his calls.
+- **What it teaches:** a mend tried on one call alone passed. The fault showed when the real times were played through, with the player speaking meanwhile.
