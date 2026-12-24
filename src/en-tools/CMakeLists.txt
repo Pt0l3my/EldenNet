@@ -176,5 +176,10 @@ if(EN_BUILD_TESTS AND NOT WIN32)
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/knowledge_cli_test.py
         --engine $<TARGET_FILE:eldennet-engine> --root ${PROJECT_SOURCE_DIR}
         --work ${CMAKE_CURRENT_BINARY_DIR}/knowledge_cli)
+    # Each stage of a character's, early and late in a journey, read as the game reads it: a line that a step without a
+    # number keeps shut there, though the fixture states show it nowhere (MEM §6.6; Lore's B59).
+    add_test(NAME en_tools_stages_as_the_game
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/stages_as_the_game_test.py
+        --engine $<TARGET_FILE:eldennet-engine> --root ${PROJECT_SOURCE_DIR})
   endif()
 endif()

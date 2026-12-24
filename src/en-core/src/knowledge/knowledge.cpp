@@ -1915,6 +1915,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   fs.have_frame = true;
   std::fill(fs.valid.begin(), fs.valid.end(), std::uint8_t{1});
   std::fill(fs.verified.begin(), fs.verified.end(), std::uint8_t{1});
+  std::vector<std::uint8_t> named(catalogue_.flags.size(), 0);  // the aliases the state itself says something of
   fs.journey = static_cast<std::uint8_t>(std::clamp<std::int64_t>(t["journey"].value_or(std::int64_t{1}), 1, 8));
   // Where the Tarnished stands (O198): a region key of regions.toml. A state without one reads region() as Unknown.
   if (t.contains("region")) {
@@ -1949,6 +1950,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
       if (!i) return proto::Unexpected{"flags: an alias the catalogue lacks: " + std::string(alias.str())};
       if (!v.is_boolean()) return proto::Unexpected{"flags: a value that is not true or false"};
       fs.bits[*i] = v.value_or(false) ? 1 : 0;
+      named[*i] = 1;
     }
   }
   // Aliases no frame reads, as in the game where a flag has no number or no proof yet: Unknown, whatever its bit.
@@ -1973,6 +1975,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
             for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
               if (catalogue_.flags[i].block == name.str() && catalogue_.flags[i].offset == off) {
                 fs.bits[i] = std::string_view(which) == "set" ? 1 : 0;
+                named[i] = 1;
               }
             }
           }
@@ -1992,7 +1995,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
           if (st == tr->steps.end()) return proto::Unexpected{"tracks: a step its track lacks: " + sid};
           // The step's flags are set: every alias its `when` names.
           for (const KnowledgeOp& op : programs_[step_when_[ti][static_cast<std::size_t>(st - tr->steps.begin())]]) {
-            if (op.code == KnowledgeOp::Code::Flag) fs.bits[op.a] = 1;
+            if (op.code == KnowledgeOp::Code::Flag) fs.bits[op.a] = named[op.a] = 1;
           }
         }
       }
@@ -2008,7 +2011,12 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
         return proto::Unexpected{std::string("passed: names no flag of the kind state")};
       }
       fs.passed[*i] = fs.verified[*i];
+      named[*i] = 1;
     }
+  }
+  // No frame reads a flag without a number: Unknown, as in the game, where the state says nothing of it (WHY§1697).
+  for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
+    if (catalogue_.flags[i].id == 0 && named[i] == 0) fs.valid[i] = fs.verified[i] = 0;
   }
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
     if (!catalogue_.flags[i].outcome && fs.bits[i] != 0) fs.passed[i] = fs.verified[i];

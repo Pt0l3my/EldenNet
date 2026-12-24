@@ -626,10 +626,11 @@ class Knowledge {
   [[nodiscard]] FlagState unread() const;
   // A fixture state (MEM §7.8; tests/fixtures/flagstates/): `[flags]` aliases set true, `[blocks]` offsets set and
   // cleared in a catalogue block (a block the catalogue lacks is a persona of a later version, and is left), `[tracks]`
-  // steps whose `when`'s aliases are set; every alias verified and valid, an alias not listed false. An alias the
+  // steps whose `when`'s aliases are set; every alias verified and valid, an alias not listed false, or Unknown where the
+  // catalogue has no number for it, as in the game: a state says true or false of such a step by naming it. An alias the
   // catalogue lacks is an error. `reached` lists the regions stood in this journey (O207), `region` among them;
   // `passed` the steps seen earlier in it whose flags are taken back (a flag set now has passed too);
-  // `unproved` the aliases that read Unknown, as a flag with no number does in the game.
+  // `unproved` the further aliases that read Unknown, whatever the state says of them.
   [[nodiscard]] proto::Expected<FlagState, std::string> fixture(std::string_view toml) const;
   // The watch list for a realm (WatchList), and the flag state a FlagFrame gives against it: an alias not watched is
   // Unknown; a frame of another version leaves nothing read. `region` is where the Tarnished stands, the snapshot's
