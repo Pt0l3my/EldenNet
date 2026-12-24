@@ -1812,6 +1812,7 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
   great-fights.json as the 72nd fight. Its bar's name, 903251600, was never asked, so who it is rests on its place.
 - **Later (2026-12-24, y1.95):** the last bullet's end is wrong. The name was asked, in en-0065: it holds `tree` and
   `sentinel` (question 12, bar-name-check.json). So who it is is FACT.
+- **Later (2026-12-24, Lodestar 22):** seen in play, once each. 1044399206 is set at the end of D's first talk on the road, so that is FACT. In the hold she stood as 11100711 with 3708 set, and as 11100712 with 3709 set.
 
 ### y1.95 Who carries a name, can talk, and is unknown to EldenNet: the merchants' range was a guess, and four helpers' rows were left out
 
