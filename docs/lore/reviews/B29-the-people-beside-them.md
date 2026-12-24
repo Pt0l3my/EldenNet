@@ -69,3 +69,11 @@ masters and took it": Edgar heard the first beside his own word that their leade
 of `iji.told_of_death`. Alexander's says "is" to the jars' child at the end, and to travellers who can't know
 better; that would need a line that closes for one hearer alone. Seluvis's says "is" after his death, since nothing
 found shows that the others know of it.
+
+**Later (2026-12-24, y1.69 and y1.70; sheet B59).** Three lines change once those numbers go in. They are tried, and
+go in after the joined tree has landed.
+
+- Blaidd's entry closes with `iji.told_of_death`, which has its number now. Nothing says "is" to Iji after the word.
+- Nepheli's low spirits (`heartsick`) end with `nepheli.restored`.
+- Rogier has a new part, `asleep` (level 2): "Rogier has sunk into a deep sleep on his balcony at the Roundtable Hold,
+  and nobody can wake him." It opens with `rogier.asleep` and closes with `rogier.died`. It waits for a second reader.

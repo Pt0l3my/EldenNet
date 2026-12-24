@@ -3076,3 +3076,18 @@ and SPECULATION in the second, where only the order of the numbers speaks.
 | `prisoner.freed` | 35000715 | 35000716, 35000720 |
 | `millicent.at_shack` | 1050380706 | 1050380705, 1050380710 |
 | `jerren.hunt_done` | 14000716 | 14000715, 14000717 |
+
+## 38. Rogier asleep, and the witch's anger (2026-12-24; sheet B59)
+
+y1.69 and y1.70 show two steps where Rogier's track had one, so he has a stage more, the last in his file. The
+reviewed text of `sleeping` stays, and only the new stage refuses a talk.
+
+| Who | Stage | Opens | Text |
+|---|---|---|---|
+| Rogier | `asleep` | `passed('rogier.asleep')` | "You have sunk into a deep sleep on your balcony in the Hold." |
+
+In it he hears nothing and answers no one. The journey page has a line at a sighting: "He had sunk into a deep sleep on
+his balcony, and did not wake."
+
+Ranni's `drugged` asks `ranni.drugged` alone. That the game clears this flag when she forgives is SPECULATION, until
+play shows it. `ranni.absolved` is gone from the catalogue, as no other step needs it.

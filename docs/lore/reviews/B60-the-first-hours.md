@@ -43,7 +43,24 @@ questions nobody was told of an event that has not come, and all eleven met afte
 
 - Two test questions ask Roderika what became of her companions (C9's first and Q6's first). Since her line is
   in, a true answer to them is no leak; whoever reads those packs counts it so.
-- Melina repeats her offer after it was taken, until the Engine's number for her accord is in the same tree.
-- D stays at his first step, and Edgar does not know of the letter before the sword is safe: no number yet.
+- D stays at his first step, and Edgar does not know of the letter before the sword is safe, until the numbers of B59's
+  last section are in.
 - Asked of "that giant golden tree", Varré has three lines on the Mistwood before those on the Erdtree, and three on
   the giants after. A matter for the words in `aliases.toml`, which wait until V22 has been run.
+
+## The second pass: with the table's fields only (2026-12-24, the joined tree 5d019e01)
+
+The same 42 meetings again, with only the fields that EldenNet's own table of the game gives: three plain questions each
+(126 prompts) and each character's own (184). Then a greeting and three passing thoughts of each (168 prompts), and
+the companions' own moments, a land new to the journey and a talk just ended (24).
+
+- **One fault, for the Engine (e457).** The block on the Tarnished says "You have never spoken with this Tarnished."
+  whenever no meeting is counted, whatever the stage says. Melina at a grace is on no map, so LIKELY the game's
+  own talks with her are never counted, and beside "You travel with this Tarnished" stands that they never spoke. The
+  same holds for whoever is met far on in a save that was played before EldenNet.
+- **The table makes no difference here:** none of the 84 scenes differs by a word. That the switch works was checked on
+  the 450 scenes of `tests/scenarios/talk`: 11 differ, each after a blow that the Tarnished strikes. A bystander isn't
+  told of that blow either, until package 57.
+- **Melina's accord reads right.** She travels with the Tarnished and makes no second offer.
+- **The lines nobody asks for:** each greeting and each subject of a passing thought fits its moment. So do the
+  companions' two moments, for Melina at a grace and for the doll.
