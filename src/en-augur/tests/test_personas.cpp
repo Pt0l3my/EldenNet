@@ -447,6 +447,50 @@ TEST_CASE("personas: a native talk with a persona within 3 m is P and the person
   }
 }
 
+TEST_CASE("personas: a native talk is with whom the game's record names, never with who stands by at a foe's words") {
+  constexpr std::uint64_t kThing = 0x400;  // something beside a persona, unknown here
+  // The personas a talk was told of: two stand within 3 m, a third farther off, a foe between them.
+  const auto partners = [&](std::optional<std::uint64_t> speaker, float foe_m, std::uint8_t team, bool bar) {
+    Rig rig;
+    rig.ctx.persona(kKale, 0);
+    rig.ctx.persona(kKeeper, 1);
+    rig.ctx.persona(kFar, 2);
+    const std::vector<proto::Chr> all{chr(kKale, {1.5f, 0, 0}, 1), chr(kKeeper, {2.5f, 0, 0}, 1),
+                                      chr(kFar, {9, 0, 0}, 1), chr(kSoldier, {foe_m, 0, 0}, team),
+                                      chr(kThing, {2, 0, 0}, 1)};
+    Mono t = 0;
+    for (; t <= 1000; t += 250) rig.step(with(t, all));
+    for (; t <= 3000; t += 250) {
+      auto s = with(t, all);
+      if (speaker) {
+        s.ui.talk_speaker = ChrHandle{*speaker};
+      } else {
+        s.ui.subtitle = true;
+      }
+      if (bar) {
+        s.boss.active = true;
+        (void)s.boss.bars.try_push_back(proto::BossBar{ChrHandle{kSoldier}, 7777});
+      }
+      rig.step(s);
+    }
+    std::vector<std::uint32_t> who;
+    for (const Event& e : rig.of<NativeTalkStarted>()) {
+      if (const auto p = std::get<NativeTalkStarted>(e.kind).persona) who.push_back(p->index);
+    }
+    CHECK(rig.of<NativeTalkStarted>().size() == who.size() + 1);  // the world's own is told whoever speaks
+    return who;
+  };
+  using Who = std::vector<std::uint32_t>;
+  CHECK(partners(std::nullopt, 8, 6, false) == Who{0});  // no name: the nearest
+  CHECK(partners(kKeeper, 8, 6, false) == Who{1});       // the one it names, not the nearer one
+  CHECK(partners(kFar, 8, 6, false).empty());            // one who speaks from farther off
+  CHECK(partners(kSoldier, 8, 6, false).empty());        // a foe
+  CHECK(partners(kSoldier, 1, 6, false).empty());        // at arm's length too
+  CHECK(partners(kSoldier, 8, 1, true).empty());         // the holder of a bar, whatever its team
+  CHECK(partners(kThing, 8, 6, false) == Who{0});        // a thing one speaks through
+  CHECK(partners(0x999, 8, 6, false) == Who{0});         // somebody not seen here
+}
+
 TEST_CASE("visible_to: the journey in view, the persona's own row, and nothing for the reserved kinds") {
   proto::StoredEvent ev;
   ev.id = (std::int64_t{1} << 33) + 5;

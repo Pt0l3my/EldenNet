@@ -106,24 +106,11 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
   trackers_.erase(std::remove_if(trackers_.begin(), trackers_.end(),
                                  [&](const Tracker& tr) { return !tr.present && t - tr.last_seen >= kTrackerDropMs; }),
                   trackers_.end());
-  // The persona a native talk is with: the nearest present, living persona within 3 m while a talk signal is up; never
-  // one with no body.
+  // The persona a native talk is with, while a talk signal is up (talk_partner).
   const bool talk = talk_up(s.ui) || s.ui.hud == proto::HudState::PopupMenu;
   const bool held = world_.native_talk_since && t - world_.native_talk_off.value_or(t) < kTalkHoldMs;
   if (talk || !held) talk_with_.reset();  // else as it was, between two parts of the talk
-  if (talk) {
-    float best = kTalkWithM;
-    for (const Tracker& tr : trackers_) {
-      if (!tr.present || tr.chr.dead || tr.subject.kind != Subject::Kind::Persona || !std::isfinite(tr.chr.dist_m) ||
-          tr.subject.bodiless()) {
-        continue;
-      }
-      if (tr.chr.dist_m <= best) {
-        best = tr.chr.dist_m;
-        talk_with_ = tr.handle;
-      }
-    }
-  }
+  if (talk) talk_with_ = talk_partner();
   // The combat state (§8.7): damage either way, a critical hit, or any engagement at the gate's confidence.
   bool signal = player_.hp_delta_valid && player_.hp_delta > 0;
   for (const Tracker& tr : trackers_) {
@@ -132,6 +119,31 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
   }
   if (signal) last_combat_signal_ = t;
   update_away(t, ctx);
+}
+
+// Whom a native talk is with: a present, living persona within 3 m, never one with no body. The game's record names who
+// speaks (WHY§1309): a persona it names is the one, or nobody while that one stands farther off, and nobody is while it
+// names a foe or the holder of a great foe's bar, whose words go past those who stand by. Where it names no one, or
+// somebody unknown here (a thing beside a persona, say, through which the game lets them speak), it is the nearest.
+std::optional<ChrHandle> WorldModel::talk_partner() const {
+  const auto somebody = [](const Tracker& tr) {
+    return tr.present && !tr.chr.dead && tr.subject.kind == Subject::Kind::Persona && !tr.subject.bodiless() &&
+           std::isfinite(tr.chr.dist_m) && tr.chr.dist_m <= kTalkWithM;
+  };
+  if (world_.ui.talk_speaker) {
+    if (const Tracker* by = find(*world_.ui.talk_speaker); by != nullptr && by->present) {
+      const bool bar = std::any_of(world_.boss.bars.begin(), world_.boss.bars.end(),
+                                   [&](const proto::BossBar& b) { return b.handle == by->handle; });
+      if (bar || hostile(by->chr)) return std::nullopt;
+      if (by->subject.kind == Subject::Kind::Persona) return somebody(*by) ? std::optional(by->handle) : std::nullopt;
+    }
+  }
+  const Tracker* best = nullptr;
+  for (const Tracker& tr : trackers_) {
+    if (somebody(tr) && (best == nullptr || tr.chr.dist_m <= best->chr.dist_m)) best = &tr;
+  }
+  if (best == nullptr) return std::nullopt;
+  return best->handle;
 }
 
 // PersonaAway's watch (DESIGN §6.5): en-core's points this step, each kept with its state while it stays where it was.

@@ -288,6 +288,7 @@ class WorldModel {
   void update_fight(Mono t);  // who the bars have shown, and who of them has fallen
   void update_trackers(const proto::WorldSnapshot& s, Mono t, const AugurCtx& ctx);
   void update_away(Mono t, const AugurCtx& ctx);
+  [[nodiscard]] std::optional<ChrHandle> talk_partner() const;
   void update_engagement(Tracker& tr, Mono t);
   void end_engagement(Tracker& tr);
   SquadId join_squad(const Tracker& tr, Mono t);
