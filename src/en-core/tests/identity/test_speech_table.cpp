@@ -156,8 +156,11 @@ TEST_CASE("speech.toml: the shipped file loads; its families are mute, its merch
   REQUIRE(troll != nullptr);
   CHECK(troll->perceivable);
   CHECK_FALSE(troll->may_speak);
-  const SpeechEntry* merchant = t.find(SpeechKey{{}, {}, 528010500, 0});
-  REQUIRE(merchant != nullptr);
-  CHECK(merchant->hint == Hint::NothingToSay);
+  for (const std::uint32_t row : {32001100u, 32003099u}) {
+    const SpeechEntry* merchant = t.find(SpeechKey{{}, {}, row, 0});
+    REQUIRE(merchant != nullptr);
+    CHECK(merchant->hint == Hint::NothingToSay);
+  }
+  CHECK(t.find(SpeechKey{{}, {}, 528010500, 0}) == nullptr);  // a talk's number, once taken for a row's: nobody's
   CHECK(t.find(SpeechKey{{}, {}, 0, 8000})->brief == "a ghostly horse");
 }

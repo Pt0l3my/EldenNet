@@ -164,6 +164,7 @@ void end_holder(Grace& g, std::uint32_t why) {
   g.holding = false;
   g.holder_panel = 0;
   g.holder_kind = 0;
+  g.keyboard_up = false;  // GraceUI takes it down with the holder it was opened for (D276)
   if (!g.holder_events) return;
   Grace::Mail m;
   m.event = event_of(GRACEUI_EVENT_INPUT_ENDED);
@@ -650,6 +651,29 @@ GraceUiStatus open_page(GraceUiConsumer me, const char* page, uint64_t page_leng
   return GRACEUI_OK;
 }
 
+// ABI 1.10 (D276): Steam's floating keyboard beside a field of the mod's that holds input with the keyboard, as
+// GraceUI's host answers it; a null one closes it.
+GraceUiStatus pad_keyboard(GraceUiConsumer me, const GraceUiPadKeyboard* k) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "pad-keyboard") == g.caps.end()) return GRACEUI_NOT_YET;
+  ++g.keyboard_calls;
+  if (k == nullptr) {
+    g.keyboard_up = false;
+    return GRACEUI_OK;
+  }
+  const auto finite = [](float v) { return v > -1e6f && v < 1e6f; };
+  if (k->size < sizeof(GraceUiPadKeyboard) || !g.holding || k->panel != g.holder_panel ||
+      k->mode > GRACEUI_PAD_KEYBOARD_NUMERIC || !finite(k->x) || !finite(k->y) || !finite(k->width) ||
+      !finite(k->height) || !(k->width > 0) || !(k->height > 0)) {
+    return GRACEUI_REFUSED;
+  }
+  if (!g.steam_keyboard) return GRACEUI_UNAVAILABLE;
+  g.keyboard_up = true;
+  g.keyboards.push_back(*k);
+  return GRACEUI_OK;
+}
+
 GraceUiStatus release_input(GraceUiConsumer me) {
   Grace& g = *g_fake;
   if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
@@ -1049,6 +1073,7 @@ Grace::Grace() {
   table.set_input_wants = &set_input_wants;
   table.set_pointer_shape = &set_pointer_shape;
   table.open_page = &open_page;
+  table.pad_keyboard = &pad_keyboard;
   table.browser_view = &browser_view;
   table.stop_serving = &stop_serving;
   tables().clear();

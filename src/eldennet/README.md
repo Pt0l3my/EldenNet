@@ -44,7 +44,7 @@ T1 then runs, each state logged and written to the watch block for the launcher'
 8. **Connect** (`overlay.cpp`, en-overlay): GraceUI found by graceui-sys's look (its module name, an export scan, then
    `GraceUI\graceui.dll` in the game's folder, which it loads), again every 250 ms for at most 30 s, but at once when no
    copy is installed there and none is loaded (graceui-sys's own rule, `GRACEUI_SYS_STOP_IF_ABSENT`, GraceUI D164); then
-   `connect` as `eldennet`, with its floor (GraceUI 0.2.159) and the caps it uses, and, connected, the F11 view, the
+   `connect` as `eldennet`, with its floor (GraceUI 0.2.165) and the caps it uses, and, connected, the F11 view, the
    Mark's hotkey and, on the main path, the conversation's surfaces with GraceUI's own fonts read from its folder
    (below; `surfaces state=… faces=… talk=… chord=… wake=…`). One log line, `connect ok=… outcome=… how=… looks=… installed=… graceui=… view=… mark=…
    mark_bound=… world=…` (`view=unbound` when F11 was taken first, with a line `view hotkey=unbound` beside it); a
@@ -218,29 +218,42 @@ After each wake, once T1 has published the connection:
   alone with the refusal's kind, `why=credentials|query|plain_public|plain_cloud|plain_key|scheme|other`, never its
   message; the pages say why in words, by the line), fills the space's `AiFacts` each wake (the files' parts only when they change; the
   configuration's `revision`, which rises with each edit taken; what each provider listed at its newest answered list,
-  for the pickers alone, never logged), sets the preset's row from the file, and takes the space's changes and
-  requests: the preset and Add the preset's provider (`ai_change what=preset|add`: providers.toml's `preset`, the
-  preset's missing providers added with their keys in `secrets:<id>`), a provider of one's own (`what=add_own`:
-  OpenAI-compatible; local when reached by http:// on this PC or the home network, with no key's place, which this PC's
-  may get on its row once a call asks for a key and the home network's never; else cloud with its key in
-  `secrets:<id>`), a job's pick (`what=model|provider|model_reset`: its `[slots.<slot>]` provider and model, on the
-  provider the space names, a fallback with no provider of its own kept where it was, or the table gone), a key on a
-  row (`what=key name=… set=…`: cleaned, the request's copy overwritten; a provider with no key's place gets
-  `secrets:<id>` first, `what=key_place`, but only once a call was refused for want of a key; never one whose address
-  is http:// to another computer or whose key is an environment variable's), Remove on a row (`what=remove`: only a provider no job uses, with the keys no
-  remaining provider names), each checked by parsing the result first and then posted to T11, which makes the same change on the file as it is then
-  (`ai_write file=providers|secrets ok=… why=…`; secrets.toml written with an access list for this user alone,
-  `write_private`). The self-test and the model list run on en-llm's handle (T7–T8), which T6 makes when one first
-  needs it (`ai_service ok=1 workers=…`) and tells the core's gate at each wake; its notify sets T6's wake. Each run's
-  end is one line of words and numbers (`selftest result=passed verdict=quick … first_token_ms=… tps=…`,
-  `models_list providers=… passed=…`). en-llm's own log lines are not taken (a server's message could reach them).
+  for the pickers and its row alone, never logged), and takes the space's changes and requests. Each is one edit of
+  `providers.toml` (en-llm's `ProvidersEdit`), logged as `ai_change what=…`: where models run (`where`; a job still on
+  the side left follows Dialogue, `jobs_kept`, and the picks made on a side come back with it this session,
+  `jobs_back`), a service EldenNet knows with its key
+  (`add_service`), one of the player's own (`add_own`: OpenAI-compatible, under an id of its own that never comes from
+  its address; local when reached by http:// on this PC or the home network, with no key's place, which this PC's may
+  get on its row once a call asks for a key and the home network's never; else cloud with its key in `secrets:<id>`),
+  a job's pick (`provider|model|job_reset`: a provider is all it needs), the jobs of a server of the player's own that
+  refused a title (`named`: by the model it holds loaded, or the first it lists; a try-out that met the refusal runs
+  again; a cloud service's refusal is told on the page instead), every job on one (`all_jobs`), Remove (`remove`:
+  the jobs it did go to another one where there is one), and a key on a row (`key name=… set=…`: cleaned, the request's
+  copy overwritten; a provider with no key's place gets `secrets:<id>` first, `key_place`, but only once a call was
+  refused for want of a key; never one whose address is http:// to another computer or whose key is an environment
+  variable's). Each is checked by parsing the result first and then posted to T11, which makes the same change on the
+  file as it is then (`ai_write file=providers|secrets ok=… why=…`; secrets.toml written with an access list for this
+  user alone, `write_private`).
+  Nobody has to press anything for the first set-up: a provider is asked for its models when it is added, when its key
+  is set and when the pages with the tables open (`models_list result=answered listed=… loaded=… ms=…`, one line a
+  provider), and while they are open and the player runs servers of their own with none on this PC yet, this PC is
+  searched for one every fifteen seconds (`servers_found result=ok found=… added=… ms=…`; 127.0.0.1 alone, over once
+  one was found or removed). While nobody does Dialogue, the first provider that may answer does every job at
+  once (`jobs_server`, `jobs_preset`, `jobs_service`), with no model asked for: a server of the player's own before a
+  service, which costs money, and one that has listed its models before one that has not. A server that got the jobs so,
+  before it had ever answered, gives them up to one that does, should it not answer when it is asked. The lists, the search and Try every job run on en-llm's
+  handle (T7–T8), which T6 makes when one first needs it (`ai_service ok=1 workers=…`) and tells the core's gate at
+  each wake; its notify sets T6's wake. A try-out's end is one line of words and numbers (`selftest result=passed
+  verdict=quick … first_token_ms=… tps=…`). en-llm's own log lines are not taken (a server's message could reach
+  them).
 - **The first conversation** (`conversation.cpp`, `ai.cpp`, `overlay.cpp`; WHY§364, part C): T1, on the main path,
   reads the overrides folder (`%APPDATA%\EldenNet\overrides\`, DESIGN §11.4: every `.toml`, `.md` and `.j2`, each
   within its cap) and
   the realm, the game's; `ELDENNET_TEST_REALM=eval` in the environment is the tests' switch, which a probe build alone
   takes and the release DLL refuses (`realm asked=eval accepted=0`), so a test persona never resolves in a player's
   game (NPC §2.1). T6 loads them into the core after the shipped content (`content_load ok=… personas=… bound=…
-  warnings=… disabled=…`, the last the personas the overrides' `disable.toml` turned off, ARCH §11.6); the first error
+  warnings=… disabled=… checks=…`: the personas the overrides' `disable.toml` turned off, ARCH §11.6, and whether the
+  content holds a checks record for the running build, without which every check is unknown); the first error
   or warning is shown once as a GraceUI notice (key 5, 15 s) naming its file, key and line in fixed words, never the
   text (NPC §4.7). Each load, at the start, after a change in the folder and after a write of the profile editor's, is
   recorded for Content packs (en-core's `record_load`, PAGES §4.6.9) in T6's `ContentView`, with the files the read left

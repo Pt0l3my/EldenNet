@@ -938,6 +938,8 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       why = "gone";
     } else if (w.native_talk && w.player_pos && dist3(sp->pos, *w.player_pos) <= kScriptedNearM) {
       why = "native_talk";
+    } else if (w.hud_hidden && line_->phase == Line::Phase::Showing) {
+      why = "hud";  // one not yet shown waits at its gate
     } else if (line_->expires != 0 && now >= line_->expires && line_->phase != Line::Phase::Showing) {
       why = "expired";  // an answer, 8 s after the line it answers; a remark, its row's time after the deed
     } else if (line_->phase == Line::Phase::Calling && now - line_->sent_at >= kOwnCallMs) {
@@ -1016,7 +1018,9 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       const Trigger* tr = triggers->find(trigger_id(line_->motive));
       const LineAsk ask{tr, 1.0f, line_->epoch, line_->to_player};
       const Held h = tr != nullptr ? gate(ask, *sp, w, ctx, GateAt::Display) : Held::Allowed;
-      if (h != Held::None) {
+      if (h == Held::GameFirst) {
+        // The game may be about to speak for them: the line waits, for as long as it is good.
+      } else if (h != Held::None) {
         discard(pacer, now, h == Held::Epoch ? std::string("epoch") : std::string("gate:") + to_string(h), out);
       } else if (!pacer.shown(line_->reservation, w.now)) {
         // The gap, checked again at display: refused, the reservation ended with no line.
@@ -1034,8 +1038,8 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       page_.reset();
       view_.reset();
       line_.reset();
-    } else if (w.conversation_open || w.epoch != line_->epoch) {
-      page_.reset();  // the conversation takes the lower third; the line was committed already
+    } else if (w.conversation_open || w.hud_hidden || w.epoch != line_->epoch) {
+      page_.reset();  // the conversation takes the lower third, or a scene the picture; the line was committed already
       view_.reset();
       line_.reset();
     }

@@ -247,7 +247,7 @@ segment ink.mute     1843,1003    4x4    w2 clip1 ^
 segment ink.mute     1847,1003    4x4    r1 w2 clip1 v
 stroke  edge         1663, 988  157x35   r3 w1 clip1
 text    ink.hi       1678, 993  127x25   clip1 glyphs 13 "Run setup again"
-text    ink.body      365,1044 1153x28   clip1 glyphs 101 "The steps EldenNet showed at the first start: your provider, a short test and how to talk. Nothing you have chosen is lost."
+text    ink.body      365,1044 1275x28   clip1 glyphs 111 "The steps EldenNet showed at the first start: who runs the AI models, which does what, and how to talk. Nothing you have chosen is lost."
 fill    ground.2      340,1117 1540x163  r5 clip1
 stroke  rule          340,1117 1540x163  r5 w1 clip1
 text    gold          365,1137   67x20   clip1 glyphs 7 "Related"

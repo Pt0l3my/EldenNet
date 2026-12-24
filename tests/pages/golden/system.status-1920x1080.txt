@@ -237,7 +237,7 @@ segment gold          818, 904    5x5    r1 w2 clip1 ^
 line    rule          871, 880  476x1    clip1
 text    ink.hi        886, 890   38x28   clip1 glyphs 4 "Logs"
 text    ink.mute      886, 918  413x25   clip1 glyphs 41 "EldenNet's own log of this session, with nothing "
-text    ink.mute      886, 943  127x25   clip1 glyphs 13 "personal in it."
+text    ink.mute      886, 943  397x25   clip1 glyphs 38 "personal in it, and the folder to send it from."
 segment gold         1315, 904   14x0    w2 clip1 v
 segment gold         1324, 899    5x5    w2 clip1 v
 segment gold         1324, 904    5x5    r1 w2 clip1 ^
@@ -258,4 +258,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       327, 198   83x40   r5 w3 clip1
-# 259 items, 8424 vertices, 26706 indices, 4 commands; check_draw_list: passes
+# 259 items, 8524 vertices, 26856 indices, 4 commands; check_draw_list: passes

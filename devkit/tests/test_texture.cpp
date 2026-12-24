@@ -66,6 +66,28 @@ TEST_CASE("texture: an image's smaller levels are counted, each at least one blo
   REQUIRE(image);
   CHECK(image->levels == 5);
   CHECK(image->pixels.size() == 9 * 16);
+  // Each of them as an image of its own.
+  const std::uint32_t sides[5][2] = {{16, 4}, {8, 2}, {4, 1}, {2, 1}, {1, 1}}, blocks[5] = {4, 2, 1, 1, 1};
+  std::size_t at = 0;
+  for (std::uint32_t i = 0; i < 5; ++i) {
+    const Image level = level_of(*image, i);
+    CHECK(level.width == sides[i][0]);
+    CHECK(level.height == sides[i][1]);
+    CHECK(level.levels == 5 - i);
+    CHECK(level.row_bytes == (i == 0 ? 64 : i == 1 ? 32 : 16));
+    CHECK(level.format == PixelFormat::Bc7);
+    CHECK(level.pixels.data() == image->pixels.data() + at);
+    CHECK(level.pixels.size() == 9 * 16 - at);
+    at += blocks[i] * 16;
+  }
+  CHECK(level_of(*image, 5).width == 0);
+  CHECK(level_of(*image, 0xffff'ffff).pixels.empty());
+  Image other = *image;
+  other.format = PixelFormat::Other;
+  CHECK(level_of(other, 1).width == 0);
+  other = *image;
+  other.pixels = other.pixels.first(4 * 16 - 1);
+  CHECK(level_of(other, 1).width == 0);
   s.pixels.resize(9 * 16 - 1);
   CHECK(kind(read_dds(invented::dds(s))) == FaultKind::Malformed);
   s.levels = 6;  // more than the size has

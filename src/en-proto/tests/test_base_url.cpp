@@ -3,6 +3,7 @@
 // invented (the .invalid and .example names are reserved for that).
 #include <doctest.h>
 
+#include <ostream>
 #include <string>
 
 #include "en/proto/base_url.hpp"
@@ -41,8 +42,59 @@ TEST_CASE("base url: the addresses a provider of one's own may have, as written 
   CHECK(check_base_url("http://localhost:11434/v1").loopback);
   CHECK(check_base_url("http://[::1]:5001/v1").problem == UrlProblem::None);
   CHECK(check_base_url("https://[fd00::12]:8443").problem == UrlProblem::None);
-  CHECK(check_base_url("https://models.example.invalid").url == "https://models.example.invalid");
   CHECK(check_base_url("https://models.example.invalid/a%20b/v1").problem == UrlProblem::None);
+}
+
+TEST_CASE("base url: an address is taken as the player has it") {
+  const auto url = [](const std::string& typed) { return check_base_url(typed).url; };
+  const std::string home = "http://" + v4(10, 1, 2, 3) + ":1234";
+  // The owner's first evening: the whole address of a request, as a server's own page gives it.
+  CHECK(url(home + "/v1/chat/completions") == home + "/v1");
+  CHECK(url(home + "/v1/chat/completions/") == home + "/v1");
+  CHECK(url(home + "/v1/models") == home + "/v1");
+  CHECK(url(home + "/V1/Chat/Completions") == home + "/V1");
+  CHECK(url("https://router.example.invalid/api/v1/responses") == "https://router.example.invalid/api/v1");
+  // A request's path right after the host: nothing is put in its place.
+  CHECK(url("https://models.example.invalid/chat/completions") == "https://models.example.invalid");
+  // No path: /v1, where the OpenAI API is; a path of its own is kept.
+  CHECK(url(home) == home + "/v1");
+  CHECK(url(home + "/") == home + "/v1");
+  CHECK(url("https://models.example.invalid") == "https://models.example.invalid/v1");
+  CHECK(url("https://models.example.invalid/openai") == "https://models.example.invalid/openai");
+  // Ollama's own API, on a server of the player's: the OpenAI one beside it.
+  CHECK(url("http://127.0.0.1:11434/api/chat") == "http://127.0.0.1:11434/v1");
+  CHECK(url("http://127.0.0.1:11434/api") == "http://127.0.0.1:11434/v1");
+  CHECK(url("https://models.example.invalid/api") == "https://models.example.invalid/api");
+  // No scheme: http:// to this PC and to a private address, https:// to any other host.
+  CHECK(url("localhost:1234") == "http://localhost:1234/v1");
+  CHECK(url("127.0.0.1:1234/v1") == "http://127.0.0.1:1234/v1");
+  CHECK(url(v4(10, 1, 2, 3) + ":1234/v1/chat/completions") == home + "/v1");
+  CHECK(url("models.example.invalid/v1") == "https://models.example.invalid/v1");
+  CHECK(problem("someone:hunter@models.example.invalid/v1") == UrlProblem::Credentials);
+  CHECK(problem("/v1/chat/completions") == UrlProblem::Host);
+  CHECK(problem("/chat/completions") != UrlProblem::None);
+
+  using en::proto::base_of_pasted;
+  CHECK(base_of_pasted("https://models.example.invalid/v1") == "https://models.example.invalid/v1");
+  CHECK(base_of_pasted("https://models.example.invalid/v1/chat/completions//") == "https://models.example.invalid/v1");
+  CHECK(base_of_pasted("https://models.example.invalid/v1/mymodels") == "https://models.example.invalid/v1/mymodels");
+  CHECK(base_of_pasted("/models") == "/models");  // nothing before it
+}
+
+TEST_CASE("base url: the whole address of a call is taken for its server's, and a bare address of one's own gets /v1") {
+  // As the owner typed it in the first test of the page (2026-12-24): what the server's own page shows.
+  const std::string home = "http://" + v4(192, 168, 7, 9) + ":5000";
+  for (const char* end : {"/v1", "/v1/", "/v1/chat/completions", "/v1/chat/completions/", "/v1/Chat/Completions",
+                          "/v1/completions", "/v1/models", "/v1/responses", "/v1/embeddings", "", "/", "/chat/completions"}) {
+    CAPTURE(end);
+    CHECK(check_base_url(home + end).problem == UrlProblem::None);
+    CHECK(check_base_url(home + end).url == home + "/v1");
+  }
+  CHECK(check_base_url("http://localhost:11434").url == "http://localhost:11434/v1");
+  CHECK(check_base_url("http://localhost:11434/api/v3/chat/completions").url == "http://localhost:11434/api/v3");
+  CHECK(check_base_url("https://api.example.invalid/api/v1/chat/completions").url == "https://api.example.invalid/api/v1");
+  CHECK(check_base_url("https://api.example.invalid/chat/completions").url == "https://api.example.invalid");
+  CHECK(check_base_url("https://api.example.invalid/my-models").url == "https://api.example.invalid/my-models");
 }
 
 TEST_CASE("base url: each refusal named") {
@@ -50,7 +102,6 @@ TEST_CASE("base url: each refusal named") {
   CHECK(problem("   /") == UrlProblem::Empty);
   CHECK(problem("https://example.invalid/" + std::string(200, 'a')) == UrlProblem::TooLong);
   CHECK(problem("ftp://example.invalid/v1") == UrlProblem::Scheme);
-  CHECK(problem("example.invalid/v1") == UrlProblem::Scheme);
   CHECK(problem("file:///C:/models") == UrlProblem::Scheme);
   // A name or password in the address: a key is never written inline.
   CHECK(problem("https://someone:hunter@example.invalid/v1") == UrlProblem::Credentials);

@@ -36,8 +36,9 @@ first conversation.
 - The game on PC, through Steam. EldenNet works only offline, alone in your own world, without Easy Anti-Cheat, and its
   launcher starts the game that way.
 - GraceUI, the menu and on-screen layer EldenNet draws through. It comes with EldenNet.
-- An AI provider. It can be a cloud service, with a key of your own from that service (which may charge for its use),
-  or a model server on this PC, or one on another PC of your home network.
+- Somebody to run the AI models: a cloud service, with a key of your own from that service (which may charge for its
+  use), or a model server of your own, on this PC or on another PC of your home network. You can use both, and give each
+  job a server of its own.
 
 ## Your first conversation
 
@@ -45,20 +46,19 @@ first conversation.
 2. Start the game with `eldennet-launcher.exe`. The first time, read the notices it shows before the game starts.
 3. Open the menu with **F5**, at the title screen or in play. The first time, it opens on **Set up EldenNet**, a few
    short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address.
-4. Under **Your provider**, keep the preset shown or choose another, press **Add the preset's provider**, then paste
-   your key on its row. For a server of your own, fill in a name and a base URL instead: a server on this PC, or one on
-   your home network by its private address, takes no key. Then press **List models** and choose Conversation's
-   provider and model.
-5. Under **A short test**, press **Run self-test**. It takes a few seconds. Its verdict says whether replies will come
-   quickly enough.
-6. Under **Prepared lines**, press **Prepare lines now** to have soldiers' short lines written ahead, or skip the step:
-   EldenNet also prepares them while you rest. **Finish** ends the setup.
+4. Under **Where models run**, choose **A service in the cloud**, **My own servers** or **Both**. For a service, paste
+   your key on its row. For a server of your own, start it: EldenNet finds one on this PC by itself. For one on another
+   PC of your home, give its address, as the server shows it: it takes no key.
+5. Under **Who does what**, your provider does every job already: give a job to another one where you like. Then press
+   **Try every job**. It takes about ten seconds, and says for each job whether its answers come, and how quickly.
+6. Under **Combat lines**, press **Write lines now** to have what fighters say in a fight written ahead, or skip the
+   step: EldenNet also has new ones written while you rest. **Finish** ends the setup.
 7. Load your character. When the menu's lamp reads **Ready to talk**, walk up to one of those on Characters › Named
    NPCs. When you are close, a hint shows the talk key: press **B**, type your line and press **Enter**. **Esc**
-   closes the box.
+   closes the box. On a pad, hold D-pad Up and press View: [Keys and pad](doc:keys#Typing on a pad) says how to type.
 
-You can leave the setup at any step and come back: **Run setup again**, on Settings › Interface, opens it. Each step's
-choices are also on pages of their own: AI › Models, AI › Providers and AI › Self-test.
+You can leave the setup at any step and come back: **Run setup again**, on Settings › Interface, opens it. All its
+choices are also on one page: AI › Models and servers.
 
 > **Note.** Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you
 > play with others online, EldenNet pauses, and with a co-op mod loaded it stays off, even while you play alone.

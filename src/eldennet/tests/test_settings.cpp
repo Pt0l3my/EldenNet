@@ -404,7 +404,7 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
   CHECK(seen == 63);
 }
 
-TEST_CASE("settings: the Prepared lines card's batches per session, a behaviour key of whole numbers") {
+TEST_CASE("settings: the Combat lines card's batches per session, a behaviour key of whole numbers") {
   using en::core::Behaviour;
   CHECK(is_behaviour_key("pools.max_jobs_per_session"));
   CHECK_FALSE(is_behaviour_key("pools"));

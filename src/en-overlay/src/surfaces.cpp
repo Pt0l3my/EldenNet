@@ -937,10 +937,13 @@ static Caret paint_input(Painter& p, const Faces& f, float s, float px, float in
   return Caret{cx, ty, lh(px)};
 }
 
+// In the empty line's place where the player holds a pad and Steam shows no keyboard (NPC §5.6).
+constexpr std::u32string_view kNoPadKeyboard = U"Type on a keyboard, or play in Steam's Big Picture";
+
 // NPC §10.1's call-out box at the foot of the chat box's panel, centred: whom it calls to and the caption on one row, the
 // input below, a red edge. Nothing in it is clicked but the input.
 static Caret paint_callout(Painter& p, const Faces& f, const Display& d, const BoxStyle& st, const proto::ChatBox& box,
-                           const EditView& edit, float& scroll, HitMap& hit) {
+                           const EditView& edit, float& scroll, HitMap& hit, const BoxHands& hands) {
   const float s = d.content_scale;
   const float u = s * text_scale(st.text);
   const GraceUiPanelDesc panel = box_panel(d, st);
@@ -970,17 +973,21 @@ static Caret paint_callout(Painter& p, const Faces& f, const Display& d, const B
   const float iy0 = row1 + 6.0f * u;
   p.rect(x0 + pad, iy0, x1 - pad, iy0 + hair, faded(kCalloutEdge, 0.6f));
   hit.row_x1 = x1 - pad;
+  const std::u32string_view how = !hands.pad                                          ? U"One line, then Enter"
+                                  : hands.keyboard == BoxHands::Keyboard::None ? kNoPadKeyboard
+                                                                               : U"One line, then A";
   return paint_input(p, f, s, kInputPx * u, 6.0f * s, hair, x0 + pad, iy0, x1 - pad, iy0 + kInputRowPx * u, edit,
-                     U"One line, then Enter", scroll, hit);
+                     std::u32string(how), scroll, hit);
 }
 
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
-                HistoryView& view, const Addressing& addressing, HitMap* hits, const BoxHover& hover) {
+                HistoryView& view, const Addressing& addressing, HitMap* hits, const BoxHover& hover,
+                const BoxHands& hands) {
   HitMap none;
   HitMap& hit = hits != nullptr ? *hits : none;
   hit.clear();
-  if (box.callout) return paint_callout(p, f, d, clamped(style), box, edit, scroll, hit);
+  if (box.callout) return paint_callout(p, f, d, clamped(style), box, edit, scroll, hit, hands);
   // §3.3: the thing under the pointer, and the name its tooltip gives.
   const auto hot = [&](HitKind k, std::size_t i) { return hover.over && hover.kind == k && hover.index == i; };
   std::u32string tip_name;
@@ -1207,19 +1214,42 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   }
   if (!input) return Caret{};
 
-  // ---- The hints row, on its right: the box's keys.
+  // ---- The hints row, on its right: the box's keys, or the pad's buttons, each in a ring, as GraceUI draws them (its
+  // D57). Y's sheet has no other sign on the pad: the gear is the pointer's.
   {
-    const std::array<std::pair<std::u32string_view, std::u32string_view>, 3> keys = {
-        {{U"Enter", U"Send"}, {U"Esc", U"Close"}, {U"PgUp", U"Earlier"}}};
+    using Row = std::pair<std::u32string_view, std::u32string_view>;
+    static constexpr std::array<Row, 3> kKeys = {{{U"Enter", U"Send"}, {U"Esc", U"Close"}, {U"PgUp", U"Earlier"}}};
+    static constexpr std::array<Row, 4> kPad = {
+        {{U"A", U"Send"}, {U"B", U"Close"}, {U"LB", U"Earlier"}, {U"Y", U"Settings"}}};
+    static constexpr std::array<Row, 4> kPadEmpty = {
+        {{U"A", U"Type"}, {U"B", U"Close"}, {U"LB", U"Earlier"}, {U"Y", U"Settings"}}};
+    const bool types = edit.text.empty() && hands.keyboard != BoxHands::Keyboard::None;
+    const std::span<const Row> keys = !hands.pad ? std::span<const Row>(kKeys)
+                                      : types    ? std::span<const Row>(kPadEmpty)
+                                                 : std::span<const Row>(kPad);
     const float px = kBoxHintPx * u;
     const float gap = 6.0f * s;
+    const float ring = std::round(lh(px) + 1.0f * s);  // a button's ring, round for one letter, longer for two
+    const auto key_width = [&](std::u32string_view k) {
+      const float w = measure(f.ui, px, k);
+      return hands.pad ? std::max(ring, std::round(w + 0.6f * ring)) : w;
+    };
     float width = 0;
-    for (const auto& [k, a] : keys) width += measure(f.ui, px, k) + gap + measure(f.ui, px, a) + 16.0f * s;
+    for (const auto& [k, a] : keys) width += key_width(k) + gap + measure(f.ui, px, a) + 16.0f * s;
     float x = right - width + 16.0f * s;
     const float y = hints_top + (kHintsRowPx * u - lh(px)) * 0.5f;
     for (std::size_t i = 0; i < keys.size(); ++i) {
       const float kx = x;
-      x = p.text(f.ui, px, x, y, keys[i].first, kHintInk) + gap;
+      if (hands.pad) {
+        const float kw = key_width(keys[i].first);
+        const float rx = std::floor(x);
+        const float ry = std::floor(hints_top + (kHintsRowPx * u - ring) * 0.5f);
+        p.round_edge(rx, ry, rx + kw, ry + ring, ring * 0.5f, hair, kHintInk);
+        p.text(f.ui, px, rx + (kw - measure(f.ui, px, keys[i].first)) * 0.5f, y, keys[i].first, kHintInk);
+        x += kw + gap;
+      } else {
+        x = p.text(f.ui, px, x, y, keys[i].first, kHintInk) + gap;
+      }
       x = p.text(f.ui, px, x, y, keys[i].second, kMuted);
       hit.add(HitKind::Hint, i, kx - 4.0f * s, hints_top, x + 4.0f * s, hints_top + kHintsRowPx * u);
       x += 16.0f * s;
@@ -1292,6 +1322,8 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   std::u32string prompt;
   if (box.heard_by.empty()) {
     prompt = U"No one hears you";
+  } else if (hands.pad && hands.keyboard == BoxHands::Keyboard::None) {
+    prompt = kNoPadKeyboard;  // whom they speak to stands at the foot
   } else {
     prompt = U"Speak to ";
     append(prompt, box.partner);

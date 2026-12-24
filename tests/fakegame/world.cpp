@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstring>
 #include <iterator>
+#include <map>
 #include <string>
 #include <new>
 #include <span>
@@ -80,6 +81,7 @@ struct NpcMotion {
 };
 
 struct WorldState {
+  std::vector<std::pair<void**, void*>> held;  // --late-statics: the statics that hold nothing now, and their objects
   std::uint8_t* hud_kid = nullptr;  // --wide-hud: the block behind the board that names the first bar's character
   Phase phase = Phase::Boot;
   std::uint64_t phase_frames = 0;
@@ -223,6 +225,17 @@ void set_flag(std::uint32_t id, bool on) {
 constexpr std::uint32_t kFlagLate = 7123;
 void set_late_flag() { set_flag(kFlagLate, true); }
 
+// Links records in the order of their groups into a balanced tree; answers its root.
+FG::FlagNode* balanced(std::span<FG::FlagNode> records, FG::FlagNode* parent, FG::FlagNode* head) {
+  if (records.empty()) return head;
+  const std::size_t mid = records.size() / 2;
+  FG::FlagNode& n = records[mid];
+  n.parent = parent;
+  n.left = balanced(records.first(mid), &n, head);
+  n.right = balanced(records.subspan(mid + 1), &n, head);
+  return &n;
+}
+
 FG::MarkLedgerImp* make_flag_store() {
   WorldState& w = state();
   auto* marks = make<FG::MarkLedgerImp>();
@@ -268,6 +281,24 @@ FG::MarkLedgerImp* make_flag_store() {
   }
   marks->map_head = head;
   marks->map_count = 3 + more + foe;
+  if (options().full_tree && more == 0) {
+    // The game's 11,928 records and ours: their groups 89 apart, up to those of the areas; each names the holder's
+    // second block, which reads clear.
+    std::map<std::uint32_t, std::pair<std::uint32_t, std::uint64_t>> groups;  // mode, value
+    for (std::uint32_t k = 0; k < 11'928; ++k) groups[k * 89] = {1, 1};
+    for (const FG::FlagNode* n : {n0, n7, n4321}) groups[n->key] = {n->mode, n->value};
+    if (foe != 0) groups[foe_flag_group()] = {2, reinterpret_cast<std::uintptr_t>(w.flag_blocks[3])};
+    const std::span<FG::FlagNode> records(
+        static_cast<FG::FlagNode*>(alloc_block(sizeof(FG::FlagNode) * groups.size())), groups.size());
+    std::size_t i = 0;
+    for (const auto& [group, held] : groups) {
+      records[i++] = FG::FlagNode{head, head, head, group, held.first, held.second};
+    }
+    head->parent = balanced(records, head, head);
+    head->left = &records.front();
+    head->right = &records.back();
+    marks->map_count = groups.size();
+  }
   marks->holder = holder;
   w.flag_blocks[0] = holder;
   w.flag_blocks[1] = holder + 125 * 3;
@@ -548,8 +579,44 @@ void despawn() {
   w.player = nullptr;
 }
 
+// --late-statics (program.hpp): the statics that hold nothing until a save is loaded, and those that hold nothing only
+// in the program's first moments.
+void** late_static(std::size_t i) {
+  static void** const kLate[] = {&fg_static_roster,  &fg_static_gauges, &fg_static_run_warden, &fg_static_sky,
+                                 &fg_static_lobby,   &fg_static_marks,  &fg_static_menu,       &fg_static_veil,
+                                 &fg_static_eye,     &fg_static_tables, &fg_static_phrases,    &fg_static_field_plot};
+  return i < sizeof kLate / sizeof kLate[0] ? kLate[i] : nullptr;
+}
+constexpr std::size_t kLateUntilAWorld = 4;  // the first four: until a save is loaded
+
+void hold_statics(std::size_t n) {
+  for (std::size_t i = 0; i < n && late_static(i) != nullptr; ++i) {
+    void** const slot = late_static(i);
+    if (*slot == nullptr) continue;
+    state().held.emplace_back(slot, *slot);
+    *slot = nullptr;
+  }
+}
+
+// Back in their places: all of them, or those that the title already has.
+void give_statics(bool all) {
+  std::vector<std::pair<void**, void*>> kept;
+  for (const auto& [slot, object] : state().held) {
+    bool late = false;
+    for (std::size_t i = 0; i < kLateUntilAWorld; ++i) late = late || late_static(i) == slot;
+    if (late && !all) {
+      kept.emplace_back(slot, object);
+    } else {
+      *slot = object;
+    }
+  }
+  state().held = std::move(kept);
+  status("statics %s", all ? "all" : "title");
+}
+
 void enter(Phase phase, std::uint64_t frame) {
   WorldState& w = state();
+  if (options().late_statics != 0 && phase != Phase::Title && !w.held.empty()) give_statics(phase == Phase::World);
   if (phase == Phase::Loading || (phase == Phase::Title && w.retitled)) despawn();  // back at the title: no world
   w.phase = phase;
   w.phase_frames = 0;
@@ -565,7 +632,10 @@ void enter(Phase phase, std::uint64_t frame) {
   }
   set_flag(kFlagWorld, phase == Phase::World);
   switch (phase) {
-    case Phase::Title: set_screen(1); break;
+    case Phase::Title:
+      set_screen(1);
+      if (options().late_statics != 0) hold_statics(w.retitled ? kLateUntilAWorld : ~std::size_t{0});
+      break;
     case Phase::Loading: set_screen(2); ++w.stats.loads; break;
     case Phase::World:
       spawn();
@@ -674,6 +744,7 @@ void world_create_singletons() {
   hero->h.archetype = 3;
   hero->h.body = 1;
   hero->h.keepsake = 2;
+  hero->h.hold = 1;
   for (std::size_t i = 0; i + 1 < sizeof kHeroName / sizeof kHeroName[0]; ++i) hero->h.name[i] = kHeroName[i];
   const std::uint32_t gear[6] = {1100000, 2200000, 3300000, 3301000, 3302000, 3303000};
   std::copy(std::begin(gear), std::end(gear), std::begin(hero->h.gear));
@@ -696,9 +767,9 @@ void world_create_singletons() {
       }
       const std::uint32_t counts[2] = {kRoom, kUsed};
       auto* sheet = reinterpret_cast<std::uint8_t*>(hero);
-      std::memcpy(sheet + 0x40C, &counts[0], 4);
-      std::memcpy(sheet + 0x410, &bag, sizeof bag);
-      std::memcpy(sheet + 0x418, &counts[1], 4);
+      std::memcpy(sheet + 0x414, &counts[0], 4);
+      std::memcpy(sheet + 0x418, &bag, sizeof bag);
+      std::memcpy(sheet + 0x420, &counts[1], 4);
     }
   }
   auto* ledger = options().wide_sheet ? new (wide(sizeof(FG::SaveLedgerImp))) FG::SaveLedgerImp()
@@ -742,6 +813,7 @@ void world_frame_begin(std::uint64_t frame) {
   if (w.phase == Phase::Boot) enter(Phase::Title, frame);
   switch (w.phase) {
     case Phase::Title:
+      if (o.late_statics != 0 && !w.retitled && w.phase_frames == o.late_statics) give_statics(false);
       // The first title lasts --title-frames; the second (--retitle-at-s) --retitle-for-s seconds.
       if (!o.stay_title &&
           w.phase_frames >= (w.retitled ? std::uint64_t{o.retitle_for_s} * std::max<std::uint32_t>(o.fps, 1) : o.title_frames)) {
@@ -1005,6 +1077,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         if (!crossed(t.hands[k])) continue;
         if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
           std::memcpy(reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x324, &t.hands[k + 1], 4);
+          ledger->f.hero->h.hold = t.hands[k + 1];
         }
       }
       // --bag: one fewer of its first goods, and of its second.
@@ -1012,7 +1085,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         if (!crossed(t.bag[k])) continue;
         if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
           std::uint8_t* bag = nullptr;
-          std::memcpy(&bag, reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x410, sizeof bag);
+          std::memcpy(&bag, reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x418, sizeof bag);
           const std::uint32_t left = k == 0 ? 10 : 5;
           std::memcpy(bag + 24 * (k == 0 ? 2 : 5) + 8, &left, 4);
         }

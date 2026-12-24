@@ -291,7 +291,7 @@ TEST_CASE("pool persona: the prompt is the persona's block at the key's stage, i
   CHECK(text(card_in, 1).find("How the speaker fights") == std::string::npos);
 }
 
-TEST_CASE("pool persona: Prepare lines now reads no persona's stage") {
+TEST_CASE("pool persona: Write lines now reads no persona's stage") {
   const std::vector<ContentFile> files = fighting();
   const Identity id = loaded(files);
   std::vector<Card> cards = id.cards().cards;

@@ -35,7 +35,7 @@ expect event Struck subject=player unseen=true att=none within 14000..14000
 expect event AllyDied victim=howl witnesses=[yelp]
 expect count 1 AllyDied
 expect event NativeTalkStarted popup=true within 24000..24000
-expect event NativeTalkEnded held_ms=3000 within 27000..27000
+expect event NativeTalkEnded held_ms=3000 within 28000..28000
 expect event GateChanged active=false within 30000..30000
 expect event GateChanged active=true within 41000..41000
 expect event TitleReached within 50000..50000

@@ -160,6 +160,99 @@ const char* change_word(const en::core::Change& c) {
   return "none";
 }
 
+// What the log says of the reader's start: each group as it passes its test, and each of the game's objects as it comes
+// and goes, by our own labels. Several are not there until a save is loaded, and a start that waits for one must be
+// readable from the log alone (the owner's first start, 2026-12-24). At most kObjectLines of the second kind.
+constexpr std::uint32_t kObjectLines = 80;
+constexpr std::uint32_t kOddLines = 16;
+struct ReaderTold {
+  std::array<bool, en::proto::kGroupCount> ok{};
+  std::uint32_t in_world = 0;
+  std::uint64_t objects = 0;
+  std::uint32_t lines = 0;
+  std::uint64_t odd_screen = 0, odd_hud = 0;
+  std::uint32_t odd_lines = 0;
+  bool waits_long = false;
+  std::uint64_t readings_next = 0;
+  bool played = false;
+};
+
+void tell_reader(const en::gal::TaskStatus& st, ReaderTold& told) {
+  for (std::size_t g = 0; g < en::proto::kGroupCount; ++g) {
+    if (told.ok[g] || st.groups[g].load(std::memory_order_relaxed) != en::proto::GroupState::Ok) continue;
+    told.ok[g] = true;
+    log(Line("group").word("name", en::proto::to_string(static_cast<en::proto::Group>(g))).word("state", "ok"));
+  }
+  // The first time that each reads right in a world.
+  const std::uint32_t in_world = st.in_world.load(std::memory_order_relaxed) & ~told.in_world;
+  told.in_world |= in_world;
+  for (std::size_t g = 0; in_world != 0 && g < en::proto::kGroupCount; ++g) {
+    if ((in_world >> g & 1u) == 0) continue;
+    log(Line("group").word("name", en::proto::to_string(static_cast<en::proto::Group>(g))).word("state", "in_world"));
+  }
+  // A number of the screen or the HUD that the layout has no word for: what the next layout needs to know.
+  const auto odd = [&](const char* what, std::uint64_t now, std::uint64_t& before) {
+    if (now == before || now == 0) return;
+    before = now;
+    if (++told.odd_lines <= kOddLines) log(Line("unknown").word("what", what).num("number", now & 0xFFFF'FFFFu), LogLevel::Warn);
+  };
+  odd("screen", st.odd_screen.load(std::memory_order_relaxed), told.odd_screen);
+  odd("hud", st.odd_hud.load(std::memory_order_relaxed), told.odd_hud);
+  const std::uint64_t now = st.objects.load(std::memory_order_relaxed);
+  if (now == told.objects) return;
+  const std::uint64_t before = told.objects;
+  told.objects = now;
+  for (std::size_t i = 0; i < en::gal::roles::kItemCount; ++i) {
+    const bool there = (now >> i & 1u) != 0;
+    if ((now >> (32 + i) & 1u) == 0 || (before != 0 && there == ((before >> i & 1u) != 0))) continue;
+    if (told.lines >= kObjectLines) return;
+    if (++told.lines == kObjectLines) {
+      log(Line("object").word("name", "none").word("why", "no_more_lines"));
+      return;
+    }
+    log(Line("object").word("name", en::gal::roles::info(static_cast<en::gal::roles::Item>(i)).label).flag("there", there));
+  }
+}
+
+// How the readings went so far: a minute after the first world began, every ten minutes from then on, and each time the
+// player goes back to the title. A real game's share of torn, held and lost ones is known only from a player's log, and
+// a first session is short.
+constexpr std::uint64_t kReadingsFirstMs = 60'000;
+constexpr std::uint64_t kReadingsEveryMs = 600'000;
+void tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uint64_t now, en::core::Phase phase,
+                   ReaderTold& told) {
+  const bool left = told.played && phase == en::core::Phase::Title;
+  if (left) told.played = false;
+  if (phase == en::core::Phase::InWorld) {
+    told.played = true;
+    if (told.readings_next == 0) told.readings_next = now + kReadingsFirstMs;
+  }
+  const bool due = told.readings_next != 0 && now >= told.readings_next;
+  if (!left && !due) return;
+  if (due) told.readings_next = now + kReadingsEveryMs;
+  const auto of = [](const std::atomic<std::uint64_t>& n) { return n.load(std::memory_order_relaxed); };
+  log(Line("readings").num("good", of(st.snapshots)).num("torn", of(st.torn)).num("held", of(st.held))
+          .num("lost", of(st.abandoned)).num("no_slot", of(st.no_slot)).num("unread", unread)
+          .num("flags", of(st.flag_frames)).num("flags_short", of(st.flags_short)));
+}
+
+// A world has stood for half a minute with a part of it still not read (en-core's State::waits_long): which, once as it
+// begins, and a line as it ends.
+void tell_waits(const en::gal::TaskStatus& st, bool waits, en::core::Unclean gate, ReaderTold& told) {
+  if (waits == told.waits_long) return;
+  told.waits_long = waits;
+  log(Line("waits_long").flag("over", !waits), waits ? LogLevel::Warn : LogLevel::Info);
+  if (!waits) return;
+  log(Line("waits_for").word("gate", en::core::to_string(gate)));
+  const std::uint32_t in_world = st.in_world.load(std::memory_order_relaxed);
+  for (std::size_t g = 0; g < en::proto::kGroupCount; ++g) {
+    const en::proto::GroupState state = st.groups[g].load(std::memory_order_relaxed);
+    if (state == en::proto::GroupState::Ok && (in_world >> g & 1u) != 0) continue;
+    log(Line("waits_for").word("group", en::proto::to_string(static_cast<en::proto::Group>(g)))
+            .word("state", en::proto::to_string(state)));
+  }
+}
+
 DWORD WINAPI core_main(void* param) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, DWORD{1}, [&]() -> DWORD {
     Shell& s = *static_cast<Shell*>(param);
@@ -225,6 +318,7 @@ DWORD WINAPI core_main(void* param) noexcept {
     en::core::PackCheck pack_told;  // the identity pack's check, as last logged
     bool crashed = false;
     std::uint64_t tripped = 0;  // the groups whose breaker tripped (GroupTripped on C2), bit per group
+    ReaderTold reader_told;
     // The first conversation (WHY§364, part C): the newest model for the surfaces (C6), the model client's health as
     // last told to the core, and the events of the surfaces (C7) and of the model client (C10) waiting for the core.
     en::proto::UiModel ui_model;
@@ -303,7 +397,7 @@ DWORD WINAPI core_main(void* param) noexcept {
       step(en::core::CoreInput{en::core::CoreInput::Pause{on}}, now);
       ai_pause_taken(s, core->state().ai_paused);
     };
-    // "Prepare lines now" (PAGES §4.6.2): the pages' ask, for the core at once; it refuses while the pools are off,
+    // "Write lines now" (PAGES §4.6.2): the pages' ask, for the core at once; it refuses while the pools are off,
     // AI is paused or no content is loaded, and the line says whether it started.
     const auto take_prebake = [&](std::uint64_t now) {
       if (!s.prebake_asked) return;
@@ -337,7 +431,13 @@ DWORD WINAPI core_main(void* param) noexcept {
         if (rec.on()) rec.put(en::shell::lifecycle_line(life, now));
         if (const auto* g = std::get_if<en::proto::Lifecycle::GroupTripped>(&life.payload)) {
           tripped |= 1ull << static_cast<unsigned>(g->group);
-          log(Line("tripped").word("group", en::proto::to_string(g->group)), LogLevel::Warn);
+          Line t("tripped");
+          t.word("group", en::proto::to_string(g->group));
+          if (const en::gal::GalTask* task = s.task_set.load(std::memory_order_acquire) ? s.task : nullptr) {
+            const auto& why = task->status().whys[static_cast<std::size_t>(g->group)];
+            t.word("why", en::gal::to_string(why.load(std::memory_order_acquire)));
+          }
+          log(t, LogLevel::Warn);
         }
         if (std::holds_alternative<en::proto::Lifecycle::PlaythroughReady>(life.payload)) {
           store_in.clear();
@@ -410,6 +510,9 @@ DWORD WINAPI core_main(void* param) noexcept {
         const en::gal::TaskStatus& st = task->status();
         const en::gal::GuardedReader& reader = task->backend().reader();
         snapshots = st.snapshots.load(std::memory_order_relaxed);
+        tell_reader(st, reader_told);
+        tell_waits(st, cs.waits_long, cs.gate_why, reader_told);
+        tell_readings(st, io.snaps.overwritten(), now, cs.phase, reader_told);
         block::counts(snapshots,
                       reader.faults(en::gal::FaultKind::Copy) + reader.faults(en::gal::FaultKind::Injected),
                       tripped, static_cast<std::uint32_t>(st.task_us.percentile_us(990)));
@@ -473,7 +576,7 @@ DWORD WINAPI core_main(void* param) noexcept {
       }
       s.behaviour_edits.clear();
       take_pause(now);    // asked by a command of this wake's
-      take_prebake(now);  // likewise AI › Models' Prepare lines now
+      take_prebake(now);  // likewise AI › Models and servers' Write lines now
       take_record();      // and Workshop's Record this session
       profiles_tick(s, *core);  // the profile editor's writes answered, and the content loaded again after one
       // What the player did goes to the core in the same wake, and the newest model to the surfaces; what they raise

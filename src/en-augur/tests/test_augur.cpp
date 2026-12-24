@@ -319,12 +319,16 @@ TEST_CASE("MountChanged, NativeTalk, JourneyChanged") {
   s = snap(1250);
   s.player->ng_lvl = 1;
   r.step(s);
+  CHECK(r.of<NativeTalkEnded>().empty());  // over once nothing of it was seen for a second
+  s = snap(1250 + kTalkHoldMs);
+  s.player->ng_lvl = 1;
+  r.step(s);
   CHECK(r.of<MountChanged>().size() == 2);
   REQUIRE(r.of<NativeTalkStarted>().size() == 1);
   CHECK(std::get<NativeTalkStarted>(r.of<NativeTalkStarted>()[0].kind).signals.popup);
   CHECK(any(r.of<NativeTalkStarted>()[0].interrupts & InterruptSet::OwnLinesWithin20m));
   REQUIRE(r.of<NativeTalkEnded>().size() == 1);
-  CHECK(std::get<NativeTalkEnded>(r.of<NativeTalkEnded>()[0].kind).held_ms == 1000);
+  CHECK(std::get<NativeTalkEnded>(r.of<NativeTalkEnded>()[0].kind).held_ms == 1000);  // until it was gone, the hold left out
   REQUIRE(r.of<JourneyChanged>().size() == 1);
   CHECK(*r.of<JourneyChanged>()[0].key == "journey:1");
 }
@@ -342,6 +346,8 @@ TEST_CASE("the talk record is a talk signal beside the popup and the talk camera
   r.step(s);
   s = snap(1750);
   r.step(s);
+  s = snap(1750 + kTalkHoldMs);
+  r.step(s);
   REQUIRE(r.of<NativeTalkStarted>().size() == 1);
   const NativeTalkStarted started = std::get<NativeTalkStarted>(r.of<NativeTalkStarted>()[0].kind);
   CHECK(started.signals.record);
@@ -351,6 +357,28 @@ TEST_CASE("the talk record is a talk signal beside the popup and the talk camera
   CHECK(std::get<NativeTalkEnded>(r.of<NativeTalkEnded>()[0].kind).held_ms == 1500);
   // No shipped rule emits the lines: the probe build's rule does.
   CHECK(r.of<NativeLineHeard>().empty());
+}
+
+TEST_CASE("a subtitle of the game's own is a talk signal, and the talk lasts until the later of the two is gone") {
+  Rig r;
+  r.step(snap(0));
+  proto::WorldSnapshot s = snap(250);
+  s.ui.talk_speaker = ChrHandle{0x777};
+  s.ui.subtitle = true;
+  r.step(s);
+  s = snap(500);
+  s.ui.subtitle = true;  // the speaker is gone from the record, the words still stand on the screen
+  r.step(s);
+  s = snap(500 + kTalkHoldMs);
+  s.ui.subtitle = true;
+  r.step(s);
+  CHECK(r.of<NativeTalkEnded>().empty());
+  r.step(snap(750 + kTalkHoldMs));
+  r.step(snap(750 + 2 * kTalkHoldMs));
+  REQUIRE(r.of<NativeTalkStarted>().size() == 1);
+  CHECK(std::get<NativeTalkStarted>(r.of<NativeTalkStarted>()[0].kind).signals.subtitle);
+  REQUIRE(r.of<NativeTalkEnded>().size() == 1);
+  CHECK(std::get<NativeTalkEnded>(r.of<NativeTalkEnded>()[0].kind).held_ms == 500 + kTalkHoldMs);
 }
 
 TEST_CASE("NativeLineHeard: a change of the talk record's line ends the line before and starts the new one") {
@@ -389,24 +417,30 @@ TEST_CASE("NativeLineHeard: a change of the talk record's line ends the line bef
   CHECK(told(at(300, smith, 41002)) == Told{"line-", "line+"});  // straight to the next: one ends, then one starts
   CHECK(told(at(400, smith, std::nullopt)) == Told{"line-"});    // a pause between lines
   CHECK(told(at(500, smith, 41003)) == Told{"line+"});
-  CHECK(told(at(600, std::nullopt, std::nullopt)) == Told{"line-", "talk-"});  // a step that ends both: the line first
-  CHECK(told(at(700, other, 52000)) == Told{"talk+", "line+"});  // another speaker's talk: a step that starts both
-  CHECK(told(at(800, std::nullopt, std::nullopt)) == Told{"line-", "talk-"});
+  CHECK(told(at(600, std::nullopt, std::nullopt)) == Told{"line-"});  // the talk is held for a second
+  CHECK(told(at(700, smith, 41003)) == Told{"line+"});                  // its next part, and no second talk
+  CHECK(told(at(800, std::nullopt, std::nullopt)) == Told{"line-"});
+  CHECK(at(1700, std::nullopt, std::nullopt).empty());
+  CHECK(told(at(1800, std::nullopt, std::nullopt)) == Told{"talk-"});
+  CHECK(told(at(1900, other, 52000)) == Told{"talk+", "line+"});  // another speaker's talk: a step that starts both
+  CHECK(told(at(2000, std::nullopt, std::nullopt)) == Told{"line-"});
+  CHECK(told(at(3000, std::nullopt, std::nullopt)) == Told{"talk-"});
   // A half with no line on its side is no event and no refusal: the first line ended nothing, the last started none.
   CHECK(r.augur.stats().refused == 0);
   const auto heard = r.of<NativeLineHeard>();
-  REQUIRE(heard.size() == 8);
+  REQUIRE(heard.size() == 10);
   const auto line = [&](std::size_t i) { return std::get<NativeLineHeard>(heard[i].kind); };
-  const std::array<std::pair<LinePhase, std::uint32_t>, 8> want = {{
+  const std::array<std::pair<LinePhase, std::uint32_t>, 10> want = {{
       {LinePhase::Started, 41001}, {LinePhase::Ended, 41001}, {LinePhase::Started, 41002}, {LinePhase::Ended, 41002},
-      {LinePhase::Started, 41003}, {LinePhase::Ended, 41003}, {LinePhase::Started, 52000}, {LinePhase::Ended, 52000}}};
+      {LinePhase::Started, 41003}, {LinePhase::Ended, 41003}, {LinePhase::Started, 41003}, {LinePhase::Ended, 41003},
+      {LinePhase::Started, 52000}, {LinePhase::Ended, 52000}}};
   for (std::size_t i = 0; i < want.size(); ++i) {
     INFO(i);
     CHECK(line(i).phase == want[i].first);
     REQUIRE(line(i).talk_id.has_value());
     CHECK(*line(i).talk_id == want[i].second);
     REQUIRE(line(i).speaker.has_value());
-    CHECK(line(i).speaker->handle == ChrHandle{i < 6 ? smith : other});
+    CHECK(line(i).speaker->handle == ChrHandle{i < 8 ? smith : other});
     CHECK(heard[i].event_class == Class::T);
   }
   // A line's start interrupts as a native talk's does; its end interrupts nothing.
@@ -552,9 +586,9 @@ cooldown_s = %s
     return test::rules_of(buf);
   };
   const auto talk = [](Rig& r) {
-    for (int i = 0; i < 6; ++i) {
-      proto::WorldSnapshot s = snap(static_cast<Mono>(i) * 250);
-      if (i % 2 == 1) s.ui.talk_cam = true;
+    for (int i = 0; i < 12; ++i) {  // three talks, each over for longer than its hold before the next
+      proto::WorldSnapshot s = snap(static_cast<Mono>(i) * 600);
+      if (i % 4 == 1) s.ui.talk_cam = true;
       r.step(s);
     }
   };

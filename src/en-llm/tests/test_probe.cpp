@@ -765,8 +765,48 @@ TEST_CASE("list_models: a local provider without a key sends no key header") {
   const ModelsResult r = rig.run();
   CHECK(r.ok());
   CHECK(r.models == std::vector<std::string>{"local-model"});
-  REQUIRE(rig.server.seen.size() == 1);
-  CHECK(rig.server.seen[0].secrets.empty());
+  REQUIRE(rig.server.seen.size() == 3);  // the list, and the two questions of what is loaded
+  for (const Seen& sent : rig.server.seen) CHECK(sent.secrets.empty());
+  CHECK(r.loaded.empty());  // neither was answered: the list stands without it
+}
+
+TEST_CASE("list_models: what a local server holds loaded, from LM Studio's and Ollama's own endpoints") {
+  const auto one = [](const char* url, const std::string& body) {
+    ListRig rig(en::llm::test::kLocal);
+    rig.server.on("http://127.0.0.1:9931/v1/models", answer(200, list_of({"talker-small", "talker-large", "embed-small"})));
+    rig.server.on(url, answer(200, body));
+    return rig.run();
+  };
+  constexpr const char* kLmStudio = "http://127.0.0.1:9931/api/v0/models";
+  constexpr const char* kOllama = "http://127.0.0.1:9931/api/ps";
+  ModelsResult r = one(kLmStudio, R"({"object": "list", "data": [
+    {"id": "embed-small", "type": "embeddings", "state": "loaded"}, {"id": "talker-small", "type": "llm", "state": "not-loaded"},
+    {"id": "talker-large", "type": "llm", "state": "loaded"}, {"id": "another", "state": "loaded"}, 3]})");
+  CHECK(r.ok());
+  CHECK(r.models.size() == 3);
+  CHECK(r.loaded == std::vector<std::string>{"talker-large"});  // only what the list has
+  r = one(kOllama, R"({"models": [{"name": "talker-small", "model": "talker-small"}]})");
+  CHECK(r.loaded == std::vector<std::string>{"talker-small"});
+  for (const char* odd : {"[]", "{}", R"({"data": {}, "models": 1})", "<html>", R"({"models": [{"name": 2}], "data": [{"id": 1}]})"}) {
+    CAPTURE(odd);
+    CHECK(one(kLmStudio, odd).loaded.empty());
+    CHECK(one(kOllama, odd).loaded.empty());
+  }
+  // One that never answers costs a second, and no more; the list's own time leaves it out.
+  ListRig rig(en::llm::test::kLocal);
+  rig.server.on("http://127.0.0.1:9931/v1/models", answer(200, list_of({"talker-small"})));
+  rig.server.on(kLmStudio, hangs());
+  const ModelsResult late = rig.run();
+  CHECK(late.ok());
+  CHECK(late.loaded.empty());
+  CHECK(late.time < 500ms);
+  CHECK(rig.elapsed() < 1200ms);
+
+  CHECK(model_to_start({"embed-small", "talker-small", "talker-large"}, {}) == "talker-small");
+  CHECK(model_to_start({"talker-small", "talker-large"}, {"talker-large"}) == "talker-large");
+  CHECK(model_to_start({"talker-small", "Embed-Small"}, {"Embed-Small"}) == "talker-small");
+  CHECK(model_to_start({"Text-Embed-1"}, {}).empty());
+  CHECK(model_to_start({}, {}).empty());
 }
 
 TEST_CASE("list_models: a list past the body bound is Server, and the request is cancelled") {

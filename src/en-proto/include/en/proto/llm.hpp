@@ -312,6 +312,7 @@ enum class EventKind {
   Ended,        // the request's one terminal event: `chat` for a chat request, `pick` for a decision call
   WarmUpEnded,  // a warm-up's one event: `provider`, `model` and `warm_up`
   ModelsEnded,  // a model list's one event: `provider` and `models` (the AI pages' self-test and model list)
+  ProbeEnded,   // the local probe's one event: `probe` (the AI pages' search for servers on this PC)
 };
 
 struct WarmUpOutcome {
@@ -335,14 +336,43 @@ struct ModelsOutcome {
   std::vector<std::string> models;    // the ids, within en-llm's limits: never shown as they are (a local server's
                                       // ids can be file paths), only counted and compared with the slots' models
   int omitted = 0;                    // entries left out
-  std::chrono::milliseconds time{0};  // from the send to the end
+  // Of a server of the player's own (LM Studio, Ollama), those it holds in memory now, among `models`; empty when the
+  // server does not say.
+  std::vector<std::string> loaded;
+  std::chrono::milliseconds time{0};  // from the send to the list's end
 
   bool operator==(const ModelsOutcome&) const = default;
 };
 
+// A provider's `name`: 1 to 40 characters of text, with no control character and no space at either end.
+[[nodiscard]] bool valid_provider_name(std::string_view name);
+
+// The model to start with on a server just listed, for a job that has none yet: the first it holds loaded, else the
+// first listed that writes text (an id that names an embedding, a reranking or a speech model is passed over); empty
+// when there is none.
+[[nodiscard]] std::string model_to_start(const std::vector<std::string>& models, const std::vector<std::string>& loaded);
+
+// A model server that answers on this PC (ARCH §11.4's local probe).
+struct FoundServer {
+  int port = 0;
+  std::string kind;   // "ollama", "llamacpp", "lmstudio" or "koboldcpp": what it answered as, or the port's usual owner
+  bool confirmed = false;  // it answered as that kind on the kind's own endpoint
+  int models = 0;     // how many it lists
+
+  bool operator==(const FoundServer&) const = default;
+};
+
+struct ProbeOutcome {
+  ErrorClass error = ErrorClass::None;  // GateClosed, Cancelled (shutdown), NoHealthyProvider (no transport)
+  std::vector<FoundServer> servers;     // in the probe's order of ports
+  std::chrono::milliseconds time{0};
+
+  bool operator==(const ProbeOutcome&) const = default;
+};
+
 struct LlmEvent {
   EventKind kind = EventKind::Delta;
-  RequestId id = 0;                  // the request's; for WarmUpEnded and ModelsEnded their own, not a request id
+  RequestId id = 0;                  // the request's; for WarmUpEnded, ModelsEnded and ProbeEnded their own
   std::string provider;              // Started, WarmUpEnded, ModelsEnded
   std::string model;                 // Started, WarmUpEnded
   std::string text;                  // Delta
@@ -350,9 +380,11 @@ struct LlmEvent {
   std::optional<DecisionPick> pick;  // Ended, for a decision call
   WarmUpOutcome warm_up;             // WarmUpEnded
   ModelsOutcome models;              // ModelsEnded
+  ProbeOutcome probe;                // ProbeEnded
 
   bool terminal() const {
-    return kind == EventKind::Ended || kind == EventKind::WarmUpEnded || kind == EventKind::ModelsEnded;
+    return kind == EventKind::Ended || kind == EventKind::WarmUpEnded || kind == EventKind::ModelsEnded ||
+           kind == EventKind::ProbeEnded;
   }
   // The outcome's class: the chat result's, the pick's or the warm-up's; None for the other kinds.
   ErrorClass error() const;
@@ -454,6 +486,10 @@ void to_json(nlohmann::json& j, const WarmUpOutcome& v);
 void from_json(const nlohmann::json& j, WarmUpOutcome& v);
 void to_json(nlohmann::json& j, const ModelsOutcome& v);
 void from_json(const nlohmann::json& j, ModelsOutcome& v);
+void to_json(nlohmann::json& j, const FoundServer& v);
+void from_json(const nlohmann::json& j, FoundServer& v);
+void to_json(nlohmann::json& j, const ProbeOutcome& v);
+void from_json(const nlohmann::json& j, ProbeOutcome& v);
 void to_json(nlohmann::json& j, const LlmEvent& v);
 void from_json(const nlohmann::json& j, LlmEvent& v);
 void to_json(nlohmann::json& j, const NetHealth& v);

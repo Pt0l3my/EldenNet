@@ -174,7 +174,7 @@ fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  298x45   clip1 glyphs 13 "Set up EldenNet"
-text    ink.mute      340, 136  734x25   clip1 glyphs 71 "A few short steps: what EldenNet does, your AI provider, a short test, and how to talk."
+text    ink.mute      340, 136  810x25   clip1 glyphs 78 "A few short steps: what EldenNet does, who runs the AI models, which does what, and how to talk."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 stroke  gold.deep     340, 198   28x28   r14 w2 clip1
@@ -187,75 +187,101 @@ segment gold          575, 207    8x10   r1 w2 clip1 ^
 text    ink.mute      600, 201   87x22   clip1 glyphs 8 "This game"
 circle  gold          716, 198   28x28   clip1
 text    on.gold       726, 200    8x25   clip1 glyphs 1 "3"
-text    gold.hi       754, 201  126x22   clip1 glyphs 12 "Your provider"
-fill    gold          754, 232  125x3    clip1
-stroke  edge          910, 198   28x28   r14 w2 clip1
-text    ink.faint     920, 200    8x25   clip1 glyphs 1 "4"
-text    ink.faint     948, 201  116x22   clip1 glyphs 10 "A short test"
-stroke  edge         1093, 198   28x28   r14 w2 clip1
-text    ink.faint    1103, 200    8x25   clip1 glyphs 1 "5"
-text    ink.faint    1131, 201  136x22   clip1 glyphs 13 "Prepared lines"
-stroke  edge         1296, 198   28x28   r14 w2 clip1
-text    ink.faint    1306, 200    8x25   clip1 glyphs 1 "6"
-text    ink.faint    1334, 201   48x22   clip1 glyphs 5 "Ready"
+text    gold.hi       754, 201  155x22   clip1 glyphs 14 "Where models run"
+fill    gold          754, 232  154x3    clip1
+stroke  edge          939, 198   28x28   r14 w2 clip1
+text    ink.faint     949, 200    8x25   clip1 glyphs 1 "4"
+text    ink.faint     977, 201  126x22   clip1 glyphs 11 "Who does what"
+stroke  edge         1132, 198   28x28   r14 w2 clip1
+text    ink.faint    1142, 200    8x25   clip1 glyphs 1 "5"
+text    ink.faint    1170, 201  116x22   clip1 glyphs 11 "Combat lines"
+stroke  edge         1315, 198   28x28   r14 w2 clip1
+text    ink.faint    1325, 200    8x25   clip1 glyphs 1 "6"
+text    ink.faint    1353, 201   48x22   clip1 glyphs 5 "Ready"
 line    rule          340, 235 1540x1    clip1
-fill    ground.2      340, 260 1540x344  r5 clip1
-stroke  rule          340, 260 1540x344  r5 w1 clip1
-text    gold          365, 280  259x20   clip1 glyphs 23 "Choose where the model runs"
-text    ink.mute      365, 305 1477x25   clip1 glyphs 143 "Characters speak through an AI model, which runs at a provider: a service on the internet, or a program on your own PC. Choose a preset, press Add the preset's provider, then "
-text    ink.mute      365, 330  186x25   clip1 glyphs 18 "paste your key for it."
-text    ink.body      365, 370 1481x28   clip1 glyphs 129 "Cloud budget suits most players: it runs on OpenRouter, with a key of your own. A dollar there pays for roughly a thousand replies, at the prices of December "
-text    ink.body      365, 398   47x28   clip1 glyphs 5 "2026."
-line    rule          365, 436 1490x1    clip1
-text    ink.hi        365, 452   56x28   clip1 glyphs 6 "Preset"
-text    ink.mute      365, 486 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
-text    ink.mute      365, 511  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
-stroke  edge         1342, 447  513x38   r3 w1 clip1
-fill    ground.3     1343, 448  256x36   r3 clip1
-text    gold.hi      1357, 454  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
-text    ink.mute     1615, 454  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
-text    ink.mute     1789, 454   51x25   clip1 glyphs 6 "Custom"
-fill    gold         1614, 548  241x35   r3 clip1
-text    on.gold      1629, 553  211x25   clip1 glyphs 22 "Add the preset's provider"
-fill    ground.2      340, 624 1540x273  r5 clip1
-stroke  rule          340, 624 1540x273  r5 w1 clip1
-text    gold          365, 644  134x20   clip1 glyphs 12 "Paste your key"
-text    ink.mute      365, 669 1485x25   clip1 glyphs 146 "A key is made on the provider's own site: OpenRouter's at openrouter.ai/keys, NanoGPT's at nano-gpt.com/api. You pay the provider for what you use. The key is kept on this PC, "
-text    ink.mute      365, 694  430x25   clip1 glyphs 43 "sent to that provider alone, and never shown again."
-text    ink.mute      390, 737   68x25   clip1 glyphs 8 "Provider"
-text    ink.mute      862, 737   25x25   clip1 glyphs 3 "Key"
-text    ink.mute      962, 737  110x25   clip1 glyphs 11 "How it stands"
-text    ink.mute     1087, 737   34x25   clip1 glyphs 4 "Jobs"
-line    rule          365, 767 1490x1    clip1
-segment ink.mute      370, 788    4x4    w2 clip1 v
-segment ink.mute      374, 788    4x4    r1 w2 clip1 ^
-text    ink.hi        390, 776   94x28   clip1 glyphs 10 "openrouter"
-stroke  edge         1774, 772   81x35   r3 w1 clip1
-text    ink.hi       1789, 777   51x25   clip1 glyphs 6 "Change"
-text    ink.body      862, 777   25x25   clip1 glyphs 3 "Set"
-text    moss          962, 777   59x25   clip1 glyphs 7 "Answers"
-text    ink.body     1087, 777  354x25   clip1 glyphs 38 "Conversation, Quick lines, Prepared lines,"
-text    ink.body     1087, 802   76x25   clip1 glyphs 9 "Self-test"
-line    rule          365, 837 1490x1    clip1
-segment ink.mute      370, 858    4x4    w2 clip1 v
-segment ink.mute      374, 858    4x4    r1 w2 clip1 ^
-text    ink.hi        390, 846  103x28   clip1 glyphs 11 "lantern-box"
-text    ink.body      862, 847   84x25   clip1 glyphs 9 "Not needed"
-text    moss          962, 847   59x25   clip1 glyphs 7 "Answers"
-text    ink.body     1087, 847   51x25   clip1 glyphs 6 "Memory"
-fill    ground.2      340, 917 1540x120  r5 clip1
-stroke  rule          340, 917 1540x120  r5 w1 clip1
-text    gold          365, 937  259x20   clip1 glyphs 21 "Or use a server of your own"
-segment ink.mute     1843, 945    4x4    w2 clip1 v
-segment ink.mute     1847, 945    4x4    r1 w2 clip1 ^
-text    ink.mute      365, 962 1418x25   clip1 glyphs 135 "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose "
-text    ink.mute      365, 987  287x25   clip1 glyphs 31 "Conversation's provider and model."
-stroke  edge          340,1057   78x45   r3 w1 clip1
-text    ink.hi        360,1066   38x28   clip1 glyphs 4 "Back"
-fill    gold         1802,1057   78x45   r3 clip1
-text    on.gold      1822,1066   38x28   clip1 glyphs 4 "Next"
-stroke  edge         1710,1057   78x45   r3 w1 clip1
-text    ink.hi       1730,1066   38x28   clip1 glyphs 4 "Skip"
+fill    ground.2      340, 260 1540x253  r5 clip1
+stroke  rule          340, 260 1540x253  r5 w1 clip1
+text    gold          365, 280  154x20   clip1 glyphs 14 "Where models run"
+text    ink.mute      365, 305  742x25   clip1 glyphs 73 "Characters speak through AI models. Choose who runs them: you can change it at any time."
+line    rule          365, 340 1490x1    clip1
+text    ink.hi        365, 356  122x28   clip1 glyphs 11 "Who runs them"
+text    ink.mute      365, 390 1491x25   clip1 glyphs 137 "A service in the cloud runs them with a key of your own, and you pay it for what you use. Your own servers run on this PC or on another PC of your home, and what you type stays "
+text    ink.mute      365, 415  937x25   clip1 glyphs 91 "there. Changing it keeps what you chose for each job until you close the game. Default: A service in the cloud."
+stroke  edge         1426, 351  429x38   r3 w1 clip1
+fill    ground.3     1427, 352  214x36   r3 clip1
+text    gold.hi      1441, 358  186x25   clip1 glyphs 18 "A service in the cloud"
+text    ink.mute     1657, 358  118x25   clip1 glyphs 12 "My own servers"
+text    ink.mute     1806, 358   34x25   clip1 glyphs 4 "Both"
+text    ink.body      365, 463  650x25   clip1 glyphs 64 "Dialogue is ready for when you play. Try every job checks every provider now."
+fill    ground.2      340, 533 1540x203  r5 clip1
+stroke  rule          340, 533 1540x203  r5 w1 clip1
+text    gold          365, 553  115x20   clip1 glyphs 10 "In the cloud"
+text    ink.mute      365, 578 1468x25   clip1 glyphs 144 "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its "
+text    ink.mute      365, 603  650x25   clip1 glyphs 62 "row. It is kept on this PC, sent to that service alone and never shown again."
+text    ink.mute      390, 646   59x25   clip1 glyphs 7 "Service"
+text    ink.mute      862, 646   25x25   clip1 glyphs 3 "Key"
+text    ink.mute      939, 646  110x25   clip1 glyphs 11 "How it stands"
+line    rule          365, 676 1490x1    clip1
+segment ink.mute      370, 697    4x4    w2 clip1 v
+segment ink.mute      374, 697    4x4    r1 w2 clip1 ^
+text    ink.hi        390, 685   94x28   clip1 glyphs 10 "OpenRouter"
+fill    rot.fill     1774, 681   81x35   r3 clip1
+text    ink.hi       1789, 686   51x25   clip1 glyphs 6 "Remove"
+stroke  edge         1586, 681  173x35   r3 w1 clip1
+text    ink.hi       1601, 686  143x25   clip1 glyphs 14 "Use for every job"
+stroke  edge         1457, 681  114x35   r3 w1 clip1
+text    ink.hi       1472, 686   84x25   clip1 glyphs 9 "Look again"
+stroke  edge         1361, 681   81x35   r3 w1 clip1
+text    ink.hi       1376, 686   51x25   clip1 glyphs 6 "Change"
+text    ink.body      862, 686   25x25   clip1 glyphs 3 "Set"
+text    moss          939, 686  135x25   clip1 glyphs 13 "Answers in 0.6 s"
+fill    ground.2      340, 756 1540x120  r5 clip1
+stroke  rule          340, 756 1540x120  r5 w1 clip1
+text    gold          365, 776  144x20   clip1 glyphs 14 "Another service"
+segment ink.mute     1843, 784    4x4    w2 clip1 v
+segment ink.mute     1847, 784    4x4    r1 w2 clip1 ^
+text    ink.mute      365, 801 1468x25   clip1 glyphs 137 "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models "
+text    ink.mute      365, 826  236x25   clip1 glyphs 25 "and servers, under Advanced."
+fill    ground.2      340, 896 1540x413  r5 clip1
+stroke  rule          340, 896 1540x413  r5 w1 clip1
+text    gold          365, 916  154x20   clip1 glyphs 14 "Your own servers"
+text    ink.mute      365, 941 1477x25   clip1 glyphs 142 "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as "
+text    ink.mute      365, 966  675x25   clip1 glyphs 64 "the program shows it. Add one for each job if you like, each under its own name."
+text    ink.mute      390,1009   51x25   clip1 glyphs 6 "Server"
+text    ink.mute      862,1009   59x25   clip1 glyphs 7 "Address"
+text    ink.mute     1080,1009  110x25   clip1 glyphs 11 "How it stands"
+text    ink.mute     1222,1009   51x25   clip1 glyphs 6 "Models"
+line    rule          365,1039 1490x1    clip1
+segment ink.mute      370,1060    4x4    w2 clip1 v
+segment ink.mute      374,1060    4x4    r1 w2 clip1 ^
+text    ink.hi        390,1048  103x28   clip1 glyphs 10 "Lantern box"
+fill    rot.fill     1774,1044   81x35   r3 clip1
+text    ink.hi       1789,1049   51x25   clip1 glyphs 6 "Remove"
+stroke  edge         1586,1044  173x35   r3 w1 clip1
+text    ink.hi       1601,1049  143x25   clip1 glyphs 14 "Use for every job"
+stroke  edge         1457,1044  114x35   r3 w1 clip1
+text    ink.hi       1472,1049   84x25   clip1 glyphs 9 "Look again"
+text    ink.body      862,1049  202x25   clip1 glyphs 24 "http://127.0.0.1:1234/v1"
+text    moss         1080,1049  127x25   clip1 glyphs 13 "Answers at once"
+text    ink.body     1222,1049  202x25   clip1 glyphs 22 "lantern-keeper loaded, 1"
+text    ink.body     1222,1074   34x25   clip1 glyphs 4 "more"
+line    rule          365,1109 1490x1    clip1
+text    ink.hi        365,1125   66x28   clip1 glyphs 7 "Address"
+fill    ground.well  1155,1122  700x35   r3 clip1
+stroke  edge         1155,1122  700x35   r3 w1 clip1
+text    ink.faint    1168,1127  177x25   clip1 glyphs 21 "http://127.0.0.1:1234"
+line    rule          365,1169 1490x1    clip1
+text    ink.hi        365,1185  159x28   clip1 glyphs 14 "Name, if you like"
+fill    ground.well  1155,1182  700x35   r3 clip1
+stroke  edge         1155,1182  700x35   r3 w1 clip1
+fill    gold         1721,1242  134x40   r3 clip1
+text    on.gold      1741,1248   94x28   clip1 glyphs 9 "Add server"
+stroke  edge          340,1329   78x45   r3 w1 clip1
+text    ink.hi        360,1338   38x28   clip1 glyphs 4 "Back"
+fill    gold         1802,1329   78x45   r3 clip1
+text    on.gold      1822,1338   38x28   clip1 glyphs 4 "Next"
+stroke  edge         1710,1329   78x45   r3 w1 clip1
+text    ink.hi       1730,1338   38x28   clip1 glyphs 4 "Skip"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -268,5 +294,5 @@ fill    ground.well   477,1044   42x28   r3
 stroke  edge          477,1044   42x28   r3 w1
 text    ink.body      485,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     527,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1339, 444  519x44   r5 w3 clip1
-# 264 items, 11556 vertices, 32940 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1423, 348  435x44   r5 w3 clip1
+# 265 items, 11916 vertices, 33888 indices, 4 commands; check_draw_list: passes

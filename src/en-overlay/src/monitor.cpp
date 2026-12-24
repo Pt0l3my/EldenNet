@@ -37,7 +37,7 @@ constexpr std::array<Words, 20> kMoments{{
 
 constexpr std::string_view kGamesOwn = "The game's own lines may play near here";
 
-constexpr std::array<Words, 33> kReasons{{
+constexpr std::array<Words, 34> kReasons{{
     {"gate:hud", "A menu or a scene was up"},
     {"gate:banner", "A banner was up"},
     {"gate:conversation", "A conversation was open, or only just over"},
@@ -56,6 +56,7 @@ constexpr std::array<Words, 33> kReasons{{
     {"gate:stage", "Not one to speak up now"},
     {"gate:hostile", "They were hostile to you"},
     {"gate:fight", "A fight was on"},
+    {"gate:game_first", kGamesOwn},
     {"pace:cooldown", "Said too lately"},
     {"pace:asked", "The same line was already asked for"},
     {"pace:gap", "Too soon after the last line"},

@@ -218,7 +218,8 @@ bool content_tick(Shell& s, en::core::Core& core) noexcept {
     // The errors by count alone: their words name the file's keys, and the log takes words of its own shape only.
     log(Line("content_load").flag("ok", errors.empty()).num("files", files.size()).num("errors", errors.size())
             .num("personas", core.directory().size()).num("bound", core.directory().index().rows())
-            .num("warnings", warnings.size()).num("disabled", core.directory().pack().disabled_personas.size()),
+            .num("warnings", warnings.size()).num("disabled", core.directory().pack().disabled_personas.size())
+            .flag("checks", !s.build_key.empty() && core.identity().checks().record(s.build_key).build == s.build_key),
         errors.empty() && warnings.empty() ? LogLevel::Info : LogLevel::Warn);
     // Shown to the player once (NPC §4.7): the first warning's file, key and line in fixed words, and how many more.
     // Draft words, for review.
@@ -238,6 +239,18 @@ bool content_tick(Shell& s, en::core::Core& core) noexcept {
 
 void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    // The talk key, before what it opened: a press that opens nothing may say nothing on the screen. Whom it was for by
+    // the content's own id; with no one, the nearest character's row, which the content may not know.
+    if (out.filmed) log(Line("filmed").flag("on", *out.filmed));  // a scene of the game's own (scene.hpp)
+    if (out.key) {
+      Line l("key");
+      l.word("what", out.key->what).word("who", out.key->who.empty() ? std::string_view("none") : std::string_view(out.key->who));
+      if (out.key->row != 0) {
+        l.num("row", out.key->row).num("model", out.key->model)
+            .num("dm", static_cast<std::uint64_t>(std::clamp(out.key->m, 0.0f, 1000.0f) * 10.0f));
+      }
+      log(l);
+    }
     for (const en::proto::RequestId id : out.cancels) ai_cancel(s, id);
     // The model calls' record (en-core's calls.hpp): each request's row and the pages shown, before the requests go,
     // so that one the model client does not take ends its row.

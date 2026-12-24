@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "en/llm/decision.hpp"
+#include "en/llm/stream.hpp"
 #include "rig.hpp"
 
 using namespace en::llm;
@@ -334,6 +335,32 @@ TEST_CASE("the rules decide on a miss, on any failure at once, and whenever noth
     CHECK_THROWS_AS(rig.client->decide(call), std::invalid_argument);
     CHECK(rig.server->requests().empty());
   }
+}
+
+TEST_CASE("a provider that refuses the model's name is still asked for a schema once it has the right one") {
+  const char* const refusals[] = {
+      R"({"error": {"message": "The model `model-a` does not exist or you do not have access to it.", "param": null}})",
+      R"({"error": {"message": "model \"model-a\" not found, try pulling it first"}})",
+      R"({"error": {"message": "No models loaded.", "code": "model_not_found"}})",
+      R"({"error": {"message": "model-a is not a valid model ID"}})",
+  };
+  for (const char* const refusal : refusals) {
+    CAPTURE(refusal);
+    CHECK(refuses_model(refusal, "model-a"));
+    CHECK_FALSE(names_form(refusal));
+    Rig rig;
+    rig.server->script("model-a", http_error(404, refusal));
+    CHECK(rig.client->decide(next_speaker()).error == ErrorClass::BadRequest);
+    rig.server->script("model-a", sse_reply({R"({"answer": "B"})"}));
+    CHECK(rig.client->decide(next_speaker()).key == "B");
+    CHECK(rig.server->requests()[1].body.contains("response_format"));
+    CHECK(rig.log_count("refuses the JSON schema") == 0);
+  }
+  // One that names the form beside the model refuses the form; one that says nothing of either is no word on the name.
+  CHECK_FALSE(refuses_model(R"({"error": "model-a does not support response_format json_schema"})", "model-a"));
+  CHECK_FALSE(refuses_model(R"({"error": "No endpoints found that can handle the requested parameters."})", "model-a"));
+  CHECK_FALSE(refuses_model("", "model-a"));
+  CHECK_FALSE(refuses_model(R"({"error": "bad request"})", "model-a"));
 }
 
 TEST_CASE("a provider that refuses the schema gets plain answers for the rest of the session") {

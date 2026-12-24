@@ -439,6 +439,18 @@ struct Addressing {
   std::size_t chosen = 0;                // the one Tab or Enter completes, highlighted
   std::string_view note;                 // "Mirel the Weaver cannot hear you now.", until the line changes
 };
+// What the player's hands are on (NPC §5.6): the box opened by the pad's chord, or a pad's button pressed in it since.
+// Its hints row and its empty line then name the pad's buttons, and what A does now: with an empty line it asks for
+// Steam's floating keyboard, through GraceUI (D276), and with words in it, it sends them.
+struct BoxHands {
+  enum class Keyboard : std::uint8_t {
+    Unasked,  // none asked for in this box
+    Shown,    // Steam showed it, beside the line
+    None,     // none to show here (Steam shows it on a Deck or in Big Picture alone): the empty line says how to type
+  };
+  bool pad = false;
+  Keyboard keyboard = Keyboard::Unasked;
+};
 // The `@` list for the line `text`, its caret at `cursor`: with '@' first and the caret past it, each of `names`
 // (their indices, in their order, five at most) one of whose words starts with the letters between the two, case
 // aside; none once the line starts with a whole name of `names`.
@@ -469,8 +481,8 @@ inline constexpr std::uint64_t kTipMs = 400;
 
 // Proposal 0012 §3.8: what the pointer can click in the open box, as paint_box drew it, in the panel's own pixels. A
 // row's name by its line in `box.history` (its speaker or its listener, and only one who hears the player now, §3.5),
-// a name at the foot by its index in `box.heard_by`, "+N more", a hint by its place (0 Send, 1 Close, 2 Earlier),
-// "Latest ▾", the thumb and its track, a row of the `@` list by its index in `addressing.offers`, and the input, with
+// a name at the foot by its index in `box.heard_by`, "+N more", a hint by its place (0 Send, 1 Close, 2 Earlier;
+// for the pad 3 Settings), "Latest ▾", the thumb and its track, a row of the `@` list by its index in `addressing.offers`, and the input, with
 // where its text starts and its size, for caret_index; and §3.9's Reset while the box is away from its first place or
 // size. Fixed in size: a paint allocates nothing for it.
 enum class HitKind : std::uint8_t {
@@ -568,11 +580,12 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
 // its size, its rows, its text's size, its ground's opacity and whether the times show (§3.6). `addressing` gives the
 // `@` list, drawn over the rows above the input, and the note, drawn in the hints row's left (§3.5). `hits`, if given,
 // gets what the pointer can click (§3.8). A call-out's box (ChatBox::callout; NPC §9.7) stands in the panel's foot
-// instead: the label, the caption, the input and its caret.
+// instead: the label, the caption, the input and its caret. `hands` names the pad's buttons in place of the keys, and
+// where Steam shows no keyboard, how to type, in the empty line's place (NPC §5.6).
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
                 HistoryView& view, const Addressing& addressing = {}, HitMap* hits = nullptr,
-                const BoxHover& hover = {});
+                const BoxHover& hover = {}, const BoxHands& hands = {});
 
 // The hint, "[B] Speak — Kalé", "[B] Answer — Kalé", "[B] Call out — Godrick Soldier" or "Speak to Kalé next", its key
 // boxed (`key`, the words GraceUI's describe_hotkey gives; empty, no key), under the marker's diamond.

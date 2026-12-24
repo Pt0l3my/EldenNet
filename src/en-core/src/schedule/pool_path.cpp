@@ -136,7 +136,7 @@ void PoolPath::set_cards(std::span<const Card> cards) {
   states_.clear();
   skip_.clear();
   run_.reset();  // its reply, if one comes, finds no run
-  prebake_ = false;  // a new content load ends "Prepare lines now"; the player may ask again
+  prebake_ = false;  // a new content load ends "Write lines now"; the player may ask again
   cards_.clear();
   cards_.reserve(cards.size());
   for (const Card& c : cards) cards_.emplace_back(c.id, c.hash);
@@ -300,8 +300,8 @@ void PoolPath::step(Mono at, const PoolJobInput& in, std::vector<proto::LlmReque
       in.sanitizer == nullptr) {
     return;
   }
-  if (in.max_jobs == 0) prebake_ = false;  // pools off ends "Prepare lines now" too
-  // A batch of "Prepare lines now" runs at rest (the title, or the calm without its hold); the job's own, calm.
+  if (in.max_jobs == 0) prebake_ = false;  // pools off ends "Write lines now" too
+  // A batch of "Write lines now" runs at rest (the title, or the calm without its hold); the job's own, calm.
   const bool may = in.calm || (prebake_ && in.rest);
   if (run_) {
     if (!run_->request && run_->retry_at && at >= *run_->retry_at && (in.calm || (run_->prebake && in.rest))) {

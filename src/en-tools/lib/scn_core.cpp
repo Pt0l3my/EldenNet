@@ -94,6 +94,9 @@ std::optional<std::string> verify_card(std::vector<core::ContentFile>& files, co
   const std::string path = "archetypes/" + id + ".toml";
   auto text = text_of(files, path);
   if (!text) return "card names no card file: " + id;
+  if (text->find("match = {") != std::string::npos && text->find("verified = true, evidence = [\"") != std::string::npos) {
+    return std::nullopt;  // the shipped card says so itself, by a round in the game
+  }
   constexpr std::string_view kLead = "verified = false, evidence = []";
   const std::size_t at = text->find(kLead);
   if (at == std::string::npos) return "card " + id + ": its match is not an unverified lead";
@@ -124,6 +127,7 @@ proto::Expected<std::vector<core::ContentFile>, std::string> core_content(const 
     const std::string path = "archetypes/" + id + ".toml";
     auto text = text_of(files, path);
     if (!text) return proto::Unexpected{"card names no card file: " + id};
+    if (text->find("scripted = \"none\"") != std::string::npos) continue;  // the shipped card says so itself
     const std::string from = "scripted = \"unknown\"";
     const std::size_t at = text->find(from);
     if (at == std::string::npos) return proto::Unexpected{"card " + id + ": it is not recorded unknown"};

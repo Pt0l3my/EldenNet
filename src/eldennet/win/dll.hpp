@@ -85,7 +85,8 @@ bool start_logger(const std::wstring& folder, const wchar_t* name) noexcept;
 // T6: the next line T11 wrote, for the pages' logs stream (System › Logs); false when none waits.
 bool take_log_tail(en::shell::LogEntry& out) noexcept;
 // T6: one entry for requests.log or replies.log beside the log (en-shell's callfiles.hpp; O240), for T11 to write; the
-// first of a run moves the last run's file aside. Past kCallFileWaiting bytes waiting it is left out, and that is logged.
+// first of a run moves the last run's file aside. Past kCallFileWaiting bytes waiting it is left out, and that is
+// logged.
 void post_call_entry(en::shell::CallFile file, std::string text) noexcept;
 // T6, a forget: T11 deletes both files, the last run's too, in the game's names and the dashboard's.
 void post_call_files_forget() noexcept;
@@ -131,8 +132,8 @@ struct ProfileWritten {
 bool post_profile_write(ProfileWrite& write) noexcept;
 // T6: the next write T11 made; false when none waits.
 bool take_profile_written(ProfileWritten& out) noexcept;
-// The bug report the player saves in game (report.cpp; PAGES §4.6.8): T11 writes it into `folder` under `file`, or under
-// the next free name of the day, never over another.
+// The bug report the player saves in game (report.cpp; PAGES §4.6.8): T11 writes it into `folder` under `file`, or
+// under the next free name of the day, never over another.
 struct ReportWrite {
   std::wstring folder;
   std::string file;  // "eldennet-report-2026-11-25.txt"
@@ -145,6 +146,10 @@ struct ReportWritten {
 bool post_report_write(ReportWrite write) noexcept;
 // T6: the one T11 made; false when none waits.
 bool take_report_written(ReportWritten& out) noexcept;
+// T6: the logs folder, for T11 to open in the PC's Explorer, a process of its own (none of the shell's own code comes
+// into the game); false while one waits. And how it went, once: nothing while it is on its way.
+bool post_logs_open() noexcept;
+std::optional<bool> take_logs_opened() noexcept;
 
 // ---- Paths and the process (platform.cpp) ----
 struct Paths {
@@ -177,6 +182,8 @@ bool make_dirs(const std::wstring& path);
 // (offgame.hpp). Null in the game, and in every other program.
 [[nodiscard]] en::proto::offgame::Host* off_game_host() noexcept;
 bool start_process(const std::wstring& exe, std::wstring command_line);
+// A folder of EldenNet's own in the PC's Explorer, Windows' own copy of it by its full path.
+bool open_folder(const std::wstring& folder);
 
 // ---- The watch block (block.cpp): the launcher's crash watcher and its dev console (O71, O90) ----
 namespace block {
@@ -252,8 +259,8 @@ struct ContentRead;  // conversation.cpp: the overrides folder and the realm, as
 struct ContentNext;  // watcher.cpp: the overrides folder read again on T10, made into the content's parts
 struct SpikeState;   // spike.cpp: an S0 run's report, made by T1 at Safety in such a run
 struct Shell {
-  // Off game (O76; proposal 0014 §4): the program that loaded EldenNet to serve its dashboard with the game closed; null
-  // in the game. Set by T1 before any other thread starts.
+  // Off game (O76; proposal 0014 §4): the program that loaded EldenNet to serve its dashboard with the game closed;
+  // null in the game. Set by T1 before any other thread starts.
   en::proto::offgame::Host* host = nullptr;
   std::optional<en::core::CoreInput::Browse> browse_asked;  // T6's: the saved character to show, for the core's next step
   en::shell::Settings settings;
@@ -296,8 +303,8 @@ struct Shell {
   std::atomic<bool> watch_ask{false};
   std::atomic<ContentNext*> content_next{nullptr};
   std::unique_ptr<ContentNext> content_waiting;  // T6's
-  // The config folder's files read again by T10 once a change in it has settled, the newest alone (ARCH §11.6): T6 takes
-  // what the player changed in them by hand.
+  // The config folder's files read again by T10 once a change in it has settled, the newest alone (ARCH §11.6): T6
+  // takes what the player changed in them by hand.
   std::atomic<ConfigAgain*> config_next{nullptr};
   std::atomic<en::core::NameTables*> names{nullptr};  // T1 publishes it after discovery; T6 takes it once
   std::string content_notice;                    // T6's: the content's first problem in words, for one notice
@@ -315,7 +322,8 @@ struct Shell {
   en::shell::Payloads payloads;
   std::optional<bool> pause_asked;
   bool ai_paused = false;
-  // T6's: AI › Models' "Prepare lines now" (the space's pools.prebake, PAGES §4.6.2), for the core's next step.
+  // T6's: AI › Models and servers' "Write lines now" (the space's pools.prebake, PAGES §4.6.2), for the core's next
+  // step.
   bool prebake_asked = false;
   // T6's: each step of the core, timed in µs (System › Performance's; en-gal's C13 histogram), T6 alone writing it.
   en::gal::Histogram core_us;
@@ -374,8 +382,9 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
 // and a journey's forget deleting its pictures by `j<journey>.`, once the store has done it (`forgot`). Nothing is
 // asked without GraceUI's pictures. Logged as counts and statuses alone, never a key.
 // A sighting or a stage change asks one only for the step its stage's Journey lines stand at it (stage_line).
-// A moment's character is framed by a crop of its box (pictures.hpp's crop_of, from the core's framing and the display's
-// aspect), the whole frame where any of them is missing; each capture asked is logged with whether it was cropped.
+// A moment's character is framed by a crop of its box (pictures.hpp's crop_of, from the core's framing and the
+// display's aspect), the whole frame where any of them is missing; each capture asked is logged with whether it was
+// cropped.
 void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en::proto::DbRequest>& db,
                       const std::vector<en::core::Outputs::Forgot>& forgot,
                       std::optional<std::uint64_t> play_ms) noexcept;
@@ -429,7 +438,7 @@ struct ConfigAgain {
 // T6: providers.toml and secrets.toml changed by hand, taken at once and used from the next request; the last good ones
 // stay in use for a text that is refused, which the pages say. A reading older than the pages' own last write is passed
 // over: that write brings another.
-void ai_files_again(ConfigAgain& again, Shell& s, en::overlay::Space& space) noexcept;
+void ai_files_again(ConfigAgain& again, Shell& s) noexcept;
 
 // ---- The AI pages (ai.cpp; PAGES §4.6.2) ----
 // T1, on the main path after Safety: providers.toml and secrets.toml from the config folder, models.toml from the
@@ -450,13 +459,13 @@ void ai_cancel(Shell& s, en::proto::RequestId id) noexcept;
 [[nodiscard]] std::string ai_slot_provider(Shell& s, std::string_view slot) noexcept;
 // T6: the model client's health as the core's ladder reads it (L3 and L4 need the dialogue slot usable).
 [[nodiscard]] en::proto::NetHealth ai_health(Shell& s) noexcept;
-// T6: a change of the space's `ai.preset` or a job's model (`slots.<slot>.model`), made and written to providers.toml.
+// T6: a change of the space's `ai.where` or a job's model (`slots.<slot>.model`), made and written to providers.toml.
 void ai_change(Shell& s, en::overlay::Space& space, en::overlay::Space::Change& change) noexcept;
 // T6: a request the space took (selftest.run, models.list, providers.add, providers.remove, providers.key, and
 // ai.pause, handed to ai_pause); a key's value is taken out of the request and the request's copy overwritten. While AI
 // is paused the self-test and the model list are refused (logged; the space refuses them first, in en-proto's
 // kAiPausedSelfTest and kAiPausedModelList).
-void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& request) noexcept;
+void ai_request(Shell& s, en::overlay::AiRequest& request) noexcept;
 // T6: a text for Tools › Workshop with each configured key's value (a provider's key, a secret header's value) and
 // anything shaped like a key (en-llm's redact_credentials) replaced; its spaces and line breaks kept.
 [[nodiscard]] std::string ai_redact(Shell& s, std::string_view text) noexcept;
@@ -515,8 +524,8 @@ void read_content(Shell& s) noexcept;
 [[nodiscard]] std::wstring overrides_folder(const Shell& s);  // empty without a data folder
 // T1 and T10: the folder's files into `out`, those past the limits named in it.
 void read_overrides(const Shell& s, ContentRead& out);
-// T6, each wake: the content loaded into the core once T1 has read it, and the folder's changes since, as T10 made them,
-// taken while no conversation is open; true on a wake that took any.
+// T6, each wake: the content loaded into the core once T1 has read it, and the folder's changes since, as T10 made
+// them, taken while no conversation is open; true on a wake that took any.
 bool content_tick(Shell& s, en::core::Core& core) noexcept;
 // T6, after each step of the core: its requests submitted, its cancels made, its commits and its ending logged as
 // words and numbers.

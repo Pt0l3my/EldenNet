@@ -666,7 +666,12 @@ TEST_CASE("backend: the text tables are proved to be the layout's before the fir
   off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) {
     w.mem.put<std::uint64_t>(t + entries, t + entries + 16 * kMany);
   });
-  off(TextMiss::Count, [](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 3); }, 0);
+  off(TextMiss::Count, [](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 5000); }, 0);
+  {  // Fewer tables than any game has: the store is still being filled, and the text waits for it.
+    const auto r = started([](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 3); });
+    CHECK(state_of(*r, Group::Text) == GroupState::Untested);
+    CHECK(r->task.backend().text_miss() == TextMiss::None);
+  }
   // A table that is not there is passed over: the names' other tables hold. None there at all is not another form.
   {
     const auto r = started([](FakeWorld& w, std::uint64_t) {
@@ -701,7 +706,7 @@ TEST_CASE("backend: the text tables are proved to be the layout's before the fir
   without(TextMiss::Order, put32(kGroups + 8, 7000));
   {
     const auto r = started([](FakeWorld& w, std::uint64_t) { w.mem.put<std::uint64_t>(w.text_list + 0x8, 0); });
-    CHECK(r->task.backend().book().why(Group::Text) == GroupWhy::PhaseA);
+    CHECK(state_of(*r, Group::Text) == GroupState::Untested);  // it waits: a game loads its text when it will
     CHECK(r->task.backend().text_miss() == TextMiss::None);
   }
 }
@@ -741,10 +746,10 @@ TEST_CASE("backend: a param table is proved the layout's before its first look-u
     for (std::uint64_t i = 0; i < 64; ++i) w.mem.put<std::uint8_t>(w.param_block + kNameAt + i, 'A');
   });
   off(ParamMiss::Known, put32(kSecond, 4101));  // every row in order, and not the one the self-test knows
-  // Nothing there at all is not another table: the first tests run out, as for any group.
+  // Nothing there at all is not another table: the params wait for it, as any group for its objects.
   Running none(WorldOptions{true, 6, false});
   none.start();
-  CHECK(none.task.backend().book().why(Group::Params) == GroupWhy::PhaseA);
+  CHECK(state_of(none, Group::Params) == GroupState::Untested);
   CHECK(none.task.backend().param_miss() == ParamMiss::None);
 }
 
@@ -1088,6 +1093,11 @@ TEST_CASE("backend: per-tick plausibility: a camera that is no rotation, an hour
   REQUIRE(r.io.last().camera.has_value());
   for (std::size_t i = 0; i < 16; ++i) CHECK(r.io.last().camera->view[i] == r.w.mem.get<float>(view + i * 4));
   CHECK(r.io.last().camera->fov_rad == r.w.mem.get<float>(view + 0x40));
+  r.w.mem.put<float>(view + 0x40, 0.05f);  // a filmed scene's long lens is a camera as any
+  r.run(0.3, 60);
+  REQUIRE(r.io.last().camera.has_value());
+  CHECK(r.io.last().camera->fov_rad == 0.05f);
+  CHECK(r.task.backend().book().breaker_total(Group::Camera) == 0);
   r.w.mem.put<float>(view + 0x40, 5.0f);  // a field of view past 2.5 rad
   r.w.set_hour(25);
   r.run(0.3, 60);
@@ -1138,13 +1148,12 @@ TEST_CASE("backend: the first tick checks the group by name, and phase A's struc
     CHECK(io.count_life<Lifecycle::DataReady>() == 0);
   }
   {
-    // No text tables: the text group fails phase A alone, and the task runs on without it (L3).
+    // No text tables: the text group waits alone, and the task runs on without it (L3).
     Running r(WorldOptions{true, 6, true, false});
     r.start();
     CHECK(r.task.status().state.load() == TaskState::Running);
-    CHECK(state_of(r, Group::Text) == GroupState::Tripped);
-    CHECK(r.task.backend().book().why(Group::Text) == GroupWhy::Proof);
-    CHECK(r.task.backend().text_miss() == TextMiss::Count);
+    CHECK(state_of(r, Group::Text) == GroupState::Untested);
+    CHECK(state_of(r, Group::Session) == GroupState::Ok);
   }
 }
 
@@ -1159,6 +1168,162 @@ TEST_CASE("backend: a spent budget abandons the snapshot, and the next one carri
   CHECK(r.io.dropped >= 1);
   // Never a hard fault for it: a spent budget is the snapshot's, not a group's.
   CHECK(r.task.backend().book().breaker_total(Group::World) == 0);
+}
+
+TEST_CASE("backend: a flag frame with too little left of the budget is given up, and its reading stands") {
+  // What a reading without its flags takes, at the most.
+  std::uint32_t most = 0;
+  {
+    TaskOptions none;
+    none.flag_frame_every = 0;
+    Running r(WorldOptions{}, none);
+    r.start();
+    r.w.world();
+    for (int i = 0; i < 120; ++i) {
+      r.run(1.0 / 60, 60);
+      most = std::max(most, r.task.backend().reader().copies());
+    }
+  }
+  REQUIRE(most > 32);
+  // As much again and a few more: enough for the reading, too little for a walk as deep as any.
+  BackendOptions tight;
+  tight.budget = ReadBudget{most + 32, 256u << 10};
+  Running r(WorldOptions{}, TaskOptions{}, tight);
+  r.start();
+  r.w.world();
+  r.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 1234001, 5000005})}});
+  r.run(3.0, 60);
+  const TaskStatus& st = r.task.status();
+  CHECK(st.flags_short.load() >= 2);  // every fourth of some twelve readings
+  CHECK(st.flag_frames.load() == 0);
+  CHECK(st.abandoned.load() == 0);
+  CHECK(st.snapshots.load() >= 10);
+  CHECK_FALSE(r.io.last().gap);
+  CHECK(r.task.backend().book().state(Group::Flags) == GroupState::Ok);
+  // With room for it every flag frame is told and none is given up.
+  Running roomy;
+  roomy.start();
+  roomy.w.world();
+  roomy.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 1234001, 5000005})}});
+  roomy.run(3.0, 60);
+  CHECK(roomy.task.status().flags_short.load() == 0);
+  CHECK(roomy.task.status().flag_frames.load() >= 2);
+}
+
+namespace {
+// The flags' tree in the fake world, of three groups: the root is 1234's node, 0's lies left of it and 5000's right.
+struct FlagNodes {
+  explicit FlagNodes(FakeWorld& world)
+      : w(world), marks(w.instance("event_flags")), head(at(marks + 0x10)), root(at(head + 0x8)), left(at(root)),
+        right(at(root + 0x10)) {}
+  std::uint64_t at(std::uint64_t address) const { return w.mem.get<std::uint64_t>(address); }
+  // A record like the one at `from`, in memory of its own.
+  std::uint64_t copy(std::uint64_t from) {
+    const std::uint64_t to = w.mem.alloc(0x30);
+    for (std::uint32_t k = 0; k < 0x30; k += 8) w.mem.put<std::uint64_t>(to + k, at(from + k));
+    return to;
+  }
+  // A node made anew elsewhere, with flags in a block of their own, one of them set. The old one stands as it did, and
+  // is in no tree any more.
+  void move(std::uint64_t& node, std::uint64_t link, std::initializer_list<std::uint32_t> set) {
+    const std::uint64_t block = w.mem.alloc(125);
+    for (const std::uint32_t k : set) {
+      const auto byte = w.mem.get<std::uint8_t>(block + k / 8);
+      w.mem.put<std::uint8_t>(block + k / 8, static_cast<std::uint8_t>(byte | (1u << (7 - k % 8))));
+    }
+    node = copy(node);
+    w.mem.put<std::uint32_t>(node + 0x1C, 2);  // the value is the block's address
+    w.mem.put<std::uint64_t>(node + 0x20, block);
+    w.mem.put<std::uint64_t>(link, node);
+  }
+
+  FakeWorld& w;
+  std::uint64_t marks, head, root, left, right;
+};
+}  // namespace
+
+TEST_CASE("backend: a flag's node is remembered, and believed only for as long as the game's tree still has it") {
+  // How the game may leave the nodes of 0 and 5000 behind.
+  enum class Left { Overwritten, Unreadable, AnewWithHead, AnewWithRoot, AnewWithCount, AnewWorld, Standing };
+  for (const Left how : {Left::Overwritten, Left::Unreadable, Left::AnewWithHead, Left::AnewWithRoot,
+                         Left::AnewWithCount, Left::AnewWorld, Left::Standing}) {
+    // Three groups are watched, and one a frame, in its turn, is looked for from the root: at each of the three turns.
+    for (int turn = 0; turn < 3; ++turn) {
+      CAPTURE(static_cast<int>(how));
+      CAPTURE(turn);
+      Running r;
+      r.start();
+      r.w.world();
+      r.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 101, 1234001, 5000005})}});
+      // Each flag frame of so many seconds (there is one a second): how many tell the old flags, how many the new.
+      int old_told = 0, new_told = 0, last_old = 0;
+      const auto frames = [&](double seconds) {
+        old_told = new_told = last_old = 0;
+        for (int i = 0; i < static_cast<int>(seconds * 60); ++i) {
+          const std::uint64_t before = r.io.published;
+          r.run(1.0 / 60, 60);
+          if (r.io.published == before) continue;
+          CHECK(r.io.last().health.of(Group::Flags).faults == 0);
+          if (!r.io.last().flags) continue;
+          const auto& f = *r.io.last().flags;
+          CHECK(f.bits.test(0));
+          CHECK(f.bits.test(1) == f.bits.test(3));  // never some of the old and some of the new
+          (f.bits.test(3) ? new_told : old_told) += 1;
+          if (!f.bits.test(3)) last_old = old_told + new_told;
+        }
+      };
+      frames(4.0 + turn);
+      REQUIRE(old_told >= 3);
+      REQUIRE(new_told == 0);
+      FlagNodes n(r.w);
+      const std::uint64_t old_left = n.left, old_right = n.right;
+      n.move(n.left, n.root, {100, 101});
+      n.move(n.right, n.root + 0x10, {5});
+      for (const std::uint64_t old : {old_left, old_right}) {
+        if (how == Left::Overwritten) r.w.mem.put<std::uint32_t>(old + 0x18, 77);
+        if (how == Left::Unreadable) r.w.mem.release(old);
+      }
+      if (how == Left::AnewWithHead) {
+        const std::uint64_t head = n.copy(n.head);
+        for (const std::uint64_t node : {n.left, n.right}) {
+          r.w.mem.put<std::uint64_t>(node, head);
+          r.w.mem.put<std::uint64_t>(node + 0x10, head);
+        }
+        r.w.mem.put<std::uint64_t>(n.marks + 0x10, head);
+      }
+      if (how == Left::AnewWithRoot) r.w.mem.put<std::uint64_t>(n.head + 0x8, n.copy(n.root));
+      if (how == Left::AnewWithCount) r.w.mem.put<std::uint64_t>(n.marks + 0x18, 4);
+      if (how == Left::AnewWorld) {
+        r.w.title();
+        r.run(1.0, 60);
+        r.w.world();
+      }
+      frames(6.0);
+      CHECK(new_told >= 2);
+      // Told by the memory or the tree itself, at the next frame; where neither says anything, by the turns.
+      CHECK(last_old <= (how == Left::Standing ? 2 : 0));
+      CHECK(r.task.backend().book().state(Group::Flags) == GroupState::Ok);
+      CHECK(r.task.status().abandoned.load() == 0);
+    }
+  }
+}
+
+TEST_CASE("backend: a flag set in the game is told at the next flag frame, its node remembered") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 1234001, 5000005})}});
+  r.run(3.0, 60);
+  for (int i = 0; i < 6; ++i) {
+    CAPTURE(i);
+    const bool on = i % 2 == 0;
+    r.w.set_flag(1234001, on);
+    r.w.set_flag(5000005, !on);
+    r.run(1.25, 60);
+    REQUIRE(r.io.last_flags.has_value());
+    CHECK(r.io.last_flags->bits.test(1) == on);
+    CHECK(r.io.last_flags->bits.test(2) == !on);
+  }
 }
 
 TEST_CASE("backend: the render feed follows the tracked characters every frame") {
@@ -1782,6 +1947,18 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
   CHECK(*plain.subtitle_talk == 3);
   REQUIRE(plain.subtitle_event.has_value());
   CHECK(*plain.subtitle_event == 1);
+  // The snapshot's own word of it: a line stands while either place holds the value that says so (WHY§1748).
+  const auto stands = [&](std::uint8_t talk, std::uint8_t event) {
+    w.mem.put<std::uint8_t>(menus + 0x1C, talk);
+    w.mem.put<std::uint8_t>(menus + 0x1D, event);
+    auto s = std::make_unique<en::proto::WorldSnapshot>();
+    REQUIRE(backend.snapshot(gt, *s).has_value());
+    return s->ui.subtitle;
+  };
+  CHECK(stands(3, 1));
+  CHECK(stands(1, 3));
+  CHECK_FALSE(stands(1, 1));
+  CHECK_FALSE(stands(0, 0));
   // Asked: the list with the one at its start, and the two counts.
   backend.set_summons(true);
   const std::uint64_t asked_before = backend.reader().total_copies();

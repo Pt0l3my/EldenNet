@@ -96,6 +96,20 @@ def check_program(name, data, label, kind):
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
 
 
+def unreached(web):
+    """The built page's files (web/assets) that neither index.html nor a file it reaches names. GraceUI's build copies its
+    page into the folder and clears nothing, and each version's files have names of their own."""
+    assets = {n: n.rsplit("/", 1)[1].encode() for n in web if "/assets/" in n}
+    reached = {n for n in web if n.endswith("/index.html")}
+    todo = list(reached)
+    while todo:
+        text = web[todo.pop()]
+        new = {n for n, base in assets.items() if n not in reached and base in text}
+        reached |= new
+        todo += new
+    return sorted(set(assets) - reached)
+
+
 def graceui_files(tree, repo=REPO):
     """GraceUI's folder as its build laid it out, held to its own graceui.toml and to EldenNet's pin."""
     cache = shared.cache(tree)
@@ -122,6 +136,10 @@ def graceui_files(tree, repo=REPO):
         if len(data) != listed[name]["size"] or hashlib.sha256(data).hexdigest() != listed[name]["sha256"]:
             raise Refused("GraceUI\\%s is not the file its graceui.toml lists" % name)
         files.append(("GraceUI/" + name, data))  # byte for byte: the launcher checks these very bytes
+    old = unreached({n: d for n, d in files if n.startswith("GraceUI/web/")})
+    if old:
+        raise Refused("GraceUI's folder holds web files of an earlier build, which its page never asks for: %s. Empty the "
+                      "folder and build GraceUI again" % old)
     if b"GraceUI_Test_" in dict(files).get("GraceUI/graceui.dll", b"GraceUI_Test_"):
         raise Refused("GraceUI\\graceui.dll is missing or is a test build")
     version, commit = pin(repo)

@@ -42,7 +42,13 @@ inline constexpr std::uint32_t kWalkEntries = 48;
 inline constexpr std::uint32_t kWalkMost = 128;
 // The near list's bounds that make sense: no more than a megabyte of elements (ARCH §6.6 #4; WHY§572).
 inline constexpr std::uint64_t kMaxNearListBytes = 0x10'0000;
+// Phase A's own ticks, the reader's first: what they leave untested (an object the game hasn't made yet) every
+// snapshot after them tests again. Nothing is tested before the game shows its title or a character of the player's:
+// in its first seconds every manager may be missing or half made. At the title several aren't there until a save is
+// loaded (WHY§326, §342). Neither is a fault, however long it lasts.
 inline constexpr std::uint32_t kPhaseATicks = 8;
+inline constexpr std::uint32_t kObjectsEvery = 5;     // the snapshots between two looks at which objects are there
+inline constexpr std::uint32_t kProofReadings = 600;  // a world's for the texts and the tables, proved in parts
 
 struct BackendOptions {
   ReadBudget budget;
@@ -52,14 +58,23 @@ struct BackendOptions {
   float throttled_within_m = 25.0f;
   std::uint32_t text_per_tick = 16;   // new look-ups per snapshot (ARCH §7.2)
   std::uint32_t params_per_tick = 32;
+  // What is there and reads as it can't be is off after so many looks running (`test_misses`: an object of another
+  // class, a table of another form), or after so many full readings of a world in which its group had never passed
+  // (`world_readings`). What isn't there is waited for, however long (Quarry's read of the start, 2026-12-24).
+  std::uint32_t test_misses = 3;
+  std::uint32_t world_readings = 50;
+  // The readings running that must tell the same character before PlaythroughReady names them.
+  std::uint32_t same_identity = 1;
   // Steady reading, for a reader that is not in step with the game's frame (the frame service's own thread; proposal
   // 0005 §10, O101 (b)). The game may change what is being read, so a snapshot is published only when:
   // - its structure was the same after the reading as during it: every static's instance, every object's table of
   //   methods and the near list's ends are read again when the snapshot is built, and must be what they were;
   // - a change of the lifecycle (the main player there or not, the screen) has been seen in two readings running;
-  // and a group's hard fault counts toward its breaker only when the group faulted in the reading before as well.
+  // and a group's hard fault counts toward its breaker only when the group faulted in the reading before as well, and
+  // once in fault_gap_ms at the most: what goes wrong while the game unmakes a world is over in less.
   // A reading that fails the first two is dropped (ReadError::Unsteady), counted, and counts against no group.
   bool steady = false;
+  std::uint32_t fault_gap_ms = 1000;
 };
 
 // What steady reading dropped or held back, since the start.
@@ -129,7 +144,22 @@ class ErBackend final : public proto::GameBackend {
   // thread of our own is in no group: its first tick checks none and answers ok.
   GroupCheck first_tick(const proto::GameThread& gt, bool check_group = true);
   [[nodiscard]] const SteadyCounts& steady() const noexcept { return steady_; }
+  // Flag frames given up because the tick's budget left too little for them; the reading itself stands.
+  [[nodiscard]] std::uint64_t flags_short() const noexcept { return flags_short_; }
+  // The game's objects at the last look, by their items' places (roles::Item), a bit each: in the low half the ones
+  // that were there, in the high half the ones this build has a place for. 0 before the first look.
+  [[nodiscard]] std::uint64_t objects() const noexcept {
+    return (std::uint64_t{objects_known_} << 32) | objects_there_;
+  }
+  // Whether a group has passed phase B in the world being read.
+  [[nodiscard]] bool passed_in_world(proto::Group g) const noexcept { return book_.phase_b(g); }
+  // The last number of the screen, and of the HUD, that the layout has no word for: for the log. Nothing until one is
+  // met. Such a number is an unknown screen for that reading, and no fault: the game may have more than the rounds met.
+  [[nodiscard]] std::optional<std::uint32_t> odd_screen() const noexcept { return odd_screen_; }
+  [[nodiscard]] std::optional<std::uint32_t> odd_hud() const noexcept { return odd_hud_; }
   // One tick of phase A (at most kPhaseATicks): each untested group's test. Failed means a structural group failed.
+  // Passed means that the snapshots may begin: a group whose objects are not there yet stays untested, is not read,
+  // and is tested by every snapshot outside a loading screen until they are (test_groups).
   PhaseA phase_a(const proto::GameThread& gt);
   // The flags group alone, in a tick of its own (the eleventh read-only round; WHY§457): for a build whose layout
   // places the event flags and nothing else yet, so that snapshot() never reaches them (its mode asks the lifecycle
@@ -477,7 +507,7 @@ class ErBackend final : public proto::GameBackend {
   // compare, with its three-tick rule).
   std::optional<ObjView> item_object(const proto::GameThread& gt, proto::Group g, roles::Item item, bool hard = true);
 
-  void read_lifecycle(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  void read_lifecycle(const proto::GameThread& gt, proto::Life& life);
   void read_session(const proto::GameThread& gt, proto::WorldSnapshot& out);
   bool read_player(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // The number at a place of the gear, 0 for none; and which of a hand's slots is the one in use.
@@ -489,14 +519,34 @@ class ErBackend final : public proto::GameBackend {
   void read_camera(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_flags(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_requests(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  // Which of the game's objects are there, for the log (objects()): each static the build has a place for, looked at
+  // once in kObjectsEvery snapshots, with nothing concluded from it and no group charged.
+  void look_at_objects(const proto::GameThread& gt);
+  // Phase A's tests, of the groups still untested: the cheap ones (`proofs` off), or the texts' and the tables', which
+  // take what the tick's budget leaves. Answers whether one still waits.
+  bool test_groups(const proto::GameThread& gt, bool proofs);
+  // Phase B's tests, of the groups that have not passed them in this world. One that fails is tried again on the next
+  // full snapshot. A group that has never passed one is off once it has read wrong in world_readings of a world; one
+  // whose objects or values are not there yet, or that passed in an earlier world, is waited for.
   void phase_b(const proto::GameThread& gt, const proto::WorldSnapshot& out);
-  void playthrough_ready(const proto::GameThread& gt, const proto::WorldSnapshot& out);
+  bool flags_phase_b(const proto::GameThread& gt);
+  // Whether a group is read: it passed phase A's test and is not off. And whether it has been tested at all.
+  [[nodiscard]] bool ok(proto::Group g) const noexcept { return book_.state(g) == proto::GroupState::Ok; }
+  // Whether the game is far enough on for a test: its title stands, or the player's character does.
+  [[nodiscard]] static bool game_up(const proto::Life& life) noexcept {
+    return life.screen == proto::Screen::Title || (life.main_player && life.screen != proto::Screen::Loading);
+  }
+  [[nodiscard]] bool tested(proto::Group g) const noexcept { return book_.state(g) != proto::GroupState::Untested; }
+  void playthrough_ready(const proto::WorldSnapshot& out);
 
   // A character's parts: vitals and motion (world), reaction and grip (combat). Fills `chr`; false on a world fault.
   // Whom a character speaks to, by its speech part, as read; nothing where the layout binds no row of the way.
   std::optional<std::uint64_t> spoken_to(const proto::GameThread& gt, const ObjView& chr);
-  bool read_parts(const proto::GameThread& gt, const ObjView& chr_obj, proto::Meter& hp, std::array<float, 3>& pos,
-                  std::int32_t* recv_dmg, std::uint8_t* throw_state, bool* reels, proto::Meter* fp, proto::Meter* stamina);
+  enum class Parts : std::uint8_t { Read, Gone, Wrong };  // Gone: one of them is not there, as while a world is unmade
+  Parts read_parts(const proto::GameThread& gt, const ObjView& chr_obj, proto::Meter& hp, std::array<float, 3>& pos,
+                   std::int32_t* recv_dmg, std::uint8_t* throw_state, bool* reels, proto::Meter* fp, proto::Meter* stamina);
+  // Who the player's sheet says the character is, from the reading's copy of it: noted, and told once it has held.
+  void note_identity(const ObjView& sheet, const proto::Player& player);
   // Text and params (readers.cpp).
   bool text_lookup(const proto::GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out);
   StoreName name_of(const proto::GameThread& gt, std::int32_t number,
@@ -515,7 +565,21 @@ class ErBackend final : public proto::GameBackend {
   enum class RowSeen : std::uint8_t { Unread, Missing, Found };
   bool param_lookup(const proto::GameThread& gt, proto::ParamKind kind, std::uint32_t id, proto::ParamRowInfo& out,
                     RowSeen& seen);
+  // The flags' tree as a look finds it (a flag frame's, a place's: its head is read once in each). A tree with another
+  // head, root or size than the last one's is another tree: what was remembered of its nodes is forgotten.
+  struct FlagTree {
+    std::uint64_t at = 0, head = 0, root = 0, count = 0, holder = 0;
+    friend bool operator==(const FlagTree&, const FlagTree&) = default;
+  };
+  std::optional<FlagTree> flag_tree(const proto::GameThread& gt, const ObjView& flags);
+  // Where a group's flags are: at the node remembered for it, if that still says so, or else by the way from the root.
+  // With `moved` it goes that way whatever is remembered, and says there whether it led to another node.
+  std::optional<std::uint64_t> flag_block(const proto::GameThread& gt, const FlagTree& tree, std::uint32_t group,
+                                          bool* moved = nullptr);
   std::optional<std::uint64_t> flag_block(const proto::GameThread& gt, const ObjView& flags, std::uint32_t group);
+  std::optional<std::uint64_t> flag_block_at(const FlagTree& tree, const ObjView& node) const;
+  // Too little is left of this reading's copies for `need` more and for what still has to follow.
+  [[nodiscard]] bool short_of(std::uint32_t need) const noexcept;
   PhaseA text_phase_a(const proto::GameThread& gt);
   // The proof of every table of names the layout gives, some of it a tick: Failed sets text_miss_.
   PhaseA prove_text(const proto::GameThread& gt);
@@ -539,6 +603,9 @@ class ErBackend final : public proto::GameBackend {
   void remember(std::uint64_t address, std::uint64_t value) noexcept;
   [[nodiscard]] bool structure_held(const proto::GameThread& gt);
   void count_fault(proto::Group g) noexcept;
+  // The same for what has stood already for test_misses looks: it needs no second reading, only fault_gap_ms.
+  void standing_fault(proto::Group g) noexcept;
+  void count_spaced(proto::Group g) noexcept;
   void fill_health(proto::ReadHealth& out) const noexcept;
 
   SysLayer& sys_;
@@ -580,6 +647,17 @@ class ErBackend final : public proto::GameBackend {
   bool cam_ok_ = false;
   bool throttled_ = false;
   bool flag_frame_due_ = false;
+  std::uint64_t flags_short_ = 0;
+  // The nodes the watched groups were found at, a place by the group's number and the next few after it (0: empty). The
+  // game's tree has 11,928 of them and the way to one is some thirteen copies long; one remembered costs one.
+  struct FlagSeat {
+    std::uint32_t group = 0;
+    std::uint64_t node = 0;
+  };
+  static constexpr std::size_t kFlagSeats = 256, kFlagSeatsTried = 4;
+  std::array<FlagSeat, kFlagSeats> flag_seats_{};
+  FlagTree flag_tree_;            // the tree that they are of
+  std::uint32_t flag_again_ = 0;  // which watched group the next flag frame looks for from the root all the same
   bool summons_ = false, summons_near_ = false;
   bool menu_leads_ = false;
   // The main player's handle and address as world_alone last read them (0: not read), for foes_look to count the
@@ -595,7 +673,30 @@ class ErBackend final : public proto::GameBackend {
   std::uint32_t phase_a_ticks_ = 0;
   bool phase_a_done_ = false;
   bool in_world_ = false;        // the last snapshot was in the world
-  bool phase_b_pending_ = false; // the next full snapshot starts a playthrough
+  bool phase_b_pending_ = false; // a playthrough has begun, and not every group has passed phase B in it
+  bool ready_told_ = false;      // PlaythroughReady went out for it, naming told_
+  bool again_ = false;           // the play time went back: another character's world, begun at the next reading
+  std::array<std::uint32_t, proto::kGroupCount> wrong_{};  // each group's full readings of this world that read wrong
+  std::uint16_t proved_ = 0;             // the groups that have passed phase B in any world, a bit each
+  std::uint32_t untested_readings_ = 0;  // the full snapshots, of any world, with a group still untested
+  std::array<std::uint8_t, proto::kGroupCount> misses_{};  // each group's failed tests running (test_misses)
+  std::uint8_t text_count_misses_ = 0;   // the text store's count of tables out of all bounds, looks running
+  std::array<std::uint64_t, proto::kGroupCount> fault_at_{};  // when each group's last fault was counted (0: never)
+  // Who the sheet names: the last reading's, how many readings running said the same, and whom PlaythroughReady named.
+  struct Identity {
+    std::uint8_t slot = 0, archetype = 0, keepsake = 0;
+    std::uint8_t units = 0;  // of the name: 0, there is none (yet)
+    bool fair = false;       // the name is 1 to 16 printable units
+    std::array<char16_t, 16> name{};
+    friend bool operator==(const Identity&, const Identity&) = default;
+  };
+  Identity seen_as_, told_;
+  std::uint32_t seen_as_n_ = 0;
+  std::optional<std::uint32_t> odd_screen_, odd_hud_;
+  std::uint16_t faulted_tick_ = 0;    // the groups that faulted while this snapshot was read, a bit each
+  std::uint32_t objects_known_ = 0;   // look_at_objects: the items with a place in this build, a bit each
+  std::uint32_t objects_there_ = 0;   // and those that were not empty at the last look
+  std::uint32_t objects_wait_ = 0;    // the snapshots until the next look
   std::uint64_t main_player_ = 0;
   std::optional<std::uint64_t> last_play_time_;
   std::uint64_t pending_gap_ = 0;
@@ -631,6 +732,7 @@ class ErBackend final : public proto::GameBackend {
     std::uint32_t first = 0;         // where the first row's data begin
     std::vector<std::uint32_t> ids;  // room for the layout's rows, made with the backend
     std::uint32_t done = 0;          // the rows proved so far
+    std::uint8_t misses = 0;         // its failed proofs running (test_misses)
   };
   std::vector<ParamProof> params_;  // one a table, in the layout's order
   struct PlaceTable {
@@ -658,6 +760,7 @@ class ErBackend final : public proto::GameBackend {
     bool passed = false;
     bool refused = false;     // not in the form, and an expansion's: left out of every look-up
     bool base = false;        // the last of a list in the layout: the game's own table, which must pass
+    std::uint8_t misses = 0;  // its failed proofs running (test_misses): it may be caught while the game fills it
   };
   std::vector<TextProof> texts_;  // one a table of names, made with the backend
   PhaseA miss_text(std::uint32_t table, TextMiss miss) noexcept;

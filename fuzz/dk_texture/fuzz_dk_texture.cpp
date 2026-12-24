@@ -23,6 +23,17 @@ void look(std::span<const std::byte> file) {
     for (const std::uint32_t x : {0u, image->width - 1, image->width}) {
       for (const std::uint32_t y : {0u, image->height - 1, image->height}) (void)image->at(x, y);
     }
+    std::size_t left = image->pixels.size() + 1;
+    for (std::uint32_t i = 0; i <= image->levels; ++i) {
+      const en::dk::Image level = en::dk::level_of(*image, i);
+      const bool there = i < image->levels && (i == 0 || image->format != en::dk::PixelFormat::Other);
+      if (there != (level.width != 0) || there != (level.height != 0) || (there && level.levels != image->levels - i)) {
+        std::abort();
+      }
+      if (!there) continue;
+      if (level.pixels.size() >= left || (i != 0 && level.pixels.empty())) std::abort();
+      left = level.pixels.size();
+    }
   }
 }
 

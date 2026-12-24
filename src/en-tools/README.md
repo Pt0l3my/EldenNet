@@ -164,7 +164,7 @@ what they count. A new key waits for a schema 2 and a DataPiler that reads it.
 eldennet-engine lodestar find <exe> --gal <folder> --out <report.json>
 ```
 
-The first of Lodestar's devkit commands (proposal 0005 §9.7; `check` and `diff` are still to come). It reads a game's
+The first of Lodestar's devkit commands (proposal 0005 §9.7; `check` is still to come). It reads a game's
 executable file, never a running game (O73, O75), with what gal/ says to look for (`leads.toml` and `recipes.toml`,
 both required; `builds.toml` for the gate's verdict; `ids.toml` for the labels of `lead_classes`), and writes a
 report of kind
@@ -185,6 +185,27 @@ hold bytes, a pattern, text, a name or an instruction in any form, so `lint --re
 one. Exit codes: 0 written and complete; 1 written, something to read first; 2 usage; 3 the executable refused; 4 a
 file of gal/ refused; 5 the report refused (a defect); 6 the output not written. No message repeats a path. CTest's
 `en_tools_cli` runs it on the derivation tests' invented program.
+
+## lodestar diff and lodestar carry
+
+```text
+eldennet-engine lodestar diff <old table> <new table> [--same-build]
+eldennet-engine lodestar carry <old layout> <draft table> --build <key> --out <layout>
+```
+
+The day the game is patched, on our own numbers alone (`table_diff.hpp`; the day's steps are in the documents'
+`docs/ops/patch-drill.md`). A table is a file of gal/layouts, or the draft that a read round writes
+(`lodestar-table.toml`), whose places alone are compared.
+
+`diff` says, a line each, what moved (a list of methods as one move, with its least and greatest distance), what changed
+in value, what is lost, what is new, and what was found with fewer witnesses. A value that is only a lead in the new
+table is unread, not the same, and the last line says how many are still to be read. A place that moved is no difference
+between two builds; with `--same-build`, for a draft of the build the old table is for, it is one. Exit codes: 0 every
+place found and every confirmed value the same; 1 something to read; 2 usage; 4 a table refused.
+
+`carry` writes the layout a new build begins with: the places from its draft, and all else from the old build's layout as
+leads, the items' lists of names among them. It leaves out the old build's `probe_record`: until the new build's own is
+written there, the layout is refused. Its head names the tables that have no status of their own. Exit codes: 0 written; 2 usage; 4 a table refused; 6 not written.
 
 ## lint --report, lint --recording and lint --gal
 
@@ -475,7 +496,9 @@ The scenarios (tests/scenarios/barks/, our own numbers): `camp_of_five` (three l
 gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`, `late_draw`, `ambient_walk` (ten
 minutes past camps, S8 verified in the scenario), `chatter` (NPC §9.8's exchange of three lines between two soldiers
 at rest, and its end), `persona_near` (the 15 m rule before S3), `boss_lines`, `boss_lines_held`, `autonomy_bound` (32
-soldiers ask, four a minute speak) and `npc_vs_npc_held` (nobody remarks on a fight between NPCs before S7). NPC
+soldiers ask, four a minute speak), `autonomy_camp` (one of a camp has something of its own to say),
+`camp_before_s8` (before S8 none of that camp says a word at rest, and one that is struck speaks at once) and
+`npc_vs_npc_held` (nobody remarks on a fight between NPCs before S7). NPC
 §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7: it runs line for line on
 the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with NPC-pair engagement (slice
 8). `epoch` and `conversation_end` need a conversation and run in en-core's tests/schedule/test_core_barks.cpp.

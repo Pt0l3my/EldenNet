@@ -28,6 +28,25 @@ std::optional<std::int64_t> pt_in(const proto::PersonaFacts& f, std::string_view
   return it->get<std::int64_t>();
 }
 
+// A flag of the persona's block that may mean it sleeps or lies senseless (`[awareness] sleep_leads`: "+17"; W13): until
+// S6 settles what it means, the flag itself decides: read clear, it doesn't say so, and they may speak; set, or not to be
+// read, it holds them.
+bool may_sleep(const Persona& p, const std::vector<CatalogueFlag>& flags, const FlagState& now) {
+  const auto a = p.record.find("awareness");
+  if (a == p.record.end() || !a->is_object()) return false;
+  const auto leads = a->find("sleep_leads");
+  if (leads == a->end() || !leads->is_array()) return false;
+  return std::any_of(leads->begin(), leads->end(), [&](const nlohmann::json& lead) {
+    const std::string text = lead.is_string() ? lead.get<std::string>() : std::string();
+    const auto f = std::find_if(flags.begin(), flags.end(), [&](const CatalogueFlag& c) {
+      return c.block == p.id && text == "+" + std::to_string(c.offset);
+    });
+    if (f == flags.end() || !now.have_frame) return true;
+    const auto i = static_cast<std::size_t>(f - flags.begin());
+    return i >= now.valid.size() || now.verified[i] == 0 || now.valid[i] == 0 || now.bits[i] != 0;
+  });
+}
+
 }  // namespace
 
 std::size_t Core::persona_stage(std::size_t persona) const {
@@ -49,15 +68,7 @@ StageHold Core::stage_hold(std::size_t persona) const {
   // A companion with no body stands where its own rule says, and only there.
   const bool by_rule = std::any_of(with_.begin(), with_.end(), [&](augur::PersonaId w) { return w.index == persona; });
   if (!by_rule && flags_.region && p.away_at(stage, *flags_.region, flags_.beside)) return StageHold::Away;
-  // Native: until its line is verified. One with no body has none of the game's own to be said over: what the game says
-  // for it is a talk, and a talk holds every line while it lasts.
-  if (!by_rule && p.approach_at(stage) != Approach::None) return StageHold::Approach;
-  if (const auto a = p.record.find("awareness"); a != p.record.end() && a->is_object()) {
-    if (const auto l = a->find("sleep_leads"); l != a->end() && l->is_array() && !l->empty()) {
-      return StageHold::SleepLead;  // open until S6 settles it (W13)
-    }
-  }
-  return StageHold::None;
+  return may_sleep(p, knowledge_.catalogue().flags, flags_) ? StageHold::SleepLead : StageHold::None;
 }
 
 std::optional<Beckon> Core::beckon_of(std::size_t persona) const {
@@ -364,6 +375,20 @@ std::string Core::actor_named(const augur::ActorRef& r) const {
   return {};
 }
 
+Life Core::life_of(const augur::ActorRef& r) const {
+  if (!identity_.loaded()) return Life::Unsaid;
+  const NpcType* type = nullptr;
+  if (r.kind == augur::ActorRef::Kind::Card) {
+    const auto& cards = identity_.cards().cards;
+    if (r.id < cards.size()) type = identity_.types().card_type(cards[r.id].id);
+  } else if (r.kind == augur::ActorRef::Kind::Mute) {
+    for (const augur::Tracker& t : augur_.world().trackers()) {
+      if (t.handle == r.handle) type = identity_.types().match(t.chr.param, t.chr.model, {});
+    }
+  }
+  return type != nullptr ? type->life : Life::Unsaid;
+}
+
 std::function<std::string(std::size_t)> Core::words_for(std::size_t persona) const {
   std::vector<Call> known;
   if (content_loaded_ && persona < directory_.size()) {
@@ -426,7 +451,8 @@ std::optional<HeardLine> Core::overhear(proto::ChrHandle speaker, std::string_vi
 }
 
 // Block 9's place, hour, others near and the Tarnished, as the persona sees them (here.hpp). The place is the region's
-// name, as the Encyclopedia has it; the others are Augur's, by the names its events give them.
+// name, as the Encyclopedia has it; the others are Augur's, by the names its events give them, and whoever has none by
+// speech.toml's words for the kind, where it lets them be perceived.
 Scene Core::here(std::size_t persona) const {
   Scene s;
   if (!last_ || persona >= directory_.size()) return s;
@@ -465,6 +491,17 @@ Scene Core::here(std::size_t persona) const {
     const auto off = [&](std::size_t axis) { return t.chr.pos[axis] - self->chr.pos[axis]; };
     const float m = std::hypot(off(0), off(2));
     if (!(m <= kSceneM) || !(std::abs(off(1)) <= kSceneFloorM)) continue;  // a position that isn't a number is no place
+    // The mount is loaded near the Tarnished whether it was called or not (WHY§1095): there while the game draws it.
+    if (t.chr.model == kMountModel && !t.chr.on_screen) continue;
+    Sighting seen;
+    for (const proto::BossBar& b : last_->boss.bars) {
+      if (b.handle == t.handle) {
+        seen.bar_holder = true;
+        seen.bar_name_id = b.name_id;
+      }
+    }
+    const Resolved r = identity_.resolve_now(t.chr, seen, view_.build);
+    if (identity_.loaded() && !r.perceivable) continue;
     const augur::ActorRef who = augur::ActorRef::of(t.subject, t.handle);
     NearOne n;
     n.card = who.kind == augur::ActorRef::Kind::Card;
@@ -474,6 +511,7 @@ Scene Core::here(std::size_t persona) const {
     n.fights = t.eng.on;
     n.foe = identity_.hostile(t.chr.team);
     n.spirit = identity_.spirit_summon(t.chr, view_.build);
+    if (who.kind == augur::ActorRef::Kind::Mute) name_kind(n, r.brief);
     n.dist_m = m;
     near.push_back(std::move(n));
   }
@@ -484,9 +522,10 @@ Scene Core::here(std::size_t persona) const {
 std::vector<std::string> Core::just_now(std::size_t persona, Mono at, const augur::EventId* moment) const {
   const augur::PersonaId p{static_cast<std::uint32_t>(persona)};
   const ActorNamer name = namer(persona);
+  const Persona* one = content_loaded_ ? &directory_.persona(persona) : nullptr;
   return just_now_lines(heard_.lately(p, at, name),
-                        seen_lately(p, at, augur_.kstore(), deeds_, name,
-                                    !content_loaded_ || directory_.persona(persona).sees()),
+                        seen_lately(p, at, augur_.kstore(), deeds_, name, one == nullptr || one->sees(),
+                                    one != nullptr && one->tells_dead()),
                         moment);
 }
 
@@ -601,6 +640,7 @@ void Core::hear(Mono at, const Outputs& out) {
   heard_at_ = at;
   const bool boss = last_ && (last_->boss.active || !last_->boss.bars.empty());
   for (const augur::Event& ev : out.events) {
+    if (const auto who = fallen_one(ev)) deeds_.fell(who->handle, life_of(*who), at);
     const auto* end = std::get_if<augur::BossFightEnded>(&ev.kind);
     const bool won = end != nullptr && end->outcome == augur::BossOutcome::Victory;
     const bool kill = std::holds_alternative<augur::KilledNear>(ev.kind) && !ev.merged && !boss;

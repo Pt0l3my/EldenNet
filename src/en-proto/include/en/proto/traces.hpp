@@ -34,7 +34,7 @@ inline constexpr std::int64_t kAcceptablePageMs = 3000;
 inline constexpr std::int64_t kQuickCallOutMs = 1500;
 inline constexpr std::int64_t kAcceptableCallOutMs = 2500;
 
-// C5's targets for the session's first pages, by where the Conversation job's model runs: on a cloud provider, the
+// C5's targets for the session's first pages, by where Dialogue's model runs: on a cloud provider, the
 // median within 1.6 s and the 90th percentile within 3.0 s; on a local one (C5's 12 GB local preset), 2.5 s and DESIGN
 // §1.4's 4.5 s. The tile is the 90th, as C5 and §1.4 give it (the owner's O128 (a)).
 struct PageTargets {

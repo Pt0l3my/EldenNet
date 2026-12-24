@@ -665,8 +665,8 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   CHECK(out([](Behaviour& b) { b.pacing.idle_max = 0; b.pools.max_jobs_per_session = 0; }).empty());
   // The forms an allow table's key takes.
   for (const char* key : {"kind:creature", "kind:boss", "card:vulgar_militia", "persona:kale", "character:a_b",
-                          "mine:x1", "named:523010000", "creature:troll", "merchant:nomadic", "summon:spirit",
-                          "boss", "invader", "mount"}) {
+                          "mine:x1", "named:523010000", "creature:troll", "merchant:nomadic", "folk:finger_reader",
+                          "summon:spirit", "boss", "invader", "mount"}) {
     CAPTURE(key);
     CHECK(allow_key_form(key));
   }

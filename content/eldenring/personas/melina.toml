@@ -1,11 +1,11 @@
 # Melina, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/melina.md), never from the game's text. A calm, guarded woman met at grace, who offers a
-# Tarnished an accord. An unbound draft: the persona index gives her no NpcParam row yet, so nothing resolves her in
-# game until S1 captures her rows and S6 reads her block (her stage track came with S14.1.c, 2026-12-11). Only what a
-# stranger meets at the first meeting is here: what she is, where her errand ends and what she says at the churches wait
-# for her stages (levels 2 and 3; Lore's note). Her accord is told in our own words, and no field quotes or paraphrases
-# a line of hers. No title: none is held in our notes (O196). What she is and whom she serves, and her tags, are Lore's
-# values, verbatim (O193). Read field by field on Lore's P5 sheet (O194).
+# Tarnished an accord. Bound by identity/personas.toml, each row held to its name by the names' check (DP38; her stage
+# track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: what she is, where her
+# errand ends and what she says at the churches wait for her stages (levels 2 and 3; Lore's note). Her accord is told in
+# our own words, and no field quotes or paraphrases a line of hers. No title: none is held in our notes (O196). What she
+# is and whom she serves, and her tags, are Lore's values, verbatim (O193). Read field by field on Lore's P5 sheet
+# (O194).
 id = "melina"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

@@ -8,6 +8,18 @@ file(GLOB EN_TOOLS_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.c
 add_executable(eldennet-engine ${EN_TOOLS_SOURCES})
 target_link_libraries(eldennet-engine PRIVATE en_prompt en_llm en_gal en_shell en_tools_scn en_devkit_cmd)  # en_shell: the lint's recording vocabulary
 target_compile_definitions(eldennet-engine PRIVATE EN_ENGINE_VERSION="${EN_VERSION_LABEL}")
+if(WIN32)
+  # The manifest (engine.manifest: UTF-8 for its arguments and paths), embedded as it stands by a resource script, as the
+  # launcher's is and for its reason (src/en-launcher/CMakeLists.txt).
+  enable_language(RC)
+  set(_en_engine_manifest ${CMAKE_CURRENT_SOURCE_DIR}/src/engine.manifest)
+  file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/engine.rc CONTENT "1 24 \"${_en_engine_manifest}\"\n")
+  set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/engine.rc APPEND PROPERTY OBJECT_DEPENDS ${_en_engine_manifest})
+  target_sources(eldennet-engine PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/engine.rc)
+  if(MSVC)
+    target_link_options(eldennet-engine PRIVATE /MANIFEST:NO)
+  endif()
+endif()
 # The foes watch's contact sheet (probe/; the owner's word of 2026-12-20, Engine's K289): the command is compiled only
 # into the tool of a tree with the probe option on, as the launcher's capture is, so that no release tool carries a
 # foes-watch command. Its page writer is pure (probe/foes_sheet.cpp) and the tests below compile it themselves; the
@@ -48,7 +60,7 @@ if(EN_BUILD_TESTS AND NOT WIN32)
   # core mode (test_scn_core.cpp).
   # And the dialogue prompt on the shipped templates and the lexicon on the shipped lists (the first conversation's part
   # A: test_dialogue_prompt.cpp), which en-core's own tests leave to invented ones; and the eval (part B: test_eval.cpp).
-  set(_en_tools_suites scn scn_core eval dialogue_prompt tap x1 oracle probes callout_set pool_set speed foes_sheet)
+  set(_en_tools_suites scn scn_core eval dialogue_prompt table_diff tap x1 oracle probes callout_set pool_set speed foes_sheet)
   list(TRANSFORM _en_tools_suites PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ OUTPUT_VARIABLE _en_tools_files)
   list(TRANSFORM _en_tools_files APPEND .cpp)
   add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${_en_tools_files}
@@ -61,7 +73,7 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     EN_TOOLS_PROMPT_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/prompt"
     EN_TOOLS_X1="${PROJECT_SOURCE_DIR}/tests/x1" EN_TOOLS_C11="${PROJECT_SOURCE_DIR}/tests/c11"
     EN_TOOLS_C14="${PROJECT_SOURCE_DIR}/tests/c14" EN_TOOLS_Q9="${PROJECT_SOURCE_DIR}/tests/q9"
-    EN_TOOLS_POOL="${PROJECT_SOURCE_DIR}/tests/pool")
+    EN_TOOLS_POOL="${PROJECT_SOURCE_DIR}/tests/pool" EN_TOOLS_GAL="${PROJECT_SOURCE_DIR}/gal")
   # One test a file, and the scripted conversations in four parts, so that they run side by side: together they are the
   # whole program.
   foreach(_en_suite IN LISTS _en_tools_suites)
@@ -167,11 +179,16 @@ if(EN_BUILD_TESTS AND NOT WIN32)
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/check.py)
     add_test(NAME en_tools_encyclopedia_check
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/test_check.py)
+    # Everybody with a profile is bound to every body the census says they can talk with (O45, O59), or it is left out
+    # with a reason: the checker's own tests, the shipped files among them.
+    add_test(NAME tools_bindings COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/bindings/test_check.py)
     # The search for views of texts that are gone (tools/views), on its sample; skipped where there is no clang-query.
     add_test(NAME tools_views COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/views/test_check.py)
     set_tests_properties(tools_views PROPERTIES SKIP_RETURN_CODE 77)
     # The reader of requests.log and replies.log (tools/calls; O240), on invented entries.
     add_test(NAME tools_calls COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/calls/test_calls.py)
+    # The reader of eldennet.log (could anyone talk, and what stood in the way), on invented lines.
+    add_test(NAME tools_play COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/calls/test_play.py)
     # The bark taste test's sheet and its scoring (X2; tools/taste), on invented lines.
     add_test(NAME en_tools_taste
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/taste/test_taste.py)

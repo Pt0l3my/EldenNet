@@ -272,13 +272,13 @@ note = "The merchant's talk about the howling in the woods has happened."
 [[flag]]
 alias = "kale.asleep"
 block = "kale"
-offset = 17                            # its label is known, its purpose is not: a sleep lead (W13), skipped by his stages
+offset = 17                            # a sleep lead (W13): set, it holds the lines he would say unasked; skipped by his stages
 kind = "state"
 ng = "unknown"
 src = ["ER07 §4.2"]
 verified = false
 spoiler = 0
-note = "Purpose unknown; possibly the merchant asleep or away."
+note = "A step before his usual one, his body by the fire: LIKELY the merchant asleep. Set and taken back by the script every map shares; his own talk only asks it."
 
 # ---- Leads that spoiler levels 2 and 3 will read (O206; asked by the Lore session with sheet B18) ----
 # Written now from research and wiki work, every one a lead until alpha testing verifies it in game (O206, MEM

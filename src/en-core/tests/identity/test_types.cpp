@@ -52,7 +52,8 @@ TEST_CASE("types.toml: every shipped card has its type, labelled in our words; t
     CHECK_FALSE(ty->label.empty());
   }
   CHECK(t.match(46000100, 4000, {})->id == "creature:troll");
-  CHECK(t.match(528010001, 0, {})->id == "merchant:nomadic");
+  CHECK(t.match(32001110, 3200, {})->id == "merchant:nomadic");
+  CHECK(t.match(21601033, 2160, {})->id == "folk:finger_reader");
   const std::array<std::string_view, 1> mount = {"mount"};
   CHECK(t.match(0, 8000, mount)->id == "mount");
   const std::array<std::string_view, 1> boss = {"boss"};
@@ -164,9 +165,11 @@ TEST_CASE("types.toml: its lints, in fixed words") {
   };
   CHECK(has_problem(bad("id = \"creature:troll\"\nlabel = \"Troll\"\nkind = \"creature\"",
                         "id = \"creature:troll\"\nlabel = \"Troll\"\nkind = \"merchant\""),
-                    "type[8].kind: is not the kind its id names"));
+                    "type[9].kind: is not the kind its id names"));
   CHECK(has_problem(bad("match = { card = \"demi_human\" }", "match = { range = [41000000, 41099999] }"),
                     "a card's type matches its card, and only a card's does"));
+  CHECK(has_problem(bad("match = { range = [21600000, 21601099] }", "match = { card = \"demi_human\" }"),
+                    "type[8].match: a card's type matches its card, and only a card's does"));
   CHECK(has_problem(bad("label = \"Troll\"", "label = \"A label of far more than thirty-two characters\""),
                     "must be a label of 1 to 32 characters"));
   CHECK(has_problem(bad("[default.mount]", "[default.\"creature:wyrm\"]\nlook = true\n[default.mount]"),
@@ -190,6 +193,24 @@ TEST_CASE("types.toml: its lints, in fixed words") {
   REQUIRE(fine.has_value());
   CHECK(fine->types().boss_scripted(10000050) == Scripted::None);
   CHECK(fine->types().boss_scripted(10010000) == Scripted::Unknown);
+}
+
+TEST_CASE("types.toml: whether a type's own live, or live in death; a type that doesn't say is unsaid") {
+  const std::string shipped = shipped_text("identity/types.toml");
+  const auto with = [&](std::string_view life) {
+    return shipped_with({over("identity/types.toml",
+                              with_replaced(shipped, "id = \"creature:troll\"", "id = \"creature:troll\"\n" + std::string(life)))});
+  };
+  const auto life_of = [&](std::string_view life) {
+    const auto id = identity_of(with(life));
+    REQUIRE(id.has_value());
+    return id->types().type("creature:troll")->life;
+  };
+  CHECK(life_of("") == Life::Unsaid);
+  CHECK(life_of("life = \"living\"") == Life::Living);
+  CHECK(life_of("life = \"in_death\"") == Life::InDeath);
+  CHECK(has_problem(problems_of(with("life = \"dead\"")), ".life: must be one of living, in_death"));
+  CHECK(has_problem(problems_of(with("life = true")), ".life: must be one of living, in_death"));
 }
 
 TEST_CASE("O193: the catalogue's [tags] words; a type's tags and a persona's among them") {

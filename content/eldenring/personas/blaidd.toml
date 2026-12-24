@@ -1,11 +1,11 @@
 # Blaidd, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2, ER07 §4.5),
-# never from the game's text. A wolf-headed warrior on a hunt, met first in the misty woods of the grassland's east. An
-# unbound draft: the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his
-# rows and S6 reads his block (his stage track came with S14.1.c's first batch, 2026-12-11). Only what a stranger meets at the first meeting is here:
-# whom he truly serves is a hidden loyalty, never these fields; it goes in his knowledge file behind its stage (O46,
-# O86), and his tags stay without a faction for good (O193). No title yet: whether the game gives him one at the first
-# meeting is for S6's name check (O196). What he is and whom he serves, and his tags, are Lore's F1 values, verbatim
-# (O193). Every field waits for review (O43, O45, O46, O194).
+# never from the game's text. A wolf-headed warrior on a hunt, met first in the misty woods of the grassland's east.
+# Bound by identity/personas.toml, each row held to its name by the names' check (DP38; his stage track came with
+# S14.1.c's first batch, 2026-12-11). Only what a stranger meets at the first meeting is here: whom he truly serves is a
+# hidden loyalty, never these fields; it goes in his knowledge file behind its stage (O46, O86), and his tags stay
+# without a faction for good (O193). No title yet: whether the game gives him one at the first meeting is for S6's name
+# check (O196). What he is and whom he serves, and his tags, are Lore's F1 values, verbatim (O193). Every field waits
+# for review (O43, O45, O46, O194).
 id = "blaidd"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

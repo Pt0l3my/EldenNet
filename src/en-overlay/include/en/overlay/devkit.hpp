@@ -18,6 +18,10 @@
 // only goes up: a new one each time the maps are there, and one more when they no longer are, so that GraceUI and the
 // open views let their tiles go.
 //
+// Tools › Game pictures, the third: one picture at a time, an item's icon, by its number, and the next one before or
+// after it. It lies on a map of its own, a square of 4,096 pixels, at the size that just fits it; the map's revision goes
+// up with each picture shown. A picture's name in its pack is the game's own word: it stands on the page alone.
+//
 // The pages say kinds of files and what to do, never a file's name or a path. Every word a player reads here is a draft
 // for the owner's review.
 #include <array>
@@ -36,18 +40,28 @@ inline constexpr std::string_view kDevkitAgree = "devkit.agree";  // {"on": bool
 inline constexpr std::string_view kDevkitCheck = "devkit.check";  // sensitive
 
 inline constexpr std::string_view kDevkitTexts = "devkit.texts";  // members agreed, sentence, items, columns, rows, parts
-inline constexpr std::string_view kDevkitTable = "devkit.table";    // {"id": a row's}: its first text; sensitive
-inline constexpr std::string_view kDevkitText = "devkit.text";      // {"number": "1000"}, in the table shown; sensitive
+// {"id": a row's}: the table's first text; or {"number": "1000"}, in the table shown; sensitive. One command for the
+// two, as the pictures' is: GraceUI takes 16 sensitive ones at most from a space.
+inline constexpr std::string_view kDevkitText = "devkit.text";
 inline constexpr std::string_view kDevkitBefore = "devkit.before";  // sensitive
 inline constexpr std::string_view kDevkitAfter = "devkit.after";    // sensitive
 
 inline constexpr std::string_view kDevkitMap = "devkit.map";  // members agreed, sentence, items
-enum class DevkitSheet : std::uint8_t { Base, Under, Expansion };
-// Each map's id in the page data, and its revision's topic, whose body is {"rev"}.
-inline constexpr std::array<std::string_view, 3> kDevkitSheets = {"devkit.map.base", "devkit.map.under",
-                                                                  "devkit.map.expansion"};
+enum class DevkitSheet : std::uint8_t { Base, Under, Expansion, Picture };
+// Each map's id in the page data, and its revision's topic, whose body is {"rev"}: the game's own maps, then the square
+// that Game pictures shows its picture on.
+inline constexpr std::array<std::string_view, 4> kDevkitSheets = {"devkit.map.base", "devkit.map.under",
+                                                                  "devkit.map.expansion", "devkit.picture"};
+inline constexpr std::size_t kDevkitMaps = 3;
 // The columns, and the rows, of each level of a map, the finest first: as the page data has them.
 inline constexpr std::array<std::uint32_t, 3> kDevkitPlaces = {41, 31, 9};
+inline constexpr std::array<std::uint32_t, 5> kDevkitPicturePlaces = {16, 8, 4, 2, 1};  // each half the one before
+
+inline constexpr std::string_view kDevkitPictures = "devkit.pictures";  // members agreed, sentence, items, columns, rows
+// {"number": "100"}; or {"id": a row's}, of the pack shown; sensitive.
+inline constexpr std::string_view kDevkitPicture = "devkit.picture";
+inline constexpr std::string_view kDevkitPictureBefore = "devkit.picture.before";  // sensitive
+inline constexpr std::string_view kDevkitPictureAfter = "devkit.picture.after";    // the first, if none is shown; sensitive
 
 // How the reading of one kind of file went: the reader's own words (0013 §7), as the page tells them apart.
 enum class DevkitFault : std::uint8_t {
@@ -99,10 +113,48 @@ struct DevkitMap {
   bool known = false;    // `places`, or `why` there are none
   bool reading = false;  // they are asked for
   DevkitFault why = DevkitFault::None;
-  std::array<std::uint32_t, kDevkitSheets.size()> places{};  // of the finest level that have a tile; 0: no such map
-  std::uint32_t failed = 0;                                  // tiles that could not be read
-  DevkitFault last = DevkitFault::None;                      // why the last of them could not
+  std::array<std::uint32_t, kDevkitMaps> places{};  // of the finest level that have a tile; 0: no such map
+  std::uint32_t failed = 0;                         // tiles that could not be read
+  DevkitFault last = DevkitFault::None;             // why the last of them could not
 };
+
+struct DevkitPictureAsk {
+  std::int32_t number = 0;   // never below 0
+  std::uint32_t image = 0;   // its turn in the pack
+  friend bool operator==(const DevkitPictureAsk&, const DevkitPictureAsk&) = default;
+};
+
+struct DevkitPictures {
+  struct Image {
+    std::string name;    // the pack's own for it
+    std::string format;  // a word of the reader's, such as BC7
+    std::uint32_t width = 0, height = 0;
+    std::uint32_t levels = 0;  // sizes the reader answers for, each half the one before
+    std::uint32_t stored = 0;  // of them, those in the file
+    bool shows = true;         // whether the reader can unpack its form
+  };
+  struct Shown {  // the last answer
+    DevkitPictureAsk ask;
+    DevkitFault why = DevkitFault::None;
+    bool has = false;  // the game has the number
+    std::optional<std::int32_t> before, after;  // the nearest numbers it has
+    bool low = false;                           // the high quality is missing, and this is the low one
+    std::vector<Image> images;
+    std::uint32_t more = 0;  // images of the pack left out of the list
+  };
+  bool known = false;    // `count` and `first`, or `why` there are none
+  bool listing = false;  // they are asked for
+  DevkitFault why = DevkitFault::None;
+  std::uint32_t count = 0;  // of the numbers with a picture
+  std::optional<std::int32_t> first;
+  bool reading = false;  // a pack is asked for
+  std::optional<Shown> shown;
+  std::uint32_t turn = 0;  // goes up with every picture shown, over all openings of the game
+  std::uint32_t failed = 0;  // tiles of the picture shown that could not be read
+  DevkitFault last = DevkitFault::None;
+};
+// The picture shown, when there is one that can be drawn.
+[[nodiscard]] const DevkitPictures::Image* devkit_picture(const DevkitPictures& p) noexcept;
 
 struct DevkitTile {  // by its column and row from the top left
   DevkitSheet sheet = DevkitSheet::Base;
@@ -147,14 +199,16 @@ struct DevkitFacts {
   std::uint32_t millis = 0;
   DevkitTexts texts;
   DevkitMap map;
+  DevkitPictures pictures;
 };
 
 // The topics' bodies; `agreed` is the space's.
 [[nodiscard]] nlohmann::json devkit_body(const DevkitFacts& f, bool agreed);
 [[nodiscard]] nlohmann::json devkit_texts_body(const DevkitFacts& f, bool agreed);
 [[nodiscard]] nlohmann::json devkit_map_body(const DevkitFacts& f, bool agreed);
+[[nodiscard]] nlohmann::json devkit_pictures_body(const DevkitFacts& f, bool agreed);
 
-// The opening of the game whose tiles a map has now; 0: it has none.
+// Whose tiles a map has now: a number for the opening of the game, or for the picture shown; 0: it has none.
 [[nodiscard]] std::uint32_t devkit_shows(const DevkitFacts& f, DevkitSheet sheet) noexcept;
 // The tile a view asks for, from the event's frame; none when it isn't one of these maps'.
 [[nodiscard]] std::optional<DevkitTile> devkit_tile(const nlohmann::json& frame);
@@ -166,5 +220,13 @@ struct DevkitAsked {
   std::string_view words;
 };
 [[nodiscard]] DevkitAsked devkit_ask(std::string_view command, const nlohmann::json& args, const DevkitTexts& texts);
+// The same of Game pictures.
+struct DevkitPictureAsked {
+  std::optional<DevkitPictureAsk> ask;
+  std::string_view error;
+  std::string_view words;
+};
+[[nodiscard]] DevkitPictureAsked devkit_picture_ask(std::string_view command, const nlohmann::json& args,
+                                                    const DevkitPictures& pictures);
 
 }  // namespace en::overlay

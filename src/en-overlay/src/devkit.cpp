@@ -5,6 +5,7 @@
 #include <array>
 #include <charconv>
 #include <cstdio>
+#include <span>
 #include <string>
 #include <utility>
 
@@ -158,7 +159,7 @@ json text_part(const DevkitTexts::Shown& s) {
 
 // ---- Game map.
 
-constexpr std::array<std::string_view, kDevkitSheets.size()> kSheetWords = {"Above ground", "Below ground",
+constexpr std::array<std::string_view, kDevkitMaps> kSheetWords = {"Above ground", "Below ground",
                                                                             "The expansion"};
 
 std::string map_words(const DevkitMap& m) {
@@ -172,6 +173,60 @@ std::string map_words(const DevkitMap& m) {
            std::string(fault_words(m.last));
   }
   return "The map as your copy of the game has it, with every map fragment found.";
+}
+
+// ---- Game pictures.
+
+std::string picture_words(const DevkitPictures& p) {
+  const DevkitPictures::Shown& s = *p.shown;
+  const std::string number = std::to_string(s.ask.number);
+  if (s.why == DevkitFault::TooLarge) return "The pictures under number " + number + " are too large for the viewer.";
+  if (s.why != DevkitFault::None) {
+    return "Number " + number + " could not be read. " + std::string(fault_words(s.why));
+  }
+  if (!s.has) return "Your game has no picture under number " + number + ".";
+  const DevkitPictures::Image* const image = devkit_picture(p);
+  if (image == nullptr) {
+    return s.images.empty() ? "Your game has number " + number + ", with no picture in it."
+                            : "Number " + number + ": this picture is of a form that the viewer can't show.";
+  }
+  if (p.failed != 0) {
+    return "Number " + number + ": " + (p.failed == 1 ? "a piece" : std::to_string(p.failed) + " pieces") +
+           " of the picture could not be read. " + std::string(fault_words(p.last));
+  }
+  return "Number " + number + (s.images.size() == 1 && s.more == 0
+                                   ? "."
+                                   : ", picture " + std::to_string(s.ask.image + 1) + " of " +
+                                         std::to_string(s.images.size() + s.more) + ".");
+}
+
+std::string pictures_words(const DevkitPictures& p) {
+  if (!p.known) return "Reading the list of your game's pictures.";
+  if (p.why != DevkitFault::None) return "Your game's pictures could not be read. " + std::string(fault_words(p.why));
+  if (p.count == 0) return "The devkit found no item icon in your copy of the game.";
+  if (p.shown) return picture_words(p);
+  if (p.reading) return "Looking it up.";
+  return "Your game has " + std::to_string(p.count) + (p.count == 1 ? " item icon." : " item icons.") +
+         " Type a number, or press Next to see the first.";
+}
+
+std::string size_words(const DevkitPictures::Image& image) {
+  if (image.width == 0 || image.height == 0) return "Not known";
+  return std::to_string(image.width) + " by " + std::to_string(image.height) + " pixels";
+}
+
+std::optional<std::int32_t> whole_number(std::string_view typed) noexcept {
+  std::int32_t number = 0;
+  const auto [end, error] = std::from_chars(typed.data(), typed.data() + typed.size(), number);
+  if (typed.empty() || error != std::errc() || end != typed.data() + typed.size()) return std::nullopt;
+  return number;
+}
+
+// A word of a command's arguments, or of an event's frame; empty when it isn't there or is no word.
+std::string_view word_in(const json& of, const char* key) {
+  if (!of.is_object()) return {};
+  const auto v = of.find(key);
+  return v != of.end() && v->is_string() ? std::string_view(v->get_ref<const std::string&>()) : std::string_view();
 }
 
 }  // namespace
@@ -263,7 +318,53 @@ json devkit_map_body(const DevkitFacts& f, bool agreed) {
   return out;
 }
 
+const DevkitPictures::Image* devkit_picture(const DevkitPictures& p) noexcept {
+  if (!p.shown || p.shown->why != DevkitFault::None || !p.shown->has) return nullptr;
+  const auto& images = p.shown->images;
+  if (p.shown->ask.image >= images.size()) return nullptr;
+  const DevkitPictures::Image& image = images[p.shown->ask.image];
+  return image.shows ? &image : nullptr;
+}
+
+json devkit_pictures_body(const DevkitFacts& f, bool agreed) {
+  std::string sentence = standing(f, agreed, "Open my game again");
+  json out{{"agreed", agreed}, {"sentence", sentence.empty() ? pictures_words(f.pictures) : std::move(sentence)}};
+  json items = json::array(), rows = json::array();
+  const auto& shown = f.pictures.shown;
+  if (agreed && f.state == State::Open && shown &&
+      (shown->why == DevkitFault::None || shown->before || shown->after)) {  // the way on from one that can't be read
+    if (shown->ask.image < shown->images.size()) {
+      const DevkitPictures::Image& image = shown->images[shown->ask.image];
+      items.push_back(item("Size", size_words(image)));
+      items.push_back(item("Format", image.format));
+      items.push_back(item("Mip levels in the file", std::to_string(image.stored)));
+      items.push_back(item("Quality", shown->low ? "Low: your game has no high one." : "High"));
+    }
+    const auto beside = [](const std::optional<std::int32_t>& n) { return n ? std::to_string(*n) : "None"; };
+    items.push_back(item("Number before", beside(shown->before)));
+    items.push_back(item("Number after", beside(shown->after)));
+    if (shown->more != 0) items.push_back(item("Not in the list", std::to_string(shown->more) + " more pictures"));
+    for (std::size_t i = 0; i < shown->images.size(); ++i) {
+      const DevkitPictures::Image& image = shown->images[i];
+      rows.push_back(json{{"id", std::to_string(i)},
+                          {"picture", std::to_string(i + 1)},
+                          {"name", image.name},
+                          {"size", size_words(image)},
+                          {"format", image.format}});
+    }
+  }
+  const auto column = [](std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; };
+  out["items"] = std::move(items);
+  out["columns"] = json::array({column("picture", "Picture"), column("name", "Name in the game"), column("size", "Size"),
+                                column("format", "Format")});
+  out["rows"] = std::move(rows);
+  return out;
+}
+
 std::uint32_t devkit_shows(const DevkitFacts& f, DevkitSheet sheet) noexcept {
+  if (sheet == DevkitSheet::Picture) {
+    return f.state == State::Open && devkit_picture(f.pictures) != nullptr ? f.pictures.turn : 0;
+  }
   const bool there = f.state == State::Open && f.map.known && f.map.why == DevkitFault::None &&
                      f.map.places[static_cast<std::size_t>(sheet)] != 0;
   return there ? f.opened : 0;
@@ -271,31 +372,26 @@ std::uint32_t devkit_shows(const DevkitFacts& f, DevkitSheet sheet) noexcept {
 
 std::optional<DevkitTile> devkit_tile(const json& frame) {
   if (!frame.is_object()) return std::nullopt;
-  const auto word = [&](const char* key) -> std::string_view {
-    const auto v = frame.find(key);
-    return v != frame.end() && v->is_string() ? std::string_view(v->get_ref<const std::string&>()) : std::string_view();
-  };
   const auto below = [&](const char* key, std::size_t bound) -> std::optional<std::uint8_t> {
     const auto v = frame.find(key);
     if (v == frame.end() || !v->is_number_unsigned() || v->get<std::uint64_t>() >= bound) return std::nullopt;
     return static_cast<std::uint8_t>(v->get<std::uint64_t>());
   };
-  const auto sheet = std::find(kDevkitSheets.begin(), kDevkitSheets.end(), word("map"));
-  const auto level = below("level", kDevkitPlaces.size());
-  if (sheet == kDevkitSheets.end() || word("kind") != "image" || !level) return std::nullopt;
-  const auto column = below("x", kDevkitPlaces[*level]), row = below("y", kDevkitPlaces[*level]);
+  const auto found = std::find(kDevkitSheets.begin(), kDevkitSheets.end(), word_in(frame, "map"));
+  if (found == kDevkitSheets.end() || word_in(frame, "kind") != "image") return std::nullopt;
+  const auto sheet = static_cast<DevkitSheet>(found - kDevkitSheets.begin());
+  const std::span<const std::uint32_t> places =
+      sheet == DevkitSheet::Picture ? std::span<const std::uint32_t>(kDevkitPicturePlaces) : kDevkitPlaces;
+  const auto level = below("level", places.size());
+  if (!level) return std::nullopt;
+  const auto column = below("x", places[*level]), row = below("y", places[*level]);
   if (!column || !row) return std::nullopt;
-  return DevkitTile{static_cast<DevkitSheet>(sheet - kDevkitSheets.begin()), *level, *column, *row};
+  return DevkitTile{sheet, *level, *column, *row};
 }
 
 DevkitAsked devkit_ask(std::string_view command, const json& args, const DevkitTexts& texts) {
-  const auto word = [&](const char* key) -> std::string_view {
-    if (!args.is_object()) return {};
-    const auto v = args.find(key);
-    return v != args.end() && v->is_string() ? std::string_view(v->get_ref<const std::string&>()) : std::string_view();
-  };
-  if (command == kDevkitTable) {
-    const std::string_view id = word("id");
+  if (command == kDevkitText && args.is_object() && args.contains("id")) {
+    const std::string_view id = word_in(args, "id");
     for (const DevkitTexts::Table& t : texts.tables) {
       if (row_id(t) == id) return {DevkitAsk{t.binder, t.table, std::nullopt}, {}, {}};
     }
@@ -304,13 +400,8 @@ DevkitAsked devkit_ask(std::string_view command, const json& args, const DevkitT
   if (!texts.shown) return {std::nullopt, "not_now", "Open a table below first."};
   DevkitAsk ask = texts.shown->ask;
   if (command == kDevkitText) {
-    const std::string_view typed = word("number");
-    std::int32_t number = 0;
-    const auto [end, error] = std::from_chars(typed.data(), typed.data() + typed.size(), number);
-    if (typed.empty() || error != std::errc() || end != typed.data() + typed.size()) {
-      return {std::nullopt, "invalid_value", "Type a whole number, such as 1000."};
-    }
-    ask.number = number;
+    ask.number = whole_number(word_in(args, "number"));
+    if (!ask.number) return {std::nullopt, "invalid_value", "Type a whole number, such as 1000."};
     return {ask, {}, {}};
   }
   if (texts.shown->why != DevkitFault::None) {
@@ -323,6 +414,35 @@ DevkitAsked devkit_ask(std::string_view command, const json& args, const DevkitT
   }
   ask.number = *next;
   return {ask, {}, {}};
+}
+
+DevkitPictureAsked devkit_picture_ask(std::string_view command, const json& args, const DevkitPictures& pictures) {
+  const auto& shown = pictures.shown;
+  if (command == kDevkitPicture && args.is_object() && args.contains("id")) {
+    const auto image = whole_number(word_in(args, "id"));
+    if (!shown || !image || *image < 0 || static_cast<std::size_t>(*image) >= shown->images.size()) {
+      return {std::nullopt, "invalid_value", "That picture is not in the list any more."};
+    }
+    return {DevkitPictureAsk{shown->ask.number, static_cast<std::uint32_t>(*image)}, {}, {}};
+  }
+  if (command == kDevkitPicture) {
+    const auto number = whole_number(word_in(args, "number"));
+    if (!number || *number < 0) return {std::nullopt, "invalid_value", "Type a whole number, such as 100."};
+    return {DevkitPictureAsk{*number, 0}, {}, {}};
+  }
+  const bool before = command == kDevkitPictureBefore;
+  if (!shown) {
+    if (before || !pictures.first) return {std::nullopt, "not_now", "Type a number below first."};
+    return {DevkitPictureAsk{*pictures.first, 0}, {}, {}};
+  }
+  const auto& next = before ? shown->before : shown->after;  // also beside one that could not be read
+  if (!next) {
+    if (shown->why != DevkitFault::None) {
+      return {std::nullopt, "not_now", "That number could not be read: type another."};
+    }
+    return {std::nullopt, "not_now", before ? "Your game has no picture before it." : "Your game has no picture after it."};
+  }
+  return {DevkitPictureAsk{*next, 0}, {}, {}};
 }
 
 }  // namespace en::overlay

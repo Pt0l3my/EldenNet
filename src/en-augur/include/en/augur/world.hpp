@@ -161,13 +161,18 @@ struct PlayerTrack {
   std::vector<DetState> det;
 };
 
+// Between two parts of one talk the game's record names no speaker for 0.07 to 0.15 s (Lodestar's rounds 45 and 46):
+// a talk has ended once nothing of it has been seen for this long.
+inline constexpr Mono kTalkHoldMs = 1000;
+
 struct WorldTrack {
   bool has_snapshot = false;
   Mono t = 0;
   proto::Ui ui;
   proto::Boss boss;
   std::optional<proto::Place> place;
-  std::optional<Mono> native_talk_since;  // while a native talk is up
+  std::optional<Mono> native_talk_since;  // while a native talk is up, and for kTalkHoldMs after
+  std::optional<Mono> native_talk_off;    // the first snapshot without it since: its end, once the hold is over
   std::optional<Mono> native_talk_started;  // the last one's start, kept after it ends (NativeTalkEnded's held_ms)
   // The talk record's speaker in the snapshot before this one: who spoke the line that a change of the line's id
   // ends (NativeLineHeard's Ended).

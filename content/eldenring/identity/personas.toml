@@ -182,6 +182,9 @@ id = "roderika"
 file = "personas/roderika.toml"
 talk_code = 320                           # metadata only; never used to resolve (ER04 §1)
 npc_params = [
+  # At the shack she has a body and a name number of her own: the game names her by her grief there, and by her name in the
+  # hold (the names' check of en-0101, DP38).
+  { param = 523200010, form = "default", expect_name_id = 132000, verified = true },
   { param = 523200079, form = "default", expect_name_id = 132001, verified = true },
   { param = 523200179, form = "default", expect_name_id = 132002, verified = true },
   { param = 523200279, form = "default", expect_name_id = 132002, verified = true },

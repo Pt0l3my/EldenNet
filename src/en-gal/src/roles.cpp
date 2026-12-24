@@ -227,6 +227,8 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::PlayerData, "left_slot", Kind::Int, kPlayer, true},
     {Cls::PlayerData, "right_slot", Kind::Int, kPlayer, true},
     {Cls::TalkRecord, "player_struck_by", Kind::Int, kCombat, true},
+    // Round 45's tape: the word before the two slots says how the weapons are held.
+    {Cls::PlayerData, "hold", Kind::Int, kPlayer, true},
     // The tapes of rounds 38 and 40: beside each other in the main player's object the place where it stands in its own
     // map, which does not move when the game shifts the world's origin as motion.pos does, and the map's number. What
     // the rows of graces and of places are to be compared with (Engine's K439).
@@ -242,6 +244,7 @@ constexpr std::string_view kScreenNames[] = {"InGame", "Loading", "Title"};
 constexpr std::string_view kHudNames[] = {"HideAll", "ShowAll", "PopupMenu", "Default"};
 constexpr std::string_view kBodyNames[] = {"A", "B"};
 constexpr std::string_view kRideNames[] = {"OnFoot", "Riding"};
+constexpr std::string_view kHoldNames[] = {"OneEach", "RightInBoth", "LeftInBoth"};
 constexpr std::array<EnumSpec, kEnumCount> kEnums = {{
     {"lobby", Fld::Lobby, kLobbyNames},
     {"multiplay_role", Fld::Role, kRoleNames},
@@ -249,6 +252,7 @@ constexpr std::array<EnumSpec, kEnumCount> kEnums = {{
     {"hud", Fld::HudState, kHudNames},
     {"body", Fld::Body, kBodyNames},
     {"ride", Fld::PlayerRide, kRideNames},
+    {"hold", Fld::HowHeld, kHoldNames},
 }};
 
 constexpr Item kSessionItems[] = {Item::Session, Item::SaveData, Item::Characters};

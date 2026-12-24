@@ -67,6 +67,8 @@ enum class LobbyState : std::uint8_t { Unknown, None, Hosting, Joined, Other };
 enum class Screen : std::uint8_t { Unknown, InGame, Loading, Title };
 enum class HudState : std::uint8_t { Unknown, HideAll, ShowAll, PopupMenu, Default };
 enum class BodyType : std::uint8_t { Unknown, A, B };
+// How the weapons are held: one in each hand, or the right or the left hand's in both.
+enum class Hold : std::uint8_t { Unknown, OneEach, RightInBoth, LeftInBoth };
 
 // DESIGN §9.9's seven statuses, and their flag set (bit i is the status of value i). Empty until S8 verifies them.
 enum class Status : std::uint8_t { Frostbite, Poison, ScarletRot, Sleep, Hemorrhage, Madness, DeathBlight };
@@ -184,6 +186,10 @@ struct Ui {
   // holds none or was not read.
   std::optional<ChrHandle> talk_speaker;
   std::optional<std::uint32_t> talk_line;
+  // A line of the game's own stands on the screen as a subtitle, a talk's or an event's (WHY§1748). It outlasts the
+  // record's speaker by up to half a second, once by almost four, so the talk is over when both are. False where the
+  // build places neither.
+  bool subtitle = false;
   // The game's own offer of an act with a character at hand (the prompt to talk to one, and its like), where the
   // build places the offer's two objects and the layout binds their rows (confirmed by the thirty-fourth round):
   // the kind of act offered, by the game's own number, empty where it offers none; whether the offer is on screen,
@@ -207,7 +213,8 @@ inline constexpr std::size_t kItemKinds = 5;
 }
 
 // The weapon in each hand and the four pieces worn, by their own numbers; 0: not read, or none. Their names come through
-// ResolveText (DESIGN §4.5), by item_name_id.
+// ResolveText (DESIGN §4.5), by item_name_id. A weapon in both hands leaves the other hand's number as it is: that one is
+// on the back, and `hold` says so.
 struct Gear {
   std::uint32_t right_weapon = 0;
   std::uint32_t left_weapon = 0;
@@ -215,6 +222,7 @@ struct Gear {
   std::uint32_t chest = 0;
   std::uint32_t hands = 0;
   std::uint32_t legs = 0;
+  Hold hold = Hold::Unknown;
 
   friend constexpr bool operator==(const Gear&, const Gear&) = default;
 };
@@ -414,6 +422,7 @@ const char* to_string(LobbyState v) noexcept;
 const char* to_string(Screen v) noexcept;
 const char* to_string(HudState v) noexcept;
 const char* to_string(BodyType v) noexcept;
+const char* to_string(Hold v) noexcept;
 const char* to_string(Status v) noexcept;
 const char* to_string(ParamKind v) noexcept;
 const char* to_string(PlaceKind v) noexcept;  // "point", "grace"
@@ -442,6 +451,8 @@ void to_json(nlohmann::json& j, HudState v);
 void from_json(const nlohmann::json& j, HudState& v);
 void to_json(nlohmann::json& j, BodyType v);
 void from_json(const nlohmann::json& j, BodyType& v);
+void to_json(nlohmann::json& j, Hold v);
+void from_json(const nlohmann::json& j, Hold& v);
 void to_json(nlohmann::json& j, Status v);
 void from_json(const nlohmann::json& j, Status& v);
 void to_json(nlohmann::json& j, StatusSet v);

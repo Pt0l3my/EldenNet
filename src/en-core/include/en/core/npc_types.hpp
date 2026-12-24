@@ -45,11 +45,16 @@ struct TypeMatch {
   friend bool operator==(const TypeMatch&, const TypeMatch&) = default;
 };
 
+// Whether those of a type live, or live in death (types.toml's `life`): the line of a fall tells it to one whose persona
+// `tells_dead`, and to nobody else. Unsaid: the type has no `life`, and no line says a word of it.
+enum class Life : std::uint8_t { Unsaid, Living, InDeath };
+
 struct NpcType {
   std::string id;     // "creature:troll", "card:godrick_soldier", "boss", "mount", ...
   std::string label;  // our own words
   NpcKind kind = NpcKind::Unknown;
   std::map<std::string, std::string, std::less<>> tags;  // race, faction: words of the file's [tags] (leads)
+  Life life = Life::Unsaid;
   TypeMatch match;
   std::size_t line = 0;
 

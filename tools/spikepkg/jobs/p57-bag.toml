@@ -1,15 +1,16 @@
-# Package 57's third job (JOB-FILES.md on docs/lodestar): the names of the goods that the character carries, by their
-# numbers. Package 56's job read a list of goods in the sheet itself, and the two items that were used up were not on
-# it: it holds what cannot be used up. The sheet's words before it say where the other list is, a lead of round 44's
-# tape: a pointer at 0x410, the number of its entries at 0x40C and of those in use at 0x418. Two goods are used up by one
-# each, so that the entry that goes down says which number the pictured one is; its name's letters are counted against
-# the length that the report has for that number. And for the weapon in hand (Engine's K600): three presses with a weapon
-# held in both hands and not, for the word that stands beside the two hands' slots, a lead at 0x324. The sheet's first
-# part is on the tape for both. It needs the owner's word (--allow-sheet), given on 2026-12-22 for every job from then on.
-# The list is read by this job alone, never by EldenNet in play.
+# Package 57's third job, shortened for package 57d (JOB-FILES.md on docs/lodestar): the names of the goods that the
+# character carries, by their numbers. Package 56's job read a list of what cannot be used up, and the first run of this
+# one looked for the other list eight bytes too early, by a slip in the record of round 44, and read nothing. The tapes
+# of rounds 44 and 45 both have it: a pointer at 0x418 of the sheet, the number of its entries at 0x414 and of those in
+# use at 0x420; and in round 45 the next list begins just 2,688 entries of 24 bytes and a block's head after it, which
+# bears out its length and its step. Two goods are used up by one each, so that the entry that goes down says which
+# number the pictured one is; its name's letters are counted against the length that the report has for that number.
+# The three presses with a weapon in both hands are gone: the first run answered them (the sheet's word at 0x324).
+# It needs the owner's word (--allow-sheet), given on 2026-12-22 for every job from then on. The list is read by this
+# job alone, never by EldenNet in play.
 schema = 1
 id = "p57-bag"
-what = "the items in your bag, and a weapon held in both hands"
+what = "the items in your bag"
 
 [seek]
 tables = true
@@ -17,7 +18,7 @@ fields = ["player_data.left_slot", "player_data.right_slot"]
 
 [seek.items]
 goods = [419, 319, 10]
-list = { at = 0x410, off = 4, step = 24, len = 2688 }
+list = { at = 0x418, off = 4, step = 24, len = 2688 }
 
 [[watch]]
 object = "sheet"
@@ -25,31 +26,13 @@ span = 0x500
 
 [[step]]
 do = "Load your character, at a grace"
-detail = "The character of package 56's job, with two kinds of items that you have several of. When you stand in the world and can move, press Pause."
+detail = "Your usual character for tests, with two kinds of items that you have several of. When you stand in the world and can move, press Pause."
 button = "I am in the world"
 expect = ["looks"]
 
 [[step]]
-wait = 15
+wait = 10
 title = "Stand still"
-
-[[step]]
-do = "Hold your right hand's weapon in both hands"
-detail = "As you do in a fight, with no menu open. When both hands are on it, press Pause."
-button = "Both hands are on it"
-expect = ["changed:1"]
-
-[[step]]
-do = "Hold what is in your left hand in both hands"
-detail = "The same with the left hand's weapon or shield. If there is nothing in it, or it can't be held so, just press Pause."
-button = "Both hands, or it can't be"
-expect = ["looks"]
-
-[[step]]
-do = "One in each hand again"
-detail = "As you stood at the start. Then press Pause."
-button = "One in each hand"
-expect = ["changed:1"]
 
 [[step]]
 do = "Inventory: an item you have several of"
@@ -77,4 +60,4 @@ expect = ["fewer"]
 
 [end]
 title = "Close the menus, then quit the game"
-detail = "Stand still for about five seconds, then quit the game as you usually do. That was the last job: send the files as the package's note says."
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

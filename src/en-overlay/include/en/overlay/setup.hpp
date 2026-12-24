@@ -8,9 +8,9 @@
 //   judged once a session, when the providers' file has been read; never on the banner path, nor while settings.toml is
 //   refused, since Done could not be kept. GraceUI lands the menu's next opening on it, once a session; a notice of
 //   EldenNet's invites the player to open the menu (setup_invite), since GraceUI opens nothing by itself.
-// - **A step that waits says for what** (`blocked`): the provider's step for a provider that may answer, the self-test's
-//   for a run that passed, Prepared lines' for "Prepare lines now". Each may be skipped, and a skipped step is not
-//   checked. The steps before and after them ask for nothing.
+// - **A step that waits says for what** (`blocked`): Where models run for a service or a server that may answer, Who does
+//   what for a try-out in which Conversation answered, Combat lines for "Write lines now". Each may be skipped, and a
+//   skipped step is not checked. The steps before and after them ask for nothing.
 // - **It homes nothing**: each step shows what the pages show, by their own topics and commands, and the settings as
 //   shortcuts; so nothing chosen here is anywhere but on its own page (GraceUI invariant 12).
 // - **Done** is kept as `setup.done = true` in settings.toml, a mark and no setting. "Run setup again" (`wizard.restart`)
@@ -39,7 +39,7 @@ inline constexpr std::string_view kSetupInviteF5 =
   return names_menu_key ? kSetupInvite : kSetupInviteF5;
 }
 
-// The flow's steps, in order: the ids of the page's tabs.
+// The flow's steps, in order: the ids of the page's tabs (`provider` is Where models run, `selftest` Who does what).
 inline constexpr std::array<std::string_view, 6> kSetupSteps = {"notices",  "status", "provider",
                                                                 "selftest", "lines",  "ready"};
 
@@ -51,14 +51,17 @@ struct SetupFacts {
   bool runs = false;        // the start is done and nothing stopped it
   bool closed = false;      // the game is closed (O76): no step about this game, none for its lines (off_game.toml)
   bool unkept = false;      // settings.toml is refused: Done could not be written
-  bool ready = false;       // conversations' provider may answer: its key is kept, or it needs none
+  bool cloud = true;        // the player has services in the cloud run models, servers of their own, or both
+  bool own = false;
+  bool ready = false;       // Dialogue's provider may answer: its key is kept, or it needs none
   bool paused = false;      // Pause AI
   std::string stands;       // how EldenNet stands and why, in the status card's words
-  std::string provider;     // conversations' provider, by its id; empty: none
-  bool unplaced = false;    // a provider is there, and Conversation has no model: a server of the player's own, just added
-  Test test = Test::None;   // this session's newest self-test
-  std::string verdict;      // Passed: "Quick", "Acceptable" or "Slow"
-  bool lines_asked = false;  // "Prepare lines now" was pressed this session
+  std::string provider;     // Dialogue's provider, as the pages call it; empty: none
+  bool unplaced = false;    // one answers, and nobody does Dialogue: the player's to choose, a step on
+  Test test = Test::None;   // this session's newest try-out: Passed when Conversation answered
+  int passed = 0;           // of its jobs, those a model answered
+  int of = 0;
+  bool lines_asked = false;  // "Write lines now" was pressed this session
   std::string talk_key;      // the talk key's words as GraceUI binds it; empty: it has none
   std::string talk_pad;      // the pad's way to talk, likewise
 };

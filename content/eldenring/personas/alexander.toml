@@ -1,10 +1,10 @@
 # Alexander, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2), never
-# from the game's text. A great living jar who calls himself a warrior, met first on the grassland. An unbound draft:
-# the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows (his stage
-# track came with S14.1.c's first batch, 2026-12-11; his base stage is NPC §3.6's `stuck`, WHY§976). Only what a stranger meets at the first
-# meeting is here: no field holds a later truth, which goes in his knowledge file behind its stage (O46, O86). His name
-# and title are kept apart (O196); what he is and whom he serves, and his tags, are Lore's F1 values, verbatim (O193).
-# Every field waits for review (O43, O45, O46, O194).
+# from the game's text. A great living jar who calls himself a warrior, met first on the grassland. Bound by
+# identity/personas.toml, each row held to its name by the names' check (DP38; his stage track came with S14.1.c's first
+# batch, 2026-12-11; his base stage is NPC §3.6's `stuck`, WHY§976). Only what a stranger meets at the first meeting is
+# here: no field holds a later truth, which goes in his knowledge file behind its stage (O46, O86). His name and title
+# are kept apart (O196); what he is and whom he serves, and his tags, are Lore's F1 values, verbatim (O193). Every field
+# waits for review (O43, O45, O46, O194).
 id = "alexander"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

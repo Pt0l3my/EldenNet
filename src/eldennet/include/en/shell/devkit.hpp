@@ -11,7 +11,8 @@
 // - T6 steps this and never waits: the questions are short and few, so the pipe always has room for them, and an answer
 //   is taken as far as it has come.
 // - A map's tile is asked for as soon as a view wants it, several at a time, and each is answered: with none when the
-//   reader is gone, or has as many questions as it takes.
+//   reader is gone, or has as many questions as it takes. So is one of the picture's square (picture.hpp), which is made
+//   of one of the reader's; when another picture is shown by the time that comes, there is none.
 // - For the log there are the question's word, how long it took and a word for how it went, and nothing an answer holds.
 //   The tiles are told together, as there are hundreds.
 #include <cstdint>
@@ -23,6 +24,7 @@
 
 #include "en/dk/messages.hpp"
 #include "en/overlay/devkit.hpp"
+#include "en/shell/picture.hpp"
 
 namespace en::shell {
 
@@ -48,9 +50,10 @@ class Devkit {
   static constexpr std::uint64_t kOpenMs = 30'000;      // for the answer to `open`
   static constexpr std::uint64_t kAnswerMs = 10'000;    // for each other, from when it was the oldest waiting
   static constexpr std::uint64_t kTilesMs = 30'000;     // the least between two of the log's lines on tiles
-  // Tiles that wait for their answers: the reader takes 16 questions, and the self-test, the list of maps, a list of
-  // tables and a text may wait beside them. GraceUI has eight at most in hand.
-  static constexpr std::size_t kMostTiles = 12;
+  // Tiles that wait for their answers, the maps' and the pictures' together: the reader takes 16 questions, and the
+  // self-test, the list of maps, a list of tables, a text, the list of pictures and a pack may wait beside them. GraceUI
+  // has eight at most in hand.
+  static constexpr std::size_t kMostTiles = 10;
 
   // `label` is this build's, which the reader's own must be (en/dk/messages.hpp's Ready); `game` is the full path of the
   // game's executable as UTF-8, or empty when it isn't known.
@@ -61,7 +64,8 @@ class Devkit {
     bool test = false;   // Tools › Devkit
     bool texts = false;  // Tools › Game texts
     bool map = false;    // Tools › Game map
-    [[nodiscard]] bool any() const noexcept { return test || texts || map; }
+    bool pictures = false;  // Tools › Game pictures
+    [[nodiscard]] bool any() const noexcept { return test || texts || map || pictures; }
   };
   void step(bool allowed, Open open, std::uint64_t now);
   // The player asked: at the next step the reader is started anew, so that a game updated meanwhile is read as it now
@@ -70,6 +74,8 @@ class Devkit {
   void check() noexcept { again_ = true; }
   // The player asked for a text: the one asked for last is shown, once the reader has answered.
   void show(const overlay::DevkitAsk& text) noexcept { ask_text_ = text; }
+  // The same of a picture.
+  void look(const overlay::DevkitPictureAsk& picture) noexcept { ask_picture_ = picture; }
   // A tile a view wants: asked for now, and its answer among take_tiles' once it is here, a tile without pixels when
   // there is none or it could not be read.
   void draw(const overlay::DevkitTileAsked& tile, std::uint64_t now);
@@ -96,9 +102,13 @@ class Devkit {
     dk::messages::Question question;
     std::uint64_t at = 0;
     std::uint64_t reply = 0;  // a tile's
+    std::uint32_t turn = 0;   // of a picture's tile: the picture it is of
+    PictureCut cut;           // and what is made of the answer
   };
   void start(std::uint64_t now);
-  void ask(dk::messages::Question question, std::uint64_t now, std::uint64_t reply = 0);
+  // False when it took no question, and is stopped.
+  bool ask(dk::messages::Question question, std::uint64_t now);
+  void ask_for_pictures(Open open, std::uint64_t now);
   // What the open tools still need asked, one question of a kind at a time.
   void ask_for(Open open, std::uint64_t now);
   std::uint32_t next_id() noexcept;
@@ -110,7 +120,9 @@ class Devkit {
   bool take_tables(const dk::messages::Tables& asked, const dk::messages::Answer& answer);
   bool take_text(const dk::messages::Text& asked, dk::messages::Answer& answer);
   bool take_maps(const dk::messages::Answer& answer);
-  bool take_tile(std::uint64_t reply, std::uint64_t took, const dk::messages::Answer& answer);
+  bool take_packs(const dk::messages::Answer& answer);
+  bool take_pack(dk::messages::Answer& answer);
+  bool take_tile(const Asked& asked, std::uint64_t took, const dk::messages::Answer& answer);
   void stop(Facts::Why why, std::uint64_t now);
 
   ReaderProcess& process_;
@@ -125,7 +137,10 @@ class Devkit {
   bool again_ = false;              // the player asked for a check
   std::optional<overlay::DevkitAsk> ask_text_;  // a text not yet asked for
   overlay::DevkitAsk text_;                     // the one the reader is asked for
+  std::optional<overlay::DevkitPictureAsk> ask_picture_;  // likewise
+  overlay::DevkitPictureAsk picture_;
   std::uint32_t openings_ = 0;                  // of the game, so far
+  std::uint32_t turns_ = 0;                     // pictures shown, so far
   std::vector<overlay::DevkitTileDrawn> drawn_;  // for take_tiles
   Note tiles_;                                   // since the log's last line on them
   std::uint64_t tiles_noted_ = 0;                // when that was

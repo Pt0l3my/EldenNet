@@ -1,6 +1,6 @@
 #pragma once
 // Tools › Devkit's facts for the tests and the previews: the reader open on an invented build, all of it readable,
-// with an invented text shown and invented maps.
+// with an invented text shown, invented maps and an invented icon.
 #include <utility>
 
 #include "en/overlay/devkit.hpp"
@@ -26,6 +26,16 @@ inline DevkitFacts devkit_fixture() {
   f.texts.shown = std::move(shown);
   f.map.known = true;
   f.map.places = {700, 300, 1};
+  f.pictures.known = true;
+  f.pictures.count = 1200;
+  f.pictures.first = 1;
+  f.pictures.turn = 1;
+  DevkitPictures::Shown picture;
+  picture.ask = {100, 0};
+  picture.has = true;
+  picture.before = 99;
+  picture.images = {{"an_invented_icon", "BC7", 1024, 1024, 3, 1, true}};
+  f.pictures.shown = std::move(picture);
   return f;
 }
 

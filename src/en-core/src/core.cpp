@@ -41,6 +41,14 @@ bool structural_phase_b(const proto::ReadHealth& h) noexcept {
   return true;
 }
 
+// The groups that a conversation needs (its world's caps_conversation).
+bool talk_groups_ok(const proto::ReadHealth& h) noexcept {
+  for (const proto::Group g : {proto::Group::Flags, proto::Group::Ui, proto::Group::Place, proto::Group::Params}) {
+    if (h.of(g).state != proto::GroupState::Ok) return false;
+  }
+  return structural_ok(h);
+}
+
 proto::Capabilities caps_of(const proto::ReadHealth& h) noexcept {
   proto::Capabilities c;
   for (std::size_t i = 0; i < proto::kGroupCount; ++i) {
@@ -495,6 +503,17 @@ bool on_a_map(const proto::WorldSnapshot& s) {
 
 }  // namespace
 
+// A filmed scene of the game's hides the HUD for everything the core does, whatever the game says of it (scene.hpp).
+void Core::scene_in(proto::WorldSnapshot& s, Outputs& out) {
+  const bool was = scene_.on();
+  if (!s.life.main_player || state_.phase != Phase::InWorld) {
+    scene_.clear();
+  } else if (scene_.look(s) && s.ui.hud == proto::HudState::Default) {
+    s.ui.hud = proto::HudState::HideAll;
+  }
+  if (scene_.on() != was) out.filmed = scene_.on();
+}
+
 void Core::place_in(proto::WorldSnapshot& s) const {
   if (!on_a_map(s)) return;
   if (!s.place) s.place.emplace();
@@ -740,6 +759,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                      at = s->mono_ms;
                      snapshot = s.get();
                      place_in(*s);
+                     scene_in(*s, out);
                      if (!s->life.main_player || state_.phase == Phase::Loading) there_.clear();
                      there_.mark(*s);
                      on_snapshot(*s, out);
@@ -1195,6 +1215,7 @@ BarkWorld Core::bark_world(Mono at) const {
   w.active = state_.phase == Phase::InWorld && !state_.dormant && s != nullptr && s->player.has_value();
   if (s == nullptr || !s->player || !identity_.loaded()) return w;
   w.hud_default = s->ui.hud == proto::HudState::Default;
+  w.hud_hidden = s->ui.hud == proto::HudState::HideAll;
   w.banner = s->ui.banner;
   w.player_pos = s->player->pos;
   w.player_dead = s->player->dead;
@@ -1202,6 +1223,7 @@ BarkWorld Core::bark_world(Mono at) const {
   for (const proto::BossBar& b : s->boss.bars) w.bar_holders.push_back(b.handle);
   const augur::WorldModel& wm = augur_.world();
   w.native_talk = wm.world().native_talk_since.has_value();
+  w.native_speaker = s->ui.talk_speaker;
   w.journey = s->player->ng_lvl;
   w.player_engaged = fighting();
   if (s->place) w.region = s->place->region;
@@ -1247,6 +1269,10 @@ BarkWorld Core::bark_world(Mono at) const {
       a.name = shown_name(p->index);
       a.kind_key = r.slots.profile;
       a.stage_hold = stage_hold(p->index);
+      a.stage = persona_stage(p->index);
+      // One with no body has no line of the game's own to be said over: what the game says for it is a talk, and a talk
+      // holds every line while it lasts.
+      a.approach = a.bodiless() ? Approach::None : directory_.persona(p->index).approach_at(a.stage);
       a.visiting = a.bodiless() && visits_.visiting(p->index);
       a.character = p->character;
       if (a.character) {
@@ -1514,6 +1540,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   if (store_.mode() == StorePath::Mode::Choice) w.chat_held = kChoicePending;
   w.mute_near = w.in_world && mute_near_;
   w.pages_held = backlog_.pages_held;
+  w.observer = identity_.loaded() && identity_.checks().passed(view_.build, "s3.observer", realm_);
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
   w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (content_loaded_) {
@@ -1573,6 +1600,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   out.cancels.insert(out.cancels.end(), co.cancels.begin(), co.cancels.end());  // after a memory call let go, if any
   out.commits = std::move(co.commits);
   out.ended = co.ended;
+  out.key = std::move(co.key);
   // C4: nothing goes out while gated, nor while AI is paused (D15); the conversation sends none then (below L3), and
   // a request dropped here takes its note with it.
   if (!out.ai_allowed || state_.ai_paused) {
@@ -2055,7 +2083,7 @@ void Core::run_pools(Mono at, Outputs& out) {
   } else if (!pool_calm_since_) {
     pool_calm_since_ = at;
   }
-  // "Prepare lines now"'s rest (PAGES §4.6.2: at rest or at the title only): the title screen, or the calm in the world
+  // "Write lines now"'s rest (PAGES §4.6.2: at rest or at the title only): the title screen, or the calm in the world
   // without its minute's hold.
   const bool rest = allowed && !local_talk && (state_.phase == Phase::Title || calm);
   PoolJobInput in = pool_input(pool_calm_since_ && at >= *pool_calm_since_ + kPoolCalmMs);
@@ -2063,7 +2091,7 @@ void Core::run_pools(Mono at, Outputs& out) {
   pools_.step(at, in, out.requests);
   pools_.pump(out.db);
   pools_.notes(out.calls);  // after the conversation's, which the step set first
-  // The Prepared lines card's state, the first that holds (proto::PoolState's order).
+  // The Combat lines card's state, the first that holds (proto::PoolState's order).
   using S = proto::PoolState;
   const std::uint32_t max_jobs = behaviour_.pools.max_jobs_per_session;
   if (!pools_.attached()) {
@@ -2106,15 +2134,25 @@ proto::PoolsView Core::pools_view() const {
   v.failed = pools_.failed();
   if (!content_loaded_) return v;
   const std::string running = pools_.running();
-  for (const Card& c : identity_.cards().cards) {
-    if (!c.may_speak()) continue;
+  const auto add = [&](const Card& c, std::string label) {
     const std::string prefix = c.id + "@" + c.hash + "/";
-    if (!running.empty() && running.starts_with(prefix)) v.preparing = c.label_fallback;
+    if (!running.empty() && running.starts_with(prefix)) v.preparing = label;
     proto::PoolCardRow row;
-    row.label = c.label_fallback;
+    row.label = std::move(label);
     row.met = pools_.met(c.id, c.hash);
     std::tie(row.moments, row.lines) = pools_.cache().counts(prefix);
     v.cards.push_back(std::move(row));
+  };
+  for (const Card& c : identity_.cards().cards) {
+    if (c.may_speak()) add(c, c.label_fallback);
+  }
+  // Then each named character who fights, by the name their lines wear, once read this session and met on this journey:
+  // whom the Tarnished has not met is told by no name here (PAGES SP4), nor by the sentence.
+  for (std::size_t i = 0; i < directory_.size(); ++i) {
+    const Card* c = identity_.persona_card(i);
+    if (c == nullptr || !pools_.met(c->id, c->hash)) continue;
+    const auto f = store_.facts().find(directory_.persona(i).id);
+    if (f != store_.facts().end() && find_fact(f->second, fact::kFirstMetPt) != nullptr) add(*c, shown_name(i));
   }
   return v;
 }
@@ -2315,6 +2353,9 @@ void Core::on_lifecycle(const proto::Lifecycle& l, Mono now, Outputs& out) {
     if (state_.level == Level::Starting) set_level(Level::L2, now, out);
   } else if (const auto* p = std::get_if<proto::Lifecycle::PlaythroughReady>(&l.payload)) {
     pending_ = PlaythroughId{p->slot, p->name, p->archetype, p->keepsake};
+    // Whom the playthrough under way has already: told again as each world begins.
+    const bool under_way = state_.phase == Phase::InWorld || state_.phase == Phase::Playthrough;
+    if (under_way && current_ == pending_) pending_.reset();
   } else if (const auto* t = std::get_if<proto::Lifecycle::GroupTripped>(&l.payload)) {
     if (!proto::structural(t->group)) {
       optional_tripped_ = true;  // an optional group: L3 at most
@@ -2426,6 +2467,23 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
   }
   prev_counter_ = s.life.load_counter;
   prev_in_world_ = in_world_now;
+  // A world shown, by the screen or by the player's body in it, that EldenNet can't talk in yet.
+  const bool shown = s.life.screen == proto::Screen::InGame ||
+                     (s.life.main_player && s.life.screen == proto::Screen::Unknown);
+  // Neither read whole nor open: a gate that readings lost keep shut is a wait like any other (Quarry's find), but one
+  // that others, a co-op mod or the anti-cheat shut has its own word.
+  const auto held_up = [&] {
+    if (gate_.open()) return false;
+    const Unclean why = gate_.why();
+    return why == Unclean::None || why == Unclean::Gap || why == Unclean::Unread || why == Unclean::Loading;
+  };
+  if (!shown || (state_.phase == Phase::InWorld && talk_groups_ok(s.health) && !held_up())) {
+    shown_since_.reset();
+  } else if (!shown_since_) {
+    shown_since_ = at;
+  }
+  state_.waits_long = shown_since_ && at >= *shown_since_ && at - *shown_since_ >= kWaitsLongMs;
+  caps_ = caps_of(s.health);  // a group passes its test when the game has made its objects, some only for a loaded save
 
   const bool at_title = !s.life.main_player && s.life.screen == proto::Screen::Title;
   switch (state_.phase) {
@@ -2434,7 +2492,6 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
     case Phase::Gate:
       // DataReady lost (C2 overflowed): the task ticks and phase A passed if the structural groups are Ok.
       if (!structural_ok(s.health)) return;
-      if (caps_.groups == proto::GroupSet::None) caps_ = caps_of(s.health);
       enter(Phase::Ready, at, out);
       if (state_.level == Level::Starting) set_level(Level::L2, at, out);
       [[fallthrough]];
@@ -2458,7 +2515,11 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
         enter(Phase::Title, at, out);
         current_.reset();
         store_.close();  // ARCH §9: flush and close the playthrough's file
-      } else if (!s.life.main_player || counter_changed || s.life.screen != proto::Screen::InGame) {
+      } else if (!s.life.main_player || counter_changed ||
+                 (s.life.screen != proto::Screen::InGame && s.life.screen != proto::Screen::Unknown) ||
+                 (pending_ && current_ && *pending_ != *current_)) {
+        // The last of them: the reader named another character than it had at first. A screen that can't be read, or
+        // that the layout has no word for, is no leaving while the player's body is there and nothing has loaded.
         enter(Phase::Loading, at, out);
       }
       return;

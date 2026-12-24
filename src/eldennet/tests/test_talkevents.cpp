@@ -101,8 +101,9 @@ TEST_CASE("talk events: a talk of two lines gives its start, each line's start a
   for (int i = 0; i < 5; ++i) step(kSmith, 41'001, 1, mark1);  // 1700 to 2100
   for (int i = 0; i < 4; ++i) step(kSmith, 41'002, 1, mark1);  // 2200 to 2500
   const std::uint64_t mark2 = 2550;
-  for (int i = 0; i < 3; ++i) step(kNone, 0xFFFF'FFFFu, 2, mark2);  // 2600 on
-  CHECK(out.steps == 19);
+  // 2600 on: the lines are over, and the talk a second later (augur's kTalkHoldMs, for the gaps within one talk).
+  for (int i = 0; i < 12; ++i) step(kNone, 0xFFFF'FFFFu, 2, mark2);
+  CHECK(out.steps == 28);
   CHECK(out.more == 0);
   CHECK(out.others == 0);
   REQUIRE(out.n == 6);
@@ -153,7 +154,8 @@ TEST_CASE("talk events: without the probe's rule the talk is told and no line is
   TalkEvents events(false);
   WorldEvents out;
   std::uint64_t t = 0;
-  for (const std::uint64_t speaker : {kNone, kSmith, kSmith, kNone}) {
+  for (int i = 0; i < 14; ++i) {  // the smith speaks at 100 and 200; the talk is over a second after 300
+    const std::uint64_t speaker = i == 1 || i == 2 ? kSmith : kNone;
     events.frame(frame_of(speaker, speaker == kNone ? 0xFFFF'FFFFu : 41'001u, true), t, 0, 0, out);
     t += 100;
   }
@@ -263,11 +265,11 @@ TEST_CASE("talk events: the talk's second end is told once, at the offer's retur
       t += 100;
     };
     // The offer stands, the smith speaks one line (the offer is gone), the record rests at 1700 with the NPC's
-    // own menu up (no offer), and the offer comes back at 2500, in the next span.
+    // own menu up (no offer), the talk is over at 2700, and the offer comes back at 3500, in the next span.
     for (int i = 0; i < 2; ++i) step(kNone, 0xFFFF'FFFFu, true, 0, 1000);   // 1000, 1100
     for (int i = 0; i < 5; ++i) step(kSmith, 41'001, false, 0, 1000);       // 1200 to 1600
-    for (int i = 0; i < 8; ++i) step(kNone, 0xFFFF'FFFFu, false, 0, 1000);  // 1700 to 2400
-    for (int i = 0; i < 3; ++i) step(kNone, 0xFFFF'FFFFu, true, 1, 2450);   // 2500 on
+    for (int i = 0; i < 18; ++i) step(kNone, 0xFFFF'FFFFu, false, 0, 1000);  // 1700 to 3400
+    for (int i = 0; i < 3; ++i) step(kNone, 0xFFFF'FFFFu, true, 1, 3450);    // 3500 on
     return out;
   };
   const WorldEvents told = run(true);
@@ -279,7 +281,7 @@ TEST_CASE("talk events: the talk's second end is told once, at the offer's retur
   CHECK(told.rows[4].kind == WorldEvent::kTalkFree);
   CHECK(told.rows[4].span == 1);
   CHECK(told.rows[4].since_mark_ms == 50);
-  CHECK(told.rows[4].held_ms == 800);  // from the record's rest at 1700 to the offer's return at 2500
+  CHECK(told.rows[4].held_ms == 800);  // from the talk's end at 2700 to the offer's return at 3500
   // Not asked: Augur's four rows, as the thirty-fourth round's.
   const WorldEvents plain = run(false);
   REQUIRE(plain.n == 4);
@@ -301,7 +303,7 @@ TEST_CASE("talk events: the offer already back in the step of the talk's end is 
   };
   step(kNone, 0xFFFF'FFFFu, true);
   for (int i = 0; i < 3; ++i) step(kSmith, 41'001, false);
-  for (int i = 0; i < 3; ++i) step(kNone, 0xFFFF'FFFFu, true);
+  for (int i = 0; i < 11; ++i) step(kNone, 0xFFFF'FFFFu, true);
   REQUIRE(out.n == 5);
   CHECK(out.rows[3].kind == WorldEvent::kTalkEnded);
   CHECK(out.rows[4].kind == WorldEvent::kTalkFree);
@@ -309,9 +311,9 @@ TEST_CASE("talk events: the offer already back in the step of the talk's end is 
   CHECK(out.rows[4].since_mark_ms == out.rows[3].since_mark_ms);
   // A second talk before the offer came back leaves the first without a second end; the second talk has its own.
   for (int i = 0; i < 3; ++i) step(kSmith, 41'002, false);
-  for (int i = 0; i < 2; ++i) step(kNone, 0xFFFF'FFFFu, false);  // rests, no offer yet
-  for (int i = 0; i < 3; ++i) step(kOther, 41'003, false);       // another talk
-  for (int i = 0; i < 2; ++i) step(kNone, 0xFFFF'FFFFu, true);
+  for (int i = 0; i < 11; ++i) step(kNone, 0xFFFF'FFFFu, false);  // over, no offer yet
+  for (int i = 0; i < 3; ++i) step(kOther, 41'003, false);        // another talk
+  for (int i = 0; i < 11; ++i) step(kNone, 0xFFFF'FFFFu, true);
   std::uint32_t free = 0, ends = 0;
   for (std::uint32_t i = 0; i < out.n; ++i) {
     free += out.rows[i].kind == WorldEvent::kTalkFree ? 1 : 0;

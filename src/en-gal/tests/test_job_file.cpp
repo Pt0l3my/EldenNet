@@ -307,9 +307,9 @@ TEST_CASE("job file: the items' tables by kind and the sheet's list of goods, by
     REQUIRE(i != std::string::npos);
     return t.replace(i, from.size(), to);
   };
-  const auto behind = read_job(changed("off = 0xB14, step = 24, len = 384", "at = 0x410, off = 4, step = 24, len = 2688"), {true});
+  const auto behind = read_job(changed("off = 0xB14, step = 24, len = 384", "at = 0x418, off = 4, step = 24, len = 2688"), {true});
   REQUIRE(behind.has_value());
-  CHECK(behind->items->list == GoodsList{4, 24, 2688, 0x410});
+  CHECK(behind->items->list == GoodsList{4, 24, 2688, 0x418});
   CHECK(refusal(changed("off = 0xB14", "at = 0x414, off = 4"), {true}).find("at is a multiple of 8") != std::string::npos);
   const auto fewer = read_job(changed("[\"looks\", \"changed:1\"]", "[\"fewer\"]"), {true});
   REQUIRE(fewer.has_value());

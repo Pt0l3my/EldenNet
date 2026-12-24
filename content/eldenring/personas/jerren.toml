@@ -1,13 +1,12 @@
 # Jerren, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/jerren.md), never from the game's text. An old swordsman of the Redmanes at their castle in
-# the rot country, gruff and plain-spoken, a veteran. An unbound draft: the persona index gives him no NpcParam row yet,
-# so nothing resolves him in game until S1 captures his rows and S6 reads his block. Only what a stranger meets at the
-# first meeting is here: that he heralds the festival is true only while it is held, so it is his stage's to say
-# (WHY§982); the sorceress and what he holds against her, and the name of the one his general fought, wait for later
-# stages (level 3; Lore's note), and no field hints at them. His own page gives him first as the castle's castellan; the
-# title is in no field, because it stops being true on his road (P27). No title: none is held in our notes (O196). What
-# he is and whom he serves, and his tags, are Lore's values, verbatim (O193); his [belongs] table is Lore's, as tried on
-# 2026-12-06.
+# the rot country, gruff and plain-spoken, a veteran. Bound by identity/personas.toml, each row held to its name by the
+# names' check (DP38). Only what a stranger meets at the first meeting is here: that he heralds the festival is true
+# only while it is held, so it is his stage's to say (WHY§982); the sorceress and what he holds against her, and the
+# name of the one his general fought, wait for later stages (level 3; Lore's note), and no field hints at them. His own
+# page gives him first as the castle's castellan; the title is in no field, because it stops being true on his road
+# (P27). No title: none is held in our notes (O196). What he is and whom he serves, and his tags, are Lore's values,
+# verbatim (O193); his [belongs] table is Lore's, as tried on 2026-12-06.
 id = "jerren"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

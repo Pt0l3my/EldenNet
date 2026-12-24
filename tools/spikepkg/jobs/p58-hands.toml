@@ -1,0 +1,55 @@
+# Package 58's fourth job (JOB-FILES.md on docs/lodestar): how the weapons are held, by EldenNet's own reader. The tape of round 45
+# has a word in the character's sheet, before the two hands' slots, that followed the owner's hands: 1 with a weapon in
+# each, 3 with the right hand's in both, 2 with the left hand's in both, and 1 again. Since then it is the table's
+# player_data.hold, a lead: it is confirmed when EldenNet's own reader sees the same through the table at the same
+# presses, with the sheet's first part on the tape beside it as the second reading (Engine's K602 and K640). The last
+# press comes after a change of weapon, which must leave it as it is.
+# It needs the owner's word (--allow-sheet), given on 2026-12-22 for every job from then on.
+schema = 1
+id = "p58-hands"
+what = "a weapon held in one hand and in both"
+
+[seek]
+fields = ["player_data.hold", "player_data.left_slot", "player_data.right_slot"]
+
+[[watch]]
+object = "sheet"
+span = 0x500
+
+[[step]]
+do = "Load your character, at a grace"
+detail = "With a weapon in each hand, or a weapon and a shield. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Hold your right hand's weapon in both hands"
+detail = "As you do in a fight, with no menu open. When both hands are on it, press Pause."
+button = "Both hands are on it"
+expect = ["changed:1"]
+
+[[step]]
+do = "Hold what is in your left hand in both hands"
+detail = "The same with the left hand's weapon or shield. If there is nothing in it, or it can't be held so, just press Pause."
+button = "Both hands, or it can't be"
+expect = ["looks"]
+
+[[step]]
+do = "One in each hand again"
+detail = "As you stood at the start. Then press Pause."
+button = "One in each hand"
+expect = ["changed:1"]
+
+[[step]]
+do = "Switch your right hand to its other weapon"
+detail = "With no menu open, and one weapon in each hand still. If the hand has only one, just press Pause."
+button = "The other weapon is in hand"
+expect = ["looks"]
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

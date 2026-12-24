@@ -2,6 +2,7 @@
 #include <doctest.h>
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "en/shell/jobcheck.hpp"
@@ -158,6 +159,48 @@ TEST_CASE("job check: a field read through the table: its own looks, and its own
   x.fields = {};
   x.fields_by = {};  // the reader was never made
   for (std::uint32_t m = 1; m <= 3; ++m) CHECK(of(m) == w::kNotGathered);
+}
+
+TEST_CASE("job check: a first press made before the reader woke is answered by its first looks, and until then by nothing") {
+  // (Package 57d: the tester's press at the load came a third of a second before the reader's first look.)
+  const auto job_of = [](const std::string& seek, const std::string& steps) {
+    auto r = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n" + seek + steps);
+    REQUIRE(r.has_value());
+    return std::move(*r);
+  };
+  const std::string steps = press("\"looks\"") + press("\"looks\"") + press("\"looks\", \"line\"");
+  const job::JobFile f = job_of("[seek]\nfields = [\"hud.hud_state\"]\n[[watch]]\nobject = \"menus\"\nspan = 0x40\n", steps);
+  JobFacts x;
+  const auto of = [&](std::uint32_t mark) { return w::gathered_of(job_verdicts(f, x), mark); };
+  x.marks = 1;
+  CHECK(of(1) == w::kGatherUntold);  // neither the tape nor the fields yet
+  std::vector<std::uint32_t> tape, by;  // the facts only point at them, so each new pair is given anew
+  const auto looked = [&](std::vector<std::uint32_t> of_tape, std::vector<std::uint32_t> of_fields) {
+    tape = std::move(of_tape);
+    by = std::move(of_fields);
+    x.looks_by = tape;
+    x.fields_by = by;
+  };
+  looked({0, 1}, {0, 0});
+  CHECK(of(1) == w::kGatherUntold);  // the tape alone
+  looked({0, 1}, {0, 1});
+  CHECK(of(1) == w::kGathered);
+  // The next press came and there was still no look: nothing reads, and the tester is told.
+  looked({0, 0, 0}, {0, 0, 0});
+  x.marks = 2;
+  CHECK(of(1) == w::kNotGathered);
+  CHECK(of(2) == w::kNotGathered);
+  // Of the first press alone: a later span without a look is not answered by the one after it.
+  looked({4, 0, 4}, {4, 0, 4});
+  CHECK(of(1) == w::kGathered);
+  CHECK(of(2) == w::kNotGathered);
+  // A first step that asks for more than looks is judged as before.
+  const job::JobFile g = job_of("[[watch]]\nobject = \"menus\"\nspan = 0x40\n", press("\"looks\", \"line\""));
+  x.marks = 1;
+  looked({0, 5}, {});
+  CHECK(w::gathered_of(job_verdicts(g, x), 1) == w::kNotGathered);
+  x.lines = 1;
+  CHECK(w::gathered_of(job_verdicts(g, x), 1) == w::kGathered);
 }
 
 TEST_CASE("job check: a tables job's look asks nothing of the survey, whose result is not the step's") {

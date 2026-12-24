@@ -109,6 +109,20 @@ class OffGame(unittest.TestCase):
                 closed(text)
             self.assertIn(words, str(e.exception))
 
+    def test_no_more_commands_than_graceui_takes(self):
+        def well(count):
+            names = ["well.draw%d" % i for i in range(count)]
+            actions = ", ".join('{ id = "d%d", command = "%s" }' % (i, n) for i, n in enumerate(names))
+            return ('[[page]]\nafter = "tower.lamp"\nid = "tower.well"\ncategory = "tower"\nname = "Well"\n'
+                    'description = "The well."\nsections = [{ id = "well", actions = [%s] }]\n'
+                    '[commands]\nnames = %s\nsensitive = %s\n' % (actions, names, names)).replace("'", '"')
+        self.assertEqual(len(closed(well(16))["sensitive_commands"]), 16)
+        for count, words in ((17, "off_game: 17 sensitive_commands, and GraceUI takes 16"),
+                             (62, "off_game: 65 commands, and GraceUI takes 64")):
+            with self.subTest(count), self.assertRaises(build.SourceError) as e:
+                closed(well(count))
+            self.assertIn(words, str(e.exception))
+
     def test_a_line_that_no_longer_fits_fails(self):
         for text, words in (
                 ('[leave]\npages = ["cellar"]\n', "the space has no cellar"),
