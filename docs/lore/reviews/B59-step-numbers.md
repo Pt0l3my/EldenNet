@@ -226,7 +226,8 @@ Read off the wiki's pages of the characters and of the items. Each is a step tha
 | `jerren.hunt_done` | Ancient Dragon Smithing Stone | handed over after the fight at the library | |
 | `latenna.errand_done` | Somber Ancient Dragon Smithing Stone | handed over in the hidden snowfield | near 400410, LIKELY |
 | `rogier.named` | Black Knifeprint | handed back once he has read it | the same thing is picked up earlier, in a catacomb |
-| `seluvis.cellar_owned` | a puppet, the first of them free | handed over when asked about the cellar | several puppets, perhaps one flag |
+| `seluvis.cellar_owned` | the Finger Maiden Therolina's puppet or the Jarwight's, at the player's choice | handed over when asked about the cellar | one flag each, or one for both; the others are only sold |
+| `seluvis.scheme`, as its proof | Magic Scorpion Charm | handed over for the amber shard | comes after the plan is told |
 | `jar_bairn.after_raid` | Diallos's Mask, Numen's Rune | picked up in the jars' village, m60_39_44 | the mask falls as well when he is killed |
 | `sellen.changed` | Witch's Glintstone Crown | picked up beside her, m14_00 | the other ending gives it by the fight |
 | `boggart.dying` | Seedbed Curse | picked up from his body, m60_44_52 | one of several |
@@ -257,3 +258,13 @@ after its time. Of the 23 such stages found by a script, one said something fals
 the knight that he lies badly hurt. It now says that he was badly hurt, which holds after his death too. The others
 stay true, or no worse than the stage before them. `bernahl.hunt_done` gives way to the lord's fall, since the hunt
 proves that he had joined the house.
+
+**Lines kept shut by a "not yet" (2026-12-24).** A condition that asks that a step has not come is Unknown while
+that step has no number, and the line stays shut in the game although the tests show it. Two such lines rested on
+steps that can be read by now, or will be soon, and open again: Melina's own story, and Ranni's line on her first
+body. Before the stage of the missing step only the order of the stages is asked, since `since()` can always be
+read. The stages `plateau_told` and `past_told` ask `passed()` for the same reason.
+
+**Still shut:** Tanith's line on the draught (it waits for `tanith.daughter_forgot` and `tanith.daughter_dead`;
+without the "not yet" her lines pass the 80 words of KN7), and those whose own step has no number either: Nepheli
+heartsick, Roderika the newcomer, and three more of Tanith's on her daughter. DP50 may give their numbers.
