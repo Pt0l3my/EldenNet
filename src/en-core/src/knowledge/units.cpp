@@ -9,6 +9,7 @@
 
 #include "en/augur/rules.hpp"      // fnv1a64
 #include "en/core/knowledge.hpp"  // Certainty
+#include "en/core/serving.hpp"    // LineRng
 #include "../content/belongs_read.hpp"
 #include "units_read.hpp"
 
@@ -1074,10 +1075,10 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
 
 std::string told_to(const KnVersion& v, std::string_view npc, std::string_view unit) {
   if (v.tales.empty()) return v.text;
-  // The high half: FNV-1a's lowest bit is the parity of its input's, which would split the characters into two camps
-  // that agree on everything.
-  const std::uint64_t h = augur::fnv1a64(unit, augur::fnv1a64(npc)) >> 32;
-  return v.text + ' ' + v.tales[static_cast<std::size_t>(h % v.tales.size())];
+  // Through splitmix64: FNV-1a alone keeps the inputs' likeness, and split the characters into a few camps, each of one
+  // mind on every line.
+  LineRng rng(augur::fnv1a64(unit, augur::fnv1a64(npc)));
+  return v.text + ' ' + v.tales[rng.below(v.tales.size())];
 }
 
 }  // namespace en::core

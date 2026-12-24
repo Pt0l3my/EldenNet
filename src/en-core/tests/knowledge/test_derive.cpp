@@ -691,7 +691,7 @@ TEST_CASE("O246: a character is never given a line its [belongs] keeps from it, 
     }
   }
   // One that names nothing it would be given is said to; one that names nothing at all is refused.
-  const UnitsWorld idle = held("without = [\"lore.things.test_bridge.gully_ford\", \"" + bridge + "\"]\n");
+  const UnitsWorld idle = held("without = [\"lore.figures.strangers.waiting_stranger\", \"" + bridge + "\"]\n");
   const std::span<const Knowledge::Note> notes = idle.knowledge.notes();
   const auto said = std::count_if(notes.begin(), notes.end(), [](const Knowledge::Note& n) {
     return n.unheld && n.at.problem.find("belongs.without[") != std::string::npos;

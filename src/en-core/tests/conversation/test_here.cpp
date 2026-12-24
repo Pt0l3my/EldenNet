@@ -187,6 +187,10 @@ TEST_CASE("here: a character is named only by one who knows the name, and seen b
     std::vector<ContentFile> files = test::pilot_content();
     const auto write = [&](std::string_view path, std::string_view more) {
       for (ContentFile& f : files) {
+        // What the shipped file sees in him is not this test's.
+        if (const std::size_t own = f.path == path ? f.text.find("\nseen_as = ") : std::string::npos; own != std::string::npos) {
+          f.text.erase(own, f.text.find('\n', own + 1) - own);
+        }
         const std::size_t at = f.path == path ? f.text.find("schema = 1\n") : std::string::npos;
         if (at != std::string::npos) f.text.insert(at, more);
       }

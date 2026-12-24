@@ -40,7 +40,7 @@ struct LineRef {
 // A generated line's id, from its row in pools.sqlite (64-bit there; the ring and the said sets keep 32 bits).
 [[nodiscard]] std::uint32_t pool_line_id(std::int64_t row) noexcept;
 
-// splitmix64 over a BLAKE3 seed: `below(n)` is uniform enough for a handful of lines.
+// splitmix64 over a hashed seed: `below(n)` is uniform enough for a handful of lines.
 class LineRng {
  public:
   explicit LineRng(std::uint64_t seed) noexcept : s_(seed) {}
