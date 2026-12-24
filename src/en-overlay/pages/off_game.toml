@@ -46,12 +46,12 @@ blocks = [{ kind = "component", component = "table", topic = "saved", props = { 
 # it. No download, no copy and no path: a line says a kind of file, whether it reads, and what to do if not.
 [commands]
 names = [
-  "devkit.agree", "devkit.check", "devkit.table", "devkit.text", "devkit.before", "devkit.after",
-  "devkit.picture", "devkit.picture.before", "devkit.picture.after", "devkit.picture.open",
+  "devkit.agree", "devkit.check", "devkit.text", "devkit.before", "devkit.after",
+  "devkit.picture", "devkit.picture.before", "devkit.picture.after",
 ]
 sensitive = [
-  "devkit.agree", "devkit.check", "devkit.table", "devkit.text", "devkit.before", "devkit.after",
-  "devkit.picture", "devkit.picture.before", "devkit.picture.after", "devkit.picture.open",
+  "devkit.agree", "devkit.check", "devkit.text", "devkit.before", "devkit.after",
+  "devkit.picture", "devkit.picture.before", "devkit.picture.after",
 ]
 
 [[topic]]
@@ -184,7 +184,7 @@ actions = [
 [[page.sections]]
 id = "tables"
 title = "Tables"
-blocks = [{ kind = "component", component = "table", topic = "devkit.texts", props = { empty = "The tables of texts appear here once your game has been opened." }, row_actions = [{ id = "open", label = "Open", command = "devkit.table", key = "id", tone = "secondary" }] }]
+blocks = [{ kind = "component", component = "table", topic = "devkit.texts", props = { empty = "The tables of texts appear here once your game has been opened." }, row_actions = [{ id = "open", label = "Open", command = "devkit.text", key = "id", tone = "secondary" }] }]
 
 [[page.sections]]
 id = "safe_use"
@@ -445,7 +445,7 @@ actions = [
 [[page.sections]]
 id = "pack"
 title = "Under this number"
-blocks = [{ kind = "component", component = "table", topic = "devkit.pictures", props = { empty = "The pictures under the number shown appear here." }, row_actions = [{ id = "open", label = "Show", command = "devkit.picture.open", key = "id", tone = "secondary" }] }]
+blocks = [{ kind = "component", component = "table", topic = "devkit.pictures", props = { empty = "The pictures under the number shown appear here." }, row_actions = [{ id = "open", label = "Show", command = "devkit.picture", key = "id", tone = "secondary" }] }]
 
 [[page.sections]]
 id = "safe_use"

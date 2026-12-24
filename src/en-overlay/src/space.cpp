@@ -3157,8 +3157,8 @@ Space::TileGiven Space::tile(std::string_view frame, const SpaceFacts& facts, st
 }
 
 // Tools › Devkit's, Game texts' and Game pictures' (devkit.hpp): the agreement to Safe use, which any page's switch gives
-// and takes back, and, refused without it, a check of the game's files and the text or the picture to show. None of them is there in the game, nor
-// while Developer views are off. Sensitive (D221): GraceUI refuses them from a paired device. The log has the command and
+// and takes back, and, refused without it, a check of the game's files and the text or the picture to show. None of them
+// is there in the game, nor while Developer views are off. Sensitive (D221): GraceUI refuses them from a paired device. The log has the command and
 // how it went, never the table or the number.
 std::string Space::devkit_command(const json& id, std::string_view name, const json& args, const SpaceFacts& facts) {
   SpaceNote& note = notes_.back();
@@ -3182,12 +3182,11 @@ std::string Space::devkit_command(const json& id, std::string_view name, const j
     return refuse("not_now", "Read Safe use on this page first, and agree to it at the top.");
   } else if (name == kDevkitCheck) {
     devkit_check_ = true;
-  } else if (name == kDevkitTable || name == kDevkitText || name == kDevkitBefore || name == kDevkitAfter) {
+  } else if (name == kDevkitText || name == kDevkitBefore || name == kDevkitAfter) {
     const DevkitAsked asked = devkit_ask(name, args, facts.devkit->texts);
     if (!asked.ask) return refuse(asked.error, asked.words);
     devkit_ask_ = asked.ask;
-  } else if (name == kDevkitPicture || name == kDevkitPictureBefore || name == kDevkitPictureAfter ||
-             name == kDevkitPictureOpen) {
+  } else if (name == kDevkitPicture || name == kDevkitPictureBefore || name == kDevkitPictureAfter) {
     const DevkitPictureAsked asked = devkit_picture_ask(name, args, facts.devkit->pictures);
     if (!asked.ask) return refuse(asked.error, asked.words);
     devkit_picture_ = asked.ask;

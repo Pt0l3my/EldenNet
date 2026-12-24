@@ -73,6 +73,18 @@ msg::Ready ready() {
   return r;
 }
 
+// An invented pack: two images the reader shows, and one of a form it doesn't.
+msg::PackFound pack(std::uint32_t id) {
+  using Format = msg::PackFound::Format;
+  msg::PackFound p;
+  p.id = id;
+  p.quality = msg::PackFound::Quality::High;
+  p.before = 99;
+  p.images = {{"lamp", Format::Bc7, 160, 160, 1, 8}, {"wick", Format::Bc1, 600, 300, 3, 1}, {"", Format::Other, 64, 64, 0, 1}};
+  p.more = 3;
+  return p;
+}
+
 struct Bench {
   Scripted process;
   Devkit kit{process, "0.1.0-test", kGame};
@@ -91,6 +103,13 @@ struct Bench {
   void map_step(std::uint64_t ms = 100) {
     now += ms;
     kit.step(true, {false, false, true}, now);
+  }
+  // Game pictures open alone.
+  void pictures_step(std::uint64_t ms = 100) {
+    now += ms;
+    Devkit::Open open;
+    open.pictures = true;
+    kit.step(true, open, now);
   }
   std::uint32_t last_id() const { return msg::id_of(process.asked.back()); }
   // Opened and asked for its check, which is yet to be answered.
@@ -138,6 +157,30 @@ struct Bench {
   }
   void draw(std::uint64_t reply, std::uint8_t column = 0) {
     kit.draw({reply, {en::overlay::DevkitSheet::Under, 1, column, 5}}, now);
+  }
+  // Opened for Game pictures, with an invented count.
+  void pictured() {
+    pictures_step();
+    process.says(ready());
+    pictures_step();
+    REQUIRE(std::holds_alternative<msg::Packs>(process.asked.back()));
+    CHECK(kit.facts().pictures.listing);
+    process.says(msg::PacksFound{last_id(), 1'200, 1u});
+    pictures_step();
+    REQUIRE(kit.facts().pictures.known);
+    (void)kit.take_notes();
+  }
+  // And with number 100 shown.
+  void shown() {
+    kit.look({100, 0});
+    pictures_step();
+    REQUIRE(std::holds_alternative<msg::Pack>(process.asked.back()));
+    process.says(pack(last_id()));
+    pictures_step();
+    REQUIRE(kit.facts().pictures.shown.has_value());
+  }
+  void draw_picture(std::uint64_t reply, std::uint8_t level, std::uint8_t column, std::uint8_t row) {
+    kit.draw({reply, {en::overlay::DevkitSheet::Picture, level, column, row}}, now);
   }
   const msg::Text& last_text() const { return std::get<msg::Text>(process.asked.back()); }
 };
@@ -591,6 +634,196 @@ TEST_CASE("devkit: a tile nobody can draw is answered with none, so that no view
   drawn = b.kit.take_tiles();
   REQUIRE(drawn.size() == 1);
   CHECK(drawn[0].reply == 7);
+}
+
+TEST_CASE("devkit: Game pictures asks how many there are once, then for one number's pack at a time") {
+  Bench b;
+  const auto& p = b.kit.facts().pictures;
+  b.pictured();
+  CHECK(p.known);
+  CHECK_FALSE(p.listing);
+  CHECK(p.count == 1'200);
+  CHECK(p.first == 1);
+  CHECK(p.turn == 0);
+  const std::size_t before = b.process.asked.size();
+  CHECK(before == 2);  // `open` and the list; no self-test
+  b.pictures_step();
+  CHECK(b.process.asked.size() == before);
+
+  b.kit.look({100, 0});
+  b.pictures_step();
+  CHECK(p.reading);
+  b.kit.look({7, 0});
+  b.kit.look({8, 0});  // meanwhile: the last one counts, once the reader has answered
+  b.pictures_step();
+  REQUIRE(b.process.asked.size() == before + 1);
+  CHECK(std::get<msg::Pack>(b.process.asked.back()).number == 100);
+  b.process.says(pack(b.last_id()));
+  b.pictures_step();
+  REQUIRE(p.shown.has_value());
+  CHECK(p.shown->ask == en::overlay::DevkitPictureAsk{100, 0});
+  CHECK(p.shown->has);
+  CHECK_FALSE(p.shown->low);
+  CHECK(p.shown->before == 99);
+  CHECK_FALSE(p.shown->after.has_value());
+  CHECK(p.shown->more == 3);
+  REQUIRE(p.shown->images.size() == 3);
+  CHECK(p.shown->images[0].name == "lamp");
+  CHECK(p.shown->images[0].format == "BC7");
+  CHECK(p.shown->images[0].shows);
+  CHECK(p.shown->images[1].width == 600);
+  CHECK_FALSE(p.shown->images[2].shows);  // of a form the reader doesn't unpack
+  CHECK(p.shown->images[2].format == "Not known");
+  CHECK(p.turn == 1);
+  CHECK(en::overlay::devkit_picture(p) != nullptr);
+
+  // The last one asked for meanwhile: not there, with its neighbours.
+  CHECK(std::get<msg::Pack>(b.process.asked.back()).number == 8);
+  msg::PackFound none;
+  none.id = b.last_id();
+  none.before = 7;
+  none.after = 0xFFFF'FFFFu;  // no page could ask for that one
+  b.process.says(none);
+  b.pictures_step();
+  CHECK_FALSE(p.shown->has);
+  CHECK(p.shown->before == 7);
+  CHECK_FALSE(p.shown->after.has_value());
+  CHECK(p.turn == 2);
+
+  // One that can't be read keeps its neighbours too; and the reader's own fault has none.
+  b.kit.look({9, 0});
+  b.pictures_step();
+  none.id = b.last_id();
+  none.quality = msg::PackFound::Quality::Low;
+  none.why = msg::Outcome::Damaged;
+  b.process.says(none);
+  b.pictures_step();
+  CHECK(p.shown->why == DevkitFault::Damaged);
+  CHECK(p.shown->before == 7);
+  CHECK(en::overlay::devkit_picture(p) == nullptr);
+  b.kit.look({9, 0});  // again: it is asked for again
+  b.pictures_step();
+  b.process.says(msg::Fault{b.last_id(), msg::Outcome::Busy});
+  b.pictures_step();
+  CHECK(p.shown->why == DevkitFault::Busy);
+  CHECK_FALSE(p.shown->before.has_value());
+
+  // The log has the questions' words and how they went, and nothing of an answer.
+  int packs = 0;
+  for (const Devkit::Note& n : b.kit.take_notes()) {
+    if (n.asked == "pack") ++packs;
+  }
+  CHECK(packs == 4);
+
+  // Anew, the turn goes on from where it was, so that no view keeps an old picture's tiles.
+  const std::uint32_t turn = p.turn;
+  b.kit.check();
+  b.pictured();
+  CHECK_FALSE(p.shown.has_value());
+  b.shown();
+  CHECK(p.turn == turn + 1);
+
+  b.kit.check();
+  b.pictures_step();
+  b.process.says(ready());
+  b.pictures_step();
+  b.process.says(msg::Fault{b.last_id(), msg::Outcome::NoKey});
+  b.pictures_step();
+  CHECK(p.known);
+  CHECK(p.why == DevkitFault::NoKey);
+  b.kit.look({1, 0});
+  b.pictures_step();
+  b.process.says(msg::PacksFound{b.last_id(), 1, 1u});  // another question's answer
+  b.pictures_step();
+  CHECK(b.kit.facts().why == Why::Broken);
+}
+
+TEST_CASE("devkit: a picture's tile is cut from the reader's, and one of another picture is not shown") {
+  Bench b;
+  const auto& p = b.kit.facts().pictures;
+  b.pictured();
+  b.draw_picture(1, 4, 0, 0);  // none is shown yet
+  REQUIRE(b.kit.take_tiles().size() == 1);
+  b.shown();
+  const std::size_t before = b.process.asked.size();
+
+  // The first image, 160 by 160: the square's coarsest level is the reader's only tile as it is.
+  b.draw_picture(2, 4, 0, 0);
+  // Its finest: each pixel of the reader's 16 times, 10 tiles across; past them there is nothing to ask for.
+  b.draw_picture(3, 0, 9, 0);
+  b.draw_picture(4, 0, 10, 0);
+  REQUIRE(b.process.asked.size() == before + 2);
+  auto drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 1);
+  CHECK(drawn[0].reply == 4);
+  const auto asked = std::get<msg::Image>(b.process.asked[before]);
+  CHECK(asked.number == 100);
+  CHECK(asked.image == 0);
+  CHECK(asked.level == 0);
+  std::string pixels(msg::kTileBytes, '\0');
+  const std::size_t at = 144 * 4;  // the pixel that lies in the top left corner of the tile at 9, 0
+  for (std::size_t i = 0; i < 4; ++i) pixels[at + i] = static_cast<char>(i + 1);
+  for (std::size_t i = before; i < before + 2; ++i) {
+    b.process.says(msg::ImageDrawn{msg::id_of(b.process.asked[i]), 1, pixels});
+  }
+  b.pictures_step(40);
+  drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 2);
+  CHECK(drawn[0].reply == 2);
+  CHECK(drawn[0].pixels == std::vector<std::uint8_t>(pixels.begin(), pixels.end()));
+  CHECK(drawn[1].reply == 3);
+  REQUIRE(drawn[1].pixels.size() == msg::kTileBytes);
+  CHECK(drawn[1].pixels[0] == 1);
+  CHECK(drawn[1].pixels[4 * 15 + 3] == 4);
+  CHECK(drawn[1].pixels[4 * 16] == 0);
+
+  // Another image of the pack: nothing is asked for but its tiles, and what is on its way for the first goes unseen.
+  b.draw_picture(5, 4, 0, 0);
+  const std::uint32_t old = b.last_id(), turn = p.turn;
+  b.kit.look({100, 1});
+  b.pictures_step();
+  CHECK(p.shown->ask.image == 1);
+  CHECK(p.turn == turn + 1);
+  CHECK_FALSE(p.reading);
+  b.kit.look({100, 1});  // the one shown
+  b.pictures_step();
+  CHECK(p.turn == turn + 1);
+  b.draw_picture(6, 2, 2, 1);  // 600 by 300: at the level of its own size, its last tile across
+  const auto second = std::get<msg::Image>(b.process.asked.back());
+  CHECK(second.image == 1);
+  CHECK(second.level == 0);
+  CHECK(second.column == 2);
+  CHECK(second.row == 1);
+  b.process.says(msg::Fault{old, msg::Outcome::Damaged});
+  b.process.says(msg::ImageDrawn{second.id, 0, {}});  // wholly clear
+  b.pictures_step();
+  drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 2);
+  for (const auto& t : drawn) CHECK(t.pixels.empty());
+  CHECK(p.failed == 0);  // the first picture's
+  b.draw_picture(7, 2, 0, 0);
+  b.process.says(msg::Fault{b.last_id(), msg::Outcome::Damaged});
+  b.pictures_step();
+  CHECK(p.failed == 1);
+  CHECK(p.last == DevkitFault::Damaged);
+  CHECK(b.kit.facts().map.failed == 0);
+  CHECK(b.kit.take_tiles().size() == 1);
+  b.kit.look({100, 0});  // a count of its own for each picture
+  b.pictures_step();
+  CHECK(p.failed == 0);
+
+  // The two kinds' tiles share what the reader takes at once.
+  b.kit.take_notes();
+  for (std::uint64_t i = 0; i < Devkit::kMostTiles; ++i) b.draw_picture(20 + i, 4, 0, 0);
+  CHECK(b.kit.take_tiles().empty());
+  b.draw(99);
+  drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 1);
+  CHECK(drawn[0].reply == 99);
+  b.process.says(msg::TileDrawn{b.last_id() - static_cast<std::uint32_t>(Devkit::kMostTiles) + 1, 0, {}});  // a map's
+  b.pictures_step();
+  CHECK(b.kit.facts().why == Why::Broken);
+  CHECK(b.kit.take_tiles().size() == Devkit::kMostTiles);
 }
 
 TEST_CASE("devkit: no game known is said, and starts nothing") {

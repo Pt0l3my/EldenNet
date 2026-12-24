@@ -57,6 +57,7 @@ PROTOCOL_MINOR = 36  # the floor's (GraceUI refuses page data of a newer minor, 
 #                     settings (D221), 1.7's editor block (D217), 1.6's slow commands (D216), 1.5's topic families and
 #                     master list (D215), 1.3's chip and live status (D202) and 1.2's row actions, row secrets, a form
 #                     and pickers (D192 to D196)
+MOST_COMMANDS = {"commands": 64, "sensitive_commands": 16}  # of a space (GraceUI's protocol.toml)
 SPACE_FIELDS = ("id", "name", "settings_schema", "commands", "slow_commands", "sensitive_commands", "quick", "scope")
 PAGE_FIELDS = ("id", "category", "name", "description", "help", "related", "increment", "tag", "actions", "master",
                "tabs", "sections", "live", "browser_only", "shown_with", "gate", "ribbon", "pc_only", "flow", "scoped")
@@ -98,6 +99,7 @@ def documents(text):
     for optional in ("slow_commands", "sensitive_commands", "quick", "scope"):
         if optional in space:
             space_pages[optional] = space[optional]
+    within(space_pages, "space.toml")
     if "graph" in source:
         space_pages["graphs"] = source["graph"]  # each [[graph]] of the space's (GraceUI D361)
     settings = []
@@ -114,6 +116,14 @@ def documents(text):
         "settings": settings,
     }
     return space_pages, description
+
+
+def within(space_pages, where):
+    """GraceUI refuses a space's pages whole for one command too many, so the build does it first (protocol.toml)."""
+    for name, most in MOST_COMMANDS.items():
+        have = len(space_pages.get(name, []))
+        if have > most:
+            raise SourceError(f"{where}: {have} {name}, and GraceUI takes {most}: let one command do two things' work")
 
 
 # ---- The pages with the game closed (off_game.toml).
@@ -309,6 +319,7 @@ def off_game(space_pages, settings, text):
     out["commands"] = out["commands"] + here.get("names", [])
     if here.get("sensitive"):
         out["sensitive_commands"] = out.get("sensitive_commands", []) + here["sensitive"]
+    within(out, "off_game")
 
     # Nothing left names what is gone.
     names = {c["id"]: c["name"] for c in full["categories"]}

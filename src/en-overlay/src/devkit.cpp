@@ -211,6 +211,7 @@ std::string pictures_words(const DevkitPictures& p) {
 }
 
 std::string size_words(const DevkitPictures::Image& image) {
+  if (image.width == 0 || image.height == 0) return "Not known";
   return std::to_string(image.width) + " by " + std::to_string(image.height) + " pixels";
 }
 
@@ -330,7 +331,8 @@ json devkit_pictures_body(const DevkitFacts& f, bool agreed) {
   json out{{"agreed", agreed}, {"sentence", sentence.empty() ? pictures_words(f.pictures) : std::move(sentence)}};
   json items = json::array(), rows = json::array();
   const auto& shown = f.pictures.shown;
-  if (agreed && f.state == State::Open && shown && shown->why == DevkitFault::None) {
+  if (agreed && f.state == State::Open && shown &&
+      (shown->why == DevkitFault::None || shown->before || shown->after)) {  // the way on from one that can't be read
     if (shown->ask.image < shown->images.size()) {
       const DevkitPictures::Image& image = shown->images[shown->ask.image];
       items.push_back(item("Size", size_words(image)));
@@ -388,7 +390,7 @@ std::optional<DevkitTile> devkit_tile(const json& frame) {
 }
 
 DevkitAsked devkit_ask(std::string_view command, const json& args, const DevkitTexts& texts) {
-  if (command == kDevkitTable) {
+  if (command == kDevkitText && args.is_object() && args.contains("id")) {
     const std::string_view id = word_in(args, "id");
     for (const DevkitTexts::Table& t : texts.tables) {
       if (row_id(t) == id) return {DevkitAsk{t.binder, t.table, std::nullopt}, {}, {}};
@@ -416,28 +418,28 @@ DevkitAsked devkit_ask(std::string_view command, const json& args, const DevkitT
 
 DevkitPictureAsked devkit_picture_ask(std::string_view command, const json& args, const DevkitPictures& pictures) {
   const auto& shown = pictures.shown;
-  if (command == kDevkitPicture) {
-    const auto number = whole_number(word_in(args, "number"));
-    if (!number || *number < 0) return {std::nullopt, "invalid_value", "Type a whole number, such as 100."};
-    return {DevkitPictureAsk{*number, 0}, {}, {}};
-  }
-  if (command == kDevkitPictureOpen) {
+  if (command == kDevkitPicture && args.is_object() && args.contains("id")) {
     const auto image = whole_number(word_in(args, "id"));
     if (!shown || !image || *image < 0 || static_cast<std::size_t>(*image) >= shown->images.size()) {
       return {std::nullopt, "invalid_value", "That picture is not in the list any more."};
     }
     return {DevkitPictureAsk{shown->ask.number, static_cast<std::uint32_t>(*image)}, {}, {}};
   }
+  if (command == kDevkitPicture) {
+    const auto number = whole_number(word_in(args, "number"));
+    if (!number || *number < 0) return {std::nullopt, "invalid_value", "Type a whole number, such as 100."};
+    return {DevkitPictureAsk{*number, 0}, {}, {}};
+  }
   const bool before = command == kDevkitPictureBefore;
   if (!shown) {
     if (before || !pictures.first) return {std::nullopt, "not_now", "Type a number below first."};
     return {DevkitPictureAsk{*pictures.first, 0}, {}, {}};
   }
-  if (shown->why != DevkitFault::None) {
-    return {std::nullopt, "not_now", "That number could not be read: type another."};
-  }
-  const auto& next = before ? shown->before : shown->after;
+  const auto& next = before ? shown->before : shown->after;  // also beside one that could not be read
   if (!next) {
+    if (shown->why != DevkitFault::None) {
+      return {std::nullopt, "not_now", "That number could not be read: type another."};
+    }
     return {std::nullopt, "not_now", before ? "Your game has no picture before it." : "Your game has no picture after it."};
   }
   return {DevkitPictureAsk{*next, 0}, {}, {}};

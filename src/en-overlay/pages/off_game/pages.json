@@ -2707,7 +2707,7 @@
                 {
                   "id": "open",
                   "label": "Open",
-                  "command": "devkit.table",
+                  "command": "devkit.text",
                   "key": "id",
                   "tone": "secondary"
                 }
@@ -3219,7 +3219,7 @@
                 {
                   "id": "open",
                   "label": "Show",
-                  "command": "devkit.picture.open",
+                  "command": "devkit.picture",
                   "key": "id",
                   "tone": "secondary"
                 }
@@ -3654,14 +3654,12 @@
     "encyclopedia.whole",
     "devkit.agree",
     "devkit.check",
-    "devkit.table",
     "devkit.text",
     "devkit.before",
     "devkit.after",
     "devkit.picture",
     "devkit.picture.before",
-    "devkit.picture.after",
-    "devkit.picture.open"
+    "devkit.picture.after"
   ],
   "slow_commands": [
     "profile.draft"
@@ -3676,14 +3674,12 @@
     "report.save",
     "devkit.agree",
     "devkit.check",
-    "devkit.table",
     "devkit.text",
     "devkit.before",
     "devkit.after",
     "devkit.picture",
     "devkit.picture.before",
-    "devkit.picture.after",
-    "devkit.picture.open"
+    "devkit.picture.after"
   ],
   "scope": {
     "label": "Saved character",

@@ -4736,11 +4736,11 @@ until devkit SENTENCE
 # Tools › Game texts on the same invented game: a table's first text, a number, the texts beside it, and what is not there.
 TEXTS_PLAY = """watch devkit.texts
 until devkit.texts Nothing has been read
-cmd devkit.table {"id":"items/0"}
+cmd devkit.text {"id":"items/0"}
 cmd devkit.agree {"on":true}
 until devkit.texts "menus/0"
 cmd devkit.text {"number":"103"}
-cmd devkit.table {"id":"items/0"}
+cmd devkit.text {"id":"items/0"}
 until devkit.texts Number 100 in table 0
 cmd devkit.before {}
 cmd devkit.after {}
@@ -4752,7 +4752,7 @@ until devkit.texts has the number 102, without a text
 cmd devkit.text {"number":"104"}
 until devkit.texts has no number 104
 cmd devkit.text {"number":"a word"}
-cmd devkit.table {"id":"menus/0"}
+cmd devkit.text {"id":"menus/0"}
 until devkit.texts Number 100 in table 0 of the menu texts
 cmd devkit.agree {"on":false}
 until devkit.texts Nothing has been read
@@ -4864,9 +4864,9 @@ def check_devkit_page(r):
 
     result, bodies, answers = look("the texts", TEXTS_PLAY, *whole, topic="devkit.texts")
     need([(n, a.get("error", "ok")) for n, a in answers] ==
-         [("devkit.table", "not_now"), ("devkit.agree", "ok"), ("devkit.text", "not_now"), ("devkit.table", "ok"),
+         [("devkit.text", "not_now"), ("devkit.agree", "ok"), ("devkit.text", "not_now"), ("devkit.text", "ok"),
           ("devkit.before", "not_now"), ("devkit.after", "ok"), ("devkit.after", "ok"), ("devkit.text", "ok"),
-          ("devkit.text", "ok"), ("devkit.text", "invalid_value"), ("devkit.table", "ok"), ("devkit.agree", "ok")],
+          ("devkit.text", "ok"), ("devkit.text", "invalid_value"), ("devkit.text", "ok"), ("devkit.agree", "ok")],
          "the texts' commands: %s" % answers, failures)
     need(bodies[0]["rows"] == [] and bodies[-1]["rows"] == [] and bodies[-1]["parts"] == [],
          "without the agreement the page has nothing of the game's: %s" % bodies[-1:], failures)

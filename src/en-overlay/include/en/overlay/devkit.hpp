@@ -40,8 +40,9 @@ inline constexpr std::string_view kDevkitAgree = "devkit.agree";  // {"on": bool
 inline constexpr std::string_view kDevkitCheck = "devkit.check";  // sensitive
 
 inline constexpr std::string_view kDevkitTexts = "devkit.texts";  // members agreed, sentence, items, columns, rows, parts
-inline constexpr std::string_view kDevkitTable = "devkit.table";    // {"id": a row's}: its first text; sensitive
-inline constexpr std::string_view kDevkitText = "devkit.text";      // {"number": "1000"}, in the table shown; sensitive
+// {"id": a row's}: the table's first text; or {"number": "1000"}, in the table shown; sensitive. One command for the
+// two, as the pictures' is: GraceUI takes 16 sensitive ones at most from a space.
+inline constexpr std::string_view kDevkitText = "devkit.text";
 inline constexpr std::string_view kDevkitBefore = "devkit.before";  // sensitive
 inline constexpr std::string_view kDevkitAfter = "devkit.after";    // sensitive
 
@@ -57,10 +58,10 @@ inline constexpr std::array<std::uint32_t, 3> kDevkitPlaces = {41, 31, 9};
 inline constexpr std::array<std::uint32_t, 5> kDevkitPicturePlaces = {16, 8, 4, 2, 1};  // each half the one before
 
 inline constexpr std::string_view kDevkitPictures = "devkit.pictures";  // members agreed, sentence, items, columns, rows
-inline constexpr std::string_view kDevkitPicture = "devkit.picture";    // {"number": "100"}; sensitive
+// {"number": "100"}; or {"id": a row's}, of the pack shown; sensitive.
+inline constexpr std::string_view kDevkitPicture = "devkit.picture";
 inline constexpr std::string_view kDevkitPictureBefore = "devkit.picture.before";  // sensitive
 inline constexpr std::string_view kDevkitPictureAfter = "devkit.picture.after";    // the first, if none is shown; sensitive
-inline constexpr std::string_view kDevkitPictureOpen = "devkit.picture.open";  // {"id": a row's}, of the pack shown; sensitive
 
 // How the reading of one kind of file went: the reader's own words (0013 §7), as the page tells them apart.
 enum class DevkitFault : std::uint8_t {

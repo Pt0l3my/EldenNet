@@ -255,12 +255,12 @@ TEST_CASE("devkit: a very long text is cut between two letters, and the page say
 
 TEST_CASE("devkit: Game texts' commands: a table from the list, a number, and the texts beside it") {
   Page p;
-  CHECK(p.send(kDevkitTable, {{"id", "items/10"}})["error"] == "not_now");  // before the agreement
+  CHECK(p.send(kDevkitText, {{"id", "items/10"}})["error"] == "not_now");  // before the agreement
   REQUIRE(p.send(kDevkitAgree, {{"on", true}})["ok"] == true);
   p.space.watched(sub(kDevkitTexts));
   CHECK(p.space.devkit_texts_open());
   CHECK_FALSE(p.space.devkit_open());
-  CHECK(p.send(kDevkitTable, {{"id", "menus/10"}})["ok"] == true);
+  CHECK(p.send(kDevkitText, {{"id", "menus/10"}})["ok"] == true);
   CHECK(p.space.take_devkit_ask() == DevkitAsk{DevkitBinder::Menus, 10, std::nullopt});
   CHECK_FALSE(p.space.take_devkit_ask().has_value());
   CHECK(p.send(kDevkitText, {{"number", "250"}})["ok"] == true);
@@ -273,7 +273,7 @@ TEST_CASE("devkit: Game texts' commands: a table from the list, a number, and th
   CHECK(a["error"] == "not_now");
   CHECK(a.dump().find("no text before") != std::string::npos);
   for (const json& args : {json::object(), json{{"id", 10}}, json{{"id", "items/12"}}, json{{"id", "other/10"}}, json("x")}) {
-    CHECK(p.send(kDevkitTable, args)["error"] == "invalid_value");
+    CHECK(p.send(kDevkitText, args)["error"] == "invalid_value");
   }
   for (const json& number : {json(""), json("12a"), json(" 1"), json("+1"), json("2147483648"), json(12), json()}) {
     CHECK(p.send(kDevkitText, {{"number", number}})["error"] == "invalid_value");
@@ -290,7 +290,7 @@ TEST_CASE("devkit: Game texts' commands: a table from the list, a number, and th
   CHECK(a.dump().find("could not be read") != std::string::npos);
   p.devkit.texts.shown.reset();
   CHECK(p.send(kDevkitText, {{"number", "250"}})["error"] == "not_now");
-  CHECK(p.send(kDevkitTable, {{"id", "items/10"}})["ok"] == true);
+  CHECK(p.send(kDevkitText, {{"id", "items/10"}})["ok"] == true);
   CHECK(p.send(kDevkitAgree, {{"on", false}})["ok"] == true);
   CHECK_FALSE(p.space.take_devkit_ask().has_value());  // taken back with the agreement
   CHECK(p.send("devkit.other", json::object())["ok"] != true);
@@ -300,8 +300,8 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
   const json game = json::parse(space_pages()), off = json::parse(off_game_pages());
   CHECK(game.dump().find("devkit") == std::string::npos);
   for (const std::string_view name :
-       {kDevkitAgree, kDevkitCheck, kDevkitTable, kDevkitText, kDevkitBefore, kDevkitAfter, kDevkitPicture,
-        kDevkitPictureBefore, kDevkitPictureAfter, kDevkitPictureOpen}) {
+       {kDevkitAgree, kDevkitCheck, kDevkitText, kDevkitBefore, kDevkitAfter, kDevkitPicture,
+        kDevkitPictureBefore, kDevkitPictureAfter}) {
     CHECK(std::count(off["commands"].begin(), off["commands"].end(), json(name)) == 1);
     CHECK(std::count(off["sensitive_commands"].begin(), off["sensitive_commands"].end(), json(name)) == 1);
   }
@@ -548,7 +548,9 @@ TEST_CASE("devkit: Game pictures in words") {
   s.why = DevkitFault::TooLarge;
   b = devkit_pictures_body(f, true);
   CHECK(b["sentence"] == "The pictures under number 100 are too large for the viewer.");
-  CHECK(b["items"].empty());
+  CHECK(item(b, "Number before") == "99");  // and on from one that can't be read
+  s.before.reset();
+  CHECK(devkit_pictures_body(f, true)["items"].empty());  // the list itself could not be
   s.why = DevkitFault::Damaged;
   CHECK(devkit_pictures_body(f, true)["sentence"].get<std::string>().find("Steam") != std::string::npos);
 
@@ -594,10 +596,10 @@ TEST_CASE("devkit: Game pictures' commands: a number, those beside it, and anoth
   CHECK(a["error"] == "not_now");
   CHECK(a.dump().find("no picture after") != std::string::npos);
   p.devkit.pictures.shown->images.push_back({"another", "BC7", 256, 256, 1, 1, true});
-  CHECK(p.send(kDevkitPictureOpen, {{"id", "1"}})["ok"] == true);
+  CHECK(p.send(kDevkitPicture, {{"id", "1"}})["ok"] == true);
   CHECK(p.space.take_devkit_picture() == DevkitPictureAsk{100, 1});
   for (const json& id : {json("2"), json("-1"), json(""), json("x"), json(1), json()}) {
-    CHECK(p.send(kDevkitPictureOpen, {{"id", id}})["error"] == "invalid_value");
+    CHECK(p.send(kDevkitPicture, {{"id", id}})["error"] == "invalid_value");
   }
   for (const json& number : {json(""), json("12a"), json(" 1"), json("-1"), json("2147483648"), json(12), json()}) {
     CHECK(p.send(kDevkitPicture, {{"number", number}})["error"] == "invalid_value");
@@ -608,6 +610,9 @@ TEST_CASE("devkit: Game pictures' commands: a number, those beside it, and anoth
     CHECK(n.key.empty());
   }
   p.devkit.pictures.shown->why = DevkitFault::Busy;
+  CHECK(p.send(kDevkitPictureBefore, json::object())["ok"] == true);  // the one beside it may well read
+  CHECK(p.space.take_devkit_picture() == DevkitPictureAsk{99, 0});
+  p.devkit.pictures.shown->before.reset();
   a = p.send(kDevkitPictureBefore, json::object());
   CHECK(a["error"] == "not_now");
   CHECK(a.dump().find("could not be read") != std::string::npos);
@@ -615,7 +620,7 @@ TEST_CASE("devkit: Game pictures' commands: a number, those beside it, and anoth
   // With none shown yet, Next shows the first and Previous has nothing to go by.
   p.devkit.pictures.shown.reset();
   CHECK(p.send(kDevkitPictureBefore, json::object())["error"] == "not_now");
-  CHECK(p.send(kDevkitPictureOpen, {{"id", "0"}})["error"] == "invalid_value");
+  CHECK(p.send(kDevkitPicture, {{"id", "0"}})["error"] == "invalid_value");
   CHECK(p.send(kDevkitPictureAfter, json::object())["ok"] == true);
   CHECK(p.send(kDevkitAgree, {{"on", false}})["ok"] == true);
   CHECK_FALSE(p.space.take_devkit_picture().has_value());  // taken back with the agreement
