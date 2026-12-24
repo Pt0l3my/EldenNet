@@ -287,8 +287,8 @@ stroke  rule          340, 766 1540x180  r5 w1 clip1
 text    gold          365, 786  221x20   clip1 glyphs 21 "Your journey's pictures"
 segment ink.mute     1843, 794    4x4    w2 clip1 ^
 segment ink.mute     1847, 794    4x4    r1 w2 clip1 v
-text    ink.mute      365, 811 1460x25   clip1 glyphs 140 "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › Installed "
-text    ink.mute      365, 836   42x25   clip1 glyphs 5 "mods."
+text    ink.mute      365, 811 1375x25   clip1 glyphs 131 "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › "
+text    ink.mute      365, 836  127x25   clip1 glyphs 14 "Installed mods."
 line    rule          365, 871 1490x1    clip1
 text    ink.hi        365, 887  188x28   clip1 glyphs 18 "Pictures per journey"
 text    ink.body     1814, 889   26x25   clip1 glyphs 3 "300"

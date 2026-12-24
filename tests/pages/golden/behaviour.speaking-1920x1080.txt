@@ -378,8 +378,8 @@ segment gold         1528,1590    5x5    r1 w2 clip1 ^
 line    rule         1581,1566  274x1    clip1
 text    ink.hi       1596,1576   75x28   clip1 glyphs 8 "Director"
 text    ink.mute     1596,1604  228x25   clip1 glyphs 22 "Small scenes that begin by "
-text    ink.mute     1596,1629  194x25   clip1 glyphs 19 "themselves, in a later "
-text    ink.mute     1596,1654   68x25   clip1 glyphs 8 "version."
+text    ink.mute     1596,1629  143x25   clip1 glyphs 14 "themselves, in a "
+text    ink.mute     1596,1654  118x25   clip1 glyphs 13 "later version."
 segment gold         1823,1590   14x0    w2 clip1 v
 segment gold         1832,1585    5x5    w2 clip1 v
 segment gold         1832,1590    5x5    r1 w2 clip1 ^

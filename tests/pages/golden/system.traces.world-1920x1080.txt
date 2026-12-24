@@ -342,8 +342,8 @@ segment gold         1324, 981    5x5    w2 clip1 v
 segment gold         1324, 986    5x5    r1 w2 clip1 ^
 line    rule         1377, 962  476x1    clip1
 text    ink.hi       1392, 972   84x28   clip1 glyphs 9 "Developer"
-text    ink.mute     1392,1000  397x25   clip1 glyphs 40 "Options for testing EldenNet and reporting its "
-text    ink.mute     1392,1025   76x25   clip1 glyphs 9 "problems."
+text    ink.mute     1392,1000  363x25   clip1 glyphs 37 "Options for testing EldenNet and reporting "
+text    ink.mute     1392,1025  110x25   clip1 glyphs 12 "its problems."
 segment gold         1821, 986   14x0    w2 clip1 v
 segment gold         1830, 981    5x5    w2 clip1 v
 segment gold         1830, 986    5x5    r1 w2 clip1 ^

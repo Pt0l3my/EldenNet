@@ -307,8 +307,8 @@ line    rule         1505, 908  350x1    clip1
 text    ink.hi       1520, 918   38x28   clip1 glyphs 4 "Docs"
 text    ink.mute     1520, 946  304x25   clip1 glyphs 31 "EldenNet's own guides, bundled with "
 text    ink.mute     1520, 971  253x25   clip1 glyphs 26 "it: getting started, privacy, "
-text    ink.mute     1520, 996  304x25   clip1 glyphs 32 "spoilers, keys, troubleshooting and "
-text    ink.mute     1520,1021   42x25   clip1 glyphs 5 "more."
+text    ink.mute     1520, 996  270x25   clip1 glyphs 29 "spoilers, keys, troubleshooting "
+text    ink.mute     1520,1021   76x25   clip1 glyphs 8 "and more."
 segment gold         1823, 932   14x0    w2 clip1 v
 segment gold         1832, 927    5x5    w2 clip1 v
 segment gold         1832, 932    5x5    r1 w2 clip1 ^
