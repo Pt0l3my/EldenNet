@@ -253,7 +253,7 @@ To ask in en-0075: which events set 3443, 4183 and 3463 (within DP44 and DP48). 
 her own in the leads, so `edgar.at_body` waits for the body.
 
 **Stages that can go stale.** With a number for a stage and none for the next on the same ground, the first goes on
-after its time. Of the 22 such stages found by a script, one said something false by then: the jars' child told of
+after its time. Of the 23 such stages found by a script, one said something false by then: the jars' child told of
 the knight that he lies badly hurt. It now says that he was badly hurt, which holds after his death too. The others
 stay true, or no worse than the stage before them. `bernahl.hunt_done` gives way to the lord's fall, since the hunt
 proves that he had joined the house.
