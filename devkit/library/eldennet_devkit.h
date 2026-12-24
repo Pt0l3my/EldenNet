@@ -4,9 +4,9 @@
  *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
  *   map, a map tile's pixels, how high the ground lies, a great fight's numbers, where a script sets a flag that the
  *   caller names and what it asks before, what it asks before it switches a character that the caller names on or off,
- *   or the flags of a talk that the caller names. It never hands over a file, takes no path within the archives and
- *   lists none. What it hands over is the game's: it is for the player's own PC, and the caller's own rules keep it
- *   there.
+ *   the flags of a talk that the caller names, or how many images of one kind have which form. It never hands over a
+ *   file, takes no path within the archives and lists none. What it hands over is the game's: it is for the player's own
+ *   PC, and the caller's own rules keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
  *   executable at each en_dk_open, stay in memory and are never handed over. So do the rows of the archives' indexes
  *   that a call needed: they are opened once and wiped with the last close. The Oodle library is the one in the game's
@@ -23,7 +23,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 15u
+#define EN_DK_ABI 16u
 
 #ifdef __cplusplus
 extern "C" {
@@ -129,6 +129,39 @@ typedef struct en_dk_picture {
   uint32_t bytes;         /* 4 for each pixel */
   uint32_t seen;          /* pixels written that aren't wholly see-through; 0 for a tile with nothing to draw */
 } en_dk_picture;
+
+/* The kinds of images that a tool is to show: the icons, and what the characters' models wear. */
+enum { EN_DK_ICONS = 0, EN_DK_CHARACTERS = 1 };
+enum { EN_DK_PACKS_MOST = 200 };
+/* An image's format, by our own numbers: BC1 to BC7 by theirs. Another one is told by its code. */
+enum { EN_DK_FORM_OTHER = 0, EN_DK_FORM_RGBA8 = 8, EN_DK_FORM_BGRA8 = 9, EN_DK_FORM_BGR8 = 10 };
+
+typedef struct en_dk_form {
+  uint32_t format;
+  uint32_t code; /* 0 but for EN_DK_FORM_OTHER: a DXGI format's number, or four letters or the bits of one pixel */
+  uint32_t width, height, levels;
+  uint32_t images; /* that have this form */
+} en_dk_form;
+
+typedef struct en_dk_form_count {
+  uint64_t largest;   /* bytes of the largest pack that was opened, unpacked */
+  uint32_t places[3]; /* packs in each of the places a kind's may lie in: icons in high quality, without one, in low;
+                         characters' in high quality, in low, without one */
+  uint32_t packs;     /* together */
+  uint32_t numbers;   /* different items, or characters, among them */
+  uint32_t others;    /* packs beside the icons that are none by their name */
+  uint32_t opened;
+  uint32_t unread; /* of them, those that could not be read; they count for nothing below */
+  uint32_t why;    /* the first of these's EN_DK_ number, EN_DK_OK for none */
+  uint32_t images;
+  uint32_t odd;     /* of them, those of no form here */
+  uint32_t odd_why; /* as `why` */
+  uint32_t forms;   /* handed over */
+  uint32_t unused;
+} en_dk_form_count;
+
+/* `form` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_form)(void* context, const en_dk_form* form);
 
 /* What came of the models a stretch of ground is made of. */
 typedef struct en_dk_pieces {
@@ -569,6 +602,12 @@ EN_DK_API int32_t en_dk_talks(en_dk_game* game, uint32_t map, const uint32_t* wa
  * `wanted`. */
 EN_DK_API int32_t en_dk_talk_flags(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
                                    en_dk_take_talk_flag take, void* context, en_dk_talk_count* count);
+
+/* Counts the forms of one kind's images, the most frequent first: of `most` packs, 1 to EN_DK_PACKS_MOST, spread evenly over
+ * all there are. Nothing is told of a pack or an image itself: no number, no name, no pixel. Where a kind's packs lie is a
+ * lead, and packs none answers EN_DK_NOT_FOUND. A pack is unpacked whole: some seconds in all. */
+EN_DK_API int32_t en_dk_forms(en_dk_game* game, uint32_t kind, uint32_t most, en_dk_take_form take, void* context,
+                              en_dk_form_count* count);
 
 #ifdef __cplusplus
 }

@@ -30,6 +30,7 @@
 #include "en/dk/flags.hpp"
 #include "en/dk/game_files.hpp"
 #include "en/dk/heights.hpp"
+#include "en/dk/image_forms.hpp"
 #include "en/dk/install.hpp"
 #include "en/dk/land.hpp"
 #include "en/dk/map_area.hpp"
@@ -234,6 +235,28 @@ std::int32_t masks(const en_dk_game& game, en_dk_take_mask take, void* context, 
   }
   return EN_DK_OK;
 }
+
+std::int32_t forms(const en_dk_game& game, PackKind kind, std::uint32_t most, en_dk_take_form take, void* context,
+                   en_dk_form_count& count) {
+  const auto read = image_forms(GameFiles(*game.install, game.oodle.get()), kind, most);
+  if (!read) return number_of(read.error().kind);
+  const auto why = [](const std::optional<Fault>& fault) {
+    return static_cast<std::uint32_t>(fault ? number_of(fault->kind) : EN_DK_OK);
+  };
+  count = {read->largest, {},          read->packs,  read->numbers, read->others,       read->taken, read->unread,
+           why(read->why), read->images, read->odd, why(read->odd_why), 0, 0};
+  std::copy(read->places.begin(), read->places.end(), std::begin(count.places));
+  for (const ImageForm& f : read->forms) {
+    const en_dk_form out{static_cast<std::uint32_t>(f.format), f.code, f.width, f.height, f.levels, f.images};
+    ++count.forms;
+    if (take(context, &out) != 0) return EN_DK_STOPPED;
+  }
+  return EN_DK_OK;
+}
+static_assert(static_cast<int>(PixelFormat::Other) == EN_DK_FORM_OTHER && static_cast<int>(PixelFormat::Bc1) == 1 &&
+              static_cast<int>(PixelFormat::Bc7) == 7 && static_cast<int>(PixelFormat::Rgba8) == EN_DK_FORM_RGBA8 &&
+              static_cast<int>(PixelFormat::Bgra8) == EN_DK_FORM_BGRA8 &&
+              static_cast<int>(PixelFormat::Bgr8) == EN_DK_FORM_BGR8 && kPackPlaces == 3);
 
 std::int32_t tile(en_dk_game& game, const TileName& name, bool whole, std::uint32_t shrink, std::uint8_t* pixels,
                   std::uint32_t room, en_dk_picture& picture) {
@@ -713,6 +736,18 @@ std::int32_t en_dk_masks(en_dk_game* game, en_dk_take_mask take, void* context, 
   const std::int32_t answer = game == nullptr || take == nullptr
                                   ? EN_DK_WRONG_CALL
                                   : guarded([&] { return masks(*game, take, context, seen); });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_forms(en_dk_game* game, std::uint32_t kind, std::uint32_t most, en_dk_take_form take, void* context,
+                         en_dk_form_count* count) {
+  en_dk_form_count seen{};
+  const bool right =
+      game != nullptr && kind <= EN_DK_CHARACTERS && most >= 1 && most <= EN_DK_PACKS_MOST && take != nullptr;
+  const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return forms(*game, kind == EN_DK_ICONS ? PackKind::Icons : PackKind::Characters, most, take, context, seen);
+  });
   if (count != nullptr) *count = seen;
   return answer;
 }
