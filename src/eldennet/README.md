@@ -170,7 +170,9 @@ spikes.
   Beside it T11 writes the model calls' two files (O240; en_shell's `callfiles.hpp`), as SkyrimNet keeps them: every
   request as it went out in `requests.log` and every answer as it came in `replies.log` (`dashboard-…` off game), whole,
   masked as AI › Payloads masks (PV5). Each run begins them anew and keeps the last run's as `….1.log`; one past 32 MiB
-  is moved aside likewise; a forget deletes them all; no report, page or stream reads them. T6 posts the entries
+  is moved aside likewise; a forget deletes them all; no report, page or stream reads them. A request answering a line
+  in which a name was typed askew says how it was read (`names_read`), as its entry on the page does; `eldennet.log`
+  never does. T6 posts the entries
   (`ai_pump`), at most 16 MiB waiting, and a write that fails is logged once (`call_files op=write ok=0`).
 
 ## GraceUI on T6 (part 12; `overlay.cpp`)

@@ -49,6 +49,25 @@ void name_call(const core::CallRecord& calls, pr::RequestId id, ordered& e) {
   }
 }
 
+// The names read for what was typed in the line the request answers (Lore's B87): the player's own words, so masked as
+// the request's are.
+void put_names_read(const core::CallRecord& calls, const CallScrub& scrub, pr::RequestId id, ordered& e) {
+  for (const pr::CallRow& row : calls.view().rows) {
+    if (row.names_read.empty()) continue;
+    const std::vector<pr::RequestId> ids = calls.requests(row.id);
+    if (std::find(ids.begin(), ids.end(), id) == ids.end()) continue;
+    ordered names = ordered::array();
+    for (const pr::NameRead& n : row.names_read) {
+      ordered one;
+      one["typed"] = masked(scrub, n.typed);
+      one["read_as"] = n.name;
+      names.push_back(std::move(one));
+    }
+    e["names_read"] = std::move(names);
+    return;
+  }
+}
+
 void put_error(ordered& e, pr::ErrorClass error, int http_status) {
   if (error != pr::ErrorClass::None) e["error"] = pr::to_string(error);
   if (http_status != 0) e["http_status"] = http_status;
@@ -64,6 +83,7 @@ std::string request_entry(const core::CallRecord& calls, const CallScrub& scrub,
   e["attempt"] = attempt + 1;
   e["t"] = at_ms;
   name_call(calls, id, e);
+  put_names_read(calls, scrub, id, e);
   e["provider"] = info.provider;
   if (info.backup) e["backup"] = true;
   if (info.stripped) e["stripped"] = true;
