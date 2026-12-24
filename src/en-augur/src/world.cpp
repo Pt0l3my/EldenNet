@@ -16,7 +16,7 @@ float frac_of(const proto::Meter& m) noexcept {
 
 // Whether anything in the snapshot tells of the game's own talk.
 bool talk_up(const proto::Ui& ui) noexcept {
-  return ui.popup_talk_id.has_value() || ui.talk_cam || ui.talk_speaker.has_value();
+  return ui.popup_talk_id.has_value() || ui.talk_cam || ui.talk_speaker.has_value() || ui.subtitle;
 }
 
 float distance(const std::array<float, 3>& a, const std::array<float, 3>& b) noexcept {

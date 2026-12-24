@@ -333,6 +333,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       e.signals.talk_cam = world_.world().ui.talk_cam;
       e.signals.popup_menu = e.persona.has_value() && world_.world().ui.hud == proto::HudState::PopupMenu;
       e.signals.record = world_.world().ui.talk_speaker.has_value();
+      e.signals.subtitle = world_.world().ui.subtitle;
       ev.kind = e;
       break;
     }

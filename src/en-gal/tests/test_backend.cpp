@@ -1947,6 +1947,18 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
   CHECK(*plain.subtitle_talk == 3);
   REQUIRE(plain.subtitle_event.has_value());
   CHECK(*plain.subtitle_event == 1);
+  // The snapshot's own word of it: a line stands while either place holds the value that says so (WHY§1748).
+  const auto stands = [&](std::uint8_t talk, std::uint8_t event) {
+    w.mem.put<std::uint8_t>(menus + 0x1C, talk);
+    w.mem.put<std::uint8_t>(menus + 0x1D, event);
+    auto s = std::make_unique<en::proto::WorldSnapshot>();
+    REQUIRE(backend.snapshot(gt, *s).has_value());
+    return s->ui.subtitle;
+  };
+  CHECK(stands(3, 1));
+  CHECK(stands(1, 3));
+  CHECK_FALSE(stands(1, 1));
+  CHECK_FALSE(stands(0, 0));
   // Asked: the list with the one at its start, and the two counts.
   backend.set_summons(true);
   const std::uint64_t asked_before = backend.reader().total_copies();

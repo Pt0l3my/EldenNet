@@ -939,6 +939,12 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
         if (talk && *talk >= 0) out.ui.popup_talk_id = static_cast<std::uint32_t>(*talk);
       }
     }
+    // A subtitle of the game's own on the screen, a talk's or an event's: its place holds this value while one stands,
+    // and another after the session's first (the layout's notes; WHY§1005, WHY§1748).
+    constexpr std::int64_t kSubtitleShown = 3;
+    for (const Fld place : {Fld::SubtitleTalk, Fld::SubtitleEvent}) {
+      out.ui.subtitle = out.ui.subtitle || menus->integer(b_.field(place)) == kSubtitleShown;
+    }
   }
   if (const auto game = item_object(gt, Group::Ui, Item::GameState)) {
     if (const auto cam = game->integer(b_.field(Fld::TalkCam))) out.ui.talk_cam = *cam != -1;
