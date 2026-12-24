@@ -119,6 +119,11 @@ dozen, in about a millisecond. Each of those still has to give the leading zero,
 its `.bdt`. No opened index then stays in memory, so `drop` goes from the interface (§3). `devkit keys` goes on opening
 and proving each index whole.
 
+*Later (2026-12-24, devkit.18):* one caller may keep some of it. DataPiler's library asks for 32,217 numbers of maps in seven
+archives, and each look opened a bucket's and its entries' blocks anew. With `keep_rows()` the blocks that hold the table of buckets
+and the files' rows stay open, from when a look first needs them until the install is closed, and are wiped then. A block opened
+only for a digest or a file's key is still not kept. Nothing else asks for it: not the dashboard's reader, and not the commands (§15.12).
+
 *Engine's conditions, all built and tested:* the header is checked once for each archive. A row, an entry and a digest
 that lie over a block's end are read, and so is a bucket that ends with the index. A block that doesn't open, or an
 entry outside its `.bdt`, is a fault of its own (`damaged`), never "no such file"; a path is `not_found` only when
@@ -927,3 +932,23 @@ What bears them out best is the flags themselves. 2,504 of the 3,607 told lie in
 1,575 in its first four, 929 among its stages. 156 bodies of 46 characters ask a stage of their own, and the places fit the quests.
 448 steps are laid out otherwise than expected and 1,689 have too few numbers handed over; both are passed over. The findings are in
 y1.65.
+
+### 15.12 Faster: the index kept open, and several threads (devkit.18, DataPiler 0.2.66, DP51)
+
+The owner asked for more of the processor's threads, with a slider (2026-12-24). A step that goes through every number a map can have
+took 44 to 47 seconds on their PC, and `read_switches`, which does it twice, 91. Worked out from the time one look-up takes, some 42
+of the 45 seconds were the same blocks of the seven indexes, opened again for each number (LIKELY).
+
+- **The index's rows stay open** while the library's game is (§5, *Later*). In a look-up on an invented game this took 1.1
+  microseconds instead of 212.
+- **`en_dk_open_again`** gives a further thread the open game: it shares the install with its keys and rows, and has an Oodle, tiles and
+  a shared script of its own. The two are closed in any order. The library itself still starts no thread. The checks: eight threads
+  on one archive under the thread sanitizer, and six games at once through the C interface, one of them closed first.
+- **`en_dk_there`** says for many numbers at once which of them have a placement file or a script, as 0 and 1. An archive that can't be
+  asked counts as 1, so that the call for that number says why. It names no path and tells nothing that the calls for a single
+  number didn't.
+- **`en_dk_keep`** is a callback of the library's own that copies the records into a buffer. DataPiler's helper is Python, where one
+  thread runs at a time: with a callback of its own for each record, four threads were slower than one.
+- **Interface 13.** What the calls hand over is as before.
+- **Not faster:** what waits for Smithbox (rows, loaded maps), and a sheet's heights, which are one long call.
+

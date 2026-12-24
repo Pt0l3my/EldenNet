@@ -1273,3 +1273,20 @@ body at the manor asks 3448 or 3449, so the step is either of them.
 - **What a stage doesn't tell:** it is taken back at the next one (y1.62), so it says where someone stands now.
 - **What the answer can't say:** some events ask a stage, switch the body off without it, and then go on by a road where it is asked but
   either way. There the switching off tells it, and the table says no more than that.
+
+### y1.66 A step that asked for every map took 45 seconds, nearly all of it to open the same index blocks again
+
+`2026-12-24` · FACT for the times measured here and for the owner's; LIKELY for what the 45 seconds were made of · `#devkit`
+`#datapiler` `#performance` `#method` · refs: 0013§5, 0013§15.12; DP29, DP51; K348
+
+The owner asked for more of the processor's threads in DataPiler. Before that, where the time goes: a look-up keeps nothing it opened
+(K348), a map can have 32,217 numbers, there are seven archives, and each look opens about eight blocks. That comes to 1.3 ms for
+each number, 42 of a pass's 45 seconds.
+
+- **What it gained here:** 212 microseconds a number before, 1.1 with the rows' blocks kept open (one invented archive, one thread).
+- **Threads alone made it slower.** The helper is Python, and only one of its threads runs Python at a time. With a callback for each
+  record and a call for each number, four threads took twice as long as one. They help since the library answers for many numbers at
+  once and copies the records into a buffer by itself, so that a thread stays in C while it works.
+- **What stays open** is the table of buckets and the files' rows, in DataPiler's helper process alone, wiped at the end. A block
+  that is opened for a file's key is not kept, but a block may hold the last rows and the first digests together.
+- **Not measured:** the gain on the owner's PC. Their next log has the seconds and the number of threads.
