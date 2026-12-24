@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstring>
 #include <iterator>
+#include <map>
 #include <string>
 #include <new>
 #include <span>
@@ -224,6 +225,17 @@ void set_flag(std::uint32_t id, bool on) {
 constexpr std::uint32_t kFlagLate = 7123;
 void set_late_flag() { set_flag(kFlagLate, true); }
 
+// Links records in the order of their groups into a balanced tree; answers its root.
+FG::FlagNode* balanced(std::span<FG::FlagNode> records, FG::FlagNode* parent, FG::FlagNode* head) {
+  if (records.empty()) return head;
+  const std::size_t mid = records.size() / 2;
+  FG::FlagNode& n = records[mid];
+  n.parent = parent;
+  n.left = balanced(records.first(mid), &n, head);
+  n.right = balanced(records.subspan(mid + 1), &n, head);
+  return &n;
+}
+
 FG::MarkLedgerImp* make_flag_store() {
   WorldState& w = state();
   auto* marks = make<FG::MarkLedgerImp>();
@@ -269,6 +281,24 @@ FG::MarkLedgerImp* make_flag_store() {
   }
   marks->map_head = head;
   marks->map_count = 3 + more + foe;
+  if (options().full_tree && more == 0) {
+    // The game's 11,928 records and ours: their groups 89 apart, up to those of the areas; each names the holder's
+    // second block, which reads clear.
+    std::map<std::uint32_t, std::pair<std::uint32_t, std::uint64_t>> groups;  // mode, value
+    for (std::uint32_t k = 0; k < 11'928; ++k) groups[k * 89] = {1, 1};
+    for (const FG::FlagNode* n : {n0, n7, n4321}) groups[n->key] = {n->mode, n->value};
+    if (foe != 0) groups[foe_flag_group()] = {2, reinterpret_cast<std::uintptr_t>(w.flag_blocks[3])};
+    const std::span<FG::FlagNode> records(
+        static_cast<FG::FlagNode*>(alloc_block(sizeof(FG::FlagNode) * groups.size())), groups.size());
+    std::size_t i = 0;
+    for (const auto& [group, held] : groups) {
+      records[i++] = FG::FlagNode{head, head, head, group, held.first, held.second};
+    }
+    head->parent = balanced(records, head, head);
+    head->left = &records.front();
+    head->right = &records.back();
+    marks->map_count = groups.size();
+  }
   marks->holder = holder;
   w.flag_blocks[0] = holder;
   w.flag_blocks[1] = holder + 125 * 3;

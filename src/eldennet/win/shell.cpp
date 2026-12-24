@@ -232,16 +232,18 @@ void tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
   if (due) told.readings_next = now + kReadingsEveryMs;
   const auto of = [](const std::atomic<std::uint64_t>& n) { return n.load(std::memory_order_relaxed); };
   log(Line("readings").num("good", of(st.snapshots)).num("torn", of(st.torn)).num("held", of(st.held))
-          .num("lost", of(st.abandoned)).num("no_slot", of(st.no_slot)).num("unread", unread));
+          .num("lost", of(st.abandoned)).num("no_slot", of(st.no_slot)).num("unread", unread)
+          .num("flags", of(st.flag_frames)).num("flags_short", of(st.flags_short)));
 }
 
 // A world has stood for half a minute with a part of it still not read (en-core's State::waits_long): which, once as it
 // begins, and a line as it ends.
-void tell_waits(const en::gal::TaskStatus& st, bool waits, ReaderTold& told) {
+void tell_waits(const en::gal::TaskStatus& st, bool waits, en::core::Unclean gate, ReaderTold& told) {
   if (waits == told.waits_long) return;
   told.waits_long = waits;
   log(Line("waits_long").flag("over", !waits), waits ? LogLevel::Warn : LogLevel::Info);
   if (!waits) return;
+  log(Line("waits_for").word("gate", en::core::to_string(gate)));
   const std::uint32_t in_world = st.in_world.load(std::memory_order_relaxed);
   for (std::size_t g = 0; g < en::proto::kGroupCount; ++g) {
     const en::proto::GroupState state = st.groups[g].load(std::memory_order_relaxed);
@@ -509,7 +511,7 @@ DWORD WINAPI core_main(void* param) noexcept {
         const en::gal::GuardedReader& reader = task->backend().reader();
         snapshots = st.snapshots.load(std::memory_order_relaxed);
         tell_reader(st, reader_told);
-        tell_waits(st, cs.waits_long, reader_told);
+        tell_waits(st, cs.waits_long, cs.gate_why, reader_told);
         tell_readings(st, io.snaps.overwritten(), now, cs.phase, reader_told);
         block::counts(snapshots,
                       reader.faults(en::gal::FaultKind::Copy) + reader.faults(en::gal::FaultKind::Injected),

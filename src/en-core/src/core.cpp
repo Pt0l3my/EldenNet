@@ -2444,7 +2444,14 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
   // A world shown, by the screen or by the player's body in it, that EldenNet can't talk in yet.
   const bool shown = s.life.screen == proto::Screen::InGame ||
                      (s.life.main_player && s.life.screen == proto::Screen::Unknown);
-  if (!shown || (state_.phase == Phase::InWorld && talk_groups_ok(s.health))) {
+  // Neither read whole nor open: a gate that readings lost keep shut is a wait like any other (Quarry's find), but one
+  // that others, a co-op mod or the anti-cheat shut has its own word.
+  const auto held_up = [&] {
+    if (gate_.open()) return false;
+    const Unclean why = gate_.why();
+    return why == Unclean::None || why == Unclean::Gap || why == Unclean::Unread || why == Unclean::Loading;
+  };
+  if (!shown || (state_.phase == Phase::InWorld && talk_groups_ok(s.health) && !held_up())) {
     shown_since_.reset();
   } else if (!shown_since_) {
     shown_since_ = at;

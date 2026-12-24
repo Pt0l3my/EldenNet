@@ -144,6 +144,8 @@ class ErBackend final : public proto::GameBackend {
   // thread of our own is in no group: its first tick checks none and answers ok.
   GroupCheck first_tick(const proto::GameThread& gt, bool check_group = true);
   [[nodiscard]] const SteadyCounts& steady() const noexcept { return steady_; }
+  // Flag frames given up because the tick's budget left too little for them; the reading itself stands.
+  [[nodiscard]] std::uint64_t flags_short() const noexcept { return flags_short_; }
   // The game's objects at the last look, by their items' places (roles::Item), a bit each: in the low half the ones
   // that were there, in the high half the ones this build has a place for. 0 before the first look.
   [[nodiscard]] std::uint64_t objects() const noexcept {
@@ -631,6 +633,7 @@ class ErBackend final : public proto::GameBackend {
   bool cam_ok_ = false;
   bool throttled_ = false;
   bool flag_frame_due_ = false;
+  std::uint64_t flags_short_ = 0;
   bool summons_ = false, summons_near_ = false;
   bool menu_leads_ = false;
   // The main player's handle and address as world_alone last read them (0: not read), for foes_look to count the

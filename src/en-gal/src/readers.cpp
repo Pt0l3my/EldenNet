@@ -89,6 +89,9 @@ bool printable_name(const proto::FixedString<256>& s) {
 
 // ---- Flags ----
 
+// The copies kept back for what a reading does after its flags, the structure's words apart: tests, the names asked for.
+constexpr std::uint32_t kAfterFlags = 128;
+
 std::optional<std::uint64_t> ErBackend::flag_block(const GameThread& gt, const ObjView& flags, std::uint32_t group) {
   const auto head = flags.ptr(b_.field(Fld::FlagMap));
   const auto holder = flags.ptr(b_.field(Fld::HolderBase));
@@ -140,6 +143,12 @@ void ErBackend::read_flags(const GameThread& gt, proto::WorldSnapshot& out) {
     if (group != current) {
       current = group;
       have_block = false;
+      // The flags are read last and can wait for the next flag frame: what is left must do for the deepest walk, the
+      // block, and what follows the flags in a reading. Without this the budget ran out here and took all of it along.
+      if (reader_.copies_left() < kFlagTreeDepth + word_count_ + kAfterFlags) {
+        ++flags_short_;
+        return;
+      }
       if (const auto at = flag_block(gt, *flags, group)) {
         have_block = static_cast<bool>(reader_.copy_into(gt, Group::Flags, *at, block));
         if (!have_block) fault(Group::Flags);
