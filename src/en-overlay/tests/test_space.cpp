@@ -1273,7 +1273,17 @@ TEST_CASE("space: how a service or a server stands, in words and the lamp's tone
   for (AiSlot& slot : ai.slots) slot.model.clear();
   CHECK(lead() == "Lantern box answers. Choose Conversation's server and model under Who does what.");
   f.gate_open = false;
+  ai.providers[0].asked = AiStep::Waiting;
   CHECK(lead().rfind("Your servers are asked for their models once", 0) == 0);
+  // A service of the player's own, added and with no key yet; then beside a server that answers, which leads.
+  f.gate_open = true;
+  ai = ai_ready();
+  for (AiSlot& slot : ai.slots) slot.model.clear();
+  ai.providers[0].key = AiKey::Missing;
+  CHECK(lead() == "OpenRouter waits for its key: paste it on its row.");
+  ai.where = AiWhere::Both;
+  ai.providers.push_back(lantern());
+  CHECK(lead() == "Lantern box answers. Choose Conversation's server and model under Who does what.");
 }
 
 TEST_CASE("space: with Conversation ready, the lead names another job that nothing answers for, and is silent else") {

@@ -639,22 +639,27 @@ std::string ai_cause(const SpaceFacts& f) {
   const bool moving = p != nullptr && !on_side(ai, *p);
   if (talk == nullptr || talk->model.empty() || moving) {
     const std::string until = moving ? " Until then " + p->name + " answers." : std::string();
-    if (f.gate_open && ai.where != AiWhere::Cloud) {
-      if (ai.searching) return "Looking for a server on this PC." + until;
-      const auto own = std::find_if(ai.providers.begin(), ai.providers.end(), [](const AiProvider& a) { return !a.cloud; });
-      if (own == ai.providers.end() && ai.where == AiWhere::Own) {
-        return "No server yet: start one on this PC and it shows here, or add its address below." + until;
-      }
-      if (own != ai.providers.end() && own->asked == AiStep::Running) return "Asking " + own->name + " for its models." + until;
-      if (own != ai.providers.end()) {
-        if (std::string why = provider_trouble(*own); !why.empty()) return why + until;
-        if (own->asked == AiStep::Passed) {
-          return own->name + " answers. Choose Conversation's server and model under Who does what." + until;
-        }
+    if (f.gate_open && ai.searching) return "Looking for a server on this PC." + until;
+    // Of those on the player's side: one that answers, else one that is being asked, else what keeps the first.
+    const AiProvider* there = nullptr;
+    const auto rank = [](const AiProvider& a) {
+      return a.asked == AiStep::Passed && provider_trouble(a).empty() ? 2 : a.asked == AiStep::Running ? 1 : 0;
+    };
+    for (const AiProvider& a : ai.providers) {
+      if (on_side(ai, a) && (there == nullptr || rank(a) > rank(*there))) there = &a;
+    }
+    if (there != nullptr) {
+      if (there->asked == AiStep::Running) return "Asking " + there->name + " for its models." + until;
+      if (std::string why = provider_trouble(*there); !why.empty()) return why + until;
+      if (there->asked == AiStep::Passed) {
+        return there->name + " answers. Choose Conversation's server and model under Who does what." + until;
       }
     }
     if (ai.where == AiWhere::Own && !f.gate_open) {
       return "Your servers are asked for their models once EldenNet has confirmed that this session is offline and solo.";
+    }
+    if (ai.where == AiWhere::Own && there == nullptr) {
+      return "No server yet: start one on this PC and it shows here, or add its address below." + until;
     }
     if (ai.providers.empty()) {
       return ai.where == AiWhere::Both ? "Nothing runs the models yet: paste a service's key, or add a server of your own."
