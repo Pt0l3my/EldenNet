@@ -62,7 +62,7 @@ constexpr std::array<Field, 10> kPersonaSeed = {
 constexpr Spec kPersonaSeedSpec{kPersonaSeed};
 constexpr std::array<Field, 2> kWhereIn = {required(region("region")), required(text("where", 20))};
 constexpr Spec kWhereInSpec{kWhereIn};
-constexpr std::array<Field, 32> kStage = {
+constexpr std::array<Field, 33> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -109,6 +109,8 @@ constexpr std::array<Field, 32> kStage = {
     text("summary", 40),
     // What someone who doesn't know its name sees from this stage on, in the persona's own `seen_as`' stead.
     text("seen_as", 10),
+    // The name it goes by from this stage on, in the `display_name_fallback`'s stead (Persona::name_at): code only.
+    text("name", 0, 32),
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kAwarenessSpec{kAwareness};
@@ -418,9 +420,10 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
     // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
     // Unknown `when`.
-    constexpr std::array<std::string_view, 15> kShows = {"identity", "beckon", "gist",  "where",   "mood",
+    constexpr std::array<std::string_view, 16> kShows = {"identity", "beckon", "gist",  "where",   "mood",
                                                          "road",     "at",     "hears", "heard",   "short",
-                                                         "journey",  "journey_fell", "seed", "summary", "seen_as"};
+                                                         "journey",  "journey_fell", "seed", "summary", "seen_as",
+                                                         "name"};
     s.shows = std::any_of(kShows.begin(), kShows.end(), [&](std::string_view k) { return st.contains(k); }) ||
               (s.own_chat && s.chat == ChatMode::Allowed);
     if (i == 0) {
@@ -428,6 +431,7 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       if (st.contains("seed")) errors.add(file.path, s.line, at + ".seed: the base stage's seed is the persona's [seed]");
       if (st.contains("summary")) errors.add(file.path, s.line, at + ".summary: the base stage's is public.summary");
       if (st.contains("seen_as")) errors.add(file.path, s.line, at + ".seen_as: the base stage's is the persona's own");
+      if (st.contains("name")) errors.add(file.path, s.line, at + ".name: the base stage's is display_name_fallback");
       for (const std::string_view k : {std::string_view("road"), std::string_view("at"), std::string_view("state")}) {
         if (!st.contains(k)) errors.add(file.path, s.line, at + "." + std::string(k) + ": the base stage must set it");
       }
@@ -632,13 +636,35 @@ std::string Persona::summary_at(std::size_t active) const {
   return pub != record.end() && pub->is_object() ? pub->value("summary", std::string()) : std::string();
 }
 
-std::string Persona::seen_as_at(std::size_t active) const {
+namespace {
+// The latest stage up to `active` that sets `key`, a text; `own` when none does.
+const std::string& latest_text(const nlohmann::json& record, std::size_t active, const char* key,
+                               const std::string& own) {
   if (const auto rs = record.find("stages"); rs != record.end() && rs->is_array() && !rs->empty()) {
     for (std::size_t i = std::min(active, rs->size() - 1); i > 0; --i) {
-      if (const auto s = (*rs)[i].find("seen_as"); s != (*rs)[i].end() && s->is_string()) return s->get<std::string>();
+      if (const auto s = (*rs)[i].find(key); s != (*rs)[i].end() && s->is_string()) return s->get_ref<const std::string&>();
     }
   }
-  return seen_as;
+  return own;
+}
+}  // namespace
+
+const std::string& Persona::seen_as_at(std::size_t active) const {
+  return latest_text(record, active, "seen_as", seen_as);
+}
+
+const std::string& Persona::name_at(std::size_t active) const {
+  return latest_text(record, active, "name", display_name_fallback);
+}
+
+std::vector<std::string> Persona::names() const {
+  std::vector<std::string> all;
+  const auto add = [&](const std::string& n) {
+    if (!n.empty() && std::find(all.begin(), all.end(), n) == all.end()) all.push_back(n);
+  };
+  add(display_name_fallback);
+  for (std::size_t i = 1; i < stages.size(); ++i) add(name_at(i));
+  return all;
 }
 
 std::vector<std::string> Persona::seed_at(std::size_t active, std::string_view key) const {

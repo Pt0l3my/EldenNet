@@ -92,7 +92,9 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
   std::vector<std::string> known = public_words(pack);
   for (const Persona& p : pack.personas) {
     if (p.character) continue;  // its label is our own words for a stranger, and holds no name
-    for (std::string& w : wording::proper_words(p.display_name_fallback, true)) known.push_back(std::move(w));
+    for (const std::string& n : p.names()) {
+      for (std::string& w : wording::proper_words(n, true)) known.push_back(std::move(w));
+    }
   }
   for (const Persona& p : pack.personas) {
     if (p.character && p.character->own) continue;  // the player's own: read as a layer is (layer.cpp's apply_own)
@@ -213,7 +215,7 @@ void lint_identity_blocks(const ContentPack& pack, const DialoguePrompt& prompt,
       DialogueContext c;
       c.persona = p.id;
       c.record = &record;
-      c.name = p.display_name_fallback;
+      c.name = p.name_at(i);
       const std::string at = "stages[" + std::to_string(i) + "]";
       const auto tokens = prompt.block_tokens(c, Block::Identity);
       if (!tokens) {

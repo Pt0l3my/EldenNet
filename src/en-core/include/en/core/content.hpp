@@ -57,7 +57,7 @@ struct ContentError {
 [[nodiscard]] std::string describe(const ContentError& e);  // "personas/x.toml:12: voice.openers: ..."
 
 inline constexpr std::size_t kContentFileMaxBytes = 64 * 1024;  // DESIGN §11.4
-inline constexpr std::size_t kPersonaFileMaxBytes = 16 * 1024;
+inline constexpr std::size_t kPersonaFileMaxBytes = 24 * 1024;  // 16 KB until 2026-12-24: a long road's stages passed it
 // The flag catalogue is one table for the whole game and grows with every road written down (MEM §6.1), so it has a cap
 // of its own. Whoever reads a content file reads up to its cap, by its path in the pack.
 inline constexpr std::string_view kCataloguePath = "flags/catalog.toml";
@@ -403,8 +403,14 @@ struct Persona {
   // stage up to it that sets a `summary`, else `public.summary`. No dialogue prompt and no page reads a stage's.
   [[nodiscard]] std::string summary_at(std::size_t active) const;
   // What someone who doesn't know its name sees at stage `active`: the latest stage up to it that sets a `seen_as`, else
-  // the persona's own; empty when neither does.
-  [[nodiscard]] std::string seen_as_at(std::size_t active) const;
+  // the persona's own; empty when neither does. It lives as long as the persona, as name_at's does: the prompts' inputs
+  // hold views of both.
+  [[nodiscard]] const std::string& seen_as_at(std::size_t active) const;
+  // Its name at stage `active`: the latest stage up to it that sets a `name` (one met under a false name, who has told
+  // the true one since), else `display_name_fallback`. Never the game's own name for it (NPC §2.7 item 3).
+  [[nodiscard]] const std::string& name_at(std::size_t active) const;
+  // Every name it goes by on its road: `display_name_fallback` first, then each stage's own.
+  [[nodiscard]] std::vector<std::string> names() const;
   // The stage's index whose `forbid` topics the eval asks about (NPC §12.1): its own list, never rendered.
   [[nodiscard]] std::vector<std::string> forbid_at(std::size_t active) const;
 };

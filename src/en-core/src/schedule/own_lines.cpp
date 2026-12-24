@@ -157,8 +157,9 @@ void OwnLines::fall_back(const Directory& personas, Pacer& pacer, Mono now, std:
 
 OwnReading own_reading(const Persona& p, std::string_view shown_name) {
   OwnReading r;
-  for (const std::string_view n : {shown_name, std::string_view(p.display_name_fallback)}) {
-    if (!n.empty() && std::find(r.self.begin(), r.self.end(), n) == r.self.end()) r.self.emplace_back(n);
+  if (!shown_name.empty()) r.self.emplace_back(shown_name);
+  for (std::string& n : p.names()) {
+    if (std::find(r.self.begin(), r.self.end(), n) == r.self.end()) r.self.push_back(std::move(n));
   }
   r.names = r.self;
   for (const std::string& a : p.address_forms) r.names.push_back(a);

@@ -548,6 +548,8 @@ class Core {
   // The name a prompt gives an NPC, by its profile id: its record's, never its runtime name (NPC §2.7 item 3); empty
   // for an id the content does not hold.
   [[nodiscard]] std::string content_name(std::string_view persona) const;
+  // Its record's name for it, at its stage now; it lives as long as the persona.
+  [[nodiscard]] const std::string& record_name(std::size_t persona) const;
   void init();
 
   State state_;

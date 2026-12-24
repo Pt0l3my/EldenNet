@@ -876,7 +876,7 @@ struct Conversation::Impl {
 
   // The persona's name on screen: the game's own for it, or its record's (ConversationWorld::shown_name).
   [[nodiscard]] std::string shown(std::size_t persona) const {
-    return in->world.shown_name ? in->world.shown_name(persona) : cast()->persona(persona).display_name_fallback;
+    return in->world.shown_name ? in->world.shown_name(persona) : cast()->persona(persona).name_at(stage_of(persona));
   }
 
   void refuse(NotConversable why, const Candidate& c) {
@@ -1072,13 +1072,14 @@ struct Conversation::Impl {
     return s;
   }
 
-  // The persona's own names: as the game shows it, and its record's fallback. Step 5 strips them as a leading "Name:",
-  // and the lint reads them for third-person self-reference.
+  // The persona's own names: as the game shows it, and its record's. Step 5 strips them as a leading "Name:", and the
+  // lint reads them for third-person self-reference.
   std::vector<std::string> self_names() const {
     const Persona& p = cast()->persona(conv->persona);
     std::vector<std::string> self;
-    for (const std::string& n : {conv->name, p.display_name_fallback}) {
-      if (!n.empty() && std::find(self.begin(), self.end(), n) == self.end()) self.push_back(n);
+    if (!conv->name.empty()) self.push_back(conv->name);
+    for (std::string& n : p.names()) {
+      if (std::find(self.begin(), self.end(), n) == self.end()) self.push_back(std::move(n));
     }
     return self;
   }
@@ -1218,7 +1219,7 @@ struct Conversation::Impl {
     ctx.earlier_moved_on = (moved_on || !ctx.since_line.empty()) && !earlier.empty();
     ctx.persona = conv->persona_id;
     ctx.record = &record;
-    ctx.name = cast()->persona(conv->persona).display_name_fallback;  // never its runtime name (NPC §2.7 item 3)
+    ctx.name = cast()->persona(conv->persona).name_at(stage);  // never its runtime name (NPC §2.7 item 3)
     ctx.earlier = earlier;
     ctx.history = std::span<const Turn>(conv->turns.data(), split);
     ctx.scene = scene();

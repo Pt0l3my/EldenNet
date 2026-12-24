@@ -142,7 +142,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   DialogueContext ctx;
   ctx.persona = p.id;
   ctx.record = &record;
-  ctx.name = p.display_name_fallback;
+  ctx.name = record_name(persona);
   ctx.scene = here(persona);
   // What the persona heard said and saw happen lately (MEM §1.4): first what the line is about, an answer's heard line
   // or a remark's deed (NPC §9.8).
@@ -339,8 +339,7 @@ std::string Core::actor_named(const augur::ActorRef& r) const {
     case augur::ActorRef::Kind::Player:
       return "the Tarnished";
     case augur::ActorRef::Kind::Persona:
-      return content_loaded_ && r.id < directory_.size() ? directory_.persona(r.id).display_name_fallback
-                                                          : std::string();
+      return content_loaded_ && r.id < directory_.size() ? record_name(r.id) : std::string();
     case augur::ActorRef::Kind::Card:
       return r.id < identity_.cards().cards.size() ? card_named(identity_.cards().cards[r.id].label_fallback)
                                                    : std::string();

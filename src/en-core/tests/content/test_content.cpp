@@ -722,6 +722,25 @@ TEST_CASE("a stage's own seed lines: kept by the later stages key by key, a stag
   CHECK(has(errors_of(kIndex, other.c_str()), "stages[1].seed"));
 }
 
+TEST_CASE("a persona met under a false name: a stage's own name holds until a later one sets another") {
+  const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"Aldis\"") +
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                           "[[stages]]\nid = \"last\"\nwhen = \"runes >= 4\"\nname = \"Wren\"\n";
+  auto pack = load_content(pack_of(kIndex, text.c_str()));
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.name_at(0) == p.display_name_fallback);
+  CHECK(p.name_at(1) == "Aldis");
+  CHECK(p.name_at(2) == "Aldis");  // kept
+  CHECK(p.name_at(3) == "Wren");
+  CHECK(p.names() == std::vector<std::string>{p.display_name_fallback, "Aldis"});
+  CHECK(p.stages[1].shows);
+  CHECK(p.resolved(1).dump().find("Aldis") == std::string::npos);  // the prompt's words name it, its record does not
+  const std::string base = with(kWren, "forbid = [\"where the boats went\"]\n",
+                                "forbid = [\"where the boats went\"]\nname = \"Aldis\"\n");
+  CHECK(has(errors_of(kIndex, base.c_str()), "stages[0].name: the base stage's is display_name_fallback"));
+}
+
 TEST_CASE("the names a persona calls others by, and what one who doesn't know it sees, by stage") {
   const std::string seen = with(kWren, "schema = 1\n",
                                 "schema = 1\nseen_as = \"a mender of nets\"\n"

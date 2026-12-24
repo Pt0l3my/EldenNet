@@ -405,8 +405,9 @@ TEST_CASE("KN17: what a text calls the one it is about stands in that text") {
   const auto called = [&](const std::string& name) {
     return lint_with({{path, "about   = \"test_stake\"", "about   = \"test_stake\"\ncalled  = \"" + name + "\""}});
   };
-  CHECK_MESSAGE(finds(called("Wren"), {"KN17 error knowledge/lore/figures/strangers.toml", "entry[0]: holds no \"Wren\""}),
-                joined(called("Wren")));
+  // Read before the check: a message that itself holds a check waits for ever on doctest's lock once that one fails.
+  const std::vector<std::string> wrong = called("Wren");
+  CHECK_MESSAGE(finds(wrong, {"KN17 error knowledge/lore/figures/strangers.toml", "entry[0]: holds no \"Wren\""}), joined(wrong));
   CHECK_FALSE(finds(called("A stranger"), {"KN17"}));
 }
 

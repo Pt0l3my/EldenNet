@@ -1044,8 +1044,7 @@ std::string Core::shown_name(std::size_t persona) const {
     }
   }
   // A name in letters EldenNet cannot draw, from an install in another script: the record's own, in English (O26).
-  return name.empty() || !NpcNames::drawable(name) ? directory_.persona(persona).display_name_fallback
-                                                   : std::string(name);
+  return name.empty() || !NpcNames::drawable(name) ? record_name(persona) : std::string(name);
 }
 
 // ---- Own-initiative lines (barks.hpp; v0.4 slice 2) ----
@@ -1562,14 +1561,15 @@ namespace {
 
 // The file's lines as the chat box's history shows them (proposal 0012 §3.3): each persona by the name the box gives
 // it, the time as the line's `tod` kept it; a line naming a persona the content no longer has is left out.
-std::vector<proto::HistoryLine> earlier_lines(const std::vector<proto::StoredEvent>& rows, const Directory& cast) {
+std::vector<proto::HistoryLine> earlier_lines(const std::vector<proto::StoredEvent>& rows, const Directory& cast,
+                                              const std::function<std::string(std::size_t)>& name_of) {
   using Who = proto::HistoryLine::Who;
   const auto name = [&](std::string_view ref) -> std::optional<std::string> {
     constexpr std::string_view kPersona = "persona:";
     if (!ref.starts_with(kPersona)) return std::nullopt;
     const auto idx = cast.find(ref.substr(kPersona.size()));
     if (!idx) return std::nullopt;
-    return cast.persona(*idx).display_name_fallback;
+    return name_of(*idx);
   };
   std::vector<proto::HistoryLine> out;
   out.reserve(rows.size());
@@ -1701,7 +1701,10 @@ void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
   StorePath::Effect e = store_.on_result(r);
   if (e.ready && state_.phase == Phase::Playthrough) enter(Phase::InWorld, now, out);
   for (StoreNotice& n : e.notices) conversation_.notice(n.cls, n.level, std::move(n.text), now);
-  if (e.recent_lines && content_loaded_) conversation_.seed_history(earlier_lines(*e.recent_lines, directory_));
+  if (e.recent_lines && content_loaded_) {
+    conversation_.seed_history(
+        earlier_lines(*e.recent_lines, directory_, [this](std::size_t persona) { return record_name(persona); }));
+  }
   if (e.job_input) on_job_input(*e.job_input, now, out);
   if (e.lived_input) on_lived_input(*e.lived_input, e.lived_persona, now, out);
   if (store_.mode() != StorePath::Mode::Open) memory_run_.reset();  // memory off, or a choice: the job waits
@@ -1711,7 +1714,11 @@ void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
 
 std::string Core::content_name(std::string_view persona) const {
   const auto i = directory_.find(persona);
-  return i ? directory_.persona(*i).display_name_fallback : std::string();
+  return i ? record_name(*i) : std::string();
+}
+
+const std::string& Core::record_name(std::size_t persona) const {
+  return directory_.persona(persona).name_at(persona_stage(persona));
 }
 
 // MEM §2.5: slew:<boss> holds when the boss's flag holds and the persona knows the world stage of that boss; the
@@ -2302,7 +2309,7 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
   const nlohmann::json rec = p.resolved(stage);
   LivedJobInput in;
   in.persona = persona;
-  in.name = p.display_name_fallback;
+  in.name = p.name_at(stage);
   if (const auto pub = rec.find("public"); pub != rec.end() && pub->is_object()) {
     in.self_text = pub->value("summary", std::string());
   }

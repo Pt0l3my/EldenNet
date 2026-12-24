@@ -179,7 +179,7 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
   in.conv = r.job.conv_id;
   const Persona* p = ctx.persona;
   if (p != nullptr) {
-    in.name = p->display_name_fallback;
+    in.name = p->name_at(ctx.stage);
     const json rec = p->resolved(ctx.stage);
     if (const auto pub = rec.find("public"); pub != rec.end() && pub->is_object()) {
       in.brief = pub->value("summary", std::string());
