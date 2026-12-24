@@ -315,6 +315,26 @@ TEST_CASE("start: a second character whose sheet follows the body is told by the
   CHECK(r.last_name_told() == "Second");
 }
 
+TEST_CASE("start: the same character again is told again, though their sheet comes eight seconds into the world") {
+  Start r;
+  r.good_world();
+  const std::string first = r.last_name_told();
+  r.title();
+  r.seconds(3);
+  // The core forgets who it was at the title: what has been told once is told anew for each world, however late.
+  r.w.loading();
+  r.seconds(1);
+  r.w.show();
+  r.w.world();
+  r.w.hide({"save_data"});
+  r.seconds(8);
+  r.w.show();
+  r.seconds(10);
+  CHECK(r.all_well());
+  CHECK(r.io.count_life<L::PlaythroughReady>() >= 2);
+  CHECK(r.last_name_told() == first);
+}
+
 TEST_CASE("start: a world whose characters' static stays empty is waited for") {
   Start r;
   r.title();
