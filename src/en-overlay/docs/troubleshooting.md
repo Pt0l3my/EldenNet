@@ -107,9 +107,9 @@ The lamp at the top of the menu reads one of these words, and How it stands, on 
 - **Still waiting**: "EldenNet is still waiting for a part of the game, and goes on trying: System › Status says which."
   It shows after half a minute in the world with nobody able to answer yet. Play on: it goes on trying. If it stays,
   send your logs, as [Reporting a bug](doc:troubleshooting#Reporting a bug) says.
-- **Waiting for a model**: EldenNet reads the game, but no model answers Conversation yet. Home says "EldenNet reads the
-  game. Characters speak once a model answers Conversation: AI › Providers says what is missing." Open AI › Providers:
-  its Now line says what is missing.
+- **Waiting for a model**: EldenNet reads the game, but nobody does Dialogue yet. Home says "EldenNet reads the game.
+  Characters speak once a provider does Dialogue: AI › Models and servers says what is missing." Open that page: its
+  first card says what is missing.
 - **AI paused**: "AI is paused for this session. No model is called until you turn Pause AI off."
 - **Paused online**: "EldenNet pauses while you play with others online." See
   [Paused for multiplayer](doc:troubleshooting#Paused for multiplayer).
@@ -143,37 +143,59 @@ System › Status adds a lamp for each of EldenNet's parts: Start, Reading the g
 Anti-cheat watch, The log, Recording (when it is on) and GraceUI. Each says in a few words what it is doing, or what
 failed.
 
-## The AI pages' Now line
+## What Models and servers says
 
-Each AI page starts with a line that says what the AI can do now, and why.
+The first card of AI › Models and servers says in one line what stands in the way, and is silent when nothing does. The
+setup shows the same line.
 
-- **"No provider yet: on Providers, add the preset's provider or one of your own."**
-- **"Conversation has no model yet: choose a preset on Models, or name one in your providers file."**
-- **"‹provider› has no key yet: paste it on its row on Providers."**
-- **"‹provider› asks for a key: paste it on its row on Providers."** The server asked for a key EldenNet did not have.
-- **"‹provider› refused its key: paste it again on its row on Providers."** Check that the key is whole, and still
-  valid at that provider.
-- **"No model answers Conversation now: its models are resting after failures, and try again within a minute."**
+- **"Nobody can answer you yet: paste the key of a service below."** or **"Nothing runs the models yet: paste a
+  service's key, or add a server of your own."**
+- **"No server yet: start one on this PC and it shows here, or add its address below."** EldenNet looks for a server on
+  this PC while the page is open.
+- **"Your servers are asked for their models once EldenNet has confirmed that this session is offline and solo."** It
+  passes by itself.
+- **"Nobody does Dialogue yet: choose its provider under Who does what."** A provider is all a job needs.
+- **"‹service› waits for its key: paste it on its row."**
+- **"‹server› asks for a key: paste it on its row."** The server asked for a key EldenNet did not have.
+- **"‹service› refused its key: paste it again on its row."** Check that the key is whole, and still valid at that
+  service.
+- **"‹server› does not answer: is it switched on?"** Start it, check its address, and press Look again on its row.
+- **"‹service› cannot be reached: is this PC online?"**
+- **"‹service› takes too long to answer."** Press Look again on its row, or give its jobs to another one.
+- **"Nobody answers for Dialogue now: its provider rests after failures, and is tried again within a minute."**
   EldenNet rests a model for a minute after three failures in a row. If it keeps happening, look at How it stands on
-  its provider's row on Providers.
+  its server's row.
 - **"Model calls wait while you play with others online."**
 - **"Model calls wait while a co-op mod is loaded."**
 - **"Model calls wait until EldenNet has confirmed that this session is offline and solo."**
 - **"Your providers file has a problem, so EldenNet calls no model: System › Status says what."**
-- **"Conversation is ready: characters answer when you speak to them."** All is well.
-- **"Characters speak once a model answers Conversation. The self-test checks your provider meanwhile."** None of the
-  above, but no model has answered Conversation yet. Run the self-test on AI › Self-test.
+- **"Characters speak once Dialogue's provider answers. Try every job checks every provider meanwhile."** None of the
+  above, but nobody has answered for Dialogue yet. Press Try every job.
+- **"Dialogue is ready for when you play. Try every job checks every provider now."** Nothing is wrong: you are at the
+  title screen, or the game is closed, and there is nobody to talk to yet.
 
-Each job's card on AI › Models shows its state: Ready, No model, No key yet, Failing (its provider refused its key, or
-asked for one), Cooling down (its provider asked EldenNet to wait), or Resting after failures. On Providers, How it
-stands on its row and the model lists say what went wrong with a provider:
+With Dialogue ready, the line may name a server in trouble and the jobs it does. Those jobs wait, and characters answer
+you meanwhile.
 
-- "Could not be reached.": check its address, and that the server runs.
-- "Refused the key.": paste the key again on its row.
-- "Asked EldenNet to wait: too many requests.": wait a little; the provider limits how often it may be asked.
+On each row, How it stands says what went wrong with that service or server:
+
+- "Does not answer: is it switched on?" or "Cannot be reached: is this PC online?": check its address, and that the
+  server runs.
+- "Refused its key": paste the key again on its row. "Asks for a key": paste one there.
+- "Cooling down" or "Asked EldenNet to wait: too many requests.": wait a little; the service limits how often it may be
+  asked.
+- "Answers, but it has no model yet" (Ollama): download a model with Ollama, then press Look again.
 - "Took too long to answer.": the model may be too large or too busy. Try a smaller or faster one.
-- "Refused the request: the model may not exist there.": press List models, and choose a model the provider lists.
+- "Refused the request: the model may not exist there.": press Look again, and choose a model it lists.
 - "Answered with something EldenNet could not read." or "Declined to answer.": try again, or choose another model.
+
+### When a server cannot be added
+
+- **"http:// goes only to this PC, or to another PC of your home by its numbers (such as those your router shows), not
+  its name. For a service on the internet, give its https:// address."** Your words would cross the network unencrypted
+  otherwise.
+- A server on another PC must accept calls from your home network. Many answer their own PC alone until you switch that
+  on in their settings, and that PC's firewall may ask you too.
 
 ## Messages about memory
 
@@ -202,11 +224,11 @@ stands on its row and the model lists say what went wrong with a provider:
   moment.
 - **"No answer: provider timed out"**, **"No answer: the provider failed"** or **"Provider rate limit, try again
   shortly"**. Your provider did not answer in time, failed, or asked EldenNet to wait. Try again; its row on AI ›
-  Providers says more.
-- **"API key rejected: paste it again on AI › Providers"**. Your provider refused the key. Open the menu with F5,
-  then AI › Providers, and paste the key again on its row.
-- **"No answer: no model is ready"**. No model answers Conversation: see
-  [The AI pages' Now line](doc:troubleshooting#The AI pages' Now line).
+  Models and servers says more.
+- **"API key rejected: paste it again on AI › Models and servers"**. Your provider refused the key. Open the menu with
+  F5, then AI › Models and servers, and paste the key again on its row.
+- **"No answer: no model is ready"**. Nobody answers for Dialogue: see
+  [What Models and servers says](doc:troubleshooting#What Models and servers says).
 - **"No answer: the conversation's prompt could not be made"**. EldenNet could not build the request from its content.
   Look at Content packs for a refused file, and keep the log for a bug report.
 - **"Conversation paused: part of the game EldenNet reads stopped working."** See System › Status.

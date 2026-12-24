@@ -73,8 +73,8 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at cb112a4 (GraceUI 0.2.164, protocol 1.36, ABI 1.23). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, cb112a4 (GraceUI 0.2.164, protocol 1.36, ABI 1.23),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 42719ae (GraceUI 0.2.165, protocol 1.37, ABI 1.23). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 42719ae (GraceUI 0.2.165, protocol 1.37, ABI 1.23),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
 (D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
@@ -145,6 +145,9 @@ cmake --build build-cl
   `AeDebug`'s `Debugger` now names no program, so the process ends with the exception's code, as on a Windows PC with
   no JIT debugger. Every case runs under `xvfb-run -a`, no two at once (`RESOURCE_LOCK en_wine`), and starts and ends
   with `wineserver -k` and `wineserver -w`, so no case meets an earlier case's server while it shuts down.
+- `launcher-eldennet-graceui-letters` has the game, the player's folder and the settings under names in letters of other
+  alphabets. `FAKEGAME_LETTERS=1` gives any other launcher case the same, for a look at what else reads a path:
+  `FAKEGAME_LETTERS=1 ctest --test-dir build-cl -R 'fakegame.launcher-eldennet$' --output-on-failure`.
 - The prefix's set-up also gives wined3d its Vulkan renderer (`HKCU\Software\Wine\Direct3D`, `renderer = vulkan`), as
   GraceUI's BUILD.md does: only the GraceUI cases' fake game (`--d3d12`) makes a DXGI factory, and wined3d's OpenGL
   renderer hung on Xvfb in GraceUI's harness.
@@ -174,11 +177,12 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (cb112a4, GraceUI 0.2.164; third_party/graceui-sys holds its ABI 1.23 headers), so the space and the
+  (42719ae, GraceUI 0.2.165; third_party/graceui-sys holds its ABI 1.23 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
-  (`tests/pages/lint.py`): the page data is protocol 1.36's since Named NPCs is of the journey and of the
-  person at once (GraceUI D429 to D432), which an older registration refuses, so the GraceUI floor is 0.2.159 and the
-  page data's minor its floor's (before it, 1.35's wait on its reaction's row, two columns and transcript, D425 to
+  (`tests/pages/lint.py`): the page data is protocol 1.37's since AI › Models and servers shows
+  the cards of the side that runs the models and puts each job's model beside its server (GraceUI D443 to D445), which an
+  older registration refuses, so the GraceUI floor is 0.2.165 and the page data's minor its floor's (before it, 1.36's
+  page of the journey and of the person at once, D429 to D432, with Named NPCs; 1.35's wait on its reaction's row, two columns and transcript, D425 to
   D427, with Reactions, Home and Conversations; 1.34's list
   under headings, D409, with the Encyclopedia; 1.33's rows that open a call, D400, with AI › Payloads; 1.32's 128 topics a space, D379, with History › Events; 1.31's step's picture, D370; 1.30's Journey chains, D368; 1.29's journey graph in
   parts, D361 to D365; 1.22's rail icons, the owner's O149, GraceUI D277, and
@@ -200,25 +204,23 @@ cmake --build build-cl
   run these cases at once; GraceUI's settings file is left as it is.
   `launcher-eldennet-graceui-events` opens F11's view on Augur's events from the fake game's world and the lifecycle,
   and counts each list line's square on the frame by its source's colour (`--grace-probe` given three times).
-  `launcher-eldennet-graceui-ai` drives the AI pages against a fake model server of the tests' own
-  (`tests/pages/fake_models.py`: OpenAI-compatible, on 127.0.0.1 at a free port, in the harness's own process, with
-  invented models and a new invented key each run, and a path of its own that takes no key, as a server on this PC),
-  which a `models.toml` beside the DLL names for the two cloud presets' providers: the browser reads AI › Models' page
-  data (one card per job, its slot as its chip, its live status from `ai.jobs`), adds the preset's provider (the cards
-  read No key yet), sets a wrong invented key on its row, whose model list is refused (the row reads Refused, Health and
-  the lead say why, the cards Failing), then the right one (Ready), runs the self-test and the model lists, adds a
-  server of its own on this PC through the form (on the fake server's keyless path: its row reads Not needed and
-  refuses a key), gives Prepared lines that provider and a model from its list (the provider waiting for the model,
-  since its list lacks the job's), sees the changed mark on that job's rows alone, gives Conversation's fallback a model
-  of that server's (its fallback rows alone changed) and meets EldenNet's refusals in words; then the menu (fixed key
-  presses from frame 3120, so the browser's first part must be done by about 54 s) tries Remove on the server of its
-  own, refused since a job uses it, gives Memory that provider and the last of its models from their pickers and runs
-  the self-test from its header action; then the browser sees the three cards' rows changed, resets each (one by its
-  model row, one by its provider row, the fallback by its picker's Default), sees no row changed, removes the server of
-  its own, chooses the NanoGPT preset and removes the unused provider. The case then looks for either key in every
-  frame, log line, recording and file of the run, and for a fragment both hold in what the menu draws (GraceUI 0.2.6's
+  `launcher-eldennet-graceui-ai` drives AI › Models and servers against two fake model servers of the tests' own
+  (`tests/pages/fake_models.py`: OpenAI-compatible, on 127.0.0.1, in the harness's own process, with invented models and
+  a new invented key each run). The first, at a free port, is what a `models.toml` beside the DLL names for the two
+  cloud presets' services, and has a path of its own that takes no key, as a server on this PC. The second stands at
+  1234, LM Studio's port, where EldenNet is to find it by itself, so two trees run this case one after the other. A
+  browser does what a player would. It pastes a wrong key on OpenRouter's row, which adds the service and gives it every
+  job, and is refused, on the row and in the page's first line; then the right key, which is answered with no press. It
+  tries every job; has the models run on both sides, and sees the second server found with its loaded model, removed and
+  not found again; adds a server by the address of one call (after a public http:// address and one with a password are
+  refused); gives Who is meant and Prepared lines that server and a model of it, and Conversation a stand-in there;
+  gives every job to it and back; and has the models run on the player's own servers alone, then in the cloud. Then the
+  menu opens the page (fixed key presses from frame 3120, so the browser's first part must be done by about 54 s), and
+  the browser comes back to remove that server, whose job goes to the service, to paste the other service's key and
+  remove OpenRouter, whose jobs go to it, and to clear that key. The case then looks for either key in every frame, log
+  line, recording and file of the run, and for a fragment both hold in what the menu draws (GraceUI 0.2.6's
   `GraceUI_Test_MenuShows`, the fake game's `shows=` from `FAKEGAME_SHOWS`, at most four texts), which also checks that
-  the menu draws a row's key as Not needed, a card's chip and a card's live status.
+  the menu draws the server's name, how it stands and the service.
   `launcher-eldennet-graceui-talk` is the first conversation end to end (S11.3, part C): the probe DLL in the tests'
   realm (`ELDENNET_TEST_REALM=eval`, which the release DLL refuses: `launcher-eldennet-realm-release`), the test persona
   bound to the fake game's invented row 81100 through `tests/scenarios/talk/overrides` copied into the case's overrides
@@ -253,9 +255,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at cb112a4>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 42719ae>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at cb112a4>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at 42719ae>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps), and no text of any page is cut short in the menu, at its own size and at its largest (`--cut-words`, GraceUI

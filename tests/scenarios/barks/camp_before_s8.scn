@@ -1,0 +1,25 @@
+# The camp of autonomy_camp.scn before S8 (O44; NPC §9.6's autonomy_subjects, its generic case): no signal says whether a
+# soldier of this card sleeps, so none of them says a word at rest, neither an idle remark, a greeting nor a thought of
+# its own. A fight needs no such signal: struck, A speaks at once. Our own camp and numbers.
+route camp-before-s8
+mode core
+seeds 3
+step 250
+end 420000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+model echo
+
+at 0       spawn player hp=1000/1000 pos=0,0,0
+at 0       place 61001
+at 0       spawn a card=godrick_soldier team=6 pos=12,0,0 hp=500/500
+at 0       spawn b card=godrick_soldier team=6 pos=14,0,3 hp=500/500
+at 380000  hit player -> a dmg=20
+at 382000  hit a -> player dmg=20
+at 386000  hit player -> a dmg=200
+at 392000  hit a -> player dmg=20
+
+expect no line within 0..379999
+expect line class=combat within 380000..400000 count 1..8
+expect no line class=ambient
+expect no line class=autonomous

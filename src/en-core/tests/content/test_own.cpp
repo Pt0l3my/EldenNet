@@ -204,6 +204,41 @@ TEST_CASE("own: an error refuses that file alone, a template mark in any field a
   }));
 }
 
+TEST_CASE("own: what is written warns past the prompt's room for it, and speaks as it stands (PL4, PL5, PL9)") {
+  // Every field within its own words, and together past their block's room.
+  const auto many = [](std::size_t n, std::string_view word) {
+    std::string out(word);
+    for (std::size_t i = 1; i < n; ++i) out += " " + std::string(word);
+    return out;
+  };
+  Core core;
+  const std::string who = "identity = \"" + many(40, "immeasurably") + "\"\n[public]\nsummary = \"" +
+                          many(60, "immeasurably") + "\"\n[voice]\ncadence = \"" + many(60, "immeasurably") +
+                          "\"\ndiction = \"" + many(40, "immeasurably") + "\"\n";
+  REQUIRE(core.load_content(with({own(std::string(kHead) + who)}), Realm::Eval).empty());
+  REQUIRE(core.directory().find("p70100").has_value());
+  const auto found = [&](std::string_view field, LayerProblem p, int item = -1) {
+    const std::vector<LayerFinding>& f = core.layer_findings();
+    return std::count_if(f.begin(), f.end(), [&](const LayerFinding& x) {
+      return x.file == kPath && x.field == field && x.problem == p && x.item == item && !x.error;
+    });
+  };
+  CHECK(found("identity", LayerProblem::Block2) == 1);
+  CHECK(found("instructions", LayerProblem::Block4) == 1);
+  for (const LayerFinding& f : core.layer_findings()) {
+    if (f.problem == LayerProblem::Block2 || f.problem == LayerProblem::Block4) CHECK(f.value > f.limit);
+  }
+  // The wording is told of, never refused: it is the player's own text.
+  REQUIRE(core.load_content(with({own(text("knows = [\"The mill is shut.\", \"They call it \\\"the drowned mill\\\".\"]\n"
+                                           "subjects = [\"the reeds\", \"ask me about the lake\"]\n"))}),
+                            Realm::Eval)
+              .empty());
+  REQUIRE(core.directory().find("p70100").has_value());
+  CHECK(found("knows", LayerProblem::Quote, 1) == 1);
+  CHECK(found("subjects", LayerProblem::NounPhrase, 1) == 1);
+  CHECK(found("identity", LayerProblem::Block2) == 0);
+}
+
 TEST_CASE("own: it binds whoever agrees with every number of a record, after a persona and before a shipped character") {
   const std::string two = with_replaced(
       text(""), "bar = 0 }]", "bar = 0 }, { param = 70100, name_id = 1201, entity = 0, bar = 905000 }]");

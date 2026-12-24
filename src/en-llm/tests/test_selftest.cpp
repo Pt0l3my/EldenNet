@@ -134,14 +134,24 @@ TEST_CASE("service: a rejected key ends the list as Auth") {
   CHECK(e->models.models.empty());
 }
 
-TEST_CASE("self-test: lists, the latency check and the JSON check, with the verdict from the measured figures") {
+namespace {
+constexpr const char* kPick = R"({"answer": "B"})";
+constexpr const char* kObject = R"({"place": "harbour", "count": 4})";
+}  // namespace
+
+TEST_CASE("try every job: the lists, then a request on each job's own slot, one at a time") {
   Run rig;
   rig.server->script("", models_of({"model-a", "model-b"}));
-  // selftest and memory borrow dialogue's model-a: the latency reply first, then the JSON answer.
+  // Every job borrows dialogue's model-a: the talk, one JSON answer for the two that work in the background, the pick.
   rig.server->script("model-a", sse_reply({"A lantern ", "glows by ", "the road."}, "stop", Millis(300), Millis(100),
                                           json{{"prompt_tokens", 30}, {"completion_tokens", 9}}));
   rig.server->script("model-a", sse_reply({R"({"place": "harbour", )", R"("count": 4})"}));
+  rig.server->script("model-a", sse_reply({kPick}, "stop", Millis(200)));
   SelfTest run(*rig.service->client().config(), false, 1000);
+  CHECK(run.job_of(1000) == kDialogue);
+  CHECK(run.job_of(1003) == kMemory);
+  CHECK(run.job_of(1004).empty());
+  CHECK(run.job_of(999).empty());
   rig.drive(run);
   const SelfTestReport& r = run.report();
   REQUIRE(r.lists.size() == 1);
@@ -149,26 +159,65 @@ TEST_CASE("self-test: lists, the latency check and the JSON check, with the verd
   CHECK(r.lists[0].state == CheckState::Passed);
   CHECK(r.lists[0].listed == 2);
   CHECK(r.lists[0].missing.empty());
-  CHECK(r.latency == CheckState::Passed);
-  CHECK(r.provider == "cloud");
-  CHECK(r.model == "model-a");
-  CHECK(r.first_token == Millis(300));
-  CHECK(r.tokens == 9);
+  CHECK(r.lists[0].time > Millis(0));
+  REQUIRE(r.jobs.size() == kTriedJobs.size());
+  for (std::size_t i = 0; i < r.jobs.size(); ++i) {
+    CAPTURE(i);
+    CHECK(r.jobs[i].slot == kTriedJobs[i]);
+    CHECK(r.jobs[i].state == CheckState::Passed);
+    CHECK(r.jobs[i].error == ErrorClass::None);
+    CHECK(r.jobs[i].provider == "cloud");
+    CHECK(r.jobs[i].model == "model-a");
+    CHECK_FALSE(r.jobs[i].stood_in);
+  }
+  const JobCheck* talk = r.job(kDialogue);
+  REQUIRE(talk != nullptr);
+  CHECK(talk->first_token == Millis(300));
+  CHECK(talk->tokens == 9);
   // Nine tokens over the 300 ms from the first delta to the end: 30 a second; the first page is 300 ms + 15 / 30 s.
-  CHECK(r.tokens_per_second == doctest::Approx(30.0));
-  CHECK(r.first_page == Millis(800));
-  CHECK(r.verdict == Verdict::Quick);
-  CHECK(r.json == CheckState::Passed);
+  CHECK(talk->tokens_per_second == doctest::Approx(30.0));
+  CHECK(talk->first_page == Millis(800));
+  CHECK(talk->verdict == Verdict::Quick);
+  CHECK(r.job(kDecisions)->first_token == Millis(220));  // a pick's time is its whole answer's
+  CHECK(r.job(kDecisions)->verdict == Verdict::None);
+  CHECK(r.job(kBarkPool)->total == r.job(kMemory)->total);  // the one answer stands for both
+  CHECK(r.job(kBarkLive) == nullptr);  // Dialogue's: no job of its own on the pages
+  CHECK(r.job(kVision) == nullptr);
   CHECK(r.done());
   CHECK(r.passed());
 
   const std::vector<Recorded> sent = rig.server->requests();
-  REQUIRE(sent.size() == 3);
-  CHECK(sent[1].body["max_tokens"] == 32);  // the selftest slot's budget
+  REQUIRE(sent.size() == 4);
+  CHECK(sent[1].body["max_tokens"] == 180);  // each slot's own budget
+  CHECK(sent[2].body["max_tokens"] == 600);  // the pool's
   CHECK(sent[2].body.contains("response_format"));  // the schema, on a provider that takes one
+  CHECK(sent[3].body["max_tokens"] == 100);
 }
 
-TEST_CASE("self-test: a provider that does not answer its list skips the requests on it; a missing model fails it") {
+TEST_CASE("try every job: a background job on a model of its own is asked on its own; a fallback that stood in is named") {
+  Run rig(std::string(kCloud) + "\n[slots.memory]\nmodel = \"model-m\"\n");
+  rig.server->script("", models_of({"model-a", "model-b", "model-m"}));
+  rig.server->script("model-a", http_error(500, "{}"));
+  rig.server->script("model-b", sse_reply({"A lantern glows."}));
+  rig.server->script("model-a", sse_reply({kObject}));
+  rig.server->script("model-a", sse_reply({kPick}));
+  rig.server->script("model-m", sse_reply({"I would rather talk."}));
+  SelfTest run(*rig.service->client().config(), false, 10);
+  rig.drive(run);
+  const SelfTestReport& r = run.report();
+  CHECK(r.job(kDialogue)->state == CheckState::Passed);
+  CHECK(r.job(kDialogue)->stood_in);
+  CHECK(r.job(kDialogue)->model == "model-b");
+  CHECK(r.job(kBarkPool)->state == CheckState::Passed);
+  CHECK(r.job(kDecisions)->state == CheckState::Passed);
+  // It answered, but not with the object asked for: failed, with no error class.
+  CHECK(r.job(kMemory)->state == CheckState::Failed);
+  CHECK(r.job(kMemory)->error == ErrorClass::None);
+  CHECK(r.job(kMemory)->model == "model-m");
+  CHECK_FALSE(r.passed());
+}
+
+TEST_CASE("try every job: a provider that does not answer its list skips its jobs; a missing model fails the list") {
   SUBCASE("the key refused") {
     Run rig;
     rig.server->script("", http_error(403, "{}"));
@@ -177,25 +226,79 @@ TEST_CASE("self-test: a provider that does not answer its list skips the request
     const SelfTestReport& r = run.report();
     CHECK(r.lists[0].state == CheckState::Failed);
     CHECK(r.lists[0].error == ErrorClass::Auth);
-    CHECK(r.latency == CheckState::Skipped);
-    CHECK(r.json == CheckState::Skipped);
-    CHECK(r.verdict == Verdict::None);
+    for (const JobCheck& c : r.jobs) CHECK(c.state == CheckState::Skipped);
     CHECK_FALSE(r.passed());
     CHECK(rig.server->requests().size() == 1);
+  }
+  SUBCASE("one provider of two: a job whose fallback is on the other is tried all the same") {
+    Run rig(kTwoClouds);
+    rig.server->script("", http_error(403, "{}"));
+    rig.server->script("", models_of({"model-b"}));
+    rig.server->script("model-b", sse_reply({kObject}));
+    rig.server->script("model-b", sse_reply({"B"}));
+    rig.server->script("model-a", http_error(403, "{}"));
+    SelfTest run(*rig.service->client().config(), false, 10);
+    rig.drive(run);
+    // Conversation's call finds the key refused, which says so and sets the provider aside; its fallback serves the rest.
+    CHECK(run.report().job(kDialogue)->state == CheckState::Failed);
+    CHECK(run.report().job(kDialogue)->error == ErrorClass::Auth);
+    CHECK(run.report().job(kDialogue)->status == 403);
+    for (const std::string_view slot : {kBarkPool, kDecisions, kMemory}) {
+      CAPTURE(slot);
+      CHECK(run.report().job(slot)->state == CheckState::Passed);
+      CHECK(run.report().job(slot)->provider == "other");
+    }
+    CHECK(run.report().job(kDecisions)->stood_in);
   }
   SUBCASE("the slot's model not listed") {
     Run rig;
     rig.server->script("", models_of({"model-b"}));
     rig.server->script("model-a", sse_reply({"Fine."}));
-    rig.server->script("model-a", sse_reply({R"({"place": "mill", "count": 2})"}));
+    rig.server->script("model-a", sse_reply({kObject}));
+    rig.server->script("model-a", sse_reply({kPick}));
     SelfTest run(*rig.service->client().config(), false, 10);
     rig.drive(run);
     const SelfTestReport& r = run.report();
     CHECK(r.lists[0].state == CheckState::Failed);
     CHECK(r.lists[0].error == ErrorClass::None);
     CHECK(r.lists[0].missing == std::vector<std::string>{"dialogue"});  // the slots that borrow it add nothing
-    CHECK(r.latency == CheckState::Passed);  // it answered: the latency check still runs
-    CHECK(r.json == CheckState::Passed);
+    CHECK(r.job(kDialogue)->state == CheckState::Passed);  // it answered: the jobs are still tried
+    CHECK(r.job(kMemory)->state == CheckState::Passed);
+  }
+  SUBCASE("no job has a model") {
+    Run rig("schema = 1\n[[provider]]\nid = \"box\"\nbase_url = \"http://127.0.0.1:1234/v1\"\n");
+    SelfTest run(*rig.service->client().config(), false, 10);
+    rig.drive(run);
+    CHECK(run.report().lists.empty());
+    for (const JobCheck& c : run.report().jobs) CHECK(c.state == CheckState::Skipped);
+    CHECK(rig.server->requests().empty());
+  }
+  SUBCASE("a refused form: the pick the rules made") {
+    Run rig;
+    rig.server->script("", models_of({"model-a"}));
+    rig.server->script("model-a", sse_reply({"A lantern glows."}));
+    rig.server->script("model-a", sse_reply({kObject}));
+    rig.server->script("model-a", sse_reply({"Neither of them."}));
+    SelfTest run(*rig.service->client().config(), false, 10);
+    rig.drive(run);
+    CHECK(run.report().job(kDecisions)->state == CheckState::Failed);
+    CHECK(run.report().job(kDecisions)->error == ErrorClass::None);
+    CHECK(run.report().job(kMemory)->state == CheckState::Passed);
+  }
+  SUBCASE("jobs given a provider alone: each asks under its own title, and no list calls one missing") {
+    Run rig("schema = 1\n[[provider]]\nid = \"box\"\nkind = \"local\"\nbase_url = \"http://127.0.0.1:1234/v1\"\n"
+            "[slots.dialogue]\nprovider = \"box\"\n");
+    rig.server->script("", models_of({"talker-small"}));
+    rig.server->script("dialogue", sse_reply({"A lantern glows."}));
+    rig.server->script("combat", sse_reply({kObject}));
+    rig.server->script("target-selector", sse_reply({kPick}));
+    rig.server->script("memory", sse_reply({kObject}));
+    SelfTest run(*rig.service->client().config(), false, 10);
+    rig.drive(run);
+    CHECK(run.report().lists[0].state == CheckState::Passed);
+    CHECK(run.report().lists[0].missing.empty());
+    CHECK(run.report().passed());
+    CHECK(run.report().job(kMemory)->model == "memory");
   }
   SUBCASE("the lists alone") {
     Run rig(kTwoClouds);
@@ -208,8 +311,19 @@ TEST_CASE("self-test: a provider that does not answer its list skips the request
     CHECK(r.lists[0].provider == "cloud");
     CHECK(r.lists[1].provider == "other");
     CHECK(r.done());
-    CHECK(r.latency == CheckState::Waiting);  // not part of a model list
+    CHECK(r.jobs.empty());  // not part of a model list
     CHECK(rig.server->requests().size() == 2);
+  }
+  SUBCASE("one provider's list alone") {
+    Run rig(kTwoClouds);
+    rig.server->script("", models_of({"model-b"}));
+    SelfTest run(*rig.service->client().config(), true, 10, "other");
+    rig.drive(run);
+    REQUIRE(run.report().lists.size() == 1);
+    CHECK(run.report().lists[0].provider == "other");
+    CHECK(run.report().lists[0].state == CheckState::Passed);
+    CHECK(rig.server->requests().size() == 1);
+    CHECK(SelfTest(*rig.service->client().config(), true, 10, "nobody").done());
   }
 }
 
@@ -241,7 +355,7 @@ TEST_CASE("self-test: a run cancelled midway reads Skipped where it did not fini
   run.cancel(*rig.service);
   CHECK(run.done());
   CHECK(run.report().lists[0].state == CheckState::Skipped);
-  CHECK(run.report().latency == CheckState::Skipped);
+  for (const JobCheck& c : run.report().jobs) CHECK(c.state == CheckState::Skipped);
 }
 
 // ---- The edits.
@@ -281,7 +395,11 @@ TEST_CASE("edit_providers: a removed provider takes the [slots.*] that name it; 
   const EditedText removed = edit_providers(kTwoClouds, ProvidersEdit{std::nullopt, {}, {"other"}, {}, {}, {}});
   REQUIRE(removed.ok);
   CHECK(removed.text.find("other.example.invalid") == std::string::npos);
-  CHECK(removed.text.find("[slots") == std::string::npos);  // dialogue's slot named "other" for its fallback
+  CHECK(removed.text.find("model = \"model-a\"") != std::string::npos);  // dialogue's model is on the one that stays
+  CHECK(removed.text.find("fallback") == std::string::npos);             // its fallback was on "other"
+  const EditedText first = edit_providers(kTwoClouds, ProvidersEdit{std::nullopt, {}, {"cloud"}, {}, {}, {}});
+  REQUIRE(first.ok);
+  CHECK(first.text.find("[slots") == std::string::npos);  // and here its model
   ConfigTexts texts;
   texts.providers = removed.text;
   texts.secrets = kSecrets;
@@ -670,4 +788,315 @@ TEST_CASE("clean_key: a pasted key's spaces and line end go; a key with spaces o
   CHECK_FALSE(clean_key(std::string("with\x01" "control")).has_value());
   CHECK_FALSE(clean_key(std::string(1025, 'k')).has_value());
   CHECK(clean_key(std::string(1024, 'k')).has_value());
+}
+
+TEST_CASE("edits: every job on one model, whatever the file gave them before") {
+  const std::string models = std::string(shipped_models());
+  ConfigTexts texts;
+  texts.models = models;
+  texts.secrets = "[keys]\nopenrouter = \"invented-key\"\n";
+  ProvidersEdit first;
+  first.preset = "cloud-budget";
+  first.add = preset_providers(models, "cloud-budget", {});
+  first.add.push_back(own_provider("storeroom-pc", "http://127.0.0.1:1234/v1", true, "Storeroom PC"));
+  const EditedText made = edit_providers("", first);
+  REQUIRE(made.ok);
+  texts.providers = made.text + "\n[slots.memory]\nprovider = \"openrouter\"\nmodel = \"model-m\"\n";
+  Config cfg = parse_config(texts, no_env);
+  CHECK(cfg.provider("storeroom-pc")->name == "Storeroom PC");
+  CHECK(cfg.slot(kDialogue).models.front().provider == "openrouter");
+
+  const EditedText moved = edit_providers(texts.providers, all_jobs_on("storeroom-pc", "talker-small"));
+  REQUIRE(moved.ok);
+  texts.providers = moved.text;
+  cfg = parse_config(texts, no_env);
+  CHECK(cfg.preset == "custom");
+  for (const std::string_view slot : known_slots()) {
+    CAPTURE(slot);
+    REQUIRE(cfg.slot(slot).models.size() == 1);
+    CHECK(cfg.slot(slot).models.front().provider == "storeroom-pc");
+    CHECK(cfg.slot(slot).models.front().model == "talker-small");
+  }
+  CHECK(cfg.picked == std::set<std::string, std::less<>>{std::string(kDialogue)});
+}
+
+TEST_CASE("edits: a job is chosen by its provider alone; the name is its title until the player types one") {
+  const std::string box = "[[provider]]\nid = \"box\"\nbase_url = \"http://127.0.0.1:1234/v1\"\nkind = \"local\"\n";
+  const std::string nook = "[[provider]]\nid = \"nook\"\nbase_url = \"http://127.0.0.1:1235/v1\"\nkind = \"local\"\n";
+  const std::string file = "schema = 1\n" + box + "\n" + nook;
+  const auto after = [](const std::string& text, const ProvidersEdit& edit) {
+    const EditedText done = edit_providers(text, edit);
+    CAPTURE(done.why);
+    REQUIRE(done.ok);
+    return done.text;
+  };
+  const std::string all = after(file, all_jobs_on("box", ""));
+  CHECK(all.find("model") == std::string::npos);
+  Config cfg = make_config(all);
+  const std::pair<std::string_view, std::string_view> titles[] = {{kDialogue, "dialogue"},
+                                                                  {kBarkLive, "dialogue"},
+                                                                  {kBarkPool, "combat"},
+                                                                  {kDecisions, "target-selector"},
+                                                                  {kMemory, "memory"},
+                                                                  {kDraft, "dialogue"}};
+  for (const auto& [slot, title] : titles) {
+    CAPTURE(slot);
+    REQUIRE(cfg.slot(slot).models.size() == 1);
+    CHECK(cfg.slot(slot).models[0].provider == "box");
+    CHECK(cfg.slot(slot).models[0].model == title);
+    CHECK(cfg.slot(slot).models[0].titled);
+  }
+  // One job to the other server, with a title of the player's own; Actions too, which nothing uses yet.
+  ProvidersEdit pick;
+  pick.slots = {SlotEdit{std::string(kMemory), "nook", "My memory keeper", {}}, SlotEdit{std::string(kActions), "nook", {}, {}}};
+  const std::string picked = after(all, pick);
+  cfg = make_config(picked);
+  CHECK(cfg.slot(kMemory).models[0].provider == "nook");
+  CHECK(cfg.slot(kMemory).models[0].model == "My memory keeper");
+  CHECK_FALSE(cfg.slot(kMemory).models[0].titled);
+  REQUIRE(cfg.reserved.at(std::string(kActions)).size() == 1);
+  CHECK(cfg.reserved.at(std::string(kActions))[0].provider == "nook");
+  CHECK(cfg.reserved.at(std::string(kActions))[0].model == "actions");
+  // The name taken away again leaves the provider; the jobs come back as they were after a change of everything.
+  ProvidersEdit untitled;
+  untitled.slots = {SlotEdit{std::string(kMemory), "nook", {}, {}}};
+  CHECK(make_config(after(picked, untitled)).slot(kMemory).models[0].model == "memory");
+  const Config back = make_config(after(after(picked, all_jobs_on("nook", "")), jobs_as_they_are(cfg)));
+  CHECK(back.slot(kDialogue).models[0].provider == "box");
+  CHECK(back.slot(kDialogue).models[0].titled);
+  CHECK(back.slot(kMemory).models[0].model == "My memory keeper");
+  CHECK(back.picked == cfg.picked);
+  // Every job as a preset has it leaves none of them on Actions either.
+  CHECK(after(picked, all_jobs_as("custom")).find("slots") == std::string::npos);
+}
+
+TEST_CASE("edits: the player's own pick of Dialogue takes the talk off the preset, its fallback and short lines too") {
+  const std::string models = std::string(shipped_models());
+  ConfigTexts texts;
+  texts.models = models;
+  ProvidersEdit edit = all_jobs_as("cloud-budget");
+  edit.add = preset_providers(models, "cloud-budget", {});
+  edit.add.push_back(own_provider("box", "http://127.0.0.1:1234/v1", true));
+  edit.slots = {SlotEdit{std::string(kDialogue), "box", {}, {}}};
+  const EditedText made = edit_providers("", edit);
+  REQUIRE(made.ok);
+  texts.providers = made.text;
+  const Config cfg = parse_config(texts, no_env);
+  for (const std::string_view slot : {kDialogue, kBarkLive, kDraft, kSelftest}) {
+    CAPTURE(slot);
+    REQUIRE(cfg.slot(slot).models.size() == 1);
+    CHECK(cfg.slot(slot).models[0].provider == "box");
+    CHECK(cfg.slot(slot).models[0].model == "dialogue");
+  }
+  CHECK(cfg.slot(kMemory).models[0].provider == "openrouter");  // the preset's still
+  // OpenRouter picked again by its name alone: the preset's own model for the job, a real one.
+  edit.slots = {SlotEdit{std::string(kDialogue), "openrouter", {}, {}}};
+  texts.providers = edit_providers("", edit).text;
+  const Config again = parse_config(texts, no_env);
+  edit.slots.clear();
+  texts.providers = edit_providers("", edit).text;
+  CHECK_FALSE(again.slot(kDialogue).models[0].titled);
+  CHECK(again.slot(kDialogue).models[0].model == parse_config(texts, no_env).slot(kDialogue).models[0].model);
+}
+
+TEST_CASE("edits: a provider taken out with what depends on it, and the file still reads") {
+  const std::string models = std::string(shipped_models());
+  ConfigTexts texts;
+  texts.models = models;
+  ProvidersEdit first;
+  first.preset = "cloud-budget";
+  first.add = preset_providers(models, "cloud-budget", {});
+  first.add.push_back(own_provider("box", "http://127.0.0.1:1234/v1", true));
+  CHECK(first.add.back().name.empty());
+  const EditedText made = edit_providers("", first);
+  REQUIRE(made.ok);
+  texts.providers = made.text + "\n[slots.memory]\nprovider = \"box\"\nmodel = \"talker-small\"\n";
+  Config cfg = parse_config(texts, no_env);
+
+  // The preset's own provider: the preset goes, memory stays where it was, and the rest have no model.
+  EditedText gone = edit_providers(texts.providers, without_provider(cfg, models, "openrouter"));
+  REQUIRE(gone.ok);
+  ConfigTexts after = texts;
+  after.providers = gone.text;
+  const Config left = parse_config(after, no_env);
+  CHECK(left.preset == "custom");
+  REQUIRE(left.providers.size() == 1);
+  CHECK(left.slot(kMemory).models.front().provider == "box");
+  CHECK(left.slot(kDialogue).models.empty());
+
+  // One of the player's own: the preset holds, and memory goes back to it.
+  gone = edit_providers(texts.providers, without_provider(cfg, models, "box"));
+  REQUIRE(gone.ok);
+  after.providers = gone.text;
+  const Config back = parse_config(after, no_env);
+  CHECK(back.preset == "cloud-budget");
+  CHECK(back.slot(kMemory).models.front().provider == "openrouter");
+
+  // The last one, of a file whose entry names no provider: nothing is left, and the file reads.
+  texts.providers = kLocal;
+  cfg = parse_config(texts, no_env);
+  gone = edit_providers(texts.providers, without_provider(cfg, models, "local"));
+  REQUIRE(gone.ok);
+  after.providers = gone.text;
+  CHECK(parse_config(after, no_env).providers.empty());
+  // And one of two in a file with a fallback on it: the fallback alone goes.
+  cfg = make_config(kTwoClouds);
+  gone = edit_providers(kTwoClouds, without_provider(cfg, models, "other"));
+  REQUIRE(gone.ok);
+  const Config one = make_config(gone.text);
+  REQUIRE(one.slot(kDialogue).models.size() == 1);
+  CHECK(one.slot(kDialogue).models.front().model == "model-a");
+}
+
+TEST_CASE("edits: a provider's id is made from what the player calls it") {
+  CHECK(provider_id("Storeroom PC", {}) == "storeroom-pc");
+  CHECK(provider_id("Storeroom PC", {"storeroom-PC"}) == "storeroom-pc-2");
+  CHECK(provider_id("Storeroom PC", {"storeroom-pc", "storeroom-pc-2"}) == "storeroom-pc-3");
+  CHECK(provider_id("  -- My server!! (hall) ", {}) == "my-server-hall");
+  CHECK(provider_id("\xC3\x89", {}) == "server");
+  CHECK(provider_id("", {"server"}) == "server-2");
+  CHECK(provider_id(std::string(60, 'a'), {}).size() == 28);
+  // Its name, written beside its id where the two differ, and read back.
+  ProvidersEdit edit;
+  edit.add.push_back(own_provider("hall", "http://127.0.0.1:1234", true, "hall"));
+  CHECK(edit.add[0].name.empty());
+  edit.add.push_back(own_provider("mill", "http://127.0.0.1:1235/v1/chat/completions", true, "The m\xC3\xBCll"));
+  const EditedText made = edit_providers("", edit);
+  REQUIRE(made.ok);
+  const Config cfg = make_config(made.text);
+  CHECK(cfg.providers[0].name.empty());
+  CHECK(cfg.providers[1].name == "The m\xC3\xBCll");
+  CHECK(cfg.providers[1].base_url == "http://127.0.0.1:1235/v1");
+  edit.add = {own_provider("x", "http://127.0.0.1:1/v1", true, "two\nlines")};
+  CHECK(edit_providers("", edit).why == "bad_entry");
+  CHECK_FALSE(valid_provider_name(std::string(41, 'a')));
+  CHECK(valid_provider_name(std::string(40, 'a')));
+  CHECK_FALSE(valid_provider_name(" a"));
+}
+
+TEST_CASE("service: the servers that answer on this PC, found on a worker; a closed gate ends the search at once") {
+  Run rig;
+  for (int i = 0; i < 2; ++i) rig.server->script("", models_of({"model-a", "model-b"}));  // the first two ports
+  const std::optional<RequestId> id = rig.service->find_local();
+  REQUIRE(id.has_value());
+  std::optional<LlmEvent> e = rig.service->wait(kPatience);
+  REQUIRE(e.has_value());
+  CHECK(e->kind == EventKind::ProbeEnded);
+  CHECK(e->terminal());
+  CHECK(e->id == *id);
+  CHECK(e->probe.error == ErrorClass::None);
+  REQUIRE(e->probe.servers.size() == 2);
+  CHECK(e->probe.servers[0].port == 1234);
+  CHECK(e->probe.servers[0].kind == "lmstudio");
+  CHECK_FALSE(e->probe.servers[0].confirmed);
+  CHECK(e->probe.servers[0].models == 2);
+  CHECK(e->probe.servers[1].kind == "ollama");
+  for (const Recorded& r : rig.server->requests()) CHECK(r.url.rfind("http://127.0.0.1:", 0) == 0);
+  const std::size_t asked = rig.server->requests().size();
+  rig.service->set_gate_open(false);
+  REQUIRE(rig.service->find_local().has_value());
+  e = rig.service->wait(kPatience);
+  REQUIRE(e.has_value());
+  CHECK(e->probe.error == ErrorClass::GateClosed);
+  CHECK(rig.server->requests().size() == asked);
+}
+
+TEST_CASE("edits: where models run, and the jobs brought back as they were") {
+  const std::string models = std::string(shipped_models());
+  ConfigTexts texts;
+  texts.models = models;
+  ProvidersEdit first = all_jobs_as("cloud-budget");
+  first.where = Where::Both;
+  first.add = preset_providers(models, "cloud-budget", {});
+  REQUIRE(first.add.size() == 1);
+  CHECK(first.add[0].name == "OpenRouter");
+  CHECK(service_name(models, first.add[0].base_url) == "OpenRouter");
+  CHECK(service_name(models, "https://api.example.invalid/v1").empty());
+  first.add.push_back(own_provider("box", "http://127.0.0.1:1234/v1", true));
+  first.slots.push_back(SlotEdit{std::string(kMemory), "box", "talker-small", {}});
+  first.fallbacks.push_back(FallbackEdit{std::string(kBarkPool), "box", "talker-small"});
+  const EditedText made = edit_providers("", first);
+  REQUIRE(made.ok);
+  texts.providers = made.text;
+  const Config was = parse_config(texts, no_env);
+  CHECK(was.where == Where::Both);
+
+  const EditedText moved = edit_providers(made.text, all_jobs_on("box", "talker-large"));
+  REQUIRE(moved.ok);
+  texts.providers = moved.text;
+  CHECK(parse_config(texts, no_env).slot(kDialogue).models.front().model == "talker-large");
+  const EditedText back = edit_providers(moved.text, jobs_as_they_are(was));
+  REQUIRE(back.ok);
+  texts.providers = back.text;
+  const Config now = parse_config(texts, no_env);
+  CHECK(now.preset == "cloud-budget");
+  CHECK(now.where == Where::Both);
+  CHECK(now.picked == was.picked);
+  CHECK(now.picked_fallback == was.picked_fallback);
+  for (const std::string_view slot : known_slots()) {
+    CAPTURE(slot);
+    REQUIRE(now.slot(slot).models.size() == was.slot(slot).models.size());
+    for (std::size_t i = 0; i < now.slot(slot).models.size(); ++i) {
+      CHECK(now.slot(slot).models[i].provider == was.slot(slot).models[i].provider);
+      CHECK(now.slot(slot).models[i].model == was.slot(slot).models[i].model);
+    }
+  }
+
+  // Never chosen: as the providers are.
+  CHECK(make_config("schema = 1\n").where == Where::Cloud);
+  CHECK(make_config(kTwoClouds).where == Where::Cloud);
+  CHECK(make_config(kLocal).where == Where::Own);
+  const char* box = "[[provider]]\nid = \"box\"\nbase_url = \"http://127.0.0.1:1234/v1\"\nkind = \"local\"\n";
+  CHECK(make_config(std::string(kTwoClouds) + "\n" + box).where == Where::Both);
+  CHECK(make_config("schema = 1\nwhere = \"own\"\n").where == Where::Own);
+  CHECK_THROWS_AS(make_config("schema = 1\nwhere = \"elsewhere\"\n"), ConfigError);
+}
+
+TEST_CASE("edits: every job kept to the cloud, or to servers of the player's own") {
+  const std::string models = std::string(shipped_models());
+  ConfigTexts texts;
+  texts.models = models;
+  ProvidersEdit first = all_jobs_as("cloud-budget");
+  first.add = preset_providers(models, "cloud-budget", {});
+  first.add.push_back(own_provider("box", "http://127.0.0.1:1234/v1", true));
+  first.slots.push_back(SlotEdit{std::string(kMemory), "box", "talker-small", {}});
+  first.fallbacks.push_back(FallbackEdit{std::string(kBarkPool), "box", "talker-small"});
+  const EditedText made = edit_providers("", first);
+  REQUIRE(made.ok);
+  texts.providers = made.text;
+  const Config cfg = parse_config(texts, no_env);
+  const auto after = [&](const ProvidersEdit& edit, const std::string& text) {
+    const EditedText done = edit_providers(text, edit);
+    REQUIRE(done.ok);
+    ConfigTexts t = texts;
+    t.providers = done.text;
+    return parse_config(t, no_env);
+  };
+  // To the cloud: memory and the pool's fallback go back to the preset's; Conversation is not on the player's own.
+  const std::optional<ProvidersEdit> cloud = jobs_kept_to(cfg, ProviderKind::Cloud);
+  REQUIRE(cloud.has_value());
+  const Config all_cloud = after(*cloud, made.text);
+  CHECK(all_cloud.preset == "cloud-budget");
+  CHECK(all_cloud.picked.empty());
+  for (const auto& [name, slot] : all_cloud.slots) {
+    CAPTURE(name);
+    for (const ModelRef& m : slot.models) CHECK(m.provider == "openrouter");
+  }
+  CHECK_FALSE(jobs_kept_to(all_cloud, ProviderKind::Cloud).has_value());
+  CHECK_FALSE(jobs_kept_to(cfg, ProviderKind::Local).has_value());
+
+  // To one's own, with Conversation there: the preset's other jobs go with it, and memory keeps its own model.
+  ProvidersEdit talk;
+  talk.slots.push_back(SlotEdit{std::string(kDialogue), "box", "talker-large", {}});
+  const Config mixed = after(talk, made.text);
+  const std::optional<ProvidersEdit> own = jobs_kept_to(mixed, ProviderKind::Local);
+  REQUIRE(own.has_value());
+  const Config all_own = after(*own, edit_providers(made.text, talk).text);
+  CHECK(all_own.preset == "custom");
+  for (const auto& [name, slot] : all_own.slots) {
+    CAPTURE(name);
+    REQUIRE_FALSE(slot.models.empty());
+    CHECK(slot.models.front().provider == "box");
+    CHECK(slot.models.front().model == (name == kMemory ? "talker-small" : "talker-large"));
+  }
 }

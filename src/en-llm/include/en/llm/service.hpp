@@ -57,9 +57,11 @@ namespace en::llm {
 // request that carries an epoch is cancelled by cancel_before_epoch().
 using en::proto::Epoch;
 using en::proto::EventKind;
+using en::proto::FoundServer;
 using en::proto::LlmEvent;
 using en::proto::LlmRequest;
 using en::proto::ModelsOutcome;
+using en::proto::ProbeOutcome;
 using en::proto::RequestId;
 using en::proto::RequestKind;
 using en::proto::to_string;
@@ -159,6 +161,12 @@ class Service {
   // closing or shutdown stops one that runs. Like the warm-up, it counts in neither health nor the requests per hour:
   // it generates nothing, and the self-test's own requests, which go through the client, give the provider's health.
   std::optional<RequestId> list_models(std::string_view provider);
+
+  // The model servers that answer on this PC (en-llm's probe_local, ARCH §11.4), asked on one of the handle's workers,
+  // for the AI pages: nothing but 127.0.0.1 is contacted, and no key is sent. Its id is of list_models()'s own row of
+  // numbers; it ends with one ProbeEnded event, under the same rules as a list: GateClosed at once while the gate is
+  // closed, stopped by the gate's closing or by shutdown. Nothing after shutdown.
+  std::optional<RequestId> find_local();
 
   // A changed configuration (Client::reload); requests waiting after Busy try again. The pool keeps its size.
   void reload(Config config);

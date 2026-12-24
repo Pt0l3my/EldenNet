@@ -798,7 +798,7 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   CHECK(f.core.pools().answered() == 1);
   CHECK(calls().empty());  // not 60 s of calm yet
   const Card& c = *f.core.identity().cards().find("godrick_soldier");
-  // The Prepared lines card (part d2): waiting for a minute of calm; every card that may speak listed, the one met
+  // The Combat lines card (part d2): waiting for a minute of calm; every card that may speak listed, the one met
   // with no moment ready yet, the others not met.
   const auto card_row = [&](const proto::PoolsView& v) {
     const auto it = std::find_if(v.cards.begin(), v.cards.end(),
@@ -882,7 +882,7 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   CHECK(calls().size() == 2);  // the conversation is still open: nothing new
 }
 
-TEST_CASE("core barks: Prepare lines now: every variant read, its batches at rest without the minute's hold") {
+TEST_CASE("core barks: Write lines now: every variant read, its batches at rest without the minute's hold") {
   TempDir dir;
   store::StoreCore st(pools_config(dir.path()));
   Field f;
@@ -925,10 +925,13 @@ namespace {
 
 // A sentry 14 m ahead and the talk key (NPC §9.7): the call-out's box, its one call and what the soldier says back.
 struct Sentry : Field {
-  explicit Sentry(bool keeper_near = false, bool friendly = false) : Field(true) {  // the real clean-up of an answer
+  explicit Sentry(bool keeper_near = false, bool friendly = false, std::optional<std::uint32_t> row = {},
+                  const std::vector<ContentFile>& content = camp_content())
+      : Field(true) {  // the real clean-up of an answer
     keeper = keeper_near;
-    start(camp_content());
+    start(content);
     proto::Chr c = soldier(kSoldier, {14, 0, 0}, 500);
+    if (row) c.param = *row;  // someone else in the soldier's place
     c.bearing_deg = 5.0f;
     if (friendly) c.team = kFriendly;
     chars.push_back(c);
@@ -1211,6 +1214,34 @@ TEST_CASE("core call-out: who may be called out to, and when") {
     f.core.set_behaviour(b);
   }));
   CHECK_FALSE(hinted([](Sentry& f) { (void)f.feed(CoreInput{CoreInput::Pause{true}}); }));  // AI paused
+}
+
+TEST_CASE("core call-out: none to a character with a profile, a boss among them (NPC §5.2)") {
+  // The invented toll-warden (roster-overrides), where the soldier stood who is called out to.
+  std::vector<ContentFile> files = camp_content();
+  for (ContentFile& f : files_under("tests/scenarios/talk/roster-overrides/", ContentOrigin::Override)) {
+    files.push_back(std::move(f));
+  }
+  constexpr std::uint32_t kWarden = 99000100;
+  for (const bool friendly : {false, true}) {
+    {
+      Sentry f(false, friendly, std::nullopt, files);
+      REQUIRE(f.ui.hint.has_value());
+      REQUIRE(f.ui.hint->verb == proto::HintVerb::CallOut);
+    }
+    Sentry f(false, friendly, kWarden, files);
+    const auto who = f.core.directory().index().resolve(f.chars[0]);
+    REQUIRE(who.has_value());
+    REQUIRE(f.core.directory().persona(who->persona).id == "test_tollwarden");
+    f.chars[0].dist_m = 5;
+    f.chars[0].pos = {5, 0, 0};
+    f.go(4);
+    CHECK_FALSE((f.ui.hint && f.ui.hint->verb == proto::HintVerb::CallOut));
+    (void)f.key();
+    f.go(1);
+    CHECK_FALSE(f.ui.chat.callout);
+    CHECK(f.asked().empty());
+  }
 }
 
 TEST_CASE("core call-out: a named character at hand is spoken to instead, and holds call-outs near before S3") {

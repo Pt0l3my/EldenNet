@@ -6,7 +6,8 @@
 //
 // Every table the client owns is read strictly: an unknown key is an error, as `deny_unknown_fields` is in the design,
 // and a newer schema is refused. settings.toml belongs mostly to other modules, so only its `budget` table is read
-// here (strictly); the rest of that file is theirs to check. Errors name the file and the line, and never a key's value.
+// here (strictly); the rest of that file is theirs to check. Errors name the file and the line, and never a key's
+// value.
 #include "en/llm/config.hpp"
 
 #include <algorithm>
@@ -200,7 +201,7 @@ bool valid_id(std::string_view id) {
 std::string normalise_base_url(std::string url) {
   while (!url.empty() && (url.back() == '/' || url.back() == ' ')) url.pop_back();
   while (!url.empty() && url.front() == ' ') url.erase(url.begin());
-  return url;
+  return std::string(proto::base_of_pasted(url));  // a whole request address: the client appends the path itself
 }
 
 template <typename Enum, std::size_t N>
@@ -221,6 +222,8 @@ constexpr std::array<std::pair<std::string_view, Flavor>, 5> kFlavors = {{{"open
                                                                           {"koboldcpp", Flavor::KoboldCpp}}};
 constexpr std::array<std::pair<std::string_view, ProviderKind>, 2> kKinds = {
     {{"cloud", ProviderKind::Cloud}, {"local", ProviderKind::Local}}};
+constexpr std::array<std::pair<std::string_view, Where>, 3> kWheres = {
+    {{"cloud", Where::Cloud}, {"own", Where::Own}, {"both", Where::Both}}};
 constexpr std::array<std::pair<std::string_view, JsonMode>, 3> kJsonModes = {
     {{"none", JsonMode::None}, {"json_object", JsonMode::JsonObject}, {"json_schema", JsonMode::JsonSchema}}};
 constexpr std::array<std::pair<std::string_view, ApiStyle>, 2> kApiStyles = {
@@ -232,13 +235,17 @@ ProviderConfig parse_provider(const toml::table& table, std::size_t index, const
                               const Ctx& file_ctx) {
   const Ctx ctx = file_ctx.sub("provider " + std::to_string(index + 1));
   check_keys(table,
-             {"id", "flavor", "kind", "base_url", "key_ref", "headers", "extra_body", "max_concurrency", "json_mode",
+             {"id", "name", "flavor", "kind", "base_url", "key_ref", "headers", "extra_body", "max_concurrency", "json_mode",
               "api_style", "quant_floor", "cache_marks", "logprobs"},
              ctx);
   ProviderConfig p;
   p.id = require_string(table, "id", ctx);
   if (!valid_id(p.id)) ctx.fail("id must be 1 to 64 letters, digits, '_', '-' or '.'");
   const Ctx pctx = file_ctx.sub("provider \"" + p.id + "\"");
+  p.name = get_string(table, "name", pctx).value_or("");
+  if (!valid_provider_name(p.name) && !p.name.empty()) {
+    pctx.fail("name must be 1 to 40 characters, with no line break", table.get("name"));
+  }
 
   p.flavor = parse_choice(get_string(table, "flavor", pctx).value_or("openai"), kFlavors, "flavor", pctx);
   p.base_url = normalise_base_url(require_string(table, "base_url", pctx));
@@ -246,8 +253,8 @@ ProviderConfig parse_provider(const toml::table& table, std::size_t index, const
   if (p.base_url.rfind("https://", 0) != 0 && p.base_url.rfind("http://", 0) != 0) {
     pctx.fail(ConfigRefusal::Scheme, "base_url must start with https:// or http://", url_node);
   }
-  // en-proto's check, which AI › Providers' form makes too: a key is never written inline, and the client appends its
-  // own paths. Neither message quotes the address.
+  // en-proto's check, which AI › Models and servers' form makes too: a key is never written inline, and the client
+  // appends its own paths. Neither message quotes the address.
   switch (proto::url_extras(p.base_url)) {
     case proto::UrlProblem::Credentials:
       pctx.fail(ConfigRefusal::Credentials,
@@ -348,7 +355,7 @@ std::string match_provider(const toml::table& spec, const Config& cfg, const Ctx
       ctx.fail("a preset never holds a key: keys stay with providers.toml's providers (key_ref)", node);
     }
   }
-  check_keys(spec, {"flavor", "kind", "base_url"}, ctx);
+  check_keys(spec, {"name", "flavor", "kind", "base_url"}, ctx);
   if (auto url = get_string(spec, "base_url", ctx)) {
     const std::string wanted = normalise_base_url(*url);
     for (const auto& p : cfg.providers) {
@@ -556,7 +563,7 @@ void apply_slot_overrides(Config& cfg, const toml::table& slots, const PresetRes
     if (!value.is_table()) ctx.fail("must be a table", &value);
     const toml::table& table = *value.as_table();
     check_keys(table, {"model", "fallback", "provider", "fallback_provider"}, ctx);
-    if (table.get("model") != nullptr) cfg.picked.insert(slot);
+    if (table.get("model") != nullptr || table.get("provider") != nullptr) cfg.picked.insert(slot);
     if (table.get("fallback") != nullptr) cfg.picked_fallback.insert(slot);
     const std::optional<std::string> preset_provider = preset_default(preset, slot);
 
@@ -573,11 +580,16 @@ void apply_slot_overrides(Config& cfg, const toml::table& slots, const PresetRes
     auto& models = reserved ? cfg.reserved[slot] : cfg.slots[slot].models;
     std::optional<ModelRef> primary = models.empty() ? std::nullopt : std::optional<ModelRef>(models[0]);
     std::optional<ModelRef> fallback = models.size() < 2 ? std::nullopt : std::optional<ModelRef>(models[1]);
-    if (auto model = get_string(table, "model", ctx)) {
+    const std::optional<std::string> model = get_string(table, "model", ctx);
+    if (model && !model->empty()) {
       primary = ModelRef{provider_for("provider", preset_provider), *model};
-    } else if (table.get("provider") != nullptr) {
-      ctx.fail("names a provider but no model");
+    } else if (model || table.get("provider") != nullptr) {
+      // A provider alone: the model the preset gives the job there, else the job's title.
+      const std::string id = provider_for("provider", preset_provider);
+      if (!primary || primary->provider != id) primary = ModelRef{id, std::string(job_title(slot)), /*titled=*/true};
     }
+    // The player's own pick stands alone: the preset's fallback would send their talk to a service they turned from.
+    if (cfg.picked.count(slot) != 0) fallback.reset();
     if (auto model = get_string(table, "fallback", ctx)) {
       const std::optional<std::string> base = primary ? std::optional<std::string>(primary->provider) : preset_provider;
       fallback = ModelRef{provider_for("fallback_provider", base), *model};
@@ -593,16 +605,27 @@ void apply_slot_overrides(Config& cfg, const toml::table& slots, const PresetRes
 
 // A slot with no model of its own borrows one (ARCH §11.4): draft and the rest use dialogue's, decisions bark_live's.
 void fill_empty_slots(Config& cfg) {
+  // The jobs the pages show no row for (the short live lines, a draft, the old try-out) are Dialogue's: once the player
+  // has chosen who does that, they go there too, whatever the preset gave them, unless the file names one of them.
+  if (cfg.picked.count(kDialogue) != 0) {
+    for (const std::string_view slot : {kBarkLive, kDraft, kSelftest}) {
+      if (cfg.picked.count(slot) == 0 && cfg.picked_fallback.count(slot) == 0) cfg.slots[std::string(slot)].models.clear();
+    }
+  }
   const auto& dialogue = cfg.slots[std::string(kDialogue)].models;
   auto& bark_live = cfg.slots[std::string(kBarkLive)].models;
   if (bark_live.empty()) {
-    bark_live = dialogue;
+    bark_live = dialogue;  // a title, if that is all there is, stays Dialogue's: so are the lines
     cfg.borrowed[std::string(kBarkLive)] = std::string(kDialogue);
   }
   for (auto& [name, slot] : cfg.slots) {
     if (!slot.models.empty() || name == kDialogue) continue;
     slot.models = name == kDecisions ? bark_live : dialogue;
-    cfg.borrowed[name] = std::string(name == kDecisions ? kBarkLive : kDialogue);
+    for (ModelRef& m : slot.models) {
+      if (m.titled) m.model = std::string(job_title(name));  // its calls stand under its own title
+    }
+    const bool its_own = cfg.borrowed.count(kBarkLive) == 0;  // else both are Dialogue's
+    cfg.borrowed[name] = std::string(name == kDecisions && its_own ? kBarkLive : kDialogue);
   }
 }
 
@@ -630,9 +653,25 @@ const char* to_string(Flavor f) {
   return "openai";
 }
 
+const char* to_string(Where w) noexcept {
+  for (const auto& [name, e] : kWheres) {
+    if (e == w) return name.data();
+  }
+  return "cloud";
+}
+
 const char* to_string(ProviderKind k) { return k == ProviderKind::Cloud ? "cloud" : "local"; }
 
 const char* to_string(ApiStyle s) { return s == ApiStyle::SystemOne ? "system_one" : "chat"; }
+
+std::string_view job_title(std::string_view slot) noexcept {
+  if (slot == kBarkPool) return "combat";
+  if (slot == kDecisions) return "target-selector";
+  if (slot == kMemory) return kMemory;
+  if (slot == kActions) return kActions;
+  if (slot == kVision) return kVision;
+  return kDialogue;
+}
 
 SlotBudget default_budget(std::string_view slot) {
   using std::chrono::milliseconds;
@@ -707,7 +746,7 @@ Config parse_config(const ConfigTexts& texts, const EnvLookup& env) {
 
   const Ctx ctx{"providers.toml", ""};
   const toml::table root = parse_toml(ctx.file, texts.providers, false);
-  check_keys(root, {"schema", "preset", "provider", "slots"}, ctx);
+  check_keys(root, {"schema", "preset", "where", "provider", "slots"}, ctx);
   check_schema(root, kProvidersSchema, ctx, /*required=*/true);
   cfg.preset = get_string(root, "preset", ctx).value_or("custom");
 
@@ -720,7 +759,17 @@ Config parse_config(const ConfigTexts& texts, const EnvLookup& env) {
       cfg.providers.push_back(std::move(p));
     }
   }
-  if (cfg.providers.empty()) ctx.fail("names no [[provider]]");
+  if (const auto where = get_string(root, "where", ctx)) {
+    cfg.where = parse_choice(*where, kWheres, "where", ctx);
+  } else {
+    const auto own = std::count_if(cfg.providers.begin(), cfg.providers.end(),
+                                   [](const ProviderConfig& p) { return p.kind == ProviderKind::Local; });
+    cfg.where = own == 0 ? Where::Cloud
+                : static_cast<std::size_t>(own) == cfg.providers.size() ? Where::Own
+                                                                        : Where::Both;
+  }
+  // No provider yet (each was removed, or the file holds the player's notes alone) is a set-up like any other: no slot
+  // has a model until one is added. A preset or a [slots.*] entry still needs the providers it names.
 
   PresetResult preset;
   if (cfg.preset != "custom") {

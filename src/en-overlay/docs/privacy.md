@@ -18,7 +18,7 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | reports | The bug reports you saved from the menu in game, until you delete them |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
 
-Beside the folders, `pools.sqlite` holds the lines prepared for each kind of character: nothing you typed, and nothing
+Beside the folders, `pools.sqlite` holds the lines written for each kind of character: nothing you typed, and nothing
 of your journey.
 
 In `config`, `settings.toml` holds your settings, `providers.toml` your providers and each job's choices, and
@@ -72,7 +72,7 @@ With Developer views on, Tools › Workshop, in the browser, also shows the newe
 as the model wrote it, with your keys and your character's name left out. It keeps them in memory alone, until the
 next request or until the game closes, and writes them nowhere.
 
-Tools › Devkit, Tools › Game texts and Tools › Game map, in the browser while the game is closed and with Developer
+Tools › Devkit, Game texts, Game map and Game pictures, in the browser while the game is closed and with Developer
 views on, read your own game's files on this PC, once you have agreed to it there. What they read is shown to you alone
 and sent to nobody. It is in this PC's memory while you look at it, and EldenNet and GraceUI write it to no file.
 
@@ -127,8 +127,9 @@ Keys are write-only. Once pasted, a key is never shown again, and no log, page, 
 
 ## Model names a provider lists
 
-The names of the models a provider lists fill the pickers on AI › Models, and go to no log, report or other page. A
-name that looks like a path on a PC is left out, since a server on a PC may give names that hold a user name.
+The names of the models a provider lists stand on its row and in the pickers of AI › Models and servers, and go to no
+log or report. A name that looks like a path on a PC is left out, since a server on a PC may give names that hold a
+user name.
 
 ## See also
 

@@ -405,7 +405,7 @@ TEST_CASE("pool job: its notes for the Requests page, and a conversation on a lo
   CHECK(y.path.running().empty());
 }
 
-TEST_CASE("pool job: Prepare lines now reads every variant that may speak and fills it at rest, outside the cap") {
+TEST_CASE("pool job: Write lines now reads every variant that may speak and fills it at rest, outside the cap") {
   Rig r;
   r.idle = "";  // at the title: no idle key
   r.max_jobs = 1;
@@ -504,7 +504,7 @@ TEST_CASE("pool job: Prepare lines now reads every variant that may speak and fi
   CHECK_FALSE(r.path.prebaking());
 }
 
-TEST_CASE("pool job: the cache's counts by card, for the Prepared lines card") {
+TEST_CASE("pool job: the cache's counts by card, for the Combat lines card") {
   Rig r;
   r.ready();
   db::PoolRows rows;

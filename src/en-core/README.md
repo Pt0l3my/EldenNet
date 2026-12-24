@@ -253,7 +253,7 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
 - **Toasts** (`toasts.hpp`): NPC §10.5's policy, in the core. The words (DESIGN §2.7's and ours, drafts until the owner
   approves them): "They have nothing to say to you." (2 s), "(Name will not speak with you)", "(Name is asleep.)",
   "(Name does not stir.)", "Not now: danger is near.", "The moment has passed.", "No answer: provider timed out", "API
-  key rejected: paste it again on AI › Providers" (O120), "Provider rate limit, try again shortly", "No answer: the
+  key rejected: paste it again on AI › Models and servers" (O120), "Provider rate limit, try again shortly", "No answer: the
   provider failed", "No answer: the conversation's prompt could not be made", "No answer: no model is ready", "Chat
   cannot take the keyboard just now.", "Conversation paused: part of the game EldenNet reads stopped working.",
   "Conversation closed after a fault in EldenNet." A box GraceUI refused names the holder by the id GraceUI gives
@@ -683,7 +683,7 @@ behind its in-game check, as the shipped checks record holds nothing.
   (`PoolPath::yield`); each call is a row of the Requests page (`CallNote::Batch`, the card's label as its speaker),
   read pool filled when its lines went in (`Filled`) and not shown when they were refused (`Withheld` by request).
   An answer to an idle mutter is a mutter's (the Lore session's e231).
-- **Prepare lines now and the Prepared lines card** (part d2; PAGES §4.6.2; `pool_path.hpp`, en-proto's `pools.hpp`).
+- **Write lines now and the Combat lines card** (part d2; PAGES §4.6.2; `pool_path.hpp`, en-proto's `pools.hpp`).
   `CoreInput::Prebake` (the pages' `pools.prebake`, refused while `pools.max_jobs_per_session` is 0, AI is paused or no
   content is loaded) has `PoolPath::prebake` read every variant of each card that may speak, met or not, and fill
   their wanted keys one batch at a time at rest (`PoolJobInput::rest`: the title, or the world's calm without its

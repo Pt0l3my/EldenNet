@@ -2081,7 +2081,7 @@ void Core::run_pools(Mono at, Outputs& out) {
   } else if (!pool_calm_since_) {
     pool_calm_since_ = at;
   }
-  // "Prepare lines now"'s rest (PAGES §4.6.2: at rest or at the title only): the title screen, or the calm in the world
+  // "Write lines now"'s rest (PAGES §4.6.2: at rest or at the title only): the title screen, or the calm in the world
   // without its minute's hold.
   const bool rest = allowed && !local_talk && (state_.phase == Phase::Title || calm);
   PoolJobInput in = pool_input(pool_calm_since_ && at >= *pool_calm_since_ + kPoolCalmMs);
@@ -2089,7 +2089,7 @@ void Core::run_pools(Mono at, Outputs& out) {
   pools_.step(at, in, out.requests);
   pools_.pump(out.db);
   pools_.notes(out.calls);  // after the conversation's, which the step set first
-  // The Prepared lines card's state, the first that holds (proto::PoolState's order).
+  // The Combat lines card's state, the first that holds (proto::PoolState's order).
   using S = proto::PoolState;
   const std::uint32_t max_jobs = behaviour_.pools.max_jobs_per_session;
   if (!pools_.attached()) {

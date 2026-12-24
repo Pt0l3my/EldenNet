@@ -28,7 +28,7 @@ constexpr Mono kStruckMs = 8000;  // the "you, now" line's fight: struck in the 
 // ---- Words a player reads (our own; DESIGN §2.7's where it has them). Drafts until the owner approves them. ----
 constexpr std::string_view kNothingToSay = "They have nothing to say to you.";
 constexpr std::string_view kTimedOut = "No answer: provider timed out";
-constexpr std::string_view kKeyRejected = "API key rejected: paste it again on AI › Providers";
+constexpr std::string_view kKeyRejected = "API key rejected: paste it again on AI › Models and servers";
 constexpr std::string_view kRateLimited = "Provider rate limit, try again shortly";
 constexpr std::string_view kProviderFailed = "No answer: the provider failed";
 constexpr std::string_view kNoPrompt = "No answer: the conversation's prompt could not be made";
@@ -443,8 +443,8 @@ struct Conversation::Impl {
     return p ? std::optional<Presence::By>(p->by) : std::nullopt;
   }
 
-  // Whom the Tarnished would speak to where they stand: a person first, then a companion at a lit grace by the same reach
-  // (O242). One who travels with them is never here: the talk key comes to them last (key_target).
+  // Whom the Tarnished would speak to where they stand: a person first, then a companion at a lit grace by the same
+  // reach (O242). One who travels with them is never here: the talk key comes to them last (key_target).
   [[nodiscard]] std::optional<proto::ChrHandle> choose(const proto::WorldSnapshot& s) const {
     if (const auto person = choose(s, std::nullopt)) return person;
     return choose(s, Presence::By::Grace);
@@ -816,8 +816,8 @@ struct Conversation::Impl {
     return stable && candidate_of(*stable) ? stable : best;
   }
 
-  // The same, and with nobody near and no one to call out to, the companion who travels with the Tarnished (O242): last,
-  // since they are always there, and with no hint, which would stand on the screen for good.
+  // The same, and with nobody near and no one to call out to, the companion who travels with the Tarnished (O242):
+  // last, since they are always there, and with no hint, which would stand on the screen for good.
   [[nodiscard]] std::optional<proto::ChrHandle> key_target() const {
     if (const auto near = near_target()) return near;
     if (snap() == nullptr || cast() == nullptr || !in->world.chat || in->world.callout) return std::nullopt;
@@ -1097,8 +1097,8 @@ struct Conversation::Impl {
     return s;
   }
 
-  // The persona's own names: as the game shows it, and its record's, now and at the first meeting. Step 5 strips them as
-  // a leading "Name:", and the lint reads them for third-person self-reference.
+  // The persona's own names: as the game shows it, and its record's, now and at the first meeting. Step 5 strips them
+  // as a leading "Name:", and the lint reads them for third-person self-reference.
   std::vector<std::string> self_names() const {
     const Persona& p = cast()->persona(conv->persona);
     std::vector<std::string> self;

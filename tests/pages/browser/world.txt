@@ -1,7 +1,7 @@
 # eldennet: the browser view at increment 0.4, by GraceUI's space check (D265)
 == this PC's browser
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map: absent
@@ -50,125 +50,75 @@ page home:
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
   EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  NOW
+page ai.models:
+  Models and servers
+  Who runs the AI models, and who does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
   DETAILS
-  PROVIDER KEY HOW IT STANDS JOBS
+  SERVICE KEY HOW IT STANDS MODELS
   ACTIONS
-  openrouter
+  OpenRouter
   Set
   Save
-  Cooling down, 42 s left Conversation, Quick lines, Prepared lines, Memory, Self-test Remove
-  spare-cloud
+  Cooling down, 42 s left 214 models Look againUse for every jobRemove
+  Spare cloud
   Refused
   Save
-  Failing: it refused its key None Remove
-  Preset
-  Lives in Models
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  YOUR OWN PROVIDER
-  A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.
-  Name
-  Base URL
-  Add
-  MODELS LISTED
+  Refused its key Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
+  WHO DOES WHAT
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
+  Default
+  OpenRouter
+  Combat
+  Default
+  OpenRouter
+  Target selector
+  Default
+  OpenRouter
+  Actions
+  Default
+  OpenRouter
+  Memory
+  Default
+  OpenRouter
+  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.
+  Every job gets an answer.
   Passed
-  openrouter
-  Lists 214 models, every job's model among them.
-  Failed
-  spare-cloud
-  Refused the key.
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.models:
-  Models
-  Which model does each job, and the preset that sets them all.
-  NOW
-  AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  PRESET
-  Preset
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  CONVERSATION
-  Cooling down
-  Replies when you talk to a character.
-  talker-small on openrouter; if it fails, talker-large.
-  Advanced
-  QUICK LINES
-  Cooling down
-  Short lines said in the moment, such as the answer when you call out to someone.
-  talker-small on openrouter.
-  Advanced
-  PREPARED LINES
-  Prepare lines now
-  Cooling down
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
-  pool-flash on openrouter.
-  Prepared-line batches per session
-  60
-  Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
-  KIND OF CHARACTER MOMENTS READY LINES
-  Gate warden 2 18
-  Lamp pilgrim 1 9
-  Reed scavenger Not met this session
-  Advanced
-  MEMORY
-  Cooling down
-  Writes what characters remember of what happened.
-  keeper-large on openrouter.
-  Advanced
-  SELF-TEST
-  Cooling down
-  What the self-test measures.
-  As Conversation: talker-small on openrouter; if it fails, talker-large.
-  Advanced
+  Dialogue
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
+  Answers in 0.6 s.
+  Passed
+  Memory
+  Works.
+  COMBAT LINES
+  Write lines now
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
-  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
+  How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.selftest:
-  Self-test
-  Run self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-  NOW
-  AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  THE LAST RUN
-  Quick: talker-small on openrouter answers soon enough for a conversation.
-  Passed
-  Reaches openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  A short reply
-  The first words show after about 0.67 s. It writes 61 tokens a second.
-  Passed
-  An answer in JSON
-  Answered with the object asked for.
-  EARLIER RUNS THIS SESSION
-  TIME MODEL VERDICT
-  0:10:10 talker-small Acceptable
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Traces
-  How long each line took, from its request to the screen.
+  Payloads
+  What this session's model calls came to, and what each one sent and got back, word for word.
+  Status
+  Whether EldenNet is healthy on this PC and game build, and if not, why.
 page ai.payloads:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
@@ -188,8 +138,8 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Conversation
-  Profile drafts
+  Dialogue
+  Profile draft
   How it ended
   All
   waiting
@@ -207,17 +157,17 @@ page ai.payloads:
   ↓
   DETAILS
   CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
-  reply CONVERSATION Ysolde talker-small waiting 1:05:05
-  reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
-  reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
-  reply CONVERSATION Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
-  reply CONVERSATION Ysolde talker-small 6.00 s timed out 0:59:50
-  profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
-  reply CONVERSATION Old Bram talker-small 2.20 s failed 0:58:20
-  reply CONVERSATION Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
+  reply DIALOGUE Ysolde talker-small waiting 1:05:05
+  reply DIALOGUE Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
+  reply DIALOGUE Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  reply DIALOGUE Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
+  reply DIALOGUE Ysolde talker-small 6.00 s timed out 0:59:50
+  profile draft PROFILE DRAFT talker-small 0.90 s 3.40 s 600 answered 0:59:20
+  reply DIALOGUE Old Bram talker-small 2.20 s failed 0:58:20
+  reply DIALOGUE Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
   RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
+  Models and servers
+  Who runs the AI models, and who does each job.
   Traces
   How long each line took, from its request to the screen.
 page characters.journey: present
@@ -439,7 +389,7 @@ page docs: present
 page content: present
 == a paired device
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map: absent
@@ -488,125 +438,75 @@ page home:
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
   EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  NOW
+page ai.models:
+  Models and servers
+  Who runs the AI models, and who does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
   DETAILS
-  PROVIDER KEY HOW IT STANDS JOBS
+  SERVICE KEY HOW IT STANDS MODELS
   ACTIONS
-  openrouter
+  OpenRouter
   Set
   Save
-  Cooling down, 42 s left Conversation, Quick lines, Prepared lines, Memory, Self-test Remove
-  spare-cloud
+  Cooling down, 42 s left 214 models Look againUse for every jobRemove
+  Spare cloud
   Refused
   Save
-  Failing: it refused its key None Remove
-  Preset
-  Lives in Models
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  YOUR OWN PROVIDER
-  A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.
-  Name
-  Base URL
-  Add
-  MODELS LISTED
+  Refused its key Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
+  WHO DOES WHAT
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
+  Default
+  OpenRouter
+  Combat
+  Default
+  OpenRouter
+  Target selector
+  Default
+  OpenRouter
+  Actions
+  Default
+  OpenRouter
+  Memory
+  Default
+  OpenRouter
+  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.
+  Every job gets an answer.
   Passed
-  openrouter
-  Lists 214 models, every job's model among them.
-  Failed
-  spare-cloud
-  Refused the key.
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.models:
-  Models
-  Which model does each job, and the preset that sets them all.
-  NOW
-  AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  PRESET
-  Preset
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  CONVERSATION
-  Cooling down
-  Replies when you talk to a character.
-  talker-small on openrouter; if it fails, talker-large.
-  Advanced
-  QUICK LINES
-  Cooling down
-  Short lines said in the moment, such as the answer when you call out to someone.
-  talker-small on openrouter.
-  Advanced
-  PREPARED LINES
-  Prepare lines now
-  Cooling down
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
-  pool-flash on openrouter.
-  Prepared-line batches per session
-  60
-  Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
-  KIND OF CHARACTER MOMENTS READY LINES
-  Gate warden 2 18
-  Lamp pilgrim 1 9
-  Reed scavenger Not met this session
-  Advanced
-  MEMORY
-  Cooling down
-  Writes what characters remember of what happened.
-  keeper-large on openrouter.
-  Advanced
-  SELF-TEST
-  Cooling down
-  What the self-test measures.
-  As Conversation: talker-small on openrouter; if it fails, talker-large.
-  Advanced
+  Dialogue
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
+  Answers in 0.6 s.
+  Passed
+  Memory
+  Works.
+  COMBAT LINES
+  Write lines now
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
-  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
+  How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.selftest:
-  Self-test
-  Run self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-  NOW
-  AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  THE LAST RUN
-  Quick: talker-small on openrouter answers soon enough for a conversation.
-  Passed
-  Reaches openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  A short reply
-  The first words show after about 0.67 s. It writes 61 tokens a second.
-  Passed
-  An answer in JSON
-  Answered with the object asked for.
-  EARLIER RUNS THIS SESSION
-  TIME MODEL VERDICT
-  0:10:10 talker-small Acceptable
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Traces
-  How long each line took, from its request to the screen.
+  Payloads
+  What this session's model calls came to, and what each one sent and got back, word for word.
+  Status
+  Whether EldenNet is healthy on this PC and game build, and if not, why.
 page ai.payloads:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
@@ -626,8 +526,8 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Conversation
-  Profile drafts
+  Dialogue
+  Profile draft
   How it ended
   All
   waiting
@@ -645,17 +545,17 @@ page ai.payloads:
   ↓
   DETAILS
   CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
-  reply CONVERSATION Ysolde talker-small waiting 1:05:05
-  reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
-  reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
-  reply CONVERSATION Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
-  reply CONVERSATION Ysolde talker-small 6.00 s timed out 0:59:50
-  profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
-  reply CONVERSATION Old Bram talker-small 2.20 s failed 0:58:20
-  reply CONVERSATION Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
+  reply DIALOGUE Ysolde talker-small waiting 1:05:05
+  reply DIALOGUE Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
+  reply DIALOGUE Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  reply DIALOGUE Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
+  reply DIALOGUE Ysolde talker-small 6.00 s timed out 0:59:50
+  profile draft PROFILE DRAFT talker-small 0.90 s 3.40 s 600 answered 0:59:20
+  reply DIALOGUE Old Bram talker-small 2.20 s failed 0:58:20
+  reply DIALOGUE Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
   RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
+  Models and servers
+  Who runs the AI models, and who does each job.
   Traces
   How long each line took, from its request to the screen.
 page characters.journey: present
@@ -884,7 +784,7 @@ page setup#lines: present
 page setup#ready: present
 == this PC's browser, debug.panel on
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map: absent
@@ -933,125 +833,75 @@ page home:
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
   EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  NOW
+page ai.models:
+  Models and servers
+  Who runs the AI models, and who does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
   DETAILS
-  PROVIDER KEY HOW IT STANDS JOBS
+  SERVICE KEY HOW IT STANDS MODELS
   ACTIONS
-  openrouter
+  OpenRouter
   Set
   Save
-  Cooling down, 42 s left Conversation, Quick lines, Prepared lines, Memory, Self-test Remove
-  spare-cloud
+  Cooling down, 42 s left 214 models Look againUse for every jobRemove
+  Spare cloud
   Refused
   Save
-  Failing: it refused its key None Remove
-  Preset
-  Lives in Models
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  YOUR OWN PROVIDER
-  A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.
-  Name
-  Base URL
-  Add
-  MODELS LISTED
+  Refused its key Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
+  WHO DOES WHAT
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
+  Default
+  OpenRouter
+  Combat
+  Default
+  OpenRouter
+  Target selector
+  Default
+  OpenRouter
+  Actions
+  Default
+  OpenRouter
+  Memory
+  Default
+  OpenRouter
+  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.
+  Every job gets an answer.
   Passed
-  openrouter
-  Lists 214 models, every job's model among them.
-  Failed
-  spare-cloud
-  Refused the key.
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.models:
-  Models
-  Which model does each job, and the preset that sets them all.
-  NOW
-  AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  PRESET
-  Preset
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  CONVERSATION
-  Cooling down
-  Replies when you talk to a character.
-  talker-small on openrouter; if it fails, talker-large.
-  Advanced
-  QUICK LINES
-  Cooling down
-  Short lines said in the moment, such as the answer when you call out to someone.
-  talker-small on openrouter.
-  Advanced
-  PREPARED LINES
-  Prepare lines now
-  Cooling down
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
-  pool-flash on openrouter.
-  Prepared-line batches per session
-  60
-  Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
-  KIND OF CHARACTER MOMENTS READY LINES
-  Gate warden 2 18
-  Lamp pilgrim 1 9
-  Reed scavenger Not met this session
-  Advanced
-  MEMORY
-  Cooling down
-  Writes what characters remember of what happened.
-  keeper-large on openrouter.
-  Advanced
-  SELF-TEST
-  Cooling down
-  What the self-test measures.
-  As Conversation: talker-small on openrouter; if it fails, talker-large.
-  Advanced
+  Dialogue
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
+  Answers in 0.6 s.
+  Passed
+  Memory
+  Works.
+  COMBAT LINES
+  Write lines now
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
-  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
+  How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.selftest:
-  Self-test
-  Run self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-  NOW
-  AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  THE LAST RUN
-  Quick: talker-small on openrouter answers soon enough for a conversation.
-  Passed
-  Reaches openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  A short reply
-  The first words show after about 0.67 s. It writes 61 tokens a second.
-  Passed
-  An answer in JSON
-  Answered with the object asked for.
-  EARLIER RUNS THIS SESSION
-  TIME MODEL VERDICT
-  0:10:10 talker-small Acceptable
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Traces
-  How long each line took, from its request to the screen.
+  Payloads
+  What this session's model calls came to, and what each one sent and got back, word for word.
+  Status
+  Whether EldenNet is healthy on this PC and game build, and if not, why.
 page ai.payloads:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
@@ -1071,8 +921,8 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Conversation
-  Profile drafts
+  Dialogue
+  Profile draft
   How it ended
   All
   waiting
@@ -1090,17 +940,17 @@ page ai.payloads:
   ↓
   DETAILS
   CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
-  reply CONVERSATION Ysolde talker-small waiting 1:05:05
-  reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
-  reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
-  reply CONVERSATION Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
-  reply CONVERSATION Ysolde talker-small 6.00 s timed out 0:59:50
-  profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
-  reply CONVERSATION Old Bram talker-small 2.20 s failed 0:58:20
-  reply CONVERSATION Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
+  reply DIALOGUE Ysolde talker-small waiting 1:05:05
+  reply DIALOGUE Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
+  reply DIALOGUE Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  reply DIALOGUE Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
+  reply DIALOGUE Ysolde talker-small 6.00 s timed out 0:59:50
+  profile draft PROFILE DRAFT talker-small 0.90 s 3.40 s 600 answered 0:59:20
+  reply DIALOGUE Old Bram talker-small 2.20 s failed 0:58:20
+  reply DIALOGUE Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
   RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
+  Models and servers
+  Who runs the AI models, and who does each job.
   Traces
   How long each line took, from its request to the screen.
   Workshop
