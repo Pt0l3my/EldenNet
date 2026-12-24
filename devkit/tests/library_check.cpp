@@ -11,6 +11,8 @@
 //   library_check <library> <executable> bodies <map> <a character's row> [stop after so many]
 //   library_check <library> <executable> switches <map> <a body's number> [stop after so many]
 //   library_check <library> <executable> talks <map> <a flag> [stop after so many]
+//   library_check <library> <executable> sets <map> <a flag> [stop after so many]
+//   library_check <library> <executable> talk_flags <map> <a talk's number> [stop after so many]
 //   library_check <library> <executable> threads <map> <so many>
 #include <cstdint>
 #include <cstdio>
@@ -96,7 +98,21 @@ std::int32_t take_talk(void* context, const en_dk_talk* step) {
   s.add(step, sizeof *step);
   return ++s.calls == s.stop_after ? 1 : 0;
 }
-static_assert(sizeof(en_dk_talk) == 36 && sizeof(en_dk_talk_count) == 336);
+static_assert(sizeof(en_dk_talk) == 36 && sizeof(en_dk_talk_count) == 400);
+
+std::int32_t take_set(void* context, const en_dk_set* step) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(step, sizeof *step);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_set) == 44);
+
+std::int32_t take_talk_flag(void* context, const en_dk_talk_flag* flag) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(flag, sizeof *flag);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_talk_flag) == 16);
 
 }  // namespace
 
@@ -139,10 +155,12 @@ int main(int argc, char** argv) {
   const auto bodies = reinterpret_cast<decltype(&en_dk_bodies)>(call("en_dk_bodies"));
   const auto switches = reinterpret_cast<decltype(&en_dk_switches)>(call("en_dk_switches"));
   const auto talks = reinterpret_cast<decltype(&en_dk_talks)>(call("en_dk_talks"));
+  const auto sets = reinterpret_cast<decltype(&en_dk_sets)>(call("en_dk_sets"));
+  const auto talk_flags = reinterpret_cast<decltype(&en_dk_talk_flags)>(call("en_dk_talk_flags"));
   if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
       places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr || cave == nullptr ||
       fights == nullptr || flags == nullptr || bodies == nullptr || switches == nullptr || talks == nullptr ||
-      open_again == nullptr || keep == nullptr || there == nullptr) {
+      sets == nullptr || talk_flags == nullptr || open_again == nullptr || keep == nullptr || there == nullptr) {
     return 4;
   }
   std::printf("abi %u label %s\n", abi(), label());
@@ -307,6 +325,25 @@ int main(int argc, char** argv) {
       std::printf("talks %d files %u talks %u unread %u amiss %u given %u states %u sets %u calls %llu sum %016llx\n",
                   answer, n.files, n.talks, n.unread, n.amiss, n.given, n.states, n.sets,
                   static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "sets") {
+      en_dk_switch_count n{};
+      const auto flag = static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10));
+      const std::int32_t answer = sets(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)), &flag, 1,
+                                       take_set, &seen, &n);
+      std::printf("sets %d given %u switches %u unreached %u calls %llu sum %016llx\n", answer, n.given, n.switches,
+                  n.unreached, static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "talk_flags") {
+      en_dk_talk_count n{};
+      const auto talk = static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10));
+      const std::int32_t answer = talk_flags(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)),
+                                             &talk, 1, take_talk_flag, &seen, &n);
+      std::printf("talk_flags %d talks %u given %u states %u sets %u calls %llu sum %016llx\n", answer, n.talks, n.given,
+                  n.states, n.sets, static_cast<unsigned long long>(seen.calls),
+                  static_cast<unsigned long long>(seen.sum));
       continue;
     }
     en_dk_text_count n{};

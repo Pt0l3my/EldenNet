@@ -8,13 +8,13 @@
 #include <tuple>
 #include <utility>
 
+#include "hearing.hpp"
 #include "talk_words.hpp"
 
 namespace en::dk {
 namespace {
 
 using Given = TalkWords::Given;
-using Asked = std::vector<std::uint32_t>;  // the lowest flag first, each once
 
 // Leads: the calls that set a flag or clear it, with the flag and 1 or 0; that call another machine, with the numbers
 // it is handed; and that say what the machine comes back with.
@@ -34,12 +34,15 @@ constexpr std::array<std::int64_t (*)(std::int64_t), 4> kRules = {
 class Walk {
  public:
   Walk(const Talk& talk, std::span<const std::uint32_t> wanted, const TalkFlagLimits& limits)
-      : talk_(talk), wanted_(wanted.begin(), wanted.end()), limits_(limits), left_(limits.max_work) {
+      : talk_(talk), wanted_(wanted.begin(), wanted.end()), limits_(limits),
+        hearing_(limits.max_asks, limits.wanted_besides ? &wanted_ : nullptr), left_(limits.max_work) {
     wanted_.erase(0);
     for (std::uint32_t m = 0; m < talk.machines().size(); ++m) by_number_.emplace(talk.machines()[m].number, m);
   }
 
-  TalkSteps all() {
+  // `every`, when it is given, takes each flag that is set, cleared or asked.
+  TalkSteps all(std::vector<TalkFlag>* every = nullptr) {
+    every_ = every;
     find_rule();
     std::set<std::uint32_t> called;
     for (const Talk::Call& c : talk_.calls()) {
@@ -93,22 +96,13 @@ class Walk {
   // The same as a.both(b), and paid for.
   Ways both(const Ways& a, const Ways& b) {
     if (!a.any() || !b.any()) return Ways::none();
+    if (every_ != nullptr) return Ways::free();  // what is listed doesn't hang on what other flags there are
     return spend(size(a) * b.each().size() + size(b) * a.each().size()) ? a.both(b) : Ways::none();
   }
   void join(Ways& a, const Ways& b) {
     if (spend(size(a) + size(b))) a.join(b);
   }
-  // One more than a caller wants to hear of is as good as all of them.
-  void take_in(Asked& into, std::span<const std::uint32_t> more) const {
-    auto others = static_cast<std::size_t>(std::count_if(into.begin(), into.end(), [&](auto f) { return counts(f); }));
-    for (const std::uint32_t flag : more) {
-      const auto at = std::lower_bound(into.begin(), into.end(), flag);
-      if ((at != into.end() && *at == flag) || (counts(flag) && others > limits_.max_asks)) continue;
-      others += counts(flag) ? 1 : 0;
-      into.insert(at, flag);
-    }
-  }
-  [[nodiscard]] bool counts(std::uint32_t flag) const { return !limits_.wanted_besides || !wanted_.contains(flag); }
+  void take_in(Asked& into, std::span<const std::uint32_t> more) const { hearing_.take_in(into, more); }
 
   void find_rule() {
     std::map<std::int32_t, std::uint32_t> kinds;
@@ -210,7 +204,23 @@ class Walk {
     ++out_.elsewhere;
     if (out_.takers.size() < kMostTakers) ++out_.takers[{bank, static_cast<std::int32_t>(kind)}];
   }
+  void list(std::int64_t flag, TalkFlag::Does does) {
+    if (every_ == nullptr || flag <= 0 || flag > 0xffff'ffff) return;
+    const TalkFlag f{static_cast<std::uint32_t>(flag), does};
+    if (listed_.contains(f)) return;
+    if (every_->size() >= limits_.max_steps) {
+      out_.cut_short = true;
+      return;
+    }
+    listed_.insert(f), every_->push_back(f);
+  }
+  void list_asked(const TalkWords& words) {
+    if (every_ == nullptr) return;
+    for (const std::uint32_t flag : words.asked) list(flag, TalkFlag::Does::Asks);
+    for (const std::uint32_t flag : words.counted) list(flag, TalkFlag::Does::Counts);
+  }
   void taken(const TalkWords& words) {
+    list_asked(words);
     for (const auto& [what, number] : words.others) {
       if (wants(number)) takes(kAsks, what);
     }
@@ -261,6 +271,7 @@ class Walk {
       if (!spend(1)) break;
       const Talk::Branch& b = branch(branches, i);
       const Condition c = said(words, b, &out_);
+      list_asked(words);  // before the calls that it leads to
       Here on{both(here.ways, both(rest, c.yes)), here.asked};
       rest = both(rest, c.no);
       if (!on.ways.any()) continue;
@@ -317,7 +328,10 @@ class Walk {
     ++out_.sets;
     if (!numbers[0] || !numbers[1] || (*numbers[1] != 0 && *numbers[1] != 1)) {
       ++out_.unsettled;
-    } else if (wants(*numbers[0])) {
+      return;
+    }
+    list(*numbers[0], *numbers[1] == 1 ? TalkFlag::Does::Sets : TalkFlag::Does::Clears);
+    if (wants(*numbers[0])) {
       add(m, {static_cast<std::uint32_t>(*numbers[0]), *numbers[1] == 1, here.ways, here.asked});
     }
   }
@@ -360,25 +374,8 @@ class Walk {
   }
 
   void tell(const Found& f, std::set<TalkStep>& seen) {
-    TalkStep step;
-    step.flag = f.flag, step.on = f.on;
-    std::map<std::uint32_t, TalkStep::Ask> asks;
-    if (f.ways.vague()) {
-      for (const std::uint32_t flag : f.asked) asks.emplace(flag, TalkStep::Ask{flag, 0, 0});
-    }
-    for (std::size_t w = 0; w < f.ways.each().size(); ++w) {
-      for (const Need& n : f.ways.each()[w]) {
-        TalkStep::Ask& ask = asks.emplace(n.flag, TalkStep::Ask{n.flag, 0, 0}).first->second;
-        (n.set ? ask.set : ask.clear) |= 1u << w;
-      }
-    }
-    std::size_t count = 0;
-    for (const auto& [flag, ask] : asks) count += counts(flag) ? 1 : 0;
-    step.too_many = count > limits_.max_asks;
-    if (!step.too_many) {
-      step.ways = f.ways.vague() ? 0 : static_cast<std::uint32_t>(f.ways.each().size());
-      for (const auto& [flag, ask] : asks) step.asks.push_back(ask);
-    }
+    Hearing::Told told = hearing_.tell(f.ways, f.asked, false);
+    TalkStep step{f.flag, f.on, told.too_many, told.ways, std::move(told.asks)};
     if (seen.contains(step)) return;
     if (out_.steps.size() >= limits_.max_steps) {
       out_.cut_short = true;
@@ -391,7 +388,10 @@ class Walk {
   const Talk& talk_;
   std::set<std::uint32_t> wanted_;
   const TalkFlagLimits& limits_;
+  const Hearing hearing_;  // looks at `wanted_`
   std::uint64_t left_;
+  std::vector<TalkFlag>* every_ = nullptr;
+  std::set<TalkFlag> listed_;
   std::map<std::int64_t, std::uint32_t> by_number_;
   std::size_t rule_ = 0;
   std::vector<Order> order_;
@@ -400,12 +400,17 @@ class Walk {
   const Gone unknown_{{{}, Ways::free()}, {}, {}};
   TalkSteps out_;
 };
-static_assert(Ways::kMostWays <= 32);
 
 }  // namespace
 
 TalkSteps find_talk_steps(const Talk& talk, std::span<const std::uint32_t> wanted, const TalkFlagLimits& limits) {
   return Walk(talk, wanted, limits).all();
+}
+
+TalkFlags list_talk_flags(const Talk& talk, const TalkFlagLimits& limits) {
+  TalkFlags out;
+  out.read = Walk(talk, {}, limits).all(&out.flags);
+  return out;
 }
 
 }  // namespace en::dk

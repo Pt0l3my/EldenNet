@@ -73,11 +73,15 @@ class Talk {
   // Counts of the head that what was reached doesn't come to, branches that lead to a state that isn't there, and
   // numbers of the head that aren't as every known file has them.
   [[nodiscard]] std::uint32_t amiss() const noexcept { return amiss_; }
+  // Which of the head's numbers, a bit each: bit 0 those that every known file has alike, then the counts of bytes,
+  // inner heads, machines, states, branches, calls, numbers and places of branches, and bit 9 for a branch to no state.
+  [[nodiscard]] std::uint32_t differs() const noexcept { return differs_; }
+  static constexpr std::size_t kMayDiffer = 10;
 
  private:
   friend struct TalkReader;
 
-  std::uint32_t version_ = 0, amiss_ = 0;
+  std::uint32_t version_ = 0, amiss_ = 0, differs_ = 0;
   std::vector<Machine> machines_;
   std::vector<State> states_;
   std::vector<Branch> branches_;

@@ -103,7 +103,7 @@ struct TalkReader {
       if (const auto state = state_at.find(to); state != state_at.end()) {
         read.to = state->second;
       } else {
-        ++out.amiss_;
+        ++out.amiss_, out.differs_ |= 1u << (Talk::kMayDiffer - 1);
       }
     }
     if (auto right = calls(at + 8, read.calls); !right) return right;
@@ -182,7 +182,10 @@ proto::Expected<Talk, Fault> Talk::open(Bytes file, const TalkLimits& limits) {
 
   Talk& out = read.out;
   out.version_ = u32(file, 8);
-  const auto as_known = [&](bool right) { out.amiss_ += right ? 0 : 1; };
+  auto as_known = [&, bit = 0u](bool right) mutable {
+    out.amiss_ += right ? 0 : 1;
+    out.differs_ |= (right ? 0u : 1u) << bit++;
+  };
   as_known(u32(file, 4) == 1 && u32(file, 0x0c) == out.version_ && u32(file, 0x10) == 0x54 &&
            u32(file, 0x18) == kKinds);
   as_known(u32(file, 0x14) <= read.b.size());

@@ -149,17 +149,29 @@ class TalkStep(ctypes.Structure):
     _fields_ = [(n, ctypes.c_uint32) for n in ("talk", "step", "flag", "on", "ways", "asks", "ask", "set", "clear")]
 
 
+class Set(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("step", "flag", "event", "on", "how", "after", "ways", "asks", "ask", "set", "clear")]
+
+
+class TalkFlag(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("talk", "turn", "flag", "does")]
+
+
 class TalkCount(ctypes.Structure):
     _fields_ = [(n, ctypes.c_uint32) for n in (
         "files", "talks", "unread", "why", "amiss", "given", "begun", "states", "unreached", "calls", "lost", "words",
         "odd", "sets", "unsettled", "elsewhere", "cut_short")] + [
-        ("takers", ctypes.c_uint32 * 24), ("odd_at", ctypes.c_uint32 * 16), ("head", ctypes.c_uint32 * 27)]
+        ("takers", ctypes.c_uint32 * 24), ("odd_at", ctypes.c_uint32 * 16), ("head", ctypes.c_uint32 * 27),
+        ("differs", ctypes.c_uint32 * 10), ("came_to", ctypes.c_uint32 * 6)]
 
     def numbers(self):
-        return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-3])
+        return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-5])
 
 
 TAKE_TALK = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(TalkStep))
+TAKE_SET = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Set))
+TAKE_TALK_FLAG = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(TalkFlag))
+SETS, CLEARS_IT, ASKS = 1, 2, 3
 TAKE_BODY = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Body))
 TAKE_SWITCH = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Switch))
 SOMETHING = 2                                                # what an event waited for
@@ -217,13 +229,22 @@ def body_step(number, on):
 GROUPS = (70_001, 0, 0, 0, 0, 0, 0, 70_002)
 SWITCHING = [(0, [(2000, 0, struct.pack("<2I", 0, 60)), (2000, 0, struct.pack("<2I", 0, 61))], []),
              (60, [body_step(12_080_700, 0), (1003, 0, struct.pack("<BB2xI", 1, 0, 3_443)),
-                   (1003, 2, struct.pack("<BBBxI", 1, 1, 0, 3_463)), body_step(12_080_700, 1), body_step(1, 1)], []),
-             (61, [*[(1003, 2, struct.pack("<BBBxI", 1, 0, 0, 5_000 + i)) for i in range(9)], body_step(70_002, 0)], [])]
+                   (1003, 2, struct.pack("<BBBxI", 1, 1, 0, 3_463)), body_step(12_080_700, 1), body_step(1, 1),
+                   (2003, 66, struct.pack("<III", 0, 3_500, 1))], []),
+             (61, [*[(1003, 2, struct.pack("<BBBxI", 1, 0, 0, 5_000 + i)) for i in range(9)], body_step(70_002, 0),
+                   (2003, 22, struct.pack("<III", 3_490, 3_510, 0))], [])]
 NONE8 = (0,) * 8
 SWITCHED = [(12_080_700, 60, 0, 0, 0, 1, NONE8, NONE8, NONE8),
             (12_080_700, 60, 1, SOMETHING, 2, 1, (3_443, 3_463, *NONE8[2:]), (1, *NONE8[1:]), (0, 1, *NONE8[2:])),
             (70_002, 61, 0, 0, 9, 0, NONE8, NONE8, NONE8)]
-SWITCH_COUNTS = (0xCD, 3, 17, 0, OK, 0, 3, 3, 0, 0, 0, 0, 4, 0, 10, 0, 0)
+SWITCH_COUNTS = (0xCD, 3, 19, 0, OK, 0, 3, 3, 0, 0, 0, 0, 4, 0, 10, 0, 0)
+
+# What the same script asks before it sets a flag, or takes it back; and the map's before, which asks nothing.
+SET_ASKS = [(1, 3_500, 60, 1, ALONE, SOMETHING, 1, 2, 3_443, 1, 0), (1, 3_500, 60, 1, ALONE, SOMETHING, 1, 2, 3_463, 0, 1),
+            (2, 3_500, 61, 0, RANGE, 0, 0, 0x7FFFFFFF, 0, 0, 0)]
+SET = [(1, 800, 90_000_100, 1, ALONE, 0, 1, 0, 0, 0, 0), (2, 9_100, 90_000_100, 1, ALONE, 0, 1, 0, 0, 0, 0),
+       (3, 9_100, 90_000_100, 0, RANGE, 0, 1, 0, 0, 0, 0)]
+SET_COUNTS = (*FLAGGED_COUNTS[:12], 3, 0, 0, 0, 0)
 
 
 def plain(n):
@@ -232,6 +253,10 @@ def plain(n):
 
 def is_set(n):
     return plain(15) + plain(n) + b"\x85"
+
+
+def stated(file, at, number):
+    return file[:at] + struct.pack("<I", number) + file[at + 4:]
 
 
 def talk_script(states):
@@ -284,6 +309,11 @@ TALKS = [(712_000_001, 0, 0, 0, 0, 0, 0, 0, 0), (712_000_001, 1, 3_463, 1, 2, 3,
          (712_000_001, 1, 3_463, 1, 2, 3, 3_473, 1, 0), (712_000_003, 0, 0, 0, 0, 0, 0, 0, 0),
          (712_000_003, 1, 3_483, 0, 1, 0, 0, 0, 0), (712_000_004, 0, 0, 0, 0, 0, 0, 0, 0),
          (712_000_004, 1, 3_463, 0, 0, 0x7FFFFFFF, 0, 0, 0)]
+
+# Every flag of two of them.
+TALK_FLAGS = [(712_000_001, 0, 0, 0), (712_000_001, 1, 3_443, ASKS), (712_000_001, 2, 3_473, ASKS), (712_000_001, 3, 3_453, ASKS),
+              (712_000_001, 4, 3_463, SETS), (712_000_001, 5, 5, SETS), (712_000_003, 0, 0, 0), (712_000_003, 1, 3_483, CLEARS_IT),
+              (712_000_004, 0, 0, 0)]
 
 
 class Mask(ctypes.Structure):
@@ -443,6 +473,10 @@ def load(path):
                                    ctypes.c_void_p, ctypes.POINTER(SwitchCount)]
     lib.en_dk_talks.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,
                                 TAKE_TALK, ctypes.c_void_p, ctypes.POINTER(TalkCount)]
+    lib.en_dk_sets.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_SET,
+                               ctypes.c_void_p, ctypes.POINTER(SwitchCount)]
+    lib.en_dk_talk_flags.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_TALK_FLAG,
+                                     ctypes.c_void_p, ctypes.POINTER(TalkCount)]
     return lib
 
 
@@ -466,7 +500,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 14 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 15 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -667,7 +701,12 @@ def from_python(library, exe, wants, placed, masked, check):
     check("talks: %d %s" % (got, rows), got == OK and rows == TALKS)
     check("counts of talks: %s" % (count.numbers(),), count.numbers() == (
         5, 3, 1, UNSUPPORTED, 0, 8, 3, 15, 0, 0, 0, 24, 1, 4, 0, 1, 0) and
-          count.takers[:6] == [1, 47, 1, 0, 0, 0] and count.odd_at[:4] == [0xFF, 1, 0, 0] and count.head[7:9] == [0x48, 1])
+          count.takers[:6] == [1, 47, 1, 0, 0, 0] and count.odd_at[:4] == [0xFF, 1, 0, 0] and count.head[7:9] == [0x48, 1] and
+          not any(count.differs) and not any(count.came_to))
+    got, rows, count = talks(OTHER_MAP, [5])
+    check("talks that state other counts: %d %s %s" % (got, count.differs[:], count.came_to[:]), got == OK and count.amiss == 2 and
+          count.differs[:] == [0, 0, 1, 0, 0, 0, 1, 0, 0, 0] and count.came_to[:] == [1, 1, 0, 3, 4, 0] and
+          count.head[16] == 9)
     got, rows, count = talks(SWITCH_MAP, [3_463], besides=1)
     check("a named flag besides the eight: %d %s" % (got, rows), got == OK and count.given == 15 and
           rows[-9] == (712_000_004, 1, 3_463, 0, 1, 9, 3_463, 1, 0))
@@ -678,6 +717,49 @@ def from_python(library, exe, wants, placed, masked, check):
                                         (SWITCH_MAP, [1] * 1025, 0, WRONG_CALL), (SWITCH_MAP, [1], 2, WRONG_CALL)):
         got, rows, count = talks(map_, wanted, besides=besides)
         check("no talks %d %d: %d" % (map_, len(wanted), got), got == want and not rows and count.given == 0)
+
+    def records(call, layout, count, take_type, map_, wanted, stop_after=0):
+        rows = []
+
+        def take(_context, record):
+            rows.append(tuple(getattr(record.contents, n) for n, _ in layout._fields_))
+            return 1 if len(rows) == stop_after else 0
+
+        numbers = (ctypes.c_uint32 * len(wanted))(*wanted)
+        return call(game, map_, numbers, len(wanted), take_type(take), None, ctypes.byref(count)), rows, count
+
+    def sets(map_, wanted, stop_after=0):
+        return records(lib.en_dk_sets, Set, SwitchCount(), TAKE_SET, map_, wanted, stop_after)
+
+    got, rows, count = sets(MAP, [9_100, 800, 5])
+    check("sets: %d %s" % (got, rows), got == OK and rows == SET)
+    check("counts of sets: %s" % (count.numbers(),), count.numbers() == SET_COUNTS and not any(count.header))
+    got, rows, count = sets(SWITCH_MAP, [3_500], stop_after=1)
+    check("what a set asks: %d %s" % (got, rows), got == STOPPED and rows == SET_ASKS[:1])
+    got, rows, count = sets(SWITCH_MAP, [3_500])
+    check("what sets ask: %d %s" % (got, rows), got == OK and rows == SET_ASKS and count.given == len(SET_ASKS))
+    got, rows, count = sets(LATER_MAP, [1])
+    check("sets of another script: %d" % got, got == UNSUPPORTED and not rows and count.numbers() == (0,) * 17 and
+          list(count.header)[:3] == [2, 0x90, 6])
+    for map_, wanted, want in ((MAP + 1, [1], NOT_FOUND), (BAD_MAP, [1], MALFORMED), (100_000_000, [1], WRONG_CALL),
+                               (MAP, [], WRONG_CALL), (MAP, [1] * 1025, WRONG_CALL)):
+        got, rows, count = sets(map_, wanted)
+        check("no sets %d %d: %d" % (map_, len(wanted), got), got == want and not rows and count.given == 0)
+
+    def talk_flags(map_, wanted, stop_after=0):
+        return records(lib.en_dk_talk_flags, TalkFlag, TalkCount(), TAKE_TALK_FLAG, map_, wanted, stop_after)
+
+    got, rows, count = talk_flags(SWITCH_MAP, [712_000_003, 712_000_001, 712_000_002, 5])
+    check("flags of talks: %d %s" % (got, rows), got == OK and rows == TALK_FLAGS)
+    check("counts of them: %s" % (count.numbers(),), count.numbers() == (
+        5, 3, 1, UNSUPPORTED, 0, 9, 2, 5, 0, 0, 0, 13, 1, 3, 0, 0, 0) and not any(count.takers))
+    got, rows, count = talk_flags(SWITCH_MAP, [712_000_001], stop_after=3)
+    check("stops at a talk's flag", got == STOPPED and rows == TALK_FLAGS[:3] and count.given == 3)
+    for map_, wanted, want in ((MAP, [1], NOT_FOUND), (BAD_MAP, [1], MALFORMED), (NO_MAP, [1], WRONG_CALL),
+                               (100_000_000, [1], WRONG_CALL), (SWITCH_MAP, [], WRONG_CALL),
+                               (SWITCH_MAP, [1] * 11, WRONG_CALL)):
+        got, rows, count = talk_flags(map_, wanted)
+        check("no flags of talks %d %d: %d" % (map_, len(wanted), got), got == want and not rows and count.given == 0)
     check("no list of flags", lib.en_dk_flags(game, MAP, None, 1, TAKE_FLAG(lambda _c, _f: 0), None, None) == WRONG_CALL)
     check("fights for nobody", lib.en_dk_fights(None, MAP, TAKE_FIGHT(lambda _c, _f: 0), None, None) == WRONG_CALL)
 
@@ -941,6 +1023,10 @@ def main():
                      ("t712000003.esd", talk_script(CLEARS)), ("other.txt", b"none"),
                      ("t712000004.esd", talk_script(ASKS_NINE))]),
                  "/script/talk/m11_00_00_00.talkesdbnd.dcx": b"no binder at all" * 9,
+                 # Two talks whose heads say another number of calls, and of inner heads, than there are
+                 "/script/talk/m12_06_00_00.talkesdbnd.dcx": h.binder([
+                     ("t712000001.esd", stated(talk_script(CLEARS), 0x40, 9)),
+                     ("t712000002.esd", stated(talk_script(CLEARS), 0x20, 2))]),
                  "/event/m60_43_39_00.emevd.dcx": script(SCRIPT),
                  "/event/common_func.emevd.dcx": script(SHARED),
                  "/event/common.emevd.dcx": script([(0, [(2003, 15, struct.pack("<I", 801)), (2003, 22, struct.pack(
@@ -983,7 +1069,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 14 label 0."))
+            check("loads", lines[0].startswith("abi 15 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -1012,6 +1098,10 @@ def main():
              digest_bytes(b"".join(struct.pack("<30I", *s[:6], *s[6], *s[7], *s[8]) for s in SWITCHED[:2]))),
             (("talks", SWITCH_MAP, 3_483), "talks 0 files 5 talks 3 unread 1 amiss 0 given 4 states 15 sets 4 calls 4 sum " +
              digest_bytes(b"".join(struct.pack("<9I", *t) for t in TALKS if t[2] in (0, 3_483)))),
+            (("sets", SWITCH_MAP, 3_500), "sets 0 given %d switches 2 unreached 0 calls %d sum " % (
+                len(SET_ASKS), len(SET_ASKS)) + digest_bytes(b"".join(struct.pack("<11I", *r) for r in SET_ASKS))),
+            (("talk_flags", SWITCH_MAP, 712_000_001), "talk_flags 0 talks 3 given 8 states 4 sets 2 calls 8 sum " +
+             digest_bytes(b"".join(struct.pack("<4I", *r) for r in TALK_FLAGS if r[0] == 712_000_001 or not r[1]))),
             (("threads", MAP, 6), "threads 0 of 6 the same 6 calls %d" % (50 * (len(placed) + len(FOUGHT)))),
             (("masks", 0, 0), "masks 0 sheets 2 refused 1 why 4 given 3 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *m) for m in masked))),
