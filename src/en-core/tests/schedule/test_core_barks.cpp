@@ -201,6 +201,65 @@ TEST_CASE("core: a fight is over once the last foe has fallen, or is gone from t
   }
 }
 
+TEST_CASE("core: a soldier of team 48 is a foe, and his side gone for seconds makes no second fight and no second call") {
+  constexpr std::uint8_t kNoSide = 0;  // what the live team reads while the game has taken a soldier's side away
+  Field f;
+  f.start(builtin_content(), Realm::Game);
+  // A castle soldier as shipped, 6 m off, struck by the Tarnished.
+  const auto fight = [&f](std::uint8_t team) {
+    proto::Chr c = soldier(kSoldier, {6, 0, 0}, 500);
+    c.param = 43112010;
+    c.model = 4311;
+    c.team = team;
+    f.chars.assign(1, c);
+    f.snaps(2);
+    f.strike(kSoldier, 40);
+    f.snaps(4);
+  };
+  const auto fights = [&f] {
+    return std::count_if(f.events.begin(), f.events.end(),
+                         [](const augur::Event& e) { return std::holds_alternative<augur::Engaged>(e.kind); });
+  };
+  const auto calls = [&f] {
+    return std::count_if(f.notes.begin(), f.notes.end(), [](const BarkNote& n) {
+      return n.what == BarkNote::What::Admitted && n.trigger == "engaged";
+    });
+  };
+  SUBCASE("48: he speaks, and no talk may open") {
+    fight(48);
+    CHECK(f.core.conversation().danger());
+    CHECK(fights() == 1);
+    CHECK(calls() == 1);
+  }
+  SUBCASE("no side since he came: no fight") {
+    fight(kNoSide);
+    CHECK_FALSE(f.core.conversation().danger());
+    CHECK(fights() == 0);
+    CHECK(f.notes.empty());
+  }
+  SUBCASE("a side gone for some seconds: the same fight goes on") {
+    fight(48);
+    f.chars[0].team = kNoSide;
+    for (int i = 0; i < 14; ++i) {
+      CAPTURE(i);
+      f.snaps(1);
+      CHECK(f.core.conversation().danger());
+    }
+    f.chars[0].team = 48;
+    f.snaps(8);
+    CHECK(f.core.conversation().danger());
+    CHECK(fights() == 1);
+    CHECK(calls() == 1);
+  }
+  SUBCASE("a side gone for good: over after 10 s") {
+    fight(48);
+    f.chars[0].team = kNoSide;
+    f.snaps(60);
+    CHECK_FALSE(f.core.conversation().danger());
+    CHECK(fights() == 1);
+  }
+}
+
 TEST_CASE("core: a character never drawn since they came near is not there, until they are drawn") {
   Field f;
   f.start(camp_content());
