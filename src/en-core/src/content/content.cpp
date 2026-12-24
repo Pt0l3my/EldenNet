@@ -498,6 +498,7 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       errors.add(file.path, line, "portrait: the persona's id is at most " + std::to_string(kPortraitIdMax) + " characters");
     }
     p.portrait = std::move(v);
+  }
   if (const auto* pr = t["presence"].as_table()) {
     Presence q;
     q.line = line_of(*pr);

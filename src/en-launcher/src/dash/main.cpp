@@ -21,7 +21,9 @@
 namespace og = en::proto::offgame;
 
 // What eldennet.dll looks for: no game exports such a name.
-extern "C" __declspec(dllexport) constinit og::Host eldennet_off_game{};
+extern "C" {
+__declspec(dllexport) constinit og::Host eldennet_off_game{};
+}
 
 namespace en::launcher::win {
 namespace {

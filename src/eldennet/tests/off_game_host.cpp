@@ -18,7 +18,9 @@
 
 namespace og = en::proto::offgame;
 
-extern "C" __declspec(dllexport) constinit og::Host eldennet_off_game{};
+extern "C" {
+__declspec(dllexport) constinit og::Host eldennet_off_game{};
+}
 
 namespace {
 
