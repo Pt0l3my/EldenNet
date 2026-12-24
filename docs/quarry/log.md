@@ -1734,3 +1734,20 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
 - **The same character again:** the core forgets who it was at the title. A reader that remembers what it told so as not to repeat it, and tells nothing for the next world, leaves the core at the title for good, with
   every group read and no banner. What was told is therefore told anew for each world.
 - **A screen's number that no round has met** takes the core out of the world for as long as it lasts, which ends a talk (the talk's end by reading, the phase seen).
+
+### y1.91 One reading dropped as torn costs five seconds of EldenNet, so a torn reading is read again at once; the share in the real game is not known yet
+
+`2026-12-24` · FACT (on the fake game) · `#devkit` `#gate` `#lodestar` · refs: y1.90; WHY§319; WHY§1352; WHY§1359; ARCH§5.1; QY121; QY122; K680; wip/start 26d3f25a
+
+- **Why it costs so much:** on a thread of our own a reading can catch the game changing a structure, and is then dropped. The next one is marked with a gap, the gate shuts on a gap, and opens again after five
+  seconds. Awake over half an hour of quiet play, by the share of readings torn: 0.1%, 94%; 0.5%, 77%; 1%, 58%; 2%, 36%; 5%, 7%. Every group reads well meanwhile, so nothing says why.
+- **The mend (Engine took it):** a torn reading is read again at once, twice at most, inside the same period, so that no period goes unseen and the gate's rule stays as it is. Awake 100% at every share above. Only
+  for torn ones: a lifecycle change held for its second sighting would confirm itself if it were read again at once.
+- **Not known:** how often the real game tears a reading. The full reading has not run on our own thread there yet. The log now counts readings good, torn, held and lost, which will tell after the owner's next run.
+- **Still five seconds:** a blip of the screen or of the characters' object that lasts one reading, and a core more than two readings late. Engine leaves both until a real run gives numbers.
+- **The whole start-up mend, checked with the same rig:** 250 of 250 random starts end awake for the right character (166 before it), and no call was allowed beside others in 400 random starts, also with the
+  statics changing under up to one copy in fifty.
+- **A trap in such a rig:** the harness wrote the screen's number through a static that it had just emptied itself. The fake game then still stood at the title while the harness thought it was loading, and the gate
+  looked wrong when it was right. What is changed under a reading has to be put back before the rig writes again.
+- **Kept as a test:** `tests/seam` (`en_seam_tests`) runs the reader and the core together in under a second. Each of three deliberate faults (no second reading, an identity never corrected, a gate that takes two
+  players for one) fails exactly one of its cases.
