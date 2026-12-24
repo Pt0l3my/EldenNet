@@ -17,7 +17,7 @@ constexpr std::array<std::string_view, kHeldCount> kHeldNames = {
     "none",          "inactive", "hud",          "banner",     "epoch",       "conversation", "speaker",
     "voice",         "allowed",  "boss",         "sleep",      "native_talk", "before_s3",    "persona_near",
     "scripted_near", "scripted", "not_in_fight", "idle_range", "concealed",   "confidence",   "stage",
-    "hostile",       "fight"};
+    "hostile",       "fight",    "game_first"};
 
 bool passed(const BarkContext& ctx, std::string_view check) {
   return ctx.checks != nullptr && core::passed(*ctx.checks, check, ctx.realm);
@@ -164,6 +164,8 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   if (own) {
     if (sp.stage_hold != StageHold::None) return Held::Stage;
     if (sp.hostile) return Held::Hostile;
+    // The game speaks first (approach.hpp): a line may be asked for meanwhile, and waits.
+    if (at == GateAt::Display && sp.game_first) return Held::GameFirst;
     if (w.player_engaged) return Held::Fight;
     for (const BarkActor& a : w.actors) {
       if (a.present && !a.dead && a.hostile && a.engaged && dist3(a.pos, sp.pos) <= kIdleCalmM) return Held::Fight;

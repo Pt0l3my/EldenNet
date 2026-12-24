@@ -22,8 +22,8 @@
 //   line's own prompt holds no form of, the Tarnished's quoted lines left out (light_for, worked out at the request).
 // - **A prepared line** stays valid 30 s once ready while its motive holds and the Tarnished stays in the prepare ring;
 //   it shows when `CameNear` fires, or at once within `range.talk_m` once `CameNear` has fired and not re-armed (talk_m
-//   + 4 m). Autonomy shows at once. The gates are checked again at display, and the gap (pacer.shown). Otherwise it is
-//   discarded. Cancelled, unshown, by a new input epoch (a box opening), a conversation, native talk within 20 m, the
+//   + 4 m). Autonomy shows at once. The gates are checked again at display, and the gap (pacer.shown); while the game may
+//   be about to speak for the persona (approach.hpp), the line waits. Otherwise it is discarded. Cancelled, unshown, by a new input epoch (a box opening), a conversation, native talk within 20 m, the
 //   speaker gone. The reservation keeps its slot either way.
 // - **Display:** a line addressed to the Tarnished is one lower-third page with the speaker's name (PageId{0, view,
 //   0}), acknowledged by PageShown; an autonomy remark is a label and a feed line (BarkView), acknowledged by BarkShown.

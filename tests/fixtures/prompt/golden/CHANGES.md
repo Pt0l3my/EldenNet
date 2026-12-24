@@ -5,6 +5,14 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-24 `pilot_start` fnv1a64:2386a37da4a18878: block 4 marks the words the speaker calls the Tarnished by. "You
+  call the Tarnished Tarnished" could not be read at once (Lore's sheet B73). One or two tokens more.
+- 2026-12-24 `pilot_middle` fnv1a64:81a4aaf0eecbf342: the same.
+- 2026-12-24 `pilot_late` fnv1a64:516836286e3a5700: the same.
+- 2026-12-24 `first_meeting` fnv1a64:12dc744219c5a94a: the same.
+- 2026-12-24 `long_talk` fnv1a64:589bf8503d876e90: the same.
+- 2026-12-24 `crowded_regen` fnv1a64:fbf14def146d0112: the same.
+- 2026-12-24 `over_cap` fnv1a64:b86e57a587bfa39c: the same.
 - 2026-12-24 `pilot_start` fnv1a64:8664b6903f68c175: Kalé names the goods that his shop has (Lore's sheet B73): 1,586
   tokens.
 - 2026-12-23 `pilot_middle` fnv1a64:59d7930a95793ebd and `pilot_start` fnv1a64:aec4e2f9a65f33f5: block 7 no longer

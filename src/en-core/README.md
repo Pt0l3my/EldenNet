@@ -715,7 +715,14 @@ behind its in-game check, as the shipped checks record holds nothing.
 - **Remarks on a deed** (`saw_kill`, `saw_victory`): a kill, or a great foe's fall, may move the personas that saw it
   to a line of their own, to nobody: the nearest, or the next speaker's call where two or more may speak. Never one
   engaged now, nor for a kill one that fought in the last 30 s. A deed is put once, for 8 s (a victory for 20 s, past
-  its banner), and has no seed. In game no shipped character says one yet: S3 records nobody's approach.
+  its banner), and has no seed.
+- **The game speaks first** (S13.2.q; DESIGN §8.9 rule 2, `approach.hpp`). A calm line of a persona's own is asked for
+  as before, but shown only once the game has had its chance at this visit: the Tarnished has been with them (within
+  `range.talk_m`, until 4 m beyond it) for 5 s with nothing of the game's own said, or the game's own line for them has
+  ended, and the 3 s after it have passed. A new stage or a loading screen begins the visit anew. A stage's `approach`
+  shortens that where it is written: `none` waits for nothing, `native` for the game's line alone. Until then the line
+  waits, `Held::GameFirst`, and goes stale as any prepared line does; a line of the game's that begins over ours takes
+  ours down at once.
 
 ## The companions with no body (O242; docs/proposals/0016-companions-without-a-body.md; `companions.hpp`)
 

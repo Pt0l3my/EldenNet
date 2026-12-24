@@ -71,6 +71,7 @@ struct Field {
   std::optional<proto::PageView> page;      // the lower third after the last step
   bool ack = true;
   bool keeper = false;  // the Lantern-Keeper at 2 m
+  std::optional<proto::ChrHandle> speaks;  // whom the game's own talk record names
   std::optional<proto::ChrHandle> locked;  // the Tarnished's lock-on
   store::StoreCore* store = nullptr;  // set: every store request is answered in order, as T9 would
   std::vector<proto::DbRequest> db;   // every store request the core sent, in order
@@ -122,6 +123,7 @@ struct Field {
       s.player->locked_on = locked;
       s.ui.hud = proto::HudState::Default;
       s.ui.subtitles_on = true;
+      s.ui.talk_speaker = speaks;
       if (keeper) {
         proto::Chr k = soldier(0x500, {2, 0, 0}, 100);
         k.param = 81100;
@@ -610,6 +612,46 @@ TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at Cam
   f.keeper = true;
   f.snaps(4);
   CHECK(f.requests.size() == 1);
+}
+
+TEST_CASE("core own lines: with no word on a line of the game's own there, a greeting lets the game speak first") {
+  // The Lantern-Keeper as the shipped characters are: no record of whether the game speaks when the Tarnished comes.
+  std::vector<ContentFile> files = content_with_overrides();
+  files.push_back(over("checks/2.7.2.0-ww.toml",
+                       with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
+                                     "observer = { verified = false, evidence = [] }",
+                                     "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
+  files.push_back(over("personas/lantern_keeper.toml", with_replaced(shipped_text("personas/lantern_keeper.toml"),
+                                                                     "approach = \"none\"", "approach = \"unknown\"")));
+  Field f;
+  f.start(files);
+  f.keeper = true;
+  f.snaps(1);
+  REQUIRE(f.requests.size() == 1);
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = f.requests[0].id;
+  d.text = "Rest a while by the lamp.";
+  (void)f.feed(CoreInput{d});
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = f.requests[0].id;
+  e.chat = proto::ChatResult{};
+  (void)f.feed(CoreInput{e});
+  f.snaps(6);  // CameNear has fired: another would have greeted by now
+  CHECK_FALSE(f.page);
+  SUBCASE("nothing is said: the greeting comes") {
+    f.snaps(static_cast<int>(kGameFirstMs / 250) - 6);
+    REQUIRE(f.page);
+    CHECK(f.page->text == "Rest a while by the lamp.");
+  }
+  SUBCASE("the game speaks: the greeting goes") {
+    f.speaks = proto::ChrHandle{0x500};
+    f.snaps(4);
+    f.speaks.reset();
+    f.snaps(static_cast<int>(2 * kGameFirstMs / 250));
+    CHECK_FALSE(f.page);
+  }
 }
 
 TEST_CASE("core own lines: the Tarnished answers the Lantern-Keeper's greeting within 10 s: opened_by = Npc(line)") {

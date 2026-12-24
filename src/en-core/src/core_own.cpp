@@ -49,9 +49,6 @@ StageHold Core::stage_hold(std::size_t persona) const {
   // A companion with no body stands where its own rule says, and only there.
   const bool by_rule = std::any_of(with_.begin(), with_.end(), [&](augur::PersonaId w) { return w.index == persona; });
   if (!by_rule && flags_.region && p.away_at(stage, *flags_.region, flags_.beside)) return StageHold::Away;
-  // Native: until its line is verified. One with no body has none of the game's own to be said over: what the game says
-  // for it is a talk, and a talk holds every line while it lasts.
-  if (!by_rule && p.approach_at(stage) != Approach::None) return StageHold::Approach;
   if (const auto a = p.record.find("awareness"); a != p.record.end() && a->is_object()) {
     if (const auto l = a->find("sleep_leads"); l != a->end() && l->is_array() && !l->empty()) {
       return StageHold::SleepLead;  // open until S6 settles it (W13)

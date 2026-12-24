@@ -14,6 +14,11 @@ float frac_of(const proto::Meter& m) noexcept {
   return m.max == 0 ? 0.0f : static_cast<float>(m.cur) / static_cast<float>(m.max);
 }
 
+// Whether anything in the snapshot tells of the game's own talk.
+bool talk_up(const proto::Ui& ui) noexcept {
+  return ui.popup_talk_id.has_value() || ui.talk_cam || ui.talk_speaker.has_value();
+}
+
 float distance(const std::array<float, 3>& a, const std::array<float, 3>& b) noexcept {
   const float dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
   return std::sqrt(dx * dx + dy * dy + dz * dz);
@@ -103,9 +108,9 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
                   trackers_.end());
   // The persona a native talk is with: the nearest present, living persona within 3 m while a talk signal is up; never
   // one with no body.
-  talk_with_.reset();
-  const bool talk = s.ui.popup_talk_id.has_value() || s.ui.talk_cam || s.ui.talk_speaker.has_value() ||
-                    s.ui.hud == proto::HudState::PopupMenu;
+  const bool talk = talk_up(s.ui) || s.ui.hud == proto::HudState::PopupMenu;
+  const bool held = world_.native_talk_since && t - world_.native_talk_off.value_or(t) < kTalkHoldMs;
+  if (talk || !held) talk_with_.reset();  // else as it was, between two parts of the talk
   if (talk) {
     float best = kTalkWithM;
     for (const Tracker& tr : trackers_) {
@@ -184,12 +189,16 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
   world_.ui = s.ui;
   world_.boss = s.boss;
   world_.place = s.place;
-  const bool talk = s.ui.popup_talk_id.has_value() || s.ui.talk_cam || s.ui.talk_speaker.has_value();
-  if (talk && !world_.native_talk_since) {
-    world_.native_talk_since = t;
-    world_.native_talk_started = t;
+  if (talk_up(s.ui)) {
+    if (!world_.native_talk_since) {
+      world_.native_talk_since = t;
+      world_.native_talk_started = t;
+    }
+    world_.native_talk_off.reset();
+  } else if (world_.native_talk_since) {
+    if (!world_.native_talk_off) world_.native_talk_off = t;
+    if (t - *world_.native_talk_off >= kTalkHoldMs) world_.native_talk_since.reset();
   }
-  if (!talk) world_.native_talk_since.reset();
   // A boss fight starts on the bars' rising edge; its Victory evidence is a victory banner seen since, or that everyone
   // its bars have shown is dead (update_fight).
   if (s.boss.active && !was_active) {
@@ -539,7 +548,7 @@ Value WorldModel::sample_world(SignalId id) const noexcept {
     case SignalId::TalkCam:
       return Value::of(world_.ui.talk_cam);
     case SignalId::NativeTalk:
-      return Value::of(world_.ui.popup_talk_id.has_value() || world_.ui.talk_cam || world_.ui.talk_speaker.has_value());
+      return Value::of(world_.native_talk_since.has_value());
     case SignalId::BossActive:
       return Value::of(world_.boss.active);
     case SignalId::AwayDue:
