@@ -211,17 +211,40 @@ spoiler = 0
 core = true
 note = "Seven great runes held."
 
-# ---- Tanith's track (world/tracks.toml; MEM §12.4): silent until S6 ----
+# ---- Tanith's track (world/tracks.toml; MEM §12.4) ----
 
 [[flag]]
 alias = "tanith.hosting"
-id = 0                                 # unresolved: +5 or +6 of her block, owed to S6 (ER04 §4.4)
+block = "tanith"
+offset = 5                            # read in the scripts: her body sits in the hall at +5 to +8 (Quarry, 59)
 kind = "state"
 ng = "unknown"
 src = ["ER04 §4.4"]
 verified = false
 spoiler = 1
-note = "The manor's lady taking in wanderers."
+note = "The manor's lady taking in wanderers, before the first letter."
+
+[[flag]]
+alias = "tanith.hosting_letters"
+block = "tanith"
+offset = 6                            # read in the scripts: from the first letter on (Quarry, 59)
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4"]
+verified = false
+spoiler = 1
+note = "The manor's lady taking in wanderers, the letters begun."
+
+[[flag]]
+alias = "tanith.hosting_later"
+block = "tanith"
+offset = 7                            # read in the scripts: she still sits in the hall; what it waits for is open
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4"]
+verified = false
+spoiler = 1
+note = "The manor's lady taking in wanderers, a later step."
 
 [[flag]]
 alias = "tanith.devouring"
@@ -812,6 +835,17 @@ src = ["ER04 §4.4", "ER07 §4.4"]
 verified = false
 spoiler = 2
 note = "The thief's last shop, in his first cave."
+
+[[flag]]
+alias = "patches.last_contract"
+block = "patches"
+offset = 14                           # read in the scripts: the same body in the same cave as at +12 (Quarry, 59)
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4"]
+verified = false
+spoiler = 2
+note = "The thief in his first cave still, after his last shop."
 
 [[flag]]
 alias = "varre.stormveil"

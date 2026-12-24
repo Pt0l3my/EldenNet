@@ -2179,7 +2179,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
           if (st == tr->steps.end()) return proto::Unexpected{"tracks: a step its track lacks: " + sid};
           // The step's flags are set: every alias its `when` names.
           for (const KnowledgeOp& op : programs_[step_when_[ti][static_cast<std::size_t>(st - tr->steps.begin())]]) {
-            if (op.code == KnowledgeOp::Code::Flag) fs.bits[op.a] = named[op.a] = 1;
+            if (op.code == KnowledgeOp::Code::Flag || op.code == KnowledgeOp::Code::Passed) fs.bits[op.a] = named[op.a] = 1;
           }
         }
       }

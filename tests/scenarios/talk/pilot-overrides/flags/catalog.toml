@@ -189,6 +189,24 @@ evidence = ["ci:pilot"]
 spoiler = 1
 
 [[flag]]
+alias = "tanith.hosting_letters"
+id = 990997
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "tanith.hosting_later"
+id = 990998
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
 alias = "tanith.devouring"
 block = "tanith"
 offset = 9
@@ -555,6 +573,16 @@ spoiler = 2
 alias = "patches.last_shop"
 block = "patches"
 offset = 12
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "patches.last_contract"
+block = "patches"
+offset = 14
 kind = "state"
 ng = "unknown"
 verified = true
