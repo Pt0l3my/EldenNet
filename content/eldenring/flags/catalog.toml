@@ -1870,10 +1870,10 @@ note = "The royal house's smith, told that the half-wolf is dead."
 
 [[flag]]
 alias = "yura.dragon_dead"
-id = 0                                 # no lead (tracks.md §17)
+id = 1043360800                        # the dragon's own fall (B59, y1.56); the game keeps it
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §17"]
+src = ["tracks.md §17", "B59", "y1.56"]
 verified = false
 spoiler = 1
 note = "The hunter, the lake's dragon dead while he is under the overpass."

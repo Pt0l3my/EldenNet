@@ -101,7 +101,7 @@ journey = "He sat under a ruined overpass by the lake in Limgrave, and warned th
 
 [[stages]]
 id = "dragon_dead"
-when = "flag('yura.dragon_dead')"   # no lead yet (id 0; tracks.md §17): the lake's dragon killed, while he is still under the overpass
+when = "flag('yura.dragon_dead')"   # by the dragon's fall (B59; tracks.md §17), while he is still under the overpass
 road = "The dragon of the lake is dead by this Tarnished's hand, and you respect them for it. You are ready to tell them of a church of dragon communion."
 where = "under a ruined road by Agheel Lake, in Limgrave"
 mood = "courteous, respectful"
