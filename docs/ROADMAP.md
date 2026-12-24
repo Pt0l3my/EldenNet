@@ -3658,8 +3658,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - S13.1.a Spike S7's additions: NPC-against-NPC engagement, and which cards voice scripted lines
   - gives: planned, not waiting (audit of 2026-12-05): no package holds it for the owner; it waits on S10.1.m and builds
     of ours.
+    Later (2026-12-24, O250): its second half is settled without play, since no common fighter voices a line.
 - b Spike S8, statuses and sleep, in game, and S3's detector of scripted lines per kind
   - gives: planned, not waiting (audit of 2026-12-05), as a.
+    Later (2026-12-24, O250, WHY§1811): no detector per kind for the common fighters, who never talk. Sleep and rest are
+    read for a fighter and a soldier; for people with a voice every job in the game adds a row, since only one has been
+    read awake.
 - c X2, the bark taste test: pools against seeds
   - gives: planned, not waiting (audit of 2026-12-05): the owner and testers rate pools against seeds (O165), and no
     pool is generated yet.
@@ -3735,7 +3739,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     They are held by the great foe's kind and the called one's, until each has a detector or is known to have no line of
     the game's own. The talk record shows a great foe's words (WHY§1761), so a detector has its source; one kind is
     recorded as silent after two fights (WHY§1763), and O249 asks the owner whether the game's data is enough for the
-    rest. The reader still has to show the called ones (WHY§1773).
+    rest. The common fighters are settled since the same day: silent in the game (O250). The reader still has to show the called ones (WHY§1773).
     Later (2026-12-24, engine fb3185c4; WHY§1771): the soldiers of the camps and roads were no foes for EldenNet, their
     side's number missing from its list, so the first shipped lines of a fight could be heard at one place alone. They
     are foes now, and so is whoever strikes the Tarnished.
@@ -3954,6 +3958,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: the scenarios and the lints are built (2026-12-23 and 24, engine 2d7b0afb), the prompts' sizes measured over every
     card. The castle soldiers' card matches and speaks in a fight since round 48 heard no line of the game's own
     from them. Left: the other five kinds, each ten minutes within 20 m of the player (Lodestar's next package).
+    Later (2026-12-24, O250; WHY§1802): that measure is dropped. The owner knows that no common fighter talks, and no row
+    of theirs has a talk in the game's data, so the five kinds are recorded as silent. Left: the great foes (O249).
 - c GraceUI's command validation and the event monitor's rates; testers tune pacing
 
 ## S14 v0.5 Veil
@@ -4816,6 +4822,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: with "no one knows" in the prompt, 4 of 36 replies guessed when asked to; with two rumours, 29. Eight lines
     have two each, every holder one of them, always the same. Built 2026-12-24 (engine 2d7b0afb): `tales`, `over` as a
     list and on `self` segments, `without`.
+- y Where the people with a voice appear: each place, each step, and whether they can be answered there [active]
+  - needs: c, u, w
+  - refs: O250, WHY§1802, WHY§1809, WHY§1810
+  - gives: the owner's direction of 2026-12-24. Quarry's file has 272 rows for 52 people, read in the game's scripts, the two
+    companions first; Lore holds each stage against them, and found eight places with no stage. To build: a check that
+    walks every row, with the stage that stands there, the greeting and the talk, among the neighbours the game puts there;
+    the four mends of Lore's that need no new number; a rule for the hour in which someone still stands in the old place;
+    the number that says the guide is out, once play bears it out. The two companions' pace over an hour is mended first
+    (WHY§1803). Lodestar's package 61 reads the guide at two graces, and which of the people each of the owner's
+    characters can still meet.
 
 ### S14.2 The roster's first batch
 

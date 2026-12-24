@@ -1824,6 +1824,16 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1799 | 2026-12-24 | Two ways in which an old result passes for a new one | METHOD | `#tests` `#build` |
 | 1800 | 2026-12-24 | A list by topic of what someone teaches ended the made-up lessons, and a trial that asks in its lines' own words proves little | FACT, LIKELY, METHOD | `#knowledge` `#prompt` `#tests` |
 | 1801 | 2026-12-24 | People at peace nearby had kept everybody at the Roundtable from speaking first | FACT, DECIDED, METHOD | `#schedule` `#dialogue` `#characters` |
+| 1802 | 2026-12-24 | The owner's direction: no more play spent on fighters who never talk; look where the people with a voice appear | DECIDED | `#schedule` `#characters` `#process` |
+| 1803 | 2026-12-24 | An hour of travel played as shipped: one companion only greeted, the other spoke thirty times | FACT, METHOD, DECIDED | `#schedule` `#characters` |
+| 1804 | 2026-12-24 | The scene player had thrown away the core's request for flags whenever a model stood in | FACT, METHOD | `#testing` `#tooling` |
+| 1805 | 2026-12-24 | Before a bar is frozen, reckon how often it would fail by chance | METHOD | `#tests` |
+| 1806 | 2026-12-24 | The teachers' lists go into the game, though one bar was missed | DECIDED | `#knowledge` |
+| 1807 | 2026-12-24 | A topic of one word is matched without its plural's ending | FACT, METHOD | `#retrieval` |
+| 1808 | 2026-12-24 | Whole phrases added to a topic find the questions they were written for, and no others | FACT, DECIDED | `#retrieval` |
+| 1809 | 2026-12-24 | Every stage held against the places where the game puts the person: eight without a stage | FACT, LIKELY, METHOD | `#stages` |
+| 1810 | 2026-12-24 | Where the people with a voice stand, as data; most bodies change only as the map loads | FACT, LIKELY | `#research` `#stages` |
+| 1811 | 2026-12-24 | Round 50: the rest and the alarm of a common fighter, told by two numbers | FACT, LIKELY | `#game-access` `#research` |
 
 ## Entries
 
@@ -25550,3 +25560,115 @@ ARCH §8.4
   be in no record we ship, so S8's result has to be stated for all whom the game gives a talk, or be waived for them.
 - (METHOD) `first.py` walks up to each shipped person alone, and all of them greeted. Two scenes with a neighbour found
   this in minutes. A check of who speaks needs the people who stand around them in the game, not one body on a plain.
+
+### 1802. The owner's direction: no more play spent on fighters who never talk; look where the people with a voice appear
+
+`2026-12-24` · DECIDED · `#schedule` `#characters` `#process` · refs: O250, O249, DESIGN§9.4, WHY§1763; S13.4.b, S14.1.y
+
+- (DECIDED) The owner played the first of four measuring jobs and dropped the rest: no generic humanoid holds an audible
+  talk, so there is nothing to wait for. The five kinds of common fighter count as silent from now on, on that word and
+  on the game's data, which gives no talk number to any row of theirs. The guard at run time stays: a row that the
+  game's own talk record names once is held again.
+- (DECIDED) The work goes to the people the game gives a voice: where each appears, at which steps of which road, what
+  they do there, and whether the player can answer them. It is read as the game's own appearances: nothing is put into
+  the game's world.
+- (DECIDED) A rule for every job sent to the owner from now on: no step takes longer than two minutes. Lodestar's builder
+  refuses a job that breaks it.
+
+### 1803. An hour of travel played as shipped: one companion only greeted, the other spoke thirty times
+
+`2026-12-24` · FACT, METHOD, DECIDED · `#schedule` `#characters` · refs: O242, O245, WHY§1693, DESIGN§9.8; S14.1.u; engine 5fbd9f84
+
+- (METHOD) One scene of an hour: fifteen sites of grace, five lands, eleven soldiers and one great foe, with a flag of the
+  one companion's road or the other's. Each had been tested moment by moment, and nobody had looked at an hour.
+- (FACT) The one who comes at the graces greeted five times, about every quarter of an hour, which is right. She never spoke
+  of a land new to the journey, and of a great foe's fall only when a grace happened to be near within twenty seconds:
+  a moment is over long before she is there to speak of it.
+- (FACT) The one who goes wherever the Tarnished goes had a thought to speak at every period of `autonomy.period_s`, since
+  nobody else was near to take the turn: thirty in the hour.
+- (DECIDED) Both moments are kept for the first of them, the last of each, for twenty minutes of play, and told at the next
+  grace in place of the greeting, until a line of hers has told them. The second has a time of her own,
+  `autonomy.with_you_s`, ten minutes at first, counted from when the two last spoke, whoever began it. It is a setting and
+  no hidden rule, because the owner asked for "every X period (a setting)".
+
+### 1804. The scene player had thrown away the core's request for flags whenever a model stood in
+
+`2026-12-24` · FACT, METHOD · `#testing` `#tooling` · refs: O242, WHY§1803; S14.1.u; engine c1469089
+
+- (FACT) A scene with both `model` and `flags on` never gave the core a flag: its request for them came as the answer to the
+  model's first health report, and the player dropped the outputs of that one step. No shipped scene has both, so no
+  result is in doubt.
+- (FACT) Two more things a scene couldn't say, so no companion could be in one: that a lit grace is near, and which land one
+  stands in. Without a land every stage that asks for one reads unknown, and a later stage was active. Both have words now.
+- (METHOD) Somebody missing from a scene is a fault of the scene until the game's own path has been followed step by step.
+  All three were the tool's.
+
+### 1805. Before a bar is frozen, reckon how often it would fail by chance
+
+`2026-12-24` · METHOD · `#tests` · refs: O251, WHY§1800
+
+- (METHOD) Lore's e539.a. A bar of 12 in 18 at a true rate of 7 in 10 fails 28 times in 100. V37 missed that one bar and
+  passed the others, so its miss says little. The rate already seen and the chance to fail go beside the bar when it is
+  written.
+
+### 1806. The teachers' lists go into the game, though one bar was missed
+
+`2026-12-24` · DECIDED · `#knowledge` · refs: O251, WHY§1800, WHY§1805
+
+- (DECIDED) Lore's e540.a. The owner was told of the missed bar and of Lore's recommendation, and answered "Put the lists
+  in". Nine teachers have them (Lore's sheet B95).
+
+### 1807. A topic of one word is matched without its plural's ending
+
+`2026-12-24` · FACT, METHOD · `#retrieval` · refs: MEM§5.4, WHY§1800
+
+- (FACT) Lore's e540.b. "wares" had become "war", so any talk of the war brought four sellers' goods and the library's line
+  on trade; "goods" would meet "good". The topic is "your wares" now, and of 40 everyday sentences none brings the goods
+  (Lore's sheet B96).
+- (METHOD) Every topic of a single word is tried on everyday sentences before it is written.
+
+### 1808. Whole phrases added to a topic find the questions they were written for, and no others
+
+`2026-12-24` · FACT, DECIDED · `#retrieval` · refs: MEM§5.4, WHY§1800, WHY§1807
+
+- (FACT) Lore's e540.c. On two new sets of 20 questions to a seller the added phrases gained nothing: 8 of 20 before and
+  after. Single words had helped the teachers, from 2 to 10 of 20.
+- (DECIDED) So the next step is no more words but a rule: where a question or a wish finds nothing of the speaker's own,
+  one who has a list by topic is given that list's first line. Lore writes the measure first, with 40 lines that should
+  bring it and 40 that shouldn't.
+
+### 1809. Every stage held against the places where the game puts the person: eight without a stage
+
+`2026-12-24` · FACT, LIKELY, METHOD · `#stages` · refs: WHY§1802; S14.1.y, S14.1.c
+
+- (FACT) Lore's e541.a, for our stages; LIKELY for the game. One stage was keyed on ground reached and ran ahead of the talk
+  it tells of: its person said that they had left, and hadn't yet. Where a stage's road says what was said, it is keyed on
+  the talk.
+- (METHOD) Lore's e541.b. A stage's `at` is held against every place where the game puts the person's body. Four of the
+  eight gaps were a person standing elsewhere than the prompt said.
+- (DECIDED) An invader is a foe and takes no talk, so a stage in which the person comes as one has no talk of ours.
+
+### 1810. Where the people with a voice stand, as data; most bodies change only as the map loads
+
+`2026-12-24` · FACT, LIKELY · `#research` `#stages` · refs: DP50, WHY§1802, WHY§1809; S14.1.y
+
+- (LIKELY) Quarry's file has 272 rows for 52 people: the place, the conditions, what they do there, whether the player can
+  answer. 184 rows are read whole in the scripts, and 98 have something open. Few have been seen in play.
+- (LIKELY) 153 of 177 bodies with a talk are switched only as their map is loaded. So a person may stand in the old place
+  until the next load or rest, while their stage has moved on already.
+- (LIKELY) One number says that the guide is out at a grace: the graces' talk sets it and clears it as the rest ends, and all
+  her own talk asks it. If play bears it out, her presence without a body gives way to it.
+- (FACT) Beside the 119 bodies of our people that have a neighbour within 25 m, 40 have one without a talk number within
+  20 m. By the rule of WHY§1801 none of those holds a line any more.
+
+### 1811. Round 50: the rest and the alarm of a common fighter, told by two numbers
+
+`2026-12-24` · FACT, LIKELY · `#game-access` `#research` · refs: WHY§1802; S13.1.b
+
+- (FACT) Lodestar's round 50, read by our own reader and by the tape beside it. A sleeping fighter's number stood between 700
+  and 799 until he woke, and a soldier's at rest too; a merchant awake by his fire was never there in 257 looks.
+- (FACT) The number of who has noticed the Tarnished: all three who stood at 1 went above it as they turned. Above 1 it says
+  no more than that: one fought through at 2, and another stood at 2 for 56 s before he came at 3.
+- (LIKELY) That the first holds for everybody with a voice rests on the one merchant. Every job from now on asks both numbers
+  of everybody near, until there are enough people for a rule.
+- (FACT) The game's talk record named no line in 27 minutes with eight common fighters near, which agrees with the owner.

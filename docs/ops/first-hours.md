@@ -10,8 +10,9 @@ your settings, memories and logs lie elsewhere and stay, and the launcher puts t
 
 **What is new in this one: they speak first.** Walk up to somebody and wait: after a few seconds in which the game itself
 says nothing, they greet you. The soldiers of the first castle shout in a fight, and answer when you call to them: in the
-last build EldenNet didn't take those of the camps and roads for foes at all. And Roderika answers you at the Stormhill
-Shack.
+last build EldenNet didn't take those of the camps and roads for foes at all. The people at the Roundtable Hold, and
+those beside a travelling merchant, speak first too: before, anybody quiet nearby kept them silent. And Roderika answers
+you at the Stormhill Shack.
 
 **What it can't do yet:** soldiers of other lords, bandits and beasts say nothing, and nobody chats in a quiet camp: we
 still have to read from your game who is asleep. The characters only talk; they do nothing else.
@@ -76,7 +77,7 @@ Each step below names the person. This is where they stand, by the names on the 
 | Press Alt and Tab with the menu open | The menu stays drawn in the game's window, so a screenshot shows it | A menu that goes, or keys that do nothing once you are back |
 | Load your character, open the menu and look at the lamp | "Ready to talk" some seconds into the world, once a model is set up | "Still waiting": a part of the game can't be read. Send the logs, they name it |
 | Finish the setup, with the self-test | A verdict on your model's speed | The verdict |
-| Play for five minutes and fight something | The game feels as it did before | Any hitch, and what was on screen |
+| Play on as you would, and fight something | The game feels as it did before | Any hitch, and what was on screen |
 | Look at **System › Performance** | EldenNet's own tasks stand within their budgets | A task marked over its budget |
 
 ## 2. The first talk
@@ -137,7 +138,7 @@ Corhyn stands there, and D once he has come.
 | Do | Should happen | Write down |
 |---|---|---|
 | Stand between two of them, press **B**, and say something meant for one, by his trade or his name | The one you meant answers | The wrong one, and what you had said |
-| Stand still in the round room for two or three minutes, with no menu open | A greeting, and perhaps two of them who exchange a word | Lines that never stop, or that nobody there would say |
+| Walk up to one of them and stand still for a minute or two, with no menu open | A greeting after a few seconds, and perhaps two of them who exchange a word | Nobody who greets you; lines that never stop, or that nobody there would say |
 | Type **@** in the chat box | A list of those who can hear you | Somebody who is missing, or who isn't there |
 
 ## 5. The pages
@@ -177,6 +178,14 @@ where your story stands?** Whether something has happened is read from the game 
 wrong number shows as a person who knows nothing of an event you have finished, or tells of one that has not come. One
 line is all we need: who, what they said, and what you have done.
 
+And with a character who has had a first answer from the doll **Miniature Ranni** (under Liurnia; grace: Ainsel River Main,
+where the row Talk to Miniature Ranni stands in the grace's list):
+
+| Do | Should happen | Write down |
+|---|---|---|
+| Stand anywhere with nobody else near, and press **B** | Ranni answers from the doll, and knows what you have done for her | No box, or words from before that talk |
+| Walk on for a minute or two without a menu | She may speak by herself | Her in a talk that is somebody else's |
+
 ## What we already know of
 
 - No voices. Text only, in English.
@@ -186,7 +195,8 @@ line is all we need: who, what they said, and what you have done.
 - Only the castle soldiers of Limgrave speak in a fight. Great foes, bandits and the rest come one kind at a time, and so
   do those you call to your side before a great foe: their lines are written, and wait for a check that they never talk
   over the game's own.
-- Ranni's doll says nothing yet.
+- Ranni in the doll speaks up too often in this build, every two minutes or so. The next one gives her a longer pause, with
+  a setting of its own.
 - The picking of who answers reads each person's first impression, whatever has happened since. If the wrong one answers
   you late in the story, that is the likely cause, and we want to know.
 

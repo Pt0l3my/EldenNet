@@ -5923,3 +5923,53 @@ read). Both kinds measured in play had none, and neither was heard to speak: the
 48, the great foe in two whole fights. One foe that has a talk was told in every spell of six fights.
 
 **Follows from.** DESIGN §9.4, §9.10; O32; WHY§1748, WHY§1763.
+
+*Narrowed on 2026-12-24 by the owner's own word (O250):* the five kinds of common fighter are settled, silent in the game
+and free to speak through EldenNet, with the guard above. What stays open is the great foes and those the player calls
+to a great fight: (a) for the 66 rows of great foes and the 17 called bodies whose record holds no talk, and the one bar for
+the ten kinds that have one; (b) each kind measured in play first; (c) as (a), and the ten that speak stay held.
+
+## O250
+
+**No more play spent on fighters who never talk: look where the people with a voice appear** · *2026-12-24 · Decided by
+the owner*
+
+**Question.** None was asked. Lodestar's package 60 held four measuring jobs, three of them fights with common fighters,
+to show for each kind that it has no spoken line of the game's own.
+
+**Decision.** (1) The common fighters are not measured any further: they have no audible line in the game. (2) The work goes
+to the people who have a voice, and to where they can appear and meet the player. (3) No step of a job for the owner takes
+longer than two minutes.
+
+**Owner's words.** "I done job 1, but the other 3 jobs were a waste of time, I didn't bother because none of the generic
+humanoids ever talk (as in hold an audible conversation). [...] there's no point to chase that. if we want AI presence in
+Elden Ring we need to chase other method to fulfill that (such as seeking where Ranni, Melina, and other important NPCs
+with voice can appear and interact with player)." (to Lodestar, 2026-12-24; relayed in its message 338)
+
+**What it changes.** The five kinds of common fighter are written `scripted = "none"`, on the owner's word and on the game's
+data, which gives none of their rows a talk; a row that the game's talk record names once is held again (WHY§1763). O249
+shrinks to the great foes and the called ones. The next jobs in the game ask for people with a voice, each named with
+their place, and roadmap S14.1.y holds the work. It is read as the game's own appearances: EldenNet still puts nobody
+into the game's world. Whether more people should be heard without a body, as the two companions are, is the owner's to
+say, and Lore has put it to them.
+
+**Follows from.** O249, O242, O245, O32.
+
+## O251
+
+**The teachers' lists go in, though one bar was missed** · *2026-12-24 · Decided by the owner*
+
+**Question.** Shall the lists of what each teacher teaches go into the game all the same? Asked by the Lore session: its
+trial V37 passed every bar but one, a count of 12 in 18.
+
+**Recommendation.** Yes: the lists end the lessons made up on the spot, and the bar missed was one that a good list misses by
+chance more than one time in four (WHY§1805).
+
+**Decision.** Yes.
+
+**Owner's words.** "Put the lists in" (to Lore, 2026-12-24; relayed in its message e540).
+
+**What it changes.** Nine people who teach have a list by topic in their own knowledge file. Each is told by its topic
+alone, as the sellers' goods are.
+
+**Follows from.** O235; WHY§1800.
