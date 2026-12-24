@@ -1140,20 +1140,20 @@ note = "The warrior seated as the storm castle's lord. Its number is LIKELY."
 
 [[flag]]
 alias = "gideon.ambush_done"
-id = 0
+id = 11109656  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §11"]
+src = ["tracks.md §11", "B59"]
 verified = false
 spoiler = 2
 note = "The hold's leader after his servant's attack."
 
 [[flag]]
 alias = "gideon.cast_out"
-id = 0
+id = 11109923  # LIKELY: set by his ward's own talk
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §11"]
+src = ["tracks.md §11", "B59"]
 verified = false
 spoiler = 2
 note = "The hold's leader after his ward's telling."
@@ -1266,10 +1266,10 @@ note = "The gatekeeper once the key is taken from his dark room."
 
 [[flag]]
 alias = "gostoc.caught"
-id = 0
+id = 10009356  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §32"]
+src = ["tracks.md §32", "B59"]
 verified = false
 spoiler = 1
 note = "The gatekeeper come upon inside the castle, following the Tarnished."
@@ -1422,10 +1422,10 @@ note = "The exiled sorceress told that the first of her old masters is found."
 
 [[flag]]
 alias = "sellen.at_body"
-id = 0
+id = 1044369221  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §13"]
+src = ["tracks.md §13", "B59"]
 verified = false
 spoiler = 2
 note = "The exiled sorceress asking the Tarnished to come to her true body."
@@ -1848,10 +1848,10 @@ note = "The girl of the rot, her sisters fought off with the Tarnished's help."
 
 [[flag]]
 alias = "hewg.task_named"
-id = 0
+id = 11109206  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §16"]
+src = ["tracks.md §16", "B59"]
 verified = false
 spoiler = 1
 note = "The smith of the hold, his charge named after a great foe's fall."
@@ -1868,23 +1868,23 @@ note = "The finger reader, the Tarnished turned away by the tree's thorns."
 
 [[flag]]
 alias = "jar_bairn.asked"
-id = 0
+id = 1039449255  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §16"]
+src = ["tracks.md §16", "B59"]
 verified = false
 spoiler = 1
 note = "The jars' child, the Tarnished's hands looked at."
 
 [[flag]]
-alias = "jar_bairn.asleep"
-id = 0
+alias = "jar_bairn.awake"
+id = 3826  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §16"]
+src = ["tracks.md §16", "B59"]
 verified = false
 spoiler = 1
-note = "The jars' child asleep after the first talk."
+note = "The jars' child awake again, once the great jar has been met; it slept from its first talk on."
 
 [[flag]]
 alias = "jar_bairn.keeper_come"
@@ -1930,10 +1930,10 @@ note = "The jars' child setting out, given the great jar's innards."
 
 [[flag]]
 alias = "iji.sent_by_wolf"
-id = 0
+id = 1034499212  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §17"]
+src = ["tracks.md §17", "B59"]
 verified = false
 spoiler = 1
 note = "The royal house's smith, told that the half-wolf sent the Tarnished."
@@ -1951,10 +1951,10 @@ note = "The royal house's smith, the Tarnished in his lady's service."
 
 [[flag]]
 alias = "iji.wolf_gaoled"
-id = 0
+id = 1044359255  # LIKELY: set by the half-wolf's own talk in the gaol
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §17"]
+src = ["tracks.md §17", "B59"]
 verified = false
 spoiler = 3
 note = "The royal house's smith, the half-wolf in his gaol spoken with."
@@ -2074,7 +2074,7 @@ note = "The witch, asleep from her warning until the treasure is brought."
 
 [[flag]]
 alias = "ranni.drugged"
-id = 1034509425  # LIKELY; SPECULATION that it is cleared once she forgives it
+id = 1034509425  # LIKELY; cleared once she forgives it (B59)
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §18", "B59"]
@@ -2189,13 +2189,24 @@ note = "The guide, the Tarnished brought to the Hold."
 
 [[flag]]
 alias = "melina.plateau_told"
-id = 0
+id = 1038509251  # LIKELY: this or the next row, set under the same terms
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §18"]
+proved_by = ["melina.plateau_told_too"]
+src = ["tracks.md §18", "B59"]
 verified = false
 spoiler = 2
 note = "The guide, her talk at a grace on the plateau."
+
+[[flag]]
+alias = "melina.plateau_told_too"
+id = 1038509252  # LIKELY
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18", "B59"]
+verified = false
+spoiler = 2
+note = "The guide, her talk at a grace on the plateau, by its other flag."
 
 [[flag]]
 alias = "melina.parted"
@@ -2219,20 +2230,20 @@ note = "The guide, the token given after the door refused."
 
 [[flag]]
 alias = "melina.own_choice"
-id = 0
+id = 11009276  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §18"]
+src = ["tracks.md §18", "B59"]
 verified = false
 spoiler = 3
 note = "The guide, her talk after the voice in the mountains."
 
 [[flag]]
 alias = "melina.at_forge"
-id = 0
+id = 1054539216  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §18"]
+src = ["tracks.md §18", "B59"]
 verified = false
 spoiler = 3
 note = "The guide, at the giants' forge."
@@ -2272,10 +2283,10 @@ note = "The preceptor's potion handed over, for a warrior of the Hold to drink."
 
 [[flag]]
 alias = "seluvis.pupil"
-id = 0
+id = 1034509312  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §22, §29"]
+src = ["tracks.md §22, §29", "B59"]
 verified = false
 spoiler = 2
 note = "The preceptor told the potion was drunk, and teaching sorcery."

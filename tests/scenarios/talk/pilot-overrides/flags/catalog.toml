@@ -1494,7 +1494,7 @@ evidence = ["ci:pilot"]
 spoiler = 1
 
 [[flag]]
-alias = "jar_bairn.asleep"
+alias = "jar_bairn.awake"
 id = 990130
 kind = "state"
 ng = "unknown"
@@ -1777,6 +1777,16 @@ spoiler = 1
 [[flag]]
 alias = "melina.plateau_told"
 id = 990160
+kind = "state"
+ng = "unknown"
+proved_by = ["melina.plateau_told_too"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "melina.plateau_told_too"
+id = 990992
 kind = "state"
 ng = "unknown"
 verified = true

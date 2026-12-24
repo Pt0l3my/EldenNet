@@ -131,7 +131,7 @@ journey = "Once the Tarnished held a Great Rune he counted them worth his notice
 
 [[stages]]
 id = "ambush_excused"
-when = "flag('gideon.ambush_done')" # no lead yet (id 0; tracks.md §11): only once the attack is over (rule 5)
+when = "flag('gideon.ambush_done')" # B59 (tracks.md §11): only once the attack is over (rule 5)
 where = "at the Roundtable Hold"
 mood = "smooth, unruffled"
 journey_title = "The ambush"
@@ -139,7 +139,7 @@ journey = "After his man set on the Tarnished in the Hold for the half of a secr
 
 [[stages]]
 id = "daughter_cast_out"
-when = "flag('gideon.cast_out')"    # no lead yet (id 0; tracks.md §11): her telling in the lower hall heard (rule 6)
+when = "flag('gideon.cast_out')"    # B59 (tracks.md §11): her telling in the lower hall heard (rule 6)
 where = "at the Roundtable Hold"
 mood = "cold, composed"
 journey_title = "The daughter"

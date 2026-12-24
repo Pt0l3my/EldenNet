@@ -101,7 +101,7 @@ journey = "He stood by the storm castle's gate, and advised the Tarnished to tak
 
 [[stages]]
 id = "caught"
-when = "flag('gostoc.caught')"      # no lead yet (id 0; tracks.md §32): come upon in the castle
+when = "flag('gostoc.caught')"      # B59 (tracks.md §32): come upon in the castle
 road = "This Tarnished has come on you inside the castle, where you were following them. You passed it off with a small gift, and you trade with them now."
 where = "inside Stormveil Castle"
 mood = "fawning, shifty"

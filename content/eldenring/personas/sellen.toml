@@ -124,7 +124,7 @@ journey = "Told that Azur, one of her old masters, had been found on the volcano
 # tell one body from the other (roadmap S14.2.c).
 [[stages]]
 id = "true_body"
-when = "flag('sellen.at_body') && world('general_fallen')"  # no lead yet (id 0); opens with the general's fall (F12)
+when = "flag('sellen.at_body') && world('general_fallen')"  # B59; opens with the general's fall (F12)
 at = "here"                         # a sending in one cellar, her body in another (§32)
 road = "You have told this Tarnished that the teacher in the grassland cellar is only a sending of yours, and asked them to come to your true body."
 where = "as a sending in the Waypoint Ruins' cellar, and in chains under the Witchbane Ruins on the Weeping Peninsula"
