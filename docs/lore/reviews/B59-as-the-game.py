@@ -2,7 +2,7 @@
 
 For each character with stages: a state for every stage that can be read, together with the readable stages before it,
 early and late in a journey, with and without the character's other steps. Each state is read twice: a step without a
-number as "not set" (A), and as Unknown, as the game has it (B). It prints the lines that open in A alone.
+number as "not set" (A, said in so many words), and as Unknown, as the game has it (B). It prints the lines that open in A alone.
 
     python3 -I B59-as-the-game.py REPOSITORY WORKFOLDER     (WORKFOLDER must not exist yet; the engine must be built)
 """
@@ -35,7 +35,7 @@ for f in sorted(glob.glob(C+'/personas/*.toml')):
     for m in 'AB':
         os.makedirs(d+n+m)
         for t,r,fl in states:
-            t=t[:60]; open(d+n+m+'/'+t+'.toml','w').write('schema = 1\nstate = "%s"\njourney = 1\nreached = %s\n'%(t,q(r))+('unproved = %s\n'%q(sorted(z)) if m=='B' else '')+'\n[flags]\n'+''.join('"%s" = true\n'%a for a in fl))
+            t=t[:60]; open(d+n+m+'/'+t+'.toml','w').write('schema = 1\nstate = "%s"\njourney = 1\nreached = %s\n'%(t,q(r))+('unproved = %s\n'%q(sorted(z)) if m=='B' else '')+'\n[flags]\n'+''.join('"%s" = true\n'%a for a in fl)+(''.join('"%s" = false\n'%a for a in sorted(z-set(fl))) if m=='A' else ''))
     ns+=len(states); jobs+=[(n,'A'),(n,'B')]
 def run(j):
     n,m=j; o=d+n+m+'.txt'; p=subprocess.run([G,'golden','update','--unlock',C,'--states',d+n+m,'--npc',n,'--golden',o],capture_output=True,text=True)
