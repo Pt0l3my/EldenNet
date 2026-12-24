@@ -990,6 +990,8 @@ The rules these lines keep:
 7. **Stages in brackets** are ones the track does not have yet (§9 and later name them "no stage yet"), or an end
    the road itself shows (found dead, an invader). Whether an end is a stage or the chain's own "death, if seen"
    step is the Engine's; the line serves either.
+   *(2026-12-24: an end is a last stage, `dead`, whose line is written when the body is seen: Rya, Diallos and the
+   Dung Eater by B89, D, Thops and Seluvis by B90. The other ends in brackets are still held.)*
 8. **Titles.** Each line has a title of two to four words, should the page want one for the step; a title holds no
    more than its line. They are titles within a chain: "The end" and "The festival" recur across chains.
 9. Each line was read by a second reader against its `self` line, under a brief of its own (as seen; no spoiler
