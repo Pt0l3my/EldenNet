@@ -22,4 +22,4 @@ That is the game's line, and it does no harm.
 
 **Source:** the wiki's page on her (O206), read for who tells her name and when; nothing of it is quoted.
 
-**Second reader:** not yet read.
+**Second reader:** read by the Engine session on 2026-12-24 (its K698), nothing against it.
