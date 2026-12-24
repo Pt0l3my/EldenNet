@@ -13,7 +13,8 @@ cmake -S . -B build -G Ninja                      # GCC; CXX=clang++ for Clang, 
 cmake --build build
 build/src/en-proto/en_proto_tests && build/src/en-prompt/en_prompt_tests && build/src/en-llm/en_llm_tests \
   && build/src/en-gal/en_gal_tests && build/src/en-overlay/en_overlay_tests && build/src/en-augur/en_augur_tests \
-  && build/src/en-core/en_core_tests && build/src/en-store/en_store_tests
+  && build/src/en-core/en_core_tests && build/src/en-store/en_store_tests \
+  && build/tests/seam/en_seam_tests
 (cd build && ctest -R compile_fail)               # R1's compile-fail tests: they only compile, so every build runs them
 ```
 
