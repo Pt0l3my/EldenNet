@@ -3091,3 +3091,34 @@ his balcony, and did not wake."
 
 Ranni's `drugged` asks `ranni.drugged` alone. That the game clears this flag when she forgives is SPECULATION, until
 play shows it. `ranni.absolved` is gone from the catalogue, as no other step needs it.
+
+## 39. What the player comes to them for, further on (2026-12-24; sheet B64)
+
+Read as §36 was, on the stretch from Liurnia to the capital. Each line is what that person says or owns to at that
+meeting in the game, on the saved wiki pages, in our words.
+
+| Who, stage | What they hold | Leaves out |
+|---|---|---|
+| Boggart, `in_the_shack` | The girl's necklace is with him, stolen and not regretted; he sells it, and warns of her | What is amiss with her: he does not say, and does not know |
+| Rya, `invited` | Whose house it is, and the two ways up, the lift that stands still and the tunnel | What she truly is, and what the house hunts (her `forbid`) |
+| Blaidd, `sworn` | What the two look for, where it lies, and where he starts | Why the way is shut: that is Iji's to tell |
+| Diallos, `joined` | What the house's lady told him, and that he half believes it | That he will not find it in himself |
+| Ranni, before she takes the Tarnished in | That she gives no account of the four arms and the second face | The reason, which she tells much later |
+| Ranni, `in_tower` | Her offer, the theft she owns to, and what she is after, in one breath | How death was stolen and what came of it; the treasure |
+| Gideon, `capital_reached` | The names of those who keep hidden | Where any of them is: he asks that himself |
+
+Miriel's part on absolution (`places.liurnia.church_of_vows#dew`) says what is done and with what. It leaves out the
+price of the dew and where it is found.
+
+## 40. The late game's own words (2026-12-24; sheet B65)
+
+| Who, stage | What they hold | Leaves out |
+|---|---|---|
+| Enia, `waiting` | The Rune of Death's second name, that the Golden Order left it out, and that she stands in nobody's way now | Who keeps it, and where |
+| Rya, `true_shape` | Tanith is her mother; she was told of a great king's favour; why she goes about as a girl | How she was truly born: `asks_death` |
+| Corhyn, `capital` | The riddle itself: one god, and Radagon's name beside hers | The answer: he never hears it |
+| Ranni, `pledged` | The order of moon and stars, and that it is to be carried away from the land | That the Tarnished may bring it about at the end |
+
+The doll's talks: the first answer can come at any of the three graces, and once she was spoken to at a later one she
+keeps to that talk at the earlier ones as well. So `past_told` may never come, and `wolf_told` can stand without it; no
+line or stage here asks for the first before the second (Lodestar's question, 2026-12-24).

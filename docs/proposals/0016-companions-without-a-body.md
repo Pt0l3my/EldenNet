@@ -4,7 +4,7 @@
 rules in §3 to §8 are the knowledge session's, checked against the engine by the Engine session the same day. Engine
 Support builds the talk. §11 is decided too: a picture first.** A bare §n is a section of this proposal; DESIGN and
 NPC are docs/design/DESIGN.md and npcs-and-dialogue.md. Where this text and the designs differ, the designs hold
-until they are changed.
+until they are changed. **§12, her visits before the doll, is proposed and open.**
 
 ## 1. What the owner asked for
 
@@ -183,3 +183,56 @@ drawn into the scene. That figure can still follow after v1.0, if the camera's t
 journey's pictures do. Until there is one, the box shows her name alone. The switch for the doll covers it.
 
 The talk itself does not wait for this. §3 to §9 stand without it.
+
+## 12. Proposed: she comes when she chooses, before the doll
+
+2026-12-24, in the owner's words, to the Lodestar session, which passed them on:
+
+> ultimately we only want ranni's doll to talk from that point we talk to it. but evidently Ranni can appear when she
+> wishes (early encounter at the church where Varre is). so I was thinking we could actually make her appear time to
+> time, however that will be her call and the player won't be able to talk to her unless she appears first. only once
+> miniature ranni is unlocked is when the player can have conversations any time with her.
+
+The church is the one where the merchant sits; Varré stands on the road before it.
+
+**It fits her.** The game has her come and go at the church, and her voice alone reaches into the academy's great fight.
+
+**When she may come.** The rows for her sleep, the doll and the ring are Lodestar's first reading, checked here.
+
+| When | She |
+|---|---|
+| Before the church | never: the first meeting is the game's own |
+| From the church until her tower | open, see below |
+| In her tower, before the Tarnished serves her | stands there in person; no visits |
+| In her service, until she warns of her sleep | may come |
+| Sent away, attacked, or given the draught, until it is forgiven | does not |
+| Asleep | does not |
+| From the treasure until her first answer in the doll | does not: she has gone on alone, and is not pleased to be found |
+| From that answer on | the doll's rules hold (§4, §10); no more visits |
+
+**What is open: the time between the church and the tower.**
+
+- **(a) No visits yet; they begin with her service. Recommended.** At the church she takes her leave as one who does
+  not expect to meet this Tarnished again, and in the tower she greets them as at a reunion and wonders what brings
+  them. Visits in between would make both untrue (O237: what contradicts the game is a fault). In her service she has
+  a reason to look in: she has sent them out on a search. Her picture exists by then, since it is taken in the
+  tower, and `ranni.in_service` has a number already (LIKELY).
+- **(b) Visits from the church on,** as Renna, and rare. The player sees more of her early. It strains the two scenes
+  above, there would be no picture yet unless it is taken at the church, and a new step is needed for the meeting
+  there: `ranni.bell_given` misses a player who gets no bell.
+
+**How a visit goes, in both cases.**
+
+- **She begins, always.** Her picture stands beside the chat box with her first line. The talk key does not call her.
+- **What brings her** is a moment that concerns her: the star's fall, the hidden city reached, a great foe brought
+  down, a new land, or a long quiet stretch. The pacing settings limit it, with an allowance of her own, never a count.
+- **The talk stays open until she goes:** when the player closes it, when a fight begins, or after a quiet while.
+- **Only the Tarnished hears her** (§7). The gates of §6 hold.
+- **She does not come in the Roundtable Hold,** the house of the Two Fingers, whom she would be rid of. That is our own
+  rule and not one of the game's.
+- **She knows what her stage gives her,** and takes in nothing between visits: the doll's witnessing (§5) begins with
+  the doll.
+- **One switch for her** covers the visits and the doll.
+
+**In her tower, where she stands in person, the player can begin a talk, as with anyone** (O45). The owner's words are
+read as being about the visits; this is a reading, and is told to the owner with the question.

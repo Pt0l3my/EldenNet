@@ -1,6 +1,8 @@
 # Review sheet: the people on the road (B63)
 
-Thirteen lines, drafted on 2026-12-24 by Lore. **Waits for a second reader.** The notes behind them stand in
+Thirteen lines, drafted on 2026-12-24 by Lore. Read by the Engine session
+as second reader on the same day (K611): all thirteen accepted as they stand, and two of them, on Nepheli and on
+Rogier, shut to Godrick, who would have acted on them. The notes behind them stand in
 `docs/authoring/lore/figures/as_found.md`.
 
 ## The gap
