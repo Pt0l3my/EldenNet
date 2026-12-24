@@ -658,8 +658,10 @@ void FakeWorld::build_image(const WorldOptions& options) {
     constexpr std::string_view kFields =
         "row_size = 0x20\nstatus = \"confirmed\"\nfields = { flag = { off = 0x4, ty = \"u32\" }, "
         "map = { off = 0x8, ty = \"u32\" }, pos = { off = 0xC, ty = \"vec3f\" }, name = { off = 0x18, ty = \"i32\" }";
-    const std::string rows = "[place_rows.points]\nslot = 5\nrows = 3\ntype_mark = 0xB2C7A60B\n" + std::string(kFields) +
-                             " }\n\n[place_rows.graces]\nslot = 6\nrows = 2\ntype_mark = 0xE5551AE1\n" + std::string(kFields) +
+    const std::string rows = "[place_rows.points]\nslot = 5\nrows = " + std::to_string(options.place_points) +
+                             "\ntype_mark = 0xB2C7A60B\n" + std::string(kFields) +
+                             " }\n\n[place_rows.graces]\nslot = 6\nrows = " + std::to_string(options.place_graces) +
+                             "\ntype_mark = 0xE5551AE1\n" + std::string(kFields) +
                              ", area = { off = 0x1C, ty = \"i32\" } }\n\n";
     layout.insert(layout.find("[fmg]\n"), rows);
   }

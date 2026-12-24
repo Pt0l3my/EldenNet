@@ -5,9 +5,12 @@
 
 #include <array>
 #include <cstdint>
+#include <map>
+#include <memory>
 #include <random>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "start_rig.hpp"
 
@@ -501,4 +504,142 @@ TEST_CASE("start: a name asked for while a structure changes is answered by the 
   r.seconds(3);
   CHECK(left == 0);
   CHECK(answered);
+}
+
+namespace {
+
+// A world as dear as the game's: a tree of flags of its size, texts of thousands of groups, twelve points and twelve
+// graces within reach, each with its flag in a group of its own and none of them found, 48 characters for `crowd()`.
+struct Dear {
+  static constexpr std::uint32_t kSquare = 0x3C2A2400, kPlaces = 12;
+  static constexpr std::uint32_t kLit = 5;  // the grace that light() lights: the last of the six that are asked for
+
+  static WorldOptions world() {
+    WorldOptions o = as_shipped();
+    o.place_rows = true;
+    o.place_points = o.place_graces = kPlaces;
+    o.text_groups = 5000;
+    return o;
+  }
+  static BackendOptions budget(std::uint32_t copies) {
+    BackendOptions b = own_thread_backend();
+    b.budget.copies = copies;
+    return b;
+  }
+
+  explicit Dear(std::uint32_t copies, std::size_t lean = 2) : r(world(), true, budget(copies)) {
+    std::array<FakeWorld::Spot, kPlaces> points{}, graces{};
+    for (std::uint32_t i = 0; i < kPlaces; ++i) {
+      const float far = 5.0F + static_cast<float>(i);
+      points[i] = {1000 * (3'500 + 7 * 311 * i), kSquare, {far, 0, 0}, static_cast<std::int32_t>(501 + i)};
+      graces[i] = {1000 * (42'000 + 7 * 313 * i), kSquare, {0, 0, far}, static_cast<std::int32_t>(601 + i), 701};
+    }
+    r.w.put_table(5, r.w.make_spots(points, "SPOT_ROWS_ST"));
+    r.w.put_table(6, r.w.make_spots(graces, "REST_ROWS_ST"));
+    for (std::uint32_t k = 1; k <= 33; ++k) ids.push_back(k * 2'401'000 + k);
+    blocks = flags_as_many_as_the_games(r.w, ids, lean);
+    few = r.w.npcs.size();
+    for (std::size_t i = 0; r.w.npcs.size() < 48; ++i) r.w.npcs.push_back(r.w.npcs[i]);
+    r.io.push_command(en::proto::GameCommand{
+        en::proto::GameCommand::SetWatchFlags{1, std::make_shared<const std::vector<std::uint32_t>>(ids)}});
+    r.title();
+    r.seconds(3);
+    r.load();
+    r.w.stand(kSquare, {0, 0, 0});
+    crowd(false);
+    // The first reading of the world is dropped, whatever the budget (its second sighting), and the next one tells it.
+    const std::uint64_t was = r.io.published;
+    for (int i = 0; i < 60 && r.io.published == was; ++i) r.steps(1);
+    REQUIRE(r.io.last().gap);
+  }
+
+  void crowd(bool near) {
+    for (std::size_t i = 0; i < 48; ++i)
+      r.w.mem.put<float>(r.w.near + 0x10 * i + 8, (i < few || near ? 3.0F : 300.0F) + 0.5F * static_cast<float>(i));
+  }
+  void light() { r.w.mem.put<std::uint8_t>(blocks.at(42'000 + 7 * 313 * kLit), 0x80); }
+  bool placed() const {
+    const auto& p = r.io.last().place;
+    return p && p->place_id == std::optional(601u + kLit);
+  }
+
+  Start r;
+  std::vector<std::uint32_t> ids{100};
+  std::map<std::uint32_t, std::uint64_t> blocks;
+  std::size_t few = 0;
+};
+
+}  // namespace
+
+TEST_CASE("start: what can wait never spends the budget: the flags, the place's flags, the names and rows asked for") {
+  // With each budget from what a bare reading of a crowd needs to what a full one takes, no reading is lost.
+  for (std::uint32_t copies = 420; copies <= 1'300; copies += 40) {
+    CAPTURE(copies);
+    Dear dear(copies);
+    Start& r = dear.r;
+    dear.crowd(true);
+    std::size_t texts = 0, rows = 0, gaps = 0;
+    r.on_published = [&] {
+      texts += r.io.last().new_text.size();
+      rows += r.io.last().new_params.size();
+      gaps += r.io.last().gap ? 1 : 0;
+    };
+    const std::uint64_t before = r.task.status().abandoned.load();
+    r.seconds(3);
+    dear.light();
+    for (int k = 0; k < 2; ++k) {
+      en::proto::GameCommand::ResolveText ask;
+      ask.fmg = 5;
+      for (std::uint32_t j = 0; j < 8; ++j) REQUIRE(ask.ids.try_push_back(7001 + 10 * (k * 8 + j) * 311));
+      r.io.push_command(en::proto::GameCommand{ask});
+    }
+    en::proto::GameCommand::ResolveParams rows_ask;
+    for (const std::uint32_t id : {4000u, 4100u, 4200u}) REQUIRE(rows_ask.ids.try_push_back(id));
+    r.io.push_command(en::proto::GameCommand{rows_ask});
+    r.seconds(12);
+    CHECK(r.task.status().abandoned.load() == before);
+    CHECK(gaps == 0);
+    CHECK(texts <= 16);
+    // The smallest leave them for good; from some size on each is told, over as many readings as it takes.
+    if (copies >= 640) {
+      CHECK(dear.placed());
+      REQUIRE(r.io.last_flags.has_value());
+      CHECK(r.io.last_flags->valid.count() == dear.ids.size());
+    }
+    if (copies >= 500) {
+      CHECK(texts == 16);
+      CHECK(rows == 3);
+    }
+  }
+}
+
+TEST_CASE("start: a place that was found stands while a crowd leaves too little to look for it again") {
+  std::size_t found = 0;
+  for (std::uint32_t copies = 420; copies <= 720; copies += 12) {
+    CAPTURE(copies);
+    Dear dear(copies);
+    dear.light();
+    dear.r.seconds(6);
+    if (!dear.placed()) continue;
+    ++found;
+    std::size_t lost = 0;
+    dear.r.on_published = [&] { lost += dear.placed() ? 0 : 1; };
+    dear.crowd(true);
+    dear.r.seconds(6);
+    CHECK(lost == 0);
+  }
+  CHECK(found > 20);
+}
+
+TEST_CASE("start: the first look for a place takes no more than is left, however far its flags are from the root") {
+  // No node is remembered at the first look: with a tree that leans it takes more than is kept back after it.
+  for (std::uint32_t copies = 240; copies <= 480; copies += 6) {
+    CAPTURE(copies);
+    Dear dear(copies, 4);
+    dear.light();
+    const std::uint64_t before = dear.r.task.status().abandoned.load();
+    dear.r.seconds(5);
+    CHECK(dear.r.task.status().abandoned.load() == before);
+    CHECK((dear.placed() || copies < 360));
+  }
 }
