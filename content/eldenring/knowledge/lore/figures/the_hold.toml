@@ -151,6 +151,13 @@ text    = "Rogier is a sorcerer among the Tarnished, good company and curious ab
   text    = "Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold."
 
   [[entry.part]]
+  id      = "asleep"
+  when    = ["reached('roundtable') && passed('rogier.asleep') && !passed('rogier.died')"]
+  spoiler = 2
+  topics  = ["rogier asleep", "what ails rogier", "where rogier is"]
+  text    = "Rogier has sunk into a deep sleep on his balcony at the Roundtable Hold, and nobody can wake him."
+
+  [[entry.part]]
   id      = "died"
   when    = ["reached('roundtable') && world('castle_fallen') && passed('rogier.died')"]
   spoiler = 2
@@ -180,7 +187,7 @@ text    = "Nepheli Loux is a Tarnished warrior with a pair of axes, steady and s
 
   [[entry.part]]
   id      = "heartsick"
-  when    = ["reached('roundtable') && passed('nepheli.heartsick') && !passed('nepheli.lord')"]
+  when    = ["reached('roundtable') && passed('nepheli.heartsick') && !passed('nepheli.restored') && !passed('nepheli.lord')"]
   spoiler = 2
   topics  = ["what ails nepheli", "nepheli sad"]
   text    = "Nepheli Loux came back to the Roundtable Hold downcast, with all the heart gone out of her."

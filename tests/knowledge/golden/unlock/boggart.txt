@@ -9,6 +9,9 @@
 == boggart @ after_godrick
 self - - s0 text iron_mask
     The iron mask you wear is the kind they put on prisoners. You keep it on because it frightens people.
+self - - s0 text necklace
+    The necklace the girl out on the lake has lost is with you: you stole it, and you are not sorry. You will sell it
+    back for a good price in runes, with a warning thrown in: there is something amiss with that girl.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -72,6 +75,11 @@ known topic fact s0 text lore.customs.trade.wayside#no_markets
 known topic fact s0 text lore.figures.as_found.iji
     An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
     courteously told strangers to keep away from the manor.
+known topic fact s0 text lore.figures.as_found.thops
+    A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
+    spare key to his academy.
+known topic fact s0 text lore.figures.as_found.miriel
+    The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
 known topic fact s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic fact s0 text lore.figures.carian.rennala#children
@@ -380,6 +388,9 @@ known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.fort_haight
     Fort Haight stands on a cliff in the south-east of Limgrave.
+known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
+    Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
+    who wed the queen did so once, and those who were wronged let their grudge go.
 known topic rumour s0 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 known topic rumour s0 text lore.places.liurnia.jarburg

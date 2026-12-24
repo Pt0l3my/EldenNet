@@ -296,6 +296,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.peoples.sorcerers.crystal_folk";
     const bool b48 = in(".powers.gods.") || e.id == "lore.peoples.homelands.this_land";
     const bool b43 = in(".things.from_the_land.");
+    // Sheet B63, the people met on the road: as a stranger has seen them, like B42's.
+    static constexpr std::string_view kMet[] = {"varre", "kale", "yura", "boc", "irina", "alexander", "nepheli",
+                                                "rogier", "thops", "miriel", "boggart", "gowry", "hyetta"};
+    const bool b63 = std::any_of(std::begin(kMet), std::end(kMet), [&](std::string_view who) {
+      return e.id == "lore.figures.as_found." + std::string(who);
+    });
     const bool b42 = in(".figures.as_found.") || e.id == "lore.figures.golden_lineage.radagon_champion" ||
                      e.id == "lore.places.haligtree.tale" ||
                      e.id == "lore.powers.sorcery.cast_out" ||
@@ -355,6 +361,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b50 ? "B50-the-wider-world"
                         : b49 ? "B49-the-later-regions"
                         : b48 ? "B48-the-wide-world"
+                        : b63 ? "B63-the-people-on-the-road"
                         : b42 ? "B42-without-the-spoiler"
                         : b41 ? "B41-people-powers-and-old-days"
                         : b40 ? "B40-what-a-newcomer-asks"
@@ -422,7 +429,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.as_found.bernahl", "lore.figures.as_found.gostoc", "lore.figures.as_found.kenneth",
                    "lore.figures.as_found.patches", "lore.figures.as_found.roderika", "lore.figures.as_found.blaidd",
                    "lore.figures.as_found.jerren", "lore.figures.as_found.iji", "lore.figures.as_found.seluvis",
-                   "lore.figures.as_found.rya", "lore.figures.as_found.tanith", "lore.figures.carian.rennala", "lore.figures.carian.iji", "lore.figures.carian.blaidd",
+                   "lore.figures.as_found.rya", "lore.figures.as_found.tanith",
+                   "lore.figures.as_found.varre", "lore.figures.as_found.kale", "lore.figures.as_found.yura",
+                   "lore.figures.as_found.boc", "lore.figures.as_found.irina", "lore.figures.as_found.alexander",
+                   "lore.figures.as_found.nepheli", "lore.figures.as_found.rogier", "lore.figures.as_found.thops",
+                   "lore.figures.as_found.miriel", "lore.figures.as_found.boggart", "lore.figures.as_found.gowry",
+                   "lore.figures.as_found.hyetta",
+                   "lore.figures.carian.rennala", "lore.figures.carian.iji", "lore.figures.carian.blaidd",
                    "lore.figures.carian.seluvis", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
                    "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.malenia",
@@ -579,7 +592,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B54 (what no one knows) gave the finger reader her line on who broke the Ring.
     // B60 (the first hours) gave three of them the line that their first meeting asks for.
     const bool hours = v == "varre" || v == "roderika" || v == "ranni";
-    CHECK_MESSAGE(n.review == (v == "enia" ? "B54-what-no-one-knows"
+    // B64 (the middle of the game) gave six of them the line that the player comes to them for.
+    const bool middle = v == "boggart" || v == "rya" || v == "blaidd" || v == "diallos" || v == "ranni" ||
+                        v == "gideon_ofnir";
+    // B65 (the late game) did the same for four, two of them B64's.
+    const bool late = v == "enia" || v == "rya" || v == "corhyn" || v == "ranni";
+    CHECK_MESSAGE(n.review == (late      ? "B65-the-late-game"
+                               : middle  ? "B64-the-middle-of-the-game"
                                : hours   ? "B60-the-first-hours"
                                : offers  ? "B33-what-they-offer-to-tell"
                                : holes   ? "R2-a-line-for-each-hole"

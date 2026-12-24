@@ -154,8 +154,8 @@ TEST_CASE("the shipped world: nine world stages, Tanith's track, the regions' sk
   CHECK_FALSE(ids.empty());
   CHECK(w.knowledge.watch(Realm::Game, 1).ids == ids);
   CHECK(w.knowledge.watch(Realm::Eval, 1).ids == ids);
-  REQUIRE(w.knowledge.catalogue().find("kale.howl_told").has_value());
-  CHECK(w.knowledge.catalogue().flags[*w.knowledge.catalogue().find("kale.howl_told")].id == 0);  // unresolved
+  REQUIRE(w.knowledge.catalogue().find("gostoc.caught").has_value());
+  CHECK(w.knowledge.catalogue().flags[*w.knowledge.catalogue().find("gostoc.caught")].id == 0);  // unresolved
   // Every stage with a boss names the one who fell, for block 8's template (WHY 802); a stage without one, none.
   for (const WorldStage& s : w.knowledge.stages()) {
     CAPTURE(s.id);
@@ -317,8 +317,9 @@ TEST_CASE("predicates in three values: Kleene's and, or and not; runes, journey,
   CHECK(w.knowledge.eval("journey >= 2", two, v2) == Tri::F);
   CHECK(w.knowledge.eval("world('castle_fallen')", two, v2) == Tri::T);
   CHECK(w.knowledge.eval("world('star_fallen')", two, v2) == Tri::F);
-  CHECK(w.knowledge.eval("stage('kale', 'howl_told')", two, v2) == Tri::U);  // its flag has no number yet
+  CHECK(w.knowledge.eval("stage('kale', 'howl_told')", two, v2) == Tri::F);  // a state that says nothing of it: not yet
   CHECK(w.knowledge.eval("stage('kale', 'howl_told')", none, vn) == Tri::U);
+  CHECK(w.knowledge.eval("stage('gostoc', 'caught')", two, v2) == Tri::U);  // its flag has no number yet
   CHECK(w.knowledge.eval("region('limgrave')", two, v2) == Tri::U);  // the place group maps no region yet
   CHECK(w.knowledge.eval("flag('no.such_alias')", two, v2) == Tri::U);  // does not compile: Unknown
 }
@@ -382,7 +383,7 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
                  "flag[0].verified: needs its evidence"));
 }
 
-TEST_CASE("the howl stage: Unknown in game and at every fixture state that says nothing of it, and shown once its flag is set") {
+TEST_CASE("the howl stage: not reached where nothing is read and at every fixture state that says nothing of it, and shown once its flag is set") {
   const World w = shipped();
   CHECK(w.knowledge.active_stage(w.kale, w.knowledge.unread()) == 0);
   CHECK(w.knowledge.active_stage(w.kale, state(w, "after_radahn")) == 0);
@@ -408,7 +409,13 @@ TEST_CASE("the howl stage: Unknown in game and at every fixture state that says 
   // The grounding names the later stages that can't be read, for O219's guard: none once every flag is read.
   const auto unread = [&](const FlagState& fs) { return w.knowledge.view(fs).personas[w.kale].unread; };
   CHECK(unread(w.knowledge.unread()) == std::vector<std::size_t>{1});
-  CHECK(unread(state(w, "after_radahn")) == std::vector<std::size_t>{1});
+  CHECK(unread(state(w, "after_radahn")).empty());
+  // A step with no number is one of them at a state that says nothing of it too.
+  const auto& people = w.pack.personas;
+  const auto gostoc = std::find_if(people.begin(), people.end(), [](const auto& p) { return p.id == "gostoc"; });
+  REQUIRE(gostoc != people.end());
+  CHECK(w.knowledge.view(state(w, "fresh")).personas[static_cast<std::size_t>(gostoc - people.begin())].unread ==
+        std::vector<std::size_t>{1});
   CHECK(unread(*not_yet).empty());
   CHECK(unread(*told).empty());
   const nlohmann::json r = w.pack.personas[w.kale].resolved(1);

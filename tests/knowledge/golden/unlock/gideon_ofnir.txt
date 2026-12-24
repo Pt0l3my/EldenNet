@@ -138,6 +138,38 @@ known topic rumour s0 text lore.figures.as_found.rya
 known topic rumour s0 text lore.figures.as_found.tanith
     The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
     silent knight beside her.
+known topic rumour s0 text lore.figures.as_found.varre
+    A courteous man in a white mask has been seen where newcomers first come up into Limgrave, greeting each one and
+    offering counsel.
+known topic rumour s0 text lore.figures.as_found.kale
+    A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
+    plain goods to whoever stops there.
+known topic rumour s0 text lore.figures.as_found.yura
+    A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who
+    kill their own kind, and warned travellers of the dragon there.
+known topic rumour s0 text lore.figures.as_found.boc
+    A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
+known topic rumour s0 text lore.figures.as_found.irina
+    A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
+    Peninsula.
+known topic rumour s0 text lore.figures.as_found.alexander
+    A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
+known topic rumour s0 text lore.figures.as_found.nepheli
+    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
+known topic rumour s0 text lore.figures.as_found.rogier
+    A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to
+    trade.
+known topic rumour s0 text lore.figures.as_found.thops
+    A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
+    spare key to his academy.
+known topic rumour s0 text lore.figures.as_found.miriel
+    The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+known topic rumour s0 text lore.figures.as_found.boggart
+    A rough man, his face shut in an iron mask, has long boiled shellfish in the Boilprawn Shack, out in Liurnia's
+    shallows, and has met strangers with a challenge.
+known topic rumour s0 text lore.figures.as_found.gowry
+    An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
+    with a sick girl.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.carian.rennala#left
@@ -444,8 +476,6 @@ known topic rumour s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic rumour s0 text lore.places.limgrave.church#anvil
     Travellers rest at the Church of Elleh, and its anvil still serves.
-known topic rumour s0 text lore.places.limgrave.church#fire
-    A road trader has kept a fire in the Church of Elleh of late.
 known topic rumour s0 text lore.places.limgrave.river
     A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
@@ -530,6 +560,9 @@ known topic rumour s0 text lore.places.liurnia.church_of_vows
     wronged another.
 known topic rumour s0 text lore.places.liurnia.church_of_vows#wedding
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
+known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
+    Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
+    who wed the queen did so once, and those who were wronged let their grudge go.
 known topic rumour s0 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 known topic rumour s0 text lore.places.liurnia.academy_ways
@@ -1067,8 +1100,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + self - - s2 text capital
-    This Tarnished has reached the capital. You are ready to name the shardbearers who keep hidden, and you pay well for
-    word of them.
+    This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
+    sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
+    of where they are.
 + news - fact s2 text capital_king
     The king who held the royal capital against all comers has been cut down in his own city.
 + news - fact s2 text blood_lord
@@ -1148,8 +1182,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + self - - s2 text capital
-    This Tarnished has reached the capital. You are ready to name the shardbearers who keep hidden, and you pay well for
-    word of them.
+    This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
+    sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
+    of where they are.
 + news - fact s2 text capital_king
     The king who held the royal capital against all comers has been cut down in his own city.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1409,8 +1444,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + self - - s2 text capital
-    This Tarnished has reached the capital. You are ready to name the shardbearers who keep hidden, and you pay well for
-    word of them.
+    This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
+    sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
+    of where they are.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul

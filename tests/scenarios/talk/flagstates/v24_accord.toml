@@ -1,0 +1,10 @@
+# A flag state of V24's talks (docs/lore/reviews/V24 on docs/lore): the guide's accord taken, at the start of a journey.
+# Invented test data, our own; an alias not listed reads false (verified).
+schema = 1
+state = "v24_accord"
+journey = 1
+region = "limgrave"
+reached = ["limgrave"]
+
+[flags]
+"melina.accord" = true

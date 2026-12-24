@@ -25,6 +25,8 @@ known topic fact s0 text lore.beasts.horrors.iron_women
 known topic fact s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.
+known topic fact s0 text lore.figures.as_found.miriel
+    The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -84,6 +86,12 @@ known topic rumour s0 text lore.beasts.horrors.creeping_hands
 known topic rumour s0 text lore.figures.as_found.seluvis
     A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
     to him.
+known topic rumour s0 text lore.figures.as_found.thops
+    A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
+    spare key to his academy.
+known topic rumour s0 text lore.figures.as_found.gowry
+    An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
+    with a sick girl.
 known topic rumour s0 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.

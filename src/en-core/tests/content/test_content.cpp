@@ -235,7 +235,8 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   CHECK(ids("varre") == std::vector<std::string>{"first_step", "after_stormveil", "roundtable", "after_rune", "rose_church",
                                                   "trials", "last_trial", "knighted", "maze_fight", "maze_beaten"});
   // The road of the dead (tracks.md §10, with §21's `named` and `counsel`).
-  CHECK(ids("rogier") == std::vector<std::string>{"in_the_chapel", "hold", "mark_sought", "named", "counsel", "sleeping"});
+  CHECK(ids("rogier") == std::vector<std::string>{"in_the_chapel", "hold", "mark_sought", "named", "counsel", "sleeping",
+                                                   "asleep"});
   CHECK(ids("d") == std::vector<std::string>{"by_the_village", "hold", "way_marked", "comrade"});
   CHECK(ids("fia") == std::vector<std::string>{"at_the_hold", "clue", "dagger_given", "farewell", "at_the_roots", "asleep"});
   // The Hold's four (tracks.md §11).

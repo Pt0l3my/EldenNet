@@ -70,6 +70,11 @@ ground = []
 heard  = ["caelid"]                 # bedridden at first: the land beyond the church is hers only as told (O203)
 kinds  = ["folk"]
 
+[[belongs.tie]]                      # the old man speaks of her to travellers (B63); she is told of him by his own acts
+to     = "lore.figures.as_found.gowry"
+when   = ["false"]
+inside = true
+
 [[belongs.tie]]                     # what she holds from where she lies: the rot country around her
 to = "lore.places.caelid.rot_country"
 
@@ -122,6 +127,12 @@ to     = "lore.figures.golden_lineage.malenia#carried"
 when   = ["false"]
 inside = true
 
+[[belongs.tie]]                     # where her road ends: she goes to it before she has seen it (B65)
+to      = "lore.places.haligtree.tale"
+when    = ["since('snows')"]
+spoiler = 3
+
+
 [[stages]]
 id = "in_the_church"
 when = "true"
@@ -171,7 +182,7 @@ journey = "She was met on the Altus Plateau, come that far north."
 
 [[stages]]
 id = "armed"
-when = "passed('millicent.armed')"     # no lead yet (id 0; tracks.md §15): the made limb given to her
+when = "passed('millicent.armed')"     # B59 (tracks.md §15): the made limb given to her
 at = "altus"
 road = "This Tarnished brought you a made limb in place of the one you lack, and you can fight again."
 where = "on the Altus Plateau"

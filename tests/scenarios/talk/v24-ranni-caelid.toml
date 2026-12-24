@@ -1,0 +1,54 @@
+# ranni: what one with no body says while with the Tarnished (V24, docs/lore/reviews on docs/lore; O242).
+# Our own scenario, invented data; the replies are our own. The test tool stands them there with a body: their prompt
+# is the same.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v24-ranni-caelid"
+persona = "ranni"
+overrides = "pilot-overrides"
+mock = "v24-ranni-caelid.mock.toml"
+
+[world]
+param = 81420
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [15, 20]
+subtitles = true
+flags = "v24_doll_caelid"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "unasked"
+motive = "new_land"
+other = "Caelid"
+
+[[step]]
+do = "expect"
+prompt_has = ["Caelid"]
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where are you now?"
+
+[[step]]
+do = "expect"
+prompt_has = ["small doll"]
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000

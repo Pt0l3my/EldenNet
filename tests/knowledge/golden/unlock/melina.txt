@@ -48,6 +48,8 @@ known topic rumour s0 text lore.customs.war.arenas#rite
 known topic rumour s0 text lore.figures.as_found.tanith
     The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
     silent knight beside her.
+known topic rumour s0 text lore.figures.as_found.miriel
+    The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.carian.rennala#left
@@ -219,6 +221,9 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 known topic rumour s0 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
+known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
+    Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
+    who wed the queen did so once, and those who were wronged let their grudge go.
 known topic rumour s0 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 known topic rumour s0 text lore.places.mountaintops.snows

@@ -658,9 +658,19 @@ alias = "rogier.sleeping"
 id = 990051
 kind = "state"
 ng = "unknown"
+proved_by = ["rogier.asleep"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+
+[[flag]]
+alias = "rogier.asleep"
+id = 990991
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
 
 [[flag]]
 alias = "rogier.died"
@@ -903,6 +913,16 @@ spoiler = 3
 proved_by = ["corhyn.draught_offered", "corhyn.lost", "corhyn.in_ash"]
 
 [[flag]]
+alias = "corhyn.draught_offered"
+id = 990203
+kind = "state"
+ng = "unknown"
+proved_by = ["corhyn.lost"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
 alias = "gostoc.key_taken"
 id = 990071
 kind = "state"
@@ -1141,6 +1161,7 @@ alias = "rya.hint_ready"
 id = 990095
 kind = "state"
 ng = "unknown"
+proved_by = ["rya.asks_death"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
@@ -1150,6 +1171,7 @@ alias = "rya.true_shape"
 id = 990096
 kind = "state"
 ng = "unknown"
+proved_by = ["rya.hint_ready", "rya.asks_death"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
@@ -1403,6 +1425,7 @@ alias = "millicent.armed"
 id = 990122
 kind = "state"
 ng = "unknown"
+proved_by = ["millicent.at_windmill", "millicent.in_snows", "millicent.at_tree", "millicent.sisters_beaten"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
@@ -1650,15 +1673,6 @@ spoiler = 2
 [[flag]]
 alias = "ranni.drugged"
 id = 990149
-kind = "state"
-ng = "unknown"
-verified = true
-evidence = ["ci:pilot"]
-spoiler = 3
-
-[[flag]]
-alias = "ranni.absolved"
-id = 990150
 kind = "state"
 ng = "unknown"
 verified = true
@@ -2166,15 +2180,6 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
-
-[[flag]]
-alias = "corhyn.draught_offered"
-id = 990203
-kind = "state"
-ng = "unknown"
-verified = true
-evidence = ["ci:pilot"]
-spoiler = 3
 
 [[flag]]
 alias = "corhyn.in_ash"

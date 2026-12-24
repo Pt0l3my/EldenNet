@@ -220,7 +220,7 @@ mood = "regal, expectant"
 
 [[stages]]
 id = "asleep"
-when = "flag('ranni.asleep')"         # no lead yet (id 0; tracks.md §18, Later): from her warning to the blade brought
+when = "flag('ranni.asleep')"         # B59 (tracks.md §18, Later): from her warning to the blade brought
 identity = "You are Ranni."
 state = "asleep"                      # no line, and no talk (§18, Later): she sleeps
 chat = "refuse"
@@ -232,7 +232,7 @@ journey_on = "event"                  # the warning sets it, and no talk reaches
 
 [[stages]]
 id = "drugged"
-when = "flag('ranni.drugged') && !flag('ranni.absolved')"   # no lead yet (id 0; tracks.md §18): the draught given
+when = "flag('ranni.drugged')"   # B59 (tracks.md §18): the draught given
 identity = "You are Ranni."
 state = "awake"                       # her sleep, above, is over for every stage below
 road = "This Tarnished gave you a draught that was meant for you. You woke grieved and angry, and you have ordered them out of your tower."

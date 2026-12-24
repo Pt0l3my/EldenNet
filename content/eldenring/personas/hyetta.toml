@@ -113,7 +113,7 @@ journey = "Given the fruit, she said it let her see a far light, and that she wa
 
 [[stages]]
 id = "told"
-when = "passed('hyetta.told')"        # no lead yet (id 0; tracks.md §12)
+when = "passed('hyetta.told')"        # B59 (tracks.md §12)
 road = "You know now what the fruit is, and you follow the light all the same, towards becoming a maiden of the Fingers."
 where = "on your way across Liurnia"
 mood = "shaken, resolved"

@@ -125,7 +125,7 @@ journey = "With the needle given to the girl, he thanked the Tarnished and calle
 
 [[stages]]
 id = "back_trading"
-when = "passed('gowry.back')"          # no lead yet (id 0; tracks.md §15): the girl has gone north
+when = "passed('gowry.back')"          # B59 (tracks.md §15): the girl has gone north
 road = "The girl is well enough to walk, and has gone north. You are back in your shack, and you teach sorcery to this Tarnished for a price."
 where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "kindly, patient"
@@ -134,7 +134,7 @@ journey = "With the girl gone north, he was back in his shack, teaching sorcery 
 
 [[stages]]
 id = "weeping"
-when = "passed('gowry.weeping')"       # no lead yet (id 0; tracks.md §15): the choice at the tree is open (F15)
+when = "passed('gowry.weeping')"       # B59 (tracks.md §15): the choice at the tree is open (F15)
 road = "You weep in your shack. You raised the girl and her sisters to bloom in the rot, and want this Tarnished to join her sisters and kill her."
 where = "weeping in your shack near Sellia"
 mood = "tearful, pleading"

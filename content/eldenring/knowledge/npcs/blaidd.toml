@@ -8,7 +8,8 @@ schema = 1
 npc    = "blaidd"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P11-the-first-stage-tracks.
-review  = "B33-what-they-offer-to-tell"
+# Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
+review  = "B64-the-middle-of-the-game"
 
 # ---- Block 5b: his own stakes (NPC §3.6) ----
 
@@ -90,3 +91,12 @@ block   = "self"
 when    = ["during('imprisoned')"]
 spoiler = 3
 text    = "Your old comrade the smith has shut you in a stone gaol, saying you would bring your lady only harm. You do not understand it, and want only to be let out and go back to her side."
+
+# What he is about at that meeting (B64).
+[[segment]]
+id      = "nokron"
+block   = "self"
+when    = ["during('sworn')"]
+spoiler = 2
+lexicon = ["Nokron", "Eternal", "City", "Limgrave", "Mistwood"]
+text    = "The two of you are to find Nokron, the Eternal City, for your lady. It lies somewhere under Limgrave. You mean to go down by the well in the Mistwood and look for the road from there."

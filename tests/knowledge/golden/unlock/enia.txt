@@ -307,6 +307,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s3 text lore.powers.death.sealed
+    Death itself was long kept under guard, where no one could use it.
 
 == enia @ capital_reached
 = as @ fresh
@@ -337,6 +339,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends.
 + news - fact s2 text tree_burned_own
     The great tree has gone up in flames.
++ self - - s3 text destined_death
+    The Rune of Death has a second name, Destined Death. The Golden Order was made by leaving it out, and the Fingers
+    would never have it loosed. But they are silent now and the tree burns already, and you no longer stand in this
+    Tarnished's way.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -356,6 +362,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s3 text lore.powers.death.sealed
+    Death itself was long kept under guard, where no one could use it.
 
 == enia @ festival
 = as @ fresh

@@ -8,7 +8,9 @@ npc    = "ranni"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P26-the-witch-the-guide-and-the-voice, and
 # B60-the-first-hours (who the bell is from).
-review  = "B60-the-first-hours"
+# Then B64-the-middle-of-the-game, after B60-the-first-hours.
+# Then B65-the-late-game, after B64-the-middle-of-the-game.
+review  = "B65-the-late-game"
 
 # ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
 
@@ -79,8 +81,8 @@ text    = "The treasure you want lies in Nokron, the Eternal City, under the ear
 id      = "body"
 block   = "self"
 when    = [
-    "since('body_seen') && passed('ranni.body_seen') && !since('past_told')",
-    "since('body_seen') && passed('ranni.body_seen') && !passed('ranni.past_told')",
+    "since('body_seen') && !since('pledged') && passed('ranni.body_seen') && !since('past_told')",
+    "since('body_seen') && !since('pledged') && passed('ranni.body_seen') && !passed('ranni.past_told')",
 ]
 spoiler = 3
 text    = "You gave this Tarnished the means to climb the tower over the lake. Your first body lies dead at its top, and bore death's brand."
@@ -89,7 +91,7 @@ text    = "You gave this Tarnished the means to climb the tower over the lake. Y
 [[segment]]
 id      = "past"
 block   = "self"
-when    = ["since('doll') && passed('ranni.past_told')"]
+when    = ["since('doll') && !since('pledged') && passed('ranni.past_told')"]
 spoiler = 3
 lexicon = ["Two", "Fingers", "Rune", "Death"]
 text    = "You told this Tarnished your past: Two Fingers of your own meant you to be god after the queen, and you refused them; you killed your first body with a stolen piece of the Rune of Death. The Fingers have been your enemies since; the shadows are theirs."
@@ -120,3 +122,35 @@ by        = "own"
 when      = ["since('star_fallen')"]
 news      = "w:star_fallen"
 spoiler   = 2
+
+# Asked of what anyone can see, a model would make up a reason (B64).
+[[segment]]
+id      = "arms"
+block   = "self"
+when    = ["during('church_by_night') || during('in_tower') || during('sent_away')"]
+spoiler = 0
+text    = "Of your four arms, and of the second face that shows beside your own, you give no account to anyone you have not taken into your service."
+
+# What she offers at that meeting, and says of herself (B64).
+[[segment]]
+id      = "offer"
+block   = "self"
+when    = ["during('in_tower')"]
+spoiler = 2
+text    = "You offer this Tarnished a place in your service. You own that death itself was once stolen by your hand, and that you now look, out of sight, for a way to overturn the whole order of things."
+
+# Her past, shorter beside what she says of her order (B65).
+[[segment]]
+id      = "past_after"
+block   = "self"
+when    = ["during('pledged') && passed('ranni.past_told')"]
+spoiler = 3
+text    = "You refused to be god after the queen, and killed your first body to be free of it."
+
+# The order she means to bring, as she tells it once her road is done (B65).
+[[segment]]
+id      = "order"
+block   = "self"
+when    = ["during('pledged')"]
+spoiler = 3
+text    = "In the golden order's place you mean to set one of moon, stars and a cold dark, carried far from this land, so that no life here is held by it."

@@ -94,7 +94,7 @@ journey = "He sat in a church in the lake country, a scholar shut out of the aca
 
 [[stages]]
 id = "key_given"
-when = "flag('thops.key_given')"    # no lead yet (id 0; tracks.md §13): the second key given to him
+when = "flag('thops.key_given')"    # B59 (tracks.md §13): the second key given to him
 road = "This Tarnished has given you a key to the academy of your own, and you are ready to go back to your studies."
 where = "in the ruined Church of Irith, ready to leave for the academy"
 mood = "grateful, hopeful"
