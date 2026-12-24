@@ -115,11 +115,12 @@ Stages at which one of the new four cannot fight, or cannot be called, are marke
 prepared for them: Nepheli at the Hold (three stages), Rogier at the Hold (six) and Sellen in chains, as a stone and
 ruined (three). D has none: he is called both before and after he first sits at the Hold.
 
-## To settle by the Engine
+## Settled by the Engine (K738)
 
-- Whether a helper's row is bound to the persona, as Blaidd's and Alexander's are to be, or stays apart: the stage is
-  then the person's own, and Nepheli has one for each of her three fights.
-- Rogier can be called against Margit before anybody has met him. His first stage has him in the castle's chapel, which
-  a fight at the gate contradicts. His lines and his table hold for a stranger: no place, no earlier meeting. The Engine
-  looks at what a prepared batch tells of his stage (K734).
-- At two of Sellen's stages, `stone_given` and `ruined`, `chat = "mute"` keeps her silent in a fight too.
+- The rows of those who come when called are bound to their personas as a form of their own, `summon`, in
+  `identity/personas.toml`: such a body fights and speaks its fight lines, and holds no talk.
+- A prepared batch holds the road of the stage, also for one called before they are met. No line may speak of an earlier
+  meeting, a place or a name, so it stays. Lore read the roads of the eight at every stage at which they fight: none
+  gives away what a stranger should not hear.
+- At two of Sellen's stages, `stone_given` and `ruined`, `chat = "mute"` keeps her silent in a fight too, and she has
+  no line prepared there.
