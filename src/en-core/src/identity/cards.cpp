@@ -566,6 +566,19 @@ bool CardSet::humanoid_model(std::uint32_t model) const noexcept {
   return std::any_of(humanoid.begin(), humanoid.end(), [&](const HumanoidModel& m) { return m.model == model; });
 }
 
+bool CardMatch::covers(std::uint32_t param, std::uint32_t model) const noexcept {
+  if (std::find(models.begin(), models.end(), model) != models.end()) return true;
+  if (param == 0) return false;
+  return std::find(params.begin(), params.end(), param) != params.end() ||
+         std::any_of(ranges.begin(), ranges.end(),
+                     [&](const auto& r) { return param >= r.first && param <= r.second; });
+}
+
+bool CardSet::falls_back(std::uint32_t param, std::uint32_t model) const noexcept {
+  return humanoid_model(model) ||
+         std::any_of(cards.begin(), cards.end(), [&](const Card& c) { return c.match.covers(param, model); });
+}
+
 std::string canonical_toml(const nlohmann::json& record) {
   std::string out;
   if (record.is_object()) put_table(out, record, "");

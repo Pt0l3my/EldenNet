@@ -41,6 +41,13 @@ TEST_CASE("O162: before S1, every hostile soldier is the fallback card; a friend
   CHECK_FALSE(friendly.perceivable);
   CHECK_FALSE(friendly.may_speak);
   CHECK(friendly.slots.type == "unknown");
+  // The game's own soldiers have a model of their own, which no list of ours names: their row is in a card's range.
+  const Resolved real = id.resolve_now(npc(4, kGodrickRow, kHostile, 4311), {}, "2.7.2.0-ww");
+  CHECK(card_id(id, real) == "nameless_soldier");
+  CHECK(real.path == IdPath::Fallback);
+  CHECK_FALSE(real.verified);
+  CHECK(std::holds_alternative<Target::Unresolved>(
+      id.resolve_now(npc(5, kGodrickRow, kFriendly, 4311), {}, "2.7.2.0-ww").target.v));
   // A hostile character of a model that is not humanoid is no one either.
   const Resolved beast = id.resolve_now(npc(3, 12345678, kHostile, 4500), {}, "2.7.2.0-ww");
   CHECK(std::holds_alternative<Target::Unresolved>(beast.target.v));

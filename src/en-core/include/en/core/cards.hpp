@@ -75,6 +75,8 @@ struct CardMatch {
   Verification verification;  // S1's (O162): until it holds, the match never resolves
 
   [[nodiscard]] bool empty() const noexcept { return params.empty() && ranges.empty() && models.empty(); }
+  // Whether the row or the model is one of the match's, verified or not.
+  [[nodiscard]] bool covers(std::uint32_t param, std::uint32_t model) const noexcept;
   friend bool operator==(const CardMatch&, const CardMatch&) = default;
 };
 
@@ -171,6 +173,10 @@ struct CardSet {
   [[nodiscard]] const Card* find(std::string_view id) const noexcept;
   [[nodiscard]] std::optional<std::size_t> index(std::string_view id) const noexcept;
   [[nodiscard]] bool humanoid_model(std::uint32_t model) const noexcept;
+  // Whether a hostile character that matched nothing is the fallback card (NPC §2.3 step 4): one of a humanoid model, or
+  // one a card's match covers, which is a lead until S1 (O162). The game's common soldiers each have a model of their
+  // own, so the model alone would leave them out.
+  [[nodiscard]] bool falls_back(std::uint32_t param, std::uint32_t model) const noexcept;
 };
 
 // Reads the cards from the pack's other files (archetypes.toml, the card files, humanoid_models.toml, the context words
