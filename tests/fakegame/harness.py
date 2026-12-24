@@ -11921,7 +11921,7 @@ def tape_roots(path):
 # What the round says of each step of the files in the fake game: 1 gathered, 2 not gathered. A 2 is right too: the
 # step asks for a change of an object that the fake game never changes (its game state, its settings, what its hero
 # wears, the HUD's number while the world stands), and the round must say so and go on.
-JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 8,
+JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 8, "p57-church": [1] * 7,
                 "p56-items": [1] * 12 + [2, 2],
                 "p55-journey": [1] * 4,
                 "p54-names": [1] * 8, "p54-journey": [1, 2, 2],
@@ -12243,20 +12243,40 @@ def job_doll(result, d, foes, pictured, folder):
     the stages' range is answered, the one that is set is told with its time, and the others, for which the fake
     game has no group, are told as not answered. The talk's speaker is one of those near, and a line stands with it."""
     failures, stands = job_fields(d, PACKAGE.read_job("p57-doll")[0].decode())
+    stages = list(range(3745, 3752)) + [3758]
+    asked = list(range(12019270, 12019274)) + [12012716, 1045379208, 12019274, 12019275, 12019276] + list(
+        range(12012710, 12012716)) + [12012717] + stages + [1042369407, 1042369410, 1042369411, 60110] + [
+        1034509400 + n for n in (5, 6, 10, 11, 16, 17, 19, 21, 24, 25)] + list(range(400391, 400395)) + [
+        400159, 34117500, 9410, 9412]
+    return failures + job_talk_flags(foes, stands, pictured, asked, stages, 3746)
+
+
+def job_church(result, d, foes, pictured, folder):
+    """The guide's offer and the witch at the church (package 57): the job's own flags after the round's, the one that is
+    set told with its time, those of its group answered and the others told as not; and while someone speaks, whom the
+    talk's record names, and a line."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p57-church")[0].decode())
+    church = list(range(1042369400, 1042369416))
+    asked = list(range(4680, 4690)) + list(range(3740, 3752)) + [3758, 3759] + church + [
+        60110, 60100, 1034509419, 3062, 4650, 4651]
+    return failures + job_talk_flags(foes, stands, pictured, asked, church, 1042369407)
+
+
+def job_talk_flags(foes, stands, pictured, asked, answered, one):
+    """What the two jobs of a talk's flags have alike: 46 flags of their own, last in the report and in the file's order;
+    those of the fake game's group answered and clear at first, and `one` of them set, once, and nothing else; a
+    speaker, a line, and seven presses with their pictures."""
+    failures = []
     rows = foes.get("flag_rows") or []
     own = [r for r in rows if r.get("flag_kind") == "job"]
-    stages = list(range(3745, 3752)) + [3758]
-    asked = list(range(12019270, 12019274)) + [12012716, 1045379208] + list(range(12019265, 12019270)) + list(
-        range(12019274, 12019280)) + [n for n in range(12012710, 12012720) if n != 12012716] + stages + [
-        1034509400, 1034509401, 1034509403] + list(range(400391, 400395)) + [400159, 1034509429, 1051369358, 9410, 9412]
     need([r["flag"] for r in own] == asked and own == rows[-46:] and foes.get("flags_asked") == len(rows) == 208 + 46,
          "the job's flags: %d of %d" % (len(own), len(rows)), failures)
-    need([r["flag"] for r in own if r.get("answered")] == stages, "answered: %s" % [
+    need([r["flag"] for r in own if r.get("answered")] == answered, "answered: %s" % [
         r["flag"] for r in own if r.get("answered")], failures)
-    need([(r["flag"], r["set_first"], r["changes_seen"]) for r in own if r.get("set_now")] == [(3746, False, 1)] and
+    need([(r["flag"], r["set_first"], r["changes_seen"]) for r in own if r.get("set_now")] == [(one, False, 1)] and
          not any(r["set_first"] for r in own if r.get("answered")), "set: %s" % [r for r in own if r.get("set_now")], failures)
     changes = foes.get("flag_changes") or []
-    need([(c["flag"], c["set"]) for c in changes] == [(3746, True)], "the changes: %s" % changes, failures)
+    need([(c["flag"], c["set"]) for c in changes] == [(one, True)], "the changes: %s" % changes, failures)
     need({s[6] for s in stands.get("talk_record.speaker", []) if s[5] == 3} & {4, 5}, "whom the speaker's field names: %s" %
          stands.get("talk_record.speaker"), failures)
     need({s[7] for s in stands.get("talk_record.line", []) if s[5] == 3} - {0, 0xFFFFFFFF}, "no line stood: %s" %
@@ -12463,6 +12483,8 @@ JOB_CASES = {
     "p57-doll": ("5", ["--foe-flag", "3746,10", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"], 4800,
                  job_doll),
     "p57-bag": ("5", ["--items", "--hands", "10,3,15,2,20,1", "--bag", "30,40"], 4200, job_bag),
+    "p57-church": ("5", ["--foe-flag", "1042369407,25", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"],
+                   4200, job_church),
     "p56-items": ("5", ["--items", "--level-at-s", "59"], 6900, job_items),
     "p55-journey": ("5", [], 3600, job_journey_read),
     "p54-names": ("5", ["--kill-at-s", "31", "--struck-at", "36,0", "--throw-spans", "26,29"], 4200, job_names_true),

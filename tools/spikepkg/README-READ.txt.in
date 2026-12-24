@@ -3,16 +3,18 @@ EldenNet, the read-only round (package @LABEL@)
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-THREE JOBS, about 28 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
+FOUR JOBS, about 48 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
 ends when you quit the game. EldenNet only reads. You need:
 
   - for the first, your usual character for tests, with one spirit that comes alone (not a group), and a weapon that
     does little harm, or bare hands;
-  - for the second, a character who does not have the witch's doll, best one who has not met her in her tower, and one
-    who has spoken with the doll and still has her, best one who has not beaten the shadow past the waterfall yet.
-    If you have a third who has beaten it, that one as well;
+  - for the second, a character who does not have the witch's doll (the new one of the fourth job is best, once that job
+    is done), and one who has spoken with the doll and still has her, best one who has not beaten the shadow past the
+    waterfall yet. If you have a third who has beaten it, that one as well;
   - for the third, your usual character for tests again, with two kinds of items that you have several of. You will use
-    up one of each.
+    up one of each;
+  - for the fourth, a NEW character, made before you start the job: any class. Play its opening until it comes out under
+    the open sky, and quit there, before you rest at any other grace.
 
 
 The jobs
@@ -22,6 +24,8 @@ The jobs
   2-doll.cmd   the flags of a talk with the doll  about 12 minutes, no fight
   3-bag.cmd    the names of the items in your bag, about 6 minutes, no fight
                and a weapon held in both hands
+  4-church.cmd the guide's offer, and the witch    about 20 minutes, little or no fight
+               at the ruined church
 
 
 Before you start
@@ -77,7 +81,7 @@ The steps
 
    2-doll.cmd:
 
-     Load a character who does not have the doll, and stand still for 10 seconds.
+     Load a character who does not have the doll, best the new one from 4-church.cmd, and stand still for 10 seconds.
      Quit to the title with the game's own menu, load one who has spoken with her, and stand still for 10 seconds.
      With that one, rest at the grace by the river, where the doll lay, and see whether the list has an entry to speak
      with her. Don't choose it there: press with the list open.
@@ -93,6 +97,7 @@ The steps
    If you have more than one character who has spoken with her, take the one who has gone the least far since. If you
    have only one whose whole road with her is done, she speaks at the grace in her chamber: rest there instead, choose
    the entry at the city's row, and press at the waterfall's.
+   PLEASE TELL ME in a few words how far on her road each of the characters is: that is what the flags are read against.
 
    3-bag.cmd:
 
@@ -103,6 +108,18 @@ The steps
      keep). Press when its name and number show. Use one, go back to it, and press again.
      The same with a second kind of item.
      The two kinds that you used in package 56 will do.
+
+   4-church.cmd:
+
+     Load the new character, and stand still for 10 seconds.
+     Light each grace that you pass, and rest at it, until the guide comes to you: by the ruins before the great gate at
+     the latest, as a rule. When her offer is on the screen, press before you choose.
+     Take her offer, take what she gives, leave the grace, and press.
+     Travel back to the ruined church where the merchant sits. If the witch is not there, rest, pass the time until
+     nightfall, and leave the grace. Press when you see her, before you speak with her.
+     Speak with her: say that you can call the steed, take her gift, and press. Speak with her once more, and press.
+     Rest at the church's grace, look whether she is still there, and press.
+     If you spoke with her too soon, go on all the same and tell me.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -130,7 +147,7 @@ The steps
      %APPDATA%\EldenNet\probe
 
    (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it, job-p57-blows,
-   job-p57-doll and job-p57-bag. After all three jobs or after each, as you like.
+   job-p57-doll, job-p57-bag and job-p57-church. After all four jobs or after each, as you like.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
@@ -162,10 +179,14 @@ What the jobs are after
   is the place. The quiet stretches say whether the game ever clears it.
   WHEN THE DOLL FIRST ANSWERED. From that moment on she may speak in EldenNet. The game's talk scripts, which you
   allowed DataPiler to read, name six flags of her talk, and only two of them are set by it. She has a talk of her own
-  at each of three graces, though, so those two may belong to the later ones. The job watches the six, 20 beside them,
-  and 20 more that say how far on her road a character is. The right one stands for a character who has heard her, and
-  not for one who has not. Where she still has something to say, the job sees which flag that talk sets, and whether
-  the game names a speaker while a doll talks, as it does for a person.
+  at each of three graces, though, so those two may belong to the later ones. The job watches the six, ten beside them,
+  and 30 more that say how far on her road a character is, from the church on. The right one stands for a character who
+  has heard her, and not for one who has not. Where she still has something to say, the job sees which flag that talk
+  sets, and whether the game names a speaker while a doll talks, as it does for a person.
+  HOW THE TWO COMPANIONS BEGIN. The guide may speak at every grace once her offer is taken, and you want the witch to
+  show herself from time to time once you have met. EldenNet must know both moments, and neither has been seen in the
+  game. The fourth job watches them as they happen: which flag goes with the offer, which with the witch's coming, her
+  gift and her going, and who the game says is speaking.
   THE NAMES OF THE ITEMS YOU USE UP. Package 56 read the names of what you wear, all of them right, and of what lies in
   your bag for good. The two items that you used up were not on the list it read: they are on another, and that was my
   mistake, not yours. The third job reads that other list.
@@ -247,7 +268,7 @@ alone, labelled @LABEL@.
 What is in it
 -------------
 
-  1-blows.cmd, 2-doll.cmd The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
+  the four .cmd files     The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
   jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.

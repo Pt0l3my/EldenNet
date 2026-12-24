@@ -1,25 +1,30 @@
-# Package 57's second job (JOB-FILES.md on docs/lodestar): the step of the witch's road at which the doll first answers,
-# which no event script sets a flag for (Engine's K568 and K569). The flags of her talk and the ones round them are watched
-# once a second: for a character that does not have the doll, then for one that has had the first talk, then while that one
-# rests at the three graces where a talk of hers can begin: by the river where the doll lay, in the eternal city, and by
-# the waterfall. Each of the three has a talk of its own, by the wiki's page on the doll (a lead; the owner, 2026-12-24),
-# and the script of her talk sets two flags alone, 12019271 and 12019273 (Quarry's y1.70). So the two may be those of the
-# later talks, and the first answer's another, or none: which of them changes at which grace is what tells. The last
-# character has beaten the shadow, after which she leaves the doll: does the flag still stand then (Lore)? While a doll
-# speaks the talk's record is read as well: whether a speaker is named, and whether it is one of those near. No step
-# depends on there being such a talk. The script clears 12012716 and asks 1045379208, too. Of the witch's stages and her
-# tower's flags those are left out that Quarry's y1.68 and y1.69 have told, or that no script sets. The rest say how far
-# on her road the character is that was loaded: what the witch and the doll hand over and the doll itself, as DataPiler
-# found them (Quarry's y1.64), and four leads of Quarry's that the scripts ask before they show her body in the tower.
+# Package 57's second job (JOB-FILES.md on docs/lodestar): the witch's road, and above all the step at which the doll first
+# answers, which no event script sets a flag for (Engine's K568 and K569). The flags are watched once a second: for a
+# character that does not have the doll, then for one that has had the first talk, then while that one rests at the three
+# graces where a talk of hers can begin: by the river where the doll lay, in the eternal city, and by the waterfall. Each
+# of the three has a talk of its own, by the wiki's page on the doll (a lead; the owner, 2026-12-24), and the script of
+# her talk sets two flags alone, 12019271 and 12019273 (Quarry's y1.70). So the two may be those of the later talks, and
+# the first answer's another, or none: which of them changes at which grace is what tells. The last character has beaten
+# the shadow, after which she leaves the doll: does the flag still stand then (Lore)? While a doll speaks the talk's
+# record is read as well: whether a speaker is named, and whether it is one of those near. No step depends on there being
+# such a talk.
+# After the doll's own six, and ten beside them, come the 30 that say how far on her road each character is, as leads that
+# three characters at different points confirm or not: her stages (3745 to 3751, and 3758), the talk at the ruined church
+# (1042369407 and 1042369410, which her stage of the tower waits for, and 1042369411), the bell she gives there (60110),
+# her tower's (Quarry's y1.68 and y1.69: sent away, in her service, declined, her sleep, the three met, the church missed,
+# the treasure given, the draught; 1034509406 is the talk after the ring), what she and the doll hand over and the doll
+# itself (y1.64), the tower over the lake (34117500), and the festival's two, while which she is not in her tower.
 schema = 1
 id = "p57-doll"
 what = "the flags of a talk with the doll"
 
 [seek]
-flags = [[12019270, 12019273], [12012716, 12012716], [1045379208, 1045379208], [12019265, 12019269],
-         [12019274, 12019279], [12012710, 12012715], [12012717, 12012719], [3745, 3751], [3758, 3758],
-         [1034509400, 1034509401], [1034509403, 1034509403], [400391, 400394], [400159, 400159],
-         [1034509429, 1034509429], [1051369358, 1051369358], [9410, 9410], [9412, 9412]]
+flags = [[12019270, 12019273], [12012716, 12012716], [1045379208, 1045379208], [12019274, 12019276],
+         [12012710, 12012715], [12012717, 12012717], [3745, 3751], [3758, 3758],
+         [1042369407, 1042369407], [1042369410, 1042369411], [60110, 60110],
+         [1034509405, 1034509406], [1034509410, 1034509411], [1034509416, 1034509417], [1034509419, 1034509419],
+         [1034509421, 1034509421], [1034509424, 1034509425],
+         [400391, 400394], [400159, 400159], [34117500, 34117500], [9410, 9410], [9412, 9412]]
 fields = ["talk_record.speaker", "talk_record.last_speaker", "talk_record.line", "menus.screen_state",
           "menus.open_kinds"]
 
@@ -29,7 +34,7 @@ span = 0x800
 
 [[step]]
 do = "Load a character who does not have the doll"
-detail = "One who has not met the witch in her tower is best. When you stand in the world and can move, press Pause."
+detail = "Best is one who has met the witch at the ruined church by night, and not yet in her tower. When you stand in the world and can move, press Pause."
 button = "I am in the world"
 expect = ["looks"]
 

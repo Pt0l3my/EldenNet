@@ -1,0 +1,72 @@
+# Package 57's fourth job (JOB-FILES.md on docs/lodestar), at the owner's offer (2026-12-24): a new character's first two
+# meetings, as they happen. EldenNet lets the guide be present at every grace from her accord on, and the owner wants the
+# witch to show herself from time to time once the two have met; so both beginnings have to be known, and neither has
+# been seen in the game. The guide's accord is 4680 as a lead, which no script sets (Quarry's y1.60 and y1.69), so the
+# moment it is set tells whether it goes with the answer or with the steed. The witch comes to the ruined church only
+# after it, by the scripts and by the wiki, and there by night: 1042369411 goes with her coming and stage 3746 after it,
+# and her stage of the tower waits for 1042369407 or 1042369410, which her talk at the church sets. Which of the two
+# goes with her gift, and which with her going, is what this tells; 60110 is the bell. The flags beside them are watched
+# as well. While each of them speaks the talk's record is read: who the speaker is.
+schema = 1
+id = "p57-church"
+what = "the guide's offer, and the witch at the ruined church"
+
+[seek]
+flags = [[4680, 4689], [3740, 3751], [3758, 3759], [1042369400, 1042369415], [60110, 60110], [60100, 60100],
+         [1034509419, 1034509419], [3062, 3062], [4650, 4651]]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "talk_record.line", "menus.screen_state",
+          "menus.open_kinds"]
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load the new character"
+detail = "The one you made for this: it has only just come out under the open sky and has not met the guide at a grace. When it stands in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Go on until the guide comes to you at a grace"
+detail = "Light each grace that you pass, and rest at it. The one by the ruins before the great gate is the usual one. When she has made her offer and the choice is on the screen, do not choose yet: press Pause."
+button = "I see her offer"
+expect = ["looks"]
+
+[[step]]
+do = "Take her offer"
+detail = "Hear her out, take what she gives, and leave the grace. When you can move again, press Pause."
+button = "She has gone"
+expect = ["looks"]
+
+[[step]]
+do = "Travel to the grace at the ruined church"
+detail = "The church where the merchant sits. If the witch is not there, rest, pass the time until nightfall, and leave the grace. When you see her, do not speak with her yet: press Pause."
+button = "I see her"
+expect = ["looks"]
+
+[[step]]
+do = "Speak with her"
+detail = "Say that you can call the steed, and take what she gives you. When she has no more to say, press Pause."
+button = "She has finished"
+expect = ["looks"]
+
+[[step]]
+do = "Speak with her once more"
+detail = "Hear her out, and watch whether she goes. Then press Pause. If she is gone already, just press."
+button = "Done, or she is gone"
+expect = ["looks"]
+
+[[step]]
+do = "Rest at the church's grace"
+detail = "Rest, leave the grace, and look whether she is still there. Then press Pause."
+button = "I have looked"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
