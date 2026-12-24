@@ -122,7 +122,7 @@ end the steps that were not gathered by number, with a second run of the job, wh
   alive or dead, whom the field names (no one, the player, one near by its kind's number, another), and from when to
   when. A character that lives again has a new row. Their handles are compared in memory and written nowhere.
 - `flags`, in `[seek]` (since package 57): event flags of the job's own, by ranges, as `[[3745, 3759], [9290, 9290]]`;
-  forty at most, all ranges together. They are asked with the round's own 209, once a second. The report's list of flags
+  forty-six at most, all ranges together. They are asked with the round's own 209, once a second. The report's list of flags
   has them after those, of the kind `job`: answered or not, set at the first answer, set now, and each change with its
   time. A change is a moment for a picture, as any watched flag's.
 - `sheets`, in `[seek]` with `tables = true` (since package 53): one to eight of the game's param tables, by their
