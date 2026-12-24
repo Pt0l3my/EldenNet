@@ -11,6 +11,17 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-24 `road-and-gate` fnv1a64:468b3144d13043c1: line 15 alone, NativeTalkStarted's payload gains `subtitle` (false
+  there: the route shows none). The observer's record names the game's own subtitle as a second witness of a talk
+  (S13.2.q).
+- 2026-12-24 page `ai.models` (title, banner, starting, world), and `ai.providers`, `ai.selftest`: one page now sets up
+  the providers, the player's own servers first, with a row for each job, and the other two are gone. A job needs its
+  provider alone: a model's name is a title. `setup` follows, `home` names what stands in the way, and every page of AI
+  has a rail two lines shorter.
+- 2026-12-24 pages `ai.payloads`, `system.logs`, `system.status`, `system.traces` and `tools.report`: the calls by their
+  job's title, and where the logs lie, with a button for their folder. `settings.developer` and `settings.interface`
+  hold their help's new words, and `behaviour.conversation` and `content` theirs.
+- 2026-12-24 page `docs`: the guides on providers, on what is private, on spoilers, and on the keys of a pad.
 - 2026-12-24 `road-and-gate` fnv1a64:774e7e14283207b6: the game's own talk ends a second later, at 28 s. A talk is held for a second
   after its last sign, since the game's record names no speaker for 0.07 to 0.15 s between two parts of one talk
   (S13.2.q).
