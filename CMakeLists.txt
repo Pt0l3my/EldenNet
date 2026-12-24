@@ -6,6 +6,13 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# A Debug build of GCC's or Clang's is optimised a little: the tests read the whole content again and again, and the core
+# suite runs eight times faster so, for the same time to build. The asserts stay, and a trace still names its lines. For
+# a debugger that shows every variable, configure with -DCMAKE_CXX_FLAGS_DEBUG=-g3, or any flags but the plain -g.
+if(CMAKE_CXX_FLAGS_DEBUG STREQUAL "-g")
+  set(CMAKE_CXX_FLAGS_DEBUG "-O1 -g1")
+endif()
+
 option(EN_BUILD_TESTS "Build the unit tests" ON)
 # The version the programs report: eldennet-launcher's log, eldennet-engine version, eldennet.dll's version resource and
 # log. A spike package is labelled 0.1.0-spikes.N, 0.1.0-lodestar.N, 0.1.0-s0.N or 0.1.0-devkit.N (the plan's part 10;
