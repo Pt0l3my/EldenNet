@@ -8,6 +8,15 @@ void as_table(proto::WorldSnapshot& s) {
   s.session.is_my_world = false;
   s.session.lobby = proto::LobbyState::Unknown;
   s.ui.banner.reset();
+  // A talk of the game's own is told by its record of who speaks, which the table has; the scenarios tell it by the
+  // pop-up alone, so the one who stands nearest speaks here.
+  if (s.ui.popup_talk_id && !s.ui.talk_speaker) {
+    const proto::Chr* nearest = nullptr;
+    for (const proto::Chr& c : s.chars) {
+      if (!c.dead && (!nearest || c.dist_m < nearest->dist_m)) nearest = &c;
+    }
+    if (nearest) s.ui.talk_speaker = nearest->handle;
+  }
   s.ui.popup_talk_id.reset();
   s.ui.talk_cam = false;
   s.ui.subtitles_on.reset();

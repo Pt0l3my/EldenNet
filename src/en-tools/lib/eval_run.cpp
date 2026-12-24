@@ -19,6 +19,7 @@
 #include "en/store/playthrough.hpp"
 #include "en/store/store.hpp"
 #include "en/proto/toml_check.hpp"
+#include "as_table.hpp"
 #include "content_once.hpp"
 #include "golden_run.hpp"
 #include "prompt_fixture.hpp"  // find_flag_state
@@ -534,7 +535,7 @@ class Runner {
     s.life.screen = proto::Screen::Title;
     s.player.reset();
     s.chars.clear();
-    feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
+    see(std::move(s));
   }
 
   // Boot: T1 ready, a healthy model, a playthrough, and the world until the gate has held and the observer allows.
@@ -649,6 +650,11 @@ class Runner {
       (void)s.chars.try_push_back(x);
     }
     return s;
+  }
+
+  void see(proto::WorldSnapshot s) {
+    if (options_.as_table) as_table(s);
+    feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
   }
 
   void feed(core::CoreInput in) {
@@ -774,7 +780,7 @@ class Runner {
         ++seq_;
         proto::WorldSnapshot s = snapshot();
         s.place = walk_place();
-        feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
+        see(std::move(s));
       }
       std::vector<proto::LlmEvent> due;
       with_model([&](auto& m) { due = m.due(t_); });

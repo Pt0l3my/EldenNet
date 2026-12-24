@@ -18,7 +18,8 @@ inline constexpr std::array<std::string_view, 13> kNotGiven{
     "view.aspect"};
 
 // The snapshot as the reader would give it with that table. Who struck the Tarnished stays (the game's record of a
-// talk names them), and so does the place, which the game's tables of places tell without its number's field.
+// talk names them), and so does the place, which the game's tables of places tell without its number's field. A talk of
+// the game's own is told by the same record, which names the speaker, and not by the pop-up.
 void as_table(proto::WorldSnapshot& s);
 
 }  // namespace en::tools
