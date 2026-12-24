@@ -6583,6 +6583,13 @@ def install_ai_own(paths):
     AI_RUNS[paths["case"]] = {"server": server}
 
 
+def listed(view, name):
+    """Waits for the provider of that name: a case beside this one may hold a port EldenNet looks at, and the server found
+    there is a row of its own."""
+    view.wait("eldennet", "providers", lambda b: any(r.get("name") == name for r in b.get("own", {}).get("rows", [])),
+              timeout=15)
+
+
 def try_every_job(view, out, name):
     """Presses "Try every job" and keeps what the page says once each of the four has ended."""
     give_up = time.monotonic() + 40
@@ -6621,7 +6628,7 @@ def browse_ai_own(paths, out):
         out["row"] = view.wait(E, "providers", lambda b: any(r.get("state", "").startswith(("Answers at", "Answers in")) for r in
                                                              b.get("own", {}).get("rows", [])), timeout=20)
         out["add_second"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_SECOND})
-        view.wait(E, "providers", lambda b: len(b.get("own", {}).get("rows", [])) == 2, timeout=15)
+        listed(view, OWN_SECOND)
         out["memory"] = pick("slots.memory.provider", "memory-provider")
         out["shared"] = values(view.wait(E, "settings", lambda b: provider(b, "memory") == "memory-provider", timeout=15))
         try_every_job(view, out, "first")
@@ -6713,7 +6720,7 @@ def browse_ai_named(paths, out):
         try_every_job(view, out, "first")
         out["told"] = value(view.wait(E, "settings", lambda b: value(b, "dialogue.model"), timeout=15), "dialogue.model")
         out["add_second"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_SECOND})
-        view.wait(E, "providers", lambda b: len(b.get("own", {}).get("rows", [])) == 2, timeout=15)
+        listed(view, OWN_SECOND)
         out["memory"] = pick("slots.memory.provider", "memory-provider")
         view.wait(E, "settings", lambda b: value(b, "memory.provider") == "memory-provider", timeout=15)
         try_every_job(view, out, "second")
