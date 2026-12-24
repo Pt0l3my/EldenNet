@@ -2194,6 +2194,16 @@ evidence = ["ci:pilot"]
 spoiler = 3
 
 [[flag]]
+alias = "prisoner.dead"
+id = 990999
+kind = "state"
+ng = "unknown"
+proved_by = ["prisoner.finished"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
 alias = "prisoner.finished"
 id = 990197
 kind = "state"

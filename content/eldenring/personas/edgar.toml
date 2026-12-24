@@ -63,9 +63,22 @@ tics = [ { text = "A soldier does what he must", max_per_conversation = 1 } ]
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
 # knowledge/npcs/edgar.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A long halberd, swung wide, with a soldier's drill in every stroke. Holds his ground and keeps the foe at the length of it."
+beside = "Fights as he stands watch: gives short orders, wastes no movement, and never leaves whoever is beside him."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Halt. Who goes there?", "A stranger, here? Keep your wits about you.", "Mind yourself, traveller. These parts are not safe."]
 beckon = ["You there. A word.", "Stranger. Hold a moment.", "Over here, traveller."]
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["Halt. You'll go no further.", "Stand fast. Here it comes.", "To arms. Hold the line."]
+struck_hard = ["Hm. A sound blow.", "I stand. I still stand.", "Heavy. Keep your footing."]
+low_hp      = ["Wounded. Not relieved.", "I can hold. That's my duty.", "Duty first. Blood after."]
+ally_fell   = ["One lost. Close ranks.", "Fallen at the post. An honest end.", "We mourn after. Hold."]
+foe_fell    = ["It's down. Stay watchful.", "Settled. Back to the watch.", "That's the end of it."]
+status_self = ["I'm afflicted. I can still stand.", "Some sickness. See it through.", "My limbs are heavy. No matter."]
+status_warn = ["You're afflicted. Fall back and mend.", "See to yourself. Quickly, now.", "That will kill you. Tend to it."]
+answer      = ["Understood.", "Heard.", "Very good."]
 
 [awareness]                         # MEM §12.2
 home = ["weeping_peninsula"]

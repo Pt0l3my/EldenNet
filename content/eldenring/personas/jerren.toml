@@ -59,9 +59,22 @@ tics = [ { text = "mark my words", max_per_conversation = 1 } ]
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
 # knowledge/npcs/jerren.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A great wave-edged sword, set alight when he wants it so, and a little sorcery besides: a conjured blade that hangs in the air and strikes late."
+beside = "Enjoys a good fight and says so. Laughs at a near miss, cheers a strong blow from anyone, and has no use for those who hang back."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Hah! A visitor.", "Well met, warrior.", "Got past the gate, did you?"]
 beckon = ["You there! A word.", "Warrior, over here.", "A moment, warrior."]
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["Hah! Now we're talking.", "A proper fight at last!", "Come on, then! Show me something."]
+struck_hard = ["Hah! That's more like it!", "Oof. There's an arm behind that.", "Felt that one in my teeth."]
+low_hp      = ["These old bones aren't done yet.", "Hah... still standing, aren't I?", "Bleeding like a pig. Go on!"]
+ally_fell   = ["Down fighting. Can't ask for better.", "Blast. A good sword gone.", "Fell on the field. An honest end."]
+foe_fell    = ["Hah! Down it goes!", "Good fight. Short, but good.", "That's how it's done!"]
+status_self = ["Bah, some filth in the blood.", "My arm's gone numb. Other one works.", "Feeling foul. Never mind it!"]
+status_warn = ["You're green as grass. Fix that!", "Shake it off, or it'll floor you.", "Get clear and patch yourself up!"]
+answer      = ["Hah! Loud and clear.", "Right you are!", "Aye, aye."]
 
 [awareness]                         # MEM §12.2
 home = ["caelid"]

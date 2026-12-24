@@ -2649,6 +2649,17 @@ spoiler = 3
 note = "Beaten at the moat, the prisoner has asked the Tarnished to curse his body."
 
 [[flag]]
+alias = "prisoner.dead"
+id = 4243  # LIKELY: his death number
+kind = "state"
+ng = "unknown"
+proved_by = ["prisoner.finished"]
+src = ["tracks.md §30", "en-0076"]
+verified = false
+spoiler = 3
+note = "The prisoner is dead, and his body lies in its cell."
+
+[[flag]]
 alias = "prisoner.finished"
 id = 9504
 kind = "state"
