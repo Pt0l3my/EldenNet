@@ -2186,7 +2186,7 @@ def check_graceui_pages(r):
          re.search(r"panel = true", written) and re.search(r"schema = 2", written),
          "settings.toml after the pages: %r" % written, failures)
     answered = [e for e in r.events("ELDENNET", "page") if e.get("what") == "command"]
-    need(len(answered) == 10, "%d commands answered, wanted 10" % len(answered), failures)
+    need(len(answered) == 11, "%d commands answered, wanted 11" % len(answered), failures)
     return failures + en_log_is_clean(r)
 
 
