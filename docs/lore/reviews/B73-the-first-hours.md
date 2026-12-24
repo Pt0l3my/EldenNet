@@ -47,8 +47,8 @@ was moved. **Read by the Engine session (its K653) and put in on 2026-12-24**, w
 
 **Where it is from.** The wiki's pages of each, read on this day. Bernahl, Rogier and Gideon say themselves that they
 are Tarnished. For D, Diallos and Roderika it is the wiki's own label. It has the same label for Corhyn, who says
-nothing of it in the lines read, so he is left as he is. For Yura, Patches and Varré it says nothing, and they keep their own
-way of turning the question aside.
+nothing of it in the lines read, so he is left as he is. For Yura, Patches and Varré it says nothing, and they keep
+their own way of turning the question aside.
 
 ## Seen, and left for after V22
 

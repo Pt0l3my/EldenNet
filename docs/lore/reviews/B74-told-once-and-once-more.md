@@ -21,7 +21,7 @@ in other words. The drafts were tried in a copy.
 A changed request holds 704 words where it held 740 (medians of 30 requests, two talks of 15 characters). The 47 fields
 themselves hold 518 words where they held 927. Only the lines "What you tell a stranger", "Whom you serve", "What you
 want", "Others in your life" and "Your own road" are touched. Lint: 0/0/0, over the 12 states and over the 232 of the
-talks. No model was asked, so whether a reply gets better or loses something is not known.
+talks. No model was asked, so whether a reply gets better or loses something is not known: V29 asks it.
 
 ## How it was cut
 
