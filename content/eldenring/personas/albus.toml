@@ -12,6 +12,7 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
 display_name_fallback = "Albus"
+seen_as = "an old, frail Albinauric keeping out of sight"
 tags = { race = "albinauric" }      # O193: no faction
 register = "colloquial"
 reply_words_max = 25
@@ -30,7 +31,6 @@ stirs = ["a stranger in the village",
          "someone drawing near"]
 
 [public]
-seen_as = "an old, frail Albinauric keeping out of sight"
 summary = "An old Albinauric hiding in the ruins of his village, frightened and near the end of his strength."
 appearance = "An old Albinauric, frail and frightened, keeping out of sight."
 role = "an elder of the Albinaurics"

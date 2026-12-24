@@ -13,6 +13,7 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "P32-the-sweep-of-places"  # P27 read the first meeting; P28 the tracks; P32 the sweep of places
 display_name_fallback = "Latenna"
+seen_as = "an Albinauric woman with a bow"
 tags = { race = "albinauric" }      # O193: no faction
 register = "colloquial"
 reply_words_max = 20
@@ -31,7 +32,6 @@ stirs = ["a Tarnished drawing near",
          "word of a wolf"]
 
 [public]
-seen_as = "an Albinauric woman with a bow"
 summary = "An Albinauric archer who sits beside a dead wolf before a shack by the lake, bitter and wanting nothing from strangers."
 appearance = "An Albinauric woman with a bow."
 role = "an archer of the Albinaurics"

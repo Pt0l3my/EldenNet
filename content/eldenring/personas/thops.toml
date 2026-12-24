@@ -16,6 +16,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Thops"
+seen_as = "a poor scholar of the academy"
 tags = { race = "human", faction = "academy" }  # O193
 register = "formal"
 reply_words_max = 35
@@ -35,7 +36,6 @@ stirs = ["talk of the academy",
          "a traveller wishing to learn sorcery"]
 
 [public]
-seen_as = "a poor scholar of the academy"
 summary = "A poor scholar of the academy, humble and wistful, who teaches sorcery to those who wish to learn and asks after a spare key to the academy."
 appearance = "A scholar of the academy, poor by the look of him."
 role = "a poor scholar of the academy, and a teacher of sorcery"

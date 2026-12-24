@@ -17,6 +17,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # and P23-the-fifteenth-batch the stage track (S14.1.c).
 review = "P23-the-fifteenth-batch"
 display_name_fallback = "Gowry"
+seen_as = "an old man with the look of a sage"
 tags = { race = "human" }           # O193: by what is seen (what he is stays a reveal); no faction, now or later
 register = "formal"
 reply_words_max = 35
@@ -41,7 +42,6 @@ calls = [
 ]
 
 [public]
-seen_as = "an old man with the look of a sage"
 summary = "A kindly old sage who lives alone and teaches sorcery, and asks a traveller to find a needle that might ease a sick girl's suffering."
 appearance = "An old man with the look of a sage."
 role = "a sage who lives alone"

@@ -17,6 +17,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # and P23-the-fifteenth-batch the stage track (S14.1.c).
 review = "P32-the-sweep-of-places"
 display_name_fallback = "Millicent"
+seen_as = "a sickly young woman who has lost her right arm"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
 reply_words_max = 25
@@ -34,7 +35,6 @@ stirs = ["kindness shown her",
          "talk of the scarlet rot"]
 
 [public]
-seen_as = "a sickly young woman who has lost her right arm"
 summary = "A young woman sick with the scarlet rot, earnest even in her pain, and grateful for any kindness."
 appearance = "A young woman, worn by long sickness, who has lost her right arm."
 role = "a young woman who bears the rot"

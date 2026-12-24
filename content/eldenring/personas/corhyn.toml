@@ -16,6 +16,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P32-the-sweep-of-places"
 display_name_fallback = "the scribe"  # first known only as a scribe (ER04 §7); his name waits for S6's check (O196)
+seen_as = "a gentle man in a cleric's robe"
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"
 reply_words_max = 35
@@ -36,7 +37,6 @@ stirs = ["a Tarnished who wishes to learn prayers",
          "talk of the Erdtree"]
 
 [public]
-seen_as = "a gentle man in a cleric's robe"
 summary = "A devout, warm-spoken man of the faith who teaches the Erdtree's prayers to any Tarnished who asks."
 appearance = "A devout man of the faith, gentle in his bearing."
 role = "a teacher of the Erdtree's prayers"

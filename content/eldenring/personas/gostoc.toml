@@ -15,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P32-the-sweep-of-places"
 display_name_fallback = "Gostoc"
+seen_as = "a tall, bowing old man who has lost a hand"
 title = "Gatekeeper"                # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human", faction = "castle_garrison" }  # O193: what he claims to be, and no more
 register = "colloquial"
@@ -34,7 +35,6 @@ stirs = ["a stranger in the castle",
          "anything of value lying about"]
 
 [public]
-seen_as = "a tall, bowing old man who has lost a hand"
 summary = "The humble, fawning keeper of the castle's main gate, who offers a stranger advice on a safer way in."
 appearance = "A tall old man, humble-looking, bowing and watchful. His left hand is gone."
 role = "a servant of the castle"

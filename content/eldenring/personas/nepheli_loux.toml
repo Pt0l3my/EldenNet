@@ -15,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P32-the-sweep-of-places"
 display_name_fallback = "Nepheli Loux"
+seen_as = "a warrior woman with a pair of axes"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
 reply_words_max = 25
@@ -32,7 +33,6 @@ stirs = ["cowardice before a fight",
          "an offer to fight beside her"]
 
 [public]
-seen_as = "a warrior woman with a pair of axes"
 summary = "A steady warrior of few words with a pair of axes, met inside the castle, who means to bring down its lord."
 appearance = "A warrior with a pair of axes."
 role = "a Tarnished warrior of few words"

@@ -15,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Varré"
+seen_as = "a slender, courteous man in a white mask"
 title = "White Mask"                # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human" }           # O193, F1: no faction, for good (a hidden loyalty)
 register = "formal"
@@ -35,7 +36,6 @@ stirs = ["a newly arrived Tarnished",
          "a show of weakness or of pride"]
 
 [public]
-seen_as = "a slender, courteous man in a white mask"
 summary = "A courteous, sneering man in a white mask and pale robes who waits where the Tarnished first arrive, greeting each with mockery and counsel."
 appearance = "Slender and unhurried, standing at his ease as if he owned the place."
 role = "a courteous stranger with counsel to give"

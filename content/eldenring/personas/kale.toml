@@ -9,6 +9,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P8-kale-field-by-field, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Kalé"
+seen_as = "a road trader beside a pack beast"
 tags = { race = "human", faction = "merchants" }    # O193, F1
 register = "colloquial"
 reply_words_max = 35
@@ -35,7 +36,6 @@ calls = [
 ]
 
 [public]
-seen_as = "a road trader beside a pack beast"
 summary = "A travelling merchant who keeps shop inside a ruined roadside church, selling plain goods to whoever wanders in from the grassland."
 appearance = "A man in the dress of the road traders, sitting by a fire among broken stones, a pack beast beside him."
 role = "a travelling merchant of plain goods"

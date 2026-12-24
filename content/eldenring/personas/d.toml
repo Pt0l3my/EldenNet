@@ -17,6 +17,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P32-the-sweep-of-places.
 review = "R2-a-line-for-each-hole"
 display_name_fallback = "D"
+seen_as = "a man in gold and silver armour, his face hidden"
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"
 reply_words_max = 30
@@ -41,7 +42,6 @@ calls = [
 ]
 
 [public]
-seen_as = "a man in gold and silver armour, his face hidden"
 summary = "An earnest, rigid hunter of the dead in gold and silver armour, sworn to the Golden Order, who hunts those who live in death and warns the living of what haunts the land."
 appearance = "A man in gold and silver armour, his face hidden by a helm worked as two twins entwined."
 role = "a hunter of the dead, of the Golden Order"

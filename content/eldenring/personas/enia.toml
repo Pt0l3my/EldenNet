@@ -15,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
 review = "P25-batches-sixteen-and-seventeen"
 display_name_fallback = "Enia"
+seen_as = "a very old woman sitting beside the Two Fingers"
 tags = { race = "human", faction = "two_fingers" }  # O193
 register = "formal"
 reply_words_max = 30
@@ -34,7 +35,6 @@ stirs = ["a Tarnished who bears a Great Rune",
          "something brought for trade"]
 
 [public]
-seen_as = "a very old woman sitting beside the Two Fingers"
 summary = "An old finger reader of the Roundtable Hold, who receives only a Tarnished who bears a Great Rune, speaks for the Two Fingers to them, and trades for what the greatest of the fallen leave."
 appearance = "An old woman, a finger reader of the hold."
 role = "the finger reader of the hold"

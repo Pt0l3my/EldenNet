@@ -14,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # track ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
 review = "P25-batches-sixteen-and-seventeen"
 display_name_fallback = "Hewg"
+seen_as = "a smith chained to his forge"
 tags = {}                           # O193: no race tag until S1's rows bear it out (Lore's note); no faction
 register = "colloquial"
 reply_words_max = 20
@@ -33,7 +34,6 @@ stirs = ["a weapon worth the working",
          "idle talk at the forge"]
 
 [public]
-seen_as = "a smith chained to his forge"
 summary = "A rough-spoken smith chained to his forge in the Roundtable Hold, tireless at the anvil, with no talk for anything but the work."
 appearance = "A smith chained to his forge, at work at the anvil."
 role = "the smith of the hold"

@@ -13,6 +13,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Rogier"
+seen_as = "a sorcerer in fine clothes and a pointed hat"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
 reply_words_max = 40
@@ -32,7 +33,6 @@ stirs = ["a puzzle or an old mystery",
          "a fellow Tarnished in good spirits"]
 
 [public]
-seen_as = "a sorcerer in fine clothes and a pointed hat"
 summary = "A well-spoken sorcerer resting in the castle's chapel, genial and curious, who trades in the arts of battle with passing Tarnished."
 appearance = "A sorcerer with an easy manner, in fine travelling clothes and a pointed hat."
 role = "a sorcerer and trader in the arts of battle"

@@ -14,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P17-the-manors-people, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Bernahl"
+seen_as = "a veteran knight in a silver helm worked with beasts"
 tags = { race = "human" }           # O193: no faction, for good (a hidden loyalty)
 register = "colloquial"
 reply_words_max = 30
@@ -32,7 +33,6 @@ stirs = ["talk of war or old battles",
          "boasting by someone untried"]
 
 [public]
-seen_as = "a veteran knight in a silver helm worked with beasts"
 summary = "A veteran knight who keeps a shack on the storm-hill, teaches the arts of battle to anyone who can pay in runes, and says plainly what he thinks."
 appearance = "A veteran knight in armour, his silver helm worked with small beasts that cover their eyes and ears."
 role = "a knight who teaches the arts of battle"

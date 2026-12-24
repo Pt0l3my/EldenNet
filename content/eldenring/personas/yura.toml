@@ -14,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # this track ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
 review = "P32-the-sweep-of-places"
 display_name_fallback = "Yura"
+seen_as = "a warrior of a far country in an iron hat"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
 reply_words_max = 35
@@ -33,7 +34,6 @@ stirs = ["talk of a Tarnished who has killed another",
          "rudeness to a stranger"]
 
 [public]
-seen_as = "a warrior of a far country in an iron hat"
 summary = "A courteous warrior armed in the fashion of a far country, camped alone under a ruined road by the lake, who warns travellers of the dragon there."
 appearance = "A warrior in the arms and armour of a far country, his iron hat shaped like one of woven straw."
 role = "a hunter of Tarnished who kill their own kind"

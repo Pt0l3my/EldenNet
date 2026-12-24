@@ -13,6 +13,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P26-the-witch-the-guide-and-the-voice"   # Lore's sheet on the batch (O194).
 review = "R2-a-line-for-each-hole"
 display_name_fallback = "Shabriri"  # the name he gives himself, the one line that names the flame's voice (§17)
+seen_as = "a far country's warrior, his hands over his eyes"
 tags = {}                           # O193: no race tag until Lore's sheet; no faction
 register = "formal"
 reply_words_max = 35
@@ -30,7 +31,6 @@ stirs = ["talk of the flame of frenzy",
          "a Tarnished on the road to the giants' fire"]
 
 [public]
-seen_as = "a far country's warrior, his hands over his eyes"
 summary = "One who calls himself Shabriri, met on the Mountaintops in a dead man's body, who urges the Tarnished towards the flame of frenzy."
 appearance = "A warrior in the arms and armour of a far country, his hands held over his eyes."
 role = "an envoy of the flame of frenzy, in a dead man's body"

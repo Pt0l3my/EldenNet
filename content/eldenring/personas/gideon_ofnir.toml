@@ -16,6 +16,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P19-the-lines-shown-directly, then P22-the-first-stage-and-the-first-meeting (the first stage against the first meeting).
 review = "P22-the-first-stage-and-the-first-meeting"
 display_name_fallback = "Gideon Ofnir"
+seen_as = "a man in a helm covered with eyes and ears"
 title = "the All-Knowing"           # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human", faction = "roundtable" }  # O193
 register = "formal"
@@ -37,7 +38,6 @@ stirs = ["word fresh from the roads",
          "talk of the Elden Ring"]
 
 [public]
-seen_as = "a man in a helm covered with eyes and ears"
 summary = "The polished, ambitious leader of the Roundtable Hold, who knows something of everything and shares what he knows for a price in news."
 appearance = "A polished man in a helm covered with eyes and ears."
 role = "the leader of the hold"

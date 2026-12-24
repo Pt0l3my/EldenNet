@@ -12,6 +12,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Boc"
+seen_as = "a small, hunched creature with a tail, in patched clothes"
 title = "the Seamster"              # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "demi_human" }      # O193, F1: no faction
 register = "colloquial"
@@ -32,7 +33,6 @@ stirs = ["a torn or bloodied garment",
          "demi-humans, or word of them"]
 
 [public]
-seen_as = "a small, hunched creature with a tail, in patched clothes"
 summary = "A small demi-human seamster, found hiding in the brush by the road, who shrinks from being looked at."
 appearance = "A hunched little tailed figure in patched clothes."
 role = "a mender of clothes"

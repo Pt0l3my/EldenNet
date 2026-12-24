@@ -11,6 +11,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P11-the-first-stage-tracks, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Patches"
+seen_as = "a bald man in scavenged leather, with a sly grin"
 tags = { race = "human" }           # O193, F1: no faction
 register = "colloquial"
 reply_words_max = 35
@@ -30,7 +31,6 @@ stirs = ["a fat purse or a fine piece of gear",
          "talk of trust, or of being cheated"]
 
 [public]
-seen_as = "a bald man in scavenged leather, with a sly grin"
 summary = "A bald, sly man with a spear and shield, met in a cave by a river on the grassland, who robs those who come in and begs and bargains when he loses."
 appearance = "A bald, broad-faced man in scavenged leather and mail, with a spear, a battered shield and a grin he never quite drops."
 role = "a robber who also trades"

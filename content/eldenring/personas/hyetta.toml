@@ -19,6 +19,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Hyetta"
+seen_as = "a blind young woman"
 tags = { race = "human" }           # O193: no faction, now or later (what she comes to serve is a reveal)
 register = "formal"
 reply_words_max = 25
@@ -36,7 +37,6 @@ stirs = ["an offer of help on the road",
          "talk of the far light"]
 
 [public]
-seen_as = "a blind young woman"
 summary = "A blind young woman, soft-spoken and pleading, who follows a far light she cannot see and asks travellers for a certain fruit to guide her towards it."
 appearance = "A blind young woman."
 role = "a blind traveller following a far light"

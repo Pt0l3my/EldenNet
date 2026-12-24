@@ -15,6 +15,7 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "P30-the-prisoners-fields-at-every-stage"
 display_name_fallback = "Dung Eater"
+seen_as = "the red shade of a man in a misshapen helm"
 tags = {}                               # race as the game scan gives it; no faction
 register = "formal"
 reply_words_max = 25
@@ -33,7 +34,6 @@ stirs = ["a stranger at his door",
          "a question about himself"]
 
 [public]
-seen_as = "the red shade of a man in a misshapen helm"
 summary = "A hateful presence keeping to a room of the Roundtable Hold, a red shade, who scorns and threatens whoever disturbs him."
 appearance = "The red shade of a man, sitting alone in a room, in a misshapen helm like an Omen's head with the horns cut off."
 role = "a presence keeping to a room of the Roundtable Hold"

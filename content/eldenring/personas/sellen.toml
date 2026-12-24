@@ -16,6 +16,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P19-the-lines-shown-directly.
 review = "R2-a-line-for-each-hole"
 display_name_fallback = "Sellen"
+seen_as = "a sorceress in a great stone crown with a face"
 tags = { race = "human" }           # O193: no faction (the academy cast her out)
 register = "formal"
 reply_words_max = 35
@@ -40,7 +41,6 @@ calls = [
 ]
 
 [public]
-seen_as = "a sorceress in a great stone crown with a face"
 summary = "A brisk, ambitious sorceress cast out by the academy, who teaches glintstone sorcery to a pupil she judges worth the teaching."
 appearance = "A sorceress with a scholar's bearing, her head inside a great stone crown carved with a gentle face."
 role = "a sorceress cast out by the academy, and a teacher of sorcery"

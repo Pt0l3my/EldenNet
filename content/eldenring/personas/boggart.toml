@@ -16,6 +16,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # and P23-the-fifteenth-batch the stage track (S14.1.c).
 review = "P23-the-fifteenth-batch"
 display_name_fallback = "Boggart"
+seen_as = "a rough man, his face shut in an iron mask"
 tags = { race = "human" }           # O193: no faction
 register = "colloquial"
 reply_words_max = 25
@@ -39,7 +40,6 @@ calls = [
 ]
 
 [public]
-seen_as = "a rough man, his face shut in an iron mask"
 summary = "A man who lives off the lake, boiling shellfish, and who meets a stranger with a challenge."
 appearance = "A common man, a cook by his trade, his face shut in the iron mask of a prisoner."
 role = "a rough man who lives by boiling shellfish"
