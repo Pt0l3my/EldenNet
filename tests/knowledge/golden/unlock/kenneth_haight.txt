@@ -17,6 +17,9 @@ known topic fact s0 text lore.beasts.grazers.herds
     Sheep, deer and boar run wild over the open country, and no one herds them.
 known topic fact s0 text lore.beasts.grazers.herds#wary
     The herds scatter at the sound of a rider, but a boar will turn and charge.
+known topic fact s0 text lore.beasts.grazers.herds#horses
+    The horses left in the land are under soldiers and riders. A road trader keeps a pack beast at most, and has no
+    mount to sell.
 known topic fact s0 text lore.beasts.vermin.vermin
     Rats as big as dogs run in packs in caves, cellars and catacombs.
 known topic fact s0 text lore.beasts.vermin.vermin#bats
@@ -37,6 +40,14 @@ known topic fact s0 text lore.customs.burial.rites#old_rites
 known topic fact s0 text lore.customs.daily.food
     Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
     pickle birds' feet and pick them clean.
+known topic fact s0 text lore.customs.daily.getting_by
+    It rains on the Weeping Peninsula more days than not, the wind hardly drops on Stormhill, and in the far north-east
+    the snow lies all year.
+known topic fact s0 text lore.customs.daily.getting_by#water
+    Some of the land's standing water is poison, and in Caelid the rot is in it, so folk look twice before they drink or
+    wade.
+known topic fact s0 text lore.customs.daily.getting_by#healing
+    A healer is hard to find since the war. The hurt and the sick make do with moss from the caves, herbs and prayer.
 known topic fact s0 text lore.customs.daily.painters
     Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here
     and a castle there.
@@ -149,6 +160,8 @@ known topic fact s0 text lore.history.shattering.war#queen
     Of Marika, the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
+known topic fact s0 text lore.history.shattering.war#since_the_war
+    The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
 known topic fact s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 known topic fact s0 text lore.history.shattering.malenias_march
@@ -168,6 +181,11 @@ known topic fact s0 text lore.peoples.commoners.folk#wary
     The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
 known topic fact s0 text lore.peoples.commoners.folk#few
     Few folk are left along the roads since the war, and most of those no longer know themselves.
+known topic fact s0 text lore.peoples.commoners.folk#children
+    Children are hardly ever seen on the roads: few folk of any age are left there since the war.
+known topic fact s0 text lore.peoples.commoners.folk#work
+    Much of the work still done in the land is old work that no one called off: diggers in the mines, soldiers at their
+    posts.
 known topic fact s0 text lore.peoples.demi_humans.packs
     Demi-humans are small folk who live in packs in caves and woods. Most will set on a traveller.
 known topic fact s0 text lore.peoples.demi_humans.packs#chiefs

@@ -49,6 +49,8 @@ known topic fact s0 text lore.history.shattering.war#queen
     Of Marika, the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
+known topic fact s0 text lore.history.shattering.war#since_the_war
+    The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
 known topic fact s0 text lore.peoples.demi_humans.packs
     Demi-humans are small folk who live in packs in caves and woods. Most will set on a traveller.
 known topic fact s0 text lore.peoples.demi_humans.packs#chiefs

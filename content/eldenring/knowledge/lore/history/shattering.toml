@@ -26,7 +26,7 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
 
   [[entry.part]]
   id      = "linger"
-  topics  = ["wither", "proper death", "old age", "linger on", "dead linger", "old linger", "people linger", "no one die"]
+  topics  = ["wither", "proper death", "old age", "linger on", "dead linger", "old linger", "people linger", "no one die", "grow old"]
   text    = "Folk say no one dies as they should any more: the old wither and linger on."
 
   [[entry.part]]
@@ -41,6 +41,12 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
   topics  = ["who broke the elden ring", "who broke the ring", "who shattered", "why was the ring broken", "why was the elden ring broken", "break the elden ring", "break the ring"]
   text    = "No one on the road can say who broke the Elden Ring, or why."
   tales   = ["Some blame one of the queen's own children.", "Some blame an enemy from outside the land."]   # B68
+
+  # B91.
+  [[entry.part]]
+  id      = "since_the_war"
+  topics  = ["since the war ended", "the war end", "the war over", "how long ago was the war", "what year"]
+  text    = "The war of the Shattering is long past, and yet many of its soldiers still stand where it left them."
 
 # B10: the battle in the east, with its two names (O196), reviewed by Lore as the owner delegated (O194). It tells how
 # the rot came. It waited for one Great Rune until B46 (O235).

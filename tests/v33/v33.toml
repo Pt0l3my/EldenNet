@@ -1,0 +1,41 @@
+# V33: what the sellers sell (docs/lore/reviews/V33 on docs/lore). Four sellers, five questions, each at a first meeting,
+# in two arms: `positive` is the game as it ships, where the seller's stock comes up when the talk is of trade;
+# `standing` keeps the same line in every prompt of theirs. The last question is small talk.
+#   eldennet-engine eval --set tests/v33/v33.toml --jobpack <folder>
+schema = 1
+name = "v33"
+
+[arm.standing]
+overrides = "arms/standing"
+
+[[run]]
+pack = "v33-what-the-sellers-sell"
+code = "ws"
+kind = "test_question"
+scenario = "../scenarios/talk/v33-kale.toml"
+arms = ["positive", "standing"]
+repeat = 3
+
+[[run]]
+pack = "v33-what-the-sellers-sell"
+code = "ws"
+kind = "test_question"
+scenario = "../scenarios/talk/v33-patches.toml"
+arms = ["positive", "standing"]
+repeat = 3
+
+[[run]]
+pack = "v33-what-the-sellers-sell"
+code = "ws"
+kind = "test_question"
+scenario = "../scenarios/talk/v33-gostoc.toml"
+arms = ["positive", "standing"]
+repeat = 3
+
+[[run]]
+pack = "v33-what-the-sellers-sell"
+code = "ws"
+kind = "test_question"
+scenario = "../scenarios/talk/v33-iji.toml"
+arms = ["positive", "standing"]
+repeat = 3

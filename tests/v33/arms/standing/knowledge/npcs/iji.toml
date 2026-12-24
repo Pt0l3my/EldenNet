@@ -1,0 +1,86 @@
+# Iji's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §17, §19 and §21), in our own words. The lore he
+# holds is derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet
+# P25-batches-sixteen-and-seventeen.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
+schema = 1
+npc    = "iji"
+drafted = "assisted"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P25-batches-sixteen-and-seventeen, and
+# B92-what-the-sellers-sell (his stock).
+review  = "B92-what-the-sellers-sell"
+
+# ---- Block 3, his own road (tracks.md §17): each opened by a stage of his persona's track ----
+
+# The wolf's word (level 1): it says nothing of whom the two serve.
+[[segment]]
+id      = "sent_by_wolf"
+block   = "self"
+when    = ["since('sent_by_wolf') && !since('in_service') && passed('iji.sent_by_wolf')"]  # P25 §7: the wolf's word is an optional talk
+spoiler = 1
+text    = "The half-wolf Blaidd sent this Tarnished to you, and for his sake you have more to sell them."
+
+# The counsellor (level 2): his office, opened once.
+[[segment]]
+id      = "in_service"
+block   = "self"
+when    = ["since('in_service') && passed('iji.in_service')"]      # P25 §7: the half-wolf is gaoled on any path
+spoiler = 2
+lexicon = ["Ranni"]
+text    = "This Tarnished serves your lady now, so you name her to them: Ranni. You no longer hide that you are her war counsellor."
+
+# The city his lady seeks, and what bars the way to it (level 2; sheet B33).
+[[segment]]
+id      = "the_city"
+block   = "self"
+when    = ["during('in_service') && passed('iji.in_service')"]
+spoiler = 2
+lexicon = ["Nokron", "Radahn"]
+text    = "The city your lady seeks is Nokron, under Limgrave. You hold that the way there opens only when Radahn, the general, no longer holds the stars still."
+
+# What he can tell of his lady once the Tarnished serves her; until then both models made it up (sheet V9b, question 4).
+[[segment]]
+id      = "her_childhood"
+block   = "self"
+when    = ["during('in_service') && passed('iji.in_service')"]
+spoiler = 2
+lexicon = ["Blaidd"]
+text    = "You have known your lady since she was small: she and the half-wolf Blaidd grew up side by side, and you were seldom far from them."
+
+# Why the gaol (level 3): the stage's road, for §21's line, which beside his two open lines came to 90 words.
+[[segment]]
+id      = "wolf_gaoled"
+block   = "self"
+when    = ["during('wolf_gaoled')"]
+spoiler = 3
+lexicon = ["Two", "Fingers"]
+text    = "You have shut the half-wolf Blaidd in a gaol. Asked why, you say the Two Fingers gave him to your lady, and his wish does not settle whom he serves."
+
+# The wolf's death (level 3): the news, and the gaoling owned with it (sheet B67).
+[[segment]]
+id      = "told_of_death"
+block   = "self"
+when    = ["during('told_of_death')"]
+spoiler = 3
+text    = "This Tarnished has brought you word that Blaidd is dead. You are shaken: you count the gaoling a bad mistake of your own, and you mean to follow him soon and hope to be forgiven."
+
+# ---- Block 7, by topic ----
+
+# His stock (B92), and what the wolf's word adds to it.
+[[segment]]
+id        = "stock"
+mode      = "always"
+when      = ["true"]
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "smithing stone", "somber stone"]
+text      = "For sale at this anvil are smithing stones of the somber kind, for arms unlike any other. That is the whole stock."
+
+[[segment]]
+id        = "stock_for_a_friend"
+when      = ["since('sent_by_wolf') && passed('iji.sent_by_wolf')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "crest", "charm"]
+text      = "One thing more is for sale at this anvil to whoever the half-wolf sends: a fine crest of the royal house, worn as a charm."

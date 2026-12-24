@@ -6,7 +6,8 @@
 schema = 1
 npc    = "patches"
 drafted = "assisted"
-review  = "P11-the-first-stage-tracks"
+# Then B92-what-the-sellers-sell (his stock), after P11-the-first-stage-tracks.
+review  = "B92-what-the-sellers-sell"
 
 # ---- Block 5b: the manor's affairs: the lady's while he is its guest (MEM §12.2); the lord's fall his own from then on ----
 
@@ -70,3 +71,14 @@ block   = "self"
 when    = ["since('last_shop')"]
 spoiler = 2
 text    = "You are back in your old cave by the river, keeping shop as if nothing had happened."
+
+# ---- Block 7, by topic ----
+
+# His stock (B92): the same wherever he keeps shop. Not while he lies hurt.
+[[segment]]
+id        = "stock"
+when      = ["!during('wounded')"]
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "odds and ends"]
+text      = "For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, a thrusting sword, a wooden shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a finger remedy and rotting fingers. That is the whole stock."

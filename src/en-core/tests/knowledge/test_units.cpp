@@ -292,7 +292,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.things.wayside.lone_towers" || e.id == "lore.customs.faith.saint_trina";
     // B41, people, powers and old days: two homelands, the pipers of the capital (level 2), and the rot while new.
     // B48, the wide world: the land by its name, and the gods that stand over it and outside it.
-    const bool b50 = in(".customs.daily.") || in(".things.arms.") || e.id == "lore.peoples.homelands.eochaid" ||
+    // Sheet B91: rain, water and wounds, what a stranger asks about living here.
+    const bool b91 = e.id == "lore.customs.daily.getting_by";
+    const bool b50 = (in(".customs.daily.") && !b91) || in(".things.arms.") || e.id == "lore.peoples.homelands.eochaid" ||
                      e.id == "lore.peoples.ancients.clay_priests";
     const bool b49 = e.id == "lore.beasts.horrors.creeping_hands" || e.id == "lore.beasts.horrors.revenants" ||
                      e.id == "lore.peoples.sorcerers.crystal_folk";
@@ -367,6 +369,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
                         : b85 ? "B85-the-old-battles"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
+                        : b91 ? "B91-getting-by"
                         : b50 ? "B50-the-wider-world"
                         : b49 ? "B49-the-later-regions"
                         : b48 ? "B48-the-wide-world"
@@ -430,7 +433,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.beasts.horrors.revenants", "lore.beasts.shore_and_marsh.shallows",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs",
-                   "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.painters",
+                   "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads",
@@ -616,7 +619,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool ash = v == "corhyn";
     // B83 (the girl in the shack) gave one of them the line on her name.
     const bool name = v == "roderika";
-    CHECK_MESSAGE(n.review == (name      ? "B83-the-girl-in-the-shack"
+    // B92 (what the sellers sell) gave three of them their stock, by topic.
+    const bool sells = v == "patches" || v == "gostoc" || v == "iji";
+    CHECK_MESSAGE(n.review == (sells     ? "B92-what-the-sellers-sell"
+                               : name    ? "B83-the-girl-in-the-shack"
                                : ash     ? "B75-the-middle-hours"
                                : again   ? "B73-the-first-hours"
                                : late    ? "B65-the-late-game"
@@ -648,6 +654,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
       }
       ++own;
       const std::string at = n.npc + "." + s.id;
+      // A seller's stock (B92) is block 7's, by topic, and no step of a road: the lists of the three and no others.
+      if (sells && s.id.rfind("stock", 0) == 0) {
+        CHECK_MESSAGE(s.block == UnitBlock::Known, at);
+        CHECK_MESSAGE(s.mode == UnitMode::Topic, at);
+        continue;
+      }
       CHECK_MESSAGE(s.block != UnitBlock::Known, at);
       const bool tracked = std::all_of(s.when.source.begin(), s.when.source.end(), [&](const std::string& c) {
         return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind("flag" + own_step, 0) == 0 ||
