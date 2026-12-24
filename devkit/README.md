@@ -35,7 +35,10 @@ steps that ask, wait and jump are laid out, and where a body's groups stand in a
 them out: the counts that come with the answers are for that.
 
 A look-up opens only the few blocks of an index it needs, and reading waits for the disk, so neither belongs on a
-thread of the game's.
+thread of the game's. Whoever looks up thousands of paths asks for `keep_rows()` first: the blocks with the files' rows then
+stay open in memory until the install is closed, which DataPiler's library does and nothing else. The devkit starts no thread.
+Several threads may read one `Install` at a time, each with an `Unpacker` of its own; behind the library's C interface that
+is `en_dk_open_again`.
 
 ## The rules it keeps
 

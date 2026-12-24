@@ -4,6 +4,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <thread>
 
 #include "en/dk/archive.hpp"
 #include "invented.hpp"
@@ -216,6 +217,68 @@ TEST_CASE("look-up: it opens a few blocks, never the index") {
   CHECK(most >= 3);
   CHECK(most <= 12);
   CHECK(index.size() / 256 > 150);
+}
+
+TEST_CASE("look-up: rows that are kept are opened once, by however many threads, and files' keys never") {
+  invented::Rng rng(86);
+  const auto wanted = files(rng, 300);
+  const invented::Packed p = invented::pack(rng, wanted, 40);
+  const Bytes plain = invented::write(p.index).plain;
+  const PublicKey key = pair().key();
+  for (const bool closed : {true, false}) {
+    CAPTURE(closed);
+    const MemoryFile index(closed ? pair().close_all(plain) : plain);
+    const MemoryFile data(p.data);
+    Archive a = opened(index, data, closed ? &key : nullptr);
+    a.keep_rows();
+    a.keep_rows();  // twice is as once
+    const auto read_all = [&](std::size_t from) {
+      std::size_t right = 0;
+      for (std::size_t i = 0; i < wanted.size(); ++i) {
+        const invented::Stored& f = wanted[(from + i) % wanted.size()];
+        const auto e = a.find(*hash_path(f.path));
+        const auto got = e ? a.read(*e) : en::proto::Expected<FileBytes, Fault>(en::proto::Unexpected{e.error()});
+        right += got && got->bytes.size() >= f.bytes.size() &&
+                 std::equal(f.bytes.begin(), f.bytes.end(), got->bytes.begin());
+        const auto none = a.find(*hash_path(f.path + "x"));
+        right += !none && none.error().kind == FaultKind::NotFound;
+      }
+      return right;
+    };
+    std::vector<std::size_t> right(8);
+    std::vector<std::thread> threads;
+    for (std::size_t t = 0; t < right.size(); ++t) {
+      threads.emplace_back([&, t] { right[t] = read_all(t * wanted.size() / 8); });
+    }
+    for (std::thread& t : threads) t.join();
+    for (const std::size_t r : right) CHECK(r == 2 * wanted.size());
+
+    // From here on a path that isn't there costs no reading of the index. A file with a key or a digest does: those
+    // blocks weren't kept, but for one that holds rows as well.
+    index.bytes_read = 0;
+    for (const invented::Stored& f : wanted) CHECK(kind(a.find(hash(f.path + "x"))) == FaultKind::NotFound);
+    CHECK(index.bytes_read == 0);
+    for (const invented::Stored& f : wanted) CHECK(a.find(hash(f.path)));
+    CHECK(index.bytes_read > 0);
+  }
+}
+
+TEST_CASE("look-up: a block that doesn't open isn't kept, and is asked for again") {
+  invented::Rng rng(87);
+  const auto wanted = files(rng, 60);
+  const invented::Packed p = invented::pack(rng, wanted, 6);
+  MemoryFile index(pair().close_all(invented::write(p.index).plain));
+  const MemoryFile data(p.data);
+  const PublicKey key = pair().key();
+  Archive a = opened(index, data, &key);
+  a.keep_rows();
+  const Bytes good = index.bytes_;
+  for (std::size_t block = 1; block + 1 < good.size() / 256; ++block) index.bytes_[block * 256 + 9] ^= std::byte{1};
+  std::size_t refused = 0;
+  for (const invented::Stored& f : wanted) refused += kind(a.find(hash(f.path))) == FaultKind::Damaged;
+  CHECK(refused > 30);
+  index.bytes_ = good;
+  for (const invented::Stored& f : wanted) CHECK(a.find(hash(f.path)));
 }
 
 TEST_CASE("look-up: a damaged block is never taken for a missing file") {

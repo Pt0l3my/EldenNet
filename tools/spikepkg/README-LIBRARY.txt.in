@@ -26,7 +26,7 @@ that a job names, or which flags they ask before a character that a job names is
 
   - It reads eldenring.exe and the archives beside it, and changes nothing.
   - The keys to the archives are found in your own eldenring.exe each time. They stay in memory and are never saved,
-    shown or handed over.
+    shown or handed over. The same goes for the parts of the archives' indexes that it opens with them.
   - To unpack, it uses the game's own Oodle library from your game's folder.
   - It never opens the game's process or reads its memory, it does not go online, and it writes no file.
   - It cannot hand over a file of the game, and it has no list of them.

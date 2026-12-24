@@ -10,11 +10,13 @@
 //   library_check <library> <executable> flags <map> <a flag> [stop after so many]
 //   library_check <library> <executable> bodies <map> <a character's row> [stop after so many]
 //   library_check <library> <executable> switches <map> <a body's number> [stop after so many]
+//   library_check <library> <executable> threads <map> <so many>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <vector>
 
 #include "eldennet_devkit.h"
@@ -114,6 +116,9 @@ int main(int argc, char** argv) {
   const auto abi = reinterpret_cast<decltype(&en_dk_abi)>(call("en_dk_abi"));
   const auto label = reinterpret_cast<decltype(&en_dk_label)>(call("en_dk_label"));
   const auto open = reinterpret_cast<decltype(&en_dk_open)>(call("en_dk_open"));
+  const auto open_again = reinterpret_cast<decltype(&en_dk_open_again)>(call("en_dk_open_again"));
+  const auto keep = reinterpret_cast<decltype(&en_dk_keep)>(call("en_dk_keep"));
+  const auto there = reinterpret_cast<decltype(&en_dk_there)>(call("en_dk_there"));
   const auto close = reinterpret_cast<decltype(&en_dk_close)>(call("en_dk_close"));
   const auto text = reinterpret_cast<decltype(&en_dk_text)>(call("en_dk_text"));
   const auto places = reinterpret_cast<decltype(&en_dk_places)>(call("en_dk_places"));
@@ -127,7 +132,8 @@ int main(int argc, char** argv) {
   const auto switches = reinterpret_cast<decltype(&en_dk_switches)>(call("en_dk_switches"));
   if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
       places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr ||
-      cave == nullptr || fights == nullptr || flags == nullptr || bodies == nullptr || switches == nullptr) {
+      cave == nullptr || fights == nullptr || flags == nullptr || bodies == nullptr || switches == nullptr ||
+      open_again == nullptr || keep == nullptr || there == nullptr) {
     return 4;
   }
   std::printf("abi %u label %s\n", abi(), label());
@@ -226,6 +232,41 @@ int main(int argc, char** argv) {
                   "%016llx\n",
                   answer, n.version, n.given, n.runs, n.lost, n.odd, n.alone, n.ranges, n.odd_ranges, n.own,
                   static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "threads") {
+      // Each thread on a game of its own, all at once: the same map, and numbers that no map has, again and again.
+      const auto map = static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10));
+      const auto many = static_cast<std::size_t>(std::atoi(argv[5]));
+      std::vector<en_dk_game*> games(many);
+      std::vector<Seen> each(many);
+      std::vector<std::int32_t> answers(many, EN_DK_FAILED);
+      std::vector<std::thread> threads;
+      std::int32_t again = EN_DK_OK;
+      for (en_dk_game*& g : games) again = again == EN_DK_OK ? open_again(game, &g) : again;
+      if (i == 1) {  // the one that they came from may go first
+        close(game);
+        game = nullptr;
+      }
+      for (std::size_t t = 0; t < many && again == EN_DK_OK; ++t) {
+        threads.emplace_back([&, t] {
+          std::int32_t answer = EN_DK_OK;
+          for (std::uint32_t n = 0; n < 50 && answer == EN_DK_OK; ++n) {
+            answer = places(games[t], map, 0xFFFFFFFF, take_place, &each[t], nullptr);
+            if (answer == EN_DK_OK) answer = fights(games[t], map, take_fight, &each[t], nullptr);
+            if (places(games[t], 98'000'000 + n * 100, 4, take_place, &each[t], nullptr) != EN_DK_NOT_FOUND) break;
+          }
+          answers[t] = answer;
+        });
+      }
+      for (std::thread& t : threads) t.join();
+      unsigned same = 0;
+      for (std::size_t t = 0; t < many; ++t) {
+        same += answers[t] == EN_DK_OK && each[t].calls == each[0].calls && each[t].sum == each[0].sum ? 1u : 0u;
+        close(games[t]);
+      }
+      std::printf("threads %d of %zu the same %u calls %llu\n", again, many, same,
+                  static_cast<unsigned long long>(each[0].calls));
       continue;
     }
     if (std::string_view(argv[3]) == "bodies") {

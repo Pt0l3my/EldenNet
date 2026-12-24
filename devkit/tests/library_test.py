@@ -327,6 +327,11 @@ class Count(ctypes.Structure):
     _fields_ = [(n, ctypes.c_uint32) for n in ("tables", "refused", "why", "numbers", "texts")]
 
 
+class Room(ctypes.Structure):
+    _fields_ = [("at", ctypes.c_void_p), ("bytes", ctypes.c_uint64), ("used", ctypes.c_uint64),
+                ("record", ctypes.c_uint32), ("zero", ctypes.c_uint32)]
+
+
 TAKE = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int32, ctypes.c_void_p,
                         ctypes.c_uint32)
 
@@ -336,6 +341,10 @@ def load(path):
     lib.en_dk_abi.restype = ctypes.c_uint32
     lib.en_dk_label.restype = ctypes.c_char_p
     lib.en_dk_open.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(About)]
+    lib.en_dk_keep.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    lib.en_dk_there.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_uint32), ctypes.c_uint32,
+                                ctypes.c_void_p]
+    lib.en_dk_open_again.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
     lib.en_dk_close.argtypes, lib.en_dk_close.restype = [ctypes.c_void_p], None
     lib.en_dk_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_uint32, ctypes.c_uint32, TAKE,
                                ctypes.c_void_p, ctypes.POINTER(Count)]
@@ -380,7 +389,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 12 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 13 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -425,6 +434,29 @@ def from_python(library, exe, wants, placed, masked, check):
         check("places %#x: %d" % (types, got), got == OK and rows == want)
         check("counts of places",
               count.numbers() == (73, len(placed), len(want), 0, 1, 3, 2, 0, 0, 1))
+    # The library's own callback, which keeps the records in a room of the caller's, and says how much it would have taken.
+    size = ctypes.sizeof(Place)
+    seen = []
+    lib.en_dk_places(game, MAP, 0xFFFFFFFF, TAKE_PLACE(lambda _c, p: seen.append(ctypes.string_at(p, size)) or 0), None, None)
+    for fits in (0, 1, len(placed), len(placed) + 2):
+        held = ctypes.create_string_buffer(b"\xAA" * (fits * size + 7), fits * size + 7)
+        room = Room(ctypes.addressof(held) if fits else None, fits * size + (7 if fits else 0), 0, size, 0)
+        got = lib.en_dk_places(game, MAP, 0xFFFFFFFF, ctypes.cast(lib.en_dk_keep, TAKE_PLACE), ctypes.byref(room), None)
+        many = min(fits, len(placed))
+        check("a room for %d: %d" % (fits, got), got == OK and room.used == len(placed) * size and
+              held.raw == b"".join(seen[:many]) + b"\xAA" * ((fits - many) * size + 7))
+    def there(what, *maps):
+        said = (ctypes.c_uint8 * len(maps))(*[7] * len(maps))
+        return lib.en_dk_there(game, what, (ctypes.c_uint32 * len(maps))(*maps), len(maps), said), list(said)
+
+    check("which maps there are", there(0, MAP, MAP + 1, BAD_MAP, OTHER_MAP) == (OK, [1, 0, 1, 1]))
+    check("which scripts there are", there(1, MAP, MAP + 1, NO_MAP, BAD_MAP) == (OK, [1, 0, 1, 1]))
+    check("there: calls that can't be", all(there(*x)[0] == WRONG_CALL for x in (
+        (2, MAP), (0, NO_MAP), (0, MAP, 100_000_000), (1, 100_000_000))) and there(0) == (OK, []) and
+          lib.en_dk_there(game, 0, None, 1, None) == WRONG_CALL)
+    room = Room(None, 0, 0, 0, 0)
+    check("a room without a record's size", lib.en_dk_places(game, MAP, 4, ctypes.cast(lib.en_dk_keep, TAKE_PLACE),
+                                                              ctypes.byref(room), None) == STOPPED)
     got, rows, count = places(MAP, 1 << 2, stop_after=1)
     check("stops at a place", got == STOPPED and len(rows) == 1 and count.given == 1)
     # A version nobody checked the reader against. One of its characters has no model, so the file doesn't bear the form
@@ -842,7 +874,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 12 label 0."))
+            check("loads", lines[0].startswith("abi 13 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -869,6 +901,7 @@ def main():
             (("switches", SWITCH_MAP, 12_080_700), "switches 0 version 205 given 2 runs 3 odd 0 switches 4 unreached 0 "
              "jumps 10 lost 0 passed 0 calls 2 sum " +
              digest_bytes(b"".join(struct.pack("<30I", *s[:6], *s[6], *s[7], *s[8]) for s in SWITCHED[:2]))),
+            (("threads", MAP, 6), "threads 0 of 6 the same 6 calls %d" % (50 * (len(placed) + len(FOUGHT)))),
             (("masks", 0, 0), "masks 0 sheets 2 refused 1 why 4 given 3 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *m) for m in masked))),
             (("tile", 307, 5), "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(whole)),

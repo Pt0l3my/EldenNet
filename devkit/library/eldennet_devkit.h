@@ -3,16 +3,18 @@
  *
  *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
  *   map, a map tile's pixels, how high the ground lies, a great fight's numbers, where a script sets a flag that the
- *   caller names, or what it asks before it switches a character that the caller names on or off. It never hands over a file, takes no path within the archives and lists none. What it hands over is
- *   the game's: it is for the player's own PC, and the caller's own rules keep it there.
+ *   caller names, or what it asks before it switches a character that the caller names on or off. It never hands over a
+ *   file, takes no path within the archives and lists none. What it hands over is the game's: it is for the player's own
+ *   PC, and the caller's own rules keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
- *   executable at each en_dk_open, stay in memory and are never handed over. The Oodle library is the one in the
- *   game's folder.
+ *   executable at each en_dk_open, stay in memory and are never handed over. So do the rows of the archives' indexes
+ *   that a call needed: they are opened once and wiped with the last close. The Oodle library is the one in the game's
+ *   folder.
  *   It never looks at the running game, writes and prints nothing, starts no thread, and does nothing when it is loaded
  *   or unloaded.
  *
  * Every string is UTF-8. Every call answers one of the EN_DK_ numbers, and no exception leaves a call. A game that is
- * open is used by one thread at a time.
+ * open is used by one thread at a time; en_dk_open_again gives each further thread one of its own.
  */
 #ifndef ELDENNET_DEVKIT_H
 #define ELDENNET_DEVKIT_H
@@ -20,7 +22,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 12u
+#define EN_DK_ABI 13u
 
 #ifdef __cplusplus
 extern "C" {
@@ -235,6 +237,8 @@ typedef struct en_dk_fight_count {
 typedef int32_t (*en_dk_take_fight)(void* context, const en_dk_fight* fight);
 
 enum { EN_DK_NO_MAP = 0x7fffffff };
+enum { EN_DK_PLACEMENTS = 0, EN_DK_SCRIPTS = 1 };
+enum { EN_DK_MAPS_MOST = 65536 };
 
 /* A place in a map's event script that sets one of the flags a caller named, or takes it back (DataPiler DP44). */
 enum {
@@ -339,6 +343,15 @@ typedef int32_t (*en_dk_take_switch)(void* context, const en_dk_switch* change);
 
 enum { EN_DK_ROWS_MOST = 1024, EN_DK_BODIES_MOST = 8192 };
 
+/* Room for the records of one call, for a caller whose own callback would be slow or would hold up its other threads. */
+typedef struct en_dk_room {
+  void* at;         /* `bytes` bytes, which may be 0 */
+  uint64_t bytes;
+  uint64_t used;    /* set it to 0 before the call; larger than `bytes` afterwards when it didn't hold them all */
+  uint32_t record;  /* the size of one of the call's records */
+  uint32_t zero;
+} en_dk_room;
+
 #ifndef EN_DK_API
 #define EN_DK_API
 #endif
@@ -351,6 +364,14 @@ EN_DK_API const char* en_dk_label(void);
  * be closed with en_dk_close; on anything else it is NULL. `about` may be NULL. It searches the executable for the
  * keys, so it takes a moment. */
 EN_DK_API int32_t en_dk_open(const char* executable, en_dk_game** game, en_dk_about* about);
+/* An open game once more, for another thread to use at the same time. It shares the archives, their keys and what was
+ * opened of their indexes, so it is quick. On EN_DK_OK it is `*again`, to be closed with en_dk_close like the first; the
+ * two may be closed in any order. EN_DK_NO_OODLE when `game` has the player's library and this one can't have it. It is
+ * a call on `game`, which no other thread uses meanwhile. */
+EN_DK_API int32_t en_dk_open_again(en_dk_game* game, en_dk_game** again);
+/* A callback of the library's own, for every call but en_dk_text that hands records over, with an en_dk_room as the
+ * context: it copies each record to the room's end, and goes on counting when the room is full. */
+EN_DK_API int32_t en_dk_keep(void* room, const void* record);
 /* NULL does nothing. */
 EN_DK_API void en_dk_close(en_dk_game* game);
 
@@ -359,6 +380,12 @@ EN_DK_API void en_dk_close(en_dk_game* game);
  * whatever the answer. */
 EN_DK_API int32_t en_dk_text(en_dk_game* game, const char* language, uint32_t binder, uint32_t layer,
                              en_dk_take_text take, void* context, en_dk_text_count* count);
+
+/* Which of the maps `maps` have a placement file (EN_DK_PLACEMENTS) or an event script (EN_DK_SCRIPTS): `there[i]` is 1
+ * when maps[i] has one, or when an archive could not be asked, and 0 when there is none. For a caller that tries thousands
+ * of numbers: those with a 1 are then read by a call of their own, which says what is wrong with one that can't be.
+ * `map_count` is at most EN_DK_MAPS_MOST, and a map is as in en_dk_places, or en_dk_fights. */
+EN_DK_API int32_t en_dk_there(en_dk_game* game, uint32_t what, const uint32_t* maps, uint32_t map_count, uint8_t* there);
 
 /* Hands over what stands in one map, in the file's order. `map` is the map's four numbers written as one, 60433900 for
  * m60_43_39_00. `types` asks for the kinds wanted: bit n for type n, so 1 << 2 for characters; a type above 31 is never
