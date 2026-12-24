@@ -17,8 +17,8 @@ of asking, by the built prompts of Sellen, Corhyn, D and Bernahl:
 
 A question counts where at least three of the four find their list. The 10 of 20 is the true figure. Eight more
 phrases, most of them from that last set, were added after it was taken, and nothing is claimed for them. Of 40
-everyday sentences, 3 bring the list up unasked. The words stand for topics that are in the nine teachers' files alone,
-so nobody else hears of them.
+everyday sentences, 3 bring the list up unasked. Most of the words reach the nine teachers' files alone. Those on the
+price also open the library's line on teachers, and those on buying also reach the four sellers' stock.
 
 ## What is asked
 
