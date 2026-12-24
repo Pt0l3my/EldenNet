@@ -2154,3 +2154,21 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   - *4718 is set by Ranni's own event 3759,* on the two flags that her stage 3746 waits for, and by two more events at the church while she is there. LIKELY it puts him away for her, as 3758 does with her (y1.80). So he LIKELY isn't at the church while she is.
   - *4706 to 4716 and 4719* are set by no event script. Two events under the capital put him away too, one while 4705, 4708, 4709 and 4710 are clear, the other while 4705 and 4710 are. SPECULATION: they are left from a longer road that the game doesn't walk.
 - **3061 to 3065** each ask more than eight flags that the job didn't name, so by DP53's bounds none is told. What the five marks stand for stays LIKELY, as y1.96 has it. None of the 176 flags asked for graces in the open lands is set by an event script, so they LIKELY come from the graces themselves.
+  *Later (2026-12-24):* 48 is hostile in play (y1.113).
+
+### y1.113 Team 48 is hostile in play, and EldenNet doesn't see a fight with such a soldier at all
+
+`2026-12-24` · FACT for play (Lodestar 26: rounds 48 and 49, three tapes, the camp and the roads in Limgrave) and for the code at ac2b7aad (tried); LIKELY where it says so · `#engine` `#bosses` `#speech` `#test` · refs: y1.106, y1.112, DESIGN §5.3, NPC §5.2, Lodestar 26
+
+- **In play:** living soldiers of seven rows of the 4311 kinds stood on 48. One of them was the Tarnished's last striker 40 times. At 37 of those the striker's team was read in the same moment, and it was 48 each time.
+- **What EldenNet makes of it, tried** with a shipped castle soldier, 43112010, 6 m off, struck by the Tarnished, in the game's own realm:
+
+| His team | Fight seen | His lines | Danger for a talk |
+|---|---|---|---|
+| 6 | yes | 2 | yes, before the first blow too |
+| 48 | no | none | no |
+
+- **Why it matters more than the lines:** Augur begins a fight only with a foe on a hostile team (en-augur world.cpp:308), and the gates of a talk count only such foes (conversation.cpp:372). So with foes on 48 alone, the box may open and a greeting may come while they strike.
+- **The mend:** 48 in the set at core.cpp:279, which is Engine's. It touches nobody EldenNet knows: of the 699 rows with a name none is on 48.
+- **It rests on a list,** and the unnamed rows are on 35 teams. Whoever strikes from another one would be missed in the same way. SPECULATION: a rule that takes the Tarnished's last striker for a foe, whatever the team, would close that.
+- **Team 0:** some living soldiers read 0 in play, most of them on row 43110010. None of the card's 46 rows is on 0, so the game sets it while it runs. SPECULATION: such a soldier isn't roused yet; none of the 37 strikes came from one. If a foe's team fell to 0 again and again in a fight, the fight would end and begin anew each time.
