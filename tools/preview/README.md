@@ -21,6 +21,9 @@ do, and shoots each state once its fades have settled:
 | `chat-picking` | pick | a line two may answer waiting for the addressee's decision: its row's listener dots, two |
 | `chat-picking-full` | pick | the same a moment later, all four dots |
 | `chat-picked` | pick | the box moved to the pick, the line its first and the pick's reply on its page |
+| `chat-pad` | pad | the box opened by the pad: the pad's buttons named, the line empty (Steam's keyboard not drawn) |
+| `chat-pad-typed` | pad | the same with a line typed: A sends it |
+| `chat-pad-none` | pad-none | the same where Steam shows no keyboard: the empty line says how to type |
 | `callout` | callout | the call-out's small red-edged box, a line typed to a foe 14 m ahead |
 | `callout-answer` | callout | the foe's answer in the feed and over its head, the hint back |
 | `f11` | events | F11's view on Augur's events |
@@ -32,7 +35,7 @@ The talk run is `launcher-eldennet-graceui-talk`'s (the test persona, the fake m
 the case types), the chatbox run `launcher-eldennet-graceui-chatbox-crowd`'s set-up (four invented characters, three in
 hearing and one beyond it, three scripted replies) with the pointer steered to the places the probe build writes, the
 pick run `launcher-eldennet-graceui-chatbox-pick`'s (the same crowd, with the fake server's decision after 2 s), the
-callout run `launcher-eldennet-graceui-callout`'s, the events run `launcher-eldennet-graceui-events`' and the pages run
+pad runs `launcher-eldennet-graceui-chatbox-pad-keys`' chord and first words, the callout run `launcher-eldennet-graceui-callout`'s, the events run `launcher-eldennet-graceui-events`' and the pages run
 `launcher-eldennet-graceui-pages`' title screen with presses of its own; only the cases' invented names and words
 appear. The fake game runs with `--d3d12 --backdrop --swap-size 1920x1080 --swap-format 24` (R10G10B10A2_UNORM),
 `--shot-at` and `--cursor-once` (its README: the cursor put in the window once, or the ring would go again after each

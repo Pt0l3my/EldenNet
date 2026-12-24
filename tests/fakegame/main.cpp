@@ -593,6 +593,11 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--grace-report") ok = p.numbers(o.grace_report_at);
     else if (n == L"--grace-copy-at") ok = p.numbers(o.grace_copy_at);
     else if (n == L"--pad-chord-at") ok = p.numbers(o.pad_chord_at);
+    else if (n == L"--steam-keyboard") {
+      std::wstring how;
+      ok = p.value(how) && (how == L"shows" || how == L"declines");
+      if (ok) o.steam_keyboard = how == L"shows" ? 1u : 2u;
+    }
     else if (n == L"--foe-actor") ok = p.number(o.foe_actor);
     else if (n == L"--hit-foe-at") ok = p.number(o.hit_foe_at);
     else if (n == L"--fell-foe-at") ok = p.number(o.fell_foe_at);

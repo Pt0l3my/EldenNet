@@ -99,10 +99,11 @@ Behaviour › Awareness, nothing more is written to the file or read from it, an
 ## Pictures of your journey
 
 At certain moments, such as a great foe's fall or the end of a talk, EldenNet has a picture of the game taken for
-**Characters › Journey**, without the menu or the chat box in it. GraceUI keeps the pictures on this PC, in `pictures`
-inside its `user` folder. They go to no provider and into no log, report or recording. Making everyone forget a journey
-also deletes its pictures. **Pictures per journey**, on Settings › Interface, says how many are kept, and GraceUI ›
-Installed mods turns them off.
+**Characters › Journey**, without the menu or the chat box in it. Of a companion who later talks with you from nowhere
+in sight, it has one taken when you meet, to show beside the chat box. GraceUI keeps the pictures on this PC, in
+`pictures` inside its `user` folder. They go to no provider and into no log, report or recording. Making everyone forget
+a journey also deletes its pictures. **Pictures per journey**, on Settings › Interface, says how many are kept, and
+GraceUI › Installed mods turns them off.
 
 ## Your character's name
 
@@ -117,11 +118,11 @@ Keys are write-only. Once pasted, a key is never shown again, and no log, page, 
 
 ## The menu in your browser
 
-- GraceUI serves the browser view to this PC alone, and only while the game runs. The pages load nothing from outside
-  this PC.
-- Other devices of your home network can reach it only if you switch that on, on GraceUI › Browser view, and each one
-  only after you pair it with a code shown in game. A paired device cannot add or remove a provider, set a key, change
-  the developer settings, or save, reset or restore your notes on a character.
+- The browser view is served to this PC alone: by GraceUI while the game runs, and by `eldennet-dashboard.exe` while you
+  use it with the game closed. The pages load nothing from outside this PC.
+- Other devices of your home network can reach it only while the game runs and only if you switch that on, on GraceUI ›
+  Browser view, and each one only after you pair it with a code shown in game. A paired device cannot add or remove a
+  provider, set a key, change the developer settings, or save, reset or restore your notes on a character.
 - The clipboard is used only when you click a copy button.
 - GraceUI › Browser view also turns the browser view off.
 

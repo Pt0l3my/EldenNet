@@ -302,6 +302,8 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   // ABI 1.20 (D375): the sheet's last line opens the box's settings' page in GraceUI's menu (§3.6); without it the line
   // is plain words.
   s->open_page_cap_ = api.has_cap(GRACEUI_CAP_OPEN_PAGE) && GRACEUI_API1_COVERS(t, open_page);
+  // ABI 1.10 (D276): Steam's floating keyboard for the line, on a pad (NPC §5.6); without it the box says how to type.
+  s->keyboard_cap_ = api.has_cap(GRACEUI_CAP_PAD_KEYBOARD) && GRACEUI_API1_COVERS(t, pad_keyboard);
   if (answer.display_width != 0 && answer.display_height != 0 && answer.ui_scale_default > 0) {
     s->display_.width = static_cast<float>(answer.display_width);
     s->display_.height = static_cast<float>(answer.display_height);
@@ -393,6 +395,7 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
         return true;
       }
       if (e.kind == GRACEUI_EVENT_KEY) take_ctrl(e);  // Ctrl held: the mouse to the game, the key still the line's
+      take_hands(e);  // NPC §5.6: whose buttons the box names
       if (take_sheet(e)) return true;   // the gear's sheet while it is open, and the pad's Y (proposal 0012 §3.6)
       if (take_offers(e)) return true;  // the `@` list's keys while it shows (proposal 0012 §3.5)
       const surfaces::InputMap::Mapped m = input_.map(e, now);
@@ -401,7 +404,14 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
       switch (m.action) {
         case A::None: break;
         case A::Edit: editor_.feed(e, now); break;
-        case A::Submit: submit_line(out); break;
+        case A::Submit:
+          // The pad's A with nothing written: Steam's keyboard again (it goes after each line), never an empty line.
+          if (e.kind == GRACEUI_EVENT_PAD && editor_.text().empty()) {
+            ask_keyboard();
+          } else {
+            submit_line(out);
+          }
+          break;
         case A::Scroll: {
           using S = surfaces::InputMap::Scroll;
           const std::size_t was = history_.back;
@@ -976,6 +986,43 @@ void Surfaces::open_settings_page() {
   o.answer.size = sizeof o.answer;
   o.status = api_.table()->open_page(me_, kPage.data(), kPage.size(), &o.answer);
   opened_page_ = o;
+}
+
+void Surfaces::take_hands(const GraceUiEvent& e) {
+  // A pad's button turns the hints to the pad's. A key turns them back, unless Steam's keyboard is up: it types as keys
+  // do, and nothing tells the two apart.
+  const bool pad = e.kind == GRACEUI_EVENT_PAD && e.pressed != 0;
+  const bool key = (e.kind == GRACEUI_EVENT_KEY && e.pressed != 0) || e.kind == GRACEUI_EVENT_CHARACTER;
+  if (pad == hands_.pad || (!pad && !key)) return;
+  if (key && hands_.keyboard == surfaces::BoxHands::Keyboard::Shown) return;
+  hands_.pad = pad;
+  ++address_moves_;
+}
+
+void Surfaces::ask_keyboard() {
+  using K = surfaces::BoxHands::Keyboard;
+  hands_.keyboard = K::None;
+  ++address_moves_;
+  const std::optional<surfaces::Hit> line = hits_.find(surfaces::HitKind::Input);  // the input row, as last drawn
+  if (!holding_ || !keyboard_cap_ || !line) return;
+  GraceUiPadKeyboard k{};
+  k.size = sizeof k;
+  k.mode = GRACEUI_PAD_KEYBOARD_LINE;
+  k.panel = box_.id;
+  k.x = line->x0;
+  k.y = line->y0;
+  k.width = std::max(1.0f, line->x1 - line->x0);
+  k.height = std::max(1.0f, line->y1 - line->y0);
+  // GraceUI closes it whenever the box's holder ends, whatever ends it, so nothing here ever does.
+  const GraceUiStatus st = api_.table()->pad_keyboard(me_, &k);
+  keyboard_ = st;
+  if (st == GRACEUI_OK) hands_.keyboard = K::Shown;
+}
+
+std::optional<GraceUiStatus> Surfaces::take_keyboard() noexcept {
+  const std::optional<GraceUiStatus> k = keyboard_;
+  keyboard_.reset();
+  return k;
 }
 
 bool Surfaces::take_sheet(const GraceUiEvent& e) {
@@ -1672,6 +1719,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     max_bytes_ = box.max_bytes;
     if (box.view == proto::BoxView::Open) {
       opening = !holding_ && !asked_;
+      if (opening) hands_ = surfaces::BoxHands{pressed_ != 0 && now <= pressed_ + 1000 && !pressed_by_key_};
       if ((holding_ || away_) && box.conv != box_conv_) {
         editor_.set(box.draft, box.max_chars, box.max_bytes);  // another conversation in the same box
         box_conv_ = box.conv;
@@ -1781,7 +1829,8 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       caret_ = surfaces::paint_box(box_.painter, faces_, display_, made_style_, box, edit, strip_page, strip_alpha,
                                    scroll_, history_,
                                    box.view == proto::BoxView::Open ? addressing() : surfaces::Addressing{}, &painted_,
-                                   box.view == proto::BoxView::Open && mouse_ ? hover_ : surfaces::BoxHover{});
+                                   box.view == proto::BoxView::Open && mouse_ ? hover_ : surfaces::BoxHover{},
+                                   hands_);
       history_drawn_ = history_moves_;
       hover_drawn_ = hover_moves_;
       address_drawn_ = address_moves_;
@@ -1815,6 +1864,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
         const GraceUiStatus st = take_input(mouse, a);
         if (holding_) {
           opened_ = Opened{pressed_, box_.last_submit};
+          if (hands_.pad) ask_keyboard();  // NPC §5.6: opened by the pad's chord
         } else {
           hide(box_);
           last_box_.reset();
@@ -1834,6 +1884,10 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       const GraceUiStatus st = take_input(away_mouse_, a);
       if (holding_) {
         away_ = false;
+        if (hands_.keyboard == surfaces::BoxHands::Keyboard::Shown) {  // shut with the focus: A brings it back
+          hands_.keyboard = surfaces::BoxHands::Keyboard::Unasked;
+          ++address_moves_;
+        }
       } else if (st == GRACEUI_OK && a.answer == GRACEUI_INPUT_NOT_NOW && a.why == GRACEUI_NOT_NOW_NOT_READY) {
         away_ask_ = now + kAwayAskMs;
       } else {

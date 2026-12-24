@@ -1026,6 +1026,12 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
                 .num("why", op->answer.why).num("holder_kind", op->answer.holder_kind), LogLevel::Debug);
       }
     }
+    // NPC §5.6: Steam's floating keyboard asked of GraceUI on a pad (pad_keyboard, D276): its answer alone.
+    if (en::overlay::Surfaces* sf = o.surfaces()) {
+      if (const auto k = sf->take_keyboard()) {
+        log(Line("chat").word("what", "keyboard").num("status", *k), LogLevel::Debug);
+      }
+    }
 #if EN_PROBE
     if (const en::overlay::Surfaces* sf = o.surfaces()) write_hits(*sf);
 #endif

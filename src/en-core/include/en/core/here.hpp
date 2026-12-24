@@ -49,7 +49,7 @@ inline constexpr float kSceneFloorM = 3.0f;  // up or down: past it, another flo
 inline constexpr std::size_t kSceneOthers = 4;
 
 struct NearOne {
-  std::string name;   // what the one who looks calls a persona, or a card's label
+  std::string name;   // what the one who looks calls a persona, a card's label, or a kind's (name_kind)
   bool card = false;  // counted with the others of its label, after its article
   bool dead = false;
   bool fights = false;  // in a fight with the Tarnished
@@ -57,6 +57,10 @@ struct NearOne {
   bool spirit = false;  // one the Tarnished called up
   float dist_m = 0;
 };
+// Names one near who is no persona and no card: `brief`, speech.toml's words for the kind ("a troll", NPC §1.3), counted
+// as a card's label is where it has an article; with none, one the Tarnished called up is "a summoned spirit", and any
+// other stays without a name, and so unsaid (a name the game has not shown yet never goes into a prompt, NPC §1.2).
+void name_kind(NearOne& n, std::string_view brief);
 // "Name", "a castle soldier, hostile to the Tarnished", "three castle soldiers, fighting the Tarnished", "Name, dead".
 [[nodiscard]] std::vector<std::string> near_words(std::vector<NearOne> near);
 

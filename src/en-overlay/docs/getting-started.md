@@ -55,7 +55,7 @@ first conversation.
    step: EldenNet also has new ones written while you rest. **Finish** ends the setup.
 7. Load your character. When the menu's lamp reads **Ready to talk**, walk up to one of those on Characters › Named
    NPCs. When you are close, a hint shows the talk key: press **B**, type your line and press **Enter**. **Esc**
-   closes the box.
+   closes the box. On a pad, hold D-pad Up and press View: [Keys and pad](doc:keys#Typing on a pad) says how to type.
 
 You can leave the setup at any step and come back: **Run setup again**, on Settings › Interface, opens it. All its
 choices are also on one page: AI › Models and servers.
