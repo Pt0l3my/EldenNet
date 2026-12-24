@@ -520,3 +520,31 @@ Gideon, the prisoner's body and the doll's second talk (Quarry's 43 and y1.70).
 161 of 201 before. The doll's three talks keep none until the watch on them is back; her two that a flag is known for
 don't wait for each other. D's two flags don't prove each other either. Latenna's two in the snow are her voice with no
 body there, and no flag for them is known.
+
+**Later the same day (Quarry's 51 and 52).** Thirteen more, each LIKELY by its talk's script:
+
+| Step | Number | Note |
+|---|---|---|
+| `sellen.at_body` | 1044369221 | once the general has fallen |
+| `hewg.task_named` | 11109206 | after any of six great foes |
+| `iji.sent_by_wolf` | 1034499212 | |
+| `iji.wolf_gaoled` | 1044359255 | set by the half-wolf's own talk in the gaol; read only while he sits there (`blaidd.imprisoned`) |
+| `gideon.ambush_done` | 11109656 | an event of the Hold: the attack is over |
+| `gideon.cast_out` | 11109923 | set by his ward's own talk |
+| `gostoc.caught` | 10009356 | |
+| `seluvis.pupil` | 1034509312 | |
+| `melina.plateau_told` | 1038509251 or 1038509252 | set under the same terms: the second has a row of its own and proves the first |
+| `melina.own_choice` | 11009276 | the talk that waits for the voice in the hunter's body |
+| `melina.at_forge` | 1054539216 | |
+| `jar_bairn.asked` | 1039449255 | the end of its first talk |
+| `jar_bairn.awake` | 3826 | in place of `jar_bairn.asleep`: the child sleeps from its first talk until then |
+
+The witch's forgiveness is borne out: 1034509425 is cleared then. So the game can read 194 of the 202 stages. The eight
+that are left: the seamster's needle, which no lasting flag tells; the archer's two in the snow; the sorcerer's first
+errand; Seluvis on his cellar; the doll's two, which wait for the watch on them; and Iji told of the release (below).
+
+**Iji and the release: a step that no source tells of.** The wiki's pages on him and on the half-wolf give two talks:
+why the half-wolf is in the gaol, and the news of his death. The shock, the mistake owned and the hope to be forgiven
+all stand in the second. Our `wolf_freed` had them as a talk of its own, on being told of the release. Quarry offered
+1034499241 for it; by the wiki that is the answer to the first talk. So `wolf_freed` gets no number, and its words
+belong to `told_of_death`: sheet B67.
