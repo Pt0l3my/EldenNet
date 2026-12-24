@@ -9,6 +9,7 @@ schema = 1
 [[entry]]
 id      = "lore.figures.road.jerren"
 about   = "jerren"
+called  = "Jerren"
 audience = ["tie:lore.figures.road.jerren"]
 when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
 spoiler = 2
@@ -24,6 +25,7 @@ text    = "Jerren is the old swordsman who calls the fighters together at Redman
 [[entry]]
 id      = "lore.figures.road.alexander_festival"
 about   = "alexander"
+called  = "Alexander"
 audience = ["tie:lore.figures.road.jerren"]
 when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn') && passed('alexander.festival')"]
 spoiler = 2
@@ -39,6 +41,7 @@ text    = "Alexander is a great living jar and a hearty warrior, who came to Red
 [[entry]]
 id      = "lore.figures.road.blaidd_festival"
 about   = "blaidd"
+called  = "Blaidd"
 audience = ["tie:lore.figures.road.jerren"]
 when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn') && passed('blaidd.festival_wait')"]
 spoiler = 2
@@ -114,6 +117,7 @@ text    = "Okina is what people call the masked swordsman from the Land of Reeds
 [[entry]]
 id      = "lore.figures.road.nepheli_court"
 about   = "nepheli_loux"
+called  = "Nepheli Loux"
 audience = ["tie:lore.figures.road.nepheli_court"]
 when    = ["flag('boss.morgott') && passed('nepheli.lord')"]
 spoiler = 3
@@ -128,6 +132,7 @@ text    = "Nepheli Loux holds Stormveil Castle's seat as its lord. She is a warr
 [[entry]]
 id      = "lore.figures.road.kenneth"
 about   = "kenneth_haight"
+called  = "Kenneth Haight"
 audience = ["tie:lore.figures.road.nepheli_court"]
 when    = ["flag('boss.morgott') && passed('nepheli.lord')"]
 spoiler = 3
@@ -142,6 +147,7 @@ text    = "Kenneth Haight is a noble of eastern Limgrave, proud of his birth. He
 [[entry]]
 id      = "lore.figures.road.gostoc"
 about   = "gostoc"
+called  = "Gostoc"
 audience = ["tie:lore.figures.road.nepheli_court"]
 when    = ["flag('boss.morgott') && passed('nepheli.lord')"]
 spoiler = 3
@@ -156,6 +162,7 @@ text    = "Gostoc kept Stormveil Castle's gate under its last lord. He stands in
 [[entry]]
 id      = "lore.figures.road.jar_bairn"
 about   = "jar_bairn"
+called  = "Jar-Bairn"
 audience = ["tie:lore.places.liurnia.jarburg"]
 when    = ["true"]
 spoiler = 0
@@ -171,6 +178,7 @@ text    = "Jar-Bairn is a small living jar of Jarburg, full of questions, who me
 [[entry]]
 id      = "lore.figures.road.diallos_keeper"
 about   = "diallos"
+called  = "Diallos"
 audience = ["tie:lore.places.liurnia.jarburg"]
 when    = ["reached('liurnia') && passed('diallos.in_jarburg') && !(passed('diallos.dying') && boss('radahn'))"]
 spoiler = 2
@@ -186,6 +194,7 @@ text    = "Diallos, a knight of House Hoslow, has come to Jarburg to tend its ja
 [[entry]]
 id      = "lore.figures.road.alexander_jarburg"
 about   = "alexander"
+called  = "Alexander"
 audience = ["tie:lore.places.liurnia.jarburg", "kind:trader~rumour", "kind:traveller~rumour"]
 when    = ["true"]
 spoiler = 0
@@ -200,6 +209,7 @@ text    = "Alexander is a great living jar and a warrior, who went out into the 
 [[entry]]
 id      = "lore.figures.road.albus"
 about   = "albus"
+called  = "Albus"
 audience = ["tie:lore.figures.road.albus"]
 when    = ["reached('liurnia')"]
 spoiler = 1
@@ -217,6 +227,7 @@ text    = "Albus is an old albinauric who hid in the ruins of his village after 
 [[entry]]
 id      = "lore.figures.road.sellen"
 about   = "sellen"
+called  = "Sellen"
 audience = ["faction:academy"]
 when    = ["true"]
 spoiler = 0

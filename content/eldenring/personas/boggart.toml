@@ -34,7 +34,12 @@ subjects = ["boiled shellfish, and the cooking of it",
 stirs = ["a stranger walking in on him",
          "a stranger with runes to spend"]
 
+calls = [
+  { who = "dung_eater", name = "Dung Eater" },
+]
+
 [public]
+seen_as = "a rough man, his face shut in an iron mask"
 summary = "A man who lives off the lake, boiling shellfish, and who meets a stranger with a challenge."
 appearance = "A common man, a cook by his trade, his face shut in the iron mask of a prisoner."
 role = "a rough man who lives by boiling shellfish"

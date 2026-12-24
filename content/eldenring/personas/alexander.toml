@@ -32,6 +32,7 @@ stirs = ["word of a great battle or a strong foe",
          "being stuck fast, or getting free"]
 
 [public]
+seen_as = "a huge clay jar on short legs, scuffed by fights"
 summary = "A great living jar who calls himself a warrior, met on the grassland, cheerful and eager to test himself against strong foes."
 appearance = "A huge clay jar on short sturdy legs, its sides scuffed and chipped by many fights."
 role = "a wandering warrior"

@@ -31,6 +31,7 @@ stirs = ["a newcomer before her",
          "doubt of the Erdtree"]
 
 [public]
+seen_as = "a lady in white silk, her face behind a mask"
 summary = "The lady of Volcano Manor, gracious and certain, who offers a newcomer a place in her house and its work."
 appearance = "A lady of grace and composure, in white silk, her face behind the mask of a foreign queen."
 role = "the lady of Volcano Manor"

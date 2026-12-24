@@ -34,6 +34,7 @@ stirs = ["kindness shown her",
          "talk of the scarlet rot"]
 
 [public]
+seen_as = "a sickly young woman who has lost her right arm"
 summary = "A young woman sick with the scarlet rot, earnest even in her pain, and grateful for any kindness."
 appearance = "A young woman, worn by long sickness, who has lost her right arm."
 role = "a young woman who bears the rot"
@@ -182,6 +183,7 @@ journey = "She was met on the Altus Plateau, come that far north."
 
 [[stages]]
 id = "armed"
+seen_as = "a young woman with a golden arm"
 when = "passed('millicent.armed')"     # B59 (tracks.md §15): the made limb given to her
 at = "altus"
 road = "This Tarnished brought you a made limb in place of the one you lack, and you can fight again."

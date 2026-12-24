@@ -35,6 +35,7 @@ stirs = ["a newly arrived Tarnished",
          "a show of weakness or of pride"]
 
 [public]
+seen_as = "a slender, courteous man in a white mask"
 summary = "A courteous, sneering man in a white mask and pale robes who waits where the Tarnished first arrive, greeting each with mockery and counsel."
 appearance = "Slender and unhurried, standing at his ease as if he owned the place."
 role = "a courteous stranger with counsel to give"

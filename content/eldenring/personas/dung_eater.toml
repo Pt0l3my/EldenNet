@@ -33,6 +33,7 @@ stirs = ["a stranger at his door",
          "a question about himself"]
 
 [public]
+seen_as = "the red shade of a man in a misshapen helm"
 summary = "A hateful presence keeping to a room of the Roundtable Hold, a red shade, who scorns and threatens whoever disturbs him."
 appearance = "The red shade of a man, sitting alone in a room, in a misshapen helm like an Omen's head with the horns cut off."
 role = "a presence keeping to a room of the Roundtable Hold"
@@ -104,6 +105,7 @@ greet  = ["Well? Is it done?", "My body waits.", "Go. You know where."]
 # would inherit one that has him still waiting to be freed; `where` unset, as nothing reads it with talk refused.
 [[stages]]
 id = "freed"
+seen_as = "a man in a misshapen helm"
 when = "passed('prisoner.freed')" # LIKELY read in the scripts (en-0076; tracks.md §30): his body let out of its gaol
 chat = "refuse"
 journey_on = "event"                # nothing sure is met then that resolves to him: the step stands at its change
@@ -113,6 +115,7 @@ journey = "The Tarnished found his body in a cell under the capital and let him 
 
 [[stages]]
 id = "asks_curses"
+seen_as = "the red shade of a man in a misshapen helm"
 when = "passed('prisoner.asks_curses')" # LIKELY read in the scripts (en-0076; tracks.md §30): beaten, and back
 road = "A red shade in a room of the Roundtable Hold, you wait for this Tarnished to do to your body what you have asked. The Hold's truce binds you too."
 where = "in a room of the Roundtable Hold"

@@ -35,7 +35,12 @@ stirs = ["talk of the academy",
          "a Tarnished with a gift for sorcery",
          "talk of sorcery"]
 
+calls = [
+  { who = "seluvis", name = "Seluvis" },
+]
+
 [public]
+seen_as = "a sorceress in a great stone crown with a face"
 summary = "A brisk, ambitious sorceress cast out by the academy, who teaches glintstone sorcery to a pupil she judges worth the teaching."
 appearance = "A sorceress with a scholar's bearing, her head inside a great stone crown carved with a gentle face."
 role = "a sorceress cast out by the academy, and a teacher of sorcery"
@@ -173,6 +178,7 @@ journey = "She came back to take the academy, and after the Tarnished fought for
 # for the page and for a later change of mind.
 [[stages]]
 id = "ruined"
+seen_as = "a mass of sorcerers' heads grown together"
 when = "passed('sellen.changed')" # read in the scripts (en-0076; tracks.md §13)
 chat = "mute"
 journey_on = "seen"                 # no meeting reaches a mute stage: the step stands when she is seen

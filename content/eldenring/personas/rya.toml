@@ -33,7 +33,12 @@ subjects = ["kindness, and how to repay it",
 stirs = ["an offer of help",
          "a kind word"]
 
+calls = [
+  { who = "tanith", name = "Lady Tanith" },
+]
+
 [public]
+seen_as = "a timid young girl"
 summary = "A timid, kind girl, robbed of a necklace, who asks a passing traveller's help to get it back."
 appearance = "A young girl."
 role = "a timid, kind girl"
@@ -129,6 +134,7 @@ journey = "She was at home in her room at the Volcano Manor, after the Tarnished
 
 [[stages]]
 id = "true_shape"
+seen_as = "a serpent that speaks with a girl's voice"
 when = "passed('rya.true_shape')"      # B59 (tracks.md §14)
 road = "You have shown this Tarnished what you are, a serpent in a girl's shape, and told them your true name, Zorayas."
 where = "in another room of the Volcano Manor"           # she moves to show it, and stays (P17)
@@ -138,6 +144,7 @@ journey = "She showed what she was, a serpent in a girl's shape, and gave her tr
 
 [[stages]]
 id = "hidden_way"
+seen_as = "a timid young girl"
 when = "passed('rya.hint_ready')"      # B59 (tracks.md §14): after a later request of the house (F13)
 road = "You are ready to hint to this Tarnished that the house has a hidden way."
 where = "in another room of the Volcano Manor"           # where she showed what she is (e345)

@@ -31,7 +31,12 @@ stirs = ["talk of battle",
          "a warrior come before him",
          "word of the general"]
 
+calls = [
+  { who = "sellen", name = "Sellen" },
+]
+
 [public]
+seen_as = "an old swordsman under a ragged, pointed hood"
 summary = "An old swordsman of the Redmanes at their castle in the rot country, loud and plain-spoken, who speaks for the castle to whoever reaches it."
 appearance = "An old swordsman, weathered by long service, under a ragged hood that rises to a point."
 role = "an old swordsman of the Redmanes"

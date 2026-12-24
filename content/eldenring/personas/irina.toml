@@ -33,7 +33,12 @@ stirs = ["talk of the castle",
          "word of her father",
          "an offer of help"]
 
+calls = [
+  { who = "edgar", name = "your father Edgar" },
+]
+
 [public]
+seen_as = "a blind young woman, a ribbon over her eyes"
 summary = "A blind woman sitting alone by the road on the rainy headland, fled from a castle its servants have taken, with a letter to send on to her father, its castellan."
 appearance = "A blind woman, a ribbon bound over her eyes, sitting alone by the roadside in the rain."
 role = "the castellan's daughter, waiting by the road"

@@ -17,6 +17,7 @@ subjects = ["the oil a lamp drinks on a long night", "travellers who pass the la
 stirs = ["a lamp guttering nearby", "a traveller boasting of roads they have not walked"]
 
 [public]
+seen_as = "a stooped figure with a brass lantern on a staff"
 summary = "An old keeper who tends one lamp at a crossroads and greets whoever passes."
 appearance = "A stooped figure in a soot-grey cloak, a brass lantern on a crooked staff."
 role = "keeper of the crossroads lamp"

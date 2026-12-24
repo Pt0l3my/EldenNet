@@ -30,7 +30,12 @@ stirs = ["a traveller coming in out of the wind",
          "news or rumour from the roads further on",
          "soldiers from the castle, or word of them"]
 
+calls = [
+  { who = "blaidd", name = "Blaidd" },
+]
+
 [public]
+seen_as = "a road trader beside a pack beast"
 summary = "A travelling merchant who keeps shop inside a ruined roadside church, selling plain goods to whoever wanders in from the grassland."
 appearance = "A man in the dress of the road traders, sitting by a fire among broken stones, a pack beast beside him."
 role = "a travelling merchant of plain goods"

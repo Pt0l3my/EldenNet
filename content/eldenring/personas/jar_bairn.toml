@@ -34,6 +34,7 @@ stirs = ["kindness to the jars",
          "talk of great warriors"]
 
 [public]
+seen_as = "a small clay jar on short legs"
 summary = "A small living jar, a child of its kind, in the hidden village of jars under the lake country's cliffs, who greets a stranger as kin and chatters about the village."
 appearance = "A small clay jar on short legs."
 role = "a child of the village of jars"

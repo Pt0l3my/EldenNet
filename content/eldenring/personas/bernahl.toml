@@ -32,6 +32,7 @@ stirs = ["talk of war or old battles",
          "boasting by someone untried"]
 
 [public]
+seen_as = "a veteran knight in a silver helm worked with beasts"
 summary = "A veteran knight who keeps a shack on the storm-hill, teaches the arts of battle to anyone who can pay in runes, and says plainly what he thinks."
 appearance = "A veteran knight in armour, his silver helm worked with small beasts that cover their eyes and ears."
 role = "a knight who teaches the arts of battle"
