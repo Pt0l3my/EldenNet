@@ -157,7 +157,15 @@ BaseUrl check_base_url(std::string_view typed) {
   if (const UrlProblem extras = url_extras(typed); extras != UrlProblem::None) return fail(extras);
   const std::size_t slash = rest.find('/');
   const std::string_view authority = rest.substr(0, slash);
-  const std::string_view path = slash == std::string_view::npos ? std::string_view() : rest.substr(slash);
+  std::string_view path = slash == std::string_view::npos ? std::string_view() : rest.substr(slash);
+  // The whole address of one call, as a server's own page gives it: the call's end is cut, for EldenNet adds its own.
+  for (const std::string_view call : {"/chat/completions", "/completions", "/responses", "/embeddings", "/models"}) {
+    if (path.size() >= call.size() && starts_with_nocase(path.substr(path.size() - call.size()), call)) {
+      path.remove_suffix(call.size());
+      break;
+    }
+  }
+  while (!path.empty() && path.back() == '/') path.remove_suffix(1);
 
   // host[:port], or [v6]:port
   std::string_view host;
@@ -211,7 +219,8 @@ BaseUrl check_base_url(std::string_view typed) {
   if (!out.https && !out.loopback && !out.home) return fail(UrlProblem::PlainRemote);
   out.url = std::string(out.https ? "https://" : "http://") + lowered(host);
   if (has_port) out.url += ":" + std::string(port);
-  out.url += path;
+  // A server of the player's own by its bare address: every server that speaks this protocol answers it under /v1.
+  out.url += path.empty() && (out.loopback || out.home) ? std::string_view("/v1") : path;
   out.problem = UrlProblem::None;
   return out;
 }

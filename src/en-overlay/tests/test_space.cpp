@@ -1294,10 +1294,20 @@ TEST_CASE("space: the AI pages' commands, each answered at once; the long ones h
   CHECK(answer_of("providers.remove", {{"id", "spare"}, {"confirm", true}})["detail"].get<std::string>().rfind(
             "Memory uses it:", 0) == 0);
 
-  // While EldenNet starts or is inactive, nothing; inactive, the banner's own words.
+  // Inactive, no call goes out, in the banner's own words; the player's files may still be set up (the owner's first
+  // test, 2026-12-24: a provider could not be added while EldenNet was off).
   f.level = Level::Inactive;
+  f.gate_open = false;
   f.stop_text = "EldenNet inactive: an invented reason";
   CHECK(answer_of("selftest.run")["detail"] == "EldenNet inactive: an invented reason");
+  CHECK(answer_of("models.list")["detail"] == "EldenNet inactive: an invented reason");
+  const json whole{{"name", "lantern-box"}, {"base_url", "http://127.0.0.1:1234/v1/chat/completions"}};
+  CHECK(answer_of("providers.add", whole)["ok"] == true);
+  const std::vector<AiRequest> own = s.take_requests();
+  REQUIRE(own.size() == 1);
+  CHECK(own[0].kind == K::AddOwn);
+  CHECK(own[0].base_url == "http://127.0.0.1:1234/v1");
+  // While EldenNet starts, nothing.
   f.ai = nullptr;
   f.level = Level::Observing;
   CHECK(answer_of("providers.add")["error"] == "not_now");

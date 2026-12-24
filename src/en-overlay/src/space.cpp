@@ -2323,12 +2323,13 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
   if (ai == nullptr || (facts.level == Level::Starting && facts.saved == nullptr)) {
     return refuse("not_now", "EldenNet is still starting.");
   }
-  if (facts.level == Level::Inactive) return refuse("not_now", banner_words(facts));
+  const bool running = ai->selftest.running || ai->listing;
+  const bool calls = name == "selftest.run" || name == "models.list";
+  // Inactive, nothing goes out to a model; the player's own files may still be set up for the next start.
+  if (facts.level == Level::Inactive && (calls || name == kPrebakeCommand)) return refuse("not_now", banner_words(facts));
   if (ai->files == AiFiles::Refused) {
     return refuse("not_now", "Your providers file has a problem: correct it first. System › Status says what.");
   }
-  const bool running = ai->selftest.running || ai->listing;
-  const bool calls = name == "selftest.run" || name == "models.list";
   if (calls) {
     // Pause AI (D15): nothing is sent while it is on, in en-proto's words (the DLL refuses them too, and logs it).
     if (facts.ai_paused) {
