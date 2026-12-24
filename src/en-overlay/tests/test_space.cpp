@@ -654,6 +654,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   Space s;
   REQUIRE(s.valid());
   json defaults{{"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
+                {"journey.pictures", 300}, {"chat.width", 46}, {"chat.rows", 6},
                 {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true},
                 {"pools.max_jobs_per_session", 60}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
                 {"pacing.fight_max", 6}, {"pacing.idle_max", 2}, {"pacing.talk_max", 4},
