@@ -4107,6 +4107,7 @@ def check_talk_visit(r):
     need(probes.get(840, (1, 1, ""))[1] == 0, "words in the strip before the visit: %s" % probes, failures)
     need(any(n[1] > 0 for f, n in probes.items() if 960 <= f <= 1200), "no line in the strip: %s" % probes, failures)
     need(probes.get(1700, (0, 0, ""))[1] > 0, "the line gone from the strip while the visit lasts: %s" % probes, failures)
+    failures += check_lines(("ELDENNET", "content_load", {"ok": 1, "checks": 1}))(r)  # the record of this build is read
     # The hint that she can be answered stands above the strip, and its key counts a few pixels there; a page of words,
     # far more.
     need(not any(n[0] > VISIT_HINT_PIXELS for f, n in probes.items() if f <= 1700),
