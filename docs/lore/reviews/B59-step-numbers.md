@@ -436,3 +436,22 @@ asked for by the one after it, and the numbers known already are the fixed point
 think a step is set, by a talk, by an event or by either; it is our guess.
 
 [B59-as-the-game.py](B59-as-the-game.py) is the script behind the 632 states above.
+
+## Read in the talks (2026-12-24, y1.68)
+
+Quarry's runs en-0077 and en-0078 read all 358 talk scripts. No talk sets a character's stage: a talk sets a flag of
+its own, and an event LIKELY waits for it. Only Ranni's talk in her tower tells steps of this sheet, by what it asks
+for before each. It replaces the two rows on her tower in the first table.
+
+| Step | Number now | Before | What the talk shows | How sure |
+|---|---|---|---|---|
+| `ranni.sent_away` | 1034509405 | none | Set when the Tarnished comes on an errand from the Hold and is not in her service | LIKELY |
+| `ranni.met_in_tower` | 1034509411 | 1034509410 | Her offer declined, and the same offer opens again; the two other steps prove the meeting too | LIKELY |
+| `ranni.in_service` | 1034509410 | 1034509416 | Her offer taken; what she says in service comes after it | LIKELY |
+
+1034509416 is a later talk in the tower, and what it means isn't known, so no step has it. The doll's two talks set none
+of the flags asked for. `millicent.on_plateau` is set in two talks, as filed.
+
+Of the 201 stages that follow a character's first, 161 can be read now and 40 wait. The owner has allowed two more looks
+(DP53: what an event asks before it sets a stage; DP54: every flag of ten talks). The talks asked for in DP54 are
+the doll's two, Ranni in her tower, Melina, D, Rogier, Boc, Edgar, Kalé and Tanith.
