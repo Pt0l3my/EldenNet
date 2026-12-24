@@ -663,7 +663,7 @@ known topic fact s0 text lore.powers.sorcery.glintstone#beginning
 known topic fact s0 text lore.powers.sorcery.teachers
     Sorceries and incantations are learned from those who teach them, for a price in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
-    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+    Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
 known topic fact s0 text lore.things.crafts.rot_cure

@@ -1,0 +1,154 @@
+# V37: the teachers' lists alone (docs/lore/reviews/V37 on docs/lore). V36's nine people, with exactly what would be
+# shipped: each one's lessons by topic with the many ways to ask for them (aliases.toml), and no line in every prompt.
+# The library's line on scrolls is shipped already.
+# Small talk isn't asked, since the lists don't reach it: its prompts are the same with them as without.
+#   eldennet-engine eval --set tests/v37/v37.toml --jobpack <folder>
+schema = 1
+name = "v37"
+
+[arm.lists]
+overrides = "arms/lists"
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-sellen.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-sellen-fresh.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-corhyn.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-corhyn-fresh.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-miriel.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-miriel-fresh.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-rogier.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-rogier-fresh.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-bernahl.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-bernahl-fresh.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-d.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-d-fresh.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-thops.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-thops-fresh.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-gowry.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-gowry-fresh.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-seluvis.toml"
+arms = ["lists"]
+repeat = 2
+
+[[run]]
+pack = "v37-the-teachers-lists-alone"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v37-seluvis-fresh.toml"
+arms = ["lists"]
+repeat = 2
