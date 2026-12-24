@@ -1193,3 +1193,5 @@ leaves stands in the same table as what is handed over (`ItemLotParam_map`).
   hold for weapons, and `yura.dying` stays open. Asking for the weapon's number with each level settles it.
 - **The next run,** when one is needed anyway: en-0075 asks for that weapon with each level, and for the places where scripts set or
   take back the flags of this entry and of y1.62.
+  *Later (2026-12-24):* it also asks for the items of Lore's nine further steps (sheet B59, last section), and for 400230, which is
+  LIKELY the ninth gift of Gurranq's row.
