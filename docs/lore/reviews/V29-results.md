@@ -10,15 +10,15 @@ blind to model and arm, on 360 replies, and written down before the key was open
 | 2: faults in the 360 read (no more than the long) | 2 | 1 | 0 | 0 | **met** |
 | 3: brings it up unasked, of 90 | 31 | 27 | 37 | 32 | fewer, not by the hoped quarter |
 
-- **By the plan's letter B74 stays out**, since the loss is spread over more than two characters.
-- **The cause is plain.** Everything that was lost was lost by five: Bernahl, Irina, Nepheli, Roderika and Yura. In
-  these five, and in no other, the cut took the character's one thing out of the line "What you tell a stranger of your
-  past". Asked who they are, the models answer from that line and no other. Irina's loss is partly a gap in the
-  script's word list.
-- **The other ten lose nothing**: 19 and 20 for A, 20 and 20 for B, and at the three questions that do not ask for it 26
-  and 25 for A, 33 and 29 for B.
-- **The cut thought over again:** the ten go in as they were tested, and the five keep the notes they have. Nothing
-  untested ships that way. Choosing after the count is weaker than the plan, so it is for the second reader to say.
-- **A rule for every profile:** the one thing a character lives for stands in the line a stranger is told.
-- The gain is small: about one word less a reply for A and one and a half for B. The 74 stages whose road and own line
-  repeat each other are not worth a job of their own.
+- **By the plan's letter B74 stays out**, since the loss is spread over more than two characters. All of it was lost by
+  five: Bernahl, Irina, Nepheli, Roderika and Yura. The other ten lose nothing (19 and 20 for A, 20 and 20 for B).
+- **A likely cause, and no more.** For Bernahl, Kenneth, Nepheli and Roderika the short line "What you tell a stranger
+  of your past" holds none of the words that the plan counts, and three of these four lost. Of the other eleven two
+  did. But D's hunt, Edgar's office and the name of Diallos's house were cut from the same line, and none of the three
+  lost anything.
+- *Corrected on the same day, at the second reader's question:* this sheet first said that the line was cut so for
+  exactly the five who lost. The texts show otherwise.
+- **For new profiles:** the one thing a character lives for had better stand in the line that a stranger is told.
+- **B74 is closed.** The gain is small, about one word less a reply for A and one and a half for B, and letting in the
+  ten who lost nothing would be a choice made after the count. The 74 stages whose road and own line repeat each other
+  are not worth a job either.

@@ -100,3 +100,6 @@ read:
 | Diallos | `allegiance` | his family, whose name he means to be worthy of | He leaves all standing behind to look after the jars |
 
 V29 asks with the drafts as they stood in the table above: it was built before B76. The marks stay as they are.
+
+**Closed on 2026-12-24, after V29:** nothing of this sheet goes in. Five of the fifteen name their one thing less often
+with the shorter notes, and the gain is small (V29-results).
