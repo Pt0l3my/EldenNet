@@ -302,6 +302,16 @@ TEST_CASE("job file: the items' tables by kind and the sheet's list of goods, by
   CHECK(r->needs_word());
 }
 
+TEST_CASE("job file: every file in the repository is one the program takes") {
+  CHECK(std::size(kAllJobs) >= 17);
+  for (const JobText& job : kAllJobs) {
+    CAPTURE(job.name);
+    const auto r = read_job(job.text, kWord);
+    CHECK_MESSAGE(r, refusal(std::string(job.text), kWord));
+    if (r) CHECK(r->id == job.name);
+  }
+}
+
 TEST_CASE("job file: event flags of its own, by ranges") {
   const auto r = read_job(with("[[watch]]", "[seek]\nflags = [[3745, 3759], [1034509400, 1034509419]]\n[[watch]]"));
   REQUIRE(r);

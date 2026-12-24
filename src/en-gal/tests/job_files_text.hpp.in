@@ -1,5 +1,6 @@
 #pragma once
-// Package 50's four jobs as job files, and package 51's three, from tools/spikepkg/jobs/, compiled in as they are.
+// Package 50's four jobs as job files, and package 51's three, from tools/spikepkg/jobs/, compiled in as they are; and
+// every file there, by its name.
 #include <string_view>
 
 inline constexpr std::string_view kP50Tables = R"en_job(@EN_JOB_TABLES@)en_job";
@@ -9,3 +10,9 @@ inline constexpr std::string_view kP50Settings = R"en_job(@EN_JOB_SETTINGS@)en_j
 inline constexpr std::string_view kP51Names = R"en_job(@EN_JOB51_NAMES@)en_job";
 inline constexpr std::string_view kP51Character = R"en_job(@EN_JOB51_CHARACTER@)en_job";
 inline constexpr std::string_view kP51Great = R"en_job(@EN_JOB51_GREAT@)en_job";
+
+struct JobText {
+  std::string_view name, text;
+};
+inline constexpr JobText kAllJobs[] = {
+@EN_ALL_JOBS@};

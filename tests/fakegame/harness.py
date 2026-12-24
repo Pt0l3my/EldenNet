@@ -12142,7 +12142,7 @@ def job_fields(d, text):
 
 
 # Fields of a job of the game's that the fake game's table has no place for: the round says so of each, and goes on.
-NO_PLACE = {"characters.player_set_len", "talk_record.player_striker_known"} | {"item_id.id[%d]" % n for n in range(6, 22)}
+NO_PLACE = {"characters.player_set_len"} | {"item_id.id[%d]" % n for n in range(6, 22)}
 
 
 def job_names(result, d, foes, pictured, folder):
@@ -12283,16 +12283,17 @@ def job_blows(result, d, foes, pictured, folder):
     parts = [r for r in tape.roots if r["kind"] == 6]
     need(len(slots) == 4 and len(parts) == 4 * 32, "the near watch's roots: %d characters, %d parts" % (
         len(slots), len(parts)), failures)
-    hits, summoned, listed = {}, set(), set()
+    hits, summoned, listed, struck = {}, set(), set(), set()
     try:
         for record in tape.records():
             if record[0] == tool.NEAR:
                 summoned |= {n[0] for n in record[1] if n[5] & 4}
                 listed |= {n[0] for n in record[1] if not n[5] & 4}
+                struck |= {n[0] for n in record[1] if n[3] in kinds}
             elif record[0] == tool.CHANGES and record[1] in slots:
                 data = tape.targets[record[1]].data
                 who, by = struct.unpack_from("<Q", data, 0x10)[0], struct.unpack_from("<Q", data, 0x28)[0]
-                if who and by and hits.setdefault(who, [None])[-1] != by:
+                if who in struck and by and hits.setdefault(who, [None])[-1] != by:
                     hits[who].append(by)
     except tool.TapeError as e:
         return failures + ["the tape does not read: %s" % e]
@@ -12423,9 +12424,10 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
 # new job file has a row here (what the fake game plays for it) and one in JOB_GATHERED (what each step is answered).
 # The world begins twelve seconds in; a job's marks come one pace apart, waits and tasks alike, from the title's row on.
 JOB_CASES = {
-    # (The spirit is the sixth near: the list of the summoned holds it from the 29th second on, the near list never.)
+    # (The spirit is the sixth near: the list of the summoned holds it from the 29th second on, the near list never. The
+    # foe is the second: the first names the player as its striker every other second, with no blow.)
     "p57-blows": ("5", ["--voice", "--summon-span", "29,60", "--summons-apart",
-                        "--near-blows", "10,0,1,20,0,1,31,6,1,35,1,6,40,6,1,41,0,1"], 4500, job_blows),
+                        "--near-blows", "10,0,2,20,0,2,31,6,2,35,2,6,40,6,2,41,0,2"], 4500, job_blows),
     # (One flag of the first range is set while the second character is asked for, and is never taken back; the fake game
     # has no group for the second range.)
     "p57-doll": ("5", ["--foe-flag", "3746,10", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"], 3900,

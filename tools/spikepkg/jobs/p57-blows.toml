@@ -10,7 +10,7 @@ what = "who struck a character last"
 
 [seek]
 fields = ["view.aspect", "view.fov", "character.felled_by", "talk_record.player_struck_by",
-          "talk_record.player_striker_known", "menus.screen_state", "menus.open_kinds"]
+          "menus.screen_state", "menus.open_kinds"]
 
 [[watch]]
 object = "near"
