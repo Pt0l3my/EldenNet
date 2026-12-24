@@ -52,6 +52,19 @@ TEST_CASE("Struck: the Tarnished's hit, merged per pair over 2.5 s, hard on 30% 
   REQUIRE(r.augur.kstore().entries().size() >= 1);
 }
 
+TEST_CASE("a character the game has switched off is in no tracker until it is there") {
+  Rig r;
+  proto::WorldSnapshot s = with_foe(0, 5);
+  s.chars[0].off = true;
+  r.step(s);
+  CHECK(r.augur.world().trackers().empty());
+  s = with_foe(250, 5);
+  s.chars[0].off = false;
+  r.step(s);
+  REQUIRE(r.augur.world().trackers().size() == 1);
+  CHECK(r.augur.world().trackers()[0].present);
+}
+
 TEST_CASE("Struck on the Tarnished: its attacker from its own last_hit_by; unseen beyond 20 m; unknown unread") {
   Rig r;
   proto::WorldSnapshot s = with_foe(0, 5);

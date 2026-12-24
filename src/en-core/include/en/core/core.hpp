@@ -58,6 +58,7 @@
 #include "en/core/fates.hpp"
 #include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
+#include "en/core/there.hpp"
 #include "en/core/triggers.hpp"
 #include "en/core/who.hpp"
 #include "en/proto/command.hpp"
@@ -631,6 +632,7 @@ class Core {
 
   // Quest and world awareness, and the behaviour settings.
   Knowledge knowledge_;
+  There there_;  // whom the game has loaded and switched off, as well as can be told
   Realm realm_ = Realm::Game;
   WatchList watch_;
   std::uint32_t watch_version_ = 0;

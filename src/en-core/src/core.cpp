@@ -720,6 +720,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                      at = s->mono_ms;
                      snapshot = s.get();
                      place_in(*s);
+                     if (!s->life.main_player || state_.phase == Phase::Loading) there_.clear();
+                     there_.mark(*s);
                      on_snapshot(*s, out);
                      if (state_.phase == Phase::InWorld || state_.phase == Phase::Loading) on_flags(*s);
                    }

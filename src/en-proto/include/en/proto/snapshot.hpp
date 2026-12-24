@@ -311,6 +311,8 @@ struct Chr {
   bool on_screen = false;
   StatusSet statuses = StatusSet::None;
   std::optional<bool> asleep;  // empty until S8
+  // Switched off by the game: loaded, and not there. Empty where not read; the core fills it then (en-core's There).
+  std::optional<bool> off;
   BlockId block;
   std::array<float, 3> pos{};
 

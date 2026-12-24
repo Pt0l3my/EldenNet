@@ -122,6 +122,7 @@ Chr sample_chr(std::uint32_t n) {
   c.on_screen = n % 2 == 0;
   c.statuses = n % 4 == 0 ? bit_of(Status::Poison) : StatusSet::None;
   if (n % 5 == 0) c.asleep = n % 10 == 0;
+  if (n % 4 == 0) c.off = n % 8 == 0;
   c.block = BlockId::of(96, static_cast<std::uint8_t>(n), 0, 0);
   c.pos = {static_cast<float>(n), -static_cast<float>(n), 1.5f};
   return c;

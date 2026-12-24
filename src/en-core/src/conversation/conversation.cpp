@@ -360,7 +360,7 @@ struct Conversation::Impl {
       w.degraded = w.degraded || s.health.of(g).state == proto::GroupState::Tripped;
     }
     for (const proto::Chr& c : s.chars) {
-      if (c.dead || !hostile(c)) continue;
+      if (c.dead || c.off == true || !hostile(c)) continue;
       w.hostile_m = std::min(w.hostile_m, c.dist_m);
       const bool engaged = (c.last_hit_by && *c.last_hit_by == player) ||
                            (s.player && s.player->last_hit_by && *s.player->last_hit_by == c.handle);
@@ -398,7 +398,7 @@ struct Conversation::Impl {
     if (cast() != nullptr) {
       for (std::size_t i = 0; i < s.chars.size(); ++i) {
         const proto::Chr& c = s.chars[i];
-        if (s.player && c.handle == player) continue;
+        if ((s.player && c.handle == player) || c.off == true) continue;
         const auto b = cast()->index().resolve(c);
         if (!b) continue;
         candidates.push_back(Candidate{i, *b});

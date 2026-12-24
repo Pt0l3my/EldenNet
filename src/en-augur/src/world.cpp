@@ -227,6 +227,7 @@ void WorldModel::update_trackers(const proto::WorldSnapshot& s, Mono t, const Au
   for (Tracker& tr : trackers_) tr.present = false;
   for (const proto::Chr& c : s.chars) {
     if (s.player && c.handle == s.player->handle) continue;  // the Tarnished is its own subject
+    if (c.off == true) continue;  // loaded, and not there
     Tracker* tr = find(c.handle);
     if (tr == nullptr) {
       if (trackers_.size() >= kMaxTrackers) {

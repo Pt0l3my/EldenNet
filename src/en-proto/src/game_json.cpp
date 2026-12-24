@@ -282,7 +282,7 @@ void read(const json& j, const At& at, Chr& out) {
   Fields(j, at)("handle", out.handle)("param", out.param)("model", out.model)("entity", out.entity)("kind", out.kind)(
       "team", out.team)("hp", out.hp)("dead", out.dead)("last_hit_by", out.last_hit_by)("felled_by", out.felled_by)(
       "recv_dmg_type", out.recv_dmg_type)("throw_state", out.throw_state)("reels", out.reels)("dist_m", out.dist_m)(
-      "bearing_deg", out.bearing_deg)("on_screen", out.on_screen)("statuses", out.statuses)("asleep", out.asleep)(
+      "bearing_deg", out.bearing_deg)("on_screen", out.on_screen)("statuses", out.statuses)("asleep", out.asleep)("off", out.off)(
       "block", out.block)("pos", out.pos)
       .done();
 }
@@ -658,6 +658,7 @@ void to_json(json& j, const Chr& v) {
        {"block", json(v.block)},
        {"pos", numbers(v.pos)}};
   if (v.reels) j["reels"] = true;  // said only while it does
+  if (v.off) j["off"] = *v.off;    // and only where it is told
 }
 void from_json(const json& j, Chr& v) { detail::read_root(j, "Chr", v); }
 
