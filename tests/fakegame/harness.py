@@ -13947,7 +13947,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p58-foe": [1] * 6, "p58-camp": [1] * 8,
                 "p59-margit": [1] * 4, "p59-shack": [1] * 7, "p59-hold": [1] * 6, "p59-road": [1] * 7,
                 "p60-rest": [1] * 8, "p60-near": [1] * 9, "p60-liurnia": [1] * 9, "p60-gelmir": [1] * 5,
-                "p61-cave": [1] * 3, "p61-rogier": [1] * 4, "p61-melina": [1] * 8, "p61-field": [1] * 3}
+                "p61-cave": [1] * 3, "p61-rogier": [1] * 4, "p61-melina": [1] * 8,
+                "p61-people": [1] * 6, "p61-field": [1] * 3}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -14292,7 +14293,7 @@ def job_tower(result, d, foes, pictured, folder):
 
 
 def job_talk_flags(foes, stands, pictured, asked, answered, one, presses=7):
-    """What the jobs of a talk's flags have alike: flags of their own, 46 at most, last in the report and in the file's
+    """What the jobs of a talk's flags have alike: flags of their own, 512 at most, last in the report and in the file's
     order; those of the fake game's group answered and clear at first, and `one` of them set, once, and nothing else; a
     speaker, a line, and the presses with their pictures."""
     failures = []
@@ -14727,6 +14728,16 @@ def job_maiden(result, d, foes, pictured, folder):
     return failures + more + job_talk_flags(foes, stands, pictured, asked + church, church, 1046389202, 8)
 
 
+def job_people(result, d, foes, pictured, folder):
+    """Whom a character can still meet (package 61): some 450 flags of the job's own after the round's, told in the
+    file's order; those of the fake game's two groups answered, the one that is set told with its time."""
+    text = PACKAGE.read_job("p61-people")[0].decode()
+    failures, stands = job_fields(d, text)
+    asked = [f for first, last in tomllib.loads(text)["seek"]["flags"] for f in range(first, last + 1)]
+    need(len(asked) > 400, "the job's flags: %d" % len(asked), failures)
+    return failures + job_talk_flags(foes, stands, pictured, asked, [f for f in asked if f // 1000 in (0, 3)], 3746, 6)
+
+
 JOB_CASES = {
     # (The first near is the great foe: its bar goes two seconds after its fall.)
     "p61-cave": ("5", ["--sets", "1", "--bar-span", "8,24,0", "--kill-at-s", "20"], 3600, job_fall("p61-cave", 0)),
@@ -14735,6 +14746,8 @@ JOB_CASES = {
                    4500, job_called),
     "p61-melina": ("5", ["--sets", "1", "--foe-flag", "1046389202,25", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0",
                          "--voice", "--summon-span", "10,60", "--summons-apart"], 4800, job_maiden),
+    "p61-people": ("5", ["--foe-flag", "3746,10", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"],
+                   5400, job_people),
     # (The spirit is the sixth near: the list of the summoned holds it from the 29th second on, the near list never. The
     # foe is the second: the first names the player as its striker every other second, with no blow.)
     "p57-blows": ("5", ["--voice", "--summon-span", "29,60", "--summons-apart",

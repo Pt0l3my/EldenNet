@@ -124,7 +124,7 @@ struct WorldFoes {
   // name a character at every blow cannot use up the rows before a place that seldom names one is first seen.
   static constexpr std::size_t kReserve = 256;
   static constexpr std::size_t kFirst = 8;
-  static constexpr std::size_t kFlags = 256;
+  static constexpr std::size_t kFlags = 768;
   static constexpr std::size_t kChanges = 2048;
   // One flag keeps this many rows of the changes at most, so that a flag that turns all evening cannot use up
   // the rows before another turns once; its changes are still counted (flag_changes).

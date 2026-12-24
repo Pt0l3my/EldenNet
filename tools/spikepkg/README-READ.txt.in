@@ -3,9 +3,9 @@ EldenNet, the read-only round: package @PACKAGE@
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-TWO JOBS, on any day, in any order. Each starts the game, asks a few things of you, and ends when you quit the game.
-EldenNet only reads. No step takes longer than two minutes. If you have time for one alone, take 2-melina.cmd: it is
-the shorter, and the first on the people who have a voice.
+THREE JOBS, on any day, in any order. Each starts the game, asks a few things of you, and ends when you quit the game.
+EldenNet only reads. No step takes longer than two minutes. If you have time for one alone, take 3-people.cmd: it is
+the shortest, you go nowhere in it, and it tells me which jobs are worth your time after this package.
 
 Which character for which job
 -----------------------------
@@ -17,6 +17,8 @@ Which character for which job
   east of Limgrave. From the grace Agheel Lake North ride east, past the Artist's Shack. The character of
   1-rogier.cmd will do if that is so.
 
+  3-people.cmd: all of yours that you still play, up to six, one after another.
+
 
 The jobs
 --------
@@ -24,6 +26,7 @@ The jobs
   1-rogier.cmd    Margit, with Sorcerer Rogier called to    about 15 minutes, one fight that you
                   your side                                 need not win
   2-melina.cmd    Melina, called at two graces              about 8 minutes, no fight
+  3-people.cmd    each of your characters, just loaded      about a minute for each
 
 
 Before you start
@@ -88,6 +91,14 @@ The steps
      NO ROW "Talk to Melina" at the church? Then this character has heard her there already. Press all the same, and
      say so in a note or in the chat: another character may still have it.
 
+   3-people.cmd (up to six of your characters, the strongest first):
+
+     Load the first, press when you can move, and stand still for ten seconds. Then quit to the title screen by the
+     menu's System page, load the next one, and do the same. WHERE they stand doesn't matter: nobody has to travel.
+     No more characters? Stay where you are and press Pause for each row that is left.
+     Afterwards tell me IN THE CHAT which character was first, second and so on, in your own words. Write no name of
+     a character in a note.
+
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
    game. THE GAME GOES ON WHILE YOU TYPE, so do it where nothing can reach you. The note is kept with the time, the
@@ -113,8 +124,8 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p61-rogier
-   and job-p61-melina.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p61-rogier,
+   job-p61-melina and job-p61-people.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
@@ -145,6 +156,10 @@ What the jobs are after
   tell is whether Melina stands there as a body or is only heard, and which of the game's marks say that she is out,
   that she has something to say, and that she has said it. With those four known, EldenNet can tell at any grace whether
   the game is about to let her speak, and keep out of her way.
+  WHOM YOUR CHARACTERS CAN STILL MEET (3-people.cmd). Each of these people stands at a place only while their story is
+  at a certain point, and the game keeps that point as numbers of its own for each character. The job reads those for
+  52 people. So the next jobs can say "take this character, go to this place, this person stands there", and I need
+  not ask you for a character with this or that done, and you don't travel for nothing.
   WHO CAME TO HELP (1-rogier.cmd). When you call somebody to a fight, the game leaves them out of its list of who is
   near you, and so EldenNet lost sight of Rogier in package 59. Now its reader finds a character by the number that
   the game keeps for each, wherever they stand.
@@ -157,14 +172,14 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). Neither of these jobs reads the sheet or the save data.
+data on 22 December ("Allow from now on"). None of these jobs reads the sheet or the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and
-has, and its two numbers); the spirits you have called; 208 of the game's event flags and, once a second, twenty of
-Margit's in the first job and 26 of Melina's in the second; the spots of the game's display that name a character; and
-the numbers that say which menu is up.
+has, and its two numbers); the spirits you have called; 209 of the game's event flags and, once a second, twenty of
+Margit's in the first job, 26 of Melina's in the second and 468 of those 52 people's in the third; the spots of the
+game's display that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
@@ -220,7 +235,7 @@ the one before.
 What is in it
 -------------
 
-  the two .cmd files      The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
+  the three .cmd files    The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
   jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
