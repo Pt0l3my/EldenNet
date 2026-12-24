@@ -2213,3 +2213,24 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Two that never stand there together** by their stages are marked `apart`, 33 of the 429. That is told only where both belong to one block. Two people of different blocks may be there at different times too, so the table holds more neighbours than play will.
 - **A neighbour without a talk number within 20 metres:** 40 bodies have one. At the Roundtable Hold it is seven, six by the invader's body of `ensha` and `enia` by row 20600079 beside her.
 - **What it doesn't hold:** enemies, animals and bystanders with neither a name nor a talk number. The jobs never asked for them. For a map or two that could be asked within DP40, ten named maps and 1,000 characters a job.
+
+### y1.117 An invader has two numbers, one as they come and one LIKELY once they are beaten; and Boc made anew is 3948, not 3949
+
+`2026-12-24` · FACT for what the scripts ask and where the bodies stand (en-0050, en-0076, en-0081 to en-0083, en-0096), LIKELY for the meanings, nothing seen in play · `#devkit` `#datapiler` `#quests` · refs: Lore's 49; y1.65, y1.82, y1.115
+
+- **Invaders:** the map's start puts the body away while one number is set, and no invasion begins then. LIKELY it says that the invader was beaten, and it lasts: the Dung Eater's stage 4248 waits for his own, 1045520180. A second number, LIKELY gone with the map, is asked right before the body comes out.
+
+| Who | Comes | LIKELY beaten, lasts |
+|---|---|---|
+| Edgar, the shack in Liurnia, 1033440700 | 1033442181 | 1033440180 |
+| Bernahl, Farum Azula, 13000710 | 13002181 | 13000180 |
+| Vyke, Liurnia, 1038480700 | 1037492181 | 1037490180 |
+| The Dung Eater, the capital's moat, 1045520705 | 1045522181 | 1045520180 |
+| Millicent, Caelid, 1048380700 | 1048382181 | 1048380180 |
+
+- **Edgar's 3409 is LIKELY his stage for the shack.** It waits for 1045349255, from his talk by his daughter's body, or for Hyetta's 1039409206. No body with a talk comes out by it.
+- **Bernahl's signs in Farum Azula** are there only until 13000850, the fight they are for.
+- **Sellen and Jerren before the library:** 3467 LIKELY is the open choice. It comes once the queen has fallen (9118) and Sellen is in her new body (1034509256), and 3468 follows when Jerren is dead (3363) or with 7609.
+- **Melina's four under Leyndell** stand in the order 35009350, 352, 355, 358 in the graces' talk and in her own. So 35009359 is LIKELY the last to be heard. Her talk asks for none of them whether an earlier one was heard, so they may come out of order.
+- **Boc:** the body of 3948 has another row and model than all his others and stands 14 m from the queen's place. The body of 3949 has his old model and stands 61 m off, 11 m from Jerren's after the hunt. So `boc.reborn` is LIKELY **3948**, and 3949 the course in which he stays as he was.
+- **Two bodies whose number names another map than theirs:** Varré's 1053440700 in `m60_35_44` and Vyke's 1038480700 in `m60_37_49`. The game has them so: the events that switch them carry the numbers of these maps.

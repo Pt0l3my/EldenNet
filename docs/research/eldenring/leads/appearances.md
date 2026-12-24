@@ -113,13 +113,13 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | by the river under the earth | m12_02 | 12020720 | 20109064 | talks | 3610 `blaidd.searching` |
-| LIKELY Caelid | m60_13_09_02 | 1052380220 | 20109140 | on the festival's field | the festival; called there |
+| LIKELY Caelid | m60_13_09_02 | 1052380220 | 20109140 | on the festival's field | the festival; called there, until 1252380800 |
 | his lady's tower at the Three Sisters | m60_34_50 | 1034500740 | 20109020 | talks | 3609 `blaidd.sworn` |
 | at the door of his lady's tower | m60_34_50 | 1034500741 | 20109120 | talks | LIKELY 3617 `blaidd.mad` |
 | by the old gaol in Limgrave | m60_44_34 | 1044340710 | 20109110 | talks | 3607 `blaidd.darriwil` |
 | inside the old gaol in Limgrave | m60_44_35 | 1044350700 | 20109210 | talks | 3615 `blaidd.imprisoned` |
 | Limgrave | m60_44_35 | 1044350701 | 502160010 | a voice, LIKELY no body seen | not asked yet |
-| Limgrave | m60_44_35 | 1044350702 | 20109310 | called by a sign | the sign is taken |
+| Limgrave | m60_44_35 | 1044350702 | 20109310 | called by a sign | the sign is taken, until 1044350800 |
 | Limgrave | m60_44_35 | 1044350703 | 502160110 | a voice, LIKELY no body seen | not asked yet |
 | Limgrave | m60_44_36 | 1044360710 | 502160310 | a voice, LIKELY no body seen | not asked yet |
 | LIKELY Limgrave | m60_45_37 | 1045370700 | 20109010 | talks | 3605 |
@@ -132,8 +132,8 @@ doesn't tell which way.
 |---|---|---|---|---|---|
 | Leyndell | m11_00 | 11000710 | 41109034 | talks | 3947 `boc.attendant` |
 | Leyndell in ashes | m11_05 | 11050730 | 41109170 | talks | 3947 `boc.attendant` |
-| the academy's great library | m14_00 | 14000720 | 523420024 | talks | 3948 |
-| the academy's great library | m14_00 | 14000721 | 41109024 | talks | 3949 `boc.reborn` |
+| the academy's great library, 14 m from its queen's place | m14_00 | 14000720 | 523420024 | talks | 3948 |
+| the academy, 61 m from its queen's place, LIKELY outside the library's door | m14_00 | 14000721 | 41109024 | talks | 3949 `boc.reborn` |
 | the cave on the coast of Limgrave | m31_15 | 31150700 | 41109110 | talks | 3946 `boc.collapsed` |
 | Liurnia | m60_36_48 | 1036480700 | 41109120 | talks | 3947 `boc.attendant` |
 | Liurnia | m60_39_40 | 1039400710 | 41109020 | talks | more numbers than a job may tell |
@@ -146,9 +146,9 @@ doesn't tell which way.
 |---|---|---|---|---|---|
 | Farum Azula | m13_00 | 13000700 | 44909972 | talks | 3671 `alexander.duel` |
 | the tunnel in Caelid | m32_07 | 32070700 | 44909410 | talks | 3666 `alexander.tunnel` |
-| LIKELY Caelid | m60_13_09_02 | 1052380240 | 44909040 | on the festival's field | the festival; called there |
-| LIKELY the mountaintops | m60_13_13_02 | 1052530700 | 44909850 | called by a sign | the sign is taken |
-| LIKELY the mountaintops | m60_13_13_02 | 1052530701 | 44909850 | called by a sign | the sign is taken |
+| LIKELY Caelid | m60_13_09_02 | 1052380240 | 44909040 | on the festival's field | the festival; called there, until 1252380800 |
+| LIKELY the mountaintops | m60_13_13_02 | 1052530700 | 44909850 | called by a sign | the sign is taken, until 1252520800 |
+| LIKELY the mountaintops | m60_13_13_02 | 1052530701 | 44909850 | called by a sign | the sign is taken, until 1252520800 |
 | Mt. Gelmir | m60_35_53 | 1035530700 | 44909732 | talks | 3669 `alexander.stuck_again`, 3670 `alexander.lava` |
 | Liurnia | m60_39_44 | 1039440700 | 44909620 | talks | 3669 `alexander.stuck_again` |
 | Stormhill | m60_43_39 | 1043390710 | 44909310 | talks | 3665 |
@@ -163,13 +163,13 @@ doesn't tell which way.
 | the Haligtree | m15_00 | 15000701 | 533480056 | talks | no script switches it: always |
 | the Haligtree | m15_00 | 15000702 | 523480156 | talks | no script switches it: always |
 | the Haligtree | m15_00 | 15000703 | 523480256 | talks | 4191, 4192 |
-| the precipice under the plateau | m39_20 | 39200705 | 533481026 | talks, called by a sign | the sign is taken |
+| the precipice under the plateau | m39_20 | 39200705 | 533481026 | talks, called by a sign | the sign is taken, until 39200800 |
 | the Altus Plateau | m60_38_51 | 1038510705 | 523480030 | talks | LIKELY 4187 `millicent.at_shack`, 4197 `millicent.went_on` |
 | the windmill village | m60_42_55 | 1042550700 | 523480230 | talks | 4188 `millicent.at_windmill` |
-| the plateau | m60_42_55 | 1042550705 | 533481030 | talks, called by a sign | the sign is taken |
-| the plateau | m60_45_52 | 1045520710 | 533481033 | called by a sign | the sign is taken |
-| Caelid | m60_48_38 | 1048380700 | 543480040 | invades | the invasion begins |
-| LIKELY the mountaintops | m60_49_52 | 1049520700 | 533481050 | talks, called by a sign | the sign is taken |
+| the plateau | m60_42_55 | 1042550705 | 533481030 | talks, called by a sign | the sign is taken, until 1042550800 |
+| the plateau | m60_45_52 | 1045520710 | 533481033 | called by a sign | the sign is taken, until 1045520800 |
+| Caelid | m60_48_38 | 1048380700 | 543480040 | invades | the invasion begins, until 1048380180 |
+| LIKELY the mountaintops | m60_49_52 | 1049520700 | 533481050 | talks, called by a sign | the sign is taken, until 1049520800 |
 | Caelid | m60_50_38 | 1050380705 | 523480040 | talks | 4185 |
 | the sage's shack in Caelid | m60_50_38 | 1050380706 | 523480340 | talks | LIKELY 4187 `millicent.at_shack`, 4197 `millicent.went_on` |
 | Caelid | m60_50_38 | 1050380710 | 523480440 | talks | 4186 `millicent.healed` |
@@ -195,7 +195,7 @@ doesn't tell which way.
 | Liurnia | m60_35_46 | 1035460711 | 533181020 | talks | no script switches it: always |
 | a church on the Altus Plateau | m60_39_52 | 1039520701 | 523180330 | talks | LIKELY 3630 `yura.dying` |
 | Limgrave | m60_43_35 | 1043350710 | 523180010 | talks | 3626 |
-| LIKELY Limgrave | m60_43_36 | 1043360700 | 533181110 | called by a sign | the sign is taken |
+| LIKELY Limgrave | m60_43_36 | 1043360700 | 533181110 | called by a sign | the sign is taken, until 1043360800 |
 | Limgrave | m60_43_38 | 1043380700 | 533181010 | talks | 3625, 3626 |
 | Limgrave | m60_44_38 | 1044380710 | 523180210 | talks | 3625 |
 
@@ -218,7 +218,7 @@ doesn't tell which way.
 | a cave in Limgrave | m31_00 | 31000703 | 523090310 | talks | 3691 `patches.ambush_again`, 3692 `patches.last_shop`, 3694 `patches.begged_off` |
 | a cave in Limgrave | m31_00 | 31000800 | 523090010 | talks | other numbers than stages |
 | a cave in Limgrave | m31_00 | 31000850 | 523090210 | talks | 3691 `patches.ambush_again` |
-| LIKELY Caelid | m60_13_09_02 | 1052380340 | 533090040 | on the festival's field | the festival; called there |
+| LIKELY Caelid | m60_13_09_02 | 1052380340 | 533090040 | on the festival's field | the festival; called there, until 1252380800 |
 | Liurnia | m60_37_42 | 1037420720 | 523090020 | talks | LIKELY 3687 `patches.lake` |
 | LIKELY Mt. Gelmir | m60_37_54 | 1037540700 | 523090032 | talks | LIKELY 3688 |
 | LIKELY Mt. Gelmir | m60_37_54 | 1037540701 | 523090132 | talks | LIKELY 3693 `patches.after_kick` |
@@ -229,9 +229,9 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | Leyndell | m11_00 | 11000735 | 533260034 | talks | no script switches it: always |
-| Farum Azula | m13_00 | 13000710 | 543260072 | talks, invades | the invasion begins |
-| Farum Azula | m13_00 | 13000720 | 533260072 | called by a sign | the sign is taken |
-| Farum Azula | m13_00 | 13000725 | 533260072 | called by a sign | the sign is taken |
+| Farum Azula | m13_00 | 13000710 | 543260072 | talks, invades | the invasion begins, until 13000180 |
+| Farum Azula | m13_00 | 13000720 | 533260072 | called by a sign | the sign is taken, until 13000850 |
+| Farum Azula | m13_00 | 13000725 | 533260072 | called by a sign | the sign is taken, until 13000850 |
 | Volcano Manor | m16_00 | 16000750 | 523260038 | talks | 3886 `bernahl.at_manor` |
 | Volcano Manor | m16_00 | 16000751 | 503260038 | a voice, LIKELY no body seen | not asked yet |
 | Stormhill | m60_42_38 | 1042380710 | 523260010 | talks | more numbers than a job may tell |
@@ -285,7 +285,7 @@ doesn't tell which way.
 | beside the academy's great library | m14_00 | 14000711 | 37301024 | talks | 3469 `sellen.changed` |
 | Raya Lucaria | m14_00 | 14000712 | 533160024 | talks | no script switches it: always |
 | Raya Lucaria | m14_00 | 14000713 | 523160124 | talks | no script switches it: always |
-| Raya Lucaria | m14_00 | 14000730 | 533160124 | called by a sign | the sign is taken |
+| Raya Lucaria | m14_00 | 14000730 | 533160124 | called by a sign | the sign is taken, until 14000850 |
 | Liurnia | m60_34_50 | 1034500705 | 523160020 | talks | 3465, 3466 |
 | the Weeping Peninsula | m60_41_33 | 1041330700 | 523160012 | talks | 3465, 3466, 3467, 3468 `sellen.took_academy`, 3469 `sellen.changed` |
 | the Weeping Peninsula | m60_41_33 | 1041330701 | 523160012 | talks | 3465, 3466, 3467, 3468 `sellen.took_academy`, 3469 `sellen.changed` |
@@ -297,8 +297,8 @@ doesn't tell which way.
 |---|---|---|---|---|---|
 | the Roundtable Hold | m11_10 | 11100735 | 523190079 | talks | 4047 |
 | the Roundtable Hold | m11_10 | 11100736 | 523190179 | talks | 4048 `d.dead` |
-| a catacomb in Liurnia | m30_05 | 30050700 | 533190120 | called by a sign | the sign is taken |
-| Liurnia | m60_39_44 | 1039440750 | 533190020 | called by a sign | the sign is taken |
+| a catacomb in Liurnia | m30_05 | 30050700 | 533190120 | called by a sign | the sign is taken, until 30050850 |
+| Liurnia | m60_39_44 | 1039440750 | 533190020 | called by a sign | the sign is taken, until 1039440800 |
 | Limgrave | m60_44_39 | 1044390700 | 523190010 | talks | 4045 |
 | LIKELY Caelid | m60_45_39 | 1045390700 | 523190110 | talks | 4046 |
 
@@ -306,13 +306,13 @@ doesn't tell which way.
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Leyndell | m11_00 | 11000760 | 533230034 | called by a sign | the sign is taken |
+| Leyndell | m11_00 | 11000760 | 533230034 | called by a sign | the sign is taken, until 11000800 |
 | the Roundtable Hold | m11_10 | 11100745 | 523230079 | talks | 4245, 4246 |
 | a room of the Roundtable Hold | m11_10 | 11100746 | 523230179 | talks | 4248 |
 | beneath the capital | m35_00 | 35000715 | 523230035 | talks | LIKELY 4246 |
 | under Leyndell | m35_00 | 35000716 | 523230135 | talks, and, dead, at 4243 | LIKELY 4249 |
-| under Leyndell | m35_00 | 35000720 | 533230035 | called by a sign | the sign is taken |
-| the plateau | m60_45_52 | 1045520705 | 523230033 | talks, invades | the invasion begins |
+| under Leyndell | m35_00 | 35000720 | 533230035 | called by a sign | the sign is taken, until 35000800 |
+| the plateau | m60_45_52 | 1045520705 | 523230033 | talks, invades | the invasion begins, until 1045520180 |
 
 **`jerren`**, block 3360: 3 places with a talk
 
@@ -321,7 +321,7 @@ doesn't tell which way.
 | Raya Lucaria | m14_00 | 14000715 | 533120024 | talks | no script switches it: always |
 | Raya Lucaria | m14_00 | 14000716 | 523120024 | talks | no script switches it: always |
 | at the door of the academy's great library | m14_00 | 14000717 | 523120124 | talks | 3371 `jerren.hunt_done` |
-| LIKELY Caelid | m60_13_09_02 | 1052380200 | 533121040 | on the festival's field | the festival; called there |
+| LIKELY Caelid | m60_13_09_02 | 1052380200 | 533121040 | on the festival's field | the festival; called there, until 1252380800 |
 | the Weeping Peninsula | m60_41_33 | 1041330710 | 523120012 | talks | 3369 `jerren.at_the_body` |
 | Caelid | m60_51_36 | 1051360700 | 523120040 | talks | LIKELY 3365, 3367 |
 | the red castle in Caelid | m60_51_36 | 1051360701 | 523120140 | talks | 3366 `jerren.herald` |
@@ -340,12 +340,12 @@ doesn't tell which way.
 |---|---|---|---|---|---|
 | Stormveil | m10_00 | 10000730 | 523340014 | talks | LIKELY 4225 |
 | Stormveil | m10_00 | 10000732 | 523340214 | talks | 4229 `nepheli.lord` |
-| Stormveil | m10_00 | 10000733 | 533340014 | talks, called by a sign | the sign is taken |
-| Leyndell in ashes | m11_05 | 11050750 | 533340070 | called by a sign | the sign is taken |
+| Stormveil | m10_00 | 10000733 | 533340014 | talks, called by a sign | the sign is taken, until 10000800 |
+| Leyndell in ashes | m11_05 | 11050750 | 533340070 | called by a sign | the sign is taken, until 11050800 |
 | the Roundtable Hold | m11_10 | 11100780 | 523340079 | talks | 4226 |
 | the lower hall of the Roundtable Hold | m11_10 | 11100781 | 523340179 | talks | 4228 `nepheli.heartsick` |
 | under the bridge to the albinaurics' village | m60_34_42 | 1034420700 | 523340020 | talks | 4227 `nepheli.at_village` |
-| Liurnia | m60_35_42 | 1035420710 | 533340020 | called by a sign | the sign is taken |
+| Liurnia | m60_35_42 | 1035420710 | 533340020 | called by a sign | the sign is taken, until 1035420800 |
 
 **`varre`**, block 3180: 3 places with a talk
 
@@ -369,15 +369,15 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | the Siofra river | m12_02 | 12020710 | 523190065 | talks | LIKELY 4065 |
-| the Siofra river | m12_02 | 12020715 | 533190065 | called by a sign | the sign is taken |
+| the Siofra river | m12_02 | 12020715 | 533190065 | called by a sign | the sign is taken, until 12020800 |
 | among the great roots | m12_03 | 12030710 | 523190066 | talks | 4066 `devin.avenged` |
 
 **`edgar`**, block 3400: 2 places with a talk
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Liurnia | m60_33_44 | 1033440700 | 543110020 | invades | the invasion begins |
-| the Weeping Peninsula | m60_43_30 | 1043300700 | 533110012 | called by a sign | the sign is taken |
+| Liurnia | m60_33_44 | 1033440700 | 543110020 | invades | the invasion begins, until 1033440180 |
+| the Weeping Peninsula | m60_43_30 | 1043300700 | 533110012 | called by a sign | the sign is taken, until 1043300800 |
 | the Weeping Peninsula | m60_43_31 | 1043310705 | 523110012 | talks | 3405, 3407 |
 | by his daughter's body on the Weeping Peninsula's road | m60_45_34 | 1045340705 | 523110112 | talks | 3408 `edgar.at_body` |
 
@@ -427,7 +427,7 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | Stormveil | m10_00 | 10000715 | 523250114 | talks | 3905 |
-| Stormveil | m10_00 | 10000716 | 533250014 | called by a sign | the sign is taken |
+| Stormveil | m10_00 | 10000716 | 533250014 | called by a sign | the sign is taken, until 10000850 |
 | the Roundtable Hold | m11_10 | 11100755 | 523250079 | talks | 3907 |
 
 **`thops`**, block 3800: 2 places with a talk
@@ -556,7 +556,7 @@ doesn't tell which way.
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Leyndell in ashes | m11_05 | 11050740 | 533181070 | called by a sign | the sign is taken |
+| Leyndell in ashes | m11_05 | 11050740 | 533181070 | called by a sign | the sign is taken, until 11050800 |
 | the mountaintops | m60_49_53 | 1049530700 | 523180050 | talks | 3631 |
 
 **`tanith`**, block 3100: 1 place with a talk
@@ -570,7 +570,7 @@ doesn't tell which way.
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| LIKELY Caelid | m60_13_09_02 | 1052380300 | 533630040 | on the festival's field | the festival; called there |
+| LIKELY Caelid | m60_13_09_02 | 1052380300 | 533630040 | on the festival's field | the festival; called there, until 1252380800 |
 | Caelid | m60_51_36 | 1051360735 | 523630040 | talks | `story.festival_over` is not set |
 
 **`twin_maidens`**: 1 place with a talk
@@ -583,7 +583,7 @@ doesn't tell which way.
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Liurnia | m60_37_49 | 1038480700 | 523040020 | talks, invades | the invasion begins |
+| Liurnia | m60_37_49 | 1038480700 | 523040020 | talks, invades | the invasion begins, until 1037490180 |
 | the mountaintops | m60_53_56 | 1053560800 | 523040050 | no talk | `boss.vyke` is not set and 1053560805 is set |
 
 ## 6. Speakers who are nobody's yet

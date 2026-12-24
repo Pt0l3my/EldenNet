@@ -15,7 +15,8 @@
 #   by: what brings a body out that no flag tells: sign (the player touches its sign), invasion, or festival (the
 #   fight on the festival's field).
 #   any, all, none: one of these flags is set, all are, none is; by number, with our alias where the catalogue has one.
-#   A script LIKELY looks at them only as the map is loaded. always: no flag is asked.
+#   A script LIKELY looks at them only as the map is loaded. always: no flag is asked. With by, none has what ends it
+#   for good: the fight won, or the invader beaten (y1.117).
 #   offered, said: for a talk at a grace, the flag that says there is something to say, and those that say it was said.
 #   sure: read (the script says so) or likely (our reading of it).
 #   src: the jobs and rounds it comes from. open: what the files can't tell, for a look in the game or a later job.
@@ -731,6 +732,7 @@ row = 20109140
 does = "helper"
 answer = "no"
 by = "festival"
+none = [{ id = 1252380800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -821,6 +823,7 @@ row = 20109310
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 1044350800, alias = "boss.gaol_prisoner" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -928,7 +931,7 @@ src = ["en-0050", "en-0076"]
 
 [[appearance]]
 who = "boc"
-place = "the academy's great library"
+place = "the academy's great library, beside its queen"
 map = "m14_00"
 region = "raya_lucaria"
 entity = 14000720
@@ -942,7 +945,7 @@ src = ["en-0050", "en-0076"]
 
 [[appearance]]
 who = "boc"
-place = "the academy's great library"
+place = "the academy, LIKELY outside the library's door"
 map = "m14_00"
 region = "raya_lucaria"
 entity = 14000721
@@ -1067,6 +1070,7 @@ row = 44909040
 does = "helper"
 answer = "no"
 by = "festival"
+none = [{ id = 1252380800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -1080,6 +1084,7 @@ row = 44909850
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 1252520800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -1093,6 +1098,7 @@ row = 44909850
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 1252520800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -1239,6 +1245,7 @@ talk = 348003920
 does = "helper"
 answer = "open"
 by = "sign"
+none = [{ id = 39200800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1284,6 +1291,7 @@ talk = 348016000
 does = "helper"
 answer = "open"
 by = "sign"
+none = [{ id = 1042550800, alias = "boss.windmill_one" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1298,6 +1306,7 @@ row = 533481033
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 1045520800, alias = "boss.gate_sentinel" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1312,6 +1321,7 @@ row = 543480040
 does = "invader"
 answer = "no"
 by = "invasion"
+none = [{ id = 1048380180 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1325,6 +1335,7 @@ talk = 348016000
 does = "helper"
 answer = "open"
 by = "sign"
+none = [{ id = 1049520800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -1559,6 +1570,7 @@ row = 533181110
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 1043360800, alias = "boss.agheel" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -1746,6 +1758,7 @@ row = 533090040
 does = "helper"
 answer = "no"
 by = "festival"
+none = [{ id = 1252380800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -1833,6 +1846,7 @@ talk = 326201300
 does = "invader"
 answer = "open"
 by = "invasion"
+none = [{ id = 13000180 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1846,6 +1860,7 @@ row = 533260072
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 13000850 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1859,6 +1874,7 @@ row = 533260072
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 13000850 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2282,6 +2298,7 @@ row = 533160124
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 14000850 }]
 sure = "read"
 src = ["en-0050", "en-0102"]
 
@@ -2396,6 +2413,7 @@ row = 533190120
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 30050850 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2410,6 +2428,7 @@ row = 533190020
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 1039440800, alias = "boss.drowned_mariner_liurnia" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2452,6 +2471,7 @@ row = 533230034
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 11000800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2522,6 +2542,7 @@ row = 533230035
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 35000800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2537,6 +2558,7 @@ talk = 323006000
 does = "invader"
 answer = "open"
 by = "invasion"
+none = [{ id = 1045520180 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2591,6 +2613,7 @@ row = 533121040
 does = "helper"
 answer = "no"
 by = "festival"
+none = [{ id = 1252380800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -2721,6 +2744,7 @@ talk = 334011000
 does = "helper"
 answer = "open"
 by = "sign"
+none = [{ id = 10000800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2734,6 +2758,7 @@ row = 533340070
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 11050800 }]
 sure = "read"
 src = ["en-0050", "en-0102"]
 
@@ -2791,6 +2816,7 @@ row = 533340020
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 1035420800, alias = "boss.cleaver_one" }]
 sure = "read"
 src = ["en-0050", "en-0102"]
 
@@ -2922,6 +2948,7 @@ row = 533190065
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 12020800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2950,6 +2977,7 @@ row = 543110020
 does = "invader"
 answer = "no"
 by = "invasion"
+none = [{ id = 1033440180 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2964,6 +2992,7 @@ row = 533110012
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 1043300800, alias = "edgar.released" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -3319,6 +3348,7 @@ row = 533250014
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 10000850 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -3884,6 +3914,7 @@ row = 533181070
 does = "helper"
 answer = "no"
 by = "sign"
+none = [{ id = 11050800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -3944,6 +3975,7 @@ row = 533630040
 does = "helper"
 answer = "no"
 by = "festival"
+none = [{ id = 1252380800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -3989,6 +4021,7 @@ talk = 304006000
 does = "invader"
 answer = "open"
 by = "invasion"
+none = [{ id = 1037490180 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
