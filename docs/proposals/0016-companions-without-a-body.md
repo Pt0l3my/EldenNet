@@ -4,7 +4,7 @@
 rules in §3 to §8 are the knowledge session's, checked against the engine by the Engine session the same day. Engine
 Support builds the talk. §11 is decided too: a picture first.** A bare §n is a section of this proposal; DESIGN and
 NPC are docs/design/DESIGN.md and npcs-and-dialogue.md. Where this text and the designs differ, the designs hold
-until they are changed. **§12, her visits before the doll, is proposed and open.**
+until they are changed. **§12, her visits before the doll, was decided by the owner on 2026-12-24.**
 
 ## 1. What the owner asked for
 
@@ -184,7 +184,7 @@ journey's pictures do. Until there is one, the box shows her name alone. The swi
 
 The talk itself does not wait for this. §3 to §9 stand without it.
 
-## 12. Proposed: she comes when she chooses, before the doll
+## 12. Decided: she comes when she chooses, before the doll
 
 2026-12-24, in the owner's words, to the Lodestar session, which passed them on:
 
@@ -202,26 +202,36 @@ The church is the one where the merchant sits; Varré stands on the road before 
 | When | She |
 |---|---|
 | Before the church | never: the first meeting is the game's own |
-| From the church until her tower | open, see below |
-| In her tower, before the Tarnished serves her | stands there in person; no visits |
-| In her service, until she warns of her sleep | may come |
+| From the church until her tower | does not |
+| Once met in her tower, in her service or not, until she warns of her sleep | may come |
 | Sent away, attacked, or given the draught, until it is forgiven | does not |
 | Asleep | does not |
 | From the treasure until her first answer in the doll | does not: she has gone on alone, and is not pleased to be found |
 | From that answer on | the doll's rules hold (§4, §10); no more visits |
 
-**What is open: the time between the church and the tower.**
+**What was asked: when do the visits begin?** The knowledge session recommended: with her service, and not already after
+the church. At the church she takes her leave as one who does not expect to meet this Tarnished again, and in the tower
+she greets them as at a reunion and wonders what brings them. Visits in between would make both untrue (O237: what
+contradicts the game is a fault), and her picture is taken in the tower. The other way was visits from the church on, as
+Renna, and rare.
 
-- **(a) No visits yet; they begin with her service. Recommended.** At the church she takes her leave as one who does
-  not expect to meet this Tarnished again, and in the tower she greets them as at a reunion and wonders what brings
-  them. Visits in between would make both untrue (O237: what contradicts the game is a fault). In her service she has
-  a reason to look in: she has sent them out on a search. Her picture exists by then, since it is taken in the
-  tower, and `ranni.in_service` has a number already (LIKELY).
-- **(b) Visits from the church on,** as Renna, and rare. The player sees more of her early. It strains the two scenes
-  above, there would be no picture yet unless it is taken at the church, and a new step is needed for the meeting
-  there: `ranni.bell_given` misses a player who gets no bell.
+**Decision.** By the owner on 2026-12-24, passed on by the Lodestar session:
 
-**How a visit goes, in both cases.**
+> go with Lore's recommendation, but I think entering her service is not important, she could still appear after the
+> reunion in her tower, unless she says goodbye or gets angry (I never chose that option yet).
+
+So the visits begin once she has been met in her tower, and three things stop them:
+
+- **Her anger:** when she sends the Tarnished away over the errand of the mark, until she takes them in; an attack; the
+  draught, until it is forgiven.
+- **Her leave:** the warning of her sleep, until the treasure is brought; then her going on alone, until the doll.
+- **Not a refusal of her offer.** The owner has not seen what she does then. The saved wiki page lists no answer of hers
+  to it, and by her talk's script she makes the offer again (LIKELY).
+
+The step is `ranni.met_in_tower`, which her service and her sending away prove as well. One who leaves in the middle of
+the first talk may have no step at all (SPECULATION); then she stays away, which is the safe side.
+
+**How a visit goes.** These are the knowledge session's rules.
 
 - **She begins, always.** Her picture stands beside the chat box with her first line. The talk key does not call her.
 - **What brings her** is a moment that concerns her: the star's fall, the hidden city reached, a great foe brought
@@ -235,4 +245,4 @@ The church is the one where the merchant sits; Varré stands on the road before 
 - **One switch for her** covers the visits and the doll.
 
 **In her tower, where she stands in person, the player can begin a talk, as with anyone** (O45). The owner's words are
-read as being about the visits; this is a reading, and is told to the owner with the question.
+read as being about the visits; the owner has been told of it.
