@@ -101,15 +101,16 @@ mood = "brisk, ambitious"
 journey_title = "The teacher"
 journey = "She sat in a cellar under a ruin in Limgrave, a sorceress, and took the Tarnished as a pupil."
 
-# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §13, §20 and §21). No research gives her steps a
-# number yet, so her aliases are at id 0 and never read in game (O209). That the teacher is a sending opens once, at `true_body`, and her
-# aim on the academy once, at `took_academy` (rule 6). Whose cellar the new body is in is in no field (the puppets'
-# maker is one of the six profiles still to come). The second master found, the witch's side entry, her death if the
-# Tarnished takes her hunter's side, and her body's own words are left without a line (§13).
+# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §13, §20 and §21). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of her without one is never read in game (O209). That the teacher is a sending
+# opens once, at `true_body`, and her aim on the academy once, at `took_academy` (rule 6). Whose cellar the new body
+# is in is in no field (the puppets' maker is one of the six profiles still to come). The second master found, the
+# witch's side entry, her death if the Tarnished takes her hunter's side, and her body's own words are left without a
+# line (§13).
 
 [[stages]]
 id = "first_master"
-when = "flag('sellen.first_master_told')"  # by its item (B59; tracks.md §13): told the first master is found
+when = "passed('sellen.first_master_told')"  # by its item (B59; tracks.md §13): told the first master is found
 road = "This Tarnished has found the first of your old masters. You are ready to tell them where the second was sealed away."
 where = "in a cellar under the Waypoint Ruins, in Limgrave"
 mood = "eager, calculating"
@@ -147,7 +148,7 @@ journey_on = "event"
 
 [[stages]]
 id = "new_body"
-when = "flag('sellen.in_puppet')"   # no lead yet (id 0; tracks.md §13): the stone set in the puppet
+when = "passed('sellen.in_puppet')"   # no lead yet (id 0; tracks.md §13): the stone set in the puppet
 at = "liurnia"
 chat = "allowed"
 road = "You live again in a puppet's body, in a hidden cellar behind the royal manor of the lake country."
@@ -158,7 +159,7 @@ journey = "She lived again in a puppet's body, in a hidden cellar behind the roy
 
 [[stages]]
 id = "took_academy"
-when = "flag('sellen.took_academy')"  # by its item (B59; tracks.md §13): the Tarnished fought for her
+when = "passed('sellen.took_academy')" # read in the scripts (en-0076; tracks.md §13): the Tarnished fought for her
 at = "raya_lucaria"
 road = "You have come back to take the academy. The hunter who came to stop you is dead, and you stand in its great library."
 where = "in the academy's great library, in Raya Lucaria"
@@ -172,7 +173,7 @@ journey = "She came back to take the academy, and after the Tarnished fought for
 # for the page and for a later change of mind.
 [[stages]]
 id = "ruined"
-when = "flag('sellen.changed')"     # no lead yet (id 0; tracks.md §13)
+when = "passed('sellen.changed')" # read in the scripts (en-0076; tracks.md §13)
 chat = "mute"
 journey_on = "seen"                 # no meeting reaches a mute stage: the step stands when she is seen
 road = "Your reaching went wrong. You are a mass of sorcerers' heads grown together at the library's side, and you can still teach."

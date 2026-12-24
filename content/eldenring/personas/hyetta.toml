@@ -97,10 +97,10 @@ mood = "soft, pleading"
 journey_title = "The blind traveller"
 journey = "She stood by a ruin on the lake's cliffs, blind, and asked the Tarnished for a certain fruit."
 
-# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §12, §20 and §21). No research gives her steps a
-# number yet, so her aliases are at id 0 and never read in game (O209). Whom she is to serve opens once, at `at_the_door` (rule 6): before it
-# her fields say only a far light and a maiden of the Fingers. She does not know what the fruit is until she is told,
-# and no field before `told` says it.
+# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §12, §20 and §21). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of her without one is never read in game (O209). Whom she is to serve opens once,
+# at `at_the_door` (rule 6): before it her fields say only a far light and a maiden of the Fingers. She does not know
+# what the fruit is until she is told, and no field before `told` says it.
 
 [[stages]]
 id = "following"
@@ -113,7 +113,7 @@ journey = "Given the fruit, she said it let her see a far light, and that she wa
 
 [[stages]]
 id = "told"
-when = "flag('hyetta.told')"        # no lead yet (id 0; tracks.md §12)
+when = "passed('hyetta.told')"        # no lead yet (id 0; tracks.md §12)
 road = "You know now what the fruit is, and you follow the light all the same, towards becoming a maiden of the Fingers."
 where = "on your way across Liurnia"
 mood = "shaken, resolved"
@@ -122,7 +122,7 @@ journey = "Told that the fruit was human eyes, she was sickened, and then took i
 
 [[stages]]
 id = "another_fruit"
-when = "flag('hyetta.at_bellum')"   # no lead yet (id 0; tracks.md §12)
+when = "passed('hyetta.at_bellum')" # read in the scripts (en-0076; tracks.md §12)
 road = "The light has brought you to a church in the north of the lake country, and you need a fruit of another kind to go on."
 where = "at Bellum Church, in the north of Liurnia"
 mood = "patient, hopeful"
@@ -131,7 +131,7 @@ journey = "At Bellum Church she asked for a fruit of another kind."
 
 [[stages]]
 id = "at_the_door"
-when = "flag('hyetta.at_door')"     # no lead yet (id 0; tracks.md §12)
+when = "passed('hyetta.at_door')" # read in the scripts (en-0076; tracks.md §12)
 hears = "none"                      # alone before a door far below; later stages inherit it (W1 §1)
 at = "depths"                       # the capital's sewers count with the depths (regions.toml)
 road = "You wait before a door far beneath the capital, to serve as maiden to what lies beyond it."
@@ -142,7 +142,7 @@ journey = "She waited before the door of the Three Fingers, far beneath the capi
 
 [[stages]]
 id = "maiden"
-when = "flag('hyetta.maiden')"        # LIKELY (B59; tracks.md §12)
+when = "passed('hyetta.maiden')"        # LIKELY (B59; tracks.md §12)
 road = "You are maiden to the bearer of the flame, with one last thing to say to them."
 where = "before the door far beneath Leyndell, the capital"
 mood = "serene, fulfilled"

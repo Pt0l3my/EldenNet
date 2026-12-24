@@ -107,12 +107,11 @@ journey_on = "seen"                 # his line tells a sighting and no talk (Lor
 journey_title = "The beast in robes"
 journey = "A great beast in a cleric's robes kept a far sanctum, and answered the Tarnished with growls alone."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20, §22 and §29). No research gives his steps
-# a number yet, so his aliases are at id 0 and never read in game (O209).
-# His other name and office are in no line of his, at any stage (level 3, the name held back): he asks only to
-# be fed, and names it by the short word. In his fit he is the enemy, and at his leaving he says it and is gone in
-# the same talk, so neither has a line of his own; the fit's step stands when he is seen in it, and enough hurt,
-# from any hand, ends it (tracks.md §20, §22, §29).
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20, §22 and §29). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of his without one is never read in game (O209). His other name and office are in
+# no line of his, at any stage (level 3, the name held back): he asks only to be fed, and names it by the short word.
+# In his fit he is the enemy, and at his leaving he says it and is gone in the same talk, so neither has a line of his
+# own; the fit's step stands when he is seen in it, and enough hurt, from any hand, ends it (tracks.md §20, §22, §29).
 
 [[stages]]
 id = "fed"
@@ -148,7 +147,7 @@ journey = "Beaten back, he came to himself, and was ready to take Deathroot as b
 
 [[stages]]
 id = "leaving"
-when = "flag('gurranq.leaving')"             # no lead yet (id 0; tracks.md §29): the ninth given; he is gone
+when = "passed('gurranq.leaving')" # LIKELY by its item (en-0075; tracks.md §29): the ninth given; he is gone
 chat = "refuse"                     # he says it and is gone in the same talk
 journey_on = "event"                # no meeting reaches it: the step stands at its change
 road = "You have gone from the sanctum: nothing was left for you to do there."

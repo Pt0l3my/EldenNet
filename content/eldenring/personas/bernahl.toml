@@ -94,15 +94,16 @@ mood = "plain-spoken, weary"
 journey_title = "The shack"
 journey = "He sat in a shack on the storm hill, an old soldier who traded in battle arts."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §14, §20 and §21). No research gives his steps a
-# number yet, so his aliases are at id 0 and never read in game (O209). His place among the recusants opens once, at `at_manor`, where a
-# first meeting can fall, so its line holds for one (P13); the shack says nothing of the house (rule 6). That he comes
-# for the Tarnished in the dragons' city is in no field: a trap until it is sprung, and then he is past talk (rule 5).
-# The Manor's lord's fall serves for `lord_fallen`, once he is of the house (§14).
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §14, §20 and §21). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of his without one is never read in game (O209). His place among the recusants
+# opens once, at `at_manor`, where a first meeting can fall, so its line holds for one (P13); the shack says nothing
+# of the house (rule 6). That he comes for the Tarnished in the dragons' city is in no field: a trap until it is
+# sprung, and then he is past talk (rule 5). The Manor's lord's fall serves for `lord_fallen`, once he is of the house
+# (§14).
 
 [[stages]]
 id = "at_manor"
-when = "flag('bernahl.at_manor')"    # no lead yet (id 0; tracks.md §14): the Tarnished has joined the house
+when = "passed('bernahl.at_manor')" # read in the scripts (en-0076; tracks.md §14): the Tarnished has joined the house
 summary = "A veteran knight, one of the Volcano Manor's recusants, who teaches the arts of battle there for runes."
 at = "volcano_manor"
 road = "You are one of the Volcano Manor's recusants, of long standing among them, and you trade in the arts of battle there."
@@ -113,7 +114,7 @@ journey = "At the Volcano Manor he was one of its recusants, of long standing am
 
 [[stages]]
 id = "hunt_offered"
-when = "flag('bernahl.hunt_offered')"  # by its item (B59; tracks.md §14): two of the house's requests done
+when = "passed('bernahl.hunt_offered')"  # by its item (B59; tracks.md §14): two of the house's requests done
 road = "You have offered this Tarnished a hunt of your own: two Tarnished in the capital, you and they together against the pair."
 where = "in the Volcano Manor"
 mood = "eager, blunt"
@@ -122,7 +123,7 @@ journey = "He offered the Tarnished a hunt of his own: two Tarnished in the capi
 
 [[stages]]
 id = "hunt_done"
-when = "flag('bernahl.hunt_done')"   # by its item (B59; tracks.md §14)
+when = "passed('bernahl.hunt_done')"   # by its item (B59; tracks.md §14)
 road = "You and this Tarnished have hunted two Tarnished in the capital, side by side."
 where = "in the Volcano Manor"
 mood = "satisfied, gruff"
