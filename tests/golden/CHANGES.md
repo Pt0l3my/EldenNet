@@ -11,6 +11,9 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-24 `road-and-gate` fnv1a64:774e7e14283207b6: the game's own talk ends a second later, at 28 s. A talk is held for a second
+  after its last sign, since the game's record names no speaker for 0.07 to 0.15 s between two parts of one talk
+  (S13.2.q).
 - 2026-12-23 page `characters.playthrough` (title, world): gone, its page now three tabs of `characters.named` (O239).
   The world's fixture gains the lamplighter's row, whom its two journeys have met, and `named.journey` and `met` members.
   Every page of Characters has a rail one line shorter. Somebody met whom nobody has written has no profile items any
