@@ -21,3 +21,5 @@ the death is left (Quarry's 52). So the step can never open, and `told_of_death`
 | the journey page's line | Brought word that Blaidd was dead, he said he would soon follow. | Brought word that Blaidd was dead, he called the gaoling a bad mistake of his own, and said he would soon follow. |
 
 The words are those that sheet P25 passed for `wolf_freed`, but for "follow him soon", which the journey line had.
+
+**Read by the Engine session (K627):** all three texts passed. Put in on 2026-12-24.
