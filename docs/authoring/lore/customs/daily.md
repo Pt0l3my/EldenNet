@@ -22,3 +22,17 @@ B50 (2026-12-23): the daily life of the land, as far as the reference tells of a
 - **Leaves out:** what waits where a picture was painted: the player's own find.
 - **Test questions:** who painted these pictures.
 - **Lexicon:** none.
+
+### getting_by: rain, water and wounds (B91, 2026-12-24)
+- **Held to be so:**
+  - [W, the page on Stormhill] The wind there hardly lets up, and it keeps settlements away.
+  - [our own lines, read before] Rain on the Weeping Peninsula; snow in the far north-east; poisoned water about the
+    Witchbane Ruins; the rot in Caelid.
+  - [W, the pages on cave moss and on the boluses made of it] Moss from caves is what remedies are made of.
+  - [our own lines, read before] The perfumers were healers once, and the war made soldiers of them.
+- **Who would know it, and from when:** kind:folk, kind:traveller, kind:trader, kind:hunter, kind:tarnished; from
+  the start.
+- **Versions:** none.
+- **Leaves out:** where which pool is poison; what each remedy does.
+- **Test questions:** whether the water can be drunk; whether there is a healer; whether there are winters here.
+- **Lexicon:** Weeping, Peninsula, Stormhill, Caelid.
