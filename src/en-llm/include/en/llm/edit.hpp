@@ -76,6 +76,7 @@ struct ProvidersEdit {
   std::vector<SlotEdit> slots;        // made after the rest, in order
   std::vector<KeyRefEdit> key_refs;   // likewise
   std::vector<FallbackEdit> fallbacks;  // after the slots, in order
+  std::optional<Where> where = {};      // providers.toml's `where`
 };
 
 struct EditedText {
@@ -102,6 +103,14 @@ struct EditedText {
 // service to a server of their own.
 [[nodiscard]] ProvidersEdit all_jobs_on(std::string_view provider, std::string_view model);
 
+// Every job as the preset has it: the preset written, every [slots.*] in use gone. Its providers are the caller's to add
+// (preset_providers).
+[[nodiscard]] ProvidersEdit all_jobs_as(std::string_view preset);
+
+// The jobs as they are, preset, picks and fallbacks, as the edit that brings them back once they have changed: for the
+// player who tries the other choice of `where` and returns.
+[[nodiscard]] ProvidersEdit jobs_as_they_are(const Config& config);
+
 // A provider taken out with what depends on it, so that the file still reads: the preset, when it needs that provider,
 // becomes "custom", with the models it gave the jobs on other providers written as theirs.
 [[nodiscard]] ProvidersEdit without_provider(const Config& config, std::string_view models_text, std::string_view id);
@@ -120,6 +129,10 @@ struct EditedText {
 // preset's, which the local probe fills: later work).
 [[nodiscard]] std::vector<ProviderEntry> preset_providers(std::string_view models_text, std::string_view preset,
                                                           const std::vector<ProviderConfig>& have);
+
+// What a preset of models.toml calls the service at `base_url` ("OpenRouter"), for a provider whose entry has no name;
+// empty when none names it.
+[[nodiscard]] std::string service_name(std::string_view models_text, std::string_view base_url);
 
 // The providers no slot names, for its model or its fallback, the reserved slots included: in providers.toml's order.
 [[nodiscard]] std::vector<std::string> unused_providers(const Config& config);

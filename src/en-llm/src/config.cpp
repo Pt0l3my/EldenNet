@@ -221,6 +221,8 @@ constexpr std::array<std::pair<std::string_view, Flavor>, 5> kFlavors = {{{"open
                                                                           {"koboldcpp", Flavor::KoboldCpp}}};
 constexpr std::array<std::pair<std::string_view, ProviderKind>, 2> kKinds = {
     {{"cloud", ProviderKind::Cloud}, {"local", ProviderKind::Local}}};
+constexpr std::array<std::pair<std::string_view, Where>, 3> kWheres = {
+    {{"cloud", Where::Cloud}, {"own", Where::Own}, {"both", Where::Both}}};
 constexpr std::array<std::pair<std::string_view, JsonMode>, 3> kJsonModes = {
     {{"none", JsonMode::None}, {"json_object", JsonMode::JsonObject}, {"json_schema", JsonMode::JsonSchema}}};
 constexpr std::array<std::pair<std::string_view, ApiStyle>, 2> kApiStyles = {
@@ -352,7 +354,7 @@ std::string match_provider(const toml::table& spec, const Config& cfg, const Ctx
       ctx.fail("a preset never holds a key: keys stay with providers.toml's providers (key_ref)", node);
     }
   }
-  check_keys(spec, {"flavor", "kind", "base_url"}, ctx);
+  check_keys(spec, {"name", "flavor", "kind", "base_url"}, ctx);
   if (auto url = get_string(spec, "base_url", ctx)) {
     const std::string wanted = normalise_base_url(*url);
     for (const auto& p : cfg.providers) {
@@ -645,6 +647,13 @@ const char* to_string(Flavor f) {
   return "openai";
 }
 
+const char* to_string(Where w) noexcept {
+  for (const auto& [name, e] : kWheres) {
+    if (e == w) return name.data();
+  }
+  return "cloud";
+}
+
 const char* to_string(ProviderKind k) { return k == ProviderKind::Cloud ? "cloud" : "local"; }
 
 const char* to_string(ApiStyle s) { return s == ApiStyle::SystemOne ? "system_one" : "chat"; }
@@ -722,7 +731,7 @@ Config parse_config(const ConfigTexts& texts, const EnvLookup& env) {
 
   const Ctx ctx{"providers.toml", ""};
   const toml::table root = parse_toml(ctx.file, texts.providers, false);
-  check_keys(root, {"schema", "preset", "provider", "slots"}, ctx);
+  check_keys(root, {"schema", "preset", "where", "provider", "slots"}, ctx);
   check_schema(root, kProvidersSchema, ctx, /*required=*/true);
   cfg.preset = get_string(root, "preset", ctx).value_or("custom");
 
@@ -734,6 +743,15 @@ Config parse_config(const ConfigTexts& texts, const EnvLookup& env) {
       if (cfg.provider(p.id) != nullptr) ctx.fail("two providers have the id \"" + p.id + "\"", &entry);
       cfg.providers.push_back(std::move(p));
     }
+  }
+  if (const auto where = get_string(root, "where", ctx)) {
+    cfg.where = parse_choice(*where, kWheres, "where", ctx);
+  } else {
+    const auto own = std::count_if(cfg.providers.begin(), cfg.providers.end(),
+                                   [](const ProviderConfig& p) { return p.kind == ProviderKind::Local; });
+    cfg.where = own == 0 ? Where::Cloud
+                : static_cast<std::size_t>(own) == cfg.providers.size() ? Where::Own
+                                                                        : Where::Both;
   }
   // No provider yet (each was removed, or the file holds the player's notes alone) is a set-up like any other: no slot
   // has a model until one is added. A preset or a [slots.*] entry still needs the providers it names.

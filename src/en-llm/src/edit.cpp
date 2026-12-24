@@ -78,6 +78,7 @@ EditedText edit_providers(std::string_view text, const ProvidersEdit& edit) {
     root.insert_or_assign("schema", 1);
   }
   if (edit.preset) root.insert_or_assign("preset", *edit.preset);
+  if (edit.where) root.insert_or_assign("where", std::string(to_string(*edit.where)));
 
   toml::node* node = root.get("provider");
   if (node == nullptr && !edit.add.empty()) {
@@ -312,10 +313,28 @@ std::string provider_id(std::string_view name, const std::vector<std::string>& t
   return id;
 }
 
-ProvidersEdit all_jobs_on(std::string_view provider, std::string_view model) {
+ProvidersEdit all_jobs_as(std::string_view preset) {
   ProvidersEdit edit;
-  edit.preset = "custom";
+  edit.preset = std::string(preset);
   for (const std::string_view slot : known_slots()) edit.slots.push_back(SlotEdit{std::string(slot), {}, {}, {}});
+  return edit;
+}
+
+ProvidersEdit jobs_as_they_are(const Config& config) {
+  ProvidersEdit edit = all_jobs_as(config.preset);
+  for (const auto& [name, slot] : config.slots) {
+    if (config.picked.count(name) != 0 && !slot.models.empty()) {
+      edit.slots.push_back(SlotEdit{name, slot.models.front().provider, slot.models.front().model, {}});
+    }
+    if (config.picked_fallback.count(name) != 0 && slot.models.size() > 1) {
+      edit.fallbacks.push_back(FallbackEdit{name, slot.models[1].provider, slot.models[1].model});
+    }
+  }
+  return edit;
+}
+
+ProvidersEdit all_jobs_on(std::string_view provider, std::string_view model) {
+  ProvidersEdit edit = all_jobs_as("custom");
   edit.slots.push_back(SlotEdit{std::string(kDialogue), std::string(provider), std::string(model), {}});
   return edit;
 }
@@ -411,6 +430,10 @@ std::vector<ProviderEntry> preset_providers(std::string_view models_text, std::s
     }
     ProviderEntry e;
     e.id = name;
+    if (const toml::value<std::string>* shown = spec->get_as<std::string>("name");
+        shown != nullptr && valid_provider_name(shown->get())) {
+      e.name = shown->get();
+    }
     e.flavor = flavor.value_or(Flavor::OpenAI);
     e.base_url = normalised(*url);
     const bool loopback = proto::is_loopback_host(proto::host_of_url(e.base_url));
@@ -419,6 +442,19 @@ std::vector<ProviderEntry> preset_providers(std::string_view models_text, std::s
     out.push_back(std::move(e));
   }
   return out;
+}
+
+std::string service_name(std::string_view models_text, std::string_view base_url) {
+  for (const std::string& preset : preset_ids(models_text)) {
+    try {
+      for (const ProviderEntry& e : preset_providers(models_text, preset, {})) {
+        if (e.base_url == base_url) return e.name;
+      }
+    } catch (const ConfigError&) {
+      continue;  // a preset that names no address
+    }
+  }
+  return {};
 }
 
 std::vector<std::string> unused_providers(const Config& config) {

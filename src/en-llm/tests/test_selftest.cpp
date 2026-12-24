@@ -913,3 +913,54 @@ TEST_CASE("service: the servers that answer on this PC, found on a worker; a clo
   CHECK(e->probe.error == ErrorClass::GateClosed);
   CHECK(rig.server->requests().size() == asked);
 }
+
+TEST_CASE("edits: where models run, and the jobs brought back as they were") {
+  const std::string models = std::string(shipped_models());
+  ConfigTexts texts;
+  texts.models = models;
+  ProvidersEdit first = all_jobs_as("cloud-budget");
+  first.where = Where::Both;
+  first.add = preset_providers(models, "cloud-budget", {});
+  REQUIRE(first.add.size() == 1);
+  CHECK(first.add[0].name == "OpenRouter");
+  CHECK(service_name(models, first.add[0].base_url) == "OpenRouter");
+  CHECK(service_name(models, "https://api.example.invalid/v1").empty());
+  first.add.push_back(own_provider("box", "http://127.0.0.1:1234/v1", true));
+  first.slots.push_back(SlotEdit{std::string(kMemory), "box", "talker-small", {}});
+  first.fallbacks.push_back(FallbackEdit{std::string(kBarkPool), "box", "talker-small"});
+  const EditedText made = edit_providers("", first);
+  REQUIRE(made.ok);
+  texts.providers = made.text;
+  const Config was = parse_config(texts, no_env);
+  CHECK(was.where == Where::Both);
+
+  const EditedText moved = edit_providers(made.text, all_jobs_on("box", "talker-large"));
+  REQUIRE(moved.ok);
+  texts.providers = moved.text;
+  CHECK(parse_config(texts, no_env).slot(kDialogue).models.front().model == "talker-large");
+  const EditedText back = edit_providers(moved.text, jobs_as_they_are(was));
+  REQUIRE(back.ok);
+  texts.providers = back.text;
+  const Config now = parse_config(texts, no_env);
+  CHECK(now.preset == "cloud-budget");
+  CHECK(now.where == Where::Both);
+  CHECK(now.picked == was.picked);
+  CHECK(now.picked_fallback == was.picked_fallback);
+  for (const std::string_view slot : known_slots()) {
+    CAPTURE(slot);
+    REQUIRE(now.slot(slot).models.size() == was.slot(slot).models.size());
+    for (std::size_t i = 0; i < now.slot(slot).models.size(); ++i) {
+      CHECK(now.slot(slot).models[i].provider == was.slot(slot).models[i].provider);
+      CHECK(now.slot(slot).models[i].model == was.slot(slot).models[i].model);
+    }
+  }
+
+  // Never chosen: as the providers are.
+  CHECK(make_config("schema = 1\n").where == Where::Cloud);
+  CHECK(make_config(kTwoClouds).where == Where::Cloud);
+  CHECK(make_config(kLocal).where == Where::Own);
+  const char* box = "[[provider]]\nid = \"box\"\nbase_url = \"http://127.0.0.1:1234/v1\"\nkind = \"local\"\n";
+  CHECK(make_config(std::string(kCloud) + "\n" + box).where == Where::Both);
+  CHECK(make_config("schema = 1\nwhere = \"own\"\n").where == Where::Own);
+  CHECK_THROWS_AS(make_config("schema = 1\nwhere = \"elsewhere\"\n"), ConfigError);
+}

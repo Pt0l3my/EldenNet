@@ -114,8 +114,15 @@ constexpr bool is_reserved_slot(std::string_view slot) {
   return false;
 }
 
+// Where the player has models run (providers.toml's `where`, chosen on AI › Models and servers and in First light): with
+// a service in the cloud, on servers of their own, or both, each job on the one chosen for it. What the pages show, and
+// which provider the jobs move to by themselves, follow it; no call does.
+enum class Where : std::uint8_t { Cloud, Own, Both };
+[[nodiscard]] const char* to_string(Where w) noexcept;
+
 struct Config {
   std::string preset = "custom";
+  Where where = Where::Cloud;  // as chosen, else as the providers are: every one local is Own, some are Both
   std::vector<ProviderConfig> providers;
   std::map<std::string, SlotConfig, std::less<>> slots;  // every known slot, with or without a model
   // Each reserved slot's models as the files name them (none where they name none): checked, and used by nothing yet.
