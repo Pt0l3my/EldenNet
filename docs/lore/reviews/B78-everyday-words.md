@@ -75,4 +75,11 @@ the two stand in, and "your own kin" and "your own people" after the speaker's o
 
 **For new entries:** no everyday word alone. Write the phrase that is said when the thing is meant.
 
-**Second reader:** not yet read.
+**Second reader:** read by the Engine session on 2026-12-24 (its K683). It named eleven likely questions. Six of them
+found nothing, and so did some of nineteen more that Lore asked. These phrases bring their lines:
+
+- giants: about giants, fought giants; the mist: this mist, the mist; faith: you have faith; bears: there bears
+- rain: always rain, the rain (rain so goes); wind: the wind always, the wind blow
+- `aliases.toml`: I come back, dying the end, afraid of dying, afraid to die and fear dying stand for death
+
+Of the 110 everyday sentences one changes by it ("Do you like the rain?" has the rainy headland again).
