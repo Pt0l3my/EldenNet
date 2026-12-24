@@ -338,6 +338,21 @@ TEST_CASE("a line sent while the pick runs waits, unnamed, and is picked for whe
     r.open();
     CHECK(r.last.ui.chat.draft == "Never mind.");
   }
+  SUBCASE("closed while picking, with a second line behind the first and a third half typed") {
+    Rig r;
+    two(r);
+    r.say("Never mind.");
+    r.say("Or do.");
+    r.close(proto::CloseReason::Escape, "Well");
+    CHECK(r.conv.state() == ConvState::Closed);
+    CHECK(r.of(Commit::Kind::PlayerSaid).empty());
+    r.wait(500);
+    r.open();
+    CHECK(r.last.ui.chat.draft == "Never mind. Or do. Well");
+    r.close(proto::CloseReason::FocusLost, "Never mind. Or do. Well");  // the box's own now: not put before itself
+    r.open();
+    CHECK(r.last.ui.chat.draft == "Never mind. Or do. Well");
+  }
 }
 
 TEST_CASE("the shipped template renders: names never in it, each label once as an option, the target marked") {
