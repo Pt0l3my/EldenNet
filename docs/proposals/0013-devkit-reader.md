@@ -951,6 +951,7 @@ of the 45 seconds were the same blocks of the seven indexes, opened again for ea
   thread runs at a time: with a callback of its own for each record, four threads were slower than one.
 - **Interface 13.** What the calls hand over is as before.
 - **Not faster:** what waits for Smithbox (rows, loaded maps), and a sheet's heights, which are one long call.
+- **On the owner's PC (2026-12-24):** a step that asks for every map now takes 0.5 seconds with 15 threads (§16.7), where it took 44 to 47.
 
 ## 16. The talk scripts (DP52)
 
@@ -1008,3 +1009,14 @@ Lore's sheet B59, and 43 that EldenNet has already, to see what else sets them.
 
 A flag that is set as a bit of a counter, and what a script asks that isn't a flag. A time that passes in a talk may change a flag that
 was asked before it; the ways don't show where that is.
+
+### 16.7 The run (DataPiler 0.2.67, en-0077 and en-0078; game 2.7.2.0; half a second each)
+
+- **The form bears out.** 35 maps have a file, with 358 scripts, and all were read: 92,719 states, 28,109 calls of a machine and
+  304,209 sums. No call was of a machine that isn't there, and every sum came out. 2,664 states have no way to them, 3 in 100.
+- **One of the head's numbers isn't what it was taken for.** 357 scripts miss one or more of the counts that were expected there. As
+  everything else fits, that is a wrong lead about the head and no wrong reading. The log left out the lines with the heads, as a word
+  in them is also a name in the game; the next reader counts by itself which of the numbers it is.
+- **6,060 steps set or clear some flag,** 36 of them one that isn't settled. In en-0078 four questions of the kind 47 take a flag asked
+  about. That kind is LIKELY the value of a counter that begins at that flag.
+- **Of the 191 flags 11 are set by a talk,** in 16 steps of four scripts, and none is cleared. What that means is in y1.68.
