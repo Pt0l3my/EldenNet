@@ -132,8 +132,8 @@ doesn't tell which way.
 |---|---|---|---|---|---|
 | Leyndell | m11_00 | 11000710 | 41109034 | talks | 3947 `boc.attendant` |
 | Leyndell in ashes | m11_05 | 11050730 | 41109170 | talks | 3947 `boc.attendant` |
-| the academy's great library, 14 m from its queen's place | m14_00 | 14000720 | 523420024 | talks | 3948 |
-| the academy, 61 m from its queen's place, LIKELY outside the library's door | m14_00 | 14000721 | 41109024 | talks | 3949 `boc.reborn` |
+| the academy's great library, 14 m from its queen's place | m14_00 | 14000720 | 523420024 | talks | 3948 `boc.reborn` |
+| the academy, 61 m from its queen's place, LIKELY outside the library's door | m14_00 | 14000721 | 41109024 | talks | 3949 `boc.at_queens_door` |
 | the cave on the coast of Limgrave | m31_15 | 31150700 | 41109110 | talks | 3946 `boc.collapsed` |
 | Liurnia | m60_36_48 | 1036480700 | 41109120 | talks | 3947 `boc.attendant` |
 | Liurnia | m60_39_40 | 1039400710 | 41109020 | talks | more numbers than a job may tell |

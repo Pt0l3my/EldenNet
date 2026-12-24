@@ -299,7 +299,7 @@ answer = "likely"
 all = [{ id = 4652 }]
 none = [{ id = 1042369415 }]
 offered = [{ id = 10009656 }]
-said = [{ id = 10009655 }]
+said = [{ id = 10009655, alias = "melina.hold_shown" }]
 sure = "likely"
 src = ["en-0090", "en-0096"]
 open = ["which of 10000851 and 3062 to 3065 opens it", "whether 10009655 goes on as she has said it"]
@@ -427,7 +427,7 @@ answer = "likely"
 all = [{ id = 4652 }]
 none = [{ id = 1042369415 }]
 offered = [{ id = 11009255 }]
-said = [{ id = 11009256 }, { id = 11009257 }]
+said = [{ id = 11009256, alias = "melina.parted" }, { id = 11009257, alias = "melina.parted_too" }]
 sure = "likely"
 src = ["en-0090", "en-0096"]
 open = [
@@ -939,7 +939,7 @@ row = 523420024
 talk = 223001400
 does = "talk"
 answer = "likely"
-any = [{ id = 3948 }]
+any = [{ id = 3948, alias = "boc.reborn" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -953,7 +953,7 @@ row = 41109024
 talk = 223001400
 does = "talk"
 answer = "likely"
-any = [{ id = 3949, alias = "boc.reborn" }]
+any = [{ id = 3949, alias = "boc.at_queens_door" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
