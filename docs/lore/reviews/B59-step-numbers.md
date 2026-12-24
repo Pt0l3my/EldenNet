@@ -316,3 +316,24 @@ None of them can simply stand beside the line that follows it: together they pas
 104). The last two wait for a talk of the game's own, and mend themselves once such a talk can be told by itself
 (O244). For Ranni that means her second talk below as well as her first: at Nokstella's grace she tells her past,
 and at the basin by the waterfall there is one more.
+
+## For the talk scripts (2026-12-24)
+
+The owner has allowed a reading of the game's talk scripts, as the Engine reports it (K574): flags by number, no
+text and no number of a line. [B59-talk-steps.json](B59-talk-steps.json) is the list for its first job: 102 steps
+without a number, of 33 characters, and 199 flags to look for. Three more steps need nothing, as the Engine has
+their numbers (Melina's accord, forsaken and burnt), and two are regions.
+
+**The flags are places to look, not matches.** Most are the open stage numbers of a character's block in the lead
+file. For Ranni, Iji and Latenna, who have more steps than open numbers, a longer part of the block is taken;
+for Ranni the open numbers beside her two at the tower as well. Melina's part of the list, 4681 to 4699, rests on
+4680 being the first of a block of twenty like the others.
+
+**Two may stand elsewhere:** speaking to the doll is an entry in a grace's own list, and Melina comes at graces and
+has no body in the census. So both talks may belong to the script of the grace and to no character's.
+
+**How a match will be judged.** By the order of the steps: a step's flag should ask for the one before it, or be
+asked for by the one after it, and the numbers known already are the fixed points. `by` in the file says how we
+think a step is set, by a talk, by an event or by either; it is our guess.
+
+[B59-as-the-game.py](B59-as-the-game.py) is the script behind the 632 states above.
