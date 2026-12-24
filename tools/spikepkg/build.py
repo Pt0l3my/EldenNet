@@ -451,13 +451,14 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-cave.cmd", "p61-cave", False),
-    ("2-rogier.cmd", "p61-rogier", False),
-    ("3-field.cmd", "p61-field", False),
+    ("1-rogier.cmd", "p61-rogier", False),
 ]
 # The jobs of packages 60 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
 # file does what the compiled job did (JOB-FILES.md, section 7).
 PROOF_JOBS = [
+    # (Never sent: the owner wants no more jobs on foes without a voice. They prove the two ways to a body.)
+    ("1-cave.cmd", "p61-cave", False),
+    ("3-field.cmd", "p61-field", False),
     ("1-rest.cmd", "p60-rest", False),
     ("2-limgrave.cmd", "p60-near", False),
     ("3-liurnia.cmd", "p60-liurnia", False),

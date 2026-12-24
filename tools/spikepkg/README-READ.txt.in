@@ -3,28 +3,20 @@ EldenNet, the read-only round: package @PACKAGE@
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-THREE JOBS, on any day. Each starts the game, asks a few things of you, and ends when you quit the game. EldenNet only
-reads. If you have time for one alone, take 2-rogier.cmd: it teaches us most.
+ONE JOB. It starts the game, asks a few things of you, and ends when you quit the game. EldenNet only reads.
 
 
-Which character for which job
------------------------------
+Which character
+---------------
 
-  1-cave.cmd: a NEW character, any class. It is made in the job itself.
-
-  2-rogier.cmd: a character who has not beaten Margit, the Fell Omen: the new one of job 1, or any other.
-
-  3-field.cmd: your strong character, or any with one of these three still alive: the Tree Sentinel, the Night's
-  Cavalry of Limgrave, or Flying Dragon Agheel.
+  1-rogier.cmd: a character who has not beaten Margit, the Fell Omen. A strong one makes it easy.
 
 
-The jobs
---------
+The job
+-------
 
-  1-cave.cmd      a new game, up to the Soldier of Godrick  about 15 minutes, one easy fight
-  2-rogier.cmd    Margit, with Sorcerer Rogier called to    about 25 minutes, one hard fight that you
+  1-rogier.cmd    Margit, with Sorcerer Rogier called to    about 15 minutes, one fight that you
                   your side                                 need not win
-  3-field.cmd     one great foe of the open field           about 15 minutes, one fight
 
 
 Before you start
@@ -64,17 +56,7 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   1-cave.cmd (a new character):
-
-     Begin a new game. Walk out of the chapel and over the bridge, and let the many-armed Grafted Scion beat you. You
-     wake in the Stranded Graveyard, a dark cave. Press there, and stand still for 10 seconds.
-     WHO: the Soldier of Godrick, the only man behind the fog door at the cave's end. WHERE: do not take the door out.
-     Right beside the place where you woke is a ledge: jump down there into the Cave of Knowledge, and go on through
-     its rooms to that door. Press when you see his bar. Block and dodge for 20 seconds, and do not strike: he falls
-     after a few blows. Then beat him, and press THE MOMENT HE FALLS, while his bar is still there if you can. Stand
-     still for 15 seconds.
-
-   2-rogier.cmd (a character with Margit alive):
+   1-rogier.cmd (a character with Margit alive):
 
      WHERE: the grace Castleward Tunnel, in Stormhill. On foot: from the grace Stormhill Shack take the road north, turn
      left at the fork, and go up the hill past the soldiers into the tunnel.
@@ -85,21 +67,6 @@ The steps
      row runs for a minute and a half, and you need not last. If you fall, let the time run out where you are. As long
      as you stand, let Rogier fight, dodge, and keep both of them in your sight. When it is over, won or lost, and you
      can move again, press.
-
-   3-field.cmd (your strong character). Choose ONE that still lives:
-
-     A) THE TREE SENTINEL, a golden knight on a horse. WHERE: the grace The First Step, in Limgrave; he rides on the
-        road that leads north from it to the Church of Elleh. THE QUICKEST of the three: no waiting for night, and any
-        character who has not beaten him will do.
-     B) THE NIGHT'S CAVALRY, a black rider. WHERE: the grace Agheel Lake North, in Limgrave; it stands on the bridge
-        over the river, south-east of the grace, and only AT NIGHT: rest at the grace until nightfall.
-     C) FLYING DRAGON AGHEEL. WHERE: the grace Agheel Lake North; from there south into the lake, to the Dragon-Burnt
-        Ruins in its middle. Go near the people round the campfire, and the dragon comes down on them. Ride.
-
-     Press at the grace. Go to it, and press when you see its bar. Ride or dodge around it for half a minute without
-     beating it; go away a little and come back once, but not so far that the bar goes. Then beat it, and press THE
-     MOMENT IT FALLS, while its bar is still there if you can. Stand still for 15 seconds. If all three are beaten, any
-     other great foe of the open field will do: tell me which.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -126,10 +93,9 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p61-cave,
-   job-p61-rogier and job-p61-field. After all three or after each, as you like.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folder in it: job-p61-rogier.
 
-   In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
+   In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
    (your notes, and the steps you were asked about: open it, and change or remove any line you like) and
    lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
@@ -158,19 +124,18 @@ What the jobs are after
   for each, wherever they stand.
   WHO HAS JUST FALLEN. The game leaves a great foe out of that list too, a blink before the blow that fells it. With the
   same number EldenNet should see the fall itself, so that your companions can speak of it.
-  A cave and the open field are kept in two different ways, which is why there are two such fights.
 
 What it reads, and what goes into the files
 -------------------------------------------
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). None of these three jobs reads the sheet or the save data.
+data on 22 December ("Allow from now on"). This job reads neither the sheet nor the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and has,
-and its two numbers); the spirits you have called; 209 of the game's event flags and, in 2-rogier.cmd, twenty of
+and its two numbers); the spirits you have called; 209 of the game's event flags and, twenty of
 Margit's, once a second; the spots of the game's display that name a character; and the numbers that say which menu is
 up.
 
@@ -179,12 +144,12 @@ up.
   It also asks, ten times a second, for whoever a great foe's bar names, whoever speaks, and whoever has been called,
   near you or not: by the game's two numbers for each, whether they were found, their kind of body, their side, and
   whether they live.
-  In all three jobs one of the fields is the number of the line being spoken, a number and never a word: it stays in
+  One of the fields is the number of the line being spoken, a number and never a word: it stays in
   the report, on your PC and in my scratch folder.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
-  thirty times a second, from the moment your save is loaded until two seconds after the last press. In all three
+  thirty times a second, from the moment your save is loaded until two seconds after the last press. In it is
   what the game keeps of a talk, and the four characters nearest to you. Each tape also has the camera and the objects
   of the older tapes. Before anything reaches a tape, text is blanked, and so are your character's name and your
   account's number. The name is read for that at every look; where it cannot be read, that look is not kept. A tape is
@@ -228,7 +193,7 @@ the one before.
 What is in it
 -------------
 
-  the three .cmd files    The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
+  1-rogier.cmd            The job's start file. JOBS.json lists it, with its SHA-256 and its folder.
   jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.

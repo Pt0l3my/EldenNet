@@ -1,4 +1,4 @@
-# Package 61's second job, at Engine's word (K767.3, K771.1): somebody called to a great foe's fight. In round 49 Sorcerer
+# Package 61's job, at Engine's word (K767.3, K771.1): somebody called to a great foe's fight. In round 49 Sorcerer
 # Rogier's type read 19 at one single look and the near list then left him out for the whole fight. He was not on the
 # set of the summoned, and his handle names the castle's own set, slot 2. So the reader now looks through the slots of the
 # fight's place for whoever reads 19, and follows them by handle. The fight need not be won. 10002855 and 10002852 are,
@@ -26,7 +26,7 @@ span = 0x800
 
 [[step]]
 do = "Load a character with Margit alive"
-detail = "ABOUT 25 MINUTES. WHO: the new character of job 1, or any other who has not beaten Margit. WHERE: the grace Castleward Tunnel, Stormhill. ON FOOT: from the grace Stormhill Shack take the road north, turn left at the fork, go up the hill past the soldiers into the tunnel. When you can move there, press Pause."
+detail = "ABOUT 15 MINUTES. WHO: a character who has not beaten Margit. WHERE: the grace Castleward Tunnel, Stormhill. ON FOOT: from the grace Stormhill Shack take the road north, turn left at the fork, go up the hill past the soldiers into the tunnel. When you can move there, press Pause."
 button = "I am at Castleward Tunnel"
 expect = ["looks"]
 
