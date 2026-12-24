@@ -1545,6 +1545,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (content_loaded_) {
     w.world_model = &knowledge_;
+    if (current_) w.player_name = std::string(current_->name.view());
     w.flags = &flags_;
     // A turn's keys, stored with its reply for the memory job (O202; proposal 0010 §2.3: the knowledge model's).
     w.turn_keys = [this](std::size_t persona, const FlagState& fs, const WorldView& view, const TurnTalk& talk,

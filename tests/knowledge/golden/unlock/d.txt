@@ -943,8 +943,8 @@ known topic fact s0 text lore.figures.the_hold.enia
 known topic fact s0 text lore.figures.the_hold.corhyn
     Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
 known topic fact s0 text lore.figures.the_hold.gideon
-    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
-    bring him some.
+    It is Gideon Ofnir who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it
+    with those who bring him some.
 known topic fact s0 text lore.figures.the_hold.fia
     Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
     something taken.
@@ -1262,6 +1262,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     frenzy is theirs to give.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic fact s3 text lore.figures.the_hold.gideon#left
+    Gideon Ofnir has gone from the Roundtable Hold.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 

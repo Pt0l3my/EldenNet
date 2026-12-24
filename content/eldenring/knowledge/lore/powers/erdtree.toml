@@ -63,5 +63,5 @@ review  = "B6-basics"
   id      = "burning"
   when    = ["world('erdtree_burned')"]
   spoiler = 2
-  topics  = ["tree burning", "erdtree on fire", "burning tree", "red tree", "red sky", "sky so red", "sky is red"]
+  topics  = ["tree burning", "erdtree on fire", "burning tree", "red tree", "red sky", "sky so red", "sky is red", "tree on fire", "burned the tree", "burnt the tree", "fire to the tree"]
   text    = "The Erdtree burns: its gold has turned to a smouldering red, and every country can see it."

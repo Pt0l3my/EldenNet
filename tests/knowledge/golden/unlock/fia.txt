@@ -266,8 +266,8 @@ known topic fact s0 text lore.figures.the_hold.enia
 known topic fact s0 text lore.figures.the_hold.corhyn
     Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
 known topic fact s0 text lore.figures.the_hold.gideon
-    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
-    bring him some.
+    It is Gideon Ofnir who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it
+    with those who bring him some.
 known topic fact s0 text lore.figures.the_hold.d
     D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
     the Golden Order.
@@ -422,6 +422,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
++ known topic fact s3 text lore.figures.the_hold.gideon#left
+    Gideon Ofnir has gone from the Roundtable Hold.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 

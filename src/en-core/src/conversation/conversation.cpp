@@ -701,6 +701,12 @@ struct Conversation::Impl {
     TurnTalk talk;
     talk.situation = &situation;
     talk.lines = in->world.knowledge_lines;
+    // Never read as another name in what the Tarnished types: their own, the speaker's and those of the ones near.
+    std::vector<std::string> leave = {in->world.player_name, shown(conv->persona)};
+    for (const std::string& id : situation.nearby) {
+      if (const auto who = model->subject(id)) leave.push_back(shown(*who));
+    }
+    talk.leave = leave;
     talk.player = player;
     talk.npc_last = npc_last;
     talk.shown_last = conv->knowledge_last;
@@ -713,7 +719,7 @@ struct Conversation::Impl {
     }
     t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
     if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall);
-    if (!player.empty()) t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall);
+    if (!player.empty()) t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall, leave);
     t.people = situation.nearby;
     for (const std::string_view key : t.keys) {
       constexpr std::string_view kNpc = "npc:";

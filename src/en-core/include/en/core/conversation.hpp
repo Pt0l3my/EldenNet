@@ -233,6 +233,7 @@ struct ConversationWorld {
   bool memory_off = false;
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
+  std::string player_name;  // the Tarnished's own, as the game shows it: never read as another's (spelling.hpp)
   const FlagState* flags = nullptr;
   // One who visits the Tarnished with no body (O245; visits.hpp), by its index, and what its prompt says of where it is.
   // The talk key never calls it: it speaks first, and is answered by rule 0.

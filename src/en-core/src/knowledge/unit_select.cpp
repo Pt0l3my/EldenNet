@@ -111,18 +111,32 @@ bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
 // answer is topic_words_in's.
 struct Spoken {
   std::vector<std::string> words;
+  std::vector<std::string> typed;  // as they were typed, where a name was read in one (spelling.hpp); else none
+  std::vector<NameReading> read;                 // which
   std::vector<std::vector<std::string>> stands;  // each a topic's words
 
-  Spoken(std::string_view text, std::span<const TopicAlias> aliases) : words(topic_words(text)) {
+  // `spelling`: for the Tarnished's own lines, whose names may be misspelled; `leave`, the words never read as a name.
+  Spoken(std::string_view text, std::span<const TopicAlias> aliases, const NameSpelling* spelling = nullptr,
+         std::span<const std::string> leave = {})
+      : words(topic_words(text)) {
     if (words.empty()) return;
+    if (spelling != nullptr && !spelling->empty()) {
+      NameSpelling::Line line = spelling->read(words, leave);
+      if (!line.read.empty()) {
+        typed = std::move(words);
+        words = std::move(line.words);
+        read = std::move(line.read);
+      }
+    }
     for (const TopicAlias& a : aliases) {
-      if (alias_in(a, words)) stands.push_back(a.topic_words.empty() ? topic_words(a.topic) : a.topic_words);
+      if (alias_in(a, words) || (!typed.empty() && alias_in(a, typed))) {
+        stands.push_back(a.topic_words.empty() ? topic_words(a.topic) : a.topic_words);
+      }
     }
   }
   [[nodiscard]] bool holds(std::span<const std::string> term) const {
-    return phrase_in(term, words) || std::any_of(stands.begin(), stands.end(), [&](const std::vector<std::string>& t) {
-             return same_phrase(t, term);
-           });
+    if (phrase_in(term, words) || phrase_in(term, typed)) return true;
+    return std::any_of(stands.begin(), stands.end(), [&](const std::vector<std::string>& t) { return same_phrase(t, term); });
   }
 };
 
@@ -138,6 +152,30 @@ std::vector<std::string> asking_words(std::span<const std::string> words) {
   for (const std::string& w : words) {
     if (w.size() < 4 || std::find(kAny.begin(), kAny.end(), w) != kAny.end()) continue;
     if (std::none_of(out.begin(), out.end(), [&](const std::string& have) { return same_word(have, w); })) out.push_back(w);
+  }
+  return out;
+}
+
+// The words a text writes small, as topic_words gives them: a name never is.
+void small_words(std::string_view text, NameSpelling& into) {
+  const auto letter = [](char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || static_cast<unsigned char>(c) >= 0x80 || c == '\'';
+  };
+  for (std::size_t i = 0; i < text.size();) {
+    std::size_t end = i;
+    while (end < text.size() && letter(text[end])) ++end;
+    if (end > i && text[i] >= 'a' && text[i] <= 'z') {
+      for (const std::string& w : topic_words(text.substr(i, end - i))) into.add_known(w);
+    }
+    i = end + 1;
+  }
+}
+
+// The words of names, each apart: a name of two words is left alone in both.
+std::vector<std::string> words_of(std::span<const std::string> names) {
+  std::vector<std::string> out;
+  for (const std::string& n : names) {
+    for (std::string& w : topic_words(n)) out.push_back(std::move(w));
   }
   return out;
 }
@@ -278,12 +316,16 @@ std::vector<std::string> Knowledge::context_keys(std::string_view npc, std::stri
 }
 
 TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view, std::string_view newest,
-                                std::span<const Seen> seen, const Recall& recall) const {
+                                std::span<const Seen> seen, const Recall& recall,
+                                std::span<const std::string> leave) const {
   TurnAsked out;
   const KnowledgePersona* who = subject_at(subject);
   const NpcKnowledge* file = who != nullptr ? files_.npc(who->id) : nullptr;
-  if (file == nullptr || files_.records.empty()) return out;
-  const Spoken line(newest, aliases_);
+  if (file == nullptr) return out;
+  const std::vector<std::string> left = words_of(leave);
+  const Spoken line(newest, aliases_, &spelling_, left);
+  out.read = line.read;
+  if (files_.records.empty()) return out;
   std::optional<std::vector<OpenUnit>> open;  // worked out only when a record is named, which few lines do
   for (std::size_t r = 0; r < files_.records.size(); ++r) {
     const std::vector<std::string>& name = book_names_[r];
@@ -316,6 +358,37 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
     if (!held && out.unknown.size() < kAskedMax) out.unknown.push_back(std::move(title));
   }
   return out;
+}
+
+void Knowledge::index_names() {
+  const auto words = [&](std::string_view text) {
+    for (const std::string& w : topic_words(text)) spelling_.add_known(w);
+  };
+  for (const LoreEntry& e : files_.entries) {
+    for (const std::string& t : e.topics) words(t);
+    for (const KnPart& p : e.parts) {
+      for (const std::string& t : p.topics) words(t);
+      for (const auto& v : p.versions) {
+        small_words(v.text, spelling_);
+        small_words(v.inside, spelling_);
+        for (const std::string& tale : v.tales) small_words(tale, spelling_);
+      }
+    }
+  }
+  for (const TopicAlias& a : aliases_) {
+    for (const std::vector<std::string>& says : a.says_words) {
+      for (const std::string& w : says) spelling_.add_known(w);
+    }
+    words(a.topic);
+  }
+  for (const auto* phrases : {&here_, &kin_, &back_}) {
+    for (const std::vector<std::string>& p : *phrases) {
+      for (const std::string& w : p) spelling_.add_known(w);
+    }
+  }
+  for (const std::string& n : persona_names_) words(n);
+  for (const KnowledgeFiles::BookRecord& r : files_.records) words(r.title);
+  spelling_.settle();
 }
 
 void Knowledge::index_texts() {
@@ -398,9 +471,10 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
 
   // The talk: the Tarnished's newest line, and what was said just before it.
   const std::size_t n = talk.player.size();
-  const Spoken newest(n > 0 ? std::string_view(talk.player[n - 1]) : std::string_view(), aliases_);
+  const std::vector<std::string> leave = words_of(talk.leave);
+  const Spoken newest(n > 0 ? std::string_view(talk.player[n - 1]) : std::string_view(), aliases_, &spelling_, leave);
   std::vector<Spoken> older;
-  for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_);
+  for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_, &spelling_, leave);
   older.emplace_back(talk.npc_last, aliases_);
   // What the talk gives one term; a term many units share is asked once a turn.
   struct Term {

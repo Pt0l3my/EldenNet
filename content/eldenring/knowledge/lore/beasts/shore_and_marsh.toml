@@ -25,5 +25,5 @@ text    = "Great crabs keep to the shallows of lakes and shores, and go for whoe
   # B85: the rooted things.
   [[entry.part]]
   id      = "tubes"
-  topics  = ["fleshy tube", "spits poison", "spit poison", "sprayed poison", "poison cloud", "rooted in the mud"]
+  topics  = ["fleshy tube", "spits poison", "spit poison", "sprayed poison", "poison cloud", "rooted in the mud", "spat poison", "spat green", "spat at me"]
   text    = "Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow."

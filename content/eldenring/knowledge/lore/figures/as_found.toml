@@ -285,12 +285,12 @@ review  = "B77-gone-on-since"
 
   [[entry.part]]
   id      = "seen"
-  when    = ["!flag('nepheli.lord')"]       # from then on road.nepheli_court tells of her
+  when    = ["!passed('nepheli.lord')"]       # from then on road.nepheli_court tells of her
     [[entry.part.version]]
     when    = ["true"]
     text    = "A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord."
     [[entry.part.version]]
-    when    = ["flag('boss.godrick') && !flag('nepheli.lord')"]
+    when    = ["flag('boss.godrick') && !passed('nepheli.lord')"]
     spoiler = 1
     text    = "A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since."
 
