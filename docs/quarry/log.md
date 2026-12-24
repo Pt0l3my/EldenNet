@@ -2027,3 +2027,15 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   39509138. So if she is killed in the first room, 39509038 may lie there dead (SPECULATION), at whatever stage she had reached.
 - **A cheap guard for that:** a last stage for `rya` on `passed('tanith.daughter_dead')` alone, of the kind y1.104 has for the other two. No living body of hers is brought out with that number set, wherever the scripts tell.
 - **`goldmask` 36660070,** in the ashen capital, is LIKELY always dead: Lore's tracks have him found dead there. His profile is silent, so nothing can go wrong, and it can stay.
+
+### y1.106 Nobody EldenNet should talk with starts out on an enemy's side; the soldiers' sides are asked in en-0103
+
+`2026-12-24` · FACT for the rows (leads/named-census.json, en-0014; game 2.7.2.0), LIKELY for play, since the game can change a side while it runs · `#devkit` `#datapiler` `#roster` · refs: DESIGN §5.3, WHY§57, DP8
+
+- **Why it matters.** EldenNet takes a character whose live team is 6, 7, 27 or 29 for hostile, and then refuses a talk. A person who stands on such a team at peace would never answer. The live team starts LIKELY from the row's own.
+- **Read:** every bound row of the personas and of the character index that is placed on a map, against its row's team, on feat/lore 6a8d6208.
+- **Personas:** of the placed rows whose form is "default", two start on a hostile team, and both are meant to: `blaidd` 20109120, whom the scripts bring out at `blaidd.mad`, and `millicent` 543480040, a body with no talk of its own. The five
+  that have a talk and the form "invader" are on 27, as they should be.
+- **Character index:** 28 placed "default" rows start on 6 or 27, and none of them has a talk of the game's. Those with a talk are on 0 or 26. Nothing to mend.
+- **The other way round is open:** whether a soldier stands on a team that EldenNet does not take for hostile. He would then stay out of the fights' lines. WHY§11 has the unnamed rows on 35 teams, and the set names four. en-0103, not yet sent,
+  now also counts the unnamed rows by team, the rows of the six cards by team, and for five cards the kinds of bodies placed and how many of them have another model than the card's. Counts alone, under DP8.
