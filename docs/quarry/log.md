@@ -1808,3 +1808,5 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
 - **`seluvis.cellar_owned`, nearer but open.** 1034502726 is set by event 1034500719 of map 60345000, which looks at six flags ten apart, 120790 to 120840. SPECULATION: what a shop has sold, one for each puppet. Then
   1034509338, which follows it, tells that a puppet was taken, and his owning the cellar is 1034509328 or 1034509329, before it. No lot on the maps carries 400146, so it is no find. The shop's rows with those six flags and with
   400146 would settle both. It goes with the next run that is needed anyway.
+- **Two falls more for Lore's library** (en-0067, FACT for the scripts): 1042360800 and 1034450800 each set the flag of their own body's number and no other. The first is `boss.road_sentinel` in Lore's catalogue, and stands in
+  great-fights.json as the 72nd fight. Its bar's name, 903251600, was never asked, so who it is rests on its place.
