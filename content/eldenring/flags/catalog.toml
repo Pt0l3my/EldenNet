@@ -1042,6 +1042,16 @@ spoiler = 1
 note = "The hunter of the dead counting the Tarnished a fellow hunter."
 
 [[flag]]
+alias = "d.dead"
+id = 4048  # LIKELY: his death number
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §20", "B90", "y1.98"]
+verified = false
+spoiler = 2
+note = "The hunter of the dead killed; his body lies in the Hold until what lies on it is taken."
+
+[[flag]]
 alias = "fia.clue"
 id = 400334
 kind = "state"
@@ -1557,6 +1567,16 @@ src = ["tracks.md §13", "B59"]
 verified = false
 spoiler = 1
 note = "The shut-out scholar given a key to the academy."
+
+[[flag]]
+alias = "thops.dead"
+id = 3806  # LIKELY: his death number
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §20", "B90", "y1.98"]
+verified = false
+spoiler = 2
+note = "The shut-out scholar dead at a desk in the academy, after he was given his key."
 
 [[flag]]
 alias = "rya.invited"
@@ -2400,6 +2420,16 @@ src = ["tracks.md §22, §29", "B59", "y1.62"]
 verified = false
 spoiler = 3
 note = "The preceptor's second draught made of the star and handed over."
+
+[[flag]]
+alias = "seluvis.dead"
+id = 3569  # LIKELY: his death number
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §29", "B90", "y1.98"]
+verified = false
+spoiler = 3
+note = "The preceptor dead in his tower."
 
 [[flag]]
 alias = "latenna.trusting"
