@@ -796,10 +796,14 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
                  [&](CoreInput::MemoryChoice& c) { store_.resolve(c.choice); },
                  [&](CoreInput::Forget& f) {
-                   if (!can_forget(f.journey)) return;
+                   if (!can_forget(f.journey)) {
+                     out.forgot.push_back(Outputs::Forgot{f.ask, f.journey, f.persona, Outputs::Forgot::End::Refused});
+                     return;
+                   }
                    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms)
                                                                : 0;
-                   if (store_.forget(f.journey, f.persona, pt)) {
+                   if (store_.forget(f.journey, f.persona, pt, f.ask)) {
+                     let_go(f.persona, out);
                      ++forgets_;
                      forgot_[f.persona] = pt;  // the motive's record starts again from here (speak.hpp)
                    }
@@ -1146,6 +1150,10 @@ BarkWorld Core::bark_world(Mono at) const {
 void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::UiEvent* callout_ui,
                      const proto::LlmEvent* own_llm, Outputs& out) {
   speak_record(out.events);
+  if (std::any_of(out.events.begin(), out.events.end(),
+                  [](const augur::Event& e) { return std::holds_alternative<augur::JourneyChanged>(e.kind); })) {
+    drop_memory_run({}, out);
+  }
   BarksIn in;
   in.events = &out.events;
   in.ui = ui;
@@ -1392,7 +1400,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
                       std::make_move_iterator(co.requests.end()));
   out.calls.insert(out.calls.end(), std::make_move_iterator(co.calls.begin()),  // after the memory job's, if any
                    std::make_move_iterator(co.calls.end()));
-  out.cancels = std::move(co.cancels);
+  out.cancels.insert(out.cancels.end(), co.cancels.begin(), co.cancels.end());  // after a memory call let go, if any
   out.commits = std::move(co.commits);
   out.ended = co.ended;
   // C4: nothing goes out while gated, nor while AI is paused (D15); the conversation sends none then (below L3), and
@@ -1517,6 +1525,35 @@ bool Core::can_forget(std::uint16_t journey) const noexcept {
          conversation_.state() == proto::ConvState::Closed;
 }
 
+void Core::drop_memory_run(std::string_view persona, Outputs& out) {
+  const auto gone = [&](const std::string& p) { return persona.empty() || p == persona; };
+  std::erase_if(lived_due_, [&](const auto& kv) { return gone(kv.first); });
+  std::erase_if(lived_next_, [&](const auto& kv) { return gone(kv.first); });
+  std::erase_if(lived_attempts_, [&](const auto& kv) { return gone(kv.first); });
+  if (!memory_run_ || !gone(memory_run_->job.persona)) return;
+  if (memory_run_->request) out.cancels.push_back(*memory_run_->request);
+  memory_run_.reset();
+  store_.drop_inputs();
+}
+
+void Core::let_go(const std::string& persona, Outputs& out) {
+  drop_memory_run(persona, out);
+  conversation_.forget(persona);
+  const std::optional<std::size_t> index = persona.empty() ? std::nullopt : directory_.find(persona);
+  if (!persona.empty() && !index) return;  // the content has them no more: no line of theirs, and nothing seen
+  barks_.forget(index);
+  if (index) {
+    const augur::PersonaId id{static_cast<std::uint32_t>(*index)};
+    augur_.forget(id);
+    deeds_.forget(id);
+    recent_.forget(*index);
+  } else {
+    augur_.forget(std::nullopt);
+    deeds_.clear();
+    recent_.clear();
+  }
+}
+
 // The rollback choice's panel (MEM §9.1, O144; WHY§690): in the model while the choice waits and the moment is calm (a
 // world, no danger, no menu), with a new id each time it is asked; taken down when the moment stops being calm, and,
 // closed without an answer, asked again kChoiceAgainMs later at the next calm moment, or at the talk key.
@@ -1552,7 +1589,7 @@ namespace {
 
 // The file's lines as the chat box's history shows them (proposal 0012 §3.3): each persona by the name the box gives
 // it, the time as the line's `tod` kept it; a line naming a persona the content no longer has is left out.
-std::vector<proto::HistoryLine> earlier_lines(const std::vector<proto::StoredEvent>& rows, const Directory& cast) {
+std::vector<PastLine> earlier_lines(const std::vector<proto::StoredEvent>& rows, const Directory& cast) {
   using Who = proto::HistoryLine::Who;
   const auto name = [&](std::string_view ref) -> std::optional<std::string> {
     constexpr std::string_view kPersona = "persona:";
@@ -1561,7 +1598,7 @@ std::vector<proto::HistoryLine> earlier_lines(const std::vector<proto::StoredEve
     if (!idx) return std::nullopt;
     return cast.persona(*idx).display_name_fallback;
   };
-  std::vector<proto::HistoryLine> out;
+  std::vector<PastLine> out;
   out.reserve(rows.size());
   for (const proto::StoredEvent& e : rows) {
     if (!e.text) continue;
@@ -1584,7 +1621,8 @@ std::vector<proto::HistoryLine> earlier_lines(const std::vector<proto::StoredEve
     l.text = *e.text;
     l.time = tod_clock(e.tod);
     l.earlier = true;
-    out.push_back(std::move(l));
+    const std::string_view with = e.kind == "NpcSaid" ? e.subject : e.object;  // "persona:<id>", as name() read it
+    out.emplace_back(std::move(l), std::string(with.substr(with.find(':') + 1)));
   }
   return out;
 }
@@ -1691,6 +1729,14 @@ void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
   StorePath::Effect e = store_.on_result(r);
   if (e.ready && state_.phase == Phase::Playthrough) enter(Phase::InWorld, now, out);
   for (StoreNotice& n : e.notices) conversation_.notice(n.cls, n.level, std::move(n.text), now);
+  if (e.forgot) {
+    if (!e.forgot->done) {
+      forgot_.erase(e.forgot->persona);
+      ++forgets_;  // the pages read it all again: it is still there
+    }
+    out.forgot.push_back(Outputs::Forgot{e.forgot->ask, e.forgot->journey, std::move(e.forgot->persona),
+                                         e.forgot->done ? Outputs::Forgot::End::Done : Outputs::Forgot::End::Failed});
+  }
   if (e.recent_lines && content_loaded_) conversation_.seed_history(earlier_lines(*e.recent_lines, directory_));
   if (e.job_input) on_job_input(*e.job_input, now, out);
   if (e.lived_input) on_lived_input(*e.lived_input, e.lived_persona, now, out);

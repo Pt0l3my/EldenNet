@@ -90,6 +90,14 @@ class Augur {
   [[nodiscard]] EventId next_id() noexcept { return EventId{step_, next_index_++}; }
 
   [[nodiscard]] const KStore& kstore() const noexcept { return kstore_; }
+  // A Forget (MEM §9.5): what the persona perceived lately goes from the K store; none given, what everybody did.
+  void forget(std::optional<PersonaId> persona) {
+    if (persona) {
+      kstore_.forget(*persona);
+    } else {
+      kstore_.clear();
+    }
+  }
   [[nodiscard]] const WorldModel& world() const noexcept { return world_; }
   [[nodiscard]] const AugurStats& stats() const noexcept { return stats_; }
 

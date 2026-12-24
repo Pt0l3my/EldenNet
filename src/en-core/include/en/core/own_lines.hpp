@@ -189,6 +189,9 @@ class OwnLines {
                             const Directory* personas, Pacer& pacer);
   // Loading, the title, a content load: the line (its call cancelled at the next step), the rings and the keys go.
   void clear(Pacer& pacer);
+  // A Forget (MEM §9.5) of this persona, or of everybody (none given): a line of its own not yet shown was asked with
+  // what it remembered, so its call is cancelled and the line let go; nor may the Tarnished answer one that was.
+  void forget(std::optional<std::size_t> persona, Pacer& pacer);
 
   [[nodiscard]] const std::optional<OwnAnswer>& answer() const noexcept { return answer_; }
   // The conversation took the answer (rule 0), or its window must close.

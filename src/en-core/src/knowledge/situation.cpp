@@ -63,6 +63,10 @@ bool perceived_kind(std::string_view kind) noexcept {
   return std::find(kPerceived.begin(), kPerceived.end(), kind) != kPerceived.end();
 }
 
+void RecentEvents::forget(std::size_t persona) {
+  for (Kept& k : kept_) std::erase(k.perceivers, static_cast<std::uint32_t>(persona));
+}
+
 void RecentEvents::note(const augur::Event& e, const Directory& cast) {
   if (e.event_class == augur::Class::T) return;
   const std::string_view kind = augur::kind_name(e.kind);

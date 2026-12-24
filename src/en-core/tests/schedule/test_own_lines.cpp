@@ -642,6 +642,28 @@ TEST_CASE("own lines: a new input epoch cancels the call and discards the line; 
   CHECK(r.barks.pacer().key_free("greet_player|p:keeper_test", 1100));
 }
 
+TEST_CASE("own lines: a Forget lets go the line its persona was asked for, its call cancelled, and nobody else's") {
+  Road r;
+  r.live = true;
+  r.dist = 15.0f;
+  r.at(1000);
+  REQUIRE(r.requests.size() == 1);
+  r.barks.forget(std::size_t{99});  // another
+  r.at(1100);
+  CHECK(r.cancels.empty());
+  SUBCASE("this one") { r.barks.forget(std::size_t{0}); }
+  SUBCASE("everybody") { r.barks.forget(std::nullopt); }
+  r.at(1200);
+  REQUIRE(r.cancels.size() == 1);
+  CHECK(r.cancels[0] == r.requests[0].id);
+  r.answer("Ah, a traveller at last. Sit, if you will.");  // on its way as the cancel went
+  r.dist = 6.0f;
+  r.at(2000, {r.came_near()});
+  CHECK(std::none_of(r.said.begin(), r.said.end(),
+                     [](const auto& s) { return s.text.find("Ah, a traveller at last.") != std::string::npos; }));
+  CHECK((!r.page || r.page->text.find("Ah, a traveller at last.") == std::string::npos));
+}
+
 TEST_CASE("own lines: a conversation opening or native talk nearby discards a prepared line, and frees its key") {
   for (const bool talk : {false, true}) {
     CAPTURE(talk);

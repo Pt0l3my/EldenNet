@@ -175,6 +175,10 @@ TEST_CASE("seen_lately: to those that saw it, sure enough, while it lives; never
   CHECK(s.told(0, 1001 + kJustNowMs) ==
         std::vector<std::string>{"a moment ago the Tarnished killed a castle soldier nearby"});
   CHECK(s.told(0, 1000 + 120000).empty());  // the K event's own life
+  s.live.forget(augur::PersonaId{0});  // made to forget (MEM §9.5): the other still knows
+  s.deeds.forget(augur::PersonaId{0});
+  CHECK(s.told(0, 2000).empty());
+  CHECK(s.told(1, 2000).size() == 1);
   // By ear alone, or unsure: nothing.
   Seen t;
   augur::Event heard = t.event(augur::MountChanged{true}, 1000);

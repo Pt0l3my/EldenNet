@@ -2627,7 +2627,7 @@ description = "A backup is taken first, and it keeps what was forgotten until th
 kind = "component"
 component = "table"
 topic = "journal"
-props = { field = "forget" }
+props = { field = "forget", empty = "An earlier journey is read only." }
 row_actions = [{ id = "forget", label = "Forget this character", command = "memory.forget_npc", key = "id", tone = "destructive", confirm = "They forget everything of this journey: their facts, journal, keepsakes and conversations. A backup is taken first.", confirm_after_ms = 1000 }]
 
 [[page.sections]]

@@ -313,6 +313,7 @@ struct Shell {
   en::gal::Histogram core_us;
   // T6's: the memory pages' forgets the space took (memory.cpp), for the core after overlay_tick.
   std::vector<en::core::CoreInput::Forget> forgets_asked;
+  std::vector<en::core::Outputs::Forgot> forgets_ended;  // for the pages' answers (memory_requests)
   // T6's: the journey's pictures (en-overlay's pictures.hpp; S14.3.e, WHY§1129): the moments that asked a capture, each
   // journey's count against journey.pictures (the memory pages' read gives the store's), and the pictures GraceUI
   // took, for the core after overlay_tick, which records them.
@@ -362,12 +363,13 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
 // T6, after each step of the core, before its store requests go (S14.3.e; WHY§1129): a capture of the frame asked for
 // each moment the Journey draws (pictures.hpp's rules), against the newest snapshot's play time (none without a
 // player: none asked), dropped when GraceUI answers anything but ok (busy included: a later frame would stand for it);
-// and a journey's forget (the core's db::Forget with no persona) deleting its pictures by `j<journey>.`. Nothing is
+// and a journey's forget deleting its pictures by `j<journey>.`, once the store has done it (`forgot`). Nothing is
 // asked without GraceUI's pictures. Logged as counts and statuses alone, never a key.
 // A sighting or a stage change asks one only for the step its stage's Journey lines stand at it (stage_line).
 // A moment's character is framed by a crop of its box (pictures.hpp's crop_of, from the core's framing and the display's
 // aspect), the whole frame where any of them is missing; each capture asked is logged with whether it was cropped.
 void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en::proto::DbRequest>& db,
+                      const std::vector<en::core::Outputs::Forgot>& forgot,
                       std::optional<std::uint64_t> play_ms) noexcept;
 // T6: GraceUI's wait handle for EldenNet's events (ABI 1.5), or null before the connect or without it.
 [[nodiscard]] HANDLE overlay_wake(Shell& s) noexcept;
@@ -537,7 +539,8 @@ void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept;
 void saved_tick(Shell& s, const en::core::Core& core) noexcept;
 // T6: one of T9's answers to the pages' own queries (kPageSeq up), taken into the facts; false for the core's.
 bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r) noexcept;
-// T6, after the space's step: its forgets for the core (Shell::forgets_asked) and its transcripts for T9.
+// T6, after the space's step: how its last forgets ended (Shell::forgets_ended), the new ones for the core
+// (Shell::forgets_asked), and its transcripts for T9.
 void memory_requests(Shell& s, en::overlay::Space& space) noexcept;
 // T6: the pages' facts, or null before the first tick.
 [[nodiscard]] const en::overlay::MemoryFacts* memory_facts() noexcept;

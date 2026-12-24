@@ -148,6 +148,10 @@ void Deeds::add(Deed d) {
   while (deeds_.size() > kDeedsMax) deeds_.pop_front();
 }
 
+void Deeds::forget(augur::PersonaId persona) {
+  for (Deed& d : deeds_) augur::leave_audience(d.ev, persona);
+}
+
 void Deeds::expire(Mono now) {
   std::erase_if(deeds_, [&](const Deed& d) { return now >= d.at + kDeedKeptMs; });
 }

@@ -1104,24 +1104,26 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
 }
 
 void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en::proto::DbRequest>& db,
+                      const std::vector<en::core::Outputs::Forgot>& forgot,
                       std::optional<std::uint64_t> play_ms) noexcept {
   OverlayLink* link = s.overlay.load(std::memory_order_acquire);
   const bool done = en::proto::ffi_guard(en::proto::Component::Overlay, false, [&] {
     en::overlay::Overlay* o = link != nullptr && !link->lost ? link->overlay : nullptr;
     const bool on = o != nullptr && o->pictures();
-    for (const en::proto::DbRequest& r : db) {
-      // A journey's forget: its pictures go by its prefix, which no other journey's keys share; an NPC's forget
-      // leaves its pictures to the journey's (one key may be another's prefix, WHY§1129).
-      if (const auto* f = std::get_if<en::proto::db::Forget>(&r.op); f != nullptr && f->persona.empty()) {
-        s.pictures.forgotten(f->journey);
-        s.portraits.forgotten(f->journey);
-        if (on) {
-          const GraceUiStatus st = o->forget_pictures(en::overlay::Pictures::prefix(f->journey));
-          log(Line("pictures").word("forgot", "journey").num("status", st),
-              st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
-        }
-        continue;
+    // A journey's forget, once the store has done it (one it could not do keeps them): its pictures go by its prefix,
+    // which no other journey's keys share; an NPC's forget leaves its pictures to the journey's (one key may be
+    // another's prefix, WHY§1129).
+    for (const en::core::Outputs::Forgot& f : forgot) {
+      if (f.end != en::core::Outputs::Forgot::End::Done || !f.persona.empty()) continue;
+      s.pictures.forgotten(f.journey);
+      s.portraits.forgotten(f.journey);
+      if (on) {
+        const GraceUiStatus st = o->forget_pictures(en::overlay::Pictures::prefix(f.journey));
+        log(Line("pictures").word("forgot", "journey").num("status", st),
+            st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
       }
+    }
+    for (const en::proto::DbRequest& r : db) {
       const auto* a = std::get_if<en::proto::db::Append>(&r.op);
       if (!on || a == nullptr || !play_ms) continue;
       const std::optional<en::overlay::Pictures::Ask> ask =

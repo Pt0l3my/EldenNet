@@ -150,9 +150,11 @@ struct CoreInput {
   };
   // History › Memories' Forget (MEM §9.5; PAGES §4.6.5), through the space's one command path: one persona of the
   // journey, or the whole journey when `persona` is empty. Refused while a conversation is open (Core::can_forget).
+  // `ask` comes back with how it ended (Outputs::forgot).
   struct Forget {
     std::uint16_t journey = 1;
     std::string persona;
+    std::uint64_t ask = 0;
   };
   // The shell's spill ring (MEM §8.6) when it changes: `behind`, events not being saved (a toast as it turns on);
   // `pages_held`, the ring full, so the chat shows no new page until it drains (they wait, as for a hidden overlay).
@@ -248,6 +250,16 @@ struct Outputs {
   std::vector<proto::LlmRequest> requests;
   std::vector<CallNote> calls;              // the conversation's notes of `requests`, for the calls' record (calls.hpp)
   std::vector<proto::RequestId> cancels;    // C9: live requests to cancel (Service::cancel)
+  // Each Forget's end (MEM §9.5), once the store has answered: done; refused, a conversation being open or the journey
+  // another by then; or failed, the store having changed nothing (no room for the backup it takes first, say).
+  struct Forgot {
+    enum class End : std::uint8_t { Done, Refused, Failed };
+    std::uint64_t ask = 0;
+    std::uint16_t journey = 1;
+    std::string persona;  // empty: the whole journey
+    End end = End::Done;
+  };
+  std::vector<Forgot> forgot;
   // The step's commits, already applied to the core's event log (log()): chat text, so never for a log file, a
   // recording or a numbers-only report (PV rules).
   std::vector<Commit> commits;
@@ -408,7 +420,8 @@ class Core {
     float high_m = 0;
   };
   [[nodiscard]] std::optional<PortraitDue> portrait_due() const;
-  // How many forgets the core has sent the store (the shell reads the pages' data again after each).
+  // How many times what is remembered has changed by a Forget: one sent to the store, or one it could not do, after
+  // which all is as before (the shell reads the pages' data again after each).
   [[nodiscard]] std::uint64_t forgets() const noexcept { return forgets_; }
   // Whether a memory job is in flight (its input asked for, or its request out).
   [[nodiscard]] bool memory_busy() const noexcept { return memory_run_.has_value(); }
@@ -624,6 +637,11 @@ class Core {
   [[nodiscard]] bool left_its_place(std::size_t persona) const noexcept;    // Persona::may_have_left, where it stands now
   std::map<std::string, int> lived_attempts_;
   std::optional<MemoryRun> memory_run_;
+  // The memory of this persona being written (of anybody's: empty) is let go, its call cancelled, with what this
+  // session counted towards the next: a Forget, or a new journey, which takes nothing of the last along (MEM §9.4).
+  void drop_memory_run(std::string_view persona, Outputs& out);
+  // What this session holds of a persona (of everybody: empty) beside the store's: a Forget (MEM §9.5).
+  void let_go(const std::string& persona, Outputs& out);
   std::optional<Mono> calm_since_;
   proto::RequestId next_memory_id_ = kMemoryRequests;
   std::vector<ContentFile> memory_prompts_;  // the pack's prompts/memory/

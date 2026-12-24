@@ -103,6 +103,21 @@ void OwnLines::clear(Pacer& pacer) {
   arrivals_.clear();
 }
 
+void OwnLines::forget(std::optional<std::size_t> persona, Pacer& pacer) {
+  if (deciding_ && !persona) {
+    cancel_.push_back(deciding_->request);
+    deciding_.reset();
+  }
+  if (line_ && (!persona || line_->persona == *persona) && line_->phase != Line::Phase::Shown) {
+    if (line_->request != 0) cancel_.push_back(line_->request);
+    pacer.ended(line_->reservation);
+    line_.reset();
+    page_.reset();
+    view_.reset();
+  }
+  if (answer_ && (!persona || answer_->persona == *persona)) answer_.reset();
+}
+
 BarkNote OwnLines::note(BarkNote::What what, Mono at, std::string why) const {
   BarkNote n;
   n.what = what;

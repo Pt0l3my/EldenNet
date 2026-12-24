@@ -4,6 +4,7 @@
 #include <doctest.h>
 #include <sqlite3.h>
 
+#include <fstream>
 #include <string>
 
 #include "en/store/store.hpp"
@@ -194,6 +195,29 @@ TEST_CASE("store faults: a file found corrupt in session is closed and set aside
   CHECK_FALSE(o->created);
   CHECK(next.store.playthrough() != nullptr);
   CHECK(count(next.store.playthrough()->db, "events") == 40);
+}
+
+TEST_CASE("store faults: a forget whose backup cannot be written forgets nothing, and memory goes on") {
+  TempDir dir;
+  std::uint64_t clock = 1000;
+  Session s(dir.path() / "saves", [&] { return clock; });
+  REQUIRE(std::holds_alternative<db::Opened>(s.open().result));
+  REQUIRE(std::holds_alternative<db::Done>(s.put(61000).result));
+  const fs::path backups = save_folder(dir.path() / "saves", invented_key().steamid64).backups();
+  fs::remove_all(backups);
+  { std::ofstream(backups) << "a file where the folder would be"; }
+  for (int i = 0; i < 4; ++i) {  // past the breaker's three, had they counted
+    CHECK(failed_with(s.send(db::Forget{1, i % 2 == 0 ? "" : "kale", 62000})) == Fault::Backup);
+  }
+  {  // read, and finished before the writes below
+    auto kept = Stmt::prepare(s.store.playthrough()->db, "SELECT count(*) FROM events");
+    REQUIRE(kept);
+    REQUIRE(kept->step().value_or(false));
+    CHECK(kept->i64(0) == 1);
+  }
+  CHECK(std::holds_alternative<db::Done>(s.put(63000).result));
+  fs::remove(backups);
+  CHECK(std::holds_alternative<db::Done>(s.send(db::Forget{1, "", 64000}).result));  // room again
 }
 
 TEST_CASE("store faults: a lock held by another connection answers BUSY after the timeout, counted never") {
