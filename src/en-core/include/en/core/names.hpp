@@ -17,11 +17,13 @@
 // - With no tables (a layout that has not found them yet) nothing is asked.
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <map>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "en/core/gate.hpp"
@@ -34,6 +36,7 @@ namespace en::core {
 struct NameTables {
   std::vector<std::uint16_t> npc;            // the text tables of NPC names, in the order they are searched (ARCH §6.9)
   std::optional<std::uint8_t> npc_name_id;  // the name id's index among the fields the layout reads of an NpcParam row
+  std::array<std::vector<std::uint16_t>, proto::kItemKinds> items{};  // the items' tables, by proto::ItemKind, likewise
 
   [[nodiscard]] bool any() const noexcept { return !npc.empty() && npc_name_id.has_value(); }
   friend bool operator==(const NameTables&, const NameTables&) = default;
@@ -74,6 +77,7 @@ class NpcNames {
   [[nodiscard]] static bool drawable(std::string_view name);
 
  private:
+  friend class ItemNames;  // the same asks, at the same pace
   struct Ask {
     std::optional<Mono> at;  // the last one's time; empty before the first
     int tries = 0;
@@ -98,6 +102,33 @@ class NpcNames {
   NameTables tables_;
   std::map<std::uint32_t, Row> rows_;    // ordered: a replay asks in the same order (ARCH §2.4)
   std::map<std::uint32_t, Text> texts_;  // by name id
+};
+
+// The names of the game's items, by kind and by the item's own number (K465): asked only where one is wanted, and held
+// where the characters' names are, in the engine's memory alone.
+class ItemNames {
+ public:
+  static constexpr std::size_t kMaxItems = 512;  // known at once; past them no new one is asked
+
+  void set_tables(const NameTables& t);
+  // An item whose name is wanted: asked on the next step. A weapon's level is no part of its name's number.
+  void want(proto::ItemKind kind, std::uint32_t number);
+  // The answers of a fresh snapshot, then the asks that are due.
+  void step(const proto::WorldSnapshot& s, Mono now, std::vector<proto::GameCommand>& out);
+  // The item's name, as NpcNames::shows allows one; empty while it is unknown and where the game has none.
+  [[nodiscard]] std::string_view of(proto::ItemKind kind, std::uint32_t number) const noexcept;
+  // Whether the layout knows where this kind's names are: else nothing is ever asked.
+  [[nodiscard]] bool readable(proto::ItemKind kind) const noexcept { return !tables_[static_cast<std::size_t>(kind)].empty(); }
+
+ private:
+  struct Text {
+    NpcNames::Ask ask;
+    std::size_t table = 0;  // the table asked now, an index of its kind's
+    bool done = false;
+    std::string name;
+  };
+  std::array<std::vector<std::uint16_t>, proto::kItemKinds> tables_;
+  std::map<std::pair<proto::ItemKind, std::uint32_t>, Text> texts_;  // ordered, as NpcNames's are
 };
 
 }  // namespace en::core

@@ -73,10 +73,10 @@ std::optional<Object> object_of(std::string_view label, const std::string& where
 void read_seek(const toml::table& t, const std::string& path, Errors& errors, const ReadOptions& options, JobFile& out) {
   Table seek(t, path, errors);
   out.tables = seek.boolean("tables", false).value_or(false);
-  const auto entries = [&](std::string_view key, std::vector<std::uint32_t>& into) {
-    const toml::array* const list = seek.array(key, false);
+  const auto entries_of = [&](Table& in, std::string_view key, std::vector<std::uint32_t>& into) {
+    const toml::array* const list = in.array(key, false);
     if (list == nullptr) return;
-    const std::string path_of = seek.where(key);
+    const std::string path_of = in.where(key);
     if (list->empty() || list->size() > kMaxNames) {
       errors.add(path_of, "must be 1 to " + std::to_string(kMaxNames) + " numbers");
       return;
@@ -97,9 +97,33 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
       }
     }
   };
-  entries("names", out.names);
-  entries("ranges", out.ranges);
-  entries("sheets", out.sheets);
+  entries_of(seek, "names", out.names);
+  entries_of(seek, "ranges", out.ranges);
+  entries_of(seek, "sheets", out.sheets);
+  if (const toml::table* items = seek.table("items", false)) {
+    Table i(*items, seek.where("items"), errors);
+    JobFile::Items& of = out.items.emplace();
+    constexpr std::array<std::string_view, proto::kItemKinds> kKinds{"goods", "weapons", "armour", "talismans", "ashes"};
+    for (std::size_t k = 0; k < kKinds.size(); ++k) entries_of(i, kKinds[k], of.tables[k]);
+    if (std::ranges::all_of(of.tables, [](const auto& t) { return t.empty(); })) {
+      errors.add(seek.where("items"), "must name one kind's tables at least");
+    }
+    if (const toml::table* list = i.table("list", false)) {
+      Table l(*list, i.where("list"), errors);
+      const auto off = l.integer("off", true, 0, 0xFFFF);
+      const auto step = l.integer("step", true, 8, 256);
+      const auto len = l.integer("len", true, 1, GoodsList::kMost);
+      l.done();
+      if (off && step && len) {
+        of.list = {static_cast<std::uint32_t>(*off), static_cast<std::uint32_t>(*step), static_cast<std::uint32_t>(*len)};
+        if (of.list.off % 4 != 0 || of.list.step % 4 != 0) errors.add(i.where("list"), "off and step are multiples of 4");
+      }
+    }
+    i.done();
+    if (!options.allow_sheet) {
+      errors.add(seek.where("items"), "needs the owner's word: the start file does not carry --allow-sheet");
+    }
+  }
   if (const toml::array* small = seek.array("small", false)) {
     const auto labels = toml_read::strings_of(*small, seek.where("small"), errors, 3, 32);
     for (std::size_t i = 0; labels && i < labels->size(); ++i) {
@@ -280,7 +304,8 @@ std::uint32_t JobFile::marks() const noexcept {
 }
 
 bool JobFile::needs_word() const noexcept {
-  return std::any_of(watches.begin(), watches.end(), [](const Watch& w) { return rule_of(w.object).needs_word; }) ||
+  return items.has_value() ||
+         std::any_of(watches.begin(), watches.end(), [](const Watch& w) { return rule_of(w.object).needs_word; }) ||
          std::any_of(fields.begin(), fields.end(), [](const LayoutAsk& f) { return layout_rule(f.field).needs_word; });
 }
 

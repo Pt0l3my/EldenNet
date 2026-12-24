@@ -311,7 +311,17 @@ groups_at = 0x28
 group_stride = 16
 npc_names = [7]
 place_names = [9]
+goods_names = [14, 15]
+weapon_names = [16]
+armour_names = [17]
+talisman_names = [18]
+ash_names = [19]
 status = "confirmed"
+
+[gear]
+right = [0]
+left = [1]
+armour = [2, 3, 4, 5]
 
 [dlrf]
 name_ptr_off = @NAME_OFF@

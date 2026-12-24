@@ -1440,7 +1440,8 @@ class TablesSeek {
   // numbers it must have, all but a quarter of its numbers names, to be taken.
   static constexpr std::size_t kMaxRangeRows = 16'384;  // of all the tables asked for by `ranges`
   static constexpr std::size_t kMaxNameTables = 8, kMaxSheets = 8, kSheetsAtOnce = 3, kNameChunks = 2,
-                               kMaxFieldsTold = 24, kMaxNameAnswers = 1024, kSheetSteps = 4;
+                               kMaxFieldsTold = 24, kMaxNameAnswers = 1024, kSheetSteps = 4,
+                               kMaxItems = 640;
   static constexpr std::uint32_t kRowBytes = 0x1000, kLeastNamed = 4, kLeastDifferent = 8, kMaxNameIds = 1u << 20;
   static constexpr std::uint32_t kFlagGroups = 32;  // groups of event flags asked for, a step
   static constexpr std::uint32_t kFlagPatience = 1000;  // askings in a row without an answer
@@ -1460,6 +1461,7 @@ class TablesSeek {
     std::vector<std::uint32_t> names;            // the text's entries searched for names (none: no search)
     std::vector<std::uint32_t> ranges;           // the text's entries whose groups' ids are told (none: no table's)
     std::vector<std::uint32_t> sheets;           // the param tables searched, by number in the list (none: no search)
+    std::array<std::vector<std::uint32_t>, proto::kItemKinds> items;  // the text's entries of the items' names, by kind
     // The states of the thousand event flags from group * 1000 on, for the sheets' search: 1 read, 0 the game keeps no
     // such group, -1 not now. The stepping thread's.
     std::function<int(const proto::GameThread&, std::uint32_t group, std::span<std::byte, 125> states)> flags;
@@ -1474,6 +1476,8 @@ class TablesSeek {
   void want_param(std::uint32_t id);  // likewise
   // A foe's bar: its own number of a name, looked up among the job's tables and among all, and the kind it stands for.
   void want_bar(std::uint32_t id, std::uint32_t kind);
+  // An item to look up in the job's tables of its kind, by its name's number.
+  void want_item(proto::ItemKind kind, std::uint32_t name_id);
   // For the sheets' search: a line spoken; and the map and the place in it where the player stood at a press.
   void want_line(std::uint32_t id);
   void want_place(std::uint32_t press, std::uint32_t map, std::array<float, 3> pos);

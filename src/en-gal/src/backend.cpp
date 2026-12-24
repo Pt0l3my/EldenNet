@@ -97,18 +97,23 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     }
   }
   if (const auto& fmg = discovery.layout().fmg()) {
-    for (const auto* tables : {&fmg->npc_names, &fmg->place_names}) {
-      for (const std::uint32_t t : *tables) {
+    const auto hold = [&](const std::vector<std::uint32_t>& tables) {
+      for (const std::uint32_t t : tables) {
         if (std::none_of(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.table == t; })) {
           texts_.push_back(TextProof{});
           texts_.back().table = t;
         }
       }
+    };
+    for (const auto* tables : {&fmg->npc_names, &fmg->place_names}) {
+      hold(*tables);
       // The layout names an expansion's tables before the game's own.
       if (!tables->empty()) {
         std::find_if(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.table == tables->back(); })->base = true;
       }
     }
+    // The items' come last, and none of them is one that must pass: the characters' names never wait on an item's.
+    for (const auto& tables : fmg->item_names) hold(tables);
   }
 }
 
@@ -570,6 +575,22 @@ bool ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::
   return true;
 }
 
+std::uint32_t ErBackend::gear_at(const ObjView& sheet, std::uint32_t place) const {
+  const FieldLayout* const gear = b_.field(Fld::Gear);
+  if (gear == nullptr || place >= gear->len) return 0;
+  const std::size_t at = std::size_t{gear->at()} + std::size_t{place} * gear->stride;
+  if (at + gear->stride > sheet.bytes().size()) return 0;
+  const std::int64_t number = ObjView(sheet.bytes().subspan(at, gear->stride)).integer(b_.field(Fld::ItemValue)).value_or(0);
+  return number <= 0 || number >= 0xFFFF'FFFF ? 0 : static_cast<std::uint32_t>(number);  // (all ones: nothing there)
+}
+
+std::optional<std::size_t> ErBackend::slot_in_use(const ObjView& sheet, std::size_t slots, Fld which) const {
+  if (slots == 1) return 0;  // a hand of one slot has no other
+  const auto at = sheet.integer(b_.field(which));
+  if (!at || *at < 0 || static_cast<std::size_t>(*at) >= slots) return std::nullopt;
+  return static_cast<std::size_t>(*at);
+}
+
 bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   bool mismatch = false;
   const auto p = object(gt, Group::Player, Cls::PlayerCharacter, main_player_, kPlayer, &mismatch);
@@ -648,17 +669,19 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
     pl.body = enum_of<proto::BodyType>(raw ? body->name_of(*raw) : std::nullopt,
                                        {{"A", proto::BodyType::A}, {"B", proto::BodyType::B}}, proto::BodyType::Unknown);
   }
-  // The gear: an array of item ids inside the sheet.
-  if (const FieldLayout* gear = b_.field(Fld::Gear); gear != nullptr && b_.field(Fld::ItemValue) != nullptr) {
-    std::array<std::uint32_t, 6> ids{};
-    for (std::uint32_t k = 0; k < std::min<std::uint32_t>(gear->len, 6); ++k) {
-      const std::size_t at = std::size_t{gear->at()} + std::size_t{k} * gear->stride;
-      if (at + gear->stride > pd->bytes().size()) break;
-      const ObjView elem(pd->bytes().subspan(at, gear->stride));
-      ids[k] = static_cast<std::uint32_t>(std::clamp<std::int64_t>(elem.integer(b_.field(Fld::ItemValue)).value_or(0),
-                                                                   0, 0xFFFF'FFFF));
-    }
-    pl.gear = proto::Gear{ids[0], ids[1], ids[2], ids[3], ids[4], ids[5]};
+  // The gear: the weapon in each hand, and the four pieces worn.
+  if (const auto& places = d_.layout().gear()) {
+    const auto piece = [&](std::uint32_t place) {
+      const std::uint32_t number = gear_at(*pd, place);
+      return std::ranges::find(places->bare, number) != places->bare.end() ? 0 : number;
+    };
+    const auto held = [&](const std::vector<std::uint32_t>& slots, Fld which) {
+      const auto at = slot_in_use(*pd, slots.size(), which);
+      return at ? piece(slots[*at]) : 0;
+    };
+    const auto& worn = places->armour;
+    pl.gear = proto::Gear{held(places->right, Fld::RightSlot), held(places->left, Fld::LeftSlot), piece(worn[0]),
+                          piece(worn[1]), piece(worn[2]), piece(worn[3])};
   }
   pl.statuses = proto::StatusSet::None;  // status stays off until S8 (O40)
   out.player = pl;

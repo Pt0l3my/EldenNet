@@ -20,7 +20,7 @@ import sys
 # What only the capture calls: the copy, the picture in memory, the window in front, the windows above it, and the
 # launcher's own panel left out of copies.
 CAPTURE = ("StretchBlt", "CreateDIBSection", "CreateCompatibleDC", "GetForegroundWindow", "SetWindowDisplayAffinity",
-           "DwmGetWindowAttribute")
+           "DwmGetWindowAttribute", "DwmFlush")
 # The call that would send the game's window a message (K268): in no launcher, with the option or without.
 NEVER = ("PrintWindow",)
 NAMED = re.compile(r"\b(%s|wincodec|IWIC\w+|BitBlt)\b" % "|".join(CAPTURE))

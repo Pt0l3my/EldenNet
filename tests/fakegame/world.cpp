@@ -339,6 +339,13 @@ FG::PhraseBookImp* make_phrase_book() {
   tables[4] = make_phrase_groups({{10, 5}, {20, 5}, {90, 20}});
   tables[12] = make_phrase_groups({{5000, 2}, {5010, 2}, {5020, 2}, {5030, 300}, {9000, 1}});
   tables[20] = make_phrase_groups({{7000, 64}, {8000, 64}, {9100, 64}});  // the last: the bars' numbers (9100 on)
+  if (options().items) {  // --items: the numbers of the sheet's gear and of its goods (an id that seven divides has none)
+    tables[14] = make_phrase_groups({{2000, 3}});
+    tables[15] = make_phrase_groups({{1000, 10}, {2000, 20}});
+    tables[16] = make_phrase_groups({{1100000, 2}, {2200000, 1}});
+    tables[17] = make_phrase_groups({{3300000, 1}, {3301000, 1}, {3302000, 1}, {3303000, 1}});
+    tables[18] = make_phrase_groups({{4400, 5}});
+  }
   book->shelves = static_cast<void**>(alloc_block(sizeof(void*)));
   book->shelves[0] = tables;
   book->shelf_count = 1;
@@ -666,6 +673,15 @@ void world_create_singletons() {
   for (std::size_t i = 0; i + 1 < sizeof kHeroName / sizeof kHeroName[0]; ++i) hero->h.name[i] = kHeroName[i];
   const std::uint32_t gear[6] = {1100000, 2200000, 3300000, 3301000, 3302000, 3303000};
   std::copy(std::begin(gear), std::end(gear), std::begin(hero->h.gear));
+  if (options().items && options().wide_sheet) {
+    hero->h.gear[0] += 3;  // the third level: no part of the name's number
+    constexpr std::uint32_t kGoods = 4u << 28;
+    const std::uint32_t list[8][2] = {{kGoods | 1003, 5}, {kGoods | 2001, 1}, {0, 0}, {kGoods | 1008, 2},
+                                      {1u << 28 | 123, 1}, {0xFFFF'FFFF, 0}, {kGoods | 8000, 9}, {kGoods | 2004, 1}};
+    auto* at = reinterpret_cast<std::uint8_t*>(hero) + 0xB14;
+    std::memset(at, 0, 8 * 24);
+    for (std::size_t i = 0; i < 8; ++i) std::memcpy(at + 24 * i, list[i], 8);
+  }
   auto* ledger = options().wide_sheet ? new (wide(sizeof(FG::SaveLedgerImp))) FG::SaveLedgerImp()
                                       : make<FG::SaveLedgerImp>();
   ledger->f.hero = hero;
@@ -945,6 +961,13 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         w.player->a.parts->vitals->max_fp += 10;
         if (t.level_both) w.player->a.parts->vitals->max_stamina += 8;
         w.levelled = true;
+      }
+      // --items: one more of the first of the goods, once.
+      if (t.items && t.wide_sheet && w.world_s >= 10.0f) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          const std::uint32_t six = 6;
+          std::memcpy(reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0xB18, &six, 4);
+        }
       }
       // --strip-spans: a slot of the gear emptied for a while.
       if (const auto& spans = fakegame::options().strip_spans; !spans.empty()) {

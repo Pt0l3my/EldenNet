@@ -85,10 +85,22 @@ bool remove_shot(const fs::path& file);
 // Makes the pictures' folder and removes the pictures of an earlier run from it (files with our own names only);
 // answers how many went.
 std::uint32_t clear_shots(const fs::path& folder);
-// Asks the system to leave a window of the launcher's own (its panel) out of every picture of the screen, so that
-// the panel is not in a picture of the game's window it lies over. False where the system does not know how (before
-// Windows 10's 2004): the README then has the tester drag the panel aside.
-[[nodiscard]] bool keep_out_of_pictures(HWND own);
+// While it lives, the system leaves a window of the launcher's own (its panel) out of every copy of the screen, so
+// that the panel is not in a picture of the game's window it lies over. It is made for one picture and no longer: the
+// system does so for every program, and the tester's own screenshots are to show the panel (the owner, 2026-12-23).
+// Null where the system does not know how (before Windows 10's 2004): the README then has the tester drag the panel
+// aside.
+class OutOfPictures {
+ public:
+  explicit OutOfPictures(HWND own);
+  ~OutOfPictures();
+  OutOfPictures(const OutOfPictures&) = delete;
+  OutOfPictures& operator=(const OutOfPictures&) = delete;
+  [[nodiscard]] HWND window() const { return own_; }
+
+ private:
+  HWND own_ = nullptr;
+};
 #endif
 
 // ---- The context of one launcher run (main.cpp) ----

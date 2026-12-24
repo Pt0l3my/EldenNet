@@ -988,13 +988,39 @@ class Body final : public en::gal::TaskBody {
         store_proofs_ = backend->stores_proof(gt, store_proofs_);
         stores->ticked(frame.qpc_now_us, store_proofs_);
         if (const auto ask = stores->next()) {
-          stores->answer(ask->row, ask->bar ? backend->number_name(gt, ask->number) : backend->kind_name(gt, ask->kind));
+          stores->answer(ask->row, ask->item ? backend->item_name(gt, static_cast<en::proto::ItemKind>(ask->kind),
+                                                                  static_cast<std::uint32_t>(ask->number))
+                                   : ask->bar ? backend->number_name(gt, ask->number)
+                                              : backend->kind_name(gt, ask->kind));
         }
       }
       // And where the player stands, by the same reader (K439, K478): at each press, and twice a second.
       if (auto* stores = stores_.load(std::memory_order_acquire); stores != nullptr) {
         const std::uint32_t presses = world_marks_.load(std::memory_order_acquire);
         if (stores->place_due(frame.qpc_now_us, presses)) stores->place(frame.qpc_now_us, presses, backend->place_look(gt));
+        // A job of items (package 56): the gear twice a second and at each press, and the sheet's list of goods at each
+        // press and every five seconds. Every number met is looked up by the reader (above) and by the walker.
+        if (const auto* items = job_items_.load(std::memory_order_acquire);
+            items != nullptr && (frame.qpc_now_us >= items_due_us_ || presses != items_presses_)) {
+          const bool pressed = presses != items_presses_;
+          items_presses_ = presses;
+          items_due_us_ = frame.qpc_now_us + 500'000;
+          const en::gal::GearSeen gear = backend->gear_look(gt);
+          stores->gear(presses, gear);
+          if (items->list.len != 0 && gear.sheet != 0 && (pressed || frame.qpc_now_us >= goods_due_us_)) {
+            goods_due_us_ = frame.qpc_now_us + 5'000'000;
+            if (backend->goods_look(gt, gear.sheet, items->list, goods_seen_)) stores->goods(presses, goods_seen_);
+          }
+          if (auto* tables = tables_.load(std::memory_order_acquire)) {
+            for (std::size_t i = 0; i < gear.n; ++i) {
+              const auto& one = gear.ones[i];
+              tables->want_item(one.kind, en::proto::item_name_id(one.kind, one.number));
+            }
+            for (const en::gal::GoodsSeen& one : goods_seen_) {
+              if (one.bits == en::gal::GoodsList::kKindGoods) tables->want_item(en::proto::ItemKind::Goods, one.number);
+            }
+          }
+        }
       }
     }
     // This step's time at work, by our own clock, added to the thread's sum.
@@ -1143,6 +1169,7 @@ class Body final : public en::gal::TaskBody {
   }
   [[nodiscard]] en::gal::SysLayer& careful_sys() noexcept { return quiet_; }
   void set_stores(lodestar::StoresWatch* stores) noexcept { stores_.store(stores, std::memory_order_release); }
+  void set_items(const en::gal::job::JobFile::Items* items) noexcept { job_items_.store(items, std::memory_order_release); }
   // For the sheets' search of a tables job, on this thread: the states of a group of event flags (ErBackend::flag_group).
   int flag_group(const en::proto::GameThread& gt, std::uint32_t group, std::span<std::byte, 125> states) {
     auto* backend = backend_.load(std::memory_order_acquire);
@@ -1199,6 +1226,10 @@ class Body final : public en::gal::TaskBody {
   std::uint64_t busy_us_ = 0;
   std::atomic<en::gal::ErBackend*> backend_{nullptr};
   std::atomic<lodestar::StoresWatch*> stores_{nullptr};  // a tables job's: the names EldenNet's own reader looks up
+  std::atomic<const en::gal::job::JobFile::Items*> job_items_{nullptr};  // and an items job's tables and list (package 56)
+  std::uint64_t items_due_us_ = 0, goods_due_us_ = 0;
+  std::uint32_t items_presses_ = 0;
+  std::vector<en::gal::GoodsSeen> goods_seen_;
   en::gal::StoreProofs store_proofs_{{en::gal::StoreProofs::kLater, 0, 0}, {en::gal::StoreProofs::kLater, 0, 0}};
   std::atomic<const FlagList*> flag_list_{nullptr};
   en::proto::WorldSnapshot snapshot_;  // the backend's, of which only the flags are filled
@@ -2864,6 +2895,7 @@ class Round {
         o.names = job_->names;
         o.ranges = job_->ranges;
         o.sheets = job_->sheets;
+        if (job_->items) o.items = job_->items->tables;
         o.flags = [body = body_](const en::proto::GameThread& gt, std::uint32_t group, std::span<std::byte, 125> states) {
           return body->flag_group(gt, group, states);
         };
@@ -2872,6 +2904,7 @@ class Round {
         body_->set_tables(tables_);
         stores_ = new lodestar::StoresWatch();  // likewise
         body_->set_stores(stores_);
+        if (job_->items) body_->set_items(&*job_->items);
         log(Line("read").word("stage", "tables").flag("text", text != 0).flag("params", params != 0)
                 .num("names", job_->names.size()).num("ranges", job_->ranges.size()).num("sheets", job_->sheets.size())
                 .num("marks", marks_seen_));
@@ -4406,8 +4439,12 @@ class Round {
             return m.id == clock && m.status == en::gal::derive::Status::Derived;
           });
       if (best != nullptr && !named && !named_at(best->rva)) {
+        // Told when the clock is found, and once more when the second static's object shows it too: the two are looked
+        // at in turn, so the second may go round for the second time some looks after the first.
         const bool fresh = std::none_of(found_.invariants.begin(), found_.invariants.end(),
-                                        [&](const lodestar::InvariantFound& v) { return v.id == clock; });
+                                        [&](const lodestar::InvariantFound& v) { return v.id == clock; }) ||
+                           (other != nullptr && !clock_second_);
+        clock_second_ = clock_second_ || other != nullptr;
         lodestar::InvariantFound& v =
             invariant(clock, en::gal::roles::info(en::gal::roles::Item::WorldClock).label, best->rva,
                       best->bits[0].offset);
@@ -5334,6 +5371,7 @@ class Round {
   Body* body_ = nullptr;
   en::shell::TalkEvents* events_ = nullptr;  // the thirty-fourth round's own Augur; lives for the process
   en::gal::probe::RisingSearch* rising_ = nullptr;
+  bool clock_second_ = false;  // the log has said that a second static's object shows the world's clock
   lodestar::MemberSearch* members_ = nullptr;
   lodestar::Watch* watch_ = nullptr;
   bool play_time_way_ = false;

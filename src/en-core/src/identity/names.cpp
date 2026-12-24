@@ -124,6 +124,54 @@ NpcNames::Known NpcNames::known(std::uint32_t param) const noexcept {
   return row->second.missing ? Known::Missing : Known::Read;
 }
 
+void ItemNames::set_tables(const NameTables& t) {
+  if (t.items == tables_) return;
+  tables_ = t.items;
+  texts_.clear();  // another game's
+}
+
+void ItemNames::want(proto::ItemKind kind, std::uint32_t number) {
+  if (number == 0 || !readable(kind) || texts_.size() >= kMaxItems) return;
+  texts_.try_emplace({kind, proto::item_name_id(kind, number)});
+}
+
+void ItemNames::step(const proto::WorldSnapshot& s, Mono now, std::vector<proto::GameCommand>& out) {
+  for (const proto::TextEntry& e : s.new_text) {
+    for (std::size_t k = 0; k < tables_.size(); ++k) {
+      const auto it = texts_.find({static_cast<proto::ItemKind>(k), e.id});
+      if (it == texts_.end() || it->second.done || tables_[k][it->second.table] != e.fmg) continue;
+      Text& t = it->second;
+      if (e.text && NpcNames::shows(e.text->view())) {
+        t.name = std::string(e.text->view());
+        t.done = true;
+      } else if (++t.table == tables_[k].size()) {
+        t.done = true;  // no table names it
+      } else {
+        t.ask = {};
+      }
+    }
+  }
+  for (std::size_t k = 0; k < tables_.size(); ++k) {
+    for (std::size_t n = 0; n < tables_[k].size(); ++n) {
+      proto::GameCommand::ResolveText text;
+      text.fmg = tables_[k][n];
+      for (auto& [item, t] : texts_) {
+        if (item.first != static_cast<proto::ItemKind>(k) || t.done || t.table != n ||
+            text.ids.size() == text.ids.capacity()) {
+          continue;
+        }
+        if (NpcNames::due(t.ask, now, t.done)) (void)text.ids.try_push_back(item.second);
+      }
+      if (text.ids.size() != 0) out.push_back(proto::GameCommand{std::move(text)});
+    }
+  }
+}
+
+std::string_view ItemNames::of(proto::ItemKind kind, std::uint32_t number) const noexcept {
+  const auto text = texts_.find({kind, proto::item_name_id(kind, number)});
+  return text != texts_.end() ? std::string_view(text->second.name) : std::string_view();
+}
+
 bool NpcNames::shows(std::string_view text) noexcept {
   std::size_t chars = 0;
   bool ink = false;

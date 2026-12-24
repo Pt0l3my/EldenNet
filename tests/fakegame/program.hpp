@@ -178,6 +178,11 @@ struct Options {
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game
+  // --items (with wide_sheet; package 56): the phrase book has the items' tables too (14 and 15 the goods', 16 the
+  // weapons', 17 the armour's, 18 the talismans'), the sheet's right hand holds a weapon at its third level, and from
+  // 0xB14 on the sheet lists eight goods (24 bytes each: the number under its kind's four bits, how many); from the
+  // world's tenth second on there is one more of the first.
+  bool items = false;
   std::uint32_t clock_rate = 60;       // game seconds a second of real time in the world (a game minute a second)
   bool day_book = false;               // the first decoy static holds a plain block that keeps the clock's packed word
                                        // twice (0x10 and 0x18 bytes in): a clock behind a static no lead names

@@ -247,6 +247,14 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\ntables = true\nranges = [7, 7]\n[[watch]]", "seek.ranges[1]: is named twice"},
       {"[[watch]]", "[seek]\nsheets = [18]\n[[watch]]", "seek.sheets: needs tables = true"},
       {"[[watch]]", "[seek]\ntables = true\nsheets = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n[[watch]]", "seek.sheets: must be 1 to 8 numbers"},
+      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\ngoods = [7]\n[[watch]]", "seek.items: needs the owner's word"},
+      {"[[watch]]", "[seek]\n[seek.items]\ngoods = [7]\n[[watch]]", "seek.items.goods: needs tables = true"},
+      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\n[[watch]]", "seek.items: must name one kind's tables"},
+      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\nboots = [7]\n[[watch]]", "unknown key \"boots\""},
+      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\ngoods = [7]\nlist = { off = 0, step = 24, len = 513 }\n[[watch]]",
+       "seek.items.list.len: must be between 1 and 512"},
+      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\ngoods = [7]\nlist = { off = 2, step = 24, len = 5 }\n[[watch]]",
+       "seek.items.list: off and step are multiples of 4"},
       {"[[watch]]", "[seek]\nfields = []\n[[watch]]", "seek.fields: must name one field at least"},
       {"[[watch]]", "[seek]\nfields = [\"hud.hud_state\", \"hud.hud_state\"]\n[[watch]]", "seek.fields[1]: is named twice"},
       {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
@@ -275,6 +283,19 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
     CHECK_MESSAGE(why.find(b.problem) != std::string::npos, why);
     CHECK(why.rfind("job file", 0) == 0);
   }
+}
+
+TEST_CASE("job file: the items' tables by kind and the sheet's list of goods, by the owner's word alone") {
+  const std::string text = with("[[watch]]", "[seek]\ntables = true\n[seek.items]\ngoods = [419, 10]\ntalismans = [13]\n"
+                                             "list = { off = 0xB14, step = 24, len = 384 }\n[[watch]]");
+  const auto r = read_job(text, {true});
+  REQUIRE(r.has_value());
+  REQUIRE(r->items.has_value());
+  CHECK(r->items->tables[0] == std::vector<std::uint32_t>{419, 10});
+  CHECK(r->items->tables[1].empty());
+  CHECK(r->items->tables[3] == std::vector<std::uint32_t>{13});
+  CHECK(r->items->list == GoodsList{0xB14, 24, 384});
+  CHECK(r->needs_word());
 }
 
 TEST_CASE("job file: fields read through the table, ids by range, and what stands behind a part") {

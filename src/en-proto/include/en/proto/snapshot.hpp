@@ -196,7 +196,18 @@ struct Ui {
   friend constexpr bool operator==(const Ui&, const Ui&) = default;
 };
 
-// The six pieces worn, by their equipment row ids; names come through ResolveText (DESIGN §4.5).
+// The kinds of the game's items whose names lie in tables of their own (K465): a number names nothing without its kind.
+// Arrows and bolts are weapons here, as they are in the game's tables.
+enum class ItemKind : std::uint8_t { Goods, Weapon, Armour, Talisman, Ash };
+inline constexpr std::size_t kItemKinds = 5;
+// The number that an item's name goes by: a weapon's own number has its level in its last two digits, and the name's has
+// nothing there.
+[[nodiscard]] constexpr std::uint32_t item_name_id(ItemKind kind, std::uint32_t number) noexcept {
+  return kind == ItemKind::Weapon ? number - number % 100 : number;
+}
+
+// The weapon in each hand and the four pieces worn, by their own numbers; 0: not read, or none. Their names come through
+// ResolveText (DESIGN §4.5), by item_name_id.
 struct Gear {
   std::uint32_t right_weapon = 0;
   std::uint32_t left_weapon = 0;

@@ -442,11 +442,12 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-journey.cmd", "p55-journey", True),
+    ("1-items.cmd", "p56-items", True),
 ]
-# The jobs of packages 54 to 50, in no package now: the harness still runs them, package 50's four as the proof that a
+# The jobs of packages 55 to 50, in no package now: the harness still runs them, package 50's four as the proof that a
 # job file does what the compiled job did (JOB-FILES.md, section 7).
 PROOF_JOBS = [
+    ("1-journey.cmd", "p55-journey", True),
     ("1-names.cmd", "p54-names", False),
     ("2-journey.cmd", "p54-journey", True),
     ("1-places.cmd", "p53-places", False),
@@ -481,7 +482,7 @@ def read_job(job):
 def needs_word(parsed):
     """Whether a job file asks for something that only the owner's word lets it read."""
     fields = parsed.get("seek", {}).get("fields", [])
-    return any(w["object"] in WORD_OBJECTS for w in parsed.get("watch", [])) or \
+    return "items" in parsed.get("seek", {}) or any(w["object"] in WORD_OBJECTS for w in parsed.get("watch", [])) or \
         any(f.split(".")[0] in WORD_CLASSES for f in fields)
 
 
@@ -521,7 +522,7 @@ def read_cmd(label, name, job, word):
         "del \"%EN_SHEET%\"",
         "echo.",
         "echo This job has ended (the launcher's exit code: %EN_LAUNCHER%). Its files are in the probe folder's",
-        "echo job-%s. Go on with the next job: README-READ.txt has the order." % job,
+        "echo job-%s. README-READ.txt says what comes next." % job,
         "pause", ""]))
 
 

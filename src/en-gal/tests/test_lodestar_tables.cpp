@@ -212,6 +212,43 @@ bool any_word(const lodestar::TablesStore& s, std::uint32_t value) {
 
 }  // namespace
 
+TEST_CASE("the tables' survey: an item by its kind's tables alone, the first with a string for it") {
+  Walk k;
+  FakeWorld& w = k.w;
+  w.world();
+  const std::uint64_t book = w.mem.alloc(0x400), list = w.mem.alloc(24 * 8);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), book);
+  w.mem.put<std::uint64_t>(book + 0x10, list);
+  w.mem.put<std::uint32_t>(book + 0x18, 24);
+  w.mem.put<std::uint64_t>(list + 3 * 8, text_assumed(w, {{100, 104}, {200, 200}, {81100, 81105}, {90000, 90019}}, 0));
+  w.mem.put<std::uint64_t>(list + 7 * 8, text_assumed(w, {{1, 3}, {10, 12}, {20, 29}}, 5));
+  w.mem.put<std::uint64_t>(list + 9 * 8, text_assumed(w, {{5000, 5001}, {81100, 81101}, {81200, 81200}, {81300, 81340}}, 0));
+  w.mem.put<std::uint64_t>(list + 12 * 8, text_assumed(w, {{7, 9}, {30, 33}, {40, 49}}, 0));  // (three alone make no list)
+  auto o = k.options("st_menus", "st_game_state");
+  o.items[0] = {9, 3};
+  o.items[1] = {7};
+  Seek seek(std::move(o));
+  seek.again();
+  using K = en::proto::ItemKind;
+  for (int again = 0; again < 2; ++again) {
+    seek.want_item(K::Goods, 81100);   // in both of the kind's tables: the first
+    seek.want_item(K::Goods, 100);     // in the second
+    seek.want_item(K::Goods, 11);      // in another kind's alone
+    seek.want_item(K::Weapon, 10);     // in a group, with no string
+    seek.want_item(K::Weapon, 11);
+    seek.want_item(K::Ash, 100);       // a kind the job names no tables of: not asked
+    seek.want_item(K::Goods, 0);
+  }
+  k.run(seek);
+  const auto rows = rows_of(seek.found().item_lookups, 5);
+  const auto units = [](std::uint32_t id) { return static_cast<std::uint32_t>(line_of(id).size()); };
+  for (const auto& row : rows) CAPTURE(doctest::toString(row[0]) + " " + doctest::toString(row[1]) + " " + doctest::toString(row[2]) + " " + doctest::toString(row[3]) + " " + doctest::toString(row[4]));
+  CHECK(rows == std::vector<std::vector<std::uint32_t>>{{0, 81100, 9, units(81100), 0}, {0, 100, 3, units(100), 0},
+                                                        {0, 11, 0xFFFF'FFFF, 0xFFFF, 0}, {1, 10, 0xFFFF'FFFF, 0xFFFE, 0},
+                                                        {1, 11, 7, units(11), 0}});
+  CHECK(seek.found().items_wanted == 5);
+}
+
 TEST_CASE("the tables' survey: the two stores in the shape EldenNet's reader assumes, found from the numbers alone") {
   Walk k;
   FakeWorld& w = k.w;
