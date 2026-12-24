@@ -491,6 +491,9 @@ known topic rumour s0 text lore.places.liurnia.church_of_vows
     wronged another.
 known topic rumour s0 text lore.places.liurnia.church_of_vows#wedding
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
+known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
+    Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
+    who wed the queen did so once, and those who were wronged let their grudge go.
 known topic rumour s0 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 known topic rumour s0 text lore.places.liurnia.albinauric_village#fate

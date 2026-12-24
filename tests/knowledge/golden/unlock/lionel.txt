@@ -376,6 +376,9 @@ known topic rumour s0 text lore.places.limgrave.waypoint_ruins
     The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
 known topic rumour s0 text lore.places.limgrave.south_gaol
     The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
+known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
+    Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
+    who wed the queen did so once, and those who were wronged let their grudge go.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.roundtable.hold#peace

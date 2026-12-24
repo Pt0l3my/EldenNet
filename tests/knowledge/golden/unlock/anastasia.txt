@@ -60,6 +60,9 @@ known topic rumour s0 text lore.places.altus.plateau#dominula
     warned away.
 known topic rumour s0 text lore.places.altus.plateau#second_church
     The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
+known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
+    Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
+    who wed the queen did so once, and those who were wronged let their grudge go.
 known topic rumour s0 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 known topic rumour s0 text lore.places.liurnia.jarburg

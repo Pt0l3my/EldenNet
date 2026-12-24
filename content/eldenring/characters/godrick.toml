@@ -52,3 +52,13 @@ kinds = ["noble"]
 to     = "lore.places.limgrave.castle#lord"
 when   = ["false"]
 inside = true
+
+[[belongs.tie]]                     # who has come into his castle, and why: he would have acted on it (B63, K611)
+to     = "lore.figures.as_found.nepheli"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.as_found.rogier"
+when   = ["false"]
+inside = true

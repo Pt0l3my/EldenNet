@@ -448,6 +448,9 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
+    Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
+    who wed the queen did so once, and those who were wronged let their grudge go.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
     academy's key.

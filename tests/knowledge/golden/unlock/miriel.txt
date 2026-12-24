@@ -625,6 +625,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 known topic fact s0 text lore.things.wayside.sky_stones
     In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
     They are believed to come from a temple up there.
+known topic fact s0 text lore.places.liurnia.church_of_vows#dew
+    Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
+    who wed the queen did so once, and those who were wronged let their grudge go.
 
 == miriel @ after_mohg
 = as @ after_godrick

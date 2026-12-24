@@ -22,6 +22,9 @@ known topic rumour s0 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 known topic rumour s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
+    Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
+    who wed the queen did so once, and those who were wronged let their grudge go.
 known topic rumour s0 text lore.powers.gods.greater_will#star
     The oldest prayers of the Erdtree's faith tell that the Elden Ring was not made in this land, but fell from the sky
     as a star.

@@ -48,11 +48,6 @@ known topic fact s0 text lore.customs.war.hosts_at_war#surgeons
     Surgeons in white masks used to walk the field after a battle, and gave a quick end to those past mending.
 known topic fact s0 text lore.figures.as_found.gostoc
     Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a side way in.
-known topic fact s0 text lore.figures.as_found.nepheli
-    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
-known topic fact s0 text lore.figures.as_found.rogier
-    A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to
-    trade.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children

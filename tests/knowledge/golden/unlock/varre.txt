@@ -625,6 +625,9 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 known topic rumour s0 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
+known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
+    Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
+    who wed the queen did so once, and those who were wronged let their grudge go.
 known topic rumour s0 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 known topic rumour s0 text lore.places.mountaintops.snows
@@ -1145,6 +1148,8 @@ known topic rumour s0 text lore.things.wayside.talismans
     An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
 + known topic fact s2 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic fact s2 text lore.places.liurnia.shallows#rose
+    The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood.
 + known topic fact s2 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.

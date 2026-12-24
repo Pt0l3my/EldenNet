@@ -188,7 +188,7 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
 id      = "lore.places.liurnia.church_of_vows"
 when    = ["true"]
 spoiler = 0
-topics  = ["church of vows", "absolution", "atonement", "pastor"]
+topics  = ["church of vows", "absolution", "atonement", "pastor", "forgiven", "forgiveness", "done something bad", "make amends"]
 see     = ["lore.places.liurnia.highways", "lore.history.age_of_the_tree.lake_wars"]
 src     = ["lore-note:places.liurnia.church_of_vows"]
 lexicon = ["Church", "Vows"]
@@ -201,6 +201,12 @@ text    = "The Church of Vows stands on the heights east of Liurnia's lake, and 
   id      = "wedding"
   topics  = ["wedding", "vows", "queen's marriage", "radagon", "married here", "got married", "wed here", "who was wed"]
   text    = "The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows."
+
+  [[entry.part]]
+  id      = "dew"
+  audience = ["tie:lore.places.liurnia.church_of_vows", "home:liurnia~rumour", "kind:faithful~rumour"]
+  topics  = ["celestial dew", "dew", "forgiven", "forgiveness", "absolution", "basin", "make amends", "atone", "water at the back"]
+  text    = "Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion who wed the queen did so once, and those who were wronged let their grudge go."
 
 [[entry]]
 id      = "lore.places.liurnia.albinauric_village"
@@ -253,7 +259,7 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
 
   [[entry.part]]
   id      = "key"
-  topics  = ["academy key", "glintstone key", "key to the academy", "seal on the gates"]
+  topics  = ["academy key", "glintstone key", "key to the academy", "seal on the gates", "kind of key", "spare key", "what key", "the key look", "open the gates"]
   text    = "The academy's key is a piece of glintstone that answers to the seal on its gates."
 
   [[entry.part]]
@@ -267,7 +273,7 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
 id      = "lore.places.liurnia.three_sisters"
 when    = ["true"]
 spoiler = 0
-topics  = ["three sisters", "three towers", "towers behind the manor", "ranni's rise", "renna's rise", "seluvis's rise"]
+topics  = ["three sisters", "three towers", "towers behind the manor", "ranni's rise", "renna's rise", "seluvis's rise", "other towers", "the other tower", "these towers", "those towers", "whose tower"]
 see     = ["lore.places.liurnia.manor"]
 src     = ["lore-note:places.liurnia.three_sisters"]
 lexicon = ["Three", "Sisters", "Caria", "Manor"]
