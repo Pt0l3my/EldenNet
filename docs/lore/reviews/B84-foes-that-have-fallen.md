@@ -1,7 +1,7 @@
 # Review sheet: a foe that has fallen is told of as gone (B84)
 
-Written on 2026-12-24, after Quarry's messages 54 and 55. **Nothing of it is in the content yet:** it waits for the
-Engine's word on the three new rows of the flag catalogue. Tried on a copy, the lint is clean.
+Written on 2026-12-24, after Quarry's messages 54 and 55. In the content since the same day, on the Engine session's yes
+to the three new rows of the flag catalogue (its K699).
 
 ## What was wrong
 
@@ -20,8 +20,8 @@ own body's number. None has been seen in play yet, so all three go in unverified
 
 None of the texts says who felled it: the speaker need not know, and the Tarnished's own deeds are told by other means.
 
-With them, four records of the encyclopedia open in part (the roads of Limgrave, Summonwater Village, the Tree Sentinel's
-road and the ways to the academy), and the late test state `ashen` has all four fallen.
+With them, four records of the encyclopedia open in part: the roads of Limgrave, Summonwater Village, the Tree
+Sentinel's road and the ways to the academy. The late test state `ashen` has all four fallen.
 
 ## Left alone
 
