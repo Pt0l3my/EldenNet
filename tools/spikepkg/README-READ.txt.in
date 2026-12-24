@@ -1,4 +1,4 @@
-EldenNet, the read-only round (package @LABEL@)
+EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
 RUN THIS ONE. It replaces every older package: delete their folders.
@@ -273,7 +273,8 @@ What it never does
   - When the game's window closes, EldenNet writes its last files and touches nothing of the game after that.
 
 Built from EldenNet's engine branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
-alone, labelled @LABEL@.
+alone. The programs are labelled @LABEL@: a package that changes only its jobs keeps the programs, and the label, of
+the one before.
 
 
 What is in it
