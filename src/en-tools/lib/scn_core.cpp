@@ -461,6 +461,7 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   if (const auto e = simulate_each(sc, 0, 0, &rows, run.names, play)) {
     return proto::Unexpected{"line " + std::to_string(e->line) + ": " + e->problem};
   }
+  run.fates = core.fates();
   return run;
 }
 

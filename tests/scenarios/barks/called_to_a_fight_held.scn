@@ -10,6 +10,7 @@ seeds 5
 step 250
 end 120000
 table shipped
+check s3.observer
 
 at 0      spawn player hp=1000/1000 pos=0,0,0
 at 0      place 61001

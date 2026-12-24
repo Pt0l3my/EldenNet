@@ -190,8 +190,10 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   if (const Held h = beside_scripted(sp, w, ctx); h != Held::None) return h;
   if (combat) {
     if (!scripted_ok(sp, ctx)) return Held::Scripted;
-    // The death gloat's speaker was in the fight within the last 30 s (its rule); every other combat line's is in it.
-    const bool lately = gloat && sp.engaged_last != 0 && w.now.mono - sp.engaged_last <= kEngagedRecentMs;
+    // The speaker of the death gloat, and of a line on a foe's fall, was in the fight within the last 30 s (their rules):
+    // the last foe's fall is the fight's end. Every other combat line's is in it.
+    const bool after = gloat || t.reaction == Reaction::FoeFell;
+    const bool lately = after && sp.engaged_last != 0 && w.now.mono - sp.engaged_last <= kEngagedRecentMs;
     if ((!sp.engaged && !lately) || sp.dist_m > b.range.fight_m) return Held::NotInFight;
   }
   if (t.reaction == Reaction::Idle) {

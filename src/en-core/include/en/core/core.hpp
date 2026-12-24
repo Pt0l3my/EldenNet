@@ -275,6 +275,7 @@ struct Outputs {
   std::optional<EndReason> ended;  // a conversation ended on this step
   std::optional<KeyNote> key;      // the talk key went down on this step, and what came of it: for the log
   std::optional<bool> filmed;      // a filmed scene of the game's began or ended on this step (scene.hpp): for the log
+  std::optional<std::uint32_t> spoke;  // the row of a body recorded as silent that the game's record named: for the log
   // C8: the requests for the store, in order (store_path.hpp). Chat text and the file's key: never logged.
   std::vector<proto::DbRequest> db;
   // The bark scheduler's notes of the step (barks.hpp; v0.4): each line admitted, shown or dropped, with its text, so
@@ -504,6 +505,7 @@ class Core {
  private:
   void place_in(proto::WorldSnapshot& s) const;
   void scene_in(proto::WorldSnapshot& s, Outputs& out);
+  void silence_in(const proto::WorldSnapshot& s, Outputs& out);
   void on_flags(const proto::WorldSnapshot& s);
   void forget_flags();
   void on_snapshot(const proto::WorldSnapshot& s, Outputs& out);
@@ -715,6 +717,7 @@ class Core {
   Knowledge knowledge_;
   There there_;  // whom the game has loaded and switched off, as well as can be told
   FilmedScene scene_;  // whether the game's own camera films (scene.hpp)
+  std::set<std::uint32_t> spoke_;  // the rows recorded as silent that were heard all the same (silence_in)
   Realm realm_ = Realm::Game;
   WatchList watch_;
   std::uint32_t watch_version_ = 0;

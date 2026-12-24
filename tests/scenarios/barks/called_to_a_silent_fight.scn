@@ -1,0 +1,34 @@
+# The same fight as called_to_a_fight.scn before a great foe of a kind whose fights have shown no line of the game's own,
+# as content/eldenring/identity/types.toml records it: no check of the foe's kind is needed, only the helper's own. Our
+# own places.
+route called-to-a-silent-fight
+mode core
+seeds 5
+step 250
+end 90000
+table shipped
+check s3.observer
+check s3.detector.persona:rogier
+
+at 0      spawn player hp=1000/1000 pos=0,0,0
+at 0      place 61001
+at 0      spawn tree param=48100920 team=6 pos=0,0,60 hp=5000/5000
+at 12000  spawn helper param=533250014 team=2 pos=3,0,0 hp=900/900
+at 30000  move player to=0,0,46 over=4000
+at 30000  move helper to=3,0,54 over=4000
+at 34000  boss tree on
+at 38000  hit helper -> tree dmg=150
+at 41000  hit tree -> helper dmg=60
+at 52000  hit tree -> helper dmg=400
+at 58000  hit helper -> tree dmg=150
+at 70000  hit tree -> helper dmg=250
+at 84000  kill tree by=player
+at 87000  boss tree off
+
+expect event BossFightStarted within 34000..35000
+expect event Engaged subject=helper within 34000..34500
+expect line speaker=helper trigger=engaged within 34000..37500
+expect line speaker=helper trigger=low_hp within 70000..74000
+expect line speaker=helper trigger=foe_fell within 84000..87000
+expect no line speaker=tree
+expect no line class=ambient within 34000..87000

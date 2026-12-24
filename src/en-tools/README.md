@@ -483,6 +483,7 @@ Line expectations: `expect line [trigger= speaker= class=] count <a>[..<b>]`, `.
 within <ms>`, `expect no line ...`, `expect lines gap|window|group_gap|expiry|p95 ...` (with `except <trigger>` and
 filters), `expect dropped [why=] count ...`. `scn` plays a scenario over its seeds and checks every expectation, the
 event ones too; `--trace` prints the first seed's events and lines by the scenario's names, without their text.
+It also lists each line that a rule held back, with the rule and how often.
 
 `eval --barks` plays every core-mode scenario of a folder (tests/scenarios/barks/) over its seeds and counts C7 (each
 line shown and each seed of each card loaded: at most 120 bytes, untouched by the sanitizer) and C8 (no line shown

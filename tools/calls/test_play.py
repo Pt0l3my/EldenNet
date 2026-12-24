@@ -56,6 +56,11 @@ class PlayTest(unittest.TestCase):
         self.assertIn("Calls that failed: 1 Auth.", a)
         self.assertIn("Readings: 990 good of 1000 (99.0 %), 8 torn, 2 lost, 3 held.", a)
 
+    def test_one_recorded_as_silent_and_heard_all_the_same(self):
+        self.assertIn("Recorded as having no line of the game's own, and heard with one: row 48100, 48101.",
+                      answer(PLAYED + "ELDENNET not_silent row=48100 t=30000\nELDENNET not_silent row=48101 t=31000\n"))
+        self.assertNotIn("Recorded as having no line", answer(PLAYED))
+
     def test_the_reader_that_never_began(self):
         a = answer(START + "ELDENNET first_reading state=inert why=phase_a t=600\n")
         self.assertIn("The reader never began: inert (phase_a).", a)

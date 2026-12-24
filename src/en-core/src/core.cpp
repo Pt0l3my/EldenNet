@@ -517,6 +517,25 @@ void Core::scene_in(proto::WorldSnapshot& s, Outputs& out) {
   if (scene_.on() != was) out.filmed = scene_.on();
 }
 
+// A record that says "no line of the game's own" (`scripted = "none"`) is held against the game's own talk record: a
+// body it names is held from then on, for as long as the game runs, and the log says so once.
+void Core::silence_in(const proto::WorldSnapshot& s, Outputs& out) {
+  if (!s.ui.talk_speaker || !identity_.loaded()) return;
+  const auto by = std::ranges::find(s.chars, *s.ui.talk_speaker, &proto::Chr::handle);
+  if (by == s.chars.end() || spoke_.contains(by->param)) return;
+  const TypeTable& types = identity_.types();
+  bool silent = types.boss_scripted(by->param) == Scripted::None || types.named_scripted(by->param) == Scripted::None;
+  if (!silent) {
+    const Resolved r = identity_.resolve_now(*by, {}, view_.build);
+    const auto* c = std::get_if<Target::Card>(&r.target.v);
+    silent = c != nullptr && c->index < identity_.cards().cards.size() &&
+             identity_.cards().cards[c->index].scripted == Scripted::None;
+  }
+  if (!silent) return;
+  spoke_.insert(by->param);
+  out.spoke = by->param;
+}
+
 void Core::place_in(proto::WorldSnapshot& s) const {
   if (!on_a_map(s)) return;
   if (!s.place) s.place.emplace();
@@ -763,6 +782,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                      snapshot = s.get();
                      place_in(*s);
                      scene_in(*s, out);
+                     silence_in(*s, out);
                      if (!s->life.main_player || state_.phase == Phase::Loading) there_.clear();
                      there_.mark(*s);
                      on_snapshot(*s, out);
@@ -1279,7 +1299,9 @@ BarkWorld Core::bark_world(Mono at) const {
       a.visiting = a.bodiless() && visits_.visiting(p->index);
       a.character = p->character;
       if (const auto& own = directory_.persona(p->index).character) a.ambient = own->ambient;
-      if (!a.character && r.rule == Rule::Summon) {
+      if (!a.character && seen.bar_holder) {
+        a.scripted = types.boss_scripted(tr.chr.param);
+      } else if (!a.character && r.rule == Rule::Summon) {
         // One of ours called to a fight: its body there may be recorded as having no line of the game's own, while the
         // person elsewhere has many.
         a.scripted = types.named_scripted(tr.chr.param);
@@ -1315,6 +1337,11 @@ BarkWorld Core::bark_world(Mono at) const {
       a.voicer = Voicer::Named;
     } else {
       a.kind_key = r.slots.type;
+    }
+    // Recorded as having no line of the game's own, and heard with one: the record is wrong for this body's row.
+    if (a.scripted == Scripted::None && spoke_.contains(tr.chr.param)) {
+      a.scripted = Scripted::Unknown;
+      a.voicer = a.card != nullptr ? Voicer::Card : Voicer::Named;
     }
     w.actors.push_back(std::move(a));
   }

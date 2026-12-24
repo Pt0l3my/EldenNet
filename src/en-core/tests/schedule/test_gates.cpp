@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../identity/who_rig.hpp"
@@ -224,6 +225,16 @@ TEST_CASE("gates: the speaker: alive, conscious, a voice, allowed, in the fight 
   r.behaviour.allow.clear();
   r.w.actors[0].engaged = false;
   CHECK(r.held("engaged", 1) == Held::NotInFight);
+  // The last foe's fall ends the fight: who was in it within 30 s may still say a word of it, and of nothing else.
+  CHECK(r.held("foe_fell", 1) == Held::NotInFight);
+  const Mono then = std::exchange(r.w.now.mono, 40000);
+  r.w.actors[0].engaged_last = 9999;
+  CHECK(r.held("foe_fell", 1) == Held::NotInFight);
+  r.w.actors[0].engaged_last = 10000;
+  CHECK(r.held("foe_fell", 1) == Held::None);
+  CHECK(r.held("engaged", 1) == Held::NotInFight);
+  r.w.now.mono = then;
+  r.w.actors[0].engaged_last = 0;
   r.w.actors[0].engaged = true;
   r.w.actors[0].dist_m = 41;
   CHECK(r.held("engaged", 1) == Held::NotInFight);  // range.fight_m 40

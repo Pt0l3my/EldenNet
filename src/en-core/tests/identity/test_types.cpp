@@ -195,6 +195,37 @@ TEST_CASE("types.toml: its lints, in fixed words") {
   CHECK(fine->types().boss_scripted(10010000) == Scripted::Unknown);
 }
 
+TEST_CASE("types.toml: a record may hold a list of rows, each once; no row beside them is its") {
+  const std::string shipped = shipped_text("identity/types.toml");
+  const auto with = [&](std::string_view match) {
+    return shipped_with({over("identity/types.toml",
+                              with_replaced(shipped, "# ---- Others ----",
+                                            "[[named]]\nmatch = " + std::string(match) + "\nscripted = \"none\"\n"))});
+  };
+  const auto id = identity_of(with("{ params = [10000050, 10000090] }"));
+  REQUIRE(id.has_value());
+  CHECK(id->types().named_scripted(10000050) == Scripted::None);
+  CHECK(id->types().named_scripted(10000090) == Scripted::None);
+  CHECK(id->types().named_scripted(10000060) == Scripted::Unknown);
+  const auto refused = [&](std::string_view match, std::string_view what) {
+    const auto got = identity_of(with(match));
+    REQUIRE_FALSE(got.has_value());
+    CHECK(has_problem(got.error(), what));
+  };
+  refused("{ params = [] }", "named[0].match.params: must hold a row");
+  refused("{ params = [10000050, 10000050] }", "named[0].match.params: must be rows, each once");
+  refused("{ params = [\"x\"] }", "named[0].match.params: must be rows, each once");
+}
+
+TEST_CASE("shipped types: a great foe is recorded as silent only where fights have shown it") {
+  const auto id = identity_of(shipped_with({}));
+  REQUIRE(id.has_value());
+  CHECK(id->types().boss_scripted(48100020) == Scripted::None);
+  CHECK(id->types().boss_scripted(48100920) == Scripted::None);
+  CHECK(id->types().boss_scripted(48100000) == Scripted::Unknown);
+  CHECK(id->types().boss_scripted(47500014) == Scripted::Unknown);  // one that speaks
+}
+
 TEST_CASE("types.toml: whether a type's own live, or live in death; a type that doesn't say is unsaid") {
   const std::string shipped = shipped_text("identity/types.toml");
   const auto with = [&](std::string_view life) {
