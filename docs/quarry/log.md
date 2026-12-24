@@ -1423,3 +1423,19 @@ refs: 0013§17.6; DP54; y1.67 to y1.69; K593
 - **1045379208** is asked by the script of block 216 as well (y1.69: before 1034509205), so LIKELY it says that Blaidd was met, and part of what the doll says hangs on it.
 - **What would settle it:** which event sets 12019270 and 12019272, and what it asks. DP53 allows that question, and it goes along with the next run.
 - **D's two talks** hold the same flags in the same order, 69 rows each. So which of them stands in the Hold makes no difference to the numbers.
+- **Later (2026-12-24, from Lodestar's message 11):** the reading as two talks in turn is less sure, now SPECULATION. The wiki and Lore's notes (leads) give
+  the doll a talk at each of three graces, and the script sets only two flags. So 12019271 and 12019273 may belong to the second and the third talk, with the
+  first answer kept elsewhere or nowhere. Lodestar's job watches at all three graces which flag changes; en-0085, en-0087 and en-0089 ask what sets 12012716,
+  12019270 and 12019272. LIKELY the five bodies stand in three groups, as three graces would have it.
+
+### y1.71 A list with a bound has to show that it was cut: the reader now hands over one flag more than may be told
+
+`2026-12-24` · FACT · `#devkit` `#datapiler` `#talk` · refs: 0013§17, §18.7; DP54 to DP56; S127, S128
+
+- **What was wrong.** The owner allowed a talk's flags whole or not at all, 500 at most. The reader stopped at 500, and so DataPiler would have told the first
+  500 of a longer list as if they were all; only a count in the log said otherwise. It was found while the job for the graces' talk was made, the one
+  most likely to be long. The longest list told so far has 128 flags, so no answer was wrong.
+- **What holds now.** The reader hands over 501 (devkit.22), and a list longer than 500 is left out whole. The same goes for any bound that promises "all or
+  none": whoever counts must be able to see one more than the bound.
+- **The invented game found a second one:** a talk that stands twice in one map's file made the job fail. Each script now counts as one of its own. Nobody knows
+  whether the game has such a file.
