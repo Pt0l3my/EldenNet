@@ -1,7 +1,6 @@
 # B88: whom the Tarnished calls to a fight
 
-Drafted by Lore, 2026-12-24. For the Engine to read (K727, point 5): what a called helper says. The lines are ready to
-go into the personas' files.
+Drafted by Lore, 2026-12-24, on the Engine's word (K727, K734): what a called helper says. For the Engine to read.
 
 ## Who can be called
 
@@ -107,12 +106,14 @@ companion.skills = "A spear, held from behind a shield as tall as he is. Pokes, 
 companion.beside = "Grumbles about the odds, takes the credit for whatever goes well, and lets others go first. Talks of leaving before the end."
 ```
 
-## Tried
+## In the files
 
-Put into the seven files on a trial, the content loads, so every line passes the engine's seed rules, and all 102 parts
-of ctest pass. In the core run five cases of `test_pool_persona.cpp` fail, and all five only count: they expect five who
-fight where there are now nine, and take Blaidd as one who cannot be called. The trial is taken back; nothing of it is
-on `feat/lore`.
+On the Engine's word (K734) the lines stand in the seven files on `feat/lore`, with the cases of
+`test_pool_persona.cpp` that count who fights. A case says who answers a call: all who fight but Varré.
+
+Stages at which one of the new four cannot fight, or cannot be called, are marked `fights = false`, so that no line is
+prepared for them: Nepheli at the Hold (three stages), Rogier at the Hold (six) and Sellen in chains, as a stone and
+ruined (three). D has none: he is called both before and after he first sits at the Hold.
 
 ## To settle by the Engine
 
