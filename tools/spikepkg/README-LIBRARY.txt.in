@@ -21,8 +21,8 @@ What it does, and what it does not
 
 DataPiler loads eldennet-devkit.dll into a small process of its own, and asks it for one thing at a time: the texts of
 one of the game's text files, each with its number, the characters one map places, each with its numbers and its place,
-one picture of the map, how high the ground lies, the numbers of the great fights, or where the game's scripts set a
-flag that a job names. The game may be closed or open.
+one picture of the map, how high the ground lies, the numbers of the great fights, where the game's scripts set a flag
+that a job names, or which flags they ask before a character that a job names is there. The game may be closed or open.
 
   - It reads eldenring.exe and the archives beside it, and changes nothing.
   - The keys to the archives are found in your own eldenring.exe each time. They stay in memory and are never saved,
@@ -39,7 +39,9 @@ of them, which takes the longest of all it does, and hands over heights alone: n
 
 The great fights come from the game's event scripts. The reader takes only these numbers out of them: whose name stands
 on a health bar, and which flags are set when that foe falls. For a flag that a job names it also tells where a script
-sets it or takes it back: the number of the event, and which of the two. It hands over nothing else of a script.
+sets it or takes it back: the number of the event, and which of the two. For the characters that a job names it tells
+which of a script's events switch them on or off, and the numbers of up to eight flags that the same event asks first,
+with whether each has to be set or not on each of the ways that lead there. It hands over nothing else of a script.
 
 The texts, the full list of characters, the pictures and the heights go into DataPiler's own files on your PC and stay
 there. A map that DataPiler draws from them stays in its workspace on your PC and is never shared. What DataPiler shares

@@ -1,0 +1,113 @@
+#include "ways.hpp"
+
+#include <algorithm>
+#include <optional>
+#include <utility>
+
+namespace en::dk {
+namespace {
+
+using Way = Ways::Way;
+
+auto place_of(Way& way, std::uint32_t flag) {
+  return std::lower_bound(way.begin(), way.end(), flag, [](const Need& n, std::uint32_t f) { return n.flag < f; });
+}
+
+// False when the way already needs the flag to be otherwise. What it needed before the event waited gives way.
+bool add(Way& way, const Need& need) {
+  const auto at = place_of(way, need.flag);
+  if (at == way.end() || at->flag != need.flag) {
+    way.insert(at, need);
+    return true;
+  }
+  if (at->set != need.set && !at->past) return false;
+  *at = need;
+  return true;
+}
+
+// Whether `b` needs all that `a` needs, but for the need `but` of `a`.
+bool within(const Way& a, const Way& b, const Need* but) {
+  return std::all_of(a.begin(), a.end(), [&](const Need& n) {
+    return &n == but || std::any_of(b.begin(), b.end(), [&](const Need& m) { return same(n, m); });
+  });
+}
+
+// A need of `b` that it can do without beside `a`: `a` leads there with the flag the other way round, and needs nothing
+// more than `b` does. "A, or not A and B" is "A, or B".
+std::optional<std::size_t> idle(const Way& a, const Way& b) {
+  for (const Need& n : a) {
+    for (std::size_t i = 0; i < b.size(); ++i) {
+      if (b[i].flag == n.flag && b[i].set != n.set && within(a, b, &n)) return i;
+    }
+  }
+  return std::nullopt;
+}
+
+}  // namespace
+
+void Ways::wait() {
+  for (Way& way : ways_) {
+    for (Need& n : way) n.past = true;
+  }
+}
+
+Ways Ways::both(const Ways& now) const {
+  Ways out = none();
+  for (const Way& other : now.ways_) {
+    Ways some = none();
+    for (Way way : ways_) {
+      if (std::all_of(other.begin(), other.end(), [&](const Need& n) { return add(way, n); })) some.ways_.push_back(way);
+    }
+    some.vague_ = vague_ || now.vague_;
+    some.settle();
+    out.join(some);
+  }
+  return out;
+}
+
+void Ways::join(const Ways& other) {
+  if (!other.any()) return;
+  if (!any()) vague_ = false;
+  vague_ = vague_ || other.vague_;
+  ways_.insert(ways_.end(), other.ways_.begin(), other.ways_.end());
+  settle();
+}
+
+void Ways::settle() {
+  for (bool changed = true; changed;) {
+    changed = false;
+    for (std::size_t a = 0; a < ways_.size(); ++a) {
+      for (std::size_t b = 0; b < ways_.size();) {
+        if (a == b) {
+          ++b;
+        } else if (within(ways_[a], ways_[b], nullptr)) {
+          ways_.erase(ways_.begin() + static_cast<std::ptrdiff_t>(b));
+          a -= b < a ? 1 : 0;
+        } else if (const auto need = idle(ways_[a], ways_[b])) {
+          ways_[b].erase(ways_[b].begin() + static_cast<std::ptrdiff_t>(*need));
+          changed = true;
+        } else {
+          ++b;
+        }
+      }
+    }
+  }
+  const bool deep = std::any_of(ways_.begin(), ways_.end(), [](const Way& w) { return w.size() > kMostNeeds; });
+  if (ways_.size() > kMostWays || deep || (vague_ && any())) ways_ = {Way{}}, vague_ = true;
+}
+
+Condition Condition::of(std::uint32_t flag, bool set) {
+  return {Ways({Way{Need{flag, set}}}), Ways({Way{Need{flag, !set}}})};
+}
+
+Condition Condition::nothing(bool all) {
+  return all ? Condition{Ways::free(), Ways::none()} : Condition{Ways::none(), Ways::free()};
+}
+
+void Condition::add(const Condition& c, bool all) {
+  Ways& every = all ? yes : no;
+  every = every.both(all ? c.yes : c.no);
+  (all ? no : yes).join(all ? c.no : c.yes);
+}
+
+}  // namespace en::dk

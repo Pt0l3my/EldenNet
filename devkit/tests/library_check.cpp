@@ -8,6 +8,8 @@
 //   library_check <library> <executable> cave <map> <room for so many cells>
 //   library_check <library> <executable> fights <map> 0 [stop after so many]
 //   library_check <library> <executable> flags <map> <a flag> [stop after so many]
+//   library_check <library> <executable> bodies <map> <a character's row> [stop after so many]
+//   library_check <library> <executable> switches <map> <a body's number> [stop after so many]
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -72,6 +74,20 @@ std::int32_t take_flag(void* context, const en_dk_flag* flag) {
 }
 static_assert(sizeof(en_dk_flag) == 28);
 
+std::int32_t take_body(void* context, const en_dk_body* body) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(body, sizeof *body);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_body) == 44);
+
+std::int32_t take_switch(void* context, const en_dk_switch* change) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(change, sizeof *change);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_switch) == 120);
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -107,9 +123,11 @@ int main(int argc, char** argv) {
   const auto cave = reinterpret_cast<decltype(&en_dk_cave_floor)>(call("en_dk_cave_floor"));
   const auto fights = reinterpret_cast<decltype(&en_dk_fights)>(call("en_dk_fights"));
   const auto flags = reinterpret_cast<decltype(&en_dk_flags)>(call("en_dk_flags"));
+  const auto bodies = reinterpret_cast<decltype(&en_dk_bodies)>(call("en_dk_bodies"));
+  const auto switches = reinterpret_cast<decltype(&en_dk_switches)>(call("en_dk_switches"));
   if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
       places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr ||
-      cave == nullptr || fights == nullptr || flags == nullptr) {
+      cave == nullptr || fights == nullptr || flags == nullptr || bodies == nullptr || switches == nullptr) {
     return 4;
   }
   std::printf("abi %u label %s\n", abi(), label());
@@ -208,6 +226,27 @@ int main(int argc, char** argv) {
                   "%016llx\n",
                   answer, n.version, n.given, n.runs, n.lost, n.odd, n.alone, n.ranges, n.odd_ranges, n.own,
                   static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "bodies") {
+      en_dk_body_count n{};
+      const auto row = static_cast<std::int32_t>(std::strtol(argv[5], nullptr, 10));
+      const std::int32_t answer = bodies(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)), &row, 1,
+                                         take_body, &seen, &n);
+      std::printf("bodies %d version %u characters %u given %u grouped %u cramped %u calls %llu sum %016llx\n", answer,
+                  n.version, n.characters, n.given, n.grouped, n.cramped, static_cast<unsigned long long>(seen.calls),
+                  static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "switches") {
+      en_dk_switch_count n{};
+      const auto body = static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10));
+      const std::int32_t answer = switches(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)), &body,
+                                           1, take_switch, &seen, &n);
+      std::printf("switches %d version %u given %u runs %u odd %u switches %u unreached %u jumps %u lost %u passed %u "
+                  "calls %llu sum %016llx\n",
+                  answer, n.version, n.given, n.runs, n.odd, n.switches, n.unreached, n.jumps, n.lost_jumps,
+                  n.passed_over, static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
       continue;
     }
     en_dk_text_count n{};

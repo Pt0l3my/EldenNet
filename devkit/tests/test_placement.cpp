@@ -1,5 +1,6 @@
 #include <doctest.h>
 
+#include <algorithm>
 #include <optional>
 
 #include "en/dk/placement.hpp"
@@ -31,7 +32,10 @@ invented::PlacementSpec some(invented::Rng& rng, std::size_t models, std::size_t
                        {one(), one(), one()}, {one(), one(), one()}, {1, one(), 1}, static_cast<std::uint32_t>(rng()),
                        rng() % 4 != 0, std::nullopt});
     if (rng() % 3 != 0) {
-      s.parts.back().character = {static_cast<std::int32_t>(rng()), static_cast<std::int32_t>(rng()), rng() % 8 == 0};
+      Placement::Character c{static_cast<std::int32_t>(rng()), static_cast<std::int32_t>(rng()), rng() % 8 == 0};
+      c.cramped = !s.parts.back().block || rng() % 4 == 0;
+      if (!c.cramped) std::ranges::generate(c.groups, [&] { return static_cast<std::uint32_t>(rng()); });
+      s.parts.back().character = c;
     }
   }
   return s;

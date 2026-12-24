@@ -12,6 +12,7 @@
 #include <memory>
 #include <new>
 #include <optional>
+#include <set>
 #include <span>
 #include <string>
 #include <string_view>
@@ -34,6 +35,7 @@
 #include "en/dk/placement.hpp"
 #include "en/dk/player_game.hpp"
 #include "en/dk/script.hpp"
+#include "en/dk/switches.hpp"
 #include "en/dk/text.hpp"
 #include "en/dk/tile_mask.hpp"
 
@@ -420,6 +422,52 @@ std::int32_t flags(en_dk_game& game, std::uint32_t map, std::span<const std::uin
   });
 }
 
+// Hands over the characters of a map whose row is one of `rows`, with the groups they belong to.
+std::int32_t bodies(const en_dk_game& game, std::uint32_t map, std::span<const std::int32_t> rows, en_dk_take_body take,
+                    void* context, en_dk_body_count& count) {
+  const auto bytes = GameFiles(game.install, game.oodle.get()).read(placement_path(map_of(map)));
+  if (!bytes) return number_of(bytes.error().kind);
+  count.version = placement_version(*bytes);
+  const auto placement = read_placement(*bytes);
+  if (!placement) return number_of(placement.error().kind);
+  const std::set<std::int32_t> wanted(rows.begin(), rows.end());
+  for (const Placement::Part& p : placement->parts) {
+    if (!p.character) continue;
+    ++count.characters;
+    count.cramped += p.character->cramped ? 1 : 0;
+    const auto& groups = p.character->groups;
+    count.grouped += std::any_of(groups.begin(), groups.end(), [](std::uint32_t g) { return g != 0; }) ? 1 : 0;
+    if (!wanted.contains(p.character->row)) continue;
+    en_dk_body out{p.entity, p.character->row, p.type, {}};
+    static_assert(sizeof out.groups == sizeof groups);
+    std::copy(groups.begin(), groups.end(), std::begin(out.groups));
+    ++count.given;
+    if (take(context, &out) != 0) return EN_DK_STOPPED;
+  }
+  return EN_DK_OK;
+}
+
+std::int32_t switches(en_dk_game& game, std::uint32_t map, std::span<const std::uint32_t> wanted,
+                      en_dk_take_switch take, void* context, en_dk_switch_count& count) {
+  return with_script(game, map, count, [&](const Script& script, const Script* shared, const auto& walked) {
+    const BodySwitches read = find_switches(script, shared, wanted, {.max_asks = EN_DK_ASKS_MOST});
+    walked(read);
+    count.switches = read.steps, count.unreached = read.unreached, count.jumps = read.jumps;
+    count.lost_jumps = read.lost_jumps, count.passed_over = read.passed_over;
+    for (const BodySwitch& s : read.switches) {
+      en_dk_switch out{s.body, s.event, s.on ? 1u : 0u, static_cast<std::uint32_t>(s.after), 0, s.ways, {}, {}, {}};
+      out.asks = s.too_many ? std::uint32_t{EN_DK_ASKS_MOST} + 1 : static_cast<std::uint32_t>(s.asks.size());
+      for (std::size_t i = 0; i < s.asks.size(); ++i) {
+        out.flags[i] = s.asks[i].flag, out.set[i] = s.asks[i].set, out.clear[i] = s.asks[i].clear;
+      }
+      ++count.given;
+      if (take(context, &out) != 0) return EN_DK_STOPPED;
+    }
+    return EN_DK_OK;
+  });
+}
+static_assert(static_cast<int>(BodySwitch::After::Something) == EN_DK_AFTER_SOMETHING);
+
 }  // namespace
 
 extern "C" {
@@ -538,6 +586,31 @@ std::int32_t en_dk_flags(en_dk_game* game, std::uint32_t map, const std::uint32_
                      wanted != nullptr && wanted_count > 0 && wanted_count <= EN_DK_FLAGS_MOST;
   const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
     return flags(*game, map, std::span(wanted, wanted_count), take, context, seen);
+  });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_bodies(en_dk_game* game, std::uint32_t map, const std::int32_t* rows, std::uint32_t row_count,
+                          en_dk_take_body take, void* context, en_dk_body_count* count) {
+  en_dk_body_count seen{};
+  const bool right = game != nullptr && map < 100'000'000 && take != nullptr && rows != nullptr && row_count > 0 &&
+                     row_count <= EN_DK_ROWS_MOST;
+  const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return bodies(*game, map, std::span(rows, row_count), take, context, seen);
+  });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_switches(en_dk_game* game, std::uint32_t map, const std::uint32_t* wanted,
+                            std::uint32_t wanted_count, en_dk_take_switch take, void* context,
+                            en_dk_switch_count* count) {
+  en_dk_switch_count seen{};
+  const bool right = game != nullptr && (map < 100'000'000 || map == EN_DK_NO_MAP) && take != nullptr &&
+                     wanted != nullptr && wanted_count > 0 && wanted_count <= EN_DK_BODIES_MOST;
+  const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return switches(*game, map, std::span(wanted, wanted_count), take, context, seen);
   });
   if (count != nullptr) *count = seen;
   return answer;
