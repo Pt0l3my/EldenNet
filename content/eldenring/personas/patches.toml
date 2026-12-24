@@ -55,6 +55,10 @@ tics = [ { text = "A bargain's a bargain", max_per_conversation = 1 } ]
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
 # knowledge/npcs/patches.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A spear, held from behind a shield as tall as he is. Pokes, hides, and keeps the way out in view."
+beside = "Grumbles about the odds, takes the credit for whatever goes well, and lets others go first. Talks of leaving before the end."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Oh, hello there! No need for weapons, friend.", "Well, look who it is. Care to see my wares?", "Welcome, welcome! Mind your step."]
 beckon = ["Psst. Friend. Over here.", "A moment, friend. I've a bargain for you.", "Hold on, hold on. Let's talk."]

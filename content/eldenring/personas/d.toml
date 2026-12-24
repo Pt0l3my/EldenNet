@@ -65,9 +65,22 @@ tics = [ { text = "As the Order teaches", max_per_conversation = 1 } ]
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
 # knowledge/npcs/d.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A heavy sword swung in both hands, and the prayers of the Golden Order, which strike hardest at those who live in death."
+beside = "Fights as one who does a duty: steady, grave, out in front. Speaks of the law and of a clean end, and praises resolve in others."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Well met, traveller.", "Hail, Tarnished.", "Traveller. Keep your wits about you."]
 beckon = ["Traveller, a word.", "You there. A moment.", "Hold a moment, Tarnished."]
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["The law is with me. Come.", "Steel and prayer, then. So be it.", "My duty is plain, and so is this."]
+struck_hard = ["A grievous blow. My faith is not shaken.", "I felt that. I do not yield to it.", "The armour held, and so do I."]
+low_hp      = ["My strength wanes. My purpose does not.", "I am wounded, yet I keep my vow.", "Let the law judge me, not my wounds."]
+ally_fell   = ["One has fallen. May they lie still.", "A true death, I pray. Stand fast.", "They are gone. Honour them in deed."]
+foe_fell    = ["It is finished. Let it lie still.", "Justly ended.", "Rest, and do not rise."]
+status_self = ["Some corruption has entered me. I endure.", "A foulness is upon me.", "My body falters. My duty does not."]
+status_warn = ["You are afflicted, traveller. Tend to it.", "There is foulness in you. Cleanse it.", "Step back and see to yourself."]
+answer      = ["I hear you, traveller.", "Indeed.", "I am with you."]
 
 [awareness]                         # MEM §12.2
 home = ["limgrave"]

@@ -57,6 +57,10 @@ tics = [ { text = "A warrior is made in battle", max_per_conversation = 1 } ]
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
 # knowledge/npcs/alexander.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "Two great fists and his whole weight behind them: he pounds, spins and rolls, as hard as fired clay."
+beside = "Booms with joy at every exchange, his own knocks included. Praises a fine blow, whoever struck it, and urges everyone on."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Ha! Well met, traveller.", "Ah, hello there, friend. A fine day for a fight.", "Well met, Tarnished! How goes the road?"]
 beckon = ["Friend! A word, if you would.", "Ho there, Tarnished! Over here.", "Spare a moment for a warrior, friend?"]
