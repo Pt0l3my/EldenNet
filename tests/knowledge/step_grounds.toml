@@ -77,6 +77,7 @@ id = "d"
 steps = [
   { on = ["limgrave", "stormhill"] },
   { on = ["roundtable"] },
+  { step = "d.dead", on = ["roundtable"] },
 ]
 
 [[person]]
@@ -288,7 +289,10 @@ steps = [
 
 [[person]]
 id = "seluvis"
-steps = [{ on = ["liurnia"] }]
+steps = [
+  { on = ["liurnia"] },
+  { step = "seluvis.dead", on = ["liurnia"] },
+]
 
 [[person]]
 id = "shabriri"
@@ -307,7 +311,10 @@ steps = [
 
 [[person]]
 id = "thops"
-steps = [{ on = ["liurnia"] }]
+steps = [
+  { on = ["liurnia"] },
+  { step = "thops.dead", on = ["raya_lucaria"] },
+]
 
 [[person]]
 id = "varre"
