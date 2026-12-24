@@ -406,6 +406,12 @@ as well, and if the first were matched wrongly she would be mute until the acade
 (Rogier), 4045 to 4047 (D) and 4165 to 4171 (Gowry): one body stands in one place for several of them, so the talk
 scripts must tell. The puppets asked about were not found.
 
+**Two texts outlast their moment** until the next step has a number of its own. `rya.asks_death` holds on once the
+draught is given, so she can be talked to, and asks for death, while the game shows her asleep (`rya.forgotten` is
+wanted). `nepheli.heartsick` holds on once she has the ashes, until she is lord (`nepheli.restored` is wanted). Both
+are on the list for the talk scripts and should be read among the first. The other new stages with an unread step
+after them were read too, and stay true: Millicent on the plateau, Rogier with the name, Rya at home.
+
 **In all,** 160 of the 201 stages after a character's first can be read, counting the three rows for Melina that the
 Engine adds. It was 112 on 4d5439a9, counted the same way, wrong numbers included. The other 41 wait, most of them
 for a talk.
