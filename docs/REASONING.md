@@ -1823,6 +1823,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1798 | 2026-12-24 | The memory file in trouble is told on the pages for as long as it lasts; damage is found by the start backup, and the newest sound backup opened at once | FACT | `#memory` `#pages` `#testing` |
 | 1799 | 2026-12-24 | Two ways in which an old result passes for a new one | METHOD | `#tests` `#build` |
 | 1800 | 2026-12-24 | A list by topic of what someone teaches ended the made-up lessons, and a trial that asks in its lines' own words proves little | FACT, LIKELY, METHOD | `#knowledge` `#prompt` `#tests` |
+| 1801 | 2026-12-24 | People at peace nearby had kept everybody at the Roundtable from speaking first | FACT, DECIDED, METHOD | `#schedule` `#dialogue` `#characters` |
 
 ## Entries
 
@@ -25533,3 +25534,19 @@ ARCH §8.4
   more words by which its line on prices is found.
 - (METHOD) The three recorded routes keep the rules' hash in their first line, and a change of the rules left them behind
   for a day: the script that renews the goldens by hand didn't know them. The Lodestar session's whole test run found it.
+
+### 1801. People at peace nearby had kept everybody at the Roundtable from speaking first
+
+`2026-12-24` · FACT, DECIDED, METHOD · `#schedule` `#dialogue` `#characters` · refs: DESIGN§8.7, DESIGN§9.4, NPC§7.8, O32, O44, WHY§1748; S13.2.e; engine 4f2ae47e
+
+- (FACT) Before S3 could tell the game's own talk, a line of ours was held within 20 m of anybody whose kind no spike had
+  measured. The observer passed on 2026-12-24, and that part of the rule stayed: a silent bystander whom the roster names,
+  or a travelling merchant, still held every line around them. One of them stands at the Roundtable from the start.
+- (DECIDED) Somebody named, or a merchant, who is neither hostile nor fighting holds a line only while they are heard.
+  What the game says for them is a talk, and every talk is told. A foe's shouts may not be, so a foe's kind still needs
+  its own detector, and so do an invader, a called ally and a common fighter's unrecorded card.
+- (FACT) A character the player writes still doesn't speak first: O44 holds a calm line of a card's or a character's until
+  S8 has verified the sleep signal for its kind. S13.2.e had said that the observer opened it. A kind made by a player can
+  be in no record we ship, so S8's result has to be stated for all whom the game gives a talk, or be waived for them.
+- (METHOD) `first.py` walks up to each shipped person alone, and all of them greeted. Two scenes with a neighbour found
+  this in minutes. A check of who speaks needs the people who stand around them in the game, not one body on a plain.

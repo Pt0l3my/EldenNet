@@ -3765,6 +3765,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     player can fill in.
     Later (2026-12-23, WHY§1620): a fighter's prepared lines can be asked for and read outside the game, so the roster's
     voices are heard before a player hears them.
+    Later (2026-12-24, WHY§1801): a greeting and speaking up are not open yet after all. S3's observer lets a character
+    of the player's own speak first, and no neighbour at peace holds them any more, but O44's rule does: a calm line of
+    theirs waits for S8's sleep signal for its kind, and no shipped record can name a kind that a player made. Left with
+    S8: one record for everybody whom the game itself gives a talk.
 - f The roster index, once the census has run [done]
   - needs: S9.2.a, e
   - refs: DESIGN§7.8
