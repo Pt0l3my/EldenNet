@@ -1205,6 +1205,122 @@ TEST_CASE("backend: a flag frame with too little left of the budget is given up,
   CHECK(roomy.task.status().flag_frames.load() >= 2);
 }
 
+namespace {
+// The flags' tree in the fake world, of three groups: the root is 1234's node, 0's lies left of it and 5000's right.
+struct FlagNodes {
+  explicit FlagNodes(FakeWorld& world)
+      : w(world), marks(w.instance("event_flags")), head(at(marks + 0x10)), root(at(head + 0x8)), left(at(root)),
+        right(at(root + 0x10)) {}
+  std::uint64_t at(std::uint64_t address) const { return w.mem.get<std::uint64_t>(address); }
+  // A record like the one at `from`, in memory of its own.
+  std::uint64_t copy(std::uint64_t from) {
+    const std::uint64_t to = w.mem.alloc(0x30);
+    for (std::uint32_t k = 0; k < 0x30; k += 8) w.mem.put<std::uint64_t>(to + k, at(from + k));
+    return to;
+  }
+  // A node made anew elsewhere, with flags in a block of their own, one of them set. The old one stands as it did, and
+  // is in no tree any more.
+  void move(std::uint64_t& node, std::uint64_t link, std::initializer_list<std::uint32_t> set) {
+    const std::uint64_t block = w.mem.alloc(125);
+    for (const std::uint32_t k : set) {
+      const auto byte = w.mem.get<std::uint8_t>(block + k / 8);
+      w.mem.put<std::uint8_t>(block + k / 8, static_cast<std::uint8_t>(byte | (1u << (7 - k % 8))));
+    }
+    node = copy(node);
+    w.mem.put<std::uint32_t>(node + 0x1C, 2);  // the value is the block's address
+    w.mem.put<std::uint64_t>(node + 0x20, block);
+    w.mem.put<std::uint64_t>(link, node);
+  }
+
+  FakeWorld& w;
+  std::uint64_t marks, head, root, left, right;
+};
+}  // namespace
+
+TEST_CASE("backend: a flag's node is remembered, and believed only for as long as the game's tree still has it") {
+  // How the game may leave the nodes of 0 and 5000 behind.
+  enum class Left { Overwritten, Unreadable, AnewWithHead, AnewWithRoot, AnewWithCount, AnewWorld, Standing };
+  for (const Left how : {Left::Overwritten, Left::Unreadable, Left::AnewWithHead, Left::AnewWithRoot,
+                         Left::AnewWithCount, Left::AnewWorld, Left::Standing}) {
+    // Three groups are watched, and one a frame, in its turn, is looked for from the root: at each of the three turns.
+    for (int turn = 0; turn < 3; ++turn) {
+      CAPTURE(static_cast<int>(how));
+      CAPTURE(turn);
+      Running r;
+      r.start();
+      r.w.world();
+      r.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 101, 1234001, 5000005})}});
+      // Each flag frame of so many seconds (there is one a second): how many tell the old flags, how many the new.
+      int old_told = 0, new_told = 0, last_old = 0;
+      const auto frames = [&](double seconds) {
+        old_told = new_told = last_old = 0;
+        for (int i = 0; i < static_cast<int>(seconds * 60); ++i) {
+          const std::uint64_t before = r.io.published;
+          r.run(1.0 / 60, 60);
+          if (r.io.published == before) continue;
+          CHECK(r.io.last().health.of(Group::Flags).faults == 0);
+          if (!r.io.last().flags) continue;
+          const auto& f = *r.io.last().flags;
+          CHECK(f.bits.test(0));
+          CHECK(f.bits.test(1) == f.bits.test(3));  // never some of the old and some of the new
+          (f.bits.test(3) ? new_told : old_told) += 1;
+          if (!f.bits.test(3)) last_old = old_told + new_told;
+        }
+      };
+      frames(4.0 + turn);
+      REQUIRE(old_told >= 3);
+      REQUIRE(new_told == 0);
+      FlagNodes n(r.w);
+      const std::uint64_t old_left = n.left, old_right = n.right;
+      n.move(n.left, n.root, {100, 101});
+      n.move(n.right, n.root + 0x10, {5});
+      for (const std::uint64_t old : {old_left, old_right}) {
+        if (how == Left::Overwritten) r.w.mem.put<std::uint32_t>(old + 0x18, 77);
+        if (how == Left::Unreadable) r.w.mem.release(old);
+      }
+      if (how == Left::AnewWithHead) {
+        const std::uint64_t head = n.copy(n.head);
+        for (const std::uint64_t node : {n.left, n.right}) {
+          r.w.mem.put<std::uint64_t>(node, head);
+          r.w.mem.put<std::uint64_t>(node + 0x10, head);
+        }
+        r.w.mem.put<std::uint64_t>(n.marks + 0x10, head);
+      }
+      if (how == Left::AnewWithRoot) r.w.mem.put<std::uint64_t>(n.head + 0x8, n.copy(n.root));
+      if (how == Left::AnewWithCount) r.w.mem.put<std::uint64_t>(n.marks + 0x18, 4);
+      if (how == Left::AnewWorld) {
+        r.w.title();
+        r.run(1.0, 60);
+        r.w.world();
+      }
+      frames(6.0);
+      CHECK(new_told >= 2);
+      // Told by the memory or the tree itself, at the next frame; where neither says anything, by the turns.
+      CHECK(last_old <= (how == Left::Standing ? 2 : 0));
+      CHECK(r.task.backend().book().state(Group::Flags) == GroupState::Ok);
+      CHECK(r.task.status().abandoned.load() == 0);
+    }
+  }
+}
+
+TEST_CASE("backend: a flag set in the game is told at the next flag frame, its node remembered") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 1234001, 5000005})}});
+  r.run(3.0, 60);
+  for (int i = 0; i < 6; ++i) {
+    CAPTURE(i);
+    const bool on = i % 2 == 0;
+    r.w.set_flag(1234001, on);
+    r.w.set_flag(5000005, !on);
+    r.run(1.25, 60);
+    REQUIRE(r.io.last_flags.has_value());
+    CHECK(r.io.last_flags->bits.test(1) == on);
+    CHECK(r.io.last_flags->bits.test(2) == !on);
+  }
+}
+
 TEST_CASE("backend: the render feed follows the tracked characters every frame") {
   Running r;
   r.start();

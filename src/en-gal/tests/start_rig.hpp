@@ -9,8 +9,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <string>
 #include <variant>
+#include <vector>
 
 #include "en/gal/backend.hpp"
 #include "en/gal/discovery.hpp"
@@ -49,11 +51,50 @@ inline FakeWorld& forget_the_managers_classes(FakeWorld& w) {
   return w;
 }
 
+// The event flags as the game holds them: a tree of 11,928 groups of a thousand (the ninth read-only round counted
+// them) in the place of the rig's three, the groups of `ids` among them. The game's is a red-black tree and this one is
+// as flat as a tree can be, which is within half a step of it. Flag 100, the known one, is set and every other clear.
+// With `lean` above 2 the higher groups lie deeper, as the game's may. Answers where each group's flags are.
+inline std::map<std::uint32_t, std::uint64_t> flags_as_many_as_the_games(FakeWorld& w,
+                                                                         const std::vector<std::uint32_t>& ids,
+                                                                         std::size_t lean = 2) {
+  constexpr std::uint32_t kGroups = 11'928, kNode = 0x30, kBlock = 125;
+  std::vector<std::uint32_t> groups{0};
+  for (const std::uint32_t id : ids) groups.push_back(id / 1000);
+  for (std::uint32_t more = 1; more <= kGroups; ++more) groups.push_back(more * 7);
+  std::ranges::sort(groups);
+  groups.erase(std::ranges::unique(groups).begin(), groups.end());
+  const std::uint64_t head = w.mem.alloc((groups.size() + 1) * kNode), blocks = w.mem.alloc(groups.size() * kBlock);
+  const std::function<std::uint64_t(std::size_t, std::size_t, std::uint64_t)> put =
+      [&](std::size_t from, std::size_t to, std::uint64_t parent) -> std::uint64_t {
+    if (from == to) return head;  // a leaf points at the head
+    const std::size_t mid = from + (to - from) / lean;
+    const std::uint64_t at = head + (mid + 1) * kNode;
+    w.mem.put<std::uint64_t>(at + 0x0, put(from, mid, at));
+    w.mem.put<std::uint64_t>(at + 0x8, parent);
+    w.mem.put<std::uint64_t>(at + 0x10, put(mid + 1, to, at));
+    w.mem.put<std::uint32_t>(at + 0x18, groups[mid]);
+    w.mem.put<std::uint32_t>(at + 0x1C, 1);  // the value is the block's index in the holder
+    w.mem.put<std::uint64_t>(at + 0x20, mid);
+    return at;
+  };
+  w.mem.put<std::uint64_t>(head + 0x8, put(0, groups.size(), head));
+  w.mem.put<std::uint8_t>(blocks + 100 / 8, 1u << (7 - 100 % 8));
+  const std::uint64_t flags = w.instance("event_flags");
+  w.mem.put<std::uint64_t>(flags + 0x10, head);
+  w.mem.put<std::uint64_t>(flags + 0x18, groups.size());
+  w.mem.put<std::uint64_t>(flags + 0x20, blocks);
+  std::map<std::uint32_t, std::uint64_t> at;
+  for (std::size_t i = 0; i < groups.size(); ++i) at[groups[i]] = blocks + i * kBlock;
+  return at;
+}
+
 struct Start {
-  explicit Start(const WorldOptions& o = as_shipped(), bool managers_classes = true)
+  explicit Start(const WorldOptions& o = as_shipped(), bool managers_classes = true,
+                 const BackendOptions& backend = own_thread_backend())
       : w(o),
         d(discovered(managers_classes ? w : forget_the_managers_classes(w), options())),
-        task(*w.sys, d, io, own_thread_options(), own_thread_backend()),
+        task(*w.sys, d, io, own_thread_options(), backend),
         loop(*w.sys, task, kStep) {
     REQUIRE(d.ready());
   }

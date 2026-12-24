@@ -54,6 +54,7 @@ class FakeIo final : public TaskIo {
     ++published;
     ++published_this_tick;
     *last_ = *building_;
+    if (last_->flags) last_flags = last_->flags;
   }
   bool push_lifecycle(const proto::Lifecycle& l) noexcept override {
     if (life_count >= life.size()) return false;
@@ -85,6 +86,7 @@ class FakeIo final : public TaskIo {
   std::array<std::shared_ptr<const std::vector<std::uint32_t>>, 16> retired{};
   std::size_t retired_count = 0;
   proto::RenderFeed render;
+  std::optional<proto::FlagFrame> last_flags;  // of the last flag frame
 
  private:
   std::unique_ptr<proto::WorldSnapshot> building_;

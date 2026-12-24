@@ -565,7 +565,21 @@ class ErBackend final : public proto::GameBackend {
   enum class RowSeen : std::uint8_t { Unread, Missing, Found };
   bool param_lookup(const proto::GameThread& gt, proto::ParamKind kind, std::uint32_t id, proto::ParamRowInfo& out,
                     RowSeen& seen);
+  // The flags' tree as a look finds it (a flag frame's, a place's: its head is read once in each). A tree with another
+  // head, root or size than the last one's is another tree: what was remembered of its nodes is forgotten.
+  struct FlagTree {
+    std::uint64_t at = 0, head = 0, root = 0, count = 0, holder = 0;
+    friend bool operator==(const FlagTree&, const FlagTree&) = default;
+  };
+  std::optional<FlagTree> flag_tree(const proto::GameThread& gt, const ObjView& flags);
+  // Where a group's flags are: at the node remembered for it, if that still says so, or else by the way from the root.
+  // With `moved` it goes that way whatever is remembered, and says there whether it led to another node.
+  std::optional<std::uint64_t> flag_block(const proto::GameThread& gt, const FlagTree& tree, std::uint32_t group,
+                                          bool* moved = nullptr);
   std::optional<std::uint64_t> flag_block(const proto::GameThread& gt, const ObjView& flags, std::uint32_t group);
+  std::optional<std::uint64_t> flag_block_at(const FlagTree& tree, const ObjView& node) const;
+  // Too little is left of this reading's copies for `need` more and for what still has to follow.
+  [[nodiscard]] bool short_of(std::uint32_t need) const noexcept;
   PhaseA text_phase_a(const proto::GameThread& gt);
   // The proof of every table of names the layout gives, some of it a tick: Failed sets text_miss_.
   PhaseA prove_text(const proto::GameThread& gt);
@@ -634,6 +648,16 @@ class ErBackend final : public proto::GameBackend {
   bool throttled_ = false;
   bool flag_frame_due_ = false;
   std::uint64_t flags_short_ = 0;
+  // The nodes the watched groups were found at, a place by the group's number and the next few after it (0: empty). The
+  // game's tree has 11,928 of them and the way to one is some thirteen copies long; one remembered costs one.
+  struct FlagSeat {
+    std::uint32_t group = 0;
+    std::uint64_t node = 0;
+  };
+  static constexpr std::size_t kFlagSeats = 256, kFlagSeatsTried = 4;
+  std::array<FlagSeat, kFlagSeats> flag_seats_{};
+  FlagTree flag_tree_;            // the tree that they are of
+  std::uint32_t flag_again_ = 0;  // which watched group the next flag frame looks for from the root all the same
   bool summons_ = false, summons_near_ = false;
   bool menu_leads_ = false;
   // The main player's handle and address as world_alone last read them (0: not read), for foes_look to count the
