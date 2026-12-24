@@ -363,6 +363,9 @@ struct Options {
   std::uint32_t swap_height = 540;
   std::uint32_t swap_format = 28;  // DXGI_FORMAT_R8G8B8A8_UNORM; 24, DXGI_FORMAT_R10G10B10A2_UNORM, on request
   std::vector<std::uint64_t> shot_at;
+  // --behind F,F: from the first frame until the second another window of ours lies in front with the keyboard, as when
+  // the player goes to another program (Alt+Tab).
+  std::vector<std::uint64_t> behind;
   std::wstring shot_dir;
   // --cursor-once: the cursor put in the window at the first key press alone (as GraceUI's harness puts it), so that
   // the later presses move no mouse; otherwise it is put there before every press.

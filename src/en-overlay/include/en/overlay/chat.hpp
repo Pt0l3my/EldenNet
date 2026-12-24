@@ -148,6 +148,8 @@ class Surfaces {
   [[nodiscard]] bool plain_text_now() const noexcept { return plain_now_; }
   [[nodiscard]] std::uint32_t plain_text_changes() const noexcept { return plain_changes_; }
   [[nodiscard]] bool holding() const noexcept { return holding_; }
+  // The box is open and shown, and the game behind another window: input comes back with the game.
+  [[nodiscard]] bool away() const noexcept { return away_; }
   // The display as GraceUI last gave it (the back buffer's size), for the pictures' crop; not known until it has.
   [[nodiscard]] const surfaces::Display& display() const noexcept { return display_; }
   // The rollback choice's panel (MEM §9.1, O144): whether it holds input now, and the focused answer.
@@ -243,6 +245,7 @@ class Surfaces {
   void hide(Panel& p);
   void describe_talk();
   void release(std::vector<proto::UiEvent>* out, std::optional<proto::CloseReason> reason);
+  GraceUiStatus take_input(bool mouse, GraceUiInputAnswer& a);
   // The rollback choice's panel: made at its first use (so that a session without a choice makes no panel for it),
   // shown, given input as GRACEUI_HOLDER_MODAL with the holder's events, and its answer or its close sent back.
   void show_choice(const proto::UiModel& model, std::uint64_t now, std::vector<proto::UiEvent>& out);
@@ -323,6 +326,12 @@ class Surfaces {
   std::size_t grants_count_ = 0;
   std::uint32_t next_grant_ = 0;
   bool asked_ = false;          // input asked for since the model last opened the box
+  // The game went behind another window with the box open (GraceUI's G49): the box stays on the screen with its words and
+  // holds nothing, and asks for input again until the game is in front.
+  bool away_ = false;
+  bool away_mouse_ = false;     // it had the mouse
+  std::uint64_t away_ask_ = 0;  // when it asks next
+  static constexpr std::uint64_t kAwayAskMs = 250;
   bool faulted_ = false;
   proto::ConvId box_conv_ = 0;  // the conversation whose draft the editor took
   std::optional<proto::ChatBox> last_box_;

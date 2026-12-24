@@ -5794,9 +5794,12 @@ case("launcher-eldennet-graceui-chatbox", LGAME + ["--dll", "{eldennetdll}", "--
 # opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
 # whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the
 # pointer and gives the mouse to the game, the box keeping the keyboard; let go, the pointer is back where it was.
-CHATPLACE_KEYS = "1500:b,1740:escape,1800:b,1900:ctrl_down,1960:ctrl_up,2020:escape"
+# Then another window lies in front for a hundred frames, as at an Alt+Tab: the box stays on the screen and holds nothing,
+# and has its input and its pointer again with the game (the owner's first test, point 2; GraceUI's G49).
+CHATPLACE_KEYS = "1500:b,1740:escape,1800:b,1900:ctrl_down,1960:ctrl_up,2200:escape"
+CHATPLACE_BEHIND = "2020,2120"
 CHATPLACE_POINTER = "1560:hit:box:0:0:0:3:3,1600:down,1610:hit:box:0:0:0:-97:-57,1660:up,1700:hit:box:0,1860:hit:box:0"
-CHATPLACE_REPORTS = "1440,1530,1690,1770,1830,1890,1930,1990,2060"
+CHATPLACE_REPORTS = "1440,1530,1690,1770,1830,1890,1930,1990,2070,2110,2180,2240"
 
 
 def check_chatbox_place(r):
@@ -5827,8 +5830,13 @@ def check_chatbox_place(r):
     need(at(1990) == at(1890), "the pointer at %s after Ctrl, at %s before" % (at(1990), at(1890)), failures)
     need(grace.get("1990", {}).get("game_keys") == grace.get("1830", {}).get("game_keys"),
          "keys reached the game while the box held", failures)
-    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
-    failures += want_grace(r, 2060, holder=0)
+    behind = [(e.get("on"), e.get("front")) for e in r.events("FAKEGAME", "behind")]
+    need(behind == [("1", "1"), ("0", "1")], "the other window's lines: %s" % behind, failures)
+    failures += want_grace(r, 2070, holder=0, shown=1) + want_grace(r, 2110, holder=0, shown=1)
+    failures += want_grace(r, 2180, holder=2, cursor=1, shown=1)
+    closes = [e.get("reason") for e in r.events("ELDENNET", "chat") if e.get("what") == "close"]
+    need(closes == ["escape", "escape"], "the box closed for %s, wanted Esc alone, twice" % closes, failures)
+    failures += want_grace(r, 2240, holder=0)
     path = os.path.join(r.paths["appdata"], "EldenNet", "config", "settings.toml")
     try:
         with open(path, "rb") as f:
@@ -5842,13 +5850,13 @@ def check_chatbox_place(r):
 
 case("launcher-eldennet-graceui-chatbox-place", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--press-keys", CHATPLACE_KEYS, "--cursor-once", "--pointer", CHATPLACE_POINTER,
-          "--hits-file", "{hits}", "--grace-report", CHATPLACE_REPORTS, frames=2100),
+          "--hits-file", "{hits}", "--grace-report", CHATPLACE_REPORTS, "--behind", CHATPLACE_BEHIND, frames=2280),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox_place,
      what="The chat box's size and kept place through GraceUI's test build: a corner's drag resizing it with the "
-          "opposite corner staying, the box opened again where it was left, and Ctrl hiding the pointer while held "
-          "and giving it back where it was")
+          "opposite corner staying, the box opened again where it was left, Ctrl hiding the pointer while held and "
+          "giving it back where it was, and the box still on the screen while another window lies in front")
 # The box's snaps and its place across sessions (proposal 0012 §3.9), through GraceUI's test build, on the 960 by 540
 # back buffer (content scale 0.5, so a snap of 8 px): B opens the box at home, centred; dragged 100 px left it stays
 # where it was let go; dragged 96 px back, its centre 4 px from the screen's, it snaps home to the centre line; dragged
