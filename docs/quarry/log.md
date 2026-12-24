@@ -2039,3 +2039,37 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Character index:** 28 placed "default" rows start on 6 or 27, and none of them has a talk of the game's. Those with a talk are on 0 or 26. Nothing to mend.
 - **The other way round is open:** whether a soldier stands on a team that EldenNet does not take for hostile. He would then stay out of the fights' lines. WHY§11 has the unnamed rows on 35 teams, and the set names four. en-0103, not yet sent,
   now also counts the unnamed rows by team, the rows of the six cards by team, and for five cards the kinds of bodies placed and how many of them have another model than the card's. Counts alone, under DP8.
+
+### y1.107 A great foe that speaks has a talk number of its own, and those that don't speak have none
+
+`2026-12-24` · FACT for the numbers (named-census.json, unnamed-speakers.json, boss-leads.json, great-fights.json; game 2.7.2.0), LIKELY for what follows from them; nothing here was seen in play · `#devkit` `#datapiler` `#bosses` `#talk` · refs: K751, O217, ER03 §6, WHY§1457, y1.33, y1.56, y1.103; Lore's tracks §25
+
+- **Asked (K751):** how a great foe's shout in a fight is started, whether a helper without a talk number can speak, and which holders of a bar have neither a talk number nor an event that makes them speak.
+- **The 72 fights.** Thirteen of the bars' bodies have a talk number, ten foes in all:
+
+| Foe | Row | Talk |
+|---|---|---|
+| `godrick` | 47500014 | 207101000 |
+| `margit` | 21300014 | 204101000 |
+| `morgott` | 21300534 | 204111100 |
+| `godfrey` | 47210070, and his second body 47200070 | 206101105 |
+| `foe:gideon` | 523240070 | 324001105 |
+| `mohg` | 48000068 | 209101205 |
+| `maliketh` | 21100072 · 21101072 | 202111300 · 202101300 |
+| `rennala` | 20300024 · 20310024 | 200101400 · 200111400 |
+| `malenia` | 21200056 | 203101500 |
+| `rykard` | 47100038 · 47101038 | 214101600, on both |
+
+- **It agrees with a list made another way.** Lore sorted the bosses by the research's voice actors and lines (O217). Of the 47 foes of these fights that have a profile, 44 agree outright: 9 voiced by Lore have a talk number, 35 silent ones have none. The three others
+  have their reason. `lionel` may speak lines of ours, but his file calls him wordless in the game, and he has no number. `vyke` has two forms: the invader has a number, the holder of a bar has none, as Lore has it. `god_serpent` is silent by Lore, but its body 47100038 carries the
+  same talk as `rykard`'s, whose first part it is.
+- **So a great foe's shout LIKELY comes from its own talk script,** as ER03 §6 supposed. Where a fight turns and another body comes in, that body has a talk number too: `maliketh` and `rennala` each have two, `rykard` and `godfrey` one on both bodies.
+- **What starts it in mid-fight isn't known.** The jobs looked through all talk scripts for the flags they named, and none has told what these ones wait on. Whether they wait on a number that the map's event script sets, or on the foe's health, can't be told from what is here.
+- **A voice from another body.** In the queen's fight a plain body, LIKELY unseen, stands at the same spot, 14000760 (row 502010024, model 1000, talk 201901400). It is LIKELY the other speaker of her second part (tracks §25). So a detector there can't go by the bar's holder alone. The maps of
+  the first lord, of the capital's king and of the last fight have such bodies too: 11050770, 11000770, 19000700 and 19000710, and the queen's has a second one, 14000750. Who speaks from them isn't known.
+- **The helpers.** Of the twenty rows K737 gave the form, three have a talk number, 533340014, 533481026 and 533481050. Of the five others 533481030 has one at both its places. 20109140, 44909040 and 533121040 have one only on the body that stands on the festival's ground by itself,
+  not on the one that is called. 533090040 has none.
+- **Can a body without a talk number speak?** Not by a script of its own, LIKELY. In play the castle's soldiers bear it out: their rows have no talk number, and in 937 s none had a line, a speaker or a subtitle (rounds 38 to 48). An event script can play a voice's sound on a body (ER03 §6), LIKELY without a subtitle.
+  Whether any does so for these isn't known, since the reader has never looked for that instruction. Of animations nothing here says anything.
+- **Holders of a bar without a talk number,** 66 rows and two bodies whose row no job told, by our own ids: `foe:gold_warrior` 47200134 · `foe:falls_gargoyles` 47701165, 47700165 · `foe:silver_double` 526100965 · `siluria` no row known, body 12030390 · `lionel` 523610066, 523250066, 523290066 · `fortissax` 45110066 · `astel` 46200062 · `regal_ancestor` 46700065 · `placidusax` 45200072 · `foe:hooded_pair` 35600972 · `foe:academy_wolf` 31811024 · `loretta` 32520054, 32520921 · `foe:temple_one` 35700038 · `elden_beast` 21900078, 22000078 · `foe:catacomb_assassin` 21000820, 21001010, 21000930, 21000830 · `ordovis` 25000933, 25001933 · `tricia` 34600930, 37011930 · `foe:crystal_knight` 42900920 · `margot` 41301932 · `foe:sea_cave_chiefs` 41200910 · `astel_dark` 46200952 · `foe:sewer_omen` 48001935 · `esgar` 523860000 · `makar` 49100026 · `alecto` 21002922 · `bols` 46010920 · `adula` 45021922, 45021920 · `smarag` 45020920 · `foe:cleaver_one` 48200920 · `lansseax` 45102030 · `maggie` 41300032 · `adan` 523560020 · `gilika` 41301030 · `foe:drowned_mariner` no row known, body 1038520340, 49500020, 49500010 · `godefroy` 47500030 · `elemer` 31000931 · `boss:road_sentinel` 32510010 · `foe:windmill_one` 35600030 · `foe:headland_beast` 34600913 · `agheel` 45000010 · `darriwil` 42900010 · `foe:cellar_keeper` 43400910, 43401940, 43400940 · `foe:gate_sentinel` 32500033 · `ekzykes` 45010040 · `oneil` 30500140 · `hugues` 37040940 · `theodorix` 49110052 · `niall` 30500051 · `radahn` 47300040 · `greyll` 45000042 · `fire_giant` 47601050 · `vyke` 523040050 · `borealis` 45030050.
+- **What would settle the rest:** the flags of ten of these talks (DP54, allowed), which could go into en-0103; and a count of the event scripts' voice sounds by body, which needs the reader to learn the instruction, a new question to the owner and an update of DataPiler.
