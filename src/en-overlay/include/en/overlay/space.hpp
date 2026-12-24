@@ -144,10 +144,10 @@ struct AiSlot {
   std::string model;
   std::string fallback_provider;
   std::string fallback;
+  bool titled = false;          // no model was named for it: `model` is the job's own title (en-llm's job_title)
   std::string_view same_as;     // the slot it borrows its models from, or empty
   bool healthy = true;          // a model of it is usable now
   bool picked = false;          // its [slots.<slot>] table in providers.toml gives a model: not the preset's choice
-  bool fallback_picked = false;  // and that table gives a fallback: not the preset's either
 };
 
 // A job's fixed budgets (ARCH §11.4: en-llm's slot table, the same in every preset), which AI › Models and servers
@@ -285,7 +285,7 @@ struct SpaceFacts {
   // while they are off (Workshop's topics publish nothing). The space publishes none of it while its own `debug.panel`
   // is off, whatever the facts hold.
   const proto::WorkshopView* workshop = nullptr;
-  // AI › Models and servers' Prepared lines card (en-proto's pools.hpp, PAGES §4.6.2): the pools' state and counts,
+  // AI › Models and servers' Combat lines card (en-proto's pools.hpp, PAGES §4.6.2): the pools' state and counts,
   // filled by the DLL from the core each wake; null before it does (the topic publishes nothing).
   const proto::PoolsView* pools = nullptr;
   // Tools › Bug report's: today as the PC has it, "2026-11-25", for its file's name; empty, nothing can be shared. And
@@ -300,10 +300,10 @@ struct SpaceFacts {
   const DevkitFacts* devkit = nullptr;
 };
 
-// ---- AI › Models and servers' Prepared lines card (PAGES §4.6.2; NPC §9.5): the topic `ai.pools`, {sentence, columns,
+// ---- AI › Models and servers' Combat lines card (PAGES §4.6.2; NPC §9.5): the topic `ai.pools`, {sentence, columns,
 // rows}: the pools' state in words and a row per kind of character that may speak, met this session or not (G5: every
 // kind listed), with its moments ready and their lines, counted; never a line, a key or a prompt (PAGES §4.6.2's rule:
-// pool lines are never listed before they play). And "Prepare lines now", `pools.prebake` (no args): answered at once,
+// pool lines are never listed before they play). And "Write lines now", `pools.prebake` (no args): answered at once,
 // at the title or at rest only, for the DLL to hand to the core; its progress follows on `ai.pools`. Not sensitive: a
 // paired device may start it as it may run the self-test, and it writes nothing of the player's.
 inline constexpr std::string_view kPoolsTopic = "ai.pools";
@@ -341,8 +341,8 @@ inline constexpr std::string_view kUsageTopic = "usage";
 //   measured of its own work: no frame cost (it has no callback on GraceUI's frame in this version) and no memory (it
 //   counts none), and a row whose kind of step has not run yet is left out. No path, no SteamID.
 // - `traces`: tiles of the session's first pages (the median, and the 90th percentile from kTraceP90Lines lines on),
-//   the first tokens' median and the lines shown; a sentence that holds them against C5's targets for where the
-//   Conversation job's model runs (a cloud provider's, or a local one's), with the lines' verdicts counted; and the
+//   the first tokens' median and the lines shown; a sentence that holds them against C5's targets for where
+//   Dialogue's model runs (a cloud provider's, or a local one's), with the lines' verdicts counted; and the
 //   table, a row per line's call kept (time, kind, job, queue, first token, first page shown, total, verdict), newest
 //   first, a time it does not have left out. No text at all: no line, no prompt, no speaker, no provider or model.
 inline constexpr std::string_view kPerformanceTopic = "system.performance";
@@ -413,7 +413,7 @@ struct ReportSave {
 };
 
 // A long command the space took (selftest.run, models.list) or a change of providers.toml or secrets.toml it asked for
-// (providers.add, providers.use, providers.remove, providers.key), Pause AI (ai.pause) or Prepare lines now
+// (providers.add, providers.use, providers.remove, providers.key), Pause AI (ai.pause) or Write lines now
 // (pools.prebake): answered `ok` at once, for the DLL to make; its progress and its outcome reach the views through the
 // facts. A key's value travels in `key` alone, for the DLL to store and overwrite.
 struct AiRequest {
@@ -426,7 +426,7 @@ struct AiRequest {
     SetKey,     // `id`'s key: `key`; `id` may be a service EldenNet offers, which is added with it
     ClearKey,   // `id`'s key, cleared
     Pause,      // Pause AI for this session (kPauseCommand): `on`
-    Prebake,    // "Prepare lines now" (kPrebakeCommand)
+    Prebake,    // "Write lines now" (kPrebakeCommand)
   };
   Kind kind = Kind::SelfTest;
   std::string id;
@@ -482,22 +482,19 @@ class Space {
   // The same with GraceUI's reply handle, for the commands answered later (the profile editor's, characters.hpp): an
   // empty result means the command went to the DLL, which answers it through answer_profile, once.
   [[nodiscard]] std::string command(std::string_view cmd_frame, const SpaceFacts& facts, std::uint64_t reply);
-  // AI › Models and servers' rows of each job (`slots.<slot>.provider`, `.model`, `.fallback_provider` and `.fallback`)
-  // as the facts have them: the job's provider, model and fallback now, the preset's or the ones chosen, a provider
-  // chosen and waiting for a model of its list kept; and which jobs providers.toml holds a pick of a model or a
-  // fallback for, the rows its `changed` list names (GraceUI D198). collect calls it when the facts' revision changes;
+  // AI › Models and servers' two rows of each job (`slots.<slot>.provider` and `.model`) as the facts have them: the
+  // job's provider now, the preset's or the one chosen, and its model's name where one was given; and which jobs
+  // providers.toml holds a pick for, the rows its `changed` list names (GraceUI D198). collect calls it when the facts' revision changes;
   // the tests and the fixtures call it too.
   void sync(const SpaceFacts& facts);
 
   // A setting a command changed, for the DLL to apply (its effect) and to write to settings.toml. A job's pick is one
-  // change of its model row (`slots.<slot>.model`): the model and the provider to write it with, or an empty model, the
-  // job's [slots.<slot>] removed, its fallback with it (a reset of the job's provider or model row). A job's fallback
-  // is one change of its fallback row (`slots.<slot>.fallback`): the model and its provider, or an empty model, the
-  // table's fallback removed (a reset of either fallback row).
+  // change of its model row (`slots.<slot>.model`): the provider, with the model's name where the player typed one, or
+  // neither, the job's [slots.<slot>] removed (a reset of either row).
   struct Change {
     std::string key;
     nlohmann::json value;
-    std::string provider;  // a job's pick: the provider its model is on
+    std::string provider;  // a job's pick: who does it
   };
   [[nodiscard]] std::vector<Change> take_changes();
   [[nodiscard]] std::vector<AiRequest> take_requests();
@@ -647,16 +644,7 @@ class Space {
   std::vector<SpaceNote> notes_;
   bool synced_once_ = false;  // collect has set the model rows from the facts
   std::uint64_t synced_ = 0;   // from the facts of this revision
-  // The provider a job's fallback model is chosen from: one chosen for it and waiting, else its fallback's now, else
-  // the job's own.
-  std::string fallback_source(std::string_view slot, const AiFacts& ai) const;
-  // A job's provider chosen whose list lacks the job's model: held here, by slot, until a model of its list is chosen
-  // (nothing is written before), and dropped by a reset, by choosing the job's provider again, or when it is gone.
-  std::map<std::string, std::string, std::less<>> pending_;
-  // The same for a job's fallback: its provider chosen whose list lacks the fallback now.
-  std::map<std::string, std::string, std::less<>> pending_fallback_;
-  std::set<std::string, std::less<>> picked_;           // the jobs providers.toml holds a model for, as the facts said
-  std::set<std::string, std::less<>> fallback_picked_;  // and a fallback for
+  std::set<std::string, std::less<>> picked_;  // the jobs providers.toml holds a pick for, as the facts said
   Characters characters_;  // the Characters pages and the profile editor (characters.hpp)
   MemoryPages memory_;     // the memory pages (memory.hpp)
   std::string about_slots_;  // About's slots' values when it was last published (collect_docs)
@@ -678,7 +666,7 @@ class Space {
   Setup setup_;                // First light: where the player is among its steps (setup.hpp)
   bool setup_invite_ = false;  // it has just asked to be shown
   bool book_whole_ = false;    // the Encyclopedia shows the whole book (encyclopedia.hpp)
-  bool lines_asked_ = false;   // "Prepare lines now" was taken this session
+  bool lines_asked_ = false;   // "Write lines now" was taken this session
   std::optional<std::size_t> pick_;  // the saved character asked for
   bool devkit_agreed_ = false;       // to Safe use, until the dashboard closes
   bool devkit_check_ = false;        // Check my game was pressed
@@ -695,7 +683,7 @@ class Space {
 
 // The time since T1's start as the log page shows it: "0:12:03".
 [[nodiscard]] std::string clock_of(std::uint64_t ms);
-// A request's slot as the player reads it, the job it does: "Conversation", "Quick lines"; empty for none of them.
+// A request's slot as the player reads it, the job it does: "Dialogue", "Combat"; empty for none of them.
 [[nodiscard]] const char* job_words(std::string_view slot) noexcept;
 // A log line as the logs stream holds it: any run of 17 digits starting 7656119 (a SteamID64's shape) "redacted" (PV5).
 [[nodiscard]] std::string scrubbed(std::string_view line);

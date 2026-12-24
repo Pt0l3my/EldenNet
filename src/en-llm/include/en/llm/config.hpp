@@ -62,9 +62,13 @@ struct ProviderConfig {
   bool keys_resolved() const { return unresolved_refs.empty(); }
 };
 
+// Whom a job is on. A job is chosen by its provider alone: a server of the player's own answers with the model it has
+// loaded, whatever name a request gives it, so a name is asked for nowhere. With none given, `model` is the job's title
+// (job_title), which goes out in the request's `model` and stands in the logs and on Payloads, and `titled` says so.
 struct ModelRef {
   std::string provider;
   std::string model;
+  bool titled = false;
 };
 
 // One slot's budgets (ARCH §11.4). The same in every preset, so they are code, not configuration.
@@ -101,6 +105,10 @@ inline constexpr std::array<std::string_view, 7> kKnownSlots = {kDialogue, kBark
 constexpr std::span<const std::string_view> known_slots() { return kKnownSlots; }
 SlotBudget default_budget(std::string_view slot);
 
+// What a job is called where no model's name is given: "dialogue", "combat", "target-selector", "memory", "actions".
+// The jobs that follow Dialogue have its title.
+[[nodiscard]] std::string_view job_title(std::string_view slot) noexcept;
+
 // The slots reserved for later uses (O88; ARCH §11.4): [slots.*] and the presets take them, read and checked as every
 // slot is, so that the files keep their shape when the features arrive. They have no budget yet and no request uses
 // them: one that names them falls through to dialogue (Config::slot), as an unknown name does.
@@ -130,7 +138,7 @@ struct Config {
   // (ARCH §11.4: decisions bark_live's, every other dialogue's): what the AI pages call "Same as Conversation".
   std::map<std::string, std::string, std::less<>> borrowed;
   // The slots whose table of their own under [slots.*] (a job's pick from the pages, or the player's own entry) gives a
-  // `model`: what AI › Models and servers counts as the job's own provider and model, changed from the preset's
+  // `provider` or a `model`: what AI › Models and servers counts as the job's own provider and model, changed from the preset's
   // (GraceUI D198), and what a reset of the job's rows removes (the whole table).
   std::set<std::string, std::less<>> picked;
   // The slots whose table gives a `fallback`: AI › Models and servers' fallback rows count as changed, and their reset

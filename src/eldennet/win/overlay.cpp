@@ -989,7 +989,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.traces = &ai_traces(s);
       fill_perf(s, core, perf);
       facts.perf = &perf;
-      // AI › Models and servers' Prepared lines card (PAGES §4.6.2): the pools' state and counts, as the core holds
+      // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state and counts, as the core holds
       // them now.
       pools = core.pools_view();
       facts.pools = &pools;

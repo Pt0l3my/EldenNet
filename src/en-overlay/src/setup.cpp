@@ -37,15 +37,15 @@ std::string_view setup_blocked(std::string_view step, const SetupFacts& f) noexc
                             : "Paste your key first, or skip this step.";
   }
   if (step == "selftest") {
-    if (f.unplaced) return "Choose Conversation's server and its model first, or skip this step.";
+    if (f.unplaced) return "Choose a provider for Dialogue first, or skip this step.";
     switch (f.test) {
       case Test::None: return "Press Try every job first, or skip this step.";
       case Test::Running: return "The jobs are being tried: it takes about ten seconds.";
-      case Test::Failed: return "Conversation got no answer: see its line, then try again or skip this step.";
+      case Test::Failed: return "Dialogue got no answer: see its line, then try again or skip this step.";
       case Test::Passed: break;
     }
   }
-  if (step == "lines" && !f.lines_asked) return "Press Prepare lines now first, or skip this step.";
+  if (step == "lines" && !f.lines_asked) return "Press Write lines now first, or skip this step.";
   return {};
 }
 
@@ -99,13 +99,13 @@ json Setup::body(const SetupFacts& f) const {
   if (!f.closed) checks.push_back(row("EldenNet on this game", f.runs && !f.stopped, f.stands));
   checks.push_back(f.ready ? row("Where models run", true, f.provider)
                            : row("Where models run", false,
-                                 f.unplaced ? "Conversation has no model yet: AI › Models and servers."
+                                 f.unplaced ? "Nobody does Dialogue yet: AI › Models and servers."
                                  : !f.cloud ? "No server answers yet: AI › Models and servers."
                                             : "No service has its key yet: AI › Models and servers."));
-  const std::string count = std::to_string(f.passed) + " of " + std::to_string(f.of) + " jobs have a model that answers.";
+  const std::string count = std::to_string(f.passed) + " of " + std::to_string(f.of) + " jobs get an answer.";
   switch (f.test) {
     case Test::Passed:
-      checks.push_back(f.passed == f.of ? row("Who does what", true, "Every job has a model that answers.")
+      checks.push_back(f.passed == f.of ? row("Who does what", true, "Every job gets an answer.")
                                         : row("Who does what", false, count));
       break;
     case Test::Running: checks.push_back(row("Who does what", false, "The jobs are being tried.")); break;
@@ -114,8 +114,8 @@ json Setup::body(const SetupFacts& f) const {
       checks.push_back(row("Who does what", false, "Not tried this session: AI › Models and servers, Try every job."));
       break;
   }
-  checks.push_back(row("Prepared lines", true,
-                       f.lines_asked ? "Being prepared: AI › Models and servers counts them." : "They are prepared as you play."));
+  checks.push_back(row("Combat lines", true,
+                       f.lines_asked ? "Being written: AI › Models and servers counts them." : "They are written as you play."));
   b["checks"] = std::move(checks);
   if (!f.ready) {
     b["sentence"] = "Without a model that answers, nobody can hold a conversation yet. Soldiers and passers-by still say the short "

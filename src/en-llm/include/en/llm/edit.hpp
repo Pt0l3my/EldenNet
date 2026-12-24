@@ -33,13 +33,14 @@ struct ProviderEntry {
 };
 
 // A job's provider and model as the pages choose them (PAGES §4.5's `[slots.<slot>]` rows): the slot's `provider` and
-// `model` written, any fallback the player's file gives it kept where it is; an empty model removes the slot's table,
-// so the preset's models hold again ("Reset to preset").
+// `model` written, any fallback the player's file gives it kept where it is. A provider with no model is whole: the
+// `model` key goes, and the job has its title (config.hpp's ModelRef). With neither, the slot's table is removed, so the
+// preset's models hold again ("Reset to preset").
 struct SlotEdit {
-  std::string slot;      // a slot in use (known_slots())
-  std::string provider;  // with a model: the provider's id, which providers.toml has
-  std::string model;     // empty: the slot's [slots.<slot>] removed
-  // With a model: the provider the slot's fallback is on now. Where the table gives a fallback and names no
+  std::string slot;      // a slot in use (known_slots()), or Actions'
+  std::string provider;  // the provider's id, which providers.toml has; empty with no model: [slots.<slot>] removed
+  std::string model;     // as the player wrote it; empty: none given
+  // With a provider: the provider the slot's fallback is on now. Where the table gives a fallback and names no
   // fallback_provider, that fallback would follow the job to a new provider; this one is written as its
   // fallback_provider instead, so that it stays where it was. Empty, or the provider itself: nothing written.
   std::string fallback_provider;
@@ -99,8 +100,8 @@ struct EditedText {
 // already: "Storeroom PC" is "storeroom-pc", then "storeroom-pc-2". A name with nothing to keep is "server".
 [[nodiscard]] std::string provider_id(std::string_view name, const std::vector<std::string>& taken);
 
-// Every job on one model: the preset "custom", every [slots.*] in use gone but Conversation's, which names it, so that
-// each other job borrows it. For the first server of a player who has no model yet, and for one who moves from a cloud
+// Every job on one provider: the preset "custom", every [slots.*] in use gone but Dialogue's, which names it, so that
+// each other job borrows it; `model` empty where none is named. For the first server of a player who has no model yet, and for one who moves from a cloud
 // service to a server of their own.
 [[nodiscard]] ProvidersEdit all_jobs_on(std::string_view provider, std::string_view model);
 

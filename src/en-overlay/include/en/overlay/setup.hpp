@@ -9,7 +9,7 @@
 //   refused, since Done could not be kept. GraceUI lands the menu's next opening on it, once a session; a notice of
 //   EldenNet's invites the player to open the menu (setup_invite), since GraceUI opens nothing by itself.
 // - **A step that waits says for what** (`blocked`): Where models run for a service or a server that may answer, Who does
-//   what for a try-out in which Conversation answered, Prepared lines for "Prepare lines now". Each may be skipped, and a
+//   what for a try-out in which Conversation answered, Combat lines for "Write lines now". Each may be skipped, and a
 //   skipped step is not checked. The steps before and after them ask for nothing.
 // - **It homes nothing**: each step shows what the pages show, by their own topics and commands, and the settings as
 //   shortcuts; so nothing chosen here is anywhere but on its own page (GraceUI invariant 12).
@@ -53,15 +53,15 @@ struct SetupFacts {
   bool unkept = false;      // settings.toml is refused: Done could not be written
   bool cloud = true;        // the player has services in the cloud run models, servers of their own, or both
   bool own = false;
-  bool ready = false;       // Conversation's provider may answer: its key is kept, or it needs none
+  bool ready = false;       // Dialogue's provider may answer: its key is kept, or it needs none
   bool paused = false;      // Pause AI
   std::string stands;       // how EldenNet stands and why, in the status card's words
-  std::string provider;     // Conversation's provider, as the pages call it; empty: none
-  bool unplaced = false;    // one answers, and Conversation has no model on it: the player's to choose, a step on
+  std::string provider;     // Dialogue's provider, as the pages call it; empty: none
+  bool unplaced = false;    // one answers, and nobody does Dialogue: the player's to choose, a step on
   Test test = Test::None;   // this session's newest try-out: Passed when Conversation answered
   int passed = 0;           // of its jobs, those a model answered
   int of = 0;
-  bool lines_asked = false;  // "Prepare lines now" was pressed this session
+  bool lines_asked = false;  // "Write lines now" was pressed this session
   std::string talk_key;      // the talk key's words as GraceUI binds it; empty: it has none
   std::string talk_pad;      // the pad's way to talk, likewise
 };

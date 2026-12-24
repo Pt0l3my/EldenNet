@@ -101,12 +101,12 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
-  Prepared lines
+  Combat lines
   Default
   OpenRouter
   Lantern box
   Model
-  Prepared lines: model
+  Combat lines: model
   Default
   talker-small
   talker-large
@@ -149,7 +149,7 @@ page ai.models:
   Quick lines
   First words after 0.4 s.
   Passed
-  Prepared lines
+  Combat lines
   Works. These are written while you rest, so their speed does not matter.
   Warning
   Memories
@@ -607,12 +607,12 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
-  Prepared lines
+  Combat lines
   Default
   OpenRouter
   Lantern box
   Model
-  Prepared lines: model
+  Combat lines: model
   Default
   talker-small
   talker-large
@@ -655,7 +655,7 @@ page ai.models:
   Quick lines
   First words after 0.4 s.
   Passed
-  Prepared lines
+  Combat lines
   Works. These are written while you rest, so their speed does not matter.
   Warning
   Memories
@@ -1115,12 +1115,12 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
-  Prepared lines
+  Combat lines
   Default
   OpenRouter
   Lantern box
   Model
-  Prepared lines: model
+  Combat lines: model
   Default
   talker-small
   talker-large
@@ -1163,7 +1163,7 @@ page ai.models:
   Quick lines
   First words after 0.4 s.
   Passed
-  Prepared lines
+  Combat lines
   Works. These are written while you rest, so their speed does not matter.
   Warning
   Memories

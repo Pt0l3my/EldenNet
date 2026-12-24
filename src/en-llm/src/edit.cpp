@@ -50,8 +50,11 @@ std::string normalised(std::string url) {
 
 bool known_slot(std::string_view slot) {
   const auto slots = known_slots();
-  return std::find(slots.begin(), slots.end(), slot) != slots.end();
+  return slot == kActions || std::find(slots.begin(), slots.end(), slot) != slots.end();
 }
+
+// A job's model as its file gives it: nothing where the job has only its title.
+std::string given(const ModelRef& m) { return m.titled ? std::string() : m.model; }
 
 std::optional<Flavor> flavor_of(std::string_view word) {
   if (word == "openai") return Flavor::OpenAI;
@@ -183,7 +186,8 @@ EditedText edit_providers(std::string_view text, const ProvidersEdit& edit) {
       out.why = "unknown_slot";
       return out;
     }
-    if (!s.model.empty() && !valid_name(s.provider)) {
+    const bool gone = s.provider.empty() && s.model.empty();
+    if (!gone && !valid_name(s.provider)) {
       out.why = "bad_entry";
       return out;
     }
@@ -192,7 +196,7 @@ EditedText edit_providers(std::string_view text, const ProvidersEdit& edit) {
       out.why = "not_a_table";
       return out;
     }
-    if (s.model.empty()) {
+    if (gone) {
       if (slots_node != nullptr) {
         toml::table* slots = slots_node->as_table();
         slots->erase(s.slot);
@@ -225,7 +229,11 @@ EditedText edit_providers(std::string_view text, const ProvidersEdit& edit) {
       slot->insert_or_assign("fallback_provider", s.fallback_provider);
     }
     slot->insert_or_assign("provider", s.provider);
-    slot->insert_or_assign("model", s.model);
+    if (s.model.empty()) {
+      slot->erase("model");
+    } else {
+      slot->insert_or_assign("model", s.model);
+    }
   }
 
   // A job's fallback: its [slots.<slot>] fallback and fallback_provider, the rest of the table kept; or both gone.
@@ -317,6 +325,7 @@ ProvidersEdit all_jobs_as(std::string_view preset) {
   ProvidersEdit edit;
   edit.preset = std::string(preset);
   for (const std::string_view slot : known_slots()) edit.slots.push_back(SlotEdit{std::string(slot), {}, {}, {}});
+  edit.slots.push_back(SlotEdit{std::string(kActions), {}, {}, {}});
   return edit;
 }
 
@@ -324,11 +333,16 @@ ProvidersEdit jobs_as_they_are(const Config& config) {
   ProvidersEdit edit = all_jobs_as(config.preset);
   for (const auto& [name, slot] : config.slots) {
     if (config.picked.count(name) != 0 && !slot.models.empty()) {
-      edit.slots.push_back(SlotEdit{name, slot.models.front().provider, slot.models.front().model, {}});
+      edit.slots.push_back(SlotEdit{name, slot.models.front().provider, given(slot.models.front()), {}});
     }
     if (config.picked_fallback.count(name) != 0 && slot.models.size() > 1) {
       edit.fallbacks.push_back(FallbackEdit{name, slot.models[1].provider, slot.models[1].model});
     }
+  }
+  const auto actions = config.reserved.find(kActions);
+  if (config.picked.count(kActions) != 0 && actions != config.reserved.end() && !actions->second.empty()) {
+    const ModelRef& m = actions->second.front();
+    edit.slots.push_back(SlotEdit{std::string(kActions), m.provider, given(m), {}});
   }
   return edit;
 }
@@ -363,7 +377,7 @@ std::optional<ProvidersEdit> jobs_kept_to(const Config& config, ProviderKind kin
   for (const auto& [name, slot] : config.slots) {
     if (slot.models.empty() || config.borrowed.count(name) != 0 || !fits(slot.models.front())) continue;
     if (of_preset || config.picked.count(name) != 0) {
-      edit.slots.push_back(SlotEdit{name, slot.models.front().provider, slot.models.front().model, {}});
+      edit.slots.push_back(SlotEdit{name, slot.models.front().provider, given(slot.models.front()), {}});
     }
     if (slot.models.size() > 1 && fits(slot.models[1]) && (of_preset || config.picked_fallback.count(name) != 0)) {
       edit.fallbacks.push_back(FallbackEdit{name, slot.models[1].provider, slot.models[1].model});
@@ -399,7 +413,7 @@ ProvidersEdit without_provider(const Config& config, std::string_view models_tex
       continue;
     }
     if (!keeps_preset || config.picked.count(name) != 0) {
-      edit.slots.push_back(SlotEdit{name, first.provider, first.model, {}});
+      edit.slots.push_back(SlotEdit{name, first.provider, given(first), {}});
     }
     if (slot.models.size() < 2) continue;
     const bool stands = slot.models[1].provider != id;

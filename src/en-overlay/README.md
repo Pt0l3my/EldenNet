@@ -245,13 +245,14 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   Status and Logs, Settings › Developer from the first slice; AI › Models and servers, the one page that sets up who
   runs the models, since 2026-12-24, in place of Providers, Models and Self-test), its topics (`settings`, `status`,
   `errors`, `system.status`, `logs`; `ai.status`, `ai.where`, `providers`, `selftest`, `ai.budgets` for every job's
-  fixed budgets, `ai.pools` for Prepared lines' state and kinds, `ai.choices.<slot>` for each job's model picker,
-  `ai.choices.<slot>.fallback` for its stand-in's and `ai.choices.providers` for every server picker), its commands
+  fixed budgets, `ai.pools` for Combat lines' state and kinds, and `ai.choices.providers` for every job's picker), its
+  commands
   (`settings.set`, `settings.reset`, `selftest.run`, `models.list`, `providers.add`, `providers.use`,
   `providers.remove`, `providers.key`, `pools.prebake`) and the settings whose home is there (`debug.panel`,
-  `debug.record_sessions`, `debug.log_level`; `ai.where` and each job's server, model and stand-in,
-  `slots.<slot>.provider`, `.model`, `.fallback_provider` and `.fallback`, under Who does what, and
-  `pools.max_jobs_per_session` under Prepared lines). `python3 -I tools/pages/build.py` writes `pages/pages.json`,
+  `debug.record_sessions`, `debug.log_level`; `ai.where` and, under Who does what, the owner's five jobs (2026-12-24):
+  Dialogue, Combat, Target selector, Actions and Memory, each its provider, `slots.<slot>.provider`, which is all it
+  needs, and under Advanced a name for its model, `slots.<slot>.model`, by default the job's own title; and
+  `pools.max_jobs_per_session` under Combat lines). `python3 -I tools/pages/build.py` writes `pages/pages.json`,
   `pages/settings.json` and `src/space_data.cpp` from it (`--check` in CTest); every page ships in the increment
   EldenNet registers or an earlier one (D173).
   Every word a player reads there is a draft for review.
@@ -298,11 +299,11 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   id shaped like a path, PV5), its address (here alone, PV2) and, in the row's drawer, the jobs it does and when it
   last answered; three actions a row (D192): Look again, Use for every job, and Remove, the last two confirmed;
   `ai.budgets` Limits, the page's last table: a row per job, its fixed budgets from en-llm's slot table;
-  `ai.pools` Prepared lines' (PAGES §4.6.2; en-proto's `pools.hpp`, from `Core::pools_view`): its state in
+  `ai.pools` Combat lines' (PAGES §4.6.2; en-proto's `pools.hpp`, from `Core::pools_view`): its state in
   words (the first that holds of the core's order, then the session's batches and the moments that failed twice) and a
   table of every kind of character that may speak, met or not (G5), with its moments ready and their lines, "Not met
   this session" for one not read in it; never a line, a key or a prompt, and nothing before the DLL fills the facts.
-  `pools.prebake` is its "Prepare lines now", refused (not_now, in words) while AI is paused, with no provider, the
+  `pools.prebake` is its "Write lines now", refused (not_now, in words) while AI is paused, with no provider, the
   gate shut, the pools closed, unavailable or off, or not at rest (held, a conversation on a local model, a fight),
   busy while it runs, else handed to the DLL (`AiRequest::Kind::Prebake`), which gives it to the core in that wake;
   `selftest` Try every job's: a sentence, then a line per job with how it went in seconds and words, by what the job is
@@ -582,7 +583,7 @@ source in this version left out (absence is silent).
 - **Traces** (`system.traces`, on `traces`: `SpaceFacts::traces`, en-proto's `TracesView`, which en-core's calls'
   record keeps with its rows, `ai_traces()`): This session, `stat_tiles` (Half the lines show within; 9 in 10
   lines show within, from 10 lines shown on; Half the answers start within; Lines this session, "of N shown" when some
-  calls for a line showed none) and a sentence that says what EldenNet aims for where the Conversation job's model runs
+  calls for a line showed none) and a sentence that says what EldenNet aims for where Dialogue's model runs
   (C5's targets: a cloud provider's 1.6 s and 3.0 s, a local one's 2.5 s and 4.5 s) and whether it does; Lines, a
   table of each line's call kept, newest first (Time, Kind in PAGES' words, Job as Payloads shows it, Queue, First
   token, First page shown, Total, Verdict: quick within 1.6 s, acceptable within 3.0 s, slow beyond, a call-out's by
@@ -654,14 +655,14 @@ PC the game runs on.", and `recording.set`, named on Workshop alone, stays sensi
 
 A flow page outside the rail, its six tabs its steps, which GraceUI draws in both views with Back, Skip, Next and
 Done: the launcher's four notices, whether this game is ready (one line, or its problems alone: `wizard`'s member
-`game`), where the models run, who does what with its try-out, prepared lines, and what is ready with how to talk, which names the talk key as GraceUI binds it, and the pad's way
-beside it where it has one. Each step
+`game`), where the models run, who does what with its try-out, combat lines, and what is ready with how to talk, which
+names the talk key as GraceUI binds it, and the pad's way beside it where it has one. Each step
 shows what the pages show, by their own topics and commands, and settings as shortcuts: it homes nothing.
 
 - **`Setup`** is the state machine, without the game: the space gives it `SetupFacts` (whether conversations' provider
   may answer, the newest try-out, how EldenNet stands), answers `wizard.step` {step, go} from it and publishes
   `wizard` {step, done, blocked, start, sentence, checks, game}. A press for a step that is not the one shown is a `conflict`,
-  so one press never moves twice. Where models run, Who does what and prepared lines wait, in words, for what
+  so one press never moves twice. Where models run, Who does what and combat lines wait, in words, for what
   they ask, and may be skipped; a skipped step is not checked.
 - **It asks to be shown once**, on a first run: no `setup.done` in settings.toml and no provider that may answer,
   judged once a session when the providers' file has been read, never under the banner nor while settings.toml is

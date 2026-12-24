@@ -194,7 +194,7 @@ text    ink.faint     949, 200    8x25   clip1 glyphs 1 "4"
 text    ink.faint     977, 201  126x22   clip1 glyphs 11 "Who does what"
 stroke  edge         1132, 198   28x28   r14 w2 clip1
 text    ink.faint    1142, 200    8x25   clip1 glyphs 1 "5"
-text    ink.faint    1170, 201  136x22   clip1 glyphs 13 "Prepared lines"
+text    ink.faint    1170, 201  136x22   clip1 glyphs 13 "Combat lines"
 stroke  edge         1335, 198   28x28   r14 w2 clip1
 text    ink.faint    1345, 200    8x25   clip1 glyphs 1 "6"
 text    ink.faint    1373, 201   48x22   clip1 glyphs 5 "Ready"

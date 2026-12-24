@@ -194,7 +194,7 @@ text    gold.hi       977, 201  126x22   clip1 glyphs 11 "Who does what"
 fill    gold          977, 232  125x3    clip1
 stroke  edge         1132, 198   28x28   r14 w2 clip1
 text    ink.faint    1142, 200    8x25   clip1 glyphs 1 "5"
-text    ink.faint    1170, 201  136x22   clip1 glyphs 13 "Prepared lines"
+text    ink.faint    1170, 201  136x22   clip1 glyphs 13 "Combat lines"
 stroke  edge         1335, 198   28x28   r14 w2 clip1
 text    ink.faint    1345, 200    8x25   clip1 glyphs 1 "6"
 text    ink.faint    1373, 201   48x22   clip1 glyphs 5 "Ready"
@@ -256,7 +256,7 @@ segment ink.mute     1519, 516    4x4    r1 w2 clip1 v
 segment ink.mute     1838, 512    4x4    w2 clip1 v
 segment ink.mute     1838, 516    4x4    r1 w2 clip1 ^
 line    rule          365, 545 1490x1    clip1
-text    ink.hi        365, 561  131x28   clip1 glyphs 13 "Prepared lines"
+text    ink.hi        365, 561  131x28   clip1 glyphs 13 "Combat lines"
 fill    ground.well  1038, 558  350x35   r3 clip1
 stroke  edge         1038, 558  350x35   r3 w1 clip1
 text    ink.body     1069, 563   59x25   clip1 glyphs 7 "Default"
@@ -325,7 +325,7 @@ text    ink.body      503, 966  103x28   clip1 glyphs 10 "Quick lines"
 text    ink.mute      626, 968  202x25   clip1 glyphs 20 "First words after 0.4 s."
 line    rule          365,1000 1490x1    clip1
 text    moss          365,1008   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1006  131x28   clip1 glyphs 13 "Prepared lines"
+text    ink.body      503,1006  131x28   clip1 glyphs 13 "Combat lines"
 text    ink.mute      654,1008  608x25   clip1 glyphs 60 "Works. These are written while you rest, so their speed does not matter."
 line    rule          365,1040 1490x1    clip1
 text    moss          365,1048   51x25   clip1 glyphs 6 "Passed"

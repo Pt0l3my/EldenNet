@@ -31,106 +31,40 @@
       {
         "first": "6 s, 10 s on a local server",
         "id": "dialogue",
-        "job": "Conversation",
+        "job": "Dialogue",
         "longest": "180 tokens",
         "retries": "None",
         "temperature": "0.8",
         "whole": "20 s"
       },
       {
-        "first": "1.5 s, 3 s on a local server",
-        "id": "decisions",
-        "job": "Who is meant",
-        "longest": "100 tokens",
-        "retries": "None",
-        "temperature": "0",
-        "whole": "5 s"
-      },
-      {
-        "first": "1.5 s",
-        "id": "bark_live",
-        "job": "Quick lines",
-        "longest": "32 tokens",
-        "retries": "None",
-        "temperature": "0.9",
-        "whole": "3 s"
-      },
-      {
         "first": "15 s",
         "id": "bark_pool",
-        "job": "Prepared lines",
+        "job": "Combat",
         "longest": "600 tokens",
         "retries": "1",
         "temperature": "1",
         "whole": "60 s"
       },
       {
+        "first": "1.5 s, 3 s on a local server",
+        "id": "decisions",
+        "job": "Target selector",
+        "longest": "100 tokens",
+        "retries": "None",
+        "temperature": "0",
+        "whole": "5 s"
+      },
+      {
         "first": "20 s",
         "id": "memory",
-        "job": "Memories",
+        "job": "Memory",
         "longest": "500 tokens",
         "retries": "2",
         "temperature": "0.3",
         "whole": "60 s"
-      },
-      {
-        "first": "20 s",
-        "id": "draft",
-        "job": "Profile drafts",
-        "longest": "500 tokens",
-        "retries": "None",
-        "temperature": "0.7",
-        "whole": "60 s"
       }
     ]
-  },
-  "ai.choices.bark_live": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
-  },
-  "ai.choices.bark_live.fallback": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
-  },
-  "ai.choices.bark_pool": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
-  },
-  "ai.choices.bark_pool.fallback": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
-  },
-  "ai.choices.decisions": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
-  },
-  "ai.choices.decisions.fallback": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
-  },
-  "ai.choices.dialogue": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
-  },
-  "ai.choices.dialogue.fallback": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
-  },
-  "ai.choices.draft": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
-  },
-  "ai.choices.draft.fallback": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
-  },
-  "ai.choices.memory": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
-  },
-  "ai.choices.memory.fallback": {
-    "choices": [],
-    "empty": "Then it fills in by itself"
   },
   "ai.choices.providers": {
     "choices": [],
@@ -154,7 +88,7 @@
       }
     ],
     "rows": [],
-    "sentence": "Prepared lines start once EldenNet has found your saves."
+    "sentence": "Combat lines start once EldenNet has found your saves."
   },
   "ai.status": {
     "sentence": "Nobody can answer you yet: paste the key of a service below."
@@ -190,7 +124,7 @@
       },
       {
         "about": "What leaves this PC, where it goes and when",
-        "headings": "Where your provider can be · When EldenNet calls a model · What a conversation sends · What quick lines, prepared lines and Who is meant send · What a memory sends · What a profile draft sends · What Try every job and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
+        "headings": "Where your provider can be · When EldenNet calls a model · The model's name · What a conversation sends · What a call-out, Combat and Target selector send · What a memory sends · What a profile draft sends · What Try every job and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
         "id": "provider",
         "title": "What is sent to your provider"
       },
@@ -622,7 +556,7 @@
               "text": "Who does what"
             },
             {
-              "text": ", every job has a server and a model already: give a job another where you like. Then press "
+              "text": ", your provider does every job already: give a job to another one where you like. Then press "
             },
             {
               "strong": true,
@@ -638,17 +572,17 @@
             },
             {
               "strong": true,
-              "text": "Prepared lines"
+              "text": "Combat lines"
             },
             {
               "text": ", press "
             },
             {
               "strong": true,
-              "text": "Prepare lines now"
+              "text": "Write lines now"
             },
             {
-              "text": " to have soldiers' short lines written ahead, or skip the step: EldenNet also prepares them while you rest. "
+              "text": " to have what fighters say in a fight written ahead, or skip the step: EldenNet also has new ones written while you rest. "
             },
             {
               "strong": true,
@@ -1090,7 +1024,7 @@
             "value": "Read"
           },
           {
-            "label": "All 97",
+            "label": "All 83",
             "value": "As shipped"
           }
         ],
@@ -1408,8 +1342,8 @@
         "state": "warn"
       },
       {
-        "detail": "They are prepared as you play.",
-        "label": "Prepared lines",
+        "detail": "They are written as you play.",
+        "label": "Combat lines",
         "state": "pass"
       }
     ],

@@ -154,10 +154,10 @@ TEST_CASE("payloads: a line for each call, newest first, by the record's row id,
   for (const json& c : b["columns"]) columns.push_back(c["label"]);
   CHECK(columns == std::vector<std::string>{"Call", "Speaker", "Model", "First words", "In all", "Tokens", "Ended", "Time"});
   REQUIRE(b["rows"].size() == calls.rows.size());  // every call the record keeps, its payload kept or not (O239)
-  CHECK(b["rows"][0] == json{{"id", "19"}, {"call", "reply"}, {"job", "Conversation"}, {"job_tone", "kind1"},
+  CHECK(b["rows"][0] == json{{"id", "19"}, {"call", "reply"}, {"job", "Dialogue"}, {"job_tone", "kind1"},
                              {"who", "Ysolde"}, {"model", "talker-small"}, {"ended", "waiting"}, {"time", "1:05:05"},
                              {"at_ms", 3905000}});  // no colour and no figures while it waits
-  CHECK(b["rows"][1] == json{{"id", "18"}, {"call", "reply"}, {"job", "Conversation"}, {"job_tone", "kind1"},
+  CHECK(b["rows"][1] == json{{"id", "18"}, {"call", "reply"}, {"job", "Dialogue"}, {"job_tone", "kind1"},
                              {"who", "Old Bram"}, {"model", "talker-small"}, {"first", "1.18 s"}, {"first_ms", 1180},
                              {"first_tone", "moss"}, {"total", "1.72 s"}, {"total_ms", 1720}, {"tokens", "858"}, {"tokens_sum", 858},
                              {"ended", "shown"}, {"ended_tone", "moss"}, {"time", "1:00:55"}, {"at_ms", 3655000}});

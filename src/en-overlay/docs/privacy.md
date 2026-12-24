@@ -18,7 +18,7 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | reports | The bug reports you saved from the menu in game, until you delete them |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
 
-Beside the folders, `pools.sqlite` holds the lines prepared for each kind of character: nothing you typed, and nothing
+Beside the folders, `pools.sqlite` holds the lines written for each kind of character: nothing you typed, and nothing
 of your journey.
 
 In `config`, `settings.toml` holds your settings, `providers.toml` your providers and each job's choices, and

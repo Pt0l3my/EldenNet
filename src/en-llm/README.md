@@ -99,10 +99,10 @@ pause rules, and the input epoch (pass a `std::stop_token`).
   counts in neither health nor the requests per hour, and its log line names the provider, the class and a count,
   never an id the server listed.
 - **Try every job** (`selftest.hpp`, ARCH §11.7's steps 4a, 4b, 4d and 4e): a model list of each provider a slot uses,
-  passed when it lists every model of those slots it serves, then a short request on each job's own slot, so with its
-  model, its fallback and its budgets: a sentence for Conversation, a choice of two for Who is meant (a decision call),
-  a call-out for Quick lines, a two-field JSON object against a schema for the three that work in the background, which
-  share one request where they share their models. Conversation has a verdict on the estimated first page (the first
+  passed when it lists every model of those slots it serves (a job's own title is never looked for there), then a short request on each job's own slot, so with its
+  model, its fallback and its budgets: a sentence for Dialogue, a choice of two for the target selector (a decision
+  call), and a two-field JSON object against a schema for the two that work in the background, combat lines and memory,
+  which share one request where they share their models. Dialogue has a verdict on the estimated first page (the first
   token plus 15 tokens at the measured rate: quick to 1.6 s, acceptable to 3.0 s, else slow). A job on a provider that
   did not answer its list is skipped. The caller drives it without waiting (`step` after each batch of events, `take`
   for each event). Its report holds numbers, classes and the configuration's ids; the requests are fixed words of our
@@ -163,6 +163,12 @@ that eldennet.dll, which reads them through its own platform layer and calls `pa
 A slot without a model borrows one: `decisions` takes `bark_live`'s, every other slot `dialogue`'s. Unknown slot
 names in a request fall through to `dialogue`. `settings.toml` is read for `budget.requests_per_hour` (60 to 3600)
 only; its other tables belong to other modules.
+
+A slot of `providers.toml` that names a `provider` but no model is whole (the owner, 2026-12-24): its model is the
+preset's where the preset has that job on that same provider, and otherwise the job's own title (`job_title`: "dialogue",
+"combat", "target-selector", "actions", "memory"), which is what its requests ask by and what the logs and the payloads
+show. A server that runs one model answers whatever it is asked for by; one that wants a name is given it as `model`.
+With `[slots.dialogue]` written, the other uses with no table of their own follow it, not the preset.
 
 A slot of `providers.toml` that names a model but no `provider` takes the provider its preset gives that slot, or
 gives the slot it would borrow from (`decisions` from `bark_live`, the rest from `dialogue`), or the preset's only

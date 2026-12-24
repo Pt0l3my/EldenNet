@@ -44,9 +44,17 @@ struct AiFilesRead {
 
 namespace {
 
-// The jobs AI › Models and servers shows, in its order: those a run of "Try every job" tries. The `selftest` slot is
-// none of them: it stays in the files, so that an older providers.toml reads, and nothing uses it any more.
-constexpr auto kShownSlots = llm::kTriedJobs;
+// The jobs AI › Models and servers shows, in its order (the owner's five, 2026-12-24): those "Try every job" tries, and
+// Actions, whose provider is kept for a later version. The live short lines and a profile's draft are Dialogue's; the
+// `selftest` slot stays in the files alone, so that an older providers.toml reads.
+constexpr std::array<std::string_view, 5> kShownSlots = {llm::kDialogue, llm::kBarkPool, llm::kDecisions, llm::kActions,
+                                                         llm::kMemory};
+
+// Whom a shown job is on: Actions' own pick, else Dialogue's.
+const std::vector<llm::ModelRef>& models_of(const llm::Config& cfg, std::string_view slot) {
+  if (const auto it = cfg.reserved.find(slot); it != cfg.reserved.end() && !it->second.empty()) return it->second;
+  return cfg.slot(slot).models;
+}
 constexpr std::uint64_t kSearchAgainMs = 15'000;  // between two searches for a server on this PC
 
 // A provider's newest model list of this session, as the pages show it.
@@ -72,6 +80,7 @@ struct AiState {
   std::unique_ptr<llm::Service> service;
   bool gate = false;      // as the handle was last told
   bool gate_now = false;  // the core's, at the last wake
+  bool settled = false;   // the files as read at the start have been looked at for a job with nobody on it
   std::optional<llm::SelfTest> selftest;
   std::uint64_t selftest_at = 0;
   bool selftest_logged = false;
@@ -317,7 +326,7 @@ void fill_facts(AiState& st) {
   f.slots.clear();
   // Each shown job's fixed budgets, en-llm's slot table (ARCH §11.4): code, the same in every preset and without a file.
   if (f.budgets.empty()) {
-    for (const std::string_view slot : kShownSlots) {
+    for (const std::string_view slot : llm::kTriedJobs) {
       const llm::SlotBudget b = llm::default_budget(slot);
       const auto ms = [](llm::Millis m) { return static_cast<std::uint32_t>(m.count()); };
       f.budgets.push_back(ov::AiBudget{slot, b.max_tokens, b.temperature, ms(b.first_token), ms(b.first_token_local),
@@ -374,8 +383,8 @@ void fill_facts(AiState& st) {
       }
       if (const auto it = st.answered.find(p.id); it != st.answered.end()) a.answered_ms = it->second;
       for (const std::string_view slot : kShownSlots) {
-        const llm::SlotConfig& sc = cfg.slot(slot);
-        if (std::any_of(sc.models.begin(), sc.models.end(), [&](const llm::ModelRef& m) { return m.provider == p.id; })) {
+        const std::vector<llm::ModelRef>& on = models_of(cfg, slot);
+        if (std::any_of(on.begin(), on.end(), [&](const llm::ModelRef& m) { return m.provider == p.id; })) {
           a.slots.push_back(slot);
         }
       }
@@ -393,21 +402,22 @@ void fill_facts(AiState& st) {
       f.providers.push_back(std::move(a));
     }
     for (const std::string_view slot : kShownSlots) {
-      const llm::SlotConfig& sc = cfg.slot(slot);
+      const std::vector<llm::ModelRef>& on = models_of(cfg, slot);
       ov::AiSlot s;
       s.slot = slot;
       if (const auto it = cfg.borrowed.find(slot); it != cfg.borrowed.end()) s.same_as = slot_name(it->second);
-      if (!sc.models.empty()) {
-        s.provider = sc.models[0].provider;
-        s.model = sc.models[0].model;
-      }
       s.picked = cfg.picked.count(slot) != 0;
-      s.fallback_picked = cfg.picked_fallback.count(slot) != 0;
-      if (sc.models.size() > 1) {
-        s.fallback_provider = sc.models[1].provider;
-        s.fallback = sc.models[1].model;
+      if (slot == llm::kActions && !s.picked) s.same_as = llm::kDialogue;
+      if (!on.empty()) {
+        s.provider = on[0].provider;
+        s.model = on[0].model;
+        s.titled = on[0].titled;
       }
-      s.healthy = std::any_of(sc.models.begin(), sc.models.end(), [&](const llm::ModelRef& m) {
+      if (on.size() > 1) {
+        s.fallback_provider = on[1].provider;
+        s.fallback = on[1].model;
+      }
+      s.healthy = std::any_of(on.begin(), on.end(), [&](const llm::ModelRef& m) {
         const auto* h = provider_health(m.provider);
         return (h == nullptr || (!h->disabled && h->cooling_left.count() == 0)) && !pair_cooling(m.provider, m.model);
       });
@@ -627,7 +637,20 @@ bool still_there(const AiState& st, const llm::ProvidersEdit& edit) {
   }
 }
 
-// Conversation's provider, or null when it has no model.
+// The model's name a job is given with a server of the player's own: none, since such a server answers with what it has
+// loaded, whatever it is asked for by. Ollama alone answers to a name: the first it holds, once it has listed them.
+bool needs_a_name(const llm::ProviderConfig& p) {
+  return p.flavor == llm::Flavor::Ollama || p.base_url.find(":11434/") != std::string::npos;
+}
+
+std::string name_to_give(const AiState& st, const llm::ProviderConfig& p) {
+  const auto ids = st.listed.find(p.id);
+  if (!needs_a_name(p) || ids == st.listed.end()) return {};
+  const auto l = st.lists.find(p.id);
+  return en::proto::model_to_start(ids->second, l != st.lists.end() ? l->second.loaded : std::vector<std::string>{});
+}
+
+// Dialogue's provider, or null when it has none.
 const llm::ProviderConfig* talk_provider(const AiState& st) {
   if (!st.config) return nullptr;
   const std::vector<llm::ModelRef>& talk = st.config->slot(llm::kDialogue).models;
@@ -635,9 +658,10 @@ const llm::ProviderConfig* talk_provider(const AiState& st) {
 }
 
 // The jobs moved by themselves, where the player's own choice leaves one answer (O88's presets, and the owner's word of
-// 2026-12-24 for servers of one's own): Conversation has no model, or runs on the side of `where` the player has turned
-// from. They stay where they are until the other side can answer: a service with its key, or a server that has listed its
-// models. Once Conversation is on the right side, any other job still on the wrong one follows it. True when it changed.
+// 2026-12-24 for servers of one's own): Dialogue has nobody, or is on the side of `where` the player has turned from. The
+// first provider that may answer does every job, by itself alone: a job needs no model's name. Jobs that have somebody
+// stay there until the other side can answer: a service with its key, or a server that has listed its models. Once
+// Dialogue is on the right side, any other job still on the wrong one follows it. True when it changed.
 bool settle_jobs(AiState& st) {
   if (!st.config || st.refused) return false;
   const llm::Config& cfg = *st.config;
@@ -661,15 +685,16 @@ bool settle_jobs(AiState& st) {
       return change_providers(st, llm::all_jobs_as(preset), "jobs_preset");
     }
   }
-  if (where != llm::Where::Cloud) {
+  // One that has listed its models is known to run, so it goes before one that has not.
+  for (const bool answered : {true, false}) {
+    if (!answered && on != nullptr) break;
     for (const llm::ProviderConfig& p : cfg.providers) {
-      if (p.kind != llm::ProviderKind::Local || !may_answer(st, p)) continue;
-      const auto ids = st.listed.find(p.id);
-      if (ids == st.listed.end()) continue;
-      const auto l = st.lists.find(p.id);
-      const std::string model =
-          en::proto::model_to_start(ids->second, l != st.lists.end() ? l->second.loaded : std::vector<std::string>{});
-      if (!model.empty()) return change_providers(st, llm::all_jobs_on(p.id, model), "jobs_server");
+      const bool local = p.kind == llm::ProviderKind::Local;
+      if (local ? where == llm::Where::Cloud : where == llm::Where::Own) continue;
+      if (!may_answer(st, p) || (answered && st.listed.count(p.id) == 0)) continue;
+      const std::string name = name_to_give(st, p);
+      if (needs_a_name(p) && name.empty()) continue;  // once it has listed one
+      return change_providers(st, llm::all_jobs_on(p.id, name), local ? "jobs_server" : "jobs_service");
     }
   }
   return false;
@@ -682,7 +707,7 @@ bool change_where(AiState& st, llm::Where where) {
   llm::ProvidersEdit edit;
   edit.where = where;
   std::optional<llm::ProvidersEdit> jobs;
-  // Only where Conversation is on the side they leave: jobs still waiting to move are none of its own.
+  // Only where Dialogue is on the side they leave: jobs still waiting to move are none of its own.
   if (const llm::ProviderConfig* on = talk_provider(st); on != nullptr && was != where && was != llm::Where::Both &&
       (on->kind == llm::ProviderKind::Cloud) == (was == llm::Where::Cloud)) {
     jobs = llm::jobs_as_they_are(*st.config);
@@ -916,6 +941,10 @@ const en::overlay::AiFacts* ai_tick(Shell& s, bool gate_open, en::overlay::Space
     AiState* st = state(s);
     if (st == nullptr) return;
     st->gate_now = gate_open;  // the handle's gate and its events are ai_pump's, every wake
+    if (!st->settled) {  // a file with a provider and nobody on Dialogue, as an earlier version left it
+      st->settled = true;
+      if (talk_provider(*st) == nullptr) (void)settle_jobs(*st);
+    }
     // The pages with the providers' tables, just opened: each provider that has not answered this session is asked for
     // its models, and a player with servers of their own has this PC searched for one.
     const bool open = space.watching("providers");
@@ -1196,76 +1225,51 @@ void ai_change(Shell& s, en::overlay::Space& space, en::overlay::Space::Change& 
       (void)change_where(*st, to == "own" ? llm::Where::Own : to == "both" ? llm::Where::Both : llm::Where::Cloud);
       return;
     }
-    // A job's pick: "slots.<slot>.model", on the provider the space names with it (the job's, or one chosen for it, and
-    // a model it listed: the space checked both); an empty one is a reset, the preset's provider, model and fallback
-    // again. A fallback the job's table gives stays where it is. Its fallback: "slots.<slot>.fallback", on the provider
-    // named with it; an empty one removes the table's fallback, the preset's again. Neither a model's id nor a
-    // provider's is logged.
-    const auto ends_with = [&](std::string_view suffix) {
-      return c.key.size() > 6 + suffix.size() && c.key.compare(c.key.size() - suffix.size(), suffix.size(), suffix) == 0;
-    };
-    const bool of_fallback = ends_with(".fallback");
-    if (c.key.rfind("slots.", 0) != 0 || (!of_fallback && !ends_with(".model"))) return;
-    const std::string slot = c.key.substr(6, c.key.size() - 6 - (of_fallback ? 9 : 6));
+    // A job's pick: "slots.<slot>.model", the provider the space names with it, and the model's name where the player
+    // typed one: with none the pick is whole (the owner's words of 2026-12-24). No provider either is a reset: the
+    // preset's again, or Dialogue's. Neither a model's name nor a provider's id is logged.
+    constexpr std::string_view kSuffix = ".model";
+    if (c.key.rfind("slots.", 0) != 0 || c.key.size() <= 6 + kSuffix.size() ||
+        c.key.compare(c.key.size() - kSuffix.size(), kSuffix.size(), kSuffix) != 0) {
+      return;
+    }
+    const std::string slot = c.key.substr(6, c.key.size() - 6 - kSuffix.size());
     const std::string model = c.value.is_string() ? c.value.get<std::string>() : std::string();
     const auto restore = [&] {  // the job's rows as the configuration has them
       std::string now;
       std::string provider;
-      std::string fallback;
-      std::string fallback_provider;
       if (st->config) {
-        const llm::SlotConfig& sc = st->config->slot(slot);
-        if (!sc.models.empty()) {
-          now = sc.models.front().model;
-          provider = sc.models.front().provider;
-        }
-        if (sc.models.size() > 1) {
-          fallback = sc.models[1].model;
-          fallback_provider = sc.models[1].provider;
+        if (const std::vector<llm::ModelRef>& on = models_of(*st->config, slot); !on.empty()) {
+          now = on.front().titled ? std::string() : on.front().model;
+          provider = on.front().provider;
         }
       }
       space.set_value("slots." + slot + ".model", now);
       space.set_value("slots." + slot + ".provider", provider);
-      space.set_value("slots." + slot + ".fallback", fallback);
-      space.set_value("slots." + slot + ".fallback_provider", fallback_provider);
     };
     if (std::find(kShownSlots.begin(), kShownSlots.end(), slot) == kShownSlots.end() || !st->config) {
       restore();
       return;
     }
     llm::ProvidersEdit edit;
-    if (of_fallback) {
-      llm::FallbackEdit fallback;
-      fallback.slot = slot;
-      if (!model.empty()) {
-        if (c.provider.empty() || st->config->provider(c.provider) == nullptr) {
-          restore();
-          return;
-        }
-        fallback.provider = c.provider;
-        fallback.model = model;
-      }
-      edit.fallbacks.push_back(std::move(fallback));
-      if (!change_providers(*st, edit, model.empty() ? "fallback_reset" : "fallback")) restore();
-      return;
-    }
     llm::SlotEdit pick;
     pick.slot = slot;
-    const llm::SlotConfig& sc = st->config->slot(slot);
-    const std::string before = sc.models.empty() ? std::string() : sc.models.front().provider;
-    if (!model.empty()) {
+    const std::vector<llm::ModelRef>& on = models_of(*st->config, slot);
+    const std::string before = on.empty() ? std::string() : on.front().provider;
+    const bool reset = c.provider.empty() && model.empty();
+    if (!reset) {
       pick.provider = !c.provider.empty() ? c.provider : before;
-      if (pick.provider.empty() || st->config->provider(pick.provider) == nullptr) {
+      const llm::ProviderConfig* chosen = st->config->provider(pick.provider);
+      if (chosen == nullptr) {
         restore();
         return;
       }
-      pick.model = model;
-      if (sc.models.size() > 1) pick.fallback_provider = sc.models[1].provider;
+      pick.model = model.empty() ? name_to_give(*st, *chosen) : model;
     }
-    const char* what = model.empty() ? "model_reset" : pick.provider != before ? "provider" : "model";
+    const char* what = reset ? "job_reset" : pick.provider != before ? "provider" : "model";
     edit.slots.push_back(std::move(pick));
     if (!change_providers(*st, edit, what)) restore();
-    if (model.empty()) (void)settle_jobs(*st);  // Conversation reset with no preset: its server's model again
+    if (reset) (void)settle_jobs(*st);  // Dialogue reset with no preset: the first provider again
   });
 }
 
@@ -1276,7 +1280,7 @@ void ai_request(Shell& s, en::overlay::AiRequest& r) noexcept {
     ai_pause(s, r.on);
     return;
   }
-  // "Prepare lines now" (the space's pools.prebake, PAGES §4.6.2): for the core, in this wake; it reads no AI file.
+  // "Write lines now" (the space's pools.prebake, PAGES §4.6.2): for the core, in this wake; it reads no AI file.
   if (r.kind == ov::AiRequest::Kind::Prebake) {
     s.prebake_asked = true;
     return;
@@ -1327,6 +1331,7 @@ void ai_request(Shell& s, en::overlay::AiRequest& r) noexcept {
         if (where == (r.local ? llm::Where::Cloud : llm::Where::Own)) edit.where = llm::Where::Both;  // seen on the page
         const std::string id = edit.add.front().id;
         if (!change_providers(*st, edit, "add_own")) return;
+        (void)settle_jobs(*st);  // the first one does every job at once
         st->to_list.insert(id);
         start_waiting(s, *st);
         return;
@@ -1334,16 +1339,12 @@ void ai_request(Shell& s, en::overlay::AiRequest& r) noexcept {
       case ov::AiRequest::Kind::UseForAll: {
         if (provider == nullptr) return;
         if (provider->kind == llm::ProviderKind::Cloud) {
-          const std::string preset = ready_preset(*st, r.id);
-          if (!preset.empty()) (void)change_providers(*st, llm::all_jobs_as(preset), "all_jobs");
-          return;
+          if (const std::string preset = ready_preset(*st, r.id); !preset.empty()) {
+            (void)change_providers(*st, llm::all_jobs_as(preset), "all_jobs");
+            return;
+          }
         }
-        const auto ids = st->listed.find(r.id);
-        const auto l = st->lists.find(r.id);
-        if (ids == st->listed.end()) return;  // the space asks for a list first
-        const std::string model =
-            en::proto::model_to_start(ids->second, l != st->lists.end() ? l->second.loaded : std::vector<std::string>{});
-        if (!model.empty()) (void)change_providers(*st, llm::all_jobs_on(r.id, model), "all_jobs");
+        (void)change_providers(*st, llm::all_jobs_on(r.id, name_to_give(*st, *provider)), "all_jobs");
         return;
       }
       case ov::AiRequest::Kind::Remove: {
@@ -1369,7 +1370,7 @@ void ai_request(Shell& s, en::overlay::AiRequest& r) noexcept {
         for (const std::string& name : llm::secret_names(going)) {
           if (std::find(kept.begin(), kept.end(), name) == kept.end()) (void)edit_key(*st, name, nullptr);
         }
-        (void)settle_jobs(*st);  // Conversation may have lost its model with it
+        (void)settle_jobs(*st);  // Dialogue may have lost its provider with it
         return;
       }
       case ov::AiRequest::Kind::SetKey: {

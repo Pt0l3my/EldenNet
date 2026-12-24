@@ -321,7 +321,7 @@ segment ink.mute     1519,1476    4x4    r1 w2 clip1 v
 segment ink.mute     1838,1472    4x4    w2 clip1 v
 segment ink.mute     1838,1476    4x4    r1 w2 clip1 ^
 line    rule          365,1505 1490x1    clip1
-text    ink.hi        365,1521  131x28   clip1 glyphs 13 "Prepared lines"
+text    ink.hi        365,1521  131x28   clip1 glyphs 13 "Combat lines"
 fill    ground.well  1038,1518  350x35   r3 clip1
 stroke  edge         1038,1518  350x35   r3 w1 clip1
 text    ink.body     1069,1523   59x25   clip1 glyphs 7 "Default"
@@ -396,7 +396,7 @@ text    ink.body      503,1994  103x28   clip1 glyphs 10 "Quick lines"
 text    ink.mute      626,1996  202x25   clip1 glyphs 20 "First words after 0.4 s."
 line    rule          365,2028 1490x1    clip1
 text    moss          365,2036   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,2034  131x28   clip1 glyphs 13 "Prepared lines"
+text    ink.body      503,2034  131x28   clip1 glyphs 13 "Combat lines"
 text    ink.mute      654,2036  608x25   clip1 glyphs 60 "Works. These are written while you rest, so their speed does not matter."
 line    rule          365,2068 1490x1    clip1
 text    ember         365,2076   59x25   clip1 glyphs 7 "Warning"
@@ -408,11 +408,11 @@ text    ink.body      503,2114  131x28   clip1 glyphs 13 "Profile drafts"
 text    ink.mute      654,2116  278x25   clip1 glyphs 27 "Works. A draft may take its time."
 fill    ground.2      340,2193 1540x138  r5 clip1
 stroke  rule          340,2193 1540x138  r5 w1 clip1
-text    gold          365,2222  134x20   clip1 glyphs 13 "Prepared lines"
+text    gold          365,2222  134x20   clip1 glyphs 13 "Combat lines"
 segment ink.mute     1843,2230    4x4    w2 clip1 v
 segment ink.mute     1847,2230    4x4    r1 w2 clip1 ^
 stroke  edge         1647,2215  173x35   r3 w1 clip1
-text    ink.hi       1662,2220  143x25   clip1 glyphs 15 "Prepare lines now"
+text    ink.hi       1662,2220  143x25   clip1 glyphs 15 "Write lines now"
 text    ink.mute      365,2256 1468x25   clip1 glyphs 142 "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character "
 text    ink.mute      365,2281  270x25   clip1 glyphs 26 "reacts to, such as a heavy blow."
 fill    ground.2      340,2351 1540x95   r5 clip1

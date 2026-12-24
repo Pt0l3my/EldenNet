@@ -110,11 +110,11 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
-  Prepared lines
+  Combat lines
   Default
   OpenRouter
   Model
-  Prepared lines: model
+  Combat lines: model
   Default
   talker-small
   talker-large
@@ -158,7 +158,7 @@ page ai.models:
   Quick lines
   First words after 0.4 s.
   Passed
-  Prepared lines
+  Combat lines
   Works. These are written while you rest, so their speed does not matter.
   Passed
   Memories
@@ -167,7 +167,7 @@ page ai.models:
   Profile drafts
   Works. A draft may take its time.
   PREPARED LINES
-  Prepare lines now
+  Write lines now
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
@@ -555,11 +555,11 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
-  Prepared lines
+  Combat lines
   Default
   OpenRouter
   Model
-  Prepared lines: model
+  Combat lines: model
   Default
   talker-small
   talker-large
@@ -603,7 +603,7 @@ page ai.models:
   Quick lines
   First words after 0.4 s.
   Passed
-  Prepared lines
+  Combat lines
   Works. These are written while you rest, so their speed does not matter.
   Passed
   Memories
@@ -612,7 +612,7 @@ page ai.models:
   Profile drafts
   Works. A draft may take its time.
   PREPARED LINES
-  Prepare lines now
+  Write lines now
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
@@ -1007,11 +1007,11 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
-  Prepared lines
+  Combat lines
   Default
   OpenRouter
   Model
-  Prepared lines: model
+  Combat lines: model
   Default
   talker-small
   talker-large
@@ -1055,7 +1055,7 @@ page ai.models:
   Quick lines
   First words after 0.4 s.
   Passed
-  Prepared lines
+  Combat lines
   Works. These are written while you rest, so their speed does not matter.
   Passed
   Memories
@@ -1064,7 +1064,7 @@ page ai.models:
   Profile drafts
   Works. A draft may take its time.
   PREPARED LINES
-  Prepare lines now
+  Write lines now
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.

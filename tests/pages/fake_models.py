@@ -15,7 +15,8 @@ whose `response_format` is the decision client's schema, `answer` its one proper
 `prompts_seen`: `decided`, if given, is the answers such requests get in turn, each a pair of the seconds before its
 first piece and its text; once they are spent each gets an empty answer, which the decision client reads as none, so
 its rule picks. They are counted as "decided", their messages kept apart (`decisions_seen`). It holds the key in memory alone and prints nothing;
-it counts what it answered (`counts`), and never keeps a request's text.
+it counts what it answered (`counts`), and never keeps a request's text; the model's name each chat request asked by, in
+order, is in `names_seen`.
 
     server = fake_models.FakeModels(key, ["invented-model-a", "invented-model-b"],
                                     open_prefix="/open/", open_models=["invented-model-c"],
@@ -44,6 +45,7 @@ class FakeModels:
         self.scripted = [list(r) for r in scripted]
         self.decided = [(float(s), str(t)) for s, t in decided]
         self.memories = [json.dumps(m) for m in memories]  # each asked for by the memory's schema, in turn
+        self.names = []  # the `model` of each chat request, decisions included, in order
         self.prompts = []  # each chat request's messages, as JSON text, in order: for a case that reads its prompt
         self.decision_prompts = []  # each decision request's messages, likewise
         self.lock = threading.Lock()
@@ -123,6 +125,7 @@ class FakeModels:
                 decision = "top_logprobs" in body or (isinstance(fields, dict) and list(fields) == ["answer"])
                 self.count("open_chats" if self.open() else "json" if wants_json else "chats")
                 with fake.lock:
+                    fake.names.append(str(body.get("model", "")))
                     (fake.decision_prompts if decision else fake.prompts).append(json.dumps(body.get("messages", [])))
                 if isinstance(body.get("stop"), list) and body["stop"]:
                     self.count("stops")
@@ -184,6 +187,10 @@ class FakeModels:
     def prompts_seen(self):
         with self.lock:
             return list(self.prompts)
+
+    def names_seen(self):
+        with self.lock:
+            return list(self.names)
 
     def decisions_seen(self):
         with self.lock:

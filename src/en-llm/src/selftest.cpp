@@ -79,7 +79,10 @@ SelfTest::SelfTest(const Config& config, bool lists_only, RequestId first_id, st
         wants_.emplace_back();
         at = report_.lists.end() - 1;
       }
-      if (borrowed) continue;
+      // A name is looked for on a cloud service's list alone: a server of the player's own answers whatever it is asked
+      // for by, and there the name is only a title.
+      const ProviderConfig* on = config.provider(m.provider);
+      if (borrowed || m.titled || on == nullptr || on->kind != ProviderKind::Cloud) continue;
       std::vector<Want>& want = wants_[static_cast<std::size_t>(at - report_.lists.begin())];
       if (std::none_of(want.begin(), want.end(), [&](const Want& w) { return w.slot == name && w.model == m.model; })) {
         want.push_back(Want{std::string(name), m.model});
@@ -137,15 +140,6 @@ DecisionCall SelfTest::pick_request() {
   c.options = {DecisionOption{"A", "the fisher"}, DecisionOption{"B", "the miller"}};
   c.rule = "A";
   return c;
-}
-
-ChatRequest SelfTest::call_out_request() {
-  ChatRequest r;
-  r.slot = std::string(kBarkLive);
-  r.purpose = Purpose::Reply;
-  r.messages = {Message::system("You answer a test of a connection. Answer with one line of at most six words."),
-                Message::user("Call out a greeting to someone passing on the road.")};
-  return r;
 }
 
 ChatRequest SelfTest::json_request(std::string_view slot) {
@@ -222,7 +216,6 @@ void SelfTest::send(Service& service, std::size_t job) {
   const RequestId id = first_id_ + job;
   LlmRequest request = c.slot == kDialogue    ? LlmRequest::chat(id, talk_request())
                        : c.slot == kDecisions ? LlmRequest::decision(id, pick_request(), std::nullopt)
-                       : c.slot == kBarkLive  ? LlmRequest::chat(id, call_out_request())
                                               : LlmRequest::chat(id, json_request(c.slot));
   if (service.submit(std::move(request)) == SubmitResult::Accepted) {
     c.state = CheckState::Running;
@@ -314,7 +307,7 @@ void SelfTest::finish(JobCheck& c, const LlmEvent& event) {
   }
   if (c.slot != kDialogue) {
     // An answer that is not the object asked for fails with no error class: the provider answered, wrongly.
-    c.state = c.slot == kBarkLive || json_answer_ok(r.text) ? CheckState::Passed : CheckState::Failed;
+    c.state = json_answer_ok(r.text) ? CheckState::Passed : CheckState::Failed;
     return;
   }
   c.state = CheckState::Passed;
@@ -332,7 +325,7 @@ void SelfTest::finish(JobCheck& c, const LlmEvent& event) {
 
 // A background job's result stands for the others that still wait on the same models: the same words would go to them.
 void SelfTest::share(std::size_t job) {
-  const auto background = [](std::string_view s) { return s == kBarkPool || s == kMemory || s == kDraft; };
+  const auto background = [](std::string_view s) { return s == kBarkPool || s == kMemory; };
   const JobCheck& c = report_.jobs[job];
   if (!background(c.slot)) return;
   const auto same = [](const ModelRef& a, const ModelRef& b) { return a.provider == b.provider && a.model == b.model; };

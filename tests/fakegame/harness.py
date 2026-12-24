@@ -2622,13 +2622,13 @@ case("launcher-eldennet-graceui-plain", LGAME + ["--dll", "{eldennetdll}", "--co
 # - pastes a wrong invented key on OpenRouter's row, which is only offered yet: the service is added, every job is on it
 #   by itself, and once the gate allows network its list is refused, on its row and in the page's first line; then the
 #   right key, which its row says is answered to with no press;
-# - tries every job: a line for each of the six;
+# - tries every job: a line for each of the four that are used;
 # - says that models run on both sides: a second fake server, on the port LM Studio keeps, is found by itself, with the
 #   model it holds loaded; it is removed, and stays away;
 # - adds a server of its own by the address of one call, as such a program's page gives it, refused first for a public
 #   address over http:// and for one holding a password; it is listed by itself and takes no key;
-# - gives Who is meant and Prepared lines that server (refused first for one that is not there and for a model it does not
-#   list), and Conversation a stand-in on it;
+# - gives Combat and Target selector that server, which is all they need (refused first for one that is not there), then
+#   Combat's model a name of the player's own (refused first for one like a path), and takes Target selector back;
 # - gives every job to that server, then back; has the models run on the player's own servers alone, then in the cloud;
 # - after the menu's turn, removes the server its jobs are on (they go to the service), pastes NanoGPT's key, removes
 #   OpenRouter with its key (the jobs go to NanoGPT), and clears that key.
@@ -2646,8 +2646,9 @@ AI_OWN_NAME = "Lantern box"
 AI_OWN_MODELS = ["invented-lantern-a", "invented-lantern-b"]  # what that server, which takes no key, lists
 AI_FOUND = ["invented-embedding-small", "invented-found-a", "invented-found-b"]  # and the one that is found
 AI_FOUND_PORT = 1234  # LM Studio's own port, one of the few EldenNet looks at on this PC
-AI_JOBS = ("dialogue", "decisions", "bark_live", "bark_pool", "memory", "draft")
-AI_JOB_NAMES = ["Conversation", "Who is meant", "Quick lines", "Prepared lines", "Memories", "Profile drafts"]
+AI_JOBS = ("dialogue", "bark_pool", "decisions", "actions", "memory")
+AI_JOB_NAMES = ["Dialogue", "Combat", "Target selector", "Memory"]  # those a request goes out for: Actions has none yet
+AI_NAME = "My fighters"  # a name of the player's own for a job's model
 AI_RUNS = {}  # a case's invented key and fake servers, by its folder
 
 
@@ -2735,8 +2736,8 @@ def browse_ai(paths, out):
     try:
         view = browser.Browser(port, timeout=10)
         out["welcome"] = view.welcome
-        for topic in ("settings", "ai.status", "ai.where", "providers", "ai.budgets", "selftest", "ai.choices.bark_pool",
-                      "ai.choices.providers", "ai.choices.dialogue", "ai.choices.dialogue.fallback", "pages"):
+        for topic in ("settings", "ai.status", "ai.where", "providers", "ai.budgets", "selftest", "ai.choices.providers",
+                      "pages"):
             view.sub(E, topic)
         out["pages"] = view.wait(E, "pages", lambda b: bool(b.get("pages")))
         out["first_status"] = view.wait(E, "ai.status", lambda b: "sentence" in b)
@@ -2755,10 +2756,9 @@ def browse_ai(paths, out):
         # The right key on its row: it answers, with nothing else pressed.
         out["set_key"] = view.command(E, "providers.key", {"id": "openrouter", "value": key})
         out["with_key"] = view.wait(E, "providers", answers("openrouter"), timeout=30)
-        out["choices_talk"] = view.wait(E, "ai.choices.dialogue", lambda b: len(b.get("choices", [])) == 3, timeout=15)
         # Try every job.
         out["run"], out["run_tries"] = once_open("selftest.run", {}, 30)
-        out["selftest"] = view.wait(E, "selftest", lambda b: len(b.get("checks", [])) == 6 and
+        out["selftest"] = view.wait(E, "selftest", lambda b: len(b.get("checks", [])) == 4 and
                                     all(c.get("state") != "wait" for c in b["checks"]), timeout=60)
         # Both sides: the server on this PC is found by itself, asked for its models, and once removed stays away.
         out["both"] = pick("ai.where", "both")
@@ -2782,30 +2782,18 @@ def browse_ai(paths, out):
         out["own_key"] = view.command(E, "providers.key", {"id": AI_OWN, "value": key})
         out["provider_choices"] = view.wait(E, "ai.choices.providers", lambda b: len(b.get("choices", [])) == 2,
                                             timeout=15)
-        # A job's server, from the picker of those there are: one that is not there refused; the server of the case's
-        # own, whose list lacks the job's model, waits on its row for one of its models, which the job's picker then
-        # offers (D193); one it did not list refused; then one of them. Prepared lines, and Who is meant.
+        # A job's provider, from the picker of those there are: one that is not there refused; the server of the case's
+        # own, written at once with no model asked for. Then a name for its model, which may be any but one like a path.
         out["provider_bad"] = pick("slots.bark_pool.provider", "invented-nowhere")
         out["provider"] = pick("slots.bark_pool.provider", AI_OWN)
-        out["choices"] = view.wait(E, "ai.choices.bark_pool", lambda b: [c.get("value") for c in b.get("choices", [])]
-                                   == AI_OWN_MODELS, timeout=15)
-        out["pick_bad"] = pick("slots.bark_pool.model", AI_MODELS[0])
-        out["pick"] = pick("slots.bark_pool.model", AI_OWN_MODELS[0])
         out["meant_provider"] = pick("slots.decisions.provider", AI_OWN)
-        out["meant"] = pick("slots.decisions.model", AI_OWN_MODELS[1])
-        out["mixed"] = values(view.wait(E, "settings", lambda b: values(b).get("slots.decisions.model") ==
-                                        AI_OWN_MODELS[1] and values(b).get("slots.bark_pool.model") == AI_OWN_MODELS[0],
-                                        timeout=15))
-        out["mixed_rows"] = view.wait(E, "providers", lambda b: "Who is meant" in row_of(b, AI_OWN).get("jobs", ""),
-                                      timeout=15)
-        # Conversation's stand-in on the server of the case's own, then its picker's Default (D199).
-        out["fallback_provider"] = pick("slots.dialogue.fallback_provider", AI_OWN)
-        out["fallback_choices"] = view.wait(E, "ai.choices.dialogue.fallback", lambda b: [
-            c.get("value") for c in b.get("choices", [])] == AI_OWN_MODELS, timeout=15)
-        out["fallback"] = pick("slots.dialogue.fallback", AI_OWN_MODELS[1])
-        out["with_fallback"] = values(view.wait(E, "settings", lambda b: values(b).get("slots.dialogue.fallback") ==
-                                                AI_OWN_MODELS[1], timeout=15))
-        out["fallback_default"] = pick("slots.dialogue.fallback", "")
+        out["shared"] = values(view.wait(E, "settings", lambda b: on(b, AI_OWN, ("bark_pool", "decisions")), timeout=15))
+        out["shared_rows"] = view.wait(E, "providers", lambda b: "Target" in row_of(b, AI_OWN).get("jobs", ""), timeout=15)
+        out["name_bad"] = pick("slots.bark_pool.model", "C:\\invented\\fighters.gguf")
+        out["name"] = pick("slots.bark_pool.model", AI_NAME)
+        out["meant_default"] = pick("slots.decisions.provider", "")  # the picker's Default (D199)
+        out["mixed"] = values(view.wait(E, "settings", lambda b: on(b, "openrouter", ("decisions",)) and
+                                        values(b).get("slots.bark_pool.model") == AI_NAME, timeout=15))
         # Every job to the server of the case's own, and back to the service.
         out["use_own"] = view.command(E, "providers.use", {"id": AI_OWN, "confirm": True})
         out["all_own"] = values(view.wait(E, "settings", lambda b: on(b, AI_OWN), timeout=15))
@@ -2818,9 +2806,8 @@ def browse_ai(paths, out):
         out["to_cloud"] = pick("ai.where", "cloud")
         out["moved_cloud"] = values(view.wait(E, "settings", lambda b: on(b, "openrouter"), timeout=30))
         out["to_both"] = pick("ai.where", "both")
-        # Memories on the server of the case's own, for the menu's turn and for its removal.
-        pick("slots.memory.provider", AI_OWN)
-        out["memory"] = pick("slots.memory.model", AI_OWN_MODELS[1])
+        # Memory on the server of the case's own, for the menu's turn and for its removal.
+        out["memory"] = pick("slots.memory.provider", AI_OWN)
         secrets = os.path.join(paths["appdata"], "EldenNet", "config", "secrets.toml")
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline and "secrets_written" not in out:
@@ -2934,17 +2921,15 @@ def check_graceui_ai(r):
     row = row_of(body("with_key"), "openrouter")
     need(row.get("key") == "set" and row.get("state_tone") == "moss" and row.get("models") == "3 models",
          "the row with the right key: %s" % row, failures)
-    need([c.get("value") for c in body("choices_talk").get("choices", [])] == AI_MODELS,
-         "Conversation's choices: %s" % body("choices_talk"), failures)
     # Try every job: a line for each, with what is quick for it.
     need(body("run").get("ok") is True, "selftest.run: %s after %s tries" % (d.get("run"), d.get("run_tries")), failures)
     st = body("selftest")
     checks = st.get("checks", [])
     need([(c.get("label"), c.get("state")) for c in checks] == [(n, "pass") for n in AI_JOB_NAMES] and
-         st.get("sentence") == "Every job has a model that answers.", "Try every job: %s" % st, failures)
-    if len(checks) == 6:
+         st.get("sentence") == "Every job gets an answer.", "Try every job: %s" % st, failures)
+    if len(checks) == 4:
         need(re.match(r"^First words after [0-9.]+ s: quick enough for a conversation\.$", checks[0].get("detail", ""))
-             is not None and re.match(r"^Answers in [0-9.]+ s\.$", checks[1].get("detail", "")) is not None,
+             is not None and re.match(r"^Answers in [0-9.]+ s\.$", checks[2].get("detail", "")) is not None,
              "the lines' words: %s" % [c.get("detail") for c in checks], failures)
     # Both sides: the server on this PC found, with the model it holds loaded; removed, it stays away.
     ok("both", "found_removed")
@@ -2970,25 +2955,23 @@ def check_graceui_ai(r):
     need(body("own_key").get("error") == "not_now" and
          body("own_key").get("detail", "").startswith("This one takes no key."),
          "a key on a row that needs none: %s" % d.get("own_key"), failures)
-    # A job's server and its model.
+    # A job's provider, and a name for its model.
     need([(c.get("value"), c.get("label")) for c in body("provider_choices").get("choices", [])] ==
          [("openrouter", "OpenRouter"), (AI_OWN, AI_OWN_NAME)], "the servers' choices: %s" % body("provider_choices"),
          failures)
     need(body("provider_bad").get("error") == "invalid_value", "a server that is not there: %s" % d.get("provider_bad"),
          failures)
-    need(body("pick_bad").get("error") == "invalid_value", "a model not listed: %s" % d.get("pick_bad"), failures)
-    ok("provider", "pick", "meant_provider", "meant")
-    mixed = dict(cloud, bark_pool=(AI_OWN, AI_OWN_MODELS[0]), decisions=(AI_OWN, AI_OWN_MODELS[1]))
-    need(jobs(body("mixed")) == mixed, "the jobs shared out: %s" % jobs(body("mixed")), failures)
-    need(row_of(body("mixed_rows"), AI_OWN).get("jobs") == "Who is meant, Prepared lines", "that server's jobs: %s" %
-         row_of(body("mixed_rows"), AI_OWN), failures)
-    ok("fallback_provider", "fallback", "fallback_default")
-    need(body("with_fallback").get("slots.dialogue.fallback_provider") == AI_OWN and
-         body("with_fallback").get("slots.dialogue.model") == AI_MODELS[0], "Conversation with its stand-in: %s" %
-         {k: v for k, v in body("with_fallback").items() if k.startswith("slots.dialogue")}, failures)
+    need(body("name_bad").get("error") == "invalid_value", "a name like a path: %s" % d.get("name_bad"), failures)
+    ok("provider", "meant_provider", "name", "meant_default")
+    shared = dict(cloud, bark_pool=(AI_OWN, ""), decisions=(AI_OWN, ""))
+    need(jobs(body("shared")) == shared, "two jobs given a provider alone: %s" % jobs(body("shared")), failures)
+    need(row_of(body("shared_rows"), AI_OWN).get("jobs") == "Combat, Target selector", "that server's jobs: %s" %
+         row_of(body("shared_rows"), AI_OWN), failures)
+    need(jobs(body("mixed")) == dict(cloud, bark_pool=(AI_OWN, AI_NAME)), "the jobs shared out: %s" % jobs(body("mixed")),
+         failures)
     # Every job on one, and where models run.
     ok("use_own", "use_cloud", "to_own", "to_cloud", "to_both", "memory")
-    every = {j: (AI_OWN, AI_OWN_MODELS[0]) for j in AI_JOBS}
+    every = {j: (AI_OWN, "") for j in AI_JOBS}
     need(jobs(body("all_own")) == every, "every job on the server of the case's own: %s" % jobs(body("all_own")), failures)
     need(jobs(body("all_cloud")) == cloud, "every job on the service: %s" % jobs(body("all_cloud")), failures)
     need({p for p, _ in jobs(body("moved_own")).values()} == {AI_OWN} and
@@ -3032,20 +3015,20 @@ def check_graceui_ai(r):
                {"what": "command", "name": "settings.set", "key": "ai.where", "result": "ok"},
                {"what": "command", "name": "settings.set", "key": "slots.bark_pool.provider", "result": "invalid_value"},
                {"what": "command", "name": "settings.set", "key": "slots.bark_pool.model", "result": "invalid_value"},
-               {"what": "command", "name": "settings.set", "key": "slots.decisions.model", "result": "ok"},
+               {"what": "command", "name": "settings.set", "key": "slots.decisions.provider", "result": "ok"},
                {"what": "command", "name": "providers.remove", "key": AI_OWN, "result": "ok"},
                {"what": "command", "name": "providers.remove", "key": "openrouter", "result": "ok"},
                {"what": "watched", "topic": "selftest"},
                {"what": "watched", "topic": "ai.where"}):
         failures += any_line_kv(r, "ELDENNET", "page", kv)
-    failures += any_line_kv(r, "ELDENNET", "selftest", {"result": "passed", "jobs": "6", "jobs_passed": "6"})
+    failures += any_line_kv(r, "ELDENNET", "selftest", {"result": "passed", "jobs": "4", "jobs_passed": "4"})
     failures += any_line_kv(r, "ELDENNET", "models_list", {"result": "answered", "listed": "3", "loaded": "1"})
     failures += any_line_kv(r, "ELDENNET", "servers_found", {"result": "ok", "added": "1"})
     failures += any_line(r, "ELDENNET", "ai_write", file="secrets", ok=1)
     failures += any_line(r, "ELDENNET", "ai_write", file="providers", ok=1)
     failures += any_line_kv(r, "ELDENNET", "ai_config", {"result": "missing"})
-    for what in ("add_service", "key", "jobs_preset", "where", "found", "remove", "add_own", "model", "fallback",
-                 "fallback_reset", "all_jobs", "jobs_server", "jobs_back"):
+    for what in ("add_service", "key", "jobs_preset", "where", "found", "remove", "add_own", "provider", "model",
+                 "job_reset", "all_jobs", "jobs_server", "jobs_back"):
         failures += any_line_kv(r, "ELDENNET", "ai_change", {"what": what, "ok": "1"})
     # Each key is nowhere: no frame either view could have, no log or report line, no recording, no file left (the
     # removals and the clearing took the right one out of secrets.toml, which it replaced the wrong one in), and a
@@ -6328,11 +6311,113 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
      prepare=install_eldennet(AI_SETTINGS, then=install_ai), during=browse_ai, check=check_graceui_ai,
      what="AI › Models and servers against fake model servers on loopback: a wrong key on an offered service's row "
           "(added with every job on it, then refused, in the row and the page's first line), the right one, answered to "
-          "with no press; Try every job, a line for each of the six; a server on this PC found by itself with its "
+          "with no press; Try every job, a line for each of the four; a server on this PC found by itself with its "
           "loaded model, removed and not found again; a server of the case's own by the address of one call; jobs given "
-          "servers and models of their own, a stand-in, every job on one, the player's own servers alone and the cloud "
+          "a provider alone and a name for a model, every job on one, the player's own servers alone and the cloud "
           "again; refusals in words; the page in the game's menu; the removals, whose jobs go to who is left; either "
           "key in no topic, log line, recording, report or file, and drawn nowhere in the menu")
+
+# The owner's way (2026-12-24): servers of their own, one provider for each job, no model named anywhere. The browser has
+# the models run on the player's own servers and adds a server that lists nothing: every job is on it at once, and the
+# page says that Dialogue is ready. A second provider at the same address takes Memory. Try every job then asks each job
+# under its own title, and after a name typed for Dialogue, under that. providers.toml names no model but the typed one.
+OWN_FIRST, OWN_SECOND, OWN_TITLE = "Dialogue-provider", "Memory-provider", "My talker"
+
+
+def install_ai_own(paths):
+    install_graceui(paths)
+    server = fake_models.FakeModels("fk-unused", [], open_prefix="/own/", open_models=[],
+                                    decided=[(0.1, "B"), (0.1, "B")])
+    AI_RUNS[paths["case"]] = {"server": server}
+
+
+def browse_ai_own(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E = "eldennet"
+    values = lambda b: {k: v for k, v in b.get("values", {}).items() if k.startswith("slots.")}
+    provider = lambda b, job: b.get("values", {}).get("slots.%s.provider" % job)
+    pick = lambda key, value: view.command(E, "settings.set", {"key": key, "value": value})
+    url = "http://127.0.0.1:%d/own/v1" % AI_RUNS[paths["case"]]["server"].port
+
+    def try_out(name):
+        give_up = time.monotonic() + 40
+        while time.monotonic() < give_up:
+            out[name + "_run"] = view.command(E, "selftest.run", {})
+            if out[name + "_run"].get("error") != "not_now":
+                break
+            time.sleep(0.5)
+        view.wait(E, "selftest", lambda b: any(c.get("state") == "wait" for c in b.get("checks", [])), timeout=15)
+        out[name] = view.wait(E, "selftest", lambda b: len(b.get("checks", [])) == 4 and
+                              all(c.get("state") != "wait" for c in b["checks"]), timeout=60)
+
+    try:
+        view = browser.Browser(port, timeout=10)
+        for topic in ("settings", "ai.status", "providers", "selftest"):
+            view.sub(E, topic)
+        out["to_own"] = pick("ai.where", "own")
+        out["add"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_FIRST})
+        out["all"] = values(view.wait(E, "settings", lambda b: all(provider(b, j) == "dialogue-provider" for j in AI_JOBS),
+                                      timeout=15))
+        out["ready"] = view.wait(E, "ai.status", lambda b: b.get("sentence", "").startswith(("Dialogue is", "Characters")),
+                                 timeout=60)
+        out["add_second"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_SECOND})
+        view.wait(E, "providers", lambda b: len(b.get("own", {}).get("rows", [])) == 2, timeout=15)
+        out["memory"] = pick("slots.memory.provider", "memory-provider")
+        out["shared"] = values(view.wait(E, "settings", lambda b: provider(b, "memory") == "memory-provider", timeout=15))
+        try_out("first")
+        out["name"] = pick("slots.dialogue.model", OWN_TITLE)
+        view.wait(E, "settings", lambda b: b.get("values", {}).get("slots.dialogue.model") == OWN_TITLE, timeout=15)
+        time.sleep(0.5)
+        try_out("second")
+        time.sleep(1.5)  # T11's last write
+        with open(os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml"), "rb") as f:
+            out["file"] = tomllib.load(f)
+    except (browser.BrowserError, OSError, ValueError, KeyError, IndexError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_graceui_ai_own(r):
+    run = AI_RUNS.pop(r.paths["case"], None)
+    if run is None:
+        return ["the case's fake server was never made"]
+    names = run["server"].names_seen()
+    run["server"].close()
+    d = r.during
+    failures = ["the browser: %s" % d["error"]] if "error" in d else []
+    for name in ("to_own", "add", "add_second", "memory", "first_run", "name", "second_run"):
+        need((d.get(name) or {}).get("ok") is True, "%s: %s" % (name, d.get(name)), failures)
+    rows = lambda memory: {"slots.%s.%s" % (j, part): "" if part == "model" else memory if j == "memory" else
+                           "dialogue-provider" for j in AI_JOBS for part in ("provider", "model")}
+    need(d.get("all") == rows("dialogue-provider"), "the jobs once a provider is there: %s" % d.get("all"), failures)
+    need(d.get("shared") == rows("memory-provider"), "Memory on a provider of its own: %s" % d.get("shared"), failures)
+    for name in ("first", "second"):
+        st = d.get(name) or {}
+        need([(c.get("label"), c.get("state")) for c in st.get("checks", [])] == [(n, "pass") for n in AI_JOB_NAMES] and
+             st.get("sentence") == "Every job gets an answer.", "Try every job, %s: %s" % (name, st), failures)
+    need(names == ["dialogue", "combat", "target-selector", "memory", OWN_TITLE, "combat", "target-selector", "memory"],
+         "the names the requests went by: %s" % names, failures)
+    file = d.get("file") or {}
+    need(file.get("slots") == {"dialogue": {"provider": "dialogue-provider", "model": OWN_TITLE},
+                               "memory": {"provider": "memory-provider"}} and
+         [p.get("name") for p in file.get("provider", [])] == [OWN_FIRST, OWN_SECOND],
+         "providers.toml: %s" % {k: v for k, v in file.items() if k != "schema"}, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-ai-own", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--grace-report", "600,900,1200,1500,1800,2460,3060", frames=3300),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
+     prepare=install_eldennet(AI_SETTINGS, then=install_ai_own), during=browse_ai_own, check=check_graceui_ai_own,
+     what="AI › Models and servers with providers alone, as the owner sets it up: a server that lists no model does every "
+          "job as soon as it is added, a second one at the same address takes Memory, Try every job passes with each "
+          "job asked for by its own title, then Dialogue by a name the player typed; providers.toml names no other model")
 # The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.126 with its listener at home on
 # 127.0.0.2 alone (the fake game's --grace-lan, GraceUI loaded first with the launcher's --also, Other devices on in its
 # own settings), with every shipped persona but the pilot turned off by a disable.toml of the case's own (Named NPCs

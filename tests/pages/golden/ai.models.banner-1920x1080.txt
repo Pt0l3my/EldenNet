@@ -270,7 +270,7 @@ fill    ground.well  1505,1150  350x35   r3 a128 clip1
 stroke  edge         1505,1150  350x35   r3 w1 a128 clip1
 text    ink.body     1518,1155   59x25   a128 clip1 glyphs 7 "Default"
 line    rule          365,1222 1490x1    clip1
-text    ink.hi        365,1238  131x28   a128 clip1 glyphs 13 "Prepared lines"
+text    ink.hi        365,1238  131x28   a128 clip1 glyphs 13 "Combat lines"
 text    ink.faint     511,1241  228x25   clip1 glyphs 23 "Paste a service's key first"
 fill    ground.well  1038,1235  350x35   r3 a128 clip1
 stroke  edge         1038,1235  350x35   r3 w1 a128 clip1
@@ -316,11 +316,11 @@ text    ink.mute      365,1665  405x25   clip1 glyphs 40 "Press Try every job: i
 text    ink.mute      365,1713  405x25   clip1 glyphs 38 "Each job has a line here once it has been tried."
 fill    ground.2      340,1783 1540x138  r5 clip1
 stroke  rule          340,1783 1540x138  r5 w1 clip1
-text    gold          365,1812  134x20   clip1 glyphs 13 "Prepared lines"
+text    gold          365,1812  134x20   clip1 glyphs 13 "Combat lines"
 segment ink.mute     1843,1820    4x4    w2 clip1 v
 segment ink.mute     1847,1820    4x4    r1 w2 clip1 ^
 stroke  edge         1647,1805  173x35   r3 w1 clip1
-text    ink.hi       1662,1810  143x25   clip1 glyphs 15 "Prepare lines now"
+text    ink.hi       1662,1810  143x25   clip1 glyphs 15 "Write lines now"
 text    ink.mute      365,1846 1468x25   clip1 glyphs 142 "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character "
 text    ink.mute      365,1871  270x25   clip1 glyphs 26 "reacts to, such as a heavy blow."
 fill    ground.2      340,1941 1540x95   r5 clip1
