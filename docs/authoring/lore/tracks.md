@@ -3009,3 +3009,54 @@ stays shut.
 **Left out:** sellen.stone_given (a thing in the Tarnished's keeping, not a person); boc.reborn and corhyn.lost (no
 talk there either way). **What it can't tell:** the 57 steps taken on the same ground as the one before, and the 14
 of those who go with the Tarnished. Those need numbers. Melina's four stages come with the Engine's own numbers.
+
+### By the body met (the same evening; the Engine's K553)
+
+The game places a separate body of a character for each place they come to, often for each step, and each has a
+number of its own (the census of O59, `leads/named-census.json`). The engine reads that number for everyone near. So
+a body tells more than a region.
+
+**Not to be read as "met" yet.** The game may keep every body loaded and switch off all but one, and EldenNet can't
+tell a switched-off one so far. Then to stand in the Hold would mark a step passed on the first day. The Engine has
+asked Lodestar for the mark; no row goes in before its word.
+
+**The better road** is the script that switches a body on: it should ask a flag, and that flag is the step's number.
+It would serve steps on the same ground as well. These are the bodies to ask for. The places are FACT from the
+census; that the body is the step's is LIKELY in the first table, where the map tile holds no other place of theirs,
+and SPECULATION in the second, where only the order of the numbers speaks.
+
+| Step | Bodies | Where |
+|---|---|---|
+| `bernahl.at_manor` | 16000750 | the manor |
+| `boggart.at_moat` | 1044520700, 1044520701 | the capital's moat |
+| `corhyn.in_capital` | 11000725 | the capital |
+| `devin.avenged` | 12030710 | the deep roots |
+| `diallos.at_body` | 1037440700 | his servant's body |
+| `edgar.at_body` | 1045340705 | his daughter's body |
+| `hyetta.at_bellum` | 1036490700 | the church in the north |
+| `hyetta.at_door` | 35000700 | beneath the capital |
+| `latenna.errand_done` | 1047580705 | the hidden snowfield |
+| `millicent.on_plateau` | 1038510705 | the plateau, its hill |
+| `millicent.at_windmill` | 1042550700, 1042550705 | the windmill village |
+| `millicent.in_snows` | 1051560705 | the snows |
+| `millicent.at_tree` | 15000700, 15000701, 15000702, 15000703 | the city at the tree |
+| `nepheli.at_village` | 1034420700 | the village in the marsh |
+| `roderika.in_hold` | 11100710, 11100711, 11100712 | the Hold |
+| `rya.on_plateau` | 1038500700, 1038510700 | the plateau |
+| `rya.at_home` | 16000720, 16000721, 16000722, 16000723 | the manor |
+| `sellen.at_body` | 1041330700, 1041330701 | the ruined cellar in the south |
+| `sellen.in_puppet` | 1034500705 | the cellar behind the manor |
+| `yura.dying` | 1039520701 | the church on the plateau |
+
+| Step | Body, a guess by order | Others there |
+|---|---|---|
+| `boggart.dying` | 1044520701 | 1044520700 |
+| `diallos.learned` | 11100726 | 11100725 |
+| `nepheli.heartsick` | 11100781 | 11100780 |
+| `roderika.tuner` | 11100711 | 11100710, 11100712 |
+| `rya.true_shape` | 16000721 | 16000720, 16000722, 16000723 |
+| `rya.asks_death` | 16000722 | 16000720, 16000721, 16000723 |
+| `rya.woken` | 16000723 | 16000720, 16000721, 16000722 |
+| `prisoner.freed` | 35000715 | 35000716, 35000720 |
+| `millicent.at_shack` | 1050380706 | 1050380705, 1050380710 |
+| `jerren.hunt_done` | 14000716 | 14000715, 14000717 |

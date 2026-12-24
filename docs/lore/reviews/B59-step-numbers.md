@@ -215,3 +215,26 @@ catalogue since feat/lore 3fc505ec; the 13 of y1.62 went in with f7be26e9. The t
 
 Whether the doll may answer from the moment she is found (`ranni.doll_found`, 400394) until doll_answered has a
 number is the owner's to decide.
+
+## For the next run: more steps that hand something over (2026-12-23)
+
+Read off the wiki's pages of the characters and of the items. Each is a step that still has no number.
+
+| Step | Item | How | To mind |
+|---|---|---|---|
+| `gurranq.leaving` | Ancient Dragon Smithing Stone | handed over for the ninth root | LIKELY 400230, by his row that runs downwards; he drops it as well when killed |
+| `jerren.hunt_done` | Ancient Dragon Smithing Stone | handed over after the fight at the library | |
+| `latenna.errand_done` | Somber Ancient Dragon Smithing Stone | handed over in the hidden snowfield | near 400410, LIKELY |
+| `rogier.named` | Black Knifeprint | handed back once he has read it | the same thing is picked up earlier, in a catacomb |
+| `seluvis.cellar_owned` | a puppet, the first of them free | handed over when asked about the cellar | several puppets, perhaps one flag |
+| `jar_bairn.after_raid` | Diallos's Mask, Numen's Rune | picked up in the jars' village, m60_39_44 | the mask falls as well when he is killed |
+| `sellen.changed` | Witch's Glintstone Crown | picked up beside her, m14_00 | the other ending gives it by the fight |
+| `boggart.dying` | Seedbed Curse | picked up from his body, m60_44_52 | one of several |
+| `devin.gone` | Inseparable Sword | picked up in the deep roots, m12_03 | would prove devin.avenged |
+
+**Two need no item.** `yura.dragon_dead` is the fall of the lake's dragon, 1043360800 (FACT for the fall,
+`great-fights.json`), and can go in as it is. `edgar.released` is the fall of the castle's beast, 1043300800 or
+9180, and must wait for `edgar.at_body`. With the first alone he would stand at his daughter's body and speak of
+going to her.
+
+**Not a step's item:** the twig Edgar gives is for the first talk, not for the letter.
