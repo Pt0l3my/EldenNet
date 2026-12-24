@@ -6413,7 +6413,9 @@ def check_graceui_ai_own(r):
     file = d.get("file") or {}
     need(file.get("slots") == {"dialogue": {"provider": "dialogue-provider", "model": OWN_TITLE},
                                "memory": {"provider": "memory-provider"}} and
-         [p.get("name") for p in file.get("provider", [])] == [OWN_FIRST, OWN_SECOND],
+         # A server found on LM Studio's own port is another case's, run beside this one.
+         [p.get("name") for p in file.get("provider", []) if ":%d/" % AI_FOUND_PORT not in p.get("base_url", "")] ==
+         [OWN_FIRST, OWN_SECOND],
          "providers.toml: %s" % {k: v for k, v in file.items() if k != "schema"}, failures)
     return failures + en_log_is_clean(r)
 
@@ -6508,6 +6510,88 @@ case("launcher-eldennet-graceui-ai-named", LGAME + ["--dll", "{eldennetdll}", "-
      what="AI › Models and servers with a server that answers to its models' names alone: no name is typed, the title is "
           "refused, EldenNet takes the model the server holds loaded and tries every job again by itself; a second "
           "provider there, taken for Memory, likewise")
+
+# A file from an earlier version (2026-12-24): a service with its key beside servers of the player's own, and nobody on any
+# job. The player's own servers go before the service, which costs money: the first of them gets every job as the game
+# starts, and gives them up to the next, by itself, since nothing answers at its address. The service is never asked.
+def install_ai_both(paths):
+    install_graceui(paths)
+    key = "fk-invented-" + os.urandom(12).hex()
+    server = fake_models.FakeModels(key, AI_MODELS, open_prefix="/own/", open_models=NAMED_MODELS, decided=[(0.1, "B")])
+    AI_RUNS[paths["case"]] = {"server": server, "key": key}
+    with socket.socket() as s:  # a port of this PC's that nothing listens on
+        s.bind(("127.0.0.1", 0))
+        closed = s.getsockname()[1]
+    content = os.path.join(paths["endir"], "content", "eldenring")
+    os.makedirs(content)
+    cloud = 'name = "OpenRouter"\nflavor = "openai"\nkind = "cloud"\nbase_url = "http://127.0.0.1:%d/v1"\n' % server.port
+    with open(os.path.join(content, "models.toml"), "w") as f:
+        f.write('schema = 1\n\n[preset.cloud-budget.providers.openrouter]\n' + cloud +
+                '\n[preset.cloud-budget]\n'
+                'dialogue = { provider = "openrouter", model = "invented-talker-small" }\n')
+    cfg = os.path.join(paths["appdata"], "EldenNet", "config")
+    os.makedirs(cfg, exist_ok=True)
+    with open(os.path.join(cfg, "providers.toml"), "w") as f:
+        f.write('schema = 1\n\n[[provider]]\nid = "openrouter"\n' + cloud + 'key_ref = "secrets:openrouter"\n' +
+                "".join('\n[[provider]]\nid = "%s"\nname = "%s"\nflavor = "openai"\nkind = "local"\n'
+                        'base_url = "http://127.0.0.1:%d/own/v1"\njson_mode = "json_schema"\n' % own for own in
+                        (("old-box", "Old box", closed), (AI_OWN, AI_OWN_NAME, server.port))))
+    with open(os.path.join(cfg, "secrets.toml"), "w") as f:
+        f.write('[keys]\nopenrouter = "%s"\n' % key)
+
+
+def browse_ai_both(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E = "eldennet"
+    provider = lambda b, job: b.get("values", {}).get("slots.%s.provider" % job)
+    try:
+        view = browser.Browser(port, timeout=10)
+        for topic in ("settings", "ai.status", "selftest"):
+            view.sub(E, topic)
+        first = view.wait(E, "settings", lambda b: provider(b, "dialogue"), timeout=20)
+        out["first"] = [provider(first, j) for j in AI_JOBS]
+        out["where"] = first.get("values", {}).get("ai.where")
+        view.sub(E, "providers")  # the page opens: each server is asked for its models
+        moved = view.wait(E, "settings", lambda b: provider(b, "dialogue") == AI_OWN, timeout=30)
+        out["moved"] = [provider(moved, j) for j in AI_JOBS]
+        try_every_job(view, out, "try")
+    except (browser.BrowserError, OSError, ValueError, KeyError, IndexError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_graceui_ai_both(r):
+    run = AI_RUNS.pop(r.paths["case"], None)
+    if run is None:
+        return ["the case's fake server was never made"]
+    counts = run["server"].snapshot()
+    run["server"].close()
+    d = r.during
+    failures = ["the browser: %s" % d["error"]] if "error" in d else []
+    need(d.get("where") == "both", "where models run: %s" % d.get("where"), failures)
+    need(d.get("first") == ["old-box"] * len(AI_JOBS), "the jobs as the game started: %s" % d.get("first"), failures)
+    need(d.get("moved") == [AI_OWN] * len(AI_JOBS), "the jobs once that server did not answer: %s" % d.get("moved"),
+         failures)
+    st = d.get("try") or {}
+    need([(c.get("label"), c.get("state")) for c in st.get("checks", [])] == [(n, "pass") for n in AI_JOB_NAMES],
+         "Try every job: %s" % st, failures)
+    need(counts["chats"] == 0 and counts["json"] == 0 and counts["open_chats"] > 0, "who was asked: %s" % counts, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-ai-both", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--grace-report", "600,900,1200,1500,1800,2460,3060", frames=3300),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
+     prepare=install_eldennet(AI_SETTINGS, then=install_ai_both), during=browse_ai_both, check=check_graceui_ai_both,
+     what="AI › Models and servers with a file of an earlier version's: a service with its key, two servers of the "
+          "player's own and nobody on any job. The jobs go to the player's own, never to the service by themselves, and "
+          "from the first server, where nothing answers, to the one that does")
 # The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.126 with its listener at home on
 # 127.0.0.2 alone (the fake game's --grace-lan, GraceUI loaded first with the launcher's --also, Other devices on in its
 # own settings), with every shipped persona but the pilot turned off by a disable.toml of the case's own (Named NPCs

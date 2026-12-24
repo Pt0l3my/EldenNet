@@ -752,7 +752,7 @@ key = "slots.dialogue.model"
 type = "text"
 default = ""
 label = "Dialogue: model name"
-help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"dialogue\". It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "conversation", "talk", "chat", "reply", "greeting"]
 home = "ai.models"
 effect = "next_request"
@@ -763,7 +763,7 @@ key = "slots.bark_pool.model"
 type = "text"
 default = ""
 label = "Combat: model name"
-help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"combat\", or the title you gave Dialogue while Combat has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "combat", "fight", "barks", "battle", "lines"]
 home = "ai.models"
 effect = "next_request"
@@ -774,7 +774,7 @@ key = "slots.decisions.model"
 type = "text"
 default = ""
 label = "Target selector: model name"
-help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"target-selector\", or the title you gave Dialogue while the target selector has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "target", "selector", "decisions", "addressee", "who", "next"]
 home = "ai.models"
 effect = "next_request"
@@ -785,7 +785,7 @@ key = "slots.actions.model"
 type = "text"
 default = ""
 label = "Actions: model name"
-help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"actions\". It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "actions", "gestures", "do"]
 home = "ai.models"
 effect = "next_request"
@@ -796,7 +796,7 @@ key = "slots.memory.model"
 type = "text"
 default = ""
 label = "Memory: model name"
-help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"memory\", or the title you gave Dialogue while Memory has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "memories", "remember", "diary"]
 home = "ai.models"
 effect = "next_request"
@@ -1986,7 +1986,7 @@ sections = [{ id = "where", title = "Where models run", description = "Character
 [[page.tabs]]
 id = "selftest"
 name = "Who does what"
-sections = [{ id = "jobs", title = "Who does what", description = "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.", blocks = [{ kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.bark_pool.provider", "slots.decisions.provider", "slots.actions.provider", "slots.memory.provider"] }] }, { id = "try", title = "Try it", description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each job has a line here once it has been tried." } }], actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }] }]
+sections = [{ id = "jobs", title = "Who does what", description = "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.", blocks = [{ kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.bark_pool.provider", "slots.decisions.provider", "slots.actions.provider", "slots.memory.provider"] }] }, { id = "try", title = "Try it", description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Not tried yet." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }], actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }] }]
 
 [[page.tabs]]
 id = "lines"
@@ -2067,7 +2067,7 @@ advanced = [{ kind = "settings", keys = ["slots.dialogue.model", "slots.bark_poo
 id = "try"
 title = "Try it"
 description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
-blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each job has a line here once it has been tried." } }]
+blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Not tried yet." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }]
 actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }]
 
 [[page.sections]]

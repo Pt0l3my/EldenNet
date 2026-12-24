@@ -750,6 +750,8 @@ void RequestRun::on_http_error(Live& a) {
       }
     } else if (a.used_logprobs && ascii_lower(a.error_body).find("logprob") != std::string::npos) {
       if (c_.health.note_logprobs_refused(p)) c_.emit(LogLevel::Info, "provider " + p + " refuses logprobs: not asked again");
+    } else if (refuses_model(a.error_body, a.model)) {
+      // The name was refused and nothing else read: what this provider can do is still to be seen.
     } else if (a.used_schema) {
       if (c_.health.note_schema_refused(p)) {
         c_.emit(LogLevel::Info, "provider " + p + " refuses the JSON schema: decisions read plain answers from now on");

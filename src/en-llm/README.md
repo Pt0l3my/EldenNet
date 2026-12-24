@@ -48,6 +48,8 @@ names.
 - **Errors and health** (`errors.hpp`, `health.hpp`): ARCH §11.2's classes and the client's part of their actions.
   A rejected request is retried once without the optional fields, never without the reasoning switch or the floor; a
   model that refuses reasoning off is retried once at the lowest effort and starts there for the rest of the session.
+  A provider that refuses the JSON schema is asked without it from then on; one that refuses the model's name alone
+  (`refuses_model`) has said nothing of the schema, and is asked for it again.
   Failover follows the slot's model list; three counted failures cool a pair for 60 s; a 429 cools its provider
   (Retry-After, at most 300 s); a rejected key disables the provider until `reload`.
 - **Slots and budgets**: ARCH §11.4's budgets per slot (code, the same in every preset), concurrency per slot and per

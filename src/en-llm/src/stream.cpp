@@ -420,4 +420,21 @@ bool names_reasoning(std::string_view body) {
   return text.find("reasoning") != std::string::npos || text.find("think") != std::string::npos;
 }
 
+bool names_form(std::string_view body) {
+  const std::string text = ascii_lower(body);
+  for (const std::string_view word : {"schema", "response_format", "json", "grammar", "logprob", "parameter"}) {
+    if (text.find(word) != std::string::npos) return true;
+  }
+  return false;
+}
+
+bool refuses_model(std::string_view body, std::string_view model) {
+  if (names_form(body)) return false;
+  const std::string text = ascii_lower(body);
+  const auto has = [&](std::string_view word) { return text.find(word) != std::string::npos; };
+  if (!has("model")) return false;
+  if (!model.empty() && has(ascii_lower(model))) return true;
+  return has("not found") || has("not_found") || has("exist") || has("valid") || has("no such") || has("unknown");
+}
+
 }  // namespace en::llm

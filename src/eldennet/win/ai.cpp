@@ -111,6 +111,9 @@ struct AiState {
   // What each provider listed at its newest answered list (the model list or a self-test): the pickers' choices.
   std::map<std::string, std::vector<std::string>, std::less<>> listed;
   std::set<std::string, std::less<>> refused_title;  // providers that refused a job asked for by its title alone
+  // The server of the player's own that got every job by itself before it had ever answered: it gives them up to one that
+  // does, should it turn out not to. Empty once anybody chooses who does a job.
+  std::string unproven;
   std::set<llm::RequestId> live;  // the conversation's requests submitted and not yet ended
   // What only the files decide, worked out again when they change (toml++ reads them): not on every wake.
   bool dirty = true;
@@ -565,6 +568,7 @@ bool change_providers(AiState& st, const llm::ProvidersEdit& edit, const char* w
     return false;
   }
   commit(st, edited.text, llm::Secret(st.secrets.reveal()), std::move(*cfg));
+  if (!edit.slots.empty() || edit.preset) st.unproven.clear();
   post_ai_write(AiWrite::providers(edit));
   st.written_at = since_ms();
   log(Line("ai_change").word("what", what).flag("ok", true).num("added", edit.add.size())
@@ -667,9 +671,11 @@ const llm::ProviderConfig* talk_provider(const AiState& st) {
 
 // The jobs moved by themselves, where the player's own choice leaves one answer (O88's presets, and the owner's word of
 // 2026-12-24 for servers of one's own): Dialogue has nobody, or is on the side of `where` the player has turned from. The
-// first provider that may answer does every job, by itself alone: a job needs no model's name. Jobs that have somebody
-// stay there until the other side can answer: a service with its key, or a server that has listed its models. Once
-// Dialogue is on the right side, any other job still on the wrong one follows it. True when it changed.
+// first provider that may answer does every job, by itself alone: a job needs no model's name. Where both sides may, the
+// player's own servers go before a service, which costs money. Jobs that have somebody stay there until the other side
+// can answer: a service with its key, or a server that has listed its models; so do those of a server that got them by
+// itself and then did not answer. Once Dialogue is on the right side, any other job still on the wrong one follows it.
+// True when it changed.
 bool settle_jobs(AiState& st) {
   if (!st.config || st.refused) return false;
   const llm::Config& cfg = *st.config;
@@ -677,6 +683,29 @@ bool settle_jobs(AiState& st) {
   const llm::ProviderConfig* on = talk_provider(st);
   const bool wrong_side = on != nullptr && ((where == llm::Where::Cloud && on->kind == llm::ProviderKind::Local) ||
                                             (where == llm::Where::Own && on->kind == llm::ProviderKind::Cloud));
+  const bool silent = on != nullptr && on->id == st.unproven && [&] {
+    const auto l = st.lists.find(on->id);  // a server that has no list to give is there all the same
+    return l != st.lists.end() && l->second.error != llm::ErrorClass::None && l->second.error != llm::ErrorClass::BadRequest;
+  }();
+  // The first server of the player's own that may answer, or else the first service. One that has listed its models is
+  // known to run, so it goes before one that has not.
+  const auto first_of = [&](llm::ProviderKind kind) {
+    for (const bool answered : {true, false}) {
+      if (!answered && on != nullptr) break;
+      for (const llm::ProviderConfig& p : cfg.providers) {
+        if (p.kind != kind || !may_answer(st, p) || (answered && st.listed.count(p.id) == 0)) continue;
+        const std::string name = name_to_give(st, p);
+        if (needs_a_name(st, p) && name.empty()) continue;  // once it has listed one
+        const std::string id = p.id;
+        const bool own = kind == llm::ProviderKind::Local;
+        if (!change_providers(st, llm::all_jobs_on(id, name), own ? "jobs_server" : "jobs_service")) return false;
+        if (own && !answered) st.unproven = id;
+        return true;
+      }
+    }
+    return false;
+  };
+  if (silent && first_of(llm::ProviderKind::Local)) return true;
   if (on != nullptr && !wrong_side) {
     if (where == llm::Where::Both) return false;
     const std::optional<llm::ProvidersEdit> kept = llm::jobs_kept_to(
@@ -688,30 +717,19 @@ bool settle_jobs(AiState& st) {
     st.kept_jobs.erase(was);
     if (still_there(st, edit) && change_providers(st, edit, "jobs_back")) return true;
   }
-  if (where != llm::Where::Own) {
-    if (const std::string preset = ready_preset(st); !preset.empty()) {
-      return change_providers(st, llm::all_jobs_as(preset), "jobs_preset");
-    }
+  if (where != llm::Where::Cloud && first_of(llm::ProviderKind::Local)) return true;
+  if (where == llm::Where::Own) return false;
+  if (const std::string preset = ready_preset(st); !preset.empty()) {
+    return change_providers(st, llm::all_jobs_as(preset), "jobs_preset");
   }
-  // One that has listed its models is known to run, so it goes before one that has not.
-  for (const bool answered : {true, false}) {
-    if (!answered && on != nullptr) break;
-    for (const llm::ProviderConfig& p : cfg.providers) {
-      const bool local = p.kind == llm::ProviderKind::Local;
-      if (local ? where == llm::Where::Cloud : where == llm::Where::Own) continue;
-      if (!may_answer(st, p) || (answered && st.listed.count(p.id) == 0)) continue;
-      const std::string name = name_to_give(st, p);
-      if (needs_a_name(st, p) && name.empty()) continue;  // once it has listed one
-      return change_providers(st, llm::all_jobs_on(p.id, name), local ? "jobs_server" : "jobs_service");
-    }
-  }
-  return false;
+  return first_of(llm::ProviderKind::Cloud);
 }
 
 // A call that asked for a job by its title alone, as it ended. Refused by a server of the player's own, that server's
 // jobs are named from what it lists (give_names). A service's models cost money, so which one it is stays the player's
-// choice: the pages say that it wants a name.
-void note_title(AiState& st, const std::string& provider, const std::string& model, llm::ErrorClass error) {
+// choice: the pages say that it wants a name. One that refused the form of the answer says nothing of the title.
+void note_title(AiState& st, const std::string& provider, const std::string& model, llm::ErrorClass error,
+                const std::string& message) {
   const llm::ProviderConfig* p = st.config ? st.config->provider(provider) : nullptr;
   if (p == nullptr || (error != llm::ErrorClass::BadRequest && error != llm::ErrorClass::None)) return;
   const auto asked = [&](const std::vector<llm::ModelRef>& on) {
@@ -724,6 +742,7 @@ void note_title(AiState& st, const std::string& provider, const std::string& mod
     st.refused_title.erase(provider);  // it answers to a title after all
     return;
   }
+  if (llm::names_form(message)) return;
   if (st.refused_title.insert(provider).second && p->kind == llm::ProviderKind::Local && st.listed.count(provider) == 0) {
     st.to_list.insert(provider);
   }
@@ -1046,8 +1065,8 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
     for (llm::LlmEvent& e : events) {
       if (e.kind != en::proto::EventKind::ProbeEnded) s.payloads.event(e);  // AI › Payloads: what streams and what came, every call's (O183)
       if (e.kind == en::proto::EventKind::Ended) ends.push_back(e);  // replies.log's, once its row has taken it
-      if (e.kind == en::proto::EventKind::Ended && e.chat) note_title(*st, e.chat->provider, e.chat->model, e.error());
-      if (e.kind == en::proto::EventKind::Ended && e.pick) note_title(*st, e.pick->provider, e.pick->model, e.error());
+      if (e.kind == en::proto::EventKind::Ended && e.chat) note_title(*st, e.chat->provider, e.chat->model, e.error(), e.chat->message);
+      if (e.kind == en::proto::EventKind::Ended && e.pick) note_title(*st, e.pick->provider, e.pick->model, e.error(), {});
       // Each event into the calls' record first (it keeps no text but the pages shown, PV4): the runs' requests and
       // lists are made rows at their first event, the rest were made when sent.
       if (st->selftest && st->selftest->take(e)) {

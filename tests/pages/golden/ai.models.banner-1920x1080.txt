@@ -277,8 +277,8 @@ segment ink.mute     1847,1414    4x4    r1 w2 clip1 v
 fill    gold         1680,1399  140x35   r3 clip1
 text    on.gold      1695,1404  110x25   clip1 glyphs 11 "Try every job"
 text    ink.mute      365,1440  937x25   clip1 glyphs 91 "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
-text    ink.mute      365,1480  405x25   clip1 glyphs 40 "Press Try every job: it takes about ten seconds."
-text    ink.mute      365,1528  405x25   clip1 glyphs 38 "Each job has a line here once it has been tried."
+text    ink.mute      365,1480  118x25   clip1 glyphs 12 "Not tried yet."
+text    ink.mute      365,1528  405x25   clip1 glyphs 40 "Press Try every job: it takes about ten seconds."
 fill    ground.2      340,1598 1540x138  r5 clip1
 stroke  rule          340,1598 1540x138  r5 w1 clip1
 text    gold          365,1627  115x20   clip1 glyphs 11 "Combat lines"

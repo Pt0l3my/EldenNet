@@ -710,7 +710,7 @@
                   "component": "computed_sentence",
                   "topic": "selftest",
                   "props": {
-                    "empty": "Press Try every job: it takes about ten seconds."
+                    "empty": "Not tried yet."
                   }
                 },
                 {
@@ -718,7 +718,7 @@
                   "component": "check_list",
                   "topic": "selftest",
                   "props": {
-                    "empty": "Each job has a line here once it has been tried."
+                    "empty": "Press Try every job: it takes about ten seconds."
                   }
                 }
               ],
@@ -1047,7 +1047,7 @@
               "component": "computed_sentence",
               "topic": "selftest",
               "props": {
-                "empty": "Press Try every job: it takes about ten seconds."
+                "empty": "Not tried yet."
               }
             },
             {
@@ -1055,7 +1055,7 @@
               "component": "check_list",
               "topic": "selftest",
               "props": {
-                "empty": "Each job has a line here once it has been tried."
+                "empty": "Press Try every job: it takes about ten seconds."
               }
             }
           ],

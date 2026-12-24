@@ -813,7 +813,7 @@ TEST_CASE("devkit: a picture's tile is cut from the reader's, and one of another
   CHECK(p.failed == 0);
 
   // The two kinds' tiles share what the reader takes at once.
-  b.kit.take_notes();
+  (void)b.kit.take_notes();
   for (std::uint64_t i = 0; i < Devkit::kMostTiles; ++i) b.draw_picture(20 + i, 4, 0, 0);
   CHECK(b.kit.take_tiles().empty());
   b.draw(99);
