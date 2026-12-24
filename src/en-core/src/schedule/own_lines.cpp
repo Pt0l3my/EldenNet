@@ -1016,7 +1016,9 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       const Trigger* tr = triggers->find(trigger_id(line_->motive));
       const LineAsk ask{tr, 1.0f, line_->epoch, line_->to_player};
       const Held h = tr != nullptr ? gate(ask, *sp, w, ctx, GateAt::Display) : Held::Allowed;
-      if (h != Held::None) {
+      if (h == Held::GameFirst) {
+        // The game may be about to speak for them: the line waits, for as long as it is good.
+      } else if (h != Held::None) {
         discard(pacer, now, h == Held::Epoch ? std::string("epoch") : std::string("gate:") + to_string(h), out);
       } else if (!pacer.shown(line_->reservation, w.now)) {
         // The gap, checked again at display: refused, the reservation ended with no line.

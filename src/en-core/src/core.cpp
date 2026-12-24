@@ -1202,6 +1202,7 @@ BarkWorld Core::bark_world(Mono at) const {
   for (const proto::BossBar& b : s->boss.bars) w.bar_holders.push_back(b.handle);
   const augur::WorldModel& wm = augur_.world();
   w.native_talk = wm.world().native_talk_since.has_value();
+  w.native_speaker = s->ui.talk_speaker;
   w.journey = s->player->ng_lvl;
   w.player_engaged = fighting();
   if (s->place) w.region = s->place->region;
@@ -1247,6 +1248,10 @@ BarkWorld Core::bark_world(Mono at) const {
       a.name = shown_name(p->index);
       a.kind_key = r.slots.profile;
       a.stage_hold = stage_hold(p->index);
+      a.stage = persona_stage(p->index);
+      // One with no body has no line of the game's own to be said over: what the game says for it is a talk, and a talk
+      // holds every line while it lasts.
+      a.approach = a.bodiless() ? Approach::None : directory_.persona(p->index).approach_at(a.stage);
       a.visiting = a.bodiless() && visits_.visiting(p->index);
       a.character = p->character;
       if (a.character) {

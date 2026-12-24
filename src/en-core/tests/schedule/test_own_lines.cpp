@@ -56,6 +56,8 @@ struct Road {
   bool live = false;  // a call may go (L3 or above)
   bool conversation_open = false;
   bool native_talk = false;
+  std::optional<proto::ChrHandle> native_speaker;  // whom the game's own talk record names
+  Approach approach = Approach::None;  // the keeper's stage: whether the game has a line of its own there
   StageHold hold = StageHold::None;
   std::optional<StageHold> hold2;  // the warden's own, where a case gives it one
   std::optional<bool> asleep2;     // the warden read asleep or awake
@@ -131,6 +133,7 @@ struct Road {
     w.epoch = epoch;
     w.conversation_open = conversation_open;
     w.native_talk = native_talk;
+    w.native_speaker = native_speaker;
     w.player_engaged = engaged;
     if (banner) w.banner = std::uint16_t{1};
     BarkActor a;
@@ -149,6 +152,8 @@ struct Road {
     a.persona = 0;
     a.name = "Keeper";
     a.stage_hold = hold;
+    a.stage = stage;
+    a.approach = approach;
     a.engaged_last = engaged_last;
     w.actors.push_back(a);
     if (second) {
@@ -585,7 +590,7 @@ TEST_CASE("own lines: the gates: S3, the stage's hold, hostile, a fight, speak_u
   CHECK(asks([](Road&) {}) == 1);
   CHECK(asks([](Road& r) { r.checks.s3_observer = Verification{}; }) == 0);
   CHECK(asks([](Road& r) { r.hold = StageHold::State; }) == 0);
-  CHECK(asks([](Road& r) { r.hold = StageHold::Approach; }) == 0);
+  CHECK(asks([](Road& r) { r.approach = Approach::Unknown; }) == 1);  // asked for, and shown once the game had its say
   CHECK(asks([](Road& r) { r.hold = StageHold::SleepLead; }) == 0);
   CHECK(asks([](Road& r) { r.hostile = true; }) == 0);
   CHECK(asks([](Road& r) { r.engaged = true; }) == 0);
@@ -701,6 +706,62 @@ namespace {
 const proto::DecisionCall* decision_of(const proto::LlmRequest& r) { return std::get_if<proto::DecisionCall>(&r.body); }
 
 }  // namespace
+
+TEST_CASE("own lines: the game speaks first: a greeting waits by the Tarnished until nothing was said for 5 s") {
+  Road r;
+  r.approach = Approach::Unknown;
+  r.dist = 15.0f;
+  r.at(1000);
+  REQUIRE(r.count(BarkNote::What::Admitted) == 1);  // prepared meanwhile
+  r.dist = 7.0f;
+  r.at(2000, {r.came_near()});  // the visit begins
+  CHECK_FALSE(r.page);
+  r.at(2000 + kGameFirstMs - 1);
+  CHECK_FALSE(r.page);
+  CHECK(r.count(BarkNote::What::Dropped) == 0);
+  r.at(2000 + kGameFirstMs);
+  REQUIRE(r.page);
+  CHECK(r.page->text == "Well met, traveller.");
+}
+
+TEST_CASE("own lines: the game speaks first: its line lets the prepared one go, and a later remark comes after it") {
+  Road r;
+  r.approach = Approach::Unknown;
+  r.dist = 15.0f;
+  r.at(1000);
+  r.dist = 7.0f;
+  r.at(2000, {r.came_near()});
+  r.native_talk = true;
+  r.native_speaker = proto::ChrHandle{kKeeper};
+  r.at(3000);
+  CHECK_FALSE(r.page);
+  CHECK(r.count(BarkNote::What::Dropped, "native_talk") == 1);
+  r.native_talk = false;
+  r.native_speaker.reset();
+  r.at(6000);  // the game's line has ended: 3 s more, and no wait of 5 s besides
+  r.at(6000 + kPersonaTalkAfterMs - 1, {r.tick()});
+  CHECK(r.count(BarkNote::What::Admitted) == 1);
+  r.live = true;
+  r.at(6000 + kPersonaTalkAfterMs + 1, {r.tick()});
+  REQUIRE(r.requests.size() == 1);
+  r.answer("The oil runs low again.");
+  r.step();
+  CHECK_FALSE((r.views.empty() && !r.page));
+}
+
+TEST_CASE("own lines: the game speaks first: a line the record knows of is waited for, however long it takes") {
+  Road r;
+  r.approach = Approach::Native;
+  r.dist = 15.0f;
+  r.at(1000);
+  r.dist = 7.0f;
+  r.at(2000, {r.came_near()});
+  r.at(2000 + 2 * kGameFirstMs);
+  CHECK_FALSE(r.page);
+  r.at(1000 + kOwnReadyMs + 1);
+  CHECK_FALSE(r.page);
+  CHECK(r.count(BarkNote::What::Dropped, "expired") == 1);
+}
 
 TEST_CASE("own lines: two greeters at one step: the next-speaker decision, each with the Tarnished, silence offered") {
   Road r;

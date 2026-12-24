@@ -52,6 +52,7 @@
 #include "en/core/callout.hpp"
 #include "en/core/live_lines.hpp"
 #include "en/core/own_lines.hpp"
+#include "en/core/approach.hpp"
 #include "en/core/pair_near.hpp"
 #include "en/core/schedule.hpp"
 #include "en/core/serving.hpp"
@@ -203,6 +204,7 @@ class Barks {
   Pacer pacer_;
   OwnLines own_;
   LiveLines live_;
+  ApproachWatch approach_;  // the game speaks first (approach.hpp)
   PairNear pairs_;  // two personas, or two cards, come near each other (greet_npc's CameNear{X, Y}; pair_near.hpp)
   std::vector<Arrival> arrivals_;      // the pairs of cards that may still greet
   std::set<augur::EventId> answered_;  // the heard lines a card's answer was asked for, while they live

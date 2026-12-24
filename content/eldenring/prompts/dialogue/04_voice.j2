@@ -8,5 +8,5 @@ Your voice:
 {% if not empty(persona.deflection) %}{{ persona.deflection }}{% endif %}
 {% if not empty(persona.openers) %}You may open a reply with one of these, and with one at most: {{ join(persona.openers, ", ") }}.{% endif %}
 {% if not empty(persona.tics) %}Sayings of your own, for now and then: {{ join(persona.tics, "; ") }}.{% endif %}
-{% if not empty(persona.address) %}You call the Tarnished {{ persona.address }}{% if not empty(persona.address_also) %}, or else {{ join(persona.address_also, " or ") }}{% endif %}.{% endif %}
+{% if not empty(persona.address) %}You call the Tarnished "{{ persona.address }}"{% if not empty(persona.address_also) %}, or else "{{ join(persona.address_also, "\" or \"") }}"{% endif %}.{% endif %}
 {% if not empty(persona.instructions) %}Also: {{ persona.instructions }}{% endif %}
