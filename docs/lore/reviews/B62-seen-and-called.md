@@ -1,7 +1,9 @@
 # Review sheet: how a stranger sees them, and whom they know by name (B62)
 
 Drafted on 2026-12-24 for the Engine session (K601, K605; e459, e460). Not in the content yet: it goes in once the
-build that reads the two fields has landed. **Waits for a second reader.**
+build that reads the two fields has landed, as a commit of its own after the numbers of sheet B59. Read by the Engine
+session as second reader (K607): 47 of 51 looks and all 17 pairs stood as they were. Four looks were changed on its
+word, and a father and a daughter now call each other so.
 
 ## What it is for
 
@@ -23,10 +25,10 @@ those they know, and sees the others as a stranger would.
 | `blaidd` | `kale` | Kalé |
 | `boggart` | `dung_eater` | Dung Eater |
 | `d` | `gurranq` | Gurranq |
-| `edgar` | `irina` | Irina |
+| `edgar` | `irina` | your daughter Irina |
 | `gowry` | `millicent` | Millicent |
 | `iji` | `ranni` | Lady Ranni |
-| `irina` | `edgar` | Edgar |
+| `irina` | `edgar` | your father Edgar |
 | `jerren` | `sellen` | Sellen |
 | `kale` | `blaidd` | Blaidd |
 | `ranni` | `blaidd` | Blaidd |
@@ -43,7 +45,7 @@ Millicent naming Gowry.
 
 ## How a stranger sees them
 
-`seen_as`, at most ten words, 51 texts for 44 characters. A stage's own text stays until a later stage sets another.
+`seen_as`, at most ten words, 53 texts for 44 characters. A stage's own text stays until a later stage sets another.
 The words come from each persona's `appearance`, which has been reviewed; what is new is marked.
 
 | Who | From | Seen as |
@@ -55,12 +57,14 @@ The words come from each persona's `appearance`, which has been reviewed; what i
 | `boc` | the start | a small, hunched creature with a tail, in patched clothes |
 | `boc` | `reborn` | a silent young man in patched clothes (new: the tail and clothes are his; the new shape is told by his stage) |
 | `boggart` | the start | a rough man, his face shut in an iron mask |
-| `corhyn` | the start | a gentle, devout man of the faith |
+| `corhyn` | the start | a gentle man in a cleric's robe (new: the robe is his own piece of clothing) |
 | `d` | the start | a man in gold and silver armour, his face hidden |
 | `devin` | the start | a man of a knight's build, asleep where he sits |
 | `devin` | `armed` | a man in gold and silver armour, his face hidden (new: he wears his brother's armour) |
 | `diallos` | the start | a young knight in silver armour, flowers on his helm |
 | `dung_eater` | the start | the red shade of a man in a misshapen helm |
+| `dung_eater` | `freed` | a man in a misshapen helm (new: he stands there in his own body, and in the next stage as a shade again) |
+| `dung_eater` | `asks_curses` | the red shade of a man in a misshapen helm (new: he stands there in his own body, and in the next stage as a shade again) |
 | `edgar` | the start | a stern, bareheaded man in a knight's armour |
 | `enia` | the start | a very old woman sitting beside the Two Fingers (new: where she sits) |
 | `fia` | the start | a sorrowful woman in a black hooded robe |
@@ -80,7 +84,7 @@ The words come from each persona's `appearance`, which has been reviewed; what i
 | `latenna` | the start | an Albinauric woman with a bow |
 | `melina` | the start | a calm, guarded woman in a dark robe |
 | `millicent` | the start | a sickly young woman who has lost her right arm |
-| `millicent` | `armed` | a sickly young woman with a golden arm (new: the arm is golden (its own page)) |
+| `millicent` | `armed` | a young woman with a golden arm (new: the arm is golden (its own page)) |
 | `miriel` | the start | a great silver tortoise in a mitre |
 | `nepheli_loux` | the start | a warrior woman with a pair of axes |
 | `patches` | the start | a bald man in scavenged leather, with a sly grin |
@@ -95,7 +99,7 @@ The words come from each persona's `appearance`, which has been reviewed; what i
 | `sellen` | `ruined` | a mass of sorcerers' heads grown together |
 | `seluvis` | the start | a haughty man in a wide hat |
 | `shabriri` | the start | a far country's warrior, his hands over his eyes |
-| `tanith` | the start | a lady in white silk and a foreign queen's mask |
+| `tanith` | the start | a lady in white silk, her face behind a mask |
 | `thops` | the start | a poor scholar of the academy |
 | `varre` | the start | a slender, courteous man in a white mask (new: the mask) |
 | `yura` | the start | a warrior of a far country in an iron hat |
