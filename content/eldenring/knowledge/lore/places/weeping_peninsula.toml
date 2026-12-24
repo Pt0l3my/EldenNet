@@ -38,7 +38,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "rising"
   topics  = ["risen", "uprising", "servants"]
-  text    = "The misbegotten servants of Castle Morne have risen against their masters, and hold it."
+  text    = "The misbegotten servants of Castle Morne rose against their masters and took it."
 
   # B28: a landmark.
   [[entry.part]]

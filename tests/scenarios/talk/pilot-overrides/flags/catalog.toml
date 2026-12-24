@@ -481,6 +481,7 @@ block = "patches"
 offset = 9
 kind = "state"
 ng = "unknown"
+proved_by = ["patches.contract"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
@@ -651,6 +652,15 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+
+[[flag]]
+alias = "rogier.died"
+id = 990305
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
 
 [[flag]]
 alias = "d.deathroot_shown"
