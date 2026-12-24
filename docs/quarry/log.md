@@ -1710,3 +1710,15 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
   marked confirmed in the layout, by surveys that share no code with the reader.
 - **After a game update it would earn its place:** a new layout has to be believed again, and the placement files say, for each character met, which row, model and map belong to its entity number.
   So the two parts wait for the first update (put to Engine in QY114).
+
+### y1.89 The gate counts one player and doesn't ask whether it is the player; random starts against a known truth show it, and show the start-up mend no laxer
+
+`2026-12-24` · FACT (on the fake game) · `#devkit` `#gate` · refs: O230; WHY§955; QY116; QY117
+
+- **Method:** 400 random starts of the reader on an invented game whose truth is known (title, loading, world, how many players), objects missing or replaced at random, and every reading held against that
+  truth. The 400 take two seconds, so they can run with every change to the reader or the gate.
+- **With the classes told:** 460,220 readings, none judged clean outside the title or a world of one; the gate shut within 231 ms of a change.
+- **Without the managers' classes, as the shipped table is:** 50 readings of worlds with two or three players were judged clean, because one non-empty entry in the set of players is enough. The gate did not open by
+  one. Asking that the one entry be the main player brought the 50 to none, in a copy.
+- **What a start-up test should hold besides:** an object that empties for half a second in a good world, a body without a name, a number of the screen's that no round has met. Each switched something
+  off for the session.
