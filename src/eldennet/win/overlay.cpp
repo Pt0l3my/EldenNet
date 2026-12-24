@@ -423,6 +423,10 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   f.recorded = s.recorded.load(std::memory_order_relaxed);
   f.launcher = block::attached();
   f.settings_refused = s.settings_refused;
+  const Unsaved left = unsaved();
+  f.unsaved_settings = left.settings;
+  f.unsaved_providers = left.providers;
+  f.unsaved_keys = left.secrets;
   f.session_ms = since_ms();
 }
 
@@ -707,6 +711,7 @@ void take_config(Shell& s, SpaceState& st) {
   ai_files_again(*again, s);
   // Read before the pages' last change was written: that write brings another reading.
   if (!again->settings || st.unwritten || (st.posted_ms != 0 && again->at_ms <= st.posted_ms)) return;
+  if (const Unsaved left = unsaved(); left.settings || (left.saved_ms != 0 && again->at_ms <= left.saved_ms)) return;
   const en::shell::LoadedSettings now = en::shell::parse_settings(*again->settings, kProbeBuild);
   const bool was_refused = std::exchange(s.settings_refused, now.refused);
   std::size_t taken = 0;

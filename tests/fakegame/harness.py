@@ -5348,6 +5348,105 @@ case("launcher-eldennet-graceui-off", LGAME + ["--dll", "{eldennetdll}", "--cons
           "start, and turned on again from the dashboard with the game closed")
 
 
+# A change that can't be saved (dll.hpp's Unsaved): while folders stand where two files' parts go, and secrets.toml itself
+# can't be read, the pages keep what was changed and say which files lack it; once the way is free the next try writes it
+# all, an older key kept. A file that can't be read is never taken for a missing one.
+UNSAVED_OLD, UNSAVED_KEY = "invented-older-key-0001", "invented-newer-key-0002"
+UNSAVED_FILES = ("settings.toml", "providers.toml", "secrets.toml")
+
+
+def install_unsaved(paths):
+    """GraceUI's folder; a server on this PC that nobody runs, which asks for a key it has not got; and another key."""
+    install_graceui(paths)
+    cfg = os.path.join(paths["appdata"], "EldenNet", "config")
+    with open(os.path.join(cfg, "providers.toml"), "w") as f:
+        f.write('schema = 1\n\n[[provider]]\nid = "lantern"\nname = "Lantern box"\nflavor = "openai"\nkind = "local"\n'
+                'base_url = "http://127.0.0.1:9/v1"\nkey_ref = "secrets:lantern"\n')
+    with open(os.path.join(cfg, "secrets.toml"), "w") as f:
+        f.write('[keys]\nolder = "%s"\n' % UNSAVED_OLD)
+
+
+def browse_unsaved(paths, out):
+    port, view, E = grace_port(paths, time.monotonic() + 120), None, "eldennet"
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    cfg = os.path.join(paths["appdata"], "EldenNet", "config")
+    in_the_way = [os.path.join(cfg, n) for n in ("settings.toml.part", "providers.toml.part", "secrets.toml")]
+    kept = os.path.join(paths["case"], "secrets-aside.toml")
+    said = lambda b: next((c for c in b.get("checks", []) if "not saved" in c["label"]), None)
+    try:
+        view = browser.Browser(port, timeout=10)
+        for topic in ("settings", "errors", "providers"):
+            view.sub(E, topic)
+        view.wait(E, "providers", lambda b: "Lantern box" in json.dumps(b), timeout=20)
+        time.sleep(1)  # whatever the start itself writes is written before anything stands in its way
+        out["before"] = said(view.wait(E, "errors", lambda b: "checks" in b, timeout=10))
+        os.rename(in_the_way[2], kept)
+        for folder in in_the_way:
+            os.mkdir(folder)
+        out["set"] = view.command(E, "settings.set", {"key": "chat.rows", "value": 9})
+        out["add"] = view.command(E, "providers.add", {"base_url": "http://127.0.0.1:9/second/v1", "name": "Reed box"})
+        out["key"] = view.command(E, "providers.key", {"id": "lantern", "value": UNSAVED_KEY})
+        out["told"] = said(view.wait(E, "errors", lambda b: said(b) and all(n in said(b)["detail"] for n in UNSAVED_FILES),
+                                     timeout=20))
+        out["times"] = view.command(E, "settings.set", {"key": "chat.times", "value": False})  # one more meanwhile
+        time.sleep(6)  # past a try that fails as the first did, and past the files read again as they were
+        out["kept"] = [view.latest.get((E, "settings"), {}).get("values", {}).get("chat.rows"),
+                       "Reed box" in json.dumps(view.latest.get((E, "providers"), {}))]
+        for folder in in_the_way:
+            os.rmdir(folder)
+        os.rename(kept, in_the_way[2])
+        out["gone"] = view.wait(E, "errors", lambda b: "checks" in b and not said(b), timeout=25) is not None
+        for name in UNSAVED_FILES:
+            with open(os.path.join(cfg, name), encoding="utf-8") as f:
+                out[name] = f.read()
+    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_unsaved(r):
+    d, failures = r.during, []
+    need("error" not in d, "the browser: %s" % d.get("error"), failures)
+    need("before" in d and d["before"] is None, "told before anything was changed: %s" % d.get("before"), failures)
+    for name in ("set", "add", "key", "times"):
+        need((d.get(name) or {}).get("ok") is True, "%s: %s" % (name, d.get(name)), failures)
+    told = d.get("told") or {}
+    need(told.get("label") == "Your last changes are not saved: they work now, and are gone at the next start.",
+         "what the pages said: %s" % told, failures)
+    need(d.get("kept") == [9, True], "not in use while they waited: %s" % d.get("kept"), failures)
+    need(d.get("gone") is True, "still told once the files could be written", failures)
+    held = [e.get("held") for e in r.events("ELDENNET", "config_held")]
+    need(held == ["1", "0"], "a file that could not be read, and then could: %s" % held, failures)
+    need("rows = 9" in d.get("settings.toml", "") and "times = false" in d.get("settings.toml", "") and
+         "done = true" in d.get("settings.toml", ""), "settings.toml: %r" % d.get("settings.toml"), failures)
+    need("Reed box" in d.get("providers.toml", "") and "Lantern box" in d.get("providers.toml", ""),
+         "providers.toml: %r" % d.get("providers.toml"), failures)
+    keys = d.get("secrets.toml", "")
+    need(UNSAVED_OLD in keys and UNSAVED_KEY in keys, "secrets.toml holds %d bytes, not both invented keys" % len(keys),
+         failures)
+    # Each file's trouble is logged once, however many tries it takes, and then that it is written.
+    made = [("settings", e) for e in r.events("ELDENNET", "settings_write")]
+    made += [(e.get("file"), e) for e in r.events("ELDENNET", "ai_write")]
+    for file, why in (("settings", "write"), ("providers", "write"), ("secrets", "held")):
+        lines = [(e.get("ok"), e.get("why")) for f, e in made if f == file]
+        need([l for l in lines if l[0] == "0"] == [("0", why)] and lines[-1] == ("1", "none"),
+             "%s: the log's lines %s" % (file, lines), failures)
+    need(not any(k in l for k in (UNSAVED_KEY, UNSAVED_OLD) for l in r.lines), "a key is in the log", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-unsaved", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--grace-report", PLAIN_REPORTS, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=200,
+     prepare=install_eldennet("schema = 2\n", then=install_unsaved), during=browse_unsaved, check=check_unsaved,
+     what="settings.toml, providers.toml and secrets.toml that can't be written for a while: the pages say so, the "
+          "changes stay in use, and all of them are in the files once they can be written, the older key among them")
+
+
 # Two sessions of the same save: the first's conversation, then a second session an hour and a bit in, its file found
 # again (not made), the first conversation closed by the open's recovery (the game left with it open), and the second
 # conversation's prompt holding the first's lines (block 6a, the previous conversation's tail): memory across sessions.
