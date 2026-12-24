@@ -173,3 +173,17 @@ journey = "After poachers raided Jarburg he lay dying of his wounds, having stoo
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Tarnished... you are here.", "A friend's face... I am glad of it.", "Tarnished... stay by me a moment."]
 beckon = ["Tarnished... here.", "A word... while I can.", "Tarnished. Please."]
+
+# His body stays in the village after his death (Quarry's message 62, K743). Talk refused, so that nobody speaks from
+# the body; a road of its own, so that the stage doesn't hold while the numbers can't be read.
+[[stages]]
+id = "dead"
+seen_as = "a young knight lying dead"
+when = "passed('jar_bairn.after_raid') && passed('diallos.dying')" # LIKELY read in the scripts
+chat = "refuse"
+state = "senseless"
+hears = "none"
+journey_on = "seen"
+road = "You died of your wounds in Jarburg, among the jars you stood for."
+journey_title = "His death"
+journey = "He had died of his wounds in Jarburg, among the jars he stood for."

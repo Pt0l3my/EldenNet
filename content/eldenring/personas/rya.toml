@@ -179,3 +179,17 @@ where = "in your old room at the Volcano Manor, the house emptied"
 mood = "calm, gentle"
 journey_title = "The waking"
 journey = "She woke in the emptied house after the draught, her mind at rest, and said she would wait for her mistress."
+
+# Dead, and only this Tarnished can have killed her: her death number alone (QY149, K743). Talk refused, so that nobody
+# speaks from the body; a road of its own, so that the stage doesn't hold while the number can't be read.
+[[stages]]
+id = "dead"
+seen_as = "a young girl lying dead"
+when = "passed('tanith.daughter_dead')" # LIKELY (B59; tracks.md §31)
+chat = "refuse"
+state = "senseless"
+hears = "none"
+journey_on = "event"
+road = "You are dead."
+journey_title = "Her death"
+journey = "She was dead."

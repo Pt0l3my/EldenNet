@@ -138,3 +138,18 @@ journey_title = "The curses"
 journey = "Back at the Hold he called the Tarnished his like, and asked them to lay curses of his kind on his body in its cell, over and over, until a rune of the curse should form."
 [stages.seed]
 greet  = ["You. Good.", "Is it done?", "My body waits on you."]
+
+# His body lies in the gaol after his end (Quarry's message 62, K743). Talk refused, so that nobody speaks from the
+# body; a road of its own, so that the stage doesn't hold while the number can't be read.
+[[stages]]
+id = "dead"
+seen_as = "a man in a misshapen helm, lying dead"
+when = "passed('prisoner.dead')" # LIKELY read in the scripts: his death number
+chat = "refuse"
+state = "senseless"
+hears = "none"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
+journey_on = "seen"
+road = "You are dead, and your body lies in its cell."
+journey_title = "His end"
+journey = "His body lay dead in its cell under the capital."
