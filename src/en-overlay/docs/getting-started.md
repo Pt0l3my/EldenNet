@@ -42,7 +42,7 @@ first conversation.
 
 ## Your first conversation
 
-1. Install EldenNet and GraceUI as [Installing and starting EldenNet, and updating GraceUI](doc:installing) says.
+1. Install EldenNet and GraceUI as [Installing, starting and updating](doc:installing) says.
 2. Start the game with `eldennet-launcher.exe`. The first time, read the notices it shows before the game starts.
 3. Open the menu with **F5**, at the title screen or in play. The first time, it opens on **Set up EldenNet**, a few
    short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address.
@@ -57,7 +57,7 @@ first conversation.
    NPCs. When you are close, a hint shows the talk key: press **B**, type your line and press **Enter**. **Esc**
    closes the box. On a pad, hold D-pad Up and press View: [Keys and pad](doc:keys#Typing on a pad) says how to type.
 
-You can leave the setup at any step and come back: **Run setup again**, on Settings › Interface, opens it. All its
+You can leave the setup at any step and come back: **Run setup again**, on Settings › General, opens it. All its
 choices are also on one page: AI › Models and servers.
 
 > **Note.** Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you

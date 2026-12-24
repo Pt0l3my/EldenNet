@@ -100,6 +100,8 @@ struct ConversationTimes {
   static constexpr float kNearestM = 5.0f;         // rule 5 (8 m sheltered)
   static constexpr float kConeDeg = 25.0f;
   static constexpr float kWalkAwayM = 12.0f;
+  static constexpr float kNativeKeyM = 8.0f;       // native talk within this of the Tarnished keeps the key
+  static constexpr std::size_t kListWhole = 16;    // fewer than the reader's least: the snapshot lists all who are near
   static constexpr float kNativePartnerM = 3.0f;   // native talk of nobody named, this near the partner, is the partner's
 };
 
@@ -132,6 +134,8 @@ struct Surroundings {
   // Who has the game's own talk, once S3's observer has passed: the last its record named since the talk began. Empty
   // while nobody has been, and before S3.
   std::optional<proto::ChrHandle> native_by;
+  bool native_near = false;    // native, and not a line called out from beyond 8 m: what keeps the key (§5.8)
+  bool native_called = false;  // native, as a line alone: no pop-up, no talk camera, no menu (after S3)
   bool hidden = false;       // the HUD hidden, or a banner: the overlay's pages are held
   bool hud_off = false;      // the game shows no HUD at all, as in a filmed scene (scene.hpp): the toasts wait too
   bool caps_conversation = false;  // session, world, player, flags, ui, place and params all read
@@ -191,7 +195,7 @@ struct ConversationWorld {
   const Directory* cast = nullptr;         // the personas; null before content is loaded
   const Predicates* predicates = nullptr;  // for the stages' `when`
   PredicateFacts facts;
-  std::span<const std::uint8_t> hostile_teams;  // teams.toml's hostile set
+  std::function<bool(const proto::Chr&)> hostile;  // a foe of the Tarnished's now (augur's WorldModel); none: nobody is
   const MemoryLog* log = nullptr;          // block 6 (a): the previous conversation's lines
   // Quest and world awareness (knowledge.hpp; S11.3.c, d), each defaulting to what changes nothing: the core's view of
   // the newest flag state, which then gives each persona's active stage and block 5b's lines (else the stage comes from
@@ -303,8 +307,20 @@ struct CallNote {
   // call's by its request), `slot` what came of it (proto::LightEnd's name) and `text` the catch's short ids
   // (light_catch), never a word; one note a catch. CallOut: a call-out sent (callout.hpp), a row of its own. Shown: the
   // line of a common character's call (its own live line, a call-out's reply) came on screen, by its request, `text`
-  // its words, or empty where a written line stood in for an answer that did not come or pass.
-  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision, Batch, Filled, Light, CallOut, Shown };
+  // its words, or empty where a written line stood in for an answer that did not come or pass. NameRead (Lore's B87): a
+  // word of the line the reply answers, `text` as typed, was read as `name`; one note a word.
+  enum class What : std::uint8_t {
+    Sent,
+    Withheld,
+    RecallLine,
+    Decision,
+    Batch,
+    Filled,
+    Light,
+    CallOut,
+    Shown,
+    NameRead,
+  };
   What what = What::Sent;
   proto::RequestId request = 0;  // Sent, RecallLine, Batch and Filled: the request
   proto::ConvId conv = 0;
@@ -312,6 +328,7 @@ struct CallNote {
   std::string slot;              // Sent and Batch: the request's slot; Light: what came of the catch
   std::string speaker;           // Sent: as shown; Batch: the card's label
   std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids
+  std::string name{};            // NameRead: the name
 
   friend bool operator==(const CallNote&, const CallNote&) = default;
 };

@@ -677,8 +677,52 @@ TEST_CASE("store path: a lock at open is retried three times, then the world goe
   std::size_t opens = 0;
   for (const proto::DbRequest& r : s.sent) opens += std::holds_alternative<db::Open>(r.op) ? 1 : 0;
   CHECK(opens == 1 + StorePath::kBusyRetries);
-  CHECK(s.toasted(memory_off_text(db::Fault::Busy)));
+  CHECK(memory_off_text(db::Fault::Busy, false) ==
+        "Memory is off until you load your character again: its file is in use by another program.");
+  CHECK(s.toasted(memory_off_text(db::Fault::Busy, false)));
+  // The pages say it for as long as it is so; the next load finds the file free and opens it.
+  auto told = s.core.memory_troubles();
+  REQUIRE(told.size() == 1);
+  CHECK(told[0].off);
+  CHECK(told[0].words == memory_off_text(db::Fault::Busy, false));
+  CHECK(told[0].fix == "Conversations still work, but nothing said is kept. Close the program that holds the file, then "
+                       "load your character again.");
   REQUIRE(store::exec(*other, "ROLLBACK").has_value());
+  s.leave();
+  CHECK(s.core.memory_troubles().empty());
+  s.boot();
+  s.world(20);
+  CHECK(s.core.store().mode() == StorePath::Mode::Open);
+  CHECK(s.core.memory_troubles().empty());
+}
+
+TEST_CASE("store path: a damaged file's backup, or a new file where there is none, is told, and stands on the pages") {
+  TempDir dir;
+  const fs::path saves = dir.path() / "saves";
+  for (int i = 0; i < 2; ++i) {  // the second open takes a backup of what the first left
+    Session s(saves);
+    s.boot();
+    s.world(40);
+    REQUIRE(s.core.store().mode() == StorePath::Mode::Open);
+    s.leave();
+  }
+  const auto told = [&](std::string_view words) {
+    { std::ofstream(live_of(saves, the_key()), std::ios::binary | std::ios::trunc) << std::string(8192, '\x7f'); }
+    Session s(saves);
+    s.boot();
+    s.world(40);
+    CHECK(s.core.store().mode() == StorePath::Mode::Open);
+    CHECK(s.toasted(std::string(words)));
+    const auto now = s.core.memory_troubles();
+    REQUIRE(now.size() == 1);
+    CHECK(now[0].words == words);
+    CHECK_FALSE(now[0].off);
+    CHECK(now[0].fix.find("The damaged file is kept") != std::string::npos);
+    s.leave();
+  };
+  told(kBackupRestored);
+  fs::remove_all(live_of(saves, the_key()).parent_path() / "backups");
+  told(kMemoryAnew);
 }
 
 TEST_CASE("store path: the choice holds named chat with a toast and the writes; Forget trims, then lifts them") {
@@ -752,11 +796,15 @@ TEST_CASE("store path: They remember you, off in a session closes the file, and 
   s.world(12);
   CHECK(s.sent.size() == n);  // nothing more is written
   CHECK(s.core.state().phase == Phase::InWorld);
+  CHECK(s.core.memory_troubles().empty());  // by the player's own setting: no trouble
   b.features.memory = true;
   REQUIRE_FALSE(s.core.set_behaviour(b).has_value());
   s.world(4);
   CHECK(s.core.store().mode() == StorePath::Mode::Off);  // a file is opened where a playthrough starts
   CHECK(s.sent.size() == n);
+  REQUIRE(s.core.memory_troubles().size() == 1);
+  CHECK(s.core.memory_troubles()[0].words == kMemoryNextLoad);
+  CHECK(s.core.memory_troubles()[0].off);
   s.leave();
   s.boot();
   s.world(4);
@@ -772,7 +820,10 @@ TEST_CASE("store path: a tripped store leaves memory off for the session, with o
   (void)s.feed_result(proto::DbResult{999, db::Tripped{db::Fault::Full}});
   CHECK(s.core.store().mode() == StorePath::Mode::Down);
   s.world(2);
-  CHECK(s.toasted(memory_off_text(db::Fault::Full)));
+  CHECK(s.toasted(memory_off_text(db::Fault::Full, true)));
+  REQUIRE(s.core.memory_troubles().size() == 1);
+  CHECK(s.core.memory_troubles()[0].fix == "Conversations still work, but nothing said is kept. Free some space on the "
+                                           "disk, then start the game again.");
   const std::size_t n = s.sent.size();
   s.t += 250;
   (void)s.feed(in(loading(s.t)));
@@ -999,6 +1050,9 @@ TEST_CASE("store path: no account found: memory off for the session, one toast a
   CHECK(s.core.state().phase == Phase::InWorld);
   CHECK(s.sent.empty());
   CHECK(s.toasted(kNoAccount));
+  REQUIRE(s.core.memory_troubles().size() == 1);
+  CHECK(s.core.memory_troubles()[0].words == kNoAccount);
+  CHECK(s.core.memory_troubles()[0].off);
   s.t += 250;
   (void)s.feed(in(loading(s.t)));
   s.world(4);

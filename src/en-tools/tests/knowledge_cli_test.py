@@ -66,7 +66,11 @@ def main():
     # Beside it, what the shipped content has waiting for a step's number (KN16): such a line stays shut in the game
     # until the number is found, so it is shown each time and refuses nothing.
     shut = [line for line in out.splitlines() if line.startswith("KN16 warn ")]
-    need("254 entries, 130 NPC files, 14 states: 0 errors, %d warnings" % (1 + len(shut)) in out,
+    # And of the invented library, what no character is given (KN18): of the shipped one there is none.
+    unheard = [line for line in out.splitlines() if line.startswith("KN18 warn ")]
+    ours = [line for line in unheard if "tollfolk" in line or "snowfield" in line or "test_bridge" in line]
+    need(len(unheard) == 3 and ours == unheard, "lint --knowledge, the fixtures: KN18 on %s" % unheard)
+    need("254 entries, 130 NPC files, 14 states: 0 errors, %d warnings" % (1 + len(shut) + len(unheard)) in out,
          "lint --knowledge, the fixtures: the summary")
     need("warning personas/x1_broken.toml:0: private.personality" in out, "lint --knowledge, the fixtures: the one warning")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,

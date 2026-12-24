@@ -9,8 +9,17 @@
 # sets reads off. `actions` and `gestures` are later-version seams and never turn on (O41).
 #
 # `[[boss]]` (by NpcParam family) and `[[named]]` (by row or family) hold only S3's `scripted` result for a boss or
-# another named NPC, never a name; none is recorded yet, so every one reads `unknown` and its combat lines are held.
+# another named NPC, never a name; one with no record reads `unknown` and its combat lines, and in a boss's fight
+# everyone's, are held. A record is held against the game's own talk record while the game runs: a row it names once
+# reads `unknown` from then on, and the log says `not_silent`.
 schema = 1
+
+# Two whole fights, 50 s with the Tarnished's death in one: the talk record named nobody, held no line, and no subtitle
+# came. The game's own data gives neither body a talk of its own.
+[[boss]]
+match = { params = [48100020, 48100920] }
+scripted = "none"
+note = "s3 rounds 38 and 39"
 
 # The words a tag may take (O193): a type's tags above and a named character's (its persona's `tags`) are among them,
 # so the settings page can group named characters with the types. Our own words; a word is added here with the first

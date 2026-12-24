@@ -8,9 +8,9 @@
 // for each seed root of line choice (the scenario's `seeds`, 5 by default, or --seeds), and checks its expectations:
 // the event ones (`expect event`, `expect no`, `expect count`) and the line ones (`expect line`, `expect lines`,
 // `expect dropped`); --as-table plays it as `table shipped` does, with only the fields EldenNet's own table of the game
-// has (as_table.hpp: an expectation may then fail for a field that is missing); --trace prints, for the first seed, each event's time, kind and subject and each line's time,
-// trigger, speaker and fate, by the scenario's names (to write a scenario's expectations). `eval --barks` plays every
-// core-mode scenario of the folder the same way and counts C7 (every line shown and every seed of every card loaded: at
+// has (as_table.hpp: an expectation may then fail for a field that is missing); --trace prints, for the first seed, each
+// event's time, kind and subject and each line's time, trigger, speaker and fate, by the scenario's names, and each line
+// a rule held, with the rule (to write a scenario's expectations). `eval --barks` plays every core-mode scenario of the folder the same way and counts C7 (every line shown and every seed of every card loaded: at
 // most 120 bytes, untouched by the sanitizer) and C8 (no line from a dead, asleep, gone or voiceless character, over a
 // banner or a native talk, of a reaction turned off, from a kind not cleared in a boss fight, or a calm line of a card
 // before S8), with the expectations. What either prints is numbers and our own words, never a line's text.
@@ -101,6 +101,12 @@ bool play(const fs::path& path, std::optional<std::size_t> seeds, Tally& t, bool
       for (const auto& n : run->notes) {
         std::printf("  %8llu line %s %s %s %s\n", static_cast<unsigned long long>(n.at), en::core::to_string(n.what),
                     n.trigger.c_str(), en::tools::name_of(run->names, n.speaker.raw).c_str(), n.why.c_str());
+      }
+      // The lines a rule held before one was chosen: no note tells of them, and a scene where nobody speaks has only these.
+      for (const auto& f : run->fates) {
+        if (f.result != en::proto::LineFate::Result::Refused) continue;
+        std::printf("  %8llu held %s %s x%u\n", static_cast<unsigned long long>(f.t_play_ms), f.trigger.c_str(),
+                    f.why.c_str(), f.times);
       }
     }
   }

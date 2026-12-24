@@ -640,6 +640,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
     e.number = v;
     out.push_back(std::move(e));
   };
+  flag("enabled", s.enabled);
   flag("debug.panel", s.debug_panel);
   flag("debug.record_sessions", s.record_sessions);
   text("debug.log_level", to_string(s.log_level));
@@ -707,6 +708,8 @@ bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e) {
   return true;
 }
 
+constexpr std::string_view kEnabledKey = "enabled";
+
 EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEdit>& edits, bool probe_build) {
   EditedSettings out;
   toml::table table;
@@ -759,7 +762,7 @@ EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEd
         return out;
       }
     }
-    if (depth == 0 || leaf.empty()) {
+    if (leaf.empty() || (depth == 0 && leaf != kEnabledKey)) {  // `enabled` alone stands outside every table
       out.why = "unknown_key";
       return out;
     }

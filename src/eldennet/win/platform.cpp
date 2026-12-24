@@ -133,6 +133,17 @@ std::optional<std::string> read_text(const std::wstring& path, std::size_t max_b
   return out;
 }
 
+ConfigText read_config(const std::wstring& path, std::size_t max_bytes) {
+  ConfigText out;
+  for (int tries = 0; tries < 10; ++tries) {
+    if (tries != 0) Sleep(33);
+    out.text = read_text(path, max_bytes);
+    out.held = !out.text && GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (!out.held) break;
+  }
+  return out;
+}
+
 bool write_text(const std::wstring& path, std::string_view text) {
   const std::wstring part = path + L".part";
   HANDLE f = CreateFileW(part.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);

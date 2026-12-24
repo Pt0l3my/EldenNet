@@ -216,8 +216,11 @@ TEST_CASE("K7: a memory term stands only in a known or self segment of an NPC's 
 }
 
 TEST_CASE("K7: no spoiler rule leans on a memory term: KN5 reads it as holding, and KN7 counts what it could open") {
-  // The fixtures as they are lint clean: the fear's stage criterion answers for its spoiler.
-  CHECK(lint_of(units_world()).empty());
+  // The fixtures as they are lint clean: the fear's stage criterion answers for its spoiler. What nobody is given (KN18)
+  // has a case of its own (test_units_lint.cpp).
+  std::vector<std::string> clean = lint_of(units_world());
+  std::erase_if(clean, [](const std::string& f) { return f.rfind("KN18 warn ", 0) == 0; });
+  CHECK_MESSAGE(clean.empty(), joined(clean));
   // The back way given a spoiler of 1: its chain holds memory terms alone, which is no criterion.
   {
     const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {

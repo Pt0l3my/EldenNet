@@ -255,6 +255,15 @@ struct SpaceFacts {
   bool launcher = false;          // started by EldenNet's launcher (its watch block is attached)
   bool settings_refused = false;  // settings.toml was refused: the defaults are in use,
   bool settings_kept = false;     // or, refused after a hand edit while the game runs, the settings as they were
+  // What the pages changed and settings.toml, providers.toml or secrets.toml does not hold yet, for it could not be
+  // written; it is tried again (dll.hpp's Unsaved).
+  bool unsaved_settings = false, unsaved_providers = false, unsaved_keys = false;
+  // What is wrong with the playthrough's memory (en-core's MemoryTrouble, in its words); empty when nothing is.
+  struct MemoryTrouble {
+    std::string words, fix;
+    bool off = false;  // nothing is kept or read: the memory pages say so
+  };
+  std::vector<MemoryTrouble> memory_troubles;
   std::uint64_t session_ms = 0;   // since T1's start
   const AiFacts* ai = nullptr;    // the AI pages' facts; null: none yet (their topics publish nothing)
   // The Characters pages' facts (characters.hpp): the profiles of the loaded content and the player's layers; null

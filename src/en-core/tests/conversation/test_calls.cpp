@@ -477,6 +477,27 @@ TEST_CASE("the light check's catches: counted by what came of each on the call's
   CHECK(std::string(proto::words(proto::LightEnd::Aside)) == "turned aside");
 }
 
+TEST_CASE("the names read for what was typed: on the reply's row, each once, four at most (Lore's B87)") {
+  CallRecord calls;
+  const auto read = [](proto::RequestId request, std::string typed, std::string name) {
+    return CallNote{CallNote::What::NameRead, request, 1, 1, {}, {}, std::move(typed), std::move(name)};
+  };
+  calls.note(read(7, "malania", "malenia"), 900);  // no row yet: nothing
+  calls.note(sent_note(7, 1, 1), 1000);
+  CHECK(only(calls).names_read.empty());
+  calls.note(read(7, "malania", "malenia"), 1000);
+  calls.note(read(8, "malania", "malenia"), 1200);  // its regeneration's
+  calls.note(read(7, "radan", "radahn"), 1200);
+  CHECK(only(calls).names_read == std::vector<proto::NameRead>{{"malania", "malenia"}, {"radan", "radahn"}});
+  for (const char* typed : {"godrik", "rany", "blaid"}) calls.note(read(7, typed, "x"), 1300);
+  CHECK(only(calls).names_read.size() == proto::kCallNamesRead);
+  CHECK(only(calls).text.empty());  // never shown text
+  CallRecord other;
+  other.note(sent_note(7, 1, 1), 1000);
+  other.note(read(7, std::string(80, 'a'), "malenia"), 1000);
+  CHECK(only(other).names_read[0].typed == std::string(proto::kCallNameMaxBytes, 'a'));
+}
+
 TEST_CASE("the self-test, the model lists and a profile draft: answered, each by its purpose") {
   CallRecord calls;
   const CallStart latency{"selftest", CallPurpose::SelfTest, ""};

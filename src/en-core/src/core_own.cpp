@@ -61,6 +61,9 @@ StageHold Core::stage_hold(std::size_t persona) const {
   if (!content_loaded_ || persona >= directory_.size()) return StageHold::State;
   const Persona& p = directory_.persona(persona);
   const std::size_t stage = persona_stage(persona);
+  // No step of the journey read: which stage it stands at isn't known, and the first may be long past.
+  const auto on_a_step = [](const PersonaStage& x) { return x.when != "true"; };
+  if (!flags_.have_frame && std::any_of(p.stages.begin(), p.stages.end(), on_a_step)) return StageHold::Unread;
   if (p.state_at(stage) != Conscious::Awake) return StageHold::State;
   if (p.chat_at(stage) != ChatMode::Allowed) return StageHold::Chat;
   // O219: not its own lines either, nor where a later stage that can't be read may have it here: what it says unasked is
@@ -508,8 +511,8 @@ Scene Core::here(std::size_t persona) const {
     if (n.card && who.id < identity_.cards().cards.size()) n.name = identity_.cards().cards[who.id].label_fallback;
     if (who.kind == augur::ActorRef::Kind::Persona) n.name = named_by(who);
     n.dead = t.chr.dead || (t.chr.hp.max != 0 && t.chr.hp.cur == 0);
-    n.fights = t.eng.on;
-    n.foe = identity_.hostile(t.chr.team);
+    n.fights = t.eng.on && !t.eng.foe;
+    n.foe = augur_.world().hostile(t.chr);
     n.spirit = identity_.spirit_summon(t.chr, view_.build);
     if (who.kind == augur::ActorRef::Kind::Mute) name_kind(n, r.brief);
     n.dist_m = m;

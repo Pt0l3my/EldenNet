@@ -73,8 +73,8 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 42719ae (GraceUI 0.2.165, protocol 1.37, ABI 1.23). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 42719ae (GraceUI 0.2.165, protocol 1.37, ABI 1.23),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 72c5e70 (GraceUI 0.2.168, protocol 1.38, ABI 1.23). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 72c5e70 (GraceUI 0.2.168, protocol 1.38, ABI 1.23),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
 (D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
@@ -157,9 +157,10 @@ cmake --build build-cl
   cases (`launcher-eldennet-graceui-store*`, a probe build) name a folder of their own instead
   (`ELDENNET_TEST_SAVES`), with two invented accounts. A case may run later sessions in the same folder (`again`),
   each reading its own lines of the DLL's log: `-store-sessions` (the file found again, the first conversation in the
-  second's prompt), `-store-crash` (a crash with the conversation open, closed as crashed at the next open) and
+  second's prompt), `-store-crash` (a crash with the conversation open, closed as crashed at the next open),
   `-store-rollback` (an older save: EldenNet's panel driven with keys, closed by the player's exit, asked again and
-  answered Forget). The fake game's `--play-time-s N` sets the save's play time at load.
+  answered Forget) and `-store-troubles` (the file damaged with a backup, made by a newer EldenNet, and damaged with
+  none: what each start's pages say). The fake game's `--play-time-s N` sets the save's play time at load.
 - **GraceUI's cases** (`ctest -R fakegame.launcher-eldennet-graceui`, clang-cl) need a test build of GraceUI, built from
   GraceUI's own repository as its BUILD.md says, in a build tree of its own:
 
@@ -177,11 +178,12 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (42719ae, GraceUI 0.2.165; third_party/graceui-sys holds its ABI 1.23 headers), so the space and the
+  (72c5e70, GraceUI 0.2.168; third_party/graceui-sys holds its ABI 1.23 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
-  (`tests/pages/lint.py`): the page data is protocol 1.37's since AI › Models and servers shows
+  (`tests/pages/lint.py`): the page data is protocol 1.38's since a job's model name shows its default title, faint, while
+  it is empty (GraceUI D448), after 1.37's, by which AI › Models and servers shows
   the cards of the side that runs the models and puts each job's model beside its server (GraceUI D443 to D445), which an
-  older registration refuses, so the GraceUI floor is 0.2.165 and the page data's minor its floor's (before it, 1.36's
+  older registration refuses, so the GraceUI floor is 0.2.166 and the page data's minor its floor's (before it, 1.36's
   page of the journey and of the person at once, D429 to D432, with Named NPCs; 1.35's wait on its reaction's row, two columns and transcript, D425 to
   D427, with Reactions, Home and Conversations; 1.34's list
   under headings, D409, with the Encyclopedia; 1.33's rows that open a call, D400, with AI › Payloads; 1.32's 128 topics a space, D379, with History › Events; 1.31's step's picture, D370; 1.30's Journey chains, D368; 1.29's journey graph in
@@ -255,9 +257,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 42719ae>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 72c5e70>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at 42719ae>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at 72c5e70>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps), and no text of any page is cut short in the menu, at its own size and at its largest (`--cut-words`, GraceUI
@@ -578,6 +580,16 @@ R1's CI grep (ARCH §10.1, §12.1) is to allow `GameThread::issue` only in `src/
 `src/en-tools/src/replay.cpp`, but en-proto's own tests call it too (`src/en-proto/tests/test_thread_backend.cpp` and
 the compile-fail file). When the grep is written, its allowlist needs the token's tests (and later the GAL's `FakeSys`
 tests), or the grep should leave the `tests/` folders out, as R3's leaves `fuzz/` out.
+
+Three checks are scripts of their own, each with its test in CTest (`ctest -R 'tools_(bindings|encyclopedia|views)$'`),
+and are run on the shipped content or on a build before a merge:
+
+```sh
+python3 -I tools/bindings/check.py        # everybody with a profile is bound to every body that can talk, or left out
+                                          # with a reason in left_out.toml; run it after changing identity/*.toml
+python3 -I tools/encyclopedia/check.py    # the encyclopedia's records against the knowledge library
+python3 -I tools/views/check.py --build build   # no text view set from a text that ends with its statement (clang-query)
+```
 
 ## Sanitizers and fuzzing
 

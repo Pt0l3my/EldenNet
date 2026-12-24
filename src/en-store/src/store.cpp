@@ -121,6 +121,7 @@ db::Opened StoreCore::do_open(const db::Open& o, std::optional<Fault>& fault) {
     return opened;
   }
   opened.restored_backup = loc->restored_backup;
+  opened.started_anew = loc->no_backup;
   opened.restored_archive = loc->restored_archive;
   opened.archived_other = loc->archived_other;
   std::optional<std::uint64_t> free;
@@ -134,39 +135,44 @@ db::Opened StoreCore::do_open(const db::Open& o, std::optional<Fault>& fault) {
   opened.low_disk = free && *free < kLowDiskBytes;
 
   bool create = loc->create;
-  auto file = Db::open(loc->path, FileKind::Playthrough, create, cfg_.busy_timeout_ms);
-  if (!file && !create && (file.error() == Fault::NotADb || file.error() == Fault::Corrupt)) {
-    // MEM §8.6: a corrupt file is set aside, and the newest backup takes its place, or a new file does.
-    (void)set_aside(loc->path, wall());
+  const auto set = playthrough_migrations();
+  Playthrough pt;
+  Result<std::uint32_t> cur = Unexpected{Fault::Other};
+  // The file open and at a version this build reads, and its start backup taken (MEM §8.1), before anything changes it.
+  // The backup reads the file whole, so damage that the open itself passed over is found here, not in the fight.
+  const auto take = [&]() -> Result<void> {
+    auto file = Db::open(loc->path, FileKind::Playthrough, create, cfg_.busy_timeout_ms);
+    if (!file) return Unexpected{file.error()};
+    pt.db = std::move(*file);
+    cur = user_version(pt.db);
+    if (!cur) return Unexpected{cur.error()};
+    // A file newer than this build may read is refused before anything touches it, its backups included (MEM §10).
+    if (*cur > top_of(set)) {
+      if (auto readable = migrate(pt.db, set, {}); !readable) return Unexpected{readable.error()};
+    }
+    if (create || opened.restored_backup) return {};  // nothing to keep, or a copy of the newest one
+    if (auto b = rotate_backup(pt.db, folder, o.key.slot, o.key.fp8); !b && is_damage(b.error())) return b;
+    return {};
+  };
+  auto taken = take();
+  if (!taken && !create && is_damage(taken.error())) {
+    // MEM §8.6: a corrupt file is set aside, and the newest sound backup takes its place, or a new file does.
+    pt.db = Db();
+    if (!set_aside(loc->path, wall())) {
+      fault = taken.error();
+      return opened;
+    }
     opened.restored_backup = restore_newest(folder, o.key.slot, o.key.fp8);
-    create = !opened.restored_backup;
-    file = Db::open(loc->path, FileKind::Playthrough, create, cfg_.busy_timeout_ms);
+    opened.started_anew = create = !opened.restored_backup;
+    taken = take();
   }
-  if (!file) {
-    fault = file.error();
+  if (!taken) {
+    fault = taken.error();
     return opened;
   }
-  Playthrough pt;
-  pt.db = std::move(*file);
   pt.folder = folder;
   pt.key = o.key;
   pt.wall = wall();
-  const auto set = playthrough_migrations();
-  auto cur = user_version(pt.db);
-  if (!cur) {
-    fault = cur.error();
-    return opened;
-  }
-  // A file newer than this build may read is refused before anything touches it, its backups included (MEM §10).
-  if (*cur > top_of(set)) {
-    auto readable = migrate(pt.db, set, {});
-    if (!readable) {
-      fault = readable.error();
-      return opened;
-    }
-  }
-  // The start backup (MEM §8.1), before anything changes the file.
-  if (!create) (void)rotate_backup(pt.db, folder, o.key.slot, o.key.fp8);
   const fs::path pre = !create && *cur > 0 && *cur < top_of(set)
                            ? pre_migration_backup(folder, o.key.slot, o.key.fp8, *cur, top_of(set))
                            : fs::path();

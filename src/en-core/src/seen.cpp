@@ -81,7 +81,9 @@ std::optional<proto::SeenEvent> seen_event(const augur::Event& e, const Director
           out.kind = SeenKind::GreatFightBegan;
         } else if constexpr (std::is_same_v<K, augur::BossFightEnded>) {
           if (k.outcome == augur::BossOutcome::Death) return false;  // the Tarnished's death says it
-          out.kind = k.outcome == augur::BossOutcome::Victory ? SeenKind::GreatFightWon : SeenKind::GreatFightLeft;
+          out.kind = k.outcome == augur::BossOutcome::Victory ? SeenKind::GreatFightWon
+                     : k.outcome == augur::BossOutcome::Left  ? SeenKind::GreatFightLeft
+                                                              : SeenKind::GreatFightOver;
         } else if constexpr (std::is_same_v<K, augur::PersonaSeen>) {
           out.kind = SeenKind::PersonaSeen;
           out.who = persona(k.persona);

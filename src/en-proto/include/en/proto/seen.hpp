@@ -22,6 +22,7 @@ enum class SeenKind : std::uint8_t {
   // stored (its P events)
   GraceRested, GraceLit, GreatFightBegan, GreatFightWon, GreatFightLeft, PersonaSeen, PersonaAttacked, PersonaDied,
   FoughtBeside, NativeTalk, PlayerDied,
+  GreatFightOver,  // over, and nothing told how
 };
 
 struct SeenActor {

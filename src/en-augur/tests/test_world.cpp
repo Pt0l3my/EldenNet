@@ -56,6 +56,63 @@ TEST_CASE("each start condition, strongest first: Hit, LockClosing, Near, LockOn
   }
 }
 
+TEST_CASE("whoever strikes the Tarnished is a foe from then on, whatever its team, but for a persona") {
+  Rig r;
+  const auto step = [&](Mono t, std::uint32_t hp, std::optional<std::uint64_t> by) {
+    // Two of a team no list holds; the second strikes nobody.
+    proto::WorldSnapshot s = at(t, {chr(kA, {5, 0, 0}, 35), chr(kB, {6, 0, 0}, 35)});
+    s.player->hp.cur = hp;
+    if (by) s.player->last_hit_by = proto::ChrHandle{*by};
+    r.step(s);
+    return r.augur.world().hostile(s.chars[0]);
+  };
+  SUBCASE("a stranger") {
+    CHECK_FALSE(step(0, 1000, {}));
+    CHECK_FALSE(step(250, 1000, kA));  // the last to strike them, from before: no blow now
+    CHECK(r.of<Engaged>().empty());
+    CHECK(step(500, 900, kA));
+    REQUIRE(r.of<Engaged>().size() == 1);
+    CHECK(r.of<Engaged>()[0].subject->handle.raw == kA);
+    CHECK(std::get<Engaged>(r.of<Engaged>()[0].kind).via == EngageVia::Hit);
+    CHECK(step(750, 900, kA));  // and still, between its blows
+  }
+  SUBCASE("a persona") {
+    r.ctx.persona(kA, 0);
+    CHECK_FALSE(step(0, 1000, {}));
+    CHECK_FALSE(step(250, 900, kA));
+    CHECK(r.of<Engaged>().empty());
+  }
+}
+
+TEST_CASE("a foe whose team names no side for a moment stays in its fight; one that goes on so is let go") {
+  Rig r;
+  const auto side = [&](Mono from, Mono to, std::uint8_t team) {
+    for (Mono t = from; t < to; t += 250) r.step(at(t, {chr(kA, {4, 0, 0}, team)}));
+  };
+  side(0, 1000, 6);
+  REQUIRE(r.of<Engaged>().size() == 1);
+  side(1000, 4500, 0);
+  side(4500, 5000, 6);
+  CHECK(r.of<Engaged>().size() == 1);  // one fight, not two
+  CHECK(r.augur.world().find(proto::ChrHandle{kA})->eng.on);
+  SUBCASE("ten seconds of it are the end") {
+    side(5000, 14750, 0);
+    CHECK(r.augur.world().hostile(chr(kA, {4, 0, 0}, 0)));
+    side(14750, 15250, 0);
+    CHECK_FALSE(r.augur.world().hostile(chr(kA, {4, 0, 0}, 0)));
+    CHECK_FALSE(r.augur.world().find(proto::ChrHandle{kA})->eng.on);
+  }
+  SUBCASE("another side is one at once") {
+    side(5000, 5250, 35);
+    CHECK_FALSE(r.augur.world().hostile(chr(kA, {4, 0, 0}, 35)));
+    CHECK_FALSE(r.augur.world().find(proto::ChrHandle{kA})->eng.on);
+  }
+  SUBCASE("one who was never a foe isn't made one") {
+    r.step(at(5250, {chr(kB, {4, 0, 0}, 0)}));
+    CHECK_FALSE(r.augur.world().hostile(chr(kB, {4, 0, 0}, 0)));
+  }
+}
+
 TEST_CASE("ends: beyond 30 m (fled), after 12 s with no exchange and no lock-on (re-armed only once apart), on death") {
   SUBCASE("distance, fled") {
     Rig r;

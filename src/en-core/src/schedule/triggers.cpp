@@ -140,15 +140,7 @@ void read_limits(const toml::node& n, Reader& r, TriggerLimits& out) {
   for (auto&& [k, v] : *t) {
     const std::string key(k.str());
     const std::string at = "limits." + key;
-    if (key == "squad_window_s") {
-      if (const auto d = r.num(v, at, 1, 60)) out.squad_window_s = static_cast<float>(*d);
-    } else if (key == "squad_radius_m") {
-      if (const auto d = r.num(v, at, 1, 60)) out.squad_radius_m = static_cast<float>(*d);
-    } else if (key == "max_labels") {
-      if (const auto i = r.whole(v, at, 0, 8)) out.max_labels = static_cast<std::uint8_t>(*i);
-    } else if (key == "quiet_after_conversation_s") {
-      if (const auto d = r.num(v, at, 0, 30)) out.quiet_after_conversation_s = static_cast<float>(*d);
-    } else if (key == "persona_suppress_m") {
+    if (key == "persona_suppress_m") {
       if (const auto d = r.num(v, at, 0, 40)) out.persona_suppress_m = static_cast<float>(*d);
     } else if (key == "heard_ttl_s") {
       if (const auto d = r.num(v, at, 1, 30)) out.heard_ttl_s = static_cast<float>(*d);

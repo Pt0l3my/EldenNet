@@ -4,6 +4,8 @@
 # (S14.1.b: no row, so nothing resolves them). Kalé's row, block and name id are research leads, each unverified until
 # S1 (the row) or S6 (the block) checks it in game (NPC §2.1). Release mode (lint --strict, NPC §0) refuses an
 # unverified row; a dev build resolves it.
+# `form = "summon"`: a row that stands nowhere but where a call has brought it out, by the game's own events (Quarry's
+# reading of the scripts, 2026-12-24). It fights beside the Tarnished and holds no talk, whatever the live chr_type says.
 schema = 1
 
 [[persona]]
@@ -76,7 +78,7 @@ npc_params = [
   { param = 44909620, form = "default", expect_name_id = 122000, verified = true },
   { param = 44909640, form = "default", expect_name_id = 122000, verified = true },
   { param = 44909732, form = "default", expect_name_id = 122000, verified = true },
-  { param = 44909850, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909850, form = "summon", expect_name_id = 122000, verified = true },
   { param = 44909972, form = "default", expect_name_id = 122000, verified = true },
 ]
 enabled = true
@@ -99,7 +101,7 @@ npc_params = [
   { param = 20109140, form = "default", expect_name_id = 121600, verified = true },
   { param = 20109210, form = "default", expect_name_id = 121600, verified = true },
   { param = 20109240, form = "default", expect_name_id = 121600, verified = true },
-  { param = 20109310, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20109310, form = "summon", expect_name_id = 121600, verified = true },
   { param = 20109410, form = "default", expect_name_id = 121600, verified = true },
 ]
 enabled = true
@@ -163,7 +165,7 @@ npc_params = [
   { param = 533181000, form = "default", expect_name_id = 131800, verified = true },
   { param = 533181010, form = "default", expect_name_id = 131800, verified = true },
   { param = 533181020, form = "default", expect_name_id = 131800, verified = true },
-  { param = 533181110, form = "default", expect_name_id = 131800, verified = true },
+  { param = 533181110, form = "summon", expect_name_id = 131800, verified = true },
 ]
 enabled = true
 
@@ -173,7 +175,7 @@ file = "personas/shabriri.toml"
 talk_code = 318                           # metadata only, the hunter's, whose body this is (ER04 §1; WHY§1222)
 npc_params = [
   { param = 523180050, form = "default", expect_name_id = 131801, verified = true },
-  { param = 533181070, form = "default", expect_name_id = 131802, verified = true },
+  { param = 533181070, form = "summon", expect_name_id = 131802, verified = true },
 ]
 enabled = true
 
@@ -219,7 +221,7 @@ npc_params = [
   { param = 523250079, form = "default", expect_name_id = 132500, verified = true },
   { param = 523250114, form = "default", expect_name_id = 132500, verified = true },
   { param = 533250000, form = "default", expect_name_id = 132500, verified = true },
-  { param = 533250014, form = "default", expect_name_id = 132501, verified = true },
+  { param = 533250014, form = "summon", expect_name_id = 132501, verified = true },
 ]
 enabled = true
 
@@ -236,7 +238,9 @@ npc_params = [
   { param = 523340179, form = "default", expect_name_id = 133400, verified = true },
   { param = 523340214, form = "default", expect_name_id = 133400, verified = true },
   { param = 533340000, form = "default", expect_name_id = 133400, verified = true },
-  { param = 533340014, form = "default", expect_name_id = 133400, verified = true },
+  { param = 533340014, form = "summon", expect_name_id = 133400, verified = true },
+  { param = 533340020, form = "summon", expect_name_id = 133401, verified = true },
+  { param = 533340070, form = "summon", expect_name_id = 133402, verified = true },
 ]
 enabled = true
 
@@ -266,7 +270,7 @@ npc_params = [
   { param = 533260034, form = "default", expect_name_id = 132601, verified = true },
   { param = 533290000, form = "default", expect_name_id = 132601, verified = true },
   { param = 543260072, form = "invader", expect_name_id = 132601, verified = true, from_stage = "lord_fallen" },
-  { param = 533260072, form = "default", expect_name_id = 132602, verified = true },
+  { param = 533260072, form = "summon", expect_name_id = 132602, verified = true },
 ]
 enabled = true
 
@@ -290,7 +294,7 @@ npc_params = [
   { param = 523110112, form = "default", expect_name_id = 131100, verified = true, from_stage = "bereaved" },
   { param = 523110120, form = "default", expect_name_id = 131100, verified = true },
   { param = 533110000, form = "default", expect_name_id = 131100, verified = true },
-  { param = 533110012, form = "default", expect_name_id = 131100, verified = true },
+  { param = 533110012, form = "summon", expect_name_id = 131100, verified = true },
   { param = 543110000, form = "default", expect_name_id = 131101, verified = true },
   { param = 543110020, form = "invader", expect_name_id = 131101, verified = true, from_stage = "bereaved" },
 ]
@@ -306,7 +310,7 @@ talk_code = 100                           # metadata only; never used to resolve
 npc_params = [
   { param = 21800000, form = "default", expect_name_id = 110000, verified = true },
   { param = 21801000, form = "default", expect_name_id = 110000, verified = true },
-  { param = 21801034, form = "default", expect_name_id = 110000, verified = true },
+  { param = 21801034, form = "summon", expect_name_id = 110000, verified = true },
   { param = 21803000, form = "default", expect_name_id = 110000, verified = true },
   { param = 21809000, form = "default", expect_name_id = 110000, verified = true },
 ]
@@ -339,8 +343,8 @@ npc_params = [
   { param = 523190110, form = "default", expect_name_id = 131900, verified = true },
   { param = 523190179, form = "default", expect_name_id = 131900, verified = true, from_stage = "dead" },  # his body (B90)
   { param = 533190000, form = "default", expect_name_id = 131900, verified = true },
-  { param = 533190020, form = "default", expect_name_id = 131901, verified = true },
-  { param = 533190120, form = "default", expect_name_id = 131901, verified = true },
+  { param = 533190020, form = "summon", expect_name_id = 131901, verified = true },
+  { param = 533190120, form = "summon", expect_name_id = 131901, verified = true },
 ]
 enabled = true
 
@@ -350,7 +354,7 @@ file = "personas/devin.toml"              # the hunter's twin (O226): the game n
 npc_params = [
   { param = 523190065, form = "default", expect_name_id = 131910, verified = true },
   { param = 523190066, form = "default", expect_name_id = 131910, verified = true },
-  { param = 533190065, form = "default", expect_name_id = 131911, verified = true },
+  { param = 533190065, form = "summon", expect_name_id = 131911, verified = true },
 ]
 enabled = true
 
@@ -369,6 +373,7 @@ npc_params = [
   { param = 523160124, form = "invader", expect_name_id = 131600, verified = true, from_stage = "new_body", until_stage = "took_academy" },
   { param = 533160000, form = "default", expect_name_id = 131600, verified = true },
   { param = 533160024, form = "default", expect_name_id = 131600, verified = true },
+  { param = 533160124, form = "summon", expect_name_id = 131601, verified = true },
 ]
 enabled = true
 
@@ -490,7 +495,8 @@ npc_params = [
   { param = 523130130, form = "default", expect_name_id = 131300, verified = true },
   { param = 39509000, form = "default", expect_name_id = 131310, verified = true },
   { param = 39509038, form = "default", expect_name_id = 131310, verified = true, from_stage = "true_shape" },
-  { param = 39509138, form = "default", expect_name_id = 131310, verified = true, from_stage = "true_shape" },
+  # 39509138 is hers too and stays unbound: the scripts bring that body out only once her death was granted (Quarry's
+  # reading, 2026-12-24), and one that a quest leaves lies there with its health whole (WHY§1266), so it would talk.
   { param = 523130138, form = "default", expect_name_id = 131310, verified = true },
 ]
 enabled = true
@@ -540,10 +546,10 @@ npc_params = [
   { param = 533480000, form = "default", expect_name_id = 134800, verified = true },
   { param = 533480056, form = "default", expect_name_id = 134800, verified = true },
   { param = 533481000, form = "default", expect_name_id = 134800, verified = true },
-  { param = 533481026, form = "default", expect_name_id = 134800, verified = true },
+  { param = 533481026, form = "summon", expect_name_id = 134800, verified = true },
   { param = 533481030, form = "default", expect_name_id = 134800, verified = true },
-  { param = 533481033, form = "default", expect_name_id = 134800, verified = true },
-  { param = 533481050, form = "default", expect_name_id = 134800, verified = true },
+  { param = 533481033, form = "summon", expect_name_id = 134800, verified = true },
+  { param = 533481050, form = "summon", expect_name_id = 134800, verified = true },
   { param = 543480000, form = "default", expect_name_id = 134800, verified = true },
   { param = 543480040, form = "default", expect_name_id = 134800, verified = true },
 ]
@@ -673,7 +679,7 @@ npc_params = [
   { param = 523230179, form = "default", expect_name_id = 132300, verified = true },
   { param = 523230279, form = "default", expect_name_id = 132300, verified = true },
   { param = 533230000, form = "default", expect_name_id = 132300, verified = true },
-  { param = 533230034, form = "default", expect_name_id = 132301, verified = true },
-  { param = 533230035, form = "default", expect_name_id = 132302, verified = true },
+  { param = 533230034, form = "summon", expect_name_id = 132301, verified = true },
+  { param = 533230035, form = "summon", expect_name_id = 132302, verified = true },
 ]
 enabled = true

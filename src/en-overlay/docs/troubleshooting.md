@@ -138,6 +138,10 @@ Besides the banner's words, Problems may list these.
   and hold no name or password (a key goes in `secrets.toml`, named by `key_ref`). A cloud provider, and any provider
   with a key on another computer, must use `https://`. Correct the line: EldenNet reads the file again by itself. When
   a change made during play is at fault, it "keeps the providers it had".
+- **"Your last changes are not saved: they work now, and are gone at the next start."**, or the same of your key.
+  EldenNet could not write the file it names, in `%APPDATA%\EldenNet\config`. Close the program that holds it, a text
+  editor say; or, in the file's Properties, untick **Read-only**. EldenNet tries again every few seconds, and the line
+  goes once the change is saved.
 
 System › Status adds a lamp for each of EldenNet's parts: Start, Reading the game, The core, The providers file,
 Anti-cheat watch, The log, Recording (when it is on) and GraceUI. Each says in a few words what it is doing, or what
@@ -202,11 +206,18 @@ On each row, How it stands says what went wrong with that service or server:
 
 ## Messages about memory
 
-- **"Memory is off for this session: …"** EldenNet keeps nothing new this session; conversations still work. The words
-  after the colon say why: the file is in use by another program, the disk is full, the file is damaged (its newest
-  backup is used next time), it was made by a newer EldenNet, it could not be read or written, or no Elden Ring save
-  folder was found.
+Home's Problems keep these for as long as they hold, with what to do.
+
+- **"Memory is off until you load your character again: …"**, or **"for this session"**. EldenNet keeps nothing new
+  until then; conversations still work. The words after the colon say why: the file is in use by another program (a
+  backup or syncing program, say), the disk is full, the file is damaged (its newest backup is used next time), it was
+  made by a newer EldenNet, it could not be read or written, or no Elden Ring save folder was found.
 - **"EldenNet's memory file was damaged, so its newest backup was restored."** What came after that backup is lost.
+- **"EldenNet's memory file was damaged and had no backup, so a new one was started."** What characters remembered of
+  you is lost. In both cases the damaged file stays beside the new one, in `%APPDATA%\EldenNet\saves`, with
+  `.corrupt-` and the date in its name.
+- **"Memory starts when you next load your character."** You turned **They remember you** on while playing. Load your
+  character again to start it now.
 - **"Less than 200 MB of disk is free: EldenNet may stop saving memories."** Free some space.
 - **"Memory is behind; recent events are not being saved."** The PC is very busy; it passes on its own.
 - **"(Not yet: EldenNet is waiting for your answer about this save.)"** You loaded an older save: answer the panel in
@@ -270,8 +281,9 @@ It tells only of people on your screen and of those you have met, so an empty ta
   [Updating GraceUI](doc:installing#Updating GraceUI).
 - GraceUI may be older than EldenNet needs. GraceUI then shows a notice naming EldenNet and both versions: update
   GraceUI from EldenNet's download.
-- Your settings file may hold `enabled = false`, which turns EldenNet off, or `overlay = { connect = false }`, which
-  starts it with nothing shown.
+- EldenNet may be turned off. Close the game, open EldenNet's dashboard, and turn **EldenNet on** back on, on
+  Settings › General.
+- Your settings file may hold `overlay = { connect = false }`, which starts EldenNet with nothing shown.
 - With Easy Anti-Cheat running, only the banner shows.
 - The log says what happened: look in `eldennet.log` for the line that starts `ELDENNET connect`.
 
@@ -286,15 +298,13 @@ You may edit the file, `providers.toml` and `secrets.toml` beside it, and the fi
 play: EldenNet reads what you save within a few seconds. A setting that needs a restart on its page needs one here too.
 A mistake in the middle of play changes nothing: EldenNet keeps what it had, and System › Status says so.
 
-Two keys have no page, and may be set by hand. They count from the game's next start:
+One key has no page, and may be set by hand. It counts from the game's next start:
 
 ```
 schema = 2
-enabled = true
 overlay = { connect = true }
 ```
 
-- `enabled`: false turns EldenNet off.
 - `overlay.connect`: false starts EldenNet with nothing shown.
 
 ## The launcher's messages
@@ -415,5 +425,5 @@ starts. A record holds numbers and fixed words only, and the names of the progra
 
 ## See also
 
-[Installing and starting EldenNet, and updating GraceUI](doc:installing) · [Keys and pad](doc:keys) ·
+[Installing, starting and updating](doc:installing) · [Keys and pad](doc:keys) ·
 [What is sent to your provider](doc:provider)

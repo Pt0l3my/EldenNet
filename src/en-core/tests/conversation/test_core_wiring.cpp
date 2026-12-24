@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "en/core/calls.hpp"
 #include "en/core/core.hpp"
 #include "en/core/stubs.hpp"
 #include "../snapshots.hpp"
@@ -113,6 +114,29 @@ TEST_CASE("a whole session: boot, the world, the talk key, a line, a reply shown
   CHECK(o.ended == EndReason::Travel);
   CHECK(s.core.log().events().back().kind == Commit::Kind::Ended);
   CHECK(s.core.log().events().back().reason == EndReason::Travel);
+}
+
+TEST_CASE("a name typed askew in a talk: the reply's call says how it was read; a line with none says nothing (B87)") {
+  Session s;
+  REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  std::string line = "Who is malania?";
+  std::vector<proto::NameRead> want{{"malania", "malenia"}};
+  SUBCASE("a name askew") {}
+  SUBCASE("none") {
+    line = "Is the lamp yours?";
+    want.clear();
+  }
+  const Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{line}}});
+  REQUIRE(o.requests.size() == 1);
+  CallRecord calls;
+  for (const CallNote& n : o.calls) calls.note(n, 1000);
+  REQUIRE(calls.view().rows.size() == 1);
+  CHECK(calls.view().rows[0].names_read == want);
 }
 
 TEST_CASE("the pictures' framing: a persona's feet and the newest snapshot's camera; none without either") {

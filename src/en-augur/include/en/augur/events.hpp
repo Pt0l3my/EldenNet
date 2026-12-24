@@ -24,7 +24,8 @@ namespace en::augur {
 
 // ---- Helper types the catalogue names ----
 
-enum class BossOutcome : std::uint8_t { Victory, Death, Left };
+// Unknown: the fight is over, and nothing told how: the foe was lost to sight while its bar still showed.
+enum class BossOutcome : std::uint8_t { Victory, Death, Left, Unknown };
 enum class AttackVia : std::uint8_t { HpDrop, HostilityBit };
 enum class EngageVia : std::uint8_t { Hit, LockClosing, Near, LockOnly };
 enum class DisengageWhy : std::uint8_t { Timeout, Distance };

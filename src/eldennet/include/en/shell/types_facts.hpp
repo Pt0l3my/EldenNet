@@ -5,9 +5,12 @@
 // what is set on it and what it inherits, from the same precedence the core decides by.
 #include <span>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
+#include "en/core/knowledge.hpp"
 #include "en/core/npc_types.hpp"
 #include "en/overlay/types_page.hpp"
 #include "en/shell/settings.hpp"
@@ -24,6 +27,11 @@ struct NamedSlot {
 
 [[nodiscard]] overlay::TypeFacts type_facts(const core::TypeTable& types, const core::AllowTable& player,
                                             std::span<const NamedSlot> named);
+
+// The turns of the land a character of the player's own may be given a later truth for (ProfileRow::turns): those that
+// this journey has seen, and any its file names already, whatever the journey (NPC §4.7).
+[[nodiscard]] std::vector<std::pair<std::string, std::string>> turns_for(
+    std::span<const core::Knowledge::LandTurn> land, const nlohmann::json& fields);
 
 // The page's change of a row (`allow.<slot>`, its value the row's whole new set) as an edit; nullopt when the value is
 // not a set the page writes.

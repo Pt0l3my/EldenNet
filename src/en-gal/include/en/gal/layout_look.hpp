@@ -80,6 +80,21 @@ struct LayoutFelled {
   std::uint32_t who_kind = 0;              // kNear: the number of its kind
 };
 
+// The animations in which a character rests in a pose (sits, lies or leans): round 48's tapes, on soldiers, a sellsword
+// and beasts. Not sleep: that is not told apart yet.
+[[nodiscard]] constexpr bool rests_in_a_pose(std::int64_t animation) noexcept {
+  return animation >= 700 && animation <= 799;
+}
+
+// A character near, for the tally of round 48's two leads (a job that asks animation.number or vitals.noticed): the
+// handle keys the tally and is written nowhere. Nothing: not read.
+struct LayoutNearLead {
+  std::uint64_t handle = 0;
+  std::uint32_t kind = 0, entity = 0;
+  bool dead = false;
+  std::optional<std::int64_t> animation, noticed;
+};
+
 // EldenNet's own reader on the game's two stores of tables, through the build's table alone (package 52): how far the
 // proof of each has come, which a snapshot makes before its first look-up there, and what refused it.
 struct StoreProofs {
@@ -256,18 +271,23 @@ class StoresWatch {
 // value is (LayoutValue::What; 0 where it was not read), and the value's low and high halves. `felled`: 9 numbers a
 // state of a character near: which character (from 1, in the order they were met), the number of its kind, its entity's,
 // its dead bit, whom its felled_by names (LayoutValue::What), that one's kind where it is near, the looks, and
-// milliseconds of the first and the last of them. `felled_more`: readings that found no row.
+// milliseconds of the first and the last of them. `felled_more`: readings that found no row. `leads`: 9 numbers a state
+// of a character near: which character (from 1, a count of its own), the number of its kind, its entity's, its dead
+// bit, the number of its animation while it rests in a pose (0: it does not; all ones: not read), how far it has
+// noticed the player (all ones: not read), the looks, and milliseconds of the first and the last of them. `leads_more`:
+// readings that found no row.
 struct LayoutFound {
   std::uint32_t looks = 0;
   std::vector<std::uint32_t> looks_by;
-  std::vector<std::uint32_t> rows, stands, felled;
-  std::uint32_t felled_looks = 0, felled_more = 0;
+  std::vector<std::uint32_t> rows, stands, felled, leads;
+  std::uint32_t felled_looks = 0, felled_more = 0, leads_looks = 0, leads_more = 0;
   std::uint64_t took_us = 0, most_us = 0;
 };
 
 class LayoutWatch {
  public:
-  static constexpr std::size_t kMaxFields = 64, kStandsEach = 512, kMaxStands = 8192, kMaxFelled = 1024;
+  static constexpr std::size_t kMaxFields = 64, kStandsEach = 512, kMaxStands = 8192, kMaxFelled = 1024,
+                               kMaxLeads = 4096;
   static constexpr std::uint32_t kSpans = 16;
   static constexpr std::uint64_t kEveryUs = 50'000;
   // kMaxFields at most; and by the mark that ends a span (0: the first), how long after it a change still counts for
@@ -285,6 +305,9 @@ class LayoutWatch {
   // Whether the job asks character.felled_by: then felled() takes each frame's characters near. The reading thread's.
   [[nodiscard]] bool wants_felled() const noexcept;
   void felled(std::uint64_t now_us, std::span<const LayoutFelled> ones) noexcept;
+  // Likewise whether the job asks animation.number or vitals.noticed, and each frame's characters near.
+  [[nodiscard]] bool wants_leads() const noexcept;
+  void leads(std::uint64_t now_us, std::span<const LayoutNearLead> ones) noexcept;
   // The spans in which a field changed, a bit each: another value than the last one read, or the first one where
   // nothing had stood before. A field's first value otherwise is no change.
   [[nodiscard]] std::uint32_t moved(std::size_t field) const noexcept;

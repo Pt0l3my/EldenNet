@@ -108,6 +108,9 @@ def answer(run):
     for (what, who), times in sorted(keys.items(), key=lambda k: k[1][0]):
         said.append(f"The talk key, {len(times)} time{'s' if len(times) != 1 else ''} from {seconds(times[0])}: "
                     f"{KEYS.get(what, what.replace('_', ' '))}" + (f" ({who})" if who else "") + ".")
+    spoke = [f.get("row", "?") for k, f, _ in run if k == "not_silent"]
+    if spoke:
+        said.append("Recorded as having no line of the game's own, and heard with one: row " + ", ".join(spoke) + ".")
     if asked or came:
         said.append(f"The player wrote {asked} line{'s' if asked != 1 else ''}, "
                     f"and {came} answer{'s' if came != 1 else ''} came.")

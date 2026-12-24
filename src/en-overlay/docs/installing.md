@@ -1,4 +1,4 @@
-# Installing and starting EldenNet, and updating GraceUI
+# Installing, starting and updating
 
 EldenNet is a mod of its own with its own launcher. It needs no mod loader, changes no game file, and runs beside
 GraceUI, the menu and on-screen layer it draws through.

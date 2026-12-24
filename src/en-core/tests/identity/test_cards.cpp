@@ -117,6 +117,17 @@ TEST_CASE("seed rule 1: no gendered word, in a seed or any field") {
                     "seed.player_fell[0]: uses a gendered word (seed rule 1)"));
   CHECK(has_problem(problems_of(militia_with("Vicious and quick;", "Vicious, quick, a man of the watch;")),
                     "variants[0].temperament: uses a gendered word (seed rule 1)"));
+  // The short forms hold the word as well (V31).
+  for (const char* line : {"He's down.", "Run, and she'll follow.", "That was some man\xE2\x80\x99s boot."}) {
+    CAPTURE(line);
+    CHECK(has_problem(problems_of(militia_with("Big ones fall just the same.", line)),
+                      "seed.player_fell[0]: uses a gendered word (seed rule 1)"));
+  }
+  for (const char* line : {"There's one less.", "They're down.", "Here's a boot."}) {
+    CAPTURE(line);
+    CHECK_FALSE(has_problem(problems_of(militia_with("Big ones fall just the same.", line)),
+                            "seed.player_fell[0]: uses a gendered word (seed rule 1)"));
+  }
 }
 
 TEST_CASE("seed rule 2: nothing implies an earlier meeting") {

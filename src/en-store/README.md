@@ -91,9 +91,11 @@ a session (WHY§689).
 - **The store's core** (`store.hpp`; MEM §8.3, §9, §3.8; O144). `StoreCore::handle(DbRequest)` answers one
   `DbResult` of the same sequence number, synchronously: the tests and the eval call it so, and T9 runs it behind C8.
   Each write is one `BEGIN IMMEDIATE` transaction; a query reads the persona's own rows. **Open**:
-  1. finds or makes the key's file (`locate`); a corrupt one is set aside and the newest backup takes its place;
+  1. finds or makes the key's file (`locate`); a corrupt one is set aside and the newest sound backup takes its place
+     (each is opened and checked before it is used), or a new file does and the answer says `started_anew`;
   2. refuses a newer file before touching it;
-  3. takes the start backup, migrates (with the pre-migration copy) and fills a new file's meta and first epoch;
+  3. takes the start backup, which reads the file whole: damage found there is treated as in step 1, in the same open;
+     then migrates (with the pre-migration copy) and fills a new file's meta and first epoch;
   4. starts a journey's epoch the file has not seen (NG+ while EldenNet was not running);
   5. checks the timeline. H is the newest play time of the current epoch: an event, a reply's last page or a
      conversation's start. Δ = H − the save's play time. Δ ≤ 0 is Clean, and 0 < Δ ≤ 5 min a silent trim.
@@ -211,7 +213,9 @@ a session (WHY§689).
   alone): the breaker's window and what it never counts; a full disk failing each write alone and the third tripping
   the file, kept as it was; a failed write, and a failed sync at a checkpoint, as IOERR tripping at once; a file found
   corrupt in session (garbled reads), closed and set aside, its Open refused for the session and its newest backup
-  restored the next; a lock held by a second connection answering Busy, mid-session and at open, never counted;
+  restored the next; damage that only the start backup finds, and a damaged newest backup passed over for the next, and
+  with none sound a new file, said once; a lock held by a second connection answering Busy, mid-session and at open,
+  never counted;
 - the pools (`test_pools.cpp`): opened at the first request with its pragmas, id, migrations and meta and no
   playthrough, neither kind opening as the other; the shipped set numbered and clean; a batch kept and deduped by norm
   with its key marked ok; a card variant's query, the newest 16 a key oldest first, with neighbouring variants, hashes

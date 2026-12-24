@@ -63,7 +63,7 @@ memory and the store come later.
   splitmix64's finaliser over the seed root (0 until the store). Since v0.3 the conversation's commits are events too
   (`speech_events`): ConversationStarted (T), PlayerSaid and NpcSaid (P, at a reply's first page; later pages grow it),
   ConversationEnded (P, the persona only), each with its audience resolved and frozen by Augur and dispatched after
-  Augur's own (`Outputs::events`). `world_facts()` gives the game's meanings (teams.toml's hostile set {6, 7, 27, 29},
+  Augur's own (`Outputs::events`). `world_facts()` gives the game's meanings (teams.toml's hostile set {6, 7, 27, 29, 48},
   the victory banners 1 to 4 and 22, the throw states 3 and 4 of a critical hit, the open world's areas 60 and 61), each
   to verify in its spike. The shipped rule files, `content/eldenring/augur/*.toml`, are built in at configure time
   (`builtin_rule_files()`: v0.1 has no content loader); `load_rules` replaces them, keeping the old set on any error.
@@ -550,12 +550,16 @@ the conversation part B's (above); the core holds both.
   again), what the layer supersedes in block 3, and scenes and meetings read from the cited keepsakes' events (here a
   keepsake's `since_pt` stands for its scene).
 - **Its words** (drafts for the owner): `kChoicePending` "(Not yet: EldenNet is waiting for your answer about this
-  save.)"; `kBackupRestored` "EldenNet's memory file was damaged, so its newest backup was restored."; `kLowDisk` "Less
-  than 200 MB of disk is free: EldenNet may stop saving memories."; and `memory_off_text(cause)`, "Memory is off for
-  this session: " with "its file is in use by another program.", "the disk is full.", "its file is damaged. The newest
-  backup will be used next time.", "its file was made by a newer EldenNet." or "its file could not be read or
-  written."; and since slice 3 `kMemoryBehind` "Memory is behind; recent events are not being saved." and `kNoAccount`
-  "Memory is off for this session: no Elden Ring save folder was found.".
+  save.)"; `kBackupRestored` "EldenNet's memory file was damaged, so its newest backup was restored."; `kMemoryAnew`
+  "EldenNet's memory file was damaged and had no backup, so a new one was started."; `kLowDisk` "Less than 200 MB of
+  disk is free: EldenNet may stop saving memories."; and `memory_off_text(cause, for_session)`, "Memory is off for
+  this session: ", or "Memory is off until you load your character again: " where the next load opens the file anew,
+  with "its file is in use by another program.", "the disk is full.", "its file is damaged. The newest backup will be
+  used next time.", "its file was made by a newer EldenNet." or "its file could not be read or written.".
+  `memory_troubles()` gives the pages the same words for as long as they hold, with what to do, and `kMemoryNextLoad`
+  "Memory starts when you next load your character.", which is no toast; and since slice 3 `kMemoryBehind` "Memory is
+  behind; recent events are not being saved." and `kNoAccount` "Memory is off for this session: no Elden Ring save
+  folder was found.".
 - **The shell's part** (slice 3): `CoreInput::Account{0}` says the shell found no account (MEM §8.2 step 4), toasted
   once at the first playthrough; `CoreInput::StoreBacklog{behind, pages_held}` is the spill ring's state, `behind`
   toasting as it turns on and `pages_held` holding the reply's pages as a hidden overlay does (§5.8's 30 s), so a shown

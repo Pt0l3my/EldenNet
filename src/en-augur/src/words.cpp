@@ -24,7 +24,7 @@ constexpr std::array<const char*, 7> kSources = {"lifecycle", "snapshot_diff", "
                                                  "timer",     "hook",          "subscriber"};
 constexpr std::array<const char*, 4> kActors = {"player", "persona", "card", "mute"};
 constexpr std::array<const char*, 3> kSides = {"tarnished", "card", "team"};
-constexpr std::array<const char*, 3> kOutcomes = {"Victory", "Death", "Left"};
+constexpr std::array<const char*, 4> kOutcomes = {"Victory", "Death", "Left", "Unknown"};
 constexpr std::array<const char*, 4> kVias = {"Hit", "LockClosing", "Near", "LockOnly"};
 constexpr std::array<const char*, 2> kAttackVias = {"HpDrop", "HostilityBit"};
 constexpr std::array<const char*, 2> kWhys = {"Timeout", "Distance"};

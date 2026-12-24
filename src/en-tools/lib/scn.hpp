@@ -1,8 +1,8 @@
 #pragma once
 // The synthetic scenario DSL (ARCH §8.12, DESIGN §6.8): `tests/scenarios/*.scn`, parsed by en-tools into the inputs
 // en-core's step takes (lifecycle messages and snapshots on a fixed period) and the expectations the golden runner
-// checks. Our own form of §8.12's example for what v0.1 can say: no personas, cards, flags, speech or barks yet, so
-// `set_flag`, `say` and `expect bark` are refused with the version they wait for. Every value is invented.
+// checks. Our own form of §8.12's example for what v0.1 can say: no personas, cards, speech or barks yet, so
+// `say` and `expect bark` are refused with the version they wait for. Every value is invented.
 //
 //   route <name>                 the golden file's name: tests/golden/<name>.events.jsonl
 //   seed <n>  step <ms>  end <ms>
@@ -11,8 +11,9 @@
 //   expect audience <Kind> [field=value ...] = [<persona> ...]
 //
 // Verbs: spawn <name> team=<n> pos=x,y,z [hp=c/m] [param=<n>] [offscreen] (spawn player hp=.. pos=.. sets the
-// Tarnished's), despawn, move <who> to=x,y,z [over=<ms>], hit <a> -> <b> dmg=<n>, heal <who> amount=<n>,
-// kill <who> [by=<a>], lock <name>, unlock, throw <who> <n>, ride on|off, place <id>|none, banner <n>|none,
+// Tarnished's), despawn <name> [bar=stays], move <who> to=x,y,z [over=<ms>], hit <a> -> <b> dmg=<n>,
+// heal <who> amount=<n>, kill <who> [by=<a>], lock <name>, unlock, throw <who> <n>, ride on|off, place <id>|none,
+// banner <n>|none,
 // boss <name> on|off [bar=<name id>], talk on|off, ng <n>, session solo|coop, title, load [over=<ms>] [revive], wait,
 // drop_snapshots <n>.
 //
@@ -29,7 +30,8 @@
 //   play_time <ms>               the Tarnished's play time at the scenario's start (default 600000: a journey adopted
 //                                mid-playthrough; under 60000 the journey's start, for speaking up's record)
 //   flags on                     the game task answers the core's watch list: every snapshot carries a flag frame,
-//                                every watched flag valid and false (the first frame: the speaking-up motive's)
+//                                every watched flag valid and false (the first frame: the speaking-up motive's);
+//                                `at <ms> set_flag <alias> on|off` sets one of the catalogue's from then on
 //   table shipped                each snapshot with only the fields EldenNet's table of the game has (as_table.hpp)
 //   model echo|silence|fail      a healthy dialogue model (L4) that answers each own line's call: with a line of its
 //                                own from the task's motive (echo), a lone full stop, or a provider failure; without

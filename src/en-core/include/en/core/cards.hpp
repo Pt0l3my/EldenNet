@@ -103,7 +103,6 @@ struct Card {
   std::vector<std::string> lexicon;  // the only proper nouns its lines may hold
   bool ambient = true;
   bool replies = true;
-  bool hostile_default = true;
   std::string what_they_are;
   std::string allegiance;
   std::string home;

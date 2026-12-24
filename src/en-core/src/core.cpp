@@ -210,6 +210,7 @@ augur::Subject AugurView::classify(const proto::Chr& chr) const {
   if (directory == nullptr) return s;
   std::optional<std::size_t> persona;
   bool may_speak = true;
+  bool called = false;
   if (identity != nullptr && identity->loaded() && cache != nullptr) {
     Sighting seen;
     for (const proto::BossBar& b : boss.bars) {
@@ -227,6 +228,7 @@ augur::Subject AugurView::classify(const proto::Chr& chr) const {
     }
     if (const auto* p = std::get_if<Target::Persona>(&r.target.v)) persona = p->index;
     may_speak = r.may_speak && !r.combat_only;
+    called = r.rule == Rule::Summon && !identity->hostile(chr.team);
   } else if (const auto bound = directory->index().resolve(chr)) {
     persona = bound->persona;
   }
@@ -240,6 +242,7 @@ augur::Subject AugurView::classify(const proto::Chr& chr) const {
   }
   s.stage_muted = p.chat_at(stage) == ChatMode::Mute;
   s.chat = p.chat_at(stage) == ChatMode::Allowed && may_speak;
+  s.called = called;
   return s;
 }
 
@@ -276,7 +279,9 @@ std::uint64_t AugurView::rng(augur::EventId ev, std::uint32_t salt) const {
 
 augur::WorldFacts world_facts() {
   augur::WorldFacts f;
-  f.hostile_teams = {6, 7, 27, 29};       // teams.toml's hostile set (DESIGN §5.3; usage to verify, S7)
+  // teams.toml's hostile set (DESIGN §5.3). 6 and 7 the game's own foes, 27 and 29 to verify (S7); 48 the soldiers at
+  // the camps and on the roads, who struck the Tarnished from it in play (the forty-eighth and forty-ninth rounds).
+  f.hostile_teams = {6, 7, 27, 29, 48};
   f.victory_banners = {1, 2, 3, 4, 22};   // a boss fight's Victory (DESIGN §6.5; to verify, S2 and S7)
   f.crit_player_throw = 3;                // CritLanded: the Tarnished's throw 3 while the victim's is 4 (§6.5)
   f.crit_victim_throw = 4;
@@ -332,7 +337,6 @@ void Core::init() {
   std::vector<augur::RuleFile> files;
   for (const BuiltinFile& f : builtin_rule_files()) files.push_back(augur::RuleFile{std::string(f.name), std::string(f.text)});
   rule_errors_ = load_rules(files);
-  hostile_teams_ = world_facts().hostile_teams;
   view_.directory = &directory_;  // empty until a load: every character is Mute until then
   view_.known = &known_;
   view_.identity = &identity_;
@@ -512,6 +516,25 @@ void Core::scene_in(proto::WorldSnapshot& s, Outputs& out) {
     s.ui.hud = proto::HudState::HideAll;
   }
   if (scene_.on() != was) out.filmed = scene_.on();
+}
+
+// A record that says "no line of the game's own" (`scripted = "none"`) is held against the game's own talk record: a
+// body it names is held from then on, for as long as the game runs, and the log says so once.
+void Core::silence_in(const proto::WorldSnapshot& s, Outputs& out) {
+  if (!s.ui.talk_speaker || !identity_.loaded()) return;
+  const auto by = std::ranges::find(s.chars, *s.ui.talk_speaker, &proto::Chr::handle);
+  if (by == s.chars.end() || spoke_.contains(by->param)) return;
+  const TypeTable& types = identity_.types();
+  bool silent = types.boss_scripted(by->param) == Scripted::None || types.named_scripted(by->param) == Scripted::None;
+  if (!silent) {
+    const Resolved r = identity_.resolve_now(*by, {}, view_.build);
+    const auto* c = std::get_if<Target::Card>(&r.target.v);
+    silent = c != nullptr && c->index < identity_.cards().cards.size() &&
+             identity_.cards().cards[c->index].scripted == Scripted::None;
+  }
+  if (!silent) return;
+  spoke_.insert(by->param);
+  out.spoke = by->param;
 }
 
 void Core::place_in(proto::WorldSnapshot& s) const {
@@ -760,6 +783,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                      snapshot = s.get();
                      place_in(*s);
                      scene_in(*s, out);
+                     silence_in(*s, out);
                      if (!s->life.main_player || state_.phase == Phase::Loading) there_.clear();
                      there_.mark(*s);
                      on_snapshot(*s, out);
@@ -928,6 +952,7 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
 // Which steps rose, each the first time in its journey, and whose moved in play, for the watch over the steps' numbers
 // (step_watch.hpp). A step may rise as the game loads: it is told at the first frame in the world after.
 void Core::note_moves(const proto::WorldSnapshot& s, const FlagState& next) {
+  constexpr std::string_view kGreatFoe = "boss.";  // the catalogue's group of the great foes' falls
   const std::vector<CatalogueFlag>& all = knowledge_.catalogue().flags;
   const bool in_play = state_.phase == Phase::InWorld && s.life.screen == proto::Screen::InGame && s.player;
   if (!in_play) steps_.loading();
@@ -935,8 +960,13 @@ void Core::note_moves(const proto::WorldSnapshot& s, const FlagState& next) {
   if (!same) was_clear_.assign(all.size(), 0);
   const std::vector<std::string>& kept = store_.reached();
   for (std::size_t i = 0; i < all.size(); ++i) {
-    if (all[i].outcome || all[i].id == 0) continue;
+    if (all[i].id == 0) continue;
     const Tri is = next.flag(i), was = same ? flags_.flag(i) : Tri::U;
+    if (all[i].outcome) {
+      // A great foe's own flag, set as it falls: how a fight was won where its body is lost to sight at the last blow.
+      if (in_play && is == Tri::T && was == Tri::F && all[i].alias.starts_with(kGreatFoe)) augur_.note_great_fall();
+      continue;
+    }
     if (in_play && is != Tri::U && was != Tri::U && is != was) steps_.moved(whose(all[i].alias));
     if (is == Tri::T && in_play && was_clear_[i] != 0 &&
         !std::binary_search(kept.begin(), kept.end(), passed_key(all[i]))) {
@@ -1275,6 +1305,14 @@ BarkWorld Core::bark_world(Mono at) const {
       a.approach = a.bodiless() ? Approach::None : directory_.persona(p->index).approach_at(a.stage);
       a.visiting = a.bodiless() && visits_.visiting(p->index);
       a.character = p->character;
+      if (const auto& own = directory_.persona(p->index).character) a.ambient = own->ambient;
+      if (!a.character && seen.bar_holder) {
+        a.scripted = types.boss_scripted(tr.chr.param);
+      } else if (!a.character && r.rule == Rule::Summon) {
+        // One of ours called to a fight: its body there may be recorded as having no line of the game's own, while the
+        // person elsewhere has many.
+        a.scripted = types.named_scripted(tr.chr.param);
+      }
       if (a.character) {
         // A character's lines wait for S3's record of its kind (NPC §4.5, §9.11): its boss's while it holds a bar, else
         // its own; unrecorded, they are held, and it may be voicing scripted lines near another speaker.
@@ -1306,6 +1344,11 @@ BarkWorld Core::bark_world(Mono at) const {
       a.voicer = Voicer::Named;
     } else {
       a.kind_key = r.slots.type;
+    }
+    // Recorded as having no line of the game's own, and heard with one: the record is wrong for this body's row.
+    if (a.scripted == Scripted::None && spoke_.contains(tr.chr.param)) {
+      a.scripted = Scripted::Unknown;
+      a.voicer = a.card != nullptr ? Voicer::Card : Voicer::Named;
     }
     w.actors.push_back(std::move(a));
   }
@@ -1517,7 +1560,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.cast = content_loaded_ ? &directory_ : nullptr;
   w.predicates = &predicates_;
   w.facts = view_.facts;
-  w.hostile_teams = hostile_teams_;
+  w.hostile = [this](const proto::Chr& c) { return augur_.world().hostile(c); };
   w.log = &log_;
   w.knowledge = content_loaded_ ? &known_ : nullptr;
   w.chat = behaviour_.features.chat;
@@ -2418,6 +2461,29 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
     conversation_.notice(ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kNoAccount), s.mono_ms);
   }
   enter(Phase::InWorld, s.mono_ms, out);
+}
+
+std::vector<MemoryTrouble> Core::memory_troubles() const {
+  std::vector<MemoryTrouble> out = store_.troubles();
+  const Phase now = state_.phase;
+  if (now != Phase::Playthrough && now != Phase::InWorld && now != Phase::Loading) return out;
+  if (!behaviour_.features.memory) return out;
+  if (no_account_ && !store_.available()) {
+    out.push_back(MemoryTrouble{std::string(kNoAccount),
+                                "Conversations still work, but nothing said is kept. EldenNet keeps memories by the "
+                                "game's own save folder: once the game has saved, start it again.",
+                                true});
+  }
+  if (now != Phase::Playthrough && store_.available() && store_.mode() == StorePath::Mode::Off) {
+    out.push_back(MemoryTrouble{std::string(kMemoryNextLoad),
+                                "This character was loaded before its memory could be. Conversations still work, but "
+                                "nothing said until then is kept.",
+                                true});
+  }
+  if (backlog_.behind) {
+    out.push_back(MemoryTrouble{std::string(kMemoryBehind), "The PC is very busy; it passes on its own.", false});
+  }
+  return out;
 }
 
 void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {

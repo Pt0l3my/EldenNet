@@ -81,9 +81,15 @@ vitals = { off = 0x0, ty = "ptr", group = "world" }
 motion = { off = 0x10, ty = "ptr", group = "world" }
 reaction = { off = 0x18, ty = "ptr", group = "combat" }
 grip = { off = 0x20, ty = "ptr", group = "combat" }
+animation = { off = 0x8, ty = "ptr", group = "world" }
+
+[class.animation]
+copy_size = 0x18
+status = "confirmed"
+fields = { number = { off = 0x10, ty = "i32", group = "world" } }
 
 [class.vitals]
-copy_size = 0x18
+copy_size = 0x20
 status = "confirmed"
 [class.vitals.fields]
 max_hp = { off = 0x0, ty = "i32", group = "world" }
@@ -92,6 +98,7 @@ max_fp = { off = 0x8, ty = "i32", group = "world" }
 fp = { off = 0xC, ty = "i32", group = "world" }
 max_stamina = { off = 0x10, ty = "i32", group = "world" }
 stamina = { off = 0x14, ty = "i32", group = "world" }
+noticed = { off = 0x18, ty = "i32", group = "world" }
 
 [class.motion]
 copy_size = 0x30

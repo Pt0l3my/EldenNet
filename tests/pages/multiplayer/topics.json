@@ -237,7 +237,7 @@
         "about": "What is in the download, and what each part does",
         "headings": "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
         "id": "installing",
-        "title": "Installing and starting EldenNet, and updating GraceUI"
+        "title": "Installing, starting and updating"
       },
       {
         "about": "What leaves this PC, where it goes and when",
@@ -271,7 +271,7 @@
       },
       {
         "about": "A profile for somebody you have met",
-        "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also",
+        "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they learn later · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also",
         "id": "writing-character",
         "title": "Writing your own character"
       },
@@ -594,7 +594,7 @@
             },
             {
               "doc": "installing",
-              "text": "Installing and starting EldenNet, and updating GraceUI"
+              "text": "Installing, starting and updating"
             },
             {
               "text": " says."
@@ -763,7 +763,7 @@
             "text": "Run setup again"
           },
           {
-            "text": ", on Settings › Interface, opens it. All its choices are also on one page: AI › Models and servers."
+            "text": ", on Settings › General, opens it. All its choices are also on one page: AI › Models and servers."
           }
         ]
       },
@@ -1702,7 +1702,7 @@
         "value": null
       },
       {
-        "help": "One truth each, in a sentence. They hold to these in every conversation. They may tell you any of it.",
+        "help": "One truth each, in a sentence. They hold to these in every conversation. They may tell you any of them.",
         "id": "knows",
         "kind": "list",
         "label": "What they know",
@@ -1713,6 +1713,32 @@
         "value": [
           "The lake was a field once.",
           "Reeds cut at dusk last longest."
+        ]
+      },
+      {
+        "choices": [
+          {
+            "label": "The burning of the old mill",
+            "value": "mill_burned"
+          },
+          {
+            "label": "The loss of the stone bridge",
+            "value": "bridge_lost"
+          }
+        ],
+        "help": "One truth each, in a sentence, and the turn of the land it waits for. They know it once they have heard of that turn. The list holds the turns your journey has seen.",
+        "id": "later",
+        "kind": "list",
+        "label": "What they learn later",
+        "max_chars": 140,
+        "max_items": 4,
+        "max_words": 20,
+        "nullable": true,
+        "value": [
+          {
+            "choice": "mill_burned",
+            "text": "No carts come from the mill any more."
+          }
         ]
       },
       {
@@ -1876,7 +1902,7 @@
         "value": null
       },
       {
-        "help": "One truth each, in a sentence. They hold to these in every conversation. They may tell you any of it.",
+        "help": "One truth each, in a sentence. They hold to these in every conversation. They may tell you any of them.",
         "id": "knows",
         "kind": "list",
         "label": "What they know",
@@ -2383,7 +2409,7 @@
             "value": "Read"
           },
           {
-            "label": "All 83",
+            "label": "All 84",
             "value": "As shipped"
           }
         ],

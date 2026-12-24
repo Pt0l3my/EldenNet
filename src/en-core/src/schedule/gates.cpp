@@ -52,6 +52,12 @@ bool own_allowed(const BarkActor& sp, const Trigger& t, const Behaviour& b, cons
   return t.reaction ? speaker_allowed(sp, *t.reaction, ctx) : autonomy_allowed(sp, b, ctx);
 }
 
+// Somebody named, or a merchant, at peace: whatever the game says for them is a talk, and S3's observer tells every talk
+// (`native_talk`). A foe's shouts it may not, which is what a kind's own detector is for (WHY§1748).
+bool told_by_the_observer(const BarkActor& a) {
+  return (a.voicer == Voicer::Named || a.voicer == Voicer::Merchant) && !a.hostile && !a.engaged;
+}
+
 // The scripted-line rule (DESIGN §8.7): no line of ours over the game's own talk, nor, before S3 can tell, near anyone
 // who may be voicing it.
 Held beside_scripted(const BarkActor& sp, const BarkWorld& w, const BarkContext& ctx) {
@@ -71,7 +77,8 @@ Held beside_scripted(const BarkActor& sp, const BarkWorld& w, const BarkContext&
     if (!observer && a.handle != sp.handle && suppressor(a) && d <= ctx.limits.persona_suppress_m) {
       return Held::PersonaNear;
     }
-    if (a.voicer != Voicer::None && d <= kScriptedNearM && !scripted_ok(a, ctx)) return Held::ScriptedNear;
+    if (a.voicer == Voicer::None || (observer && told_by_the_observer(a))) continue;
+    if (d <= kScriptedNearM && !scripted_ok(a, ctx)) return Held::ScriptedNear;
   }
   return Held::None;
 }
@@ -164,10 +171,11 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   }
   // An own line: the persona's stage lets it speak up, it is not hostile, and no fight is on (DESIGN §8.9).
   if (own) {
+    if (!sp.ambient && t.id == "autonomy") return Held::Voice;
     if (sp.stage_hold != StageHold::None) return Held::Stage;
     if (sp.hostile) return Held::Hostile;
     // The game speaks first (approach.hpp): a line may be asked for meanwhile, and waits.
-    if (at == GateAt::Display && sp.game_first) return Held::GameFirst;
+    if (sp.game_first && (at == GateAt::Display || sp.calls_again)) return Held::GameFirst;
     if (w.player_engaged) return Held::Fight;
     for (const BarkActor& a : w.actors) {
       if (a.present && !a.dead && a.hostile && a.engaged && dist3(a.pos, sp.pos) <= kIdleCalmM) return Held::Fight;
@@ -189,8 +197,10 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   if (const Held h = beside_scripted(sp, w, ctx); h != Held::None) return h;
   if (combat) {
     if (!scripted_ok(sp, ctx)) return Held::Scripted;
-    // The death gloat's speaker was in the fight within the last 30 s (its rule); every other combat line's is in it.
-    const bool lately = gloat && sp.engaged_last != 0 && w.now.mono - sp.engaged_last <= kEngagedRecentMs;
+    // The speaker of the death gloat, and of a line on a foe's fall, was in the fight within the last 30 s (their rules):
+    // the last foe's fall is the fight's end. Every other combat line's is in it.
+    const bool after = gloat || t.reaction == Reaction::FoeFell;
+    const bool lately = after && sp.engaged_last != 0 && w.now.mono - sp.engaged_last <= kEngagedRecentMs;
     if ((!sp.engaged && !lately) || sp.dist_m > b.range.fight_m) return Held::NotInFight;
   }
   if (t.reaction == Reaction::Idle) {
@@ -312,7 +322,7 @@ std::optional<proto::ChrHandle> pick_speaker(const Trigger& t, const augur::Even
       return nearest(cands, v->pos);
     }
     case SpeakerRule::NearestEngagedWithSubject: {
-      // Engagements are with the Tarnished alone until S7, so only a Tarnished subject has opponents to read.
+      // Until S7 a foe's engagement is with the Tarnished alone, so only a Tarnished subject has opponents to read.
       const auto who = named_actor(t.speaker, ev.kind);
       if (!who || who->kind != ActorRef::Kind::Player || !w.player_pos) return std::nullopt;
       for (const BarkActor& a : w.actors) {

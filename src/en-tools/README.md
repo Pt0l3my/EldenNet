@@ -368,17 +368,17 @@ action by default), then `at <ms> <verb> ...`, applied at the first snapshot at 
 | Verb | What it does |
 |---|---|
 | `spawn <name> team=<n> pos=x,y,z [hp=c/m] [param=<n>] [offscreen]` | a character (handles are invented, from 0x1000); `spawn player hp=.. pos=..` sets the Tarnished's |
-| `despawn <name>`, `move <who> to=x,y,z [over=<ms>]` | gone; moved, in a straight line over the time |
+| `despawn <name> [bar=stays]`, `move <who> to=x,y,z [over=<ms>]` | gone, with its boss bar still up if it stays; moved, in a straight line over the time |
 | `hit <a> -> <b> dmg=<n>`, `heal <who> amount=<n>`, `kill <who> [by=<a>]` | HP down with `last_hit_by` set; up; 0 with the dead bit (the Tarnished's death count + 1) |
 | `lock <name>`, `unlock`, `throw <who> <n>` | the Tarnished's lock-on; a throw state |
 | `ride on\|off`, `place <id>\|none`, `banner <n>\|none`, `talk on\|off`, `ng <n>` | the ride, the place, the banner, a popup's talk id, the journey |
 | `boss <name> on\|off [bar=<name id>]` | a boss bar for the character (its name id, by default its `param`) |
 | `session solo\|coop`, `title`, `load [over=<ms>] [revive]` | another player in the world (the gate closes); the title screen; a loading screen, the Tarnished revived after it |
 | `wait`, `drop_snapshots <n>` | nothing; the next n snapshots are not delivered (gaps) |
+| `set_flag <alias> on\|off` (the core mode's, with `flags on`) | a flag of the catalogue, set or clear from then on |
 | `call <words>` (the core mode's) | the talk key and, if it opens a call-out's box, the words (NPC §9.7) |
 
-`set_flag` (the flag catalogue, v0.2) and `say` (the Pipeline source) are refused with the version they wait for;
-`expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
+`say` (the Pipeline source) is refused with the version it waits for; `expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
 [within <a>..<b>]` (at least one), `expect no <Kind> ...` (none), `expect count <n> <Kind> ...` (exactly n) and `expect
 audience <Kind> ... = [<ids>]` (the first match's audience). A field is a top-level key of the event's golden form
 (`subject`, `object`, `key`, `class`, `conf`, `count`, `merged`, `source`) or one of its payload's; a character matches
@@ -403,7 +403,7 @@ player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in th
 and `home`) until the content has its index of characters.
 
 - **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as `KN4 warn
-  <file>:<line>: <key>: <fixed words>` (KN1 to KN17; errors, warnings and reports), then a line of counts. No
+  <file>:<line>: <key>: <fixed words>` (KN1 to KN18; errors, warnings and reports), then a line of counts. No
   finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry, an NPC's
   knowledge file or a profile whose `review` is empty or `pending`, or a card whose lines the owner has not read
   (`reviewed`, O166), is refused for a release (PL12), so text nobody has reviewed never ships. `tools/release` asks
@@ -414,7 +414,7 @@ and `home`) until the content has its index of characters.
   shipped library stands in one record, a link has its way back, `opens` says what the texts do, a region has a name
   for the page, a profile has a public summary, and a locked text has a place or an event that can open it. KN17 holds
   a library entry's `called` to the text it is the name in, and whoever a profile calls by a name (`calls`) to the
-  characters of the indexes. Exit codes:
+  characters of the indexes. KN18 warns of a library text that no character is given at any of the states. Exit codes:
   0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
@@ -483,6 +483,7 @@ Line expectations: `expect line [trigger= speaker= class=] count <a>[..<b>]`, `.
 within <ms>`, `expect no line ...`, `expect lines gap|window|group_gap|expiry|p95 ...` (with `except <trigger>` and
 filters), `expect dropped [why=] count ...`. `scn` plays a scenario over its seeds and checks every expectation, the
 event ones too; `--trace` prints the first seed's events and lines by the scenario's names, without their text.
+It also lists each line that a rule held back, with the rule and how often.
 
 `eval --barks` plays every core-mode scenario of a folder (tests/scenarios/barks/) over its seeds and counts C7 (each
 line shown and each seed of each card loaded: at most 120 bytes, untouched by the sanitizer) and C8 (no line shown
@@ -497,8 +498,10 @@ gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`,
 minutes past camps, S8 verified in the scenario), `chatter` (NPC §9.8's exchange of three lines between two soldiers
 at rest, and its end), `persona_near` (the 15 m rule before S3), `boss_lines`, `boss_lines_held`, `autonomy_bound` (32
 soldiers ask, four a minute speak), `autonomy_camp` (one of a camp has something of its own to say),
-`camp_before_s8` (before S8 none of that camp says a word at rest, and one that is struck speaks at once) and
-`npc_vs_npc_held` (nobody remarks on a fight between NPCs before S7). NPC
+`camp_before_s8` (before S8 none of that camp says a word at rest, and one that is struck speaks at once),
+`npc_vs_npc_held` (nobody remarks on a fight between NPCs before S7), `called_to_a_fight` (one called to the
+Tarnished's side fights the bar's holder and says so, once the scenario's record has both kinds' detectors) and
+`called_to_a_fight_held` (the same fight, silent without them). NPC
 §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7: it runs line for line on
 the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with NPC-pair engagement (slice
 8). `epoch` and `conversation_end` need a conversation and run in en-core's tests/schedule/test_core_barks.cpp.

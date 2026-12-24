@@ -38,6 +38,7 @@ constexpr std::uint64_t kPeriodMs = 60'000;
 constexpr std::uint64_t kFirstPeriodMs = 5'000;  // as long as the gate's own hold, so that no world opens unlooked at
 constexpr std::uint64_t kFirstMs = 120'000;
 constexpr int kUnreadTries = 3;  // reads more of a folder where one more file could not be read than before
+constexpr std::uint64_t kHeldAgainMs = 2'000;  // from a configuration file that could not be read to the next look at it
 constexpr DWORD kFileChanges =
     FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE;
 
@@ -78,6 +79,7 @@ struct Watched {
   en::shell::Settle settle, config_settle;
   int tries = 0;
   bool asked = false;  // T6 wants one whatever it holds
+  bool config_held = false;  // a configuration file is there and can't be read
 };
 
 void look_again(Shell& s, Watched& w) {
@@ -105,18 +107,27 @@ void look_again(Shell& s, Watched& w) {
   SetEvent(s.wake);
 }
 
-void config_again(Shell& s) {
+// The configuration files as they stand now, for whoever uses them; true when one is there and could not be read, which
+// leaves what is in use as it is.
+bool config_again(Shell& s) {
   const std::wstring root = s.paths.data + L"\\config\\";
   constexpr std::size_t kMax = 64u << 10;  // as T1 reads them (ai.cpp)
   auto again = std::make_unique<ConfigAgain>();
   again->at_ms = since_ms();
-  again->settings = read_text(root + L"settings.toml", en::shell::kMaxSettingsBytes);
-  again->providers = read_text(root + L"providers.toml", kMax);
-  if (std::optional<std::string> secrets = read_text(root + L"secrets.toml", kMax)) {
-    again->secrets = en::llm::Secret(std::move(*secrets));
+  ConfigText settings = read_config(root + L"settings.toml", en::shell::kMaxSettingsBytes);
+  ConfigText providers = read_config(root + L"providers.toml", kMax);
+  ConfigText secrets = read_config(root + L"secrets.toml", kMax);
+  const bool held = settings.held || providers.held || secrets.held;
+  again->settings = std::move(settings.text);
+  again->providers = std::move(providers.text);
+  if (secrets.text) {
+    again->secrets = en::llm::Secret(std::move(*secrets.text));
+  } else if (secrets.held) {
+    again->providers.reset();  // the providers would be taken with no key of theirs: what is in use stays
   }
   const std::unique_ptr<ConfigAgain> older(s.config_next.exchange(again.release(), std::memory_order_acq_rel));
   SetEvent(s.wake);
+  return held;
 }
 
 void look_at_modules(Shell& s) {
@@ -188,8 +199,13 @@ DWORD WINAPI watcher_main(void* param) noexcept {
         now = since_ms();
       }
       if (w && w->config_settle.take(now)) {
-        en::proto::ffi_guard(en::proto::Component::DllMain, [&] { config_again(s); });
+        bool held = false;
+        en::proto::ffi_guard(en::proto::Component::DllMain, [&] { held = config_again(s); });
         now = since_ms();
+        // Letting a file go is no change of it, so no signal tells of it: a held one is looked at again by the clock.
+        if (held) w->config_settle.changed(now + kHeldAgainMs);
+        if (held != w->config_held) log(en::shell::Line("config_held").flag("held", held));
+        w->config_held = held;
       }
 
       std::array<HANDLE, 4> on{};

@@ -487,18 +487,34 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   for (const json& p : pages["pages"]) {
     ids.push_back(p["id"].get<std::string>());
     // Every page ships in the increment registered or an earlier one (D173): Home and System in 0.1, AI in 0.2, the
-    // memory pages in 0.3.
-    CHECK(p["increment"].get<std::string>() <= std::string(kIncrement));
+    // memory pages in 0.3. A page for a later version is tagged instead, and there from the start.
+    if (!p.contains("tag")) CHECK(p["increment"].get<std::string>() <= std::string(kIncrement));
   }
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
-                                        "settings.interface", "setup", "settings.developer", "ai.models",
+                                        "settings.general", "settings.interface", "setup", "settings.developer", "ai.models",
                                         "ai.payloads", "characters.journey", "characters.named",
                                         "characters.types", "history.events",
                                         "history.conversations", "history.memories", "history.world",
                                         "encyclopedia",
                                         "content", "behaviour.conversation", "behaviour.speaking",
                                         "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
-                                        "tools.monitor", "tools.report", "tools.workshop", "docs"});
+                                        "tools.monitor", "tools.report", "tools.workshop", "docs", "ai.director",
+                                        "voice.tts", "voice.stt", "map", "behaviour.acts"});
+  // The pages for later versions (the owner's G7): tagged, and with no control of any kind, only words and links.
+  std::vector<std::string> later;
+  for (const json& p : pages["pages"]) {
+    if (!p.contains("tag")) continue;
+    later.push_back(p["id"].get<std::string>());
+    CHECK(p["tag"] == "wip");
+    CHECK_FALSE(p.contains("increment"));  // GraceUI: one or the other
+    CHECK(p.value("actions", json::array()).empty());
+    CHECK_FALSE(p.contains("tabs"));
+    CHECK(p["description"].get<std::string>().find("version") != std::string::npos);  // says when
+    for (const json& sec : p["sections"]) {
+      for (const json& b : sec["blocks"]) CHECK(b.value("component", std::string()) == "statement");
+    }
+  }
+  CHECK(later == std::vector<std::string>{"ai.director", "voice.tts", "voice.stt", "map", "behaviour.acts"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
   std::vector<std::string> rail;
   for (const json& c : pages["categories"]) rail.push_back(c["id"].get<std::string>());
@@ -536,7 +552,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open"}));
-  // The floor's minor, GraceUI 0.2.165's (D264: register_pages refuses a newer one): 1.37's section shown with a topic,
+  // The floor's minor, GraceUI 0.2.166's (D264: register_pages refuses a newer one): 1.38's example in a
+  // text setting's empty field (D448), 1.37's section shown with a topic,
   // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
   // D432), 1.35's setting beside its switch (D425 to D427), 1.34's list under headings and switch that asks (D409, D410), 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's
   // node image (D370), 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's
@@ -545,11 +562,18 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 37);
-  // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
-  CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
-                                        {"command", "ai.pause"},
-                                        {"state", {{"topic", "status"}, {"field", "ai_paused"}}}, {"home", "home"}}}));
+  CHECK(pages["minor"] == 38);
+  // Pause AI for this session, the one quick switch of its own (GraceUI §78's form), and not sensitive: a paired device
+  // may pause. The others are shortcuts to settings (PAGES §4.5), by their keys alone.
+  json quick = json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
+                             {"command", "ai.pause"},
+                             {"state", {{"topic", "status"}, {"field", "ai_paused"}}}, {"home", "home"}}});
+  for (const char* key : {"features.chat", "features.callout", "features.speak_up", "features.barks",
+                          "features.npc_to_npc", "autonomy.enabled", "features.self_awareness", "features.memory",
+                          "features.labels", "enabled"}) {
+    quick.push_back({{"key", key}});
+  }
+  CHECK(pages["quick"] == quick);
   CHECK(std::find(pages["sensitive_commands"].begin(), pages["sensitive_commands"].end(), "ai.pause") ==
         pages["sensitive_commands"].end());
   // Home, Performance, Traces, Requests, Payloads, Event monitor, Workshop and the memory pages are live (D252): their
@@ -660,10 +684,70 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(body["description"] == settings["settings"]);
 }
 
+TEST_CASE("space: what is wrong with the memory is told on Home, and the memory pages say why they are empty") {
+  Space s;
+  REQUIRE(s.valid());
+  SpaceFacts f = world();
+  f.memory = nullptr;
+  const auto greyed = [&](const char* page) {
+    const json body = s.body("space.state", f);
+    return body["greyed"].value(page, std::string());
+  };
+  const auto told = [&](std::string_view label) {
+    const json errors = s.body("errors", f);
+    for (const json& c : errors["checks"]) {
+      if (c["label"].get<std::string>() == label) return c["detail"].get<std::string>();
+    }
+    return std::string();
+  };
+  const std::string off = "Memory is off for this session: the disk is full.";
+  f.memory_troubles = {{off, "Free some space on the disk, then start the game again.", true}};
+  CHECK(told(off) == "Free some space on the disk, then start the game again.");
+  CHECK(greyed("history.memories") == off);
+  CHECK(greyed("history.conversations") == off);
+  // What was wrong as the file opened leaves the pages as they are.
+  const std::string restored = "EldenNet's memory file was damaged, so its newest backup was restored.";
+  f.memory_troubles = {{restored, "What came after that backup is lost.", false}};
+  CHECK(told(restored) == "What came after that backup is lost.");
+  CHECK(greyed("history.memories") == "Load a character to see this.");
+  f.memory_troubles.clear();
+  CHECK(told(restored).empty());
+}
+
+TEST_CASE("space: a change the config folder's files don't hold is told until they do") {
+  Space s;
+  REQUIRE(s.valid());
+  SpaceFacts f = title();
+  const auto told = [&] {
+    std::vector<std::pair<std::string, std::string>> out;
+    const json errors = s.body("errors", f);
+    for (const json& c : errors["checks"]) {
+      const std::string text = c["label"].get<std::string>();
+      if (text.find("not saved") != std::string::npos) out.emplace_back(text, c["detail"].get<std::string>());
+    }
+    return out;
+  };
+  CHECK(told().empty());
+  f.unsaved_keys = true;
+  REQUIRE(told().size() == 1);
+  CHECK(told()[0].first == "Your key is not saved: it works now, and is gone at the next start.");
+  CHECK(told()[0].second == "EldenNet can't write secrets.toml: another program may hold it, or it is read-only. "
+                            "EldenNet keeps trying, and this line goes once it has.");
+  f.unsaved_settings = f.unsaved_providers = true;
+  REQUIRE(told().size() == 1);
+  CHECK(told()[0].first == "Your last changes are not saved: they work now, and are gone at the next start.");
+  CHECK(told()[0].second.find("can't write settings.toml, providers.toml and secrets.toml: another program may hold "
+                              "them, or they are read-only.") != std::string::npos);
+  // A settings file with a problem of its own has its own line, and takes no change.
+  f.unsaved_providers = f.unsaved_keys = false;
+  f.settings_refused = true;
+  CHECK(told().empty());
+}
+
 TEST_CASE("space: settings start at their defaults; settings.set validated at its one entry point") {
   Space s;
   REQUIRE(s.valid());
-  json defaults{{"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
+  json defaults{{"enabled", true}, {"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
                 {"journey.pictures", 300}, {"chat.width", 46}, {"chat.rows", 6},
                 {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true},
                 {"pools.max_jobs_per_session", 60}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
@@ -693,11 +777,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 83);
+  CHECK(s.values().size() == 84);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 83);
+  CHECK(body["description"].size() == 84);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -2731,7 +2815,7 @@ TEST_CASE("space: Bug report: the shapes a shared report never holds, and EldenN
   }
   CHECK(report_never("id 76561197960287930") == "Steam account number");
   CHECK(report_never("key sk-invented-0123456789") == "key");
-  for (const char* ours : {"3.14.15.0, supported", "1.10.0.0", "1.16.1.0", "0.2.165 or later", "10.0.0", "Saved: yes",
+  for (const char* ours : {"3.14.15.0, supported", "1.10.0.0", "1.16.1.0", "0.2.166 or later", "10.0.0", "Saved: yes",
                            "ai.models/prebake", "GraceUI\\user", "a/b", "task-force", "sk-1", "7656119796028793", ""}) {
     CHECK_MESSAGE(report_never(ours).empty(), ours);
   }
@@ -3687,7 +3771,7 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   CHECK(s.body("wizard", f)["start"] == false);
   CHECK(s.body("wizard", f)["done"].size() == 5);
 
-  // Run setup again, on Settings › Interface: the first step, nothing checked, and it does not ask to be shown.
+  // Run setup again, on Settings › General: the first step, nothing checked, and it does not ask to be shown.
   CHECK(frame(s.command(cmd(json::object(), "wizard.restart"), f))["ok"] == true);
   b = s.body("wizard", f);
   CHECK(b["step"] == "notices");

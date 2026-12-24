@@ -188,7 +188,9 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
       const auto t = w.size() >= 3 ? to_u64(w[1]) : std::nullopt;
       if (!t || *t > kMaxEnd) return fail("at takes a time in ms and a verb");
       if (std::find(kVerbs.begin(), kVerbs.end(), w[2]) == kVerbs.end() || w[2].empty()) return fail("an unknown verb");
-      if (w[2] == "set_flag") return fail("set_flag waits for the flag catalogue and FlagWatch (v0.2)");
+      if (w[2] == "set_flag" && (w.size() != 5 || (w[4] != "on" && w[4] != "off"))) {
+        return fail("set_flag takes an alias of the flag catalogue, and on or off");
+      }
       if (w[2] == "say") return fail("say waits for the Pipeline source and the chat (v0.2 on)");
       if (w[2] == "model" && (w.size() != 4 || (w[3] != "echo" && w[3] != "silence" && w[3] != "fail"))) {
         return fail("model takes echo, silence or fail");
@@ -349,7 +351,7 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
   if (sc.route.empty()) return proto::Unexpected{ScnError{0, "has no route line"}};
   if (!sc.core) {
     const auto core_action = [](const Action& a) {
-      return a.verb == "stall" || a.verb == "model" || a.verb == "call" ||
+      return a.verb == "stall" || a.verb == "model" || a.verb == "call" || a.verb == "set_flag" ||
              std::any_of(a.args.begin(), a.args.end(), [](const std::string& x) { return x.rfind("card=", 0) == 0; });
     };
     const bool records = !sc.verified_cards.empty() || !sc.scripted_none.empty() || !sc.checks.empty() || sc.flags ||
@@ -358,6 +360,9 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
         sc.content || records || !sc.off.empty() || std::any_of(sc.actions.begin(), sc.actions.end(), core_action) ||
         std::any_of(sc.expects.begin(), sc.expects.end(), [](const Expect& x) { return x.what >= Expect::What::Line; });
     if (core_only) return proto::Unexpected{ScnError{0, "uses the core mode's words without `mode core`"}};
+  }
+  if (!sc.flags && std::any_of(sc.actions.begin(), sc.actions.end(), [](const Action& a) { return a.verb == "set_flag"; })) {
+    return proto::Unexpected{ScnError{0, "set_flag needs `flags on`"}};
   }
   if (!explicit_end) sc.end = last_at + 3000;
   std::stable_sort(sc.actions.begin(), sc.actions.end(), [](const Action& a, const Action& b) { return a.at < b.at; });
@@ -386,6 +391,7 @@ struct Actor {
   std::array<float, 3> pos{};
   bool on_screen = true;
   bool boss = false;
+  bool bar_stays = false;  // gone, with its bar still up
   std::int32_t bar = 0;  // its bar's name id; 0: its param
   std::optional<bool> asleep;  // S8's reading (the core mode)
   Motion motion;
@@ -496,7 +502,9 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
   if (a.verb == "despawn") {
     if (auto e = need(arg(0))) return e;
     if (arg(0) == "player") return "the Tarnished cannot despawn";
+    if (a.args.size() > 2 || (a.args.size() == 2 && a.args[1] != "bar=stays")) return "despawn takes <name> [bar=stays]";
     who(arg(0))->present = false;
+    who(arg(0))->bar_stays = a.args.size() == 2;
     return std::nullopt;
   }
   if (a.verb == "move") {
@@ -616,7 +624,9 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
     return std::nullopt;
   }
   // stall, model and call: the stand-in surface's, the stand-in model's and the player's, not the world's
-  if (a.verb == "wait" || a.verb == "stall" || a.verb == "model" || a.verb == "call") return std::nullopt;
+  if (a.verb == "wait" || a.verb == "stall" || a.verb == "model" || a.verb == "call" || a.verb == "set_flag") {
+    return std::nullopt;
+  }
   if (a.verb == "drop_snapshots") {
     const auto n = to_u64(arg(0));
     if (!n || *n > 10000) return "drop_snapshots takes a count";
@@ -767,6 +777,10 @@ std::optional<ScnError> simulate_each(const Scenario& sc, unsigned drop_percent,
     }
     std::stable_sort(present.begin(), present.end(),
                      [&](const Actor* a, const Actor* b) { return dist(a->pos, w.player.pos) < dist(b->pos, w.player.pos); });
+    const auto show_bar = [&s](const Actor& a) {
+      const std::int32_t name = a.bar != 0 ? a.bar : static_cast<std::int32_t>(a.param);
+      if (a.boss) (void)s->boss.bars.try_push_back(proto::BossBar{proto::ChrHandle{a.handle}, name, 0});
+    };
     for (const Actor* a : present) {
       proto::Chr c;
       c.handle.raw = a->handle;
@@ -785,9 +799,10 @@ std::optional<ScnError> simulate_each(const Scenario& sc, unsigned drop_percent,
       c.block = proto::BlockId::of(60, 40, 36, 0);
       c.pos = a->pos;
       (void)s->chars.try_push_back(c);
-      if (a->boss) {
-        (void)s->boss.bars.try_push_back(proto::BossBar{c.handle, a->bar != 0 ? a->bar : static_cast<std::int32_t>(a->param), 0});
-      }
+      show_bar(*a);
+    }
+    for (const Actor& a : w.actors) {
+      if (!a.present && a.bar_stays) show_bar(a);
     }
     s->boss.active = !s->boss.bars.empty();
     if (sc.as_table) as_table(*s);

@@ -58,9 +58,9 @@ inline constexpr float kTieM = 2.0f;               // ties within 2 m prefer on 
 inline constexpr Mono kPersonaTalkAfterMs = 3000;  // persona lines: no native talk now or in the last 3 s
 
 // Why a persona's stage holds its own lines (NPC §5.8, §9.4; DESIGN §8.9): its state not `awake` (unknown included),
-// its `chat` not `allowed`, or an open sleep lead in its awareness. Its `approach` holds for a while alone
-// (BarkActor::game_first).
-enum class StageHold : std::uint8_t { None, State, Chat, SleepLead, Away };  // Away: O219's guard
+// its `chat` not `allowed`, an open sleep lead in its awareness, or a stage that hangs on a step while no step of the
+// journey has been read. Its `approach` holds for a while alone (BarkActor::game_first).
+enum class StageHold : std::uint8_t { None, State, Chat, SleepLead, Away, Unread };  // Away: O219's guard
 
 // The scheduler's record of one line, for the scenarios, the eval and the debug view. It holds the line's text (our
 // seeds now, model text with the pools): never for a log file, a recording or a numbers-only report (PV rules).
@@ -125,6 +125,7 @@ struct BarkActor {
   bool voice = false;        // a voice source: a card with `speech = barks`, a persona whose stage lets it speak
   bool combat_only = false;  // built-in rules (a), (b) and (c): no calm line
   bool character = false;    // a character profile's (NPC §4.5): a persona's record, whose calm lines wait for S8 (O44)
+  bool ambient = true;       // false: its file gives it no idle remark of its own; it still greets and answers
   AllowSlots slots;
   std::string kind_key;  // the checks record's: "card:<id>", "persona:<id>", "boss:<row>", "merchant", ...
   Scripted scripted = Scripted::Unknown;  // its kind's S3 record (card file, form row, types.toml's [[boss]])
@@ -136,6 +137,8 @@ struct BarkActor {
   StageHold stage_hold = StageHold::None;  // a persona's: what holds its own lines at its active stage
   std::size_t stage = 0;                   // a persona's active stage, and whether the game has a line of its own there
   Approach approach = Approach::None;
+  bool calls_again = false;  // the game speaks for it again and again: a line asked for now would only be dropped
+                             // (approach.hpp), set by the scheduler
   bool game_first = false;  // the game may be about to speak for it: its calm lines wait (approach.hpp), set by the
                             // scheduler
 

@@ -44,7 +44,7 @@ T1 then runs, each state logged and written to the watch block for the launcher'
 8. **Connect** (`overlay.cpp`, en-overlay): GraceUI found by graceui-sys's look (its module name, an export scan, then
    `GraceUI\graceui.dll` in the game's folder, which it loads), again every 250 ms for at most 30 s, but at once when no
    copy is installed there and none is loaded (graceui-sys's own rule, `GRACEUI_SYS_STOP_IF_ABSENT`, GraceUI D164); then
-   `connect` as `eldennet`, with its floor (GraceUI 0.2.165) and the caps it uses, and, connected, the F11 view, the
+   `connect` as `eldennet`, with its floor (GraceUI 0.2.166) and the caps it uses, and, connected, the F11 view, the
    Mark's hotkey and, on the main path, the conversation's surfaces with GraceUI's own fonts read from its folder
    (below; `surfaces state=… faces=… talk=… chord=… wake=…`). One log line, `connect ok=… outcome=… how=… looks=… installed=… graceui=… view=… mark=…
    mark_bound=… world=…` (`view=unbound` when F11 was taken first, with a line `view hotkey=unbound` beside it); a
@@ -170,7 +170,9 @@ spikes.
   Beside it T11 writes the model calls' two files (O240; en_shell's `callfiles.hpp`), as SkyrimNet keeps them: every
   request as it went out in `requests.log` and every answer as it came in `replies.log` (`dashboard-…` off game), whole,
   masked as AI › Payloads masks (PV5). Each run begins them anew and keeps the last run's as `….1.log`; one past 32 MiB
-  is moved aside likewise; a forget deletes them all; no report, page or stream reads them. T6 posts the entries
+  is moved aside likewise; a forget deletes them all; no report, page or stream reads them. A request answering a line
+  in which a name was typed askew says how it was read (`names_read`), as its entry on the page does; `eldennet.log`
+  never does. T6 posts the entries
   (`ai_pump`), at most 16 MiB waiting, and a write that fails is logged once (`call_files op=write ok=0`).
 
 ## GraceUI on T6 (part 12; `overlay.cpp`)

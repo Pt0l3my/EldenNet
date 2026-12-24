@@ -10,7 +10,7 @@ namespace en::augur {
 
 namespace {
 
-constexpr Mono kBossOutcomeWindowMs = 10000;  // Left only once 10 s pass without Victory or Death (§8.5)
+constexpr Mono kBossOutcomeWindowMs = 10000;  // Left or Unknown only once 10 s pass without either (§8.5)
 
 // Who felled one that died, the Tarnished or anyone else: the death's own mark where the build tells it, else who
 // struck last. (last_hit_by is a blow's: a second foe's late blow may stand there after the first one's killed.)
@@ -314,7 +314,8 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
     }
     case PayloadId::BossOutcome: {
       if (!p.outcome) {
-        // Victory and Death emit as soon as their evidence is seen; Left only when the window ends without either.
+        // Victory and Death emit as soon as their evidence is seen; Left, or Unknown where a foe was lost to sight with its
+        // bar still up, only when the window ends without either.
         p.fight = world_.fight() ? world_.fight()->ordinal : 0;
         deferred_.push_back(Deferred{p, p.fire.t_c + kBossOutcomeWindowMs});
         return false;
@@ -404,11 +405,16 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       break;
     case PayloadId::Engaged: {
       if (tr == nullptr || !p.transition) return false;
-      ev.kind = Engaged{ActorRef::of(tr->subject, tr->handle), ActorRef::player(), p.transition->via,
-                        p.transition->squad};
-      ev.object = ActorRef::player();
+      ActorRef on = ActorRef::player();
+      if (p.transition->foe) {
+        const Tracker* foe = world_.find(*p.transition->foe);
+        if (foe == nullptr) return false;
+        on = ActorRef::of(foe->subject, foe->handle);
+      }
+      ev.kind = Engaged{ActorRef::of(tr->subject, tr->handle), on, p.transition->via, p.transition->squad};
+      ev.object = on;
       ev.confidence = p.transition->conf;  // the branch's value
-      ph.add("opponent", "player");
+      ph.add("opponent", on.kind == ActorRef::Kind::Player ? std::string("player") : key_text(on));
       break;
     }
     case PayloadId::Disengaged: {
@@ -423,7 +429,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
     case PayloadId::AllyDied: {
       if (tr == nullptr) return false;
       // Live witnesses on its side within 20 m: the same card, or the same live team for a character that is no card
-      // (the Tarnished's side holds no character until S7).
+      // (the Tarnished's side holds those called to a fight, and no other character until S7).
       const SideId side = WorldModel::side_of(*tr);
       std::vector<std::pair<float, ChrHandle>> near;
       for (const Tracker& w : world_.trackers()) {
@@ -635,6 +641,11 @@ bool Augur::admit(const Rule& rule, const Pending& p, Event ev, const std::strin
     ++stats_.by_requires;
     return false;
   }
+  // One death is told once: its other signs come before the Tarnished lives again.
+  if (std::holds_alternative<PlayerDied>(ev.kind) && world_.death_told()) {
+    ++stats_.by_dedup;
+    return false;
+  }
   // cooldown, per (rule, subject), in mono time: suppressed, never deferred.
   if (cooldowns_.cooling(rule.index, subject_key(p.subject), now, rule.cooldown_s)) {
     ++stats_.by_cooldown;
@@ -679,7 +690,12 @@ void Augur::resolve_deferred(Mono now, bool timer, const AugurCtx& ctx, EventBat
         outcome = BossOutcome::Death;
       }
     }
-    if (!outcome && timer && now >= d.deadline) outcome = BossOutcome::Left;
+    if (!outcome && timer && now >= d.deadline) {
+      const bool unseen = f && f->ordinal == d.pending.fight && std::any_of(f->foes.begin(), f->foes.end(), [](const Barred& b) {
+                            return b.lost && !b.fell;
+                          });
+      outcome = unseen ? BossOutcome::Unknown : BossOutcome::Left;
+    }
     if (!outcome) {
       ++i;
       continue;

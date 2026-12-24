@@ -311,6 +311,27 @@ json errors_body(const SpaceFacts& f) {
                                (f.level == Level::Inactive ? ", then start the game again."
                                                            : ": EldenNet reads it again by itself.")));
   }
+  // What the pages changed and the config folder's files don't hold: in use now, and gone at the next start. A file with
+  // a problem of its own is told above and below.
+  std::vector<std::string_view> unsaved;
+  if (f.unsaved_settings && !f.settings_refused) unsaved.push_back("settings.toml");
+  if (f.unsaved_providers) unsaved.push_back("providers.toml");
+  if (f.unsaved_keys) unsaved.push_back("secrets.toml");
+  if (!unsaved.empty()) {
+    std::string files(unsaved.front());
+    for (std::size_t i = 1; i < unsaved.size(); ++i) {
+      files.append(i + 1 == unsaved.size() ? " and " : ", ").append(unsaved[i]);
+    }
+    const bool one = unsaved.size() == 1;
+    checks.push_back(check(one && f.unsaved_keys
+                               ? "Your key is not saved: it works now, and is gone at the next start."
+                               : "Your last changes are not saved: they work now, and are gone at the next start.",
+                           "warn",
+                           "EldenNet can't write " + files + ": another program may hold " + (one ? "it" : "them") +
+                               ", or " + (one ? "it is" : "they are") + " read-only. EldenNet keeps trying, and this "
+                               "line goes once it has."));
+  }
+  for (const SpaceFacts::MemoryTrouble& t : f.memory_troubles) checks.push_back(check(t.words, "warn", t.fix));
   if (f.ai != nullptr && f.ai->files == AiFiles::Refused) {
     checks.push_back(check(f.ai->kept ? "Your providers file has a problem, so EldenNet keeps the providers it had."
                                       : "Your providers file has a problem, so EldenNet calls no model.",
@@ -1279,7 +1300,8 @@ json traces_body(const SpaceFacts& f) {
 // System and Settings stay usable), with the banner's own words (O95: one form, en-core's "EldenNet inactive: …"); at
 // L2, or with no healthy model, every page stays usable and the AI pages lead with the cause (ai.status). The memory
 // pages before a playthrough is loaded (PAGES §4.6.4, §4.6.5): "Load a character to see this."; with features.memory
-// off (`remembers`), which loading a character would not mend, the setting that empties them, and in `settings` its
+// off (`remembers`), which loading a character would not mend, the setting that empties them, or why the character's
+// file is not open though the character is (`memory_troubles`); and with the setting, in `settings` its
 // key, so that GraceUI links to its row (since 0.2.146). Never otherwise: a link to a setting that is on would mislead.
 json space_state_body(const SpaceFacts& f, bool remembers) {
   json greyed = json::object();
@@ -1292,7 +1314,10 @@ json space_state_body(const SpaceFacts& f, bool remembers) {
   }
   if (f.memory == nullptr || !f.memory->loaded) {
     const bool closed = f.saved != nullptr;  // the game is: the character is one of the saved ones (saved.hpp)
-    const char* words = closed && f.saved->shown         ? "Opening this character's memories."
+    const auto off =
+        std::find_if(f.memory_troubles.begin(), f.memory_troubles.end(), [](const auto& t) { return t.off; });
+    const std::string words = !closed && off != f.memory_troubles.end() ? off->words
+                        : closed && f.saved->shown         ? "Opening this character's memories."
                         : closed && f.saved->rows.empty() ? "No saved character yet: EldenNet keeps a character's "
                                                             "memories from the first time you play it."
                         : closed    ? "None of your saved characters opens now. Home › Saved characters says why."

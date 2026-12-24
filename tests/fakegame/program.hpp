@@ -222,6 +222,9 @@ struct Options {
   // near_blows: triples (second, by, on): the by-th character near (0: the player) strikes the on-th, from 1: a tenth of
   // its health, and its last hit is the striker's (package 57). The health never falls to nothing by it.
   std::vector<std::uint32_t> near_blows;
+  // near_life: fours (second, who, animation, noticed): from then on the who-th character near (from 1) is in the
+  // animation of that number and has noticed the player so far (1: not at all).
+  std::vector<std::uint32_t> near_life;
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).
   bool summons_apart = false;

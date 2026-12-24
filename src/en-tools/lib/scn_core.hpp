@@ -24,6 +24,7 @@
 #include "en/core/barks.hpp"
 #include "en/core/content.hpp"
 #include "en/proto/expected.hpp"
+#include "en/proto/fates.hpp"
 #include "scn.hpp"
 
 namespace en::tools {
@@ -37,6 +38,7 @@ struct CoreRun {
   std::vector<augur::Event> events;
   std::vector<core::BarkNote> notes;  // every note, in order
   std::vector<ShownLine> shown;
+  std::vector<proto::LineFate> fates;  // what became of each line the core thought of, the last ones it keeps
   std::vector<std::string> c7;  // what failed C7: the lines shown and the seeds loaded
   std::vector<std::string> c8;  // what failed C8
   std::size_t seeds_checked = 0;

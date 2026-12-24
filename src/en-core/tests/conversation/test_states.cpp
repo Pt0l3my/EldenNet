@@ -522,7 +522,7 @@ TEST_CASE("Held: native talk nearby holds what is not shown, resumes 1.5 s after
   for (const Commit& c : r.commits) CHECK(c.text.find("Three") == std::string::npos);
 }
 
-TEST_CASE("the observer passed: the game's line of another holds the pages at any distance, the partner's own ends the talk") {
+TEST_CASE("the observer passed: another's line holds the pages at any distance, and the partner's own talk ends ours") {
   Rig r;
   r.observer = true;
   r.open_box();
@@ -544,10 +544,122 @@ TEST_CASE("the observer passed: the game's line of another holds the pages at an
   CHECK(r.page()->text == "One.");
   r.keeper(5.0f);  // farther than 3 m: before S3 this would have been another's
   r.snap.ui.talk_speaker = kKeeper;
+  r.snap.ui.subtitle = true;
+  r.wait(250);
+  CHECK(r.conv.state() == ConvState::Held);  // the box holds the keyboard: nobody asked for it, and it is waited out
+  r.snap.ui.talk_speaker.reset();
+  r.snap.ui.subtitle = false;
+  r.wait(1750);
+  CHECK(r.conv.state() != ConvState::Held);
+  CHECK(r.conv.box_open());
+  CHECK(r.ended.empty());
+  SUBCASE("asked for: the talk camera is theirs") {
+    r.snap.ui.talk_cam = true;
+    r.snap.ui.talk_speaker = kKeeper;
+  }
+  SUBCASE("asked for: the pop-up is theirs") {
+    r.snap.ui.hud = proto::HudState::PopupMenu;
+    r.snap.ui.talk_speaker = kKeeper;
+  }
+  SUBCASE("the box shut: the game's own key was free for it") {
+    r.close(proto::CloseReason::Shut);
+    REQUIRE_FALSE(r.conv.box_open());
+    REQUIRE(r.conv.state() != ConvState::Closed);
+    r.snap.ui.talk_speaker = kKeeper;
+  }
   r.wait(250);
   CHECK(r.conv.state() == ConvState::Closed);
   REQUIRE(r.ended.size() == 1);
   CHECK(r.ended[0] == EndReason::NativeTalk);
+}
+
+TEST_CASE("Held: a line sent while the pages are held is answered after the hold, and the talk goes on") {
+  Rig r;
+  r.open_box();
+  r.say("Go on.");
+  r.delta("One. Two. ");
+  REQUIRE(r.page().has_value());
+  SUBCASE("the game's own talk") {
+    r.add(character(kWren, 4100, 6.0f, 40.0f));
+    r.observer = true;
+    r.snap.ui.talk_speaker = kWren;
+    r.snap.ui.subtitle = true;
+  }
+  SUBCASE("a banner") { r.snap.ui.banner = 3; }
+  r.wait(3000);
+  REQUIRE(r.conv.state() == ConvState::Held);
+  REQUIRE(r.conv.box_open());
+  r.say("And then?");  // three seconds into the hold
+  const std::size_t asked = r.requests.size();
+  CHECK(asked == 2);
+  r.delta("Three. ");
+  r.finish();
+  r.wait(2000);
+  CHECK_FALSE(r.page().has_value());
+  r.snap.ui.talk_speaker.reset();
+  r.snap.ui.subtitle = false;
+  r.snap.ui.banner.reset();
+  r.wait(1750);
+  CHECK(r.ended.empty());  // no timer of the talk's runs ahead of the clock, and reads as long past
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "One.");  // the page he was cut off at has its time first
+  r.wait(2000);
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "Three.");
+  r.wait(10000);
+  CHECK(r.conv.state() == ConvState::Open);
+  CHECK(r.requests.size() == asked);
+}
+
+TEST_CASE("the observer passed: the game's line of one beyond 8 m keeps the talk key from nobody at hand") {
+  Rig r;
+  r.observer = true;
+  r.wait(3250);
+  r.snap.ui.subtitle = true;
+  r.snap.ui.talk_speaker = kWren;
+  SUBCASE("30 m off") { r.add(character(kWren, 4100, 30.0f)); }
+  SUBCASE("so far that no snapshot lists them") {}
+  SUBCASE("not listed among more than one snapshot holds, the last of them past 8 m") {
+    for (std::uint32_t i = 0; i < 20; ++i) r.add(character(proto::ChrHandle{0x700 + i}, 5100, 9.0f));
+  }
+  r.wait(250);
+  r.open();
+  CHECK(r.last.key->what == "opened");
+  CHECK(r.conv.box_open());
+}
+
+TEST_CASE("the game's line keeps the talk key: within 8 m, asked for, by one who may be near, or before the observer") {
+  Rig r;
+  r.observer = true;
+  r.wait(3250);
+  r.snap.ui.subtitle = true;
+  r.snap.ui.talk_speaker = kWren;
+  SUBCASE("7 m off") { r.add(character(kWren, 4100, 7.0f)); }
+  SUBCASE("30 m off, with the talk camera on") {
+    r.add(character(kWren, 4100, 30.0f));
+    r.snap.ui.talk_cam = true;
+  }
+  SUBCASE("30 m off, and nobody named") {
+    r.add(character(kWren, 4100, 30.0f));
+    r.snap.ui.talk_speaker.reset();
+  }
+  SUBCASE("not listed, and the list is full within 8 m") {
+    for (std::uint32_t i = 0; i < 20; ++i) r.add(character(proto::ChrHandle{0x700 + i}, 5100, 4.0f));
+  }
+  SUBCASE("not listed, and the characters weren't read") {
+    r.snap.health.of(proto::Group::World).state = proto::GroupState::Tripped;
+  }
+  SUBCASE("not listed, and the reading of the characters failed this once") {
+    r.snap.health.of(proto::Group::World).faults = 1;
+  }
+  SUBCASE("30 m off, before the observer passed") {
+    r.observer = false;
+    r.add(character(kWren, 4100, 30.0f));
+  }
+  r.wait(250);
+  r.open();
+  CHECK(r.last.key->what == "native_talk");
+  CHECK_FALSE(r.conv.box_open());
 }
 
 TEST_CASE("Held: a gate closed on a gap alone holds the talk, asks again when it reopens, and ends at 10 s (S14.1.q)") {

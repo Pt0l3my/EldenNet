@@ -54,6 +54,7 @@ TEST_CASE("words: each enum's words, and '?' outside it") {
   CHECK(std::string(to_string(ActorRef::Kind::Mute)) == "mute");
   CHECK(std::string(to_string(SideId::Kind::Team)) == "team");
   CHECK(std::string(to_string(BossOutcome::Victory)) == "Victory");
+  CHECK(std::string(to_string(BossOutcome::Unknown)) == "Unknown");
   CHECK(std::string(to_string(EngageVia::LockClosing)) == "LockClosing");
   CHECK(std::string(to_string(DisengageWhy::Distance)) == "Distance");
   CHECK(std::string(to_string(LadderLevel::L2)) == "L2");

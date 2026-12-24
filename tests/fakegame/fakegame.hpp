@@ -451,6 +451,13 @@ struct VitalsPart {           // health and the like
   std::int32_t fp;            // 0x0C
   std::int32_t max_stamina;   // 0x10
   std::int32_t stamina;       // 0x14
+  std::int32_t noticed;       // 0x18: --near-life: 1 unaware of the player, more once it has noticed it; 0 where not told
+  std::int32_t spare;         // 0x1C
+};
+struct AnimPart {             // the animation the actor is in (--near-life)
+  std::uint8_t spare[0x10];
+  std::int32_t number;        // 0x10
+  std::int32_t spare1;        // 0x14
 };
 struct MotionPart {
   std::uint8_t spare[0x20];
@@ -470,7 +477,7 @@ struct GripPart {
 };
 struct ActorParts {           // the modules block
   VitalsPart* vitals;         // 0x00
-  std::uint64_t spare;        // 0x08
+  AnimPart* anim;             // 0x08: none but with --near-life
   MotionPart* motion;         // 0x10
   ReactPart* react;           // 0x18
   GripPart* grip;             // 0x20

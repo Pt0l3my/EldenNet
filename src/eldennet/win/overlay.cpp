@@ -423,6 +423,13 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   f.recorded = s.recorded.load(std::memory_order_relaxed);
   f.launcher = block::attached();
   f.settings_refused = s.settings_refused;
+  const Unsaved left = unsaved();
+  f.unsaved_settings = left.settings;
+  f.unsaved_providers = left.providers;
+  f.unsaved_keys = left.secrets;
+  for (en::core::MemoryTrouble& t : core.memory_troubles()) {
+    f.memory_troubles.push_back({std::move(t.words), std::move(t.fix), t.off});
+  }
   f.session_ms = since_ms();
 }
 
@@ -646,6 +653,9 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
     }
     s.pictures.set_limit(static_cast<std::uint32_t>(e.number));
   }
+  // EldenNet itself (PAGES §4.5): off, no model is called from now on, and the next start stops at the settings; on again,
+  // that pause ends. With the game closed nothing speaks, and the dashboard's own checks of a server stay as they are.
+  if (e.key == "enabled" && s.host == nullptr) ai_pause(s, !e.flag);
   const bool now_key = e.key == "debug.log_level" || e.key == "journey.pictures" ||
                        e.key == en::overlay::kSetupDone || e.key == en::overlay::kBookWhole;
   said(now_key ? "now" : "next_launch");
@@ -704,6 +714,7 @@ void take_config(Shell& s, SpaceState& st) {
   ai_files_again(*again, s);
   // Read before the pages' last change was written: that write brings another reading.
   if (!again->settings || st.unwritten || (st.posted_ms != 0 && again->at_ms <= st.posted_ms)) return;
+  if (const Unsaved left = unsaved(); left.settings || (left.saved_ms != 0 && again->at_ms <= left.saved_ms)) return;
   const en::shell::LoadedSettings now = en::shell::parse_settings(*again->settings, kProbeBuild);
   const bool was_refused = std::exchange(s.settings_refused, now.refused);
   std::size_t taken = 0;

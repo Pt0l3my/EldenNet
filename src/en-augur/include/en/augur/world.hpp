@@ -27,7 +27,10 @@ class AugurCtx;
 
 // The game's meanings, as en-core knows them (teams.toml, DESIGN §5.3, §6.5, ARCH §8.8).
 struct WorldFacts {
-  std::vector<std::uint8_t> hostile_teams;    // the live teams that are hostile to the Tarnished
+  // The live teams that are hostile to the Tarnished. No list is known to be whole: whoever strikes them is a foe too
+  // (WorldModel::hostile).
+  std::vector<std::uint8_t> hostile_teams;
+  std::uint8_t no_team = 0;  // the live team that names no side: a foe's may read so for a moment (WorldModel::hostile)
   std::vector<std::uint16_t> victory_banners;  // a boss fight's Victory evidence
   std::uint8_t crit_player_throw = 0;          // CritLanded: the Tarnished's throw state ...
   std::uint8_t crit_victim_throw = 0;          // ... while the victim's is this one
@@ -36,6 +39,8 @@ struct WorldFacts {
 
 // The bounds of §8.7 and §8.10.
 inline constexpr std::size_t kMaxTrackers = 256;
+// How long a foe stays one while its live team names no side. Seen in play: 48, 0 and 48 again within 3.6 s.
+inline constexpr Mono kSideGapMs = 10'000;
 inline constexpr Mono kTrackerDropMs = 2000;
 inline constexpr Mono kEngageTimeoutMs = 12000;
 inline constexpr float kEngageEndM = 30.0f;
@@ -120,6 +125,7 @@ struct EngTransition {
   DisengageWhy why = DisengageWhy::Timeout;
   bool fled = false;
   SquadId squad = 0;
+  std::optional<ChrHandle> foe;  // whom the fight is with; none: the Tarnished
 };
 
 struct Engagement {
@@ -130,6 +136,7 @@ struct Engagement {
   Mono last_activity = 0;  // the last exchange or lock-on
   SquadId squad = 0;
   bool rearm = false;  // after a Timeout, Near and lock-on start it again only once neither holds (impl)
+  std::optional<ChrHandle> foe;  // whom the fight is with; none: the Tarnished
 };
 
 struct Tracker {
@@ -142,6 +149,10 @@ struct Tracker {
   std::uint32_t prev_hp = 0;
   bool hp_delta_valid = false;
   float hp_delta = 0;  // (prev hp − hp) / max
+  // It has struck the Tarnished: a foe from then on, whatever its team. Never a persona, whose side is its team's and
+  // its story's, nor one called to the Tarnished's side.
+  bool struck_player = false;
+  std::optional<Mono> foe_team_at;  // when its live team was last a hostile one
   Ring<HistSample, 32> hist;
   Engagement eng;
   std::optional<EngTransition> transition;  // this step's
@@ -201,13 +212,16 @@ struct Squad {
 struct Barred {  // one that a great foe's bar has shown
   ChrHandle handle;
   bool fell = false;  // seen dead since
+  // Not among the characters at the last look that showed its bar: a body may leave them at the blow that fells it, with
+  // health left and no dead bit (one great foe did, in play), so that its end was not seen.
+  bool lost = false;
 };
 
 struct BossFight {
   std::uint32_t ordinal = 0;
   Mono started = 0;
   proto::FixedVector<proto::BossBar, 3> bars;
-  std::optional<Mono> victory_at;  // a victory banner
+  std::optional<Mono> victory_at;  // a victory banner, or the game's own mark of a great foe's fall (note_great_fall)
   // Everyone a bar of the fight has shown: with all of them dead the fight is won, with a banner or without one (a
   // build may not give the banner's number).
   proto::FixedVector<Barred, 8> foes;
@@ -229,8 +243,14 @@ class WorldModel {
   // A loading screen (§9: InWorld → Loading): engagements and squads cleared silently, the characters forgotten, every
   // enter_radius re-armed. The Tarnished's and the world's detectors carry on.
   void loading(std::span<const Rule> rules);
-  // Records a PlayerDied emitted (the boss outcome's Death evidence).
+  // Records a PlayerDied emitted: the boss outcome's Death evidence, and this death told.
   void note_player_died(Mono t);
+  // The game has just marked a great foe as fallen (its flag, which the caller reads): a fight's Victory evidence, while
+  // one is on or its outcome waits. Before the snapshot of that moment is processed.
+  void note_great_fall() noexcept { great_fall_ = true; }
+  // Whether the Tarnished's death has been told and they have not been seen alive since. Its signs come seconds apart
+  // (up to 6.0 s after the fall at eight deaths in the owner's game), and whatever comes before they live again is of it.
+  [[nodiscard]] bool death_told() const noexcept { return death_told_; }
   // PersonaAway's points that are due and not yet emitted, each marked emitted (the builder's, once per point).
   void take_away_due(std::vector<PersonaId>& out);
   [[nodiscard]] std::span<const AwayWatch> away() const noexcept { return away_; }
@@ -260,17 +280,18 @@ class WorldModel {
 
   [[nodiscard]] bool hostile(const proto::Chr& c) const noexcept;
   // A character's side (§8.7): its card, or its live team when it is no card. The Tarnished's side holds the Tarnished
-  // alone until S7 shows which live teams fight beside it.
+  // and whoever was called to a fight; S7 is to show which live teams fight beside it.
   [[nodiscard]] static SideId side_of(const Tracker& t) noexcept;
   [[nodiscard]] bool in_combat() const noexcept;
   // When a blow last fell either way, or an engagement last stood: a calm is counted from here.
   [[nodiscard]] const std::optional<Mono>& last_combat_signal() const noexcept { return last_combat_signal_; }
-  // A character's combat: engaged with the Tarnished at the gate's confidence or more.
+  // A character's combat: engaged with the Tarnished, or with the foe it was called to fight, at the gate's confidence
+  // or more.
   [[nodiscard]] static bool combatant(const Tracker& t) noexcept { return t.eng.on && t.eng.conf >= kConfGate; }
   // The highest HP fraction over the last `window` ms minus the current one: how hard the subject was hit.
   [[nodiscard]] static float drop_within(const Ring<HistSample, 32>& hist, Mono now, Mono window) noexcept;
-  // The stance of x towards the viewer (§8.7), from what v0.1 can read: no one reads as turned until S7, and only the
-  // Tarnished is on the Tarnished's side.
+  // The stance of x towards the viewer (§8.7), from what v0.1 can read: no one reads as turned until S7, and only
+  // those called to a fight are on the Tarnished's side with it.
   [[nodiscard]] Stance stance(const ActorRef& viewer, const ActorRef& x) const noexcept;
   // Whether the Tarnished is concealed from the viewer (§8.7): never, until crouching and invisibility are verified.
   [[nodiscard]] bool concealed_from(const ActorRef&) const noexcept { return false; }
@@ -285,7 +306,9 @@ class WorldModel {
   void update_fight(Mono t);  // who the bars have shown, and who of them has fallen
   void update_trackers(const proto::WorldSnapshot& s, Mono t, const AugurCtx& ctx);
   void update_away(Mono t, const AugurCtx& ctx);
+  [[nodiscard]] std::optional<ChrHandle> talk_partner() const;
   void update_engagement(Tracker& tr, Mono t);
+  void update_called(Tracker& tr, Mono t);
   void end_engagement(Tracker& tr);
   SquadId join_squad(const Tracker& tr, Mono t);
   void leave_squad(Tracker& tr);
@@ -308,6 +331,8 @@ class WorldModel {
   bool strikers_known_ = true;  // the last snapshot said who struck whom (ReadHealth)
   std::optional<BossFight> fight_;
   std::uint32_t fights_ = 0;
+  bool death_told_ = false;
+  bool great_fall_ = false;  // noted, for the next snapshot
 };
 
 }  // namespace en::augur

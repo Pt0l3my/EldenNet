@@ -127,7 +127,7 @@ class Rig {
     w.cast = &cast_;
     w.predicates = &predicates_;
     w.facts = facts;
-    w.hostile_teams = hostile_;
+    w.hostile = [this](const proto::Chr& c) { return std::ranges::find(hostile_, c.team) != hostile_.end(); };
     w.log = &log;
     w.answer = answer;
     w.observer = observer;

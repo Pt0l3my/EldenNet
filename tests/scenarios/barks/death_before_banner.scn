@@ -1,0 +1,24 @@
+# The seconds between the Tarnished's fall and the game's banner (NPC §9.6, DESIGN §1.4), in the core mode: a comrade cut
+# down in them calls out no one, nor does a foe who has just joined the fight. The gloat alone may play there. Our own
+# numbers.
+route death-before-banner
+mode core
+seeds 5
+step 250
+end 30000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+
+at 0     spawn player hp=300/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn far card=godrick_soldier team=6 pos=0,0,-22 hp=500/500
+at 0     spawn mate card=godrick_soldier team=6 pos=3,0,-23 hp=500/500
+at 6000  hit player -> far dmg=10
+at 6500  hit far -> player dmg=100
+at 12000 kill player
+at 15000 kill mate
+at 16500 banner 5
+
+expect count 1 PlayerDied
+expect line trigger=engaged count 1
+expect no line within 13250..16400

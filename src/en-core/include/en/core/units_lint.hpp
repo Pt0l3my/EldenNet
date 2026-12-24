@@ -31,6 +31,7 @@
 //   number, or the condition has a criterion of its own that asks only what can be read.
 // - KN17 Names: a library text that says what the one it is about is called (`called`) holds that name in each of its
 //   versions, and whoever a profile calls by a name (`calls`; lint_calls) is a character of the indexes.
+// - KN18 Unheard (warning): a library text that is given to nobody at any fixture state, every character's file read.
 //
 // The library is read through the land's own view (Knowledge::kLand), a personal file through its own NPC. A finding
 // names its file, its line and its key in fixed words, never a value of the file.

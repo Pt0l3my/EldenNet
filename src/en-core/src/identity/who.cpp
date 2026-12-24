@@ -143,7 +143,8 @@ proto::Expected<Identity, std::vector<ContentError>> Identity::build(const Conte
     errors.push_back(ContentError{std::string(kTypesPath), 0, "is missing"});
   }
   // A persona's two fields from the cards (O193) are held to the cards' seed rule 5, as the cards' own are: no coinage
-  // of the signature list. Rule 1 (no gendered word) is the cards' alone: a persona has its pronouns.
+  // of the signature list. Rule 1 (no gendered word) is not held to a persona's own file, since a persona has its
+  // pronouns; the lines prepared for one are held to it as a card's are (NPC §9.5).
   if (!id.cards_.words.signature.empty()) {
     for (const Persona& p : pack.personas) {
       for (const auto& [table, key] : {std::pair{"public", "what_they_are"}, std::pair{"private", "allegiance"}}) {

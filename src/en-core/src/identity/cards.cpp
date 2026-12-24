@@ -55,7 +55,6 @@ constexpr std::array<Field, 23> kCard = {
     list("lexicon", 0, 8, 3, 32),
     boolean("ambient"),
     boolean("replies"),
-    boolean("hostile_default"),
     required(text("what_they_are", 30)),
     required(text("allegiance", 20)),
     required(text("home", 20)),
@@ -207,7 +206,6 @@ std::optional<Card> read_card(const ContentFile& f, std::string_view want_id, Er
   c.lexicon = strings_at(*t, "lexicon");
   c.ambient = (*t)["ambient"].value_or(true);
   c.replies = (*t)["replies"].value_or(true);
-  c.hostile_default = (*t)["hostile_default"].value_or(true);
   c.what_they_are = (*t)["what_they_are"].value_or(std::string());
   c.allegiance = (*t)["allegiance"].value_or(std::string());
   c.home = (*t)["home"].value_or(std::string());
@@ -806,7 +804,6 @@ std::optional<Card> persona_bark_card(const Persona& p) {
   if (p.character && p.character->words_max != 0) c.bark_words_max = p.character->words_max;
   c.ambient = false;  // a persona's calm lines are its own, live (NPC §9.6)
   c.replies = false;
-  c.hostile_default = false;
   // Its own name and title, the title without its article ("Seamster" of "the Seamster"): no one else's. A character's
   // are the names its bio lists (NPC §4.5); its label is our own words for it and names no one.
   if (p.character) {

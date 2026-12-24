@@ -72,6 +72,7 @@ struct Field {
   std::optional<float> lens;               // the game's camera at this angle, 9 m off
   std::optional<std::vector<std::string>> flags;  // the steps the game has set, the others clear; none: unread
   std::vector<bool> filmed;                // each scene's beginning and end, as the core told them
+  std::vector<std::uint32_t> spoke;        // each row recorded as silent that the game's record named, as the core told
   store::StoreCore* store = nullptr;  // set: every store request is answered in order, as T9 would
   std::vector<proto::DbRequest> db;   // every store request the core sent, in order
   std::vector<CallNote> calls;        // every note for the calls' record, in order
@@ -95,6 +96,7 @@ struct Field {
     cancels.insert(cancels.end(), o.cancels.begin(), o.cancels.end());
     page = o.ui.page;
     if (o.filmed) filmed.push_back(*o.filmed);
+    if (o.spoke) spoke.push_back(*o.spoke);
     for (const proto::GameCommand& c : o.game) {
       if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload)) tracked.push_back(*t);
     }
@@ -264,6 +266,30 @@ TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and
   f.t += 250;
   (void)f.feed(in(loading(f.t)));
   CHECK(f.views.empty());
+}
+
+TEST_CASE("core barks: one recorded as silent whom the game's record names: held from then on, and told once") {
+  Field f;
+  f.start(camp_content());
+  f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+  f.speaks = proto::ChrHandle{kSoldier};
+  f.snaps(8);
+  f.speaks.reset();
+  f.snaps(20);  // 5 s: whatever the game said is long over
+  CHECK(f.spoke == std::vector<std::uint32_t>{43110100});
+  f.strike(kSoldier, 40);
+  f.snaps(8);
+  CHECK(f.count(BarkNote::What::Shown) == 0);
+  // Every body of the same row is held with it, and the record's second word of it says nothing new.
+  f.chars.push_back(soldier(kOther, {5, 0, 0}, 500));
+  f.speaks = proto::ChrHandle{kOther};
+  f.snaps(4);
+  f.speaks.reset();
+  f.snaps(20);
+  f.strike(kOther, 40);
+  f.snaps(8);
+  CHECK(f.count(BarkNote::What::Shown) == 0);
+  CHECK(f.spoke.size() == 1);
 }
 
 TEST_CASE("core barks: a filmed scene of the game's: the line that is up goes, and none comes until it is over") {

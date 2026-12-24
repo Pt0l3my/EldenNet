@@ -275,6 +275,7 @@ struct Outputs {
   std::optional<EndReason> ended;  // a conversation ended on this step
   std::optional<KeyNote> key;      // the talk key went down on this step, and what came of it: for the log
   std::optional<bool> filmed;      // a filmed scene of the game's began or ended on this step (scene.hpp): for the log
+  std::optional<std::uint32_t> spoke;  // the row of a body recorded as silent that the game's record named: for the log
   // C8: the requests for the store, in order (store_path.hpp). Chat text and the file's key: never logged.
   std::vector<proto::DbRequest> db;
   // The bark scheduler's notes of the step (barks.hpp; v0.4): each line admitted, shown or dropped, with its text, so
@@ -387,6 +388,9 @@ class Core {
   [[nodiscard]] const MemoryLog& log() const noexcept { return log_; }
   // The store's side (store_path.hpp): its mode, the choice's summary while it waits, the journey's facts.
   [[nodiscard]] const StorePath& store() const noexcept { return store_; }
+  // What is wrong with the playthrough's memory now, for the pages: the file's troubles, no account to keep one under
+  // (MEM §8.2), and the shell's spill ring behind (§8.6). None at the title or with They remember you off.
+  [[nodiscard]] std::vector<MemoryTrouble> memory_troubles() const;
   [[nodiscard]] const PoolPath& pools() const noexcept { return pools_; }
   // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts
   // per card that may speak; never a line.
@@ -504,6 +508,7 @@ class Core {
  private:
   void place_in(proto::WorldSnapshot& s) const;
   void scene_in(proto::WorldSnapshot& s, Outputs& out);
+  void silence_in(const proto::WorldSnapshot& s, Outputs& out);
   void on_flags(const proto::WorldSnapshot& s);
   void forget_flags();
   void on_snapshot(const proto::WorldSnapshot& s, Outputs& out);
@@ -709,12 +714,12 @@ class Core {
   RecentEvents recent_;                         // what each persona perceived lately (situation.hpp)
   SeenLog seen_log_;                            // what the Tarnished perceived lately (seen.hpp)
   FateLog fates_;                               // what became of each line lately (fates.hpp)
-  std::vector<std::uint8_t> hostile_teams_;
 
   // Quest and world awareness, and the behaviour settings.
   Knowledge knowledge_;
   There there_;  // whom the game has loaded and switched off, as well as can be told
   FilmedScene scene_;  // whether the game's own camera films (scene.hpp)
+  std::set<std::uint32_t> spoke_;  // the rows recorded as silent that were heard all the same (silence_in)
   Realm realm_ = Realm::Game;
   WatchList watch_;
   std::uint32_t watch_version_ = 0;

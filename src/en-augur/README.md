@@ -69,7 +69,7 @@ is Mute until cards exist (v0.4).
 | Event | v0.1 | From |
 |---|---|---|
 | `PlaceEntered` | emitted | `place_id` stable 2 s; P, dedup 10 min per place |
-| `BossFightStarted`, `BossFightEnded` | emitted | `boss_active`'s edges; Victory on a victory banner, Death on a PlayerDied, Left 10 s on (the boss flag's evidence waits for flags) |
+| `BossFightStarted`, `BossFightEnded` | emitted | `boss_active`'s edges; Victory on a victory banner, Death on a PlayerDied, the caller's word that the game has marked a great foe as fallen (`note_great_fall`), or on every foe its bars showed seen dead; Left 10 s on, or Unknown where a foe was lost to sight with its bar still up |
 | `NativeTalkStarted`, `NativeTalkEnded` | emitted, no persona | the popup's talk id, the talk camera or the game's talk record naming a speaker (`ui.talk_speaker`, WHY§1309; read where the layout binds the record, a probe build today) (T, 0.6); `hud == PopupMenu` with a persona within 3 m waits for personas |
 | `PlayerDied` | emitted | the dead bit, the death count, banner 5: three rules, one event (dedup 5 s) |
 | `MountChanged` | emitted | the ride edge (K 30 s) |
@@ -143,7 +143,8 @@ through the catalogue's aliases; WHY§474) until Augur reads the catalogue and r
   lands on the first input past its second: deterministic for every replay.
 - **First samples.** No detector fires on one; the engagement machine is not a detector, so a hostile first seen
   within 8 m engages on that snapshot.
-- **Engagement.** Only with a live character on a hostile live team, and a Tarnished present. A stronger condition
+- **Engagement.** Only with a live character on a hostile live team, or one who has struck the Tarnished, and a Tarnished
+  present. A foe whose live team names no side stays one for 10 s of it (`kSideGapMs`; seen in play for 3.6 s). A stronger condition
   raises the confidence and re-emits only when it crosses 0.6. `LockClosing` compares with the oldest sample within the
   last 2 s. After a Timeout, Near and lock-on start it again only once neither holds (else a hostile standing near would
   engage every 12 s); a hit always does. A character lost (absent 2 s), no longer hostile, or with no Tarnished, ends

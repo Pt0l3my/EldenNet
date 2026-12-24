@@ -8,7 +8,8 @@ namespace en::core {
 
 namespace {
 
-// Rule 1: gendered words, for the speaker, comrades or the Tarnished alike.
+// Rule 1: gendered words, for the speaker, comrades or the Tarnished alike, and in a prepared line for a foe too: a
+// batch is written before anybody knows who it will be said of (NPC §9.5).
 constexpr std::array<std::string_view, 34> kGendered = {
     "he",     "him",     "his",       "she",       "her",   "hers", "himself", "herself", "man",
     "men",    "woman",   "women",     "lad",       "lads",  "lass", "lasses",  "sir",     "sirs",
@@ -41,6 +42,12 @@ bool said_before(const std::vector<std::string>& words) {
     if (std::find(kBeforeOpens.begin(), kBeforeOpens.end(), words[i + 1]) == kBeforeOpens.end()) return true;
   }
   return false;
+}
+
+// The words without what an apostrophe ties to them: "he's" and "he'll" say "he", and "the man's" says "man" (V31).
+std::vector<std::string> stems(std::vector<std::string> words) {
+  for (std::string& w : words) w.erase(std::min(w.find('\''), w.size()));
+  return words;
 }
 
 bool same(const LexiconEntry& a, const LexiconEntry& b) { return a.words == b.words && a.prefix == b.prefix; }
@@ -144,7 +151,7 @@ BarkLint::BarkLint(const Card& card, const SeedWords& words)
   ground_ = lint_words(card.home);
 }
 
-bool BarkLint::gendered(std::string_view text) const { return lexicon_matches(lint_words(text), gendered_); }
+bool BarkLint::gendered(std::string_view text) const { return lexicon_matches(stems(lint_words(text)), gendered_); }
 
 bool BarkLint::names_tarnished(const std::vector<std::string>& words) {
   return std::any_of(words.begin(), words.end(), [](const std::string& w) {
@@ -155,7 +162,7 @@ bool BarkLint::names_tarnished(const std::vector<std::string>& words) {
 std::vector<BarkRule> BarkLint::check(std::string_view line, const BarkKey& key) const {
   std::vector<BarkRule> out;
   const std::vector<std::string> words = lint_words(line);
-  if (lexicon_matches(words, gendered_)) out.push_back(BarkRule::Gendered);
+  if (lexicon_matches(stems(words), gendered_)) out.push_back(BarkRule::Gendered);
   if (lexicon_matches(words, amnesia_) || said_before(words)) out.push_back(BarkRule::Amnesia);
   if (!key.names_tarnished_ok && names_tarnished(words)) out.push_back(BarkRule::Tarnished);
   if (!proper_nouns_ok(line)) out.push_back(BarkRule::ProperNoun);

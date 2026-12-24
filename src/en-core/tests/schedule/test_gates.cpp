@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../identity/who_rig.hpp"
@@ -224,6 +225,16 @@ TEST_CASE("gates: the speaker: alive, conscious, a voice, allowed, in the fight 
   r.behaviour.allow.clear();
   r.w.actors[0].engaged = false;
   CHECK(r.held("engaged", 1) == Held::NotInFight);
+  // The last foe's fall ends the fight: who was in it within 30 s may still say a word of it, and of nothing else.
+  CHECK(r.held("foe_fell", 1) == Held::NotInFight);
+  const Mono then = std::exchange(r.w.now.mono, 40000);
+  r.w.actors[0].engaged_last = 9999;
+  CHECK(r.held("foe_fell", 1) == Held::NotInFight);
+  r.w.actors[0].engaged_last = 10000;
+  CHECK(r.held("foe_fell", 1) == Held::None);
+  CHECK(r.held("engaged", 1) == Held::NotInFight);
+  r.w.now.mono = then;
+  r.w.actors[0].engaged_last = 0;
   r.w.actors[0].engaged = true;
   r.w.actors[0].dist_m = 41;
   CHECK(r.held("engaged", 1) == Held::NotInFight);  // range.fight_m 40
@@ -310,6 +321,31 @@ augur::ActorRef card_ref(std::uint64_t h) {
 }
 
 }  // namespace
+
+TEST_CASE("gates: once every talk is told, someone at peace nearby holds no line, and a foe still does") {
+  for (const Voicer kind : {Voicer::Named, Voicer::Merchant}) {
+    Rig r;
+    r.soldier(1, {5, 0, 0});
+    r.other(2, {5, 6, 0}, kind, "bystander");
+    CHECK(r.held("engaged", 1) != Held::None);
+    r.checks.s3_observer = Rig::ci();
+    CHECK(r.held("engaged", 1) == Held::None);
+    r.w.native_talk = true;  // heard: the talk itself holds it
+    CHECK(r.held("engaged", 1) == Held::NativeTalk);
+    r.w.native_talk = false;
+    // A foe's shouts are no talk: its own kind's detector is still asked for.
+    r.w.actors[1].hostile = true;
+    CHECK(r.held("engaged", 1) == Held::ScriptedNear);
+    r.w.actors[1].hostile = false;
+    r.w.actors[1].engaged = true;
+    CHECK(r.held("engaged", 1) == Held::ScriptedNear);
+  }
+  Rig r;  // and a kind that may shout at any time
+  r.checks.s3_observer = Rig::ci();
+  r.soldier(1, {5, 0, 0});
+  r.other(2, {5, 6, 0}, Voicer::Invader, "invader");
+  CHECK(r.held("engaged", 1) == Held::ScriptedNear);
+}
 
 TEST_CASE("gates: a call-out's: a calm card's voice with nothing scripted near, and no sleep signal asked for") {
   const auto held = [](auto change) {
