@@ -628,6 +628,7 @@ def check_foes_sheet(a):
         return
     need(listed and carried, "a tool with the probe option does not name foes-sheet")
     folder = os.path.join(a.work, "foes-sheet")
+    shutil.rmtree(folder, ignore_errors=True)  # (a run before in the same tree left its reports there)
     os.makedirs(os.path.join(folder, "shots"), exist_ok=True)
     page = os.path.join(folder, "foes-sheet.html")
     with open(page, "w") as f:
