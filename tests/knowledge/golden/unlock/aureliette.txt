@@ -48,5 +48,11 @@ known always fact s0 text bio_knows#line_4
 == aureliette @ lake_no_rune
 = as @ after_godrick
 
+== aureliette @ late_on
+= as @ after_godrick
+
+== aureliette @ midway
+= as @ after_godrick
+
 == aureliette @ two_runes
 = as @ after_godrick

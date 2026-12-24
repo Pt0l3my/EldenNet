@@ -657,6 +657,149 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 == roderika @ lake_no_rune
 = as @ fresh
 
+== roderika @ late_on
+= as @ fresh
+- self - - s0 text no_gift
+- self - - s0 text name_unsaid
+- self - - s1 text companions
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.places.limgrave.castle#lord
+- known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
++ self - - s1 text tuner
+    Hewg, the Hold's smith, agreed to teach you, and you work beside him now as the Hold's spirit tuner: you strengthen
+    the ashes that Tarnished bring you.
++ self - - s3 text failing
+    The Hold is failing. The smith is forgetting things, this Tarnished among them, and will work himself to nothing.
+    You hoped he might be talked into leaving, and you are coming to think his wish to stay is his to keep. You stay
+    with him.
++ news - fact s2 text tree_burned_own
+    The great tree has gone up in flames.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic fact s0 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s0 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s0 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s0 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s2 text lore.figures.the_hold.corhyn#left
+    Corhyn has left the Roundtable Hold.
++ known topic fact s0 text lore.figures.the_hold.gideon
+    It is Gideon Ofnir who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it
+    with those who bring him some.
++ known topic fact s3 text lore.figures.the_hold.gideon#left
+    Gideon Ofnir has gone from the Roundtable Hold.
++ known topic fact s0 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s2 text lore.figures.the_hold.fia#left
+    Fia has gone from the Roundtable Hold.
++ known topic fact s0 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s2 text lore.figures.the_hold.d#killed
+    D has been found dead in the Roundtable Hold, where no blood may be shed.
++ known topic fact s0 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic fact s2 text lore.figures.the_hold.rogier#died
+    Rogier has died at the Roundtable Hold, on the balcony he kept to.
++ known topic fact s0 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s0 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s3 text lore.figures.the_hold.nepheli#left
+    Nepheli Loux has left the Roundtable Hold.
++ known topic fact s0 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s2 text lore.figures.the_hold.diallos#left
+    Diallos has left the Roundtable Hold.
++ known topic fact s0 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s0 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
++ known topic fact s2 text lore.figures.the_hold.ensha#gone
+    Ensha is gone from the Roundtable Hold.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
+
+== roderika @ midway
+= as @ fresh
+- self - - s0 text no_gift
+- self - - s0 text name_unsaid
+- self - - s1 text companions
+- known topic fact s0 v0 lore.powers.grace.road#on
++ self - - s1 text by_the_fire
+    You have come to the Roundtable Hold and sit by its fire, with no trade and no notion yet of what you are for.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic fact s0 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s0 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s0 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s0 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s2 text lore.figures.the_hold.corhyn#left
+    Corhyn has left the Roundtable Hold.
++ known topic fact s0 text lore.figures.the_hold.gideon
+    It is Gideon Ofnir who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it
+    with those who bring him some.
++ known topic fact s0 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s0 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s0 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic fact s2 text lore.figures.the_hold.rogier#asleep
+    Rogier has sunk into a deep sleep on his balcony at the Roundtable Hold, and nobody can wake him.
++ known topic fact s0 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s0 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s2 text lore.figures.the_hold.nepheli#heartsick
+    Nepheli Loux came back to the Roundtable Hold downcast, with all the heart gone out of her.
++ known topic fact s0 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s2 text lore.figures.the_hold.diallos#left
+    Diallos has left the Roundtable Hold.
++ known topic fact s0 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s0 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
++ known topic fact s1 text lore.places.roundtable.company
+    The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
+
 == roderika @ two_runes
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord

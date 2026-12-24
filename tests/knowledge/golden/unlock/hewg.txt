@@ -314,6 +314,66 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
 == hewg @ lake_no_rune
 = as @ fresh
 
+== hewg @ late_on
+= as @ fresh
+- self - - s0 text chain
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 v0 lore.powers.grace.road#on
++ self - - s1 text charge
+    You have a charge from Queen Marika: to forge a weapon that can kill a god. It is your life's aim.
++ self - - s3 text forgetting
+    The hall has changed, and you do not understand how, nor why a girl in the hall grieves. You no longer know who this
+    Tarnished is. You suspect your memory is failing you. You go on smithing.
++ known topic fact s2 text lore.places.roundtable.hold#burning
+    The Roundtable Hold has burned from within since the Erdtree began to burn.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#barred
+    When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
+    foot.
++ known topic fact s2 text lore.powers.fingers.two_fingers#still
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
++ known topic fact s2 text lore.figures.the_hold.corhyn#left
+    Corhyn has left the Roundtable Hold.
++ known topic fact s3 text lore.figures.the_hold.gideon#left
+    Gideon Ofnir has gone from the Roundtable Hold.
++ known topic fact s2 text lore.figures.the_hold.fia#left
+    Fia has gone from the Roundtable Hold.
++ known topic fact s2 text lore.figures.the_hold.d#killed
+    D has been found dead in the Roundtable Hold, where no blood may be shed.
++ known topic fact s2 text lore.figures.the_hold.rogier#died
+    Rogier has died at the Roundtable Hold, on the balcony he kept to.
++ known topic fact s3 text lore.figures.the_hold.nepheli#left
+    Nepheli Loux has left the Roundtable Hold.
++ known topic fact s2 text lore.figures.the_hold.diallos#left
+    Diallos has left the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.roderika#tuner
+    Roderika is the Roundtable Hold's spirit tuner. She is a noblewoman from far away, gentle and shy, and works beside
+    the forge.
++ known topic fact s2 text lore.figures.the_hold.ensha#gone
+    Ensha is gone from the Roundtable Hold.
+
+== hewg @ midway
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
++ known topic fact s2 text lore.figures.the_hold.corhyn#left
+    Corhyn has left the Roundtable Hold.
++ known topic fact s2 text lore.figures.the_hold.rogier#asleep
+    Rogier has sunk into a deep sleep on his balcony at the Roundtable Hold, and nobody can wake him.
++ known topic fact s2 text lore.figures.the_hold.nepheli#heartsick
+    Nepheli Loux came back to the Roundtable Hold downcast, with all the heart gone out of her.
++ known topic fact s2 text lore.figures.the_hold.diallos#left
+    Diallos has left the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.roderika#newcomer
+    Roderika is a noblewoman from far away, who has come to the Roundtable Hold and sits apart there, grieving.
++ known topic fact s1 text lore.places.roundtable.company
+    The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
+
 == hewg @ two_runes
 = as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on

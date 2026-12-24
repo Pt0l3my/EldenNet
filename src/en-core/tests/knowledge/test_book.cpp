@@ -481,9 +481,10 @@ TEST_CASE("The shipped encyclopedia: its records read, and its golden is the com
   REQUIRE(pack.has_value());
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
-  constexpr std::array<const char*, 12> kStates = {"after_godrick", "after_mohg", "after_morgott", "after_radahn",
+  constexpr std::array<const char*, 14> kStates = {"after_godrick", "after_mohg", "after_morgott", "after_radahn",
                                                    "after_rykard", "ashen", "capital_reached", "erdtree_burned",
-                                                   "festival", "fresh", "lake_no_rune", "two_runes"};
+                                                   "festival", "fresh", "lake_no_rune", "late_on",
+                                                   "midway", "two_runes"};
   std::vector<LintState> states;
   for (const char* name : kStates) {
     auto fs = k->fixture(test_file(std::string("tests/fixtures/flagstates/") + name + ".toml"));

@@ -765,6 +765,146 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 + known topic fact s0 v0 lore.powers.grace.road#on
     The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 
+== patches @ late_on
+= as @ after_godrick
+- known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 text lore.places.liurnia.lake_country
+- known topic rumour s0 text lore.places.liurnia.lake_country#academy
++ news - fact s2 text manor_lady
+    The lady of the manor has shut herself away with the body of the one she served.
++ news - fact s2 text manor_lord
+    The master of the manor has met his end inside his own mountain.
++ self - - s2 text manor
+    You are a guest of the manor on the burning mountain, and this Tarnished has joined it too. You take the house's
+    contracts when it suits you, and say little of what the house is for.
++ known topic rumour s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic fact s1 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s3 text lore.figures.manor.tanith#gone
+    Tanith is gone from the hall where she received Volcano Manor's guests.
++ known topic fact s1 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
++ known topic fact s2 text lore.figures.manor.rya#away
+    Rya has not been in her room at Volcano Manor of late.
++ known topic fact s2 text lore.figures.manor.bernahl
+    Bernahl is a veteran knight who joined Volcano Manor. He teaches the arts of battle and says plainly what he thinks.
++ known topic fact s2 text lore.figures.manor.bernahl#left
+    Bernahl has left Volcano Manor since its lord fell.
++ known topic fact s2 text lore.figures.manor.diallos
+    Diallos, a young knight of House Hoslow, came to join Volcano Manor, and has seemed unsure that he should have.
++ known topic fact s2 text lore.figures.manor.diallos#left
+    Diallos has gone from Volcano Manor since its lord fell.
++ known topic fact s2 text lore.peoples.recusants.hunters_of_kin
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
++ known topic fact s2 text lore.peoples.recusants.hunters_of_kin#letters
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
++ known topic fact s1 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
++ known topic fact s1 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
++ known topic fact s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic fact s1 text lore.places.liurnia.shallows#gate_town
+    Academy Gate Town lies half under water at the foot of the academy's rock.
++ known topic fact s1 text lore.places.liurnia.shallows#lobsters
+    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic fact s1 text lore.places.liurnia.highways
+    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
++ known topic fact s1 text lore.places.liurnia.highways#soldiers
+    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
+    every traveller for an enemy.
++ known topic fact s2 text lore.places.volcano_manor.house
+    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
++ known topic fact s2 v1 lore.places.volcano_manor.house#lord
+    Rykard, the demigod who was lord of Volcano Manor, is dead.
+
+== patches @ midway
+= as @ after_godrick
+- known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+- known topic fact s1 v1 lore.figures.as_found.rogier#seen
+- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s1 v1 lore.places.limgrave.castle#lord
+- known topic rumour s1 v1 lore.places.limgrave.castle#warden
+- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 text lore.places.liurnia.lake_country
+- known topic rumour s0 text lore.places.liurnia.lake_country#academy
++ news - fact s2 text manor_lady
+    The lady of the manor on the volcano takes in wanderers who will do her house's bloody work.
++ news - fact s2 text manor_lord
+    The master of the manor has met his end inside his own mountain.
++ self - - s2 text manor
+    You are a guest of the manor on the burning mountain, and this Tarnished has joined it too. You take the house's
+    contracts when it suits you, and say little of what the house is for.
++ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
++ known topic fact s0 v0 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to
+    trade.
++ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic fact s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
++ known topic fact s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic fact s1 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s1 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
++ known topic fact s2 text lore.figures.manor.rya#away
+    Rya has not been in her room at Volcano Manor of late.
++ known topic fact s2 text lore.figures.manor.bernahl
+    Bernahl is a veteran knight who joined Volcano Manor. He teaches the arts of battle and says plainly what he thinks.
++ known topic fact s2 text lore.figures.manor.bernahl#left
+    Bernahl has left Volcano Manor since its lord fell.
++ known topic fact s2 text lore.peoples.recusants.hunters_of_kin
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
++ known topic fact s2 text lore.peoples.recusants.hunters_of_kin#letters
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
++ known topic fact s1 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
++ known topic fact s1 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
++ known topic fact s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic fact s1 text lore.places.liurnia.shallows#gate_town
+    Academy Gate Town lies half under water at the foot of the academy's rock.
++ known topic fact s1 text lore.places.liurnia.shallows#lobsters
+    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic fact s1 text lore.places.liurnia.highways
+    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
++ known topic fact s1 text lore.places.liurnia.highways#soldiers
+    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
+    every traveller for an enemy.
++ known topic fact s2 text lore.places.volcano_manor.house
+    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
++ known topic fact s2 v1 lore.places.volcano_manor.house#lord
+    Rykard, the demigod who was lord of Volcano Manor, is dead.
+
 == patches @ two_runes
 = as @ after_godrick
 - known topic rumour s1 v1 lore.powers.grace.road#on
