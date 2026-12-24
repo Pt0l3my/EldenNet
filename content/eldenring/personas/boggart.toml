@@ -87,16 +87,16 @@ mood = "rough, surly"
 journey_title = "The shack by the lake"
 journey = "He was found in a shack by the lake, a rough man boiling shellfish."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §15, §19 and §20). No research gives his steps a
-# number yet, so his aliases are at id 0 and never read in game (O209). He sells what he cooks only once the necklace's business is done
-# (P21, e140), so the first meeting has a challenge and no food. His death is another's trap, and no line of his knows it
-# is coming (rule 5): `at_moat` holds only the warning he gives, and closes when the man he fears is let out. His dying
-# has no line of its own in tracks.md §15, so the stage refuses talk and its step stands when he is seen (§20) until
-# Lore gives it one.
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §15, §19 and §20). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of his without one is never read in game (O209). He sells what he cooks only once
+# the necklace's business is done (P21, e140), so the first meeting has a challenge and no food. His death is
+# another's trap, and no line of his knows it is coming (rule 5): `at_moat` holds only the warning he gives, and
+# closes when the man he fears is let out. His dying has no line of its own in tracks.md §15, so the stage refuses
+# talk and its step stands when he is seen (§20) until Lore gives it one.
 
 [[stages]]
 id = "prawn_seller"
-when = "flag('boggart.prawn_seller')"  # LIKELY by its item (B59; tracks.md §15): the necklace's business done
+when = "passed('boggart.prawn_seller')"  # LIKELY by its item (B59; tracks.md §15): the necklace's business done
 road = "The business of the necklace is settled, and you sell boiled shellfish from your shack to anyone who pays."
 where = "in your shack, the Boilprawn Shack, out in the shallows of Liurnia's lake"
 mood = "gruff, businesslike"
@@ -105,7 +105,7 @@ journey = "With the stolen necklace sold back, he had boiled shellfish to sell f
 
 [[stages]]
 id = "at_moat"
-when = "flag('boggart.at_moat')"     # no lead yet (id 0; tracks.md §15): he has moved to the capital's moat
+when = "passed('boggart.at_moat')" # read in the scripts (en-0076; tracks.md §15): moved to the capital's moat
 at = "leyndell"
 road = "You trade now in the capital's outer moat. You dread a man you knew in gaol, the one called the Dung Eater, and will warn this Tarnished of him."
 where = "in the outer moat of Leyndell, the capital"
@@ -115,7 +115,7 @@ journey = "He had set up in the capital's outer moat, and warned the Tarnished o
 
 [[stages]]
 id = "dying"
-when = "flag('boggart.dying')"       # no lead yet (id 0; tracks.md §15): the man he feared let out
+when = "passed('boggart.dying')" # read in the scripts (en-0076; tracks.md §15): the man he feared let out
 chat = "refuse"                     # no talk; its road is for the memory keeper and the lived journey (P23)
 road = "You lie dying in the capital's outer moat."
 journey_on = "seen"

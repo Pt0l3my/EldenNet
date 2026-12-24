@@ -83,13 +83,14 @@ mood = "stern, dutiful"
 journey_title = "The castellan"
 journey = "He held the walls of a castle overrun by the misbegotten, and would not leave it while its sword could fall into their hands."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §12, §20 and §21). No research gives his steps a
-# number yet, so his aliases are at id 0 and never read in game (O209). The castle's rising he holds already, from his own ground. The avenger
-# met in the lake country has no stage: past talk, and held for Lodestar's research (tracks.md §20).
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §12, §20 and §21). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of his without one is never read in game (O209). The castle's rising he holds
+# already, from his own ground. The avenger met in the lake country has no stage: past talk, and held for Lodestar's
+# research (tracks.md §20).
 
 [[stages]]
 id = "letter_read"
-when = "flag('edgar.letter_read')"  # no lead yet (id 0; tracks.md §12)
+when = "passed('edgar.letter_read')"  # no lead yet (id 0; tracks.md §12)
 road = "Your daughter's letter has reached you, but you will not leave your post while the castle's sword is unsafe."
 where = "at your post at Castle Morne"
 mood = "torn, dutiful"
@@ -101,7 +102,7 @@ beckon = ["Tarnished. A word.", "Over here, Tarnished.", "Hold a moment."]
 
 [[stages]]
 id = "released"
-when = "flag('edgar.released')"     # no lead yet (id 0; tracks.md §12): the castle's beast dead
+when = "passed('edgar.released')" # by the beast's fall (en-0075; tracks.md §12)
 road = "The castle's sword is safe at last, and you are free to go to your daughter."
 where = "at Castle Morne"
 mood = "grateful, eager"
@@ -112,7 +113,7 @@ greet  = ["Tarnished. Well met.", "Tarnished. You have my thanks.", "Ah. Tarnish
 
 [[stages]]
 id = "bereaved"
-when = "flag('edgar.at_body')"      # no lead yet (id 0; tracks.md §12)
+when = "passed('edgar.at_body')" # read in the scripts (en-0076; tracks.md §12)
 road = "You stand by your daughter's body at the roadside, sworn to be revenged for her."
 where = "by your daughter's body at the roadside, on the Weeping Peninsula"
 mood = "grief-stricken, cold"

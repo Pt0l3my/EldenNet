@@ -173,10 +173,10 @@ text    = "Nepheli Loux is a Tarnished warrior with a pair of axes, steady and s
 
   [[entry.part]]
   id      = "heartsick"
-  when    = ["reached('roundtable') && passed('nepheli.heartsick') && !passed('nepheli.restored')"]
+  when    = ["reached('roundtable') && passed('nepheli.heartsick') && !passed('nepheli.lord')"]
   spoiler = 2
   topics  = ["what ails nepheli", "nepheli sad"]
-  text    = "Nepheli Loux has lost all heart since she came back to the Roundtable Hold."
+  text    = "Nepheli Loux came back to the Roundtable Hold downcast, with all the heart gone out of her."
 
   [[entry.part]]
   id      = "left"

@@ -91,13 +91,13 @@ mood = "courteous, watchful"
 journey_title = "The hunter's warning"
 journey = "He sat under a ruined overpass by the lake in Limgrave, and warned the Tarnished off the dragon there."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §17, §19 and §20). No research gives his steps a number
-# yet, so his aliases are at id 0 and never read in game (O209). `dragon_dead` closes when he leaves the overpass, the
-# talk lost then. At the academy's gate he speaks of the one he has followed above all, a `during` segment, so that it
-# can never stand in the prompt of the voice that later has his body; `dying` carries the tie itself (the one he tracked
-# so long). Neither names her, says where she is, or that she will come; his last words are to her, and in no line. The
-# voice in his body is a file of its own (WHY§1222), not a stage here: in one file his profile would sit in the same
-# prompt as the voice's denial of him.
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §17, §19 and §20). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of his without one is never read in game (O209). `dragon_dead` closes when he
+# leaves the overpass, the talk lost then. At the academy's gate he speaks of the one he has followed above all, a
+# `during` segment, so that it can never stand in the prompt of the voice that later has his body; `dying` carries the
+# tie itself (the one he tracked so long). Neither names her, says where she is, or that she will come; his last words
+# are to her, and in no line. The voice in his body is a file of its own (WHY§1222), not a stage here: in one file his
+# profile would sit in the same prompt as the voice's denial of him.
 
 [[stages]]
 id = "dragon_dead"
@@ -129,7 +129,7 @@ journey = "The Tarnished came into his fight at the academy's gate, helped him b
 
 [[stages]]
 id = "dying"
-when = "flag('yura.dying')"         # no lead yet (id 0; tracks.md §17): he lies in the church on the plateau
+when = "passed('yura.dying')" # read in the scripts (en-0076; tracks.md §17): in the church on the plateau
 hears = "none"                      # he lies dying; nothing more reaches him (W1 §1)
 at = "altus"
 road = "You lie dying in a church on the Altus Plateau. The one you tracked so long was more than your match, and you mean this Tarnished to have your sword."

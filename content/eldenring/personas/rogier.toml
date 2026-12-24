@@ -88,8 +88,8 @@ mood = "genial, curious"
 journey_title = "The chapel"
 journey = "He kept to the chapel of the storm castle, a sorcerer who said he was looking for something there, and traded with the Tarnished."
 
-# His track (S14.1.c's second batch; NPC §3.6, docs/authoring/lore/tracks.md §10, §20 and §21). No research gives his
-# steps a number yet, so every alias is at id 0 and never read in game (O209), save `hold`, which the castle lord's own
+# His track (S14.1.c's second batch; NPC §3.6, docs/authoring/lore/tracks.md §10, §20 and §21). Of his steps
+# `named` has a number (en-0075); the others are never read in game (O209), save `hold`, which the castle lord's own
 # fall opens (tracks.md §10). His death has no line (§10).
 
 [[stages]]
@@ -106,7 +106,7 @@ journey = "After the castle's lord fell he sat crippled on a balcony of the Roun
 
 [[stages]]
 id = "mark_sought"
-when = "flag('rogier.mark_sought')" # no lead yet (id 0; tracks.md §10)
+when = "passed('rogier.mark_sought')" # no lead yet (id 0; tracks.md §10)
 road = "You keep to your balcony in the Hold, waiting on this Tarnished to find the mark the knives left."
 where = "on a balcony of the Roundtable Hold"
 mood = "eager, hopeful"
@@ -115,7 +115,7 @@ journey = "He told the Tarnished that the great face under the castle was a reli
 
 [[stages]]
 id = "named"
-when = "flag('rogier.named')"       # no lead yet (id 0): the mark given, the place left and come back to (tracks.md §21)
+when = "passed('rogier.named')" # by its item (en-0075; tracks.md §21): the mark given, the place left and come back to
 road = "You keep to your balcony in the Hold, the one behind the knives known to you at last."
 where = "on a balcony of the Roundtable Hold"
 mood = "grave, intent"
@@ -124,7 +124,7 @@ journey = "Shown the mark, he named Ranni, the witch of the lake country's royal
 
 [[stages]]
 id = "counsel"
-when = "flag('rogier.counsel')"     # no lead yet (id 0): told that the witch sent the Tarnished away (tracks.md §21)
+when = "passed('rogier.counsel')"     # no lead yet (id 0): told that the witch sent the Tarnished away (tracks.md §21)
 road = "You keep to your balcony in the Hold, and have given this Tarnished your counsel on the witch."
 where = "on a balcony of the Roundtable Hold"
 mood = "thoughtful, concerned"
@@ -133,7 +133,7 @@ journey = "Told that the witch had sent the Tarnished away, he counselled them t
 
 [[stages]]
 id = "sleeping"
-when = "flag('rogier.sleeping')"    # no lead yet (id 0): the Tarnished serves the witch (tracks.md §10)
+when = "passed('rogier.sleeping')"    # no lead yet (id 0): the Tarnished serves the witch (tracks.md §10)
 hears = "none"                      # a sleep is coming over him (W1 §1)
 road = "You keep to your balcony in the Hold, too weary now for more than talk."
 where = "on a balcony of the Roundtable Hold"
