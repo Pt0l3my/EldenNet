@@ -259,6 +259,11 @@ DWORD WINAPI core_main(void* param) noexcept {
         if (rec.on()) rec.put(en::shell::change_line(c, now));
         overlay_change(en::core::to_string(c.what), change_word(c), c.at);  // the F11 view's list
       }
+      for (const en::core::StepSeen& n : out.steps) {  // the steps' numbers borne out or not (step_watch.hpp)
+        const bool odd = n.reading == en::core::StepSeen::Reading::Wrong && !n.moved;  // of a rise it is Right
+        log(en::shell::step_note(n), odd ? LogLevel::Warn : LogLevel::Info);
+        if (rec.on()) rec.put(en::shell::step_line(n, now));
+      }
       for (const en::augur::Event& e : out.events) overlay_event(e);  // Augur's events, for the F11 view's list
       workshop_events(s, out.events);  // and every one of them, unfiltered, for Tools › Workshop while it is on
       conversation_out(s, out);  // its requests to the model client, its cancels, its commits logged as numbers

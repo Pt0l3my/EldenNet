@@ -3914,12 +3914,16 @@ def install_talk_along(paths):
 
 
 def check_talk_along(r):
-    """The talk key with nobody bound near opens the box on the one who travels along; the talk is anyone's."""
-    return check_talk(r, rows=0)
+    """The talk key with nobody bound near opens the box on the one who travels along; the talk is anyone's. A step's
+    number of the shipped catalogue is set in play, which the step watch (S14.1.a) tells the log, once."""
+    failures = check_talk(r, rows=0)
+    rose = [e for e in r.events("ELDENNET", "step_rose") if e.get("step") == "400480"]
+    need(len(rose) == 1, "the step that rose in play, in the log: %s" % rose, failures)
+    return failures
 
 
 case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+     game("--d3d12", "--calm", "--foe-flag", "400480,15", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
           "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
           frames=2700),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
@@ -3927,7 +3931,7 @@ case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", 
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_along), check=check_talk_along,
      what="The first conversation with a companion who has no body (O242): the test persona bound to no character, there "
           "by its own rule once a flag is read, the talk key opening the box on it with nobody near, and the reply shown "
-          "and committed as anyone's")
+          "and committed as anyone's; and a step's number, set in play, told in the log")
 
 
 def check_talk_after_fight(r):

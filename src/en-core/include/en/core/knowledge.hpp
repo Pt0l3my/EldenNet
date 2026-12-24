@@ -43,6 +43,7 @@
 #include "en/core/content.hpp"
 #include "en/core/identity.hpp"  // Realm
 #include "en/core/prompt.hpp"    // Standing
+#include "en/core/step_watch.hpp"
 #include "en/core/units.hpp"
 #include "en/proto/book.hpp"
 #include "en/proto/expected.hpp"
@@ -54,7 +55,12 @@ namespace en::core {
 enum class Tri : std::uint8_t { F, U, T };
 [[nodiscard]] const char* to_string(Tri v) noexcept;  // "F", "U", "T"
 
+// The word a step's number is kept by, once it was seen set in a journey (FlagState::passed; StorePath::reached): it
+// stands beside the regions stood in, whose keys never look like it.
+[[nodiscard]] std::string passed_key(std::uint32_t id);
+
 inline constexpr std::string_view kCataloguePath = "flags/catalog.toml";
+inline constexpr std::string_view kBodiesPath = "flags/bodies.toml";  // the steps' bodies (step_watch.hpp)
 inline constexpr std::string_view kRegionsPath = "regions.toml";
 inline constexpr std::string_view kWorldStagesPath = "world/stages.toml";
 inline constexpr std::string_view kTracksPath = "world/tracks.toml";
@@ -641,6 +647,12 @@ class Knowledge {
   // The steps a state shows as set now, each as the key the playthrough's latch keeps it by: its number, not its alias,
   // so that a number mended later starts afresh.
   [[nodiscard]] std::vector<std::string> steps_set(const FlagState& fs) const;
+  // For the watch over the steps' numbers (step_watch.hpp): flags/bodies.toml's rows; whether a number is set, nothing
+  // where no row of the catalogue has it or its flag can't be read; and the other steps of the same character that are
+  // set, by their numbers.
+  [[nodiscard]] const std::vector<StepBodies>& step_bodies() const noexcept { return step_bodies_; }
+  [[nodiscard]] std::optional<bool> number_set(std::uint32_t number, const FlagState& fs) const;
+  [[nodiscard]] std::vector<std::uint32_t> steps_beside(std::uint32_t number, const FlagState& fs) const;
   [[nodiscard]] WatchList watch(Realm realm, std::uint32_t version) const;
   [[nodiscard]] FlagState from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
                                      std::uint8_t journey, std::string_view region = {},
@@ -812,6 +824,7 @@ class Knowledge {
                                                      const Recall& recall, std::vector<std::string>* keys) const;
 
   Catalogue catalogue_;
+  std::vector<StepBodies> step_bodies_;
   std::vector<Region> regions_;
   std::vector<RegionMap> region_maps_;
   std::vector<RegionArea> region_areas_;
