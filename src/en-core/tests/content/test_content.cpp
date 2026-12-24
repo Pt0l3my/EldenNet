@@ -237,7 +237,7 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   // The road of the dead (tracks.md §10, with §21's `named` and `counsel`).
   CHECK(ids("rogier") == std::vector<std::string>{"in_the_chapel", "hold", "mark_sought", "named", "counsel", "sleeping",
                                                    "asleep"});
-  CHECK(ids("d") == std::vector<std::string>{"by_the_village", "hold", "way_marked", "comrade"});
+  CHECK(ids("d") == std::vector<std::string>{"by_the_village", "hold", "way_marked", "comrade", "dead"});
   CHECK(ids("fia") == std::vector<std::string>{"at_the_hold", "clue", "dagger_given", "farewell", "at_the_roots", "asleep"});
   // The Hold's four (tracks.md §11).
   CHECK(ids("roderika") == std::vector<std::string>{"in_the_shack", "hold_idle", "tuner", "tree_burning", "failing_hold"});
@@ -264,7 +264,7 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   // The academy's people (tracks.md §13 and §21); the tortoise has no stages.
   CHECK(ids("sellen") == std::vector<std::string>{"in_the_cellar", "first_master", "true_body", "stone_given", "new_body",
                                                    "took_academy", "ruined"});
-  CHECK(ids("thops") == std::vector<std::string>{"in_the_church", "key_given"});
+  CHECK(ids("thops") == std::vector<std::string>{"in_the_church", "key_given", "dead"});
   // The Manor's people (tracks.md §14).
   CHECK(ids("rya") == std::vector<std::string>{"on_the_lake", "invited", "on_plateau", "at_home", "true_shape",
                                                 "hidden_way", "asks_death", "asleep", "forgotten", "dead"});

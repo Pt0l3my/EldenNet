@@ -1185,6 +1185,15 @@ evidence = ["ci:pilot"]
 spoiler = 1
 
 [[flag]]
+alias = "thops.dead"
+id = 991402
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
 alias = "rya.invited"
 id = 990092
 kind = "state"
@@ -1962,6 +1971,15 @@ evidence = ["ci:pilot"]
 spoiler = 3
 
 [[flag]]
+alias = "seluvis.dead"
+id = 991403
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
 alias = "latenna.trusting"
 id = 990173
 kind = "state"
@@ -2238,6 +2256,15 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+
+[[flag]]
+alias = "d.dead"
+id = 991401
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
 
 [[flag]]
 alias = "gostoc.caught"

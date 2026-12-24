@@ -184,7 +184,7 @@ journey = "She woke in the emptied house after the draught, her mind at rest, an
 # speaks from the body; a road of its own, so that the stage doesn't hold while the number can't be read.
 [[stages]]
 id = "dead"
-seen_as = "a young girl lying dead"
+seen_as = "someone lying dead"               # in either of her shapes (K745)
 when = "passed('tanith.daughter_dead')" # LIKELY (B59; tracks.md §31)
 chat = "refuse"
 state = "senseless"

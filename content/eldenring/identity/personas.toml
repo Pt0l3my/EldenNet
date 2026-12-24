@@ -337,6 +337,7 @@ npc_params = [
   { param = 523190010, form = "default", expect_name_id = 131900, verified = true },
   { param = 523190079, form = "default", expect_name_id = 131900, verified = true },
   { param = 523190110, form = "default", expect_name_id = 131900, verified = true },
+  { param = 523190179, form = "default", expect_name_id = 131900, verified = true, from_stage = "dead" },  # his body (B90)
   { param = 533190000, form = "default", expect_name_id = 131900, verified = true },
   { param = 533190020, form = "default", expect_name_id = 131901, verified = true },
   { param = 533190120, form = "default", expect_name_id = 131901, verified = true },
@@ -450,6 +451,7 @@ talk_code = 333                           # metadata only; never used to resolve
 npc_params = [
   { param = 523330000, form = "default", expect_name_id = 133300, verified = true },
   { param = 523330020, form = "default", expect_name_id = 133300, verified = true },
+  { param = 523330024, form = "default", expect_name_id = 133300, verified = true, from_stage = "dead" },  # his body (B90)
 ]
 enabled = true
 
@@ -591,6 +593,7 @@ npc_params = [
   { param = 523070000, form = "default", expect_name_id = 130700, verified = true },
   { param = 523070020, form = "default", expect_name_id = 130700, verified = true },
   { param = 523070120, form = "default", expect_name_id = 130700, verified = true },
+  { param = 523070220, form = "default", expect_name_id = 130700, verified = true, from_stage = "dead" },  # his body (B90)
   { param = 523070320, form = "default", expect_name_id = 130700, verified = true },
 ]
 enabled = true

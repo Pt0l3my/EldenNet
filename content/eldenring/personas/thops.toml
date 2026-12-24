@@ -89,8 +89,8 @@ journey_title = "The scholar outside"
 journey = "He sat in a church in the lake country, a scholar shut out of the academy, and asked for a spare key if the Tarnished found one."
 
 # His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §13, §20 and §21). No research gives his steps a
-# number yet, so his aliases are at id 0 and never read in game (O209). His death at his desk is held with the bodies found until Lodestar's
-# research says whether the engine can perceive it (§20); his discovery is known only from what he is found with.
+# number yet, so his aliases are at id 0 and never read in game (O209). His death at his desk is
+# his last stage below (B90); his discovery is known only from what he is found with.
 
 [[stages]]
 id = "key_given"
@@ -100,3 +100,17 @@ where = "in the ruined Church of Irith, ready to leave for the academy"
 mood = "grateful, hopeful"
 journey_title = "The key"
 journey = "Given a key to the academy of his own, he set off back to his studies."
+
+# His body, brought out by one number (Quarry's y1.98; Lore's B90). Talk refused, so that nobody speaks from the body; a
+# road of its own, so that the stage doesn't hold while the number can't be read.
+[[stages]]
+id = "dead"
+seen_as = "a poor scholar of the academy, dead at a desk"
+when = "passed('thops.dead')" # LIKELY read in the scripts: his death number
+chat = "refuse"
+state = "senseless"
+hears = "none"
+journey_on = "seen"
+road = "You are dead, at a desk in the academy you were shut out of."
+journey_title = "At his desk"
+journey = "He was found dead at a desk in the academy."

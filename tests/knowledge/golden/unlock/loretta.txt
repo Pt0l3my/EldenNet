@@ -565,8 +565,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.figures.carian.blaidd
     Blaidd is a half-wolf, a warrior sworn to the lake country's royal house, blunt in his talk and loyal.
 + known topic fact s2 text lore.figures.carian.seluvis
-    Seluvis is a preceptor in sorcery with a tower of his own at the Three Sisters. He looks down on the others who
-    serve the same lady.
+    Seluvis is known as a preceptor in sorcery with a tower of his own at the Three Sisters, and for looking down on the
+    others in the same lady's service.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

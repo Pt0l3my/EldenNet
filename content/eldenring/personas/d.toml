@@ -67,7 +67,7 @@ tics = [ { text = "As the Order teaches", max_per_conversation = 1 } ]
 
 [companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
 skills = "A heavy sword swung in both hands, and the prayers of the Golden Order, which strike hardest at those who live in death."
-beside = "Fights as one who does a duty: steady, grave, out in front. Speaks of the law and of a clean end, and praises resolve in others."
+beside = "Fights as one who does a duty: steady, grave, out in front. Speaks of the law and of a clean end, and praises resolve in others. Weighs a foe by strength and footing, and leaves unsaid what kind it is."
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Well met, traveller.", "Hail, Tarnished.", "Traveller. Keep your wits about you."]
@@ -122,8 +122,8 @@ journey = "He named himself a hunter of the dead, sworn to the Golden Order, who
 # His track (S14.1.c's second batch; NPC §3.6, docs/authoring/lore/tracks.md §10, §20 and §32). His later steps have
 # no number yet (id 0, never read in game: O209). He can be met by the village or in the Hold at every step, so his
 # stages stand where the Tarnished meets him (at = "here"); the showing of the root and the taking of his offer are
-# two steps (§32). His death in the Hold waits for Lodestar's research into whether the engine can perceive a body
-# found (tracks.md §20); he has no later line.
+# two steps (§32). His death in the Hold is his last
+# stage below (B90; tracks.md §20).
 
 [[stages]]
 id = "hold"
@@ -162,3 +162,18 @@ where_in = [
 mood = "earnest, approving"
 journey_title = "Fellow hunters"
 journey = "After the Tarnished had met the beast at the far sanctum, he named them a fellow hunter and gave them something of his Order's for the work."
+
+# His body, brought out by one number (Quarry's y1.98; Lore's B90). Talk refused, so that nobody speaks from the body; a
+# road of its own, so that the stage doesn't hold while the number can't be read.
+[[stages]]
+id = "dead"
+seen_as = "a man in gold and silver armour, lying dead"
+when = "passed('d.dead')" # LIKELY read in the scripts: his death number
+chat = "refuse"
+state = "senseless"
+hears = "none"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
+journey_on = "seen"
+road = "You are dead, and your body lies in a room of the Roundtable Hold."
+journey_title = "Killed in the Hold"
+journey = "After the Tarnished brought him a worn dagger, he was found killed in a room of the Hold."

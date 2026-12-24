@@ -1083,8 +1083,8 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
     careful.
 + known topic fact s2 text lore.figures.carian.seluvis
-    Seluvis is a preceptor in sorcery with a tower of his own at the Three Sisters. He looks down on the others who
-    serve the same lady.
+    Seluvis is known as a preceptor in sorcery with a tower of his own at the Three Sisters, and for looking down on the
+    others in the same lady's service.
 + known topic fact s2 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic fact s2 text lore.figures.road.jerren
