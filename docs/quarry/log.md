@@ -342,7 +342,7 @@ y1.20, Lore's e316
   (`twin`, `maiden` and `husks`), on 1 row. 160800 holds none of the words asked.
 - **147000** holds `knight` and not `champion`, `lionel`, `lionhearted` or `lion`, on 2 rows.
 - **132000** holds none of the five words asked in three jobs, so it is dropped, as agreed. Roderika keeps 132001 and
-  132002.
+  132002. *Later (2026-12-24, en-0101):* it is hers, at the shack (y1.94).
 - So every person of the list has a number whose name fits, but the one the list put at 147000. This was the last of these
   jobs; the answers are in `docs/research/eldenring/leads/name-check.json`, under `third`.
 
@@ -1788,3 +1788,23 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
   any budget from 420 copies up, in a crowd, no reading is lost to them.
 - **Two faults that the tests let through at first,** of eleven put in on purpose: a tree as flat as the rig's makes the first look for a place cheaper than what is kept back, and with it the check before each flag
   looked needless. The game's tree may be twice as deep. So the rig's tree can lean now, and a budget is tried in steps finer than what the fault would cost.
+
+### y1.94 Roderika's first name number is hers after all, and what sends her to the hold; D's two places on the road; Seluvis's puppets
+
+`2026-12-24` · FACT (en-0101, en-0076, en-0081, en-0082, en-0085; game 2.7.2.0), LIKELY or SPECULATION where it says so · `#devkit` `#datapiler` `#roster` `#talk` `#quests` · refs: DP38, DP47, DP50, DP53, DP54; y1.23; y1.65; y1.69; y1.84; 0013§17
+
+- **132000 is Roderika's.** The name holds `heartbroken` and `maiden`. y1.23 dropped it, wrongly: five words that the name doesn't hold say nothing of whose it is. Of its two rows, 523200010 stands at the
+  shack (map 60413800, body 1041380720), and 523200000 stands nowhere. Before a name is dropped, the words its owner is known by in our own notes come first.
+- **At the shack** she stands while 3705 is set. She is gone once 3703 is set and neither 3700 nor 3701 is.
+- **Her steps,** all in event 3719 and all needing 3700: 3705 to 3707 by 1041389413, which her own talk sets, or by 3062 from any stage; 3707 to 3708 by 11109213; 3709 by 110 from any stage. 3704 and 3706 are only ever
+  cleared. 11109279 is set by her talk in 3709 alone. So in 3709 she is at the third place (11100712) until that
+  talk, and back at the second (11100711) once it is had.
+- **D on the road:** body 1044390700 stands while 4045 is set and 1045390700 while 4046 is. 4046 waits for 1045390800, the fall of `drowned_mariner`. So the first meeting can be at either. 1045399206 closes his first talk at the
+  second place, and LIKELY 1044399206 does at the first.
+- **How "-1" reads:** in the tables of DP50, DP52 and DP53 it says that more than eight flags are asked, so none is told. It never says that nothing is asked. What sets 3705 and 4045 is such a step, so that the two begin there is
+  LIKELY only.
+- **A body near is no proof that it is shown** (Lodestar, from the tapes of rounds 38 to 47): rows 523200179 and 523200279 were both near in the same two runs. The scripts switch off what is placed all the same. The core counts
+  somebody as there only once they have been drawn or the like (`identity/there.cpp`).
+- **`seluvis.cellar_owned`, nearer but open.** 1034502726 is set by event 1034500719 of map 60345000, which looks at six flags ten apart, 120790 to 120840. SPECULATION: what a shop has sold, one for each puppet. Then
+  1034509338, which follows it, tells that a puppet was taken, and his owning the cellar is 1034509328 or 1034509329, before it. No lot on the maps carries 400146, so it is no find. The shop's rows with those six flags and with
+  400146 would settle both. It goes with the next run that is needed anyway.
