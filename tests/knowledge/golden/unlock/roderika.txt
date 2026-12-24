@@ -236,8 +236,8 @@ known topic rumour s0 text lore.figures.as_found.gostoc
 known topic rumour s0 text lore.figures.as_found.kale
     A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
     plain goods to whoever stops there.
-known topic rumour s0 text lore.figures.as_found.nepheli
-    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
+known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 known topic rumour s0 text lore.peoples.giants.trolls
@@ -497,6 +497,7 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -506,6 +507,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s0 v0 lore.powers.grace.road#on
     The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
++ known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
 
 == roderika @ lake_no_rune
 = as @ after_godrick
@@ -513,6 +516,7 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -522,6 +526,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s0 v0 lore.powers.grace.road#on
     The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
++ known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
 
 == roderika @ two_runes
 = as @ after_godrick

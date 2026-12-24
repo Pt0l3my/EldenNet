@@ -101,11 +101,10 @@ known topic fact s0 text lore.figures.as_found.boc
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic fact s0 text lore.figures.as_found.alexander
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
-known topic fact s0 text lore.figures.as_found.nepheli
-    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
-known topic fact s0 text lore.figures.as_found.rogier
-    A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to
-    trade.
+known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -691,10 +690,17 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 
 == patches @ fresh
 = as @ after_godrick
+- known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+- known topic fact s1 v1 lore.figures.as_found.rogier#seen
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
++ known topic fact s0 v0 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to
+    trade.
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -707,10 +713,17 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 
 == patches @ lake_no_rune
 = as @ after_godrick
+- known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+- known topic fact s1 v1 lore.figures.as_found.rogier#seen
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
++ known topic fact s0 v0 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to
+    trade.
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic fact s0 v0 lore.places.limgrave.castle#lord

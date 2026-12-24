@@ -296,9 +296,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.peoples.sorcerers.crystal_folk";
     const bool b48 = in(".powers.gods.") || e.id == "lore.peoples.homelands.this_land";
     const bool b43 = in(".things.from_the_land.");
+    // Sheet B77, the two in the storm castle, who have gone on once its lord has fallen.
+    const bool b77 = e.id == "lore.figures.as_found.nepheli" || e.id == "lore.figures.as_found.rogier";
     // Sheet B63, the people met on the road: as a stranger has seen them, like B42's.
-    static constexpr std::string_view kMet[] = {"varre", "kale", "yura", "boc", "irina", "alexander", "nepheli",
-                                                "rogier", "thops", "miriel", "boggart", "gowry", "hyetta"};
+    static constexpr std::string_view kMet[] = {"varre", "kale", "yura", "boc", "irina", "alexander", "thops",
+                                                "miriel", "boggart", "gowry", "hyetta"};
     const bool b63 = std::any_of(std::begin(kMet), std::end(kMet), [&](std::string_view who) {
       return e.id == "lore.figures.as_found." + std::string(who);
     });
@@ -365,6 +367,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b50 ? "B50-the-wider-world"
                         : b49 ? "B49-the-later-regions"
                         : b48 ? "B48-the-wide-world"
+                        : b77 ? "B77-gone-on-since"
                         : b63 ? "B63-the-people-on-the-road"
                         : b42 ? "B42-without-the-spoiler"
                         : b41 ? "B41-people-powers-and-old-days"

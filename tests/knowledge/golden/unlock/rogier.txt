@@ -111,7 +111,7 @@ known topic fact s0 text lore.figures.as_found.iji
     courteously told strangers to keep away from the manor.
 known topic fact s0 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
-known topic fact s0 text lore.figures.as_found.nepheli
+known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
 known topic fact s0 text lore.figures.as_found.thops
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
@@ -893,6 +893,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == rogier @ after_godrick
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -902,6 +903,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -915,6 +918,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == rogier @ after_mohg
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -928,6 +932,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -973,6 +979,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == rogier @ after_morgott
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -986,6 +993,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1019,6 +1028,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == rogier @ after_radahn
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -1030,6 +1040,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1055,6 +1067,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == rogier @ after_rykard
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1065,6 +1078,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1083,6 +1098,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == rogier @ ashen
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1097,6 +1113,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1163,6 +1181,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == rogier @ capital_reached
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1173,6 +1192,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1191,6 +1212,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == rogier @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1205,6 +1227,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1259,6 +1283,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == rogier @ festival
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1269,6 +1294,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1288,6 +1315,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == rogier @ two_runes
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1298,6 +1326,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord

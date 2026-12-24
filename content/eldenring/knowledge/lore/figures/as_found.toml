@@ -4,6 +4,8 @@
 # them. What is told of them later stands in carian, manor, road and the_hold. A line names no name, since who tells it
 # need not know it; the name is a search word. A line says what has been so
 # or has been seen, and hangs on no story sign, since one not yet proved in the game would keep it silent.
+# The two in Stormveil Castle are the exception (V11b, B77): both go on when its lord falls, and a line that still has
+# them there sends the player to the wrong place, so from then on it says that they have gone.
 schema = 1
 
 [[entry]]
@@ -279,8 +281,18 @@ src     = ["lore-note:figures.as_found.nepheli"]
 lexicon = ["Stormveil", "Castle"]
 content = "base"
 drafted = "assisted"
-review  = "B63-the-people-on-the-road"
-text    = "A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord."
+review  = "B77-gone-on-since"
+
+  [[entry.part]]
+  id      = "seen"
+  when    = ["!flag('nepheli.lord')"]       # from then on road.nepheli_court tells of her
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord."
+    [[entry.part.version]]
+    when    = ["flag('boss.godrick') && !flag('nepheli.lord')"]
+    spoiler = 1
+    text    = "A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since."
 
 [[entry]]
 id      = "lore.figures.as_found.rogier"
@@ -294,8 +306,17 @@ src     = ["lore-note:figures.as_found.rogier"]
 lexicon = ["Stormveil", "Castle"]
 content = "base"
 drafted = "assisted"
-review  = "B63-the-people-on-the-road"
-text    = "A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to trade."
+review  = "B77-gone-on-since"
+
+  [[entry.part]]
+  id      = "seen"
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to trade."
+    [[entry.part.version]]
+    when    = ["flag('boss.godrick')"]
+    spoiler = 1
+    text    = "A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since."
 
 [[entry]]
 id      = "lore.figures.as_found.thops"

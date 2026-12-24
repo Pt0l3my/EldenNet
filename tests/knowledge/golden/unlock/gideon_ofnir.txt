@@ -154,9 +154,9 @@ known topic rumour s0 text lore.figures.as_found.irina
     Peninsula.
 known topic rumour s0 text lore.figures.as_found.alexander
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
-known topic rumour s0 text lore.figures.as_found.nepheli
+known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
-known topic rumour s0 text lore.figures.as_found.rogier
+known topic rumour s0 v0 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to
     trade.
 known topic rumour s0 text lore.figures.as_found.thops
@@ -1072,6 +1072,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ after_godrick
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -1079,6 +1081,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
++ known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -1111,6 +1117,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ after_mohg
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1129,6 +1137,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     The king who held the royal capital against all comers has been cut down in his own city.
 + news - fact s2 text blood_lord
     The blood rites of a hidden palace below the earth are over, and the one who led them has been struck down.
++ known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1199,6 +1211,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ after_morgott
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1215,6 +1229,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     of where they are.
 + news - fact s2 text capital_king
     The king who held the royal capital against all comers has been cut down in his own city.
++ known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1271,6 +1289,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ after_radahn
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -1281,6 +1301,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
++ known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -1326,6 +1350,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ after_rykard
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -1337,6 +1363,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     shardbearers you know of are to be found.
 + news - fact s2 text manor_lord
     Inside the burning mountain, the one the manor served has been slain.
++ known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1374,6 +1404,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ ashen
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1398,6 +1430,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     The blood rites of a hidden palace below the earth are over, and the one who led them has been struck down.
 + news - fact s2 text manor_lord
     Inside the burning mountain, the one the manor served has been slain.
++ known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1489,6 +1525,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ capital_reached
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -1498,6 +1536,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
     sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
     of where they are.
++ known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1537,6 +1579,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ erdtree_burned
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1556,6 +1600,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     The king who held the royal capital against all comers has been cut down in his own city.
 + news - fact s2 text blood_lord
     The blood rites of a hidden palace below the earth are over, and the one who led them has been struck down.
++ known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1632,6 +1680,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ festival
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -1641,6 +1691,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
++ known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
@@ -1680,6 +1734,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ two_runes
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -1688,6 +1744,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
++ known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord

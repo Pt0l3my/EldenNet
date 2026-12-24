@@ -104,7 +104,7 @@ known topic fact s0 text lore.figures.as_found.roderika
     castle.
 known topic fact s0 text lore.figures.as_found.alexander
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
-known topic fact s0 text lore.figures.as_found.rogier
+known topic fact s0 v0 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to
     trade.
 known topic fact s0 text lore.figures.golden_lineage.marika
@@ -587,6 +587,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 == nepheli_loux @ after_godrick
 = as @ fresh
 - self - - s0 text sent
+- known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -596,6 +597,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -612,6 +615,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 == nepheli_loux @ after_mohg
 = as @ fresh
 - self - - s0 text sent
+- known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -624,6 +628,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -652,6 +658,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 == nepheli_loux @ after_morgott
 = as @ fresh
 - self - - s0 text sent
+- known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -664,6 +671,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -692,6 +701,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 == nepheli_loux @ after_radahn
 = as @ fresh
 - self - - s0 text sent
+- known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -703,6 +713,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -727,6 +739,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 == nepheli_loux @ after_rykard
 = as @ fresh
 - self - - s0 text sent
+- known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -736,6 +749,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -753,6 +768,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 == nepheli_loux @ ashen
 = as @ fresh
 - self - - s0 text sent
+- known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -766,6 +782,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -798,6 +816,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 == nepheli_loux @ capital_reached
 = as @ fresh
 - self - - s0 text sent
+- known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -807,6 +826,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -824,6 +845,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 == nepheli_loux @ erdtree_burned
 = as @ fresh
 - self - - s0 text sent
+- known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -837,6 +859,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -869,6 +893,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 == nepheli_loux @ festival
 = as @ fresh
 - self - - s0 text sent
+- known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -879,6 +904,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -901,6 +928,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 == nepheli_loux @ two_runes
 = as @ fresh
 - self - - s0 text sent
+- known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -910,6 +938,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
