@@ -39,6 +39,10 @@ struct ProbeSettings {
   proto::Group fault_group = proto::Group::Camera;
   std::uint32_t fault_every = 0;
   std::uint32_t fault_after_s = 2;
+  // A reader that stops, for the gate and the pages: from `quiet_from_s` seconds after the first world snapshot, no
+  // snapshot is built for `quiet_s` seconds. 0: off.
+  std::uint32_t quiet_from_s = 0;
+  std::uint32_t quiet_s = 0;
 };
 
 // The chat box's settings (proposal 0012 §3.6; PAGES §4.5's chat.*), settings.toml's `[chat]`, as en-overlay's

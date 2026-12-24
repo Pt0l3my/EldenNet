@@ -48,6 +48,9 @@ std::string error_text(ErrorCode e, std::string_view s, std::uint32_t code) {
       return "The GraceUI in the game's folder is not the one this test package carries: " + str +
              ". This run would test the wrong GraceUI. Close this, copy the GraceUI folder from this package into the "
              "game's folder (the folder that holds eldenring.exe), replacing the one there, and start this run again.";
+    case ErrorCode::E14:
+      return "EldenNet's own files are incomplete: " + str +
+             ". Replace EldenNet's folder with a fresh copy of the download. Launch anyway? EldenNet will stay inactive.";
   }
   return {};
 }
@@ -57,6 +60,7 @@ std::string error_action(ErrorCode e) {
     case ErrorCode::E01:
       return "Open eldenring.exe…";
     case ErrorCode::E05:
+    case ErrorCode::E14:
       return "Launch anyway (EldenNet stays inactive)";
     case ErrorCode::E07:
       return "Continue without a backup";

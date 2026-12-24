@@ -47,7 +47,7 @@ usual, or start the game from Steam.
 ### Files for this game build incomplete
 
 **"EldenNet inactive: its files for game build ‹build› are incomplete. Reinstall EldenNet, or look for an update."**
-EldenNet knows the build, but its own files for reading it, in the `gal` folder, are missing or damaged. Replace
+EldenNet's own files for reading the game, in its `gal` folder, are missing or damaged. Replace
 `<EldenNet folder>` with a fresh copy of the download, and if that does not help, look for an update.
 
 ### Cannot read this game build yet
@@ -249,6 +249,9 @@ Home's Problems keep these for as long as they hold, with what to do.
 - **"No answer: the conversation's prompt could not be made"**. EldenNet could not build the request from its content.
   Look at Content packs for a refused file, and keep the log for a bug report.
 - **"Conversation paused: part of the game EldenNet reads stopped working."** See System › Status.
+- **"The talk ends here: EldenNet can't read the game just now. Anything you typed is kept for a minute."** Wait until
+  the lamp at the top of the menu reads Ready to talk again, then speak to them once more: your words are back in the
+  box, not yet sent. If it happens often, keep the log for a bug report.
 - **"Conversation closed after a fault in EldenNet."** Keep the log for a bug report.
 
 When there is no reply to show, "…" stands in its place.
@@ -368,6 +371,11 @@ without EldenNet instead?" **Start without EldenNet** starts the game with nothi
 "GraceUI, which shows EldenNet in the game, is missing or damaged: ‹what›. The game starts, and EldenNet runs with
 nothing shown in the game. Copy the GraceUI folder from EldenNet's download into the game's folder again (see the
 install guide)." See [Updating GraceUI](doc:installing#Updating GraceUI).
+
+### E14: EldenNet's own files are incomplete
+
+"EldenNet's own files are incomplete: ‹what›. Replace EldenNet's folder with a fresh copy of the download. Launch
+anyway? EldenNet will stay inactive." Your settings and memories are kept elsewhere, so a fresh copy loses nothing.
 
 ## Command-line tools
 

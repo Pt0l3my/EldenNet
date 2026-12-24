@@ -464,6 +464,10 @@ void read_probe(Reader& r, const toml::table& t, Settings& s) {
       if (const auto n = r.integer(v, where, 0, 1'000'000)) p.fault_every = static_cast<std::uint32_t>(*n);
     } else if (key == "fault_after_s") {
       if (const auto n = r.integer(v, where, 0, 3600)) p.fault_after_s = static_cast<std::uint32_t>(*n);
+    } else if (key == "quiet_from_s") {
+      if (const auto n = r.integer(v, where, 0, 3600)) p.quiet_from_s = static_cast<std::uint32_t>(*n);
+    } else if (key == "quiet_s") {
+      if (const auto n = r.integer(v, where, 0, 3600)) p.quiet_s = static_cast<std::uint32_t>(*n);
     } else {
       r.problem(where, "is not a key of settings.toml");
     }

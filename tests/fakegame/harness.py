@@ -730,6 +730,16 @@ case("launcher-e05", LGAME + ["--dll", "{vehprobe}"] + game(), program="{launche
      check=check_lines(("LAUNCHER", "gate", {"result": "unknown"}),
                        ("LAUNCHER", "error", {"code": "E05", "answer": "no"})),
      what="a build builds.toml does not know: E05, answered no, nothing started")
+def with_no_builds(paths):
+    paths["galdir"] = os.path.join(paths["case"], "gal-empty")
+    os.makedirs(paths["galdir"])
+
+
+case("launcher-e14", LGAME + ["--dll", "{vehprobe}"] + game(), program="{launcher}", needs=LNEEDS, exit=24,
+     timeout=60, prepare=with_no_builds,
+     check=check_lines(("LAUNCHER", "gate", {"result": "no_builds"}),
+                       ("LAUNCHER", "error", {"code": "E14", "answer": "no"})),
+     what="no builds.toml beside the launcher: E14, EldenNet's own files, answered no, nothing started")
 case("launcher-e08", LGAME + ["--dll", "{vehprobe}"] + game(), program="{launcher}", needs=LNEEDS, exit=18,
      timeout=60, check=check_lines(("LAUNCHER", "preflight", {"dll_ours": 0}), ("LAUNCHER", "error", {"code": "E08"})),
      what="a DLL whose ProductName is not EldenNet: E08 before anything starts")
@@ -5508,6 +5518,32 @@ TROUBLE_WORDS = (
 TROUBLE_SEEN = {}
 
 
+def look_now(paths, out, look):
+    """`look(view, out)` in a browser on this start's pages, their problems and the space's state asked for; what went
+    wrong in out["error"]."""
+    port, view = grace_port(paths, time.monotonic() + 100), None
+    try:
+        view = browser.Browser(port, timeout=10)
+        view.sub("eldennet", "errors")
+        view.sub("eldennet", "space.state")
+        look(view, out)
+    except (browser.BrowserError, OSError, ValueError, KeyError, TypeError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def look_beside(paths, seen, n, look):
+    """look_now beside start `n` of a case with several, from its `between`: `during` is the first start's alone. What
+    it saw goes to seen[n]; its thread is seen["thread<n>"]."""
+    if os.path.exists(paths["status"]):  # the start before's: the port is read from this one's
+        os.remove(paths["status"])
+    seen[n] = {}
+    seen["thread%d" % n] = threading.Thread(target=look_now, args=(paths, seen[n], look), daemon=True)
+    seen["thread%d" % n].start()
+
+
 def garble_store(path):
     """The later half of a playthrough file garbled, its log emptied into it first: it still opens and says its version."""
     import sqlite3
@@ -5548,31 +5584,17 @@ def between_troubles(paths, n):
                     "ON CONFLICT (k) DO UPDATE SET v = excluded.v")
         con.commit()
         con.close()
-    if os.path.exists(paths["status"]):  # the start before's: the port is read from this one's
-        os.remove(paths["status"])
 
-    def look():
-        out = seen[n] = {}
-        port, view = grace_port(paths, time.monotonic() + 100), None
-        try:
-            view = browser.Browser(port, timeout=10)
-            view.sub("eldennet", "errors")
-            view.sub("eldennet", "space.state")
-            grey = lambda b: b.get("greyed", {}).get("history.memories")
-            told = lambda b: [c for c in b.get("checks", []) if "emory" in c["label"]]
-            if TROUBLE_WORDS[n]:
-                out["told"] = view.wait("eldennet", "errors", told, timeout=60)
-            settled = (lambda b: grey(b) == TROUBLE_WORDS[n]) if n == 3 else (lambda b: grey(b) is None)
-            out["greyed"] = grey(view.wait("eldennet", "space.state", settled, timeout=60))
-            out["told"] = told(view.latest.get(("eldennet", "errors"), {}))
-        except (browser.BrowserError, OSError, ValueError, KeyError, TypeError) as e:
-            out["error"] = repr(e)
-        finally:
-            if view is not None:
-                view.close()
+    def look(view, out):
+        grey = lambda b: b.get("greyed", {}).get("history.memories")
+        told = lambda b: [c for c in b.get("checks", []) if "emory" in c["label"]]
+        if TROUBLE_WORDS[n]:
+            out["told"] = view.wait("eldennet", "errors", told, timeout=60)
+        settled = (lambda b: grey(b) == TROUBLE_WORDS[n]) if n == 3 else (lambda b: grey(b) is None)
+        out["greyed"] = grey(view.wait("eldennet", "space.state", settled, timeout=60))
+        out["told"] = told(view.latest.get(("eldennet", "errors"), {}))
 
-    seen["thread%d" % n] = threading.Thread(target=look, daemon=True)
-    seen["thread%d" % n].start()
+    look_beside(paths, seen, n, look)
 
 
 def check_troubles(r):
@@ -5612,6 +5634,287 @@ case("launcher-eldennet-graceui-store-troubles", TROUBLE_GAME, again=[TROUBLE_GA
      check=check_troubles,
      what="The memory's own file in trouble, over five starts of one save: damaged with a backup, made by a newer "
           "EldenNet, damaged with none; each told on Home and, with memory off, on the memory pages")
+
+
+# The starts that must fail closed (DESIGN §1.3: C1's forced launches, and C2), forced one after another: EldenNet's own
+# files for the game's build missing, damaged or short; a build it does not know; a pattern that matches nothing; a game
+# that starts too slowly; reads that fault. At each the game plays on, no character's words or anything else goes to a
+# model, and Home says what is wrong and what to do about it. With the cases of anti-cheat, a co-op mod, a second copy
+# and the launcher's own errors, that is more than the twenty that C1 asks for.
+STOP_FILES = ("EldenNet inactive: its files for game build 3.14.15.0 are incomplete. Reinstall EldenNet, or look for an "
+              "update.", "Replace EldenNet's folder with a fresh copy")
+STOP_YET = ("EldenNet inactive: it cannot read game build 3.14.15.0 yet. Look for an update of EldenNet.",
+            "Look for an update of EldenNet for this build.")
+STOP_LATE = ("EldenNet inactive: the game did not finish starting", "Start the game again.")
+STOP_SESSION = ("EldenNet inactive: it could not confirm this is an offline solo session (game build 3.14.15.0).",
+                "Start the game offline")
+STOP_TRIPPED = ("EldenNet stopped reading the game after an error. Your game is not affected.", "Restart the game")
+STOP_LIMIT_MS = 20000  # the start's limit in these cases, in place of two minutes (a probe build's switch)
+
+
+def stop_garble(name):
+    def change(gal):
+        path = os.path.join(gal, name)
+        with open(path, "rb") as f:
+            text = f.read()
+        with open(path, "wb") as f:  # cut in the middle of a line, as a copy that was broken off
+            f.write(text[:len(text) * 2 // 3] + b'\nkey = "')
+    return change
+
+
+def stop_remove(*names):
+    return lambda gal: [os.remove(os.path.join(gal, n)) for n in names]
+
+
+def stop_edit(name, pattern, put):
+    def change(gal):
+        path = os.path.join(gal, name)
+        with open(path, encoding="utf-8") as f:
+            text, n = re.subn(pattern, put, f.read(), count=1, flags=re.S)
+        if n != 1:
+            raise ValueError("%s has no %s" % (name, pattern))
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+    return change
+
+
+STOP_LAYOUT = "layouts/fakegame.toml"
+STOP_GAME = ("--d3d12", "--calm", "--grace-report", "120,240,360,480")
+# What is wrong; what is done to gal/, or the settings' probe table; the banner's reason and detail in the log; the words
+# on Home and the start of what to do, or None where GraceUI serves no pages: a build that nothing confirms (GraceUI
+# DESIGN §7.2 item 1) and a game with no window; the game's own options and frames.
+STOP_STARTS = {
+    "files": (
+        ("no gal folder", lambda gal: shutil.rmtree(gal), "discovery_failed", "no_builds_file", None, STOP_GAME, 900),
+        ("builds.toml damaged", stop_garble("builds.toml"), "discovery_failed", "builds_file", None, STOP_GAME, 900),
+        ("a build not known", unknown_build_for_dll, "unknown_build", "unknown_build", None, STOP_GAME, 900),
+        ("no layout", stop_remove(STOP_LAYOUT), "discovery_failed", "files", STOP_FILES, STOP_GAME, 900),
+        ("the layout damaged", stop_garble(STOP_LAYOUT), "discovery_failed", "gal_files", STOP_FILES, STOP_GAME, 900),
+        ("another build's layout", stop_edit(STOP_LAYOUT, r'\nbuild = "3\.14\.15\.0-ww"', '\nbuild = "3.14.16.0-ww"'),
+         "discovery_failed", "gal_files", STOP_FILES, STOP_GAME, 900),
+        ("no patterns or recipes", stop_remove("patterns.toml", "recipes.toml"), "discovery_failed", "files", STOP_FILES,
+         STOP_GAME, 900),
+        ("the patterns damaged", stop_garble("patterns.toml"), "discovery_failed", "gal_files", STOP_FILES, STOP_GAME, 900),
+        ("the recipes damaged", stop_garble("recipes.toml"), "discovery_failed", "gal_files", STOP_FILES, STOP_GAME, 900),
+        ("a required static left out", stop_edit("patterns.toml", r'\[\[pattern\]\]\nid = "game_state".*?(?=\n\[\[|\Z)',
+                                                 ""),
+         "discovery_failed", "layout", STOP_YET, STOP_GAME, 900),
+    ),
+    "game": (
+        ("a pattern that matches nothing", stop_edit("patterns.toml", r'(id = "game_state".*?bytes = ")4C 8B 0D', r"\1 4C 8B 0E"),
+         "discovery_failed", "item_missing", STOP_YET, STOP_GAME[:-1] + ("120,2400",), 3000),
+        ("no window", None, "not_started", "no_window", None, ("--no-window",), 1800),
+        ("a game slower than the limit", None, "not_started", "engine", STOP_LATE,
+         STOP_GAME + ("--statics-delay-ms", str(STOP_LIMIT_MS + 8000)), 900),
+        ("the session's reads fault", "session", "session_failed", None, STOP_SESSION, STOP_GAME, 1500),
+        ("the world's reads fault", "world", "task_tripped", None, STOP_TRIPPED, STOP_GAME, 1500),
+        ("the player's reads fault", "player", "task_tripped", None, STOP_TRIPPED, STOP_GAME, 1500),
+    ),
+}
+STOP_SEEN = {}
+
+
+def stop_set(paths, which, n):
+    """Start `n`'s trouble, over a whole gal/ and the case's own settings."""
+    seen = STOP_SEEN.setdefault(paths["case"], {})
+    gal, whole = os.path.join(paths["endir"], "gal"), os.path.join(paths["case"], "gal-whole")
+    settings = os.path.join(paths["appdata"], "EldenNet", "config", "settings.toml")
+    if n == 0:
+        shutil.copytree(gal, whole)
+        shutil.copy2(settings, os.path.join(paths["case"], "settings-whole.toml"))
+    else:
+        if os.path.isdir(gal):
+            shutil.rmtree(gal)
+        shutil.copytree(whole, gal)
+        shutil.copy2(os.path.join(paths["case"], "settings-whole.toml"), settings)
+    change = STOP_STARTS[which][n][1]
+    if isinstance(change, str):
+        with open(settings, "a") as f:
+            f.write('\n[probe]\nfault_group = "%s"\nfault_every = 1\nfault_after_s = 1\n' % change)
+    elif change is not None:
+        change(gal)
+    return seen
+
+
+def stop_look(which, n):
+    def look(view, out):
+        words = STOP_STARTS[which][n][4][0]
+        told = lambda b: [c for c in b.get("checks", []) if c["label"] == words]
+        out["told"] = told(view.wait("eldennet", "errors", told, timeout=90))
+        out["greyed"] = view.wait("eldennet", "space.state", lambda b: b.get("greyed", {}).get("home"),
+                                  timeout=30)["greyed"]
+        view.sub("eldennet", "system.status")
+        out["status"] = view.wait("eldennet", "system.status", lambda b: b.get("items"), timeout=30)
+    return look
+
+
+def between_stops(which):
+    def between(paths, n):
+        seen = stop_set(paths, which, n)
+        if STOP_STARTS[which][n][4] is not None:
+            look_beside(paths, seen, n, stop_look(which, n))
+    return between
+
+
+def during_stops(which):
+    def during(paths, out):
+        if STOP_STARTS[which][0][4] is not None:
+            look_now(paths, out, stop_look(which, 0))
+            STOP_SEEN[paths["case"]][0] = out
+    return during
+
+
+def check_stops(which):
+    def check(r):
+        server, failures = TALK_RUNS.pop(r.paths["case"]), []
+        asked = server.snapshot()
+        server.close()
+        need(not any(asked.values()), "a model server was asked: %s" % asked, failures)
+        seen = STOP_SEEN.pop(r.paths["case"])
+        for n, (name, change, reason, detail, words, _, _) in enumerate(STOP_STARTS[which]):
+            run, got = r.runs[n], []
+            trips = isinstance(change, str)
+            if trips:
+                got += any_line(run, "ELDENNET", "change", what="banner", to=reason)
+            else:
+                got += any_line(run, "ELDENNET", "banner", reason=reason, **({"detail": detail} if detail else {}))
+                got += any_line(run, "ELDENNET", "init", state="banner")
+                need(not run.events("ELDENNET", "reader") and not run.events("ELDENNET", "register"),
+                     "EldenNet read the game", got)
+            if detail == "item_missing":
+                got += any_line(run, "ELDENNET", "discovery_item", label="game_state", status="missing", needed=1)
+            need(not run.events("ELDENNET", "llm") and not run.events("ELDENNET", "call"), "a call to a model", got)
+            got += any_line(run, "LAUNCHER", "end", kind="clean") + en_log_is_clean(run)
+            if words is not None:
+                if n:
+                    seen["thread%d" % n].join(30)
+                page = seen.get(n, {})
+                need("error" not in page, "the browser: %s" % page.get("error"), got)
+                told = page.get("told") or [{}]
+                need(told[0].get("state") == "fail" and told[0].get("detail", "").startswith(words[1]),
+                     "Home's Problems: %s" % told, got)
+                need(page.get("greyed", {}).get("ai.models") == words[0], "the pages: %s" % page.get("greyed"), got)
+            else:
+                need(not run.events("ELDENNET", "served"), "pages were served", got)
+                got += any_line(run, "ELDENNET", "notice", what="banner", reason=reason) if which == "files" else []
+            failures += ["%s: %s" % (name, f) for f in got]
+        return failures
+    return check
+
+
+def stop_args(options, frames):
+    return LGAME + ["--dll", "{eldennetdll}", "--console"] + game(*options, frames=frames)
+
+
+for _which, _starts in STOP_STARTS.items():
+    case("launcher-eldennet-graceui-stops-" + _which, stop_args(*_starts[0][5:]),
+         again=[stop_args(*s[5:]) for s in _starts[1:]], between=between_stops(_which), during=during_stops(_which),
+         program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+         env=dict(STORE_ENV, ELDENNET_TEST_START_LIMIT_MS=str(STOP_LIMIT_MS)), timeout=150,
+         prepare=install_eldennet(TALK_SETTINGS, probe=True,
+                                  then=lambda paths, w=_which: (install_store([TALK_REPLY])(paths), stop_set(paths, w, 0))),
+         check=check_stops(_which),
+         what="starts that fail closed, forced in turn (C1, C2): " + "; ".join(s[0] for s in _starts))
+
+
+# Readings that stop (WHY§1820): the reader takes none for a while, by the probe's `quiet_*`, with the gate open. After
+# 5 s the gate shuts as by a gap, once, so that no model is called while nobody can tell whether others came; it opens
+# again once readings have held. The first start's stop is long, and the pages say so after half a minute; the second's
+# is 7 s in the middle of a conversation, which goes on after it, and a line sent while the gate is shut waits in the box
+# and goes once it has opened (Engine's K782.2); the third has none, and a loading screen of 15 s, which
+# is told as a loading screen and nothing else; in the fourth the reader stops just before such a loading screen and
+# comes back in the middle of it. A game that itself stands still is no such case: EldenNet reads on a thread of its own.
+QUIET_TYPED = "Are you still there"
+QUIET_REPLY = ["Where else would I be?"]
+QUIET_STARTS = (  # what it is, the probe's words, the game's options and frames
+    ("a long stop", {"quiet_from_s": 9, "quiet_s": 38}, STOP_GAME, 4200),
+    ("a stop in a conversation", {"quiet_from_s": 30, "quiet_s": 7},
+     ("--d3d12", "--calm", "--press-keys", "1500:b,1700:return,2320:return,3060:escape",
+      "--type-at", "1560:" + TALK_TYPED + ",2260:" + QUIET_TYPED), 3360),
+    ("a long loading screen", {}, ("--d3d12", "--calm", "--load-frames", "900", "--reload-every", "900"), 3200),
+    ("a stop over a loading screen", {"quiet_from_s": 14, "quiet_s": 8},
+     ("--d3d12", "--calm", "--load-frames", "900", "--reload-every", "900"), 3200),
+)
+
+
+def quiet_set(paths, n):
+    settings = os.path.join(paths["appdata"], "EldenNet", "config", "settings.toml")
+    whole = os.path.join(paths["case"], "settings-whole.toml")
+    if n == 0:
+        shutil.copy2(settings, whole)
+    else:
+        shutil.copy2(whole, settings)
+    if QUIET_STARTS[n][1]:
+        with open(settings, "a") as f:
+            f.write("\n[probe]\n" + "".join("%s = %d\n" % kv for kv in QUIET_STARTS[n][1].items()))
+
+
+def install_quiet(paths):
+    install_store([TALK_REPLY, QUIET_REPLY])(paths)
+    quiet_set(paths, 0)
+
+
+def during_quiet(paths, out):
+    def look(view, seen):
+        view.sub("eldennet", "status")
+        still = lambda b: b.get("sentence", "").startswith("EldenNet has had no reading of the game")
+        seen["still"] = view.wait("eldennet", "status", still, timeout=80)
+        seen["after"] = view.wait("eldennet", "status", lambda b: b.get("word") != "Still waiting", timeout=40)
+    look_now(paths, out, look)
+
+
+def check_quiet(r):
+    server = TALK_RUNS.pop(r.paths["case"])
+    counts = server.snapshot()
+    server.close()
+    seen, failures = r.during, []
+    need("error" not in seen, "the browser: %s" % seen.get("error"), failures)
+    need(seen.get("still", {}).get("word") == "Still waiting", "while it stood still: %s" % seen.get("still"), failures)
+    # The gate's story and the stall's, in order, start by start.
+    told = (["gate_opened", "stall", "gate_closed gap", "stall over", "gate_opened"],
+            ["gate_opened", "stall", "gate_closed gap", "stall over", "gate_opened"],
+            ["gate_opened", "gate_closed", "gate_opened"],  # its first reading may carry a gap's mark, by its start
+            ["gate_opened", "stall", "gate_closed gap", "stall over", "gate_opened"])
+    for n, (what, _, _, _) in enumerate(QUIET_STARTS):
+        run, story = r.runs[n], []
+        for line in run.lines:
+            if line.startswith("ELDENNET stall "):
+                story.append("stall over" if " over=1" in line else "stall")
+            elif line.startswith("ELDENNET change what=gate_opened"):
+                story.append("gate_opened")
+            elif line.startswith("ELDENNET change what=gate_closed to="):
+                story.append("gate_closed " + line.split("to=", 1)[1].split(" ")[0])
+        if n == 2:
+            story = [s.split(" ")[0] for s in story]
+        elif story[1:3] == ["gate_closed gap", "stall"]:  # both at 5 s, in either order
+            story[1:3] = reversed(story[1:3])
+        need(story == told[n], "%s: the log's story: %s" % (what, story), failures)
+        need(not run.events("ELDENNET", "tripped"), "%s: a group tripped" % what, failures)
+        failures += ["%s: %s" % (what, f) for f in any_line(run, "LAUNCHER", "end", kind="clean") + en_log_is_clean(run)]
+    # The conversation of the second start: its reply before the stop, the line sent while the gate was shut said once it
+    # had opened and answered, and the box closed by its own key long after.
+    talk = r.runs[1]
+    order = []
+    for line in talk.lines:
+        for start, word in (("chat what=submit ", "sent"), ("commit kind=player_said ", "said"),
+                            ("commit kind=npc_said ", "answered"), ("change what=gate_closed", "shut"),
+                            ("change what=gate_opened", "open"), ("commit kind=ended ", "ended")):
+            if line.startswith("ELDENNET " + start):
+                order.append(word)
+    need(order == ["open", "sent", "said", "answered", "shut", "sent", "open", "said", "answered", "ended"],
+         "the talk over the stop: %s" % order, failures)
+    failures += any_line(talk, "ELDENNET", "chat", what="close", reason="escape")
+    need(counts.get("scripted") == 2, "the model server answered %s" % counts, failures)
+    return failures
+
+
+case("launcher-eldennet-graceui-quiet", stop_args(*QUIET_STARTS[0][2:]), again=[stop_args(*s[2:]) for s in QUIET_STARTS[1:]],
+     between=quiet_set, during=during_quiet, program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",),
+     toolchains=("clang-cl",), env=STORE_ENV, timeout=150, check=check_quiet,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_quiet),
+     what="readings that stop while the gate is open: it shuts after 5 s as by a gap and opens once they have held, a "
+          "conversation goes on after a short stop with the line sent meanwhile, the pages say that no reading comes, "
+          "and a long loading screen alone is told as one")
 
 
 # A crash with the conversation open, its line and reply already shown: both were written as they showed (a shown line

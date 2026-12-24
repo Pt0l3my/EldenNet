@@ -229,6 +229,7 @@ struct SpaceFacts {
   Level level = Level::Starting;
   Stop stop = Stop::None;
   std::string_view stop_text;  // en-core's banner text for `stop`: EldenNet's own words for the player
+  bool stop_own_files = false;  // DiscoveryFailed for EldenNet's own files, missing or damaged (own_files_reason)
   Where where = Where::Starting;
   bool gate_open = false;
   std::string_view talk_key = "B";  // its words as GraceUI binds it (Surfaces::key_words); empty: it has none
@@ -236,6 +237,7 @@ struct SpaceFacts {
   Unclean gate_why = Unclean::Loading;
   bool dormant = true;
   bool waits_long = false;  // a world has stood half a minute with a part of it still not read (en-core's State)
+  bool no_reading = false;  // it reads the game, and no reading has come for as long (the game stands still)
   bool badge = false;  // "paused (multiplayer)"
   bool build_known = false;
   std::array<std::uint16_t, 4> build{};  // the game's file version

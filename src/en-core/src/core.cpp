@@ -157,28 +157,22 @@ const char* to_string(Change::What w) noexcept {
 
 std::string banner_text(BannerReason r, std::string_view build, std::string_view reason) {
   std::string out;
+  // The game's file names no version: no number to say.
+  const std::string game = build.empty() || build == "unknown" ? std::string("this game build")
+                                                               : "game build " + std::string(build);
   switch (r) {
     case BannerReason::UnknownBuild:
-      out = "EldenNet inactive: game build ";
-      out += build;
-      out += " not supported yet";
-      return out;
+      return "EldenNet inactive: " + game + " not supported yet";
     // A build in EldenNet's table that it cannot read: what failed, in plain words (O114). Its own files for the build
     // missing or damaged, or its reading of the build not complete yet.
     case BannerReason::DiscoveryFailed:
-      if (reason == "gal_files" || reason == "files") {
-        out = "EldenNet inactive: its files for game build ";
-        out += build;
-        out += " are incomplete. Reinstall EldenNet, or look for an update.";
-        return out;
+      if (own_files_reason(reason)) {
+        return "EldenNet inactive: its files for " + game + " are incomplete. Reinstall EldenNet, or look for an update.";
       }
       [[fallthrough]];
     case BannerReason::RegisterFaulted:
     case BannerReason::Inert:
-      out = "EldenNet inactive: it cannot read game build ";
-      out += build;
-      out += " yet. Look for an update of EldenNet.";
-      return out;
+      return "EldenNet inactive: it cannot read " + game + " yet. Look for an update of EldenNet.";
     case BannerReason::NotStarted:
       return "EldenNet inactive: the game did not finish starting";
     case BannerReason::AntiCheat:
@@ -798,7 +792,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                    on_lifecycle(l, now, out);
                  },
                  [&](BootBanner& b) { on_banner(b, now, out); },
-                 [&](CoreInput::Tick&) {},
+                 [&](CoreInput::Tick&) { on_silence(now, out); },
                  [&](proto::UiEvent& e) {
                    // The rollback choice's panel (MEM §9.1, O144): its answer and its close are the core's alone.
                    if (const auto* c = std::get_if<proto::UiEvent::Choose>(&e.event)) {
@@ -2491,10 +2485,8 @@ std::vector<MemoryTrouble> Core::memory_troubles() const {
   return out;
 }
 
-void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
-  ++state_.snapshots;
-  const Mono at = s.mono_ms;
-  if (gate_.step(s)) {
+void Core::on_gate(bool changed, Mono at, Outputs& out) {
+  if (changed) {
     if (gate_.open()) {
       out.changes.push_back(Change{Change::What::GateOpened, 0, 0, at});
     } else {
@@ -2504,6 +2496,15 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
   }
   state_.gate_open = gate_.open();
   state_.gate_why = gate_.why();
+}
+
+void Core::on_silence(Mono now, Outputs& out) { on_gate(gate_.silence(now), now, out); }
+
+void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
+  ++state_.snapshots;
+  const Mono at = s.mono_ms;
+  on_silence(at, out);
+  on_gate(gate_.step(s), at, out);
 
   // What C2 would have said, rebuilt from the snapshot when its message was lost: a structural trip, a later
   // anti-cheat hit (§5.3: the gate stays false for the rest of the session, with the banner).

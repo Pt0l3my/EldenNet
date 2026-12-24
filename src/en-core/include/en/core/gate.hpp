@@ -3,7 +3,8 @@
 // `session` and lifecycle fields. It closes on the first snapshot that is not clean, so within one snapshot period
 // (≤ 250 ms), and opens only once every processed snapshot has been clean for 5,000 ms of mono time with no gap between
 // two of them longer than 1,000 ms (its hysteresis). Pure: the time is the snapshots' own `mono_ms`, so a replay of a
-// recording opens and closes it on the same snapshots as the session did.
+// recording opens and closes it on the same snapshots as the session did. Readings that stop altogether close it too:
+// after 5,000 ms with none, by the core's tick, as a gap does (WHY§1820).
 #include <cstdint>
 #include <optional>
 
@@ -16,11 +17,13 @@ using Mono = std::uint64_t;
 
 inline constexpr Mono kGateHoldMs = 5000;    // clean for this long before the gate opens
 inline constexpr Mono kGateMaxGapMs = 1000;  // a longer wait between two snapshots starts the hold again (impl)
+inline constexpr Mono kGateSilenceMs = 5000;  // no snapshot for this long is a gap: whether others came is not known
 
 // Why a snapshot is not clean: the first clause of ARCH §5.1's predicate that fails, in this order.
 enum class Unclean : std::uint8_t {
   None,           // clean
-  Gap,            // the snapshot is marked `gap` (an unread one was overwritten, or the budget ran out)
+  Gap,            // the snapshot is marked `gap` (an unread one was overwritten, or the budget ran out), or none came
+                  // for kGateSilenceMs
   SessionFailed,  // the `session` group failed its self-test or tripped
   AntiCheat,      // an anti-cheat module (C14)
   CoopMod,        // a co-op mod's module (C14; O230)
@@ -50,6 +53,11 @@ class Gate {
  public:
   // Takes one processed snapshot; answers true when open() changed.
   bool step(const proto::WorldSnapshot& s) noexcept;
+  // Time passed with no snapshot, by the core's tick, and before each snapshot (a replay has no tick, and the silence
+  // before it counts all the same); answers true when open() changed. Once none has come for kGateSilenceMs, a gate
+  // the last snapshot found clean is closed as by a gap: open or in its hold, and with the whole hold to go again once
+  // they come. One that is closed for another reason keeps it, so a loading screen in which none comes stays one.
+  bool silence(Mono now) noexcept;
   // The `session` group failed outside a snapshot (its GroupTripped message): closed now, and for the session.
   bool session_failed_now() noexcept;
 
@@ -60,8 +68,8 @@ class Gate {
   // Since when the snapshots have been clean (the hold's start), while they are.
   [[nodiscard]] std::optional<Mono> clean_since() const noexcept { return clean_since_; }
   // Closed by a gap alone (S14.1.q; WHY§1352): the snapshot that closed it was marked `gap` while every other clause
-  // held, and nothing unclean of another kind has come since. A conversation holds through such a closure rather than
-  // ending. False while open, and once any other clause fails.
+  // held, or none came for too long after a clean one, and nothing unclean of another kind has come since. A
+  // conversation holds through such a closure rather than ending. False while open, and once any other clause fails.
   [[nodiscard]] bool gap_alone() const noexcept { return gap_alone_; }
 
  private:

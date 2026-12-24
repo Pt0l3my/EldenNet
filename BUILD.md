@@ -161,6 +161,14 @@ cmake --build build-cl
   `-store-rollback` (an older save: EldenNet's panel driven with keys, closed by the player's exit, asked again and
   answered Forget) and `-store-troubles` (the file damaged with a backup, made by a newer EldenNet, and damaged with
   none: what each start's pages say). The fake game's `--play-time-s N` sets the save's play time at load.
+- **The forced starts** (DESIGN C1, C2; WHY§1821; a probe build, each case with several starts, so some four minutes).
+  `launcher-eldennet-graceui-stops-files`: ten starts with `gal/` missing or damaged, each part of it in turn, or a build
+  it does not know. `-stops-game`: six starts with sound files, in which an item is not found, no window comes, the game
+  is slower than the limit, or the reads of the session, the world or the player fault (`probe.fault_*`); the limit on
+  waiting for the game, 120 s, is shortened by `ELDENNET_TEST_START_LIMIT_MS`, which a probe build alone takes. Each
+  must stop with its own reason in the log, its words on the pages where pages are served, and the game going on to its
+  own end. `-quiet`: the reader stops with the gate open (`probe.quiet_*`), for long, in a conversation and over a
+  loading screen, and the gate shuts after 5 s (WHY§1820).
 - **GraceUI's cases** (`ctest -R fakegame.launcher-eldennet-graceui`, clang-cl) need a test build of GraceUI, built from
   GraceUI's own repository as its BUILD.md says, in a build tree of its own:
 

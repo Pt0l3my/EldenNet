@@ -60,7 +60,8 @@ loads a DLL that is not ours (a stand-in for another mod, such as the tests' `ve
 4. **The first-screen notices** (ARCH §4.8), on the first run and when their version changes; "Don't show again" is
    kept as `notices_seen`. The dashboard's address joins them with GraceUI's pre-flight.
 5. **The gate**: the executable's fingerprint against `gal/builds.toml` beside the launcher (`--gal` in its place).
-   An unknown build, or no `builds.toml`, is E05: launch anyway, and EldenNet stays inactive (its own gate).
+   An unknown build is E05, and no `builds.toml`, or one that is refused, E14: launch anyway, and EldenNet stays
+   inactive (its own gate).
 6. **Pre-flight** (ARCH §4.3), in this order: Steam running (`steam.exe`, or the registry's live `ActiveProcess`), no
    `start_protected_game.exe`, the game not running, and the DLL ours (`--dll`, else `eldennet.dll` beside the
    launcher: its version resource's ProductName reads `EldenNet`): E02, E04, E03, E08. Other proxy DLLs beside the

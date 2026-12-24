@@ -738,6 +738,27 @@ TEST_CASE("Held: a gate closed on a gap alone holds the talk, asks again when it
     CHECK(r.conv.box_open());
     r.wait(500);
     CHECK(r.ended == std::vector<EndReason>{EndReason::Dormant});
+    CHECK(r.toasted(
+        "The talk ends here: EldenNet can't read the game just now. Anything you typed is kept for a minute."));
+  }
+  SUBCASE("held past 10 s with a line that waits: it is back in the box, before what was typed since") {
+    for (const std::string typed : {"", "And who"}) {
+      CAPTURE(typed);
+      Rig r;
+      r.open_box();
+      gap(r, true);
+      r.wait(250);
+      r.say("Are you there?");
+      r.wait(10000);
+      REQUIRE(r.ended == std::vector<EndReason>{EndReason::Dormant});
+      CHECK(said(r) == 0);
+      r.close(proto::CloseReason::Shut, typed);  // the box answers the core's close with its own text
+      gap(r, false);
+      r.wait(250);
+      r.open();
+      CHECK(r.last.ui.chat.draft == (typed.empty() ? "Are you there?" : "Are you there? And who"));
+      CHECK(r.requests.empty());  // a draft: the player sends it, or not
+    }
   }
   SUBCASE("any other clause of the gate failing ends it at once") {
     Rig r;
@@ -993,6 +1014,32 @@ TEST_CASE("the draft is kept 60 s for its target") {
   CHECK(r.last.ui.chat.draft == "after the end");
   r.close(proto::CloseReason::Escape, "too old");
   r.wait(60100);
+  r.open();
+  CHECK(r.last.ui.chat.draft.empty());
+}
+
+TEST_CASE("a line that waited when the talk ended is the next box's draft; one that went is not") {
+  Rig r;
+  r.open_box();
+  r.say("Go on.");
+  r.say("And then?");  // waits behind the reply
+  REQUIRE(r.conv.queued() == "And then?");
+  proto::Chr wolf = character(kWolf, 9900, 10.0f);
+  wolf.team = 6;
+  r.add(wolf);
+  r.wait(250);
+  r.close(proto::CloseReason::Shut, "");
+  r.wait(10500);
+  REQUIRE(r.ended == std::vector<EndReason>{EndReason::Danger});
+  r.remove(kWolf);
+  r.wait(1000);
+  r.open();
+  REQUIRE(r.conv.box_open());
+  CHECK(r.last.ui.chat.draft == "And then?");
+  r.say("And then?");  // sent now: gone from the store
+  r.close(proto::CloseReason::Escape, "");
+  r.delta("One. ");
+  r.wait(60000);
   r.open();
   CHECK(r.last.ui.chat.draft.empty());
 }

@@ -11,6 +11,8 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-24 every state's `topics.json`: the troubleshooting guide has one heading more, E14, EldenNet's own files
+  incomplete (roadmap S10.3.a).
 - 2026-12-24 `boss-attempts` fnv1a64:aaaed6dd09aec6b4: the header's `rules_hash` alone, for team 48 among the hostile
   teams of `world.toml` (WHY§1771). No event moved.
 - 2026-12-24 `camp-skirmish` fnv1a64:c7e15542623da08e: the header's `rules_hash` alone, for the same rule. No event

@@ -45,6 +45,8 @@ constexpr std::string_view kInputDanger = "Chat cannot take the keyboard: danger
 constexpr std::string_view kInputLoading = "Chat cannot take the keyboard while the game loads.";
 constexpr std::string_view kInputGameMenu = "Chat cannot take the keyboard while a game menu is open.";
 constexpr std::string_view kDegraded = "Conversation paused: part of the game EldenNet reads stopped working.";
+constexpr std::string_view kOutOfSight =
+    "The talk ends here: EldenNet can't read the game just now. Anything you typed is kept for a minute.";
 constexpr std::string_view kEllipsis = "\xE2\x80\xA6";  // the "…" page and card
 
 bool is_space(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
@@ -247,6 +249,7 @@ struct KeptDraft {
   std::string persona;
   std::string text;
   Mono until = 0;
+  std::string sent;  // of it, the lines that were sent and never went (keep_waiting): the box doesn't hold them
 };
 
 }  // namespace
@@ -906,7 +909,7 @@ struct Conversation::Impl {
       }
       note_key("again", c);
       conv->box_open = true;
-      conv->box_draft = kept_draft(conv->persona_id);
+      conv->box_draft = draft_for_box(conv->persona_id);
       conv->esc_closed = false;  // opened again while its reply paces: the conversation goes on
       ++epoch;
       return;
@@ -990,7 +993,46 @@ struct Conversation::Impl {
 
   void keep_draft(const std::string& persona, const std::string& text) {
     std::erase_if(drafts, [&](const KeptDraft& d) { return d.persona == persona; });
-    if (!text.empty()) drafts.push_back(KeptDraft{persona, text, now + T::kDraftMs});
+    if (!text.empty()) drafts.push_back(KeptDraft{persona, text, now + T::kDraftMs, {}});
+  }
+
+  // The lines sent to `persona` that never went, of the draft kept for them.
+  [[nodiscard]] std::string kept_sent(const std::string& persona) const {
+    for (const KeptDraft& d : drafts) {
+      if (d.persona == persona && d.until > now) return d.sent;
+    }
+    return {};
+  }
+
+  // A line sent that never went, as the talk ends: it waited behind a reply, a gap or (`pick`) a pick. It comes back in
+  // the box as the draft, before what was typed since, so that nothing the player sent is lost without a word.
+  void keep_waiting(bool pick) {
+    std::string line = pick && conv->picking ? conv->picking->line : std::string();
+    for (std::optional<std::string>* waits : {&conv->gap_line, &conv->queued}) {
+      if (*waits) line += " " + **waits;
+      waits->reset();
+    }
+    line = clean_line(line);
+    if (line.empty()) return;
+    std::string sent = clean_line(line + " " + kept_sent(conv->persona_id));
+    keep_draft(conv->persona_id, clean_line(line + " " + kept_draft(conv->persona_id)));
+    drafts.back().sent = std::move(sent);
+  }
+
+  // The box closed with `text` in it. The lines that never went are not in the box, and stay before its text.
+  void box_closed(const std::string& persona, const std::string& text) {
+    std::string sent = kept_sent(persona);
+    if (sent.empty()) return keep_draft(persona, text);
+    keep_draft(persona, clean_line(sent + " " + text));
+    drafts.back().sent = std::move(sent);
+  }
+
+  // The draft for a box that opens: all of it is the box's own text from here on.
+  [[nodiscard]] std::string draft_for_box(const std::string& persona) {
+    for (KeptDraft& d : drafts) {
+      if (d.persona == persona) d.sent.clear();
+    }
+    return kept_draft(persona);
   }
 
   void open(const Candidate& c, const ConversationWorld::Answer* answering = nullptr) {
@@ -1002,7 +1044,7 @@ struct Conversation::Impl {
     a.name = shown(a.persona);
     a.handle = snap()->chars[c.chr].handle;
     a.box_open = true;
-    a.box_draft = kept_draft(p.id);
+    a.box_draft = draft_for_box(p.id);
     a.idle_from = now;
     if (const StorePath* st = in->world.store) {
       const auto f = st->facts().find(p.id);
@@ -1816,7 +1858,7 @@ struct Conversation::Impl {
   void on_close(const proto::UiEvent::Close& e) {
     if (!conv) {
       if (e.reason == proto::CloseReason::Shut && shut_for && now - shut_for->second <= 5000) {
-        keep_draft(shut_for->first, e.draft);
+        box_closed(shut_for->first, e.draft);
         shut_for.reset();
       }
       return;
@@ -1827,7 +1869,7 @@ struct Conversation::Impl {
     conv->box_open = false;
     // A box refused at its opening never held input: the store's copy of its draft stays as it was (kept_draft).
     if (e.reason != proto::CloseReason::Refused && e.reason != proto::CloseReason::NotNow) {
-      keep_draft(conv->persona_id, e.draft);
+      box_closed(conv->persona_id, e.draft);
     }
     switch (e.reason) {
       case proto::CloseReason::Escape: {
@@ -1864,7 +1906,7 @@ struct Conversation::Impl {
       // After the current page: the stream stops and what is not up is dropped; the page up plays out.
       conv->ending = true;
       conv->end_reason = why;
-      conv->queued.reset();
+      keep_waiting(false);  // a pick may still come while the page up plays out
       if (conv->reply) {
         ReplyRun& r = *conv->reply;
         if (r.on_screen) {
@@ -1908,9 +1950,9 @@ struct Conversation::Impl {
 
   void finish(EndReason why) {
     if (conv->reply) cancel_request(*conv->reply);
-    if (conv->picking) {  // §9.2: ended while picking: the line was never committed, and comes back as the draft
+    keep_waiting(true);
+    if (conv->picking) {  // §9.2: ended while picking: the line was never committed
       out->cancels.push_back(conv->picking->request);
-      keep_draft(conv->persona_id, conv->picking->line);
       conv->picking.reset();
     }
     Commit c;
@@ -2125,7 +2167,10 @@ struct Conversation::Impl {
         }
       }
     }
-    if (now - *conv->gap_since >= T::kGapEndMs) return end(EndReason::Dormant, true);
+    if (now - *conv->gap_since >= T::kGapEndMs) {
+      toast(ToastClass::Degraded, proto::ToastLevel::Warning, kOutOfSight);
+      return end(EndReason::Dormant, true);
+    }
   }
 
   // S14.1.q: the gate reopened. The timers paused while held move on by the time held, and the line goes again.

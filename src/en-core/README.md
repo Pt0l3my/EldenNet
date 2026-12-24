@@ -23,7 +23,9 @@ memory and the store come later.
   hysteresis: closed at first; closed on the first snapshot that is not clean (C4: within one snapshot period); open
   once every processed snapshot has been clean for 5,000 ms of mono time with no gap between two of them longer than
   1,000 ms (a clock that goes back starts the hold again too). A `session` group that failed or tripped, seen in a
-  snapshot's health or by its GroupTripped message, keeps the gate closed for the rest of the session.
+  snapshot's health or by its GroupTripped message, keeps the gate closed for the rest of the session. Snapshots that
+  stop coming close it after 5,000 ms, by the tick, as a gap does: what happens in the game meanwhile is not known
+  (WHY§1820).
 - **The lifecycle** (`core.hpp`, ARCH §9). Phases `gate`, `banner`, `ready`, `title`, `playthrough`, `in_world` and
   `loading`, Dormant being the gate's orthogonal region:
   - DataReady → Ready and L2; T1's banner (`BootBanner`: unknown build, anti-cheat, not started, discovery failed,
@@ -248,6 +250,8 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
     the conversation; a menu or a hidden overlay closes the box and holds the pages instead (impl). `danger()` is the
     narrower word EldenNet claims to GraceUI, which closes every view: down, a boss, locked on, in a fight, or health
     lost in the last 3 s;
+  - a line sent that still waits when the talk ends (behind a reply, a pick or a gap in the readings) comes back as the
+    next box's draft, before what was typed since; nothing sends it but the player (WHY§1822);
 - **The event log** (`event_log.hpp`): the conversation answers its commits, and the core applies them in the same
   step to `MemoryLog`, v0.2's log in memory behind the store's interface (`EventStore`; the newest 4,096 events).
 - **Toasts** (`toasts.hpp`): NPC §10.5's policy, in the core. The words (DESIGN §2.7's and ours, drafts until the owner

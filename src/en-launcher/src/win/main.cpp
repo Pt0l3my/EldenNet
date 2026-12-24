@@ -526,10 +526,12 @@ int do_start(Ctx& c) {
   bool inject_dll = !c.o.vanilla;
   const Gate g = gate(c, *exe);
   if (inject_dll && g.outcome.kind != GateOutcome::Kind::Passed) {
-    // E05: launch anyway, and EldenNet stays inactive (its own gate stops it at L1).
-    if (!ask(ErrorCode::E05, error_text(ErrorCode::E05, g.outcome.version.empty() ? "unknown" : g.outcome.version))) {
-      return exit_code(ErrorCode::E05);
-    }
+    // E05, or E14 for EldenNet's own list: launch anyway, and EldenNet stays inactive (its own gate stops it at L1).
+    const bool own = g.outcome.kind == GateOutcome::Kind::NoBuilds;
+    const ErrorCode e = own ? ErrorCode::E14 : ErrorCode::E05;
+    const std::string what = own ? "the list of game builds in its gal folder is missing or damaged"
+                             : g.outcome.version.empty() ? "unknown" : g.outcome.version;
+    if (!ask(e, error_text(e, what))) return exit_code(e);
   }
 
   // Pre-flight (ARCH §4.3).

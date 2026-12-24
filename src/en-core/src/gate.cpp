@@ -64,6 +64,16 @@ Verdict judge(const proto::WorldSnapshot& s, bool session_failed) noexcept {
   return judge_rest(s, session_failed);
 }
 
+bool Gate::silence(Mono now) noexcept {
+  if (!last_.clean || !last_ms_ || now < *last_ms_ || now - *last_ms_ < kGateSilenceMs) return false;
+  const bool was = open_;
+  last_ = {false, Unclean::Gap};
+  gap_alone_ = open_ || gap_alone_;
+  open_ = false;
+  clean_since_.reset();
+  return was;
+}
+
 bool Gate::step(const proto::WorldSnapshot& s) noexcept {
   const bool was = open_;
   if (s.health.of(proto::Group::Session).state == proto::GroupState::Tripped) session_failed_ = true;

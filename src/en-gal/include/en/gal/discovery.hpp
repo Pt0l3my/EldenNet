@@ -102,6 +102,7 @@ struct ItemResult {
   bool from_slot = false;   // given by the probe round's slot, not found by a pattern
   const char* why = "";     // a fixed text
   bool from_table = false;  // taken from the build's table and checked there (resolve.hpp), or refused by its checks
+  bool lacking = false;     // a start needs it and it did not resolve: with one of these, nothing is ready
 };
 
 struct DiscoveryReport {
@@ -124,7 +125,10 @@ struct DiscoveryReport {
   std::uint64_t pass_us = 0;
   bool layout_has_leads = false;
   bool ready = false;          // every required item, the boot fields and the structural groups are there
-  const char* failure = "";    // why not ready, a fixed text
+  // Why not ready, a word the log takes: item_missing (a required item), task_incomplete (the layout's task, or the task
+  // hub's group table), hub_rtti (the task hub's RTTI is not in the image) or group_missing (a structural group cannot
+  // run on this image and layout). "" while ready.
+  const char* failure = "";
 };
 
 class Discovery {

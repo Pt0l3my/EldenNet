@@ -140,8 +140,8 @@ spikes.
   snapshots, faults, the groups tripped, the task's p99), records the Marks, logs each change and a status line every
   10 s (with `events=`, how many of Augur's events there have been, `ai_paused=`, and `calls=`, the model calls
   recorded), hands each change and each of Augur's events of
-  the step to the F11 view's rings, and notes a stall (a running task with no snapshot for 5 s; WHY§175). A probe build honours the launcher's
-  crash request (S0-D's `s0d-crash`) on this thread.
+  the step to the F11 view's rings, and notes a stall (a running task with no snapshot for 5 s, at which the core shuts
+  its gate; WHY§1820). A probe build honours the launcher's crash request (S0-D's `s0d-crash`) on this thread.
 - **T10, the watcher** (`watcher.cpp`), repeats the anti-cheat module check and looks for `ersc.dll` (C14), every 5 s
   in the first two minutes, while other mods are still being loaded, then every 60 s. What it has seen once it never
   forgets, and a list of modules Windows would not give counts as no answer: at the start EldenNet then stays off
@@ -348,7 +348,8 @@ debug = { panel = false, record_sessions = false, log_level = "info" }  # panel:
 overlay = { connect = true }                    # GraceUI's connect (part 12); false: headless, Connect skipped
 gal = { copy = "seh" }                          # or "rpm": ReadProcessMemory on our own process (S0-D)
 probe = { round = "read", settle_s = 10,
-          fault_group = "camera", fault_every = 0, fault_after_s = 2 }   # a probe build's only (EN_PROBE)
+          fault_group = "camera", fault_every = 0, fault_after_s = 2,
+          quiet_from_s = 0, quiet_s = 0 }       # a probe build's only (EN_PROBE); quiet_*: a reader that stops
                                                 # round = "read": the read-only round (no call; below)
 ```
 

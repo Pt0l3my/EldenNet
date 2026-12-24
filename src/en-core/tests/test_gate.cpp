@@ -267,6 +267,70 @@ TEST_CASE("a closure caused by a gap alone is remembered until the gate opens or
   }
 }
 
+TEST_CASE("readings that stop shut the gate after 5,000 ms, as a gap does; one shut for another reason keeps it") {
+  const auto opened = [] {
+    Gate g;
+    for (Mono t = 0; t <= 5000; t += 250) g.step(world(t));
+    REQUIRE(g.open());
+    return g;
+  };
+  SUBCASE("open: shut at 5,000 ms and not before, once, and open again after the whole hold") {
+    Gate g = opened();
+    CHECK_FALSE(g.silence(4000));  // a tick's time before the last snapshot's
+    CHECK_FALSE(g.silence(5000 + kGateSilenceMs - 1));
+    CHECK(g.open());
+    CHECK(g.silence(5000 + kGateSilenceMs));
+    CHECK_FALSE(g.open());
+    CHECK(g.why() == Unclean::Gap);
+    CHECK(g.gap_alone());  // a conversation holds through it (S14.1.q)
+    CHECK_FALSE(g.silence(60000));
+    g.step(world(60000));
+    CHECK(g.why() == Unclean::None);
+    CHECK(g.gap_alone());
+    for (Mono t = 60250; t < 65000; t += 250) g.step(world(t));
+    CHECK_FALSE(g.open());
+    CHECK(g.step(world(65000)));
+    CHECK(g.open());
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("what the first reading after it shows counts at once: others came meanwhile") {
+    Gate g = opened();
+    g.silence(10000);
+    auto s = world(10100);
+    s.session.player_set_len = 2;
+    g.step(s);
+    CHECK(g.why() == Unclean::NotSolo);
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("in its hold: the hold starts again, and nothing is a gap alone, for it was never open") {
+    Gate g;
+    g.step(world(0));
+    CHECK_FALSE(g.silence(5000));
+    CHECK(g.why() == Unclean::Gap);
+    CHECK_FALSE(g.clean_since());
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("a loading screen in which no reading comes stays a loading screen, and a start before the first is none") {
+    Gate g = opened();
+    auto s = world(5250);
+    s.life.main_player = false;
+    s.life.screen = proto::Screen::Loading;
+    CHECK(g.step(s));
+    CHECK_FALSE(g.silence(60000));
+    CHECK(g.why() == Unclean::Loading);
+    CHECK_FALSE(g.gap_alone());
+    Gate none;
+    CHECK_FALSE(none.silence(60000));
+    CHECK(none.why() == Unclean::Loading);
+  }
+  SUBCASE("a failed session stays that") {
+    Gate g = opened();
+    g.session_failed_now();
+    CHECK_FALSE(g.silence(60000));
+    CHECK(g.why() == Unclean::SessionFailed);
+  }
+}
+
 TEST_CASE("a failed session is failed for the session, even if a later snapshot reads it Ok") {
   Gate g;
   for (Mono t = 0; t <= 5000; t += 250) g.step(world(t));

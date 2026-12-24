@@ -141,7 +141,9 @@ endforeach()
 # twice that, for the rerun).
 foreach(_en_long IN ITEMS launcher-eldennet-read-twice launcher-eldennet-read-menus launcher-eldennet-read-camera
     launcher-eldennet-read-sets launcher-eldennet-read-talk launcher-eldennet-read-voice
-    launcher-eldennet-read-tape launcher-eldennet-read-narrow launcher-eldennet-read-speaker)
+    launcher-eldennet-read-tape launcher-eldennet-read-narrow launcher-eldennet-read-speaker
+    launcher-eldennet-graceui-stops-files launcher-eldennet-graceui-stops-game
+    launcher-eldennet-graceui-quiet)
   if(TEST fakegame.${_en_long})
     set_tests_properties(fakegame.${_en_long} PROPERTIES TIMEOUT 960)
   endif()
