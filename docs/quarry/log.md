@@ -2175,6 +2175,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Team 0:** some living soldiers read 0 in play, most of them on row 43110010. None of the card's 46 rows is on 0, so the game sets it while it runs. SPECULATION: such a soldier isn't roused yet; none of the 37 strikes came from one. If a foe's team fell to 0 again and again in a fight, the fight would end and begin anew each time.
   *Later (2026-12-24):* Engine's 46266572 has 48 in the set, and takes whoever strikes the Tarnished for a foe from then on, but for the named people and those called to the Tarnished's side.
   *Later (2026-12-24, Lodestar 27):* where a tape held who had noticed the Tarnished, every soldier who had was on 48, and 0 came only at rest. 0 also came and went once within seconds, on a tape that doesn't hold it. So a side that is gone for seconds shouldn't end a fight.
+  *Later (2026-12-24):* so it is since Engine's fb3185c4, for 10 s. Tried with the shipped castle soldier (test/foe-side): over a gap of 3.5 s his fight stays one and he calls once; without the rule it is two fights and two calls.
 
 ### y1.114 The game marks the fall of all 72 great fights, each by a flag of its own
 
@@ -2185,5 +2186,6 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **What foes.toml still lacks** is `earth_shadow` alone, whose fight shows no bar. Its fall was never asked about.
 - **None of the 49 that en-0070 asked about is ever taken back by an event script.** The other 23 weren't asked; en-0104 asks.
 - **Three have a second way to rise:** 9100 (`margit`) at Morgott's fall too, 1034500800 (`adula`) by two more events of its map, 1038520800 (a mariner) by one more. What those events are for isn't known.
-- **`lansseax` and `adula` have two fights each,** every one with its own flag. `lansseax`'s two share the name number 904510600, so the bar's name doesn't tell which fight it is; the map does. Whether the first one's flag rises if she flies off instead of falling isn't told.
-- **en-0104 is written and waits for a run that is needed anyway** (DP53, 173 flags): what sets the marks of y1.111, + 2005 and + 2002, for all 72, and whether anything takes back the 23.
+- **`lansseax` and `adula` have two fights each,** every one with its own flag. `lansseax`'s two share the name number 904510600, so the bar's name doesn't tell which fight it is; the map does. Whether the first one's flag rises if she flies off instead of falling isn't told. For `adula` it is LIKELY, by the two more events that set 1034500800. So Engine leaves the four out of the catalogue until it is known (K772).
+- **en-0104 is written and waits for a run that is needed anyway** (DP53, 176 flags): what sets the marks of y1.111, + 2005 and + 2002, for all 72, whether anything takes back the 23, and what the further events of `adula`'s and the mariner's maps wait for.
+  *Later (2026-12-24):* Lore's catalogue at f0a7f709 holds 68 of the 72, each with the number of the list. The four of `lansseax` and `adula` wait.
