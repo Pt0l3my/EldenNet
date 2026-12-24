@@ -398,7 +398,7 @@ the language the game was installed in, and is the likely source.
 
 **Owner's words.** "I think the NPCs should want to speak when: they have a quest for the player (either a new one or a new quest stage that requires the player to speak with the NPC to progress), the player is within range (this should also be a setting added now, so NPCs don't trey to talk when player is too far away), the NPC is alive and conscious (not asleep or knocked out)."
 
-**Later changes.** O39 (2026-11-07) widens it: every motive, a greeting included, may start a line, limited only by pacing and allowances.
+**Later changes.** O39 (2026-11-07) widens it: every motive, a greeting included, may start a line, limited only by pacing and allowances. *2026-12-24, by the Engine session (WHY§1721):* "never over a native approach line" is kept by watching. The game is given 5 s beside the character, or its own line to its end, and only then does ours show; until then no stage without a recording could speak at all. S3 comes first, as before.
 
 ## O33
 
@@ -1565,6 +1565,9 @@ s, which DeepSeek V3.2 through NanoGPT missed (WHY§108).
 **Owner's words.** "our default should be cloud, but we should also add providers for each model we use (dialogue,
 actions, vision, etc.)"; then, asked which cloud provider the default should ship for: "Both, OpenRouter first
 (Recommended)".
+
+**Amended 2026-12-24 (O248).** A use names its provider, and nothing more is asked of the player: the model's name is
+optional and the pages' rows for a fallback go. The uses shown are five.
 
 **Follows from.** O84; ARCH §11.1 and §11.4; DESIGN §11.5; WHY§108. Folded by roadmap S8.1.n.
 
@@ -4290,6 +4293,10 @@ and its own questions go to the owner from that text.
 
 **Follows from.** O192; O197; proposal 0009 §4, §6.
 
+**Note, 2026-12-24.** The bound at load of what the deriver may give one character goes from 512 to 768 with the library's
+next set, for its best-informed member would stand at 519. It is our own bound against a broken rule, not a limit the
+owner set, and a turn's pick shows no more lines than before.
+
 ## O202
 
 **Does the pick of a turn's knowledge lines (proposal 0010) match by keys and rules, or by embeddings as SkyrimNet
@@ -5349,6 +5356,10 @@ quick lines. The time to the first word is measured before any release.
 
 **Follows from.** O88; WHY§1148 to WHY§1150; X1.
 
+- Later (2026-12-24, WHY§1717): the times are measured from the owner's PC, through OpenRouter, 20 answers each. The
+  31B's first word came after 0.33 s and its first page after 0.67 s in the middle, 0.40 s and 0.82 s at the 90th
+  percentile; the 26B's quick lines after 0.34 s and 0.42 s. Every aim is met, with room for what the game adds.
+
 ## O230
 
 **What "offline and alone" rests on in v1** · *2026-12-22 · Decided by the owner, as recommended*
@@ -5526,7 +5537,7 @@ the library as it was. Nothing was told that has not happened (WHY§1639).
 ## O236
 
 **The talk guard, where the step that would move a character's stage can't be read yet: refuse, or let them talk?** ·
-*Open since 2026-12-23 (asked by the Engine session, on the Lore session's count)*
+*2026-12-24 · Decided by the owner, as recommended (asked by the Engine session, on the Lore session's count)*
 
 **Question.** O219's guard refuses talk with a character met in another region than its stage gives, until its stage
 catches up. It was decided on the ground that this lasts only until the game's own next talk. Since the region is read
@@ -5543,7 +5554,11 @@ and its proof brings the guard back for that step by itself; (b) **keep the guar
 characters say "They have nothing to say to you." in their new place until their flags are proved.
 **Recommended:** (a). A character with an old road still talks as themselves, while a refusal that never ends looks
 like a broken mod. It gets rarer with every flag proved.
-**Status.** Open. The engine does (a) until the answer; (b) is one condition less.
+
+**Decision.** (a), which the engine does already.
+
+**Owner's words.** "yes" (chat, 2026-12-24, to: may a character talk in a new place when the step that took them there
+can't be read yet).
 
 ## O237
 
@@ -5633,8 +5648,8 @@ nobody not met shows a word about how they are (SP5), and the journey is chosen 
 ## O240
 
 **May EldenNet keep what it asks the model and what comes back in a file on the player's PC, while they have that
-switched on?** · *Open since 2026-12-23 (asked by the Engine session, after the owner's idea, brought by the Lodestar
-session)*
+switched on?** · *2026-12-24 · Decided by the owner: by SkyrimNet's method (asked by the Engine session, after the
+owner's idea, brought by the Lodestar session)*
 
 **Question.** For the first evenings with a build that talks, the owner thought of matching the calls with the logs and
 the pictures of the watch. Each call's whole text stands on **AI › Payloads** already, but only while the game runs, and
@@ -5648,7 +5663,24 @@ copied from there, one at a time, while the game runs. **Recommended:** (a). It 
 and only the one who wants to help with that turns it on. **What each answer changes.** (a): PV4 gains this one
 exception, and the page a switch with a sentence beside it that says what the file holds. (b): the first build's sheet
 asks for the time on the clock and a copy of the call. **Follows from.** O183 to O187; PAGES §4.9's PV4 and PV5; O78,
-O79. **Status.** Open. Nothing of it is built.
+O79.
+
+**How SkyrimNet does it.** It has no switch that we found: beside its own log, in the folder the game's mods log to, it
+keeps two plain files, one with every request it sends to a model and one with every reply. Each entry is the date and
+time and the text as JSON, over as many lines as that takes, and the files seem to begin anew with each start of the
+game.
+
+**Decision.** The same method. Every request goes into `requests.log` and every answer into `replies.log`, beside
+EldenNet's own log, always. An entry is the PC's date and time and one JSON object: what the call was for, who spoke,
+which provider and the log's own time first, then the text, whole. What is EldenNet's own on top of the method:
+keys, addresses, paths and SteamIDs are masked as on AI › Payloads (PV5); the last run's files are kept beside the new
+ones, so that an evening can be looked up the day after; and a forget deletes them all, for they can't be told apart by
+person. They go nowhere by themselves, and no bug report takes them.
+
+**Owner's words.** "how does SkyrimNet handle this data? we could just use the same method." (chat, 2026-12-24)
+
+**What it changes.** PV4 gains this one exception (PAGES §4.9), the Privacy, Spoilers and Troubleshooting guides say
+what the two files hold, and AI › Payloads' help names them. The recommended switch isn't built.
 
 ## O241
 
@@ -5666,6 +5698,9 @@ to come, and what it holds nothing on may still be said to be unknown to it, onc
 its message e411.)
 
 **What it changes.** Nothing in a shipped prompt: no template ever printed it. The list behind it goes from the engine.
+
+*Later (2026-12-24):* the other line, on what a character knows nothing of, was measured (V18: made up and told as fact
+3 of 72 without it, none with it, by one reader; 5 and 1 by the other) and ships (WHY§1712).
 The player's own book stays as it is: what is locked there is still shown as locked.
 
 **Follows from.** O234, O235, O237.
@@ -5728,3 +5763,121 @@ sized form appears while she talks, let's ask engine and lodestar if that can be
 (GraceUI's invariant 11). The Grace session designs that and the look beside the box.
 
 **Follows from.** O242, O210, O218; R2; [proposal 0016](proposals/0016-companions-without-a-body.md) §11.
+
+## O244
+
+**The one in the doll talks once her own first talk is over** · *2026-12-24 · Decided by the owner*
+
+**Question.** The step at which she has first answered has no number in our catalogue, while the finding of the doll has
+one. May she talk with the player from the moment she is found, until that step can be told? (a) Yes (recommended by the
+Lore session); (b) no, she waits for her own first talk.
+
+**Decision.** (b). Nothing changes in the content: her stage asks for the step alone, and it reads Unknown until the
+engine can tell it, so she keeps silent till then.
+
+**Owner's words.** "I would wait for her first miniature dialogue to finish (the one where the player has to interact
+with the doll 3 times before the doll begins dialogue)." (To Lore, 2026-12-24; relayed in its message e438.)
+
+**What it asks.** A way to tell that such a talk is over, with no number of a spoken line (WHY§1571): Engine and
+Lodestar look for it.
+
+**Follows from.** O242, O243; R2.
+
+## O245
+
+**The witch comes to the player when she chooses, before the doll** · *2026-12-24 · Decided by the owner*
+
+**Question.** The owner's idea: she shows herself from time to time, always by her own choice, and the player can't talk
+to her unless she appears first. Do these visits begin (a) with her service (recommended by the Lore session), or (b)
+already after the meeting at the church?
+
+**Decision.** Neither from the church nor only with her service: they begin once she has been met in her tower, in her
+service or not. They stop when she takes her leave or is angry. Once the doll has given its first answer, the player can
+talk with her at any time (O242, O244), and the visits are over.
+
+**Owner's words.** "ultimately we only want ranni's doll to talk from that point we talk to it. but evidently Ranni can
+appear when she wishes (early encounter at the church where Varre is). so I was thinking we could actually make her
+appear time to time, however that will be her call and the player won't be able to talk to her unless she appears first.
+only once miniature ranni is unlocked is when the player can have conversations any time with her." Then: "go with
+Lore's recommendation, but I think entering her service is not important, she could still appear after the reunion in
+her tower, unless she says goodbye or gets angry (I never chose that option yet)." (To Lodestar, 2026-12-24; relayed in
+its messages 297 and 298.)
+
+**What it means in version 1.** Nothing is put into the game's world: she speaks first, with her portrait beside the
+chat box (O243). What brings her, how long she stays and where she never comes are the Lore session's rules, in
+[proposal 0016](proposals/0016-companions-without-a-body.md) §12, and not the owner's words.
+
+**Follows from.** O242, O243, O244; O237.
+
+## O246
+
+**Rumours of our own on what the game leaves open** · *2026-12-24 · Decided by the owner*
+
+**Question.** May EldenNet write rumours of its own on questions the game leaves open? Asked by the Lore session, on
+eight pairs for eight lines of the library that say that no one knows, on these terms: each told only as what some say,
+none against the game, none giving away its real answer, and all eight read by a second reader before they go in.
+
+**Recommendation.** Yes, for these eight lines. Told that nobody knows, characters all but stopped guessing, even when
+they were asked for a guess: 4 of 36 replies, and 29 of 36 with two rumours in the line (Lore's V25; WHY§1715).
+
+**Decision.** Yes, on those terms.
+
+**Owner's words.** "Allow the rumours" (to Lore, 2026-12-24; relayed in its message e476).
+
+**What it changes.** The eight lines gain two rumours each. Each character who holds a line holds one of its two, always
+the same one, so that two who are asked may differ; the encyclopedia tells both. One who knows better, by their own
+story or by whom they serve, isn't given the line (WHY§1716). A rumour on another question is written on the same
+terms, and read by a second reader too.
+
+**Follows from.** O237, O235, O241.
+
+## O247
+
+**May the two companions with no body speak unasked before the observer is proved?** · *2026-12-24 · Open*
+
+**Question.** DESIGN §8.9 has no named character say anything unasked until step S3 has proved in the real game that
+EldenNet sees the game's own voices, so that a line of ours never stands over one of theirs. S3 is planned, and nothing
+sent to the owner so far does it. The rule holds for the two companions too, who are near with no body (O242, O245): the
+guide greets nobody at a grace, and the witch neither visits nor remarks on anything, though both answer when spoken to.
+Unlike anyone standing near, they have no voice of the game's own there. What a line of theirs could still cover is
+somebody else's.
+
+(a) They may speak unasked before S3, where what the engine already reads says it is quiet: no talk of the game's own
+running or over for less than 3 seconds, the HUD at rest (which it isn't under a grace's list), and nobody within 15
+metres who may be saying something (recommended). (b) They wait for S3 with everyone else.
+
+**What was checked.** Whether the game's talk record tells of the guide while she speaks at a grace herself: it does, in
+all 16 of her lines there, by a speaker who is not among those near (Lodestar's round 45, 2026-12-24). So (a) asks
+whether the record names anyone, not whether it is someone near. The engine can't yet tell that the Tarnished rests, only
+that the HUD isn't at rest under a grace's list. The witch has no such talk where she visits.
+
+**Follows from.** O242, O245; DESIGN §8.9; WHY§1706.
+
+## O248
+
+**A provider is all a job needs, and there are five jobs** · *2026-12-24 · Decided by the owner*
+
+**Question.** None was asked: the owner's test of 0.1.0-play.4 stopped at AI › Models and servers. A provider chosen for
+a job there was not taken until a model was picked from that provider's list, and the list stayed empty.
+
+**Decision.** (1) A job is set by its provider alone. The model's name is a title the player may type, never asked for;
+left empty it is the job's own, such as "dialogue". The requests ask by it, and the logs and the payloads show it.
+(2) The pages have five jobs, in this order: Dialogue (every line outside a fight), Combat (what is said in one), Target
+selector (who answers or speaks next), Actions (kept for a later version) and Memory. A call-out's answer, a quiet remark
+and a profile's draft are Dialogue's. (3) The pages have no settings for a stand-in.
+
+**Owner's words.** "there is no model required to be selected, the model itself is the function. We create providers for
+the type of job we want and the model is what connect the provider to the job. So for example we create a provider called
+"Dialogue-provider", then I can set that provider to any models, conversation, short lines, etc. [...] other than that
+the Model setting inside the model page for each model is nothing just a title for the user to set, so the model will
+appear in logs and payloads with that title. but it's not important otherwise to be required, if nothing is entered it
+can just use default title e.g. conversation or memory. [...] you can leave out fallback settings as well. [...] we
+should have dialogue for non combat conversation, and then combat for combat related lines. that's it, other than that we
+are missing target selector and action. Memory is nice to have."
+
+**What it changes.** A provider taken by itself once it can answer does every job. A preset still brings the names its
+service answers to, and a second model for a reply that doesn't come: its own, not the player's to set. `providers.toml`
+may still name a fallback by hand. Some programs answer only to a real name (WHY§1735): Ollama is given the first it
+lists, and Try every job says which job wants one.
+
+**Follows from.** O84, O88 (whose providers for each use stay, and whose rows for a model and a fallback go).

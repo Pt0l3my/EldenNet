@@ -49,7 +49,7 @@ slug 884a0cd5-2a74-4287-a29b-a99bc5ce0693).
 
 # EldenNet
 
-- updated: 2026-11-24
+- updated: 2026-12-24
 - lede: A mod for Elden Ring on PC, for offline play, that lets the game's characters talk with you in their own words, remember you, and know what is going on around them.
 - status: Testing in game: reading the world
 - facts: Offline, solo play · Dialogue only in version 1 · A cloud model by default, or your own · Spoiler-safe by design · Never writes to your game
@@ -245,18 +245,16 @@ with a notice, instead of guessing.
 
 GraceUI draws EldenNet's menu and dashboard: the same pages in game on a hotkey, and in your browser
 on the same PC while the game runs. It wears its own dark theme, Grace: warm ash greys lit by a single
-gold light. Named NPCs and Speaking up are shown as the browser has them now; the others are screenshots
-of the design mock, whose pages have since been built and changed. All have placeholder data and
-invented names.
+gold light. The pages below are shown as the browser has them now. Every name, number and word that a
+playthrough would bring is made up.
 
 ### Home
 
 - image: home.webp
-- from: index-1280x720.png
+- from: home.png
 
-Whether EldenNet is working, who is near you, what is happening now and what was just asked of the
-model. The setup card holds your model, voice and microphone, and closes itself once the self-test
-has passed.
+Whether characters can talk with you now, what to do if they can't, who is near you and what you have
+just seen happen. Pause AI, at the top, stops every call to a model until you turn it off again.
 
 ### Named NPCs
 
@@ -271,7 +269,7 @@ heard of the land.
 ### Memories
 
 - image: memories.webp
-- from: history-memories-1280x720.png
+- from: history.memories.png
 
 What each character remembers of you: their journal, how they feel about you, in words, and the
 keepsakes behind it, with the means to make one character, or the whole journey, forget.
@@ -287,7 +285,7 @@ characters and the subjects they like.
 ### Pacing
 
 - image: pacing.webp
-- from: behaviour-pacing-1280x720.png
+- from: behaviour.pacing.png
 
 How often anyone speaks unasked and how far lines reach, with three presets and a summary in plain
 words. Replies to you are never held back.
@@ -295,7 +293,7 @@ words. Replies to you are never held back.
 ### NPC types
 
 - image: npc-types.webp
-- from: characters-types-1280x720.png
+- from: characters.types.png
 
 Every type of character, and what each may do: speak, start lines unasked, talk in battle.
 Allowances only ever narrow what a type may do; the safety and spoiler rules always apply.
@@ -303,12 +301,11 @@ Allowances only ever narrow what a type may do; the safety and spoiler rules alw
 ### Providers
 
 - image: providers.webp
-- from: ai-providers-1280x720.png
+- from: ai.providers.png
 
 Where the model calls go: a cloud service with your own key, or a model server on your own computer.
-A key goes in and is never shown again. Since this mock was made, each use (conversation, call-outs,
-memory and the rest) can name a provider of its own, "same as conversation" until you change it
-(decision O88).
+A key goes in and is never shown again. Each job (dialogue, combat, who answers, memory) can have a
+provider of its own, and needs nothing more than that.
 
 ## In game, on a test backdrop {#preview}
 
@@ -335,6 +332,14 @@ your line. On a test backdrop, not the game.
 The answer comes in the lower third, under the speaker's name, and the box keeps the exchange, each line with its time,
 its speaker and whom it was said to: your lines in italic, theirs upright once their page has shown. On a test
 backdrop, not the game.
+
+### A picture beside the box
+
+- image: portrait-talk.webp
+- alt: The chat box with a small picture of an invented hooded figure beside it, on a drawn backdrop of our own
+
+Not everyone who speaks with you can be seen as they are while they speak. For such a one the box has their picture
+beside it, taken from your own screen when you met them. On a drawn backdrop with an invented figure, not the game.
 
 ### Several who hear you
 

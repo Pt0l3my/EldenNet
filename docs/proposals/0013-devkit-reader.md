@@ -4,7 +4,8 @@
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
 reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
-(§15.5).**
+(§15.5), §16 (§16.7) and §17 (§17.6). Of §18, agreed by Engine (K655), the reader's side is built (§18.8).
+§19, answered by Engine (K688), is built later; nothing of it is built yet.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -118,6 +119,11 @@ Each block opens by itself, so a look-up can open the header's, the bucket's and
 dozen, in about a millisecond. Each of those still has to give the leading zero, and the entry still has to lie inside
 its `.bdt`. No opened index then stays in memory, so `drop` goes from the interface (§3). `devkit keys` goes on opening
 and proving each index whole.
+
+*Later (2026-12-24, devkit.18):* one caller may keep some of it. DataPiler's library asks for 32,217 numbers of maps in seven
+archives, and each look opened a bucket's and its entries' blocks anew. With `keep_rows()` the blocks that hold the table of buckets
+and the files' rows stay open, from when a look first needs them until the install is closed, and are wiped then. A block opened
+only for a digest or a file's key is still not kept. Nothing else asks for it: not the dashboard's reader, and not the commands (§15.12).
 
 *Engine's conditions, all built and tested:* the header is checked once for each archive. A row, an entry and a digest
 that lie over a block's end are read, and so is a bucket that ends with the index. A block that doesn't open, or an
@@ -467,7 +473,7 @@ with that `id`: its own word again, or `fault`, whose `why` is one of §7's word
 
 | To the child | Fields | The answer |
 |---|---|---|
-| `open` | `v`: the messages' version, 1. Body: the full path of the game's executable | `ready`, with `v`, the build's `label`, the version of the `game` (four numbers, or none), the `archives` found and those `usable`, `oodle` (`ok` or a fault's word), and `lowered`: whether the child's rights are lowered. It comes first and once; after a `fault`, which has the `id` 0, the child ends |
+| `open` | `v`: the messages' version, 2 since §18.8. Body: the full path of the game's executable | `ready`, with `v`, the build's `label`, the version of the `game` (four numbers, or none), the `archives` found and those `usable`, `oodle` (`ok` or a fault's word), and `lowered`: whether the child's rights are lowered. It comes first and once; after a `fault`, which has the `id` 0, the child ends |
 | `check` | | The install's self-test, its files read anew. `parts`: for each kind of file the tools need, `ok` or a fault's word: `masks`, `tiles` (their list), `tile`, `items` and `menus` (the two text binders), `placement`, `model`. `millis`: how long it took (K440) |
 | `maps` | | `base`, `under` and `expansion`: how many places of the finest level have a tile; 0 for a map that isn't there |
 | `tile` | `map` (one of those words), `level` (0 to 2), `column` and `row`, from the top left, below 41, 31 or 9 by the level | `seen`: how many of its pixels are map. Body: 256 by 256 pixels, four bytes each, rows top first; none when `seen` is 0, as where the map has no tile |
@@ -480,6 +486,7 @@ with that `id`: its own word again, or `fault`, whose `why` is one of §7's word
 - **A text** is looked for in the newest layer the player has, which holds the older ones' tables too. English at first.
 - `before` and `after` let the page step through a table without a list of it: one text at a time, and none in advance.
   They pass over the numbers without a text: in the talk table those are 51,300 of 59,587 (y1.39).
+- **§18.8 has three questions more,** for the icons.
 - **There is no question that takes a path or names a file,** none that answers with more than one text or picture, and
   none for the keys.
 - Later pieces add questions of their own and raise `v`: a content plugin's ids (1.1), pictures, models. The two sides
@@ -880,3 +887,407 @@ For the items that are still missing nobody has a number, and 20 more steps wait
 question of words alone (DP49): DataPiler tells the lots of the items whose names hold them, or none when more than four items do.
 The reader doesn't change for it. en-0073 asks for the items in the lots that are handed over or picked up, and first about eight
 flags that are leads; en-0074 asks for them among what is dropped.
+
+### 15.11 Which flags an event asks before it switches a character (devkit.17, DataPiler 0.2.65, DP50)
+
+96 of the quest stages have no flag of their own, and for many of them what tells is whether a character stands somewhere. Which
+flags decide that stands in the event scripts. On 2026-12-24 the owner allowed DataPiler to ask for it, within bounds: only for
+characters that EldenNet binds to one of its own, 500 at most, one row for each step, eight flags at most, numbers only.
+
+- **Whose body it is** comes from the maps: `en_dk_bodies` gives the bodies that a map holds for the rows of the table of
+  characters that a caller names, each with its own number and the up to eight groups it belongs to. A script can switch a group too.
+- **Which steps count:** `en_dk_switches` takes those numbers and gives the steps that switch one of them on or off (2004:5), each
+  with its event, what the event has waited for before (nothing, time alone, something else), and the flags it has asked.
+- **An event is followed as a flow** (`event_flow.hpp`). A step may end the event, leave out the next ones or go to a label, by one
+  flag, by a range of flags, by a group of conditions, or by something that isn't a flag. The reader keeps the ways that lead to
+  each step, with the flags that each way needs set and those it needs clear. A flag that was asked before a wait may be otherwise
+  after it; then the later answer counts.
+- **What a flag has to be** can differ between the ways, so the answer doesn't put them into one word (Engine's K567): it gives how
+  many ways there are, and for each flag on which of them it has to be set and on which clear. A flag that is on neither list was
+  asked, but the step is reached either way.
+- **Where it claims nothing:** past 16 ways, or 12 flags on one of them, it says so and gives the flags alone. When an event asks for
+  more than eight flags, none is told. What it asks that isn't a flag isn't told at all, so a way may need more than the flags show.
+- **All of it is a lead** from other projects' notes: the kinds of steps, how their numbers are laid out, and where a body's groups
+  stand in a map's file. The job's log has the counts that bear it out or don't: jumps that lead nowhere, steps that no way
+  leads to, steps passed over, and how many of the bodies' and groups' numbers begin as their map's do.
+- **How it is tested:** events of random shape are gone through once by the reader and once step by step, for every state of their
+  flags, and the ways have to give the same answer.
+
+What EldenNet takes from it into the catalogue is marked as read in the script, until play confirms it.
+
+en-0076 asks for the 417 rows that EldenNet binds today, 117 of the catalogue's characters and 300 of the personas.
+
+**The owner's run (2026-12-24, game 2.7.2.0): the leads bear out.**
+
+| | en-0076 |
+|---|---|
+| Time | 91 s, two passes over the maps' numbers of about 45 s each |
+| Maps | 1,315 read, none refused; 34,852 characters, 5,238 of them in a group |
+| Rows asked about | 417; 247 stand somewhere, with 300 bodies, 277 of them with a number of their own |
+| A body's number begins as its map's | 266 of 277; a group's 28 of 29 |
+| Steps found | 1,003, in 1,017 rows; 231 bodies of 220 rows |
+| Switched off as the map starts | 230 of the 231, and 216 of those are switched on somewhere |
+| Flags asked | none by 68 rows, one to eight by 912, more by 37; 610 different ones |
+| Ways to a step | one for 710 rows, 12 at most; none past what the reader follows |
+
+What bears them out best is the flags themselves. 2,504 of the 3,607 told lie in a character's own block of the lead file (O59):
+1,575 in its first four, 929 among its stages. 156 bodies of 46 characters ask a stage of their own, and the places fit the quests.
+448 steps are laid out otherwise than expected and 1,689 have too few numbers handed over; both are passed over. The findings are in
+y1.65.
+
+### 15.12 Faster: the index kept open, and several threads (devkit.18, DataPiler 0.2.66, DP51)
+
+The owner asked for more of the processor's threads, with a slider (2026-12-24). A step that goes through every number a map can have
+took 44 to 47 seconds on their PC, and `read_switches`, which does it twice, 91. Worked out from the time one look-up takes, some 42
+of the 45 seconds were the same blocks of the seven indexes, opened again for each number (LIKELY).
+
+- **The index's rows stay open** while the library's game is (§5, *Later*). In a look-up on an invented game this took 1.1
+  microseconds instead of 212.
+- **`en_dk_open_again`** gives a further thread the open game: it shares the install with its keys and rows, and has an Oodle, tiles and
+  a shared script of its own. The two are closed in any order. The library itself still starts no thread. The checks: eight threads
+  on one archive under the thread sanitizer, and six games at once through the C interface, one of them closed first.
+- **`en_dk_there`** says for many numbers at once which of them have a placement file or a script, as 0 and 1. An archive that can't be
+  asked counts as 1, so that the call for that number says why. It names no path and tells nothing that the calls for a single
+  number didn't.
+- **`en_dk_keep`** is a callback of the library's own that copies the records into a buffer. DataPiler's helper is Python, where one
+  thread runs at a time: with a callback of its own for each record, four threads were slower than one.
+- **Interface 13.** What the calls hand over is as before.
+- **Not faster:** what waits for Smithbox (rows, loaded maps), and a sheet's heights, which are one long call.
+- **On the owner's PC (2026-12-24):** a step that asks for every map now takes 0.5 seconds with 15 threads (§16.7), where it took 44 to 47.
+
+## 16. The talk scripts (DP52)
+
+The owner allowed them on 2026-12-24 ("Allow talk scripts"). DataPiler's DP52 holds the bounds: numbers only, of flags that a job
+names; no text, no number of a line, no script's name and no talk's number.
+
+### 16.1 What it takes, and what it leaves
+
+A call names a map and at most 1,024 flags. It gets the steps that set one of these flags or clear it, each with the flags that the
+script asks on the way there. The flags named are told, and eight others at most, else none (K583). Of each talk it also says that its
+script is there. Everything else in a script stays in the reader: what is said, what is asked that isn't a flag, and steps that set
+other flags.
+
+### 16.2 The form
+
+All of this is a lead until the first run. One binder a map (`talks_path`), with one file for each talk.
+
+- **The file:** a head of 27 numbers, among them six pairs of a record's length and count. The records are machines, their states,
+  the branches that lead from state to state, calls, and a call's numbers. A file that states other lengths is refused with its head
+  in the counts, and so is the 32-bit form.
+- **Words:** what a branch asks and what a call hands over are short programs for a pile of numbers. They are worked out with what
+  the machine was handed. What can't be known counts as "either way", never as a guess.
+- **Calls:** bank 1 kind 11 sets a flag, or clears it. Bank 6 calls another machine, and bank 7 says what it comes back with. How a
+  call's kind tells the machine isn't known, so four rules are tried and the one that finds the most machines counts.
+
+### 16.3 How a script is gone through
+
+- It begins at each machine that no other calls. A machine that is called is gone through with the numbers that it is handed, since a
+  flag to set is often one of them, and what it comes back with settles the branches after the call.
+- The way to a step is that of the first arrival. A talk goes round in circles, and going round once more isn't followed.
+- The ways are the event scripts' (§15.11): 16 at most and 48 flags a way. Past that only what all of them share is kept, with every
+  other flag told as asked either way.
+- One flag set in more than 32 places of one machine: the places that ask most are told as one.
+- A talk stops at 100 million steps of work, a few seconds, and is counted as cut short. An invented talk of 300 machines and 2,900
+  states took 3.3 seconds, and it is LIKELY worse than the game's.
+
+### 16.4 What tells whether it was read rightly
+
+The counts are there so that one run is enough even where a lead is wrong:
+
+- scripts that don't come to the counts their own head states, and the head of the first one in each map that couldn't be read;
+- states that nothing leads to, and calls of a machine that isn't there: next to none if the form is right;
+- words that don't come out, with the bytes at which they stop;
+- steps whose flag isn't settled, and which other calls and questions take one of the flags asked about, by bank and kind.
+
+### 16.5 The checks
+
+Invented talks alone. 400 random ones were compared with a run step by step for each of 16 settings of their flags: no step was missed,
+and with one machine none was told too many. A fuzz target of its own (`dk_talk`), both sanitizers, and the thread sanitizer.
+
+Interface 14: `en_dk_talks`, and `EN_DK_TALKS` for `en_dk_there`. The jobs `en-0077-dp52` and `en-0078-dp52` ask for 191 flags: the 148 of
+Lore's sheet B59, and 43 that EldenNet has already, to see what else sets them.
+
+### 16.6 Not seen
+
+A flag that is set as a bit of a counter, and what a script asks that isn't a flag. A time that passes in a talk may change a flag that
+was asked before it; the ways don't show where that is.
+
+### 16.7 The run (DataPiler 0.2.67, en-0077 and en-0078; game 2.7.2.0; half a second each)
+
+- **The form bears out.** 35 maps have a file, with 358 scripts, and all were read: 92,719 states, 28,109 calls of a machine and
+  304,209 sums. No call was of a machine that isn't there, and every sum came out. 2,664 states have no way to them, 3 in 100.
+- **One of the head's numbers isn't what it was taken for.** 357 scripts miss one or more of the counts that were expected there. As
+  everything else fits, that is a wrong lead about the head and no wrong reading. The log left out the lines with the heads, as a word
+  in them is also a name in the game; the next reader counts by itself which of the numbers it is.
+- **6,060 steps set or clear some flag,** 36 of them one that isn't settled. In en-0078 four questions of the kind 47 take a flag asked
+  about. That kind is LIKELY the value of a counter that begins at that flag.
+- **Of the 191 flags 11 are set by a talk,** in 16 steps of four scripts, and none is cleared. What that means is in y1.68.
+
+## 17. What an event asks before it sets a flag, and every flag of a named talk (DP53, DP54)
+
+No talk sets a stage (§16.7): an event does, LIKELY once a flag of the conversation is set. To tell which stage is which, both halves
+are needed. The owner allowed them on 2026-12-24 ("Allow both checks"); DataPiler's DP53 and DP54 hold the bounds.
+
+### 17.1 An event's steps that set a flag (DP53)
+
+- **What a call gets:** `en_dk_sets` names a map and the flags. It gets each step that sets one of them or takes it back, alone, in a
+  range or as one of a range, with the event, what the event has waited for before, and the flags that it asks on the way there. The
+  flags named are told and eight others at most, else none.
+- **How it is found:** it joins two things the reader had. Which steps set a flag is §15.6's, and how an event asks, waits and jumps
+  is §15.11's. The part that follows an event is now shared (`event_follow.hpp`), and so are the ways and the count of flags asked
+  (`walked.hpp`, `hearing.hpp`), with the talks too.
+- **What it can't see** is what neither half sees: a flag set by the game's own program, and a question that isn't about a flag.
+
+### 17.2 The talks behind it
+
+DataPiler's step `read_asks` makes a table of these flags, and `read_talks` can take its flags from there. So one job goes from a stage
+to the event's question and on to the talk that answers it. The owner's run needs no second round. A flag that the job didn't name
+itself counts towards the eight there too.
+
+### 17.3 Every flag of a named talk (DP54)
+
+`en_dk_talk_flags` hands over the flags that a wanted talk sets, clears or asks, in the order of its script, each once for each of
+these. A flag that is read as the first of several in one number (kind 47, §16.7) is told as such. No way and no condition is told.
+DataPiler asks for at most ten talks a job, those of EldenNet's characters, and gives 500 rows at most.
+
+### 17.4 Which count is misread
+
+The head of 357 scripts states a count that the reader gets differently (§16.7). `en_dk_talk_count` now has a number for each of the
+ten things compared, with how many scripts differ in it, and the reader's own counts beside the first such head.
+
+### 17.5 The checks
+
+Interface 15, devkit.20. Invented events and talks alone: each step is found with the flags that were put before it, and the same ways
+lead to a flag's step as to a body's in its place (§15.11). Both fuzz targets go through the new parts. DataPiler 0.2.68 was tried with the
+real reader on an invented game, where an event waits for a flag that a talk sets. The jobs are `en-0079-dp53` and `en-0080-dp53`,
+for 195 flags, and `en-0081-dp54`, for ten talks.
+
+### 17.6 The run (DataPiler 0.2.68, en-0081 to en-0084; game 2.7.2.0; about a second each)
+
+- **Both halves bear out.** en-0082 found 66 steps of 22 events for 101 flags, and 103 steps of 24 talks for the flags they ask.
+  en-0083 found 101 steps of 30 events for 94 flags, and 217 steps of 44 talks. Of the 195 flags 137 are set by an event, and nearly every
+  stage has the flag it waits for and the talk that sets it. What they mean is in y1.69.
+- **The named talks:** en-0084 has seven whole, in 497 rows; three more would have passed 500. en-0081 has nine of its ten; one isn't there
+  as a script.
+- **Two kinds of question were the wrong way round.** Of a range of flags the scripts can ask whether all are set, all are clear, one is set
+  or one is clear. The reader had the last two swapped. The answers show it: 20 first stages would have waited for every stage at once, and later ones for
+  one of several stages to be clear, which always holds. The order is now 0 to 3 as just told; that 3 means "one is clear" is LIKELY, by
+  what is left, as no answer shows it. In §15.11's run five bodies of 231 are touched, and none that y1.65 names.
+- **What the head counts** (§17.4). 357 scripts differ in two counts and no more: the states and the places of branches. In the three heads the log
+  tells, there are as many more states as there are machines (42, 36, 39) and one fewer than that more places. So LIKELY each machine has one
+  record more behind its states, its first state again, with a list of places of its own. The reader now looks there, takes such a record for what
+  it is only when its calls and branches are the same, and counts it. The next run's log tells whether the counts then come out.
+- **Checked** on invented files that have such records, with each of the four things altered that must be the same (68615395).
+- **Two jobs failed** at the very end, en-0079 and en-0080: a table's name was a word that also stands in one of the game's names. DataPiler's
+  `tools/realcheck.py` now refuses a job whose tables aren't named by number.
+
+### 17.7 The talks that are no map's (DataPiler 0.2.70, en-0090 to en-0095; game 2.7.2.0)
+
+- **One file of talks belongs to no map.** It holds 7 scripts, the graces' talk and LIKELY Melina's among them, which makes 365. DataPiler had asked for the maps' files alone; it
+  now asks for the numbers that no map has as well (its S129). The reader itself didn't change: it reads the file that it is given a number for.
+- **The counts come out** for all 365 scripts, so the records behind the states (§17.6) are what they were taken for.
+- **Time:** a job over every event and talk script takes about a second.
+- What the answers mean is in y1.78 to y1.81.
+
+## 18. A viewer for the game's images: the reader's half (O78)
+
+*A note, 2026-12-24. Engine Support writes the page's half (their ESQ9; Engine has the proposal as ES25). Engine agreed on the same day (K655):
+the viewer comes now, icons alone, in Developer mode and with the game closed. Where the reader was built otherwise than §18.1 to §18.3 say, §18.8 tells it. The
+icons' layout was a lead until en-0088 (§18.7).*
+
+O78 has the dashboard's tools show models, textures and texts. The texts and the map are there (§13.7). Images come next, as the reader
+has nearly all they need. Models come later: of a model the reader gives the shape alone (§12.1), and the page would need a drawing
+in 3D of its own.
+
+### 18.1 What can be asked
+
+Always a **kind** of ours and a **number** of the game's, never a path or a name, as §13.4 has it. The reader makes the path from the two by
+one pattern a kind, as it does for a map (§12.1), so there is still no list of paths.
+
+| Kind | The number | Where it lies (leads) |
+|---|---|---|
+| `icons`, first | An item's icon, which the game's own table of items holds | One binder in two files, like the map's tiles: one image is read without the others |
+| `characters`, later | A character's model, four digits, which the maps' placement files hold | A pack of textures for each |
+
+Three questions are added, and `v` goes up by one (§13.4; their fields as built: §18.8):
+
+| To the child | Fields | The answer |
+|---|---|---|
+| `packs` | `kind` | `packs`: how many numbers of that kind the game has, and the `first` of them |
+| `pack` | `kind`, `number` | `has`: whether it is there. `before` and `after`: the nearest numbers that are, or none. `images`: for each its `format`, `width`, `height` and `levels`, 128 at most. `more`: how many were left out. Body: their names, as the pack has them |
+| `image` | `kind`, `number`, `image` (its turn in the pack), `level`, `column`, `row` | As `tile`: `seen`, how many pixels aren't wholly clear; body: 256 by 256 pixels, four bytes each, rows top first; none when `seen` is 0 |
+
+- **One pack and one image at a time.** `before` and `after` let the page step on, as with the texts. No question gives a list of the
+  numbers, and none looks for a word in a name.
+- **The names** in an opened pack are the game's words, so they go in the body: to the page that asked, never in a head or a log.
+
+### 18.2 What comes back
+
+- **Levels** are the image's own, each half the size of the one before, down to the first that fits in one tile. GraceUI's maps allow such
+  steps (WHY§734), and the page asks for the coarsest first. If an image has only its full size, the reader makes the smaller ones.
+- **A tile** is unpacked by itself: 64 by 64 blocks, whatever the image's size. What lies past the image's edge is clear.
+- **Pixels as they are stored:** red, green, blue and alpha, not worked into each other. So the page can show each by itself, which an image that
+  isn't a picture (a surface's bumps, a mask) needs. The page is told the format's name and no more.
+- **What can't be shown** is told as `unsupported`: images of several faces or slices, and those with more than eight bits a colour. The
+  page says so in words.
+
+### 18.3 Bounds
+
+| | At most |
+|---|---|
+| An image's side | 16,384 pixels, as today (`TextureLimits`) |
+| A pack, unpacked | 256 MiB for this tool, where the reader's own limit is 1 GiB: the job holds the whole process to 1 GiB (§13.2). A larger one is `too_large` |
+| Packs in memory | One. It goes when another is asked for, and with the reader |
+| Tiles in hand | Twelve, as the map's page has it (§13.2) |
+
+### 18.4 What is never kept, and never offered
+
+- No file, no copy between two starts, no download and no button that saves or copies. The tiles go as the map's do: with the reader, the
+  agreement or Developer views (§13.7). The page keeps O78's two sentences and O75's line.
+- The log has the question's word, the time and the fault: no kind, no number, no size and no name.
+- Not in the game, and in none of the commands: they show nothing of the game.
+- No question for all images of a kind, none for a small picture of each, and no search.
+
+### 18.5 What is missing, and one run first
+
+- **The formats.** BC1 and BC7 are unpacked today. The reader knows BC2 to BC5, and plain pixels in three layouts, but doesn't unpack them. As
+  with the map (§12.1), an unpacker is written only for a format that is met.
+- **The patterns.** Whether the icons and the characters' packs lie where the leads say, how many there are, how large, and with one level or
+  several.
+- **So one short run on the owner's PC,** before the page: counts alone. For each kind, how many numbers have a pack; of up to 200 packs,
+  spread evenly, how many images of each format, of each size and with how many levels, and the largest pack. No name, no
+  number of an item and no pixel leaves the PC. That is a new question to the owner's files, so it needs their word: DP55, asked once Engine agrees.
+- **Then,** each with its fuzz target or in one that is there: the tile's unpacker, the formats that were met, the three questions
+  (`dk_messages`), and invented packs for the tests. No new library.
+
+### 18.6 For Engine to answer
+
+1. Whether the viewer comes now, or waits. Nothing that is planned needs it.
+2. Whether `characters` is wanted at all in the first version, or the icons alone. Recommended: the icons alone, as the smaller step that shows
+   whether the page is of use.
+3. Whether the run's question may go to the owner.
+
+**Answered by Engine, 2026-12-24 (K603):** (1) it waits: O78 stands, but the playable version and the talks come first. (2) The icons alone in
+the first version. (3) DP55 may go to the owner, though not as a round of its own: it is asked when the next job for DataPiler is ready
+anyway, and the counts run along with that job.
+
+### 18.7 As built: the count (DP55)
+
+The owner allowed the count on 2026-12-24 ("Allow both"), and it goes along with the next run (en-0088, DataPiler 0.2.69 with devkit.22).
+
+- **In the reader:** `image_forms`, and `en_dk_forms` in the library (interface 16). It counts by itself and hands over finished counts, so no number of an
+  item or a character leaves the library, not even to DataPiler on the same PC. An icon's number is read from its file's name by one pattern, and a
+  character's packs are found by trying each number of four digits.
+- **The leads it tests:** three places for each kind (icons: high quality, without a quality, low; characters: high, low, without). A kind that lies in none of them
+  is an answer, not a fault. Packs in the icons' binder that are no icon by their name are counted apart, and opened only when there is no icon at all.
+- **What is counted:** of up to 200 packs of a kind, spread evenly, how many images have which format, size and number of levels; the packs that could not be
+  read, with the first reason; the images of several faces or slices; and the largest pack, unpacked.
+- **No new parser.** It uses the readers for the binder, the packed file, the pack of textures and its images, each with its fuzz target.
+- **What the run told (en-0088, y1.76):** the leads hold for both kinds, each with a pack in high and one in low quality, and none in the place without one. Of 200 icons'
+  packs every image is BC7 with one level, 1024 pixels a side in high quality and 512 in low, and the largest pack has 1,048,802 bytes. So the page
+  needs **no new unpacker** for them. The characters' textures are BC7, BC1 and BC4 but for 25 of 2,928, up to 4096 × 2048 and 27.2 MB a pack.
+
+### 18.8 As built: the reader's half
+
+Built on 2026-12-24 (feat/quarry 77391cf1) and tested on an invented game. Agreed with Engine Support beforehand: `quality` and `stored`.
+
+| To the child | Fields | The answer |
+|---|---|---|
+| `packs` | `kind` (`icons`) | `packs`: how many different numbers have a pack. `first`: the lowest of them, or none |
+| `pack` | `kind`, `number` | `quality`: `high`, `low`, or none when nothing lies under that number. `why`: `ok`, or a fault's word when this pack can't be read. `before` and `after`: the nearest numbers with a pack, or none. `images`: for each its format, width, height, `levels` and `stored`, 128 at most. `more`: how many were left out. Body: the images' names, a line each |
+| `image` | `kind`, `number`, `image` (from 0 to 127), `level` (0 to 6), `column`, `row` | `seen`, and a body as `tile`'s |
+
+- **Which pack.** The high quality counts. The low one is read only where the high one is missing, and the answer says so. Both lists are read once and kept, and
+  so is one pack. A second file of the same number in one list is passed over, and so is one whose name has no number.
+- **A broken pack** is told in `why`, with `before` and `after`, so that the page can step past it. A `fault` answers `pack` only when the list
+  itself can't be read. This stands in place of §18.1's `has`.
+- **`levels` and `stored`.** `stored` is how many the file has. `levels` is how many can be asked for, and it follows from the size alone: each half of the one before,
+  rounded down but never 0, to the first that lies in one tile. 0 means that the image can't be shown: its format is still told, or `other` and no size when
+  its head can't be read. One header (`en/dk/messages.hpp`) reckons levels and tiles for both sides.
+- **Which level is shown.** The image's own where it has it. Any other is made from the smallest that it has: each pixel is the mean of those it stands for, a colour counted
+  by its alpha, and the last of a row or a column takes in the odd ones at the edge.
+- **What is unpacked:** BC1 and BC7, and of those only the blocks under the tile, a strip at a time. All else is `unsupported`: the 200 icons that were
+  opened are BC7 (§18.7).
+- **Past the edge:** a tile there has `seen` 0 and no body. A level or an image that isn't there is `not_found`.
+- **Names:** a control character is made a space, so that each name keeps to its line.
+- **The self-test** has no part for the icons. The viewer tells for itself what it can't read, and a new part would change the page Tools › Devkit.
+- **Time,** on this container: 1 ms for a tile of 1,024 pixels a side at full size, 17 ms for its smallest level. An image of 16,384 a side with one level
+  takes 7 s for its smallest, near the dashboard's 10 s; of the owner's 200 icons that were opened none has more than 1,024 (§18.7).
+- **Tests:** each message there and back and each rule broken in turn; the lists' order, the two qualities and the numbers beside one; every tile of every level against the
+  whole picture made smaller; the program itself through its pipes, with a wide picture, a small one, a form it can't show, a broken pack and one that is too large. The fuzz targets
+  `dk_messages`, `dk_pixels` and `dk_texture` cover what is new. There is no new parser and no new library, and DataPiler's interface stays 16.
+
+## 19. A viewer for the game's models: a draft (O78)
+
+*A draft, 2026-12-24, answered by Engine the same day (§19.6): the design stands, and it is built later. Nothing of it is built, and no layout named here is
+confirmed.*
+
+O78 has the dashboard's tools show models as well, and S7.12.k has them last. The owner would also like a step of the journey to have a picture
+of its character, place or thing drawn from the game's own model, after the alpha (O213; S17.3.i). Both need the same drawing.
+
+### 19.1 Who draws
+
+| | The reader draws, and the page gets a picture (**recommended**) | The page draws, and gets the shape |
+|---|---|---|
+| What leaves the reader | 512 by 512 pixels, as an icon's tiles do | Every corner and every triangle |
+| Against O75 and O78 ("never exporting") | Holds: a picture is not the model | Weak: whoever has the shape in the browser is one step from a file of it |
+| The page | An image, as on the icons' page, and buttons to turn it | Drawing in 3D of its own, new for the dashboard, and hard to test here |
+| Turning | A picture for each step | Smooth |
+| S17.3.i | The same code makes the picture for a step, with no browser and no graphics card | Nothing |
+
+What the first way costs was tried: a ball of invented triangles, drawn at 1024 by 1024 and halved for clean edges, one thread, on this container.
+
+| Triangles | One picture |
+|---|---|
+| 100,000 | 41 ms |
+| 2,000,000 | 89 to 97 ms |
+| 5,000,000 | 143 to 239 ms |
+
+So a step of a turn takes less time than the page's question and answer feel like, and the reader needs no new library for it.
+
+### 19.2 What can be asked
+
+As for the images (§18.1): a kind of ours and a number of the game's, no path, no list and no search.
+
+| To the child | Fields | The answer |
+|---|---|---|
+| `models` | `kind`, and `after` (a number, or none) | how many numbers have a model, and the first of them after that one: the page steps through without a question for each number that has none (Engine) |
+| `model` | `kind`, `number` | whether it reads and why not, the numbers beside it, its size in metres, its pieces (meshes), its corners and triangles |
+| `view` | `kind`, `number`, `piece` or all, `turn` and `tilt` in steps of 15 degrees, `near` (one of four) | one picture of 512 by 512 pixels, which is just what an answer may hold (1 MiB, §13.4) |
+
+`characters` alone at first: their numbers have four digits, so the reader can find which there are by trying each, as it did for the count (§18.7).
+Weapons, armour and things come later if anyone wants them. Pieces of the map aren't for looking at one by one: the map's page shows the land.
+
+### 19.3 What is shown, and what isn't
+
+- **Clay.** One grey, lit from where the eye is, each triangle by how it faces. That needs the corners and the triangles, which the reader has (§12.1).
+- **No textures at first.** They need where each corner lies in its picture, the materials, and a table that says which picture belongs to which material: two more kinds
+  of file with a reader and a fuzz target each. Asked again once the clay has been looked at.
+- **One pose,** the one the file has. No movement.
+- **All pieces or one.** A character's file may hold pieces that the game never shows together, such as two heads. *A lead.* So the page can show one piece alone, by its turn.
+
+### 19.4 What isn't known yet
+
+1. Whether a character's model lies where the lead says, in a binder of its own under its number.
+2. Whether every piece's corners are in the model's own frame. *A lead:* some hang on a joint and count from there. Then the reader has to read the joints, of which it checks
+   only the size today; without them such a piece would lie at the feet.
+3. How large they are, and how many can't be read.
+
+One count on the owner's PC would tell, as DP55's did for the images: of up to 200 characters, spread evenly, how many read, how many pieces, corners and triangles, how many pieces hang on
+a joint, and the faults by kind. Counts alone, with no number of a character. It would be a new question to the owner's files (the next DP number), and go along with a job that is
+needed anyway.
+
+### 19.5 Bounds
+
+- `ModelLimits` as today (4 million corners, 16 million triangles' numbers), and 256 MiB for a character's binder. One model in memory, gone when another is asked for.
+- A corner's place that is no finite number refuses its piece, as today. A triangle that covers nothing is passed over; one that reaches over the picture's edge is cut to it before a pixel is
+  counted, so that no number in a file makes a loop longer than the picture is large.
+- The drawing gets a fuzz target of its own, and invented models with a known picture for its tests.
+- Never kept and never offered: as §18.4.
+
+### 19.6 Engine's answers (K688, 2026-12-24)
+
+1. **Now or later?** Later, as recommended: after the owner has seen the icons' page and has the playable version working. Nothing planned for v1.0 needs it.
+2. **Does the reader draw?** Yes (§19.1): a picture is not the model, which is what O78 asks, and the same code serves S17.3.i.
+3. **Characters alone, in clay, in one pose, whole or by piece, at first?** Yes.
+4. **May the count (§19.4) go to the owner with the next job that is needed anyway?** Yes, with a DP entry of its own and the owner's Allow, asked together with that job and never alone.

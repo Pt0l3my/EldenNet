@@ -80,6 +80,12 @@ which makes the same edit on the file as it is then and writes it beside and ren
 §11.5's access list. T6 makes T7–T8 when a self-test or a model list first needs them. Log words: `ai_change
 what=add|add_own|preset|key|key_place|model|model_reset|remove`, with no URL, model id or typed name.
 
+**The calls' two files** (O240; engine 2d7b0afb, WHY§1718). T6 makes an entry of each request a turn of its loop sent and
+of each answer that ended in it, masks it as AI › Payloads is masked, and posts it to T11, which alone holds
+`requests.log` and `replies.log`. At most 16 MiB waits; what comes beyond is dropped, which the log says once. At a
+file's first entry T11 moves the last run's to `<name>.1.log`, and so again past 32 MiB. A forget is posted the same way
+and deletes all four. Log words: `call_files op=write|wait|forget`, with no word of a call.
+
 **GraceUI's calls, as built** (the first in-game build's part 12, 2026-11-20; WHY§216 to §218, §230). T1 alone looks
 for GraceUI and connects (§1.4, §3.2), and makes, with `debug.panel`, the F11 view's context, atlas, panel and hotkey,
 and the Mark's hotkey when it is asked for then. Once T1 has published the connection, T6 alone calls GraceUI, after
@@ -789,18 +795,58 @@ the game, render or input threads; code never arrives that way. When the game is
 loader, §4.10), T10 makes the same checks at boot for anything new in `plugins/`, and a code plugin stays off until the
 player turns it on with `--plugins`.
 
-### 4.13 The dashboard off game (O76; GraceUI G29)
+### 4.13 The dashboard with the game closed (O76, O232; GraceUI G29; as built)
 
-Once EldenNet's engine runs off game in the launcher (O76 (b)), the launcher serves EldenNet's pages (PAGES) to the
-player's browser with the game closed. It serves them through `grace-serve`, the one server library GraceUI publishes
-for hosts outside the game (GraceUI G29 (a), decided by the owner on 2026-11-16, as recommended; its §7.2 item 26),
-never through a server of its own, so every rule of GraceUI's §7.2 and its invariant 4 holds as in the game: loopback
-only; the `Host`, `Origin` and Fetch Metadata checks, the session cookie and the ticket; a strict CSP; only the files
-`graceui.toml` lists. The home-network switch and pairing (GraceUI G9) stay in the game at first, so the launcher opens
-no network listener. `eldennet.dll` links no `grace-serve`: in the game the server is GraceUI's. What the off-game pages
-show, the settings off game and the handover of the address between the launcher and the game are in
-[proposal 0014](../proposals/0014-dashboard-off-game.md) (roadmap S7.12.c), which loads `eldennet.dll` and GraceUI's own
-DLL in a small program of ours instead of linking the server a second time; it is folded in here as it is built.
+`eldennet-dashboard.exe` serves EldenNet's pages (PAGES §4.14) to the player's browser while the game is closed. It is
+the same code as in the game, `eldennet.dll` and `graceui.dll`, loaded by a small program of ours in the game's place:
+what fills the pages is the DLL's own shell, and a second program with a shell of its own would be that code twice. It is
+not the launcher, so that a fault in it can't take the crash watcher down (O71). It links no module of the engine
+(§2.3). [Proposal 0014](../proposals/0014-dashboard-off-game.md) holds the reasons; this is how it stands since
+2026-12-23 (engine 2f650c6d).
+
+**The start.** The program finds the game's folder as the launcher does, puts GraceUI's folder there right (§4.3), loads
+`graceui.dll` from it by its full path, says `GraceUI_ServeOnly` before anything else (no hooks, no window, nothing
+drawn; GraceUI D408), then loads the `eldennet.dll` beside itself. It exports one shared block, `eldennet_off_game`
+(`en-proto`'s `offgame.hpp`), which T1 looks for in the process's own executable: no game exports that name, so the path
+can't be taken there by mistake. Through the block the DLL tells its state, why it failed, the port and the open tabs,
+once a second; the program tells it to stop, and where the game's executable lies, for the devkit's tools.
+
+**T1 off game** is Pin, Safety, Settings, Connect, Ready. The anti-cheat check stands, and a hit serves nothing. There is
+no gate, no discovery, no reader, no crash filter and no watcher. Its log is `logs\dashboard.log`, so that the last
+game's log stays as the game left it. `enabled = false` doesn't end it: turning EldenNet on again may be what the player
+came for.
+
+**The core off game** gets one input first, `OffGame`, and from then on only reads. No schedule, conversation, bark,
+memory job or pool runs, so no line is ever asked for. The model client answers what the player starts from a page: the
+self-test, the lists of models, and a profile's draft. The store reads one saved character at a time (MEM §8.8).
+
+**Its life** (`en-launcher`'s `dash.hpp`):
+
+| What happens | What the program does |
+|---|---|
+| Started by the player | Serves, and opens the browser at the address |
+| Started again while it runs | The first one opens the browser again; the second ends |
+| Started while the game runs with EldenNet | Opens the browser at the game's dashboard, and ends |
+| Started while the game runs without EldenNet | Says so in a dialog, and ends |
+| The game ended with a tab open on its dashboard | The launcher starts it quietly, and the tab goes on by itself |
+| No tab for ten minutes | It ends |
+| The game's process is there (looked for once a second) | It ends: the address is the game's now |
+| The launcher is about to look at the game's files or start the game | It asks the program to end, and waits 3 s at most. No file in use can be replaced, so this comes before GraceUI's folder is put right (WHY§1632) |
+
+**One address**, GraceUI's `dashboard.port`, in the game and out of it. Ending means, in this order: GraceUI's server
+stopped, the file being read closed, the changed settings written, then the process gone. Two seconds is the DLL's
+longest wait for its files, and five the program's for the DLL. GraceUI tries a taken port again, and a page left open
+loads itself again once the other side serves it. The game opens a character's file only when a save is loaded, so the
+two never hold one file together.
+
+**What it never does.** It serves on loopback alone, whatever `dashboard.lan` says; pairing and the hotkeys' bindings
+stay in the game. It writes nothing to the game's folder but GraceUI's own, as the launcher does.
+
+**The devkit's reader is a process of its own** (`eldennet-devkit.exe`; O78, O79; proposal 0013 §13): `eldennet.dll`
+links no devkit code. T6 starts it with a pipe each way when a page of the devkit's needs it, after the player agreed to
+Safe use. It inherits no other handle, its command line is its own name and its environment `SystemRoot` alone; the
+game's path goes through the pipe. A job object keeps it from starting a process, holds it to 1 GiB, and ends it with the
+dashboard. The log has what was asked, how long it took and how it went, never a path or anything the reader said.
 
 ### 4.14 The crash watcher, the watch block, the Mark and R1 (O71, O89, O90; as built)
 
@@ -1346,7 +1392,8 @@ confirmed. Who runs the reading is `FrameProvider` (`GameTask` or `OwnThread`); 
 which. For a reader that is not in step with the frame the backend reads steadily (`BackendOptions::steady`):
 structure words are read again before a snapshot is published and one that changed drops the reading
 (`ReadError::Unsteady`), a change of the lifecycle is published at its second sighting, and a group's fault counts
-toward its breaker only when it comes twice running.
+toward its breaker only when it comes twice running. A reading dropped for a changed word is read again at once, twice
+at the most, so that it leaves no gap (WHY§1732); one held back for its second sighting is not.
 
 ```cpp
 // en-proto
@@ -1518,7 +1565,7 @@ class GuardedReader {
 
 **Reading copied values.** `ObjView` reads fields from the copied bytes by layout offset, with bounds-checked `get`. Each typed field is checked against its `range`.
 
-**Budget per tick** (impl): ≤ 512 copies and ≤ 256 KiB. Past either cap, the snapshot is abandoned for this tick and the next snapshot carries `gap = true`; this counts as a soft fault.
+**Budget per tick** (impl): ≤ 512 copies and ≤ 256 KiB on the game's own frame; ≤ 4,096 copies and ≤ 1 MiB on a thread of our own (§6.7), where the fullest reading measured at the game's sizes takes 1,358 copies and 101 KiB (WHY§1733). Past either cap, the snapshot is abandoned for this tick and the next snapshot carries `gap = true`; this counts as a soft fault. A flag frame looks at what is left before each group of flags: too little for the deepest walk gives the frame up, counted (`flags_short`), and the reading stands without its flags.
 
 **Faults.**
 - A caught exception, or a failed plausibility check on a structural field, is a **hard fault** for the field's group (§6.7).
@@ -1545,7 +1592,9 @@ Each snapshot tick:
 
 ### 6.7 Read groups, self-tests and breakers
 
-**Phase A** runs on the first ticks after registration, wherever the game is (usually the title). **Phase B** runs at each playthrough start, on the first in-world snapshots (DESIGN §4.3). A phase-A test that needs the world is deferred to phase B.
+**Phase A** begins on the first ticks after registration, wherever the game is, and lasts at most 8 of them. **Phase B** runs at each playthrough start, on the in-world snapshots (DESIGN §4.3). A phase-A test that needs the world is deferred to phase B.
+
+*Amended 2026-12-24 after the owner's first test and an independent read of its mend (WHY§1725, WHY§1726, WHY§1728):* the process begins with none of the game's objects made, at the title some are still missing, and a quit takes some away before the body goes. So no group is tested before the game is up (its title shown, or the main player there), and what is not there is waited for without a limit and counts against nobody: every snapshot outside a loading screen looks again. What is there and can't be right turns its group off, alone, once it has stood: an instance of another class, or a text or param table of another form, for 30 looks running (3 s), and phase-B values that can't be right for 300 full snapshots of a world (30 s; 600 for `text` and `params`). A group that has once passed phase B is only waited for in a later world. A number of the screen or the HUD that the layout has no word for is read as unknown and logged, and is no fault. `player_set_len` counts only when the set holds the main player, and is 0 otherwise. `PlaythroughReady` goes out once `session`, `world` and `player` have passed and the sheet has named the same character in five readings running; it is told again when the sheet then names another, or when the play time goes back, and the core then begins that character's playthrough. When a world has stood for 30 s and can't be read, the core's state says so (`waits_long`): Home and the lamp say "Still waiting", and the log names the groups. The log also names each group as it passes, and each object as it comes or goes.
 
 | Group | Phase A | Phase B | Per-tick plausibility | Structural |
 |---|---|---|---|---|
@@ -1557,11 +1606,12 @@ Each snapshot tick:
 | `text` | ≥ 20 tables | Known NpcName and PlaceName IDs give 1–64 printable chars | String length ≤ 256 UTF-16 units | No |
 | `ui` | `hud_state` in 0–3; screen state in {0, 1, 256} | Banner and popup values in range | The same | No |
 | `place` | — | The place ID resolves; hour < 24 | The same | No |
-| `camera` | — | Orthonormal rotation (each row's length within 1 ± 0.01, rows orthogonal within 0.01); FOV in 0.3–2.5 rad | The same | No |
+| `camera` | — | Orthonormal rotation (each row's length within 1 ± 0.01, rows orthogonal within 0.01); FOV in 0.02–2.5 rad (since 2026-12-24, WHY§1746) | The same | No |
 | `params` | Known rows found; row sizes match the paramdef | — | Row IDs ascending in the descriptor table | No |
 | `status` | — | Every walked list ends within its bound; classified statuses map to DESIGN §9.9's set; the Tarnished's gauge slots in range | The same | No |
 
-**Breaker.** Each group counts hard faults in a sliding 60 s mono window. On the third fault it trips: the group is off
+**Breaker.** Each group counts hard faults in a sliding 60 s mono window; a reader on a thread of its own counts one
+only when two readings running show it, and at most one a second (2026-12-24, WHY§1728). On the third fault it trips: the group is off
 for the session, its fields read as empty (`std::nullopt`), the features that depend on it degrade (§6.8), and one toast
 names the reduced feature (R8). There is no half-open state in v1: a reset needs a restart. A structural group tripping
 moves the ladder to L1, and the task goes inert.
@@ -1688,7 +1738,12 @@ struct Life { bool main_player; /* WorldChrMan */ Screen screen; /* CSMenuMan: I
   std::optional<std::uint32_t> load_counter; /* CSNowLoadingHelper */ };
 struct Ui { HudState hud; /* CSFeMan 0–3 */ std::optional<std::uint16_t> banner; /* CSFeMan, empty if 0 or -1 */
   std::optional<std::uint32_t> popup_talk_id; /* CSMenuMan popup, empty if < 0 */
-  bool talk_cam; /* GameMan id != -1 */ bool subtitles_on; /* GameDataMan settings */ };
+  bool talk_cam; /* GameMan id != -1 */
+  std::optional<bool> subtitles_on; /* GameDataMan settings; empty where not read (WHY§1689) */
+  std::optional<ChrHandle> talk_speaker; std::optional<std::uint32_t> talk_line; /* the talk's record (WHY§1309) */
+  bool subtitle; /* a line of the game's own stands on the screen (WHY§1748) */
+  std::optional<std::uint32_t> offer_kind; std::optional<bool> offer_shown;
+  std::optional<ChrHandle> offer_at_hand; /* the game's offer of an act with a character at hand */ };
 struct Player {
   ChrHandle handle; std::uint16_t level; std::uint8_t archetype; BodyType body;                 // PGD
   Meter hp, fp, stamina;                                                                         // data module
@@ -1709,6 +1764,7 @@ struct Chr { ChrHandle handle; std::uint32_t param, model, entity; std::uint8_t 
   std::int32_t recv_dmg_type; std::uint8_t throw_state; float dist_m; /* |pos - player.pos|, computed by us */
   float bearing_deg; /* vs camera forward; NaN without camera */ bool on_screen;
   StatusSet statuses; /* bitset of DESIGN §9.9 */ std::optional<bool> asleep; /* empty until S8 */
+  std::optional<bool> off; /* loaded and switched off by the game; empty where not read: the core fills it (WHY§1688) */
   BlockId block; std::array<float, 3> pos; };
 struct CameraView { std::array<float, 16> view; /* the camera's transform: rows 0-2 right, up, forward; row 3 its
   place */ float fov_rad; /* the picture's whole vertical angle (WHY§1159) */ float aspect; /* the view's own */ };
@@ -1819,7 +1875,8 @@ struct RenderFeed {
   the recorder writes `<date>-<time>-<pid>-<n>.ensnap.jsonl`: plain JSON Lines, no zstd (DataPiler reads it with
   Python 3.10's standard library), numbers only by construction. Each line is one report of the kind `recording`
   through en-gal's closed-vocabulary writer, `{"report":"recording","schema":1,"t":<mono ms>,"k":<kind>,...}`, with the
-  kinds `header`, `snap`, `life`, `banner`, `change`, `cmd` and `mark`, so `eldennet-engine lint --recording` and
+  kinds `header`, `snap`, `life`, `banner`, `change`, `cmd`, `mark` and, since 2026-12-24, `step` (a step's number borne
+  out in play or not, MEM §6.3), so `eldennet-engine lint --recording` and
   DataPiler's guard check every line by the same rules as `derive.json`. A text look-up keeps its table, id and whether
   it was found; a param row its param, id and field count; `PlaythroughReady` its slot, class, keepsake, play time and
   the name's length; no SteamID is read. The header's text-valued fields (`build`, `content_hash`, `seed_root`,
@@ -2059,7 +2116,8 @@ priority = 5
   once.
 - **The boss outcome**: `fight_id` is the session's ordinal of the fight, not the start's EventId (which is not given
   yet when its key is made). Victory's evidence is a victory banner at any snapshot since the fight began (it may show
-  before the bars go), Death's a PlayerDied emitted since; the earlier wins; Left when 10 s pass from the falling edge
+  before the bars go), or that everyone its bars have shown is dead (engine 5d019e01, WHY§1690), Death's a PlayerDied
+  emitted since; the earlier wins; Left when 10 s pass from the falling edge
   without either. A boss flag's evidence waits for the flag catalogue (v0.2).
 - **Errors** are `RuleError`s (file, line, problem; a toast's text); any error refuses the whole set, so a reload keeps
   the old one (`Core::load_rules`). The build's own bounds beside the ones above: a window ≤ 10 s, `stable_ms` and
@@ -2160,6 +2218,9 @@ stateDiagram-v2
   - `Hit`, conf 0.9: `hit_player ∨ hit_by_player`;
   - `LockClosing`, conf 0.6: `locked_by_player`, `dist ≤ 20 m`, and the distance shrank ≥ 3 m over 2 s;
   - `Near`, conf 0.6: `dist ≤ 8 m`;
+  - a loss of health of its own while it is near or locked on to, conf 0.6, only where the build can't say who struck
+    (`ReadHealth::strikers_known` is false; engine 5d019e01, WHY§1690): it is no word on whose blow it was, and it keeps
+    the 12 s from running out;
   - `LockOnly`, conf 0.3: `locked_by_player`.
 - **NPC pairs:** `Hit` (0.9) from a hit exchange either way, read from HP deltas and `last_hit_by`, once S7 verifies `last_hit_by` for NPC attackers (until then NPC pairs never engage, and a `Struck` on an NPC victim whose `last_hit_by` names another NPC carries `att: None`); `Near` (0.6, ≤ 8 m) once S7 verifies the team-pair table. Lock-on conditions are the Tarnished's only.
 - **`fled`** is computed when the engagement ends: the player's distance grew ≥ 15 m within the last 5 s, and it is now > 25 m.
@@ -2398,7 +2459,7 @@ stateDiagram-v2
   Ready --> Playthrough: main_player true (very late load)
   Title --> Playthrough: main_player, phase-B tests, slot/name/play time valid
   Playthrough --> InWorld: DbOpened and rollback resolved
-  InWorld --> Loading: main_player false, load counter moved, or screen != InGame
+  InWorld --> Loading: main_player false, load counter moved, screen Loading or Title, or another character named
   Loading --> InWorld: same playthrough key, screen InGame, counter stable
   Loading --> Playthrough: different playthrough key
   Loading --> Title: screen == Title
@@ -2413,7 +2474,7 @@ stateDiagram-v2
 | → Ready | `Lifecycle::DataReady{caps}` from the task | Load content. Ask for the grace and place-name param export through `ResolveParams` batches (≤ 1 ms per tick). Open `pools.sqlite` and `diag.sqlite`. Run the silent self-test if the gate allows (§11.7) |
 | Ready/Title → Playthrough | `life.main_player`; phase-B results in `health`; `player.save_slot` in 0–9; the name is valid (from `PlaythroughReady`); `play_time_ms` > 0 and rising over 2 snapshots | Compute the playthrough key `(SteamID, slot, fp8)` (DESIGN §10.5). Send `DbRequest::Open`. Writes are buffered until the rollback check resolves |
 | Playthrough → InWorld | `DbResult::Opened{rollback}`: silent trim, modal, or clean | Close open conversations and queue their memory jobs. Load facts. Lift the write buffer |
-| InWorld → Loading | `!life.main_player`, or `life.load_counter` changed, or `life.screen != InGame` | End the conversation (commit shown lines only, reason `travel`). Clear barks, K events, squads and engagements. `SetTracked{[]}`. The task now reads only the lifecycle subset (R11) |
+| InWorld → Loading | `!life.main_player`, or `life.load_counter` changed, or `life.screen` is Loading or Title (a screen that can't be read, or has no word yet, is no leaving: 2026-12-24, WHY§1728), or a `PlaythroughReady` naming another character than the one under way | End the conversation (commit shown lines only, reason `travel`). Clear barks, K events, squads and engagements. `SetTracked{[]}`. The task now reads only the lifecycle subset (R11) |
 | Loading → InWorld | `main_player`, `screen == InGame`, and the load counter the same on 2 consecutive snapshots | Re-arm `PersonaSeen` (DESIGN §6.5) |
 | Loading → Playthrough | The new key ≠ the old key (slot or fingerprint changed) | Flush and close the old DB, then the Playthrough actions |
 | → Title | `screen == Title` | Flush and close the playthrough DB. Journey state cleared |
@@ -2423,7 +2484,7 @@ stateDiagram-v2
 | Active → Dormant | Gate `clean` false (§5.1) | §5.2 effects. The badge shows in the world when the cause is the session, never for a loading screen alone (§5.4) |
 | Dormant → Active | `clean` for 5 s | Badge removed. Barks and chat become available on the next step |
 
-The task sends `Lifecycle` messages for `DataReady`, the playthrough identity (`PlaythroughReady{slot, name, archetype, keepsake, play_time_ms}`, read once) and group trips. Everything else is derived by the core from snapshot fields, so a lost lifecycle message can always be rebuilt (C2).
+The task sends `Lifecycle` messages for `DataReady`, the playthrough identity (`PlaythroughReady{slot, name, archetype, keepsake, play_time_ms}`, told once five readings running agree and again when another character's sheet is there) and group trips. Everything else is derived by the core from snapshot fields, so a lost lifecycle message can always be rebuilt (C2).
 
 *v0.1's slice, as built (2026-11-16; WHY§176):* a playthrough is told by `PlaythroughReady`'s slot, name, class and
 keepsake, compared as they are (the store's fp8 is its file name). Loading → InWorld also needs the same character: a
@@ -2471,7 +2532,7 @@ running out of memory. The caps keep each of these out of reach.
 | Sanitizer and splitter | Input per reply ≤ 16 KB; iterative, never recursive; output 600 bytes per reply and 180 per page (DESIGN §8.4) |
 | Predicate DSL | Expression ≤ 1 KB; parse depth ≤ 32 |
 | Regex | RE2 (linear time), where a pattern comes from content, with `max_mem` at 2 MB for its compiled program and its DFA together; patterns ≤ 1,024 bytes; `std::regex` never on content or player text |
-| Content files | 64 KB per file, 16 KB per persona, card or character profile (DESIGN §11.4); the override tree and the player's `profiles\` together ≤ 8 MB and ≤ 2,000 files; `profiles\` ≤ 256 files of ≤ 8 KB |
+| Content files | 64 KB per file, 256 KB for `flags/catalog.toml` alone (WHY§1685), 24 KB per persona (WHY§1713), 16 KB per card or character profile (DESIGN §11.4); the override tree and the player's `profiles\` together ≤ 8 MB and ≤ 2,000 files; `profiles\` ≤ 256 files of ≤ 8 KB |
 | Core memory | Event FIFO 256; RAM ring 4,096; trackers 256; K store 512; text cache 4,096; param cache 2,048; target ≤ 64 MB resident for all of EldenNet |
 | Threads | Core stack 8 MB; the net's workers 2 MB each (built: en-llm's `StackThread` for the handle's workers and dispatcher and WinHTTP's drivers); no recursion on T2–T5 |
 | SQLite | `PRAGMA max_page_count` sized to a 512 MB file cap; `diag.sqlite` rotated at 50 MB (DESIGN §10.5) |
@@ -2932,7 +2993,8 @@ while throttled); and a cached prefix is keyed by every input it renders and reb
 cached by time alone. A request that waits is bounded by its class's expiry, and its gates are checked again at
 display (DESIGN §9.4).
 
-**Caps:** 64 KB per file, 16 KB per persona, card or character profile, 8 KB per player profile file, and the override tree and `profiles\` as in §10.2.
+**Caps:** 64 KB per file (`flags/catalog.toml` 256 KB), 24 KB per persona, 16 KB per card or character profile, 8 KB per
+player profile file, and the override tree and `profiles\` as in §10.2.
 
 ### 11.7 Wizard and self-test
 

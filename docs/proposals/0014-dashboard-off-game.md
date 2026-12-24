@@ -1,8 +1,9 @@
 # Proposal 0014: the dashboard with the game closed
 
-**Status: draft by Engine, 2026-12-22 (roadmap S7.12.c; O76 to O79, GraceUI's G29). §3's way of opening and closing it
-was the owner's, O232, decided on 2026-12-23 as recommended; GraceUI's session has agreed to all of §9. The rest is
-settled by those decisions. Steps 1 to 3 (§11) are built.**
+**Status: built, 2026-12-23, and folded into the designs on 2026-12-24 (roadmap S7.12.c to j; O76 to O79, O232, GraceUI's
+G29): how it runs is ARCH §4.13, its pages PAGES §4.14, a saved character read MEM §8.8. Those hold where they and this
+differ: §7's table is from before O239 took two pages out. Step 6 (§11), the devkit's tools, goes on one by one
+(S7.12.k).** Drafted by Engine on 2026-12-22.
 A bare §n is a section of this proposal. Proposal 0002 §3 holds what was decided first; this one says how it is built.
 
 ## 1. In short

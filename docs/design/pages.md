@@ -57,8 +57,8 @@ EldenNet's space they read:
    *Since 2026-12-04 (O183 to O187; proposal 0007):* one exception, by the owner's word: AI › Requests' payload
    section (§4.6.2) shows every call's prompt and its whole answer to every player, in both views, with no guard.
    Since 2026-12-23 (O239) that page is AI › Payloads, and Requests is gone.
-   Nothing else changes: no other view receives a prompt or unshown text, and the payload is never in a log, report or
-   search (PV4).
+   Nothing else changes: no other view receives a prompt or unshown text, and the payload is never in a report or
+   search, nor in any log but the two files that are for it (PV4; O240).
 2. **Absence is silent.** Nothing not reached is shown, counted, greyed or hinted at; the veiled look is only for a
    perceived character whose name the game has not shown (SP5; the goldens, §5). The one exception is the roster, by
    the owner's decision (G5, G8): every NPC type, and every named NPC's and named boss's general profile, are listed
@@ -181,6 +181,8 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `enabled` | EldenNet on | Settings › General | Quick switches | Pause now, off from the next launch |
 | `features.chat` | Conversation with named NPCs | Behaviour › Conversation | Quick switches | Next moment |
 | `features.callout` | Call out to other NPCs | Behaviour › Conversation | Quick switches | Next moment |
+| `features.at_graces` | Melina speaks at graces | Behaviour › Conversation | | Next moment |
+| `features.in_doll` | Ranni speaks through the doll | Behaviour › Conversation | | Next moment |
 | `features.speak_up` | Named NPCs speak unasked | Behaviour › Speaking up | Quick switches | Next moment |
 | `features.barks` | Other NPCs speak unasked | Behaviour › Speaking up | Combat, Quick switches | Next moment |
 | `features.npc_to_npc` | NPCs greet and answer each other | Behaviour › Speaking up | Quick switches | Next moment |
@@ -460,6 +462,9 @@ dialog and Related card of GraceUI §4.2.4.
   this session or not, with its moments ready and their lines (`ai.pools`; "Not met yet" for a kind not read this
   session; never a line), and "Prepare lines now" as its section action (`pools.prebake`, confirmed, refused in words
   away from rest), its batches outside the session's cap.
+- *2026-12-24 (engine 2d7b0afb):* after the kinds, the table has a row for each named character who fights, by the name their
+  lines wear, only once they were met on this journey (SP4): until then no row and no word of the sentence tells of
+  them.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* a job's card shows its line and its status; its four choices are
   behind Advanced, and every job's limits stand in one table at the page's end. The page leads with what stands in the
   way, and with nothing while Conversation is ready, as every AI page does (WHY§1673).
@@ -745,6 +750,11 @@ base-game roster by EldenNet v1.0).
   are alone; so has one met under a name their own row does not have, since one line for both would tell that they are
   one person (SP5). A profile and its notes belong to no journey, so an earlier one, read only, leaves the editor open.
   At the title screen the list stands without a journey.
+- *2026-12-24 (read by the Grace session in both views; engine acb47095):* the first section of How they are is "Now",
+  since the tab says the other already; General profile says "What anyone sees at a first meeting.", which fits the
+  Tarnished's own row too; the second word of a row begins with a capital, though the profile's file, for a prompt's
+  sentence, does not. A document says `saved: false` while the player has no file for that person, so that nothing
+  offers to restore or reset it.
 
 **NPC types** (`characters.types`; 0.4 in the browser, 0.6 in game).
 
@@ -849,7 +859,11 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Toolbar.** Forget this character (with one chosen; "Forget this NPC" until 2026-12-23, WHY§1624) · Forget this
   journey (in `rot`, at the right). Both name exactly
   what goes and what stays, take a backup and need a deliberate second press; in game, a danger close cancels them
-  (MEM §9.5).
+  (MEM §9.5). *Since 2026-12-24 (WHY§1703):* each is answered once it is done, and says so plainly when nothing was
+  forgotten; an earlier journey, read only, offers no Forget and says so.
+- **Who is listed (SP4; since 2026-12-24, WHY§1705).** Those met on the journey, and those seen on it who keep a
+  journal. One who only heard or saw the Tarnished from where they never showed themselves keeps memories too (MEM
+  §3.1), and is on no page; a memory about somebody not seen on the journey says "Someone else" under About.
 - **Sections.** **Memory work** (waiting, running, the last result in words) · **Backups** (count and times, no
   paths). A note: "Diaries: later version." Memories of scenes are in v1: each NPC that witnessed a scene writes its
   own, one per witness (EldenNet MEM §2.3, §3.1), and they show as its keepsakes.
@@ -883,7 +897,9 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 **Conversation** (`behaviour.conversation`; 0.2 in the file, 0.6 for the call-out and the page in game).
 
 - **Purpose.** Talking with named NPCs, calling out to others, and how faithful lines are.
-- **Sections.** **Conversation**: `features.chat`, with one sentence. **Call-out**: `features.callout`. **Content
+- **Sections.** **Conversation**: `features.chat`, with one sentence. **Call-out**: `features.callout`. **Companions**
+  (*2026-12-23, O242*): `features.at_graces` and `features.in_doll`, whose help says no more of the story than their
+  labels do. **Content
   safety**: `safety.level` (faithful, gentle; O17), with "Safety and spoiler rules always apply". **What comes to
   mind**: `knowledge.lines` (4 to 16, 10 by default; proposal 0010), with one sentence: more lines let an NPC bring more
   of what it knows to a turn, at a longer prompt. **Keys**: talk and
@@ -1063,6 +1079,11 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   longer holds.
 - *Since 2026-11-27 (engine d1a96c2; GraceUI D262; O133):* the Level filter offers Errors, Warnings, Information and
   Details, in that order.
+- *Since 2026-12-24 (engine 2d7b0afb; S11.6.b, WHY§1727), after the owner's first test ("where are the logs??? how do I
+  share logs?"):* the page's own button, Open the logs folder (`logs.open`), opens `%APPDATA%\EldenNet\logs` in Windows'
+  own file window on this PC, and says which two files to send; when the folder does not open, the answer names it. The
+  section "To send your logs" says what the files hold and where GraceUI's own log lies. Nothing is served or
+  downloaded: a browser on another device opens the folder on the PC that runs the game, as the answer says.
 
 #### 4.6.8 Tools
 
@@ -1340,6 +1361,10 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   *Later, 2026-12-04 (proposal 0007 §9):* the payloads have a page of their own, AI › Payloads (§4.6.2), in place of
   the drawer's section; the same holds for it. *Since 2026-12-23 (O239)* it is the one page of the calls: AI › Requests
   is gone.
+  *Since 2026-12-24 (O240; engine 2d7b0afb, WHY§1718):* every request and every answer also goes into two files on the
+  player's PC, `requests.log` and `replies.log` in EldenNet's `logs` folder (`dashboard-…` with the game closed), whole,
+  masked by PV5 as on the page. They are the one exception: `eldennet.log`, the pages' logs stream and the bug report
+  hold no word of a call. The last run's files are kept beside them, and a forget deletes all of them.
 - **PV5. Scrubbing.** System › Logs and the Bug report scrub SteamID64, absolute paths and
   the Windows user name, the character's name, and base-URL hosts that are not a known public provider, and, with
   `dashboard.lan` (G9), the PC's network addresses and the paired devices' names.
@@ -1501,6 +1526,41 @@ The first proposal's flavour-named sections map to the new pages so:
 GraceUI's: GraceUI §4.13, the map's design under G21 to G27 (D89 to D98), around the framework's map panel kind (D91);
 EldenNet's `map` projection fills its layers, and SP1 to SP9 bind it (§4.8). The Map entry of this rail is §4.2.1's,
 and Settings › Map's rows are §4.5's (D92, D95).
+
+### 4.14 With the game closed (O76, O77, O232)
+
+The same pages, served by `eldennet-dashboard.exe` (ARCH §4.13), in the browser alone. They show what EldenNet saved for
+the character the player picks, and change the settings. They keep one source: `src/en-overlay/pages/off_game.toml` lists
+what is left out, what is added and what reads otherwise, and `tools/pages/build.py` writes the second set of page data
+from `space.toml` and this list. A line of it that no longer fits the pages stops the build, and a new page is in both
+sets unless the list says no.
+
+- **Left out, never greyed:** a page whose whole matter is the running game, and each part of another page that is.
+- **The character:** the one last played is open from the start. Home lists all of them (Saved characters, MEM §8.8), and
+  the chooser in the header of each page with a character's data offers the open one's journeys, then the other
+  characters that open, as "Slot 3 · Journey 2". When it was last played stands in the status lamp's panel.
+- **Settings:** every setting of EldenNet's changes here (O77). The pages whose changes the game reads at its start say
+  once, "Changes apply the next time you play." GraceUI alone keeps something for the game: the hotkeys' bindings, and
+  other devices at home with their pairing.
+- **Nothing is forgotten from here.** A Forget needs the game, where the core holds what it takes back (MEM §9.5).
+
+| Page (as of 2026-12-24) | With the game closed |
+|---|---|
+| Home | How it stands, Problems and Saved characters; without Nearby, Happening now, Recent events, the model calls and Pause AI |
+| Set up EldenNet | Without its two steps in the game: whether EldenNet runs, and preparing lines |
+| System › Status | The versions, and the build the game last ran on |
+| System › Logs | The dashboard's own; the last game's is in Tools › Bug report |
+| System › Performance, System › Traces, History › World | Absent |
+| Settings, Docs, Content packs, the Encyclopedia | As in the game |
+| AI › Providers, AI › Self-test | As in the game |
+| AI › Models | Without Prepare lines now, and the prepared lines' counts |
+| AI › Payloads | The calls made from here; the game's are kept in memory alone, and are gone |
+| Characters › Journey, Named NPCs, NPC types | For the character picked, the profiles' editor included; How they are without Has heard of, which is read from the running game |
+| History › Events, Conversations, Memories | For the character picked; without every Forget |
+| Behaviour, all five pages | As in the game |
+| Tools › Bug report | With the last game's log and the build it ran on |
+| Tools › Event monitor, Tools › Workshop | Absent |
+| Tools › Devkit, Tools › Game texts, Tools › Game map | Here alone (O78, O79; proposal 0013 §13), with Developer views on: whether the devkit can read the player's own game, one text of it by its table and number, and its three maps. One agreement to Safe use holds for all three and is asked for again each time the dashboard opens. The two viewers say that they show what the player may not have met yet, and have no copy and no download |
 
 ---
 

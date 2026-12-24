@@ -127,6 +127,9 @@ what is past, or how the world is, is no longer locked for anyone who would know
   This is a change to a prompt, so it is measured first.
   *As built (2026-12-23, WHY§1628):* the templates can read both lists (`asked.unknown`, `asked.ahead`), and no shipped
   one does until they are measured. A subject on which the character holds nothing today and would later is in both.
+  *Later (2026-12-24, WHY§1712):* the first was dropped (O241). The second is measured (V18) and ships, last in block 7:
+  "You know nothing of this yourself: <title>." A title that any line the character may give names, or its own road, is
+  not in it.
 - **Later, a question put to the book itself.** The player asks in free words, and a model answers from the open records
   alone and names them. It costs a model call, so it is a decision of its own.
 

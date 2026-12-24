@@ -44,7 +44,7 @@ Speech flags are `perceivable / may_speak / may_remember` (§1.3). "Hint" is wha
 | E. Generic humanoids | Godrick Soldier, Vulgar Militia | **Generic** | Card (step 3) | ✓ / ✓ (barks only) / ✗ | One-line call-out if the card has `replies` (§9.7) | Combat, idle, exchanges, autonomy (§9) | "[T] Call out — Label" |
 | F. Voiceless | Beasts, dragons, golems, spirits, Twin Maiden Husks, Goldmask, Torrent | Mute | Speech entry by range or model | ✓ / ✗ / ✗ | No | No | None (never a talk candidate) |
 | Summoned questline NPCs | Alexander or Nepheli as a boss-fight summon | Important, silent | Persona row with `form = "summon"`, or `chr_type == WhiteSummonNpc` | ✓ / combat only / ✓ | No | Combat lines in its own voice (O42) | None. `FoughtBeside` is recorded (DESIGN §6.5) |
-| Melina | — | Character (O63) | Our own profile (`param`) | ✓ / ✓ (at a site of grace only) / ✓ | Only while resting at a site of grace, once she has met the Tarnished | No | None |
+| Melina | — | Character (O63) | Our own profile (`param`) | ✓ / ✓ (at a site of grace only) / ✓ | Near any lit site of grace, at the stages of her `[presence]` (*2026-12-23, O242*; before it, only while resting there) | No | None |
 | Uncurated named friendlies | Overhaul additions | Mute | Unresolved, friendly team, runtime NpcName present | ✗ / ✗ / ✗ | No | No | "They have nothing to say to you." |
 | Named NPCs bound by a character profile (the roster, DESIGN §7.8) | Every named NPC without a persona, a named boss, a named invader | Character | A verified binding (§4.5; DESIGN §7.2 step 2) | ✓ / ✓ / ✓ (O45) | Yes, when conversable (§5.3; O45) | Combat lines from seeds and pools; when not hostile, live greetings, remarks, exchanges and autonomy (calm lines after S8, O44); a bar holder or invading phantom combat lines only | "[T] Speak — Name" when not hostile; otherwise none |
 | Uncurated hostile humanoids | Overhaul enemies on `c0000` | Generic fallback | `nameless_soldier` (step 4) | ✓ / ✓ / ✗ | No (`replies = false`) | Combat triggers only | None |
@@ -101,19 +101,13 @@ may_remember = false
 brief = "a spectral steed"
 
 [[entry]]                         # explicit talker inside a silent family (DESIGN §7.5)
-match = { persona = "alexander" }
+match = { persona = "iji" }      # a troll with a voice (WHY§1750)
 perceivable = true
 may_speak = true
 may_remember = true
 
-[[entry]]
-match = { param = 21800000 }      # Melina (ER04 §1), name number 110000 in the owner's data (WHY§22); UNVERIFIED in game (S1)
-perceivable = false
-may_speak = false
-may_remember = false
-
-[[entry]]                         # nomadic merchants (talk code 801); range derived from the
-match = { range = [528010000, 528019999] }   # 52CCC#### row shape (ER05 §6.3), not observed: UNVERIFIED (S1)
+[[entry]]                         # nomadic merchants: the census's rows, each placed with a talk of its own (since
+match = { range = [32001100, 32003099] }   # 2026-12-24, engine 2d7b0afb, WHY§1743); not yet seen in game (S1)
 perceivable = true
 may_speak = false
 may_remember = false
@@ -141,7 +135,7 @@ brief = "a travelling merchant"
   true; O46; DESIGN §7.6);
 - (d) spirit summons and the player's mount are perceivable and mute;
 - (e) an unresolved character with a non-hostile live team and a runtime NpcName gets `hint = nothing_to_say`, and otherwise keeps the default (not perceivable, mute).
-- (f) no character profile binds a spirit summon or the player's mount (O19; rule (d)); only our own profile binds Melina, conversable only at a site of grace (O63). Rule (e) applies only to an unbound NPC.
+- (f) no character profile binds a spirit summon or the player's mount (O19; rule (d)); only our own profile binds Melina, conversable only at a site of grace (O63; since O242 near one, with no rest and no body, §3.2). Rule (e) applies only to an unbound NPC.
 
 ### 1.4 NPC types and allowances (`identity/types.toml`, DESIGN §7.6)
 
@@ -166,7 +160,8 @@ Per-boss records (`[[boss]]`, keyed by NpcParam family) hold only S3's `scripted
 | Kind | Types (v1) | Resolves by | Voice source in v1 |
 |---|---|---|---|
 | `named` | One slot per persona (`persona:kale` … `persona:boc`; the Lantern-Keeper in tests); one slot per other named NPC once seen (`named:<param>`); one slot per character profile (`character:<id>`, ours; `mine:<id>`, the player's own; §4.5) | Persona resolution (DESIGN §7.2 steps 1–2); for others, an unresolved friendly with a runtime NpcName (built-in rule (e)); a character profile by its verified binding (DESIGN §7.2 step 2) | Personas and character profiles |
-| `merchant` | `merchant:nomadic` | `speech.toml`'s nomadic-merchant range (talk code 801) | None, unless a character profile binds one |
+| `merchant` | `merchant:nomadic` | `speech.toml`'s nomadic-merchant range (the census's rows; WHY§1743) | None, unless a character profile binds one |
+| `humanoid` | `folk:finger_reader` (since 2026-12-24) | `speech.toml`'s range of peaceful people of no card: seen and named by kind, silent (WHY§1743) | None |
 | `humanoid` | One per card (`card:godrick_soldier` … `card:demi_human`), plus `card:nameless_soldier` | Card match (step 3) or the fallback (step 4) | The card |
 | `creature` | One per voiceless family entry in `speech.toml` (`creature:troll` …) | Its family range or model | None |
 | `boss` | `boss` (live: holds a boss bar now) | Built-in rule (a) | None, unless a persona or a character profile binds it (its slot governs the voice; combat lines only) |
@@ -223,6 +218,8 @@ type's tags and every persona's are among them, and a word is added there with t
 | `creature`, `summon:spirit`, `mount` | ✗ (they never speak in the game) | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | later version |
 | `unknown` | ✗, locked | — | — | — | — | — | — | — | — | — | — |
 
+- **`life`** (since 2026-12-24, engine 2d7b0afb, WHY§1736): a `[[type]]` may say `life = "living"` or `"in_death"`, for a hearer
+  who can tell them apart (MEM §1.4). No allowance, and no prompt but theirs shows it.
 - **What allowances cannot do.** They only narrow. `speech.toml`'s `may_speak` is the voice-source statement and stays non-disableable, so turning `dialogue` on for a creature gives it nothing to say in v1 (only a verified character-profile binding gives a voice, §4.5); unresolved characters stay unperceived (a spoiler layer); Melina's slot is listed under its own conditions (O63); the conversable and safe-context predicates, stage `chat`, every context gate (§9.4), the spoiler layers and R2 stay; `actions` and `gestures` cannot be turned on.
 - **The page** (Characters › NPC types in F5's menu, PAGES §4.6.4, with GraceUI 0.4; §10.6; the file from v0.4): named slots first (personas, character profiles, then other seen named NPCs; a profile slot opens its profile in the editor, §4.7), then kinds and their types, each row with its label, tags and allowance toggles; per-type reaction overrides open from the row.
 
@@ -350,7 +347,7 @@ Resolved resolve(const IdentityIndex& ix, const Chr& c, IdCache& cache) {
     const bool hostile = teams::is_hostile(c.team);                          // live team (DESIGN §5.3)
     const IdKey key{.param = c.param, .entity = c.entity, .model = c.model,
                     .bar = c.bar_name_id,                                    // 0 unless a live bar holder
-                    .hostile_for_fallback = hostile && ix.humanoid.contains(c.model),
+                    .hostile_for_fallback = hostile && (ix.humanoid.contains(c.model) || ix.in_a_range(c.param)),
                     .gen = ix.gen};
     if (auto hit = cache.get(c.handle, key)) return *hit;
     const Target target = [&]() -> Target {
@@ -371,7 +368,8 @@ Resolved resolve(const IdentityIndex& ix, const Chr& c, IdCache& cache) {
 
 - **Cache:** one entry per `FieldInsHandle`, valid while its key is unchanged. The key holds a bar holder's bar `name_id`, so a bar binding applies only while that bar shows. It is cleared on Loading and Title, on any content reload (`gen`), and when the pack state changes. Capacity is 256 entries, LRU. Unresolved results are cached too, so the debug list counts each handle once.
 - **Card variant:** `variant = weighted_pick(hash64(entity if entity ≠ 0 else handle, card_hash), weights)`. A placed soldier keeps its temperament across respawns; one with `entity == 0` may change it per spawn, which is harmless.
-- **The `hostile` bit is in the key only for humanoid models**, so a friendly overhaul humanoid that turns hostile re-resolves to `nameless_soldier`.
+- **The `hostile` bit is in the key only for humanoid models and for rows in a card's range** (since 2026-12-24, engine
+  2d7b0afb, WHY§1741: the game's common soldiers each have a model of their own), so a friendly overhaul humanoid that turns hostile re-resolves to `nameless_soldier`.
 
 ```mermaid
 flowchart LR
@@ -383,7 +381,7 @@ flowchart LR
   CH -- yes --> CP["Character profile"]
   CH -- no --> K{"card param / range / model?"}
   K -- yes --> CA["Card + variant"]
-  K -- no --> H{"humanoid model and hostile?"}
+  K -- no --> H{"humanoid model or a card's unverified range, and hostile?"}
   H -- yes --> FB["nameless_soldier"]
   H -- no --> U["Unresolved → mute,<br/>debug list"]
   PR & CP & CA & FB & U --> S["speech.toml precedence<br/>+ built-in rules"]
@@ -451,7 +449,7 @@ flowchart LR
 
 ## 3. Persona schema (important NPCs)
 
-Personas are prose in named fields. Code owns the order, headers, state and perspective (SN03 §5.2, §12.1). There is no template logic in persona files. A persona file is ≤ 16 KB.
+Personas are prose in named fields. Code owns the order, headers, state and perspective (SN03 §5.2, §12.1). There is no template logic in persona files. A persona file is ≤ 24 KB (16 KB until 2026-12-24; WHY§1713).
 
 ### 3.1 Fields
 
@@ -478,6 +476,9 @@ are shown directly, never prompted.
 | `deflections` | [string] | 3–5, ≤ 20 words each | fallback | Shown after a double lint failure (§8.4) |
 | `public.summary` | prose | ≤ 60 words | public | Who it seems to be: what a first meeting shows, or its public repute (the Stranger Test, SN03 §5.4); reviewed when written, at the opening state (PL11; O86) |
 | `public.appearance` | prose | ≤ 40 words | public | Visible traits only, hoods and masks included |
+| `stages.name` | string | 32 chars | the task line, the box | 2026-12-24 (WHY§1711): the name it goes by from this stage on, in `display_name_fallback`'s stead, kept until a later stage sets its own; for one met under a false name |
+| `seen_as`, `stages.seen_as` | phrase | ≤ 10 words | others' block 9 and task lines | 2026-12-24 (WHY§1708): what one who has no name for this persona sees; kept by the later stages until one sets its own. No name, and nothing a stranger couldn't see |
+| `[[calls]]` | `who` = a profile's id, `name` ≤ 32 characters | ≤ 48 | block 9 and task lines | 2026-12-24 (WHY§1708): its own word for another, where the library's `called` (MEM §12.2) can't tell or it says another name; wins over it (KN17) |
 | `public.role` | prose | ≤ 20 words | public | What it does, as anyone can see: a smith, a merchant, a knight sworn to a fallen house (O46) |
 | `public.what_they_are` | prose | ≤ 30 words | public | O193, the cards' field (§4.1): what it is, as a stranger sees it at a first meeting; block 2's "What you are:" clause, in the summary's place (WHY§963). A later truth (a disguise, a hidden nature) is a `self` segment of its knowledge file behind a verified stage (proposal 0004 §3.2), never this field. Seed rule 5 holds (no coinage of the signature list, §4.4); rule 1 does not, since a persona has its pronouns |
 | `private.personality` | prose | ≤ 80 words | private | Values and temperament |
@@ -498,7 +499,7 @@ are shown directly, never prompted.
 | `awareness.home` | [RegionKey] | ≤ 3 | — | Where the persona has long lived; regional news reaches it there (MEM §12.5) |
 | *(ties)* | — | — | — | A relation to a world stage or another track is a segment of block `news` in the knowledge file (≤ 6; MEM §12.2). `[[awareness.tie]]` is refused at load |
 | `awareness.skip` | ["alias: reason"] | ≤ 12 | — | Verified block offsets deliberately unused (W4) |
-| `awareness.sleep_leads` | ["+offset"] | — | — | Offsets of the persona's block that may mean it sleeps or lies senseless and that S6 has not settled (Kalé's +17). While non-empty, the persona speaks no own-initiative line; an offset leaves only with an S6 record (W13; DESIGN §8.9). Code-only, never rendered |
+| `awareness.sleep_leads` | ["+offset"] | — | — | Offsets of the persona's block that may mean it sleeps or lies senseless and that S6 has not settled (Kalé's +17). While one of them is set, or can't be read, the persona speaks no own-initiative line (2026-12-24, WHY§1749; before, while the list held any); an offset leaves only with an S6 record (W13; DESIGN §8.9). Code-only, never rendered |
 | `awareness.news` | `close \| plain \| eager` | default `plain` | — | Which reactions may cue the persona to raise news unasked (MEM §12.13; O30): `close` own stake only; `plain` adds the Tarnished's part; `eager` adds local talk. Code-only, never rendered |
 | `belongs` | table: `ground`, `been`, `kinds` ([word]), `[[also]]` (one of `race`, `faction`, `kind`, with `when`), `[[tie]]` (`to`, `as`, `when`, `inside`) | ≤ 8 regions, ≤ 8, ≤ 12 words; ≤ 8 `also`, ≤ 16 `tie`; optional | code only | Proposal 0009 §2.1: what the persona is beyond its `tags` and `awareness.home`, from which the deriver gives its lore (MEM §5); part of the profile, so never in its knowledge file (a character with no persona file keeps it there). A membership or involvement that opens later carries the criteria of its stage. Checked in itself when read, and against the library, `knowledge/audience.toml`'s kinds, `regions.toml` and `[tags]` when the knowledge is built. Never rendered, and no page shows it (PAGES §4.6.6), so nothing shows an involvement before its stage |
 | `companion.skills` | prose | ≤ 60 words | companion | How it fights and what it brings (sorcery, a greatshield, a blade art), in our own words. Only on a persona that can be summoned (O85) |
@@ -529,8 +530,9 @@ are shown directly, never prompted.
 | `stages.beckon_src` | S6 record id | — | lint | Required with `beckon`; a `ci:` id only on a `test_only` persona (W13) |
 | `stages.talked` | predicate | ≤ 200 chars | gate | The game's conversation-played flag for that talk, where S6 verified one |
 | `stages.state` | `awake \| asleep \| senseless \| unknown` | inherits; the base stage must set it | gate | Authored consciousness (§3.2); `unknown` until S6 records it (§3.6) |
-| `stages.approach`, `approach_m`, `approach_played` | `none \| native \| unknown`, metres, alias | inherits; unset reads `unknown` | gate | From S3's recording (§5.8); `unknown` until S3 records it (§3.6) |
+| `stages.approach`, `approach_m`, `approach_played` | `none \| native \| unknown`, metres, alias | inherits; unset reads `unknown` | gate | From S3's recording (§5.8). `unknown`: the engine lets the game speak first and watches (DESIGN §8.9 rule 2; WHY§1721) |
 | `[seed]` | `greet`, `beckon` = [3 lines]; combat keys for personas who fight | exactly 3 per key | fallback lines | §9.5 |
+| `[portrait]` | `stages` = [ids], `low_m`, `high_m` | 1–16 stages; 0 to 4 m, 0.5 apart at least, default 0.9 and 2.1; an id of ≤ 28 chars | code only | 2026-12-23 (O243; WHY§1686): a character with a portrait beside the chat box. The stages it is taken at, from the player's own screen, once a journey, and the band above the feet it shows |
 
 **The bio's layers** (O46; proposal 0004). A persona file is the bio of DESIGN §7.8, under the same field names, with a
 stage track added:
@@ -565,6 +567,12 @@ segments of its knowledge file (O46, which replaces O36's "a persona's secrets s
 - **Evaluation:** stages are re-evaluated when the flag frame changes (every 4th snapshot: 1 Hz, 0.5 Hz while throttled). A stage change mid-conversation takes effect at the next turn (a new cached prefix). If the new stage's `chat ≠ allowed`, the conversation ends with `npc_state`.
 - **`state`:** a stage that sets only `state = asleep | senseless | unknown` (with `chat = refuse` or `mute` if wanted) only restricts. An asleep or senseless persona refuses chat with a status toast ("(Kalé is asleep.)" / "(Boc does not stir.)"), speaks no own-initiative line and leaves audiences (MEM §1.2). A runtime sleep signal (S8) can only lower `awake`. `unknown` (S6 has not recorded the state, §3.6) holds back own-initiative lines only; chat and perception are unaffected.
 - **`beckon`** unlocks behaviour, so it is allowed only on a fully verified stage (W13); unset is always safe.
+- **`[presence]`** (*2026-12-23, O242, proposal 0016; engine acb47095*): a persona who is there with no body. `by` says
+  where: `grace`, beside a lit site of grace, or `tarnished`, wherever the Tarnished goes; `stages` when (1 to 16 of the
+  file's own, never the base stage); `not_in` the regions it is never in. A stage it names shows something of its own,
+  so it is inactive while its flag cannot be read: silence is the safe side. Code only, never rendered. Such a one is
+  put among the characters near by code, under a handle no game object has, and never beside its own body; O219's guard
+  and `approach` do not ask about it, since its rule says where it is and the game has no approach line of its body's.
 - **Live state outranks stages.** Death, a hostile live team and the +1/+2/+3 bits are checked by the conversable predicate (§5.3), so personas need no "hostile" or "dead" stage just to stop chat.
 
 ### 3.3 The tone kit (DESIGN §8.3 block 1; J3 graft 17)
@@ -704,7 +712,7 @@ beckon = ["Tarnished. A word, when you have a moment.", "Over here, friend, befo
 home = ["limgrave"]
 news = "eager"                      # O30: he listens for news (MEM §12.13)
 skip = ["kale.asleep: purpose unknown (+17, FACT label, ER07 §4.2)"]
-sleep_leads = ["+17"]               # open until S6 settles it (W13; §3.6)
+sleep_leads = ["+17"]               # open until S6 settles it (W13; §3.6): held while it is set
 # sight = false                     # one who cannot see: what is heard of a fight, never who or how (MEM §1.4)
 
 # His own lines for the falling star and the castle's fall are `news` segments of his knowledge file (below).
@@ -1009,13 +1017,13 @@ inert in game until alpha testing verifies its flag; O173 is unchanged.
 
 Tie: `w:queen_fallen`, `certainty = "rumour"`, `basis = "played"` (his hope of a new form through the queen is GK; NpcParam 523420000 is LIKELY his later form, ER04 §1), `evidence = []`. It is inert, and it is dropped at release if no record exists (W8). His `later_form` stage, the reveal stage of `personas.toml` (§2.1, §2.7), waits for S1 and S6 and gets its `road` when it is authored. +3 means dead *or* concluded (ER05 §7), so no line may say that he died (W7).
 
-**Speaking up per stage** (DESIGN §8.9; MEM §12.14). `beckon`, `state` and `approach` per stage. "Owed to S6" or "owed to S3" means: for `beckon`, which never inherits, the field is left unset; for `state` and `approach`, which inherit, the stage sets `unknown` (`state = "unknown"`, `approach = "unknown"`), base stages included, so an earlier stage's value never carries over. Either way the persona does not speak up at that stage until the spike records the value; `unknown` holds back own-initiative lines only, never chat or perception:
+**Speaking up per stage** (DESIGN §8.9; MEM §12.14). `beckon`, `state` and `approach` per stage. "Owed to S6" or "owed to S3" means: for `beckon`, which never inherits, the field is left unset; for `state` and `approach`, which inherit, the stage sets `unknown` (`state = "unknown"`, `approach = "unknown"`), base stages included, so an earlier stage's value never carries over. With no `beckon`, or with `state` unknown, the persona does not speak up at that stage until the spike records the value; an unknown `approach` has held nothing back since 2026-12-24, when the engine began to watch the visit (DESIGN §8.9 rule 2; WHY§1721). `unknown` holds back own-initiative lines only, never chat or perception:
 
 | Persona | Stage | `beckon` | `state` | `approach` | Evidence and notes |
 |---|---|---|---|---|---|
 | Kalé | `at_the_church` (base) | Owed to S6 ("new" candidate) | `awake` | Owed to S3 | 1042369308 marks his first conversation played (FACT label, ER07 §4.2): the `talked` candidate |
 | Kalé | `howl_told` | Owed to S6 | inherits | inherits | 1042369320/325 are the howl and Blaidd topics' conditions; 328/329 mark them played (`talked` candidates; S6 item 15) |
-| Kalé | +17 (in `skip`) | — | Lead for `asleep` | — | A stage `asleep` with `state = "asleep"` is authored only once S6 verifies +17: a restrictive stage on an unverified flag would be active and keep him asleep (§3.2). His file lists +17 in `[awareness] sleep_leads` (§3.4); until S6 settles this lead (an `asleep` stage on the verified flag, or +17 shown to be no sleep state) and the offset leaves the list, Kalé speaks no own-initiative line (DESIGN §8.9; W13) |
+| Kalé | +17 (in `skip`) | — | Lead for `asleep` | — | A stage `asleep` with `state = "asleep"` is authored only once S6 verifies +17: a restrictive stage on an unverified flag would be active and keep him asleep (§3.2). His file lists +17 in `[awareness] sleep_leads` (§3.4); until S6 settles this lead (an `asleep` stage on the verified flag, or +17 shown to be no sleep state) and the offset leaves the list, Kalé speaks no own-initiative line while +17 is set or unread (DESIGN §8.9; W13; WHY§1749) |
 | Blaidd | `mistwood` (+5) | Owed to S6 | `awake` | Owed to S3: `native` likely | His long-range howl line has a played flag (1045372705, volatile, ER07 §4.5): the coexistence case |
 | Blaidd | `after_darriwil` (+6), `searching` (+8), `awaiting_festival` (+9), `after_star` (+10), `imprisoned` (+11) | Owed to S6 | inherits | Owed to S3 | — |
 | Blaidd | `sworn` (+7) | Owed to S6 | inherits | Owed to S3: `native` likely | Its label names a greeting on joining (ER07 §4.5) |
@@ -1753,11 +1761,17 @@ twenty-second read round and the game's key tables confirm it; the hint and the 
   - asleep or senseless (§3.2) → "(Kalé is asleep.)" / "(Boc does not stir.)";
   - unsafe → "Not now: danger is near.";
   - nothing in range → no response.
+  *Since 2026-12-24 (engine 2d7b0afb, WHY§1744):* whatever the screen says or doesn't, the log has one line for each press: what
+  came of it in a word, and whom it was for, or the nearest character's row when it was for no one.
 
 *Since 2026-11-22 (WHY§438, WHY§441, WHY§442; built with the first conversation, S11.3 and S11.4.c):* the box's first
 frame went to GraceUI 1 ms after the talk key on the fake game. Tab, the skip key, is masked from the game whenever it
 is bound, not only while a page shows, since GraceUI's hotkeys have no pause: S4 checks the game does not need it. A
 refused or not-now box toasts "Chat cannot take the keyboard just now.", which does not yet name the holder.
+
+*2026-12-24 (engine 2d7b0afb, WHY§1738):* when another window comes in front, the box stays on the screen with its words and
+holds neither keyboard nor mouse; back in the game it has both again. Danger, a loading screen and another holder still
+close it, its draft kept.
 
 *2026-12-11, O218 (proposal 0012 §3.7 to §3.9; amends O113 for the box):* opened by the talk key, the box takes the
 mouse while it is open, its pointer starting at the input row's right end, never at the screen's centre. Names and
@@ -1802,6 +1816,12 @@ of block 6 and the first line of the history strip, and it still asks S3's obser
 *2026-12-19, as built (WHY§1350):* between rules 3 and 4, **rule 3a**: the character the game's own offer to act is with
 (the snapshot's `ui.offer_at_hand`), while the offer is on screen or its showing was not read, if the identity resolves it
 to a persona. The talk key then speaks to whom the game's own prompt is at.
+
+*2026-12-23, as built (O242; engine acb47095):* rules 3 to 5 ask those with a body first. With none of them there, a
+companion at a lit grace is taken by the same cone and ring. The one who travels with the Tarnished comes after rule 6:
+the key opens the box on them only where there is nobody to speak to and nobody to call out to, and they never have a
+hint, which would stand on the screen for good. In a talk with a companion nobody else is listed as hearing (they do not
+hear it, §1.1 of the memory document); from a talk with a person, `@` or the addressee decision can turn to a companion.
 
 Mute candidates (a persona at a `mute` stage, a resolved mute with `hint = nothing_to_say`, or a persona or card whose `dialogue` allowance is off, §1.4) take part in rules 3–6 only to produce the hint line; one whose allowance is off shows "They have nothing to say to you." (§5.1). While resting (flag 9000, verified) or in the Roundtable (SpEffect 9621), rule 5 accepts targets out to 8 m, the reach rule 4 already has (DESIGN §8.1).
 
@@ -1952,10 +1972,17 @@ closed or the reply is out, both are the game's again, and no press stops a repl
 | Opening chat | Needs `hud == Default`, ≥ 3 s free of `PopupMenu` and the talk camera, and ≥ 3 s since this persona's `PersonaApproached` (time for a menu-less greeting to play) | Needs no native talk ≤ 8 m |
 | Native talk starts with our partner | `hud == PopupMenu` or the talk camera while the partner is ≤ 3 m → end, `native_talk` | `NativeTalkStarted{persona == partner}` → end |
 | Native talk starts with someone else ≤ 20 m | Treated as "with our partner" if the partner is ≤ 3 m, else **hold** | **Hold** |
-| Persona own-initiative lines | None | Rules 1–3 of DESIGN §8.9: no native talk or scripted line ≤ 20 m (now or 3 s ago); for calm lines, addressed or not, `chat == allowed`, the persona not hostile and the stage's `approach` (`unknown` → none); ours fades if native talk starts |
+| Persona own-initiative lines | None | Rules 1–3 of DESIGN §8.9: no native talk or scripted line ≤ 20 m (now or 3 s ago); for calm lines, addressed or not, `chat == allowed`, the persona not hostile and the stage's `approach` (`unknown` → after 5 s of quiet, or after the game's own line, or, where it calls again and again, after 25 s of its silence; WHY§1721, WHY§1745); ours fades if native talk starts |
 | Generic lines | Suppressed within 15 m of any persona or any non-persona `named`, `merchant`, `summon:npc` or `invader` NPC | Suppressed if native talk or a scripted line ≤ 20 m, or an NPC of an unverified kind ≤ 20 m (DESIGN §9.4) |
 
 **Hold and resume:** unshown pages are held and the page timer pauses. They resume 1.5 s after `NativeTalkEnded`, or are dropped after 10 s of holding. Dropped text is never committed. Our lower third sits above the native subtitle band (§10.1). Resting in the grace menu reads as `PopupMenu`, so before S3, chat while seated at a grace is blocked (§14 item 1).
+
+*2026-12-24, S3's observer has passed (engine 2d7b0afb, WHY§1748):* for 2.7.2.0 the table's second column holds. The
+game's talk is its record's speaker or its subtitle, and is over when both are done. Whose it is, the record says: the
+partner's ends the conversation at any distance, another's holds the pages. While it names nobody (a menu, an event's
+line), the 3 m rule stands. The talk key waits for the game's own talk alone and one second after it; after a talk the
+player asked for, the offer's return is awaited as below. Another build starts at the first column until its own record
+says so.
 
 *2026-12-19, as built (WHY§1340, WHY§1350):* before S3, native talk also counts the game's talk record naming a speaker
 (`ui.talk_speaker`), as Augur's world reads it. Where the build reads the game's offer, the 3 s free of native talk start
@@ -2164,7 +2191,7 @@ sequenceDiagram
 |---|---|---|---|
 | `self_stable` | Dialogue blocks 2–4; self-test | Identity line, `public`, `private` + the open `self` units of the knowledge file, register preset, `voice` | Byte-stable per persona × stage |
 | `self_dynamic` | Blocks 7–8 | Stage `where`, `mood`, `gist`; KB lines with certainty; journal; facts; disposition (`forbid` is eval-only data and never rendered, O36, O86) | Per turn |
-| `observed` | Block 9 | **The Tarnished:** body pronoun, ≤ 2 visible gear names (runtime text), condition band ("unhurt" … "barely standing"). **Another persona or character:** runtime name (a character: its `brief`) + `public.appearance` | Per snapshot |
+| `observed` | Block 9 | **The Tarnished:** body pronoun, ≤ 2 visible gear names (runtime text), condition band ("unhurt" … "barely standing"). **Another persona or character:** runtime name (a character: its `brief`) + `public.appearance` | Per snapshot. *Built 2026-12-24 (WHY§1707, WHY§1708):* the Tarnished by what is worn on the body, the weapon carried and one word for wounds; the four nearest others within 10 m on the same floor, a persona by the name the speaker has for it, else by `seen_as` |
 | `brief` | Block 9's "nearby others"; the memory job's persona brief; debug | One line: runtime name, card label or speech `brief`, plus a state tag (*dead*, *a summoned spirit*, *hostile*, *on horseback*). Same-card generics are counted ("three Godrick Soldiers") | Per snapshot |
 
 ### 7.3 The dialogue prompt (DESIGN §8.3)
@@ -2384,6 +2411,14 @@ A news cue adds no motive line: its cue line in block 7 carries it. A greeting t
 spoke with the Tarnished:", as the first reply of a new talk has it, so that nobody welcomes anew the one they have just
 spoken with.
 
+*2026-12-23 (O242; engine acb47095):* two motives more, of a companion who travels with the Tarnished with no body, in
+Lore's words: `new_land`, "You have come with the Tarnished into a land new to this journey: {{ land }}. You may remark
+on it." (with no name for it: "... new to this journey, and you may remark on it."), and `talk_ended`, "The Tarnished's
+talk with {{ other }} has just ended. You heard it, and you may remark on it." The talk's last two lines stand in "Just
+now:", at most the last 40 words of each; a talk nobody answered, and the game's own talks, whose lines are not kept, are
+no moment: told of a talk it does not hold, a model makes one up. All that a companion says unasked is " to the
+Tarnished", `autonomy` too.
+
 *2026-12-23 (engine 2f650c6d, WHY§1625):* the template also gets the motive's name (`unasked.motive`) and what it is
 about (`unasked.about`: the beckon, the subject or the other's name), so an arm of an eval may word a motive in the
 template itself. The shipped wording is still `motive_line`, set by code.
@@ -2510,7 +2545,9 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
   - hold = `clamp(1200 + 55 × chars, 2000, 6500)` ms, plus 400 ms if the page ends in "..." (DESIGN §8.5);
   - a 120 ms fade-in (inside the hold); the next page cross-fades in 120 ms; the last page fades out over 350 ms;
   - Tab ends the current hold (at least 300 ms after it showed).
-- **Subtitles off** (`subtitles_on == false` with "follow game subtitles" on): pages render into the chat box's history strip. The strip stays drawn, unfocused, while the conversation is not `Closed`, even when the box is hidden by danger.
+- **Subtitles off** (`subtitles_on` read, and `false`, with "follow game subtitles" on; not read counts as on,
+  WHY§1689): pages render into the chat box's history strip. The strip stays drawn, unfocused, while the conversation is
+  not `Closed`, even when the box is hidden by danger.
 
 ### 8.7 Commit on display (DESIGN §8.5, #548)
 
@@ -2635,6 +2672,10 @@ Every rule is checked at load against the Augur event registry. User rule files 
 | `saw_victory` | Remarks on a great foe's fall it saw | on | 600 s | speaker | Autonomous | `reactions` | persona live | v0.5 |
 | `autonomy` | Speaks up on its own, every period | on (`autonomy.enabled`) | `autonomy.period_s` (120 s) | speaker | Autonomous | `autonomy` | persona live; generic live (`bark_live`); each with a subject (§4.6) | v0.3 (persona), v0.4 (generic) |
 
+*2026-12-23 (O242; engine acb47095):* `new_land` and `talk_ended` (a companion who travels along with no body; Autonomous,
+speaker, live, no seed) are no reactions of the player's list: they obey `autonomy.enabled` and wait
+`autonomy.period_s`, each for itself, and live 25 s, past the place's name on screen and a talk's own quiet.
+
 Not reaction settings: replies (`addressed`, conversation replies) and the plumbing events (ARCH §8.6). The death window, the scripted-line gate and every other context gate are not settings.
 
 ### 9.2 Speaker selection
@@ -2724,6 +2765,11 @@ picks.
   for a kill and 20 s for a victory, whose banner holds every line for its first seconds; there is no seed. A deed is
   put once: whatever comes of it, silence too, nobody is asked about it again. The order at one step is answers, deeds
   (victory first, then the newest), greetings, quest business and autonomy as before.
+
+- *2026-12-23 (O242; engine acb47095):* a companion with no body speaks only when no person has a line of their own at
+  that step, and is in no pair and no decision among people: it greets and answers nobody, nobody greets or answers it,
+  and it makes no remark on a common kill. Its own lines (a greeting where the Tarnished comes to its grace,
+  `stage_talk`, `autonomy`, `saw_victory`; and the two above) are pages, never labels.
 
 **The player's addressee** (a decision call, ARCH §11.8; *2026-11-21, O97*). The talk key opens the box on its rules'
 target, named in the header before the player types (§5.1, §5.2). When a line the player sends is heard by two or more
@@ -2872,6 +2918,10 @@ Cooldowns per type are in §9.1's catalogue. Values are play time (`t_play_ms`).
 - **Time** (from `WorldAreaTime`): `dawn` 05:00–06:59, `day` 07:00–16:59, `dusk` 17:00–19:59, `night` 20:00–04:59. Regions without sky use `-`.
 - **Weather** (from series flags 570–575, ER04 §3.3): `fair` (clear, cloudy), `rain`, `snow`, `fog`, and `-` (other, no sky, or **the flags not yet verified by S6**).
 
+**About the Tarnished as of someone else** (since 2026-12-24, engine 2d7b0afb, WHY§1737): against the Tarnished
+(`vs:tarnished`) the check refuses a line that speaks of them so, "the Tarnished bleeds" or "Tarnished falls", and the
+second try's reminder says why. `answer`, `status_warn` and `status_plea` speak to a comrade, where it is right.
+
 **Idle serving fallback:** `{r}:{t}:{w}` → `{r}:{t}:-` → `{r}:-:-` → seeds. This is safe because validation rejects time or weather words in any key whose bucket is `-`.
 
 **Generation:**
@@ -2984,7 +3034,7 @@ expect none from dead speakers
 | `chatter.scn` (new) | §9.8's exchange ends after 3 lines; no NPC answers its own line; ≤ `talk_max` per window |
 | `next_speaker.scn` (new; two CI characters and a persona, mock `decisions`; pairs since O97) | A heard line with no addressee and two profiled listeners, the Tarnished within `range.talk_m`, makes one decision call, whose options are the legal (speaker, addressee) pairs of §9.2's table and silence, at most 12; a "silence" answer shows no line and reserves no slot; a picked pair's line goes to the pair's addressee (its `to` and `to_whom`) whatever the reply says, and one addressed to the Tarnished shows as a page and arms Answer (§5.9); with the Tarnished concealed, no pair addresses it; a line addressed to one listener makes a call with that listener's pairs, and with the Tarnished out of range and no other NPC near, it makes none (one pair); with the slot unset or the call late, the nearest listener answers the heard line's speaker (§9.2); a mock System One provider that fails gives one chat-format retry on the fallback model, then the rules (O96); in a fight, no call |
 | `addressee.scn` (new, O97; two CI characters and a persona, mock `decisions`) | The Tarnished talks to the persona with both characters within 8 m: each sent line makes one decision call whose options are the three, with no silence, and whose rule is the header's target; the line's audience entries read `direct` for the pick and `overheard` for the others; a pick of a character ends the conversation with `retarget` after its current page and opens one with the character in the same box, the header naming it, and only the character answers; a character's name the header shows, typed in the line, reaches the call as its label, never as the name; with one character beyond 8 m and the other asleep, no call; with the slot unset, the call late or the requests per hour spent, the header's target answers; a call-out to a card makes no call |
-| `speak_up.scn` (new; the Lantern-Keeper) | A beckon line at range entry once prepared; none after a native talk at that stage (and none for a native talk ending ≤ 10 s before `StageChanged`); again after 300 s; none at an `asleep` stage; none with S3 not passed; none with `approach` `unknown`; none on a journey adopted mid-playthrough without a `talked` flag, and none after "Forget this NPC" until the next `StageChanged`; the Tarnished passes at 15 m (the line is prepared, never shown, and discarded), comes back to 6 m at 120 s, and a beckon line shows; the line cancelled by opening the chat box; the Tarnished lingers at 15 m for 5 min: one preparation and no other call (a persona's autonomy tick needs the Tarnished within `range.talk_m`); after that discard, the Tarnished crosses 20 m inward five times in a minute: no further request until a line shows |
+| `speak_up.scn` (new; the Lantern-Keeper) | A beckon line at range entry once prepared; none after a native talk at that stage (and none for a native talk ending ≤ 10 s before `StageChanged`); again after 300 s; none at an `asleep` stage; none with S3 not passed; with `approach` `unknown` none in the visit's first 5 s, nor before the game's own line for it has ended (`test_approach.cpp`); none on a journey adopted mid-playthrough without a `talked` flag, and none after "Forget this NPC" until the next `StageChanged`; the Tarnished passes at 15 m (the line is prepared, never shown, and discarded), comes back to 6 m at 120 s, and a beckon line shows; the line cancelled by opening the chat box; the Tarnished lingers at 15 m for 5 min: one preparation and no other call (a persona's autonomy tick needs the Tarnished within `range.talk_m`); after that discard, the Tarnished crosses 20 m inward five times in a minute: no further request until a line shows |
 | `autonomy_bound.scn` (new; 32 generics in range) | Own-initiative calls ≤ `talk_max` per window; a silent answer spends its slot; no autonomy call on a tick while pacing would refuse |
 | `npc_vs_npc.scn` (new) | Soldiers against a spirit summon, with S7's `last_hit_by` check for NPC attackers passed: `Hit` engagements, `engaged` and `struck_hard` from the soldiers, none from the mute summon. With it unverified: no NPC-pair engagement, no `FoeKilled`, and no line from the pair |
 | `status_edges.scn` (new, S8 fixtures) | Each verified status's events within 0.5 s; none before S8; an asleep NPC silent |
@@ -3264,6 +3314,13 @@ above the box (or below it when there is no room above). Width, rows, text size,
 settings with one home (Settings > Interface > Chat box, PAGES), applied while the box is open. Every text colour reads
 4.5:1 or better at the default opacity, even over a white frame.
 
+*2026-12-24, O243 (GraceUI's proposal 0022; WHY§1686):* beside the box, while the talk is with a companion who has no
+body there, stands the portrait the journey holds of them. A square, as tall as the box within 240 to 360 px, 8 px from
+it, their feet level, on the side with more room (the right if equal) and 16 px from the screen's edge; it shrinks to
+160 px where there is less room, and is not shown below that. The ground is `#0B0A08` with the edge `#C8B27A` α 0.35,
+the picture 4 px inside, its foot darkened over 48 px. It comes with their first words over 240 ms, stands at 0.6 while
+they are silent, moves with the box, and goes with it, at once in danger. No name on it: the box has it.
+
 ### 10.2 Visibility rules
 
 | State | Pages | Chat / call-out box | Labels, feed, hint, marker | Toasts | Banner, badge |
@@ -3276,6 +3333,12 @@ settings with one home (Settings > Interface > Chat box, PAGES), applied while t
 | Boss fight | (no conversation can start) | Closed | Hidden (no barks) | **Queued** | Shown |
 | Dormant | Hidden | Closed | Hidden | Shown | "EldenNet paused (multiplayer)" |
 | L1 | — | — | — | — | "EldenNet inactive: …" |
+
+*2026-12-24 (engine 2d7b0afb, WHY§1746):* **a filmed scene** counts as `HideAll`, whatever the HUD's field says. It is a camera
+angle under 0.8 rad seen from more than 2.5 m of the Tarnished, for 0.3 s; a spell in which the Tarnished walks for 2 s
+is play (a bow or a spyglass). It lasts one second past the last such look. In `HideAll`, told or found, a line of
+another's that is up goes at once, the toasts that are up wait and are shown anew, and no toast tells the player why a
+box closed.
 
 *Since 2026-11-22 (WHY§401, WHY§419, WHY§436; built with the first conversation, S11.3 and S11.4.c):* the core applies
 this table through its UI model, and the surfaces draw only what the model lists, fading out what it drops at T6's pace.
@@ -3307,7 +3370,8 @@ the banner's row above keeps it open: the two are to be settled.
 
 - At most 2 visible; each holds 6 s.
 - Rate limit: one per error class per minute.
-- **Queued during boss fights**, and shown when the fight ends.
+- **Queued during boss fights and banners**, and shown when they end; **taken down while the HUD is hidden**, a filmed
+  scene included, and shown anew after (since 2026-12-24, WHY§1746).
 - The queue holds 8; the oldest info toasts drop first.
 - Priority: error > degradation > info.
 - The texts are DESIGN §2.7's. Optional latency toasts ("first page 1.4 s") are off by default.

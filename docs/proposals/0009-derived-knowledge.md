@@ -63,6 +63,10 @@ inside = true                          # it is in the thing itself: the account 
 - **`apart = true`** (2026-12-22; WHY§1474) is for one who stands outside the land's common talk, such as a spirit who
   knows one place and one promise: the audience `all` gives it nothing, and it holds what its ground, kinds and ties
   give.
+- **`without = ["<ref>"]`** (2026-12-24, WHY§1716; ≤ 8): library lines the character is never given, whatever its
+  paths, by entry or by part. For one who would know better than the line, or serves the one it hides, where the game
+  doesn't say what they know: neither the line nor an answer is then in the prompt. `explain` names what it keeps away,
+  and the checks warn of one that keeps nothing.
 - **`kinds`** include `folk`: one who shares the land's common life and talk. The everyday world (its beasts, its
   roads' folk, its soldiery) and what folk say reach a character by that kind; one who lives apart from it (in the
   hold, or a stranger to the land) lacks the word and so lacks them, with no list of exceptions.

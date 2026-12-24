@@ -1,7 +1,24 @@
 # Changelog
 
 All notable changes to LLM Jobrunner. The version is `VERSION` in `llm_jobrunner.py`; the launcher's resources carry
-it as 1.9.1.0.
+it as 1.9.2.0.
+
+## 1.9.2 - 2026-12-23
+
+One jobpack at a time.
+
+- **Start** on a jobpack while another runs puts it in the queue, and it starts by itself the moment the one before it
+  has finished or is stopped. Before, both ran at once and shared the servers. Resume, Run again, Retry and a file
+  dropped again wait their turn the same way.
+- The queue goes in the order you pressed Start, not the order the files were dropped. A queued card says so: its number,
+  and which jobpack runs now. **Leave the queue** takes it out; Stop and Remove work on it as on any other.
+- **Pause** on the jobpack that runs holds the queue with it. **Start now**, which a queued card shows then, goes ahead of
+  the paused one. A paused jobpack whose last run has ended is done, where it stayed paused.
+- **Check servers** still goes at once, beside whatever runs.
+- Cloud requests are asked for as you press Start, as before. If a queued jobpack's servers change so that more would go
+  to a cloud model than you agreed to, it leaves the queue at its turn and waits for you.
+- A restart empties the queue: its jobpacks come back paused, as the one that ran does.
+- A drop's notice says "checked and added", as a jobpack is in the queue only once you press Start.
 
 ## 1.9.1 - 2026-12-22
 

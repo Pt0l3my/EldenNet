@@ -1704,6 +1704,79 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1679 | 2026-12-23 | For a moment two programs answer at the dashboard's address, and a test must ask which one it has | FACT | `#dashboard` `#build` |
 | 1680 | 2026-12-23 | A row that stays keeps what another save said of it, unless it is taken back | FACT | `#pages` `#graceui` |
 | 1681 | 2026-12-23 | One person met under two names has two lines | DECIDED | `#pages` `#spoilers` |
+| 1682 | 2026-12-23 | A step with no number of its own can be made of the numbers around it | DECIDED, METHOD | `#engine` `#flags` `#knowledge` |
+| 1683 | 2026-12-23 | A list of leads already held the numbers of 49 steps | LIKELY | `#engine` `#flags` `#quests` |
+| 1684 | 2026-12-23 | A program that refused its neighbour was right: the test had paired two versions | METHOD | `#engine` `#release` `#testing` |
+| 1685 | 2026-12-23 | The flag catalogue passed the size a content file may have, in a merge where both sides were within it | FACT, DECIDED | `#engine` `#content` `#flags` |
+| 1686 | 2026-12-23 | One portrait a journey: what makes a moment good enough | DECIDED, LIKELY | `#engine` `#overlay` `#vision` |
+| 1687 | 2026-12-23 | Jobrunner runs one job at a time, by the order pressed | DECIDED, METHOD | `#jobrunner` |
+| 1688 | 2026-12-23 | A person of a long road may have a body in each of its places, and only the one that is there is in the list | LIKELY, METHOD | `#engine` `#gal` `#quests` `#flags` |
+| 1689 | 2026-12-24 | "The table has no place for it" was read as the game's own no | FACT, METHOD | `#engine` `#gal` `#overlay` `#playable` |
+| 1690 | 2026-12-24 | Every won fight with a great foe would have been told as one the Tarnished had left | FACT, METHOD | `#engine` `#augur` `#gal` `#playable` |
+| 1691 | 2026-12-23 | A companion with no body is put among the characters near, and everything else reads them as anyone | DECIDED | `#personas` `#talk` `#memory` |
+| 1692 | 2026-12-23 | What nobody else hears must be left out where the hearing is decided, not where it is shown | DECIDED | `#memory` `#spoilers` |
+| 1693 | 2026-12-23 | A talk just over is a moment to remark on only with its last words, and only where someone answered | DECIDED | `#own-lines` `#prompts` |
+| 1694 | 2026-12-23 | A test that waits two seconds for a hint that takes three reads as a fault in the hint | FACT | `#build` `#talk` |
+| 1695 | 2026-12-24 | A "not yet" asked of a step with no number shuts a line for good, and no test shows it | FACT | `#knowledge` `#content` `#spoilers` |
+| 1696 | 2026-12-24 | A revision of 0 does not say that nothing was saved | FACT | `#pages` `#personas` |
+| 1697 | 2026-12-24 | A test state says "not set" of a step only where it names it; of one with no number the game says nothing | DECIDED | `#knowledge` `#content` `#build` |
+| 1698 | 2026-12-24 | A test build without optimisation spends its time in the containers, not in our code | FACT | `#build` `#tests` |
+| 1699 | 2026-12-24 | Reading the standard headers is half of a clang-cl compile, and two trees of the whole check needn't do it again | METHOD | `#build` `#tests` |
+| 1700 | 2026-12-24 | A step told by where its person is met is not built while two rows alone would use it | DECIDED | `#knowledge` `#content` |
+| 1701 | 2026-12-24 | A number read in the game's files is borne out by meeting the body it puts there, and the engine can note it alone | METHOD | `#knowledge` `#build` |
+| 1702 | 2026-12-24 | The menu and the talks with the shipped table's fields alone: three cases of 54 wait for a field, one for luck, and no fault was found | METHOD | `#tests` `#gal` `#augur` |
+| 1703 | 2026-12-24 | Forget reached the file but not what was on its way: the memory call, the chat box, a new journey | FACT | `#memory` `#store` `#pages` |
+| 1704 | 2026-12-24 | A backup that fails must not cost the ones that are good, nor switch memory off | FACT | `#store` |
+| 1705 | 2026-12-24 | A witness never seen was on the Memories page by name, since witnesses write journals | FACT | `#pages` `#spoilers` `#memory` |
+| 1706 | 2026-12-24 | No companion says anything unasked in the game before S3 proves the observer, and a visit is nothing else | FACT | `#gates` `#content` `#roadmap` |
+| 1707 | 2026-12-24 | The scene a character is told of held only the hour | FACT, METHOD | `#engine` `#prompts` |
+| 1708 | 2026-12-24 | Whom a character can name comes from what it knows | DECIDED, METHOD | `#engine` `#knowledge` `#prompts` |
+| 1709 | 2026-12-24 | One who had travelled with the Tarnished was told they had never spoken | FACT, DECIDED | `#engine` `#memory` |
+| 1710 | 2026-12-24 | A line beside another one got a point for the place, and went before a better answer | FACT, DECIDED | `#engine` `#knowledge` |
+| 1711 | 2026-12-24 | One met under a false name was asked for her answers under it, long after she had given her own | FACT, DECIDED | `#engine` `#content` `#prompts` |
+| 1712 | 2026-12-24 | Told that nobody knows, characters stop making things up, and nearly stop guessing as well | FACT, LIKELY | `#engine` `#prompts` `#knowledge` |
+| 1713 | 2026-12-24 | One comment too many in one file, and no character could speak | FACT, DECIDED, METHOD | `#engine` `#content` `#tests` |
+| 1714 | 2026-12-24 | "You are", and then a name that had been thrown away | FACT, METHOD | `#engine` `#cpp` `#tests` |
+| 1715 | 2026-12-24 | Two rumours bring back the guesses that "people have guesses" did not | FACT, DECIDED, LIKELY | `#engine` `#knowledge` `#prompts` |
+| 1716 | 2026-12-24 | "No one can say", said by one who knows | FACT, DECIDED | `#engine` `#knowledge` `#content` |
+| 1717 | 2026-12-24 | The cloud preset answers in a third of the time it is allowed | FACT, SPECULATION | `#engine` `#llm` `#latency` |
+| 1718 | 2026-12-24 | The calls in two files, as SkyrimNet keeps them | FACT, LIKELY, DECIDED | `#engine` `#dll` `#privacy` |
+| 1719 | 2026-12-24 | What makes a number of the game's a confirmed one | DECIDED, FACT | `#engine` `#knowledge` `#lodestar` |
+| 1720 | 2026-12-24 | A visit that never came, and one that nobody could see | FACT, METHOD | `#engine` `#tests` `#fakegame` |
+| 1721 | 2026-12-24 | A rule that would have kept all of them silent, proof or no proof | FACT, METHOD, DECIDED | `#engine` `#autonomy` `#talk` |
+| 1722 | 2026-12-24 | Between two sentences of one talk, nobody was talking | FACT | `#engine` `#talk` `#gal` |
+| 1723 | 2026-12-24 | Sixty seconds for a pipe that somebody else held | FACT, METHOD | `#tests` `#fakegame` |
+| 1724 | 2026-12-24 | An old page's files in a new package | FACT, METHOD | `#release` `#graceui` |
+| 1725 | 2026-12-24 | The start-up check looked for the game before the game was there | FACT, METHOD | `#gal` `#tests` `#play` |
+| 1726 | 2026-12-24 | What is missing is waited for; what is wrong is not | DECIDED | `#gal` `#gate` |
+| 1727 | 2026-12-24 | Off is no reason to refuse a setting | FACT, DECIDED | `#pages` `#ai` |
+| 1728 | 2026-12-24 | The mend of a check that gave up too soon gave up too soon itself | FACT, DECIDED, METHOD | `#gal` `#gate` `#tests` |
+| 1729 | 2026-12-24 | Who is told less about a character hears their name less | LIKELY | `#prompt` `#profiles` |
+| 1730 | 2026-12-24 | A hearer can't judge what the line about a deed does not say | FACT | `#prompt` |
+| 1731 | 2026-12-24 | One everyday word as a search word fills a prompt | FACT, METHOD | `#library` |
+| 1732 | 2026-12-24 | A reading that tears is read again at once | FACT, DECIDED | `#gal` `#gate` `#log` |
+| 1733 | 2026-12-24 | A made world smaller than the game's hid that EldenNet would never have woken in it | FACT, METHOD, DECIDED | `#gal` `#gate` `#tests` `#package` |
+| 1734 | 2026-12-24 | A test's step says who, the area, the nearest grace and the way there | DECIDED | `#ops` `#package` |
+| 1735 | 2026-12-24 | A provider is what a job needs; the model's name is only a title | FACT, DECIDED | `#llm` `#pages` `#owner` |
+| 1736 | 2026-12-24 | Who can tell the living from the dead is told which of them fell | DECIDED | `#prompt` `#identity` `#content` |
+| 1737 | 2026-12-24 | A prepared line speaks to the Tarnished, not about them | FACT, DECIDED | `#barks` `#pools` `#prompt` |
+| 1738 | 2026-12-24 | The chat box stays when the player goes to another window | DECIDED | `#overlay` `#chatbox` `#graceui` |
+| 1739 | 2026-12-24 | A fact about the speaker told once comes up less often than one told twice | LIKELY | `#prompt` `#eval` |
+| 1740 | 2026-12-24 | A blind reading goes through each character once more before the key is opened | METHOD | `#eval` |
+| 1741 | 2026-12-24 | A common soldier of the game was no one, for we knew soldiers by the human model alone | FACT | `#identity` `#types` |
+| 1742 | 2026-12-24 | Someone the game names twice has two bodies, and the word asked of her second name was the wrong one | FACT | `#identity` `#roster` |
+| 1743 | 2026-12-24 | A range of rows guessed from a talk number's shape held nobody | FACT, METHOD | `#identity` `#content` |
+| 1744 | 2026-12-24 | A key that does nothing says why in the log | FACT, DECIDED, METHOD | `#diagnostics` `#dialogue` |
+| 1745 | 2026-12-24 | Whom the game speaks for unasked: two kinds, timed | FACT, DECIDED | `#dialogue` `#spike-s3` `#spike-s6` |
+| 1746 | 2026-12-24 | A filmed scene looks like play to every field but the camera's angle | FACT, LIKELY, DECIDED | `#dialogue` `#spike-s3` `#lodestar` |
+| 1747 | 2026-12-24 | A part with an audience of its own is not opened by a tie to the whole entry | FACT | `#knowledge` `#lore` |
+| 1748 | 2026-12-24 | The game's own talk is told by its record and its subtitle together, and S3's observer has passed | FACT, DECIDED | `#dialogue` `#spike-s3` `#lodestar` |
+| 1749 | 2026-12-24 | A sleep lead holds a character while its number is set or unread, and no longer for good | FACT, DECIDED | `#dialogue` `#flags` `#engine` |
+| 1750 | 2026-12-24 | A family's silence reached a character we had written, and a test now holds every one to a voice | FACT, METHOD | `#identity` `#content` `#testing` |
+| 1751 | 2026-12-24 | A card names the rows somebody met; the others of its people keep the fallback card's voice | FACT, DECIDED, METHOD | `#identity` `#content` `#testing` |
+| 1752 | 2026-12-24 | Names typed in a hurry are read as the name they come nearest to | FACT, DECIDED | `#knowledge` `#conversation` `#lore` |
+| 1753 | 2026-12-24 | A library line that waits on the world's news reaches only those whom that news reaches | FACT | `#library` `#news` `#content` |
+| 1754 | 2026-12-24 | Once the Tarnished has fallen only the gloat is heard, from the blow on | FACT, DECIDED | `#barks` `#schedule` |
 
 ## Entries
 
@@ -23623,6 +23696,8 @@ S14.1.m
   the character files. A search by the wrong mark comes back short and looks like a clean result.
 - (METHOD) The tests' world has a flag catalogue of its own, whole, so a new key of the shipped one is absent there
   without a word. A test now holds the two together for the proofs.
+- Later (2026-12-23, WHY§1683; engine 5d019e01): a character's own stage asks passed() where the step after it has no
+  number yet.
 
 ### 1672. Every blow makes the player reel, so reeling can't tell a hard one
 
@@ -23716,3 +23791,1063 @@ S14.1.m
   line stays with those not met.
 - **Rejected:** the profile's line with the journey's name on it; and leaving the one met out, which Playthrough did
   not do.
+
+### 1682. A step with no number of its own can be made of the numbers around it
+
+`2026-12-23` · DECIDED, METHOD · `#engine` `#flags` `#knowledge` · refs: WHY§1671; Lore e429, B59; K537, K542
+
+- (FACT) Some of a quest's ways out have no number in the game: what tells them is which of two others was set and which
+  was not. Waiting for a lead of their own would be waiting for something that isn't there.
+- (DECIDED, Engine) So a row of the catalogue may name others in place of a number: `when_set`, those that must be set,
+  and `when_clear`, those that must not. The step is unknown while any of them is, and where both sides are set the
+  order nobody saw is not guessed: the step is unknown, unless it or the other way out was seen earlier this journey.
+  passed() keeps it as it keeps the rest, under its name, for it has no number.
+- (METHOD) Its sources are flags with numbers, never another made step, so that nothing goes round in a circle.
+- (METHOD) The loader refused the tests' own rows at the first run, by an older rule (no number, never verified), and
+  the watch list would have asked the game for the number 0. A new kind of row meets each rule that was written when
+  there was one kind: look for the places that read the number before the first build.
+- (METHOD) A new kind of row must be told to whoever reads the catalogue without the engine. The check that reads each
+  stage as the game does takes a row without a number for one that waits for it, so the first made step gave it four
+  faults that were none. It now takes a made step for the steps it is made of.
+
+### 1683. A list of leads already held the numbers of 49 steps
+
+`2026-12-23` · LIKELY · `#engine` `#flags` `#quests` · refs: Lore e428, B59; y1.60; O59, O209
+
+- (LIKELY, Lore) Our own lead file already held numbers for many quest steps, in order. Set beside our steps by hand, 49
+  get one. An item's number comes at the step or just after it, never before; a stage's number is taken back when the
+  next is set. Since a number is read as soon as it is in the catalogue, only the likely ones go in.
+- (DECIDED, Lore and Engine) Where the step after a stage has no number yet, the stage asks passed() and not flag(), or
+  the character would fall back to the stage before as soon as the game takes the number back. This narrows WHY§1671's
+  rule for a character's own stages.
+- (FACT, Lore) Of 3,029 pairs of a character and a test state, one changed its stage by it, a test state that had the
+  later step's place among the regions stood in.
+- (FACT, Lore) A stage's number between two steps can switch no body that our list knows, and a stage that asks flag()
+  falls back to the first one there too. So every stage that tells what has happened asks passed(). Each number held
+  alone against the shipped catalogue shows such a fall at once (0390588e, 9107c873; B59, "Read in the scripts").
+- (FACT, Lore and Quarry) The game's own scripts, read by where each body stands, put ten numbers of the catalogue
+  right, which had come from labels of an older state of the game (ER07 §4.5), and gave 36 more steps their number
+  (y1.65).
+- (METHOD, Lore) When a batch of steps gets its numbers, every line of the library that names a character who moves is
+  read against that character's later life: of 37 such lines three needed a part or a close, and one a past tense (B29).
+
+### 1684. A program that refused its neighbour was right: the test had paired two versions
+
+`2026-12-23` · METHOD · `#engine` `#release` `#testing` · refs: S11.5.c; WHY§1483
+
+- (FACT) The first playable package's own programs were run in the fake game in place of the tests'. Two of the cases
+  failed. One steers the menu by hooks that only a test copy of GraceUI has, and a release must not have them. In the
+  other, the devkit's program would not answer a helper of another version, which is what it is for.
+- (METHOD) So the run keeps the tests' GraceUI, checks the shipped one by its sums, and takes the devkit's program
+  through the DLL packed beside it. Eight cases passed so: the pages, the setup, the chat box, a talk, the dashboard,
+  the devkit's page, a reading and a start without EldenNet.
+
+### 1685. The flag catalogue passed the size a content file may have, in a merge where both sides were within it
+
+`2026-12-23` · FACT, DECIDED · `#engine` `#content` `#flags` · refs: DESIGN§11.4; Lore e432, K551; WHY§1682
+
+- (FACT) Lore's catalogue was 228 bytes under 64 KB and passed every check. Mine was well under. Merged without a
+  conflict, the two were 214 bytes over, and nothing loaded. The goldens said it at the first run after the merge.
+- (DECIDED, Engine) A catalogue of flags is one table for the whole game and grows with each road written down; cut in
+  two it would only be harder to keep in order. So it has a cap of its own, 256 KB, and whoever reads a content file
+  asks the cap for its path. Every other file keeps 64 KB, for a file past it is a file that should be two.
+- (METHOD) A merge is a change of its own: run the lint on it before anything is built on it.
+- (METHOD) The next day's merge set two new tables of a persona's file side by side, mended by hand, and lost a closing
+  brace between them. The first compiler to reach the file said so, an hour later. A file mended by hand in a merge gets
+  its syntax check before the merge is committed.
+
+### 1686. One portrait a journey: what makes a moment good enough
+
+`2026-12-23` · DECIDED, LIKELY · `#engine` `#overlay` `#vision` · refs: O243, S14.1.v; GR90, GR91; Lore e433; K550
+
+- (DECIDED, Engine) The journey's pictures move their crop back on to the screen, because a moment comes once. A
+  portrait is looked at for the whole journey and its character is met for minutes, so a moment that would make a poor
+  one is let go and the next is tried, two seconds later at the soonest: any of the square off the screen, fewer than
+  256 pixels, or the Tarnished standing before the face, as the game's camera has them in most talks.
+- (DECIDED, Engine) Which stages it is taken at is the character's file's to say, and so is the band above the feet. A
+  disguise, a sleep or a body that is another's is a stage that isn't named.
+- (LIKELY, Lore) The first to have one is met seated, so her band starts at 0.5 m and not at the chest of one who
+  stands. The first picture taken in the game decides.
+- (FACT, Grace, its proposal 0022) A kept picture is a JPEG, and a decoder in the game's process for a file anyone can
+  put in a folder is worth avoiding. So the capture is told that a panel will want it, and keeps it as plain pixels
+  beside.
+- (DECIDED, Engine) Shown beside the box and not without one: the owner's words are "beside chat".
+- (DECIDED, Engine) One more ask of the moment: the square lay in the same place in the snapshot before, within 1.5 % of
+  the frame. The place comes of a snapshot and the frame is a later one, so a character who walks, or a camera that
+  swings, would be cut off at an edge.
+- (DECIDED, Engine) The core names the portrait in the box it opens, and only where the journey's own note says that it
+  was taken: the overlay asks GraceUI once for each box and lets it go with the box. A journey forgotten takes the note
+  with it, or the next meeting would never be pictured; an NPC's own forgetting does not, for the picture is the
+  player's.
+
+### 1687. Jobrunner runs one job at a time, by the order pressed
+
+`2026-12-23` · DECIDED, METHOD · `#jobrunner` · refs: S7.4.k; owner, 2026-12-23
+
+- (DECIDED, owner) "when a job is already running and the user clicks on another job to start, make that other job to
+  queue, and start it right away when current job is finished."
+- (DECIDED, Engine) Whatever starts a job goes by the same door: Start, Resume, Retry, Run again, a file dropped again.
+  Only Check servers goes beside. The order is the order pressed. A paused job holds the queue, with a button on the
+  others to go ahead of it, since the owner paused it to have the servers to themselves, not to let the next one take
+  them.
+- (DECIDED, Engine) Requests to a cloud model are agreed to as Start is pressed. If more would go when the turn comes,
+  the job leaves the queue and waits: nobody has agreed to those.
+- (METHOD) Two of the old tests had run two jobs at once to reach their point, and one of them hung without a word. A
+  change of what may run together breaks the tests' own scenes first.
+
+### 1688. A person of a long road may have a body in each of its places, and only the one that is there is in the list
+
+`2026-12-23` · LIKELY, METHOD · `#engine` `#gal` `#quests` `#flags` · refs: ER03; Lore e434; K552 to K563; O219
+
+- (FACT) The game's own talk asks whether the character is disabled before it offers a word (ER03). Our snapshot has no
+  such mark, and nothing we have written down says whether a character the game has switched off is in the list we read.
+- (LIKELY, Engine) People who move have a body in each place, and a script switches one on. If the others are in the
+  list, EldenNet could offer a talk with an empty spot, note a person as met, or greet from nowhere.
+- (DECIDED, Engine) Lore's rule for 18 steps without a number, that to meet a person in a place is to know the step, is
+  right and waits for this: such a step is kept for the whole journey, so one empty spot in the wrong place would be
+  believed for good. Asked: Lodestar, whether the list holds them and where the mark is; Quarry, whether the scripts'
+  own question before they switch a body on is the step's number, once the owner allows that search.
+- (FACT, Lodestar 280) In seven kept tapes the drawn bit was set in 2,714 of 2,744 looks at somebody near and in view,
+  so a person who is there is drawn. Once a third character of a map stood within a metre of the player and never was.
+- (LIKELY, Lodestar 281) In the hall most people gather in, the switched-off ones are not in the list: of
+  26 bodies the census gives it, 13 were there with one character and 6 of the 13 with another, and where one person has
+  two bodies in a row exactly one of them was. Two more were in it for 0.2 s after an arrival, drawn, and left for good.
+- (LIKELY, Lodestar 282) The open field says the same: of four bodies the census gives one place, the one who is there
+  by night alone was never in the list in two rounds by day. So a switched-off body leaves the list, no mark is needed,
+  and no round for it. One of the other three was never drawn either, at 25 m: a body without a picture, or behind the
+  camera.
+- (DECIDED, Engine) Against a body without a picture the core goes by what it sees: whom the game has not drawn once
+  since they came into the list is not there, unless its own offer, a blow, the lock or a boss's bar shows them. Such a
+  character is no target of the talk key, no foe near, and in none of the event engine's trackers, so in no greeting,
+  shout or record. Where nothing was ever drawn the bit is not read, and nobody is marked.
+- (DECIDED, Engine) A step told by a body, for the catalogue's rows without a number: it has passed once one of the
+  bodies named has been in the list for two seconds without a gap, drawn since it came. Engine Support builds it. Where
+  the owner allows Quarry's search (DataPiler's DP50), the scripts' own number is the better proof.
+
+### 1689. "The table has no place for it" was read as the game's own no
+
+`2026-12-24` · FACT, METHOD · `#engine` `#gal` `#overlay` `#playable` · refs: NPC§8.6; WHY§1682; Lodestar 283, K564;
+S11.5.c
+
+- (FACT) The snapshot's `subtitles_on` was a plain yes or no, `false` until read. The shipped layout has no place for
+  the setting. So on the real game every reply of a talk would have gone to the chat box's own list, as for a player who
+  has the game's subtitles off, and the lower third would have stayed empty. The first playable package has it, and it
+  was not sent. Found because Lodestar asked whether anything has a use for the setting.
+- (DECIDED, Engine) The field is empty where it was not read, and a line then shows, as the game shows its own by
+  default.
+- (METHOD) Every check had passed, because the fake game's table is whole and the game's own is not. The harness could
+  already cut its table down to the fields that the shipped one has, for the reader's test alone. A talk now runs so as
+  well (`launcher-eldennet-graceui-talk-as-table`): it failed on the last build with "the lower third's text on no
+  frame" and with nothing else. `FAKEGAME_AS_TABLE=1` cuts any case so.
+- (FACT) Twelve of the overlay's cases were run that way on the last build. Ten passed. One failed for the lower third;
+  the other counts the world's events, which in the fake game come of the place and the pop-up, and its table then has
+  neither. Its recording, replayed, raises nothing else, and shows no second fault. On the real game the talk's own
+  record stands in for the pop-up, and the game's tables of places tell the place.
+- (METHOD) A package for a person is checked by the table that person has. What a layout lacks is told by `lint --gal
+  gal --needs`, under "runs without"; each of those is worth the question what the core makes of its absence.
+
+### 1690. Every won fight with a great foe would have been told as one the Tarnished had left
+
+`2026-12-24` · FACT, METHOD · `#engine` `#augur` `#gal` `#playable` · refs: ARCH§8.5; WHY§1614; WHY§1689; S11.5.c;
+S13.2.c
+
+- (FACT) A fight's outcome rested on the number of the victory banner, or on the Tarnished's death; with neither in ten
+  seconds it counted as left. The shipped layout has no place for the banner's number. On the real game each won fight
+  would so have gone into the memories, Recent events and the words of those who stood by as one the Tarnished had
+  walked away from. Found by asking WHY§1689's question of each field that the table lacks.
+- (DECIDED, Engine) A fight is won when everyone its bars have shown is dead, with a banner or without one, as soon as
+  it is seen. A second foe whose bar comes later has to fall as well; the Tarnished's own death first is a loss.
+- (SPECULATION) A foe of two bodies, the second one rising when the first has fallen, would be told as felled twice. The
+  first record of a real fight says how the bars go (S13.2.c).
+- (FACT) Of the other fields it lacks, who struck another character is the one that shows most: a persona struck by the
+  Tarnished is not told so yet, and a fight without a blow from the foe or the lock-on counted as over after 12 seconds.
+  The first waits for Lodestar's package 57. For the second, a foe near the Tarnished, or locked on to, that loses
+  health is in a fight and stays in it.
+- (METHOD) The scenes of the test tool can be played with only the shipped table's fields (`table shipped` in the file,
+  or `scn --as-table`); a test holds that list to the layouts themselves. Of the 21 scenes of short lines, 16 play the
+  same. The five others differ where who struck, or the death's banner, is what they are about.
+- (FACT, Lodestar 291) From its recordings: in a won fight the bar went 0.2 s after the health reached nothing, or about
+  a second after the mark of death; in three lost ones it stood on for 3.6 to 12 s after the Tarnished's death; once it
+  went with both alive. A bar's handle is the body's near the player, with gaps of about 0.15 s. The rule above holds in
+  each. Two foes at once, and a second form, are still unseen.
+- (FACT) The scripted talks were played so too: of 449, 438 pass with the shipped table's fields and 11 differ, each
+  because it turns on who struck whom. The first run had most of them fail: the tool had cut the game's record of the
+  talk with the rest, which the shipped table does have.
+
+### 1691. A companion with no body is put among the characters near, and everything else reads them as anyone
+
+`2026-12-23` · DECIDED (Engine Support, within O242) · `#personas` `#talk` `#memory` · refs: O242, proposal 0016; en-core's
+companions.hpp; roadmap S14.1.u
+
+- The other way was a second road beside each part that asks who is near: the talk key, the audience, the own lines, the
+  memory job. One entry in the snapshot's list, under a handle no game object can have, goes through all of them, and
+  each part that must not take them for someone seen (names by a row, pictures, sightings, fights, greetings) says so in
+  one line. The list of those lines is short enough to read: `companion_of` and `bodiless`.
+- Nothing of it is written to the game: the entry is in EldenNet's own copy of the snapshot, after it was read.
+
+### 1692. What nobody else hears must be left out where the hearing is decided, not where it is shown
+
+`2026-12-23` · DECIDED (Engine Support, within O242) · `#memory` `#spoilers` · refs: MEM §1.1, §4; proposal 0016
+
+- A companion's line has the companion and the Tarnished for an audience, and that is all. A person beside them who had
+  it in memory could speak of a voice that nobody heard. The rule stands in Augur's audience, so the store, the recap
+  and block 9 all follow from it.
+
+### 1693. A talk just over is a moment to remark on only with its last words, and only where someone answered
+
+`2026-12-23` · DECIDED (Lore and Engine Support, within O242) · `#own-lines` `#prompts` · refs: proposal 0016; NPC §7.8
+
+- Told that a talk had ended and not what was said, a model makes up what it was about. So the two last lines stand in
+  "Just now:", at most the last 40 words of each: what was said last is what a remark can be about. The game's own talks
+  are no such moment, since their lines are not kept.
+- The first region read in a journey is no new land: the Tarnished may have stood there long before EldenNet did.
+
+### 1694. A test that waits two seconds for a hint that takes three reads as a fault in the hint
+
+`2026-12-23` · FACT · `#build` `#talk` · refs: DESIGN §8.7 (the observer); test_companions.cpp
+
+- Whoever comes within reach is offered to the talk key three seconds later, the time a greeting of the game's own may
+  take. The companions' first tests waited two, and what failed looked like the new rule. The wait holds for them too: a
+  grace is where the game's own talk with her starts.
+
+### 1695. A "not yet" asked of a step with no number shuts a line for good, and no test shows it
+
+`2026-12-24` · FACT · `#knowledge` `#content` `#spoilers` · refs: MEM §6.6, §7.4; KN16; O173; B59; roadmap S14.1.t
+
+- A step with no number is Unknown, and "not Unknown" is Unknown, so the line stays shut in every playthrough. The test
+  states say of each step whether it has come, so there the line opens, and its goldens look right. Lore found six such
+  lines by hand; the lint now names them (KN16).
+- From level 2 on, an `||` does not help: every step that a criterion names must be read, also on the branch that isn't
+  needed (MEM §7.4). Two criteria in the list do help, as each passes by itself (O173). One line of the witch's had been
+  mended with an `||` and was still shut.
+- The same rule reaches the stage a deep line stands on: a stage with an `||` opens by its other side, and a line of
+  level 2 on it stays shut while the first side has no number and no proof row (Lore found three of these).
+- The lint asks two things of each line: can it hold with those steps Unknown, and could it with those steps at "not
+  yet"? Only no, then yes, is this fault. No twice is a line that waits for its own step's number.
+
+### 1696. A revision of 0 does not say that nothing was saved
+
+`2026-12-24` · FACT · `#pages` `#personas` · refs: PAGES §4.6.4; NPC §4.5
+
+- A player may write a profile's file by hand and leave out its revision, which then reads 0, and so may a file that is
+  refused. Whether there is a file is a thing of its own, so the page's document says it: `saved: false`.
+
+### 1697. A test state says "not set" of a step only where it names it; of one with no number the game says nothing
+
+`2026-12-24` · DECIDED (Engine Support; asked by the Engine session) · `#knowledge` `#content` `#build` · refs: MEM §6.6,
+§7.8; WHY§1695; Lore's e439
+
+- A test state read every alias it didn't list as False. For a step with a number that is what the game answers; for
+  one without (66 of 238 today), the game answers Unknown. So the goldens showed lines the game keeps shut.
+- Now a state reads such a step as Unknown unless it says something of it: `true` or `false` in `[flags]`, `passed`, a
+  block's offset or a track's step. A state can still show the line that opens once the step is read.
+- Rejected: reading every state both ways and reporting what differs. It would list the same lines at every state for
+  as long as numbers are missing, and the goldens would go on showing the wrong one of the two.
+- The test states are few, so a test makes one for every stage of every character as well (after Lore's script for B59),
+  early and late in a journey: some 700, in a few seconds. Three lines are shut there for want of a number, each known.
+
+### 1698. A test build without optimisation spends its time in the containers, not in our code
+
+`2026-12-24` · FACT · `#build` `#tests` · refs: CMakeLists.txt; WHY§406; the Engine's K336 (the same for verify.py's GCC tree)
+
+- The tests read the whole shipped content again for nearly every case, and at `-O0` each string and vector step is a
+  call. With `-O1 -g1` the core suite takes 27 s on four processes where it took 213 s, all 792 cases with the same
+  results, and the build takes as long as before; the program is a third of the size. It is the default of a Debug
+  build with GCC or Clang now.
+- A fake-game case that writes a file for others to read must write it in a folder of its own: with cases side by side
+  one read another's list of builds half-written, and was refused.
+
+
+### 1699. Reading the standard headers is half of a clang-cl compile, and two trees of the whole check needn't do it again
+
+`2026-12-24` · METHOD · `#build` `#tests` · refs: cmake/precompiled.cmake; tools/verify; WHY§1698
+
+- One traced compile of the core with clang-cl, not optimised, spent 3.2 of its 5.0 s in headers, JSON's and
+  `<filesystem>` first. Precompiled, two such files took 4.0 s of processor time instead of 8.1, and six files of the
+  Release build 32 s instead of 45. With GCC at `-O1` three files saved nothing to speak of.
+- So `EN_PCH` precompiles the standard headers, JSON's and doctest's for each larger target, never one of our own: a
+  change to ours still builds only what includes it. The check's `dbg` and `off` trees take it.
+- It hides a forgotten include, so it is off by default, and GCC's tree and the package's own build without it.
+- doctest's own code can't come from a precompiled header: the one file that asks for it does so before it includes it.
+- The check now runs four Wine programs at once where the machine has the cores (WHY§1698's folders made it safe).
+
+### 1700. A step told by where its person is met is not built while two rows alone would use it
+
+`2026-12-24` · DECIDED (Engine Support, with the Lore session) · `#knowledge` `#content` · refs: tracks.md §37; Lore's
+B59 and W4; WHY§1695
+
+- The idea: a step with no number counts as passed once the body the game places for it has been near for two seconds.
+  It was meant for some twenty steps.
+- Lore then read the numbers of nearly all of them from what switches those very bodies on. Of the rows with a body of
+  their own, `sellen.at_body` and `sellen.in_puppet` are left, and the reading of the talk scripts is to look for both.
+- Rejected for now: a second way to tell a step, with its own schema, lint, storage and tests, for two rows. It comes
+  back if the talk scripts bring neither number.
+
+### 1701. A number read in the game's files is borne out by meeting the body it puts there, and the engine can note it alone
+
+`2026-12-24` · METHOD · `#knowledge` `#build` · refs: src/en-core step_watch.hpp;
+content/eldenring/flags/bodies.toml; Lore's W4; MEM §6.3; WHY§1700
+
+- Some forty steps have a number read from what switches a body on, and none was seen in play. Asking the owner to walk
+  to each, at the right moment, would be asking for a tour.
+- Instead the engine compares each row with the game whenever such a body stands drawn for two seconds. One line for
+  each step, reading and journey: right, wrong, mixed (set, but something beside it isn't as the files say) or unsure
+  (another number that puts the body there isn't read). A step's first rise in a journey has a line too, which is the
+  evidence for the steps no body tells.
+- It is ours to read: numbers alone, in the log and the recording, never on a page (System › Logs leaves the lines
+  out) nor in a prompt. It changes nothing: `verified = true` stays an edit by hand.
+- A body in the game's list is not yet a body in the game: one switched off keeps its place there. Without the drawn
+  mark, every step not reached would be called wrong the moment the Tarnished walks past where its body waits.
+- Nor does a body say anything once its character's step has moved in play: the game puts bodies in place as it loads,
+  and until then they stand where the step before put them. The first draft called that step's number wrong as soon as
+  a talk had moved it on. Such a reading is marked `moved` now, and the next load brings a clean one.
+- It proves the reading of the number, not what the step means. The place and the moment tell that, by a person.
+
+### 1702. The menu and the talks with the shipped table's fields alone: three cases of 54 wait for a field, one for luck, and no fault was found
+
+`2026-12-24` · METHOD, FACT · `#tests` `#gal` `#augur` · refs: tests/fakegame harness.py (`FAKEGAME_AS_TABLE`); O230;
+ARCH §8.4
+
+- Before the first playable package, every GraceUI and talk case of the fake game ran once with its table cut to the
+  fields that the game's own table has, on engine 5d019e01, in four lanes, in 13 minutes: 50 of 54 passed.
+- Three of the other four pass again with one field put back: `barks` and `barks-no-camera` with
+  `character.last_hit_by`, `barks-online` with `session.lobby_state` or `player_data.multiplay_role`.
+- The fourth, `events`, passed with a field that has nothing to do with it, and then in 13 runs of 14 with
+  none. The cut leaves one world event in that run, the start of a boss fight, and the fake game has the boss's bar up
+  from the first moment. No detector fires on a first look, so the event comes only when the engine looked once before
+  the bar, on the title or the loading screen. A recording without those looks replays without the event. In the game a
+  bar comes up as the Tarnished walks in, long after the first look.
+- So a case that passes once a field is back isn't yet explained by it: it has to fail again without, and with another.
+- Until `last_hit_by` is read, a foe struck from afar by a player who isn't locked on to it doesn't count as fighting,
+  and says nothing. One that is near, or locked on to, does (en-augur world.cpp's `struck`); a new case holds that,
+  `launcher-eldennet-graceui-barks-as-table`.
+- Without the lobby's state the count of players in the world alone tells that somebody has joined (O230). The reader's
+  half and the gate's half of that have tests of their own; no fake-game case has the two together.
+
+### 1703. Forget reached the file but not what was on its way
+
+`2026-12-24` · FACT · `#memory` `#store` `#pages` · refs: MEM§9.4, MEM§9.5, S12.3.b, WHY§1510, WHY§1515
+
+- The Forget of 2026-11-28 was right for what there was then. Since then a memory call, own lines, the chat box's
+  history, witnessed deeds and recent events have each come to hold something of a character, and none had been asked
+  what a Forget does to it.
+- Two faults the player would meet, each shown by a test that failed first. A Forget while the character's memory was
+  being written: the call went on, its answer was committed afterwards, and journal, job and progress were back. A new
+  journey with a memory waiting or being written: the last journey's talk went into the new one, as the commit took the
+  journey of that moment.
+- The page said "ok" as it asked. A Forget that failed, or was refused as a conversation had opened meanwhile, looked
+  done, and the journey's pictures were deleted all the same. The answer now waits for the store.
+- What the core holds is dropped as the request goes and put back if it fails. The other way round, a line spoken in
+  between would still remember.
+- The last was found by the first fake-game case to press Forget. The file, the core and the space had let go of the
+  conversation, and the page open on it still showed the words: a topic with no body was passed over, and GraceUI's
+  server holds a topic's newest body for whoever opens it next. Every memory page's topic is emptied now once it was
+  published. No unit test had asked what the last frame sent was, only what the body is.
+- The guard for the future is a test over the schema: it names every table with a `journey` or a `persona` column, and
+  a new one fails it until somebody has said what a Forget does with it. RAM has no such guard: the list stands in
+  `Core::let_go`.
+
+### 1704. A backup that fails must not cost the ones that are good
+
+`2026-12-24` · FACT · `#store` · refs: MEM§8.1, MEM§8.6, MEM§9.5
+
+- The three backups moved along before the new one was written. On a full drive each try dropped the oldest and left a
+  gap, or half a file, as the newest: three loads, and none was left, at the time they are most likely to be needed.
+- It is now written whole beside them, as `….new`, and only then do the others move. One left by a crash counts as no
+  backup and goes at the next.
+- SQLite answers IOERR or CANTOPEN for the copy's folder too, and one IOERR trips the breaker: a Forget with no room
+  for its backup switched memory off for the session, though the file itself was sound. The copy's fault is now one of
+  its own, never counted.
+
+### 1705. A witness never seen was on the Memories page by name
+
+`2026-12-24` · FACT · `#pages` `#spoilers` `#memory` · refs: PAGES§4.8 (SP4, SP5), WHY§1510, WHY§1515
+
+- The page listed whoever was met or has a journal. Until 2026-12-22 only a talk made a journal, so the two were the
+  same. Since witnesses write their own, somebody behind a wall who overheard a talk had a row, with their name and
+  what they thought of it.
+- Listed now: met on the journey, or seen on it with a journal. The journal's own topic answers nothing for anybody
+  else, and the About column says "Someone else". What a memory says in its own words stays as it was written (SP2).
+- The test puts such a witness into both journeys of the fixture and asks every topic the memory pages own for the name
+  and the id. A page added later joins that list.
+
+### 1706. No companion says anything unasked in the game before S3 proves the observer, and a visit is nothing else
+
+`2026-12-24` · FACT · `#gates` `#content` `#roadmap` · refs: DESIGN§8.9, O242, O245
+
+- DESIGN §8.9 has no named character say anything unasked until S3 proves the observer, and the shipped checks record
+  has `[s3] observer` unproved. The gate (`gates.cpp`, `BeforeS3`) asks it of every persona, those with no body too.
+- So in the game today Melina greets nobody at a grace and Ranni remarks on nothing. Each answers when spoken to: a talk
+  goes by the fail-closed rule of §8.7, which needs no S3. A visit (O245) is one line said unasked and nothing else, so
+  none can come before S3.
+- The tests hid it: their rig marks the observer proved, and the fake game's case of a companion opens a talk by the key.
+- The rule is there because one who stands near may be saying a line of the game's own. One with no body has no such
+  line. Whether the two may speak under what is left of it is put to the owner (O247).
+
+### 1707. The scene a character is told of held only the hour
+
+`2026-12-24` · FACT, METHOD · `#engine` `#prompts` · refs: WHY§421, NPC§7.3; S10.1.b
+
+- (FACT) The prompt's block for the scene has room for the place, who stands near and how the Tarnished looks. In play
+  it held the hour alone. The three were filled in the tests' own states and nowhere else, since they had waited for the
+  game's reader when the block was built, and nobody came back once the reader had them.
+- (DECIDED, Engine) The core fills them at each prompt: the region's name, the four nearest within 10 m on the same
+  floor, and of the Tarnished what is worn on the body, the weapon carried and one word for their wounds. The weapon is
+  "carried" and not "in hand": the sheet says what is equipped, not whether it is drawn.
+- (METHOD) A block whose tests feed it is not proved to be fed in play. One scenario that starts from the game's state
+  and asks for the words in the prompt tells, and each block has one now.
+
+### 1708. Whom a character can name comes from what it knows
+
+`2026-12-24` · DECIDED, METHOD · `#engine` `#knowledge` `#prompts` · refs: O235, NPC§5.1; Lore e458, e460; K601
+
+- (FACT) Each character near, heard or spoken to was named by the name the game shows, so one could speak of another by
+  name without ever having met.
+- (DECIDED, Lore and Engine) The library says who knows whom already: a text about someone opens only to those who know
+  what it tells, and it either names them or describes them. So a text that names carries that name as `called`, and
+  whoever has the text open has the name. A profile's `calls` is for what the library can't tell, and wins over it.
+- (DECIDED) Whoever has no name for another is told what a stranger would see: `seen_as`, at most ten words, by stage.
+  With neither, the name the game shows, as before.
+- (METHOD, Lore) A list of names a character knows was drafted first, with its own conditions. The better answer was a
+  field on what stood there: nothing to keep in step, and the moment a name is learnt comes with it.
+- (DECIDED) A memory names whom its owner could name when it was written, as nothing said since should change what was
+  remembered; the lines on how it sees others are worded at the prompt, with the names it knows by then.
+
+### 1709. One who had travelled with the Tarnished was told they had never spoken
+
+`2026-12-24` · FACT, DECIDED · `#engine` `#memory` · refs: WHY§1650; Lore e457; K601, K605
+
+- (FACT, Lore) A character met by EldenNet for the first time, but past the first stage of its road in the game, was
+  told outright "You have never spoken with this Tarnished", beside a road that says they have fought together. That
+  comes to everyone who installs EldenNet in the middle of a journey.
+- (DECIDED) Past the first stage the line says that what has passed between them is told above, and that they remember
+  no talk beyond it. The line that counts how often the Tarnished was seen stays out there too.
+
+### 1710. A line beside another one got a point for the place, and went before a better answer
+
+`2026-12-24` · FACT, DECIDED · `#engine` `#knowledge` · refs: WHY§421; Lore e464, B63; K611, K613
+
+- (FACT, Lore) Asked why the Tarnished were sent away, a character of the first region gave a line on somebody who lives
+  there, in the place of the line on who sent them. Both merely stood beside the line that was asked for, and the one
+  about the region the two stand in had a point more.
+- (DECIDED) What merely stands beside a line takes nothing for the place. Among such lines the one that holds more of
+  the question's own words goes first, then the one about the region. A line the talk or the moment itself finds keeps
+  the point, as proposal 0010 §2.2 has it.
+
+### 1711. One met under a false name was asked for her answers under it, long after she had given her own
+
+`2026-12-24` · FACT, DECIDED · `#engine` `#content` `#prompts` · refs: NPC§2.7, O196; Lore 12.1; K622, K623, K624
+
+- (FACT, Lore) The first line of the prompt says who she is by the stage of her road, and the last one asks for an
+  answer "as" the name written once for the whole file. From her second stage on the two named different people. The
+  memory job, the line said unasked and the box's fallback took the same one name.
+- (DECIDED, Engine and Engine Support) A stage may set `name`. It holds until a later stage sets another; the first
+  stage's stays `display_name_fallback`. What the speaker is asked as, what others call them by default and what the box
+  falls back to follow it. On screen the game's own name for the row still goes first.
+- (METHOD) Two sessions wrote it on the same morning, since one had said "it is mine to mend" and the other answered "I
+  take it" while the first was already writing. Whoever offers a job waits for the answer, or says that it has begun.
+
+### 1712. Told that nobody knows, characters stop making things up, and nearly stop guessing as well
+
+`2026-12-24` · FACT, LIKELY · `#engine` `#prompts` `#knowledge` · refs: O235, O237, O241; Lore V18, V21, V23; K625
+
+- (FACT) Three packs, 384 replies on both of the presets' models, were read shuffled, without the arm or the model, and
+  marked before the key was opened. No reply failed. The replies stay out of every repository.
+- (FACT, V21) With the library's lines on what the game leaves open, 0 of 72 replies tell an open matter as a fact and
+  none goes against the game. "Nobody knows", or a guess, came in 57 of 64 where 39 had it before. The price: a guess or
+  a passing "some say" came in 4 of 72, against 12 before, and in none of the 8 replies that were asked for one.
+- (FACT, V18) Asked about a thing they hold nothing of, characters invented an answer in 3 of 72 replies, all on one
+  question and one model; with one line saying that they know nothing of it, in none. A second reader counted 5 and 1.
+- (FACT, V18) The engine took a thing for unknown when no line was about it. One character held a line on something else
+  that named it, and her prompt then said both. A line that names a thing, or her own road, now counts as knowing of it.
+- (FACT, V23) A great foe brought down close by is spoken of as something that has just happened, 12 of 12. One who is
+  blind never says that she saw it, 0 of 18. Nobody agrees to a deed that was not done, though three let it pass. Two
+  lines said unasked had 21 words where 20 is the limit.
+- (LIKELY) "No one can say" alone closes the matter for a model. That people have their own guesses at it is as true,
+  and leaves the door open; whether it brings the guesses back is to be asked in a short pack (it was: WHY§1715).
+
+### 1713. One comment too many in one file, and no character could speak
+
+`2026-12-24` · FACT, DECIDED, METHOD · `#engine` `#content` `#tests` · refs: DESIGN§11.4, WHY§1685; roadmap S14.1.w
+
+- (FACT) A profile whose road has many stages passed the 16 KB a persona's file may hold, by 35 bytes of a comment. A
+  file that is refused refuses the whole content, so 70 of the core's test files failed at once, for a profile that few
+  of them name.
+- (DECIDED) A persona's file may hold 24 KB. Cards and character profiles stay at 16 KB: they have no road.
+- (FACT) One of the failed tests never ended. Its message ran the check it reported on, which failed too and waited for
+  the lock that the first report held. A signal could not end it either, since doctest reports on a signal as well.
+- (METHOD) What a check's message needs is read before the check. And a suite whose processes use no time at all is
+  stuck, not slow: the first look goes to the processor's load.
+
+### 1714. "You are", and then a name that had been thrown away
+
+`2026-12-24` · FACT, METHOD · `#engine` `#cpp` `#tests` · refs: WHY§1711, C8; roadmap S12.1
+
+- (FACT) The prompt's inputs hold views of texts kept elsewhere. When a stage could give a name, the function that
+  gives it returned a new text, and two places set a view from it: the text was gone before the prompt was written.
+  "You are" was then followed by whatever stood in that memory. No test failed, and neither compiler warns when a view
+  is assigned rather than made.
+- (FACT) It was found by reading: the requests of five test packs were written by the old program and by the new one,
+  and compared line by line.
+- (METHOD) A change to what a prompt says gets that comparison before the tests, over a pack that covers many
+  characters. And the names are handed out as references to where they are kept.
+- (METHOD) A search over the syntax tree (`tools/views`) now finds a view set from, or kept in a list from, a text that
+  ends with the statement. It names both places in the old source, and none in the mended one.
+
+### 1715. Two rumours bring back the guesses that "people have guesses" did not
+
+`2026-12-24` · FACT, DECIDED, LIKELY · `#engine` `#knowledge` `#prompts` · refs: O246, O237, WHY§1712; Lore V25, V26
+
+- (FACT, Lore's V25, 180 replies on both models) Asked outright for a guess at what the game leaves open, a character
+  gave one in 4 of 36 replies as the line ships, in 3 of 36 with "everyone has a guess" added, and in 29 of 36 with two
+  rumours in the line. None was told as a fact, none went against the game, and none named the game's own answer.
+- (FACT) Of the 49 guesses given with the rumours, 45 told both of the line's two. Nobody said what they think
+  themselves. One rumour had a war come before what caused it, and ten replies repeated it.
+- (DECIDED, O246) The owner allows rumours of our own.
+- (DECIDED, Engine) Each who holds the line holds one of its rumours, always the same one. More than a hundred
+  characters hold the most common line, and with the same two rumours they would sound like one voice. With one each,
+  two who are asked may differ, and a character has a leaning without our writing an opinion for it.
+- (FACT) Which one is worked out from the character's id and the line's. A test over forty characters and sixteen lines
+  found that the plain hash (FNV-1a) keeps the likeness of what goes in: its lowest bit makes two camps that agree on
+  every line, and its high half made four. A mixing step after it (splitmix64) leaves no two of the forty alike.
+- (FACT, Lore's V26, 156 replies on both models) One rumour each stays. The eight characters who hold one kept every
+  bar, with one or with two. A guess came in 40 of 48 replies with one and in 43 of 48 with two; with two, nearly all
+  told both, much in the same words. Nobody told a rumour as what happened. A view of the speaker's own is still rare:
+  3 of 96.
+- (METHOD) The plan's own rule would have taken the rumours out: every failure came from two characters whose prompts
+  hold none. A bar counts only those whom the change can reach.
+
+### 1716. "No one can say", said by one who knows
+
+`2026-12-24` · FACT, DECIDED · `#engine` `#knowledge` `#content` · refs: O246, O180, O235; Lore B68, e477, e478; K627
+
+- (FACT, Lore) One character's prompt held the name of the one behind a deed, and the library's line that the name was
+  never made known. The clash had shipped before; rumours would have made it worse.
+- (FACT) `eldennet-engine explain` names every holder of a line. Read against what each knows, seven more of them would
+  know better than one of the eight lines, or serve the one it hides.
+- (DECIDED) A line of a character's own story can stand in for library lines while it is open, as a known line could
+  since O180 (`over`, now a list). And a character's `[belongs]` can name lines it is never given (`without`), for one
+  whose knowledge the game leaves unsaid: neither the line nor the answer is then in the prompt.
+- (FACT, Lore's V26 and V27) Kept from the library's line, one of them still spoke as if the answer were hidden in 6 of
+  18 replies: his nature is to keep his search to himself, and nothing said that he had already told this Tarnished.
+  With a line that says so (B69) it was 1 of 18.
+- (METHOD) A line that says nobody knows is held against every one who hears it, not only against the game.
+
+### 1717. The cloud preset answers in a third of the time it is allowed
+
+`2026-12-24` · FACT, SPECULATION · `#engine` `#llm` `#latency` · refs: O229, O88, O128, C5; WHY§108; X3
+
+- (FACT) The speed test's first run on the owner's PC (engine 2f650c6d, OpenRouter, 40 calls, none failed, none needed
+  a second request). Conversation (the 31B, 841 to 1,467 tokens in, 30 to 67 out): the first word after 325 ms and a
+  first page to show after 674 ms in the middle, 400 and 815 ms at the 90th percentile, 1,083 ms at the slowest. Quick
+  lines (the 26B): 277 and 344 ms, 295 and 424 ms, 561 ms. The aims are 1.6 s and 3.0 s for a page (C5), 1.5 s and
+  2.5 s for a quick line, and 1.5 s for its first word.
+- (FACT) It is the model's part alone: what EldenNet does before a request leaves and after a page is ready comes on
+  top, and one PC in one hour says nothing of a bad evening. X3 measures the whole in the game.
+- (SPECULATION) With two seconds to spare, a longer prompt or a second look at a reply could be afforded where it makes
+  the reply better.
+
+### 1718. The calls in two files, as SkyrimNet keeps them
+
+`2026-12-24` · FACT, LIKELY, DECIDED · `#engine` `#dll` `#privacy` · refs: O240, O183; PAGES§4.9; S13.2.p
+
+- (FACT) SkyrimNet writes every request and every reply into two plain files beside its own log. An entry is a date and
+  time and the text as JSON over as many lines as it takes. (LIKELY) The files begin anew with each start of the game.
+- (DECIDED, owner) EldenNet does the same, always on.
+- (DECIDED, Engine) Three things are our own. The keys, addresses and paths are masked by the same two steps as on the
+  page. The last run's files stay beside the new ones, since a line is often looked up the day after. And a forget
+  deletes them all, the dashboard's too: a file of everybody's calls can't forget one person.
+- (DECIDED, Engine) The page cuts a call at 64 KB and keeps 20; the files cut nothing, so their entries are made from
+  the same bodies and ends before the page's keeper bounds them. The log's thread writes them; the core never waits.
+
+### 1719. What makes a number of the game's a confirmed one
+
+`2026-12-24` · DECIDED, FACT · `#engine` `#knowledge` `#lodestar` · refs: MEM§6.3, O209, O57, O206; e487, K645
+
+- (FACT) Every number in the flag catalogue was a lead from research until rounds 45 and 46 of the owner's test runs:
+  there our own reader saw four of them come at the moment they stand for, with a picture of it.
+- (DECIDED, Engine) `verified = true` may cite such a round where the number was seen to come at its moment and the
+  record says so. A number only seen to stand in a journey that has passed the moment stays a lead: another event could
+  have set it.
+- (FACT) It changes nothing in the game: a researched number is read as it is (O209). It tells whoever mends a wrong
+  line which numbers to doubt last.
+
+### 1720. A visit that never came, and one that nobody could see
+
+`2026-12-24` · FACT, METHOD · `#engine` `#tests` `#fakegame` · refs: O245; proposal 0016; roadmap S14.1.w; K646
+
+- (FACT) The first game-like run of the visits failed twice over, and the visits themselves were right. The case had
+  written its record of checks for the real game's build, and the fake game has a number of its own: the record was
+  never read, so nobody was allowed to speak unasked. Then the visitor spoke, and the case measured the strip where the
+  chat box has its rows. The strip has no hints or input row under it, so its last row stands lower.
+- (FACT) A record of checks for another build is passed over without a word in the log. The engine's own line names the
+  build it asks for, not what it found. Since then `content_load` says it: `checks=0` or `checks=1`.
+- (METHOD) A case that has never been run proves nothing, not even about itself: it is run once before it is called
+  written (WHY§1483). Pictures of the run settled in one look what the counted pixels could not.
+
+### 1721. A rule that would have kept all of them silent, proof or no proof
+
+`2026-12-24` · FACT, METHOD, DECIDED · `#engine` `#autonomy` `#talk` · refs: O32; DESIGN §8.9; NPC §5.8; roadmap S13.2.q
+
+- (FACT) No character says anything unasked before S3 has proved that the game's own talk is seen. Everyone, the log
+  included, took that for the one lock. There was a second: a stage whose `approach` nobody had recorded barred every
+  calm line, and none of the 245 stages has one. S3 would have passed and nobody would have spoken.
+- (FACT) Without that lock 220 stages of the 245 are free. 16 refuse to talk at all, 4 are asleep, 2 wait for the
+  trader's sleep to be settled, 2 are mute and the state of 1 isn't known.
+- (DECIDED) The rule protects something real: the game has lines of its own for when the Tarnished comes, and it is
+  to speak first. A list of them by character and stage would cost the owner a visit for each. The engine watches
+  instead: it shows no calm line until the Tarnished has been with the character for 5 s with nothing of the game's own
+  said, or until the game's line for them is over. A recorded value still counts, and a line of the game's that begins
+  over ours takes ours down.
+- (SPECULATION) 5 s is a guess: Lodestar's next round writes down how long the game's own lines take to begin.
+- (METHOD) A lock that waits for a proof is checked for what stands behind it, before the proof is asked of anyone.
+
+### 1722. Between two sentences of one talk, nobody was talking
+
+`2026-12-24` · FACT · `#engine` `#talk` `#gal` · refs: DESIGN §8.3; roadmap S13.2.q, S10.1.m
+
+- (FACT) The game's talk record names no speaker for 0.07 to 0.15 s between two parts of one talk (Lodestar's rounds
+  45 and 46). Augur ended the talk each time and began another: a talk of round 46 was counted as two or more, 12
+  spells for 6 talks. A talk now lasts until a second has passed with no sign of it.
+- (FACT) What S3 has so far, from two rounds played for other reasons: 35 talks, each seen, and 73 minutes without one,
+  in which none was reported. The step asks for 95% of 30 events. What hasn't been seen is a line called out from afar,
+  which is the reason for the step.
+
+### 1723. Sixty seconds for a pipe that somebody else held
+
+`2026-12-24` · FACT, METHOD · `#tests` `#fakegame` · refs: roadmap S7.12.j
+
+- (FACT) The dashboard's case read the launcher's words through a pipe until its end. The launcher starts the dashboard
+  after a session, and that program keeps the pipe open for as long as it runs: the case waited out its 60 s each time
+  and passed, 164 s in all. Beside other work it met the 120 s limit of the step before and failed. It writes to a file
+  now: 111 s.
+- (METHOD) A run that always takes a round number of seconds more than its work is waiting for a limit.
+
+### 1724. An old page's files in a new package
+
+`2026-12-24` · FACT, METHOD · `#release` `#graceui` · refs: S11.5.c
+
+- (FACT) GraceUI's build copies its web pages into a folder and never clears it, so the first package held the pages'
+  files of two earlier versions beside the new ones. Nothing loads them. The packages' build now starts from an empty
+  folder.
+- (FACT) The first package went to the owner on 2026-12-24, built from acb47095. Known in it, and mended in the next:
+  the trader may offer three goods that his shop doesn't have, and of the people of the first hours only one can say
+  where to go.
+- (METHOD) "All runs passed" was written before the last of them had been read, and one had failed, on the limit of
+  WHY§1723's step. A sum is written from the list of the results, not from memory.
+
+### 1725. The start-up check looked for the game before the game was there
+
+`2026-12-24` · FACT, METHOD · `#gal` `#tests` `#play` · refs: ARCH§6.7, S11.5.c
+
+- (FACT) The owner's first test of the first package: "Eldennet states that it couldn't confirm "offline solo session",
+  but as you can see this is an offline session." Their log shows why, and it has nothing to do with being online. The
+  reader began 0.3 s after the process and tested the game's objects on its first eight ticks. At 0.6 s the game had
+  made none of them: eight groups went off for good, the session's among them, and EldenNet stood inactive for the
+  whole 11 minutes. In the same state the pages refused to add a provider or to list models, so the setup could not be
+  done either.
+- (FACT) What is there, and when, by Lodestar's nineteen runs of rounds 38 to 47: in the first seconds anything but the
+  task hub can be missing; by 13 s the title has what it will have, without the characters, the HUD and the save's slot,
+  and LIKELY without the clock; after a quit the same are gone again. In the world the HUD goes missing for up to 0.6 s
+  at a time. No object was ever of another class: it is missing or it is right.
+- (METHOD) Our tests' game had every object from its first frame, so 353 tests and every case of the fake game passed
+  over a start that cannot work on any PC. A stand-in is checked first for how its world begins, since that is what
+  it is most likely to have made easier. The fake game can now begin as the real one does (`--late-statics`).
+
+### 1726. What is missing is waited for; what is wrong is not
+
+`2026-12-24` · DECIDED · `#gal` `#gate` · refs: ARCH§6.7, WHY§1725
+
+- Nothing is tested before the game is up: its title shown, or the main player there. An object that is missing counts
+  against nobody; each reading outside a loading screen looks again.
+- An object of another class, or a text or param table of another form, turns its group off: those are faults, and
+  waiting mends none of them. How long each must stand first is WHY§1728's, which made the first numbers longer.
+- In a world the second round of tests is tried on each full reading until every group has passed it.
+- At the title an untested session counts as clean where the build's table has no lobby state to read, as the shipped
+  one has not: there is nothing that could ever answer there, and in the world an untested session still keeps EldenNet
+  quiet.
+- The log says when each group passed, and when each of the game's objects came or went, so that the next log from a
+  player answers this question by itself.
+
+### 1727. Off is no reason to refuse a setting
+
+`2026-12-24` · FACT, DECIDED · `#pages` `#ai` · refs: PAGES§4.6.2, WHY§1725
+
+- (FACT) While EldenNet was inactive every command of the AI pages answered "not now", those too that only write the
+  player's own files. And the address of one call, as a server's own page gives it, was taken as the server's address,
+  so that EldenNet would have asked `/v1/chat/completions/chat/completions`.
+- (DECIDED) Inactive, only what sends something out is refused. A call's end is cut from an address, and a bare address
+  of a server on the PC or in the home gets `/v1`.
+- (DECIDED) "where are the logs??? how do I share logs?" (the owner, the same test): System › Logs has a button that
+  opens the folder, and says which two files to send. Windows' own Explorer opens it as a process of its own, so none of
+  the shell's code comes into the game.
+
+### 1728. The mend of a check that gave up too soon gave up too soon itself
+
+`2026-12-24` · FACT, DECIDED, METHOD · `#gal` `#gate` `#tests` · refs: ARCH§6.7, WHY§1725, WHY§1726, O230
+
+- (FACT) Quarry read the start's mend independently and tried it on the fake world: the gate was no laxer than before
+  (400 random starts, 460,220 readings, none judged clean outside the title or a world of one), and nine other things
+  were wrong. The worst: a quit to the title takes the save data and the game state away half a second before the body,
+  which three looks at ten a second made a fault, and EldenNet would have been off until a restart; a character still
+  being made has no name, which five seconds made a fault; a number of the screen that no round has met turned the
+  screen's group off, and the core then never began a world, without a word.
+- (FACT) The gate counted one player in the set without asking whether it was the player. A set of one other would have
+  read as solo play. It has never been seen, and it is closed: such a set reads as none.
+- (DECIDED) What isn't there is waited for without a limit, in every group. What is there and can't be right is off only
+  once it has stood: 3 s for an object or a table, 30 s for values in a world. What has once passed is only waited for
+  later. A group's faults count once a second at the most, and only when two readings running show them.
+- (DECIDED) An unknown number is an unknown screen, not a fault, and the log names it: that is how the next layout gets
+  its word. A character is told once five readings running give the same name, and told again when the name then
+  changes, so that no memory is kept under another's key.
+- (DECIDED) Waiting must not be silent. After half a minute of a world that can't be read, Home and the lamp say so,
+  and the log names the groups.
+- (METHOD) The count of looks was written for a reader at the game's frame and never read again when the reader got a
+  thread of its own at ten looks a second. A limit is written as a time, or next to the rate it assumes. And whoever
+  mends a fault reads their own mend with the fault's eyes: another reader found in two hours what 357 passing tests
+  did not say.
+
+### 1729. Who is told less about a character hears their name less
+
+`2026-12-24` · LIKELY · `#prompt` `#profiles` · refs: O246
+
+- (LIKELY, Lore's V29) A character whose one thing is missing from the line on what a stranger is told names it less
+  often when asked who they are: 3 of 4 such characters, against 2 of 11 others, over 720 replies.
+
+### 1730. A hearer can't judge what the line about a deed does not say
+
+`2026-12-24` · FACT · `#prompt` · refs: O246
+
+- (FACT, Lore's V14b, 24 replies) A rule in a character's own notes does not make up for a fact that is missing from the
+  line that tells them of a deed: what they must weigh has to stand in that line. The engine is to add it, only for a
+  hearer who asks for it (the batch after this one).
+
+### 1731. One everyday word as a search word fills a prompt
+
+`2026-12-24` · FACT, METHOD · `#library` · refs: O246
+
+- (FACT, Lore's B78) An everyday word alone as a search word is found in any sentence that holds it, and each hit fills
+  the prompt with some ten lines. Over seven speakers, 110 everyday sentences brought 2,854 lines of the library; with
+  phrases in place of the words they bring 1,022, and of 859 real questions 34 changed, each read.
+- (METHOD) Write the phrase that is said when the thing is meant, and try new search words on everyday sentences as well
+  as on questions.
+
+### 1732. A reading that tears is read again at once
+
+`2026-12-24` · FACT, DECIDED · `#gal` `#gate` `#log` · refs: ARCH§6.7, WHY§1728, O230
+
+- (FACT, Quarry) On a thread of our own a reading can be cut through by the game's own change. Such a reading was
+  dropped, the next one said there was a gap, and a gap shuts the gate for five seconds: with one reading in a hundred
+  torn, characters are awake 59.7% of the time, with one in fifty 32.7%.
+- (DECIDED) It is read again at once, twice at the most, and the rule for a gap stands as it was: with 5% torn the gate
+  then never shut in a quiet half hour, and in 400 random starts with statics torn at up to one copy in fifty it never
+  stood open where it must not. A reading held back for a second sighting isn't repeated, for a blip read again at once
+  would be its own second sighting.
+- (FACT) A name that the core had asked for left its queue with a dropped reading and was never answered. Answers are
+  given only by a reading that stands.
+- (DECIDED) Left as they are until a real run says how often they happen: a blip of the game's state held back for one
+  reading still shuts the gate for five seconds, and the ring of readings frees an older one without marking a gap. The
+  log tells the readings that were good, torn, held and lost, a minute into the first world, every ten minutes and at
+  each return to the title.
+
+### 1733. A made world smaller than the game's hid that EldenNet would never have woken in it
+
+`2026-12-24` · FACT, METHOD, DECIDED · `#gal` `#gate` `#tests` `#package` · refs: ARCH§6.5, O209, WHY§1728, WHY§1732
+
+- (FACT, Quarry) The second test package would have stayed silent on the real game. Every fourth reading walks the
+  game's tree of flags once for each group of a thousand it watches, one guarded copy a step. The tree holds 11,928
+  records, some thirteen steps deep, and the list holds 34 groups since every catalogue number is watched (O209): some
+  500 copies beside the 140 of the rest, over a budget of 512. A budget spent dropped the whole reading, its gap shut
+  the gate for five seconds, and four readings later it happened again: awake 0.0% of the time.
+- (FACT) No test showed it, for the rig's tree and the fake game's held three groups. The package had passed all its
+  eight cases; given a tree of the game's size, the same package opened no chat box at all.
+- (FACT) The third package, built from 87be0df7 with GraceUI 0.2.164, went to the owner the same day, with word that the
+  second was to be deleted. Its eight cases pass with a tree of the game's size. It has not yet run in the real game.
+- (DECIDED) The reader on a thread of our own may make 4,096 copies and read 1 MiB: with everything as large as the
+  game's the fullest reading measured took 1,358 copies and 101 KiB, and with the deepest tree there can be it would be
+  some 2,300, a third of a millisecond. A flag frame looks at what is left before each group and is given up, counted,
+  while the reading itself stands. A gate that lost readings keep shut for half a minute is told as a wait, on the pages
+  and in the log.
+- (METHOD) What the game has many of, a made world has as many of, wherever the reader's work grows with it. Every
+  case that loads EldenNet's DLL now meets 11,928 groups, and a seam test asks that the fullest reading stays under half
+  the budget, so that a longer list or a new field is told in time.
+
+### 1734. A test's step says who, the area, the nearest grace and the way there
+
+`2026-12-24` · DECIDED · `#ops` `#package` · refs: S11.6
+
+- (DECIDED, the owner on Lodestar's Package 58) The steps were "cryptic and very ambiguous", and "next time be
+  specific about the area, the target, closest grace and route if applicable." The sheet of the first hours had the
+  same fault: it spoke of the merchant at the ruined church.
+- (DECIDED) Every step of a sheet or a job file names the person or the foe, the area, the nearest grace and the way
+  from it, and what to do when they are not there. The names are typed by us from the wiki and our notes, each looked
+  up before the sheet goes out. Whoever reads a sheet before it is sent asks of each step whether somebody who never
+  saw our notes could walk there.
+
+### 1735. A provider is what a job needs; the model's name is only a title
+
+`2026-12-24` · FACT, DECIDED · `#llm` `#pages` `#owner` · refs: O88, O248, S11.6
+
+- (FACT, the owner's test of 0.1.0-play.4) The owner could go no further than AI › Models and servers: "EldenNet
+  expect me to select a model, but there is no model to select". A provider picked for a job was held back until a
+  model of its list was picked too, and a provider that no job used was never asked for its list. So the one waited
+  for the other. No test showed it, for every stand-in server of ours lists models and was taken on by its preset or
+  by a search.
+- (DECIDED, O248) The model is the job itself, as in SkyrimNet: a provider is made for a kind of work, and the job is
+  joined to it. The name that the request carries is a title, the job's own when none is typed. We had read
+  SkyrimNet's model page as a choice among what a server offers.
+- (FACT) A name still matters to some programs. Ollama answers only to a model it holds, so EldenNet gives it the
+  first it lists. Another that refuses a title is told by Try every job, "wants a model's name", with the job and the
+  place.
+- (DECIDED) Five jobs are shown for what they do: Dialogue, Combat, Target selector, Actions, Memory. A call-out's
+  answer, a quiet remark, a draft and the self-test are talk outside a fight, so they go by Dialogue; the slots inside
+  keep their names, and files written before still read.
+- (METHOD) A page is tested once as its owner uses it, from nothing: the new case adds a server that lists no model at
+  all, a second one at the same address for one job, and reads the names that the requests went by (engine 2d7b0afb).
+
+### 1736. Who can tell the living from the dead is told which of them fell
+
+`2026-12-24` · DECIDED · `#prompt` `#identity` `#content` · refs: MEM§1.4, NPC§1.4, WHY§1730
+
+- (FACT, Lore's V14b) A hunter of the dead was told that the Tarnished had just killed a ragged watchman, and spoke of
+  him as of the dead in one reply and as of the living in the next. Nothing in his prompt could tell him.
+- (DECIDED) A type of `identity/types.toml` may say `life = "living"` or `life = "in_death"`, and a profile's
+  `[awareness]` may say `tells_dead = true`. Only to such a hearer the line of a fall then ends ", one of the living" or
+  ", one of those who live in death", words that fit a beast and the small folk too. Nobody else's prompt grows, and a
+  type without `life` adds nothing.
+- (DECIDED) It is read as the character falls, for it may be gone when the fall is told, and kept as long as a deed.
+  Of several it is said of the last one, and only where that one has a name.
+
+### 1737. A prepared line speaks to the Tarnished, not about them
+
+`2026-12-24` · FACT, DECIDED · `#barks` `#pools` `#prompt` · refs: NPC§9.5
+
+- (FACT, Lore's V15) In 63 of 2,438 lines of the larger model, 2.6%, a fighter spoke of the foe before them as of
+  someone else: "the Tarnished", "this Tarnished", or the bare word with a verb after it. The smaller model did it
+  never.
+- (DECIDED) Where the foe is the Tarnished, the check of a batch refuses such a line, and a second try is told why. The
+  three moments whose line is for a comrade keep it, for "get the Tarnished" is right there. It looks for the article
+  and for a short list of verbs, not for every word in "s": "Tarnished bones" is no such line.
+- (DECIDED) The moment of a fallen comrade asks that at least half of the lines speak of the one who fell. Two helpers
+  whose notes tell them to look for an opening had named nothing else in 22 of 24 lines.
+
+### 1738. The chat box stays when the player goes to another window
+
+`2026-12-24` · DECIDED · `#overlay` `#chatbox` `#graceui` · refs: NPC§5.1, O218
+
+- (DECIDED) In the owner's first test a picture of the screen could not be taken, for everything closed at an Alt+Tab.
+  GraceUI's menu stays since 0.2.164; the chat box does the same: it keeps its words, holds neither keyboard nor mouse,
+  and asks for them again four times a second until the game is in front. Danger, a loading screen and another holder
+  close it as before, with its draft kept.
+
+### 1739. A fact about the speaker told once comes up less often than one told twice
+
+`2026-12-24` · LIKELY · `#prompt` `#eval` · refs: WHY§1483
+
+- (LIKELY, Lore's V29 and V30) In the larger model's replies: 22 of 30 told once against 27 told twice, and 52 of 126
+  against 65. The smaller loses little: 21 against 23, and 82 against 86. Each is weak alone, and both point one way.
+- (DECIDED) The stages' texts of before the cut are back (sheets B74 and B80 undone). Repeats of a character's own
+  matter are not cut for length without a test.
+
+### 1740. A blind reading goes through each character once more before the key is opened
+
+`2026-12-24` · METHOD · `#eval` · refs: WHY§1483
+
+- (METHOD, Lore) Write beside each mark what the fault is, and read each character's replies once more before opening
+  the key. In V30 eleven replies of a kind that was marked elsewhere had been missed; the result held either way.
+
+### 1741. A common soldier of the game was no one, for we knew soldiers by the human model alone
+
+`2026-12-24` · FACT · `#identity` `#types` · refs: O162, NPC§2.3, WHY§34
+
+- (FACT, Lore's find) Resolution's step 4 took a hostile character of model 0 for the fallback card. The game's common
+  soldiers have models of their own: row 43113906 has the model 4311 in the owner's data (WHY§34). So before S1 each was
+  no one, and O162's answer, that they use the fallback card, never came about in play. The tests' soldiers all had
+  model 0, and the fake game's too.
+- (DECIDED) A hostile character that a card's range covers is the fallback card as well, while that range is a lead.
+  The range names no castle by that: the card stays nameless, as O162 asks.
+- (METHOD) The tests' characters take their row and their model together from the game's data, never one alone.
+- (FACT, Lodestar's 13 tapes of rounds 38 to 47, row and model from the same look) Every one of 309 pairs of 4311xxxx
+  has the model 4311, in eight rows; 155 pairs of row 40500010 have 4050; six of 43120020 have 4312; one of 41002010 has
+  4100. 4313xxxx was seen without its model, 4321xxxx not at all. For 141 of the 163 rows with a pair the model is the
+  row divided by 10,000.
+- To check: the kinds, by the owner's own eyes in one look with the row, and the rows of the common dead, whom no type
+  covers yet. Asked of Lodestar for package 59.
+
+### 1742. Someone the game names twice has two bodies, and the word asked of her second name was the wrong one
+
+`2026-12-24` · FACT · `#identity` `#roster` · refs: O59, O45, O48
+
+- (FACT, Lodestar's find) One persona was bound to her three bodies in the Hold only. Where she is met first she has a
+  row, a name number and an entity of her own. The names check had asked that number for five words, none fitted, and
+  the row was dropped without a note; the research had the right two words all along (ER04).
+- (FACT, Quarry's en-0101 on the owner's data) The row is hers: placed once, on that ground, with a talk of her talk
+  group, and her second name number holds the two words. It is bound as verified.
+- (METHOD) `every placed body that can talk and is bound to no one` is a list a script makes from the census; each row
+  on it is either in Lore's list of bodies left out, or a gap. Read it again after each change of the bindings.
+- (METHOD) A sheet for the owner that sends them to somebody is checked first: is the body placed there bound?
+- (DECIDED) The list is a check now, `tools/bindings/check.py` with `left_out.toml`, run with the other tests. It found
+  two more rows, each LIKELY a thing beside its person that one speaks with (model 1000).
+
+### 1743. A range of rows guessed from a talk number's shape held nobody
+
+`2026-12-24` · FACT, METHOD · `#identity` `#content` · refs: O45, O59, ER04
+
+- (FACT, the census of named rows) The nomadic merchants stand in the game as nineteen rows, 32001110 to 32003010, each
+  with a talk of its own. The range the content gave them came from the shape of a talk number and held none of them, so
+  each would have been a stranger of no kind. Both files that name it have the census's range now.
+- (METHOD) A range that says "these have nothing to say" is held against the census by `tools/bindings/check.py`: one
+  that holds no placed body that can talk is a fault. Of the 32 bodies of the base game that can talk and were nobody's,
+  19 are merchants and 7 are finger readers, a kind of their own since (`folk:finger_reader`, seen and silent). The six
+  left are things or places that one speaks with, and one of the downloaded land's: each stands in the check's list with
+  what it is taken for, and a new one is a fault.
+
+### 1744. A key that does nothing says why in the log
+
+`2026-12-24` · FACT, DECIDED, METHOD · `#diagnostics` `#dialogue` · refs: NPC§5.1, O228
+
+- (FACT) A press of the talk key that opens nothing is silent on the screen for most of its reasons, by design (NPC
+  §5.1), and the log said only that the key went down. On a player's PC nobody could have said afterwards why.
+- (DECIDED, engine 72b52163) The core gives each press one word: `opened`, `nobody`, `talk_rest`, `hostiles` and so on,
+  with whom it was for by the content's own id. For no one, the line holds the nearest living character's row, model
+  and distance, so a person the content doesn't know is in the player's log the first time they are spoken to. A call
+  to a model that failed has a line with its class too.
+- (METHOD) `tools/calls/play.py` reads the log as a story and answers first: could anyone talk, from when, and what
+  stood in the way. Tried on the owner's first log, it gives the cause of that day in one line.
+- (METHOD) Whatever refuses in silence gives its reason to the log.
+
+### 1745. Whom the game speaks for unasked: two kinds, timed
+
+`2026-12-24` · FACT, DECIDED · `#dialogue` `#spike-s3` `#spike-s6` · refs: DESIGN§8.9, NPC§5.8, WHY§1721
+
+- (FACT, Lodestar's package 58, one round of the game) Unasked lines of the game's own come in two kinds. One waits for
+  the player near: it began 2.0 and 1.9 s after the player had come within 8 m. The other calls from afar, begun at
+  11 to 17 m in one character and 22 to 85 m in another, and calls again and again, with 7.7 to 20.4 s of silence
+  between two calls.
+- (FACT) The 5 s of quiet that a line of ours waits for (WHY 1721) hold for the first kind. For the second they let a
+  line go between two calls, and the watch followed a character within a visit alone, so calls from afar went uncounted.
+- (DECIDED) Whoever the game has spoken for twice, neither time long after the other, waits until it has been silent
+  for 25 s, followed by the talk record's speaker from any distance. A talk's own pauses are no second call.
+
+### 1746. A filmed scene looks like play to every field but the camera's angle
+
+`2026-12-24` · FACT, LIKELY, DECIDED · `#dialogue` `#spike-s3` `#lodestar` · refs: DESIGN§8.7, NPC§5.8
+
+- (FACT, one scene on a tape, a great foe's entrance of some 50 s with spoken lines) The HUD keeps its everyday value,
+  the player's character is there with health, the near list holds 64 characters, frozen, and neither the talk record
+  nor either subtitle place says anything. Every gate of ours was open: a line of ours could have come over the scene.
+- (FACT) The picture's angle was under 0.8 from the scene's first look to its last. In 118 minutes of play on 17 tapes
+  it was never under 0.838.
+- (LIKELY) A drawn bow and a spyglass narrow it too, and a player may play with a narrow view: so an angle alone would
+  make EldenNet mute for them.
+- (DECIDED) A scene is a narrow angle seen from more than 2.5 m of the player's body, for 0.3 s; a spell in which the
+  player walks for 2 s is play. While it lasts, and one second more, the HUD counts as hidden: no line of ours starts
+  or stays, and the chat box does not open. A scene filmed at the everyday angle would still slip through.
+- (FACT, by the code and the tape's angles, 0.15 to 0.70) The reader took an angle under 0.3 for a misread. Three such
+  counted looks within a minute switch the camera's group off for the session: after one entrance of a great foe, no
+  label would have stood over a head again. The least angle taken is now 0.02 (`en-gal/src/backend.cpp`).
+- (DECIDED) A line that is up when the game hides its HUD goes at once, in a scene found here or told by the game. The
+  log says `filmed on=1` and `on=0`.
+
+### 1747. A part with an audience of its own is not opened by a tie to the whole entry
+
+`2026-12-24` · FACT · `#knowledge` `#lore` · refs: SN04§5.2
+
+- (FACT, found by Lore in the golden prompts) A library entry may be cut into parts, each with its own audience. A
+  character tied to the whole entry reads a part that has none of its own, but not one that names its audience: that
+  audience must name the tie as well. One character had lost a line by it, with no lint against it.
+
+### 1748. The game's own talk is told by its record and its subtitle together, and S3's observer has passed
+
+`2026-12-24` · FACT, DECIDED · `#dialogue` `#spike-s3` `#lodestar` · refs: DESIGN§16.1, NPC§5.8, O32, O247
+
+- (FACT, Lodestar's rounds 31 to 48) The game's record of a talk named the right speaker for 56 of 56 talks, 37 of
+  them held against a second witness: the subtitle's place, the tape, the watch or the owner's ears. Asked and
+  called-out lines alike; never nobody, never another. S3 asks for 95% of 30.
+- (FACT, round 48) The record comes at the subtitle's own look, once 0.08 s after it. It goes first, by 0.16 to 0.46 s,
+  and once by 3.8 s: so a talk is over when both are done. A place each for a talk's line and an event's, 3 while one
+  stands.
+- (DECIDED) `checks/2.7.2.0-ww.toml` holds the observer, with that evidence. What waited for it opens: greetings,
+  quest business, news and answers of the named characters, the two companions with no body among them (O247). A
+  filmed scene is the one talk no field tells of, and the camera tells it (WHY§1746).
+- (DECIDED) In a conversation, the game's line of another holds the pages at any distance, and only the partner's own
+  ends it. The talk key opens on one who has just come near, and one second after a line of the game's, where it
+  waited three.
+- (LIKELY) A talk the player asked for ends with a menu that no field shows for certain, so there the offer's return is
+  still awaited. A line called out with no offer at hand, or with the offer up all through it, has no such menu.
+- (LIKELY) What can still go wrong: a scene filmed at the everyday angle, and a kind of foe whose shouts the record does
+  not carry, which is why each kind's detector stays a check of its own.
+
+### 1749. A sleep lead holds a character while its number is set or unread, and no longer for good
+
+`2026-12-24` · FACT, DECIDED · `#dialogue` `#flags` `#engine` · refs: DESIGN§8.9, NPC§3.6, WHY§1748
+
+- (FACT) The first run of a shipped character through the scenario of unasked lines said nothing. One open lead, a
+  number of the pilot merchant's block that may mean sleep (W13), had held him since the first pilot, whatever it read.
+- (FACT, Quarry, from the scripts) The number is set and taken back by the script every map shares; his own talk only
+  asks it. His body stands by the fire while it is set. LIKELY a step before his usual one, that ends by itself.
+- (DECIDED) The number decides, now that the game reads every researched one (O209): read clear, he may speak; set, or
+  not to be read, he is held as before. The lead leaves the list only once a stage of sleep stands on it.
+- (METHOD) What holds a character back fails silently: only a run of the shipped files shows it. The scenario stays as
+  a test, with every flag read and none set.
+
+### 1750. A family's silence reached a character we had written, and a test now holds every one to a voice
+
+`2026-12-24` · FACT, METHOD · `#identity` `#content` `#testing` · refs: DESIGN§7.5, NPC§1.3, O43
+
+- (FACT, found twice on one afternoon, by walking every shipped character up to the Tarnished and by Quarry's walk
+  through every bound row) A person inside a silent family speaks only through an entry of its own. The troll smith's
+  was never written: by his rows he would neither have greeted nor answered in the game. The evaluations bind by name,
+  so none of them could show it.
+- (DECIDED) The rule stays, since it fails to silence and not to speech; he has his entry. The entry that silenced the
+  guide's first row, older than her profile, is gone: what nothing binds is silent by the default.
+- (METHOD) A test takes each row of each shipped character through the shipped table and wants it seen, heard and
+  remembered. The character profiles say for themselves whether they speak.
+- (FACT, Quarry) A card's range covered a hundred thousand rows where the others take the ten thousand of one model;
+  32,391 of the maps' 32,464 characters stand on rows that begin with their model's number. It is cut to ten thousand.
+
+### 1751. A card names the rows somebody met; the others of its people keep the fallback card's voice
+
+`2026-12-24` · FACT, DECIDED, METHOD · `#identity` `#content` `#testing` · refs: O162, NPC§4, DESIGN§8.7
+
+- (FACT, by the core's own test of O162) The castle soldiers' card was cut to the eight rows met in play. Their model
+  stands in no list of humanoids, and the fallback card spoke for them only because some card's range covered them: so
+  every castle soldier whose row nobody had met would have been mute in the game. No test program of the peer's showed
+  it, for its stand-in soldiers wear a humanoid's model.
+- (DECIDED) A card's `match` may hold `leads`: ranges it doesn't claim, whose people the fallback card speaks for as
+  before. A card that is cut to its met rows names its old range there.
+- (METHOD) When a card's match is narrowed, ask who now speaks for the rest, on the numbers the game gives.
+
+### 1752. Names typed in a hurry are read as the name they come nearest to
+
+`2026-12-24` · FACT, DECIDED · `#knowledge` `#conversation` `#lore` · refs: MEM§5.4, O237
+
+- (FACT, Lore's sheet B87) Of 64 questions with a name misspelled as a hurried player types it, the pick found what the
+  name spelled right would bring for 20; now for 63. Two fresh sets of 40 went from 7 to 35 and from 13 to 30, where the
+  second, spelled right, reaches 38. No name was read into 110 everyday sentences, nor into 1,326 questions spelled
+  right.
+- (DECIDED) The reading serves the pick and the encyclopedia's look-up alone. The prompt, the stored line, the memories
+  and every check of a line see the words as typed; the player's own name and those in hearing are never read as
+  another's; between two names equally near nothing is read; and a line whose other words are mostly unknown is taken
+  for another language and left alone. What a character may know is decided after the reading, as ever.
+- (FACT) 96 microseconds for a line of 408 characters with twelve names wrong, in a release build.
+
+### 1753. A library line that waits on the world's news reaches only those whom that news reaches
+
+`2026-12-24` · FACT · `#library` `#news` `#content` · refs: MEM§5.4, O235
+
+- (FACT, Lore's sheet B86) A line whose condition is `world('x')` is told only to those the news of x reaches. Where its
+  hearers are elsewhere, it needs the flag itself. One line on the Hold had never reached anybody that way, and one
+  lost a hearer at their last stage; both ask the flags now.
+- (METHOD) KN4 asks whether a text's conditions hold at some state, and not whether anybody then holds the text. Lore
+  held all 548 against the 128 characters at 252 states; the lint is to ask it at the fixture states.
+
+### 1754. Once the Tarnished has fallen only the gloat is heard, from the blow on
+
+`2026-12-24` · FACT, DECIDED · `#barks` `#schedule` · refs: DESIGN§6.5, NPC§9.4
+
+- (FACT, Engine Support's audit of the keys) The rule was kept only from the banner on. In the two to five seconds
+  before it a foe's line for a fallen comrade could come in, since nothing read that the Tarnished was dead.
+- (DECIDED) The gate holds every line but the gloat while the Tarnished lies dead.
+- (FACT) A character whom `disable.toml` turns off no longer draws a warning on the shipped speech table: the entry
+  that names them is no mistake, and waits for them.

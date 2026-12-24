@@ -93,7 +93,7 @@ async function drops(browser) {
   let n = await notes(page);
   await page.setInputFiles("#dir", path.join(st.drop, "lantern-jobs"));
   let t = await nextNote(page, n);
-  check("a folder: its job files and its zip's queued, in one notice", t.text.startsWith("lantern-jobs: 5 jobpacks checked and queued. Press Start to run them."), t.text);
+  check("a folder: its job files and its zip's queued, in one notice", t.text.startsWith("lantern-jobs: 5 jobpacks checked and added. Press Start to run them."), t.text);
   check("a folder: the broken file refused with its reason", /Refused: broken\.json: the file is not JSON/.test(t.text), t.text);
   check("a folder: hidden, system and other files skipped, a hidden folder not looked in", t.text.includes("3 other files skipped."), t.text);
   await page.waitForFunction(() => document.querySelectorAll("#jobs .card.job").length >= 5);
@@ -106,7 +106,7 @@ async function drops(browser) {
   n = await notes(page);
   await dropFiles(page, [path.join(st.drop, "more.zip")]);
   t = await nextNote(page, n);
-  check("a zip dropped: its jobs queued", t.text.startsWith("more.zip: 2 jobpacks checked and queued."), t.text);
+  check("a zip dropped: its jobs queued", t.text.startsWith("more.zip: 2 jobpacks checked and added."), t.text);
   check("a zip dropped: the archive inside named, not opened", t.text.includes("Not opened, being an archive inside an archive: inner.zip."), t.text);
   check("a zip dropped: its other file skipped", t.text.includes("1 other file skipped."), t.text);
   await page.waitForFunction(() => document.querySelectorAll("#jobs .card.job").length >= 7);
@@ -117,7 +117,7 @@ async function drops(browser) {
   n = await notes(page);
   await dropFiles(page, [path.join(st.drop, "mills.7z")]);
   t = await nextNote(page, n);
-  check("a 7z dropped: 30 jobpacks queued, the notice green", t.text === "mills.7z: 30 jobpacks checked and queued. Press Start to run them." && t.ok, t.text);
+  check("a 7z dropped: 30 jobpacks queued, the notice green", t.text === "mills.7z: 30 jobpacks checked and added. Press Start to run them." && t.ok, t.text);
   await page.waitForFunction(() => document.querySelectorAll("#jobs .card.job").length >= 37);
   await page.screenshot({ path: path.join(SHOTS, "3-archives.png") });
 
@@ -131,7 +131,7 @@ async function drops(browser) {
   n = await notes(page);
   await dropFiles(page, [path.join(st.drop, "sample.jobpack.json")]);
   t = await nextNote(page, n);
-  check("one job file: 1.5.1's own words", t.text === "sample.jobpack.json: checked and queued. Press Start to run it." && t.ok, t.text);
+  check("one job file: 1.5.1's own words", t.text === "sample.jobpack.json: checked and added. Press Start to run it." && t.ok, t.text);
   n = await notes(page);
   await dropFiles(page, [path.join(st.drop, "sample.jobpack.json"), path.join(st.drop, "mills.7z")]);
   t = await nextNote(page, n);

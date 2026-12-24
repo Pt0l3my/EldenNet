@@ -68,6 +68,13 @@ Augur emits three classes (DESIGN §6.4, after SN04 §4.1): **P** events are sto
 | `ConversationEnded{reason}` | the persona only | direct | reason, line counts, `known` (≤ 24 item–certainty pairs, §12.7) | `met_count`, job trigger, `world_seen` (§12.7), `world_seen_pt` (§12.13) |
 | `PlaythroughReady`, `JourneyChanged` | none | — | key (no name), `ng_lvl` | meta, epochs |
 
+*2026-12-23 (O242; engine acb47095):* a companion with no body (NPC §3.2, `[presence]`). What it says, and what is said to
+it, has it (direct) and the Tarnished for an audience, and nobody else. It hears speech where it is, as anyone does. A
+deed the Tarnished saw, and a `PlaceEntered`, are witnessed by every companion who travels along at a stage of its
+presence, near a grace or not, after those who were there; muted or gone, it witnesses nothing. It is seen by nobody: no
+`PersonaSeen`, no last-seen point, no `FoughtBeside`, no witness of an ally's death. A place it reached is a note by its
+region, "You travelled with the Tarnished in <region>.", one line a region, and starts no job by itself.
+
 `ConversationStarted`, `PersonaApproached`, `RestEnded`, `CameNear`, `AutonomyTick`, `NativeLineHeard`, call-out events, every combat event (`FoeKilled` included), status events and a card speaker's `NpcSaid` are T or K and are never written (ARCH §8.6). Events with an empty audience are still stored: global facts, rollback and a later backfill need them (SN04 §13.5).
 
 ### 1.2 Audience computation
@@ -175,10 +182,16 @@ K events never reach the DB. They reach a prompt only as block 9 lines (DESIGN �
   - **Several kills** of the Tarnished's in the event's 120 s are one line: "just killed three nearby, the last a
     castle soldier", or "just killed three foes nearby".
   - **A great foe's fall** (`BossFightEnded`, victory: a P event, kept 120 s for this): "the Tarnished just brought down
-    a great foe nearby". Its own death is not counted as a kill beside it.
+    a great foe nearby". Its own death is not counted as a kill beside it. *Since 2026-12-24 (WHY§1712)* it names the
+    foe: by the word the one who is told has for them where they have a profile, else "by the name of" what the game
+    showed on its bar.
   - **A fall ends its fight:** once a character's death is told, the blows and turns with them are not.
   - **One who cannot see** (`[awareness] sight = false`) has one line at most, of what is heard: "fighting has just
     broken out nearby", "there is fighting close by", "there was fighting nearby, and it has stopped".
+  - **The living and the dead** (since 2026-12-24, engine 2d7b0afb, WHY§1736): a hearer whose `[awareness]` says
+    `tells_dead = true` reads after a fall whom it took, ", one of the living" or ", one of those who live in death",
+    by the type's `life` (NPC §1.4) as the character stood when it fell. Never after a blow, nor for a type that says
+    nothing, nor for several of whom the last has no name.
   - Nothing about the persona itself, for one who sees nothing only heard, nothing under confidence 0.6; one deed is
     copied once into `shown_context`, whichever of its two forms was shown.
 - Each shown line is copied into `Conversation.shown_context` (NPC §6.1), so the memory job sees exactly what the NPC was told (DESIGN §10.3).
@@ -888,9 +901,10 @@ link      = ["lore.places.leyndell.great_tree"]   # an entry with every part, or
 
 | Level | Fields | Rule (load or lint) |
 |---|---|---|
-| Entry | `id`, `when`, `spoiler`, `topics`, `lexicon`, `see`, `src`, `ids`, `about`, `content`, `note`, `drafted`, `review`; `text` or parts | ≤ 8 parts; `see`, `src`, `ids` and `note` are never rendered; `about` (figures only) names the profile the entry tells of, and that NPC never links it |
-| Part | `id`, `when`, `spoiler`, `topics`, `lexicon`; `text` or versions | narrows its entry or segment; ≤ 4 versions; an entry's or segment's own `text` is its first part |
+| Entry | `id`, `when`, `spoiler`, `topics`, `lexicon`, `see`, `src`, `ids`, `about`, `called`, `content`, `note`, `drafted`, `review`; `text` or parts | ≤ 8 parts; `see`, `src`, `ids` and `note` are never rendered; `about` (figures only) names the profile the entry tells of, and that NPC never links it; `called` is the name its own text gives them (2026-12-24, WHY§1708) |
+| Part | `id`, `when`, `spoiler`, `topics`, `lexicon`, `called` (an entry's part); `text` or versions | narrows its entry or segment; ≤ 4 versions; an entry's or segment's own `text` is its first part |
 | Version | `when`, `spoiler`, `text`, `lexicon` | **the last in file order whose criteria hold is given** (O172); with none, the part is silent |
+| `tales` | beside a library `text` | 2026-12-24 (O246, WHY§1715): 2 to 4 sentences, each one thing that some say of what no one knows; each fits with its text under 300 characters. Who holds the text holds one of them, always the same one; the encyclopedia tells them all |
 | Segment | `id`, `when`, `block`, `mode`, `certainty`, `spoiler`, `topics`, `lexicon`, `priority`, `ephemeral`, `text`, `link`, `news`, `from`, `by`, `basis`, `evidence`, `over`; parts | `block`: `known` (block 7, the default), `self` (block 3) or `news` (block 5b through `known(P)`, §12.2); `link` and `mode` in `known` only |
 | `text` | | library and `known`: ≤ 300 chars, impersonal, our own words, no catalogue alias or CJK; `self`: ≤ 80 words; `news`: ≤ 25 words and 160 chars. A unit is best one short sentence (about 110 characters): block 7's room is shared (NPC §7.3) |
 | `when` | a list of ≤ 4 criteria, each ≤ 400 chars | any one opens the level, in Unlock mode (§6.4); the terms each file may use are in §6.5 |
@@ -905,8 +919,10 @@ link      = ["lore.places.leyndell.great_tree"]   # an entry with every part, or
   `true` (KN5). What is open at every state is spoiler 0. A memory term (§6.5) is no criterion for this rule.
 - **`world()` in the library reads as `knows()`** for the NPC: it holds only when the stage holds and that NPC has
   the news by some path of `known(P)` (§12.5), and the unit is held no more surely than the NPC holds that news.
-- **A stand-in** (`over = "<ref>"`, O180): while the segment is open, the library unit it names is hidden for that
-  NPC and the segment's own text shows instead: the NPC's own view, true or mistaken, at its own certainty.
+- **A stand-in** (`over = ["<ref>"]`, O180; ≤ 4): while the segment is open, the library units it names are hidden for
+  that NPC and the segment's own text shows instead: the NPC's own view, true or mistaken, at its own certainty. A
+  `self` segment may be one too since 2026-12-24 (WHY§1716), for one whose own story holds what the line says that no
+  one knows.
 - **Until M3 (2026-12-04)** a persona file carried `[knowledge]`, `[[awareness.tie]]`, and a stage's `knows` and
   `unlock`. They are refused at load now, each with words that say where its content went.
 
@@ -918,7 +934,8 @@ At each flag generation, for each NPC (`Knowledge::open_units`), memoised as `kn
 
 1. **Open.** A unit is open when every level of its chain holds, each at the unit's effective spoiler (§7.4).
 2. **Choose a version.** For each open part with versions, the last in file order whose criteria hold; none, silence.
-3. **Stand-ins.** A library unit an open segment is `over` is dropped for that NPC.
+3. **Stand-ins.** A library unit an open segment is `over` is dropped for that NPC. One its `[belongs]` names in
+   `without` was never given to it (proposal 0009 §2.1).
 4. **Route.** `self` units go to block 3, every open one in file order, within 80 words together; `news` segments
    are inputs of `known(P)` (§12.2) and reach block 5b, the since-line and the cue; `known` units go to block 7 by
    §5.4.
@@ -969,6 +986,12 @@ text or its topics, without those any question has. They choose nothing and give
   `topic = "wolf"`: several words or a phrase can stand for one topic word. Aliases are used for matching only and
   never rendered, so an alias may even name what no prompt shows yet: a match only chooses among units that are
   already open, and a word in the Tarnished's line never opens anything.
+- **Names typed in a hurry (since 2026-12-24; engine 2d7b0afb, Lore's sheet B87, WHY§1752):** `names` in the same file lists the
+  names a line may mean, and `ordinary` the everyday words that are none of them. A word of four letters or more that is
+  no known word is read as the one name it comes nearest to, by sound or by one letter (two where both are long); two
+  names equally near, nothing. The player's own name and those in hearing are never read as another's, and a line
+  whose other words are mostly unknown is in another language and is left alone. Only this pick and the encyclopedia's
+  look-up read the name; the prompt, the stored line, the memories and every check of a line see what was typed.
 - **Asked of the place (since 2026-12-22; engine 4db16c33, WHY§1610):** "What is this place?" holds no topic word.
   `here` in the same file lists such phrases; when the newest line holds one, the words of the active stage's `where`
   count for the lines whose `subjects` name that stage's region: 2 for one word and 3 for more, below the 4 of a word
@@ -977,6 +1000,9 @@ text or its topics, without those any question has. They choose nothing and give
 - **Asked of their own people (since 2026-12-23; engine 2d69cc0e, WHY§1666):** `kin` lists the phrases that ask after
   the speaker's own people, as "your folk". The lines that people tell of themselves count then: theirs by race or
   faction and what they know from inside, and no line that others hold of the same people.
+- **Pointing back (since 2026-12-24; engine 2d7b0afb, Lore's sheet B79):** "Does it hurt?" names nothing. `back` lists such
+  words and phrases; where the newest line holds one, names nothing before it and gives nothing to any line of the turn
+  before, those lines stay chosen, with the 2 of an older line. They bring no neighbours and make no line strong.
 - **Described and not named (since 2026-12-23; engine 2d69cc0e, Lore's sheet B57):** "What is that burning snake in the
   graveyard?" names nothing. `described` is the most library lines a turn takes by the question's own words, where no
   topic word finds them: a line must share two words with it, and rare words count for more. Such a line is never
@@ -1036,6 +1062,12 @@ C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back wait
   *Since 2026-12-22 (WHY§1499):* KN13 warns of a world stage whose `boss` has a profile and which names no `about`.
   *Since 2026-12-22 (WHY§1532):* KN14 warns of each later truth (`knows_when`) of a character that a prompt leaves out
   at one of the test states, where more than four hold.
+  *Since 2026-12-24 (WHY§1695; engine acb47095):* KN16 warns of a line, or a stage of a character's, that can hold in no
+  playthrough because of a step nothing reads, though it could if that step were read as not yet come. Two ways lead
+  there: it asks "not yet" of a step with no number, which is Unknown and never False (§6.6); or, from level 2 on, its
+  condition, or that of the stage it stands on, names one with no proof row either, even on a branch it doesn't need
+  (§7.4). Each level of a chain is read at the deepest level below it. A line whose own step has no number, or whose
+  stage's step has none, waits for that number (KN6) and is not named.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);
@@ -1092,6 +1124,17 @@ verified = false
 spoiler = 2
 note = "Boc gone from the world, by death or by quest end."
 
+[[flag]]                               # made of others, with no number of its own (engine 5d019e01; WHY§1682)
+alias = "melina.forsaken"
+when_set = ["story.frenzy"]            # each a flag with a number: all set
+when_clear = ["story.erdtree_burned"]  # none set
+kind = "state"
+ng = "unknown"
+src = []
+verified = false
+spoiler = 3
+note = "The one flame taken before the other was lit."
+
 [[flag]]
 alias = "kale.howl_told"
 id = 0                                 # unresolved: S6 searches the m60_42_36 conversation bands (ER01 §9); best candidates 1042369328 / 1042369329 (ER07 §4.2, LIKELY; ER07 §6 item 15)
@@ -1107,6 +1150,10 @@ note = "Kalé's vanilla talk about the howling has happened."
   *Note (2026-12-06, O206):* a further family, `reached.<place>`, holds a place's first-visit flag (ER07 §2.2's 130
   to 140); the festival's four flags (9410 to 9413) are `story.festival_<state>`. Both came with the leads that levels
   2 and 3 will read, catalogued on the Lore session's request with sheet B18.
+- **A step made of others** (`when_set`, `when_clear`) is `F` when one it needs is `F`, `T` when all it needs are `T`
+  and all it bars are `F`, and `U` while any is unknown. With one it bars set as well, the order is not known: `F` where
+  it or the other way out was seen this journey, else `U`. It is never watched itself, and passed() keeps it by its name
+  (`step_<alias>`), at most 27 characters.
 - **`id = 0`** means unresolved: the alias is never watched, always evaluates `U`, and release lint rejects any shipped use of it (NPC §0).
 - **Derived grace flags** come from `BonfireWarpParam.eventflagId` at Ready (ER05 §7; DESIGN §2.5), as `grace.<row>`. They feed `GraceLit` only. Predicates may not use them in v1 (lint), so they never gate content.
 - **No developer labels in the file.** `note` is our own paraphrase; `src` is a pointer, never the label text (§7.6, §11).
@@ -1156,6 +1203,31 @@ A grace-family check (10 sampled graces rise when lit) verifies the derived fami
 
 *Note (2026-12-06, O209).* This workflow stays for alpha testing, but nothing waits on it: the game reads a researched
 id whether or not it has been through these steps, and a `verified` alias only records that it has.
+
+*Since 2026-12-24 (WHY§1701; Lore's W4; engine acb47095): borne out in play.* `flags/bodies.toml` has a row for each
+step whose number was read from what switches a character's body on (`[[step]] alias, bodies, set, clear, other,
+likely, note`): the entity numbers its number puts in a place, the numbers that must be set or clear beside it, and the
+others that put one of the same bodies there. A row that names no step of the catalogue, or one with no number, is a
+load error. While the game is played, the core compares each row with the flags it reads already, once a body of it has
+been drawn, alive and on the game's list for two seconds without a gap:
+
+| At that moment | The line says |
+|---|---|
+| the number is set, and all beside it is as the row says | `reading=right` |
+| the number is set, and something beside it is not (`against`) | `reading=mixed` |
+| neither the number nor any of `other` is set | `reading=wrong`, a warning |
+| the number is not set, and one of `other` is in no row of the catalogue (`unread`) | `reading=unsure` |
+| one of `other` is set, and not the number | nothing: the other row is the one met |
+
+It writes `step_met step=<number> journey=<n> reading=<word> body=<entity> likely=<0 or 1> moved=<0 or 1>` to the log,
+once for each step, reading and journey, with the lists above and the character's other steps that are set (`also`); and
+`step_rose` for each step the first time its number rises in a journey, the evidence for the steps no body tells (an
+item handed over, a fall). `moved=1` says that a step of the same character was set or cleared in play since the game
+last loaded: they still stand where the step before put them, so that reading proves nothing, and a clean one is
+written after the next load. The recording has the same as its kind `step`. The lines are numbers alone and for us
+alone: System › Logs leaves them out, no prompt reads them, and nothing changes by them. Step 4 stays:
+`verified = true` is an edit by hand, with the line as its evidence, and the row in `flags/bodies.toml` then goes. A
+meeting proves the reading of the number, never what the step means.
 
 ### 6.4 Restrictive-only gating
 
@@ -1224,8 +1296,9 @@ ws        = { " " | "\t" } ;
   else as `flag()`. It takes a flag of the kind `state` alone, since an outcome stays set. The steps seen are kept
   beside the regions stood in, by flag number (`meta.reached.<journey>.f<number>`), and a rollback takes them back with
   those. The game holds a character's steps one at a time (LIKELY; §12.12 item 6), so **`flag()` says "now" and
-  `passed()` says "by now"**: a stage's `when` asks flag(), and whatever has happened asks passed(). A fixture state
-  names the steps gone by in `passed = ["x.step"]`.
+  `passed()` says "by now"**: a stage's `when` asks flag(), and whatever has happened asks passed(). A stage whose next
+  step has no number yet asks passed() too, or it would lapse when the game takes its own back (WHY§1683). A fixture
+  state names the steps gone by in `passed = ["x.step"]`.
 - **`during('s')` and `since('s')`** read a persona's own track: `during` while s is the stage whose content the prompt shows (the active stage, or the one a stage that only restricts inherits from), `since` while that stage is s or one after it in file order. Both read what NPC §3.2's strict rule has settled, so an unverified stage is never during or since. Naming a stage here makes it a stage that shows something of its own (§6.4), so a stage may exist only to open knowledge.
 - **Memory terms** (proposal 0008; O188 to O190): `met >= n`, `attacked >= n`, `beside >= n` and `saw_fall >= n` read four facts the engine folds from what the NPC perceived (§2.2: `met_count`, `times_attacked`, `fought_beside`, `seen_player_die`), never anything a model wrote. They stand only in a `known` or `self` segment of an NPC's own file. They are read once, when a conversation opens, and held to its last line; an own line reads them as they stand. With no memory to read (memory off, the save's choice unanswered, after Forget, a new journey) every count is 0: the NPC meets a stranger. **A memory term only narrows and never answers for a spoiler:** every lint reads it in the unit's favour (plainly it holds; under `!` it fails), so KN5 takes a chain of memory terms alone for no criterion, and the unlock golden lists a stranger's reading and then, under `~`, what only a memory opens. The set is closed: a new term needs a decision and a fact already in §2.2.
 
@@ -1376,6 +1449,8 @@ prompt or a character's `known(P)`.
 §12.1). Per state, CI snapshots the rendered prompts per persona × stage and the world truth table (§12.11) as golden
 files, compared by our own diff and updated by an explicit `eldennet-engine golden update`; `ashen.toml` serves the
 block-5b goldens only. The goldens check what each prompt says at each state; none is built on a term set.
+*Since 2026-12-24 (WHY§1697; engine acb47095):* an alias with no number is Unknown in a state, as in the game, unless the
+state says something of it: `true` or `false` in `[flags]`, `passed`, a block's offset or a track's step.
 
 **The test questions** (C9; DESIGN §14; NPC §12.1). The prompt holds nothing a character may not say (§7.1), so what is
 left to test is what the model already knows of Elden Ring from its own training. Each persona gets 6 questions, 2 at
@@ -1402,7 +1477,7 @@ nothing waits for it in the runtime.
 | Path (under `%APPDATA%\EldenNet\`) | Contents | Retention |
 |---|---|---|
 | `saves\<SteamID64>\pt-s<slot>-<fp8>.sqlite` (+ `-wal`, `-shm`) | one playthrough (all its journeys) | permanent |
-| `saves\<SteamID64>\backups\pt-s<slot>-<fp8>.<1..3>.sqlite` | a backup at each playthrough start | 3 rotating |
+| `saves\<SteamID64>\backups\pt-s<slot>-<fp8>.<1..3>.sqlite` | a backup at each playthrough start and before each forget; written whole as `….new` first, then the older ones move along (WHY§1704) | 3 rotating |
 | `saves\<SteamID64>\backups\…pre-<from>-<to>.sqlite` | before a migration | the last 2 |
 | `saves\<SteamID64>\archive\pt-s<slot>-<fp8>-<utc>.sqlite` | an older character in a reused slot | permanent; the player may delete |
 | `pools.sqlite` | bark pools (NPC §9.5), global | permanent; card-hash retirement |
@@ -1621,6 +1696,22 @@ CREATE INDEX intents_pj     ON npc_intents (persona, journey);
 
 ---
 
+### 8.8 A saved character, read with the game closed
+
+Since 2026-12-22 (O76; proposal 0014 §6; engine 4db16c33). The dashboard's program (ARCH §4.13) shows the memories of one
+saved character at a time, by two requests that the game never sends.
+
+- **`Characters`** lists the live files of the account §8.2 picks, the one last played first: the slot, the journey, the
+  play time at the newest record and when the file last changed. The character's name is in no file (§8.3), so no list
+  has it. Archived files are not listed. A file that won't open is listed with why: written by an older EldenNet (the
+  game's next open brings it up to date), by a newer one, or damaged (the game's next open restores a backup).
+- **`Browse`** opens one for reading alone. No backup is made, no older save is looked for, no epoch begins, nothing is
+  migrated or recovered: looking changes no byte of a file.
+- **While a file is read this way**, the store answers every request that writes with the fault `Reading`. A fault in the
+  file is that request's own answer and never trips the breaker (§8.6), since tripping sets a file aside.
+
+---
+
 ## 9. Rollback, NG+ and forgetting
 
 ### 9.1 The Δ playtime algorithm
@@ -1705,7 +1796,9 @@ A journal version written after the cut in wall time, but whose evidence all lie
 ### 9.4 NG+
 
 - `JourneyChanged{ng_lvl}` (or a journey mismatch at open): the conversation ends, the K store is cleared, and an epoch with `reason = 'journey'` begins. `meta.current_journey` = `ng_lvl + 1`.
-- New-journey facts, journals, lived layers, progress and jobs start empty. Earlier journeys stay in the file,
+- New-journey facts, journals, lived layers, progress and jobs start empty (since 2026-12-24 a memory waiting or being
+  written at that moment too: it stays with its journey, unwritten, and its call is cancelled; WHY§1703). Earlier
+  journeys stay in the file,
   read-only, and are never injected: `visible_to` filters by journey (§1.3), and every query takes the journey as a
   parameter (DESIGN §10.5; O20).
 - `remember_past_journeys` is a reserved persona field. Lint requires it to be `false` in v1.
@@ -1722,6 +1815,23 @@ Both actions ask for confirmation, take a `pre-forget` backup (kept with the 3 r
 | **Forget this journey** | every row with journey `j` in every table | earlier journeys; epochs (for rollback arithmetic) |
 
 The RAM caches (bundle, facts, K-store audiences) drop P at once. Forgetting P also clears its `world_seen` and `world_cued` with its other facts; its block 5b is unaffected, because it is derived from the flags, and with no `ConversationEnded` meeting left no since-line appears (§12.9). A `forgotten` row records the act without content. Afterwards P meets the Tarnished as a stranger. There is no undo button; the backup is the undo.
+
+*Since 2026-12-24 (S12.3.b; WHY§1703, engine acb47095):*
+
+- **What is under way goes too.** P's memory call, or an own line asked for with what P remembered, is cancelled, and an
+  answer already on its way is nobody's. The chat box's history drops P's lines, today's and the earlier sessions'; the
+  K store, the witnessed deeds and the recent events take P out of who perceived them, and keep them for the others.
+- **The page's answer waits for the store.** `memory.forget_npc` and `memory.forget_journey` are answered once the
+  request has ended: ok when it is done, busy when a conversation opened meanwhile, and otherwise that nothing was
+  forgotten. Then what the core held is put back, a memory that was being written is asked for again, and the journey's
+  pictures, which go only once the forget is done, stay.
+- **A backup that cannot be written is no fault of the file.** The forget fails with a fault of its own (`backup`), which
+  the breaker never counts, and memory goes on. Only `CORRUPT` and `NOTADB`, found as the file is read for the copy,
+  trip it.
+- **A page open on it is emptied.** GraceUI's server holds a topic's newest body, so a conversation or a journal that is
+  gone is published once more, with nothing in it; what another save showed goes the same way.
+- P's rows in `memories` and what `decisions` holds about P go as well, and a test over the schema names every table
+  with a journey or a persona, so that a later one is not left out unseen.
 
 ### 9.6 Tests (DESIGN §14: trim at 3 cut points)
 
@@ -2703,7 +2813,7 @@ beckons(P, now):
 
 **Rollback and NG+.** Both events are trimmed by rollback, so the fold is rollback-correct. `JourneyChanged` empties `spoke_pt`. The base stage's `t_S` is the journey's first flag frame.
 
-**Strict mode.** `beckon` unlocks behaviour, so it needs every `when` alias verified (W13). `state = asleep | senseless | unknown` and `approach = unknown` only restrict. A persona with an open sleep lead (an offset in `awareness.sleep_leads`: Kalé's +17) speaks no own-initiative line until S6 settles it (W13).
+**Strict mode.** `beckon` unlocks behaviour, so it needs every `when` alias verified (W13). `state = asleep | senseless | unknown` and `approach = unknown` only restrict. A persona with an open sleep lead (an offset in `awareness.sleep_leads`: Kalé's +17) speaks no own-initiative line while it is set or unread, until S6 settles it (W13; WHY§1749).
 
 **Tests.** T14 (§12.11).
 

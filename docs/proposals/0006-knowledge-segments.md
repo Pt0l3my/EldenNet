@@ -137,7 +137,8 @@ an early version never says that a later event has not happened (W7).
 - `news` (`news` only): one `w:<id>` or `q:<track>`, with `from` for a track's earliest step, `basis` and `evidence`
   (W8), and `by`: `tie`, the default (today's Tie path, which needs the NPC to hear), or `own` (today's stage `knows`,
   the Own path: world stages only, held as fact whatever it hears);
-- `over`: a library reference this segment stands in for (§4.3, O180);
+- `over`: a library reference this segment stands in for (§4.3, O180); a list, and for `self` segments too, since
+  2026-12-24 (WHY§1716);
 - parts (`[[segment.part]]`) and versions (`[[segment.part.version]]`), as in §3.2; a segment's own `text` is its
   first part.
 

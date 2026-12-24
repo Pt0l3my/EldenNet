@@ -63,8 +63,7 @@ title = "Stand still"
   The title wait before the first step and the closing step after the last are put there by the program.
 - `object` is a label of a closed list: the objects the round names or the layout places today (`menus`, `hud`,
   `loading`, `game_state`, `world_clock`, `talk_record`, `save_data`, `sheet`, `player`, `parts`,
-  `near_parts`). A label that is on
-  the list but not placed in this build is a line in the log and a "not gathered", as now.
+  `near_parts`, `near`). A label that is on the list but not placed in this build is a line in the log and a "not gathered", as now.
 - Each label carries in code its own greatest extent (K315, a): `from` + `span` lies inside it, or the file is
   refused. The limits of section 4 are totals, and without one for each label a file could walk past its object.
 - Each label carries in code the ranges that are never written (K315, b), since an object may hold a name (the
@@ -75,6 +74,8 @@ title = "Stand still"
   - `changed`: a `[[watch]]` of the job, named by its place in the file, read differently after this step than before.
   - `line`: a line's number was met.
   - `bar`: a foe's bar came up.
+  - `struck` (since package 57): someone near lost health and lived on.
+  - `fewer` (since package 57): the list of `[seek.items]` holds fewer of one of its goods than before, or none.
 
 `expect` is the part that helps the data and not only the pace: a step that gathered nothing says so on the panel at
 once, so it can be done again in the same sitting. A "not gathered" never stops the job and never takes a mark away:
@@ -121,6 +122,10 @@ end the steps that were not gathered by number, with a second run of the job, wh
   character near, five times a second. The report's `felled_rows` then hold a row for each state of each character:
   alive or dead, whom the field names (no one, the player, one near by its kind's number, another), and from when to
   when. A character that lives again has a new row. Their handles are compared in memory and written nowhere.
+- `flags`, in `[seek]` (since package 57): event flags of the job's own, by ranges, as `[[3745, 3759], [9290, 9290]]`;
+  forty-six at most, all ranges together. They are asked with the round's own 209, once a second. The report's list of flags
+  has them after those, of the kind `job`: answered or not, set at the first answer, set now, and each change with its
+  time. A change is a moment for a picture, as any watched flag's.
 - `sheets`, in `[seek]` with `tables = true` (since package 53): one to eight of the game's param tables, by their
   numbers in its list, searched row by row at the end of each walk. The report's `sheets_search` says of each: which
   fields (by four bytes) hold ids of which text tables, and which hold numbers of event flags, with how many rows; at
@@ -129,8 +134,30 @@ end the steps that were not gathered by number, with a second run of the job, wh
   player's own, each 256 metres wide); the text's table and length and the flag's state of the four nearest; and each
   spoken line's row, or the nearest row below. Places, counts, row ids and lengths: no other value of a field, and no
   text.
+- `[seek.items]`, with `tables = true` (since package 56): the names of the game's items by their numbers. `goods`,
+  `weapons`, `armour`, `talismans` and `ashes` each name up to three entries of the text's store, in the order they are
+  searched; `list = { at, off, step, len }` says where a list of goods is: in the sheet itself (`at` left out or 0), or
+  behind the pointer that stands `at` bytes into it (since package 57), with 3,072 entries at most (512 before). At each
+  press, and as it goes on, the round reads the gear by the places of the build's table (`[gear]`) and that list, and has every number looked up twice: by EldenNet's reader, in the tables that the build's table names, and by the
+  walker, in those that the file names. The report's `store_gear` has a press, the place, the kind of item, whether it is
+  the slot in use, and the number; `store_goods` a press, the entry, the kind, the number and the count: every kind of
+  goods at the first look, then at each press only the entries that have changed since (three zeros: gone; until package
+  57 the whole list at each press). What is no goods is only counted: `store_goods_entries` has the entries in use, the
+  goods among them and the last entry in use. `store_names`
+  (type 3) and `item_lookups` the table and the length of each number's text. Never a text. It reads the sheet, so its
+  start file carries `--allow-sheet`. EldenNet itself does not read the list of goods in play (Engine's K535).
 - `near_parts` (since package 53): one part, by its place (`part` is needed), of each of the four characters nearest to
   the player, with what stands a step behind it where `behind = true`; read at every look, like one part of the player.
+- `near` and `near_parts` without `part` (since package 57): the four characters nearest to the player themselves, up to
+  0x2000 bytes of each with 64 objects behind it, and every part of each, with 32 objects behind each part, in turn; the
+  watched objects at every look. A watch of all parts leaves out one that is named alone. All of a job's watches together
+  may ask for 768 KiB a look (256 before).
+- A job that watches those near has **the summoned** among them, before all others: the game's own list of those near
+  never holds a called spirit (rounds 30 to 32), so the round takes them from the list of the summoned, with their
+  distance from the two places. A slot of the four is theirs whatever the distance, and the tape marks them (bit 4).
+- Every round's report has the **blows** (since package 57): each time someone near had less health than a look before, a
+  second ago at most: when, the two numbers of the one struck, and the health before and after. Who struck is not in it:
+  that is what package 57's round looks for.
 - A step that loads a save asks for `looks` and nothing else. Round 40 showed why: the field that package 52's step
   waited for does not change there, and a step that was done was told "not gathered".
 - `field:N` in `expect`: the job's N-th field changed in this step's span. `looks` asks for looks at the fields too,
@@ -141,7 +168,7 @@ end the steps that were not gathered by number, with a second run of the job, wh
   parts leaves out one that is named alone.
 - A picture is taken only where the build's table names both pages of the main menu that show the character's name, the
   system page and the status page, and neither is up (since package 51).
-- `from` must be 0 for `talk_record`, `save_data`, `sheet`, `player`, `parts` and `near_parts`: they are reached by a
+- `from` must be 0 for `talk_record`, `save_data`, `sheet`, `player`, `parts`, `near_parts` and `near`: they are reached by a
   pointer and read from their beginning.
 - A wait with no `detail` has the program's own words for standing still.
 - The character's name is cut out of every copy by its field's place, before the scrub looks for its letters; both are
@@ -194,6 +221,22 @@ back names which run each file came from (K326). (Package 50 still writes over a
 
 The lists prove that the file is understood; the case proves that the job does what the file says. A job that needs
 the fake game to play something new (an event it does not have) changes the harness only.
+
+## 6a. A step says exactly where to go and to whom (the owner's word, 2026-12-24)
+
+After package 58 the owner said that its steps were cryptic ("the small tree", "the merchant at the ruined church") and
+that they had a hard time finding out who and where was meant. The veiled wording was mine: the names stood in the chat
+alone, away from the panel. From now on every step that sends the player somewhere says, in the panel itself:
+
+- **who or what**, by the name the player knows it by, and what they look like if there are several;
+- **the area**, and **the nearest grace** by its name;
+- **the route** from that grace, with a direction and a landmark, if it is not in sight of it;
+- **what to do if they are not there**, or if that character has passed this point of the story.
+
+The names are the ones a player's guide uses, looked up on the wiki and against our own notes before the package is
+built. They are typed by us, never read from the game's files. ASCII still holds (Kale, not the accent). A step that
+goes nowhere needs none of it. The dry run is read once more with one question: could someone who has never seen our
+notes walk there from this text alone?
 
 ## 7. How the reader itself is proved, once, by a full verification
 
