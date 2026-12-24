@@ -1810,3 +1810,24 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
   400146 would settle both. It goes with the next run that is needed anyway.
 - **Two falls more for Lore's library** (en-0067, FACT for the scripts): 1042360800 and 1034450800 each set the flag of their own body's number and no other. The first is `boss.road_sentinel` in Lore's catalogue, and stands in
   great-fights.json as the 72nd fight. Its bar's name, 903251600, was never asked, so who it is rests on its place.
+- **Later (2026-12-24, y1.95):** the last bullet's end is wrong. The name was asked, in en-0065: it holds `tree` and
+  `sentinel` (question 12, bar-name-check.json). So who it is is FACT.
+
+### y1.95 Who carries a name, can talk, and is unknown to EldenNet: the merchants' range was a guess, and four helpers' rows were left out
+
+`2026-12-24` · FACT for the numbers (en-0013, en-0014, en-0054; game 2.7.2.0) and for the code read (wip/b23 a12795cc), LIKELY or SPECULATION where it says so · `#devkit` `#datapiler` `#roster` · refs: O45, O59, NPC §1.3, NPC §1.4, y1.31, y1.94
+
+- **What was held against what:** the census's 699 rows (213 names) against the rows that personas.toml and characters.toml bind. Of the base game's, 124 rows are bound to nobody, 86 of them stand on a map, and 45 of
+  those have a talk number.
+- **The travelling merchants are never matched.** speech.toml and types.toml give them the range 528010000 to 528019999, worked out from a row's shape and marked unverified. The game has no named row in it. Talk code 801 is
+  on 18 names, 180101 to 180119 without 180114, with 19 rows from 32001110 to 32003010 and 21 places, all of model 3200, all with a talk number. The range [32001100, 32003099] holds these 19 and no other row that has a
+  name or a talk number. The one beside them, 32001010, is `kale`'s.
+- **What follows in the code:** a merchant resolves to nothing. The type "Travelling merchant" on the settings page rules nobody, and a generic line may be said within 15 metres of one, where DESIGN §8.7 wants it held
+  until S3 can tell. The talk key still answers, once the name is read (rule (e)).
+- **The finger readers but Enia** have no entry either: 9 names, 175000 to 175008, on 10 rows from 21600000 to 21601066. Seven of the rows stand at 8 places, all of model 2160 and with talk code 101. LIKELY they want what the
+  merchants have; [21600000, 21601099] holds them and nobody else.
+- **Four rows of people EldenNet knows, under a second name number that nobody asked about:** 533160124 (131601, in the academy), 533310026 (133101, in the precipice), 533340020 (133401, in the albinaurics' village) and
+  533340070 (133402, in the ruined capital). All four have team 2, a helper's, and no talk number. By the rows' digits they are LIKELY `sellen`, `boggart` and twice `nepheli_loux`.
+- **The rest is as Lore's roster has it:** copies, puppets, stand-ins, corpses and things with a voice.
+- **What the scripts can tell instead of a look in play:** six second bodies wait in rows.md for someone to see whether they are alive (`iji`, `seluvis`, `d`, `pidia`, `irina`, `thops`). They were not in en-0076, which took
+  bound rows alone. The flags asked before each is switched on would tell. en-0102 asks that, with the names above and what sets 3062; it is checked and waits for the next run that is needed anyway.
