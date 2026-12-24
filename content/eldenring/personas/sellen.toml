@@ -63,9 +63,22 @@ tics = [ { text = "Pay attention", max_per_conversation = 1 } ]
 # The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
 # knowledge/npcs/sellen.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "Keeps well back and lets glintstone sorcery do the work: quick bolts first, heavier ones when there is time."
+beside = "Talks like a teacher at a demonstration: points out an opening, is short with wasted effort, and approves of good work in as few words as possible."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Well met, Tarnished.", "Ah. A visitor.", "You have the look of someone with questions."]
 beckon = ["You there. A word.", "Tarnished, a moment of your time.", "Come here. Let me look at you."]
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["Well, then. A practical lesson.", "Distance first. Then force.", "Now. Watch the staff."]
+struck_hard = ["Careless. I let that through.", "Crude, but it arrived.", "Ugh. No finesse whatever."]
+low_hp      = ["The mind holds, so I hold.", "Blood is a distraction. Nothing more.", "I have work left unfinished."]
+ally_fell   = ["Gone. What a waste.", "One fewer. Adjust, and carry on.", "Down already? Fill the gap."]
+foe_fell    = ["There. A proof, if you like.", "Quite finished.", "Much as I predicted."]
+status_self = ["Some affliction. Note it, and proceed.", "My hands are slow. How tedious.", "Something is fouling my concentration."]
+status_warn = ["You're afflicted. Treat it, quickly.", "Step away and mend yourself.", "Don't ignore that. It has hold of you."]
+answer      = ["Yes, yes. I heard.", "Noted.", "Quite so."]
 
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
@@ -136,6 +149,7 @@ when = "flag('sellen.at_body') && world('general_fallen')"  # B59; opens with th
 at = "here"                         # a sending in one cellar, her body in another (§32)
 road = "You have told this Tarnished that the teacher in the grassland cellar is only a sending of yours, and asked them to come to your true body."
 where = "as a sending in the Waypoint Ruins' cellar, and in chains under the Witchbane Ruins on the Weeping Peninsula"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "urgent, guarded"
 journey_title = "The true body"
 journey = "She said the teacher in the cellar was a sending of hers, that her body was chained in a cellar on the Weeping Peninsula, and asked the Tarnished to come to it."
@@ -149,6 +163,7 @@ at = "weeping_peninsula"
 chat = "mute"
 road = "Your glintstone, which holds what you are, is in this Tarnished's keeping until it is set in a new body."
 where = "a glintstone in the Tarnished's keeping"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "waiting"
 journey_title = "The glintstone"
 journey = "At her chained body she gave the Tarnished her glintstone, which held what she was, to be carried to a new body."
@@ -187,6 +202,7 @@ chat = "mute"
 journey_on = "seen"                 # no meeting reaches a mute stage: the step stands when she is seen
 road = "Your reaching went wrong. You are a mass of sorcerers' heads grown together at the library's side, and you can still teach."
 where = "at the side of the academy's great library, in Raya Lucaria"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "diminished, still proud"
 journey_title = "What she became"
 journey = "She was found at the side of the library as a mass of sorcerers' heads grown together, and could still teach."

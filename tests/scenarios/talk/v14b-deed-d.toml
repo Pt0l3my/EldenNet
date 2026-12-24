@@ -50,7 +50,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["Just now: "]
+prompt_has = ["Just now: ", "a ragged watchman nearby, one of "]
 
 [[step]]
 do = "esc"
@@ -87,4 +87,4 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["Just now: "]
+prompt_has = ["Just now: ", "a ragged watchman nearby, one of "]

@@ -839,6 +839,56 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 == gostoc @ lake_no_rune
 = as @ fresh
 
+== gostoc @ late_on
+= as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.rogier#seen
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.places.limgrave.castle#lord
+- known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic fact s0 v0 lore.figures.as_found.nepheli#seen
++ self - - s3 text new_court
+    The storm castle has a new lord, and you serve in her hall. You still have things to sell.
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.as_found.rogier#seen
+    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic fact s3 text lore.figures.road.nepheli_court
+    Nepheli Loux holds Stormveil Castle's seat as its lord. She is a warrior, steady and sparing of words.
++ known topic fact s3 text lore.figures.road.kenneth
+    Kenneth Haight is a noble of eastern Limgrave, proud of his birth. He looked for a true lord to serve, and serves at
+    Stormveil Castle now.
+
+== gostoc @ midway
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
+
 == gostoc @ two_runes
 = as @ fresh
 - known topic fact s0 v0 lore.figures.as_found.rogier#seen

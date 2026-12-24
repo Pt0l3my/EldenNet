@@ -1017,6 +1017,115 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
+== blaidd @ late_on
+= as @ after_godrick
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s2 text lore.figures.redmane.radahn#fate
+    The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
+    ended him.
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s3 text lore.places.underground.blood_palace
+    In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his
+    dynasty to begin.
+
+== blaidd @ midway
+= as @ after_godrick
+- self - - s0 text quarry
+- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 text lore.places.caelid.rot_country
+- known topic rumour s0 text lore.places.caelid.rot_country#beasts
+- known topic rumour s0 text lore.places.caelid.rot_country#fire
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s1 v1 lore.places.limgrave.castle#lord
+- known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ self - - s2 text festival
+    The way you seek stays shut until the general in the east is brought down, so you have come to his castle to see it
+    done in the festival's fight.
++ known topic fact s0 text lore.figures.as_found.hyetta
+    A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
+    to guide her to a far light.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
++ known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
++ known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s2 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic fact s2 text lore.figures.carian.iji
+    Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
+    careful.
++ known topic fact s2 text lore.figures.carian.seluvis
+    Seluvis is a preceptor in sorcery with a tower of his own at the Three Sisters. He looks down on the others who
+    serve the same lady.
++ known topic fact s2 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
++ known topic fact s2 text lore.figures.road.jerren
+    Jerren is the old swordsman who calls the fighters together at Redmane Castle, loud and plain-spoken.
++ known topic fact s2 text lore.figures.road.alexander_festival
+    Alexander is a great living jar and a hearty warrior, who came to Redmane Castle for the festival.
++ known topic fact s2 text lore.figures.road.tragoth
+    Tragoth is a great man in horned armour with a heavy hammer, glad to answer anyone who calls for help in a fight.
++ known topic fact s2 text lore.figures.road.therolina
+    Therolina is a finger maiden who came to Redmane Castle for the festival. She bows to everyone, and says nothing.
++ known topic fact s2 text lore.figures.road.lionel
+    Lionel is a very large knight in round plate, courtly to everyone, who came to Redmane Castle for the festival.
++ known topic fact s2 text lore.figures.road.okina
+    Okina is what people call the masked swordsman from the Land of Reeds, who came to Redmane Castle for the festival.
++ known topic fact s2 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic fact s2 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
++ known topic fact s2 text lore.places.caelid.rot_country#beasts
+    What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
++ known topic fact s2 text lore.places.caelid.rot_country#fire
+    Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
++ known topic fact s2 v1 lore.places.caelid.redmane_castle#festival
+    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s2 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s2 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
++ known topic fact s2 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic fact s2 text lore.places.underground.rivers
+    Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
++ known topic fact s2 text lore.places.underground.rivers#sky
+    By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic fact s2 text lore.places.underground.rivers#ancestors
+    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic fact s2 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
+
 == blaidd @ two_runes
 = as @ after_godrick
 - known topic rumour s1 v1 lore.powers.grace.road#on

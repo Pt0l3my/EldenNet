@@ -30,6 +30,7 @@ label = "Castle soldier"
 kind = "humanoid"
 tags = { race = "human", faction = "castle_garrison" }
 match = { card = "godrick_soldier" }
+life = "living"
 
 [[type]]
 id = "card:vulgar_militia"
@@ -37,6 +38,7 @@ label = "Ragged watchman"
 kind = "humanoid"
 tags = { race = "small_folk", faction = "hired_watch" }
 match = { card = "vulgar_militia" }
+life = "living"
 
 [[type]]
 id = "card:kaiden_sellsword"
@@ -44,6 +46,7 @@ label = "Mounted sellsword"
 kind = "humanoid"
 tags = { race = "human", faction = "sellswords" }
 match = { card = "kaiden_sellsword" }
+life = "living"
 
 [[type]]
 id = "card:raya_lucaria_soldier"
@@ -51,6 +54,7 @@ label = "Academy soldier"
 kind = "humanoid"
 tags = { race = "human", faction = "academy_guard" }
 match = { card = "raya_lucaria_soldier" }
+life = "living"
 
 [[type]]
 id = "card:leyndell_soldier"
@@ -58,6 +62,7 @@ label = "Capital soldier"
 kind = "humanoid"
 tags = { race = "human", faction = "capital_guard" }
 match = { card = "leyndell_soldier" }
+life = "living"
 
 [[type]]
 id = "card:demi_human"
@@ -65,6 +70,7 @@ label = "Feral raider"
 kind = "humanoid"
 tags = { race = "demi_human", faction = "feral_bands" }
 match = { card = "demi_human" }
+life = "living"
 
 [[type]]
 id = "card:nameless_soldier"
@@ -81,6 +87,7 @@ label = "Travelling merchant"
 kind = "merchant"
 tags = { faction = "merchants" }
 match = { range = [32001100, 32003099] }     # as in speech.toml: named so by the game
+life = "living"
 
 [[type]]
 id = "folk:finger_reader"
@@ -96,6 +103,7 @@ label = "Troll"
 kind = "creature"
 tags = { race = "troll" }
 match = { range = [46000000, 46099999] }     # UNVERIFIED (S1)
+life = "living"
 
 [[type]]
 id = "boss"

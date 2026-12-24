@@ -350,6 +350,31 @@ known topic rumour s0 text lore.things.arms.storied
 == godrick @ lake_no_rune
 = as @ fresh
 
+== godrick @ late_on
+= as @ fresh
+- known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 v0 lore.powers.grace.road#on
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
+
+== godrick @ midway
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
+
 == godrick @ two_runes
 = as @ fresh
 - known topic fact s0 v0 lore.places.limgrave.castle#warden

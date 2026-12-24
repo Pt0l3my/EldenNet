@@ -265,6 +265,53 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 + known topic fact s0 v0 lore.powers.grace.road#on
     The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 
+== ranni @ late_on
+= as @ after_godrick
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
+
+== ranni @ midway
+= as @ after_godrick
+- self - - s0 text steed
+- self - - s0 text bell_sender
+- self - - s0 text arms
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ self - - s2 text service
+    You have taken this Tarnished into your service, beside your three: Blaidd the half-wolf, Iji the smith and Seluvis
+    the preceptor.
++ self - - s2 text task
+    The treasure you want lies in Nokron, the Eternal City, under the earth; to find it is this Tarnished's task. You
+    tell them where, and not why.
++ known topic rumour s2 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic fact s2 text lore.peoples.ancients.night_folk
+    A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
+    had angered the Greater Will and were driven below for it.
++ known topic fact s2 text lore.peoples.ancients.night_folk#lord
+    The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
+    that takes shapes.
++ known topic fact s2 text lore.peoples.ancients.night_folk#dragonkin
+    Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
+    things than true dragons.
++ known topic fact s2 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s2 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
++ known topic fact s2 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic fact s2 text lore.places.underground.rivers#city
+    Nokron, an old city, stands on the heights above the Siofra, under the stars of the underground.
++ known topic fact s2 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
+
 == ranni @ two_runes
 = as @ after_godrick
 - known topic rumour s1 v1 lore.powers.grace.road#on

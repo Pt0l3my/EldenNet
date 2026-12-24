@@ -56,9 +56,22 @@ tics = [ { text = "Words are cheap", max_per_conversation = 1 } ]
 # The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
 # knowledge/npcs/nepheli_loux.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "Fights with an axe in each hand, close in and without pause, and can call a thunderstorm down about her."
+beside = "Takes the front without a word. Says what needs doing and nothing else, and marks a good stroke with a nod at most."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["You. Tarnished.", "Keep your blade ready.", "So you made it this far."]
 beckon = ["You. A word.", "Over here.", "Tarnished. Listen."]
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["Axes up. It begins.", "Enough waiting. Strike.", "So. Come, then."]
+struck_hard = ["Hm. That landed.", "A hard blow. I've stood harder.", "It takes more than that."]
+low_hp      = ["I bleed. I do not bend.", "My arms still lift. That's enough.", "Not finished. Not yet."]
+ally_fell   = ["One down. Close the gap.", "Fallen. Grieve after.", "A fighter is down. Eyes forward."]
+foe_fell    = ["Down. Good.", "It's done.", "A clean end."]
+status_self = ["It's taken hold. I can still swing.", "Something foul. I'll carry it.", "I'm sickening. It changes nothing."]
+status_warn = ["You're afflicted. See to it.", "That has hold of you. Step back.", "Step out. Tend yourself."]
+answer      = ["I hear you.", "Understood.", "I'm listening."]
 
 [awareness]                         # MEM §12.2
 home = ["stormveil"]
@@ -106,6 +119,7 @@ forbid = ["how things stand at last between her and her foster-father", "what se
 at = "roundtable"
 road = "You are back at the Roundtable Hold now that the storm castle's lord is dead, and bound for the lake country next."
 where = "at the Roundtable Hold"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "steady, restless"
 journey_title = "At the Hold"                    # true of a first meeting here (P13)
 journey = "With the castle's lord dead she was met in the Roundtable Hold, a warrior."
@@ -126,6 +140,7 @@ when = "passed('nepheli.heartsick')" # read in the scripts (en-0076; tracks.md �
 at = "roundtable"
 road = "You sit in the lower hall of the Roundtable Hold, with the heart gone out of you."
 where = "in the lower hall of the Roundtable Hold"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "heartsick, withdrawn"
 journey_title = "In the lower hall"
 journey = "She sat in the lower hall of the Hold with the heart gone out of her, and said the killing at the village had been done at her father's direction."
@@ -139,6 +154,7 @@ when = "passed('nepheli.restored')"   # B59 (tracks.md §11)
 at = "roundtable"                   # given them in the lower hall, the one place she is met (§32)
 road = "This Tarnished gave you the ashes of a king of the storm's hawks, which brought your first hawk back to mind. You thanked them for it."
 where = "in the lower hall of the Roundtable Hold"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "quiet, moved"
 journey_title = "The king's ashes"
 journey = "Given the ashes of a king of the storm's hawks, she said they brought her first hawk back to mind, and thanked the Tarnished."

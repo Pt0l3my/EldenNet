@@ -266,6 +266,36 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
 == rennala @ lake_no_rune
 = as @ after_godrick
 
+== rennala @ late_on
+= as @ after_godrick
++ known always fact s1 text bio_knows_when_0
+    This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
++ known always fact s1 text bio_knows_when_1
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
++ known always fact s1 text bio_knows_when_2
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+
+== rennala @ midway
+= as @ after_godrick
++ known always fact s1 text bio_knows_when_0
+    This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
++ known always fact s1 text bio_knows_when_1
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
++ known always fact s1 text bio_knows_when_2
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic fact s2 text lore.figures.carian.iji
+    Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
+    careful.
++ known topic fact s2 text lore.figures.carian.blaidd
+    Blaidd is a half-wolf, a warrior sworn to the lake country's royal house, blunt in his talk and loyal.
++ known topic fact s2 text lore.figures.carian.seluvis
+    Seluvis is a preceptor in sorcery with a tower of his own at the Three Sisters. He looks down on the others who
+    serve the same lady.
+
 == rennala @ two_runes
 = as @ after_godrick
 + known always fact s1 text bio_knows_when_0

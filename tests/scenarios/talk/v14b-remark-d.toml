@@ -41,4 +41,4 @@ to = "the Tarnished"
 
 [[step]]
 do = "expect"
-prompt_has = ["Just now: "]
+prompt_has = ["Just now: ", "a ragged watchman nearby, one of "]

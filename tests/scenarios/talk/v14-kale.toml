@@ -51,6 +51,7 @@ state = "open"
 npc_lines = 1
 failures = 0
 prompt_has = ["Just now: "]
+prompt_lacks = ["one of the living"]
 
 [[step]]
 do = "esc"
@@ -88,6 +89,7 @@ state = "open"
 npc_lines = 2
 failures = 0
 prompt_has = ["Just now: "]
+prompt_lacks = ["one of the living"]
 
 [[step]]
 do = "esc"
@@ -125,3 +127,4 @@ state = "open"
 npc_lines = 3
 failures = 0
 prompt_has = ["Just now: "]
+prompt_lacks = ["one of the living"]
