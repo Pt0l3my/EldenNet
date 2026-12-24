@@ -76,5 +76,4 @@ one of the two, always the same one, after the line that ships:
 | `within` | Some say the souls of the dead. | Some say nothing but light. |
 
 The three keys for this are the Engine's (O246): `tales` on a part, `over` on a segment, `without` in `[belongs]`. All of
-it was put in on 2026-12-24. One gap is left: in the ashes of the capital Enia has no line of her own on the tree, so the
-library's line on what lies within it comes back to her there.
+it was put in on 2026-12-24. Enia needs nothing for the ashes of the capital: she holds no talk there.
