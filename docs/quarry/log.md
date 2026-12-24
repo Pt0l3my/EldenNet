@@ -1290,6 +1290,7 @@ each number, 42 of a pass's 45 seconds.
 - **What stays open** is the table of buckets and the files' rows, in DataPiler's helper process alone, wiped at the end. A block
   that is opened for a file's key is not kept, but a block may hold the last rows and the first digests together.
 - **Not measured:** the gain on the owner's PC. Their next log has the seconds and the number of threads.
+- *Later (2026-12-24):* measured by en-0077 and en-0078: 0.5 seconds with 15 threads for a pass over every map, where it was 45.
 
 ### y1.67 The talk scripts can be read for the flags a job names, and five bodies in one cave are LIKELY Ranni's doll
 
@@ -1312,3 +1313,34 @@ clears a named flag and tells which flags are asked on the way (0013§16).
   501060262 and 501060362, talk 106101201) and 12010714 (row 501060462, talk 106111201). Their talks are in Ranni's block, 106, and so are
   those of 1034500711, 14000750 and 19000710. LIKELY the first five are the doll at the grace: four that wait and one that answers, by
   the two talks. en-0077 asks for `ranni.doll_answered`, and block 106 is where it would show.
+
+### y1.68 A talk sets the flags of a conversation, never a stage: Ranni's steps in her tower, and why the other stages have to be asked of the events
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0077, en-0078; game 2.7.2.0); LIKELY for which step a number is, unless it says
+otherwise · `#devkit` `#datapiler` `#talk` `#quests` · refs: 0013§16.7; DP44, DP50, DP52; sheet B59; tracks.md §18; y1.58, y1.65, y1.67
+
+**No talk script sets or clears a stage.** 180 of the 191 flags are set by none of the 358 scripts, and all of the four-digit ones are
+among them. This fits y1.58: one event of a character's block sets a stage and takes the others back. A conversation sets a flag of
+its own, and that event LIKELY waits for it. So sheet B59's stages can't be told from the talks alone.
+
+**Ranni in her tower,** the second script of block 106, LIKELY of the body 1034500710. Every step but the first asks her stage 3747.
+
+| Flag | When it is set | What it LIKELY is |
+|---|---|---|
+| 1034509405 | an errand's flag of the Hold is set, and she has not taken the Tarnished in | `ranni.sent_away` |
+| 1034509410 | no errand; or sent away before, and two more flags set since | `ranni.in_service`: her offer is accepted |
+| 1034509411 | the very conditions of 1034509410 on the road without an errand, and again once it is set itself | the offer is declined. It opens the same offer again |
+| 1034509415, 1034509413 | in her service, before 1034509412 and after it | told to meet the three, and the talk once they are met |
+| 1034509416 | in her service, and 1034509417 set | a later talk in the tower; SPECULATION: her warning before she sleeps |
+| 1034509406 | nothing is asked; the third script, LIKELY the body on the height, 1035420706 | the talk after the ring |
+
+- **The catalogue has two of them one step off, LIKELY.** `ranni.met_in_tower` has 1034509410, which is the service. `ranni.in_service` has
+  1034509416, which comes later. That she was met is told by any of 1034509405, 1034509410 and 1034509411. No talk
+  clears one of them; whether an event does isn't known.
+- **1034509412 and 1034509417** are set by no talk, so by an event.
+- **The doll:** neither of its two talks sets a flag of sheet B59. So `ranni.doll_answered`, `ranni.past_told` and `ranni.wolf_told` rest on
+  other flags.
+- **`millicent.on_plateau`,** 1050389266, is set in two scripts of block 348, while her stage is 4187 and 1050389265 is set.
+- **`sellen.at_body` and `sellen.in_puppet`:** no talk sets 3465 to 3467.
+- **What would find the rest:** which flags the event asks before it sets a stage, and then which talk sets those. The first half is
+  outside DP44 and DP50, so it is the owner's to allow (DP53).
