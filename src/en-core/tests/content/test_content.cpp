@@ -896,6 +896,54 @@ TEST_CASE("O242: a presence with no body: its kind, its stages, each of which sh
   CHECK(who == std::map<std::string, Presence::By>{{"melina", Presence::By::Grace}, {"ranni", Presence::By::Tarnished}});
 }
 
+TEST_CASE("O245: the visits of one who travels along later: their stages, regions, words and moments") {
+  const std::string visits =
+      "[presence]\nby = \"tarnished\"\nstages = [\"later\"]\n"
+      "[presence.visits]\nstages = [\"tower\"]\nnot_in = [\"roundtable\"]\nwhere = \"You show yourself to them.\"\n"
+      "[[presence.visits.moment]]\non = \"land\"\nwords = \"They came into {}, a new land.\"\n"
+      "[[presence.visits.moment]]\non = \"quiet\"\nwords = \"It has been quiet.\"\n[voice]";
+  const std::string text = with(kWren, "[voice]", visits) + "[[stages]]\nid = \"tower\"\nwhen = \"runes >= 3\"\n";
+  const auto errors = [&](const char* from, const char* to) {
+    return errors_of(kIndex, with(text, from, to).c_str());
+  };
+  const auto pack = load_content(pack_of(kIndex, text.c_str()));
+  if (!pack) {
+    for (const ContentError& e : pack.error()) MESSAGE(describe(e));
+  }
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  REQUIRE(p.presence.has_value());
+  REQUIRE(p.presence->visits.has_value());
+  const Visits& v = *p.presence->visits;
+  CHECK(v.at(p, 2));
+  CHECK_FALSE(v.at(p, 0));
+  CHECK_FALSE(v.at(p, 1));
+  CHECK_FALSE(p.presence->at(p, 2));  // she is not with them for good at it
+  CHECK(p.stages[2].shows);
+  CHECK(v.not_in == std::vector<std::string>{"roundtable"});
+  CHECK(v.where == "You show yourself to them.");
+  REQUIRE(v.moments.size() == 2);
+  CHECK(v.moments[0].on == VisitMoment::On::Land);
+  CHECK(visit_words(v.moments[0], "the Fen") == "They came into the Fen, a new land.");
+  CHECK(v.moments[1].on == VisitMoment::On::Quiet);
+  CHECK(visit_words(v.moments[1], "the Fen") == "It has been quiet.");
+  CHECK(p.resolved(2).dump().find("show yourself") == std::string::npos);  // no block reads the rule itself
+  CHECK(has(errors("stages = [\"tower\"]", "stages = [\"base\"]"), "presence.visits.stages: never the base stage"));
+  CHECK(has(errors("stages = [\"tower\"]", "stages = [\"after\"]"), "presence.visits.stages: names no stage of this file"));
+  CHECK(has(errors("stages = [\"tower\"]", "stages = [\"later\"]"),
+            "presence.visits.stages: one it is always there at needs no visit"));
+  CHECK(has(errors("by = \"tarnished\"", "by = \"grace\""), "presence.visits: only one who later travels with the Tarnished"));
+  CHECK(has(errors("on = \"quiet\"", "on = \"noon\""), "presence.visits.moment[1].on"));
+  CHECK(has(errors("on = \"quiet\"", "on = \"world\""), "presence.visits.moment[1].is: a world stage for `world`"));
+  CHECK(has(errors("on = \"quiet\"", "on = \"foe\"\nis = \"fen\""), "presence.visits.moment[1].is: a world stage for"));
+  CHECK(has(errors("It has been quiet.", "It has been quiet in {}."),
+            "presence.visits.moment[1].words: only a land has a name to stand for the braces"));
+  // The one who ships with them (proposal 0016 §12).
+  const auto shipped = load_content(builtin_content());
+  REQUIRE(shipped.has_value());
+  for (const Persona& q : shipped->personas) CHECK((q.presence && q.presence->visits) == (q.id == "ranni"));
+}
+
 TEST_CASE("the overrides replace a shipped file whole and add their own") {
   auto files = content_with_overrides();
   auto pack = load_content(files);

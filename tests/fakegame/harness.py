@@ -3158,9 +3158,10 @@ def install_overrides(paths):
                     os.path.join(paths["appdata"], "EldenNet", "overrides"))
 
 
-def check_talk(r, rows=1, files=None, later=0):
+def check_talk(r, rows=1, files=None, later=0, replies=1):
     """The first conversation. `rows`: the game rows its own persona is bound to (none for a companion with no body);
-    `files`: the overrides folder's; `later`: how many frames after the first case's its keys are pressed."""
+    `files`: the overrides folder's; `later`: how many frames after the first case's its keys are pressed; `replies`: how
+    many scripted lines the model server gives by its end."""
     server = TALK_RUNS.pop(r.paths["case"], None)
     counts = server.snapshot() if server is not None else {}
     if server is not None:
@@ -3203,7 +3204,7 @@ def check_talk(r, rows=1, files=None, later=0):
     before = next((e for e in r.events("FAKEGAME", "grace") if e.get("frame") == str(1530 + later)), {})
     failures += want_grace(r, 1680 + later, probe2=lambda v: int(v) > 0 and v != before.get("probe2"))
     failures += any_line(r, "ELDENNET", "commit", kind="player_said", chars=len(TALK_TYPED))
-    need(counts.get("open_chats", 0) >= 1 and counts.get("scripted", 0) == 1,
+    need(counts.get("open_chats", 0) >= 1 and counts.get("scripted", 0) == replies,
          "the model server answered %s" % counts, failures)
     need(counts.get("stops", 0) >= 1, "the dialogue's request carried no stop sequences: %s" % counts, failures)
     # The reply's first page on the frame, in the lower third, acknowledged on its first frame and committed on display.
@@ -3967,6 +3968,83 @@ case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", 
           "and committed as anyone's; and a step's number, set in play, told in the log")
 
 
+# A visit (O245; en-core's visits.hpp): the same persona, bound to no character and with no rule that puts it beside the
+# player yet, comes of its own accord when a stage of the world is reached: the general's fall, whose flag (the shipped
+# catalogue's own number) the game sets 15 s on. Its line stands in the strip of the history, which holds no input; the
+# talk key, 14 s after it, well past the ten seconds any other line may be answered in, opens the box on it, and the
+# talk of the first case goes on from there, 300 frames later. The observer's check is a `ci:` record, in the tests' realm.
+VISIT_FLAG = 9130  # boss.radahn
+VISIT_LATER = 300
+VISIT_LINE = ["Fallen, that great one. ", "And here thou standest."]
+VISIT_STAGES = """
+[[stages]]
+id = "tower"
+when = "flag('ci.along')"
+gist = "You have met the Tarnished before."
+where = "in a tower of your own"
+
+[[stages]]
+id = "along"
+when = "false"
+at = "here"
+
+[presence]
+by = "tarnished"
+stages = ["along"]
+
+[presence.visits]
+stages = ["tower"]
+where = "You show yourself to this Tarnished, who alone sees and hears you."
+
+[[presence.visits.moment]]
+on = "world"
+is = "general_fallen"
+words = "A great one has fallen. You have chosen to show yourself, and may speak of it."
+"""
+# The strip's rows, on the box's own panel (its ink as the box's words have it), and no part of the lower third's page.
+VISIT_REPORTS = "840,960,1020,1080,1140,1200,1400,1700"
+
+
+def install_talk_visit(paths):
+    install_talk_with(paths, [VISIT_LINE, TALK_REPLY])
+    over = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    for folder in ("identity", "personas", "flags", "checks"):
+        os.makedirs(os.path.join(over, folder), exist_ok=True)
+    with open(os.path.join(over, "identity", "personas.toml"), "w", encoding="utf-8") as f:
+        f.write('schema = 1\n\n[[persona]]\nid = "lantern_keeper"\nfile = "personas/lantern_keeper.toml"\n'
+                'test_only = true\n')
+    for name, more in (("personas/lantern_keeper.toml", VISIT_STAGES), ("flags/catalog.toml", ALONG_FLAG)):
+        with open(source_path("content", "eldenring", *name.split("/")), encoding="utf-8") as f:
+            text = f.read()
+        with open(os.path.join(over, *name.split("/")), "w", encoding="utf-8") as f:
+            f.write(text + more)
+    checks = "2.7.2.0-ww.toml"
+    with open(source_path("content", "eldenring", "checks", checks), encoding="utf-8") as f:
+        text = f.read()
+    was = "observer = { verified = false, evidence = [] }"
+    assert text.count(was) == 1
+    with open(os.path.join(over, "checks", checks), "w", encoding="utf-8") as f:
+        f.write(text.replace(was, 'observer = { verified = true, evidence = ["ci:talk_visit"] }'))
+
+
+def check_talk_visit(r):
+    failures = check_talk(r, rows=0, files=4, later=VISIT_LATER, replies=2)
+    admitted = [e for e in r.events("ELDENNET", "bark_note") if e.get("what") == "admitted"]
+    need(admitted and admitted[0].get("trigger") == "visit", "the visit's line, admitted: %s" % admitted, failures)
+    # The strip's words on the box's own ground, from its line to the talk key, with no input held and nothing in the
+    # lower third; none of it before the flag.
+    probes = {int(e["frame"]): (int(e.get("probe") or 0), int(e.get("probe3") or 0), e.get("holder"))
+              for e in r.events("FAKEGAME", "grace")}
+    need(probes.get(840, (1, 1, ""))[1] == 0, "words in the strip before the visit: %s" % probes, failures)
+    need(any(n[1] > 0 for f, n in probes.items() if 960 <= f <= 1200), "no line in the strip: %s" % probes, failures)
+    need(probes.get(1700, (0, 0, ""))[1] > 0, "the line gone from the strip while the visit lasts: %s" % probes, failures)
+    need(not any(n[0] for f, n in probes.items() if f <= 1700), "the visit's line in the lower third: %s" % probes, failures)
+    need(all(n[2] == "0" for f, n in probes.items() if f <= 1700), "input held by the strip: %s" % probes, failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    need("Fallen," not in text.split(), "the log holds the visit's words", failures)
+    return failures
+
+
 # The portrait beside the box (O243; GraceUI's D434): the test persona in its own body first, going round the player before
 # a camera that follows them, its head and shoulders (here all of it: the fake game's screen is small) taken from the
 # frame once they lie whole and still in it; then the flag, 23 s on, by which its body is no one's (`until_stage`) and
@@ -4028,6 +4106,22 @@ case("launcher-eldennet-graceui-talk-portrait", LGAME + ["--dll", "{eldennetdll}
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_portrait), check=check_talk_portrait,
      what="A companion with no body has their portrait beside the chat box (O243): taken from the player's own frame while "
           "the character stood in it, kept by GraceUI, and shown while they speak")
+
+
+# The strip's rows: the box's panel above its hints.
+VISIT_STRIP_PROBE = "262,395,698,488,232,226,208,72"
+
+case("launcher-eldennet-graceui-talk-visit", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--foe-flag", "%d,15" % VISIT_FLAG,
+          "--press-keys", later(TALK_KEYS), "--type-at", later("1560:" + TALK_TYPED),
+          "--grace-report", VISIT_REPORTS + "," + later(TALK_REPORTS), "--grace-probe", TALK_PAGE_PROBE,
+          "--grace-probe", TALK_BOX_PROBE, "--grace-probe", VISIT_STRIP_PROBE, frames=2700 + VISIT_LATER),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_visit), check=check_talk_visit,
+     what="A visit of one with no body (O245): it comes when a stage of the world is reached, its one line stands in the "
+          "history's strip with no input held, and the talk key opens the talk on it well after any other line's answer "
+          "is over")
 
 
 def check_talk_after_fight(r):

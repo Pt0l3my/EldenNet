@@ -290,7 +290,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   stage["road"] = r.text("stage.road");
   stage["where"] = r.text("stage.where", true);
   stage["left"] = context.left_its_place;
-  if (context.left_its_place) stage["where"] = nullptr;
+  if (context.left_its_place || !context.visiting.empty()) stage["where"] = nullptr;
+  stage["visiting"] = context.visiting.empty() ? json(nullptr) : json(std::string(context.visiting));
   stage["mood"] = r.text("stage.mood", true);
   stage["gist"] = r.text("stage.gist");
   const json register_name = r.text("register");

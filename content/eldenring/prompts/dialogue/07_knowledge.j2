@@ -25,9 +25,9 @@ On your mind: {{ cue.short }}, for it is the talk of your home country.
 {{ cue.label }} {{ cue.line }}
 {% endif %}
 {% endif %}
-{% if not (empty(stage.where) and empty(stage.mood) and empty(stage.gist)) %}
+{% if not (empty(stage.where) and empty(stage.visiting) and empty(stage.mood) and empty(stage.gist)) %}
 What you know now:
-{% if not empty(stage.where) %}You are {{ stage.where }}.{% endif %}{% if not empty(stage.mood) %} You feel {{ stage.mood }}.{% endif %}
+{% if not empty(stage.visiting) %}{{ stage.visiting }}{% endif %}{% if not empty(stage.where) %}You are {{ stage.where }}.{% endif %}{% if not empty(stage.mood) %} You feel {{ stage.mood }}.{% endif %}
 {% if not empty(stage.gist) %}{{ stage.gist }}{% endif %}
 {% endif %}
 {% if not empty(kb.know) %}

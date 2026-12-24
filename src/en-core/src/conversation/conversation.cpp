@@ -803,6 +803,7 @@ struct Conversation::Impl {
     if (const auto near = near_target()) return near;
     if (snap() == nullptr || cast() == nullptr || !in->world.chat || in->world.callout) return std::nullopt;
     for (const Candidate& c : candidates) {
+      if (in->world.visitor && in->world.visitor->persona == c.binding.persona) continue;  // it chooses, not the key
       if (c.chr < snap()->chars.size() && presence_of(c) == Presence::By::Tarnished) return snap()->chars[c.chr].handle;
     }
     return std::nullopt;
@@ -1232,6 +1233,10 @@ struct Conversation::Impl {
       ctx.land = k->personas[conv->persona].land;
       // O219's guard let the talk through on a stage that can't be read yet (O236): the old stage's place is not here.
       ctx.left_its_place = p.may_have_left(stage, around.region, k->personas[conv->persona].unread, around.beside);
+    }
+    if (in->world.visitor && in->world.visitor->persona == conv->persona) {  // where it is is known: with them
+      ctx.visiting = in->world.visitor->where;
+      ctx.left_its_place = false;
     }
     // Block 7's knowledge lines and block 3's later truths (MEM §5.4; proposal 0006 §5).
     const KnowledgeTurn known = knowledge(ctx, r);

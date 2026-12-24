@@ -73,6 +73,28 @@ news = "close"                      # O30: code only, never rendered
 by     = "tarnished"
 stages = ["doll", "past_told", "pledged"]
 
+[presence.visits]                   # O245 (proposal 0016 §12): before that she comes to them when she chooses, now and then
+stages = ["in_tower", "in_service", "star_fallen"]
+not_in = ["roundtable"]             # the house of the Two Fingers
+where  = "You show yourself to this Tarnished, who alone sees and hears you, while you stay in your tower among the Three Sisters."
+
+[[presence.visits.moment]]
+on    = "world"
+is    = "star_fallen"
+words = "A star has struck the land since you last spoke. You have chosen to show yourself, and may speak of it."
+
+[[presence.visits.moment]]          # the hidden city too
+on    = "land"
+words = "This Tarnished has come into {}, where they had not been on this journey. You have chosen to show yourself, and may remark on it."
+
+[[presence.visits.moment]]
+on    = "foe"
+words = "This Tarnished has just brought down a great foe. You have chosen to show yourself, and may remark on it."
+
+[[presence.visits.moment]]
+on    = "quiet"
+words = "It has been quiet for a while. You have chosen to show yourself, for a thought of your own."
+
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 ground = []                         # met where it stands, it knows no country as its own
 kinds  = ["sorcery", "spirit_wise"]

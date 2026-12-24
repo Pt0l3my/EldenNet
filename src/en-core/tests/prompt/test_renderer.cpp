@@ -242,6 +242,18 @@ TEST_CASE("the data: every name present, the record's types checked, defaults, n
   }
   c.left_its_place = false;
 
+  // One who visits with no body (O245): the profile's whole sentence for where it is, in the place's stead.
+  d = dialogue_data(c);
+  REQUIRE(d);
+  CHECK((*d)["stage"]["visiting"].is_null());
+  c.visiting = "You show yourself to them.";
+  d = dialogue_data(c);
+  REQUIRE(d);
+  CHECK((*d)["stage"]["visiting"] == "You show yourself to them.");
+  CHECK((*d)["stage"]["where"].is_null());
+  CHECK((*d)["stage"]["left"] == false);
+  c.visiting = {};
+
   rec["public"] = {{"summary", 12}};
   d = dialogue_data(c);
   REQUIRE(!d);

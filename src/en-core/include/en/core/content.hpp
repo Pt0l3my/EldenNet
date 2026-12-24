@@ -324,11 +324,38 @@ struct Portrait {
 // Tarnished wherever they go; at the stages it names alone (each `shows`, so it waits for its flags; never the base
 // stage), and in no region of `not_in`.
 struct Persona;
+// Before that, one who travels with the Tarnished may come to them now and then of its own accord (`[presence.visits]`;
+// O245; visits.hpp). What brings it, in the file's order: `world`, a stage of the world just reached (`is`, its id);
+// `land`, a region the Tarnished first stands in on this journey, or only the one `is` names; `foe`, a great foe brought
+// down; `quiet`, a long while with none of these. `words` is what its line is asked for, told to it as "you", with "{}"
+// where the land's name goes.
+struct VisitMoment {
+  enum class On : std::uint8_t { World, Land, Foe, Quiet };
+  On on = On::Quiet;
+  std::string is;
+  std::string words;
+  std::size_t line = 0;
+
+  friend bool operator==(const VisitMoment&, const VisitMoment&) = default;
+};
+// The moment's words with the land's name in the place of the braces.
+[[nodiscard]] std::string visit_words(const VisitMoment& m, std::string_view land);
+struct Visits {
+  std::vector<std::string> stages;  // as Presence's, and none of its own
+  std::vector<std::string> not_in;
+  std::string where;                // a whole sentence, said in place of the stage's `where` while it visits
+  std::vector<VisitMoment> moments;
+  std::size_t line = 0;
+
+  [[nodiscard]] bool at(const Persona& p, std::size_t stage) const noexcept;
+};
+
 struct Presence {
   enum class By : std::uint8_t { Grace, Tarnished };
   By by = By::Grace;
   std::vector<std::string> stages;
   std::vector<std::string> not_in;
+  std::optional<Visits> visits;
   std::size_t line = 0;
 
   [[nodiscard]] bool at(const Persona& p, std::size_t stage) const noexcept;  // whether `stage` is one of its stages

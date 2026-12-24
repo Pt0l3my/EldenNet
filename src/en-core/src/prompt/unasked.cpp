@@ -27,6 +27,8 @@ const char* to_string(OwnMotive m) noexcept {
       return "new_land";
     case OwnMotive::TalkEnded:
       return "talk_ended";
+    case OwnMotive::Visit:
+      return "visit";
   }
   return "stage_talk";
 }
@@ -56,6 +58,8 @@ std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view s
     case OwnMotive::TalkEnded:  // its last lines stand in block 9 (core_own.cpp), or the moment is none
       return "The Tarnished's talk with " + std::string(speaker.empty() ? std::string_view("someone") : speaker) +
              " has just ended. You heard it, and you may remark on it.";
+    case OwnMotive::Visit:  // the profile's own words for what brought it (content.hpp's VisitMoment)
+      return std::string(speaker);
   }
   return {};
 }
@@ -64,7 +68,10 @@ UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view 
                          std::uint32_t reply_words_max, std::string_view speaker, std::string_view to) {
   UnaskedTask t;
   t.motive = to_string(m);
-  t.about = m == OwnMotive::StageTalk ? beckon : m == OwnMotive::Autonomy ? subject : speaker;
+  t.about = m == OwnMotive::StageTalk  ? beckon
+            : m == OwnMotive::Autonomy ? subject
+            : m == OwnMotive::Visit    ? std::string_view()  // its line says it all
+                                       : speaker;
   t.motive_line = motive_line(m, beckon, subject, speaker);
   if (m == OwnMotive::Answer || m == OwnMotive::GreetNpc || m == OwnMotive::SawKill || m == OwnMotive::SawVictory) {
     const std::string_view whom = to.empty() ? speaker : to;
@@ -91,6 +98,7 @@ std::optional<std::string_view> seed_key(OwnMotive m) noexcept {
     case OwnMotive::SawVictory:
     case OwnMotive::NewLand:
     case OwnMotive::TalkEnded:
+    case OwnMotive::Visit:
       return std::nullopt;
   }
   return std::nullopt;

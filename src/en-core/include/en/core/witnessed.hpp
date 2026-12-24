@@ -56,6 +56,9 @@ struct Deed {
   // says it, and `about` is the land's name, or the other's. Of a great foe's fall `about` is the name on its bar, as the
   // game shows it: who saw it fall is told that, or the model makes up which one it was (V23).
   std::string about = {};
+  // And what brings one who visits the Tarnished (O245; visits.hpp): no line of block 9's, its words in `about`, for the
+  // `visit` line's task alone.
+  bool visit = false;
 };
 // Whether it is one of those two.
 [[nodiscard]] bool companions_moment(const Deed& d) noexcept;

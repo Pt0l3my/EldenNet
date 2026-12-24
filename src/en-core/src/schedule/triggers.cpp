@@ -171,14 +171,16 @@ std::optional<Trigger> read_trigger(const toml::table& t, const std::string& at,
     if (key == "id") {
       has_id = true;
       const auto* s = v.as_string();
-      // The two of a companion who travels with the Tarnished with no body (O242) go by autonomy's switch and period.
+      // Those of a companion who travels with the Tarnished with no body (O242), or visits them (O245), go by autonomy's
+      // switch and period.
       const auto alone = [](std::string_view id) {
-        return id == "autonomy" || id == "addressed" || id == "new_land" || id == "talk_ended";
+        return id == "autonomy" || id == "addressed" || id == "new_land" || id == "talk_ended" ||
+               id == "visit";
       };
       if (s == nullptr || (!alone(s->get()) && !reaction_of(s->get()))) {
         r.check().error(v, path,
-                        "must be a reaction of the catalogue (NPC 9.1), \"autonomy\", \"addressed\", \"new_land\" or "
-                        "\"talk_ended\"");
+                        "must be a reaction of the catalogue (NPC 9.1), \"autonomy\", \"addressed\", \"new_land\", "
+                        "\"talk_ended\" or \"visit\"");
         ok = false;
       } else {
         tr.id = s->get();

@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "21e2be5b23b6c90e"
+    "hash": "a116d7565b539754"
   },
   "settings": [
     {
@@ -575,7 +575,7 @@
       "type": "bool",
       "default": true,
       "label": "Ranni speaks through the doll",
-      "help": "Where your story has come to it, she can be spoken to wherever you are, with nobody else near. Off, she says nothing that way; what she remembers is kept. Takes effect at once.",
+      "help": "Where your story allows it, she may show herself and speak first, and later she can be spoken to wherever you are, with nobody else near. Off, she does neither; what she remembers is kept. Takes effect at once.",
       "synonyms": [
         "ranni",
         "doll",

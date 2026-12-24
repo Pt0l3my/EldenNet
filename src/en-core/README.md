@@ -739,6 +739,24 @@ waits for its flags) and the regions it is `not_in`. No id stands in the code.
   along has two motives more, by the Autonomy switch and its period: `new_land` (a region new to the journey, but for the
   first one read in it) and `talk_ended` (a talk of ours with someone else, whose last two lines stand in block 9).
 
+**Visits** (O245; proposal 0016 §12; `visits.hpp`). Before one who travels along does so, `[presence.visits]` lets it come
+now and then of its own accord: at its own `stages` (none of the rule's), out of its `not_in` regions, and with a `where`,
+the whole sentence that block 7 says in place of the stage's. Each `[[presence.visits.moment]]` is one thing that brings
+it: `on` a stage of the `world` just reached (`is`), a `land` new to the journey ("{}" in its words is the land's name), a
+great `foe` brought down, or a long `quiet`; its `words` are the line's whole task, told to it as "you".
+
+- **When.** `Core::follow_visits` steps `VisitRun` at each snapshot. It comes where a line could be said now (a model
+  answers, no talk, no fight, no banner, the HUD shown), 10 autonomy periods of play after the two last spoke, or 20 for a
+  quiet stretch; a moment waits 120 s for that. It stays away with `features.in_doll`, `features.speak_up` or
+  `autonomy.enabled` off, beside a body of its own, where the region can't be read, after an attack on it until the two
+  have spoken since or a later stage has begun, and while a later stage at which it neither visits nor travels along can't
+  be read: it may be asleep, or have sent them away.
+- **Its line** is the scheduler's own (`visit`, `barks/triggers.toml`) under every gate and gap a line said unasked has.
+  Nobody can tell that it is there before that: no hint, and the talk key passes it by. With no line in 45 s it was never
+  there. The line stands in the strip of the history, with its portrait, and the key answers it for as long as it stays.
+- **It stays** two minutes from its line, or for the talk that line opens, and goes with a fight, another talk, a load, or
+  a Forget of it.
+
 ## Tests
 
 `en_core_tests` (doctest), on Linux with GCC and Clang and under Wine: the predicate's every clause alone, values not

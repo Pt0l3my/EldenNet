@@ -61,6 +61,13 @@ TEST_CASE("the motive lines are ours and fixed; the task's addressee is code's, 
   CHECK_FALSE(seed_key(OwnMotive::NewLand).has_value());
   CHECK_FALSE(seed_key(OwnMotive::TalkEnded).has_value());
   CHECK(std::string(to_string(OwnMotive::TalkEnded)) == "talk_ended");
+  // A visit (O245): its line is the profile's words for what brought it, whole, and nothing else is named.
+  const UnaskedTask visit = unasked_task(OwnMotive::Visit, "a beckon", "a subject", 30, "A star fell.", "the Tarnished");
+  CHECK(visit.motive_line == "A star fell.");
+  CHECK(visit.motive == "visit");
+  CHECK(visit.about.empty());
+  CHECK(visit.to_whom == " to the Tarnished");
+  CHECK_FALSE(seed_key(OwnMotive::Visit).has_value());
   // A thought is said to no one, unless the caller names somebody: a companion's go to the Tarnished.
   CHECK(unasked_task(OwnMotive::Autonomy, "", "roads", 40, "", "the Tarnished").to_whom == " to the Tarnished");
 }

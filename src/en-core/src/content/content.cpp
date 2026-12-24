@@ -120,10 +120,26 @@ constexpr std::array<Field, 3> kPortrait = {required(list("stages", 1, 16, 0, 32
 constexpr Spec kPortraitSpec{kPortrait};
 // `[presence]` (O242; companions.hpp): a persona who is there with no body, beside a lit grace or with the Tarnished.
 constexpr std::array<std::string_view, 2> kPresenceBy = {"grace", "tarnished"};
-constexpr std::array<Field, 3> kPresence = {
+// `[presence.visits]` (O245; visits.hpp): one who comes to the Tarnished now and then, before it travels with them.
+constexpr std::array<std::string_view, 4> kVisitOn = {"world", "land", "foe", "quiet"};
+constexpr std::array<Field, 3> kVisitMoment = {
+    required(choice("on", kVisitOn)),
+    text("is", 0, 32),
+    required(text("words", 40)),
+};
+constexpr Spec kVisitMomentSpec{kVisitMoment};
+constexpr std::array<Field, 4> kVisits = {
+    required(list("stages", 1, 16, 0, 32)),
+    regions("not_in", 8),
+    required(text("where", 40)),
+    required(tables("moment", 1, 8, &kVisitMomentSpec)),
+};
+constexpr Spec kVisitsSpec{kVisits};
+constexpr std::array<Field, 4> kPresence = {
     required(choice("by", kPresenceBy)),
     required(list("stages", 1, 16, 0, 32)),
     regions("not_in", 8),
+    table("visits", &kVisitsSpec),
 };
 constexpr Spec kPresenceSpec{kPresence};
 // One other the character knows, by the id of its row, and what it calls them (Lore's e458; content.hpp's Call).
@@ -534,22 +550,65 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     Presence q;
     q.line = line_of(*pr);
     q.by = (*pr)["by"].value_or(std::string()) == "tarnished" ? Presence::By::Tarnished : Presence::By::Grace;
-    const auto words = [&](const char* key, std::vector<std::string>& to) {
-      if (const auto* a = (*pr)[key].as_array()) {
+    const auto words = [](const toml::table& from, const char* key, std::vector<std::string>& to) {
+      if (const auto* a = from[key].as_array()) {
         for (const toml::node& n : *a) to.push_back(n.value_or(std::string()));
       }
     };
-    words("stages", q.stages);
-    words("not_in", q.not_in);
-    for (const std::string& id : q.stages) {
-      const auto at = std::find_if(p.stages.begin(), p.stages.end(), [&](const PersonaStage& s) { return s.id == id; });
-      if (at == p.stages.end()) {
-        errors.add(file.path, q.line, "presence.stages: names no stage of this file");
-      } else if (at == p.stages.begin()) {
-        errors.add(file.path, q.line, "presence.stages: never the base stage, which stands while no flag is read");
-      } else {
-        at->shows = true;  // it is there at this stage alone: never on a flag that cannot be read
+    const auto stages = [&](const std::vector<std::string>& ids, std::size_t line_at, const std::string& key) {
+      for (const std::string& id : ids) {
+        const auto at = std::find_if(p.stages.begin(), p.stages.end(), [&](const PersonaStage& s) { return s.id == id; });
+        if (at == p.stages.end()) {
+          errors.add(file.path, line_at, key + ": names no stage of this file");
+        } else if (at == p.stages.begin()) {
+          errors.add(file.path, line_at, key + ": never the base stage, which stands while no flag is read");
+        } else {
+          at->shows = true;  // it is there at this stage alone: never on a flag that cannot be read
+        }
       }
+    };
+    words(*pr, "stages", q.stages);
+    words(*pr, "not_in", q.not_in);
+    stages(q.stages, q.line, "presence.stages");
+    if (const auto* vt = (*pr)["visits"].as_table()) {
+      Visits v;
+      v.line = line_of(*vt);
+      words(*vt, "stages", v.stages);
+      words(*vt, "not_in", v.not_in);
+      v.where = (*vt)["where"].value_or(std::string());
+      stages(v.stages, v.line, "presence.visits.stages");
+      if (q.by != Presence::By::Tarnished) {
+        errors.add(file.path, v.line, "presence.visits: only one who later travels with the Tarnished visits them");
+      }
+      if (std::any_of(v.stages.begin(), v.stages.end(), [&](const std::string& s) {
+            return std::find(q.stages.begin(), q.stages.end(), s) != q.stages.end();
+          })) {
+        errors.add(file.path, v.line, "presence.visits.stages: one it is always there at needs no visit");
+      }
+      if (const auto* ms = (*vt)["moment"].as_array()) {
+        for (const toml::node& n : *ms) {
+          const toml::table* mt = n.as_table();
+          if (mt == nullptr) continue;
+          VisitMoment m;
+          m.line = line_of(*mt);
+          const std::string on = (*mt)["on"].value_or(std::string());
+          m.on = on == "world"  ? VisitMoment::On::World
+                 : on == "land" ? VisitMoment::On::Land
+                 : on == "foe"  ? VisitMoment::On::Foe
+                                : VisitMoment::On::Quiet;
+          m.is = (*mt)["is"].value_or(std::string());
+          m.words = (*mt)["words"].value_or(std::string());
+          const std::string key = "presence.visits.moment[" + std::to_string(v.moments.size()) + "]";
+          if (m.on == VisitMoment::On::World ? m.is.empty() : !m.is.empty() && m.on != VisitMoment::On::Land) {
+            errors.add(file.path, m.line, key + ".is: a world stage for `world`, a region for `land` if only that one, else none");
+          }
+          if (m.words.find("{}") != std::string::npos && m.on != VisitMoment::On::Land) {
+            errors.add(file.path, m.line, key + ".words: only a land has a name to stand for the braces");
+          }
+          v.moments.push_back(std::move(m));
+        }
+      }
+      q.visits = std::move(v);
     }
     p.presence = std::move(q);
   }
@@ -698,6 +757,16 @@ bool Persona::sees() const noexcept {
   if (aw == record.end() || !aw->is_object()) return true;
   const auto sight = aw->find("sight");
   return sight == aw->end() || !sight->is_boolean() || sight->get<bool>();
+}
+
+std::string visit_words(const VisitMoment& m, std::string_view land) {
+  std::string out = m.words;
+  if (const auto at = out.find("{}"); at != std::string::npos) out.replace(at, 2, land);
+  return out;
+}
+
+bool Visits::at(const Persona& p, std::size_t stage) const noexcept {
+  return stage < p.stages.size() && std::find(stages.begin(), stages.end(), p.stages[stage].id) != stages.end();
 }
 
 bool Presence::at(const Persona& p, std::size_t stage) const noexcept {

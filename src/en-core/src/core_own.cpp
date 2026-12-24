@@ -115,6 +115,17 @@ std::optional<Beckon> Core::beckon_of(std::size_t persona) const {
   return beckons(in);
 }
 
+bool Core::wronged(std::size_t persona) const {
+  if (store_.mode() != StorePath::Mode::Open || persona >= directory_.size()) return false;
+  const Persona& p = directory_.persona(persona);
+  const auto f = store_.facts().find(p.id);
+  if (f == store_.facts().end()) return false;
+  const auto struck = fact_number(f->second, fact::kLastAttackedPt);
+  const auto met = fact_number(f->second, fact::kLastMetPt);
+  const auto began = pt_in(f->second, fact::kStagePt, p.stages[persona_stage(persona)].id);
+  return struck && (!met || *met < *struck) && (!began || *began < *struck);
+}
+
 std::optional<PlayMs> Core::spoke_of(std::size_t persona, std::string_view key) const {
   if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
   const std::string& id = directory_.persona(persona).id;
@@ -144,6 +155,9 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   ctx.record = &record;
   ctx.name = record_name(persona);
   ctx.scene = here(persona);
+  if (task.motive == to_string(OwnMotive::Visit) && p.presence && p.presence->visits) {
+    ctx.visiting = p.presence->visits->where;
+  }
   // What the persona heard said and saw happen lately (MEM §1.4): first what the line is about, an answer's heard line
   // or a remark's deed (NPC §9.8).
   ctx.scene.just_now = just_now(persona, heard_at_, task.moment ? &*task.moment : nullptr);
@@ -327,6 +341,7 @@ void Core::own_said(const OwnSaid& s, Outputs& out) {
   const proto::Pt pt = pl != nullptr ? static_cast<proto::Pt>(pl->play_time_ms) : 0;
   store_.commit(c, &ev, directory_, content_loaded_ ? &known_ : nullptr, pt, last_ ? last_->clock : std::nullopt);
   speak_seen_[p.id].spoke[s.key] = pt;
+  if (s.motive == augur::Motive::Visit) visits_.said(s.persona, s.text, last_ ? last_->clock : std::nullopt, at);
   augur::EventBatch batch;
   batch.push_back(std::move(ev));
   bus_.run(std::move(batch), at, augur_, view_, out.events);
@@ -515,6 +530,7 @@ void Core::note_moments(Mono at, const Outputs& out) {
   for (const augur::PersonaId w : with_) {
     if (w.index >= directory_.size() || !directory_.persona(w.index).presence) continue;
     if (directory_.persona(w.index).presence->by != Presence::By::Tarnished) continue;
+    if (visits_.visiting(w.index)) continue;  // come for a matter of her own: her visit's line is her only one unasked
     if (last_ && std::none_of(last_->chars.begin(), last_->chars.end(), [&](const proto::Chr& c) {
           return c.handle == companion_handle(w.index);
         })) {
@@ -587,6 +603,7 @@ void Core::hear(Mono at, const Outputs& out) {
     const bool won = end != nullptr && end->outcome == augur::BossOutcome::Victory;
     const bool kill = std::holds_alternative<augur::KilledNear>(ev.kind) && !ev.merged && !boss;
     if (!won && !kill) continue;
+    if (won) visits_.moment({VisitMoment::On::Foe, {}, {}, at});
     std::string bar;
     if (won) {
       for (const augur::BossRef& r : end->bars) {
