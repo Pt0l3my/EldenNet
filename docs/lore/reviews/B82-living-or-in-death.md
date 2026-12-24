@@ -1,7 +1,7 @@
 # Review sheet: living, or in death (B82)
 
-Written on 2026-12-24, on the Engine session's word (its K690). **Nothing of it is in the content yet:** the keys `life`
-and `tells_dead` come with the Engine's next batch, and these values go in after it.
+Written on 2026-12-24, on the Engine session's word (its K690). The keys `life` and
+`tells_dead` came with the Engine's batch wip/b24; the values went in after it.
 
 ## The types
 
@@ -28,8 +28,8 @@ Rogier know the dead as well, but showed no such fault, and each more word in a 
 1. **No type is one of the dead.** The skeletons, the boatmen and the rest have none, so ", one of those who live in
    death" can never be read in play. The control in a test needs one too. It takes a type of its own and its numbers,
    which none of our records holds; research note ER04 §2.7 lists no family of the dead.
-2. **The six cards match nobody in play yet.** Their ranges wait for the spike S1 (O162), and as `who.cpp` reads, the
-   fallback catches only bodies of the human model 0. A soldier's body has a model of its own (WHY§34: row 43113906,
-   model 4311), so he would get no type at all, and D no word on him.
+2. **The soldiers' types: closed on 2026-12-24.** The six cards' ranges still wait for the spike S1 (O162), but a card
+   has `leads` since the Engine's batch wip/b24: rows its range is likely to hold. Quarry's rows bind the castle
+   soldiers' card, so such a soldier gets a type of his own, and D a word on him.
 
-**Second reader:** not yet read.
+**Second reader:** read by the Engine (K733): the values stand as written. They are in the content since 2026-12-24.

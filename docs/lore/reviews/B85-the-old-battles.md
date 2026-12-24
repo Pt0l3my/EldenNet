@@ -1,6 +1,6 @@
 # Review sheet: the old battles, and places known beyond their borders (B85)
 
-Written on 2026-12-24. **Second reader:** not yet read.
+Written on 2026-12-24. **Second reader:** read by the Engine (K733): the lines stand.
 
 ## What was asked
 

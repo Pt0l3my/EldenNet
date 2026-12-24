@@ -1,7 +1,7 @@
 # B87: names typed in a hurry
 
-Drafted by Lore, 2026-12-24, on `feat/lore` (e518; the Engine's six conditions, K717). For the Engine to read: the code,
-since it is on the way to a reply's first word, and the lists.
+Drafted by Lore, 2026-12-24, on `feat/lore` (e518; the Engine's six conditions, K717). Read by the Engine (K727): it
+changes nothing.
 
 ## What was wrong
 

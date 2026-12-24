@@ -1,18 +1,18 @@
 # B88: whom the Tarnished calls to a fight
 
-Drafted by Lore, 2026-12-24. For the Engine to read (K727, point 5): what a called helper says. The lines are ready to
-go into the personas' files.
+Drafted by Lore, 2026-12-24, on the Engine's word (K727, K734): what a called helper says. For the Engine to read.
 
 ## Who can be called
 
-By the wiki's list of helpers, with the fights it names. None was seen in play.
+By the wiki's list of helpers, checked by Quarry against the game's maps and scripts (its message 61). None was seen in
+play.
 
 | Who | Called against | Has fight lines |
 |---|---|---|
 | Rogier | Margit | new here |
 | Nepheli | Godrick; the hunter at the Albinaurics' village; Godfrey, at the end | new here |
 | D | the boatman of the dead in Liurnia; the assassin in the Black Knife Catacombs | new here |
-| Sellen | Jerren, in the academy's library; the wolf in Leyndell's last fight but one | new here |
+| Sellen | the academy's wolf; Jerren, in its library (see below) | new here |
 | Blaidd | the knight in the hound's evergaol; Radahn | yes, S1 |
 | Alexander | Radahn; the Fire Giant | yes, S1 |
 | Patches | Radahn | yes, S1 |
@@ -20,13 +20,20 @@ By the wiki's list of helpers, with the fights it names. None was seen in play.
 | Yura | the dragon on the lake | no |
 | Edgar | the beast at Castle Morne | no |
 | Boggart | the wyrm in the ravine | no |
-| Millicent | the wyrm; the godskin at the windmills; the sentinel at the capital's gate | no |
+| Millicent | the wyrm; the godskin at the windmills; the sentinel at the capital's gate; one more, on the mountaintops | no |
 | Jerren | Radahn; Sellen | no |
 | Bernahl | the godskin pair in Farum Azula | no |
 | The Dung Eater | the omen in the sewers; Morgott | no |
+| Devin, D's brother | the gargoyles by the falls | yes |
+| Shabriri | Godfrey, at the end | no |
 
 The four new ones are Nepheli and Sellen, whose helpers' rows Quarry found (533160124, 533340020, 533340070), and Rogier
-and D, who are called early. The eight below can follow in the same way when these four have proved themselves.
+and D, who are called early. The eight below them, and Shabriri, can follow in the same way when these four have proved
+themselves. Of the characters with a profile, Tragoth, Istvan, Okina and Polyanna answer a call too, and have their
+lines; Therolina does as well, and is silent.
+
+The fight in the library is unlike the others: the two stand there with a talk of their own, and whether the Tarnished
+calls one or joins one is open.
 
 ## What is written
 
@@ -99,16 +106,21 @@ companion.skills = "A spear, held from behind a shield as tall as he is. Pokes, 
 companion.beside = "Grumbles about the odds, takes the credit for whatever goes well, and lets others go first. Talks of leaving before the end."
 ```
 
-## Tried
+## In the files
 
-Put into the seven files on a trial, the content loads, so every line passes the engine's seed rules, and all 102 parts
-of ctest pass. In the core run five cases of `test_pool_persona.cpp` fail, and all five only count: they expect five who
-fight where there are now nine, and take Blaidd as one who cannot be called. The trial is taken back; nothing of it is
-on `feat/lore`.
+On the Engine's word (K734) the lines stand in the seven files on `feat/lore`, with the cases of
+`test_pool_persona.cpp` that count who fights. A case says who answers a call: all who fight but Varré.
 
-## To settle by the Engine
+Stages at which one of the new four cannot fight, or cannot be called, are marked `fights = false`, so that no line is
+prepared for them: Nepheli at the Hold (three stages), Rogier at the Hold (six) and Sellen in chains, as a stone and
+ruined (three). D has none: he is called both before and after he first sits at the Hold.
 
-- Whether a helper's row is bound to the persona, as Blaidd's and Alexander's are to be, or stays apart: the stage is
-  then the person's own, and Nepheli has one for each of her three fights.
-- Rogier can be called against Margit before anybody has met him. His first stage has him in the castle's chapel, which
-  a fight at the gate contradicts; in a fight only the stage's `road` is read.
+## Settled by the Engine (K738)
+
+- The rows of those who come when called are bound to their personas as a form of their own, `summon`, in
+  `identity/personas.toml`: such a body fights and speaks its fight lines, and holds no talk.
+- A prepared batch holds the road of the stage, also for one called before they are met. No line may speak of an earlier
+  meeting, a place or a name, so it stays. Lore read the roads of the eight at every stage at which they fight: none
+  gives away what a stranger should not hear.
+- At two of Sellen's stages, `stone_given` and `ruined`, `chat = "mute"` keeps her silent in a fight too, and she has
+  no line prepared there.

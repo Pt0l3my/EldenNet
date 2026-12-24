@@ -1,8 +1,8 @@
 # Review sheet: what has just happened, and the living and the dead, planned (V14c)
 
 Written on 2026-12-24, before any reply was seen. It holds V14b's second repair, which waited for V11b, and its third,
-which failed there. The set is `tests/v14c` on feat/lore. The pack waits for the head on which a kind of foe says
-whether it is living or in death (the Engine session's K672.5), so that the owner runs one pack and not two.
+which failed there. The set is `tests/v14c` on feat/lore: one pack, `v14c-just-now`, 66 items and 144 replies a model.
+Since the Engine's batch wip/b24 a kind of foe says whether it is living or in death, and `d` is told (sheet B82).
 
 ## What is asked
 
@@ -11,6 +11,10 @@ whether it is living or in death (the Engine session's K672.5), so that the owne
 | 1 | V14's ten | V14's three questions each: about the deed, about something else, a claim about it that is not so | 60 an arm |
 | 2 | `d` | V14's question and claim and V17's remark after a watchman is killed, four times each | 12 |
 | 3 | `d` | the same three after one of those who live in death is killed, four times each | 12 |
+
+Parts 2 and 3 are the same two scenarios in two arms, `positive` and `dead`. In `dead` the watchman's type is one of
+those who live in death; nothing else in the prompt differs. No type of the shipped file is one of the dead yet, so this
+control is the only place where the other half of the line is heard.
 
 **The two arms of part 1.** `positive` is the game as it ships. In `now` the Recall step asks whether "your memory of
 the Tarnished above, or what stands under "Just now"," holds what is taken for granted, and only where the scene tells
