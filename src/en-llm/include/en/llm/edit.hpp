@@ -111,6 +111,11 @@ struct EditedText {
 // player who tries the other choice of `where` and returns.
 [[nodiscard]] ProvidersEdit jobs_as_they_are(const Config& config);
 
+// Every job kept to one kind of provider, the kind Conversation's is of: a job (or a fallback) on the other kind loses
+// its own pick, and has the preset's model or Conversation's again. Nothing when none is on the other kind, or when
+// Conversation is, or has no model: its new model is the caller's to choose (all_jobs_on, all_jobs_as).
+[[nodiscard]] std::optional<ProvidersEdit> jobs_kept_to(const Config& config, ProviderKind kind);
+
 // A provider taken out with what depends on it, so that the file still reads: the preset, when it needs that provider,
 // becomes "custom", with the models it gave the jobs on other providers written as theirs.
 [[nodiscard]] ProvidersEdit without_provider(const Config& config, std::string_view models_text, std::string_view id);

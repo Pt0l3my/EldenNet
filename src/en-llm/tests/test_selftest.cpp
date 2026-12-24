@@ -960,7 +960,56 @@ TEST_CASE("edits: where models run, and the jobs brought back as they were") {
   CHECK(make_config(kTwoClouds).where == Where::Cloud);
   CHECK(make_config(kLocal).where == Where::Own);
   const char* box = "[[provider]]\nid = \"box\"\nbase_url = \"http://127.0.0.1:1234/v1\"\nkind = \"local\"\n";
-  CHECK(make_config(std::string(kCloud) + "\n" + box).where == Where::Both);
+  CHECK(make_config(std::string(kTwoClouds) + "\n" + box).where == Where::Both);
   CHECK(make_config("schema = 1\nwhere = \"own\"\n").where == Where::Own);
   CHECK_THROWS_AS(make_config("schema = 1\nwhere = \"elsewhere\"\n"), ConfigError);
+}
+
+TEST_CASE("edits: every job kept to the cloud, or to servers of the player's own") {
+  const std::string models = std::string(shipped_models());
+  ConfigTexts texts;
+  texts.models = models;
+  ProvidersEdit first = all_jobs_as("cloud-budget");
+  first.add = preset_providers(models, "cloud-budget", {});
+  first.add.push_back(own_provider("box", "http://127.0.0.1:1234/v1", true));
+  first.slots.push_back(SlotEdit{std::string(kMemory), "box", "talker-small", {}});
+  first.fallbacks.push_back(FallbackEdit{std::string(kBarkPool), "box", "talker-small"});
+  const EditedText made = edit_providers("", first);
+  REQUIRE(made.ok);
+  texts.providers = made.text;
+  const Config cfg = parse_config(texts, no_env);
+  const auto after = [&](const ProvidersEdit& edit, const std::string& text) {
+    const EditedText done = edit_providers(text, edit);
+    REQUIRE(done.ok);
+    ConfigTexts t = texts;
+    t.providers = done.text;
+    return parse_config(t, no_env);
+  };
+  // To the cloud: memory and the pool's fallback go back to the preset's; Conversation is not on the player's own.
+  const std::optional<ProvidersEdit> cloud = jobs_kept_to(cfg, ProviderKind::Cloud);
+  REQUIRE(cloud.has_value());
+  const Config all_cloud = after(*cloud, made.text);
+  CHECK(all_cloud.preset == "cloud-budget");
+  CHECK(all_cloud.picked.empty());
+  for (const auto& [name, slot] : all_cloud.slots) {
+    CAPTURE(name);
+    for (const ModelRef& m : slot.models) CHECK(m.provider == "openrouter");
+  }
+  CHECK_FALSE(jobs_kept_to(all_cloud, ProviderKind::Cloud).has_value());
+  CHECK_FALSE(jobs_kept_to(cfg, ProviderKind::Local).has_value());
+
+  // To one's own, with Conversation there: the preset's other jobs go with it, and memory keeps its own model.
+  ProvidersEdit talk;
+  talk.slots.push_back(SlotEdit{std::string(kDialogue), "box", "talker-large", {}});
+  const Config mixed = after(talk, made.text);
+  const std::optional<ProvidersEdit> own = jobs_kept_to(mixed, ProviderKind::Local);
+  REQUIRE(own.has_value());
+  const Config all_own = after(*own, edit_providers(made.text, talk).text);
+  CHECK(all_own.preset == "custom");
+  for (const auto& [name, slot] : all_own.slots) {
+    CAPTURE(name);
+    REQUIRE_FALSE(slot.models.empty());
+    CHECK(slot.models.front().provider == "box");
+    CHECK(slot.models.front().model == (name == kMemory ? "talker-small" : "talker-large"));
+  }
 }

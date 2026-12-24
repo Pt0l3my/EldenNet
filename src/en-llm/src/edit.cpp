@@ -339,6 +339,39 @@ ProvidersEdit all_jobs_on(std::string_view provider, std::string_view model) {
   return edit;
 }
 
+std::optional<ProvidersEdit> jobs_kept_to(const Config& config, ProviderKind kind) {
+  const auto fits = [&](const ModelRef& m) {
+    const ProviderConfig* p = config.provider(m.provider);
+    return p != nullptr && p->kind == kind;
+  };
+  const std::vector<ModelRef>& talk = config.slot(kDialogue).models;
+  if (talk.empty() || !fits(talk.front())) return std::nullopt;
+  bool any = false;
+  bool of_preset = false;  // one of them is the preset's own choice, so the preset cannot stand
+  for (const auto& [name, slot] : config.slots) {
+    if (slot.models.empty() || config.borrowed.count(name) != 0) continue;
+    if (!fits(slot.models.front())) {
+      any = true;
+      of_preset = of_preset || config.picked.count(name) == 0;
+    } else if (slot.models.size() > 1 && !fits(slot.models[1])) {
+      any = true;
+      of_preset = of_preset || config.picked_fallback.count(name) == 0;
+    }
+  }
+  if (!any) return std::nullopt;
+  ProvidersEdit edit = all_jobs_as(of_preset ? std::string_view("custom") : std::string_view(config.preset));
+  for (const auto& [name, slot] : config.slots) {
+    if (slot.models.empty() || config.borrowed.count(name) != 0 || !fits(slot.models.front())) continue;
+    if (of_preset || config.picked.count(name) != 0) {
+      edit.slots.push_back(SlotEdit{name, slot.models.front().provider, slot.models.front().model, {}});
+    }
+    if (slot.models.size() > 1 && fits(slot.models[1]) && (of_preset || config.picked_fallback.count(name) != 0)) {
+      edit.fallbacks.push_back(FallbackEdit{name, slot.models[1].provider, slot.models[1].model});
+    }
+  }
+  return edit;
+}
+
 ProvidersEdit without_provider(const Config& config, std::string_view models_text, std::string_view id) {
   ProvidersEdit edit;
   edit.remove.emplace_back(id);
