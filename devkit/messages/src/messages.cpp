@@ -24,6 +24,10 @@ constexpr std::array<std::string_view, 12> kOutcomes = {"ok",        "not_found"
                                                         "no_key",    "no_oodle",  "stopped",     "failed"};
 constexpr std::array<std::string_view, 3> kMaps = {"base", "under", "expansion"};
 constexpr std::array<std::string_view, 2> kBinders = {"items", "menus"};
+constexpr std::array<std::string_view, 1> kPictures = {"icons"};
+constexpr std::array<std::string_view, 2> kQualities = {"high", "low"};
+constexpr std::array<std::string_view, 11> kFormats = {"other", "bc1", "bc2",   "bc3",   "bc4", "bc5",
+                                                       "bc6",   "bc7", "rgba8", "bgra8", "bgr8"};
 constexpr std::array<std::string_view, 3> kHas = {"no_number", "no_text", "text"};
 constexpr std::array<std::string_view, kParts> kPartNames = {"masks", "tiles",     "tile", "items",
                                                              "menus", "placement", "model"};
@@ -42,14 +46,14 @@ class Fields {
  public:
   explicit Fields(const json& object) : object_(&object) {}
 
-  std::string_view word(const char* name) {
-    const json* const v = next(name);
-    if (v == nullptr || !v->is_string()) return wrong(Broken::Fields), std::string_view();
-    return v->get_ref<const std::string&>();
-  }
+  std::string_view word(const char* name) { return word(next(name)); }
   template <class E, std::size_t N>
   E one_of(const char* name, const std::array<std::string_view, N>& names) {
-    const std::string_view w = word(name);
+    return one_of<E>(next(name), names);
+  }
+  template <class E, std::size_t N>
+  E one_of(const json* v, const std::array<std::string_view, N>& names) {
+    const std::string_view w = word(v);
     for (std::size_t i = 0; i < N; ++i) {
       if (!broken_ && names[i] == w) return static_cast<E>(i);
     }
@@ -64,6 +68,11 @@ class Fields {
     const json* const v = next(name);
     if (v != nullptr && v->is_null()) return std::nullopt;
     return either_sign(v);
+  }
+  std::optional<std::uint32_t> perhaps_number(const char* name) {
+    const json* const v = next(name);
+    if (v != nullptr && v->is_null()) return std::nullopt;
+    return whole(v, 0, kMost32);
   }
   bool flag(const char* name) {
     const json* const v = next(name);
@@ -91,13 +100,18 @@ class Fields {
     return broken_;
   }
 
- private:
   std::uint32_t whole(const json* v, std::uint32_t least, std::uint32_t most) {
     if (v == nullptr || !v->is_number_integer()) return wrong(Broken::Fields), 0;
     if (!v->is_number_unsigned()) return wrong(Broken::Range), 0;
     const auto n = v->get<std::uint64_t>();
     if (n < least || n > most) return wrong(Broken::Range), 0;
     return static_cast<std::uint32_t>(n);
+  }
+
+ private:
+  std::string_view word(const json* v) {
+    if (v == nullptr || !v->is_string()) return wrong(Broken::Fields), std::string_view();
+    return v->get_ref<const std::string&>();
   }
   std::int32_t either_sign(const json* v) {
     if (v == nullptr || !v->is_number_integer()) return wrong(Broken::Fields), 0;
@@ -165,7 +179,41 @@ std::optional<Broken> none(std::string_view body) noexcept {
 }
 
 json list_of(const std::array<std::uint32_t, 4>& numbers) { return json(numbers); }
-json or_null(const std::optional<std::int32_t>& n) { return n ? json(*n) : json(nullptr); }
+template <class T>
+json or_null(const std::optional<T>& n) {
+  return n ? json(*n) : json(nullptr);
+}
+
+// One image of a pack: its format, its two sides, its levels and those stored. The name is the body's.
+PackFound::Image image_of(Fields& f, const json& v) {
+  PackFound::Image out;
+  if (!v.is_array() || v.size() != 5) return f.wrong(Broken::Fields), out;
+  out.format = f.one_of<PackFound::Format>(&v[0], kFormats);
+  out.width = f.whole(&v[1], 0, kMostSide);
+  out.height = f.whole(&v[2], 0, kMostSide);
+  out.levels = f.whole(&v[3], 0, kMostLevels);
+  out.stored = f.whole(&v[4], 0, kMostStored);
+  if (out.levels != 0 &&
+      (out.width == 0 || out.height == 0 || out.stored == 0 || out.levels != levels_of(out.width, out.height))) {
+    f.wrong(Broken::Range);
+  }
+  return out;
+}
+
+// The images' names, a line each: none has a control character of its own.
+std::optional<Broken> read_names(std::string_view body, std::vector<PackFound::Image>& images) {
+  if (!proto::valid_utf8(body)) return Broken::Body;
+  for (PackFound::Image& image : images) {
+    const std::size_t end = body.find('\n');
+    if (end == std::string_view::npos) return Broken::Body;
+    image.name = std::string(body.substr(0, end));
+    for (const char c : image.name) {
+      if (static_cast<unsigned char>(c) < 0x20 || c == 0x7f) return Broken::Body;
+    }
+    body.remove_prefix(end + 1);
+  }
+  return none(body);
+}
 
 }  // namespace
 
@@ -215,6 +263,30 @@ proto::Expected<Question, Broken> read_question(std::string_view head, std::stri
     q.table = static_cast<std::int32_t>(f.number("table", 0, std::numeric_limits<std::int32_t>::max()));
     q.number = f.below_zero_too("number");
     return finished<Text, Question>(f, q, none(body));
+  }
+  if (word == "packs") {
+    Packs q;
+    q.id = f.number("id", 1);
+    q.kind = f.one_of<Pictures>("kind", kPictures);
+    return finished<Packs, Question>(f, q, none(body));
+  }
+  if (word == "pack") {
+    Pack q;
+    q.id = f.number("id", 1);
+    q.kind = f.one_of<Pictures>("kind", kPictures);
+    q.number = f.number("number");
+    return finished<Pack, Question>(f, q, none(body));
+  }
+  if (word == "image") {
+    Image q;
+    q.id = f.number("id", 1);
+    q.kind = f.one_of<Pictures>("kind", kPictures);
+    q.number = f.number("number");
+    q.image = f.number("image", 0, kMostImages - 1);
+    q.level = f.number("level", 0, kMostLevels - 1);
+    q.column = f.number("column", 0, tiles_along(kMostSide, q.level) - 1);
+    q.row = f.number("row", 0, tiles_along(kMostSide, q.level) - 1);
+    return finished<Image, Question>(f, q, none(body));
   }
   return Unexpected{Broken::Word};
 }
@@ -297,6 +369,42 @@ proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_v
     a.text = std::string(body);
     return finished<TextFound, Answer>(f, std::move(a), wrong);
   }
+  if (word == "packs") {
+    PacksFound a;
+    a.id = f.number("id", 1);
+    a.packs = f.number("packs");
+    a.first = f.perhaps_number("first");
+    if (a.first.has_value() != (a.packs != 0)) f.wrong(Broken::Range);
+    return finished<PacksFound, Answer>(f, a, none(body));
+  }
+  if (word == "pack") {
+    PackFound a;
+    a.id = f.number("id", 1);
+    if (const json* const quality = f.next("quality"); quality == nullptr || !quality->is_null()) {
+      a.quality = f.one_of<PackFound::Quality>(quality, kQualities);
+    }
+    a.why = f.one_of<Outcome>("why", kOutcomes);
+    a.before = f.perhaps_number("before");
+    a.after = f.perhaps_number("after");
+    a.more = f.number("more");
+    const json* const images = f.next("images");
+    if (images == nullptr || !images->is_array()) return Unexpected{Broken::Fields};
+    if (images->size() > kMostImages) return Unexpected{Broken::Range};
+    for (const json& image : *images) a.images.push_back(image_of(f, image));
+    if ((!a.quality || a.why != Outcome::Ok) && (!a.images.empty() || a.more != 0)) f.wrong(Broken::Range);
+    if (!a.quality && a.why != Outcome::Ok) f.wrong(Broken::Range);
+    const auto wrong = read_names(body, a.images);
+    return finished<PackFound, Answer>(f, std::move(a), wrong);
+  }
+  if (word == "image") {
+    ImageDrawn a;
+    a.id = f.number("id", 1);
+    a.seen = f.number("seen", 0, kMostTile);
+    std::optional<Broken> wrong;
+    if (body.size() != (a.seen == 0 ? 0 : kTileBytes)) wrong = Broken::BodyLength;
+    a.pixels = std::string(body);
+    return finished<ImageDrawn, Answer>(f, std::move(a), wrong);
+  }
   if (word == "fault") {
     Fault a;
     a.id = f.number("id");
@@ -322,10 +430,19 @@ std::string bytes_of(const Question& question) {
                                {"column", q.column}, {"row", q.row}}, {});
         } else if constexpr (std::is_same_v<Q, Tables>) {
           return with_lengths({{"t", "tables"}, {"id", q.id}, {"binder", name_of(kBinders, q.binder)}}, {});
-        } else {
-          static_assert(std::is_same_v<Q, Text>);
+        } else if constexpr (std::is_same_v<Q, Text>) {
           return with_lengths({{"t", "text"}, {"id", q.id}, {"binder", name_of(kBinders, q.binder)},
                                {"table", q.table}, {"number", q.number}}, {});
+        } else if constexpr (std::is_same_v<Q, Packs>) {
+          return with_lengths({{"t", "packs"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)}}, {});
+        } else if constexpr (std::is_same_v<Q, Pack>) {
+          return with_lengths({{"t", "pack"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)},
+                               {"number", q.number}}, {});
+        } else {
+          static_assert(std::is_same_v<Q, Image>);
+          return with_lengths({{"t", "image"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)},
+                               {"number", q.number}, {"image", q.image}, {"level", q.level}, {"column", q.column},
+                               {"row", q.row}}, {});
         }
       },
       question);
@@ -356,6 +473,21 @@ std::string bytes_of(const Answer& answer) {
         } else if constexpr (std::is_same_v<A, TextFound>) {
           return with_lengths({{"t", "text"}, {"id", a.id}, {"has", name_of(kHas, a.has)},
                                {"before", or_null(a.before)}, {"after", or_null(a.after)}}, a.text);
+        } else if constexpr (std::is_same_v<A, PacksFound>) {
+          return with_lengths({{"t", "packs"}, {"id", a.id}, {"packs", a.packs}, {"first", or_null(a.first)}}, {});
+        } else if constexpr (std::is_same_v<A, PackFound>) {
+          json images = json::array();
+          std::string names;
+          for (const auto& i : a.images) {
+            images.push_back(json::array({name_of(kFormats, i.format), i.width, i.height, i.levels, i.stored}));
+            names += i.name, names += '\n';
+          }
+          return with_lengths({{"t", "pack"}, {"id", a.id},
+                               {"quality", a.quality ? json(name_of(kQualities, *a.quality)) : json(nullptr)},
+                               {"why", name_of(kOutcomes, a.why)}, {"before", or_null(a.before)},
+                               {"after", or_null(a.after)}, {"images", std::move(images)}, {"more", a.more}}, names);
+        } else if constexpr (std::is_same_v<A, ImageDrawn>) {
+          return with_lengths({{"t", "image"}, {"id", a.id}, {"seen", a.seen}}, a.pixels);
         } else {
           static_assert(std::is_same_v<A, Fault>);
           return with_lengths({{"t", "fault"}, {"id", a.id}, {"why", to_string(a.why)}}, {});
