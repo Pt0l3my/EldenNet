@@ -20,6 +20,7 @@ Which character for which job
 
     The test character of package 58's 2-lines.cmd fits, if you have spoken with none of the two since. It may gain
     levels, weapons and flasks between the jobs, as you like.
+    (For the last step of 4-road.cmd the small tree must not have been struck yet. If it has, leave that step out.)
 
   3-hold.cmd: YOUR USUAL CHARACTER for tests, or any for whom Roderika is in the Roundtable Hold.
 
@@ -32,12 +33,15 @@ The jobs
   2-shack.cmd   Roderika's first meeting, at the       about 5 minutes, no fight
                 Stormhill Shack
   3-hold.cmd    Roderika in the Roundtable Hold        about 5 minutes, no fight
-  4-road.cmd    D's first meeting, on the road to      about 10 minutes, a short fight
+  4-road.cmd    D's first meeting, on the road to      about 15 minutes, a short fight
                 Summonwater Village, then two of
-                the village's skeletons
+                the village's skeletons, then a
+                minute beside the tree that calls
 
   IF MARGIT IS TOO HARD, do 2-shack.cmd before him: by the players' wiki Roderika gives you spirit ashes, which you can
-  call in his fight. The order changes nothing for us.
+  call in his fight. You need the Spirit Calling Bell for that: the witch at the Church of Elleh gives it to you at
+  night once you have the horse, or the Twin Maiden Husks in the Roundtable Hold sell it for 100 runes. The order of
+  the jobs changes nothing for us.
 
 
 Before you start
@@ -119,13 +123,17 @@ The steps
      WHERE: the grace Summonwater Village Outskirts, in the north-east of Limgrave. From the grace Stormhill Shack
      follow the main road east.
      Load the character there, press, and stand still for 10 seconds.
-     WHO: D, Hunter of the Dead, the knight in gold and silver armour who stands over a dead man, on the main road just
-     west of the village. Go right up to him WITHOUT THE TALK KEY, count to ten and press.
+     WHO: D, Hunter of the Dead, the knight in gold and silver armour who stands over a dead man. WHERE: where you
+     found him in package 58, beside the main road WEST of this grace, between the bridge Saintsbridge and the village.
+     If you come to the bridge, you have gone too far. Go right up to him WITHOUT THE TALK KEY, count to ten and press.
      Talk to him and press. Talk on until he says the same thing twice, and press.
      Follow the road east into the village, along its western edge: its great foe waits in the water in the middle.
      Lock on to a common skeleton that is up and moving, and press. Stay near it for 15 seconds and do not kill it.
      Lock on to a skeleton of another kind (another weapon, bigger or smaller), press, and stay near it for 15
      seconds.
+     WHO: the small tree that spoke to you in package 58. WHERE: travel to the grace Agheel Lake North in Limgrave, go
+     east and follow its voice to a small group of trees. Stand within two steps of it, WITHOUT THE TALK KEY, and do not
+     strike it or roll into it (it changes for good). Press, and stand there for a minute.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -202,6 +210,9 @@ What the jobs are after
   D. The same for him: his first words on the road, and what they set. What he murmurs over the dead man when you come
   near is not that talk yet.
   THE SKELETONS. EldenNet has no number for a common skeleton yet. The lock-on and the picture tell us which is which.
+  THE FILMED SCENES. EldenNet will know them by the camera, whose view gets narrower there than in play.
+  THE TREE. In package 58 it called again and again while you were some way off. If it goes on while you stand beside
+  it, nobody could hold a conversation with it, and EldenNet would have to be built for that.
 
 What it reads, and what goes into the files
 -------------------------------------------

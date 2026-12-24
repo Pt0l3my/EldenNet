@@ -11933,7 +11933,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p50-tables": [1, 1, 1, 1], "p50-place": [1, 2, 2, 2] + [1] * 7, "p50-great": [1] * 5,
                 "p50-settings": [1, 2, 2, 2, 2, 2, 1], "p58-hands": [1] * 5, "p58-lines": [1] * 10,
                 "p58-foe": [1] * 6, "p58-camp": [1] * 8,
-                "p59-margit": [1] * 4, "p59-shack": [1] * 7, "p59-hold": [1] * 6, "p59-road": [1] * 6}
+                "p59-margit": [1] * 4, "p59-shack": [1] * 7, "p59-hold": [1] * 6, "p59-road": [1] * 7}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -12352,7 +12352,7 @@ def job_road(result, d, foes, pictured, folder):
     locked = [s for s in stands.get("player_character.locked_on", []) if s[5] == 3 and s[6] in (4, 5)]
     need([s[1] for s in locked] == [4, 5] and all(s[6] == 4 for s in locked), "whom the lock names: %s" %
          stands.get("player_character.locked_on"), failures)
-    return failures + job_talk_flags(foes, stands, pictured, asked, talk, 1044399206, 6)
+    return failures + job_talk_flags(foes, stands, pictured, asked, talk, 1044399206)
 
 
 def job_blows(result, d, foes, pictured, folder):
@@ -12657,7 +12657,7 @@ JOB_CASES = {
     "p59-hold": ("5", ["--foe-flag", "3708,18", "--talk-spans", "16,19", "--talk-lines", "--talk-who", "0", "--voice"], 3900,
                  job_hold),
     "p59-road": ("5", ["--foe-flag", "1044399206,18", "--talk-spans", "16,19", "--talk-lines", "--talk-who", "0", "--voice",
-                       "--lock-spans", "28,33,38,43"], 4200, job_road),
+                       "--lock-spans", "28,33,38,43"], 4800, job_road),
 }
 for number, job in enumerate(READ_JOBS, 1):
     pace, happen, close_at, more = JOB_CASES[job]

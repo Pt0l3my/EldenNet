@@ -4,16 +4,18 @@
 # round's own list). He murmurs to himself as one comes near (round 48), so the talk counts from the talk key on. The
 # flags: his stages (4040 to 4049: 4045 is the road, 4046 the village's edge, 4047 the Hold) and the blocks of the two
 # maps. The skeletons: EldenNet has no row of theirs. The four nearest characters are copied from their first byte on,
-# so a body's row and its model come from one look; the lock-on says which body is meant.
+# so a body's row and its model come from one look; the lock-on says which body is meant. Last the small tree of package
+# 58 once more (K700): in round 48 the player stood no nearer than 15 m, and EldenNet must know whether one who calls by
+# himself goes on calling while the player is beside him.
 schema = 1
 id = "p59-road"
-what = "D's first meeting, and Summonwater's skeletons"
+what = "D's first meeting, two skeletons and the tree"
 
 [seek]
 flags = [[4040, 4049], [1051439205, 1051439205], [1044399200, 1044399213],
          [1045399200, 1045399209], [1044392700, 1044392703], [1045392700, 1045392703]]
 fields = ["player_character.locked_on", "talk_record.speaker", "talk_record.last_speaker", "talk_record.line",
-          "menus.screen_state", "menus.open_kinds"]
+          "menus.subtitle_talk", "menus.subtitle_event", "menus.screen_state", "menus.open_kinds"]
 
 [[watch]]
 object = "talk_record"
@@ -35,7 +37,7 @@ title = "Stand still"
 
 [[step]]
 do = "Stand beside D, without talking"
-detail = "WHO: D, Hunter of the Dead, the knight in gold and silver armour who stands over a dead man. WHERE: on the main road just west of Summonwater Village. Go right up to him, NO TALK KEY, count to ten and press Pause. He may murmur something by himself; that is not the talk yet. If he is not there, just press and tell me."
+detail = "WHO: D, Hunter of the Dead, the knight in gold and silver armour who stands over a dead man. WHERE: where you found him in package 58, beside the main road WEST of this grace. If you come to the bridge Saintsbridge, you have gone too far. Go right up to him, NO TALK KEY, count to ten and press Pause. If he murmurs to himself, that is not the talk yet. Not there? Just press and tell me."
 button = "I stand beside him"
 expect = ["looks"]
 
@@ -71,7 +73,18 @@ expect = ["looks"]
 [[step]]
 wait = 15
 title = "Stay near it, locked on"
-detail = "Block or dodge. After this go back to the grace, or quit from where you are safe."
+detail = "Block or dodge. After this get away from the village: the last step is elsewhere."
+
+[[step]]
+do = "Go to the small tree that calls for help"
+detail = "WHO: the tree that spoke to you in package 58. WHERE: travel to the grace Agheel Lake North in Limgrave, go east and follow his voice to a small group of trees. Stand within two steps of him. NO TALK KEY, DO NOT STRIKE HIM and do not roll into him: he changes for good. Then press Pause. If he is gone, just press and tell me."
+button = "I stand beside the tree"
+expect = ["looks"]
+
+[[step]]
+wait = 60
+title = "Stay beside the tree"
+detail = "Stand still for a minute, without the talk key and without a blow. He may call again, or fall silent: both are an answer."
 
 [end]
 title = "Quit the game"
