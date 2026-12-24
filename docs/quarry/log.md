@@ -2091,3 +2091,15 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   *Tried:* one with a stage that hangs on anything waits for the first frame.
 - **Smaller:** a call from 85 m keeps the talk key from somebody at hand (conversation.cpp:552), where NPC §5.8 asks only for no talk within 8 m.
 - **The check of the three trials:** GCC, en-core's whole suite: everything passes but the one case named above. The trials aren't pushed, as that code is Engine's. The three cases are, and they fail until it is mended.
+
+### y1.109 The four mends for unasked lines, on test/unasked
+
+`2026-12-24` · FACT for the code and its cases, LIKELY for play · `#engine` `#speech` `#test` · refs: y1.108, NPC §5.7, NPC §5.8, WHY§853
+
+- Engine asked for the trials of y1.108 as a branch, and for the call from far off with them: bab73f9d, on wip/b24 2d7b0afb.
+- **The partner calls out while the box is open:** with no pop-up, talk camera or menu, the pages are held and go on 1.5 s after it. A talk that was asked for ends ours as before, and so does a line of theirs when the box is shut, since the game's own key is free then.
+- **One who calls again and again:** nothing is asked of the model until they have been silent for 25 s. The wait for the game's first turn holds at the display alone, as before.
+- **No flag frame:** one with a stage that hangs on a step says none of their own lines, until the first frame.
+- **A call from beyond 8 m keeps the talk key from nobody.** y1.108's own trial put the caller in the snapshot 85 m off, which never happens: the reader lists nobody past 40 m, and 32 at the most (16 while throttled). A mend for listed callers alone would have passed that trial and changed nothing in play.
+  So a named speaker whom the snapshot doesn't list counts as far off, unless the list was cut short within 8 m or the characters weren't read this once. A line whose speaker nobody names, one with the talk camera or the pop-up, and any line before S3 has passed keep the key as before.
+  *What it risks:* somebody near whom the reader drops for odd values. A talk with another could then open during their line, and its pages would wait for its end.
