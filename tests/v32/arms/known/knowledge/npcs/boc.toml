@@ -1,0 +1,94 @@
+# Boc's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Our own words throughout, from the note
+# docs/authoring/lore/npcs/boc.md. Block 7, read by Lore as the owner delegated (O194) on docs/lore/reviews/P1-boc.md,
+# holds what is true of him at every one of his steps. What changes with them (that he lies hurt, that he serves the
+# Tarnished, the needle, what he heard of himself) is block 3, each line behind its stage of his track (S14.1.c's first
+# batch, 2026-12-11); those stages wait for the check of flags in game (S14.1.d), and block 3 for Lore's sheet on that
+# batch. The lore he holds is derived from his persona's `[belongs]` (proposal 0009), which gives him his own people's
+# account from inside (the entry's `inside` texts, sheet I1; his line `kin` stood here until they were written).
+schema = 1
+npc    = "boc"
+drafted = "assisted"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P11-the-first-stage-tracks.
+# Then B73-the-first-hours, after B33-what-they-offer-to-tell.
+review  = "B73-the-first-hours"  # P1-boc read block 7, and P11 block 3
+
+# ---- Block 7, always ----
+
+# His craft, at every state.
+[[segment]]
+id        = "craft"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 60
+topics    = ["seamster", "tailor", "sewing"]
+text      = "A seamster mends and alters clothes with needle and thread."
+
+# ---- Block 3, his own road (S14.1.c; tracks.md §2 and §9): each opened by a stage of his persona's track ----
+
+# Where he was robbed, and what he means to do (level 0; sheet B33).
+[[segment]]
+id      = "robbed"
+block   = "self"
+when    = ["during('hiding')"]
+spoiler = 0
+text    = "Your sewing things are still in the cave on the shore where you lived, until your own kind threw you out and kept all you had. You mean to creep back in for them, once you find the courage."
+
+# What the beating left him (level 0: shown at the cave). If he cannot speak there (NPC §3.6), it is never shown.
+[[segment]]
+id      = "as_a_tree"
+block   = "self"
+when    = ["during('hiding')"]
+spoiler = 0
+text    = "When they threw you out you ended as a small tree by the road, under a spell that a blow breaks. People walked past and never saw you."
+
+[[segment]]
+id      = "beaten"
+block   = "self"
+when    = ["during('collapsed')"]
+spoiler = 0
+text    = "You went back to the cave for your things and were beaten for it. You lie where they left you."
+
+# His service, from his rescue on.
+[[segment]]
+id      = "service"
+block   = "self"
+when    = ["since('attendant')"]
+spoiler = 1
+text    = "The Tarnished won your things back, and you have taken service with them as a seamster. You set up wherever they stop to rest, and are glad of the work."
+
+# The golden needle, and the wish it wakes (level 2), while it is his road.
+[[segment]]
+id      = "gold_needle"
+block   = "self"
+when    = ["during('gold_needle')"]
+spoiler = 2
+text    = "The Tarnished gave you a golden needle fit for the dress of demigods, and the work is the finest you have done. You have begun to say aloud that you are ugly, and that you have heard the queen of the academy can make a person anew."
+
+# One of his ends (level 3).
+[[segment]]
+id      = "as_he_is"
+block   = "self"
+when    = ["during('told_beautiful')"]  # P25 §7: his ends exclude one another
+spoiler = 3
+text    = "This Tarnished has told you that you are beautiful as you are. You have put away the thought of being made anew, and serve on gladly."
+
+# V32, the arm `known`: what anyone on the roads knows of living here.
+[[segment]]
+id        = "v32_life_1"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 50
+topics    = ["life on the roads", "living here"]
+text      = "Few folk are left on the roads since the war, hardly a child among them, and most have lost their wits. There is no inn and no market: travellers sleep by a fire, or under what roof they find."
+
+# V32, the arm `known`: what anyone on the roads knows of living here.
+[[segment]]
+id        = "v32_life_2"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 50
+topics    = ["life on the roads", "living here"]
+text      = "A healer is hard to find: the hurt make do with moss from the caves, herbs and prayer. Some of the standing water is poison. What work goes on is old work that no one called off."
