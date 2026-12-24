@@ -130,9 +130,9 @@ end the steps that were not gathered by number, with a second run of the job, wh
   looks and times), and how the eight nearest were found by their handles beside the near list (`bodies_near`). No
   handle is written.
 - `flags`, in `[seek]` (since package 57): event flags of the job's own, by ranges, as `[[3745, 3759], [9290, 9290]]`;
-  forty-six at most, all ranges together. They are asked with the round's own 209, once a second. The report's list of flags
-  has them after those, of the kind `job`: answered or not, set at the first answer, set now, and each change with its
-  time. A change is a moment for a picture, as any watched flag's.
+  512 at most (46 until package 61), all ranges together. They are asked with the round's own 209, once a second. The
+  report's list of flags has them after those, of the kind `job`: answered or not, set at the first answer, set now,
+  and each change with its time. A change is a moment for a picture, as any watched flag's.
 - `sheets`, in `[seek]` with `tables = true` (since package 53): one to eight of the game's param tables, by their
   numbers in its list, searched row by row at the end of each walk. The report's `sheets_search` says of each: which
   fields (by four bytes) hold ids of which text tables, and which hold numbers of event flags, with how many rows; at
