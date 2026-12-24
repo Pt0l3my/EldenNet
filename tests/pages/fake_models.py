@@ -7,7 +7,8 @@ An OpenAI-compatible server on 127.0.0.1, at a port of its own, in a thread of t
 events (a short line, or for a request with `response_format` the two-field object the JSON check asks for), each only
 for a request whose Authorization is the key it was made with: anything else is answered 401. Under `open_prefix`, if
 given, it is a server that takes no key instead (a local server's), listing `open_models` to any request and counted
-apart ("open_models", "open_chats"). `scripted`, if given, is the replies a conversation's chats get in turn (each a
+apart ("open_models", "open_chats"); of those, `loaded` is what it says it holds loaded, in LM Studio's words (GET
+<prefix>/api/v0/models). `port`, if given, is its port, for a case where EldenNet is to find it by itself. `scripted`, if given, is the replies a conversation's chats get in turn (each a
 list of the pieces streamed, invented words of the tests' own), the default line once they are spent ("scripted"
 counts them); a request's `stop` sequences are counted ("stops"). A decision request (one that asks for `top_logprobs`, or
 whose `response_format` is the decision client's schema, `answer` its one property) never takes a scripted reply or shows in
@@ -32,13 +33,14 @@ import time
 
 class FakeModels:
     def __init__(self, key, models, first_s=0.15, gap_s=0.03, open_prefix=None, open_models=(), scripted=(),
-                 decided=(), memories=()):
+                 decided=(), memories=(), loaded=(), port=0):
         self.key = key
         self.models = list(models)
         self.first_s = first_s
         self.gap_s = gap_s
         self.open_prefix = open_prefix
         self.open_models = list(open_models)
+        self.loaded = list(loaded)
         self.scripted = [list(r) for r in scripted]
         self.decided = [(float(s), str(t)) for s, t in decided]
         self.memories = [json.dumps(m) for m in memories]  # each asked for by the memory's schema, in turn
@@ -79,6 +81,13 @@ class FakeModels:
                 self.answer(401, {"error": {"message": "invented refusal: no such key", "type": "auth"}})
 
             def do_GET(self):
+                if self.open() and self.path.endswith("/api/v0/models") and fake.loaded:
+                    self.answer(200, {"data": [{"id": m, "type": "llm", "state": "loaded" if m in fake.loaded else
+                                                "not-loaded"} for m in fake.open_models]})
+                    return
+                if self.open() and "/api/" in self.path:  # what another program's server would say: not this one's
+                    self.answer(404, {"error": {"message": "invented: no such path"}})
+                    return
                 if not self.path.endswith("/v1/models"):
                     self.count("unknown")
                     self.answer(404, {"error": {"message": "invented: no such path"}})
@@ -162,7 +171,7 @@ class FakeModels:
                 self.wfile.write(b"%X\r\n" % len(data) + data + b"\r\n")
                 self.wfile.flush()
 
-        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
         self.server.daemon_threads = True
         self.port = self.server.server_address[1]
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)

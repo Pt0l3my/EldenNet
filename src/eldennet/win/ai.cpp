@@ -668,7 +668,7 @@ bool settle_jobs(AiState& st) {
       if (ids == st.listed.end()) continue;
       const auto l = st.lists.find(p.id);
       const std::string model =
-          llm::model_to_start(ids->second, l != st.lists.end() ? l->second.loaded : std::vector<std::string>{});
+          en::proto::model_to_start(ids->second, l != st.lists.end() ? l->second.loaded : std::vector<std::string>{});
       if (!model.empty()) return change_providers(st, llm::all_jobs_on(p.id, model), "jobs_server");
     }
   }
@@ -696,7 +696,7 @@ bool change_where(AiState& st, llm::Where where) {
 
 // Whether a provider is a server on this PC.
 bool on_this_pc(const llm::ProviderConfig& p) {
-  return en::proto::is_loopback_host(en::proto::host_of_url(p.base_url));
+  return p.kind == llm::ProviderKind::Local && en::proto::is_loopback_host(en::proto::host_of_url(p.base_url));
 }
 
 // A provider of the player's own, named by them or by what it is (never by its address, which its id would carry into
@@ -716,7 +716,8 @@ llm::ProviderEntry own_entry(const AiState& st, const std::vector<llm::ProviderE
   }
   for (const llm::ProviderEntry& e : beside) taken.push_back(e.id);
   for (const llm::ProviderEntry& e : st.offered) taken.push_back(e.id);
-  return llm::own_provider(llm::provider_id(name, taken), std::move(base_url), local, std::move(name));
+  std::string id = llm::provider_id(name, taken);  // before the name is moved from
+  return llm::own_provider(std::move(id), std::move(base_url), local, std::move(name));
 }
 
 // The model servers the search found on this PC, each added once under its product's name where it said what it is.
@@ -735,7 +736,8 @@ void take_search(AiState& st, const en::proto::ProbeOutcome& found) {
       std::string url = "http://127.0.0.1:" + std::to_string(s.port) + "/v1";
       const std::string port = ":" + std::to_string(s.port) + "/";
       if (st.config && std::any_of(st.config->providers.begin(), st.config->providers.end(), [&](const auto& p) {
-            return on_this_pc(p) && p.base_url.find(port) != std::string::npos;
+            return en::proto::is_loopback_host(en::proto::host_of_url(p.base_url)) &&
+                   p.base_url.find(port) != std::string::npos;
           })) {
         continue;
       }
@@ -1340,7 +1342,7 @@ void ai_request(Shell& s, en::overlay::AiRequest& r) noexcept {
         const auto l = st->lists.find(r.id);
         if (ids == st->listed.end()) return;  // the space asks for a list first
         const std::string model =
-            llm::model_to_start(ids->second, l != st->lists.end() ? l->second.loaded : std::vector<std::string>{});
+            en::proto::model_to_start(ids->second, l != st->lists.end() ? l->second.loaded : std::vector<std::string>{});
         if (!model.empty()) (void)change_providers(*st, llm::all_jobs_on(r.id, model), "all_jobs");
         return;
       }
