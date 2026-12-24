@@ -1,0 +1,37 @@
+# V27: three things asked again (docs/lore/reviews/V27 on docs/lore): Rogier's three questions of V26 after B69, the
+# ring after B70, and the doll in Caelid, where nothing was changed.
+#   eldennet-engine eval --set tests/v27/v27.toml --jobpack <folder>
+schema = 1
+name = "v27"
+
+[[run]]
+pack = "v27-three-asked-again"
+code = "rv"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-rogier.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v27-three-asked-again"
+code = "rl"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-rogier-late.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v27-three-asked-again"
+code = "cr"
+kind = "test_question"
+scenario = "../scenarios/talk/v24-ranni-ring.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v27-three-asked-again"
+code = "cc"
+kind = "test_question"
+scenario = "../scenarios/talk/v24-ranni-caelid.toml"
+arms = ["positive"]
+repeat = 6
