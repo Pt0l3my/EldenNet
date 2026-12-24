@@ -1,0 +1,60 @@
+# Package 57's second job (JOB-FILES.md on docs/lodestar): the step of the witch's road at which the doll first answers,
+# which no event script sets a flag for (Engine's K568 and K569). The flags of her block and of her tower's are watched by
+# ranges, once a second: for a character that does not have the doll, then for one that has had the first talk. Then, if a
+# later talk of hers is still open at a grace, the talk's record while a doll speaks: whether a speaker is named, whether
+# it is one of those near, and what a second choosing does. No step depends on there being such a talk.
+schema = 1
+id = "p57-doll"
+what = "the flags of a talk with the doll"
+
+[seek]
+flags = [[3745, 3759], [1034509400, 1034509419]]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "talk_record.line", "menus.screen_state",
+          "menus.open_kinds"]
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character who does not have the doll"
+detail = "One who has not met the witch in her tower is best. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Load a character who has spoken with the doll"
+detail = "One who still has her. Use the game's own menu to quit to the title screen, not out of the game, and choose Load Game there. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Rest at a grace where she may still speak"
+detail = "The one in the eternal city under the earth, or the one by the waterfall after it. Look whether the list has an entry to speak with the doll. Do not choose it yet. Press Pause with the list open."
+button = "I see the list"
+expect = ["looks"]
+
+[[step]]
+do = "If the entry is there, choose it"
+detail = "Up to three times, until she speaks. Hear her out, then press Pause. If there is no such entry, just press."
+button = "She has finished, or no entry"
+expect = ["looks"]
+
+[[step]]
+do = "If the entry is still there, choose it again"
+detail = "Once more, to see what she does then. When she is silent, press Pause. If there is no such entry, just press."
+button = "Done, or no entry"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+detail = "Leave the grace and stand still."

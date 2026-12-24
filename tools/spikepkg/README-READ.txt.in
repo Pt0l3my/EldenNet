@@ -3,15 +3,20 @@ EldenNet, the read-only round (package @LABEL@)
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-ONE JOB, about 10 minutes. It starts the game, asks a few things of you, and ends when you quit the game. EldenNet
-only reads. You need one character: your usual one for tests, with one spirit that comes alone (not a group), and a
-weapon that does little harm, or bare hands.
+TWO JOBS, about 17 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
+ends when you quit the game. EldenNet only reads. You need:
+
+  - for the first, your usual character for tests, with one spirit that comes alone (not a group), and a weapon that
+    does little harm, or bare hands;
+  - for the second, a character who does not have the witch's doll, best one who has not met her in her tower, and one
+    who has spoken with the doll and still has her.
 
 
-The job
--------
+The jobs
+--------
 
-  1-blows.cmd  who struck a character last  about 10 minutes
+  1-blows.cmd  who struck a character last        about 10 minutes
+  2-doll.cmd   the flags of a talk with the doll  about 7 minutes, no fight
 
 
 Before you start
@@ -35,10 +40,10 @@ Before you start
 The steps
 ---------
 
-1. Double-click 1-blows.cmd. The game starts. (The launcher asks where eldenring.exe is only if it cannot find it
-   through Steam.) The start file runs one command, the launcher with the job's own file from the jobs folder: a short
-   text that says what the job reads and what it asks of you. You can open it and read it, but do not change it: the
-   launcher refuses a job file that is not the one this package was made with.
+1. Double-click the job's start file. The game starts. (The launcher asks where eldenring.exe is only if it cannot
+   find it through Steam.) The start file runs one command, the launcher with the job's own file from the jobs
+   folder: a short text that says what the job reads and what it asks of you. You can open it and read it, but do
+   not change it: the launcher refuses a job file that is not the one this package was made with.
 
 2. AT THE TITLE SCREEN, WAIT. A small panel lists the job's steps. Do not load a save until its first row turns grey
    (about a minute). Meanwhile the launcher takes one test picture of the game's window and says so on its console.
@@ -51,6 +56,8 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
+   1-blows.cmd:
+
      Load your character with a weak weapon in hand, or none.
      Go near one big, slow foe with a lot of health, where the sign for calling spirits shows on your screen. Best is
      a foe that stands alone.
@@ -62,6 +69,17 @@ The steps
    What counts is WHO STRUCK LAST, so between your own blows please do not strike at all: block, roll or run instead.
    The foe may hit you as often as it likes. It must LIVE THROUGH your blows: if it falls, find another like it, go on
    with the row you are at, and tell me. If the spirit falls early, call it again if you can, or go on without it.
+
+   2-doll.cmd:
+
+     Load a character who does not have the doll, and stand still for 10 seconds.
+     Quit to the title with the game's own menu, load one who has spoken with her, and stand still for 10 seconds.
+     With that one, rest at the grace in the eternal city under the earth, or at the one by the waterfall after it, and
+     see whether the list has an entry to speak with the doll. Press with the list open.
+     If it has, choose it, up to three times, until she speaks, hear her out, and press. Then choose it once more.
+     If it has none, just press at those rows. That is an answer too.
+
+   If you have more than one character who has spoken with her, take the one who has gone the least far since.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -88,9 +106,10 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folder in it, job-p57-blows.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it, job-p57-blows and
+   job-p57-doll. After both jobs or after each, as you like.
 
-   In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
+   In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
    (your notes, and the steps you were asked about: open it, and change or remove any line you like) and
    lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
@@ -98,26 +117,30 @@ The steps
    itself, send start-files.log and launcher-last.log; the others are older rounds'. Pack with 7-Zip.
    If the game ended with an error, add the newest file of %APPDATA%\EldenNet\crashes.
 
-   Doing the job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
+   Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Send both.
 
 6. TELL ME IN THE CHAT, in a line or two: whether the game stuttered, and anything that went otherwise than the steps
    say.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
-do not try the job again, and send its folder as it is. You never need to copy a line
+do not try that job again, and send its folder as it is. You never need to copy a line
 from the console: everything it says is in the logs, and start-files.log and launcher-last.log are written even when the
 job did not start. The logs hold numbers and fixed words; the launcher checks their copies too, and withholds a line
 that has a path, an address, or the name your PC knows you or itself by.
 
 
-What the job is after
----------------------
+What the jobs are after
+-----------------------
 
   WHO STRUCK WHOM. EldenNet sees each blow in a fight as health that falls. It knows who struck YOU last, and not yet
   who struck anyone else, so a character cannot say whose blow it was. The game must keep that somewhere with the one
   who was struck. You strike a foe, a spirit strikes it, and the foe strikes the spirit; what then names the striker
   is the place. The quiet stretches say whether the game ever clears it.
+  WHEN THE DOLL FIRST ANSWERED. From that moment on she may speak in EldenNet, and none of the game's event scripts says
+  when it is. 35 of the game's event flags may hold it. Which of them stand for a character who has heard her, and not
+  for one who has not, narrows them down. If she still has something to say, the job also sees whether the game names a
+  speaker while a doll talks, as it does for a person.
   THE CAMERA'S SHAPE: the picture's width to its height as the game has it, so that EldenNet knows who is inside the
   picture.
 
@@ -127,22 +150,25 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). This job asks for neither the sheet nor the save data.
+data on 22 December ("Allow from now on"). These jobs ask for neither the sheet nor the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and, new in this package, each time one of them loses health: when,
 how much it had and has, and its two numbers); the spirits you have called; 209 of the game's event flags, once a
-second; the spots of the game's display that name a character; and the numbers that say which menu is up.
+second, and in the second job 35 more; the spots of the game's display that name a character; and the numbers that say
+which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
+  In the second job one of them is the number of the line being spoken, a number and never a word: it stays in the
+  report, on your PC and in my scratch folder.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
-  thirty times a second, from the moment your save is loaded until two seconds after the last press: here the four
-  characters nearest to you, a called spirit before the others, with what the game keeps of each. The tape also has the
-  camera and the objects of the older tapes.
+  thirty times a second, from the moment your save is loaded until two seconds after the last press: in the first job
+  the four characters nearest to you, a called spirit before the others, with what the game keeps of each; in the
+  second what the game keeps of a talk. Each tape also has the camera and the objects of the older tapes.
   Before anything reaches a tape, text is blanked, and so are your character's name and your account's number. The
   name is read for that at every look; where it cannot be read, that look is not kept. A tape is 512 MB at the very
   most.
@@ -173,7 +199,7 @@ What it never does
     The launcher holds two keys while the job runs, Pause and Scroll Lock, and gives them back when the game ends. The
     note box takes the keyboard only while it is open.
   - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
-    or a log. The pictures are pictures, and the only files of this job that can show one. Your notes are in notes.txt
+    or a log. The pictures are pictures, and the only files of these jobs that can show one. Your notes are in notes.txt
     alone, in your own words: I read them, write down what they teach me and not the words, and delete the file.
   - When the game's window closes, EldenNet writes its last files and touches nothing of the game after that.
 
@@ -184,11 +210,11 @@ alone, labelled @LABEL@.
 What is in it
 -------------
 
-  1-blows.cmd             The job's start file. JOBS.json lists it, with its SHA-256 and its folder.
-  jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
+  1-blows.cmd, 2-doll.cmd The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
+  jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
-  eldennet.dll            EldenNet in the game: the probe build, which runs this job and nothing else.
+  eldennet.dll            EldenNet in the game: the probe build, which runs these jobs and nothing else.
   eldennet-engine.exe     EldenNet's command-line tool: checks a report, and writes the page of a job's pictures.
   gal\                    What the round works from: your game's version, our own numbers and labels, and the table of
                           places found so far. Nothing taken from the game.

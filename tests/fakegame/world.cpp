@@ -252,15 +252,17 @@ FG::MarkLedgerImp* make_flag_store() {
     n4321->right = &extra[0];
     head->right = &extra[more - 1];
   }
-  // --foe-flag: one record more, for the flag's group, with a block of its own: the left of the last record (its
-  // number lies between 7 and 4321).
+  // --foe-flag: one record more, for the flag's group, with a block of its own: the right of the first record below 7,
+  // the left of the last between 7 and 4321, its right above.
   std::uint32_t foe = 0;
   if (const std::uint32_t group = foe_flag_group(); group != 0) {
     auto* block = static_cast<std::uint8_t*>(alloc_block(125));
     auto* n = make<FG::FlagNode>();
     // SAFETY: the block's address kept as a number, as a mode-2 descriptor holds it.
-    *n = FG::FlagNode{head, n4321, head, group, 2, reinterpret_cast<std::uintptr_t>(block)};
-    n4321->left = n;
+    FG::FlagNode* const above = group < 7 ? n0 : n4321;
+    *n = FG::FlagNode{head, above, head, group, 2, reinterpret_cast<std::uintptr_t>(block)};
+    (group > 7 && group < 4321 ? above->left : above->right) = n;
+    if (group > 4321) head->right = n;
     w.flag_blocks[3] = block;
     foe = 1;
   }

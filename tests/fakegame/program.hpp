@@ -191,7 +191,8 @@ struct Options {
   // names that character near (0 the first) from the world's second `from` to its second `to`, and no one outside
   // every span (without the option the bar names the last character at all times, as before). foe_flag: a flag's
   // number, the world's second at which it is set and, where given, the one at which it is cleared again; the
-  // store then has a group for it (its number between 7 and 4321), which reads clear until then.
+  // store then has a group for it (its number none of its own three; above 4321 not with --big-tree), which reads clear
+  // until then.
   // wide_hud: the gauge board lies at the start of a block of 64 KiB, and that many words of the block, from
   // 0x1000 on, point each to a block of 1 KiB of its own; the sixth of those names the first bar's character too,
   // 0x48 in (a second place, one word behind the board).
