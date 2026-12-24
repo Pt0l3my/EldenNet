@@ -342,7 +342,7 @@ y1.20, Lore's e316
   (`twin`, `maiden` and `husks`), on 1 row. 160800 holds none of the words asked.
 - **147000** holds `knight` and not `champion`, `lionel`, `lionhearted` or `lion`, on 2 rows.
 - **132000** holds none of the five words asked in three jobs, so it is dropped, as agreed. Roderika keeps 132001 and
-  132002.
+  132002. *Later (2026-12-24, en-0101):* it is hers, at the shack (y1.94).
 - So every person of the list has a number whose name fits, but the one the list put at 147000. This was the last of these
   jobs; the answers are in `docs/research/eldenring/leads/name-check.json`, under `third`.
 
@@ -1773,3 +1773,177 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
   passed at first without the mend.
 - **The rest of the way from start to awake** was held against the rounds' records and agrees: the known flag, the screen's numbers, the players' list, the journey, the clock, the camera, the classes, the texts' and
   the number tables' forms.
+
+### y1.93 A flag's node in the game's tree is remembered, and a tree made anew is noticed within a frame or a round of frames
+
+`2026-12-24` · FACT (on the fake game, at the game's sizes), METHOD · `#devkit` `#lodestar` · refs: y1.92; ARCH§6.9; K686; QY128; test/start-read
+
+- **What it saves:** a watched group cost the way from the tree's root, some fourteen copies; now its own node and its block. A flag frame of 34 groups goes from about 500 copies to about 80, and a place look-up of
+  18 flags from up to 259 to 37. The dearest reading, everything at the game's size, goes from 1,358 to 862 copies: the first one after a load, when nothing is remembered yet.
+- **Why a remembered node may be believed:** it is read each time, and has to hold its group's number still. All is forgotten when the flags' object, the tree's head, root or number of groups changes, and in each
+  new world until the known flag has read right. What no such sign shows (a node replaced deep in the tree while the old one still stands in memory, unchanged) is found by looking for one group a frame from the
+  root, each in its turn: with 34 groups that takes at most some 14 seconds at ten readings a second. The frame that finds it is not told, so no frame mixes old and new.
+- **Not known:** whether the game ever does the last. In the rounds the tree's records stood still while a world was loaded; the turns are there because nothing would say so if it did.
+- **What can wait looks at what is left:** the place look-up before each flag, each text and each row asked for. With too little left it waits for the next reading, and a place that was found stands meanwhile. With
+  any budget from 420 copies up, in a crowd, no reading is lost to them.
+- **Two faults that the tests let through at first,** of eleven put in on purpose: a tree as flat as the rig's makes the first look for a place cheaper than what is kept back, and with it the check before each flag
+  looked needless. The game's tree may be twice as deep. So the rig's tree can lean now, and a budget is tried in steps finer than what the fault would cost.
+
+### y1.94 Roderika's first name number is hers after all, and what sends her to the hold; D's two places on the road; Seluvis's puppets
+
+`2026-12-24` · FACT (en-0101, en-0076, en-0081, en-0082, en-0085; game 2.7.2.0), LIKELY or SPECULATION where it says so · `#devkit` `#datapiler` `#roster` `#talk` `#quests` · refs: DP38, DP47, DP50, DP53, DP54; y1.23; y1.65; y1.69; y1.84; 0013§17
+
+- **132000 is Roderika's.** The name holds `heartbroken` and `maiden`. y1.23 dropped it, wrongly: five words that the name doesn't hold say nothing of whose it is. Of its two rows, 523200010 stands at the
+  shack (map 60413800, body 1041380720), and 523200000 stands nowhere. Before a name is dropped, the words its owner is known by in our own notes come first.
+- **At the shack** she stands while 3705 is set. She is gone once 3703 is set and neither 3700 nor 3701 is.
+- **Her steps,** all in event 3719 and all needing 3700: 3705 to 3707 by 1041389413, which her own talk sets, or by 3062 from any stage; 3707 to 3708 by 11109213; 3709 by 110 from any stage. 3704 and 3706 are only ever
+  cleared. 11109279 is set by her talk in 3709 alone. So in 3709 she is at the third place (11100712) until that
+  talk, and back at the second (11100711) once it is had.
+- **D on the road:** body 1044390700 stands while 4045 is set and 1045390700 while 4046 is. 4046 waits for 1045390800, the fall of `drowned_mariner`. So the first meeting can be at either. 1045399206 closes his first talk at the
+  second place, and LIKELY 1044399206 does at the first.
+- **How "-1" reads:** in the tables of DP50, DP52 and DP53 it says that more than eight flags are asked, so none is told. It never says that nothing is asked. What sets 3705 and 4045 is such a step, so that the two begin there is
+  LIKELY only.
+- **A body near is no proof that it is shown** (Lodestar, from the tapes of rounds 38 to 47): rows 523200179 and 523200279 were both near in the same two runs. The scripts switch off what is placed all the same. The core counts
+  somebody as there only once they have been drawn or the like (`identity/there.cpp`).
+- **`seluvis.cellar_owned`, nearer but open.** 1034502726 is set by event 1034500719 of map 60345000, which looks at six flags ten apart, 120790 to 120840. SPECULATION: what a shop has sold, one for each puppet. Then
+  1034509338, which follows it, tells that a puppet was taken, and his owning the cellar is 1034509328 or 1034509329, before it. No lot on the maps carries 400146, so it is no find. The shop's rows with those six flags and with
+  400146 would settle both. It goes with the next run that is needed anyway.
+- **Two falls more for Lore's library** (en-0067, FACT for the scripts): 1042360800 and 1034450800 each set the flag of their own body's number and no other. The first is `boss.road_sentinel` in Lore's catalogue, and stands in
+  great-fights.json as the 72nd fight. Its bar's name, 903251600, was never asked, so who it is rests on its place.
+- **Later (2026-12-24, y1.95):** the last bullet's end is wrong. The name was asked, in en-0065: it holds `tree` and
+  `sentinel` (question 12, bar-name-check.json). So who it is is FACT.
+
+### y1.95 Who carries a name, can talk, and is unknown to EldenNet: the merchants' range was a guess, and four helpers' rows were left out
+
+`2026-12-24` · FACT for the numbers (en-0013, en-0014, en-0054; game 2.7.2.0) and for the code read (wip/b23 a12795cc), LIKELY or SPECULATION where it says so · `#devkit` `#datapiler` `#roster` · refs: O45, O59, NPC §1.3, NPC §1.4, y1.31, y1.94
+
+- **What was held against what:** the census's 699 rows (213 names) against the rows that personas.toml and characters.toml bind. Of the base game's, 124 rows are bound to nobody, 86 of them stand on a map, and 45 of
+  those have a talk number.
+- **The travelling merchants are never matched.** speech.toml and types.toml give them the range 528010000 to 528019999, worked out from a row's shape and marked unverified. The game has no named row in it. Talk code 801 is
+  on 18 names, 180101 to 180119 without 180114, with 19 rows from 32001110 to 32003010 and 21 places, all of model 3200, all with a talk number. The range [32001100, 32003099] holds these 19 and no other row that has a
+  name or a talk number. The one beside them, 32001010, is `kale`'s.
+- **What follows in the code:** a merchant resolves to nothing. The type "Travelling merchant" on the settings page rules nobody, and a generic line may be said within 15 metres of one, where DESIGN §8.7 wants it held
+  until S3 can tell. The talk key still answers, once the name is read (rule (e)).
+- **The finger readers but Enia** have no entry either: 9 names, 175000 to 175008, on 10 rows from 21600000 to 21601066. Seven of the rows stand at 8 places, all of model 2160 and with talk code 101. LIKELY they want what the
+  merchants have; [21600000, 21601099] holds them and nobody else.
+- **Four rows of people EldenNet knows, under a second name number that nobody asked about:** 533160124 (131601, in the academy), 533310026 (133101, in the precipice), 533340020 (133401, in the albinaurics' village) and
+  533340070 (133402, in the ruined capital). All four have team 2, a helper's, and no talk number. By the rows' digits they are LIKELY `sellen`, `boggart` and twice `nepheli_loux`.
+- **The rest is as Lore's roster has it:** copies, puppets, stand-ins, corpses and things with a voice.
+- **What the scripts can tell instead of a look in play:** six second bodies wait in rows.md for someone to see whether they are alive (`iji`, `seluvis`, `d`, `pidia`, `irina`, `thops`). They were not in en-0076, which took
+  bound rows alone. The flags asked before each is switched on would tell. en-0102 asks that, with the names above and what sets 3062; it is checked and waits for the next run that is needed anyway.
+
+### y1.96 What 3062 LIKELY is: the mark that the Tarnished has reached the lake country, one of a row of such marks
+
+`2026-12-24` · FACT for what the scripts ask (en-0082, en-0083, en-0090, en-0101; game 2.7.2.0), LIKELY or SPECULATION where it says so · `#devkit` `#datapiler` `#quests` `#world` · refs: DP52, DP53, DP56, y1.58, y1.94, y1.95; Engine's K708
+
+- **Who asks it:** `ranni` leaves the church (3747) by 3062, by 1034509419 at the three towers, or by either of two flags of the church's own. `hyetta` begins (3386) by 3062, by `boss.godrick`'s 9101, by Edgar's 3403 or by
+  1043319206. `roderika` is at the hold (3707) by 3062 or by her own talk. All three fit one thing: the Tarnished has gone on from Limgrave to the lakes. LIKELY; no script that sets it has been read.
+- **It has neighbours.** The talk at the graces asks 3062, 3063, 3064 and 3065 one after another. `d` is at the hold (4047) by 132 (the academy reached), 3063, 3064 or 1051439205: each a place further on. Roderika's talk, the talk
+  of block 351 and that of the jars' village (226) ask 3063 alone.
+- **What it may give:** SPECULATION: 3063 is `reached.altus`, which has no number yet. en-0102 now asks what sets or clears 3060 to 3069, in the event scripts and in the talks: the map of such a step would tell the place.
+
+### y1.97 Nobody who can be spoken to is refused by the region: the open country's rule holds against the game's own places
+
+`2026-12-24` · FACT for the places and the numbers (en-0050, en-0063, en-0075, en-0076; game 2.7.2.0) and for the content read (feat/lore d9736851), LIKELY where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#map` `#quests` · refs: O219, WHY§1648, y1.51, y1.95; Lore's tracks.md §32
+
+- **What was asked:** a character whose stage stands in another region than the Tarnished's is held as away and stays silent. In the open country the region is the nearest site of grace's. Lore's sweep of 2026-12-23 was made
+  before that was read. So each place where a bound person stands was held against regions.toml and against the ground of their stages, a stage without `at` keeping the last one's.
+- **How it was reckoned:** a grace is known only by its square of the map, so for each place all the regions were taken that the nearest grace could have. 62 of the 106 places in the open have one such region, 36 have two and 8 have
+  three. Each has to fit.
+- **It fits.** Every body that a step puts in a place (flags/bodies.toml, 49 of them) stands where its stage says, or in a region beside it. The one exception is meant: the prisoner in his cell, whose stage refuses talk.
+- **Three people have a body with a talk number that no stage of theirs reaches:** `bernahl` in the capital and in the falling city, and the prisoner in his cell and at the moat. Those are the fights and the cell that Lore has settled
+  so. The third is `yura` at the Hold, 11100730: its one switch in the scripts puts it away at the map's start and asks nothing, so LIKELY it is never seen.
+- **Close, and not neighbours in regions.toml:** `gelmir` and `liurnia`, whose graces lie within three squares of each other 47 times. No stage of anyone's meets that border today. A new one would have to name it.
+- **One number asked in the wrong way.** `nepheli.lord` (4229) lies in the range that her block's event takes back at each change of stage (y1.62 has the ranges). as_found.toml asks it twice as `!flag(…)`; everything else asks
+  `passed(…)`. Once it is taken back, one line would have her gone on and another would have her as the castle's lord. Two more stage numbers are asked with `flag(…)`, `enia.refused` (3487)
+  and `ranni.asleep` (3748), and rightly: both say what holds at the moment.
+
+### y1.98 The merchants, three helpers and five second bodies are settled, 3062 comes from the common script, and two cards' ranges hold other bodies too
+
+`2026-12-24` · FACT for the numbers and the names' words (en-0102; game 2.7.2.0, read anew after the owner installed the game again), LIKELY or SPECULATION where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#quests` `#roster` · refs: DP8, DP38, DP50, DP52, DP53, O45, O59, y1.69, y1.95, y1.96; Engine Support's ESQ17
+
+- **Merchants:** all 18 names, 180101 to 180119 without 180114, hold `merchant`. So the range [32001100, 32003099] of y1.95 is theirs by the game's own text.
+- **Finger readers:** 175001 and 175003 to 175006 hold `finger` and `reader`. 175007 and 175008 don't, on rows 21601050 and 21601066: the same model and talk code, under another word.
+- **Helpers:** 131601 holds `sellen`, 133401 and 133402 hold `nepheli`. So 533160124 is `sellen`'s, 533340020 and 533340070 are `nepheli_loux`'s. 133101 doesn't hold `boggart`, so 533310026 stays open.
+- **When a helper stands there:** all four are put away at the map's start and brought out by the common event 90005781, once a number of the map's own is set and while a great foe hasn't fallen: `sellen` with 14000850, the academy's wolf;
+  533310026 with 39200800, the cliff's wyrm; `nepheli_loux` with 1035420800, the cleaver in the village, and with 11050800, the first lord.
+- **Second bodies,** the question that rows.md leaves for someone to look at. The scripts bring each out in one stage alone:
+
+| Row | Body | Out while | What it LIKELY is |
+|---|---|---|---|
+| 46040120 | 1034500720 | 3766, `ranni`'s service | `iji` alive: his sending in the tower, with a talk number |
+| 523070220 | 1034500703 | 3569, Seluvis's death | `seluvis` dead |
+| 36709920 | 1035500701 | 3569 | `pidia` dead |
+| 523190179 | 11100736 | 4048, D's death, until 400349 is set | `d` dead, until what lies on him is taken |
+| 523330024 | 14000740 | 3806, after the key | `thops` in the academy, dead |
+| 523100112 | 1045340701 | more than eight flags, so none is told | `irina`: open; she stands a metre from the first |
+
+- **3062** is set by event 3043 of the script that every map shares, one of five of one form: 3042 to 3046, for 3061 to 3065. Each asks more than eight flags, so none is told, and no talk sets any. 3060 and 3066 to 3069 are set by no script.
+  Five marks of one form fit five lands, and the flags may be the lands' sites of grace (SPECULATION). A job that names those sites' flags would tell, within DP53. Until then 3062 stays LIKELY the lake country, and 3063 as `reached.altus` SPECULATION.
+- **The six cards' ranges.** The third and fourth counts are of pairs of a row and a model, each once, so a row that stands with two models counts twice:
+
+| Card | Range | Rows | With a name number | Pairs placed | Of those with another model |
+|---|---|---|---|---|---|
+| godrick_soldier, 4311 | 43110000 to 43119999 | 46 | 0 | 24 | **4** |
+| kaiden_sellsword, 4050 | 40500000 to 40509999 | 8 | 0 | 4 | 0 |
+| demi_human, 4100 | 41000000 to 41099999 | 47 | 0 | 35 | **6** |
+| raya_lucaria_soldier, 4312 | 43120000 to 43129999 | 27 | 0 | 17 | 0 |
+| leyndell_soldier, 4313 | 43130000 to 43139999 | 52 | 0 | 30 | 0 |
+| vulgar_militia, 4321 | 43210000 to 43219999 | 32 | 0 | 22 | 0 |
+
+- **What follows for the cards:** four ranges are clean where a map places a body. Two are not, and counts can't say which rows. A card's match takes a row, a range or a model, any one of them (who.cpp), so a range can't be narrowed by a model there.
+  A match by the model alone would leave the odd ones out, but may take in rows outside the range, which nobody has counted.
+
+### y1.99 The demi-humans' card has a range ten times as wide as every other card's, so its six odd pairs LIKELY belong to the next models' rows
+
+`2026-12-24` · LIKELY; the count is in job en-0103, which waits for the next run that is needed anyway · `#devkit` `#datapiler` `#roster` · refs: y1.98, ER04 §2.7, DP8, DP40, DP53; Engine's K721, Engine Support's ESQ18
+
+- **The width.** Five of the six cards take the ten thousand rows that begin with their model's number. demi_human takes a hundred thousand, 41000000 to 41099999: the rows of the models 4100 to 4109.
+- **Why that matters.** On the maps, 32,391 of 32,464 characters with a model stand with a row that begins with their model's number (en-0102's log). So a body with another model than 4100 in that range LIKELY has a row of its own model, as 4101.
+- **What follows.** 41000000 to 41009999 is the range of the one model. en-0103 counts the pairs in it, how many of those have another model, and what stands in the rest. This doesn't touch 4311's four pairs: they stand within the narrow range.
+- **The six rows' numbers can't be given.** A share file may hold rows that a job picks by name or by an explicit list of ids (DP8), and a list of every number that a range could use isn't one (DP40's option (b)). It would take the owner's yes and a new step in DataPiler, and with a clean count nobody needs it.
+- **Settled for 4311** (ESQ18): its card is matched by the eight rows met in play, and grows with each round.
+
+### y1.100 Iji is silent in the shipped content, taken for a troll; and 4717 is a step of Kalé's at which he is there
+
+`2026-12-24` · FACT for what the engine does (wip/start 17a2a855, whose content is wip/b23's) and for what the scripts ask (en-0070, en-0076, en-0083, en-0084); LIKELY and SPECULATION where it says so · `#devkit` `#roster` `#quests` · refs: y1.62, y1.99, DESIGN §7.5, NPC §1.3, O63, O242, ER07 §4.2; Engine's K722
+
+**Who `identity/speech.toml` silences.** Every bound row of the shipped content, 417, went through the engine's own resolution. 22 of them bind only from a later stage and were
+read by their number instead: none lies in a silent range. What came out:
+
+- **`iji`, all three rows** (46040000, 46040020, 46040220): perceived as "a troll", never speaks, never remembers. The entry for the trolls takes 46000000 to 46099999, the rows of ten models, and his model is 4604. An entry holds for a bound person too, unless one names them (DESIGN §7.5), and none names him.
+- **`melina`, row 21800000 alone:** not perceived, not speaking. That entry is older than O63 and O242, which let her talk. Her four other rows speak, and so does she with no body at a grace. No map places this row. But a body of hers on it would keep the one without a body away (`place_companions`), and she'd be mute while it stands.
+- **The others who don't speak** are nine whose own files say so: `azur`, `ensha`, `garris`, `goldmask`, `lusat`, `phillia`, `tanith_knight`, `therolina`, `twin_maidens`, and nobody by mistake.
+- **The mend, tried:** an entry `match = { persona = "iji" }` with all three set to true. He then speaks and remembers, and the trolls stay as they are. A test that walks through every bound row would catch the next one.
+
+**4717, offset 17 of Kalé's block:**
+
+- **Who sets it:** event 4719 of the script that every map shares, and no script of a map. The same event takes it back, along with the other steps of his block, so LIKELY only one of them stands at a time (y1.62). His own talk (block 800) asks it once and never sets or clears it. Other talks weren't asked.
+- **What hangs on it:** his body at the church is out while 4705 or 4717 stands, and put away while neither does. And event 4719 sets 4705 once 4700 and 4717 both stand.
+- **What it LIKELY is:** a step before his usual one, at which he is there, and which ends by itself. The label that others give it, asleep in the church, fits that. "Away" doesn't: he is away when neither stands.
+- **Open:** what event 4719 checks before it sets 4717. en-0103 asks that now, and whether another talk sets it.
+
+### y1.101 Two people fall back to an earlier stage at a step that nothing names: Patches would be silent, and Tanith in the wrong room
+
+`2026-12-24` · FACT for the scripts (en-0050, en-0076, en-0082, en-0084) and for what the engine does with the content (run on wip/start 17a2a855, whose stages for the two are feat/lore d9736851's), LIKELY where it says so; nothing here was seen in play · `#devkit` `#quests` · refs: y1.62, y1.97, ER04 §4.4, ER07 §4.4, MEM §12.4, B59
+
+- **What was asked:** 134 step numbers bring a body out, and 68 of them have no alias in the catalogue. A stage read with `passed(…)` holds through such a step. One read with `flag(…)` ends as the game takes its number back,
+  and the person falls to an earlier stage. All 68 were held against the stages of their people. Two go wrong.
+- **`patches`, 3694** (offset 14). His last cave brings the same body out, 523090310 on `m31_00`, for 3692 and for 3694. His stage `last_shop` reads 3691 or 3692 alone. At 3694, the contract taken, the engine gives `manor_gift`,
+  whose ground is `volcano_manor`: in his cave he counts as away and stays silent. Without the contract he falls to `cave`, which is the right ground.
+- **`tanith`, 3110 and 3111** (offsets 10 and 11). Her second body, 523000138, is out at 3109, 3110 and 3111 alike. `at_the_body` reads 3109 alone, so at the two later ones she is back in `lord_fallen`, "in the great hall", and
+  may talk of leaving the house. The manor's track loses its `vigil` in the same way.
+- **The mend, tried:** a third alias in `last_shop`'s `when` for 3694, and `passed('tanith.devouring')` in both places in place of `flag(…)`. Both people then keep the right stage at every one of these steps.
+- **`tanith.hosting` can have its numbers.** ER04 §4.4 left open which of two label sets the game reads. The scripts settle it: her body in the hall, 523000038, is out at 3105 to 3108 and at no other step, and the one far below, at
+  her lord's side, at 3109 to 3111. So she hosts while any of 3105 to 3108 stands: 3105 first, 3106 from the first letter (400073), 3108 from her talk after her lord's fall (16009208 with 16000800).
+- **Open:** what 3107 and 3694 wait for, and what sets 16009265, which 3110 waits for. en-0103 asks it, beside Kalé's whole block.
+
+### y1.102 The steps are held to their grounds by a test, for every quest person
+
+`2026-12-24` · METHOD; FACT for what the test finds; the grounds themselves are leads read in the scripts and the maps, none seen in play · `#devkit` `#quests` · refs: y1.97, y1.101, DP50, O219; Engine's K729
+
+- **What it is:** `test_step_grounds.cpp` in en-core's tests, with a table of its own, `tests/knowledge/step_grounds.toml`: 41 people, and for each the steps of their block in the order of the story, with our key for the ground. No row, no body and no map.
+- **What it asks of each step:** set alone, with everything the stages before it ask, the person stands on that ground or beside it, and isn't back in an earlier stage. A step that a stage names and the table lacks is a fault too, so a new persona brings its lines along.
+- **What it found** on the content as it was: the faults of y1.101 and no other. With the mends of y1.101 in a copy it passes.
+- **One thing it makes plain:** `ranni` in her tower (3747) counts as away until 1034509405, 1034509410 or 1034509411 is set. That is LIKELY as it should be. The game's own first talk there sets one of them, and she gives her name in it.
+- **What it doesn't see:** a body that stands in two places at one step, where a flag of the person's own decides (`sellen`, 3466 and 3467), and any step that no script switches a body for and no stage names.
