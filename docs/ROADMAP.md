@@ -851,12 +851,14 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
   - needs: a
   - refs: O76, O77, O78, O79
   - gives: answered 2026-11-15: the launcher runs EldenNet's engine off game once it is built (O76 (b); our own engine since O84); all settings but a short list change off game (O77 (a)); viewers in the devkit's tools (O78 (b)); the devkit shipped as part of EldenNet, behind Developer mode (O79).
-- c The answers folded into EldenNet's and GraceUI's designs: the launcher's dashboard on EldenNet's engine off game, the settings index's off-game mark, Developer mode and the devkit's tools [active]
+- c The answers folded into EldenNet's and GraceUI's designs: the launcher's dashboard on EldenNet's engine off game, the settings index's off-game mark, Developer mode and the devkit's tools [done]
   - needs: b
   - refs: O76, O77, O78, O79, G4, O232
   - gives: drafted 2026-12-22 as proposal 0014: the same two DLLs in a small program of ours, which lets the address go
     when the game starts; tried under Wine the same day, GraceUI serving EldenNet's pages with no window. Its two
     questions were O232, decided on 2026-12-23; GraceUI's session has agreed to all that it must give.
+    Folded on 2026-12-24, as built: ARCH §4.13, PAGES §4.14, MEM §8.8 and DESIGN §3.2; GraceUI's half is its D408. No
+    mark in the settings index: every setting of EldenNet's changes with the game closed.
 - d The owner answers GraceUI's G29 (its server for hosts outside the game) [done]
   - needs: a
   - refs: G29, O76
@@ -897,10 +899,13 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
     `eldennet-dashboard.exe` beside the launcher, started by the player, or by the launcher after a session in which a
     tab was open; it ends when the game starts, ten minutes after the last tab closed, or when it is asked. A browser of
     the tests' own picks a second saved character in the served header (WHY§1641).
-- k The devkit's tools in the browser, behind Developer mode [next]
+- k The devkit's tools in the browser, behind Developer mode [active]
   - needs: i
-  - refs: O78, O79
+  - refs: O78, O79, docs/proposals/0013-devkit-reader.md
   - gives: 0014 step 6, with Quarry; each tool its own piece.
+    Built by Quarry (0013 §13; in feat/engine at 7d301d85): the self-test (Tools › Devkit), one text by its table and
+    number (Game texts) and the three maps (Game map). Left: the images' viewer (0013 §18, waiting), a content plugin
+    against the game's ids once there are content plugins, and the models last.
 
 ### S7.13 Spoilers by grounding alone (O86)
 
@@ -3591,6 +3596,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
     spoiler goldens over two journeys after NG+; checked in game at the exit.
+    Held on 2026-12-24 against all that is kept since (engine acb47095; WHY§1703 to §1705): a Forget or a new journey
+    during a memory call, a Forget the store cannot do, the backups on a full drive, and a witness never seen on the
+    Memories page, the pages open on what was forgotten, each mended with its test; and a fake-game case that has a
+    memory written by a model and forgets it from the pages. Left: the check in game.
 
 ## S13 v0.4 War cries
 
@@ -3890,6 +3899,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (a primer of six research notes) and B2 (the grassland's first entries).
     The knowledge base is S14.1.e to j's (audit of 2026-12-05): proposal 0006's steps 1 and 2 done, 0008 done, 0009 and
     0010 under way. Left here: the verified flag catalogue (with d) and the full lexicon.
+    Later (2026-12-24, engine acb47095; WHY§1701; Lore's W4): the numbers read from what switches a body on are borne
+    out in play by themselves: as such a body is met, the log and the recording say whether its step's number is set,
+    and when each step's number first rises (MEM §6.3). Left: the owner's own play, whose log gives the evidence, and
+    `verified` set by hand for each step it bears out.
 - b Five more personas (thirty-one drafted by 2026-12-06), with their news awareness, subjects and test questions; all nine world stages verified or dropped [active]
   - refs: O10, O30, MEM§12, O196, O203, WHY§1044, WHY§1046, WHY§1052, WHY§1053, WHY§1382
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
@@ -4673,7 +4686,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     when they moved on. EldenNet now keeps each step it reads as set, beside the regions stood in, and a later step can
     prove an earlier one for a journey begun without EldenNet. 49 lines and nine places in the characters' files ask
     it (engine 2d69cc0e, 2026-12-23). Left: more `proved_by` rows, once their numbers are known (Lore).
-- u Companions without a body: a speaker who is present by a rule, at the sites of grace or with the Tarnished [next]
+    Later (2026-12-24, engine acb47095; WHY§1695): the content's lint names each line and stage that a step with no
+    number keeps shut for good (KN16), and a test state reads such a step as the game does, as Unknown, unless it says
+    something of it (WHY§1697).
+- u Companions without a body: a speaker who is present by a rule, at the sites of grace or with the Tarnished [done]
   - refs: O63, O242, docs/proposals/0016-companions-without-a-body.md, DESIGN§8.1
   - gives: two characters who can be talked to, speak first and remember, each with a switch. O63 had stood in no part
     since 2026-11-09, found when the roadmap was held against every decision on 2026-12-23; the owner widened it the
@@ -4681,6 +4697,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     grace, which the reader works out for the place's name already and doesn't hand over; the speaker in the talk key's
     order, in the decision of who answers, in own lines and in the audience; the two switches. Waits for the numbers of
     their steps (Quarry), without which they stay silent.
+    Later (2026-12-24, engine acb47095; WHY§1691 to WHY§1694): built, on GraceUI 0.2.161: `[presence]` in a persona's
+    file, the talk key, the greeting at a grace, the remarks on a new land and on a talk just over, the memory of the
+    lands, the two switches under Companions on Behaviour › Conversation, and a fake-game case. In the game each answers
+    once the numbers of their own steps stand in the catalogue; neither says anything unasked before S3 (DESIGN §8.9;
+    WHY§1706; O247). Left for the owner: a word on the two labels and helps,
+    which are Lore's drafts, and a look in play; and Lore's V24.
 - v A portrait beside the chat box while a companion without a body talks [done]
   - refs: O243, O242, O210, O218, docs/proposals/0016-companions-without-a-body.md
   - gives: the one in the doll as the player saw her when they met, in a picture EldenNet takes from the player's own

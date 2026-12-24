@@ -789,18 +789,58 @@ the game, render or input threads; code never arrives that way. When the game is
 loader, §4.10), T10 makes the same checks at boot for anything new in `plugins/`, and a code plugin stays off until the
 player turns it on with `--plugins`.
 
-### 4.13 The dashboard off game (O76; GraceUI G29)
+### 4.13 The dashboard with the game closed (O76, O232; GraceUI G29; as built)
 
-Once EldenNet's engine runs off game in the launcher (O76 (b)), the launcher serves EldenNet's pages (PAGES) to the
-player's browser with the game closed. It serves them through `grace-serve`, the one server library GraceUI publishes
-for hosts outside the game (GraceUI G29 (a), decided by the owner on 2026-11-16, as recommended; its §7.2 item 26),
-never through a server of its own, so every rule of GraceUI's §7.2 and its invariant 4 holds as in the game: loopback
-only; the `Host`, `Origin` and Fetch Metadata checks, the session cookie and the ticket; a strict CSP; only the files
-`graceui.toml` lists. The home-network switch and pairing (GraceUI G9) stay in the game at first, so the launcher opens
-no network listener. `eldennet.dll` links no `grace-serve`: in the game the server is GraceUI's. What the off-game pages
-show, the settings off game and the handover of the address between the launcher and the game are in
-[proposal 0014](../proposals/0014-dashboard-off-game.md) (roadmap S7.12.c), which loads `eldennet.dll` and GraceUI's own
-DLL in a small program of ours instead of linking the server a second time; it is folded in here as it is built.
+`eldennet-dashboard.exe` serves EldenNet's pages (PAGES §4.14) to the player's browser while the game is closed. It is
+the same code as in the game, `eldennet.dll` and `graceui.dll`, loaded by a small program of ours in the game's place:
+what fills the pages is the DLL's own shell, and a second program with a shell of its own would be that code twice. It is
+not the launcher, so that a fault in it can't take the crash watcher down (O71). It links no module of the engine
+(§2.3). [Proposal 0014](../proposals/0014-dashboard-off-game.md) holds the reasons; this is how it stands since
+2026-12-23 (engine 2f650c6d).
+
+**The start.** The program finds the game's folder as the launcher does, puts GraceUI's folder there right (§4.3), loads
+`graceui.dll` from it by its full path, says `GraceUI_ServeOnly` before anything else (no hooks, no window, nothing
+drawn; GraceUI D408), then loads the `eldennet.dll` beside itself. It exports one shared block, `eldennet_off_game`
+(`en-proto`'s `offgame.hpp`), which T1 looks for in the process's own executable: no game exports that name, so the path
+can't be taken there by mistake. Through the block the DLL tells its state, why it failed, the port and the open tabs,
+once a second; the program tells it to stop, and where the game's executable lies, for the devkit's tools.
+
+**T1 off game** is Pin, Safety, Settings, Connect, Ready. The anti-cheat check stands, and a hit serves nothing. There is
+no gate, no discovery, no reader, no crash filter and no watcher. Its log is `logs\dashboard.log`, so that the last
+game's log stays as the game left it. `enabled = false` doesn't end it: turning EldenNet on again may be what the player
+came for.
+
+**The core off game** gets one input first, `OffGame`, and from then on only reads. No schedule, conversation, bark,
+memory job or pool runs, so no line is ever asked for. The model client answers what the player starts from a page: the
+self-test, the lists of models, and a profile's draft. The store reads one saved character at a time (MEM §8.8).
+
+**Its life** (`en-launcher`'s `dash.hpp`):
+
+| What happens | What the program does |
+|---|---|
+| Started by the player | Serves, and opens the browser at the address |
+| Started again while it runs | The first one opens the browser again; the second ends |
+| Started while the game runs with EldenNet | Opens the browser at the game's dashboard, and ends |
+| Started while the game runs without EldenNet | Says so in a dialog, and ends |
+| The game ended with a tab open on its dashboard | The launcher starts it quietly, and the tab goes on by itself |
+| No tab for ten minutes | It ends |
+| The game's process is there (looked for once a second) | It ends: the address is the game's now |
+| The launcher is about to look at the game's files or start the game | It asks the program to end, and waits 3 s at most. No file in use can be replaced, so this comes before GraceUI's folder is put right (WHY§1632) |
+
+**One address**, GraceUI's `dashboard.port`, in the game and out of it. Ending means, in this order: GraceUI's server
+stopped, the file being read closed, the changed settings written, then the process gone. Two seconds is the DLL's
+longest wait for its files, and five the program's for the DLL. GraceUI tries a taken port again, and a page left open
+loads itself again once the other side serves it. The game opens a character's file only when a save is loaded, so the
+two never hold one file together.
+
+**What it never does.** It serves on loopback alone, whatever `dashboard.lan` says; pairing and the hotkeys' bindings
+stay in the game. It writes nothing to the game's folder but GraceUI's own, as the launcher does.
+
+**The devkit's reader is a process of its own** (`eldennet-devkit.exe`; O78, O79; proposal 0013 §13): `eldennet.dll`
+links no devkit code. T6 starts it with a pipe each way when a page of the devkit's needs it, after the player agreed to
+Safe use. It inherits no other handle, its command line is its own name and its environment `SystemRoot` alone; the
+game's path goes through the pipe. A job object keeps it from starting a process, holds it to 1 GiB, and ends it with the
+dashboard. The log has what was asked, how long it took and how it went, never a path or anything the reader said.
 
 ### 4.14 The crash watcher, the watch block, the Mark and R1 (O71, O89, O90; as built)
 
@@ -1821,7 +1861,8 @@ struct RenderFeed {
   the recorder writes `<date>-<time>-<pid>-<n>.ensnap.jsonl`: plain JSON Lines, no zstd (DataPiler reads it with
   Python 3.10's standard library), numbers only by construction. Each line is one report of the kind `recording`
   through en-gal's closed-vocabulary writer, `{"report":"recording","schema":1,"t":<mono ms>,"k":<kind>,...}`, with the
-  kinds `header`, `snap`, `life`, `banner`, `change`, `cmd` and `mark`, so `eldennet-engine lint --recording` and
+  kinds `header`, `snap`, `life`, `banner`, `change`, `cmd`, `mark` and, since 2026-12-24, `step` (a step's number borne
+  out in play or not, MEM §6.3), so `eldennet-engine lint --recording` and
   DataPiler's guard check every line by the same rules as `derive.json`. A text look-up keeps its table, id and whether
   it was found; a param row its param, id and field count; `PlaythroughReady` its slot, class, keepsake, play time and
   the name's length; no SteamID is read. The header's text-valued fields (`build`, `content_hash`, `seed_root`,

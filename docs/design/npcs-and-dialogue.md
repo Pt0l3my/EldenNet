@@ -44,7 +44,7 @@ Speech flags are `perceivable / may_speak / may_remember` (§1.3). "Hint" is wha
 | E. Generic humanoids | Godrick Soldier, Vulgar Militia | **Generic** | Card (step 3) | ✓ / ✓ (barks only) / ✗ | One-line call-out if the card has `replies` (§9.7) | Combat, idle, exchanges, autonomy (§9) | "[T] Call out — Label" |
 | F. Voiceless | Beasts, dragons, golems, spirits, Twin Maiden Husks, Goldmask, Torrent | Mute | Speech entry by range or model | ✓ / ✗ / ✗ | No | No | None (never a talk candidate) |
 | Summoned questline NPCs | Alexander or Nepheli as a boss-fight summon | Important, silent | Persona row with `form = "summon"`, or `chr_type == WhiteSummonNpc` | ✓ / combat only / ✓ | No | Combat lines in its own voice (O42) | None. `FoughtBeside` is recorded (DESIGN §6.5) |
-| Melina | — | Character (O63) | Our own profile (`param`) | ✓ / ✓ (at a site of grace only) / ✓ | Only while resting at a site of grace, once she has met the Tarnished | No | None |
+| Melina | — | Character (O63) | Our own profile (`param`) | ✓ / ✓ (at a site of grace only) / ✓ | Near any lit site of grace, at the stages of her `[presence]` (*2026-12-23, O242*; before it, only while resting there) | No | None |
 | Uncurated named friendlies | Overhaul additions | Mute | Unresolved, friendly team, runtime NpcName present | ✗ / ✗ / ✗ | No | No | "They have nothing to say to you." |
 | Named NPCs bound by a character profile (the roster, DESIGN §7.8) | Every named NPC without a persona, a named boss, a named invader | Character | A verified binding (§4.5; DESIGN §7.2 step 2) | ✓ / ✓ / ✓ (O45) | Yes, when conversable (§5.3; O45) | Combat lines from seeds and pools; when not hostile, live greetings, remarks, exchanges and autonomy (calm lines after S8, O44); a bar holder or invading phantom combat lines only | "[T] Speak — Name" when not hostile; otherwise none |
 | Uncurated hostile humanoids | Overhaul enemies on `c0000` | Generic fallback | `nameless_soldier` (step 4) | ✓ / ✓ / ✗ | No (`replies = false`) | Combat triggers only | None |
@@ -141,7 +141,7 @@ brief = "a travelling merchant"
   true; O46; DESIGN §7.6);
 - (d) spirit summons and the player's mount are perceivable and mute;
 - (e) an unresolved character with a non-hostile live team and a runtime NpcName gets `hint = nothing_to_say`, and otherwise keeps the default (not perceivable, mute).
-- (f) no character profile binds a spirit summon or the player's mount (O19; rule (d)); only our own profile binds Melina, conversable only at a site of grace (O63). Rule (e) applies only to an unbound NPC.
+- (f) no character profile binds a spirit summon or the player's mount (O19; rule (d)); only our own profile binds Melina, conversable only at a site of grace (O63; since O242 near one, with no rest and no body, §3.2). Rule (e) applies only to an unbound NPC.
 
 ### 1.4 NPC types and allowances (`identity/types.toml`, DESIGN §7.6)
 
@@ -566,6 +566,12 @@ segments of its knowledge file (O46, which replaces O36's "a persona's secrets s
 - **Evaluation:** stages are re-evaluated when the flag frame changes (every 4th snapshot: 1 Hz, 0.5 Hz while throttled). A stage change mid-conversation takes effect at the next turn (a new cached prefix). If the new stage's `chat ≠ allowed`, the conversation ends with `npc_state`.
 - **`state`:** a stage that sets only `state = asleep | senseless | unknown` (with `chat = refuse` or `mute` if wanted) only restricts. An asleep or senseless persona refuses chat with a status toast ("(Kalé is asleep.)" / "(Boc does not stir.)"), speaks no own-initiative line and leaves audiences (MEM §1.2). A runtime sleep signal (S8) can only lower `awake`. `unknown` (S6 has not recorded the state, §3.6) holds back own-initiative lines only; chat and perception are unaffected.
 - **`beckon`** unlocks behaviour, so it is allowed only on a fully verified stage (W13); unset is always safe.
+- **`[presence]`** (*2026-12-23, O242, proposal 0016; engine acb47095*): a persona who is there with no body. `by` says
+  where: `grace`, beside a lit site of grace, or `tarnished`, wherever the Tarnished goes; `stages` when (1 to 16 of the
+  file's own, never the base stage); `not_in` the regions it is never in. A stage it names shows something of its own,
+  so it is inactive while its flag cannot be read: silence is the safe side. Code only, never rendered. Such a one is
+  put among the characters near by code, under a handle no game object has, and never beside its own body; O219's guard
+  and `approach` do not ask about it, since its rule says where it is and the game has no approach line of its body's.
 - **Live state outranks stages.** Death, a hostile live team and the +1/+2/+3 bits are checked by the conversable predicate (§5.3), so personas need no "hostile" or "dead" stage just to stop chat.
 
 ### 3.3 The tone kit (DESIGN §8.3 block 1; J3 graft 17)
@@ -1804,6 +1810,12 @@ of block 6 and the first line of the history strip, and it still asks S3's obser
 (the snapshot's `ui.offer_at_hand`), while the offer is on screen or its showing was not read, if the identity resolves it
 to a persona. The talk key then speaks to whom the game's own prompt is at.
 
+*2026-12-23, as built (O242; engine acb47095):* rules 3 to 5 ask those with a body first. With none of them there, a
+companion at a lit grace is taken by the same cone and ring. The one who travels with the Tarnished comes after rule 6:
+the key opens the box on them only where there is nobody to speak to and nobody to call out to, and they never have a
+hint, which would stand on the screen for good. In a talk with a companion nobody else is listed as hearing (they do not
+hear it, §1.1 of the memory document); from a talk with a person, `@` or the addressee decision can turn to a companion.
+
 Mute candidates (a persona at a `mute` stage, a resolved mute with `hint = nothing_to_say`, or a persona or card whose `dialogue` allowance is off, §1.4) take part in rules 3–6 only to produce the hint line; one whose allowance is off shows "They have nothing to say to you." (§5.1). While resting (flag 9000, verified) or in the Roundtable (SpEffect 9621), rule 5 accepts targets out to 8 m, the reach rule 4 already has (DESIGN §8.1).
 
 ### 5.3 Conversable predicate
@@ -2385,6 +2397,14 @@ A news cue adds no motive line: its cue line in block 7 carries it. A greeting t
 spoke with the Tarnished:", as the first reply of a new talk has it, so that nobody welcomes anew the one they have just
 spoken with.
 
+*2026-12-23 (O242; engine acb47095):* two motives more, of a companion who travels with the Tarnished with no body, in
+Lore's words: `new_land`, "You have come with the Tarnished into a land new to this journey: {{ land }}. You may remark
+on it." (with no name for it: "... new to this journey, and you may remark on it."), and `talk_ended`, "The Tarnished's
+talk with {{ other }} has just ended. You heard it, and you may remark on it." The talk's last two lines stand in "Just
+now:", at most the last 40 words of each; a talk nobody answered, and the game's own talks, whose lines are not kept, are
+no moment: told of a talk it does not hold, a model makes one up. All that a companion says unasked is " to the
+Tarnished", `autonomy` too.
+
 *2026-12-23 (engine 2f650c6d, WHY§1625):* the template also gets the motive's name (`unasked.motive`) and what it is
 about (`unasked.about`: the beckon, the subject or the other's name), so an arm of an eval may word a motive in the
 template itself. The shipped wording is still `motive_line`, set by code.
@@ -2638,6 +2658,10 @@ Every rule is checked at load against the Augur event registry. User rule files 
 | `saw_victory` | Remarks on a great foe's fall it saw | on | 600 s | speaker | Autonomous | `reactions` | persona live | v0.5 |
 | `autonomy` | Speaks up on its own, every period | on (`autonomy.enabled`) | `autonomy.period_s` (120 s) | speaker | Autonomous | `autonomy` | persona live; generic live (`bark_live`); each with a subject (§4.6) | v0.3 (persona), v0.4 (generic) |
 
+*2026-12-23 (O242; engine acb47095):* `new_land` and `talk_ended` (a companion who travels along with no body; Autonomous,
+speaker, live, no seed) are no reactions of the player's list: they obey `autonomy.enabled` and wait
+`autonomy.period_s`, each for itself, and live 25 s, past the place's name on screen and a talk's own quiet.
+
 Not reaction settings: replies (`addressed`, conversation replies) and the plumbing events (ARCH §8.6). The death window, the scripted-line gate and every other context gate are not settings.
 
 ### 9.2 Speaker selection
@@ -2727,6 +2751,11 @@ picks.
   for a kill and 20 s for a victory, whose banner holds every line for its first seconds; there is no seed. A deed is
   put once: whatever comes of it, silence too, nobody is asked about it again. The order at one step is answers, deeds
   (victory first, then the newest), greetings, quest business and autonomy as before.
+
+- *2026-12-23 (O242; engine acb47095):* a companion with no body speaks only when no person has a line of their own at
+  that step, and is in no pair and no decision among people: it greets and answers nobody, nobody greets or answers it,
+  and it makes no remark on a common kill. Its own lines (a greeting where the Tarnished comes to its grace,
+  `stage_talk`, `autonomy`, `saw_victory`; and the two above) are pages, never labels.
 
 **The player's addressee** (a decision call, ARCH §11.8; *2026-11-21, O97*). The talk key opens the box on its rules'
 target, named in the header before the player types (§5.1, §5.2). When a line the player sends is heard by two or more

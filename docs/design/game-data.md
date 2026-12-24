@@ -44,6 +44,7 @@ What EldenNet ships so that its functions can recognise what they read: ids, num
 | `teams.toml` | the hostile team set; the team-pair table | ER05 §6.2 | S7; the table by S7's additions | v0.1; the table v0.4 |
 | `regions.toml` | Map areas (`maps`) and the numbers of the names of areas (`areas`), each mapped to one of our region keys; the regions that touch it (`beside`); the Sky column; our phrases; a `name` for the Encyclopedia's page, in our own words (O234) | ER05 §4, ER04 §3.1; PlaceName ids from the census (ER08 §1) | the `place` self-test; S1 (place ids in legacy dungeons and the DLC) | v0.2 |
 | `flags/catalog.toml` | aliases to flag ids or block offsets, with kind, `ng`, `src`, `verified`, spoiler and our own note (never a developer label) | ER04, ER05 §7, ER07; public leads (ER08 §6) | S6 through `flag-verify`; descriptor-map validation at phase B; release lint | v0.1 (core aliases), v0.5 (all verified or dropped) |
+| `flags/bodies.toml` | since 2026-12-24: for a step whose number was read from what switches a body on, the entity numbers of those bodies and the numbers beside its own | Lore's W4, from the devkit's reading of the player's own files | in play, by the step watch's lines in the log (MEM §6.3); a row goes once its step is verified | v0.5 |
 | `world/stages.toml`, `world/tracks.toml` | the world stages and tracks, by alias | ER07 | S6's world-awareness items (MEM §12.12) | v0.2 |
 | `augur/*.toml`, `barks/triggers.toml` | rules over signals and aliases; no game id of their own | ours | golden replays | v0.1, v0.4 |
 

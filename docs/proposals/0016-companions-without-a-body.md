@@ -132,6 +132,11 @@ the rest of the journey.
 
 Until a flag has its number its step is unknown, and the companion stays silent: silence is the safe side here.
 
+*As built, 2026-12-23 (engine acb47095):* §3 to §8 as written, with four points settled on the way. The doll's remark on a
+talk is asked for only where someone answered, with the talk's last two lines; the game's own talks, whose lines are not
+kept, are no moment. The first land read in a journey is no new one. A place reached is remembered by its region, one
+line each. And the switches stand on Behaviour › Conversation, as "Companions".
+
 ## 10. Decided: after the ring
 
 **After the ring, where does the doll talk?** (a) Anywhere, for the rest of the journey; (b) only in her tower room,

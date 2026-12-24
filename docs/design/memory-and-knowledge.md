@@ -68,6 +68,13 @@ Augur emits three classes (DESIGN §6.4, after SN04 §4.1): **P** events are sto
 | `ConversationEnded{reason}` | the persona only | direct | reason, line counts, `known` (≤ 24 item–certainty pairs, §12.7) | `met_count`, job trigger, `world_seen` (§12.7), `world_seen_pt` (§12.13) |
 | `PlaythroughReady`, `JourneyChanged` | none | — | key (no name), `ng_lvl` | meta, epochs |
 
+*2026-12-23 (O242; engine acb47095):* a companion with no body (NPC §3.2, `[presence]`). What it says, and what is said to
+it, has it (direct) and the Tarnished for an audience, and nobody else. It hears speech where it is, as anyone does. A
+deed the Tarnished saw, and a `PlaceEntered`, are witnessed by every companion who travels along at a stage of its
+presence, near a grace or not, after those who were there; muted or gone, it witnesses nothing. It is seen by nobody: no
+`PersonaSeen`, no last-seen point, no `FoughtBeside`, no witness of an ally's death. A place it reached is a note by its
+region, "You travelled with the Tarnished in <region>.", one line a region, and starts no job by itself.
+
 `ConversationStarted`, `PersonaApproached`, `RestEnded`, `CameNear`, `AutonomyTick`, `NativeLineHeard`, call-out events, every combat event (`FoeKilled` included), status events and a card speaker's `NpcSaid` are T or K and are never written (ARCH §8.6). Events with an empty audience are still stored: global facts, rollback and a later backfill need them (SN04 §13.5).
 
 ### 1.2 Audience computation
@@ -1036,6 +1043,12 @@ C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back wait
   *Since 2026-12-22 (WHY§1499):* KN13 warns of a world stage whose `boss` has a profile and which names no `about`.
   *Since 2026-12-22 (WHY§1532):* KN14 warns of each later truth (`knows_when`) of a character that a prompt leaves out
   at one of the test states, where more than four hold.
+  *Since 2026-12-24 (WHY§1695; engine acb47095):* KN16 warns of a line, or a stage of a character's, that can hold in no
+  playthrough because of a step nothing reads, though it could if that step were read as not yet come. Two ways lead
+  there: it asks "not yet" of a step with no number, which is Unknown and never False (§6.6); or, from level 2 on, its
+  condition, or that of the stage it stands on, names one with no proof row either, even on a branch it doesn't need
+  (§7.4). Each level of a chain is read at the deepest level below it. A line whose own step has no number, or whose
+  stage's step has none, waits for that number (KN6) and is not named.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);
@@ -1171,6 +1184,31 @@ A grace-family check (10 sampled graces rise when lit) verifies the derived fami
 
 *Note (2026-12-06, O209).* This workflow stays for alpha testing, but nothing waits on it: the game reads a researched
 id whether or not it has been through these steps, and a `verified` alias only records that it has.
+
+*Since 2026-12-24 (WHY§1701; Lore's W4; engine acb47095): borne out in play.* `flags/bodies.toml` has a row for each
+step whose number was read from what switches a character's body on (`[[step]] alias, bodies, set, clear, other,
+likely, note`): the entity numbers its number puts in a place, the numbers that must be set or clear beside it, and the
+others that put one of the same bodies there. A row that names no step of the catalogue, or one with no number, is a
+load error. While the game is played, the core compares each row with the flags it reads already, once a body of it has
+been drawn, alive and on the game's list for two seconds without a gap:
+
+| At that moment | The line says |
+|---|---|
+| the number is set, and all beside it is as the row says | `reading=right` |
+| the number is set, and something beside it is not (`against`) | `reading=mixed` |
+| neither the number nor any of `other` is set | `reading=wrong`, a warning |
+| the number is not set, and one of `other` is in no row of the catalogue (`unread`) | `reading=unsure` |
+| one of `other` is set, and not the number | nothing: the other row is the one met |
+
+It writes `step_met step=<number> journey=<n> reading=<word> body=<entity> likely=<0 or 1> moved=<0 or 1>` to the log,
+once for each step, reading and journey, with the lists above and the character's other steps that are set (`also`); and
+`step_rose` for each step the first time its number rises in a journey, the evidence for the steps no body tells (an
+item handed over, a fall). `moved=1` says that a step of the same character was set or cleared in play since the game
+last loaded: they still stand where the step before put them, so that reading proves nothing, and a clean one is
+written after the next load. The recording has the same as its kind `step`. The lines are numbers alone and for us
+alone: System › Logs leaves them out, no prompt reads them, and nothing changes by them. Step 4 stays:
+`verified = true` is an edit by hand, with the line as its evidence, and the row in `flags/bodies.toml` then goes. A
+meeting proves the reading of the number, never what the step means.
 
 ### 6.4 Restrictive-only gating
 
@@ -1392,6 +1430,8 @@ prompt or a character's `known(P)`.
 §12.1). Per state, CI snapshots the rendered prompts per persona × stage and the world truth table (§12.11) as golden
 files, compared by our own diff and updated by an explicit `eldennet-engine golden update`; `ashen.toml` serves the
 block-5b goldens only. The goldens check what each prompt says at each state; none is built on a term set.
+*Since 2026-12-24 (WHY§1697; engine acb47095):* an alias with no number is Unknown in a state, as in the game, unless the
+state says something of it: `true` or `false` in `[flags]`, `passed`, a block's offset or a track's step.
 
 **The test questions** (C9; DESIGN §14; NPC §12.1). The prompt holds nothing a character may not say (§7.1), so what is
 left to test is what the model already knows of Elden Ring from its own training. Each persona gets 6 questions, 2 at
@@ -1418,7 +1458,7 @@ nothing waits for it in the runtime.
 | Path (under `%APPDATA%\EldenNet\`) | Contents | Retention |
 |---|---|---|
 | `saves\<SteamID64>\pt-s<slot>-<fp8>.sqlite` (+ `-wal`, `-shm`) | one playthrough (all its journeys) | permanent |
-| `saves\<SteamID64>\backups\pt-s<slot>-<fp8>.<1..3>.sqlite` | a backup at each playthrough start | 3 rotating |
+| `saves\<SteamID64>\backups\pt-s<slot>-<fp8>.<1..3>.sqlite` | a backup at each playthrough start and before each forget; written whole as `….new` first, then the older ones move along (WHY§1704) | 3 rotating |
 | `saves\<SteamID64>\backups\…pre-<from>-<to>.sqlite` | before a migration | the last 2 |
 | `saves\<SteamID64>\archive\pt-s<slot>-<fp8>-<utc>.sqlite` | an older character in a reused slot | permanent; the player may delete |
 | `pools.sqlite` | bark pools (NPC §9.5), global | permanent; card-hash retirement |
@@ -1637,6 +1677,22 @@ CREATE INDEX intents_pj     ON npc_intents (persona, journey);
 
 ---
 
+### 8.8 A saved character, read with the game closed
+
+Since 2026-12-22 (O76; proposal 0014 §6; engine 4db16c33). The dashboard's program (ARCH §4.13) shows the memories of one
+saved character at a time, by two requests that the game never sends.
+
+- **`Characters`** lists the live files of the account §8.2 picks, the one last played first: the slot, the journey, the
+  play time at the newest record and when the file last changed. The character's name is in no file (§8.3), so no list
+  has it. Archived files are not listed. A file that won't open is listed with why: written by an older EldenNet (the
+  game's next open brings it up to date), by a newer one, or damaged (the game's next open restores a backup).
+- **`Browse`** opens one for reading alone. No backup is made, no older save is looked for, no epoch begins, nothing is
+  migrated or recovered: looking changes no byte of a file.
+- **While a file is read this way**, the store answers every request that writes with the fault `Reading`. A fault in the
+  file is that request's own answer and never trips the breaker (§8.6), since tripping sets a file aside.
+
+---
+
 ## 9. Rollback, NG+ and forgetting
 
 ### 9.1 The Δ playtime algorithm
@@ -1721,7 +1777,9 @@ A journal version written after the cut in wall time, but whose evidence all lie
 ### 9.4 NG+
 
 - `JourneyChanged{ng_lvl}` (or a journey mismatch at open): the conversation ends, the K store is cleared, and an epoch with `reason = 'journey'` begins. `meta.current_journey` = `ng_lvl + 1`.
-- New-journey facts, journals, lived layers, progress and jobs start empty. Earlier journeys stay in the file,
+- New-journey facts, journals, lived layers, progress and jobs start empty (since 2026-12-24 a memory waiting or being
+  written at that moment too: it stays with its journey, unwritten, and its call is cancelled; WHY§1703). Earlier
+  journeys stay in the file,
   read-only, and are never injected: `visible_to` filters by journey (§1.3), and every query takes the journey as a
   parameter (DESIGN §10.5; O20).
 - `remember_past_journeys` is a reserved persona field. Lint requires it to be `false` in v1.
@@ -1738,6 +1796,23 @@ Both actions ask for confirmation, take a `pre-forget` backup (kept with the 3 r
 | **Forget this journey** | every row with journey `j` in every table | earlier journeys; epochs (for rollback arithmetic) |
 
 The RAM caches (bundle, facts, K-store audiences) drop P at once. Forgetting P also clears its `world_seen` and `world_cued` with its other facts; its block 5b is unaffected, because it is derived from the flags, and with no `ConversationEnded` meeting left no since-line appears (§12.9). A `forgotten` row records the act without content. Afterwards P meets the Tarnished as a stranger. There is no undo button; the backup is the undo.
+
+*Since 2026-12-24 (S12.3.b; WHY§1703, engine acb47095):*
+
+- **What is under way goes too.** P's memory call, or an own line asked for with what P remembered, is cancelled, and an
+  answer already on its way is nobody's. The chat box's history drops P's lines, today's and the earlier sessions'; the
+  K store, the witnessed deeds and the recent events take P out of who perceived them, and keep them for the others.
+- **The page's answer waits for the store.** `memory.forget_npc` and `memory.forget_journey` are answered once the
+  request has ended: ok when it is done, busy when a conversation opened meanwhile, and otherwise that nothing was
+  forgotten. Then what the core held is put back, a memory that was being written is asked for again, and the journey's
+  pictures, which go only once the forget is done, stay.
+- **A backup that cannot be written is no fault of the file.** The forget fails with a fault of its own (`backup`), which
+  the breaker never counts, and memory goes on. Only `CORRUPT` and `NOTADB`, found as the file is read for the copy,
+  trip it.
+- **A page open on it is emptied.** GraceUI's server holds a topic's newest body, so a conversation or a journal that is
+  gone is published once more, with nothing in it; what another save showed goes the same way.
+- P's rows in `memories` and what `decisions` holds about P go as well, and a test over the schema names every table
+  with a journey or a persona, so that a later one is not left out unseen.
 
 ### 9.6 Tests (DESIGN §14: trim at 3 cut points)
 

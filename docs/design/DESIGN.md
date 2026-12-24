@@ -390,11 +390,11 @@ A small windowless Win32 program of our own, about 400 lines. It follows the doc
 6. **Stay as the crash watcher** (O71): in the background until the game ends, recording any crash for the next start to explain; then exit. Flags: `--vanilla-offline`, `--no-backup`, `--dll <path>`. Development options, in every build and changing nothing unless given, add the dev console with the development Mark (O90), R1 of the derivation round (`--probe`, O89) and the S0 spikes' loops (ARCH §4.1, §4.14).
 
 Its first screen states, in plain words: offline only; saves are backed up but not separated (§3.6); typed text goes to the player's chosen provider; the content is AI-generated (J3 §4); and the dashboard's address, which GraceUI serves while the game runs, read from GraceUI's own settings (GraceUI D84). Under Proton the launcher must run inside the game's prefix. S0-C settles the recipe, and the player's own me3 profile is the fallback.
-Off game, once EldenNet's engine runs there (O76), the launcher serves the same pages itself through `grace-serve`, the
-one server library GraceUI publishes for hosts outside the game, under the same rules and on loopback only (GraceUI G29
-(a), 2026-11-16; ARCH §4.13). How it is built is [proposal 0014](../proposals/0014-dashboard-off-game.md), and how the
-player opens and closes it was decided on 2026-12-23 (O232): a program of its own beside the launcher, which opens
-the browser and ends by itself.
+With the game closed (O76, O232), `eldennet-dashboard.exe`, a program of its own beside the launcher, serves the same
+pages to the player's browser: it loads `graceui.dll` and `eldennet.dll` in the game's place, on loopback only and under
+the rules GraceUI's server keeps in the game (GraceUI G29 (a)). It shows what EldenNet saved and changes the settings,
+opens the browser, and ends by itself. How it runs is ARCH §4.13, what its pages show PAGES §4.14, and how a saved
+character is read MEM §8.8.
 
 ### 3.3 Alternatives evaluated
 
@@ -1359,6 +1359,10 @@ Every NPC with a profile converses (O45). Where this section says *persona*, rea
   4. a persona within a 25° cone and ≤ 8 m;
   5. the nearest persona ≤ 5 m;
   6. a card with `replies`, by lock-on or by cone ≤ 20 m → the call-out (§9.6).
+
+  *2026-12-23 (O242; engine acb47095):* a companion with no body comes after everyone who has one: the one at a lit site
+  of grace where rules 3 to 5 find nobody, by the same cone and ring; the one who travels with the Tarnished after rule
+  6, and with no hint (NPC §3.2, §5.2).
 
   A mute target shows the hint line.
 - **Conversable:** alive; the stage allows chat; the live team is not hostile; the +1/+2/+3 bits are clear where verified; not attacked by the player in the last 30 s; no native talk within 8 m. A failure gives a status toast, never generated speech.
@@ -2935,4 +2939,5 @@ table.
 | [O243](../DECISIONS.md#o243) | The full form of the one in the doll while she talks: how? | A portrait beside the chat box, taken by EldenNet from the player's own screen when they meet her; a drawn figure may follow after v1.0, not decided | Decided 2026-12-23 |
 | [O244](../DECISIONS.md#o244) | May the one in the doll talk from the moment she is found? | No: once her own first talk with the player is over, as the owner asks; until that step can be told, she keeps silent | Decided 2026-12-24 |
 | [O245](../DECISIONS.md#o245) | May the witch show herself before the doll, and from when? | Yes, by her own choice alone: once she has been met in her tower, in her service or not, until she takes her leave or is angry; the talk key doesn't call her | Decided 2026-12-24 |
+| [O247](../DECISIONS.md#o247) | May the two companions with no body speak unasked before S3 has proved the observer? | (a) Yes, where the engine reads no talk of the game's own, the HUD at rest and nobody near who may be voicing something (recommended); (b) no, they wait with everyone else | Open |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

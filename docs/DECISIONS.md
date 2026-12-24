@@ -5773,3 +5773,25 @@ chat box (O243). What brings her, how long she stays and where she never comes a
 [proposal 0016](proposals/0016-companions-without-a-body.md) §12, and not the owner's words.
 
 **Follows from.** O242, O243, O244; O237.
+
+## O247
+
+**May the two companions with no body speak unasked before the observer is proved?** · *2026-12-24 · Open*
+
+**Question.** DESIGN §8.9 has no named character say anything unasked until step S3 has proved in the real game that
+EldenNet sees the game's own voices, so that a line of ours never stands over one of theirs. S3 is planned, and nothing
+sent to the owner so far does it. The rule holds for the two companions too, who are near with no body (O242, O245): the
+guide greets nobody at a grace, and the witch neither visits nor remarks on anything, though both answer when spoken to.
+Unlike anyone standing near, they have no voice of the game's own there. What a line of theirs could still cover is
+somebody else's.
+
+(a) They may speak unasked before S3, where what the engine already reads says it is quiet: no talk of the game's own
+running or over for less than 3 seconds, the HUD at rest (which it isn't under a grace's list), and nobody within 15
+metres who may be saying something (recommended). (b) They wait for S3 with everyone else.
+
+**What was checked.** Whether the game's talk record tells of the guide while she speaks at a grace herself: it does, in
+all 16 of her lines there, by a speaker who is not among those near (Lodestar's round 45, 2026-12-24). So (a) asks
+whether the record names anyone, not whether it is someone near. The engine can't yet tell that the Tarnished rests, only
+that the HUD isn't at rest under a grace's list. The witch has no such talk where she visits.
+
+**Follows from.** O242, O245; DESIGN §8.9; WHY§1706.
