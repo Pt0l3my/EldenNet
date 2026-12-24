@@ -1439,3 +1439,242 @@ refs: 0013§17.6; DP54; y1.67 to y1.69; K593
   none": whoever counts must be able to see one more than the bound.
 - **The invented game found a second one:** a talk that stands twice in one map's file made the job fail. Each script now counts as one of its own. Nobody knows
   whether the game has such a file.
+
+### y1.72 Whether Ranni was met at the church: 1042369407 or 1042369410, and the second may come without her stage
+
+`2026-12-24` · FACT for what the talk asks (en-0082; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.62, y1.69; DP53; Lodestar's message 12
+
+- **1042369407** is set in two places of the witch's talk at the church. Both ask 3746 set and 1042369407 itself clear, one with 1042369408 clear and one with it
+  set.
+- **1042369410** is set in four: with 3746 and 1042369407; with 3746 and 1042369408 while 1042369407 is clear; with 3746, 1042369407 and 1042369415; and with
+  1042369401 set and 1042362734 clear, where **no stage is asked**. LIKELY the last is the road without the bell.
+- **So "she was met" is LIKELY either of the two,** which is better than her stage: 3747 is set by either, but only while 3746 stands. No talk that was read clears
+  them.
+- **Not known:** what sets 1042369401, 1042369408 and 1042369415, and whether an event clears 1042369407 or 1042369410. Lodestar's job watches them in play. If it
+  doesn't settle them, they go into the next run that is needed anyway (DP53, DP54).
+
+### y1.73 The commit that a package names can be gone: devkit.22 was packed from one that was replaced before its first push
+
+`2026-12-24` · FACT · `#devkit` `#datapiler` · refs: y1.71; 0013§18.7
+
+- The library's README in DataPiler 0.2.69 names commit ae6de250. The branch has edd61609 in its place: one line of a test held an invented path on a drive that
+  the privacy sweep takes for a real one, and neither commit had been pushed. The reader's own code is the same in both.
+- **For next time:** sweep the repository before a package is made from it, not only before the push.
+
+### y1.74 What starts the doll's two talks: 12019280 stands between them
+
+`2026-12-24` · FACT for what the scripts ask (en-0085; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.70; DP53; Lodestar's message 11 · *Later (2026-12-24, y1.83):* 12019273 is LIKELY her word after the shadow's fall, and the wolf is 12019265
+
+- **The first, 12019271:** the talk sets it once 12019270 is set. Event 12010707 sets that, while 12012715 is set and 12019271 and 12019280 are clear.
+- **The second, 12019273:** the talk sets it once 12019272 is set, and either 12019271 is set or 12019270 clear. So the first needn't have been heard. Event
+  12010708 sets 12019272, while 12019280 is set and 12019273 clear.
+- **The second has two forms,** one with 1045379208 set (Blaidd was met) and one without. So LIKELY it is her word on the wolf, and 12019273 is `ranni.wolf_told`.
+  Four scripts of Blaidd's block set 1045379208.
+- **12012716** is set by event 12010706 while 12019280 is clear, and cleared by the doll's talk in the second telling alone.
+- **Not known:** what sets 12012715 and 12019280. LIKELY the first comes from the talk of the sites of grace (y1.77). Both are asked in the next run. Whether a third
+  telling is kept anywhere, no script that was read says.
+
+### y1.75 Steps that en-0085 and en-0086 settle: Enia's two, the prisoner's potion, D's second flag
+
+`2026-12-24` · FACT for what the scripts ask (game 2.7.2.0); LIKELY for which step a number is · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.69; DP53, DP54; tracks.md §16; Lore's messages 38 and 39
+
+- **Enia:** 3486 waits for 182, which the catalogue has as two great runes held, so LIKELY `enia.second_rune`. 3487 waits for 11000500, a flag of the capital, so
+  LIKELY `enia.refused`, and 3488, which waits for 110, comes after it. **This corrects y1.69,** which took 3488 for `enia.refused`. Both are set by event
+  3499, each only while 3480 is set, and no talk sets them.
+- **The prisoner beneath the capital:** 35009326 is set by his own talk alone, only in his stage 4249, right after the talk asks 3569, Seluvis's death. His last stage
+  waits for it (y1.69). So LIKELY it is `prisoner.potion`.
+- **D:** seven places in his talk set 1045399206 and six set 1045399205. Six are pairs that ask the same. The seventh sets 1045399206 alone, with 1045399209
+  set. So 1045399206 doesn't prove 1045399205, unless 1045399209 does; the next run asks.
+- **Latenna as a spirit:** the script of the body on m60_47_58 sets 1047589206 and 1047589205. The body in the west sets 1036419209, which her stage 4106 waits for, once
+  1036419205 is set.
+- **1039402710,** the lead to Boc's second talk: an event of the same shape on each of five maps sets it, while 3947 is set and 3943 and 1039409259 are clear.
+- **Still without a script that sets them,** in the maps' files: 4680, 400001, 400100, 400102, 400140, 400141, 400410, 400460. The numbers near 400000 are LIKELY set by the game
+  itself as an item is handed over. For 4680 see y1.77.
+
+### y1.76 The icons need no new unpacker: all that were opened are BC7, at 1024 or 512 pixels
+
+`2026-12-24` · FACT for what was opened, LIKELY for the rest (en-0088; game 2.7.2.0) · `#devkit` `#datapiler` `#images` · refs: 0013§18; DP55; K603
+
+- **Icons:** 3,079 packs in high quality and 3,082 in low, 2,972 different numbers, and 220 packs whose name has no icon's number. Of 200 opened, all could be read: one
+  image each, BC7, one level, 1024 × 1024 in high quality and 512 × 512 in low. The largest is 1,048,802 bytes. No pack lies in the place without a quality.
+- **Characters:** 390 numbers, each with a pack in high and one in low quality. Of 200 opened, all could be read: 2,928 images in 133 forms, nearly all BC7, BC1 or
+  BC4 with all their levels, 21 in BC5, two in plain pixels, and two of a format that the reader doesn't know (code 113). The largest pack takes 27,233,622 bytes, up to 4096 × 2048 an image.
+- **So the leads of 0013 §18 hold,** and the page for the icons, when it comes, can use what the reader has. The characters would need BC4 and BC5 unpacked.
+
+### y1.77 Some talks lie in no map's file, and the reader never looked for such a file: my omission
+
+`2026-12-24` · FACT that they are in none of the maps' files (en-0087, en-0089); LIKELY for where they are · `#devkit` `#datapiler` `#talk` ·
+refs: y1.33, y1.68, y1.69; DP52 to DP56; DataPiler S129
+
+- **What was found.** All 358 talk scripts lie in the files of 35 maps. The talk of the sites of grace (1000) isn't among them, though 292 maps use it, nor are 106126000
+  and 106111201, two of Ranni's bodies.
+- **Why.** DataPiler asked for one file of talks for each number that a map can have. A talk that many maps share LIKELY lies in a file that is no map's. From 0.2.70 on
+  it asks for those numbers too.
+- **What that changes.** Where y1.68 to y1.75 say that no talk sets a flag, that holds for the maps' own talks alone. Nothing that was found to be set is touched.
+- **The counts come out now.** In every run before this, 357 of the 358 scripts didn't come to two of the counts they state. With a copy of a script's first state looked
+  for behind its states (devkit.21), all 358 come to all of them. So the form is read whole.
+
+### y1.78 The talk of the sites of grace is found, in the one file that is no map's, and it sets the rest flag 9000
+
+`2026-12-24` · FACT for what the scripts are and do (en-0090 to en-0095; game 2.7.2.0); LIKELY for whose they are · `#devkit` `#datapiler` `#talk` `#flags` ·
+refs: y1.33, y1.70, y1.77; DP52 to DP56; DataPiler S129; DESIGN's S6 · *Later (2026-12-24, y1.82):* `melina.own_choice` is LIKELY 11009276, and `melina.at_forge` 1054539216
+
+- **One such file is there, with 7 scripts,** which makes 365. All of them come to the counts they state. The graces' talk (1000) is in it. LIKELY all seven belong to
+  block 0, as the seventh script of that block is among those that set a flag.
+- **9000 and 9020:** the graces' talk sets both and clears both. So 9000 as the rest flag, which EldenNet's `GraceRested` stands on, has its place in the game's own
+  files. It asks 9001 in many places and never sets it.
+- **Melina's own talk is LIKELY the seventh script of block 0.** It alone sets 4680, her accord, and 4681. Both are set where 110 is clear, 4652 and 4653 are set and 4681 is
+  clear. 4680 also comes without 4653 and 4654, once 4655 and 1042379200 are set.
+- **How she comes at a grace:** the graces' talk sets and clears 24 flags that LIKELY each stand for one thing that she has to say, by the map where it is said. All but
+  one have one or two flags beside them, one to three numbers on, that it asks and never sets: LIKELY that it was heard. By the areas of the graces on those maps (`grace-areas.json`), LIKELY:
+
+| Step of ours | What she has to say | That it was heard, one of |
+|---|---|---|
+| `melina.plateau_told` | 1038509250, `m60_38_50`, on the plateau | 1038509251, 1038509252 |
+| `melina.own_choice` | 1054559200, `m60_54_55`, in the mountains | 1054559201, 1054559202 |
+| `melina.at_forge` | 1054539210 and 1054539215, `m60_54_53`, by the flame | 1054539211, 1054539216. Hewg's talk asks 1054539216 too |
+
+- **Still set by no script that was read:** 4682 to 4699, 400001 and 60110; Ranni's 3752 to 3757 and 3759; Iji's 3769 to 3772; Latenna's 4107 to 4112; and 1034509402, 404, 408 and 414 and
+  1042369402. 4699 is asked by the graces' talk.
+- **Corrects y1.70 and y1.77.** The doll's script is that of talk 106111201, not 106101201: en-0091 asked for the first and for 106126000, and got the same list as en-0081.
+  106101201 and 106126000 are in no file. That fits y1.67: four bodies that wait, and one, 12010714, that answers.
+- **DP56's question is answered:** one talk, 248 rows of the 500 allowed.
+
+### y1.79 The doll from the grace to her first telling, and what starts her second
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0090, en-0095; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.70, y1.74, y1.78; DP53, DP56; Lodestar's messages 11 and 13
+
+- **The graces' talk sets ten flags of hers:** 12019255 to 12019258, 12019260, 12019261, 12019265, 12019266, 12019275 and 12019276, and clears none of them.
+- **The way to the first telling:** 12019257, set at a grace; then event 12010705 sets 12012715 while 12019280 is clear; then event 12010707 sets 12019270; then the doll's own
+  talk sets 12019271. So 12019257 is LIKELY the try that she answers.
+- **12019265** needs 12012712 set, 12012713 clear, 12019257 and 12019260 set, and 1045379208 set (Blaidd was met).
+- **12019280 is set by event 12010706,** the same that sets 12012716, and it asks no flag but 12019280 itself. So what it waits for is no flag: LIKELY a fall or a place.
+- **What is taken back:** 12019270 by event 12010707 and 12019272 by event 12010708, each while the telling behind it wasn't heard. No script that was read clears 12012715, 12019271, 12019273 or
+  12019280. So **her first answer, 12019271, LIKELY stays** once the shadow has fallen.
+- **12012717 and 12019281** are set by no script that was read.
+
+### y1.80 Ranni: how she comes to the church, and which of her flags last
+
+`2026-12-24` · FACT for what the scripts set, clear and ask (en-0092, en-0095; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.68, y1.69, y1.72; DP53; O245; Lodestar's message 13 · *Later (2026-12-24, Lodestar's 17, FACT by the flags in the owner's game):* 1034509410 stands for both characters who have finished her road, 1034509405 and 1034509411 for neither. At the church 3745 gives way to 3746 with
+  3759 and 1042369415, 1042369407 comes with the gift, and 1042369410 at the end of the second talk, when 1042369415 goes
+
+- **At the church:** event 1042360711 sets 1042369411 once Melina's accord, 4680, is set and nobody rests at a grace (9000 clear). Her stage 3746 waits for that (y1.69). While 3745
+  still stands, her stages' event 3759 sets 1042369415 with it. Her talk takes 1042369415 back at its end, once 1042369407 is set.
+- **1042369408** is set by the same talk while 1042369407 is clear. LIKELY the bell was not taken at once.
+- **1042369401** is set by the shared event 90005704 while 3746 stands. In the tower the same event sets 1034509401 while she is friendly and not dead. SPECULATION: she was attacked. Then event
+  1042360712 sets 1042369410 and 3758 without a word from her. So 1042369410 doesn't prove a talk, and **1042369407 is the better number for "met at the church"**. This
+  corrects y1.72, which took the road without her stage for the one without the bell.
+- **3758** is set by seven events at the church, the tower and two more of her places, each time she has done what she does there. LIKELY it means that she has gone from sight.
+- **1034509419,** one of the four that open her stage 3747, is set by event 1034500731, which asks nothing but itself.
+- **1034509420** is set by her talk in the tower while 3748 stands and 3747 doesn't, 1034509422 and 1034509425 are clear, and either 1034502745 or 1034509429 is set. **1034509422** needs 3748 without 3747,
+  and 1034502745 and 1034509424 clear. The talk itself clears it again.
+- **Which last:** of 1034509405, 410, 411, 416, 421, 424, 425, 1042369407 and 1042369410 only **1034509425** is ever cleared, by event 3759, in stage 3748. It asks 3740 to 3743 on the way, LIKELY as her anger is
+  one of these. So 1034509425 LIKELY says that she is angry now, and 1034509424 that she once was. That bears out y1.69's guess for `ranni.absolved`: 1034509424 set and 1034509425 clear.
+- **What "no script clears it" leaves open:** steps whose flag could not be told (60 in the talks, 1,815 starts of events with too few numbers), and the game's own program at the start of a new journey.
+
+### y1.81 Steps that en-0091 to en-0094 settle: Sellen's true body, Iji on the gaol, and what the others wait for
+
+`2026-12-24` · FACT for what the scripts ask (game 2.7.2.0); LIKELY for which step a number is, unless it says otherwise · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.69, y1.75; DP52 to DP54; tracks.md; Lore's messages 39 and 40 · *Later (2026-12-24, y1.84):* `iji.wolf_gaoled` is LIKELY 1044359255, and 1034499241 `iji.wolf_freed`; the open steps are settled there
+
+- **`sellen.at_body`: 1044369221.** Her talk sets it in stage 3465 once 9130, the general's fall, is set, with 1044369209, 1044369227 and either 1044369225 or 1044369229 set, and 1044369222 clear. That is the step that waits for the general. Three more
+  ways ask 1044369211, which no talk that was read sets.
+- **`iji.wolf_gaoled`: 1034499241.** Its question, 1034499247, opens with 1044359255, a flag of the gaol's own map, and closes once Blaidd is both mad (3617) and dead (3603).
+  `iji.told_of_death`, 1034499242, is borne out: its question needs both of these. `iji.wolf_freed` is SPECULATION 1034499239 or 1034499240, and `iji.sent_by_wolf` SPECULATION 1034499212.
+- **`gideon.cast_out`: 11109676 or 11109678.** Each answers a question of its own, 11109675 and 11109677, and the second comes only when the first isn't open. The talk asks Nepheli's stages
+  4228 and 4230 right before them. His two first greetings are 11109658 and then 11109659. 11109665 waits for the second Great Rune. `gideon.ambush_done` stays open: 11109656 is asked in his
+  talk and set by none.
+- **`jar_bairn.asked`: 1039449255 or 1039449256.** `jar_bairn.asleep`: SPECULATION 1039449258, which stage 3826 waits for and which his talk asks and doesn't set.
+- **`hewg.task_named`: 11109206.** In the list of his talk the falls of six great foes are asked right before it.
+- **Seluvis:** `seluvis.pupil` and `seluvis.cellar_owned` stay open. In 3567 every question needs 1034509312. The third of his talks was left out of en-0084 for want of rows.
+- **Boc:** 3946 waits for 1043379356, set in 3945 after 1043379355. 31159206 needs nothing but 3946. 11109808 needs 11109807, and 11109805, 1039409258 and 1039409261 clear. 11109812 needs nothing but 3947. 1039409260
+  (`boc.told_beautiful`) needs 1039409258 or 1039409261, and his talk clears both of these again. So the golden needle has no lasting flag yet.
+- **D:** 1045399208 and 1045399209 are set in 4046 under the very conditions of 1045399205 and 1045399206. They tell nothing new.
+- **Latenna:** event 1047583703 sets 1047589210 on the map of her errand's end, while 4100 and 4106 stand.
+- **Enia:** 11000500, which 3487 waits for, is set by event 11002500 of the capital, and it asks no flag.
+
+### y1.82 Melina's own talk: what opens each thing she says, and which flag says that she said it
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0096, with the order in en-0090; game 2.7.2.0); LIKELY for which step a number is · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.78; DP52, DP53, DP56; tracks.md
+
+- **y1.78 is borne out.** The seventh script of block 0 sets all the flags that stand beside the graces' 24, and no other script but Boc's and block 318's sets one of those asked about. So the graces' talk
+  offers, and Melina's own talk says that it was heard.
+- **What opens an offer** is mostly a region: event 90005771 sets and clears a flag while the player is there, and asks nothing. The offer then waits for that flag and for its own
+  "heard" flag to be clear (LIKELY, from the order in which the graces' talk asks them; it asks too many for the reader to tell them whole). Two don't go by a place:
+
+| Step of ours | Offered by | Opened by | Heard |
+|---|---|---|---|
+| `melina.plateau_told` | 1038509250 | the region 1038502710, the first on the plateau | 1038509251 and 1038509252, under the same conditions |
+| `melina.own_choice` | 11009275 | **1049539207,** which block 318's talk sets in 3631, where the voice speaks from the hunter's body | **11009276** |
+| `melina.at_forge` | 1054539215 | LIKELY the forge's own region | **1054539216,** which the same talk also comes past when it is set: the question can be put again |
+| none: LIKELY after Enia's word on the thorns | 11009270 | 11109387, which Enia's talk sets | 11009271 |
+| none: in the mountains | 1054559200, 1054539210 | regions there | 1054559201 and 1054559202; 1054539211 |
+
+- **This corrects y1.78,** which took the step `own_choice` from the map alone. The step is said after the voice was heard, and only one offer waits for the voice.
+- **1049539207 changes one more of her talks,** the one on `m35_00`: 35009356 is set with it, 35009357 without it.
+
+### y1.83 The doll speaks at three graces and in the tower: her past is 12019260, the wolf 12019265, and 12019280 is the shadow's fall
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0090, en-0096; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.70, y1.74, y1.79; DP53, DP56; O242, O244; tracks.md §18 · *Later (2026-12-24, Lodestar's 17, FACT by the flags in the owner's game):* both characters who have finished her road have 12019255 to 12019257, 12019270 to 12019273 and 12019280, and a new one has none. 12019260
+  stands for one of the two and 12019265 for neither: these two talks can be passed by. 12012710 comes on arrival at its grace and goes on leaving
+
+- **Where she can be spoken to:** 12012710, 12012711 and 12012712, set and cleared by events 12010700 to 12010702 of map 12010000, and 12012713 by event 1034503740 of her tower. None asks another flag. LIKELY each says that the
+  player is at that grace.
+- **The three tries** are 12019255, 12019256 and 12019257, each once the one before is set. They ask for no grace in particular. So her first answer can come at any of the three, as O242 has it.
+
+| What she says | Flag | What it asks |
+|---|---|---|
+| her first answer | 12019271 | 12019257, by the way of y1.79 |
+| `ranni.past_told`, at the second grace | **12019260** | 12019257 and 12012711. Two forms, with Blaidd met (1045379208) or not |
+| `ranni.wolf_told`, at the third | **12019265** | 12019260, 12012712, and Blaidd met. Without him she never says it |
+| in between, again and again | 12019258, 12019261, 12019266 | the last one heard, and that the next can't be told here |
+| in the tower | 12019275, then 12019276 | 12012713 |
+
+- **12019280 is LIKELY the shadow's fall.** The graces' talk takes the doll as gone once it is set, and as back once 1034509406, the talk after the ring, is set too. That is how O242 has it. It asks 400394,
+  the doll found, beside them.
+- **Corrects y1.74:** 12019273 isn't `ranni.wolf_told`. It is LIKELY what she says once the shadow has fallen, in two forms, by whether Blaidd was met.
+
+### y1.84 The last steps from the talks: Iji, Gideon, the jars' child, Gostoc and Seluvis
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0096 to en-0100; game 2.7.2.0); LIKELY for which step a number is, unless it says otherwise · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.69, y1.81; DP52 to DP54; tracks.md §11, §16, §17, §22, §32 · *Later (2026-12-24, Lore's 42):* 1034499241 is LIKELY his answer on why the half-wolf is in the gaol, not `iji.wolf_freed`.
+  Lore finds two talks of his on the half-wolf, that one and the news of the death, and none on the release. The scripts fit: one question opens after 1044359255, and no other of those read is left for a release.
+  *Later (2026-12-24, Lodestar's 18, the owner's game):* 1034499242 comes right after his last line on the death. 1034499241 and 1044359255 were clear throughout, which fits: the question that ends in 1034499241 needs 1044359255, and it
+  closes for good once 3603 and 3617 are both set, as they were at the end
+
+- **`iji.sent_by_wolf`: 1034499212.** 1044349256, which Blaidd's talk sets in 3607 after the fight at the gaol, is asked right beside it.
+- **Iji on Blaidd, once the general has fallen (9130):** until Blaidd was spoken to in the gaol, his question ends in 1034499239, or in 1034499240 when 1034509412 is clear. Then
+  1044359255 is set by the fifth of Blaidd's talks, and one question is left, which ends in 1034499241. After it comes only the news of the death. So **`iji.wolf_gaoled`, "spoken with in the gaol", is
+  1044359255 by itself, and 1034499241 is LIKELY `iji.wolf_freed`.** This changes y1.81. The question has two forms, by 1034509433, and what sets that isn't known.
+- **`gideon.cast_out`:** Nepheli's own talk sets 11109923 in 4228, where she sits in the hall, and that is the telling. Gideon's answer to it is 11109678. 11109676 answers her earlier talk, 11109906, in 4226.
+- **`gideon.ambush_done`:** event 11100680 of the Hold sets 11109656, which asks no other flag: LIKELY the attack is over. His answer to it is 11109680.
+- **`jar_bairn.asked`: 1039449255,** which closes his first talk. **`jar_bairn.asleep`** has no flag of its own: he sleeps from then until 3826. 1039449258 is set by no script that was read.
+- **`hewg.task_named`: 11109206** is borne out. It is set in 3225, once any one of six great foes has fallen.
+- **`gostoc.caught`: 10009356,** set with 10009362 while 10009512 is set and 10009514 clear. Once he trades (10009514), his talk goes one way with 10009356 set (10009353) and another without it (10009351, 10009352).
+- **`seluvis.pupil`: 1034509312.** In 3567 his talk goes through 1034509310 and 1034509311 as long as something is missing, and at once to 1034509312 when it isn't. Every question of his waits for it and for 1034509313.
+- **Seluvis's other talks:** 307036000 is there as a script, but asks four flags that every talk asks and sets none.
+- **`seluvis.cellar_owned` is open.** SPECULATION 1034509328, whose question opens on 400146, or 1034509338, which follows 1034502726. What item 400146 belongs to and what sets 1034502726 would
+  settle it. It goes with the next run that is needed anyway.
+- **Closed by Lore (its 41):** Boc's needle, which no lasting flag tells, and Latenna's voice.
+
+### y1.85 When the doll's entry stands in a grace's list: at three graces until 12019280, and in the tower after 1034509406
+
+`2026-12-24` · FACT for what the script asks (en-0092, en-0096; game 2.7.2.0); LIKELY that what is left over is her entry · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-24, Lodestar's 17, FACT by the flags in the owner's game):* borne out both ways, for one character two minutes apart: no entry at the first grace with 12012710 and 12019280 set, an entry in the tower.
+  *Later (2026-12-24, Lodestar's 18, the owner's game):* 12019275 comes at the end of the first talk in the tower, 12019276 at the end of the second, and later talks set nothing more. 12012713 is on only while the player is there
+
+- **The graces' talk has five ways past her,** each with 9001 and 1042369415 clear: 400394 clear; 12019280 set with 1034509406 clear; none of 12012710 to 12012712 set with 1034509406 clear; 12019280 set with 12012713
+  clear; and none of the four places set.
+- **What is left over** is one rule. She has an entry once she was found (400394), and either at one of the three graces under the earth (12012710 to 12012712) while 12019280 is clear, or in the tower (12012713) once
+  1034509406 is set.
+- **The owner's look fits it.** Late in the witch's road the entry stood at the grace in the tower, and not at the one by the river (told by Lodestar, 16).
+- **In the tower** the talk sets 1034509407 with nothing asked but the place. It sets 12019275 the first time. It sets 12019276 whenever 12019275 is set, also when 12019276 is set already, so that is what she says from then on.
+- **1042369415** keeps her silent everywhere while it is set. It comes with 3759 (y1.80), and the witch's own talk takes it back.
+- O242 isn't touched by this: it lets EldenNet's doll talk in more places than the game's own entry does.

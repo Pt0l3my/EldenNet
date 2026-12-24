@@ -1080,6 +1080,14 @@ for 195 flags, and `en-0081-dp54`, for ten talks.
 - **Two jobs failed** at the very end, en-0079 and en-0080: a table's name was a word that also stands in one of the game's names. DataPiler's
   `tools/realcheck.py` now refuses a job whose tables aren't named by number.
 
+### 17.7 The talks that are no map's (DataPiler 0.2.70, en-0090 to en-0095; game 2.7.2.0)
+
+- **One file of talks belongs to no map.** It holds 7 scripts, the graces' talk and LIKELY Melina's among them, which makes 365. DataPiler had asked for the maps' files alone; it
+  now asks for the numbers that no map has as well (its S129). The reader itself didn't change: it reads the file that it is given a number for.
+- **The counts come out** for all 365 scripts, so the records behind the states (§17.6) are what they were taken for.
+- **Time:** a job over every event and talk script takes about a second.
+- What the answers mean is in y1.78 to y1.81.
+
 ## 18. A viewer for the game's images: the reader's half (O78)
 
 *A note, 2026-12-24. Engine Support writes the page's half (their ESQ9; Engine has the proposal as ES25). Nothing is built before Engine
@@ -1173,4 +1181,6 @@ The owner allowed the count on 2026-12-24 ("Allow both"), and it goes along with
 - **What is counted:** of up to 200 packs of a kind, spread evenly, how many images have which format, size and number of levels; the packs that could not be
   read, with the first reason; the images of several faces or slices; and the largest pack, unpacked.
 - **No new parser.** It uses the readers for the binder, the packed file, the pack of textures and its images, each with its fuzz target.
-- **Still open until the run:** everything in §18.5's first two points.
+- **What the run told (en-0088, y1.76):** the leads hold for both kinds, each with a pack in high and one in low quality, and none in the place without one. Of 200 icons'
+  packs every image is BC7 with one level, 1024 pixels a side in high quality and 512 in low, and the largest pack has 1,048,802 bytes. So the page
+  needs **no new unpacker** for them. The characters' textures are BC7, BC1 and BC4 but for 25 of 2,928, up to 4096 × 2048 and 27.2 MB a pack.
