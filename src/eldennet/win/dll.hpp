@@ -387,6 +387,8 @@ void workshop_sent(Shell& s, const en::proto::LlmRequest& request, en::proto::Ca
 void workshop_llm(Shell& s, const en::proto::LlmEvent& event) noexcept;
 // T6, after each step of the core: its events, for Workshop's stream.
 void workshop_events(Shell& s, const std::vector<en::augur::Event>& events) noexcept;
+// T6, once the core took a forget: the newest exchange, gone.
+void workshop_forget(Shell& s) noexcept;
 // T6, each wake before the space's step: Workshop's facts, or null while Developer views are off (the keeping emptied
 // the moment they go off); the world view, the known sets and the kinds built while watched, at most once a second.
 const en::proto::WorkshopView* workshop_tick(Shell& s, const en::core::Core& core,

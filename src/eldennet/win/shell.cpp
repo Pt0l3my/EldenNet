@@ -461,7 +461,10 @@ DWORD WINAPI core_main(void* param) noexcept {
       s.portraits_taken.clear();
       // A forget the store took (this NPC's, or the journey's) takes every payload kept with it: the record's rows
       // name speakers as shown, never a persona, so no payload can be told to be another's (AI › Payloads, PV4).
-      if (core->forgets() != forgets) s.payloads.clear(s.calls);
+      if (core->forgets() != forgets) {
+        s.payloads.clear(s.calls);
+        workshop_forget(s);
+      }
       // The pages' behaviour changes, each on the behaviour the core holds now, from the next step (ARCH §11.6).
       for (const en::shell::SettingsEdit& e : s.behaviour_edits) {
         en::core::Behaviour b = core->behaviour();
