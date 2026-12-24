@@ -12244,7 +12244,7 @@ def job_doll(result, d, foes, pictured, folder):
     game has no group, are told as not answered. The talk's speaker is one of those near, and a line stands with it."""
     failures, stands = job_fields(d, PACKAGE.read_job("p57-doll")[0].decode())
     stages = list(range(3745, 3752)) + [3758]
-    asked = list(range(12019270, 12019274)) + [12012716, 1045379208, 12019274, 12019275, 12019276] + list(
+    asked = list(range(12019270, 12019274)) + [12012716, 1045379208, 12019280, 12019281, 12019265] + list(
         range(12012710, 12012716)) + [12012717] + stages + [1042369407, 1042369410, 1042369411, 60110] + [
         1034509400 + n for n in (5, 6, 10, 11, 16, 17, 19, 21, 24, 25)] + list(range(400391, 400395)) + [
         400159, 34117500, 9410, 9412]
