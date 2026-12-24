@@ -20,13 +20,13 @@ inside  = "You are a living jar: one of the clay vessels that walk and fight."
 
   [[entry.part]]
   id      = "warriors"
-  topics  = ["warrior jar", "champion", "great warriors"]
+  topics  = ["warrior jar", "great champions", "champions in", "champions inside", "great warriors"]
   text    = "Living jars seek out battle, and honour great warriors."
   inside  = "Your kind seeks out battle, and honours great warriors."
 
   [[entry.part]]
   id      = "filled"
-  topics  = ["filled", "remains", "innards", "inside a jar", "inside the jar", "what a jar holds", "inside you", "carry inside", "in your jar", "what is in you", "hollow", "your lid"]
+  topics  = ["filled", "whose remains", "what remains", "inside a jar", "inside the jar", "what a jar holds", "inside you", "carry inside", "in your jar", "what is in you", "hollow", "your lid"]
   text    = "A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each."
   inside  = "A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each."
 
