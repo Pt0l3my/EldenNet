@@ -11922,6 +11922,7 @@ def tape_roots(path):
 # step asks for a change of an object that the fake game never changes (its game state, its settings, what its hero
 # wears, the HUD's number while the world stands), and the round must say so and go on.
 JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 8, "p57-church": [1] * 7,
+                "p57-tower": [1] * 10,
                 "p56-items": [1] * 12 + [2, 2],
                 "p55-journey": [1] * 4,
                 "p54-names": [1] * 8, "p54-journey": [1, 2, 2],
@@ -12262,10 +12263,22 @@ def job_church(result, d, foes, pictured, folder):
     return failures + job_talk_flags(foes, stands, pictured, asked, church, 1042369407)
 
 
-def job_talk_flags(foes, stands, pictured, asked, answered, one):
-    """What the two jobs of a talk's flags have alike: 46 flags of their own, last in the report and in the file's order;
+def job_tower(result, d, foes, pictured, folder):
+    """The end of the witch's road (package 57): the job's own flags after the round's, the one that is set told with its
+    time, those of the stages' range answered and the others told as not; and while someone speaks, whom the talk's
+    record names, and a line."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p57-tower")[0].decode())
+    wolf, smith = list(range(3600, 3604)) + list(range(3612, 3620)), list(range(3760, 3764)) + [3766, 3767, 3768]
+    asked = [12019000 + n for n in (255, 256, 257, 258, 260, 261, 265, 266, 270, 271, 272, 273, 275, 276, 280)] + [
+        12012713, 12012715, 12012716, 1034509406, 3750, 3751, 400393, 1045379208, 1034509433] + wolf + [
+        1044359255] + smith + [1034499241, 1034499242]
+    return failures + job_talk_flags(foes, stands, pictured, asked, [3750, 3751] + wolf + smith, 3603, 10)
+
+
+def job_talk_flags(foes, stands, pictured, asked, answered, one, presses=7):
+    """What the three jobs of a talk's flags have alike: 46 flags of their own, last in the report and in the file's order;
     those of the fake game's group answered and clear at first, and `one` of them set, once, and nothing else; a
-    speaker, a line, and seven presses with their pictures."""
+    speaker, a line, and the presses with their pictures."""
     failures = []
     rows = foes.get("flag_rows") or []
     own = [r for r in rows if r.get("flag_kind") == "job"]
@@ -12281,7 +12294,7 @@ def job_talk_flags(foes, stands, pictured, asked, answered, one):
          stands.get("talk_record.speaker"), failures)
     need({s[7] for s in stands.get("talk_record.line", []) if s[5] == 3} - {0, 0xFFFFFFFF}, "no line stood: %s" %
          stands.get("talk_record.line"), failures)
-    need(pictured == list(range(1, 8)), "the presses' pictures: %s" % pictured, failures)
+    need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
     return failures
 
 
@@ -12485,6 +12498,8 @@ JOB_CASES = {
     "p57-bag": ("5", ["--items", "--hands", "10,3,15,2,20,1", "--bag", "30,40"], 4200, job_bag),
     "p57-church": ("5", ["--foe-flag", "1042369407,25", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"],
                    4200, job_church),
+    "p57-tower": ("5", ["--foe-flag", "3603,10", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"],
+                  6000, job_tower),
     "p56-items": ("5", ["--items", "--level-at-s", "59"], 6900, job_items),
     "p55-journey": ("5", [], 3600, job_journey_read),
     "p54-names": ("5", ["--kill-at-s", "31", "--struck-at", "36,0", "--throw-spans", "26,29"], 4200, job_names_true),

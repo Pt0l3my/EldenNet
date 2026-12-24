@@ -59,13 +59,13 @@ title = "Stand still"
 
 [[step]]
 do = "Rest at the grace by the river, where the doll lay"
-detail = "The first of three graces where she may speak. Look whether the list has an entry to speak with the doll. Do not choose it here: press Pause with the list open. If this character's whole road with her is done, rest at the grace in her chamber instead."
+detail = "The first of three graces where she may speak. Look whether the list has an entry to speak with the doll. Do not choose it here: press Pause with the list open. If this character's whole road with her is done, do it at the grace in her chamber."
 button = "I see the list"
 expect = ["looks"]
 
 [[step]]
 do = "Rest at the grace in the eternal city"
-detail = "If the list has the entry, choose it, up to three times, until she speaks. Hear her out, then press Pause. If there is no such entry, or you would rather keep this talk for your own play, just press. If her road is done, choose the entry in her chamber."
+detail = "If the list has the entry, choose it, up to three times, until she speaks. Hear her out, then press Pause. If there is no such entry, or you would rather keep this talk for your own play, just press. If her road is done, do not choose it: that talk is the fifth job's."
 button = "She has finished, or no entry"
 expect = ["looks"]
 
