@@ -116,6 +116,7 @@ SelfTest::SelfTest(const Config& config, bool lists_only, RequestId first_id, st
       c.model = sc.models.front().model;
     }
     report_.jobs.push_back(std::move(c));
+    models_.push_back(config.slot(slot).models);
   }
 }
 
@@ -266,10 +267,11 @@ bool SelfTest::take(const LlmEvent& event) {
   }
   if (job_of(event.id).empty()) return false;
   // The run's own Started, Delta and Reset events are taken too: its text is never kept.
-  JobCheck& c = report_.jobs[event.id - first_id_];
+  const std::size_t job = static_cast<std::size_t>(event.id - first_id_);
+  JobCheck& c = report_.jobs[job];
   if (event.kind == EventKind::Ended && c.state == CheckState::Running) {
     finish(c, event);
-    share(c);
+    share(job);
   }
   return true;
 }
@@ -328,12 +330,18 @@ void SelfTest::finish(JobCheck& c, const LlmEvent& event) {
   c.verdict = verdict_of(c.first_page);
 }
 
-// A background job's result stands for the others that still wait on the same model: the same words would go to it.
-void SelfTest::share(const JobCheck& c) {
+// A background job's result stands for the others that still wait on the same models: the same words would go to them.
+void SelfTest::share(std::size_t job) {
   const auto background = [](std::string_view s) { return s == kBarkPool || s == kMemory || s == kDraft; };
-  if (!background(c.slot) || c.stood_in) return;
-  for (JobCheck& o : report_.jobs) {
-    if (o.state != CheckState::Waiting || !background(o.slot) || o.provider != c.provider || o.model != c.model) continue;
+  const JobCheck& c = report_.jobs[job];
+  if (!background(c.slot)) return;
+  const auto same = [](const ModelRef& a, const ModelRef& b) { return a.provider == b.provider && a.model == b.model; };
+  for (std::size_t i = 0; i < report_.jobs.size(); ++i) {
+    JobCheck& o = report_.jobs[i];
+    if (o.state != CheckState::Waiting || !background(o.slot) ||
+        !std::equal(models_[i].begin(), models_[i].end(), models_[job].begin(), models_[job].end(), same)) {
+      continue;
+    }
     const std::string_view slot = o.slot;
     o = c;
     o.slot = slot;

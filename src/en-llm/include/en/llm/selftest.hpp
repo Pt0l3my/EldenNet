@@ -120,13 +120,14 @@ class SelfTest {
   };
   void send(Service& service, std::size_t job);
   void finish(JobCheck& c, const LlmEvent& event);
-  void share(const JobCheck& c);
+  void share(std::size_t job);
   void skip_rest();
 
   std::vector<std::vector<Want>> wants_;  // per list check: the slots' models that provider must list
   std::vector<std::optional<RequestId>> list_ids_;
   std::size_t next_list_ = 0;
   RequestId first_id_ = 0;
+  std::vector<std::vector<ModelRef>> models_;  // each job's, as the configuration gave them when the run was made
   SelfTestReport report_;
 };
 
