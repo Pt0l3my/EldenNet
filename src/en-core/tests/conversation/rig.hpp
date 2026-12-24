@@ -66,8 +66,10 @@ inline proto::Chr character(proto::ChrHandle h, std::uint32_t param, float dist,
 
 class Rig {
  public:
-  explicit Rig(const std::string& wren = kWrenRecord) {
-    auto pack = load_content(rig_content(wren));
+  explicit Rig(const std::string& wren = kWrenRecord, std::vector<ContentFile> more = {}) {
+    std::vector<ContentFile> files = rig_content(wren);
+    files.insert(files.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
+    auto pack = load_content(files);
     REQUIRE(pack.has_value());
     cast_ = Directory::build(std::move(*pack), Realm::Eval, predicates_);
     snap.mono_ms = 0;
