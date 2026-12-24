@@ -5118,6 +5118,89 @@ case("launcher-eldennet-graceui-store-rollback", LGAME + ["--dll", "{eldennetdll
           "later, and Forget answered with Enter: the conversation forgotten")
 
 
+# Forget from the pages (MEM §9.5; S12.3.b), through GraceUI, the space, the core and the store's thread, after the
+# first conversation: refused while it is open, asked to be confirmed, then answered once the store has done it. The
+# backup taken first holds the conversation; the file and every page the browser watches no longer do. Then the journey.
+FORGET_KEEPER = "1.lantern_keeper"
+
+
+def browse_forget(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E = "eldennet"
+    rows = lambda b: b.get("rows", [])
+    try:
+        view = browser.Browser(port, timeout=15)
+        for topic in ("payloads", "memories/1", "conversations/1"):
+            view.sub(E, topic)
+        view.wait(E, "payloads", lambda b: any(x.get("ended") == "shown" for x in rows(b)), timeout=150)
+        ask = lambda name, **args: view.command(E, name, args)
+        out["open"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
+        view.wait(E, "memories/1", lambda b: any(x.get("id") == FORGET_KEEPER for x in rows(b)), timeout=60)
+        listed = view.wait(E, "conversations/1", lambda b: len(rows(b)) == 1, timeout=15)
+        talk = "conversation/" + rows(listed)[0]["id"]
+        view.sub(E, talk)
+        out["said"] = view.wait(E, talk, lambda b: len(b.get("lines", [])) >= 2, timeout=15)
+        out["unconfirmed"] = ask("memory.forget_npc", key=FORGET_KEEPER)
+        out["npc"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
+        out["memories"] = view.wait(E, "memories/1", lambda b: not rows(b), timeout=15)
+        out["conversations"] = view.wait(E, "conversations/1", lambda b: not rows(b), timeout=15)
+        out["said_after"] = view.wait(E, talk, lambda b: not b.get("lines"), timeout=15)
+        out["journey"] = ask("memory.forget_journey", confirm=True)
+    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_forget(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    d = r.during
+    if "error" in d:
+        return ["the browser: %s" % d["error"]]
+    failures = check_lines(("ELDENNET", "store_open", {"rollback": "clean", "created": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    need(d["open"].get("error") == "busy", "a Forget while they talk: %s" % d["open"], failures)
+    need(d["unconfirmed"].get("error") == "confirm_required", "one not confirmed: %s" % d["unconfirmed"], failures)
+    for which in ("npc", "journey"):
+        need(d[which].get("ok") is True, "the %s's Forget: %s" % (which, d[which]), failures)
+        failures += any_line(r, "ELDENNET", "memory_forget", what=which, end="done")
+    need(any(TALK_TYPED in line.get("text", "") for line in d["said"].get("lines", [])),
+         "the conversation as read before: %s" % d["said"], failures)
+    files = store_files(r)
+    need(len(files) == 1, "playthrough files: %s" % files, failures)
+    if len(files) == 1:
+        count = lambda path, table: store_query(path, "SELECT count(*) FROM %s" % table)[0][0]
+        for table in ("conversations", "npc_facts", "npc_journal", "memory_jobs", "events"):
+            need(count(files[0], table) == 0, "%s after the Forgets: %d" % (table, count(files[0], table)), failures)
+        need(count(files[0], "forgotten") == 2, "the acts' own rows: %d" % count(files[0], "forgotten"), failures)
+        folder, name = os.path.split(files[0])
+        nth = lambda n: os.path.join(folder, "backups", name[:-len(".sqlite")] + ".%d.sqlite" % n)
+        need(os.path.exists(nth(1)) and os.path.exists(nth(2)), "the two backups: %s" %
+             (os.listdir(os.path.join(folder, "backups")) if os.path.isdir(os.path.join(folder, "backups")) else None),
+             failures)
+        if os.path.exists(nth(2)):  # the first Forget's, moved along by the second's
+            need(count(nth(2), "conversations") == 1, "the first Forget's backup lacks the conversation", failures)
+    return failures + store_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-forget", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", TALK_KEYS,
+          "--type-at", "1560:" + TALK_TYPED, "--grace-report", TALK_CALLS_REPORTS, frames=4200),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_store([TALK_REPLY])),
+     during=browse_forget, check=check_forget,
+     what="Forget this character and Forget this journey from the pages after a conversation: refused while they talk, "
+          "asked to be confirmed, answered once the store has done it, the conversation gone from the file and from "
+          "every page watched, and still in the backup taken first")
+
+
 # No input leaks across the box, GraceUI's menu and F11's view (GraceUI's invariants 7, 8 and 17): the box takes the
 # typing and F11 while it holds input, and the game's window gets none of it; the player's exit (the menu key twice)
 # ends the box's holder with its draft kept, which the box opened again gives back; Esc closes the box and never reaches
