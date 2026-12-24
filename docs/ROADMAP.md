@@ -3730,6 +3730,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     speaks (O217), and cards at rest greet and answer each other from their generated lines and seeds, once S8 verifies
     sleep. No answer in a fight: at the pacing's defaults none could show. A card's own quiet line on the quick model,
     one call at a time (WHY§1471). Left: the boss fights kind by kind.
+    Later (2026-12-24, engine 46266572; WHY§1759, WHY§1760): the lines of those the Tarnished calls to a great fight
+    are written for seventeen characters, and the engine puts them in that fight on the Tarnished's side (WHY§1762).
+    They are held by the great foe's kind and the called one's, until each has a detector or is known to have no line of
+    the game's own. The talk record shows a great foe's words (WHY§1761), so a detector has its source; one kind is
+    recorded as silent after two fights (WHY§1763), and O249 asks the owner whether the game's data is enough for the
+    rest. The reader still has to show the called ones (WHY§1773).
+    Later (2026-12-24, engine fb3185c4; WHY§1771): the soldiers of the camps and roads were no foes for EldenNet, their
+    side's number missing from its list, so the first shipped lines of a fight could be heard at one place alone. They
+    are foes now, and so is whoever strikes the Tarnished.
 - d Status awareness and reactions as S8 passes; generic calm lines once it verifies sleep; sparse idle remarks
   - refs: O40, O44, O14
 - e Character profiles: bindings, resolution, card layers and the player's own; profiles converse and remember on the test fixtures [active]
@@ -5081,6 +5090,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     One fight shows no bar at all.
     The stage condition on the bar now shown is built (K102, WHY§1663): a `[turn]` in a bio, with lines of its own for
     three foes.
+    Later (2026-12-24, engine db764e2c; WHY§1772): a fall is told by the game's own flag too, for 68 of the 72 great
+    fights, as leads until play shows them, since a felled foe may leave the reader's sight at the last blow. A fight
+    whose end nobody saw is "ended", never "left".
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
   - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217

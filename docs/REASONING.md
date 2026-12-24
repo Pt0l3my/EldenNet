@@ -1777,6 +1777,26 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1752 | 2026-12-24 | Names typed in a hurry are read as the name they come nearest to | FACT, DECIDED | `#knowledge` `#conversation` `#lore` |
 | 1753 | 2026-12-24 | A library line that waits on the world's news reaches only those whom that news reaches | FACT | `#library` `#news` `#content` |
 | 1754 | 2026-12-24 | Once the Tarnished has fallen only the gloat is heard, from the blow on | FACT, DECIDED | `#barks` `#schedule` |
+| 1755 | 2026-12-24 | Who comes when called is told by the game's own events, not by a live number nobody has measured | FACT | `#identity` `#content` |
+| 1756 | 2026-12-24 | A lint for texts nobody is given asks the walk that already runs, and takes no second one | METHOD | `#knowledge` `#tools` |
+| 1757 | 2026-12-24 | A body the scripts put out only at a person's death is bound to nobody | FACT, LIKELY, DECIDED | `#identity` `#quarry` `#dialogue` |
+| 1758 | 2026-12-24 | A list made by leaving some out is not to be indexed by places in the full one | FACT | `#barks` `#personas` |
+| 1759 | 2026-12-24 | The lines of those called to a great fight are written, and three checks still hold them | FACT, LIKELY | `#barks` `#summons` `#s3` `#s7` |
+| 1760 | 2026-12-24 | A batch of combat lines is written before its foe is known, so its words must fit any foe | FACT, METHOD, DECIDED | `#lore` `#barks` `#eval` |
+| 1761 | 2026-12-24 | A great foe's words move the talk record, so a talk is with whom the record names, not with who stands nearest | FACT, LIKELY, DECIDED | `#s3` `#augur` `#talk` `#bosses` |
+| 1762 | 2026-12-24 | One called to a great fight is in it while its foe's bar is up, with no read that waits for S7 | DECIDED, LIKELY | `#augur` `#summons` `#barks` |
+| 1763 | 2026-12-24 | A record of silence is held against the game's own talk record while the game runs | DECIDED, FACT, LIKELY | `#s3` `#barks` `#lodestar` `#quarry` |
+| 1764 | 2026-12-24 | The last foe's fall had no line, since the fight ends with it | FACT, DECIDED | `#barks` |
+| 1765 | 2026-12-24 | The word look-up finds what has a name, and misses daily life | FACT | `#lore` `#lookup` |
+| 1766 | 2026-12-24 | A model doesn't infer from a foe's name whether they were alive: the line must say it | FACT | `#lore` `#prompt` |
+| 1767 | 2026-12-24 | A wait for "two rows" was met by a neighbour's server | METHOD | `#tests` |
+| 1768 | 2026-12-24 | What the game says unasked: four faults, and what a line called out is | FACT, DECIDED | `#s3` `#barks` `#quarry` |
+| 1769 | 2026-12-24 | Without a list of what is for sale, sellers sell what is asked for | FACT | `#lore` `#prompt` |
+| 1770 | 2026-12-24 | A thing named in a prompt without its use is given the use that is asked for | FACT | `#lore` `#prompt` |
+| 1771 | 2026-12-24 | The soldiers of the camps and roads were no foes of ours | FACT, DECIDED | `#combat` `#augur` `#quarry` `#lodestar` |
+| 1772 | 2026-12-24 | A great foe may leave the characters at the blow that fells it | FACT, DECIDED | `#augur` `#bosses` `#lodestar` |
+| 1773 | 2026-12-24 | Someone called to a fight is not among those near | FACT, DECIDED | `#augur` `#reader` `#lodestar` |
+| 1774 | 2026-12-24 | A line on what "a teacher" can do is taken by every teacher as said of himself | FACT | `#lore` `#prompt` |
 | 1775 | 2026-12-24 | Clang refuses to emplace a struct declared inside its own class, which GCC takes; a syntax check by Clang on Linux finds it at once | METHOD | `#build` |
 | 1776 | 2026-12-24 | A test that proves the observer has to name the game's build, or the gate stays shut and says nothing on the page | METHOD | `#tests` `#gates` |
 | 1777 | 2026-12-24 | Add server did nothing the owner could see: four faults in one row (the address, the jobs, the model, the state); the page mended by its order | FACT | `#pages` `#providers` `#play` |
@@ -1801,6 +1821,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1796 | 2026-12-24 | EldenNet is turned off and on from Settings › General; the settings writer took no key outside a table, which only the whole walk of a player found | FACT | `#pages` `#settings` `#testing` |
 | 1797 | 2026-12-24 | A change that could not be saved is told on the pages and tried again; a configuration file that can't be read is never written over | FACT | `#settings` `#providers` `#pages` `#testing` |
 | 1798 | 2026-12-24 | The memory file in trouble is told on the pages for as long as it lasts; damage is found by the start backup, and the newest sound backup opened at once | FACT | `#memory` `#pages` `#testing` |
+| 1799 | 2026-12-24 | Two ways in which an old result passes for a new one | METHOD | `#tests` `#build` |
 
 ## Entries
 
@@ -24878,6 +24899,293 @@ ARCH §8.4
 - (FACT) A character whom `disable.toml` turns off no longer draws a warning on the shipped speech table: the entry
   that names them is no mistake, and waits for them.
 
+### 1755. Who comes when called is told by the game's own events, not by a live number nobody has measured
+
+`2026-12-24` · FACT · `#identity` `#content` · refs: NPC§1.3, O42, O85, WHY§1649
+
+- (FACT; Quarry, y1.103) Every body that answers a call is brought out by one common event of the game, or at the
+  festival by an event of its map, and that event names the fight too. By it 24 rows belong to the fifteen whom Lore's
+  sheet lists, and 20 of them were bound already.
+- (FACT) All of them were bound as "default". The rule that a called person fights and holds no talk rested on the live
+  character type alone, a number the design took from the older notes and no build has measured. Had a called body shown
+  another, the talk key would have opened a talk on the way into a fight.
+- (DECIDED, engine d4d6792d) A row that stands nowhere else has `form = "summon"`: twenty rows of fourteen people, three
+  of them new, each name settled by a check on the owner's PC. Five that also stand somewhere by themselves keep their
+  form until the live value is read; Lodestar notes it when somebody stands there called (K739). A test asks every such
+  row of the shipped index for no talk, no calm line, its fight lines and its memories.
+
+### 1756. A lint for texts nobody is given asks the walk that already runs, and takes no second one
+
+`2026-12-24` · METHOD · `#knowledge` `#tools` · refs: MEM§5.4, WHY§1753
+
+- (METHOD, engine 7c40870c) The lint opens every character's knowledge at every fixture state already, for the caps. What
+  it finds open there is remembered, and at the end each library text that nobody was given is reported (KN18): a part,
+  or the one version that never wins. Under `--npc` the walk is partial, so the rule is left out.
+- (FACT) 34 of the shipped library's texts on the first run, at twelve states. It says nothing of why: a line whose news
+  reaches nobody, a link that was forgotten, or a state the fixtures lack.
+- (DECIDED, engine 07670835, 38956686) Lore read the list: two more fixture states, one midway and one late, and a few
+  links mended emptied it. So it is a warning from then on, and a new text that nobody gets shows at once.
+
+### 1757. A body the scripts put out only at a person's death is bound to nobody
+
+`2026-12-24` · FACT, LIKELY, DECIDED · `#identity` `#quarry` `#dialogue` · refs: NPC§5.3, WHY§1266
+
+- (FACT, WHY§1266) A body that a quest left lay there with its health whole and no dead bit: nothing in the reader tells
+  it from somebody resting.
+- (LIKELY, Quarry's reading of the scripts, QY148) Three characters could be talked to at such a body: one in a row that
+  no living body of theirs uses, two in the row they lived in.
+- (DECIDED, engine a4fac4fb, 6a8d6208) The first row is unbound: no stage is needed for a body nobody lives in. All
+  three get a last stage that refuses, with a road of its own, since a stage that only restricts would hold while its
+  number can't be read and silence the living.
+- (DECIDED) No general guard on the block's number of a death: one trader has it set on his way to his last shop, and
+  LIKELY trades there alive.
+
+### 1758. A list made by leaving some out is not to be indexed by places in the full one
+
+`2026-12-24` · FACT · `#barks` `#personas` · refs: NPC§9.11, NPC§3.2
+
+- (FACT, found by Lore) A request for prepared lines took the stage's words by the variant's place, and a stage in which
+  nobody fights has no variant. So a character with such a stage before the present one was given an earlier stage's
+  road: 22 stages of eight people on Lore's head, nine of them in what shipped. One of those roads told the model that a
+  great foe was dead who still stood.
+- (METHOD) It was found by reading one built prompt whole. No count and no test of the parts had shown it: each list was
+  right by itself.
+- (DECIDED, engine 99af09d2) The stage is found by the variant's id, and a variant of no stage gets no stage's words at
+  all. A test holds every fighting stage's road against its own file.
+
+### 1759. The lines of those called to a great fight are written, and three checks still hold them
+
+`2026-12-24` · FACT, LIKELY · `#barks` `#summons` `#s3` `#s7` · refs: NPC§9.4, NPC§9.10, NPC§9.11, WHY§1748
+
+- (FACT, a scene played on the shipped content with the shipped table's fields) One called to the Tarnished's side takes
+  blows, falls low and fights to the end of a great fight, and says nothing. The great foe's kind and the called one's
+  have no verified detector of the game's own lines, and either is enough to hold every line of the fight.
+- (FACT) With both checks passed in the scene there is still none: a fight between two who are not the Tarnished isn't
+  told before S7, and the shipped table doesn't have who struck a character.
+- (METHOD) The sheet for testers had promised these lines from reading the content alone. A scene played as shipped comes
+  before a row on a sheet.
+- (LIKELY) Most who can be called stand in the census without a talk of the game's own, 17 of the 20 rows. If such a body
+  never says a line of the game's, its kind can be recorded as having none, with no detector. The scripts and play say.
+
+### 1760. A batch of combat lines is written before its foe is known, so its words must fit any foe
+
+`2026-12-24` · FACT, METHOD, DECIDED · `#lore` `#barks` `#eval` · refs: Lore e526, B88, B90, NPC§9.5
+
+- (FACT, V31) Seventeen who can be called to a great fight, two models, 102 requests each: 199 of 204 batches taken at
+  the first try, and 567 of 608 lines right, read blind.
+- (FACT) A table that names what a helper hunts makes the lines call any foe that: 14 of 146 lines of one helper. The
+  table now says how that one weighs a foe, and leaves its kind out. Not tried on a model yet.
+- (FACT) The rule against gendered words knew "he" and not "he's": 16 of 2,961 kept lines called somebody a man whom
+  nobody had named as one.
+- (DECIDED, engine 8912cba3) The short forms count as the words they hold. The rule is for every prepared line, a named
+  character's as well as a common fighter's; only a character's own file is free of it.
+
+### 1761. A great foe's words move the talk record, so a talk is with whom the record names, not with who stands nearest
+
+`2026-12-24` · FACT, LIKELY, DECIDED · `#s3` `#augur` `#talk` `#bosses` · refs: WHY§1306, WHY§1748, DESIGN§5.3
+
+- (FACT, Lodestar's recording: six fights with one foe, 512 s with its bar up) Its words moved both places. The talk
+  record named it by its own row with a line's number, and the subtitle's place stood at 3 beside it, nine times: four
+  speeches of about 11 s in mid-fight and five short ones at the Tarnished's death. Both rested between two.
+- (FACT) Inside a speech the name goes back to nobody for 0.07 to 0.15 s while the line stands. An end is held for a
+  second already.
+- (FACT) The engine took the nearest known character within 3 m for the partner of any talk of the game's. So a foe's
+  words beside somebody called to help would have been a talk with the helper: met, remembered, and wrong.
+- (DECIDED, engine d4bc040d) The one the record names is the partner. Nobody is while it names a foe, the holder of a
+  bar, or a character farther off than 3 m. The nearest stands in only where the record names nobody, or something that
+  is no character of ours.
+- (LIKELY, Quarry's census of the numbers) Of the bodies that hold a bar, ten foes' have a talk number and 66 rows have
+  none. A body with none has no talk script of its own, so LIKELY no words, and its kind would need no detector. One
+  recorded fight with such a foe is to say so first.
+- (FACT, not covered) Cries without words were not told by either place. "Never over its words" can be kept, "never
+  over its voice" can't.
+
+### 1762. One called to a great fight is in it while its foe's bar is up, with no read that waits for S7
+
+`2026-12-24` · DECIDED, LIKELY · `#augur` `#summons` `#barks` · refs: DESIGN§5.3, DESIGN§9.10, WHY§1748
+
+- (FACT) A fight between two who are not the Tarnished was not told at all: who struck another character is unverified
+  (S7), and the shipped table doesn't have it.
+- (DECIDED, engine 2364c5b5) One case needs neither read. Somebody called to the Tarnished's side was called for the foe
+  whose bar is up. They are in a fight with it from 8 m on, or from the first health they lose to anyone but the
+  Tarnished within 30 m of it, at confidence 0.6. It ends without an event when no living holder is within 30 m.
+- (DECIDED) They stand on the Tarnished's side: an ally to the Tarnished and to each other, a foe to every hostile. A
+  comrade's fall has a witness there, and the lines of that side count as one group.
+- (DECIDED) A called body of one of ours may be recorded by its row as having no line of the game's own, while the same
+  person elsewhere has many. Nothing is recorded yet.
+- (LIKELY) What still holds their lines is the great foe's kind and their own, each until it has a detector or is known
+  to have no line. Both may fall with a record once play has shown one fight with a foe without a talk number.
+
+### 1763. A record of silence is held against the game's own talk record while the game runs
+
+`2026-12-24` · DECIDED, FACT, LIKELY · `#s3` `#barks` `#lodestar` `#quarry` · refs: DESIGN§9.4, DESIGN§9.10, O249
+
+- (FACT, Lodestar's rounds 38 and 39) Two whole fights with one kind of great foe, 50 s in all: the talk record named
+  nobody and held no line, and no subtitle came, at the Tarnished's death neither. The game's data gives neither of its
+  two bodies a talk of its own (Quarry's log, y1.107).
+- (FACT, Lodestar's rounds) One great foe that speaks was told by that record in all nine spells of six fights.
+- (DECIDED, engine 996c4793) The kind's two rows are recorded as having no line of the game's own, the first such record of
+  a great foe. A record may hold a list of rows.
+- (DECIDED) Every such record, a soldiers' card's too, is held against the game's talk record: a row it names once is
+  held again for as long as the game runs, and the log says `not_silent` with the row. So a wrong record costs one line
+  spoken over the game's, and is found out.
+- (LIKELY) No talk of its own means no line of its own: of the great fights' bodies, ten kinds have one and each is a
+  known speaker; the other 66 rows, 17 of the 20 called bodies and every row of the six kinds of common fighter have
+  none. Whether that is enough for a record is O249, put to the owner.
+
+### 1764. The last foe's fall had no line, since the fight ends with it
+
+`2026-12-24` · FACT, DECIDED · `#barks` · refs: DESIGN§9.2
+
+- (FACT) The rule for a foe's fall takes the nearest ally who fought within the last 30 s. The gate asked every line but
+  the death gloat for somebody still in the fight, and with the last foe the fight is over. So an ally had a word for a
+  foe's fall only while another foe stood, and never for a great foe's.
+- (DECIDED, engine 996c4793) The gate takes the rule's 30 s for both. A scene holds it: the helper speaks once the great
+  foe has fallen.
+- (METHOD) A scene that says why nobody spoke is worth more than its count. The first called scene expected silence and
+  passed, for a reason that wasn't the one meant: it never said that the observer's check had passed. `--trace` now
+  lists each line a rule held, with the rule.
+
+### 1765. The word look-up finds what has a name, and misses daily life
+
+`2026-12-24` · FACT · `#lore` `#lookup` · refs: MEM§5.4
+
+- (FACT, Lore's e527, their sheets on daily life) Lines on daily life are found by 29 of the 40 questions they were
+  written for, by 6 of 20 fresh ones, and, with some forty more search words, by 3 of another 20. Those words were left
+  out.
+- (LIKELY) Words look up what has a name. What has none is asked in endless ways, and more search words don't help it.
+- (METHOD) Whether it does harm that nothing is found, and whether two standing lines mend it, is Lore's trial with six
+  people and 144 replies for each model, now with the owner.
+
+### 1766. A model doesn't infer from a foe's name whether they were alive: the line must say it
+
+`2026-12-24` · FACT · `#lore` `#prompt` · refs: MEM§5.4
+
+- (FACT, Lore's e528, their trials 14b and 14c) A character who sorts the living from the dead was wrong 17 times of 24
+  about a fallen foe, and never of 24 once the scene's line said which of the two the foe had been. In a control with
+  the other word they were wrong about none of 24 either.
+- (FACT, Lore's trial 32) That no line is found for a question about everyday life does little harm: 3 of 120 replies
+  say what the land contradicts. Two standing lines would have crept into small talk on the smaller model, in 3 of 12
+  replies, so none were added.
+- (LIKELY) Where a speaker is said to sell, and not what, the goods are made up: 14 of one seller's 48 replies. The
+  sellers' lines now hold their stock and say that it is all of it. Whether the list should stand in every prompt of
+  theirs is with the owner as a trial.
+
+### 1767. A wait for "two rows" was met by a neighbour's server
+
+`2026-12-24` · METHOD · `#tests` · refs: WHY§1483
+
+- (FACT) In the batch's full run one page case of the 212 failed: it added a second provider, waited until the list held
+  two rows and gave a job to the second, which was refused as not in the list. A case beside it held a port EldenNet
+  looks at for a local server; the server found there was the second row.
+- The two cases with that wait now wait for the provider by its name. A test that runs beside others waits for the thing
+  it made, never for a count.
+
+### 1768. What the game says unasked: four faults, and what a line called out is
+
+`2026-12-24` · FACT, DECIDED · `#s3` `#barks` `#quarry` · refs: DESIGN§8.9, NPC§5.8, WHY§1748
+
+- (FACT, Quarry's cases on engine 2d7b0afb, each failing before its mend) A talk of ours ended when the partner called
+  out unasked. A line was asked of the model for somebody who calls again and again, and dropped each time. With no
+  step of the journey read, forty characters greeted as at their first stage. And one calling from 85 m off kept the
+  talk key from somebody at hand.
+- (DECIDED, engine bab73f9d) While our box holds the keyboard, a line of the partner's with no pop-up, no talk camera
+  and no menu was asked for by nobody: the pages are held and go on after it. A talk the player asked for still ends
+  ours, and so does a line of theirs with the box shut, since the game's own key is free then.
+- (DECIDED) The 25 s of one who calls again hold when a line would be asked for, not only when it would be shown. The
+  first 5 s for a greeting stay at the showing alone, so that the line is ready by then.
+- (DECIDED) Somebody whose stage hangs on a step of the journey says none of their own lines until the first reading of
+  the steps: which stage they stand at isn't known, and the first may be long past.
+- (FACT) The snapshot lists nobody past some 40 m. So a caller whom the record names and the snapshot doesn't list is
+  far off, unless the list was cut short within 8 m or the characters weren't read this once. A mend for listed callers
+  alone would have changed nothing in play.
+- (FACT, Quarry's test, engine ac2b7aad) The end of a hold set each of the talk's timers to that moment. A line sent
+  while the pages were held then looked older than the silence after it, and the talk ended as idle. Each timer now
+  moves on by its own share of the pause.
+
+### 1769. Without a list of what is for sale, sellers sell what is asked for
+
+`2026-12-24` · FACT · `#lore` `#prompt` · refs: MEM§5.4
+
+- (FACT, Lore's e529.a, their trial 33) Asked for a blanket, a bandage or food, three sellers sold it in 32 of 54
+  replies; a smith who sells only stones never did. A list that ends by saying that it is the whole stock ended the
+  invented blankets and bandages, 20 to none. It didn't end the invented food on the smaller model, 9 and 9: there a
+  library line on what people eat was read as the shelf.
+- (DECIDED with Lore) The list stays in the talk of trade. In every prompt it would creep into small talk on the
+  smaller model, in 5 of 12 replies. Each of the three has a second line instead, on what the shop has not got, found
+  by what a buyer asks for.
+- (FACT, Lore's e531, their trial 34) That short line, standing in every prompt of the three, brought the invented
+  goods from 38 of 54 replies to 2 of 54, whatever the buyer's wording. Any goods it names are offered unasked, so it
+  names none that would tempt. It stands since engine a99798c7.
+
+### 1770. A thing named in a prompt without its use is given the use that is asked for
+
+`2026-12-24` · FACT · `#lore` `#prompt` · refs: MEM§5.4
+
+- (FACT, Lore's e529.b) A "remedy" that heals nothing was sold for the wound in 17 of 18 replies about a cut arm where
+  the list stood. Say what a thing does, or choose a word that suggests no use.
+
+### 1771. The soldiers of the camps and roads were no foes of ours
+
+`2026-12-24` · FACT, DECIDED · `#combat` `#augur` `#quarry` `#lodestar` · refs: DESIGN§5.3, ARCH§8.3
+
+- (FACT, rounds 48 and 49, three tapes) Living soldiers of seven rows stood on team 48 at the camp and on the roads.
+  One of them was the last to strike the Tarnished 40 times, and at the 37 of those where the team was read it was 48.
+  Our hostile set was {6, 7, 27, 29}. 27 of the castle soldiers' 46 rows give 48 (Quarry's y1.112).
+- (FACT, tried by Quarry at engine ac2b7aad) With a soldier on 48 no fight begins, he says nothing, and a talk sees no
+  danger: the box may open and a greeting may come while he strikes. The packages up to 0.1.0-play.5 have the fault.
+- (DECIDED, engine 46266572) 48 joins the set. And no list is known to be whole, since the rows without a name stand on
+  35 teams: whoever takes health from the Tarnished is a foe from then on, whatever the team, until the characters are
+  read anew. Left out are the personas, whose side their team and their story give, and anyone called to the
+  Tarnished's side. Fights, talks and the scene's line now ask one function.
+- (FACT, round 48) One soldier's team read 48, 0 and 48 again within 3.6 s. (DECIDED, engine fb3185c4) A foe whose team
+  names no side stays one for 10 s, so that such a gap doesn't end his fight and begin another.
+- (SPECULATION) Some living soldiers read team 0, most of them of one row. They may be the ones not roused yet. None of
+  the 37 blows came from one.
+
+### 1772. A great foe may leave the characters at the blow that fells it
+
+`2026-12-24` · FACT, DECIDED · `#augur` `#bosses` `#lodestar` · refs: ARCH§8.5, WHY§1266
+
+- (FACT, round 49) The first great foe of the road was last seen with 60 of 6,679 health and no dead bit. The next look,
+  0.2 s later, no longer held him. His bar stood for 6 s more, and then his flag was set.
+- Our outcome wanted a banner, whose number the table does not give, or every foe of the bar seen dead. So this win was
+  told as "left", to the memories and to those who saw it.
+- (DECIDED, engine 46266572) A flag of the catalogue's great foes that rises in the fight, or in the 10 s after it,
+  tells the win. 68 of the 72 great fights have one now, from the event scripts (Quarry's y1.114), and none is marked as
+  seen in play but those that were. Four stay out: in two people's first fights the flag may rise as they fly off. Where a
+  foe was lost to sight with its bar still up and nothing told more, the outcome is `Unknown` ("A great fight ended"):
+  nobody says that the Tarnished walked away.
+- (FACT, round 49) His last words came 3.5 s after the bar had gone, 19.4 s of them, from a speaker whom nobody near
+  carries. The reader is to follow such a handle to its body (1773).
+
+### 1773. Someone called to a fight is not among those near
+
+`2026-12-24` · FACT, DECIDED · `#augur` `#reader` `#lodestar` · refs: ARCH§6.1
+
+- (FACT, round 49) The helper called to that fight fought beside the Tarnished in the pictures, and was among the
+  characters read at no look of it. The last read before gave the type 19, once, as the design has it for one called.
+- (FACT, the same tapes) He wasn't on the set that holds ashes either, whose one slot in use was as before the call. The
+  game still used the handle he had before, which stands for a slot in the castle's own set. (LIKELY, not seen) His body
+  stood in that slot.
+- So the rule for a called one's lines (1762) waits for a body that never comes. It stands, and does nothing in play yet.
+- (DECIDED) The reader is to add, each with a mark that it was not found near: the bodies on the set of ashes; whoever
+  in the place's own set reads the called ones' type, looked for eight slots at a time and only in a great fight; and
+  the body of a handle that the talk record or a great foe's bar names and nobody near carries. At most eight each, and
+  the body found must carry that very handle. It is Lodestar's job, within the snapshot's copies and the breaker.
+
+### 1774. A line on what "a teacher" can do is taken by every teacher as said of himself
+
+`2026-12-24` · FACT · `#lore` `#prompt` · refs: MEM§5.4
+
+- (FACT, Lore's e535, their trial 35) The library said that a teacher can read a scroll. 22 of the 34 faults without a
+  list were offers to read one, by people who read none, and 8 of the 9 with a list. Say "some can", and tell each what
+  holds for them.
+- (FACT, the same trial) With nothing on prices in the prompt, 18 of 36 replies gave the lesson away. The library had a
+  line on it, and the question didn't find it.
+- A list of what each one teaches brought false offers from 18 and 16 of 54 replies to 8 and 1. The bar set beforehand was
+  5, so the lists wait for a second trial.
+
 ### 1775. Clang refuses to emplace a struct declared inside its own class, which GCC takes
 
 `2026-12-24` · METHOD · `#build` · refs: O245, engine e809458f
@@ -25194,3 +25502,13 @@ ARCH §8.4
 - They remember you, turned on while playing, starts at the next load: the pages say that too.
 - The stand-in game breaks the file between five starts of one save. It can't show a file held by another program: that
   one is a test of the core's, with a second connection.
+
+### 1799. Two ways in which an old result passes for a new one
+
+`2026-12-24` · METHOD · `#tests` `#build` · refs: WHY§1483
+
+- (FACT) A tree was moved to a new commit while an earlier build of it still ran. A file compiled across the change had the
+  old headers in it and was newer than they were, so the next build took it as done. Two tests crashed and two failed, for
+  no fault of the code. Before a tree moves, no compiler may run in it, or the files of the minutes around it go.
+- (FACT, Lore's e533 to e535) Three full runs beside each other in one build tree shared their result files, and an older
+  good result was read as the new one. A run there now clears the results first, and refuses to start beside another.

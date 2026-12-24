@@ -1070,6 +1070,9 @@ C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back wait
   condition, or that of the stage it stands on, names one with no proof row either, even on a branch it doesn't need
   (§7.4). Each level of a chain is read at the deepest level below it. A line whose own step has no number, or whose
   stage's step has none, waits for that number (KN6) and is not named.
+  *Since 2026-12-24 (WHY§1756; engine 46266572):* KN18 warns of a library text, or of one version of it, that no character is
+  given at any fixture state: a line whose news reaches nobody, a link that was forgotten, or a state the fixtures lack.
+  It needs every character's file, so `--npc` leaves it out.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);

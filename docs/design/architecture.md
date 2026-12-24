@@ -1979,7 +1979,7 @@ struct Observations {
 | `hp_frac` | f32 0..1 | chr, player | `hp.cur / hp.max`. Not sampled when `hp.max == 0` |
 | `hp_delta` | f32 | chr, player | (prev hp − hp) / max, over the last processed snapshot |
 | `dead` | bool | chr, player | Dead bit |
-| `team_hostile` | bool | chr | Live `team` ∈ the `teams.toml` hostile set {6, 7, 27, 29}, and not a persona with clear hostility bits (DESIGN §5.3) |
+| `team_hostile` | bool | chr | Live `team` ∈ the `teams.toml` hostile set {6, 7, 27, 29, 48}, or it has struck the Tarnished since it came (no persona, and none called to their side), or was so within the last 10 s and now reads no side, and not a persona with clear hostility bits (DESIGN §5.3) |
 | `team_turned` | bool | chr | Live `team` ≠ the `team` of its `NpcParam` row (`Chr.param`, resolved through `ResolveParams`): a charmed foe or a summon fighting on a side not its own (§8.7). To verify in game (S7); never sampled until then |
 | `dist_m` | f32 | chr | `Chr.dist_m` |
 | `on_screen` | bool | chr | `Chr.on_screen` |
@@ -2082,7 +2082,8 @@ subjects = { kinds = ["world"] }
 signal = "boss_active"
 detect = { kind = "falling_edge" }
 debounce_ms = 1000
-payload = "boss_outcome"      # Victory on banner 1–4 or 22, or a boss flag rising; Death on PlayerDied; else Left after 10 s
+payload = "boss_outcome"      # Victory on banner 1–4 or 22, a boss flag rising, or every foe of the bars seen dead; Death on
+                              # PlayerDied; after 10 s Unknown where a foe was lost to sight with its bar up, else Left
 class = "P"
 key = "boss:{fight_id}"       # fight_id = the EventId of the matching BossFightStarted
 confidence = 1.0
@@ -2090,7 +2091,7 @@ audience = { radius = "death" }
 priority = 5
 ```
 
-`payload` names a builder registered in code (impl). The `boss_outcome` builder may defer emission by up to 10 s: Victory and Death emit as soon as their evidence is seen, and Left emits only when the 10 s window ends without either (DESIGN §6.5).
+`payload` names a builder registered in code (impl). The `boss_outcome` builder may defer emission by up to 10 s: Victory and Death emit as soon as their evidence is seen, and Left or Unknown emits only when the 10 s window ends without either (DESIGN §6.5; WHY§1772).
 
 **Load-time validation** (no unknown keys; any error keeps the old rule set and shows a toast naming the file and line, DESIGN §11.4):
 - `id` is unique; `emits` is in the `EventKind` catalogue; `signal` is in the registry; the detector is type-compatible (edges on bool signals, `changed_stable` on bool, enum or id signals, crossings and windows on numbers, `count_increment` on integers, `enter_radius` on `dist_m`).
@@ -2144,7 +2145,7 @@ struct GraceRested { std::optional<std::uint32_t> grace; }; struct RestEnded {};
 struct GraceLit { std::uint32_t flag, grace; };                                  // BonfireWarpParam flag rising
 struct FlagChanged { std::shared_ptr<const std::string> alias; bool value, verified; };
 struct BossFightStarted { FixedVector<BossRef, 3> bars; };
-struct BossFightEnded { BossOutcome outcome; /* Victory|Death|Left */ FixedVector<BossRef, 3> bars; };
+struct BossFightEnded { BossOutcome outcome; /* Victory|Death|Left|Unknown */ FixedVector<BossRef, 3> bars; };
 // personas
 struct PersonaSeen { PersonaId persona; };                 // ≤ 10 m for 2 s; re-arm > 30 m or after loading
 struct PersonaApproached { PersonaId persona; };           // T: ≤ 6 m for 1 s; re-arm beyond 10 m

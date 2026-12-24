@@ -132,7 +132,9 @@ brief = "a travelling merchant"
 - (b) the invader class (S1 settles the signal) is mute, unless a persona or a verified character profile binds the invader (a persona since 2026-12-22, WHY§1491); a bound invader speaks only combat lines (its `combat` allowance), never conversation or calm lines;
 - (c) a persona's `WhiteSummonNpc` row, and a summoned NPC bound by a character profile, speaks only combat lines (its
   `combat` allowance), from its companion layer, never conversation, and keeps `may_remember` from its entry (default
-  true; O46; DESIGN §7.6);
+  true; O46; DESIGN §7.6). *Since 2026-12-24 (WHY§1755; engine 46266572):* a row that stands nowhere but where a call has
+  brought it out, by the game's own events, has `form = "summon"` and falls under this rule whatever its live type; the
+  type's number (19) is unmeasured, and decides for the five rows that also stand somewhere by themselves;
 - (d) spirit summons and the player's mount are perceivable and mute;
 - (e) an unresolved character with a non-hostile live team and a runtime NpcName gets `hint = nothing_to_say`, and otherwise keeps the default (not perceivable, mute).
 - (f) no character profile binds a spirit summon or the player's mount (O19; rule (d)); only our own profile binds Melina, conversable only at a site of grace (O63; since O242 near one, with no rest and no body, §3.2). Rule (e) applies only to an unbound NPC.
@@ -153,7 +155,7 @@ tags  = { race = "troll" }
 match = { range = [46000000, 46099999] }   # UNVERIFIED (S1)
 ```
 
-Per-boss records (`[[boss]]`, keyed by NpcParam family) hold only S3's `scripted` result for that boss (§9.11; DESIGN §9.10). They are data, never rows on the page, and carry no name. Records for other non-persona kinds (`[[named]]`, keyed by NpcParam row or family: named NPCs, invaders, nomadic merchants, `summon:npc`) hold the same result, so a character profile bound to one clears the scripted-line gate once S3 has recorded it (§4.5).
+Per-boss records (`[[boss]]`, keyed by NpcParam family) hold only S3's `scripted` result for that boss (§9.11; DESIGN §9.10). They are data, never rows on the page, and carry no name. Records for other non-persona kinds (`[[named]]`, keyed by NpcParam row or family: named NPCs, invaders, nomadic merchants, `summon:npc`) hold the same result, so a character profile bound to one clears the scripted-line gate once S3 has recorded it (§4.5). A record's `match` is a row, a range or a list of rows (`params`). A named character of ours that is called to a fight is judged by the `[[named]]` record of the body called, not by the person's own voice elsewhere (WHY§1762).
 
 **Kinds, types and tags.**
 
@@ -1993,7 +1995,7 @@ closed or the reply is out, both are the game's again, and no press stops a repl
 | Situation | Before S3 (fail closed) | After S3 validates the observer (≥ 95% precision) |
 |---|---|---|
 | Opening chat | Needs `hud == Default`, ≥ 3 s free of `PopupMenu` and the talk camera, and ≥ 3 s since this persona's `PersonaApproached` (time for a menu-less greeting to play) | Needs no native talk ≤ 8 m |
-| Native talk starts with our partner | `hud == PopupMenu` or the talk camera while the partner is ≤ 3 m → end, `native_talk` | `NativeTalkStarted{persona == partner}` → end |
+| Native talk starts with our partner | `hud == PopupMenu` or the talk camera while the partner is ≤ 3 m → end, `native_talk` | `NativeTalkStarted{persona == partner}` → end. A line of theirs that nobody asked for (no pop-up, no talk camera, no menu, and our box open) → **hold** (WHY§1768) |
 | Native talk starts with someone else ≤ 20 m | Treated as "with our partner" if the partner is ≤ 3 m, else **hold** | **Hold** |
 | Persona own-initiative lines | None | Rules 1–3 of DESIGN §8.9: no native talk or scripted line ≤ 20 m (now or 3 s ago); for calm lines, addressed or not, `chat == allowed`, the persona not hostile and the stage's `approach` (`unknown` → after 5 s of quiet, or after the game's own line, or, where it calls again and again, after 25 s of its silence; WHY§1721, WHY§1745); ours fades if native talk starts |
 | Generic lines | Suppressed within 15 m of any persona or any non-persona `named`, `merchant`, `summon:npc` or `invader` NPC | Suppressed if native talk or a scripted line ≤ 20 m, or an NPC of an unverified kind ≤ 20 m (DESIGN §9.4) |
@@ -2002,8 +2004,9 @@ closed or the reply is out, both are the game's again, and no press stops a repl
 
 *2026-12-24, S3's observer has passed (engine 2d7b0afb, WHY§1748):* for 2.7.2.0 the table's second column holds. The
 game's talk is its record's speaker or its subtitle, and is over when both are done. Whose it is, the record says: the
-partner's ends the conversation at any distance, another's holds the pages. While it names nobody (a menu, an event's
-line), the 3 m rule stands. The talk key waits for the game's own talk alone and one second after it; after a talk the
+partner's ends the conversation at any distance, another's holds the pages, and so does a line the partner
+calls out unasked while the box is open (WHY§1768). While it names nobody (a menu, an event's line), the 3 m rule stands.
+One whom the record names and the snapshot doesn't list stands far off, and keeps the key from nobody. The talk key waits for the game's own talk alone and one second after it; after a talk the
 player asked for, the offer's return is awaited as below. Another build starts at the first column until its own record
 says so.
 
@@ -2975,7 +2978,8 @@ second try's reminder says why. `answer`, `status_warn` and `status_plea` speak 
 3. no hard-lint word (banned, safety, promise patterns);
 4. proper nouns from the card lexicon only; sentence-initial capitals must be common English words (bundled word list);
 5. no player name; "Tarnished" in ≤ 25% of the accepted batch;
-6. no amnesia words (§4.4 rule 2) and no gendered pronouns (rule 1);
+6. no amnesia words (§4.4 rule 2) and no gendered pronouns (rule 1), short forms such as *he's* among them, whoever
+   speaks: a batch is written before its foe is known (WHY§1760);
 7. context: in `-` keys no time, weather or place words (`lexicon/context_words.toml`, with per-card exemptions); in context keys a time or weather word must match the key's bucket;
 8. no signature coinages (`lexicon/signature.toml`);
 9. no meta text (JSON fragments, "line", "bark");

@@ -624,7 +624,7 @@ struct WorldSnapshot {
 
 ### 5.3 Combat state and engagement (with confidence)
 
-- **Hostile** means the *live* team is in the `teams.toml` hostile set {6, 7, 27, 29} and the character is not a persona with clear hostility bits. Never the param's team (#768; ER05 §6.2).
+- **Hostile** means the *live* team is in the `teams.toml` hostile set {6, 7, 27, 29, 48}, or that the character has struck the Tarnished since it came, whatever its team (WHY§1771); and one whose live team names no side stays what it was for 10 s; and it is not a persona with clear hostility bits. A blow makes no foe of a persona, nor of one called to the Tarnished's side. Never the param's team (#768; ER05 §6.2).
 - **Engagement** is an Augur state machine per pair of combatants on hostile sides (the Tarnished and a hostile NPC, or two NPCs on different sides that exchange hits or that S7's team-pair table marks hostile; O42, ARCH §8.7), with confidence by how it started:
   - **0.9:** a hit exchange;
   - **0.6:** lock-on while closing (≤ 20 m, the distance shrank ≥ 3 m in 2 s), or the hostile is within 8 m;
@@ -768,10 +768,10 @@ struct Event {
 | `PersonaDied{by_player}` | Dead bit rising | P | 1.0 | — (later: a witness remark) |
 | `FoughtBeside` | Boss victory with the persona present as a summon | P | 0.9 | — (memory) |
 | `PlayerDied` | The first of: health at nothing or dead rising, `deaths` +1, banner 5; one a death, until the Tarnished is alive again (WHY§1793) | P, dedup 5 s | 1.0 | `player_fell` |
-| `NativeTalkStarted/Ended` | Popup talk id, talk camera, or `hud == PopupMenu` with a persona ≤ 3 m (S3 picks the signals) | T + scheduler lock; P with persona, dedup 5 min | 0.6 until S3 | — (gates; `stage_talk`'s fold) |
+| `NativeTalkStarted/Ended` | Popup talk id, talk camera, or `hud == PopupMenu` with a persona ≤ 3 m (S3 picks the signals); the persona is the one the game's talk record names, and nobody while it names a foe or a bar's holder (*since 2026-12-24, WHY§1761*) | T + scheduler lock; P with persona, dedup 5 min | 0.6 until S3 | — (gates; `stage_talk`'s fold) |
 | `Struck{att, vic, hard}` | HP Δ > 0, att = `last_hit_by` (unset when the victim is an NPC and its `last_hit_by` names another NPC, until S7 verifies that read; an NPC striking the Tarnished keeps its attacker, read from the Tarnished's `last_hit_by` as `hit_player` is, ARCH §8.3), merged per pair over 2.5 s; `hard` if ≥ 30% of max within 3 s | K `hit:att:vic`, 10 s | 0.9 | `struck_hard` |
 | `LowHp` | Below 25%, re-armed above 35% | K, 20 s | 0.95 | `low_hp` |
-| `Engaged{opponent, via}` / `Disengaged{opponent, fled}` | §5.3, any pair of combatants | K `eng:a:b`, 30 s | 0.9 / 0.6 / 0.3 | `engaged`, `foe_fled` |
+| `Engaged{opponent, via}` / `Disengaged{opponent, fled}` | §5.3, any pair of combatants; one called to the Tarnished's side fights the holder of the bar that is up, and stands on the Tarnished's side (WHY§1762) | K `eng:a:b`, 30 s | 0.9 / 0.6 / 0.3 | `engaged`, `foe_fled` |
 | `AllyDied` | Death of an NPC with live witnesses on its side ≤ 20 m (the Tarnished's side included) | K, 10 s | 1.0 | `ally_fell` |
 | `CritLanded` | Player throw 3 while the hostile's throw is 4, rising | K, 10 s | 0.9 | — (later: an ally's remark) |
 | `Healed{subject}` | HP +≥ 20% of max within 1 s, in combat, any combatant | T | 0.8 | `foe_healed` |
@@ -1555,6 +1555,7 @@ beckons(P, now):
   - **runtime:** S8's sleep and senseless signals (§9.9, §16.1), once verified for that NPC kind. A runtime signal can only lower `awake` to `asleep` or `senseless`, never raise it.
 - **Unknown** (the active stage's effective `state` is `unknown`, or a runtime signal that S8 has not verified where a generic needs one) fails closed: no own-initiative line. It holds back nothing else: chat and perception follow `chat` and the live checks. Generics and characters have no authored state, so their calm lines wait for S8's signal for their kind (O44).
 - **Open sleep leads.** A persona with a flag of its block that may mean it sleeps or lies senseless, and that S6 has not yet settled (Kalé's +17; listed in `[awareness] sleep_leads`), speaks no own-initiative line until S6 settles it: an `asleep` or `senseless` stage authored on the verified flag, or the flag shown to be no sleep state; only then does the offset leave `sleep_leads` (lint W13). *2026-12-24, engine 2d7b0afb (WHY§1749):* the flag itself decides meanwhile. Read clear, the persona may speak; set, or not to be read, it is held.
+- **Steps unread.** A persona with a stage that hangs on a step of the journey speaks no own-initiative line until the first reading of the steps: which stage it stands at isn't known before (WHY§1768).
 - A persona that is asleep or senseless refuses chat with a status toast ("(Kalé is asleep.)" / "(Boc does not stir.)") and leaves audiences: `persona_may_perceive` gains `conscious` (MEM §1.2), so it neither overhears nor witnesses.
 
 **The line.**
@@ -1641,7 +1642,7 @@ Outside a fight, status lines and answers keep the Autonomous priorities (§9.7)
 - not loading or dormant; `hud == Default`; no banner (except `player_fell` before banner 5); the input epoch (every line);
 - no conversation open, and none ended in the last 3 s (every own-initiative line);
 - no native talk and no scripted line within 20 m (for persona lines: now or in the last 3 s, §8.9 rule 1), and no NPC within 20 m that may voice scripted lines without a verified detector for its kind: a non-persona `named` NPC, a `merchant`, an `invader`, a `summon:npc`, or a card NPC whose card is not recorded `scripted = "none"` (the fallback card included); creatures, mounts and spirit summons do not count unless S3 records otherwise; unknown → held. Before S3, no persona own-initiative line, and generic lines are suppressed within 15 m of any persona or any non-persona `named`, `merchant`, `summon:npc` or `invader` NPC (every own-initiative line);
-- the speaker is not speaking scripted dialogue: its kind's scripted-line detector is verified and reports it silent for ≥ 1 s, or S3 (or S7's camp recordings) recorded that its kind has no scripted combat lines (`scripted = "none"` in the card file, the persona's form row or `types.toml`'s per-boss entry; default `unknown`); unknown → held (every combat line);
+- the speaker is not speaking scripted dialogue: its kind's scripted-line detector is verified and reports it silent for ≥ 1 s, or S3 (or S7's camp recordings) recorded that its kind has no scripted combat lines (`scripted = "none"` in the card file, the persona's form row or `types.toml`'s per-boss entry; default `unknown`); unknown → held (every combat line). A record of silence is held against the game's own talk record while the game runs: a row that it names once is held again from then on, and the log says `not_silent` (WHY§1763). Whether the game's data may stand for S3's measure is O249, open;
 - for a prepared persona line (§8.9), the request needs the Tarnished within `range.talk_m + 12 m`, and the display of one addressed to the Tarnished needs `range.talk_m`;
 - a greeting or any line addressed to the Tarnished needs the Tarnished not concealed from the speaker (crouching more
   than 5 m from it, or under an invisibility effect, each once verified in game; §6.5; ARCH §8.7): while it is, no
@@ -2950,4 +2951,5 @@ table.
 | [O246](../DECISIONS.md#o246) | May EldenNet write rumours of its own on what the game leaves open? | Yes: each told as what some say, none against the game, none giving away its answer, and each read by a second reader | Decided 2026-12-24 |
 | [O247](../DECISIONS.md#o247) | May the two companions with no body speak unasked before S3 has proved the observer? | (a) Yes, where the engine reads no talk of the game's own, the HUD at rest and nobody near who may be voicing something (recommended); (b) no, they wait with everyone else | Decided 2026-12-24: (b); S3's observer passed the same day |
 | [O248](../DECISIONS.md#o248) | What must the player choose for each job on AI › Models and servers? | A provider, and nothing more: the model's name is an optional title, the jobs are Dialogue, Combat, Target selector, Actions and Memory, and the pages set no stand-in | Decided 2026-12-24 |
+| [O249](../DECISIONS.md#o249) | When does a fighter count as having no line of the game's own, so that EldenNet may let them speak in a fight? | (a) When the game gives its body no talk of its own, each such record held against the game's talk record while the game runs, and one bar of 30 lines for the ten kinds that speak (recommended); (b) each kind measured in play first; (c) as (a), and the ten that speak held for good | **Open** |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

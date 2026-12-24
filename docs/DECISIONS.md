@@ -5898,3 +5898,28 @@ refuses a title is given the name of a model it holds, by itself; a service in t
 what they cost, and the page asks for the name.
 
 **Follows from.** O84, O88 (whose providers for each use stay, and whose rows for a model and a fallback go).
+
+## O249
+
+**When a fighter counts as having no line of the game's own** · *2026-12-24 · Open*
+
+**Question.** EldenNet lets nobody speak in a fight unless it knows that the game itself has no line for them, or can
+tell when it says one; in a great fight it asks that of the foe whose bar is up too. DESIGN §9.4 has S3 show it for each
+kind by play: ten minutes of its combat with no line, or at least 30 of its lines each told in time. Two kinds have
+passed, the castle's soldiers and one great foe. About 70 great foes and five kinds of common fighter wait, and one foe
+that speaks has about 13 lines in nine minutes. That is many hours of play for one tester, and until then most fights
+stay silent.
+
+**Options.** (a) The game's own data counts (recommended): a body the game gives no talk of its own has no line. That
+frees the five kinds of common fighter, 66 rows of great foes and 17 of the 20 called bodies at once. While the game
+runs, each such record is held against the game's talk record: the first line it shows for a row holds that row again
+and is written to the log, so a mistake costs one line spoken over the game's. For the ten kinds of great foe that have a
+talk, one bar for the mechanism: 30 lines told in time over all of them together, each kind heard at least once.
+(b) Each kind is measured in play first, as DESIGN §9.4 has it now. (c) As (a), and the ten that speak stay held.
+
+**What was checked.** The ten kinds with a talk number are the ones known to speak (Quarry's log, y1.107), and no row of
+the six kinds of common fighter has one (the leads file `unnamed-speakers.json`; 218 of the 1,315 map files could not be
+read). Both kinds measured in play had none, and neither was heard to speak: the castle's soldiers in Lodestar's round
+48, the great foe in two whole fights. One foe that has a talk was told in every spell of six fights.
+
+**Follows from.** DESIGN §9.4, §9.10; O32; WHY§1748, WHY§1763.
