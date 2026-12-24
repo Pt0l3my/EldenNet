@@ -18,6 +18,8 @@ bool shows(const proto::WorldSnapshot& s, const proto::Chr& c) {
 
 void There::mark(proto::WorldSnapshot& s) {
   const Mono now = s.mono_ms;
+  // First, so that whoever comes back after so long is looked at anew.
+  std::erase_if(shown_, [&](const auto& kv) { return now - kv.second >= kForgetMs; });
   for (const proto::Chr& c : s.chars) {
     drawn_read_ = drawn_read_ || c.on_screen;
     const auto it = shown_.find(c.handle.raw);
@@ -27,7 +29,6 @@ void There::mark(proto::WorldSnapshot& s) {
       shown_.emplace(c.handle.raw, now);
     }
   }
-  std::erase_if(shown_, [&](const auto& kv) { return now - kv.second >= kForgetMs; });
   if (!drawn_read_) return;
   for (proto::Chr& c : s.chars) {
     // The dead are left as they are: a body that lies there is told by its own mark.
