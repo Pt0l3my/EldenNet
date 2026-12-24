@@ -231,7 +231,7 @@ TEST_CASE("frame: a world whose first readings are not whole starts its playthro
   CHECK(groups_in(r, GroupState::Ok) == groups_of_the_layout(r));
 }
 
-TEST_CASE("frame: what never comes in a world is off at last, alone; a wrong object is off at the third look") {
+TEST_CASE("frame: what never comes in a world is waited for, alone; a wrong object is off once it has stood for a while") {
   using en::proto::GroupState;
   using L = en::proto::Lifecycle;
   {
@@ -244,14 +244,19 @@ TEST_CASE("frame: what never comes in a world is off at last, alone; a wrong obj
     r.steps(30);
     CHECK(r.io.count_life<L::PlaythroughReady>() == 1);  // the place is no part of a playthrough's start
     CHECK(group_of(r, Group::Place) == GroupState::Untested);
-    r.steps(200);  // past kWorldReadings
-    CHECK(group_of(r, Group::Place) == GroupState::Tripped);
-    CHECK(r.task.status().whys[static_cast<std::size_t>(Group::Place)].load() == GroupWhy::PhaseA);
-    CHECK(groups_in(r, GroupState::Tripped) == 1);
+    r.steps(1800);  // a minute, far past world_readings: it is not there, which is no fault of its group's
+    CHECK(group_of(r, Group::Place) == GroupState::Untested);
+    CHECK(groups_in(r, GroupState::Tripped) == 0);
     CHECK(r.task.status().state.load() == TaskState::Running);
+    CHECK((r.task.status().in_world.load() >> static_cast<unsigned>(Group::Player) & 1u) != 0);
+    CHECK((r.task.status().in_world.load() >> static_cast<unsigned>(Group::Place) & 1u) == 0);
+    r.w.show();  // and it is read as soon as it comes
+    r.steps(15);
+    CHECK(group_of(r, Group::Place) == GroupState::Ok);
+    CHECK((r.task.status().in_world.load() >> static_cast<unsigned>(Group::Place) & 1u) != 0);
   }
   {
-    // Another class behind the camera's static for two looks, then its own: it passes. For good: it is off, alone.
+    // Another class behind the camera's static for two seconds, then its own: it passes. For good: it is off, alone.
     Reading r(true, 33'333, as_shipped());
     nothing_yet(r.w);
     r.steps(60);
@@ -259,7 +264,7 @@ TEST_CASE("frame: what never comes in a world is off at last, alone; a wrong obj
     const std::uint64_t camera = r.w.instance("camera");
     const std::uint64_t own = r.w.mem.get<std::uint64_t>(camera);
     r.w.set_vtable(camera, "tomb");
-    r.readings(3);  // the title's first sighting is dropped (steady reading), then two looks
+    r.readings(20);
     CHECK(group_of(r, Group::Camera) == GroupState::Untested);
     r.w.mem.put<std::uint64_t>(camera, own);
     r.steps(60);
@@ -269,7 +274,7 @@ TEST_CASE("frame: what never comes in a world is off at last, alone; a wrong obj
     Reading r(true, 33'333, as_shipped());
     title_of_the_game(r.w);
     r.w.set_vtable(r.w.instance("camera"), "tomb");
-    r.steps(90);
+    r.steps(150);
     CHECK(group_of(r, Group::Camera) == GroupState::Tripped);
     CHECK(groups_in(r, GroupState::Tripped) == 1);
     CHECK(r.task.status().state.load() == TaskState::Running);
@@ -290,7 +295,7 @@ TEST_CASE("frame: a text table that comes after the title is proved before it is
     if (!whole) r->w.mem.put<std::uint32_t>(five + 0xC, 0x7FFF'FFFF);
     r->w.show();
     r->w.world();
-    r->steps(60);
+    r->steps(180);  // six seconds: a table is off once it has failed its proof for three
     return r;
   };
   CHECK(group_of(*run(true), Group::Text) == GroupState::Ok);

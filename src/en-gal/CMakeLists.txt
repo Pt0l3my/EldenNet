@@ -133,6 +133,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_backend.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_frame.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_start_read.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_probe.cpp)
   if(MSVC)
     list(APPEND EN_GAL_TESTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_reader.cpp

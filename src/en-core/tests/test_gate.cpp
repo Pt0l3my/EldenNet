@@ -16,9 +16,16 @@ TEST_CASE("judge: a solo world of one's own and a quiet title are clean; each cl
   s.gap = true;
   CHECK(judge(s, false).why == Unclean::Gap);
   CHECK(judge(world(0), true).why == Unclean::SessionFailed);
+  // A set of players that does not hold the player (the reader counts it as none, O230): not clean, and nothing that
+  // says that others are here.
+  s = world(0);
+  s.session.player_set_len = 0;
+  CHECK(judge(s, false) == Verdict{false, Unclean::Unread});
   s = world(0);
   s.health.of(proto::Group::Session).state = proto::GroupState::Untested;
-  CHECK(judge(s, false).why == Unclean::SessionFailed);
+  CHECK(judge(s, false) == Verdict{false, Unclean::Unread});
+  s.health.of(proto::Group::Session).state = proto::GroupState::Tripped;
+  CHECK(judge(s, false) == Verdict{false, Unclean::SessionFailed});
   // The title, untested (the owner's first start, 2026-12-24): what tests the group is made when a save is loaded, so a
   // table without the lobby's state lets the title pass by its screen, and nothing else; one with it does not.
   proto::WorldSnapshot t = title(0);
@@ -38,7 +45,7 @@ TEST_CASE("judge: a solo world of one's own and a quiet title are clean; each cl
   t.health.of(proto::Group::Session).state = proto::GroupState::Untested;
   t.session.carries_lobby = true;
   t.session.lobby = proto::LobbyState::None;
-  CHECK(judge(t, false).why == Unclean::SessionFailed);
+  CHECK(judge(t, false).why == Unclean::Unread);
   s = world(0);
   s.session.anticheat = true;
   CHECK(judge(s, false).why == Unclean::AntiCheat);
@@ -65,7 +72,7 @@ TEST_CASE("judge: a solo world of one's own and a quiet title are clean; each cl
   CHECK(judge(s, false).why == Unclean::NotSolo);
   s = world(0);
   s.session.player_set_len = 0;
-  CHECK(judge(s, false).why == Unclean::NotSolo);
+  CHECK(judge(s, false) == Verdict{false, Unclean::Unread});
 
   // Values not read are never clean.
   s = world(0);
@@ -109,7 +116,7 @@ TEST_CASE("judge: what the game's table does not carry is not asked for, and wha
   for (const std::uint8_t n : {std::uint8_t{0}, std::uint8_t{2}, std::uint8_t{4}}) {
     auto t = s;
     t.session.player_set_len = n;
-    CHECK(judge(t, false).why == Unclean::NotSolo);
+    CHECK(judge(t, false) == Verdict{false, n == 0 ? Unclean::Unread : Unclean::NotSolo});
   }
   auto t = s;
   t.session.anticheat = true;

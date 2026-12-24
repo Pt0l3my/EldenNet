@@ -164,10 +164,15 @@ const char* change_word(const en::core::Change& c) {
 // and goes, by our own labels. Several are not there until a save is loaded, and a start that waits for one must be
 // readable from the log alone (the owner's first start, 2026-12-24). At most kObjectLines of the second kind.
 constexpr std::uint32_t kObjectLines = 80;
+constexpr std::uint32_t kOddLines = 16;
 struct ReaderTold {
   std::array<bool, en::proto::kGroupCount> ok{};
+  std::uint32_t in_world = 0;
   std::uint64_t objects = 0;
   std::uint32_t lines = 0;
+  std::uint64_t odd_screen = 0, odd_hud = 0;
+  std::uint32_t odd_lines = 0;
+  bool waits_long = false;
 };
 
 void tell_reader(const en::gal::TaskStatus& st, ReaderTold& told) {
@@ -176,6 +181,21 @@ void tell_reader(const en::gal::TaskStatus& st, ReaderTold& told) {
     told.ok[g] = true;
     log(Line("group").word("name", en::proto::to_string(static_cast<en::proto::Group>(g))).word("state", "ok"));
   }
+  // The first time that each reads right in a world.
+  const std::uint32_t in_world = st.in_world.load(std::memory_order_relaxed) & ~told.in_world;
+  told.in_world |= in_world;
+  for (std::size_t g = 0; in_world != 0 && g < en::proto::kGroupCount; ++g) {
+    if ((in_world >> g & 1u) == 0) continue;
+    log(Line("group").word("name", en::proto::to_string(static_cast<en::proto::Group>(g))).word("state", "in_world"));
+  }
+  // A number of the screen or the HUD that the layout has no word for: what the next layout needs to know.
+  const auto odd = [&](const char* what, std::uint64_t now, std::uint64_t& before) {
+    if (now == before || now == 0) return;
+    before = now;
+    if (++told.odd_lines <= kOddLines) log(Line("unknown").word("what", what).num("number", now & 0xFFFF'FFFFu), LogLevel::Warn);
+  };
+  odd("screen", st.odd_screen.load(std::memory_order_relaxed), told.odd_screen);
+  odd("hud", st.odd_hud.load(std::memory_order_relaxed), told.odd_hud);
   const std::uint64_t now = st.objects.load(std::memory_order_relaxed);
   if (now == told.objects) return;
   const std::uint64_t before = told.objects;
@@ -184,8 +204,27 @@ void tell_reader(const en::gal::TaskStatus& st, ReaderTold& told) {
     const bool there = (now >> i & 1u) != 0;
     if ((now >> (32 + i) & 1u) == 0 || (before != 0 && there == ((before >> i & 1u) != 0))) continue;
     if (told.lines >= kObjectLines) return;
-    ++told.lines;
+    if (++told.lines == kObjectLines) {
+      log(Line("object").word("name", "none").word("why", "no_more_lines"));
+      return;
+    }
     log(Line("object").word("name", en::gal::roles::info(static_cast<en::gal::roles::Item>(i)).label).flag("there", there));
+  }
+}
+
+// A world has stood for half a minute with a part of it still not read (en-core's State::waits_long): which, once as it
+// begins, and a line as it ends.
+void tell_waits(const en::gal::TaskStatus& st, bool waits, ReaderTold& told) {
+  if (waits == told.waits_long) return;
+  told.waits_long = waits;
+  log(Line("waits_long").flag("over", !waits), waits ? LogLevel::Warn : LogLevel::Info);
+  if (!waits) return;
+  const std::uint32_t in_world = st.in_world.load(std::memory_order_relaxed);
+  for (std::size_t g = 0; g < en::proto::kGroupCount; ++g) {
+    const en::proto::GroupState state = st.groups[g].load(std::memory_order_relaxed);
+    if (state == en::proto::GroupState::Ok && (in_world >> g & 1u) != 0) continue;
+    log(Line("waits_for").word("group", en::proto::to_string(static_cast<en::proto::Group>(g)))
+            .word("state", en::proto::to_string(state)));
   }
 }
 
@@ -447,6 +486,7 @@ DWORD WINAPI core_main(void* param) noexcept {
         const en::gal::GuardedReader& reader = task->backend().reader();
         snapshots = st.snapshots.load(std::memory_order_relaxed);
         tell_reader(st, reader_told);
+        tell_waits(st, cs.waits_long, reader_told);
         block::counts(snapshots,
                       reader.faults(en::gal::FaultKind::Copy) + reader.faults(en::gal::FaultKind::Injected),
                       tripped, static_cast<std::uint32_t>(st.task_us.percentile_us(990)));
