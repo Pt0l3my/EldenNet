@@ -62,7 +62,7 @@ constexpr std::array<Field, 10> kPersonaSeed = {
 constexpr Spec kPersonaSeedSpec{kPersonaSeed};
 constexpr std::array<Field, 2> kWhereIn = {required(region("region")), required(text("where", 20))};
 constexpr Spec kWhereInSpec{kWhereIn};
-constexpr std::array<Field, 31> kStage = {
+constexpr std::array<Field, 32> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -107,6 +107,8 @@ constexpr std::array<Field, 31> kStage = {
     // Who the persona has become, for the two decisions that say who speaks or is spoken to (NPC §9.2): it stands in
     // for `public.summary`, the first meeting's, from this stage on (Persona::summary_at). Never in a prompt of dialogue.
     text("summary", 40),
+    // What someone who doesn't know its name sees from this stage on, in the persona's own `seen_as`' stead.
+    text("seen_as", 10),
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kAwarenessSpec{kAwareness};
@@ -121,7 +123,10 @@ constexpr std::array<Field, 3> kPresence = {
     regions("not_in", 8),
 };
 constexpr Spec kPresenceSpec{kPresence};
-constexpr std::array<Field, 27> kPersona = {
+// One other the character knows, by the id of its row, and what it calls them (Lore's e458; content.hpp's Call).
+constexpr std::array<Field, 2> kCall = {required(text("who", 0, 32)), required(text("name", 0, 32))};
+constexpr Spec kCallSpec{kCall};
+constexpr std::array<Field, 29> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),  // provenance, code only (PL12; NPC §4.5): how it was drafted
@@ -147,6 +152,8 @@ constexpr std::array<Field, 27> kPersona = {
     table("companion", &kCompanionSpec),
     table("portrait", &kPortraitSpec),
     table("presence", &kPresenceSpec),
+    text("seen_as", 10),  // what someone who doesn't know its name sees: "an old smith in chains"
+    tables("calls", 0, 48, &kCallSpec),
     table("seed", &kPersonaSeedSpec),
     required(tables("stages", 1, 16, &kStageSpec)),  // NPC §3.2: 16 since WHY§1230 (the witch's track has 13)
 };
@@ -411,15 +418,16 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
     // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
     // Unknown `when`.
-    constexpr std::array<std::string_view, 14> kShows = {"identity", "beckon", "gist",  "where",   "mood",
+    constexpr std::array<std::string_view, 15> kShows = {"identity", "beckon", "gist",  "where",   "mood",
                                                          "road",     "at",     "hears", "heard",   "short",
-                                                         "journey",  "journey_fell", "seed", "summary"};
+                                                         "journey",  "journey_fell", "seed", "summary", "seen_as"};
     s.shows = std::any_of(kShows.begin(), kShows.end(), [&](std::string_view k) { return st.contains(k); }) ||
               (s.own_chat && s.chat == ChatMode::Allowed);
     if (i == 0) {
       if (s.when != "true") errors.add(file.path, s.line, at + ".when: the base stage's must be \"true\"");
       if (st.contains("seed")) errors.add(file.path, s.line, at + ".seed: the base stage's seed is the persona's [seed]");
       if (st.contains("summary")) errors.add(file.path, s.line, at + ".summary: the base stage's is public.summary");
+      if (st.contains("seen_as")) errors.add(file.path, s.line, at + ".seen_as: the base stage's is the persona's own");
       for (const std::string_view k : {std::string_view("road"), std::string_view("at"), std::string_view("state")}) {
         if (!st.contains(k)) errors.add(file.path, s.line, at + "." + std::string(k) + ": the base stage must set it");
       }
@@ -477,6 +485,19 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       errors.add(file.path, s.line, at + ".beckon_src: a ci: record only on a test_only persona");
     }
     p.stages.push_back(std::move(s));
+  }
+  p.seen_as = t["seen_as"].value_or(std::string());
+  if (const auto* calls = t["calls"].as_array()) {
+    for (const toml::node& n : *calls) {
+      const toml::table& c = *n.as_table();
+      Call call{c["who"].value_or(std::string()), c["name"].value_or(std::string())};
+      if (call.who == p.id) {
+        errors.add(file.path, line_of(n), "calls.who: is the persona itself");
+      } else if (std::any_of(p.calls.begin(), p.calls.end(), [&](const Call& o) { return o.who == call.who; })) {
+        errors.add(file.path, line_of(n), "calls.who: " + shown(call.who) + " is called by two names");
+      }
+      p.calls.push_back(std::move(call));
+    }
   }
   if (const auto* pt = t["portrait"].as_table()) {
     const std::size_t line = line_of(*t.get("portrait"));
@@ -609,6 +630,15 @@ std::string Persona::summary_at(std::size_t active) const {
   }
   const auto pub = record.find("public");
   return pub != record.end() && pub->is_object() ? pub->value("summary", std::string()) : std::string();
+}
+
+std::string Persona::seen_as_at(std::size_t active) const {
+  if (const auto rs = record.find("stages"); rs != record.end() && rs->is_array() && !rs->empty()) {
+    for (std::size_t i = std::min(active, rs->size() - 1); i > 0; --i) {
+      if (const auto s = (*rs)[i].find("seen_as"); s != (*rs)[i].end() && s->is_string()) return s->get<std::string>();
+    }
+  }
+  return seen_as;
 }
 
 std::vector<std::string> Persona::seed_at(std::size_t active, std::string_view key) const {

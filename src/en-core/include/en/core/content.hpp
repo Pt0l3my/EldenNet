@@ -292,6 +292,16 @@ struct CharacterFields {
   friend bool operator==(const CharacterFields&, const CharacterFields&) = default;
 };
 
+// One other a character knows, and what it calls them (Lore's e458, e460). Most names come from the library, whose
+// entries say what they call the one they are about (`called`; Knowledge::names_known); a profile's `calls` holds only
+// what the library can't tell, another name for the same person or a near tie with no entry. Whoever it doesn't know
+// it names by what it sees of them (`seen_as`), so that a prompt never gives it a name it could not have.
+struct Call {
+  std::string who;   // the other's row
+  std::string name;
+  friend bool operator==(const Call&, const Call&) = default;
+};
+
 // `[portrait]` (O243; S14.1.v): the character has a portrait beside the chat box, for talks held without its body near,
 // and EldenNet takes it from the player's own screen, once a journey, while the character is at one of `stages` and in
 // sight. `low_m` and `high_m` are the band above its feet the portrait shows: head and shoulders.
@@ -348,6 +358,8 @@ struct Persona {
   std::optional<CharacterFields> character;  // set for a character profile (NPC §4.5)
   std::optional<Portrait> portrait;  // code only, never in resolved(): no prompt reads it
   std::uint32_t turn_bar = 0;  // the name id its bar shows once its fight has turned (kTurnStage, its last stage); 0: none
+  std::vector<Call> calls;  // code only, as seen_as is: Core::namer names one character to another by them
+  std::string seen_as;      // what someone who doesn't know its name sees, from its first stage; empty: its name is said
   std::optional<Presence> presence;  // `[presence]`: where it is there with no body (companions.hpp); none for the most
 
   // The record for a dialogue prompt at stage `active` (prompt.hpp's DialogueContext::record), exactly what the
@@ -390,6 +402,9 @@ struct Persona {
   // Who it is for the two decisions of NPC §9.2 (whom a line is for, who speaks next) at stage `active`: the latest
   // stage up to it that sets a `summary`, else `public.summary`. No dialogue prompt and no page reads a stage's.
   [[nodiscard]] std::string summary_at(std::size_t active) const;
+  // What someone who doesn't know its name sees at stage `active`: the latest stage up to it that sets a `seen_as`, else
+  // the persona's own; empty when neither does.
+  [[nodiscard]] std::string seen_as_at(std::size_t active) const;
   // The stage's index whose `forbid` topics the eval asks about (NPC §12.1): its own list, never rendered.
   [[nodiscard]] std::vector<std::string> forbid_at(std::size_t active) const;
 };

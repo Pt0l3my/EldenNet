@@ -15,7 +15,7 @@
 // - **Criteria** (0006 §4.4). Every level's `when` is a list, any one of which opens it; a part's only narrow its
 //   parent's, a version's its part's, and a linked unit needs the library's and the segment's both. Knowledge compiles
 //   them; this file keeps their source and where the compiled programs are.
-// - **Never rendered:** ids, criteria, `see`, `src`, `ids`, `about`, `note` and the provenance (MEM §7.6).
+// - **Never rendered:** ids, criteria, `see`, `src`, `ids`, `about`, `called`, `note` and the provenance (MEM §7.6).
 //
 // A file error names the file, the line and the key in fixed words, never a value of the file (content.hpp).
 #include <cstddef>
@@ -116,6 +116,9 @@ struct KnPart {
   std::vector<std::string> link;  // a segment's part only: library references
   std::vector<Audience> known_to;  // an entry's part only: its `audience`, narrower than its entry's
   std::vector<std::string> subjects;  // an entry's part only: what it is about beyond its entry's subjects
+  // An entry's part only: the name its text gives the one the entry is about. Whoever holds the text knows it
+  // (Knowledge::names_known); empty where the text describes and doesn't name.
+  std::string called;
   std::size_t line = 0;
   std::string at;  // its key in its file; its parent's for `base`
 };

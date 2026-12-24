@@ -243,6 +243,18 @@ TEST_CASE("0010: among equals, the line that holds more of the question's own wo
   CHECK(pick(w, m) == kPost + " " + kBridge + "=2 " + kWatch + "=2 " + kStranger + "=2");
 }
 
+TEST_CASE("0010: the place orders the lines that merely stand beside one, after the question's own words") {
+  const UnitsWorld w = pick_world();
+  // The wardens are asked of, and the bridge's two lines stand beside them; the watch alone is about these hills.
+  Moment m;
+  m.region = "stormhill";
+  m.player = {"What of the wardens?"};
+  CHECK(pick(w, m) == kPost + " " + kTrade + "=4 " + kWatch + "=2 " + kBridge + "=2");
+  // The crossroads stand in the bridge's own text: it answers better, and the hills don't put the watch before it.
+  m.player = {"Are the wardens at the crossroads?"};
+  CHECK(pick(w, m) == kPost + " " + kTrade + "=4 " + kBridge + "=2 " + kWatch + "=2");
+}
+
 TEST_CASE("0010: the pick opens nothing") {
   const UnitsWorld w = pick_world();
   const FlagState fs = units_state(w, "fresh");

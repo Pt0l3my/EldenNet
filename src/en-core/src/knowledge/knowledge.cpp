@@ -16,6 +16,7 @@
 #include <toml.hpp>
 
 #include "en/prompt/messages.hpp"  // estimate_tokens
+#include "en/core/here.hpp"       // wound_word
 #include "en/core/npc_types.hpp"  // TagWords
 #include "../content/schema.hpp"
 #include "units_read.hpp"
@@ -3217,10 +3218,14 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       if (part.id == "base") hidden.insert(hidden.end(), seg.hides.begin(), seg.hides.end());  // the stand-in is open
       // A stand-in is about what it stands for (proposal 0010 §2.1), so the situation picks it as it would them.
       if (part.id == "base") {
-        for (const auto& [entry, lore_part] : seg.hides) {
-          for (std::string& key : unit_subjects(files_.entries[entry], files_.entries[entry].parts[lore_part])) {
+        for (const auto& [entry_at, lore_part] : seg.hides) {
+          for (std::string& key : unit_subjects(files_.entries[entry_at], files_.entries[entry_at].parts[lore_part])) {
             const bool held = std::find(o.subjects.begin(), o.subjects.end(), key) != o.subjects.end();
             if (!held) o.subjects.push_back(std::move(key));
+          }
+          const LoreEntry& entry = files_.entries[entry_at];
+          if (const std::string& called = entry.parts[lore_part].called; !called.empty()) {
+            o.names.push_back(Call{entry.about, called});
           }
         }
       }
@@ -3247,6 +3252,7 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
         o.inside = true;
       }
       o.subjects = unit_subjects(entry, part);
+      if (!part.called.empty()) o.names.push_back(Call{entry.about, part.called});
       for (const std::string& ref : entry.see) {
         if (const auto r = parse_lore_ref(ref)) o.related.push_back(r->entry);
       }
@@ -3278,16 +3284,27 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
   return kept;
 }
 
+std::vector<Call> Knowledge::names_known(std::size_t subject, const FlagState& fs, const WorldView& view) const {
+  std::vector<Call> out;
+  for (const OpenUnit& u : open_units(subject, fs, view)) {
+    for (const Call& c : u.names) {
+      const auto at = std::find_if(out.begin(), out.end(), [&](const Call& o) { return o.who == c.who; });
+      if (at == out.end()) {
+        out.push_back(c);
+      } else {
+        at->name = c.name;
+      }
+    }
+  }
+  return out;
+}
+
 std::string you_now(const proto::Meter& hp, bool fighting, bool self_awareness) {
   if (!self_awareness) return {};
-  const char* wounds = "unhurt";
-  if (hp.max > 0) {
-    const double share = static_cast<double>(std::min(hp.cur, hp.max)) / static_cast<double>(hp.max);
-    wounds = share >= 0.75 ? "unhurt" : share >= 0.5 ? "bloodied" : share >= 0.25 ? "badly hurt" : "barely standing";
-  }
-  const bool hurt = std::string_view(wounds) != "unhurt";
+  const std::string_view wounds = wound_word(hp);
+  const bool hurt = wounds != "unhurt";
   if (!hurt && !fighting) return {};  // a calm prompt pays nothing (NPC §7.3)
-  std::string out = wounds;
+  std::string out(wounds);
   if (fighting) out += ", in the thick of a fight";
   return out;  // the statuses' words join after S8 (DESIGN §9.9)
 }

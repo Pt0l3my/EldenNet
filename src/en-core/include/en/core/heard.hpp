@@ -52,8 +52,8 @@ class Heard {
 
   // What persona p heard said lately, for block 9's "just now" lines (MEM §1.4; just_now_lines): the live lines it
   // perceived (`visible_to`), never its own, the newest of each speaker, newest first. A line addressed to p names p
-  // "you".
-  [[nodiscard]] std::vector<JustNow> lately(augur::PersonaId p, Mono now) const;
+  // "you", and `name`, where given, says what p calls the others (else as the feed showed them).
+  [[nodiscard]] std::vector<JustNow> lately(augur::PersonaId p, Mono now, const ActorNamer& name = {}) const;
   [[nodiscard]] const std::deque<HeardLine>& lines() const noexcept { return lines_; }
 
  private:

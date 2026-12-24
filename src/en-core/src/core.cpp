@@ -13,6 +13,7 @@
 #include "en/core/choice.hpp"
 #include "en/core/content_parts.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/here.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/speech_content.hpp"
 #include "en/core/speech_lint.hpp"
@@ -885,6 +886,12 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
   }
   run_met(s, now);
   names_.step(s, now, out.game);
+  // What block 9 says of the Tarnished's gear (here.hpp): the armour on the body, and the weapon in hand.
+  if (s.player) {
+    items_.want(proto::ItemKind::Armour, s.player->gear.chest);
+    items_.want(proto::ItemKind::Weapon, weapon_shown(s.player->gear));
+  }
+  items_.step(s, now, out.game);
   if (!pack_done_) check_identity(now);
 }
 
@@ -966,6 +973,7 @@ std::vector<MetPerson> Core::met() const {
 }
 
 void Core::set_name_tables(NameTables t) {
+  items_.set_tables(t);
   names_.set_tables(std::move(t));
   pack_done_ = false;
 }
@@ -1360,6 +1368,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   };
   // Block 9's "just now" lines (MEM §1.4): what the persona heard said and saw happen lately.
   w.just_now = [this, at](std::size_t persona) { return just_now(persona, at); };
+  w.here = [this](std::size_t persona) { return here(persona); };
+  w.names_for = [this](std::size_t persona) { return names_for(persona); };
   // NPC §9.2: the player's addressee, decided on the `decisions` slot while it is usable.
   w.decisions = net_.decisions && net_.decisions_first_token_ms > 0;
   w.decisions_bound_ms = net_.decisions_first_token_ms;
@@ -1808,7 +1818,8 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
     return knowledge_.context_keys(persona, ref);
   };
   ctx.now = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
-  ctx.name_of = [this](std::string_view persona) { return content_name(persona); };
+  // The others by what the keeper calls them, or what it sees of them (Lore's e461).
+  if (const auto keeper = directory_.find(r.job.persona)) ctx.name_of = names_for(*keeper);
   memory_run_->input = assemble_input(r, ctx);
   send_memory(at, out);
 }
@@ -2314,10 +2325,11 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
   facts.facts = r.facts;
   BlockNow now;
   now.pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  now.past_first_stage = persona_stage(*idx) != 0;
   const TarnishedBlock words = tarnished_block(&facts, &in.journal, now);
   in.facts = words.facts;
   in.feeling_words = words.disposition;
-  in.people = lived_people(in.journal, [this](std::string_view who) { return content_name(who); });
+  in.people = lived_people(in.journal, names_for(*idx));
   const std::size_t i = *idx;
   in.proved = [this, i](std::string_view key) { return claim_holds(i, key); };
   memory_run_->lived_input = std::move(in);

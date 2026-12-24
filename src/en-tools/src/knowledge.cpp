@@ -432,6 +432,7 @@ int run_lint_knowledge(int argc, char** argv) {
     }
   }
   std::vector<core::UnitFinding> findings = core::lint_units(world->knowledge, world->states, options);
+  for (core::UnitFinding& f : core::lint_calls(world->files)) findings.push_back(std::move(f));
   if (args->release) {
     for (core::UnitFinding& f : core::lint_reviews(world->files)) findings.push_back(std::move(f));
     for (core::UnitFinding& f : core::lint_reach(world->files, world->knowledge.knowledge_files())) {

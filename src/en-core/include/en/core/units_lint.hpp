@@ -29,6 +29,8 @@
 //   it, since it asks "not yet" (`!flag()`, `!passed()`) of a step with no number: Unknown is never False (MEM §6.6),
 //   and at spoiler 2 or more a criterion with such a step in it opens nothing (MEM §7.4). It ends once the step has a
 //   number, or the condition has a criterion of its own that asks only what can be read.
+// - KN17 Names: a library text that says what the one it is about is called (`called`) holds that name in each of its
+//   versions, and whoever a profile calls by a name (`calls`; lint_calls) is a character of the indexes.
 //
 // The library is read through the land's own view (Knowledge::kLand), a personal file through its own NPC. A finding
 // names its file, its line and its key in fixed words, never a value of the file.
@@ -80,6 +82,10 @@ struct UnitLintOptions {
 // its lines (O166). No finding for a file that does not parse, nor for a profile without the key: the load answers
 // both, and a test's profile needs none.
 [[nodiscard]] std::vector<UnitFinding> lint_reviews(std::span<const ContentFile> files);
+
+// KN17: every `calls.who` of the shipped profiles (content.hpp's Call) is a row of the indexes. The load passes a row it
+// doesn't know, since a player may hold fewer.
+[[nodiscard]] std::vector<UnitFinding> lint_calls(std::span<const ContentFile> files);
 
 // PL10 (release, report): who of the shipped cast nothing in the game reaches yet, one finding for the profiles with no
 // verified row, placement or bar, and one for the great foes of the journey (knowledge/foes.toml) no bar of ours

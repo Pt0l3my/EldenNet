@@ -722,6 +722,37 @@ TEST_CASE("a stage's own seed lines: kept by the later stages key by key, a stag
   CHECK(has(errors_of(kIndex, other.c_str()), "stages[1].seed"));
 }
 
+TEST_CASE("the names a persona calls others by, and what one who doesn't know it sees, by stage") {
+  const std::string seen = with(kWren, "schema = 1\n",
+                                "schema = 1\nseen_as = \"a mender of nets\"\n"
+                                "calls = [{ who = \"kale\", name = \"the peddler\" }]\n");
+  const std::string text = with(seen.c_str(), "state = \"asleep\"", "state = \"asleep\"\nseen_as = \"a sleeper\"") +
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n";
+  const auto files = pack_of(kIndex, text.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  REQUIRE(p.calls.size() == 1);
+  CHECK(p.calls[0].who == "kale");
+  CHECK(p.calls[0].name == "the peddler");
+  CHECK(p.seen_as_at(0) == "a mender of nets");
+  CHECK(p.seen_as_at(1) == "a sleeper");
+  CHECK(p.seen_as_at(2) == "a sleeper");  // kept
+  CHECK(p.stages[1].shows);
+  // Neither is ever in a prompt's record.
+  CHECK(p.resolved(1).dump().find("a sleeper") == std::string::npos);
+  CHECK(p.resolved(1).dump().find("peddler") == std::string::npos);
+  const auto bad = [&](const char* more) {
+    return errors_of(kIndex, with(kWren, "schema = 1\n", (std::string("schema = 1\n") + more).c_str()).c_str());
+  };
+  CHECK(has(bad("calls = [{ who = \"wren\", name = \"Me\" }]\n"), "calls.who: is the persona itself"));
+  CHECK(has(bad("calls = [{ who = \"kale\", name = \"A\" }, { who = \"kale\", name = \"B\" }]\n"),
+            "is called by two names"));
+  CHECK(has(bad("calls = [{ who = \"kale\" }]\n"), "calls[0].name"));
+  CHECK(has(errors_of(kIndex, with(kWren, "at = \"limgrave\"", "at = \"limgrave\"\nseen_as = \"A.\"").c_str()),
+            "stages[0].seen_as: the base stage's is the persona's own"));
+}
+
 TEST_CASE("a stage's summary: who a persona has become, for the decisions alone, kept by the later stages") {
   const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nsummary = \"A keeper of bees.\"") +
                            "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"

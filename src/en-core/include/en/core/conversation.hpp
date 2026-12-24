@@ -249,6 +249,11 @@ struct ConversationWorld {
   // Block 9's "just now" lines for `persona` (MEM §1.4; heard.hpp): the lines it heard said lately, at most three.
   // Unset, block 9 has none.
   std::function<std::vector<std::string>(std::size_t persona)> just_now;
+  // Block 9's place, hour, others near and the Tarnished, as this persona sees them (here.hpp); unset: none of them.
+  std::function<Scene(std::size_t persona)> here;
+  // What a persona calls the others, by profile id (Core::names_for), for what it remembers of them; unset: each by its
+  // record's name.
+  std::function<std::function<std::string(std::string_view)>(std::size_t persona)> names_for;
   // A persona's name on screen (names.hpp; NPC §2.7 item 1): as the game names the row it was last seen by. Unset, or
   // while the game's text is unread, its record's name, which every prompt keeps.
   std::function<std::string(std::size_t persona)> shown_name;

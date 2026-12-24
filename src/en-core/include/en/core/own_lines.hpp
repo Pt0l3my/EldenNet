@@ -119,6 +119,8 @@ struct OwnHost {
   // P's dialogue prompt with the task; none when it does not render (then nothing is sent).
   std::function<std::optional<RenderedPrompt>(std::size_t persona, proto::ChrHandle who, const UnaskedTask& task)>
       prompt;
+  // What P calls another, for the task's words (Core::namer); unset, as the heard line or the scene names them.
+  std::function<std::string(std::size_t persona, const augur::ActorRef& who)> called;
 };
 
 struct OwnIn {

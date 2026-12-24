@@ -417,6 +417,7 @@ struct OpenUnit {
   std::vector<std::string> subjects;   // a library unit: what it is about (proposal 0010 §2.1): its entry's id, a
                                        // place's region, a figure's profile, and its entry's and its part's keys
   std::vector<std::string> related;    // a library unit: the entries its entry's `see` names
+  std::vector<Call> names;             // a library unit, or what stands in for some: whom it names, and how
 
   friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
 };
@@ -462,7 +463,7 @@ inline constexpr int kPickNear = 2;     // about a named one near
 inline constexpr int kPickRelated = 2;  // beside a line the moment is about (kPickStrong by the talk, the prompting
                                         // event and what was newly learned): of its entry, of an entry its `see`
                                         // names, or of an entry whose `see` names it
-inline constexpr int kPickPlace = 1;    // about the region the two stand in
+inline constexpr int kPickPlace = 1;    // about the region the two stand in; not for what merely stands beside a line
 inline constexpr int kPickHere = 2;     // a word its stage's `where` has for it, once the newest line asks of the place
 inline constexpr int kPickHereMost = 3;  // and two or more: below one word the line names itself
 inline constexpr int kPickShown = 1;    // shown last turn: it orders the chosen, and chooses nothing
@@ -714,6 +715,9 @@ class Knowledge {
   [[nodiscard]] std::vector<OpenUnit> open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                  std::span<const Seen> seen = {}, const Recall& recall = {},
                                                  Units which = Units::All) const;
+  // Whom the subject knows by name at a state, and that name: what its open library units call those they are about
+  // (KnPart::called), the last in its file's order where two name one. What the Tarnished told it counts for nothing.
+  [[nodiscard]] std::vector<Call> names_known(std::size_t subject, const FlagState& fs, const WorldView& view) const;
 
   // Block 7's knowledge lines for a turn (MEM §5.4, §5.5; proposal 0010 §2.2): at most four `always` units, by
   // priority and then the file's order; then the pick, among the open `topic` units and the offered items that have

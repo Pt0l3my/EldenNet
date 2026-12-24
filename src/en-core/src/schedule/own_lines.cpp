@@ -390,10 +390,23 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
                                  std::uint64_t{b.autonomy.period_s} * 1000);
     if (i) subject = subjects[*i];
   }
+  // The others in the task's words as the speaker calls them, never by a name it doesn't know.
+  std::string to, from;
+  if (aim != nullptr) {
+    to = aim->to_name;
+    if (in.host.called && aim->to != nullptr && aim->to->is_persona()) {
+      const augur::ActorRef other{augur::ActorRef::Kind::Persona, aim->to->handle,
+                                  static_cast<std::uint32_t>(aim->to->persona), 0};
+      to = in.host.called(a.persona, other);
+    }
+    if (aim->heard != nullptr) {
+      from = in.host.called ? in.host.called(a.persona, aim->heard->said().speaker) : aim->heard->speaker_name;
+    }
+  }
   UnaskedTask task =
-      m == OwnMotive::Answer     ? unasked_task(m, {}, {}, p.reply_words_max, aim->heard->speaker_name, aim->to_name)
-      : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, p.reply_words_max, aim->to_name, aim->to_name)
-      : on_deed(m)               ? unasked_task(m, {}, {}, p.reply_words_max, aim->deed->about, aim->to_name)
+      m == OwnMotive::Answer     ? unasked_task(m, {}, {}, p.reply_words_max, from, to)
+      : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, p.reply_words_max, to, to)
+      : on_deed(m)               ? unasked_task(m, {}, {}, p.reply_words_max, aim->deed->about, to)
       : a.bodiless()             ? unasked_task(m, beckon, subject, p.reply_words_max, {}, "the Tarnished")
                                  : unasked_task(m, beckon, subject, p.reply_words_max);
   if (m == OwnMotive::Answer) task.moment = aim->heard->ev.id;

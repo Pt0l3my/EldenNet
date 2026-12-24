@@ -19,14 +19,6 @@ using namespace en::core::test;
 
 namespace {
 
-std::vector<ContentFile> pilot_content() {
-  std::vector<ContentFile> files = builtin_content();
-  for (ContentFile& f : files_under("tests/scenarios/talk/pilot-overrides/", ContentOrigin::Override)) {
-    files.push_back(std::move(f));
-  }
-  return files;
-}
-
 proto::Chr npc(std::uint64_t handle, std::uint32_t param, std::array<float, 3> pos) {
   proto::Chr c;
   c.handle = proto::ChrHandle{handle};

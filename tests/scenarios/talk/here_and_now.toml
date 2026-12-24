@@ -1,0 +1,49 @@
+# The here and now (block 9; en-core's here.hpp; NPC §7.2, §7.3): the test persona is told the hour, who stands near and
+# how the Tarnished looks, each by what a glance would give, and nothing that isn't known. Our own scenario, invented
+# data: the coat's and the weapon's words are the game's names' place-holders, asked for and answered as those are; the
+# two soldiers are castle soldiers' cards, one ten metres off and more. Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "here_and_now"
+persona = "lantern_keeper"
+overrides = "overrides"
+mock = "here_and_now.mock.toml"
+
+[world]
+param = 81100
+distance_m = 2.5
+bearing_deg = 5.0
+clock = [18, 40]
+subtitles = true
+look = { body = "B", worn = "Ferryman's Coat (Altered)", held = "Reed-cutter" }
+
+[[world.extra]]
+card = "godrick_soldier"
+distance_m = 6.0
+bearing_deg = 20.0
+
+[[world.extra]]
+card = "godrick_soldier"
+distance_m = 24.0
+bearing_deg = 20.0
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Good evening. Quiet road?"
+
+[[step]]
+do = "wait"
+ms = 7000
+
+[[step]]
+do = "expect"
+npc_lines = 1
+failures = 0
+prompt_has = ["Here, at dusk.", "Nearby: a castle soldier.",
+  "The Tarnished: she, in Ferryman's Coat, carrying Reed-cutter, unhurt."]
+prompt_lacks = ["(Altered)", "two castle soldiers"]
+
+[[step]]
+do = "esc"

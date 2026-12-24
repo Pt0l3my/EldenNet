@@ -382,7 +382,7 @@ player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in th
 and `home`) until the content has its index of characters.
 
 - **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as `KN4 warn
-  <file>:<line>: <key>: <fixed words>` (KN1 to KN15; errors, warnings and reports), then a line of counts. No
+  <file>:<line>: <key>: <fixed words>` (KN1 to KN17; errors, warnings and reports), then a line of counts. No
   finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry, an NPC's
   knowledge file or a profile whose `review` is empty or `pending`, or a card whose lines the owner has not read
   (`reviewed`, O166), is refused for a release (PL12), so text nobody has reviewed never ships. `tools/release` asks
@@ -391,7 +391,9 @@ and `home`) until the content has its index of characters.
   lexicon. Every rule reads a memory term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of
   memory terms alone for no criterion. KN15 is the encyclopedia's (`encyclopedia/`, proposal 0015): every entry of the
   shipped library stands in one record, a link has its way back, `opens` says what the texts do, a region has a name
-  for the page, a profile has a public summary, and a locked text has a place or an event that can open it. Exit codes:
+  for the page, a profile has a public summary, and a locked text has a place or an event that can open it. KN17 holds
+  a library entry's `called` to the text it is the name in, and whoever a profile calls by a name (`calls`) to the
+  characters of the indexes. Exit codes:
   0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
@@ -518,7 +520,8 @@ ended elsewhere would leave a character of another region with no talk. That reg
 stood in. An alias without a number is not read in a state, as in the game, unless the state says something of it
 (`true` or `false` in `[flags]`, `passed`, a block's offset, a track's step). A state's `unproved` lists further ones
 that the runner's FlagFrame marks as not read: `roderika_in_the_hold` meets a character so, moved by a step nothing can read yet (O236), and
-`d_in_two_places` one whose stage says where he is by region (`where_in`). A failed
+`d_in_two_places` one whose stage says where he is by region (`where_in`), and
+`past_the_first_meeting` one who knew the Tarnished before EldenNet did. A failed
 `prompt_has` names its line and index.
 `tests/scenarios/talk/` holds five: `pilot-two-states` (the pilot asked for news on a fresh journey and again after the
 general's fall and the star: his prompt holds his road alone, then the star as known and the two falls as heard),
@@ -538,7 +541,9 @@ them all, and holds the first meeting to its line in block 8 until a talk was he
 **Memory** (v0.3; MEM §2.8, §3.8, §9; Q6: the design's names, the runner's TOML). `store = true` runs the core against
 en-store's StoreCore on a temporary folder of the run's own (removed after it), the account attached, each step's store
 requests answered in order, each answer the core's next input, as T9 would. `character` names the Tarnished (invented),
-and `[[world.extra]]` places more invented characters after the partner. The steps: `native_talk` (the game's own talk
+and `[[world.extra]]` places more invented characters after the partner. `[world.look]` says how the Tarnished looks to
+them (block 9): `body` ("A" or "B"), `worn` and `held` (invented words for the armour on the body and the weapon in
+hand, asked for and answered as the game's own names are). The steps: `native_talk` (the game's own talk
 with the partner), `strike` (the Tarnished's blow), `ng_plus`, `reload` (the title, then a new session's core and store
 thread on the same file), `kill` (the process dies: nothing closed or flushed), `load` (an older save at `pt`, its world
 in the flag state `flags` when given), `choose` (the rollback's answer), `wait_jobs` (nothing to wait for until the

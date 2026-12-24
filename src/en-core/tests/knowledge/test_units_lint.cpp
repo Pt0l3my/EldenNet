@@ -400,6 +400,37 @@ TEST_CASE("KN10: a release refuses a profile and a card whose review is still to
                });
 }
 
+TEST_CASE("KN17: what a text calls the one it is about stands in that text") {
+  const char* path = "knowledge/lore/figures/strangers.toml";
+  const auto called = [&](const std::string& name) {
+    return lint_with({{path, "about   = \"test_stake\"", "about   = \"test_stake\"\ncalled  = \"" + name + "\""}});
+  };
+  CHECK_MESSAGE(finds(called("Wren"), {"KN17 error knowledge/lore/figures/strangers.toml", "entry[0]: holds no \"Wren\""}),
+                joined(called("Wren")));
+  CHECK_FALSE(finds(called("A stranger"), {"KN17"}));
+}
+
+TEST_CASE("KN17: whoever a profile calls by a name is a character of the indexes") {
+  const auto file = [](const char* path, const char* text) { return ContentFile{path, text, ContentOrigin::Shipped}; };
+  const std::vector<ContentFile> files{
+      file("identity/personas.toml",
+           "schema = 1\n"
+           "[[persona]]\nid = \"one\"\nfile = \"personas/one.toml\"\nenabled = true\n"
+           "[[persona]]\nid = \"off\"\nfile = \"personas/off.toml\"\nenabled = false\n"),
+      file("identity/characters.toml",
+           "schema = 1\n[[character]]\nid = \"two\"\nfile = \"characters/two.toml\"\nbindings = []\n"),
+      file("personas/one.toml",
+           "id = \"one\"\ncalls = [\n  { who = \"two\", name = \"Two\" },\n  { who = \"off\", name = \"Off\" },\n"
+           "  { who = \"gone\", name = \"Gone\" },\n]\n"),
+      file("characters/two.toml", "id = \"two\"\n"),
+      ContentFile{"personas/own.toml", "calls = [{ who = \"gone\", name = \"Gone\" }]\n", ContentOrigin::Override},
+  };
+  std::vector<std::string> out;
+  for (const UnitFinding& f : lint_calls(files)) out.push_back(describe(f));
+  CHECK(out == std::vector<std::string>{
+                   "KN17 error personas/one.toml:5: calls[2].who: names no character of the indexes"});
+}
+
 TEST_CASE("PL10: a release names the profiles and the great foes that nothing in the game reaches") {
   const auto file = [](const char* path, const char* text) { return ContentFile{path, text, ContentOrigin::Shipped}; };
   const std::vector<ContentFile> files{

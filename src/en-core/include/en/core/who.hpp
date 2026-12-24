@@ -174,12 +174,13 @@ class Identity {
 
   // Rule (f): whether a character profile may bind this character at all (never a spirit summon or the mount).
   [[nodiscard]] bool may_bind_character(const proto::Chr& c, std::string_view build) const noexcept;
+  // On a side that is against the Tarnished; and a spirit the Tarnished called up. Block 9 says both (here.hpp).
+  [[nodiscard]] bool hostile(std::uint8_t team) const noexcept;
+  [[nodiscard]] bool spirit_summon(const proto::Chr& c, std::string_view build) const noexcept;
 
  private:
   [[nodiscard]] IdKey key_of(const proto::Chr& c, const Sighting& seen) const noexcept;
-  [[nodiscard]] bool hostile(std::uint8_t team) const noexcept;
   [[nodiscard]] bool invader(const proto::Chr& c, std::string_view build) const noexcept;
-  [[nodiscard]] bool spirit_summon(const proto::Chr& c, std::string_view build) const noexcept;
 
   IdentityIndex personas_;
   struct Profile {

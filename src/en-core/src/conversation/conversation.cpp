@@ -114,14 +114,6 @@ std::string clean_line(std::string_view typed, std::size_t max_chars, std::size_
 
 namespace {
 
-// Block 9's time of day, in our own words, from the game clock (the hours are ours, unverified against the game).
-std::string time_word(const proto::Clock& c) {
-  if (c.h >= 5 && c.h < 8) return "at dawn";
-  if (c.h >= 8 && c.h < 17) return "by day";
-  if (c.h >= 17 && c.h < 20) return "at dusk";
-  return "at night";
-}
-
 bool group_ok(const proto::WorldSnapshot& s, proto::Group g) {
   return s.health.of(g).state == proto::GroupState::Ok;
 }
@@ -1066,8 +1058,8 @@ struct Conversation::Impl {
   }
 
   [[nodiscard]] Scene scene() const {
-    Scene s;
-    if (snap() != nullptr && snap()->clock) s.time_word = time_word(*snap()->clock);
+    // The place, the hour, the others near and the Tarnished, as the partner sees them (here.hpp).
+    Scene s = conv && in->world.here ? in->world.here(conv->persona) : Scene{};
     // The "you, now" line (NPC §7.3; O35): the partner's wounds, and the fight when the Tarnished struck it in the
     // last 8 s; its statuses wait for S8.
     if (const proto::Chr* c = conv ? chr_of(conv->handle) : nullptr; c != nullptr) {
@@ -1161,6 +1153,7 @@ struct Conversation::Impl {
       BlockNow at;
       at.pt = snap() != nullptr && snap()->player ? static_cast<proto::Pt>(snap()->player->play_time_ms) : 0;
       at.looks = looks;
+      at.past_first_stage = stage_of(conv->persona) != 0;
       // MEM §2.5 at render: slew:<boss> holds when the boss's flag holds and the persona knows that boss's world stage.
       const Knowledge* model = in->world.world_model;
       const FlagState* fs = in->world.flags;
@@ -1204,6 +1197,7 @@ struct Conversation::Impl {
         in->world.log->last_lines(conv->persona_id, conv->id, 1).empty()) {
       BlockNow first;
       first.looks = looks;
+      first.past_first_stage = stage_of(conv->persona) != 0;
       tarnished = tarnished_block(nullptr, nullptr, first, {});  // a first meeting, said outright (Lore's e398)
     }
     if (!tarnished && !looks.empty()) tarnished.emplace().looks = looks;
@@ -1246,10 +1240,12 @@ struct Conversation::Impl {
     if (tarnished && bundle != nullptr && bundle->journal) {  // what it remembers of the others (MEM §4.3)
       std::vector<std::string> towards;
       if (const auto l = bundle->lived ? lived_of(*bundle->lived) : std::nullopt) {
-        towards = lived_towards(*l, known.people, [this](std::string_view id) {
+        const auto by_record = [this](std::string_view id) {
           const auto i = cast()->find(id);
           return i ? cast()->persona(*i).display_name_fallback : std::string();
-        });
+        };
+        towards = in->world.names_for ? lived_towards(*l, known.people, in->world.names_for(conv->persona))
+                                      : lived_towards(*l, known.people, by_record);
       }
       add_others(*tarnished, *bundle->journal, known.people, towards);
     }

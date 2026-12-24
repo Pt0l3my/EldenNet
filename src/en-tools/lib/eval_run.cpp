@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <map>
@@ -86,8 +87,8 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     }
   }
   if (const toml::table* w = root["world"].as_table()) {
-    constexpr std::array<std::string_view, 9> kWorld = {"param", "distance_m", "bearing_deg", "clock", "subtitles",
-                                                        "flags",  "walk",       "meet",        "extra"};
+    constexpr std::array<std::string_view, 10> kWorld = {"param", "distance_m", "bearing_deg", "clock", "subtitles",
+                                                         "flags",  "walk",       "meet",        "extra", "look"};
     for (auto&& [k, v] : *w) {
       if (std::find(kWorld.begin(), kWorld.end(), k.str()) == kWorld.end()) return proto::Unexpected{at(v, "world: an unknown key")};
     }
@@ -114,6 +115,22 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
         if ((x.param == 0) == x.card.empty()) return proto::Unexpected{at(e, "world.extra: param or card is needed")};
         s.extras.push_back(x);
       }
+    }
+    if (const toml::table* l = (*w)["look"].as_table()) {
+      for (auto&& [k, v] : *l) {
+        if (k.str() != "body" && k.str() != "worn" && k.str() != "held") {
+          return proto::Unexpected{at(v, "world.look: an unknown key")};
+        }
+      }
+      EvalScenario::Look look;
+      const std::string body = (*l)["body"].value_or(std::string());
+      if (!body.empty() && body != "A" && body != "B") {
+        return proto::Unexpected{std::string("world.look: body is \"A\" or \"B\"")};
+      }
+      look.body = body == "A" ? proto::BodyType::A : body == "B" ? proto::BodyType::B : proto::BodyType::Unknown;
+      look.worn = (*l)["worn"].value_or(std::string());
+      look.held = (*l)["held"].value_or(std::string());
+      s.look = std::move(look);
     }
     if (const toml::array* c = (*w)["clock"].as_array(); c != nullptr && c->size() == 2) {
       s.clock_h = static_cast<std::uint8_t>((*c)[0].value_or(std::int64_t{12}) % 24);
@@ -277,6 +294,15 @@ namespace {
 constexpr proto::ChrHandle kPlayer{1};
 constexpr proto::ChrHandle kPartner{0x500};
 constexpr std::uint64_t kEvalAccount = 76561190000000009ull;  // invented
+// `look`: the invented numbers of the armour and the weapon, and of the tables that name them.
+constexpr std::uint32_t kCoat = 510000, kWeapon = 9000000;
+constexpr std::uint16_t kCoatNames = 12, kWeaponNames = 11;
+
+// Where a character stands, so far from the Tarnished (at the origin) and on that bearing.
+std::array<float, 3> place_at(float dist_m, float bearing_deg) {
+  const float a = bearing_deg * 0.0174532925f;
+  return {dist_m * std::sin(a), 0.0f, dist_m * std::cos(a)};
+}
 
 const char* mode_word(core::StorePath::Mode m) {
   switch (m) {
@@ -457,6 +483,13 @@ class Runner {
     core_.reset();
     core_ = std::make_unique<core::Core>(tap_->parts());
     core_->take_content(*content_);
+    if (s_.look) {
+      core::NameTables names;
+      names.items[static_cast<std::size_t>(proto::ItemKind::Armour)] = {kCoatNames};
+      names.items[static_cast<std::size_t>(proto::ItemKind::Weapon)] = {kWeaponNames};
+      core_->set_name_tables(std::move(names));
+    }
+    texts_.clear();
     watch_.reset();
     replies_.clear();
     ack_.reset();
@@ -615,6 +648,11 @@ class Runner {
     p.play_time_ms = play_ms();
     p.ng_lvl = ng_;
     p.hp = proto::Meter{player_hp_, 420};
+    if (s_.look) {
+      p.body = s_.look->body;
+      p.gear.chest = s_.look->worn.empty() ? 0 : kCoat;
+      p.gear.right_weapon = s_.look->held.empty() ? 0 : kWeapon;
+    }
     if (hurt_ && hurt_->first == seq_) p.last_hit_by = extra_handle(hurt_->second);
     s.player = p;
     if (talk_until_ && t_ < *talk_until_) s.ui.popup_talk_id = 1;
@@ -625,6 +663,7 @@ class Runner {
     c.param = s_.param;
     c.dist_m = distance_;
     c.bearing_deg = s_.bearing_deg;
+    c.pos = place_at(c.dist_m, c.bearing_deg);
     c.hp = proto::Meter{partner_hp_, 100};
     c.on_screen = true;
     const auto struck = [&](std::size_t who) { return strike_ && strike_->first == seq_ && strike_->second == who; };
@@ -636,6 +675,7 @@ class Runner {
       x.param = extras_[i].param;
       x.dist_m = extras_[i].distance_m;
       x.bearing_deg = s_.extras[i].bearing_deg;
+      x.pos = place_at(x.dist_m, x.bearing_deg);
       x.hp = proto::Meter{extras_[i].hp, 100};
       x.on_screen = true;
       if (struck(i + 1)) x.last_hit_by = kPlayer;
@@ -654,6 +694,8 @@ class Runner {
   }
 
   void see(proto::WorldSnapshot s) {
+    for (const proto::TextEntry& e : texts_) (void)s.new_text.try_push_back(e);
+    texts_.clear();
     if (options_.as_table) as_table(s);
     feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
   }
@@ -690,6 +732,15 @@ class Runner {
   void absorb(const core::Outputs& o) {
     for (const proto::GameCommand& c : o.game) {
       if (const auto* w = std::get_if<proto::GameCommand::SetWatchFlags>(&c.payload)) watch_ = *w;
+      if (const auto* t = std::get_if<proto::GameCommand::ResolveText>(&c.payload); t != nullptr && s_.look) {
+        for (const std::uint32_t id : t->ids) {
+          proto::TextEntry e;
+          e.fmg = t->fmg;
+          e.id = id;
+          e.text = proto::FixedString<256>::from(t->fmg == kCoatNames ? s_.look->worn : s_.look->held);
+          texts_.push_back(e);
+        }
+      }
     }
     for (const core::Commit& c : o.commits) {
       switch (c.kind) {
@@ -1090,6 +1141,7 @@ class Runner {
   proto::UiModel ui_;
   std::vector<Mono> said_at_;
   std::optional<proto::GameCommand::SetWatchFlags> watch_;  // the core's last watch list
+  std::vector<proto::TextEntry> texts_;                     // `look`: the names asked for, for the next snapshot
   std::optional<core::FlagState> flags_;                    // the world's flag state, by the catalogue's aliases
   std::vector<std::string> walk_;                           // `walk`: the regions to stand in, in order
   std::size_t walk_at_ = 0;                                 // the next of them; the last stays once all are walked

@@ -3857,17 +3857,34 @@ def check_realm_release(r):
     return failures + en_log_is_clean(r)
 
 
+# What the request says of the here and now (block 9; en-core's here.hpp), of the fake game's own player: the hour with no
+# place (the fake game's ground is in no region), and he or she, the coat, the weapon and the wounds (none), the gear by
+# the names in the fake game's own tables (--items).
+TALK_LOOKS = re.compile(r"Here, (?:at dawn|by day|at dusk|at night)\.\s.*?"
+                        r"The Tarnished: s?he, in Invented phrase, carrying Invented phrase, unhurt\.", re.S)
+
+
+def check_talk_looks(r):
+    server = TALK_RUNS.get(r.paths["case"])
+    prompts = [str(p) for p in server.prompts_seen()] if server is not None else []
+    failures = check_talk(r)
+    need(prompts and TALK_LOOKS.search(prompts[-1].replace("\\n", "\n")),
+         "the request's here and now: %s" % [p[p.find("Here and now"):][:300] for p in prompts], failures)
+    return failures
+
+
 case("launcher-eldennet-graceui-talk", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+     game("--d3d12", "--calm", "--items", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
           "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
           frames=2700),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
-     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk_looks,
      what="The first conversation on the fake game: the test persona bound through the overrides folder in the tests' "
           "realm, the talk key opening the chat box within 50 ms, a line typed and sent with the key's own character "
           "swallowed, a scripted reply from a local model server shown in the lower third, acknowledged on its first "
-          "frame and committed on display, and Esc closing the box; no chat text in the log")
+          "frame and committed on display, and Esc closing the box; no chat text in the log; the request says the hour "
+          "and how the Tarnished looks")
 
 
 # The same conversation with a table that has only the rows EldenNet's own table of the game has (as_table), as a player

@@ -181,6 +181,13 @@ struct EvalScenario {
   bool meet = false;                  // the walk ends where the persona's active stage stands (above)
   bool store = false;                 // the core against en-store on a temporary folder
   std::string character = "Vessel";   // the Tarnished's name, invented
+  // `[world.look]`: how the Tarnished looks (block 9; here.hpp): the body, "A" or "B", and what the game would call the
+  // armour on the body and the weapon carried, each in invented words, asked for and answered as in the game.
+  struct Look {
+    proto::BodyType body = proto::BodyType::Unknown;
+    std::string worn, held;
+  };
+  std::optional<Look> look;
   struct Extra {
     std::uint32_t param = 0;
     std::string card;  // in place of a row: one of the cards' kind, its match taken as verified (scn_core.hpp)

@@ -533,12 +533,14 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   struct Met {
     int moment = 0;  // by the event that prompted the line and by what was newly learned
     int around = 0;  // by those near, by what happened lately and by the place
+    int place = 0;   // of which by the region the two stand in
   };
   const auto meets = [&](const OpenUnit& u) {
     Met m;
     for (const Key& k : keys) {
       if (std::find(u.subjects.begin(), u.subjects.end(), k.key) == u.subjects.end()) continue;
       (k.moment ? m.moment : m.around) += k.weight;
+      if (k.weight == kPickPlace) m.place += k.weight;
     }
     return m;
   };
@@ -645,6 +647,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     bool own = false;  // the NPC's own text: before the library's and the land's at an equal score
     int priority = 0;
     int asked = 0;     // how many of the question's own words the line or its topics hold
+    int place = 0;     // what being about the region gave it, for a line that merely stands beside another
     bool found = true;  // the talk or the moment gave it something; not only what stands around, or a line beside it
   };
   const std::vector<std::string> asking = asking_words(newest.words);
@@ -662,13 +665,17 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<Candidate> topic;
   for (const Scored& s : scored) {
     const OpenUnit& u = *s.unit;
-    const int beyond = s.met.moment + s.met.around + (related(s) ? kPickRelated : 0);
+    // A line that merely stands beside another one takes nothing for the place: it went before a neighbour that answers
+    // the question better (Lore's e464). Among such lines the place decides only where the question's words do not.
+    const bool beside_one = related(s);
+    const int aside = beside_one && s.talk <= 0 && s.met.moment <= 0 ? s.met.place : 0;
+    const int beyond = s.met.moment + s.met.around - aside + (beside_one ? kPickRelated : 0);
     if (s.talk <= 0 && beyond < kPickFloor) continue;
     const int sum = s.talk + beyond + (shown(u.id) ? kPickShown : 0);
     // The NPC's own text, and a library text told from inside, go before the library's and the land's.
     topic.push_back(
         Candidate{KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, sum}, !u.library || u.inside, u.priority,
-                  asked(u.text, u.topics), s.talk > 0 || s.met.moment > 0});
+                  asked(u.text, u.topics), aside, s.talk > 0 || s.met.moment > 0});
   }
   // The world topic offers (MEM §12.6): known items block 5b does not show, each with its own line; by the talk alone.
   if (!talk.offered.empty()) {
@@ -680,7 +687,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       keep(affair_of(l.known.item));
       const int sum = s + (shown(l.known.item) ? kPickShown : 0);
       topic.push_back(Candidate{KnowledgeLine{l.known.item, l.known.certainty, l.line, true, true, -1, sum}, false, l.rank,
-                                asked(l.line, topics_of(l.known.item))});
+                                asked(l.line, topics_of(l.known.item)), 0});
     }
   }
   // At an equal score, the line that holds more of the question's own words: a name brings every line that leads to it
@@ -690,6 +697,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     if (a.own != b.own) return a.own;
     if (a.priority != b.priority) return a.priority > b.priority;
     if (a.asked != b.asked) return a.asked > b.asked;
+    if (a.place != b.place) return a.place > b.place;
     return a.line.id < b.line.id;
   });
   // The setting `knowledge.lines` holds the whole turn, the standing lines within it (proposal 0010 §2.2 point 3); a

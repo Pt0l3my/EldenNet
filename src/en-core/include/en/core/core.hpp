@@ -507,10 +507,20 @@ class Core {
   // kept for the next steps' readers, the old ones gone.
   void hear(Mono at, const Outputs& out);
   void note_moments(Mono at, const Outputs& out);
+  [[nodiscard]] Scene here(std::size_t persona) const;  // block 9's place, hour, others near and the Tarnished
   // Block 9's "just now" lines for a persona (MEM §1.4): what it heard and saw lately, `moment`'s line first.
   [[nodiscard]] std::vector<std::string> just_now(std::size_t persona, Mono at,
                                                   const augur::EventId* moment = nullptr) const;
   [[nodiscard]] std::string actor_named(const augur::ActorRef& r) const;
+  // What `persona` calls others: another persona by its own word for them (Persona::calls), else by the name what it
+  // knows gives them (Knowledge::names_known), else by what it sees of them (seen_as), and by the name of actor_named
+  // only where nobody has written that; everyone else as actor_named has it. Made for one prompt, never kept.
+  [[nodiscard]] ActorNamer namer(std::size_t persona) const;
+  // The same by profile ids, for what it remembers: the last resort is content_name, and "" stays for an id the content
+  // does not hold. A memory is worded as they were known when it was written.
+  [[nodiscard]] std::function<std::string(std::string_view)> names_for(std::size_t persona) const;
+  // Both's own part: its word for another persona (by index), empty where nothing says.
+  [[nodiscard]] std::function<std::string(std::size_t)> words_for(std::size_t persona) const;
   void speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out);
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
   void choice_model(Mono now, Outputs& out);
@@ -567,6 +577,7 @@ class Core {
   Conversation conversation_;
   Directory directory_;
   NpcNames names_;
+  ItemNames items_;
   struct ShownBy {  // what the game names a persona by: the bar it was last seen to hold, else its NpcParam row
     std::uint32_t row = 0;
     std::uint32_t bar = 0;

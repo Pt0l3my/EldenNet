@@ -637,6 +637,15 @@ struct UnitLint {
         add("KN15", LintLevel::Error, entry.file, entry.line, entry.at + ": stands in no record of the encyclopedia");
       }
     }
+    // KN17's other half: a `called` is a name its own text gives, in every version, or the one who holds it wouldn't know it.
+    for (const LoreEntry& e : k.knowledge_files().entries) {
+      for (const KnPart& p : e.parts) {
+        for (const KnVersion& v : p.versions) {
+          if (p.called.empty() || v.text.find(p.called) != std::string::npos) continue;
+          add("KN17", LintLevel::Error, e.file, v.line, v.at + ": holds no \"" + p.called + "\", its `called`");
+        }
+      }
+    }
     // KN13: news of a great foe who has a profile says so (`about`), or their own fall would come to them as news. A
     // foe's key is its profile's id, or that id and what tells this form of them apart ("<id>_lord").
     for (std::size_t i = 0; i < k.stages().size(); ++i) {
@@ -694,6 +703,29 @@ std::vector<UnitFinding> lint_reviews(std::span<const ContentFile> files) {
     if (card ? review == "reviewed" : !review.empty() && review != "pending") continue;
     out.push_back({"KN10", LintLevel::Error, f.path, at == nullptr ? 0 : schema::line_of(*at),
                    card ? "review: is still to come (PL12; O166)" : "review: is still to come (PL12)"});
+  }
+  return out;
+}
+
+std::vector<UnitFinding> lint_calls(std::span<const ContentFile> files) {
+  std::set<std::string> known;
+  for (const PersonaRow& r : shipped_index(files)) known.insert(r.id);
+  std::vector<UnitFinding> out;
+  for (const ContentFile& f : files) {
+    const std::string_view path = f.path;
+    if (f.origin != ContentOrigin::Shipped || !path.ends_with(".toml") ||
+        (!path.starts_with("personas/") && !path.starts_with("characters/"))) {
+      continue;
+    }
+    const toml::parse_result parsed = toml::parse(f.text);
+    if (!parsed) continue;
+    const auto* calls = parsed.table()["calls"].as_array();
+    for (std::size_t i = 0; calls != nullptr && i < calls->size(); ++i) {
+      const auto* row = calls->get(i)->as_table();
+      if (row == nullptr || known.contains((*row)["who"].value_or(std::string()))) continue;
+      out.push_back({"KN17", LintLevel::Error, f.path, schema::line_of(*row),
+                     "calls[" + std::to_string(i) + "].who: names no character of the indexes"});
+    }
   }
   return out;
 }
