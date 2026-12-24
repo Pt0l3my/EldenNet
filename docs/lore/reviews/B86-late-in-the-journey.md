@@ -55,3 +55,8 @@ serve those who ask in those words. None of the 110 everyday sentences brings an
 
 New search words stand on eight texts and in seven aliases, among them those for B85's five last misses: the dead at the
 manor's gate, the royal city, what spat from the mud, the man with a bell, and why the Tarnished lost their grace.
+
+**Later (2026-12-24): the four misses of the last thirty.** Each had its line, but none of the words asked: what burns in
+the sky, how cold the mountains are, Death's guards, the blood in the lake. Ten phrases were added to the four lines. All
+four questions now bring theirs, where and when it is true, and seven everyday sentences with the same words bring
+nothing new. The true figure above stays as it is, since these words were written after the questions.

@@ -249,3 +249,7 @@ its own (K741), with a case that failed at 22 stages of eight people without it.
   gives away what a stranger should not hear.
 - At two of Sellen's stages, `stone_given` and `ruined`, `chat = "mute"` keeps her silent in a fight too, and she has
   no line prepared there.
+
+**Later (2026-12-24, K749): none of these lines can be shown yet.** It still has to be made sure that they never speak
+over the game's own voice, and EldenNet isn't told yet of a fight between two who are not the Tarnished. The Engine asks
+Lodestar and Quarry for what those checks need. The lines wait, tested off game by V31, and no more are written before.
