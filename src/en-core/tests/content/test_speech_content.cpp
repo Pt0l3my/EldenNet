@@ -168,8 +168,9 @@ TEST_CASE("block 2's content lint: an error for shipped content and a test perso
   // The player's own record: a warning, and the pack loads; the persona still renders, under the hard cap.
   Core core;
   CHECK(core.load_content(with_heron(ContentOrigin::Override, false), Realm::Game).empty());
-  REQUIRE(core.content_warnings().size() == 1);
-  CHECK(core.content_warnings()[0].file == "personas/heron.toml");
+  // One warning of the record; speech.toml's own are of the characters whom the one-row index above leaves out.
+  CHECK(std::count_if(core.content_warnings().begin(), core.content_warnings().end(),
+                      [](const ContentError& e) { return e.file != "identity/speech.toml"; }) == 1);
   CHECK(mentions(core.content_warnings(), "personas/heron.toml", "past its cap of 120"));
   REQUIRE(core.directory().find("heron").has_value());
   pack = load_content(with_heron(ContentOrigin::Override, false));

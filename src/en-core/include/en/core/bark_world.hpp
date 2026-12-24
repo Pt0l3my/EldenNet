@@ -191,7 +191,7 @@ enum class Held : std::uint8_t {
   None,
   Inactive,      // loading, dormant, or not in a world
   Hud,           // the HUD not as in play
-  Banner,        // a banner up (the death gloat: banner 5)
+  Banner,        // a banner up, or the Tarnished fallen (the death gloat: banner 5)
   Epoch,         // an older input epoch
   Conversation,  // a conversation open, or ended within the quiet
   Speaker,       // gone, dead or asleep
