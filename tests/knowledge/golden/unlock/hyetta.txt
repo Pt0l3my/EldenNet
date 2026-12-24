@@ -94,7 +94,7 @@ known topic fact s0 text lore.history.shattering.war#linger
 known topic fact s0 text lore.history.shattering.war#queen
     Of Marika, the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
-    No one on the road can say who broke the Elden Ring, or why.
+    No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
 known topic fact s0 text lore.peoples.commoners.folk
     Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
     where they are going.
@@ -132,7 +132,7 @@ known topic fact s0 text lore.powers.erdtree.tree#faith
 known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
-    What lies within the Erdtree, no one on the road can say.
+    What lies within the Erdtree, no one on the road can say. Some say the souls of the dead.
 known topic fact s0 text lore.powers.gods.greater_will
     The Greater Will is held to be the power behind the Erdtree and its Order. No one has seen it: it speaks through the
     Fingers alone.
@@ -325,9 +325,9 @@ known topic rumour s0 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#since
-    Where Radagon has been since the Elden Ring was broken, no one can say.
+    Where Radagon has been since the Elden Ring was broken, no one can say. Some say that he has left the land.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#why
-    Why Radagon left Rennala, no one has ever learnt.
+    Why Radagon left Rennala, no one has ever learnt. Some say that he loved the queen in the capital more.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#statue
     The sculptor of a great statue of Radagon in the capital is said to have seen something Radagon meant to hide. What
     it was, no one tells.
