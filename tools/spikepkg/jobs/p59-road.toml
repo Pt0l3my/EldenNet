@@ -1,0 +1,78 @@
+# Package 59's fourth job (JOB-FILES.md on docs/lodestar), at Engine's word (K693): D's first meeting, on the road west of
+# Summonwater Village, and then the common skeletons in the village. His first talk comes before the village, since by
+# Quarry's scripts he moves from the road to the village's edge once its great foe has fallen (1045390800, on the
+# round's own list). He murmurs to himself as one comes near (round 48), so the talk counts from the talk key on. The
+# flags: his stages (4040 to 4049: 4045 is the road, 4046 the village's edge, 4047 the Hold) and the blocks of the two
+# maps. The skeletons: EldenNet has no row of theirs. The four nearest characters are copied from their first byte on,
+# so a body's row and its model come from one look; the lock-on says which body is meant.
+schema = 1
+id = "p59-road"
+what = "D's first meeting, and Summonwater's skeletons"
+
+[seek]
+flags = [[4040, 4049], [1051439205, 1051439205], [1044399200, 1044399213],
+         [1045399200, 1045399209], [1044392700, 1044392703], [1045392700, 1045392703]]
+fields = ["player_character.locked_on", "talk_record.speaker", "talk_record.last_speaker", "talk_record.line",
+          "menus.screen_state", "menus.open_kinds"]
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[step]]
+do = "Load a character who never spoke with D"
+detail = "WHERE: the grace Summonwater Village Outskirts, in the north-east of Limgrave. NOT THERE YET? From the grace Stormhill Shack follow the main road east; the grace is beside it, before the village. This character must not have beaten the boss in the village's water. When you can move, press Pause. Do not speak with D yet."
+button = "I am at Village Outskirts"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Stand beside D, without talking"
+detail = "WHO: D, Hunter of the Dead, the knight in gold and silver armour who stands over a dead man. WHERE: on the main road just west of Summonwater Village. Go right up to him, NO TALK KEY, count to ten and press Pause. He may murmur something by himself; that is not the talk yet. If he is not there, just press and tell me."
+button = "I stand beside him"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to D: the first time"
+detail = "Now press the talk key and hear him out. When the talk has ended and you can move, press Pause, before you talk to him again."
+button = "The first talk is over"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to D again, until he repeats himself"
+detail = "When he has said the same thing twice and you can move, press Pause."
+button = "He repeats himself"
+expect = ["looks"]
+
+[[step]]
+do = "Lock on to a skeleton in Summonwater Village"
+detail = "WHERE: follow the road east from D into the village; keep to its western edge, since the boss waits in the water in the middle. Go near a common skeleton that is up and moving, lock on and press Pause. Any kind will do."
+button = "I am locked on to a skeleton"
+expect = ["looks", "field:1"]
+
+[[step]]
+wait = 15
+title = "Stay near it, locked on"
+detail = "Block or dodge, and do not kill it yet."
+
+[[step]]
+do = "Lock on to a skeleton of another kind"
+detail = "One with another weapon, or bigger, or smaller. If you see no other kind, lock on to any and press Pause. Then you may leave or fight, as you like."
+button = "I am locked on to another"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stay near it, locked on"
+detail = "Block or dodge. After this go back to the grace, or quit from where you are safe."
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

@@ -1,0 +1,65 @@
+# Package 59's first job (JOB-FILES.md on docs/lodestar), at the owner's idea (2026-12-24): Margit beaten, and the first
+# talisman pouch that he leaves. Three things in one fight. His fall: his bar goes, he is dead by his health and by the
+# dead mark, and which flags turn with it (10000850 and 9100, which are on the round's own list as 9104 is, Morgott's
+# alone; and 61100). His last words: whether the talk record names him and a line at his own end, which package 58's
+# third job left out (Engine's K696). And the pouch: how many talismans a character may wear is one small number of the
+# sheet that rises by one at the win, and stays. EldenNet has no use for it yet, so it goes into the round's notes and
+# not into the table; but a character gets this pouch only once, so the round looks now.
+# It needs the owner's word (--allow-sheet), given on 2026-12-22 for every job from then on.
+schema = 1
+id = "p59-margit"
+what = "Margit beaten, and the first talisman pouch"
+
+[seek]
+flags = [[61100, 61100]]
+fields = ["boss_bar.name_id[0]", "boss_bar.handle[0]", "talk_record.speaker", "talk_record.last_speaker",
+          "talk_record.line", "talk_record.fade", "speech_a.offer_kind", "menus.subtitle_talk",
+          "menus.subtitle_event", "menus.screen_state", "menus.open_kinds"]
+
+[[watch]]
+object = "sheet"
+span = 0x4000
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load the character who will fight Margit"
+detail = "WHERE: the grace Castleward Tunnel, in Stormhill, just before Stormveil Castle. NOT THERE YET? From the grace Stormhill Shack take the road north, turn left at the fork, and go up the hill past the soldiers into the tunnel. The character must be in its first journey, with Margit still alive. When you can move, press Pause."
+button = "I am at Castleward Tunnel"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Look at your talisman places, before the fight"
+detail = "Open the game's menu, then Equipment, and look at the row of talismans: one place is open. Put a talisman in it if you have one. Close the menus and press Pause."
+button = "One place, and I have closed it"
+expect = ["looks"]
+
+[[step]]
+do = "Beat Margit, the Fell Omen"
+detail = "WHERE: out of the tunnel's far end, over the bridge and through the golden fog. HELP: Sorcerer Rogier's golden sign on the ground beside the fog; your spirit ashes; Margit's Shackle, which Patches sells in Murkwater Cave. Try as often as you like. When he has said his last words and is gone, press Pause."
+button = "Margit is beaten"
+expect = ["looks", "bar"]
+
+[[step]]
+wait = 10
+title = "Stand still, where he fell"
+
+[[step]]
+do = "Look at your talisman places again"
+detail = "Menu, Equipment: is a second place open now? If you have another talisman, put it in the second place. Close the menus and press Pause. If there is still one place only, press all the same and tell me."
+button = "Two places, and I have closed it"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

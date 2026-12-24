@@ -1,0 +1,66 @@
+# Package 59's third job (JOB-FILES.md on docs/lodestar): Roderika in the Roundtable Hold, with a character who is past
+# the shack. Her three places there go with 3707, 3708 and 3709 by the event scripts (Quarry's en-0076 and en-0101), and
+# all three stand unverified in the catalogue. The flags are read before a talk and after it. Who is near does not tell
+# which of her bodies is the one shown (two were near at once in rounds 38 and 40), so the picture at the press does.
+# A second character at another point of her story is worth as much again.
+schema = 1
+id = "p59-hold"
+what = "Roderika in the Roundtable Hold"
+
+[seek]
+flags = [[3700, 3709], [1041389400, 1041389419], [3062, 3062], [11109210, 11109219],
+         [11109279, 11109279]]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "talk_record.line", "menus.screen_state",
+          "menus.open_kinds"]
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character who has Roderika in the Hold"
+detail = "WHERE: the grace Table of Lost Grace, in the Roundtable Hold (it has an entry of its own on the world map). Any character for whom she has left the Stormhill Shack will do. When you can move, press Pause."
+button = "I am in the Roundtable Hold"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Stand beside Roderika, without talking"
+detail = "WHERE: by the fireplace in the hall of the round table; or, once she tunes spirit ashes, in the passage by Smithing Master Hewg. NO TALK KEY. Beside her count to ten and press Pause. If she is in neither place, just press and tell me."
+button = "I stand beside her"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to Roderika once"
+detail = "Hear her out. If a list opens, close it. When you can move, press Pause."
+button = "The talk is over"
+expect = ["looks"]
+
+[[step]]
+do = "Load a second character, if you have one"
+detail = "One for whom she stands in the OTHER of the two places: by the fireplace, or by Hewg. Quit to the title by the game's own menu, load that character, go to the Roundtable Hold and press Pause. If you have none, just press, here and at the next two steps."
+button = "I am in the Roundtable Hold"
+expect = ["looks"]
+
+[[step]]
+do = "Stand beside Roderika again, without talking"
+detail = "As before: count to ten beside her and press Pause."
+button = "I stand beside her"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to Roderika once more"
+detail = "Hear her out, close any list, and press Pause when you can move."
+button = "The talk is over"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

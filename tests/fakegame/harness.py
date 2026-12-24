@@ -11932,7 +11932,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p51-great": [1, 2, 2, 2, 1, 1, 1],
                 "p50-tables": [1, 1, 1, 1], "p50-place": [1, 2, 2, 2] + [1] * 7, "p50-great": [1] * 5,
                 "p50-settings": [1, 2, 2, 2, 2, 2, 1], "p58-hands": [1] * 5, "p58-lines": [1] * 10,
-                "p58-foe": [1] * 6, "p58-camp": [1] * 8}
+                "p58-foe": [1] * 6, "p58-camp": [1] * 8,
+                "p59-margit": [1] * 4, "p59-shack": [1] * 7, "p59-hold": [1] * 6, "p59-road": [1] * 6}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -12277,13 +12278,14 @@ def job_tower(result, d, foes, pictured, folder):
 
 
 def job_talk_flags(foes, stands, pictured, asked, answered, one, presses=7):
-    """What the three jobs of a talk's flags have alike: 46 flags of their own, last in the report and in the file's order;
-    those of the fake game's group answered and clear at first, and `one` of them set, once, and nothing else; a
+    """What the jobs of a talk's flags have alike: flags of their own, 46 at most, last in the report and in the file's
+    order; those of the fake game's group answered and clear at first, and `one` of them set, once, and nothing else; a
     speaker, a line, and the presses with their pictures."""
     failures = []
     rows = foes.get("flag_rows") or []
     own = [r for r in rows if r.get("flag_kind") == "job"]
-    need([r["flag"] for r in own] == asked and own == rows[-46:] and foes.get("flags_asked") == len(rows) == 208 + 46,
+    need([r["flag"] for r in own] == asked and own == rows[-len(asked):] and
+         foes.get("flags_asked") == len(rows) == 208 + len(asked),
          "the job's flags: %d of %d" % (len(own), len(rows)), failures)
     need([r["flag"] for r in own if r.get("answered")] == answered, "answered: %s" % [
         r["flag"] for r in own if r.get("answered")], failures)
@@ -12297,6 +12299,60 @@ def job_talk_flags(foes, stands, pictured, asked, answered, one, presses=7):
          stands.get("talk_record.line"), failures)
     need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
     return failures
+
+
+def job_margit(result, d, foes, pictured, folder):
+    """A great foe beaten and what he leaves (package 59): the job's flag of his fall, once; his bar, which comes and
+    goes, with a line of his while it stands; and one number of the sheet that rises by one, on the tape alone."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p59-margit")[0].decode())
+    failures += job_talk_flags(foes, stands, pictured, [61100], [61100], 61100, 4)
+    bars = [s[7] for s in stands.get("boss_bar.name_id[0]", []) if s[5] == 3]
+    need(bars == [0xFFFFFFFF, 9100, 0xFFFFFFFF], "the bar's name's numbers: %s" % bars, failures)
+    # The level stands for the number that a pouch raises: found the same way, as the one word that rises by one.
+    tool, _ = load_tape_tool()
+    with open(os.path.join(folder, "lodestar-tape.bin"), "rb") as f:
+        tape = tool.Tape(f.read())
+    held, rises = {}, []
+    for record in tape.records():
+        if record[0] == tool.CHANGES and record[1] == 0:  # (the job's first watch, the sheet, is the tape's first root)
+            for word, value in record[2]:
+                if word in held:
+                    rises.append((word, value - held[word]))
+                held[word] = value
+    need(len(rises) == 1 and rises[0][1] == 1, "what changed in the sheet on the tape: %s" % rises, failures)
+    return failures
+
+
+def job_shack(result, d, foes, pictured, folder):
+    """A first meeting (package 59): the job's own flags after the round's, the one that sends her on told with its time,
+    those of her talk's block answered and the others told as not; and while someone speaks, whom the talk's record
+    names, and a line."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p59-shack")[0].decode())
+    talk = list(range(1041389400, 1041389420))
+    asked = list(range(3700, 3710)) + talk + list(range(1041382730, 1041382740)) + [3062, 11109213, 60803, 60835]
+    return failures + job_talk_flags(foes, stands, pictured, asked, talk, 1041389413)
+
+
+def job_hold(result, d, foes, pictured, folder):
+    """The same woman in the Hold (package 59): the job's own flags after the round's, a stage of hers told with its time,
+    those of the stages' group answered and the others told as not; a speaker and a line."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p59-hold")[0].decode())
+    stages = list(range(3700, 3710))
+    asked = stages + list(range(1041389400, 1041389420)) + [3062] + list(range(11109210, 11109220)) + [11109279]
+    return failures + job_talk_flags(foes, stands, pictured, asked, stages + [3062], 3708, 6)
+
+
+def job_road(result, d, foes, pictured, folder):
+    """A first meeting on the road, and two foes locked on to (package 59): the job's own flags as in the others; and the
+    lock-on names a character near in the two steps that ask for it, and nobody between them."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p59-road")[0].decode())
+    talk = list(range(1044399200, 1044399214))
+    asked = list(range(4040, 4050)) + [1051439205] + talk + list(range(1045399200, 1045399210)) + list(
+        range(1044392700, 1044392704)) + list(range(1045392700, 1045392704))
+    locked = [s for s in stands.get("player_character.locked_on", []) if s[5] == 3 and s[6] in (4, 5)]
+    need([s[1] for s in locked] == [4, 5] and all(s[6] == 4 for s in locked), "whom the lock names: %s" %
+         stands.get("player_character.locked_on"), failures)
+    return failures + job_talk_flags(foes, stands, pictured, asked, talk, 1044399206, 6)
 
 
 def job_blows(result, d, foes, pictured, folder):
@@ -12593,6 +12649,15 @@ JOB_CASES = {
                   job_lines),
     "p58-foe": ("5", ["--talk-spans", "10,12,15,17,20,22", "--talk-lines", "--talk-who", "1,1,1", "--voice",
                       "--prompt", "--bar-span", "9,31,0"], 4500, job_foe),
+    # (The bar and the line in the step that beats him; the flag, and the sheet's number, just before its press.)
+    "p59-margit": ("5", ["--bar-span", "13,18,0", "--talk-spans", "16,18", "--talk-lines", "--talk-who", "1", "--voice",
+                         "--foe-flag", "61100,18", "--level-at-s", "18"], 3600, job_margit),
+    "p59-shack": ("5", ["--foe-flag", "1041389413,20", "--talk-spans", "16,19", "--talk-lines", "--talk-who", "0", "--voice"],
+                  4200, job_shack),
+    "p59-hold": ("5", ["--foe-flag", "3708,18", "--talk-spans", "16,19", "--talk-lines", "--talk-who", "0", "--voice"], 3900,
+                 job_hold),
+    "p59-road": ("5", ["--foe-flag", "1044399206,18", "--talk-spans", "16,19", "--talk-lines", "--talk-who", "0", "--voice",
+                       "--lock-spans", "28,33,38,43"], 4200, job_road),
 }
 for number, job in enumerate(READ_JOBS, 1):
     pace, happen, close_at, more = JOB_CASES[job]
