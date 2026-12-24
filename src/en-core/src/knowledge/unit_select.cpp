@@ -294,7 +294,13 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
       continue;
     }
     if (!open) open = open_units(subject, fs, view, seen, recall);
-    const bool held = std::any_of(open->begin(), open->end(), [&](const OpenUnit& u) {
+    // Its own road, and a line on another thing that only names this one, say something of it too: a prompt that then
+    // said it knows nothing of it would go against itself (V18, 2026-12-24).
+    const auto names_it = [&name](const std::string& text) { return phrase_in(name, topic_words(text)); };
+    const std::size_t stage = subject < view.personas.size() ? view.personas[subject] : 0;
+    const bool own = stage < who->stages.size() && names_it(who->stages[stage].road);
+    const bool held = own || std::any_of(open->begin(), open->end(), [&](const OpenUnit& u) {
+      if (names_it(u.text)) return true;
       for (const std::size_t e : record.entries) {
         const std::string& id = files_.entries[e].id;
         if (u.library && std::string_view(u.id).substr(0, u.id.find('#')) == id) return true;

@@ -441,6 +441,25 @@ TEST_CASE("What the newest line names: titles the speaker holds nothing of") {
   CHECK(asked("test_stake", "Are you the waiting stranger?", "fresh") == said({}));
 }
 
+TEST_CASE("A thing that one of the speaker's own lines names is not among those it knows nothing of") {
+  // V18 (2026-12-24): a line on something else said a word of it, and the prompt said beside it that it knew nothing.
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    with_book(files, kBook);
+    constexpr std::string_view kToll = "two coins for a traveller and four for a cart.";
+    const auto at = std::find_if(files.begin(), files.end(),
+                                 [](const ContentFile& f) { return f.path == "knowledge/npcs/test_tollwarden.toml"; });
+    REQUIRE(at != files.end());
+    const std::size_t from = at->text.find(kToll);
+    REQUIRE(from != std::string::npos);
+    at->text.replace(from, kToll.size(), "what it was before the far fire.");
+  });
+  const FlagState fs = units_state(w, "fresh");
+  const auto asked = [&](std::string_view line) {
+    return w.knowledge.turn_asked(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs), line).unknown;
+  };
+  CHECK(asked("Have you seen the far fire?").empty());
+}
+
 TEST_CASE("The shipped encyclopedia: its records read, and its golden is the committed one") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());

@@ -240,6 +240,34 @@ TEST_CASE("seen_lately: one the Tarnished only struck still stands, beside a dea
   CHECK(s.told(0, then).size() == 1);
 }
 
+TEST_CASE("seen_line: a great foe that fell is told by its name: a character's, else the one its bar showed") {
+  Seen s;
+  augur::BossFightEnded be;
+  be.outcome = augur::BossOutcome::Victory;
+  const auto one = [](std::uint32_t id) { return ActorRef{ActorRef::Kind::Persona, proto::ChrHandle{}, id, 0}; };
+  REQUIRE(be.bars.try_push_back(augur::BossRef{one(1), 1}));
+  REQUIRE(be.bars.try_push_back(augur::BossRef{one(1), 2}));  // its second bar: told once
+  const std::string plain = "the Tarnished just brought down a great foe nearby";
+  // By what the one who is told of it calls them, before what the game shows.
+  CHECK(seen_line(s.event(be, 0), names, 1, "An Invented Name") == plain + ", Warden");
+  REQUIRE(be.bars.try_push_back(augur::BossRef{one(0), 3}));
+  CHECK(seen_line(s.event(be, 0), names) == plain + ", Warden and Keeper");
+  // One with no profile, or a card's: the bar's name, where the game has given it.
+  augur::BossFightEnded other;
+  other.outcome = augur::BossOutcome::Victory;
+  REQUIRE(other.bars.try_push_back(augur::BossRef{soldier(9), 4}));
+  CHECK(seen_line(s.event(other, 0), names) == plain);
+  CHECK(seen_line(s.event(other, 0), names, 1, "An Invented Name") == plain + ", by the name of An Invented Name");
+  // The deed keeps it for the prompts, then in the past.
+  const augur::Event won = s.event(other, 5000);
+  s.deeds.add(Deed{won, plain, 5000, "An Invented Name"});
+  CHECK(s.told(0, 5100) == std::vector<std::string>{plain + ", by the name of An Invented Name"});
+  CHECK(s.told(0, 5000 + kJustNowMs + 1) ==
+        std::vector<std::string>{"a moment ago the Tarnished brought down a great foe nearby, by the name of An Invented Name"});
+  other.outcome = augur::BossOutcome::Left;
+  CHECK(seen_line(s.event(other, 0), names, 1, "An Invented Name").empty());
+}
+
 TEST_CASE("seen_lately: a great foe's fall is kept as long as a kill, and its own death is the same deed") {
   Seen s;
   augur::BossFightEnded be;

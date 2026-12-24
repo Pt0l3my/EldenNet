@@ -562,7 +562,14 @@ void Core::hear(Mono at, const Outputs& out) {
     const bool won = end != nullptr && end->outcome == augur::BossOutcome::Victory;
     const bool kill = std::holds_alternative<augur::KilledNear>(ev.kind) && !ev.merged && !boss;
     if (!won && !kill) continue;
-    deeds_.add(Deed{ev, seen_line(ev, [this](const augur::ActorRef& a) { return actor_named(a); }), at});
+    std::string bar;
+    if (won) {
+      for (const augur::BossRef& r : end->bars) {
+        if (bar.empty() && r.name_id > 0) bar = names_.of_id(static_cast<std::uint32_t>(r.name_id));
+      }
+    }
+    std::string line = seen_line(ev, [this](const augur::ActorRef& a) { return actor_named(a); }, 1, bar);
+    deeds_.add(Deed{ev, std::move(line), at, std::move(bar)});
   }
   note_moments(at, out);
   const Mono ttl = static_cast<Mono>(triggers_.limits().heard_ttl_s * 1000.0f + 0.5f);

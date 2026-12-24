@@ -38,8 +38,10 @@ struct JustNow {
 };
 
 // MEM §1.4's line for one event, a fragment with no stop; empty where its form names someone no name is held for and no
-// nameless form exists, or for a kind that has no line. `kills` is how many the Tarnished felled, this one the last.
-[[nodiscard]] std::string seen_line(const augur::Event& ev, const ActorNamer& name, std::size_t kills = 1);
+// nameless form exists, or for a kind that has no line. `kills` is how many the Tarnished felled, this one the last; `bar`
+// the name the game showed over a great foe that has no profile here.
+[[nodiscard]] std::string seen_line(const augur::Event& ev, const ActorNamer& name, std::size_t kills = 1,
+                                    std::string_view bar = {});
 // The same line once 10 s have passed: "a moment ago" before it, without "just" and in the past. An aged line stays as it
 // is.
 [[nodiscard]] std::string aged_line(std::string_view line);
@@ -51,7 +53,8 @@ struct Deed {
   Mono at = 0;
   // Two more moments are kept so, for a companion who travels with the Tarnished with no body (O242; core_own.cpp): a
   // land new to the journey (a PlaceEntered) and a talk just over (a ConversationEnded), with its last lines. `line`
-  // says it, and `about` is the land's name, or the other's.
+  // says it, and `about` is the land's name, or the other's. Of a great foe's fall `about` is the name on its bar, as the
+  // game shows it: who saw it fall is told that, or the model makes up which one it was (V23).
   std::string about = {};
 };
 // Whether it is one of those two.
