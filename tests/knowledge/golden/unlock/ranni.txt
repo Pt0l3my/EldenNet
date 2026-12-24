@@ -9,6 +9,9 @@
 == ranni @ after_godrick
 self - - s0 text steed
     The horned steed this Tarnished can call is named Torrent, and you asked after him by that name.
+self - - s0 text bell_sender
+    The bell is no gift of your own choosing: the one who rode the steed before asked you to see it given to this
+    Tarnished. Who that was, you leave unsaid.
 known topic fact s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.

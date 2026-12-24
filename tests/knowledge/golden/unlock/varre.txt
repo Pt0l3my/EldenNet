@@ -7,6 +7,10 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == varre @ fresh
+self - - s0 text counsel
+    Your counsel to a newcomer is always the same: follow the gold light of grace, for it shows the way a Tarnished is
+    meant to take. From here it points to Stormveil Castle on the cliffs, where the demigod Godrick is lord. You take
+    this one for maidenless, and it amuses you to say so.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -1048,6 +1052,7 @@ known topic rumour s0 text lore.things.wayside.talismans
 
 == varre @ erdtree_burned
 = as @ fresh
+- self - - s0 text counsel
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
