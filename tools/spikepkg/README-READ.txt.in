@@ -126,7 +126,8 @@ The steps
      Rest at the church's grace, look whether she is still there, and press.
      If you spoke with her too soon, go on all the same and tell me.
 
-   5-tower.cmd:
+   5-tower.cmd (if you know already that you will want this character back as it is, copy the game's save folder,
+   %APPDATA%\EldenRing, to another place before you start):
 
      Load the character in the witch's chamber, or travel there, and stand still for 10 seconds.
      Rest at the grace, and press with the list open. Then choose to speak with the doll, hear her out, and press.
@@ -143,7 +144,7 @@ The steps
    EACH OF THESE THREE HAPPENS ONCE IN A JOURNEY, and the game saves it. By the wiki, the doll's talk there changes a
    word of the witch's at the end of the game, and the smith doesn't live long after his. Nothing of it needs to be done
    for EldenNet's sake: leave out what you would rather keep, and press. The launcher's backup from before the job has
-   the character as it was, if you want it back; it keeps the last ten, so copy it elsewhere if you mean to use it.
+   the character as it was as well; it keeps the last ten.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
