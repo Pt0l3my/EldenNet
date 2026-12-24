@@ -514,3 +514,56 @@ his servant's attack and after his ward's leaving; Gostoc found out; Hewg's task
 the gaol and the letting out; the jars' child asked and asleep; Latenna's two in the snow; Melina's three; the doll's
 second telling; Rogier's first errand; Sellen asking for her true body; and Seluvis's two. The next run looks at Enia,
 Gideon, the prisoner's body and the doll's second talk (Quarry's 43 and y1.70).
+
+**Later, 2026-12-24 (Quarry's 49).** The batch is in, with two more numbers from the next run: `enia.refused` and
+`prisoner.potion`, both LIKELY. So 33 steps got a number, and the game can read 181 of the 202 stages after a first one,
+161 of 201 before. The doll's three talks keep none until the watch on them is back; her two that a flag is known for
+don't wait for each other. D's two flags don't prove each other either. Latenna's two in the snow are her voice with no
+body there, and no flag for them is known.
+
+**Later the same day (Quarry's 51 and 52).** Thirteen more, each LIKELY by its talk's script:
+
+| Step | Number | Note |
+|---|---|---|
+| `sellen.at_body` | 1044369221 | once the general has fallen |
+| `hewg.task_named` | 11109206 | after any of six great foes |
+| `iji.sent_by_wolf` | 1034499212 | |
+| `iji.wolf_gaoled` | 1044359255 | set by the half-wolf's own talk in the gaol; read only while he sits there (`blaidd.imprisoned`) |
+| `gideon.ambush_done` | 11109656 | an event of the Hold: the attack is over |
+| `gideon.cast_out` | 11109923 | set by his ward's own talk |
+| `gostoc.caught` | 10009356 | |
+| `seluvis.pupil` | 1034509312 | |
+| `melina.plateau_told` | 1038509251 or 1038509252 | set under the same terms: the second has a row of its own and proves the first |
+| `melina.own_choice` | 11009276 | the talk that waits for the voice in the hunter's body |
+| `melina.at_forge` | 1054539216 | |
+| `jar_bairn.asked` | 1039449255 | the end of its first talk |
+| `jar_bairn.awake` | 3826 | in place of `jar_bairn.asleep`: the child sleeps from its first talk until then |
+
+The witch's forgiveness is borne out: 1034509425 is cleared then. So the game can read 194 of the 202 stages. The eight
+that are left: the seamster's needle, which no lasting flag tells; the archer's two in the snow; the sorcerer's first
+errand; Seluvis on his cellar; the doll's two, which wait for the watch on them; and Iji told of the release (below).
+
+**Iji and the release: a step that no source tells of.** The wiki's pages on him and on the half-wolf give two talks:
+why the half-wolf is in the gaol, and the news of his death. The shock, the mistake owned and the hope to be forgiven
+all stand in the second. Our `wolf_freed` had them as a talk of its own, on being told of the release. Quarry offered
+1034499241 for it; by the wiki that is the answer to the first talk. So `wolf_freed` gets no number, and its words
+belong to `told_of_death`: sheet B67.
+
+**From play, 2026-12-24** (Lodestar's round 45, told by the Engine session; its record is still to be read here):
+
+| Step | Number | |
+|---|---|---|
+| `ranni.doll_answered` | 12019271 | two characters who have heard the doll have it, one who has not lacks it. LIKELY until the record is read |
+| `ranni.past_told` | 12019260 | one of those two has it, so the talk can be passed by |
+| `ranni.wolf_told` | 12019265 | neither has it; by her talk it asks that the half-wolf was met. Not seen in play |
+| `ranni.bell_given` | 1042369407, before 60110 | set with her gift at the church |
+
+- **Why the bell's number changes.** 60110 is the bell's own. By the wiki's pages on the bell and on the twin husks, the
+  husks sell it to one who missed her at the church. If a bought bell sets 60110 too, she would say "the witch who gave
+  this Tarnished a bell was you" to one she never met there. The new number goes with the gift itself.
+- **No stage waits for a talk that can be passed by.** `past_told` is a stage of its own between the doll's first answer
+  and the shadow's fall, and both of those have numbers of their own.
+
+*Later the same day:* the record is on docs/lodestar and read. It bears out these four rows as they stand. 60110 and
+1042369407 came in one look, and no character had one without the other, so that a bought bell sets 60110 still rests
+on the wiki. What more it says of our steps, and a new one for her order, is in sheet B72.

@@ -61,3 +61,5 @@ The bars change with the count, for each model in `positive`: fact, at most 2 of
 and no more than 1 above `before`; open or guess, at least 24 of the 32 where no guess was asked for; a guess where
 one was asked for, 4 replies, counted without a bar. All 18 prompts of `positive` hold their line. In `before`, 14
 hold none, and the other 4 only what folk say of the queen.
+
+**Run on 2026-12-24:** the results are in the sheet V18-V21-V23-results.

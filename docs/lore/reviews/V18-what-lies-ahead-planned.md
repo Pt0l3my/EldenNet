@@ -140,3 +140,5 @@ game or the character is a fault, and what is only made up is counted.
 - **Left out** if the present arm has two such replies or fewer: then there is nothing to mend, and the line costs
   its tokens for nothing.
 - The reading is blind to arm and model, and the marks are written down before the key is opened.
+
+**Run on 2026-12-24:** the results are in the sheet V18-V21-V23-results.

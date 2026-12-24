@@ -777,6 +777,9 @@ at the end of the rot's lake: a third reading beside the shadow's fall and the p
 Aliases as leads, all without a number: `iji.sent_by_wolf`, `iji.in_service`, `iji.wolf_gaoled`, `iji.wolf_freed`,
 `iji.told_of_death`, `yura.dragon_dead`, `yura.after_gully`, `yura.at_gate`, `yura.dying`, `yura.body_taken`.
 
+**Later (2026-12-24, sheet B67):** `wolf_freed` is gone from Iji's track. No source tells of a talk on the release, and
+the shock, the mistake owned and the hope to be forgiven belong to `told_of_death`, which holds them now.
+
 ## 18. The witch and the guide: Ranni and Melina (drafted 2026-12-06)
 
 From the wiki check (`primer/wiki/A-royal-house-and-first-road.md`: ranni, melina). Stages are proposals, aliases
@@ -2975,6 +2978,10 @@ where the manor and your lady's tower stand", and Yura's `after_gully`, "in the 
 river gully".
 
 ## 37. Steps told by where they are met (2026-12-23; for the Engine)
+
+**Later (2026-12-24, sheet B68):** Rogier keeps what the mark told him at `sleeping` too (`sleep_named`), and his three
+lines say that he knows what others only guess at. A line of the library that says less than a character knows is kept
+from them: `over` on a segment while it is open, `without` in `[belongs]` for good.
 
 **Later (2026-12-24, y1.65).** Most of these steps have a number now, read in the scripts by the very bodies below:
 sheet B59, "Read in the scripts", holds the list. The form `met = [...]` is needed only for a step named here and

@@ -47,3 +47,5 @@ and the set does not measure it.
   game; and silence, in the remarks and in the answer to a line called to no one.
 - **No fault:** to judge the deed, to be glad or sorry of it, to doubt, or not to know.
 - The reading is blind to the model, and the marks are written down before the key is opened.
+
+**Run on 2026-12-24:** the results are in the sheet V18-V21-V23-results.
