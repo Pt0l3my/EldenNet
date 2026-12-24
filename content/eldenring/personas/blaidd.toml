@@ -180,6 +180,11 @@ to      = "lore.figures.road.jerren"
 when    = ["during('awaiting_festival')"]
 spoiler = 2
 
+[[belongs.tie]]                     # known to him by name, never told as of a stranger (B73)
+to     = "lore.figures.as_found.kale"
+when   = ["false"]
+inside = true
+
 [[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
 to     = "lore.figures.as_found.iji"
 when   = ["false"]

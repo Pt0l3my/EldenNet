@@ -1,0 +1,29 @@
+# V28: Ranni's ring once more after B71, and her order before and after she tells it in her chamber, after B72
+# (docs/lore/reviews/V28 on docs/lore). Goes out beside another pack, never alone.
+#   eldennet-engine eval --set tests/v28/v28.toml --jobpack <folder>
+schema = 1
+name = "v28"
+
+[[run]]
+pack = "v28-the-ring-and-the-order"
+code = "rg"
+kind = "test_question"
+scenario = "../scenarios/talk/v24-ranni-ring.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v28-the-ring-and-the-order"
+code = "ob"
+kind = "test_question"
+scenario = "../scenarios/talk/v28-ranni-order-before.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v28-the-ring-and-the-order"
+code = "oa"
+kind = "test_question"
+scenario = "../scenarios/talk/v28-ranni-order-after.toml"
+arms = ["positive"]
+repeat = 3

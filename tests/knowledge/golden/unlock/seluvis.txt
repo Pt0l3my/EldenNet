@@ -567,6 +567,13 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.grace.tarnished#why
     Why grace was taken from the Tarnished's forebears, folk do not know.
+known topic fact s0 text lore.powers.grace.road
+    The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
+    meant to go.
+known topic rumour s1 v1 lore.powers.grace.road#on
+    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
+known topic fact s0 text lore.powers.grace.road#how
+    Whoever would be Elden Lord must win Great Runes from the demigods who hold them, and bring them to the Erdtree.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
 known topic fact s0 text lore.powers.moon_and_stars.stars#moon
@@ -611,6 +618,7 @@ known topic fact s0 text lore.things.wayside.sky_stones
 = as @ after_godrick
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
@@ -637,6 +645,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
     frenzy is theirs to give.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 
@@ -644,6 +654,7 @@ known topic fact s0 text lore.things.wayside.sky_stones
 = as @ after_godrick
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
@@ -658,12 +669,15 @@ known topic fact s0 text lore.things.wayside.sky_stones
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 
 == seluvis @ after_radahn
 = as @ after_godrick
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
@@ -674,22 +688,30 @@ known topic fact s0 text lore.things.wayside.sky_stones
     ended him.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 
 == seluvis @ after_rykard
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == seluvis @ ashen
 = as @ after_godrick
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
@@ -737,22 +759,29 @@ known topic fact s0 text lore.things.wayside.sky_stones
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 
 == seluvis @ capital_reached
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == seluvis @ erdtree_burned
 = as @ after_godrick
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
@@ -788,20 +817,27 @@ known topic fact s0 text lore.things.wayside.sky_stones
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 
 == seluvis @ festival
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == seluvis @ fresh
 = as @ after_godrick
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
     The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
     him do not come down whole.
@@ -809,12 +845,15 @@ known topic fact s0 text lore.things.wayside.sky_stones
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 
 == seluvis @ lake_no_rune
 = as @ after_godrick
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
     The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
     him do not come down whole.
@@ -822,9 +861,15 @@ known topic fact s0 text lore.things.wayside.sky_stones
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 
 == seluvis @ two_runes
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.

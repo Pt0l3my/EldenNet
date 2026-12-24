@@ -58,3 +58,50 @@ text    = "The Tarnished follow a gold light that others cannot see, and call it
   id      = "blessing"
   topics  = ["blessing", "erdtree"]
   text    = "Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke."
+
+# Where a newcomer should go (level 0; sheet B73). The rays are told of as hearsay, since most who are asked cannot see
+# them; the road itself follows the world's state, and ends with the capital's king.
+[[entry]]
+id      = "lore.powers.grace.road"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["where should i go", "where do i go", "where to go", "where next", "what should i do", "what do i do now", "what are we meant to do", "what now", "which way"]
+src     = ["lore-note:powers.grace.guidance"]
+content = "base"
+drafted = "assisted"
+review  = "B73-the-first-hours"
+text    = "The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are meant to go."
+
+  [[entry.part]]
+  id      = "on"
+
+    [[entry.part.version]]
+    when    = ["true"]
+    lexicon = ["Stormgate", "Stormveil", "Castle"]
+    text    = "The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune."
+
+    [[entry.part.version]]
+    when    = ["world('castle_fallen')"]
+    spoiler = 1
+    lexicon = ["Stormveil", "Liurnia"]
+    text    = "With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake."
+
+    [[entry.part.version]]
+    when    = ["runes >= 2"]
+    spoiler = 1
+    lexicon = ["Altus", "Plateau", "Leyndell"]
+    text    = "The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the capital."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.morgott')"]   # tells no news, so it waits for none
+    spoiler = 2
+    text    = "Where the rays lead beyond the capital, no one on the road can say."
+
+  # What it takes in the end: asked at the Hold by every newcomer.
+  [[entry.part]]
+  id      = "how"
+  audience = ["kind:guided", "kind:learned"]
+  topics  = ["become elden lord", "be elden lord", "becoming elden lord", "how do i become lord"]
+  lexicon = ["Elden", "Lord", "Erdtree"]
+  text    = "Whoever would be Elden Lord must win Great Runes from the demigods who hold them, and bring them to the Erdtree."

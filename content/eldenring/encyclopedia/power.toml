@@ -158,9 +158,9 @@ id = "power.grace"
 kind = "power"
 title = "Grace"
 themes = ["grace", "travel"]
-entries = ["lore.powers.grace.guidance"]
+entries = ["lore.powers.grace.guidance", "lore.powers.grace.road"]
 see = ["power.erdtree", "power.two_fingers", "power.tarnished", "thing.flasks_of_tears", "person.melina"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "power.stars_and_fate"

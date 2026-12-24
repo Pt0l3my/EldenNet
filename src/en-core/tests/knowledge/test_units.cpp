@@ -356,6 +356,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
                         : b43 ? "B43-what-the-land-gives"
+                        : e.id == "lore.powers.grace.road" ? "B73-the-first-hours"
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
                         : b50 ? "B50-the-wider-world"
@@ -510,7 +511,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.frenzy.yellow_madness", "lore.powers.frenzy.three_fingers",
                    "lore.powers.gods.greater_will", "lore.powers.gods.outer",
                    "lore.powers.golden_order.order",
-                   "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.moon_and_stars.stars",
+                   "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.grace.road",
+                   "lore.powers.moon_and_stars.stars",
                    "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
                    "lore.powers.sorcery.glintstone", "lore.powers.sorcery.teachers",
                    "lore.powers.sorcery.first_masters", "lore.powers.sorcery.cast_out",
@@ -597,7 +599,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         v == "gideon_ofnir";
     // B65 (the late game) did the same for four, two of them B64's.
     const bool late = v == "enia" || v == "rya" || v == "corhyn" || v == "ranni";
-    CHECK_MESSAGE(n.review == (late      ? "B65-the-late-game"
+    // B73 (the first hours again) gave two of them a line, and said two more plainly.
+    const bool again = v == "enia" || v == "nepheli_loux" || v == "ranni" || v == "roderika";
+    CHECK_MESSAGE(n.review == (again     ? "B73-the-first-hours"
+                               : late    ? "B65-the-late-game"
                                : middle  ? "B64-the-middle-of-the-game"
                                : hours   ? "B60-the-first-hours"
                                : offers  ? "B33-what-they-offer-to-tell"
@@ -644,14 +649,15 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // (sheet I1), and he has no news of his own yet.
   const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
-  CHECK(boc.review == "B33-what-they-offer-to-tell");  // P1-boc read block 7, P11 block 3 (S14.1.c), B33 its first line
-  REQUIRE(boc.segments.size() > 6);
+  // P1-boc read block 7, P11 block 3 (S14.1.c), B33 its first line, and B73 added the tree he was.
+  CHECK(boc.review == "B73-the-first-hours");
+  REQUIRE(boc.segments.size() > 7);
   CHECK(boc.segments[0].id == "craft");
-  const std::vector<std::string> road = {"robbed", "beaten", "service", "gold_needle", "as_he_is"};
+  const std::vector<std::string> road = {"robbed", "as_a_tree", "beaten", "service", "gold_needle", "as_he_is"};
   for (std::size_t i = 0; i < boc.segments.size(); ++i) {
     CHECK(boc.segments[i].block != UnitBlock::News);
-    CHECK(boc.segments[i].derived == (i >= 6));
-    if (i >= 1 && i <= 5) {
+    CHECK(boc.segments[i].derived == (i >= 7));
+    if (i >= 1 && i <= 6) {
       CHECK(boc.segments[i].id == road[i - 1]);
       CHECK(boc.segments[i].block == UnitBlock::Self);
     }

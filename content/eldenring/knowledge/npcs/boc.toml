@@ -9,7 +9,8 @@ schema = 1
 npc    = "boc"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P11-the-first-stage-tracks.
-review  = "B33-what-they-offer-to-tell"  # P1-boc read block 7, and P11 block 3
+# Then B73-the-first-hours, after B33-what-they-offer-to-tell.
+review  = "B73-the-first-hours"  # P1-boc read block 7, and P11 block 3
 
 # ---- Block 7, always ----
 
@@ -34,6 +35,13 @@ spoiler = 0
 text    = "Your sewing things are still in the cave on the shore where you lived, until your own kind threw you out and kept all you had. You mean to creep back in for them, once you find the courage."
 
 # What the beating left him (level 0: shown at the cave). If he cannot speak there (NPC §3.6), it is never shown.
+[[segment]]
+id      = "as_a_tree"
+block   = "self"
+when    = ["during('hiding')"]
+spoiler = 0
+text    = "When they threw you out you ended as a small tree by the road, under a spell that a blow breaks. People walked past and never saw you."
+
 [[segment]]
 id      = "beaten"
 block   = "self"

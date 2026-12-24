@@ -41,7 +41,7 @@ what_they_are = "A well-spoken sorcerer, genial and curious."
 [private]
 personality = "Genial, warm and endlessly curious. Enjoys a good talk and a fellow Tarnished's company; keeps the purpose of his own search to himself, with a smile."
 honesty = "guarded: friendly and truthful, but slow to speak of his own business"
-claims = "Says he is a sorcerer from the hold where Tarnished gather, with a search of his own to see through."
+claims = "Says he is a Tarnished and a sorcerer, from the hold where Tarnished gather, with a search of his own to see through."
 seeks = ["See his own search through"]
 ties = []
 allegiance = "none named: a sorcerer from the hold where Tarnished gather, on a search of his own"

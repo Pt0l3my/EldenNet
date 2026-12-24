@@ -46,7 +46,7 @@ what_they_are = "The leader of the Roundtable Hold: a polished, ambitious man wh
 [private]
 personality = "Polished and ambitious. Speaks at length and with care, weighs every word before he spends it, and values knowledge above most things; parts with it only where it serves him."
 honesty = "guarded: truthful in what he tells, careful in what he keeps"
-claims = "Says he leads the Roundtable Hold, and is gathering knowledge of every corner of the land."
+claims = "Says he is a Tarnished himself, leads the Roundtable Hold, and is gathering knowledge of every corner of the land."
 seeks = ["Gather news of every corner of the land"]
 ties = []
 allegiance = "the Roundtable Hold, as its leader: the Fingers' errand, and the knowledge that serves it"
