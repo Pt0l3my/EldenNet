@@ -12,11 +12,11 @@ Each follows the line that ships, in the same text. All are of level 0. "Heard b
 |---|---|---|---|
 | `history/shattering`, `breaker` | No one on the road can say who broke the Elden Ring, or why. | Some blame one of the queen's own children, others an enemy from outside the land. | 125 |
 | `figures/golden_lineage`, `sender` | Who sent the assassins against Godwyn was never made known. | Some suspect those whom the Golden Order drove out, others a traitor in his own guard. | 18 |
-| `figures/golden_lineage`, Malenia's `why` | Why Malenia came against Radahn was never made known. | Some say she wanted his Great Rune, others that she wanted a match for her blade. | 60 |
+| `figures/golden_lineage`, Malenia's `why` | Why Malenia came against Radahn was never made known. | Some say she wanted his Great Rune, others that she wanted a match for her blade. | 61 |
 | `figures/golden_lineage`, Radagon's `why` | Why Radagon left Rennala, no one has ever learnt. | Some say that he loved the queen in the capital more, others that duty called him. | 34 |
 | `figures/golden_lineage`, `since` | Where Radagon has been since the Elden Ring was broken, no one can say. | Some say that he is dead, others that he has left the land. | 34 |
-| `peoples/ancients`, `offence` | What the people of the night did to anger the Greater Will, the tale does not say. | Some say that it was pride, others a broken oath. | 21 |
-| `places/haligtree`, `raiser` | What became of Miquella, the tale does not say. | Some say that he lives there still, others that he is dead. | 15 |
+| `peoples/ancients`, `offence` | What the people of the night did to anger the Greater Will, the tale does not say. | Some say that it was pride, others a broken oath. | 22 |
+| `places/haligtree`, `raiser` | What became of Miquella, the tale does not say. | Some say that he lives there still, others that he is dead. | 16 |
 | `powers/erdtree`, `within` | What lies within the Erdtree, no one on the road can say. | Some say the souls of the dead, others nothing but light. | 125 |
 
 The first is V25's tale mended: that one blamed the children who fought over the shards, and that war came after the
@@ -43,3 +43,37 @@ Rogier.
 | `sleep_named` (2), a new segment, open at `sleeping` once `rogier.named` has passed | none | By the mark you know what others only guess at: Ranni, the witch of the lake country's royal house, was behind the Night of the Black Knives. |
 
 Tried on a copy: lint without a fault, and his prompts at `named` and `sleeping` hold the new words.
+
+## 3. Read by the Engine session (K627), later the same day
+
+**All eight pairs and Rogier's three texts passed.** The counts of three rows above are corrected: they were first taken
+from a summary that leaves out what a character holds by a tie (Millicent twice, Ranni once).
+
+**Six more know better**, or may, and get neither the line nor the rumour:
+
+| Who | Which | Why |
+|---|---|---|
+| Enia, from two Great Runes on | `within` | she holds that Marika was shut within the Erdtree |
+| Melina | `within`, `since` | her mother set her a task inside it, and she knows whose other half Radagon is |
+| Ranni | `offence` | she wants what the night folk hide |
+| Iji, Seluvis | `sender` | both serve the one it was; what they know, the game doesn't say |
+| Varre | `raiser` | he serves the lord who holds Miquella |
+
+Rogier loses the library's line on the assassins as soon as he knows better.
+
+**One rumour each.** With both in every mouth, 125 characters would tell the same two of the Ring. So each hearer holds
+one of the two, always the same one, after the line that ships:
+
+| Line | One | The other |
+|---|---|---|
+| `breaker` | Some blame one of the queen's own children. | Some blame an enemy from outside the land. |
+| `sender` | Some suspect those whom the Golden Order drove out. | Some suspect a traitor in his own guard. |
+| Malenia's `why` | Some say she wanted his Great Rune. | Some say she wanted a match for her blade. |
+| Radagon's `why` | Some say that he loved the queen in the capital more. | Some say that duty called him. |
+| `since` | Some say that he is dead. | Some say that he has left the land. |
+| `offence` | Some say that it was pride. | Some say that it was a broken oath. |
+| `raiser` | Some say that he lives there still. | Some say that he is dead. |
+| `within` | Some say the souls of the dead. | Some say nothing but light. |
+
+The three keys for this are the Engine's: `tales` on a part, `over` on a segment, `without` in `[belongs]`. Nothing of
+this sheet goes in before them.

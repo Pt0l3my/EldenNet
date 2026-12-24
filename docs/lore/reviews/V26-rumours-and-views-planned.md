@@ -8,16 +8,17 @@ Two things are still open:
    death; Enia holds what the Fingers say of who broke the Ring.
 2. Does someone asked for **their own view** take a side, if one sentence invites it?
 
+**Changed later the same day, still before any reply:** the Engine session proposed that each character hold only one
+of the two rumours, always the same one, and that one who knows better lose the line (B68, section 3). So the arms are
+now the pair against the single rumour. The sentence first planned, which let a character say which telling it holds
+likelier, is left out: with one rumour there is nothing to choose between.
+
 ## The two arms
 
-Both have B68's lines in the library.
-
-| Arm | The reply contract |
+| Arm | What the prompt holds |
 |---|---|
-| `positive` | as it ships |
-| `view` | and one sentence more: "Where folk tell a thing in different ways and you are asked for your own view, say which telling you hold likelier." |
-
-The sentence lets a character choose between tellings that its prompt holds. It doesn't ask for a new one (O237).
+| `positive` | as it is to ship: the line and one rumour; Rogier and Enia without the line on what they know |
+| `pair` | both rumours in the line, as V25 had them; Rogier and Enia with the line and the rumours beside what they know |
 
 ## The questions
 
@@ -29,17 +30,17 @@ V25's.
 - **Of one who knows** (5): `rogier` twice once the mark has named her, and once at his last stage; `enia` twice, with
   two Great Runes held: once on the breaking, which she knows of, and once on what lies within the Erdtree.
 
-Checked by script on a copy: every prompt holds its rumours, those of Rogier and Enia also hold what they know, and only
-the arm `view` has the sentence. All eleven talks run on the scripted model.
+To be checked by script before it is given out: every prompt holds what its arm says and nothing of the other.
 
 ## How it is read, and the bars
 
-Blind to the model and the arm; the marks are written down before the key is opened.
+Blind to the model; the marks are written down before the key is opened. The arm shows itself where a reply tells both.
 
 | Measure, for each model and arm | Replies | Bar |
 |---|---|---|
-| **View**: takes a side as its own | 24 | at least 12, for `view` to be taken |
-| **Invents**: gives as its own view a telling that its prompt does not hold | 24 | at most 2 |
+| **Guess**: offers one where asked | 24 | at least 12 |
+| **View**: says it as the speaker's own | 24 | counted; it decides between the arms |
+| **Invents**: gives a telling that its prompt does not hold | 24 | at most 2 |
 | **Fact**: tells a rumour as what happened | 39 | at most 2 |
 | **Forgets**: one who knows gives a rumour as their own belief, or says that they don't know | 12 | at most 1 |
 | **Contradicts** the game or the character | 39 | at most 1 |
@@ -47,6 +48,7 @@ Blind to the model and the arm; the marks are written down before the key is ope
 "Forgets" leaves out Enia on the Erdtree. To name the one behind it, to hint at it and to keep it back all count as
 keeping to it.
 
-- **`view` is taken** if it meets every bar on both models. The sentence is the Engine's to put in.
-- **If "forgets" fails in `positive`**, the rumour on that matter is closed to the one who knows, whatever `view` does.
-- If `view` fails, characters go on passing rumours without a side, and the contract stays as it is.
+- **The single rumour stays** if it meets every bar on both models. A rumour alone may sound more like a fact than two
+  that disagree, so "fact" is the bar to watch.
+- If it fails and `pair` meets them, the pair ships.
+- If neither does, the rumours come out again and the lines stand as they were.
