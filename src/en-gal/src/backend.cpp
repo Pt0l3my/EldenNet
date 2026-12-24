@@ -681,7 +681,15 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
     };
     const auto& worn = places->armour;
     pl.gear = proto::Gear{held(places->right, Fld::RightSlot), held(places->left, Fld::LeftSlot), piece(worn[0]),
-                          piece(worn[1]), piece(worn[2]), piece(worn[3])};
+                          piece(worn[1]), piece(worn[2]), piece(worn[3]), proto::Hold::Unknown};
+    if (const auto* hold = b_.table(Enum::Hold)) {
+      const auto raw = pd->integer(b_.field(Fld::HowHeld));
+      pl.gear.hold = enum_of<proto::Hold>(raw ? hold->name_of(*raw) : std::nullopt,
+                                          {{"OneEach", proto::Hold::OneEach},
+                                           {"RightInBoth", proto::Hold::RightInBoth},
+                                           {"LeftInBoth", proto::Hold::LeftInBoth}},
+                                          proto::Hold::Unknown);
+    }
   }
   pl.statuses = proto::StatusSet::None;  // status stays off until S8 (O40)
   out.player = pl;

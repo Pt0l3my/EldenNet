@@ -3,23 +3,15 @@ EldenNet, the read-only round (package @LABEL@)
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-TWO JOBS, about 25 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
-ends when you quit the game. EldenNet only reads. They keep their numbers from package 57; its other three are done.
-You need:
-
-  - for 3-bag.cmd, your usual character for tests, with two kinds of items that you have several of. You will use up one
-    of each. This is the short repeat of the job that you did in package 57: it looked in the wrong place for your bag,
-    which was our mistake and not yours;
-  - for 5-tower.cmd, the character whom the doll offers a talk at the grace in the witch's chamber, with the half-wolf
-    still alive below the tower. Neither has been done yet: please keep both for this job.
+ONE JOB, about three minutes, on any day. It starts the game, asks a few things of you, and ends when you quit the
+game. EldenNet only reads. You need your usual character for tests, with a weapon or a shield in each hand, and best
+with a second weapon in the right hand's slots. No fight, and nothing is used up.
 
 
-The jobs
---------
+The job
+-------
 
-  3-bag.cmd    the names of the items in your bag  about 4 minutes, no fight
-  5-tower.cmd  the doll in the tower, the          about 20 minutes, one hard fight
-               half-wolf and his friend
+  1-hands.cmd  a weapon held in one hand, and in both
 
 
 Before you start
@@ -43,7 +35,7 @@ Before you start
 The steps
 ---------
 
-1. Double-click the job's start file. The game starts. (The launcher asks where eldenring.exe is only if it cannot
+1. Double-click 1-hands.cmd. The game starts. (The launcher asks where eldenring.exe is only if it cannot
    find it through Steam.) The start file runs one command, the launcher with the job's own file from the jobs
    folder: a short text that says what the job reads and what it asks of you. You can open it and read it, but do
    not change it: the launcher refuses a job file that is not the one this package was made with.
@@ -59,33 +51,12 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   3-bag.cmd:
-
-     Load your character at a grace and stand still for 10 seconds.
-     In the Inventory, choose something you have several of and can use at once (not a flask, and nothing you want to
-     keep). Press when its name and number show. Use one, go back to it, and press again.
-     The same with a second kind of item.
-     The two kinds that you used in package 57 will do.
-
-   5-tower.cmd (if you know already that you will want this character back as it is, copy the game's save folder,
-   %APPDATA%\EldenRing, to another place before you start):
-
-     Load the character in the witch's chamber, or travel there, and stand still for 10 seconds.
-     Rest at the grace, and press with the list open. Then choose to speak with the doll, hear her out, and press.
-     Choose it once more, and press. Then again, until she has nothing new to say, and press.
-     Leave the grace and stand still for 10 seconds.
-     Take the lift down, and stop where you hear the half-wolf and he does not see you yet. Press when he has spoken,
-     and listen for 15 seconds more.
-     Fight him, and press when he has fallen. If he fells you, come back and try again. Stay there for 10 seconds.
-     Rest at the grace in the chamber again, and see whether the doll has something to say. Press.
-     Go to the war counsellor, the great smith on the road below the manor. If he has an entry about the half-wolf's
-     death, choose it, hear him out, and press.
-     Travel to any other grace, rest, and go back to him. Press when you see him, or what is left there.
-
-   EACH OF THESE THREE HAPPENS ONCE IN A JOURNEY, and the game saves it. By the wiki, the doll's talk there changes a
-   word of the witch's at the end of the game, and the smith doesn't live long after his. Nothing of it needs to be done
-   for EldenNet's sake: leave out what you would rather keep, and press. The launcher's backup from before the job has
-   the character as it was as well; it keeps the last ten.
+     Load your character at a grace, with a weapon or a shield in each hand. Press when you stand in the world, and
+     stand still for 10 seconds.
+     Hold your right hand's weapon in both hands, as you do in a fight, and press.
+     Hold what is in your left hand in both hands, and press. If it can't be held so, just press.
+     One in each hand again, and press.
+     Switch your right hand to its other weapon, and press. If it has only one, just press.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -112,10 +83,9 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it, job-p57-bag and
-   job-p57-tower. After both jobs or after each, as you like.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folder in it, job-p58-hands.
 
-   In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
+   In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
    (your notes, and the steps you were asked about: open it, and change or remove any line you like) and
    lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
@@ -136,24 +106,21 @@ job did not start. The logs hold numbers and fixed words; the launcher checks th
 that has a path, an address, or the name your PC knows you or itself by.
 
 
-What the jobs are after
------------------------
+What the job is after
+---------------------
 
-  WHAT PACKAGE 57 ANSWERED. All of these are done and need no second run:
-    - who struck whom: the game keeps who felled someone, and who struck YOU last. For anyone else who still lives we
-      found no such place. So a character can say who felled a foe, and not whose blow a living one took;
-    - the doll: the flag of her first answer stood for both characters who have heard her, and not for the new one;
-    - the guide and the witch: which flags go with the offer, the witch's coming, her gift and her going;
-    - a weapon held in both hands: one word of the character's sheet followed your hands exactly.
-  WHAT THE END OF HER ROAD LOOKS LIKE. You found the doll ready to speak in the tower, long after she had fallen
-  silent. The scripts say that two talks wait there, and that the one after the ring brings her back. EldenNet's doll
-  must fall silent and come back at the same moments, and must know what she has said. The half-wolf speaks to himself
-  before he fights: the job sees whether the game names him as the speaker then, so that no line of ours falls into his.
-  His death and the smith's word on it are two steps of their roads that the scripts give a number for, and the game
-  has not shown yet.
-  THE NAMES OF THE ITEMS YOU USE UP. The first run of this job looked eight bytes beside the place that says where the
-  list of your bag is, and read nothing: our mistake, not yours. The files you sent hold the right place, twice, and the
-  length of the list as well.
+  WHAT PACKAGE 57 ANSWERED. All of it is done and needs no second run:
+    - the items' names: the two kinds that you used up went down in the list by one each, and their names were the
+      ones on your screen;
+    - the doll in the tower: which numbers the game sets after her first and her second talk there, and that it names
+      her as the speaker when you choose her in the grace's list;
+    - the half-wolf's death, the smith's word on it, and the smith's own end.
+  A WEAPON IN BOTH HANDS. In package 57 one number of your character's sheet followed your hands exactly. Now
+  EldenNet's own reader has it, and the job shows whether the reader sees the same as you do. After that a character
+  can know whether you grip your weapon with both hands. Changing to another weapon must leave that number as it is,
+  which is why the last step asks for it.
+  WHEN THE PANEL SAID "NOT GATHERED" AT THE LOAD, that was our mistake: you pressed a moment before our reader was
+  awake, and the panel counted only what it had read before the press. Now it counts the first looks after it as well.
 
 
 What it reads, and what goes into the files
@@ -161,31 +128,24 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). 5-tower.cmd asks for neither the sheet nor the save data. 3-bag.cmd
-reads the first part of the character's sheet, and one list: WHICH GOODS YOU CARRY AND HOW MANY OF EACH, as numbers.
-EldenNet itself does not read that list when you play; this job alone does.
+data on 22 December ("Allow from now on"). This job reads the first part of the character's sheet, and not the save
+data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
-of them are marked as dead, beside their health; and each time one of them loses health: when,
-how much it had and has, and its two numbers); the spirits you have called; 209 of the game's event flags, once a
-second, and in 5-tower.cmd 46 more; the spots of the game's display that name a character; and the numbers that say
-which menu is up.
+of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and has,
+and its two numbers); the spirits you have called; 209 of the game's event flags, once a second; the spots of the
+game's display that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
-  gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
-  In 5-tower.cmd one of them is the number of the line being spoken, a number and never a word: it stays in the
-  report, on your PC and in my scratch folder.
-  THE ITEMS, in 3-bag.cmd: the number of each kind of goods you carry, how many of it, in which of the game's tables
-  its name was found, and how many letters the name has. Never the name itself. Of the other things in your bag it says
-  only how many there are. These numbers are in this job's files alone. They stay on your PC until you delete the
-  job's folder, and in the copy you send me.
+  gal\. The list is in the job's file, by our own labels: how your weapons are held, and which of each hand's three
+  slots is the one in use. The report says when each field changed and to what number.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
-  thirty times a second, from the moment your save is loaded until two seconds after the last press: in 5-tower.cmd
-  what the game keeps of a talk; in 3-bag.cmd the first part of your character's sheet, which says where that list is
-  and how your weapons are held. Each tape also has the camera and the objects of the older tapes.
+  thirty times a second, from the moment your save is loaded until two seconds after the last press: the first part of
+  your character's sheet, which says how your weapons are held. It also has the camera and the objects of the older
+  tapes.
   Before anything reaches a tape, text is blanked, and so are your character's name and your account's number. The
   name is read for that at every look; where it cannot be read, that look is not kept. A tape is 512 MB at the very
   most.
@@ -216,7 +176,7 @@ What it never does
     The launcher holds two keys while the job runs, Pause and Scroll Lock, and gives them back when the game ends. The
     note box takes the keyboard only while it is open.
   - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
-    or a log. The pictures are pictures, and the only files of these jobs that can show one. Your notes are in notes.txt
+    or a log. The pictures are pictures, and the only files of this job that can show one. Your notes are in notes.txt
     alone, in your own words: I read them, write down what they teach me and not the words, and delete the file.
   - When the game's window closes, EldenNet writes its last files and touches nothing of the game after that.
 
@@ -227,11 +187,11 @@ alone, labelled @LABEL@.
 What is in it
 -------------
 
-  the two .cmd files      The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
-  jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
+  1-hands.cmd             The job's start file. JOBS.json lists it, with its SHA-256 and its folder.
+  jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
-  eldennet.dll            EldenNet in the game: the probe build, which runs these jobs and nothing else.
+  eldennet.dll            EldenNet in the game: the probe build, which runs such jobs and nothing else.
   eldennet-engine.exe     EldenNet's command-line tool: checks a report, and writes the page of a job's pictures.
   gal\                    What the round works from: your game's version, our own numbers and labels, and the table of
                           places found so far. Nothing taken from the game.

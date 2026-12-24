@@ -674,6 +674,7 @@ void world_create_singletons() {
   hero->h.archetype = 3;
   hero->h.body = 1;
   hero->h.keepsake = 2;
+  hero->h.hold = 1;
   for (std::size_t i = 0; i + 1 < sizeof kHeroName / sizeof kHeroName[0]; ++i) hero->h.name[i] = kHeroName[i];
   const std::uint32_t gear[6] = {1100000, 2200000, 3300000, 3301000, 3302000, 3303000};
   std::copy(std::begin(gear), std::end(gear), std::begin(hero->h.gear));
@@ -993,6 +994,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         if (!crossed(t.hands[k])) continue;
         if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
           std::memcpy(reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x324, &t.hands[k + 1], 4);
+          ledger->f.hero->h.hold = t.hands[k + 1];
         }
       }
       // --bag: one fewer of its first goods, and of its second.

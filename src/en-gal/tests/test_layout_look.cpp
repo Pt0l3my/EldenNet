@@ -435,7 +435,9 @@ TEST_CASE("items: a name by kind and number, a weapon's level no part of it, and
 TEST_CASE("gear: six places by the layout's own, the weapon in hand by the slot in use, and a job's look at all of them") {
   Rig r({{"len = 6, stride = 4, group = \"player\" }",
           "len = 10, stride = 4, group = \"player\" }\nleft_slot = { off = 0x70, ty = \"u32\", group = \"player\" }\n"
-          "right_slot = { off = 0x74, ty = \"u32\", group = \"player\" }"},
+          "right_slot = { off = 0x74, ty = \"u32\", group = \"player\" }\n"
+          "hold = { off = 0x78, ty = \"u32\", group = \"player\", enum = \"hold\" }"},
+         {"[enum.body]", "[enum.hold]\nvalues = { 1 = \"OneEach\", 2 = \"LeftInBoth\", 3 = \"RightInBoth\" }\n[enum.body]"},
          {"right = [0]\nleft = [1]\narmour = [2, 3, 4, 5]",
           "left = [0, 2]\nright = [1, 3]\nammo = [8]\narmour = [4, 5, 6, 7]\ntalismans = [9]\nbare = [77, 5700]"}});
   FakeWorld& w = r.w;
@@ -448,7 +450,14 @@ TEST_CASE("gear: six places by the layout's own, the weapon in hand by the slot 
   auto s = std::make_unique<en::proto::WorldSnapshot>();
   REQUIRE(r.backend->snapshot(r.gt, *s).has_value());
   REQUIRE(s->player.has_value());
-  CHECK(s->player->gear == en::proto::Gear{5100, 5200, 5400, 5500, 0, 0});  // (the legs' number is that of bare legs)
+  using H = en::proto::Hold;
+  CHECK(s->player->gear == en::proto::Gear{5100, 5200, 5400, 5500, 0, 0, H::Unknown});  // (the legs' number is that of bare legs)
+  // How the weapons are held, by the layout's own table; a value it does not name is not known, and no fault.
+  for (const auto& [raw, hold] : {std::pair{1u, H::OneEach}, {3u, H::RightInBoth}, {2u, H::LeftInBoth}, {4u, H::Unknown}, {1u, H::OneEach}}) {
+    w.mem.put<std::uint32_t>(sheet + 0x78, raw);
+    REQUIRE(r.backend->snapshot(r.gt, *s).has_value());
+    CHECK(s->player->gear == en::proto::Gear{5100, 5200, 5400, 5500, 0, 0, hold});
+  }
   const GearSeen seen = r.backend->gear_look(r.gt);
   CHECK(seen.sheet == sheet);
   REQUIRE(seen.n == 10);

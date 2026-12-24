@@ -60,15 +60,22 @@ void JobSigns::look(std::uint32_t marks, std::uint64_t ms, bool line, bool bar, 
 
 std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
   std::uint32_t word = 0, mark = 0;
+  const auto looked = [](std::span<const std::uint32_t> by, std::uint32_t span) {
+    return span < by.size() && by[span] != 0;
+  };
+  const auto read = [&](std::uint32_t span) {
+    return (file.watches.empty() || looked(facts.looks_by, span)) &&
+           (file.fields.empty() || looked(facts.fields_by, span));
+  };
   for (const job::Step& step : file.steps) {
     if (!step.mark) continue;
     if (++mark > facts.marks || mark > w::kGatherMarks) break;
     const std::uint32_t span = mark - 1;
+    if (span == 0 && facts.marks == 1 && !read(0) && !read(1)) continue;  // the reader is not awake yet: no answer
     const auto answer = [&](const job::Ask& ask) {
       switch (ask.what) {
         case job::Expect::Looks:
-          return (file.watches.empty() || (span < facts.looks_by.size() && facts.looks_by[span] != 0)) &&
-                 (file.fields.empty() || (span < facts.fields_by.size() && facts.fields_by[span] != 0));
+          return read(span) || (span == 0 && read(1));
         case job::Expect::Changed:
           return ask.watch < facts.moved.size() && ((facts.moved[ask.watch] >> span) & 1u) != 0;
         case job::Expect::Field:

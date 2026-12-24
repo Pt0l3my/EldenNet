@@ -72,6 +72,9 @@ struct JobFacts {
 // some; a job with neither has the round's own watch alone, which runs or the round has stopped. What the survey of the
 // tables found is not asked: it is the search's own result, the same whatever the step did, and the round tells it by itself
 // (in packages 50 and 51 it was asked, the search found no text, and eight steps done well were said to be not gathered).
+// The first press may come before the reader wakes, which it does within about ten seconds of the load: its `looks` are
+// answered by the first ones after it, and while there are none the step has no answer, until the next press (package
+// 57d: a press a third of a second too early was said to be not gathered).
 [[nodiscard]] std::uint32_t job_verdicts(const gal::job::JobFile& job, const JobFacts& facts);
 
 }  // namespace en::shell

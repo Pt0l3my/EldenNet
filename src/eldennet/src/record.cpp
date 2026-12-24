@@ -30,6 +30,7 @@ constexpr std::array<std::string_view, 5> kLobbies = {"Unknown", "None", "Hostin
 constexpr std::array<std::string_view, 4> kScreens = {"Unknown", "InGame", "Loading", "Title"};
 constexpr std::array<std::string_view, 5> kHuds = {"Unknown", "HideAll", "ShowAll", "PopupMenu", "Default"};
 constexpr std::array<std::string_view, 3> kBodies = {"Unknown", "A", "B"};
+constexpr std::array<std::string_view, 4> kHolds = {"Unknown", "OneEach", "RightInBoth", "LeftInBoth"};
 constexpr std::array<std::string_view, 7> kStatuses = {"Frostbite", "Poison",  "ScarletRot", "Sleep",
                                                        "Hemorrhage", "Madness", "DeathBlight"};
 constexpr std::array<std::string_view, 4> kParams = {"NpcParam", "BonfireWarpParam", "WorldMapPlaceNameParam",
@@ -45,7 +46,7 @@ constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "g
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 99> kKeys = {{
+constexpr std::array<Key, 100> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -123,6 +124,7 @@ constexpr std::array<Key, 99> kKeys = {{
     {"block", Type::Unsigned},
     {"pos", Type::Array, Type::Float},
     {"gear", Type::Array, Type::Unsigned},
+    {"hold", Type::Word, Type::Object, kHolds},
     {"boss_flag", Type::Boolean},
     {"place", Type::Object},
     {"place_id", Type::Unsigned},
@@ -324,6 +326,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
       w.number(g);
     }
     w.end_array();
+    if (p.gear.hold != proto::Hold::Unknown) w.word("hold", name_of(p.gear.hold, kHolds));
     w.boolean("boss_flag", p.boss_flag);
     w.end_object();
   }
@@ -625,8 +628,9 @@ bool read_snap(const Json& j, RecordedLine& out) {
     if (const auto g = p->find("gear"); g != p->end() && g->is_array() && g->size() == 6) {
       std::array<std::uint32_t, 6> v{};
       for (std::size_t i = 0; i < 6; ++i) v[i] = (*g)[i].is_number_unsigned() ? narrow<std::uint32_t>((*g)[i].get<std::uint64_t>()) : 0;
-      pl.gear = proto::Gear{v[0], v[1], v[2], v[3], v[4], v[5]};
+      pl.gear = proto::Gear{v[0], v[1], v[2], v[3], v[4], v[5], proto::Hold::Unknown};
     }
+    pl.gear.hold = static_cast<proto::Hold>(index_of(*p, "hold", kHolds).value_or(0));
     pl.boss_flag = bool_of(*p, "boss_flag");
     s->player = pl;
   }

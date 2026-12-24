@@ -97,7 +97,7 @@ Player sample_player() {
   p.statuses = bit_of(Status::Frostbite) | bit_of(Status::DeathBlight);
   p.block = BlockId::of(97, 44, 41, 3);
   p.pos = {-1234.5f, 0.25f, 9876.125f};
-  p.gear = {11, 22, 33, 44, 55, 66};
+  p.gear = {11, 22, 33, 44, 55, 66, Hold::RightInBoth};
   p.boss_flag = true;
   return p;
 }

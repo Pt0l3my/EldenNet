@@ -11931,7 +11931,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p51-names": [1, 1, 1, 1, 2, 2, 1, 1], "p51-character": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 1],
                 "p51-great": [1, 2, 2, 2, 1, 1, 1],
                 "p50-tables": [1, 1, 1, 1], "p50-place": [1, 2, 2, 2] + [1] * 7, "p50-great": [1] * 5,
-                "p50-settings": [1, 2, 2, 2, 2, 2, 1]}
+                "p50-settings": [1, 2, 2, 2, 2, 2, 1], "p58-hands": [1] * 5}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -12420,6 +12420,18 @@ def job_holds(result, d, foes, pictured, folder):
     return failures + check_store_reads(folder)
 
 
+def job_hands(result, d, foes, pictured, folder):
+    """How the weapons are held: EldenNet's own reader has one in each hand, the right's in both, the left's in both and
+    one in each again, a step apiece; and the right hand's other weapon, which moves its slot and nothing else."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p58-hands")[0].decode())
+    for name, want in (("player_data.hold", [(0, 1), (1, 3), (2, 2), (3, 1)]), ("player_data.left_slot", [(0, 0)]),
+                       ("player_data.right_slot", [(0, 0), (4, 1)])):
+        told = [(s[1], s[7]) for s in stands.get(name, []) if s[5] == 3]
+        need(told == want, "%s: %s" % (name, told), failures)
+    need(pictured == list(range(1, 6)), "the presses' pictures: %s" % pictured, failures)
+    return failures
+
+
 def job_fight(result, d, foes, pictured, folder):
     """The hands and the fight: each hand's slot changes in its own step and comes back; who struck the player last names
     the three that struck, in order, by the number of their kinds; and the great foe's bar with its name's number."""
@@ -12525,6 +12537,7 @@ JOB_CASES = {
                   job_great),
     "p50-settings": ("5", ["--families", "4,10,16", "--menu-spans", "10,16", "--menu-kinds", "32784"], 5400,
                      job_settings),
+    "p58-hands": ("5", ["--hands", "10,3,15,2,20,1", "--slot-spans", "25,600,1"], 4200, job_hands),
 }
 for number, job in enumerate(READ_JOBS, 1):
     pace, happen, close_at, more = JOB_CASES[job]
