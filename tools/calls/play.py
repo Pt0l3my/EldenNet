@@ -84,8 +84,9 @@ def answer(run):
             failed[f.get("error", "?")] = failed.get(f.get("error", "?"), 0) + 1
         elif kind == "key":
             who = f.get("who", "none")
-            if who == "none":
-                who = f"row {f['row']}, model {f.get('model', '?')}, {int(f['dm']) / 10:.1f} m" if "row" in f else ""
+            if who in ("none", "own"):  # "own": a character the player wrote, whom the log knows by their row alone
+                near = f"row {f['row']}, model {f.get('model', '?')}, {int(f['dm']) / 10:.1f} m" if "row" in f else ""
+                who = ", ".join(x for x in ("one the player wrote" if who == "own" else "", near) if x)
             keys.setdefault((f.get("what", "?"), who), []).append(t)
         elif kind == "first_reading" and f.get("state") not in ("running", None):
             said.append(f"The reader never began: {f['state']}" + (f" ({f['why']})." if "why" in f else "."))

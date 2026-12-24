@@ -561,6 +561,13 @@ struct Conversation::Impl {
   // The press's word for the log (KeyNote), with whom it was for, or who stood nearest when it was for no one.
   void note_key(std::string_view what, const Candidate* c = nullptr) {
     KeyNote k{what, c != nullptr ? cast()->persona(c->binding.persona).id : std::string()};
+    if (const PersonaRow* row = c != nullptr ? cast()->pack().row(k.who) : nullptr; row != nullptr && row->own) {
+      k.who = "own";
+      if (snap() != nullptr && c->chr < snap()->chars.size()) {
+        const proto::Chr& ch = snap()->chars[c->chr];
+        k.row = ch.param, k.model = ch.model, k.m = ch.dist_m;
+      }
+    }
     if (c == nullptr && snap() != nullptr) {
       const proto::Chr* near = nullptr;
       for (const proto::Chr& ch : snap()->chars) {

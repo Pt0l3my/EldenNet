@@ -82,6 +82,27 @@ TEST_CASE("the talk key tells the log what came of it, whom it was for, and who 
   CHECK(r.last.key->what == "again");
 }
 
+TEST_CASE("the talk key's note never names a character the player wrote: their row stands for them") {
+  // Their id is their file's name in the player's own folder, and the note goes to the log.
+  Rig r(kWrenRecord, {ContentFile{"characters/p70100.toml",
+                                  "schema = 1\nid = \"p70100\"\nrev = 1\n"
+                                  "seen = [{ param = 70100, name_id = 1201, entity = 55, bar = 0 }]\n"
+                                  "identity = \"You cut reeds by the lake, as your mother did.\"\n",
+                                  ContentOrigin::Override}});
+  r.remove(kKeeper);
+  proto::Chr reed = character(proto::ChrHandle{0x700}, 70100, 2.0f);
+  reed.entity = 55;
+  r.add(reed);
+  r.snapshot();
+  r.wait(3250);
+  r.open();
+  REQUIRE(r.last.key);
+  CHECK(r.last.key->what == "opened");
+  CHECK(r.last.key->who == "own");
+  CHECK(r.last.key->row == 70100);
+  CHECK(r.last.key->m == doctest::Approx(2.0f));
+}
+
 TEST_CASE("a reply shows in the lower third unless the game says that its subtitles are off") {
   // Not read is not off: the shipped layout may have no place for the setting (snapshot.hpp's Ui).
   const auto shown_on = [](std::optional<bool> setting) {
