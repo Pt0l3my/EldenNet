@@ -1,0 +1,41 @@
+# D's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, behind a later stage of his track
+# (S14.1.c's second batch, 2026-12-11; the way marked since tracks.md §32). Lore's line (docs/authoring/lore/tracks.md §10), in our own words. The lore he
+# holds is derived from his persona's `[belongs]` (proposal 0009). The line was read on Lore's sheet P12.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
+schema = 1
+npc    = "d"
+drafted = "assisted"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P32-the-sweep-of-places.
+review  = "B33-what-they-offer-to-tell"
+
+# ---- Block 3, his own road (tracks.md §10): opened by a stage of his persona's track ----
+
+# Whom he offers to send them to (level 1; sheet B33).
+[[segment]]
+id      = "offer"
+block   = "self"
+when    = ["during('hold') && !passed('d.way_marked')"]
+spoiler = 1
+lexicon = ["Deathroot", "Gurranq"]
+text    = "You offer to send this Tarnished to Gurranq, who takes the Deathroot and lends some of his own might for it. He wants another to bring it in your place. You can mark the hidden gateway that leads to him, at a far sanctum. He is more beast than man."
+
+# The way to the one who takes Deathroot (level 1): open once he has marked it, his offer taken (§32), not when he is
+# shown the root; the sanctum can be found without him.
+[[segment]]
+id      = "deathroot"
+block   = "self"
+when    = ["passed('d.way_marked')"]
+spoiler = 1
+lexicon = ["Deathroot", "Gurranq"]
+text    = "You have sent this Tarnished to Gurranq, who takes the Deathroot and lends some of his own might for it. They have brought you some, and you have shown them the hidden gate that leads to him, at the far sanctum. He is more beast than man."
+
+# ---- V35: what is taught or sold here (docs/lore/reviews/V35 on docs/lore) ----
+
+[[segment]]
+id        = "taught"
+when      = ["during('comrade')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["what is taught here", "teach me", "do you teach", "be my teacher", "lessons", "learn from you", "sorceries", "incantations", "spells", "a new spell", "prayers"]
+text      = "Prayers taught to a fellow hunter of the dead: litany of proper death and order's blade. That is all."
