@@ -6,7 +6,8 @@ schema = 1
 npc    = "enia"
 drafted = "assisted"
 # Then B54-what-no-one-knows (who broke the Ring), after P25-batches-sixteen-and-seventeen.
-review  = "B54-what-no-one-knows"
+# Then B65-the-late-game, after B54-what-no-one-knows.
+review  = "B65-the-late-game"
 
 # ---- Block 3, her own road (tracks.md §16): each opened by a stage of her persona's track ----
 
@@ -63,3 +64,12 @@ by        = "own"
 when      = ["since('waiting')"]
 news      = "w:erdtree_burned"
 spoiler   = 2
+
+# What she says of the Rune of Death once the tree burns (B65).
+[[segment]]
+id      = "destined_death"
+block   = "self"
+when    = ["during('waiting')"]
+spoiler = 3
+lexicon = ["Rune", "Death", "Destined", "Golden", "Order", "Fingers"]
+text    = "The Rune of Death has a second name, Destined Death. The Golden Order was made by leaving it out, and the Fingers would never have it loosed. But they are silent now and the tree burns already, and you no longer stand in this Tarnished's way."

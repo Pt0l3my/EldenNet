@@ -595,7 +595,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B64 (the middle of the game) gave six of them the line that the player comes to them for.
     const bool middle = v == "boggart" || v == "rya" || v == "blaidd" || v == "diallos" || v == "ranni" ||
                         v == "gideon_ofnir";
-    CHECK_MESSAGE(n.review == (v == "enia" ? "B54-what-no-one-knows"
+    // B65 (the late game) did the same for four, two of them B64's.
+    const bool late = v == "enia" || v == "rya" || v == "corhyn" || v == "ranni";
+    CHECK_MESSAGE(n.review == (late      ? "B65-the-late-game"
                                : middle  ? "B64-the-middle-of-the-game"
                                : hours   ? "B60-the-first-hours"
                                : offers  ? "B33-what-they-offer-to-tell"

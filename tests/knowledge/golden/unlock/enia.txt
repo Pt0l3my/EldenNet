@@ -339,6 +339,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends.
 + news - fact s2 text tree_burned_own
     The great tree has gone up in flames.
++ self - - s3 text destined_death
+    The Rune of Death has a second name, Destined Death. The Golden Order was made by leaving it out, and the Fingers
+    would never have it loosed. But they are silent now and the tree burns already, and you no longer stand in this
+    Tarnished's way.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
