@@ -129,7 +129,7 @@ beckon = ["Tarnished, a moment, if you will.", "A word, Tarnished, before you go
 
 [[stages]]
 id = "in_service"
-when = "flag('iji.in_service') || passed('ranni.in_service')" # read from the witch's own step (K548)
+when = "passed('iji.in_service')"     # proved by the witch's own step (K548; B59)
 road = "This Tarnished has entered your lady's service, and you no longer hide from them that you are her war counsellor, one of her three."
 where = "on the Carian lands, where the manor and your lady's tower stand"
 mood = "courteous, open"
