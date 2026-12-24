@@ -79,7 +79,7 @@
     "columns": [
       {
         "id": "kind",
-        "label": "Kind of character"
+        "label": "Character"
       },
       {
         "id": "moments",
