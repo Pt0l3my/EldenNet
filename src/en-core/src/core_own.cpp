@@ -491,7 +491,17 @@ std::string end_of(std::string_view text, std::size_t words) {
   for (std::size_t i = first; i < all.size(); ++i) out += (i > first ? " " : "") + std::string(all[i]);
   return out;
 }
-constexpr std::size_t kLastWords = 40;  // of each of a talk's last two lines
+constexpr std::size_t kLastLines = 2, kLastWords = 40;  // of a talk just over: its last lines, and words of each
+
+// A talk just over, as its moment says it: `last` in order, each line with whether the Tarnished said it.
+std::string talk_line(const std::string& name, std::span<const std::pair<bool, std::string>> last) {
+  std::string said;
+  for (const auto& [tarnished, text] : last.last(std::min(last.size(), kLastLines))) {
+    said += (said.empty() ? " " : ", ") + (tarnished ? std::string("the Tarnished") : name) + ": \"" +
+            end_of(text, kLastWords) + "\"";
+  }
+  return said.empty() ? std::string() : "the Tarnished's talk with " + name + " just ended; the last of it:" + said;
+}
 }  // namespace
 
 // The two moments of a companion who travels with the Tarnished with no body (O242): a land new to this journey, and a
@@ -538,15 +548,30 @@ void Core::note_moments(Mono at, const Outputs& out) {
     if (std::any_of(with_.begin(), with_.end(), [&](augur::PersonaId w) { return w == who; })) continue;
     const std::string name =
         namer(theirs.front().index)(augur::ActorRef{augur::ActorRef::Kind::Persona, {}, who.index, 0});
-    std::string said;
-    for (const LoggedEvent& l : log_.last_lines(directory_.persona(who.index).id, c->conv + 1, 2)) {
-      if (l.conv != c->conv) continue;
-      said += (said.empty() ? " " : ", ") + std::string(l.kind == Commit::Kind::PlayerSaid ? "the Tarnished" : name) +
-              ": \"" + end_of(l.text, kLastWords) + "\"";
+    std::vector<std::pair<bool, std::string>> last;
+    for (const LoggedEvent& l : log_.last_lines(directory_.persona(who.index).id, c->conv + 1, kLastLines)) {
+      if (l.conv == c->conv) last.emplace_back(l.kind == Commit::Kind::PlayerSaid, l.text);
     }
-    if (said.empty()) continue;
-    keep(ev, "the Tarnished's talk with " + name + " just ended; the last of it:" + said, name);
+    if (std::string line = talk_line(name, last); !line.empty()) keep(ev, std::move(line), name);
   }
+}
+
+std::optional<augur::EventId> Core::talk_ended(std::size_t witness, const std::string& with,
+                                               std::span<const std::pair<bool, std::string>> last) {
+  std::string line = talk_line(with, last);
+  if (line.empty()) return std::nullopt;
+  const augur::PersonaId to{static_cast<std::uint32_t>(witness)};
+  augur::Event ev;
+  ev.id = augur_.next_id();
+  ev.t_mono_ms = heard_at_;
+  ev.kind = augur::ConversationEnded{};
+  ev.event_class = augur::Class::P;
+  ev.source = augur::SourceId::Subscriber;
+  ev.confidence = 1.0f;
+  augur::tell_alone(ev, std::span(&to, 1));
+  const augur::EventId id = ev.id;
+  deeds_.add(Deed{std::move(ev), std::move(line), heard_at_, with});
+  return id;
 }
 
 // The step's NpcSaid events (a bark's, an own line's, a reply's first page), each kept heard_ttl_s for the next steps:

@@ -104,6 +104,7 @@ struct KeepsakeFacts {
   bool kept = false;     // the protected one (MEM §2.3)
   std::uint64_t pt = 0;  // play time
   std::vector<std::uint64_t> convs;  // the conversations whose lines it cites (MEM §2.3's refs), each once
+  std::string about_persona = {};    // another NPC's profile id: named only once seen on the journey (SP4)
   bool operator==(const KeepsakeFacts&) const = default;
 };
 
@@ -127,6 +128,9 @@ struct MemberFacts {
   std::vector<KeepsakeFacts> keepsakes;
   std::uint32_t queued = 0, running = 0;  // its memory work
   std::string last_job;                   // the newest job's state in our word: "done", "parked", ...
+  // On the pages of its journey: met on it, or seen on it by who then reads what it remembers of them. One who only
+  // heard or saw the Tarnished from where they never showed themselves keeps memories too, and is not told of (SP4, SP5).
+  [[nodiscard]] bool listed() const noexcept { return met > 0 || (journal && seen > 0); }
   bool operator==(const MemberFacts&) const = default;
 };
 
@@ -309,6 +313,7 @@ struct MemoryFacts {
   std::vector<proto::LineFate> fates;  // what became of each line lately, from the core at each wake (monitor.hpp)
   proto::WorldNews world;  // the land's changes that hold now, and who of `heard_of()` has heard, from the core
   [[nodiscard]] const JourneyFacts* journey(std::uint16_t j) const noexcept;
+  [[nodiscard]] bool holds(std::uint64_t conversation) const noexcept;  // it is one of a journey's
   // The people the current journey's news is asked for: met on it (SP4), and not seen to fall. Profile ids, by name.
   [[nodiscard]] std::vector<std::string> heard_of() const;
 };
@@ -320,6 +325,7 @@ struct MemoryRequest {
   std::uint16_t journey = 1;  // and Graph's, Seen's or Book's journey
   std::string persona;    // ForgetNpc
   std::uint64_t conv = 0;  // Transcript
+  std::uint64_t ask = 0;   // a forget's, to answer it by (Space::forgotten)
   bool operator==(const MemoryRequest&) const = default;
 };
 
@@ -346,8 +352,9 @@ class MemoryPages {
   [[nodiscard]] static nlohmann::json body(std::string_view topic, const MemoryFacts* facts);
   // A member's key, "<journey>.<persona>", split; none for anything else.
   [[nodiscard]] static std::optional<std::pair<std::uint16_t, std::string>> member_key(std::string_view key);
-  // One of the two forget commands: its error code and words, or "" with the request queued.
-  std::string command(std::string_view name, const nlohmann::json& args, const MemoryFacts* facts);
+  // One of the two forget commands: its error code and words, or "" with the request queued, `ask` in it.
+  std::string command(std::string_view name, const nlohmann::json& args, const MemoryFacts* facts,
+                      std::uint64_t ask = 0);
   // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once, as are the transcripts an
   // opened `journey.step/<journey>.e.<id>` shows; and a watched `journey.graph/<journey>`, `events/<journey>` or
   // `encyclopedia/<journey>` (or a record of it), once while the file stays open (the DLL then reads it again at each

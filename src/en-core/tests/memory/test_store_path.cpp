@@ -7,6 +7,7 @@
 
 #include <atomic>
 #include <filesystem>
+#include <fstream>
 #include <random>
 #include <string>
 #include <vector>
@@ -92,6 +93,7 @@ struct Session {
   std::vector<proto::DbRequest> sent;  // every request, in order
   std::vector<std::vector<proto::DbRequest>> per_step;
   std::vector<proto::Toast> toasts;
+  std::vector<Outputs::Forgot> forgot;  // how each Forget ended
   Mono t = 0;
   proto::Pt play0;
   Outputs last;
@@ -104,6 +106,10 @@ struct Session {
         toasts.push_back(x);
       }
     }
+    for (const proto::LlmRequest& r : o.requests) {
+      if (r.id >= kMemoryRequests) memory_id = r.id;
+    }
+    forgot.insert(forgot.end(), o.forgot.begin(), o.forgot.end());
     for (proto::DbRequest& r : o.db) {
       sent.push_back(r);
       pending.push_back(r);
@@ -123,6 +129,7 @@ struct Session {
   std::string region;  // where the two stand, as the core's own key; empty: no place read
   proto::WorldSnapshot snap() const {
     proto::WorldSnapshot w = with_keeper(test::world(t, static_cast<std::uint64_t>(play0 + static_cast<proto::Pt>(t))));
+    w.player->ng_lvl = ng;
     if (!region.empty()) {
       proto::Place place;
       place.region = proto::RegionKey::from(region).value();
@@ -132,6 +139,7 @@ struct Session {
     return w;
   }
   std::optional<proto::Clock> clock;  // the game's, in every snapshot
+  std::uint8_t ng = 0;  // the game's count of journeys done
   void world(int snapshots) {
     for (int i = 0; i < snapshots; ++i) {
       t += 250;
@@ -168,6 +176,36 @@ struct Session {
     t += 250;
     (void)feed(in(test::title(t)));
   }
+  // A talk long enough to be remembered, ended by travel, and ten calm seconds: the memory call asked, by its id.
+  proto::RequestId memory_asked() {
+    talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+    talk("And who lit it?", "Nobody asked me that before.");
+    t += 250;
+    (void)feed(in(loading(t)));
+    for (int i = 0; i < 100 && !memory_id; ++i) world(1);
+    REQUIRE(memory_id.has_value());
+    REQUIRE(core.memory_busy());
+    return *memory_id;
+  }
+  void memory_reply(proto::RequestId id) {
+    proto::LlmEvent e;
+    e.kind = proto::EventKind::Ended;
+    e.id = id;
+    e.chat = proto::ChatResult{};
+    e.chat->text = json{{"summary", "The Tarnished asked after the lamp."},
+                        {"keep", json::array()},
+                        {"keepsakes", json::array()},
+                        {"told_name", nullptr},
+                        {"disposition_delta", 0}}
+                       .dump();
+    (void)feed(CoreInput{e});
+  }
+  [[nodiscard]] std::ptrdiff_t commits() const {
+    return std::count_if(sent.begin(), sent.end(), [](const proto::DbRequest& r) {
+      return std::holds_alternative<db::CommitJournal>(r.op);
+    });
+  }
+  std::optional<proto::RequestId> memory_id;  // the newest memory call's
   [[nodiscard]] bool toasted(std::string_view text) const {
     return std::any_of(toasts.begin(), toasts.end(), [&](const proto::Toast& x) { return x.text == text; });
   }
@@ -1214,14 +1252,30 @@ TEST_CASE("store path: Forget through the core: refused while a conversation is 
   s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
   CHECK_FALSE(s.core.can_forget(1));  // the conversation is still open
   CHECK_FALSE(s.core.can_forget(2));  // never another journey than the open one
+  using End = Outputs::Forgot::End;
+  (void)s.feed(CoreInput{CoreInput::Forget{1, "lantern_keeper", 6}});  // one asked as the conversation opened
+  REQUIRE(s.forgot.size() == 1);
+  CHECK(s.forgot[0].ask == 6);
+  CHECK(s.forgot[0].end == End::Refused);
+  CHECK(s.core.forgets() == 0);
   s.t += 250;
   (void)s.feed(in(loading(s.t)));  // travel ends it
   s.world(4);
   REQUIRE(s.core.can_forget(1));
   REQUIRE(s.core.store().facts().count("lantern_keeper") == 1);
-  (void)s.feed(CoreInput{CoreInput::Forget{1, "lantern_keeper"}});
+  // The page is answered once the store has done it, never before.
+  s.answering = false;
+  (void)s.feed(CoreInput{CoreInput::Forget{1, "lantern_keeper", 7}});
   CHECK(s.core.forgets() == 1);
   CHECK(s.core.store().facts().count("lantern_keeper") == 0);
+  CHECK(s.forgot.size() == 1);
+  s.answering = true;
+  s.world(1);
+  REQUIRE(s.forgot.size() == 2);
+  CHECK(s.forgot[1].ask == 7);
+  CHECK(s.forgot[1].persona == "lantern_keeper");
+  CHECK(s.forgot[1].end == End::Done);
+  CHECK(s.core.forgets() == 1);
   const bool sent = std::any_of(s.sent.begin(), s.sent.end(), [](const proto::DbRequest& r) {
     const auto* f = std::get_if<db::Forget>(&r.op);
     return f != nullptr && f->persona == "lantern_keeper" && f->journey == 1;
@@ -1232,6 +1286,125 @@ TEST_CASE("store path: Forget through the core: refused while a conversation is 
   REQUIRE(d.has_value());
   CHECK(one(*d, "SELECT count(*) FROM conversations") == "0");
   CHECK(one(*d, "SELECT count(*) FROM forgotten") == "1");
+}
+
+TEST_CASE("store path: a Forget while the character's memory is being written stops the call, and nothing comes back") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  REQUIRE(s.core.store().mode() == StorePath::Mode::Open);
+  const proto::RequestId asked = s.memory_asked();
+  std::string whom;
+  SUBCASE("this character") { whom = "lantern_keeper"; }
+  SUBCASE("the whole journey") {}
+  REQUIRE(s.core.can_forget(1));
+  const Outputs o = s.feed(CoreInput{CoreInput::Forget{1, whom}});
+  CHECK_FALSE(s.core.memory_busy());
+  CHECK(std::count(o.cancels.begin(), o.cancels.end(), asked) == 1);
+  s.memory_reply(asked);  // on its way already as the cancel went
+  s.world(80);
+  CHECK(s.commits() == 0);
+  // Nor does the chat box show what was said, as it opens again.
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  CHECK(s.last.ui.chat.view != proto::BoxView::Closed);
+  CHECK(s.last.ui.chat.history.empty());
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  CHECK(one(*d, "SELECT count(*) FROM forgotten") == "1");
+  CHECK(one(*d, "SELECT count(*) FROM npc_journal") == "0");
+  CHECK(one(*d, "SELECT count(*) FROM memory_jobs") == "0");
+  CHECK(one(*d, "SELECT count(*) FROM memory_progress") == "0");
+}
+
+TEST_CASE("store path: a Forget the store cannot do changes nothing, and says so") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  REQUIRE(s.core.store().mode() == StorePath::Mode::Open);
+  const proto::RequestId asked = s.memory_asked();
+  const auto facts = s.core.store().facts();
+  const auto sightings = std::vector<proto::SightingRow>(s.core.store().sightings().begin(),
+                                                         s.core.store().sightings().end());
+  REQUIRE(facts.count("lantern_keeper") == 1);
+  // No room for the backup taken first: a file stands where its folder would.
+  const fs::path backups = store::save_folder(dir.path() / "saves", the_key().steamid64).backups();
+  fs::remove_all(backups);
+  { std::ofstream(backups) << "x"; }
+  std::string whom;
+  SUBCASE("a character") { whom = "lantern_keeper"; }
+  SUBCASE("the whole journey") {}
+  (void)s.feed(CoreInput{CoreInput::Forget{1, whom, 3}});
+  REQUIRE(s.forgot.size() == 1);
+  CHECK(s.forgot[0].ask == 3);
+  CHECK(s.forgot[0].end == Outputs::Forgot::End::Failed);
+  CHECK(s.core.forgets() == 2);  // the pages read it all again
+  CHECK(s.core.store().mode() == StorePath::Mode::Open);
+  CHECK(s.core.store().facts() == facts);
+  CHECK(std::vector<proto::SightingRow>(s.core.store().sightings().begin(), s.core.store().sightings().end()) ==
+        sightings);
+  // The memory that was being written is asked for again, and written.
+  s.memory_reply(asked);  // the call let go: its answer is nobody's
+  for (int i = 0; i < 100 && *s.memory_id == asked; ++i) s.world(1);  // at once, where it is calm still
+  REQUIRE(*s.memory_id != asked);
+  CHECK(s.core.memory_busy());
+  s.memory_reply(*s.memory_id);
+  s.world(2);
+  CHECK(s.commits() == 1);
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  CHECK(one(*d, "SELECT count(*) FROM forgotten") == "0");
+  CHECK(one(*d, "SELECT count(*) FROM conversations") != "0");
+  CHECK(one(*d, "SELECT count(*) FROM npc_journal") == "1");
+}
+
+TEST_CASE("store path: a Forget of one character leaves another's memory being written alone") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  const proto::RequestId asked = s.memory_asked();
+  const Outputs o = s.feed(CoreInput{CoreInput::Forget{1, "ferry_warden"}});
+  CHECK(s.core.memory_busy());
+  CHECK(o.cancels.empty());
+  s.memory_reply(asked);
+  s.world(2);
+  CHECK(s.commits() == 1);
+}
+
+TEST_CASE("store path: a new journey begun while a memory waits or is being written takes nothing along (MEM §9.4)") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  std::optional<proto::RequestId> asked;
+  bool waiting = false;
+  SUBCASE("being written") { asked = s.memory_asked(); }
+  SUBCASE("waiting") {
+    s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+    s.talk("And who lit it?", "Nobody asked me that before.");
+    s.t += 250;
+    (void)s.feed(in(loading(s.t)));
+    waiting = true;
+  }
+  s.ng = 1;
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));
+  s.world(8);
+  REQUIRE(s.core.store().journey() == 2);
+  CHECK_FALSE(s.core.memory_busy());
+  if (asked) s.memory_reply(*asked);
+  s.world(120);
+  if (waiting) CHECK_FALSE(s.memory_id.has_value());  // the last journey's talk is never written into this one
+  CHECK(s.commits() == 0);
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  CHECK(one(*d, "SELECT count(*) FROM npc_journal") == "0");
+  CHECK(one(*d, "SELECT count(*) FROM npc_journal WHERE journey = 2") == "0");
 }
 
 TEST_CASE("store path: a picture GraceUI took for a moment is recorded with it; none for another journey") {

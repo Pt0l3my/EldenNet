@@ -46,6 +46,9 @@ class Workshop {
   void set_scrub(WorkshopScrub scrub) { scrub_ = std::move(scrub); }
   // Everything kept, gone (Developer views turned off, or a new playthrough's handles).
   void clear();
+  // The newest exchange, gone: a character's Forget or a journey's takes the words with it (MEM §9.5). An event's row
+  // holds none, and stays.
+  void forget();
 
   // T6: a chat request the DLL submits, the conversation's or the profile editor's: the newest exchange from now on.
   void sent(const proto::LlmRequest& request, proto::CallPurpose purpose, std::uint64_t at_ms);

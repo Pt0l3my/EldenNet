@@ -314,6 +314,13 @@ struct ConversationOutput {
   bool call = false;
 };
 
+// A line of an earlier session for the chat box's history, and whom it was with (its persona's id), for a Forget.
+struct PastLine {
+  PastLine(proto::HistoryLine l, std::string with = {}) : line(std::move(l)), persona(std::move(with)) {}
+  proto::HistoryLine line;
+  std::string persona;
+};
+
 class Conversation {
  public:
   explicit Conversation(SpeechParts parts);
@@ -329,7 +336,9 @@ class Conversation {
   void start_playthrough();
   // The earlier sessions' lines from the playthrough's file, oldest first (proposal 0012 §3.3), above this session's;
   // a second call replaces the first's. The history keeps the newest 200 in all.
-  void seed_history(std::vector<proto::HistoryLine> earlier);
+  void seed_history(std::vector<PastLine> earlier);
+  // A Forget (MEM §9.5): the box's lines with this persona, or all of them (empty), leave the history.
+  void forget(std::string_view persona);
 
   [[nodiscard]] const SpeechParts& parts() const noexcept { return parts_; }
   // For tests and the debug view.

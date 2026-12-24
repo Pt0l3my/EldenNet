@@ -436,6 +436,7 @@ enum class Fault : std::uint8_t {
   NotOpen,     // no playthrough file is open, or the store tripped
   Invalid,     // a request the store refuses before SQL: a cap, an unknown persona key
   Reading,     // the open file is a saved character looked at off game (Browse): nothing is written to it
+  Backup,      // the copy a Forget takes first could not be written: nothing was changed; never counted
   Other,
 };
 [[nodiscard]] const char* to_string(Fault f) noexcept;

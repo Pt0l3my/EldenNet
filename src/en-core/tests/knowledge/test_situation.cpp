@@ -47,6 +47,10 @@ TEST_CASE("RecentEvents: what a persona perceived of the world, newest first, wi
     REQUIRE(got.size() == 1);
     CHECK(got[0] == SituationEvent{"PersonaDied", "persona:wren", "", 4200, {}, ""});
     CHECK(recent.of(wren, 2000).empty());  // not in its audience
+    recent.forget(wren);
+    CHECK(recent.of(keeper, 2000).size() == 1);
+    recent.forget(keeper);  // made to forget (MEM §9.5)
+    CHECK(recent.of(keeper, 2000).empty());
   }
 
   SUBCASE("the Tarnished and a character with no profile") {

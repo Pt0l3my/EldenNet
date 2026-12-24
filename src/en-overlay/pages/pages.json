@@ -2053,7 +2053,8 @@
               "component": "table",
               "topic": "journal",
               "props": {
-                "field": "forget"
+                "field": "forget",
+                "empty": "An earlier journey is read only."
               },
               "row_actions": [
                 {

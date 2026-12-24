@@ -100,13 +100,13 @@ inline constexpr Mono kAnswerExpiryMs = 8000;               // an answer's life 
 // How an own line's answer is read (finish(), and the eval's sets of unasked lines): the names that are the speaker's
 // own, the lint's lists and the line's words.
 struct OwnReading {
-  std::vector<std::string> self;       // the shown name and the profile's
+  std::vector<std::string> self;       // the shown name, and the profile's at the stage and at first
   std::vector<std::string> names;      // those, and the persona's ways to address the Tarnished
   std::vector<std::string> tics;
   std::vector<std::uint8_t> tic_max;
   std::uint16_t words = 0;             // min(20, reply_words_max)
 };
-[[nodiscard]] OwnReading own_reading(const Persona& p, std::string_view shown_name);
+[[nodiscard]] OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view shown_name);
 
 struct OwnHost {
   // MEM §12.14's beckons(P, now) for persona P: its stage's id and beckon, when its stage waits on the Tarnished.
@@ -191,6 +191,9 @@ class OwnLines {
                             const Directory* personas, Pacer& pacer);
   // Loading, the title, a content load: the line (its call cancelled at the next step), the rings and the keys go.
   void clear(Pacer& pacer);
+  // A Forget (MEM §9.5) of this persona, or of everybody (none given): a line of its own not yet shown was asked with
+  // what it remembered, so its call is cancelled and the line let go; nor may the Tarnished answer one that was.
+  void forget(std::optional<std::size_t> persona, Pacer& pacer);
 
   [[nodiscard]] const std::optional<OwnAnswer>& answer() const noexcept { return answer_; }
   // The conversation took the answer (rule 0), or its window must close.

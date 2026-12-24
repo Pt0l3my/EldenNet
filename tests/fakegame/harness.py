@@ -3947,12 +3947,16 @@ def install_talk_along(paths):
 
 
 def check_talk_along(r):
-    """The talk key with nobody bound near opens the box on the one who travels along; the talk is anyone's."""
-    return check_talk(r, rows=0)
+    """The talk key with nobody bound near opens the box on the one who travels along; the talk is anyone's. A step's
+    number of the shipped catalogue is set in play, which the step watch (S14.1.a) tells the log, once."""
+    failures = check_talk(r, rows=0)
+    rose = [e for e in r.events("ELDENNET", "step_rose") if e.get("step") == "400480"]
+    need(len(rose) == 1, "the step that rose in play, in the log: %s" % rose, failures)
+    return failures
 
 
 case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+     game("--d3d12", "--calm", "--foe-flag", "400480,15", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
           "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
           frames=2700),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
@@ -3960,7 +3964,7 @@ case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", 
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_along), check=check_talk_along,
      what="The first conversation with a companion who has no body (O242): the test persona bound to no character, there "
           "by its own rule once a flag is read, the talk key opening the box on it with nobody near, and the reply shown "
-          "and committed as anyone's")
+          "and committed as anyone's; and a step's number, set in play, told in the log")
 
 
 # The portrait beside the box (O243; GraceUI's D434): the test persona in its own body first, going round the player before
@@ -4116,7 +4120,7 @@ def check_barks(kind):
             [reports.get(f, {}).get("probe2") for f in sorted(reports)], sorted(reports)))
         need(before.get("probe") == "0", "the feed's region holds ink before the hit: %s" % before, failures)
         need(after.get("probe") == "0", "the feed's line outlived its 4 s: %s" % after, failures)
-        if kind in ("shows", "no_camera"):
+        if kind in ("shows", "no_camera", "as_table"):
             need(len(admitted) == 1 and admitted[0].get("trigger") == "engaged" and admitted[0].get("seed") == "1",
                  "the lines admitted: %s" % admitted, failures)
             need(len(shown) == 1, "the lines shown: %s" % shown, failures)
@@ -4125,7 +4129,7 @@ def check_barks(kind):
             if shown and admitted:
                 need(shown[0].get("id") == admitted[0].get("id"), "shown %s for admitted %s" % (shown, admitted),
                      failures)
-            if kind == "shows":
+            if kind != "no_camera":
                 # The camera reads: the core tracked the speaker, the render feed carried its head, and it had a label.
                 need(shown and shown[0].get("label") == "1" and shown[0].get("render") == "1",
                      "no label with the camera: %s" % shown, failures)
@@ -4167,7 +4171,10 @@ for _kind, _what, _extra, _scripted in (
         ("no_camera", "the same with a camera that holds no view: the feed's line alone, no label",
          ("--no-camera",), "none"),
         ("online", "the session online before the hit: dormant, nothing shows, and no request on bark_live or "
-                   "bark_pool (C4)", ("--online-at", "1400"), "none")):
+                   "bark_pool (C4)", ("--online-at", "1400"), "none"),
+        ("as_table", "the first again with the fake game's table cut to the fields that the game's own has, which can't "
+                     "say who struck whom: the player locks on to the foe and strikes it, and it speaks",
+         ("--lock-on-at", str(BARK_HIT - 60)), "none")):
     case("launcher-eldennet-graceui-barks" + ("" if _kind == "shows" else "-" + _kind.replace("_", "-")),
          LGAME + ["--dll", "{eldennetdll}", "--console"] + game(*(BARK_GAME + _extra), frames=2100),
          program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
@@ -5133,6 +5140,121 @@ case("launcher-eldennet-graceui-store-rollback", LGAME + ["--dll", "{eldennetdll
      what="The rollback choice with keys: an older save loaded after a conversation, EldenNet's panel centred on the "
           "modal layer holding input, its focus moved by the arrows, closed by the player's exit and asked again 10 s "
           "later, and Forget answered with Enter: the conversation forgotten")
+
+
+# A memory written, and Forget from the pages (MEM §3, §9.5; S12.3.b), through GraceUI, the space, the core and the
+# store's thread. A conversation of two lines each way makes a memory job (§3.1); a local model writes it once the game
+# has been calm for 45 s (§3.2), and it shows on the character's page. Forget is refused while they talk and while it is
+# not confirmed, then answered once the store has done it: the backup taken first holds the conversation and the journal,
+# the file and every page the browser watches no longer do. Then the journey's.
+FORGET_KEEPER = "1.lantern_keeper"
+FORGET_KEYS = "1500:b,1700:return,2300:return,2900:escape"
+FORGET_TYPED = "Does the lamp ever go out"
+FORGET_REPLY = ["Not while I sit by it. ", "Ask me again in winter."]
+FORGET_MEMORY = {"summary": "A traveller asked after the lamp, and stayed to hear the answer.", "keep": [],
+                 "keepsakes": [{"id": None, "text": "They asked whether the lamp ever goes out.", "basis": "said",
+                                "weight": 0.5, "about": "tarnished", "emotion": "calm", "tags": [],
+                                "refs": ["L3"], "check_key": None}],
+                 "told_name": None, "disposition_delta": 1}
+
+
+def install_forget(paths):
+    install_store([TALK_REPLY, FORGET_REPLY])(paths)
+    TALK_RUNS[paths["case"]].memories = [json.dumps(FORGET_MEMORY)]
+    path = os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml")
+    with open(path) as f:
+        text = f.read()
+    with open(path, "w") as f:  # by its schema the fake server knows a memory's call from a talk's
+        f.write(text.replace('kind = "local"\n', 'kind = "local"\njson_mode = "json_schema"\n') +
+                '\n[slots.memory]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n')
+
+
+def browse_forget(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E = "eldennet"
+    rows = lambda b: b.get("rows", [])
+    try:
+        view = browser.Browser(port, timeout=15)
+        for topic in ("payloads", "memories/1", "conversations/1", "journal/" + FORGET_KEEPER):
+            view.sub(E, topic)
+        view.wait(E, "payloads", lambda b: any(x.get("ended") == "shown" for x in rows(b)), timeout=150)
+        ask = lambda name, **args: view.command(E, name, args)
+        out["open"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
+        view.wait(E, "memories/1", lambda b: any(x.get("id") == FORGET_KEEPER for x in rows(b)), timeout=60)
+        listed = view.wait(E, "conversations/1", lambda b: len(rows(b)) == 1, timeout=15)
+        talk = "conversation/" + rows(listed)[0]["id"]
+        view.sub(E, talk)
+        out["said"] = view.wait(E, talk, lambda b: len(b.get("lines", [])) >= 4, timeout=60)
+        out["journal"] = view.wait(E, "journal/" + FORGET_KEEPER,
+                                   lambda b: b.get("sentence") == FORGET_MEMORY["summary"], timeout=60)
+        out["unconfirmed"] = ask("memory.forget_npc", key=FORGET_KEEPER)
+        out["npc"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
+        out["memories"] = view.wait(E, "memories/1", lambda b: not rows(b), timeout=15)
+        out["conversations"] = view.wait(E, "conversations/1", lambda b: not rows(b), timeout=15)
+        for topic in (talk, "journal/" + FORGET_KEEPER):  # the pages open on them emptied, not left as they were
+            view.wait(E, topic, lambda b: b == {}, timeout=15)
+        out["journey"] = ask("memory.forget_journey", confirm=True)
+    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_forget(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
+    if server is not None:
+        server.close()
+    d = r.during
+    if "error" in d:
+        return ["the browser: %s" % d["error"]]
+    failures = check_lines(("ELDENNET", "store_open", {"rollback": "clean", "created": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    need(d["open"].get("error") == "busy", "a Forget while they talk: %s" % d["open"], failures)
+    need(d["unconfirmed"].get("error") == "confirm_required", "one not confirmed: %s" % d["unconfirmed"], failures)
+    for which in ("npc", "journey"):
+        need(d[which].get("ok") is True, "the %s's Forget: %s" % (which, d[which]), failures)
+        failures += any_line(r, "ELDENNET", "memory_forget", what=which, end="done")
+    need(any(TALK_TYPED in line.get("text", "") for line in d["said"].get("lines", [])),
+         "the conversation as read before: %s" % d["said"], failures)
+    need(counts.get("memories") == 1, "the model server answered %s" % counts, failures)
+    need([k.get("keepsake") for k in (d["journal"].get("keepsakes") or {}).get("rows", [])] ==
+         [FORGET_MEMORY["keepsakes"][0]["text"]], "the memory on its page: %s" % d["journal"], failures)
+    files = store_files(r)
+    need(len(files) == 1, "playthrough files: %s" % files, failures)
+    if len(files) == 1:
+        count = lambda path, table: store_query(path, "SELECT count(*) FROM %s" % table)[0][0]
+        for table in ("conversations", "npc_facts", "npc_journal", "memory_jobs", "events"):
+            need(count(files[0], table) == 0, "%s after the Forgets: %d" % (table, count(files[0], table)), failures)
+        need(count(files[0], "forgotten") == 2, "the acts' own rows: %d" % count(files[0], "forgotten"), failures)
+        folder, name = os.path.split(files[0])
+        nth = lambda n: os.path.join(folder, "backups", name[:-len(".sqlite")] + ".%d.sqlite" % n)
+        need(os.path.exists(nth(1)) and os.path.exists(nth(2)), "the two backups: %s" %
+             (os.listdir(os.path.join(folder, "backups")) if os.path.isdir(os.path.join(folder, "backups")) else None),
+             failures)
+        if os.path.exists(nth(2)):  # the first Forget's, moved along by the second's
+            for table in ("conversations", "npc_journal"):
+                need(count(nth(2), table) == 1, "the first Forget's backup holds %d of %s" %
+                     (count(nth(2), table), table), failures)
+    return failures + store_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-forget", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", FORGET_KEYS,
+          "--type-at", "1560:" + TALK_TYPED + ",2160:" + FORGET_TYPED, "--grace-report", TALK_CALLS_REPORTS,
+          frames=5400),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_forget),
+     during=browse_forget, check=check_forget,
+     what="A memory written after a conversation, on the character's page; then Forget this character and Forget this "
+          "journey from the pages: refused while they talk, asked to be confirmed, answered once the store has done "
+          "it, the conversation and the journal gone from the file and from every page open on them, and still in the "
+          "backup taken first")
 
 
 # No input leaks across the box, GraceUI's menu and F11's view (GraceUI's invariants 7, 8 and 17): the box takes the
@@ -8116,15 +8238,16 @@ def check_read_tour(result):
                      "the verdict on mark %d changed from %d to %d" % (mark, said.get(mark), verdict), failures)
     need(not [e for e in result.events("ELDENNET", "read") if e.get("stage") == "stay_slowed"],
          "the tour's plan slowed the survey", failures)
-    # The flags' tree is long here (--big-tree), as the game's is: its walk takes twenty seconds or more, and the
-    # watch goes on making its passes through it. In the twenty-first round the walk took every step the scans left
-    # for five minutes, the watch made none, and the stay's verdict came late.
+    # The flags' tree is long here (--big-tree), as the game's is: its walk takes some twenty seconds, and never under
+    # ten (18.6 on a quick machine, 2026-12-24), and the watch goes on making its passes through it. In the
+    # twenty-first round the walk took every step the scans left for five minutes, the watch made none, and the stay's
+    # verdict came late.
     reads = result.events("ELDENNET", "read")
     began = [int(e.get("t", "0")) for e in reads if e.get("stage") == "tree"]
     ended = [int(e.get("t", "0")) for e in reads if e.get("stage") == "tree_done" and e.get("records") == "30004"]
     during = [int(e.get("watch_passes", "0")) for e in reads
               if e.get("stage") == "held" and began and ended and began[0] <= int(e.get("t", "0")) <= ended[0]]
-    need(began and ended and ended[0] - began[0] >= 20000 and len(during) >= 2 and during[-1] - during[0] >= 8,
+    need(began and ended and ended[0] - began[0] >= 10000 and len(during) >= 2 and during[-1] - during[0] >= 8,
          "the watch through the tree's walk: began %s ended %s watch passes %s" % (began, ended, during), failures)
     folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
     report = os.path.join(folder, "lodestar-found.json")

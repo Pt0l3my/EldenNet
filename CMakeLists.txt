@@ -105,8 +105,8 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 041773e (0.2.161;
-# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is 041773e's (its
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 2087add (0.2.162;
+# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is 2087add's (its
 # table last changed at 0.2.161, ABI 1.23, D434): 1.17's pictures' capture (cap "pictures",
 # D369), which EldenNet asks
 # behind has_cap, so that an older GraceUI, which has no such slot, gives it no pictures and the floor does not move;
@@ -119,11 +119,11 @@ endif()
 # log (D323), 1.15's set_panel_bounds (D350) and 1.16's desktop of windows (G46), which EldenNet does not take, and
 # 1.23's kept picture in a mod's own panel (cap "panel-picture", D434), which it does not take yet; so
 # EldenNet connects at ABI 1.23, and a space with no maps registers as before.
-# graceui_sys.hpp and graceui_imgui.hpp are 041773e's (the first last changed at
+# graceui_sys.hpp and graceui_imgui.hpp are 2087add's (the first last changed at
 # 0.2.154, a poll with pages and no hotkeys, D411; the second at 16d1084, 0.2.129, G46: the windows' wrappers and a
 # window's events, unused; and the ImGui helper's pointer in the layout's units,
 # D351, which a panel at scale 1 reads as before). graceui_sys.h is unchanged since beca859. graceui_test.h is
-# 041773e's (last changed at 0.2.161, the kept pictures' two counts, D434), taken with each
+# 2087add's (last changed at 0.2.161, the kept pictures' two counts, D434), taken with each
 # pin: since 0.2.91 (D315) the test build's sized exports fill
 # as far as the caller's size reaches, so an older one would read every field it knows.
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
@@ -166,6 +166,7 @@ else()
 endif()
 include(cmake/sanitizers.cmake)  # EN_SANITIZE and EN_FUZZ, for Clang on Linux (ARCH §12.1)
 include(cmake/embed_files.cmake)  # en_embed_files: text files built in (Augur's rule files)
+include(cmake/precompiled.cmake)  # EN_PCH: the standard headers precompiled, for the trees that needn't catch a missing one
 include(cmake/link_rules.cmake)  # en_link_rule: ARCH §2.3's rules on the link graph, checked at configure time
 include(cmake/sqlite.cmake)  # SQLite 3.54.1's amalgamation (O146), en-store's alone: the build's one C target
 
@@ -200,6 +201,9 @@ add_subdirectory(src/eldennet)  # eldennet.dll (part 6) and its portable shell, 
 add_subdirectory(devkit)  # the devkit's reader, its trial and its commands (proposal 0013), which en-tools dispatches to
 add_subdirectory(src/en-tools)
 add_subdirectory(src/en-launcher)  # eldennet-launcher and its crash watcher (part 7)
+en_precompile(en_prompt en_proto en_proto_tests en_llm en_llm_tests en_augur en_augur_tests en_core en_core_tests en_store
+  en_store_tests en_gal en_gal_tests en_overlay en_overlay_tests en_shell en_shell_tests en_tools_scn eldennet-engine
+  en_tools_tests en_launcher_core en_launcher_tests)
 # The Windows headers define `near` and `far` as nothing, and the DLL includes them before ours, so a name of ours so
 # spelt vanishes there alone (WHY§478, §858, §990). One generated file defines both so and then includes every public
 # header of the libraries the DLL links, so such a name fails in every build, the quick GCC one first. A header that

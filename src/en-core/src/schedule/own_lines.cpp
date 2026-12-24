@@ -103,6 +103,21 @@ void OwnLines::clear(Pacer& pacer) {
   arrivals_.clear();
 }
 
+void OwnLines::forget(std::optional<std::size_t> persona, Pacer& pacer) {
+  if (deciding_ && !persona) {
+    cancel_.push_back(deciding_->request);
+    deciding_.reset();
+  }
+  if (line_ && (!persona || line_->persona == *persona) && line_->phase != Line::Phase::Shown) {
+    if (line_->request != 0) cancel_.push_back(line_->request);
+    pacer.ended(line_->reservation);
+    line_.reset();
+    page_.reset();
+    view_.reset();
+  }
+  if (answer_ && (!persona || answer_->persona == *persona)) answer_.reset();
+}
+
 BarkNote OwnLines::note(BarkNote::What what, Mono at, std::string why) const {
   BarkNote n;
   n.what = what;
@@ -155,11 +170,10 @@ void OwnLines::fall_back(const Directory& personas, Pacer& pacer, Mono now, std:
   l.ready_at = now;
 }
 
-OwnReading own_reading(const Persona& p, std::string_view shown_name) {
+OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view shown_name) {
   OwnReading r;
-  if (!shown_name.empty()) r.self.emplace_back(shown_name);
-  for (std::string& n : p.names()) {
-    if (std::find(r.self.begin(), r.self.end(), n) == r.self.end()) r.self.push_back(std::move(n));
+  for (const std::string_view n : {shown_name, std::string_view(p.name_at(stage)), std::string_view(p.display_name_fallback)}) {
+    if (!n.empty() && std::find(r.self.begin(), r.self.end(), n) == r.self.end()) r.self.emplace_back(n);
   }
   r.names = r.self;
   for (const std::string& a : p.address_forms) r.names.push_back(a);
@@ -186,7 +200,7 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
     return;
   }
   const Persona& p = personas.persona(l.persona);
-  const OwnReading read = own_reading(p, l.name);
+  const OwnReading read = own_reading(p, l.stage_at, l.name);
   std::vector<Sentence> sentences;
   auto stream = in.parts->sanitizer.open(SanitizeContext{read.self});
   stream->feed(l.raw, sentences);

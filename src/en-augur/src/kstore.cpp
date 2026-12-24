@@ -1,6 +1,8 @@
 // The K store, the dedup table and the cooldown table (kstore.hpp; ARCH §8.4 item 4, §8.10).
 #include "en/augur/kstore.hpp"
 
+#include "en/augur/audience.hpp"
+
 #include <algorithm>
 
 namespace en::augur {
@@ -69,6 +71,10 @@ void KStore::freeze(const Event& ev) {
       e.event.seen = ev.seen;
     }
   }
+}
+
+void KStore::forget(PersonaId persona) {
+  for (KEntry& e : entries_) leave_audience(e.event, persona);
 }
 
 void KStore::expire(Mono now) {

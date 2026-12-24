@@ -139,6 +139,27 @@ TEST_CASE("workshop: the newest exchange, scrubbed and bounded; another request'
   CHECK(w.view().exchange.text.empty());
 }
 
+TEST_CASE("workshop: a Forget takes the newest exchange, and an answer still on its way brings nothing of it back") {
+  Workshop w;
+  w.set_scrub(scrub);
+  w.sent(chat_request(7, {proto::Message::user("Does the lamp ever go out?")}), proto::CallPurpose::Reply, 1000);
+  proto::LlmEvent piece;
+  piece.kind = proto::EventKind::Delta;
+  piece.id = 7;
+  piece.text = "Not while ";
+  w.event(piece, 1200);
+  REQUIRE(w.view().exchange.text == "Not while ");
+  w.forget();
+  CHECK(w.view().exchange == proto::WorkshopExchange{});
+  piece.text = "I sit by it.";
+  w.event(piece, 1300);
+  CHECK(w.view().exchange == proto::WorkshopExchange{});
+  w.sent(chat_request(8, {proto::Message::user("Good evening")}), proto::CallPurpose::Reply, 2000);
+  piece.id = 8;
+  w.event(piece, 2100);
+  CHECK(w.view().exchange.text == "I sit by it.");
+}
+
 TEST_CASE("workshop: a prompt past its bound is cut at a character's start, and the bytes left out are counted") {
   Workshop w;
   std::string big(proto::kWorkshopMessagesMax - 1, 'a');

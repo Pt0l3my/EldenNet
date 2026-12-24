@@ -335,23 +335,77 @@ bool StorePath::decision(const proto::DecisionPick& pick, proto::Pt pt) {
   return true;
 }
 
-bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt) {
+bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt, std::uint64_t ask) {
   if (mode_ != Mode::Open || journey != journey_) return false;
   send(db::Forget{journey, persona, at_pt}, true);  // at once: a forget's backup and its rows go before later writes
+  Forgetting& f = forgetting_[seq_];
+  f.ask = ask;
+  f.journey = journey;
+  f.persona = persona;
+  if (const auto it = forgotten_.find(persona); it != forgotten_.end()) f.before = it->second;
   proto::Pt& latest = forgotten_[persona];
   latest = std::max(latest, at_pt);
   const auto gone = [&](const std::string& p) { return persona.empty() || p == persona; };
-  std::erase_if(facts_, [&](const auto& kv) { return gone(kv.first); });
+  const auto take = [&](auto& from, auto& to) {
+    for (auto it = from.begin(); it != from.end();) {
+      if (gone(it->first)) to.insert(from.extract(it++));
+      else ++it;
+    }
+  };
+  take(facts_, f.facts);
   ++facts_rev_;
+  take(jobs_, f.jobs);
+  take(news_, f.news);
+  take(merge_after_, f.merge_after);
   std::erase_if(bundles_, [&](const auto& kv) { return gone(kv.first); });
-  std::erase_if(jobs_, [&](const auto& kv) { return gone(kv.first); });
-  std::erase_if(news_, [&](const auto& kv) { return gone(kv.first); });
-  std::erase_if(merge_after_, [&](const auto& kv) { return gone(kv.first); });
+  // Nor what was asked before it and is still on its way: a bundle, or the id of a job that is gone.
+  std::erase_if(bundle_seqs_, [&](const auto& kv) { return gone(kv.second); });
+  std::erase_if(job_seqs_, [&](const auto& kv) { return gone(kv.second); });
   if (persona.empty()) {
-    sightings_.clear();  // met again as they stand there again
-    std::erase_if(reached_, [](const std::string& k) { return k.starts_with(db::kPortraitNote); });
+    f.sightings = std::exchange(sightings_, {});  // met again as they stand there again
+    std::erase_if(reached_, [&](const std::string& k) {
+      if (!k.starts_with(db::kPortraitNote)) return false;
+      f.portraits.push_back(k);
+      return true;
+    });
+    exchanges_.clear();
+    overheard_.clear();
+    side_job_pt_.clear();
+  } else {
+    std::erase_if(exchanges_, [&](const auto& kv) { return gone(kv.first.first) || gone(kv.first.second); });
+    for (auto& [conv, who] : overheard_) who.erase(persona);
+    side_job_pt_.erase(persona);
   }
   return true;
+}
+
+// The store could not forget, and changed nothing: what this session held of them is as it was. A memory that was being
+// written is asked for again.
+void StorePath::put_back(Forgetting f) {
+  if (mode_ != Mode::Open || f.journey != journey_) return;
+  if (f.before) {
+    forgotten_[f.persona] = *f.before;
+  } else {
+    forgotten_.erase(f.persona);
+  }
+  for (auto& [who, facts] : f.facts) facts_.insert_or_assign(who, std::move(facts));
+  ++facts_rev_;
+  for (auto& [who, job] : f.jobs) {
+    if (job.id == 0) continue;  // its first save's answer was passed over: the next open finds it in the file
+    if (job.state == proto::JobState::Running) job.state = proto::JobState::Queued;
+    jobs_.insert_or_assign(who, std::move(job));
+  }
+  for (auto& [who, news] : f.news) news_.insert_or_assign(who, std::move(news));
+  for (auto& [who, upto] : f.merge_after) merge_after_.insert_or_assign(who, upto);
+  for (proto::SightingRow& s : f.sightings) {
+    const auto same = [&](const proto::SightingRow& o) { return o.same(s); };
+    if (std::none_of(sightings_.begin(), sightings_.end(), same)) sightings_.push_back(std::move(s));
+  }
+  for (std::string& k : f.portraits) {
+    if (const auto at = std::lower_bound(reached_.begin(), reached_.end(), k); at == reached_.end() || *at != k) {
+      reached_.insert(at, std::move(k));
+    }
+  }
 }
 
 void StorePath::note_first_frame(std::uint16_t journey, proto::FirstFrame frame, bool replace) {
@@ -459,6 +513,13 @@ void StorePath::fail(db::Fault cause, Effect& e) {
 
 StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
   Effect e;
+  // A Forget's end, whatever has become of the file since: whoever asked is waiting for it.
+  if (const auto it = forgetting_.find(r.seq); it != forgetting_.end()) {
+    Forgetting f = std::move(it->second);
+    forgetting_.erase(it);
+    e.forgot = Effect::Forgot{f.ask, f.journey, f.persona, std::holds_alternative<db::Done>(r.result)};
+    if (!e.forgot->done) put_back(std::move(f));
+  }
   if (mode_ == Mode::Off || mode_ == Mode::Down) return e;
   if (const auto* t = std::get_if<db::Tripped>(&r.result)) {
     fail(t->cause, e);
@@ -844,6 +905,14 @@ void StorePath::emit(Op& op) {
     facts_.clear();
     ++facts_rev_;
     bundles_.clear();
+    bundle_seqs_.clear();  // nor one of the last journey's still on its way
+    // The last journey's waiting memories stay with it, in the file (MEM §9.4: the new one's jobs start empty).
+    jobs_.clear();
+    job_seqs_.clear();
+    news_.clear();
+    merge_after_.clear();
+    exchanges_.clear();
+    side_job_pt_.clear();
     first_frame_.reset();  // speaking up's inputs are the journey's own
     overheard_.clear();
     forgotten_.clear();

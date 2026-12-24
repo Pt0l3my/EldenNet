@@ -614,6 +614,15 @@ TEST_CASE("the audience: profiled NPCs in range and in the same area, how they p
   // just_now: at most three, the persona's own (its Engaged and its Struck).
   CHECK(d.augur.kstore().just_now(PersonaId{9}).size() == 2);
   CHECK(d.augur.kstore().just_now(PersonaId{8}).empty());
+  // A Forget (MEM §9.5): it perceived none of them; the entries stay for whoever else did.
+  d.augur.forget(PersonaId{8});
+  CHECK(d.augur.kstore().just_now(PersonaId{9}).size() == 2);
+  const std::size_t entries = d.augur.kstore().entries().size();
+  d.augur.forget(PersonaId{9});
+  CHECK(d.augur.kstore().just_now(PersonaId{9}).empty());
+  CHECK(d.augur.kstore().entries().size() == entries);
+  d.augur.forget(std::nullopt);
+  CHECK(d.augur.kstore().entries().empty());
 }
 
 TEST_CASE("the audience of one with no body (O242): the Tarnished's deeds, near or not, and speech only where they are") {

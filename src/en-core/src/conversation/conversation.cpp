@@ -293,6 +293,7 @@ struct Conversation::Impl {
   // of it is up, so it joins when its pages end.
   struct Said {
     proto::HistoryLine line;
+    std::string persona;  // whom it was with, by id
     proto::ConvId conv = 0;
     proto::ReplyId reply = 0;  // a reply's line; 0 for the Tarnished's and rule 0's
   };
@@ -945,7 +946,7 @@ struct Conversation::Impl {
     // The box's history strip shows it too, as the line the Tarnished answers.
     if (answering != nullptr) {
       a.turns.push_back(Turn{Turn::Who::Persona, answering->text});
-      said(proto::HistoryLine::Who::Npc, a.name, answering->text, a.id, 0);
+      said(proto::HistoryLine::Who::Npc, a.name, a.persona_id, answering->text, a.id, 0);
     }
     conv = std::move(a);
     ++epoch;  // a box opening is an input epoch (§5.9)
@@ -1072,14 +1073,13 @@ struct Conversation::Impl {
     return s;
   }
 
-  // The persona's own names: as the game shows it, and its record's. Step 5 strips them as a leading "Name:", and the
-  // lint reads them for third-person self-reference.
+  // The persona's own names: as the game shows it, and its record's, now and at the first meeting. Step 5 strips them as
+  // a leading "Name:", and the lint reads them for third-person self-reference.
   std::vector<std::string> self_names() const {
     const Persona& p = cast()->persona(conv->persona);
     std::vector<std::string> self;
-    if (!conv->name.empty()) self.push_back(conv->name);
-    for (std::string& n : p.names()) {
-      if (std::find(self.begin(), self.end(), n) == self.end()) self.push_back(std::move(n));
+    for (const std::string& n : {conv->name, p.name_at(stage_of(conv->persona)), p.display_name_fallback}) {
+      if (!n.empty() && std::find(self.begin(), self.end(), n) == self.end()) self.push_back(n);
     }
     return self;
   }
@@ -1219,7 +1219,7 @@ struct Conversation::Impl {
     ctx.earlier_moved_on = (moved_on || !ctx.since_line.empty()) && !earlier.empty();
     ctx.persona = conv->persona_id;
     ctx.record = &record;
-    ctx.name = cast()->persona(conv->persona).name_at(stage);  // never its runtime name (NPC §2.7 item 3)
+    ctx.name = p.name_at(stage);  // never its runtime name (NPC §2.7 item 3)
     ctx.earlier = earlier;
     ctx.history = std::span<const Turn>(conv->turns.data(), split);
     ctx.scene = scene();
@@ -1380,7 +1380,7 @@ struct Conversation::Impl {
     commit(std::move(c));
     ++conv->player_lines;
     ++conv->committed;
-    said(proto::HistoryLine::Who::Tarnished, conv->name, line, conv->id, 0, time);
+    said(proto::HistoryLine::Who::Tarnished, conv->name, conv->persona_id, line, conv->id, 0, time);
     conv->turns.push_back(Turn{Turn::Who::Tarnished, std::move(line)});
     conv->idle_from = now;
     if (!in->world.speech || in->world.dormant) {  // C4: nothing goes out while gated
@@ -1655,7 +1655,7 @@ struct Conversation::Impl {
     commit(std::move(c));
     if (index == 0) {
       ++conv->committed;
-      said(proto::HistoryLine::Who::Npc, conv->name, text, conv->id, reply);
+      said(proto::HistoryLine::Who::Npc, conv->name, conv->persona_id, text, conv->id, reply);
       conv->turns.push_back(Turn{Turn::Who::Persona, text});
     } else {
       // A later page: its reply's line, wherever it stands (the Tarnished's queued line may have followed it).
@@ -1686,8 +1686,8 @@ struct Conversation::Impl {
 
   // A committed line into the history (proposal 0012 §3.2, §3.3): the Tarnished's for `partner`, an NPC's for the
   // Tarnished, each with the game's clock as the newest snapshot read it.
-  void said(proto::HistoryLine::Who who, const std::string& partner, const std::string& text, proto::ConvId c,
-            proto::ReplyId reply, std::optional<proto::Clock> at = {}) {
+  void said(proto::HistoryLine::Who who, const std::string& partner, const std::string& persona,
+            const std::string& text, proto::ConvId c, proto::ReplyId reply, std::optional<proto::Clock> at = {}) {
     proto::HistoryLine l;
     l.who = who;
     l.text = text;
@@ -1703,7 +1703,7 @@ struct Conversation::Impl {
     } else if (snap() != nullptr) {
       l.time = snap()->clock;
     }
-    history.push_back(Said{std::move(l), c, reply});
+    history.push_back(Said{std::move(l), persona, c, reply});
     while (history.size() > kHistoryCap) history.pop_front();
   }
 
@@ -2371,13 +2371,17 @@ void Conversation::notice(ToastClass cls, proto::ToastLevel level, std::string t
 
 void Conversation::start_playthrough() { impl_->history.clear(); }
 
-void Conversation::seed_history(std::vector<proto::HistoryLine> earlier) {
+void Conversation::forget(std::string_view persona) {
+  std::erase_if(impl_->history, [&](const Impl::Said& s) { return persona.empty() || s.persona == persona; });
+}
+
+void Conversation::seed_history(std::vector<PastLine> earlier) {
   auto& h = impl_->history;
   std::erase_if(h, [](const Impl::Said& s) { return s.line.earlier; });
   for (auto it = earlier.rbegin(); it != earlier.rend(); ++it) {
     if (h.size() >= Impl::kHistoryCap) break;  // this session's lines first, then the newest of the earlier
-    it->earlier = true;
-    h.push_front(Impl::Said{std::move(*it), 0, 0});
+    it->line.earlier = true;
+    h.push_front(Impl::Said{std::move(it->line), std::move(it->persona), 0, 0});
   }
 }
 

@@ -134,6 +134,7 @@ journey = "She was at home in her room at the Volcano Manor, after the Tarnished
 
 [[stages]]
 id = "true_shape"
+name = "Zorayas"                      # the name she tells there
 seen_as = "a serpent that speaks with a girl's voice"
 when = "passed('rya.true_shape')"      # B59 (tracks.md §14)
 road = "You have shown this Tarnished what you are, a serpent in a girl's shape, and told them your true name, Zorayas."

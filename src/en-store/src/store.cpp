@@ -413,7 +413,12 @@ db::Opened StoreCore::do_resolve(const db::Resolve& r, std::optional<Fault>& fau
 
 Result<std::uint64_t> StoreCore::forget(const db::Forget& f) {
   // MEM §9.5: a backup first (the undo), then one transaction, then the WAL emptied so the rows do not linger in it.
-  if (auto b = rotate_backup(pt_->db, pt_->folder, pt_->key.slot, pt_->key.fp8); !b) return Unexpected{b.error()};
+  // A copy that cannot be written is no fault of the file it copies, which is as it was: nothing is forgotten, and
+  // memory goes on. Only a file found corrupt as it is read trips the breaker here.
+  if (auto b = rotate_backup(pt_->db, pt_->folder, pt_->key.slot, pt_->key.fp8); !b) {
+    const Fault f = b.error();
+    return Unexpected{f == Fault::Corrupt || f == Fault::NotADb ? f : Fault::Backup};
+  }
   Rewind rewind(*pt_);
   auto tx = Transaction::immediate(pt_->db);
   if (!tx) return Unexpected{tx.error()};
@@ -441,7 +446,8 @@ Result<void> StoreCore::append_all(const std::vector<db::Append>& appends) {
 }
 
 bool Breaker::counts(Fault f) noexcept {
-  return f != Fault::Busy && f != Fault::Invalid && f != Fault::NotOpen && f != Fault::TooNew && f != Fault::Reading;
+  return f != Fault::Busy && f != Fault::Invalid && f != Fault::NotOpen && f != Fault::TooNew && f != Fault::Reading &&
+         f != Fault::Backup;
 }
 
 bool Breaker::note(Fault f, std::uint64_t mono_ms) {

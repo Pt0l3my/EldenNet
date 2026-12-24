@@ -74,6 +74,9 @@ constexpr std::array<Field, 33> kStage = {
     text("gist", 60),
     text("road", 30),
     region("at"),
+    // What the speaker is called from this stage on, where it is another name than display_name_fallback, the one of the
+    // first meeting; kept by the later stages until one sets its own (Persona::name_at).
+    text("name", 0, 32),
     choice("hears", kHears),
     moved("knows", kMovedKnows),
     text("awaits", 0, 64),
@@ -109,8 +112,6 @@ constexpr std::array<Field, 33> kStage = {
     text("summary", 40),
     // What someone who doesn't know its name sees from this stage on, in the persona's own `seen_as`' stead.
     text("seen_as", 10),
-    // The name it goes by from this stage on, in the `display_name_fallback`'s stead (Persona::name_at): code only.
-    text("name", 0, 32),
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kAwarenessSpec{kAwareness};
@@ -417,6 +418,11 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     } else if (!p.stages.empty()) {
       s.at = p.stages.back().at;
     }
+    if (const auto v = st["name"].value<std::string>()) {
+      s.name = *v;
+    } else if (!p.stages.empty()) {
+      s.name = p.stages.back().name;
+    }
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
     // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
     // Unknown `when`.
@@ -653,10 +659,6 @@ const std::string& Persona::seen_as_at(std::size_t active) const {
   return latest_text(record, active, "seen_as", seen_as);
 }
 
-const std::string& Persona::name_at(std::size_t active) const {
-  return latest_text(record, active, "name", display_name_fallback);
-}
-
 std::vector<std::string> Persona::names() const {
   std::vector<std::string> all;
   const auto add = [&](const std::string& n) {
@@ -721,6 +723,12 @@ Approach Persona::approach_at(std::size_t active) const noexcept {
 ChatMode Persona::chat_at(std::size_t active) const noexcept {
   if (stages.empty()) return ChatMode::Mute;
   return stages[std::min(active, stages.size() - 1)].chat;
+}
+
+const std::string& Persona::name_at(std::size_t active) const noexcept {
+  if (stages.empty()) return display_name_fallback;
+  const std::string& name = stages[std::min(active, stages.size() - 1)].name;
+  return name.empty() ? display_name_fallback : name;
 }
 
 bool Persona::away_at(std::size_t active, std::string_view region, std::span<const std::string> beside) const noexcept {

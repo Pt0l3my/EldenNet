@@ -67,6 +67,18 @@ constexpr std::array<Field, 3> kCatalogue = {required(integer("schema", 1, 1)), 
                                              tables("flag", 0, 0, &kFlagSpec)};
 constexpr Spec kCatalogueSpec{kCatalogue};
 
+// flags/bodies.toml (step_watch.hpp): the bodies a step's number puts in a place, and the numbers beside it.
+constexpr std::array<Field, 7> kStepBodies = {required(text("alias", 0, 48)),
+                                              required(integers("bodies", 8, 1, 0xFFFFFFFFLL)),
+                                              integers("set", 8, 1, 0xFFFFFFFFLL),
+                                              integers("clear", 8, 1, 0xFFFFFFFFLL),
+                                              integers("other", 8, 1, 0xFFFFFFFFLL),
+                                              boolean("likely"),
+                                              text("note", 0, 200)};
+constexpr Spec kStepBodiesSpec{kStepBodies};
+constexpr std::array<Field, 2> kBodies = {required(integer("schema", 1, 1)), tables("step", 0, 0, &kStepBodiesSpec)};
+constexpr Spec kBodiesSpec{kBodies};
+
 constexpr std::array<Field, 6> kRegion = {required(text("key", 0, 32)), text("name", 0, 40), required(boolean("sky")),
                                           list("maps", 1, 16, 1, 6), integers("areas", 16, 1, 0xFFFFFFFFLL),
                                           list("beside", 1, 8, 1, 32)};
@@ -1028,6 +1040,46 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     }
   }
 
+  // flags/bodies.toml, each row by the catalogue's number for its step
+  if (const ContentFile* f = other(pack, kBodiesPath)) {
+    const std::size_t before = errors.count();
+    if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
+      Checker(f->path, errors).check(*t, kBodiesSpec, "");
+      const toml::array* const rows = errors.count() == before ? (*t)["step"].as_array() : nullptr;
+      for (std::size_t i = 0; rows != nullptr && i < rows->size(); ++i) {
+        const toml::table& row = *rows->get(i)->as_table();
+        const std::size_t ln = line_of(*rows->get(i));
+        const std::string at = at_index("step", i) + ".alias";
+        const auto step = k.catalogue_.find(row["alias"].value_or(std::string_view()));
+        if (!step || k.catalogue_.flags[*step].outcome) {
+          errors.add(f->path, ln, at + ": names no step of the catalogue (kind = \"state\")");
+          continue;
+        }
+        StepBodies s;
+        s.number = k.catalogue_.flags[*step].id;
+        if (s.number == 0) {
+          errors.add(f->path, ln, at + ": has no number, so no body can bear it out");
+          continue;
+        }
+        if (std::any_of(k.step_bodies_.begin(), k.step_bodies_.end(),
+                        [&](const StepBodies& b) { return b.number == s.number; })) {
+          errors.add(f->path, ln, at + ": has a row already, by its number");
+        }
+        const auto numbers = [&](std::string_view key) {
+          std::vector<std::uint32_t> out;
+          if (const auto* list = row[key].as_array()) {
+            for (const toml::node& n : *list) out.push_back(static_cast<std::uint32_t>(n.value_or(std::int64_t{0})));
+          }
+          return out;
+        };
+        s.bodies = numbers("bodies"), s.set = numbers("set"), s.clear = numbers("clear"), s.other = numbers("other");
+        s.likely = row["likely"].value_or(false);
+        s.who = whose(k.catalogue_.flags[*step].alias);
+        k.step_bodies_.push_back(std::move(s));
+      }
+    }
+  }
+
   // regions.toml
   if (const ContentFile* f = other(pack, kRegionsPath)) {
     const std::size_t before = errors.count();
@@ -1915,18 +1967,12 @@ FlagState Knowledge::unread() const {
   return fs;
 }
 
-namespace {
-
-// The latch's key of a step: the playthrough keeps it beside the regions stood in, whose keys never look like it. A step
-// made of others has no number, and goes by its alias (a key is 32 characters at most: kMadeAliasMax).
 std::string passed_key(const CatalogueFlag& f) {
   if (!f.made()) return "f" + std::to_string(f.id);
   std::string key = "step_" + f.alias;
   std::replace(key.begin(), key.end(), '.', '_');
   return key;
 }
-
-}  // namespace
 
 void Knowledge::prove_steps(FlagState& fs) const {
   for (bool more = true; more;) {  // each round marks at least one more, so it ends
@@ -1982,6 +2028,27 @@ std::vector<std::string> Knowledge::steps_set(const FlagState& fs) const {
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
     const CatalogueFlag& f = catalogue_.flags[i];
     if (!f.outcome && (f.id != 0 || f.made()) && fs.flag(i) == Tri::T) out.push_back(passed_key(f));
+  }
+  return out;
+}
+
+std::optional<bool> Knowledge::number_set(std::uint32_t number, const FlagState& fs) const {
+  for (std::size_t i = 0; number != 0 && i < catalogue_.flags.size(); ++i) {
+    if (catalogue_.flags[i].id != number) continue;
+    const Tri is = fs.flag(i);
+    if (is != Tri::U) return is == Tri::T;
+  }
+  return std::nullopt;
+}
+
+std::vector<std::uint32_t> Knowledge::steps_beside(std::uint32_t number, const FlagState& fs) const {
+  const auto it = std::find_if(catalogue_.flags.begin(), catalogue_.flags.end(),
+                               [&](const CatalogueFlag& f) { return !f.outcome && f.id == number; });
+  std::vector<std::uint32_t> out;
+  for (std::size_t i = 0; it != catalogue_.flags.end() && i < catalogue_.flags.size(); ++i) {
+    const CatalogueFlag& f = catalogue_.flags[i];
+    if (f.outcome || f.id == 0 || f.id == number || whose(f.alias) != whose(it->alias) || fs.flag(i) != Tri::T) continue;
+    if (std::find(out.begin(), out.end(), f.id) == out.end() && out.size() < StepSeen::kMost) out.push_back(f.id);
   }
   return out;
 }

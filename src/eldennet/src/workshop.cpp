@@ -89,6 +89,11 @@ void Workshop::clear() {
   stream_.clear();
 }
 
+void Workshop::forget() {
+  view_.exchange = proto::WorkshopExchange{};
+  stream_.clear();
+}
+
 std::string Workshop::scrubbed(std::string_view text) const { return scrub_ ? scrub_(text) : std::string(text); }
 
 std::string Workshop::name_of(proto::ChrHandle h) {

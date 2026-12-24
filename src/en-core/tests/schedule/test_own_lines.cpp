@@ -642,6 +642,28 @@ TEST_CASE("own lines: a new input epoch cancels the call and discards the line; 
   CHECK(r.barks.pacer().key_free("greet_player|p:keeper_test", 1100));
 }
 
+TEST_CASE("own lines: a Forget lets go the line its persona was asked for, its call cancelled, and nobody else's") {
+  Road r;
+  r.live = true;
+  r.dist = 15.0f;
+  r.at(1000);
+  REQUIRE(r.requests.size() == 1);
+  r.barks.forget(std::size_t{99});  // another
+  r.at(1100);
+  CHECK(r.cancels.empty());
+  SUBCASE("this one") { r.barks.forget(std::size_t{0}); }
+  SUBCASE("everybody") { r.barks.forget(std::nullopt); }
+  r.at(1200);
+  REQUIRE(r.cancels.size() == 1);
+  CHECK(r.cancels[0] == r.requests[0].id);
+  r.answer("Ah, a traveller at last. Sit, if you will.");  // on its way as the cancel went
+  r.dist = 6.0f;
+  r.at(2000, {r.came_near()});
+  CHECK(std::none_of(r.said.begin(), r.said.end(),
+                     [](const auto& s) { return s.text.find("Ah, a traveller at last.") != std::string::npos; }));
+  CHECK((!r.page || r.page->text.find("Ah, a traveller at last.") == std::string::npos));
+}
+
 TEST_CASE("own lines: a conversation opening or native talk nearby discards a prepared line, and frees its key") {
   for (const bool talk : {false, true}) {
     CAPTURE(talk);
@@ -1390,6 +1412,26 @@ TEST_CASE("own lines: one with no body says its thoughts to the Tarnished, in th
   REQUIRE(r.said.size() == 1);
   CHECK(r.said[0].to_tarnished);
   CHECK(r.said[0].motive == augur::Motive::Autonomy);
+}
+
+TEST_CASE("own lines: one with no body is silent in a fight and while another talk is open, and speaks once it is over") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::WithTarnished;
+  r.dist = 0.0f;
+  SUBCASE("a fight of the Tarnished's") { r.engaged = true; }
+  SUBCASE("a talk with someone else") { r.conversation_open = true; }
+  SUBCASE("a talk of the game's own") { r.native_talk = true; }
+  r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
+  r.at(1100, {r.tick()});  // a moment of hers and a thought alike
+  r.at(2000, {r.tick()});
+  CHECK(r.requests.empty());
+  r.engaged = r.conversation_open = r.native_talk = false;
+  r.at(2100);  // over
+  r.at(9000);  // and past the quiet after a talk
+  r.moment(augur::PlaceEntered{8, {}}, "you just came with the Tarnished into Caelid", "Caelid");
+  r.at(9100);
+  CHECK(r.requests.size() == 1);
 }
 
 TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land and on a talk just over, and no other") {

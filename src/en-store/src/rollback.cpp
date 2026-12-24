@@ -452,13 +452,20 @@ Result<std::uint64_t> forget(Playthrough& pt, std::uint16_t journey, const std::
     rows += *pictured;
   } else {
     for (const char* table :
-         {"npc_journal", "npc_lived", "npc_facts", "memory_progress", "memory_jobs", "conversations", "npc_intents"}) {
+         {"npc_journal", "npc_lived", "npc_facts", "memory_progress", "memory_jobs", "conversations", "npc_intents",
+          "memories"}) {
       auto s = Stmt::prepare(pt.db, std::string("DELETE FROM ") + table + " WHERE journey = ?1 AND persona = ?2");
       if (!s) return Unexpected{s.error()};
       s->bind(1, std::int64_t{journey}).bind(2, std::string_view(persona));
       if (auto r = s->run(); !r) return Unexpected{r.error()};
       rows += static_cast<std::uint64_t>(pt.db.changes());
     }
+    // What was decided about them (their id, or "persona:<id>").
+    auto d = Stmt::prepare(pt.db, "DELETE FROM decisions WHERE journey = ?1 AND subject IN (?2, 'persona:' || ?2)");
+    if (!d) return Unexpected{d.error()};
+    d->bind(1, std::int64_t{journey}).bind(2, std::string_view(persona));
+    if (auto r = d->run(); !r) return Unexpected{r.error()};
+    rows += static_cast<std::uint64_t>(pt.db.changes());
     auto ev = events::forget_persona(pt.db, journey, persona);
     if (!ev) return Unexpected{ev.error()};
     rows += *ev;

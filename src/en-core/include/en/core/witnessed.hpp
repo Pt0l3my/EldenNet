@@ -65,6 +65,7 @@ class Deeds {
   void add(Deed d);
   void expire(Mono now);
   void clear() noexcept { deeds_.clear(); }
+  void forget(augur::PersonaId persona);  // it has been made to forget (MEM §9.5): it saw none of them
   [[nodiscard]] const std::deque<Deed>& deeds() const noexcept { return deeds_; }  // oldest first
 
  private:

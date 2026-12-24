@@ -58,7 +58,7 @@ constexpr std::uintmax_t kMaxLogBytes = 16ull << 20;
 
 // ---- The reports' vocabulary: one key table, three kinds ----
 
-constexpr std::array<std::string_view, 7> kKinds = {"header", "snap", "life", "banner", "change", "cmd", "mark"};
+constexpr std::array<std::string_view, 8> kKinds = {"header", "snap", "life", "banner", "change", "cmd", "mark", "step"};
 constexpr std::array<std::string_view, 4> kRegions = {"ww", "jp", "other", "none"};
 constexpr std::array<std::string_view, 9> kSpikes = {"none", "s0a",       "s0b", "s0c", "s0d",
                                                      "s0d-crash", "s0e", "s0e_alone", "s4"};
@@ -310,7 +310,7 @@ struct Stats {
   bool have_header = false;
   std::uint64_t files = 0;
   std::uint64_t lines = 0;
-  std::array<std::uint64_t, 7> kinds{};
+  std::array<std::uint64_t, kKinds.size()> kinds{};
   std::uint64_t t_first = 0, t_last = 0;
   std::uint64_t snaps = 0, gaps = 0, late = 0, stalls = 0, interval_max = 0, chars_max = 0, flag_frames = 0;
   std::uint64_t snap_first = 0, snap_last = 0;
@@ -402,6 +402,8 @@ Stats stats_of(const std::vector<RecordedLine>& lines) {
         break;
       case RecordedLine::Kind::Mark:
         ++s.marks;
+        break;
+      case RecordedLine::Kind::Step:  // counted among the kinds
         break;
     }
   }

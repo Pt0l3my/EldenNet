@@ -212,6 +212,20 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
       st.other = t["other"].value_or(std::string());
       st.to = t["to"].value_or(std::string());
       st.heard = t["heard"].value_or(std::string());
+      if (const toml::array* lines = t["heard"].as_array()) {  // a talk just over: its last lines, each by its speaker
+        for (const toml::node& n : *lines) {
+          const toml::array* l = n.as_array();
+          const std::string by = l != nullptr && l->size() == 2 ? (*l)[0].value_or(std::string()) : std::string();
+          const std::string words = by.empty() ? std::string() : (*l)[1].value_or(std::string());
+          if (words.empty() || (by != "the Tarnished" && by != st.other)) {
+            return proto::Unexpected{at(n, where + ".heard: each is [the Tarnished or the other's name, the words]")};
+          }
+          st.last.emplace_back(by == "the Tarnished", words);
+        }
+        if (st.motive != core::OwnMotive::TalkEnded || st.last.empty() || st.last.size() > 4) {
+          return proto::Unexpected{at(t, where + ".heard: a list is talk_ended's alone, one to four lines")};
+        }
+      }
       if (!st.heard.empty()) {  // the speaker is there and says it: its name is the engine's own
         if (st.motive != core::OwnMotive::Answer || st.who == 0 || !st.other.empty()) {
           return proto::Unexpected{at(t, where + ".heard: an answer's alone, said by an extra (who), with no other")};
@@ -895,6 +909,7 @@ class Runner {
       other = heard->speaker_name;
       moment = heard->ev.id;
     }
+    if (!st.last.empty()) moment = core_->talk_ended(*who, st.other, st.last);
     core::UnaskedTask task = core::unasked_task(st.motive, beckon, subject, p.reply_words_max, other, st.to);
     task.moment = moment;
     auto prompt = host.prompt(*who, kPartner, task);
@@ -903,7 +918,8 @@ class Runner {
     u.motive = task.motive;
     u.about = task.about;
     u.flags = flags_name_;
-    const core::OwnReading read = core::own_reading(p, p.display_name_fallback);
+    const std::size_t stage = host.stage ? host.stage(*who) : 0;
+    const core::OwnReading read = core::own_reading(p, stage, p.name_at(stage));
     u.context.names = read.self;
     u.context.self_names = read.self;
     u.context.lint_names = read.names;

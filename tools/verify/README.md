@@ -30,8 +30,10 @@ python3 -I tools/verify/verify.py run --work <a folder outside the checkout> --l
   `rel` is compiled whole from its sources each time, because the package is built from it; its tree
   (`build-v-rel`) stays, the others are removed once they have passed. The cache lies in the work folder
   unless `CCACHE_DIR` names another. A cached clang-cl object was byte for byte the compiled one, in 15 ms against 9 s.
-- At most two trees stand at once. `--jobs` and `--lanes` are 2 by default: some of the fake game's cases measure time,
-  so run nothing heavy beside them.
+- **Precompiled headers** (`EN_PCH`) take a third to a half off a compile in `dbg` and `off`. The other trees build
+  without, so that a file that forgets an include still fails, under both standard libraries. `--ccache` turns them off.
+- At most two trees stand at once. `--jobs` is the machine's cores by default, and `--lanes` the same up to 4. Some of
+  the fake game's cases measure time, so run nothing heavy beside them.
 - GraceUI's own cases need a test build of GraceUI (BUILD.md) and are not among these.
 
 Its own tests: `python3 -I -m unittest discover -s tools/verify`.

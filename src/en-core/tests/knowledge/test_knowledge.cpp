@@ -687,16 +687,22 @@ struct PilotSession {
   std::optional<std::string> region;  // the snapshot's place, by its region key (O198); none: no place block
   proto::BlockId block;               // the map the Tarnished is on; nothing until a test sets one
   std::optional<std::uint32_t> area;  // the area's number at the nearest site of grace; none until a test sets one
+  std::uint32_t entity = 0;           // the body's own entity number
+  bool drawn = false;                 // whether the game draws the body
+  proto::Screen screen = proto::Screen::InGame;
+  std::vector<StepSeen> steps;        // what the step watch said, in order
 
   Outputs feed(CoreInput in) {
     last = core.step(std::move(in), t);
     for (const proto::GameCommand& c : last.game) {
       if (const auto* w = std::get_if<proto::GameCommand::SetWatchFlags>(&c.payload)) watch = *w;
     }
+    steps.insert(steps.end(), last.steps.begin(), last.steps.end());
     return last;
   }
   proto::WorldSnapshot snapshot() const {
     proto::WorldSnapshot s = test::world(t);
+    s.life.screen = screen;
     s.player->handle = proto::ChrHandle{1};
     s.player->hp = proto::Meter{400, 400};
     s.player->block = block;
@@ -704,6 +710,8 @@ struct PilotSession {
     proto::Chr c;
     c.handle = proto::ChrHandle{0x600};
     c.param = 81200;
+    c.entity = entity;
+    c.on_screen = drawn;
     c.dist_m = 2.0f;
     c.bearing_deg = 3.0f;
     c.hp = hp;
@@ -921,6 +929,91 @@ TEST_CASE("through the core: a step once seen set is kept with the journey, thou
   std::vector<std::string> kept = {"f" + std::to_string(cat.flags[met].id), "f" + std::to_string(cat.flags[sworn].id)};
   std::sort(kept.begin(), kept.end());
   CHECK(s.core.store().reached() == kept);
+}
+
+TEST_CASE("through the core: a step's number is told as it rises, and borne out or not by the body it puts there") {
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  const Knowledge& k = s.core.knowledge();
+  const auto id = [&](const char* alias) { return k.catalogue().flags[*k.catalogue().find(alias)].id; };
+  const std::uint32_t sworn = id("blaidd.sworn"), met = id("blaidd.darriwil");
+  const auto row = std::find_if(k.step_bodies().begin(), k.step_bodies().end(),
+                                [&](const StepBodies& b) { return b.number == sworn; });
+  REQUIRE(row != k.step_bodies().end());
+  (void)s.feed(in(data_ready()));
+  REQUIRE(s.watch.has_value());
+  s.flags = {{"blaidd.darriwil", true}};
+  (void)s.feed(in(playthrough_ready()));
+  s.world(4);
+  CHECK(s.steps.empty());  // set at the first frame: it rose earlier
+  s.flags["blaidd.sworn"] = true;
+  s.world(4);
+  REQUIRE(s.steps.size() == 1);
+  CHECK(s.steps[0].what == StepSeen::What::Rose);
+  CHECK(s.steps[0].number == sworn);
+  CHECK(s.steps[0].journey == 1);
+  CHECK(s.steps[0].also == std::vector<std::uint32_t>{met});
+  // The game takes it back and sets it again: it was told once in this journey.
+  s.flags["blaidd.sworn"] = false;
+  s.world(2);
+  s.flags["blaidd.sworn"] = true;
+  s.world(2);
+  CHECK(s.steps.size() == 1);
+  // Whom the number puts there stands near for two seconds: the step moved in play, so it proves nothing yet.
+  s.entity = row->bodies.front();
+  s.world(20);
+  CHECK(s.steps.size() == 1);  // never drawn, so nobody can tell that they are there
+  s.drawn = true;
+  s.world(8);
+  CHECK(s.steps.size() == 1);
+  s.world(2);
+  REQUIRE(s.steps.size() == 2);
+  CHECK(s.steps[1].what == StepSeen::What::Met);
+  CHECK(s.steps[1].number == sworn);
+  CHECK(s.steps[1].body == s.entity);
+  CHECK(s.steps[1].reading == StepSeen::Reading::Right);
+  CHECK(s.steps[1].moved);
+  CHECK(s.steps[1].also == std::vector<std::uint32_t>{met});
+  s.world(20);
+  CHECK(s.steps.size() == 2);
+  // The game loads: now the number has put them there.
+  const auto load = [&] {
+    s.screen = proto::Screen::Loading;
+    s.world(3);
+    s.screen = proto::Screen::InGame;
+  };
+  load();
+  s.world(20);
+  REQUIRE(s.steps.size() == 3);
+  CHECK(s.steps[2].reading == StepSeen::Reading::Right);
+  CHECK_FALSE(s.steps[2].moved);
+  // The talk takes the number back, and they stand there until the next load: nothing is said.
+  s.flags["blaidd.sworn"] = false;
+  s.world(20);
+  CHECK(s.steps.size() == 3);
+  // After it the game has them loaded and switched off, as it keeps every body but one (there.hpp): that proves nothing.
+  s.drawn = false;
+  load();
+  s.world(20);
+  CHECK(s.steps.size() == 3);
+  // Drawn there after all, without the number: the reading of the files is wrong.
+  s.drawn = true;
+  s.world(20);
+  REQUIRE(s.steps.size() == 4);
+  CHECK(s.steps[3].reading == StepSeen::Reading::Wrong);
+  CHECK_FALSE(s.steps[3].moved);
+  // A step that rises while the game loads is told in the world after.
+  s.entity = 0;
+  s.screen = proto::Screen::Loading;
+  s.world(1);
+  s.flags["blaidd.searching"] = true;
+  s.world(2);
+  CHECK(s.steps.size() == 4);
+  s.screen = proto::Screen::InGame;
+  s.world(20);
+  REQUIRE(s.steps.size() == 5);
+  CHECK(s.steps[4].what == StepSeen::What::Rose);
+  CHECK(s.steps[4].number == id("blaidd.searching"));
 }
 
 TEST_CASE("through the core: the region comes from the map the Tarnished is on, and goes in the open world") {
