@@ -113,18 +113,27 @@ in play.
 1. **Yura in the Hold** (11100730): neither the wiki nor our notes know of him there. A script only puts him away:
    LIKELY left over.
 2. **Varré at the church in Liurnia** has the number 1053440700 in map `m60_35_44`, and **Vyke** 1038480700 in
-   `m60_37_49`. By a script over the whole table, no other number in a single map tile fails to hold its map: LIKELY
-   two slips.
-3. **Boc, 3948 and 3949:** our `boc.reborn` reads 3949. By the table 3949 brings out his old body in the library (row
-   41109024), and 3948 the new one (523420024), which we bind from `reborn` on. So LIKELY `boc.reborn` is 3948, and
-   3949 is the other course, in which he ends outside the door (W). Quarry is asked. As it stands, the old body falls
-   silent there and the new one is spoken to as if nothing had happened.
+   `m60_37_49`. No other number in a single map tile fails to hold its map. Quarry looked again: no slips, the game has
+   them so.
+3. **Boc:** our `boc.reborn` read 3949, which by the table brings out his old body, while 3948 brings the new one that
+   we bind from `reborn` on. Quarry agrees (its 68): `boc.reborn` is 3948 now, LIKELY, and 3949 has a name of its own,
+   `boc.at_queens_door`, for the course in which he stays as he was and ends outside the door.
 4. **Sellen and Jerren in the library** (14000712, 713, 715, 716), "always" by the table: they stand there only once
-   she has her new body (W).
+   she has her new body (W), and step 3467 is LIKELY the open choice.
+
+### Numbers for the missing stages, from Quarry (its 68, all LIKELY)
+
+| Who | Comes with | Ends with |
+|---|---|---|
+| Edgar, the shack | 3409, after his talk by the body | 1033440180, beaten |
+| Bernahl, Farum Azula | 13002181 as he invades | 13000180, beaten; his signs only until 13000850, the fight they are for |
+| Sellen and Jerren, before the library | 3467 | 3468, she has the academy |
+| Boc, outside the door | 3949 | nothing |
+| Melina, under the capital | 35009350, 352, 355, 358, each asked alone | 35009359 is the last heard, LIKELY; no order to build on |
 
 ## 5. What I ask of the Engine
 
 1. The change to `parted` in Melina's file, as in section 1.
 2. A word on section 2: the changes of wording for the Dung Eater and Bernahl, the stage in Farum Azula, and the bound
-   row for Iji can be had now. The rest wait for a step.
+   row for Iji can be had now. The rest have their steps since Quarry's answer, in section 4.
 3. Section 3 to the owner, as a choice.
