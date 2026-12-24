@@ -185,8 +185,10 @@ always  fact    trade
 =4      rumour  lore.powers.frenzy.yellow_madness#first_man
 =4      rumour  lore.powers.frenzy.yellow_madness#teaching
 =2      fact    lore.peoples.commoners.folk
+=2      fact    lore.peoples.commoners.folk#children
 =2      fact    lore.peoples.commoners.folk#few
 =2      fact    lore.peoples.commoners.folk#wary
+=2      fact    lore.peoples.commoners.folk#work
 
 == thops_asked_of_the_champion_by_his_name: thops at after_godrick
 =5      fact    lore.history.age_of_the_tree.lake_wars

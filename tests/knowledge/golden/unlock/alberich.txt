@@ -28,6 +28,14 @@ known topic fact s0 text lore.customs.burial.rites#heroes
 known topic fact s0 text lore.customs.daily.food
     Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
     pickle birds' feet and pick them clean.
+known topic fact s0 text lore.customs.daily.getting_by
+    It rains on the Weeping Peninsula more days than not, the wind hardly drops on Stormhill, and in the far north-east
+    the snow lies all year.
+known topic fact s0 text lore.customs.daily.getting_by#water
+    Some of the land's standing water is poison, and in Caelid the rot is in it, so folk look twice before they drink or
+    wade.
+known topic fact s0 text lore.customs.daily.getting_by#healing
+    A healer is hard to find since the war. The hurt and the sick make do with moss from the caves, herbs and prayer.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -69,6 +77,8 @@ known topic fact s0 text lore.history.shattering.war#queen
     Of Marika, the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
+known topic fact s0 text lore.history.shattering.war#since_the_war
+    The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
 known topic fact s0 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 known topic fact s0 text lore.peoples.homelands.this_land

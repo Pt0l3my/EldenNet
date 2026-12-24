@@ -292,7 +292,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.things.wayside.lone_towers" || e.id == "lore.customs.faith.saint_trina";
     // B41, people, powers and old days: two homelands, the pipers of the capital (level 2), and the rot while new.
     // B48, the wide world: the land by its name, and the gods that stand over it and outside it.
-    const bool b50 = in(".customs.daily.") || in(".things.arms.") || e.id == "lore.peoples.homelands.eochaid" ||
+    // Sheet B91: rain, water and wounds, what a stranger asks about living here.
+    const bool b91 = e.id == "lore.customs.daily.getting_by";
+    const bool b50 = (in(".customs.daily.") && !b91) || in(".things.arms.") || e.id == "lore.peoples.homelands.eochaid" ||
                      e.id == "lore.peoples.ancients.clay_priests";
     const bool b49 = e.id == "lore.beasts.horrors.creeping_hands" || e.id == "lore.beasts.horrors.revenants" ||
                      e.id == "lore.peoples.sorcerers.crystal_folk";
@@ -367,6 +369,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
                         : b85 ? "B85-the-old-battles"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
+                        : b91 ? "B91-getting-by"
                         : b50 ? "B50-the-wider-world"
                         : b49 ? "B49-the-later-regions"
                         : b48 ? "B48-the-wide-world"
@@ -430,7 +433,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.beasts.horrors.revenants", "lore.beasts.shore_and_marsh.shallows",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs",
-                   "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.painters",
+                   "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads",

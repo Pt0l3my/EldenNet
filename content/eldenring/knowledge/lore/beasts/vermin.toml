@@ -19,7 +19,7 @@ text    = "Rats as big as dogs run in packs in caves, cellars and catacombs."
 
   [[entry.part]]
   id      = "bats"
-  topics  = ["bat", "night song", "hear singing", "heard singing", "someone singing", "who is singing", "singing at night", "hear a song"]
+  topics  = ["bat", "night song", "hear singing", "heard singing", "someone singing", "who is singing", "singing at night", "hear a song", "singing out there", "that singing"]
   text    = "Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice."
 
   # B85: what lives below.

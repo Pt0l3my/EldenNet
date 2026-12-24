@@ -24,5 +24,16 @@ text    = "Most ordinary folk lost their wits in the years since the Shattering:
   # Asked of every newcomer to the empty roads (B73).
   [[entry.part]]
   id      = "few"
-  topics  = ["so few people", "few people here", "where is everyone", "where are all the people", "so empty"]
+  topics  = ["so few people", "few people here", "where is everyone", "where are all the people", "so empty", "houses empty", "empty houses", "live in these houses"]
   text    = "Few folk are left along the roads since the war, and most of those no longer know themselves."
+
+  # B91: what a stranger asks about living here.
+  [[entry.part]]
+  id      = "children"
+  topics  = ["children around", "children here", "never see any children", "where are the children", "have babies"]
+  text    = "Children are hardly ever seen on the roads: few folk of any age are left there since the war."
+
+  [[entry.part]]
+  id      = "work"
+  topics  = ["people do for work", "kind of work", "earn a living", "looking for work"]
+  text    = "Much of the work still done in the land is old work that no one called off: diggers in the mines, soldiers at their posts."

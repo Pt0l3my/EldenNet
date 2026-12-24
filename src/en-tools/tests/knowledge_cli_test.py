@@ -66,7 +66,7 @@ def main():
     # Beside it, what the shipped content has waiting for a step's number (KN16): such a line stays shut in the game
     # until the number is found, so it is shown each time and refuses nothing.
     shut = [line for line in out.splitlines() if line.startswith("KN16 warn ")]
-    need("253 entries, 130 NPC files, 14 states: 0 errors, %d warnings" % (1 + len(shut)) in out,
+    need("254 entries, 130 NPC files, 14 states: 0 errors, %d warnings" % (1 + len(shut)) in out,
          "lint --knowledge, the fixtures: the summary")
     need("warning personas/x1_broken.toml:0: private.personality" in out, "lint --knowledge, the fixtures: the one warning")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
@@ -78,7 +78,7 @@ def main():
     # The shipped content: no error, and no warning but KN16's; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
     shut = [line for line in out.splitlines() if line.startswith("KN16 warn ")]
-    need(code == 0 and "247 entries, 128 NPC files, 14 states: 0 errors, %d warnings" % len(shut) in out,
+    need(code == 0 and "248 entries, 128 NPC files, 14 states: 0 errors, %d warnings" % len(shut) in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
 
     # The pilot's overrides replace the shipped index of characters whole, so it lists the same ones.
