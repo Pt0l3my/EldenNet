@@ -46,6 +46,12 @@ class Check(unittest.TestCase):
         self.assertIn("bound to ann and left out as well", self.run_on({1: "ann", 4: "ann"}, {4: "ann"})[0][0])
         self.assertIn("no body of that row can talk", self.run_on({1: "ann", 4: "ann"}, {2: "ann"})[0][0])
 
+    def test_a_range_of_a_silent_kind_holds_somebody(self):
+        nobody = self.run_on({1: "ann"}, {})[1]
+        faults, rest, kinds = c.of_kinds([(5, 5, "a pedlar"), (10, 20, "a troll")], nobody)
+        self.assertEqual(faults, ["no body that can talk stands in 10 to 20, where a troll should be"])
+        self.assertEqual(([n[0] for n in rest], kinds), ([6], 1))
+
     def test_the_shipped_files(self):
         self.assertEqual(c.main([]), 0)
 

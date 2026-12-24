@@ -8,8 +8,10 @@ A named character may stand in the game as several rows, one for each place or s
 name number. The census (docs/research/eldenring/leads/named-census.json) holds every placed row with its name number
 and its talk id. A placed row that can talk belongs to somebody when its name number, or its talk group, is one of a
 bound row's of theirs. Such a row is bound, or stands in left_out.toml with a reason; anything else is a fault: a person
-whom EldenNet would not know when the player stands before them. --list names the talking rows that belong to nobody we
-know. Prints one line for each fault and a line of counts; exits 1 on any fault.
+whom EldenNet would not know when the player stands before them. A kind that has nothing to say, a range of rows in
+identity/speech.toml with that hint, must hold at least one such row: a range that holds none was guessed wrong. --list
+names the talking rows that belong to nobody we know and to no such kind. Prints one line for each fault and a line of
+counts; exits 1 on any fault.
 """
 import argparse
 import json
@@ -32,6 +34,21 @@ def bound_rows(content):
                 if "param" in row:
                     out[row["param"]] = person["id"]
     return out
+
+
+def silent_kinds(content):
+    """[(first row, last row, what they are)] of the ranges in speech.toml whose people have nothing to say."""
+    doc = tomllib.loads((content / "identity" / "speech.toml").read_text(encoding="utf-8"))
+    return [(*e["match"]["range"], e.get("brief", "?")) for e in doc.get("entry", [])
+            if e.get("hint") == "nothing_to_say" and "range" in e["match"]]
+
+
+def of_kinds(kinds, nobody):
+    """(faults, rows of nobody and of no kind, rows of a kind)"""
+    held = {k: [n for n in nobody if k[0] <= n[0] <= k[1]] for k in kinds}
+    faults = ["no body that can talk stands in %d to %d, where %s should be" % k for k in kinds if not held[k]]
+    in_one = {n[0] for rows in held.values() for n in rows}
+    return faults, [n for n in nobody if n[0] not in in_one], len(in_one)
 
 
 def talking(census):
@@ -84,14 +101,17 @@ def main(argv=None):
     rows = talking(json.loads(a.census.read_text(encoding="utf-8")))
     left = {r["row"]: r["who"] for r in tomllib.loads(a.left_out.read_text(encoding="utf-8")).get("rows", [])}
     faults, nobody, known = check(bound_rows(a.content), left, rows)
+    more, nobody, kinds = of_kinds(silent_kinds(a.content), nobody)
+    faults += more
     for f in faults:
         print("bindings: " + f)
     here = [n for n in nobody if not all(str(m).startswith(EXPANSION) for m in n[2])]
     if a.list:
         for row, name, maps in here:
             print("nobody we know: row %d, name number %d, on %s" % (row, name, ", ".join(map(str, maps))))
-    print("bindings: %d rows that can talk, %d bound, %d left out, %d of nobody we know in the base game, %d in the "
-          "expansion: %d faults" % (len(rows), known, len(left), len(here), len(nobody) - len(here), len(faults)))
+    print("bindings: %d rows that can talk, %d bound, %d left out, %d of a kind with nothing to say, %d of nobody we "
+          "know in the base game, %d in the expansion: %d faults" %
+          (len(rows), known, len(left), kinds, len(here), len(nobody) - len(here), len(faults)))
     return 1 if faults else 0
 
 

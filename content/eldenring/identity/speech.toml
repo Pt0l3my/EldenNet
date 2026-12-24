@@ -35,8 +35,8 @@ perceivable = false
 may_speak = false
 may_remember = false
 
-[[entry]]                         # nomadic merchants (talk code 801); the range is derived from the row shape
-match = { range = [528010000, 528019999] }   # (ER05 §6.3), not observed: UNVERIFIED (S1)
+[[entry]]                         # nomadic merchants: the rows of the eighteen name numbers after Kalé's, each placed
+match = { range = [32001100, 32003099] }   # with a talk of its own (the census); not yet seen in game (S1)
 perceivable = true
 may_speak = false
 may_remember = false
