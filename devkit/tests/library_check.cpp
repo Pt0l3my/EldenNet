@@ -13,6 +13,7 @@
 //   library_check <library> <executable> talks <map> <a flag> [stop after so many]
 //   library_check <library> <executable> sets <map> <a flag> [stop after so many]
 //   library_check <library> <executable> talk_flags <map> <a talk's number> [stop after so many]
+//   library_check <library> <executable> forms <kind> <packs> [stop after so many]
 //   library_check <library> <executable> threads <map> <so many>
 #include <cstdint>
 #include <cstdio>
@@ -64,6 +65,13 @@ std::int32_t take_mask(void* context, const en_dk_mask* mask) {
   return ++s.calls == s.stop_after ? 1 : 0;
 }
 static_assert(sizeof(en_dk_mask) == 24);
+
+std::int32_t take_form(void* context, const en_dk_form* form) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(form, sizeof *form);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_form) == 24 && sizeof(en_dk_form_count) == 64);
 
 std::int32_t take_fight(void* context, const en_dk_fight* fight) {
   Seen& s = *static_cast<Seen*>(context);
@@ -157,10 +165,12 @@ int main(int argc, char** argv) {
   const auto talks = reinterpret_cast<decltype(&en_dk_talks)>(call("en_dk_talks"));
   const auto sets = reinterpret_cast<decltype(&en_dk_sets)>(call("en_dk_sets"));
   const auto talk_flags = reinterpret_cast<decltype(&en_dk_talk_flags)>(call("en_dk_talk_flags"));
+  const auto forms = reinterpret_cast<decltype(&en_dk_forms)>(call("en_dk_forms"));
   if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
       places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr || cave == nullptr ||
       fights == nullptr || flags == nullptr || bodies == nullptr || switches == nullptr || talks == nullptr ||
-      sets == nullptr || talk_flags == nullptr || open_again == nullptr || keep == nullptr || there == nullptr) {
+      sets == nullptr || talk_flags == nullptr || forms == nullptr || open_again == nullptr || keep == nullptr ||
+      there == nullptr) {
     return 4;
   }
   std::printf("abi %u label %s\n", abi(), label());
@@ -194,6 +204,18 @@ int main(int argc, char** argv) {
       std::printf("masks %d sheets %u refused %u why %u given %u calls %llu sum %016llx\n", answer, n.sheets, n.refused,
                   n.why, n.given, static_cast<unsigned long long>(seen.calls),
                   static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "forms") {
+      en_dk_form_count n{};
+      const std::int32_t answer =
+          forms(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)),
+                static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10)), take_form, &seen, &n);
+      std::printf("forms %d places %u %u %u packs %u numbers %u others %u opened %u unread %u why %u images %u odd %u why %u "
+                  "largest %llu forms %u calls %llu sum %016llx\n",
+                  answer, n.places[0], n.places[1], n.places[2], n.packs, n.numbers, n.others, n.opened, n.unread, n.why,
+                  n.images, n.odd, n.odd_why, static_cast<unsigned long long>(n.largest), n.forms,
+                  static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
       continue;
     }
     if (std::string_view(argv[3]) == "tile") {

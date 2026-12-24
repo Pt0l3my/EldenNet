@@ -324,6 +324,25 @@ class MaskCount(ctypes.Structure):
     _fields_ = [(n, ctypes.c_uint32) for n in ("sheets", "refused", "why", "given")]
 
 
+class Form(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("format", "code", "width", "height", "levels", "images")]
+
+
+class FormCount(ctypes.Structure):
+    _fields_ = [("largest", ctypes.c_uint64), ("places", ctypes.c_uint32 * 3)] + [(n, ctypes.c_uint32) for n in (
+        "packs", "numbers", "others", "opened", "unread", "why", "images", "odd", "odd_why", "forms", "unused")]
+
+    def numbers_(self):
+        return (list(self.places), *(getattr(self, n) for n, _ in self._fields_[2:-1]))
+
+
+TAKE_FORM = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Form))
+ICONS, CHARACTERS = 0, 1
+# Of the invented icons, and of the characters' images: (format, code, width, height, levels, images)
+ICON_FORMS = [(1, 0, 8, 8, 1, 2), (1, 0, 16, 4, 1, 1)]
+CHARACTER_FORMS = [(1, 0, 8, 8, 1, 2)]
+
+
 class Picture(ctypes.Structure):
     _fields_ = [(n, ctypes.c_uint32) for n in ("width", "height", "bytes", "seen")]
 
@@ -456,6 +475,8 @@ def load(path):
     lib.en_dk_places.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, TAKE_PLACE, ctypes.c_void_p,
                                  ctypes.POINTER(PlaceCount)]
     lib.en_dk_masks.argtypes = [ctypes.c_void_p, TAKE_MASK, ctypes.c_void_p, ctypes.POINTER(MaskCount)]
+    lib.en_dk_forms.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, TAKE_FORM, ctypes.c_void_p,
+                                ctypes.POINTER(FormCount)]
     lib.en_dk_tile.argtypes = [ctypes.c_void_p, *[ctypes.c_uint32] * 7, ctypes.c_void_p, ctypes.c_uint32,
                                ctypes.POINTER(Picture)]
     lib.en_dk_heights.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.POINTER(Put),
@@ -500,7 +521,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 15 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 16 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -780,6 +801,31 @@ def from_python(library, exe, wants, placed, masked, check):
     check("stops at a mask", got == STOPPED and rows == masked[:2] and count.given == 2)
     check("masks for nobody", lib.en_dk_masks(None, TAKE_MASK(lambda _c, _m: 0), None, None) == WRONG_CALL)
 
+    def forms(kind, most=200, stop_after=0):
+        rows, count = [], FormCount()
+
+        def take(_context, form):
+            rows.append(tuple(getattr(form.contents, n) for n, _ in Form._fields_))
+            return 1 if len(rows) == stop_after else 0
+
+        return lib.en_dk_forms(game, kind, most, TAKE_FORM(take), None, ctypes.byref(count)), rows, count
+
+    got, rows, count = forms(ICONS)
+    check("icons: %d %s %s" % (got, rows, count.numbers_()), got == OK and rows == ICON_FORMS and
+          count.numbers_() == ([5, 0, 0], 5, 4, 1, 4, 1, MALFORMED, 3, 0, 0, 2) and count.largest == len(tile(FIRST)))
+    got, rows, count = forms(CHARACTERS)
+    check("characters: %d %s %s" % (got, rows, count.numbers_()), got == OK and rows == CHARACTER_FORMS and
+          count.numbers_() == ([1, 1, 0], 2, 2, 0, 2, 0, 0, 2, 0, 0, 1))
+    got, rows, count = forms(ICONS, 1)
+    check("one icon", got == OK and rows == [(1, 0, 8, 8, 1, 1)] and count.opened == 1 and count.packs == 5)
+    got, rows, count = forms(ICONS, stop_after=1)
+    check("stops at a form", got == STOPPED and rows == ICON_FORMS[:1] and count.forms == 1)
+    for kind, most in ((2, 1), (ICONS, 0), (CHARACTERS, 201)):
+        got, rows, count = forms(kind, most)
+        check("no forms", got == WRONG_CALL and not rows and count.packs == 0)
+    check("forms for nobody", lib.en_dk_forms(None, ICONS, 1, TAKE_FORM(lambda _c, _f: 0), None, None) == WRONG_CALL and
+          lib.en_dk_forms(game, ICONS, 1, TAKE_FORM(), None, None) == WRONG_CALL)
+
     def picture(place, pieces, shrink, room=None, what=WHOLE):
         p = Picture()
         size = lib.en_dk_tile(game, *place, pieces, what, shrink, None, 0, ctypes.byref(p))
@@ -1045,6 +1091,12 @@ def main():
                 ("M10_L1_00_02_00000000", tile(SECOND)), ("M00_L9_03_07_00000000", tile(SECOND)),
                 ("M00_L0_03_07_00000005", tile(FIRST)),
                 ("M00_L0_03_07_00000000", tile(SECOND)), ("M00_L0_03_08_00000000", b"none"))])
+        files["/menu/hi/00_solo.tpfbhd"], files["/menu/hi/00_solo.tpfbdt"] = split_binder(
+            [("x\\MENU_%s.tpf.dcx" % name, content) for name, content in (
+                ("Knowledge_00001", tile(FIRST)), ("Knowledge_00002", tile(FIRST, 4)), ("Knowledge_00007", tile(SECOND)),
+                ("Knowledge_00008", b"none"), ("Other_00009", tile(FIRST)))])
+        files["/chr/c0010_h.texbnd.dcx"] = h.binder([("x\\c0010.tpf", tile(FIRST))])
+        files["/chr/c9998_l.texbnd.dcx"] = h.binder([("x\\c9998.tpf", tile(SECOND)), ("x\\c9998.txt", b"no pack")])
         bhd, bdt = h.archive(rng, files, key)
         for end, data in ((".bhd", bhd), (".bdt", bdt), (".exe", h.executable(h.der(key[0])))):
             with open(os.path.join(game, "agame" + end), "wb") as f:
@@ -1069,7 +1121,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 15 label 0."))
+            check("loads", lines[0].startswith("abi 16 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -1105,6 +1157,9 @@ def main():
             (("threads", MAP, 6), "threads 0 of 6 the same 6 calls %d" % (50 * (len(placed) + len(FOUGHT)))),
             (("masks", 0, 0), "masks 0 sheets 2 refused 1 why 4 given 3 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *m) for m in masked))),
+            (("forms", ICONS, 200), "forms 0 places 5 0 0 packs 5 numbers 4 others 1 opened 4 unread 1 why 4 images 3 odd 0 "
+             "why 0 largest %d forms 2 calls 2 sum " % len(tile(FIRST)) +
+             digest_bytes(b"".join(struct.pack("<6I", *f) for f in ICON_FORMS))),
             (("tile", 307, 5), "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(whole)),
             (("tile", 307, 5, 4), "tile 6 then 0 size 2x2 bytes 16 seen 4 sum " + digest_bytes(small)),
             (("tile", 10010002, 0), "tile 6 then 0 size 8x8 bytes 256 seen 0 sum " + digest_bytes(bytes(256))),
