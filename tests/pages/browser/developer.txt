@@ -74,7 +74,7 @@ page ai.models:
   Save
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
   WHO DOES WHAT
   Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
   Dialogue
@@ -625,7 +625,7 @@ page ai.models:
   Save
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
   WHO DOES WHAT
   Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
   Dialogue
@@ -1020,7 +1020,7 @@ page ai.models:
   Save
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
   WHO DOES WHAT
   Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
   Dialogue

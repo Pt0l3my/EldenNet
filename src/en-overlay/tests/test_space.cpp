@@ -1487,7 +1487,7 @@ TEST_CASE("space: the AI page's commands, each answered at once; the long ones h
   ai.providers[1].asked = AiStep::Running;
   CHECK(answer_of("models.list", {{"id", "lantern-box"}})["ok"] == true);
   CHECK(answer_of("selftest.run")["ok"] == true);
-  s.take_requests();
+  (void)s.take_requests();
   ai.selftest.running = true;
   CHECK(answer_of("selftest.run")["error"] == "busy");
   CHECK(answer_of("models.list")["detail"] == "The jobs are being tried: a few seconds more.");
