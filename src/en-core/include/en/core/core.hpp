@@ -538,6 +538,9 @@ class Core {
   [[nodiscard]] std::vector<std::string> just_now(std::size_t persona, Mono at,
                                                   const augur::EventId* moment = nullptr) const;
   [[nodiscard]] std::string actor_named(const augur::ActorRef& r) const;
+  // Whether a character near the Tarnished lives or lives in death, by its card's type, else the type of its row or
+  // model (types.toml's `life`). A profile's own character has no type: nothing is said of it.
+  [[nodiscard]] Life life_of(const augur::ActorRef& r) const;
   // What `persona` calls others: another persona by its own word for them (Persona::calls), else by the name what it
   // knows gives them (Knowledge::names_known), else by what it sees of them (seen_as), and by the name of actor_named
   // only where nobody has written that; everyone else as actor_named has it. Made for one prompt, never kept.

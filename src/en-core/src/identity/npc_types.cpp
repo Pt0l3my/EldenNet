@@ -16,6 +16,7 @@ namespace {
 using namespace schema;
 
 constexpr std::array<std::string_view, 2> kScriptedNames = {"none", "unknown"};
+constexpr std::array<std::string_view, 2> kLifeNames = {"living", "in_death"};
 
 std::string at_index(std::string_view key, std::size_t i) { return std::string(key) + "[" + std::to_string(i) + "]"; }
 
@@ -285,6 +286,15 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
               }
               ty.tags.emplace(std::string(gk.str()), s->get());
             }
+          } else if (tkey == "life") {
+            const auto* s = tv.as_string();
+            const auto word = s == nullptr ? kLifeNames.end() : std::find(kLifeNames.begin(), kLifeNames.end(), s->get());
+            if (word == kLifeNames.end()) {
+              check.error(tv, path, "must be one of living, in_death");
+              ok = false;
+              continue;
+            }
+            ty.life = word == kLifeNames.begin() ? Life::Living : Life::InDeath;
           } else if (tkey == "match") {
             const auto m = read_id_match(tv, path, check, IdMatchKeys::Types);
             if (!m) {

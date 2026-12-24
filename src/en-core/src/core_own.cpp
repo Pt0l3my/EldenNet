@@ -361,6 +361,20 @@ std::string Core::actor_named(const augur::ActorRef& r) const {
   return {};
 }
 
+Life Core::life_of(const augur::ActorRef& r) const {
+  if (!identity_.loaded()) return Life::Unsaid;
+  const NpcType* type = nullptr;
+  if (r.kind == augur::ActorRef::Kind::Card) {
+    const auto& cards = identity_.cards().cards;
+    if (r.id < cards.size()) type = identity_.types().card_type(cards[r.id].id);
+  } else if (r.kind == augur::ActorRef::Kind::Mute) {
+    for (const augur::Tracker& t : augur_.world().trackers()) {
+      if (t.handle == r.handle) type = identity_.types().match(t.chr.param, t.chr.model, {});
+    }
+  }
+  return type != nullptr ? type->life : Life::Unsaid;
+}
+
 std::function<std::string(std::size_t)> Core::words_for(std::size_t persona) const {
   std::vector<Call> known;
   if (content_loaded_ && persona < directory_.size()) {
@@ -481,9 +495,10 @@ Scene Core::here(std::size_t persona) const {
 std::vector<std::string> Core::just_now(std::size_t persona, Mono at, const augur::EventId* moment) const {
   const augur::PersonaId p{static_cast<std::uint32_t>(persona)};
   const ActorNamer name = namer(persona);
+  const Persona* one = content_loaded_ ? &directory_.persona(persona) : nullptr;
   return just_now_lines(heard_.lately(p, at, name),
-                        seen_lately(p, at, augur_.kstore(), deeds_, name,
-                                    !content_loaded_ || directory_.persona(persona).sees()),
+                        seen_lately(p, at, augur_.kstore(), deeds_, name, one == nullptr || one->sees(),
+                                    one != nullptr && one->tells_dead()),
                         moment);
 }
 
@@ -598,6 +613,7 @@ void Core::hear(Mono at, const Outputs& out) {
   heard_at_ = at;
   const bool boss = last_ && (last_->boss.active || !last_->boss.bars.empty());
   for (const augur::Event& ev : out.events) {
+    if (const auto who = fallen_one(ev)) deeds_.fell(who->handle, life_of(*who), at);
     const auto* end = std::get_if<augur::BossFightEnded>(&ev.kind);
     const bool won = end != nullptr && end->outcome == augur::BossOutcome::Victory;
     const bool kill = std::holds_alternative<augur::KilledNear>(ev.kind) && !ev.merged && !boss;

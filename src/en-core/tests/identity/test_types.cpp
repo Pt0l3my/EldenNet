@@ -192,6 +192,24 @@ TEST_CASE("types.toml: its lints, in fixed words") {
   CHECK(fine->types().boss_scripted(10010000) == Scripted::Unknown);
 }
 
+TEST_CASE("types.toml: whether a type's own live, or live in death; a type that doesn't say is unsaid") {
+  const std::string shipped = shipped_text("identity/types.toml");
+  const auto with = [&](std::string_view life) {
+    return shipped_with({over("identity/types.toml",
+                              with_replaced(shipped, "id = \"creature:troll\"", "id = \"creature:troll\"\n" + std::string(life)))});
+  };
+  const auto life_of = [&](std::string_view life) {
+    const auto id = identity_of(with(life));
+    REQUIRE(id.has_value());
+    return id->types().type("creature:troll")->life;
+  };
+  CHECK(life_of("") == Life::Unsaid);
+  CHECK(life_of("life = \"living\"") == Life::Living);
+  CHECK(life_of("life = \"in_death\"") == Life::InDeath);
+  CHECK(has_problem(problems_of(with("life = \"dead\"")), ".life: must be one of living, in_death"));
+  CHECK(has_problem(problems_of(with("life = true")), ".life: must be one of living, in_death"));
+}
+
 TEST_CASE("O193: the catalogue's [tags] words; a type's tags and a persona's among them") {
   const std::string shipped = shipped_text("identity/types.toml");
   const auto bad = [&](std::string_view from, std::string_view to) {
