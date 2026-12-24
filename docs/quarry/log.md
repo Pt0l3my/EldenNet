@@ -2014,3 +2014,16 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   number brings it out.
 - **Tried** in a copy of feat/lore eb06a384 with GCC, nothing of it committed: the binding out, the two stages in, the new alias in the catalogue and, with an invented number, in the tests' own copy of it (pilot-overrides). The content loads and en-core's
   suite passes but for test_content.cpp:271, which lists `diallos`' stages by name and wants the new one. The step-grounds test (y1.102) passes on eb06a384 as it stands.
+
+### y1.105 No other bound row is a dead body's alone, by the scripts; one of `rya`'s may also lie there dead
+
+`2026-12-24` · FACT for what the scripts switch (en-0076, en-0102; game 2.7.2.0), LIKELY or SPECULATION where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#roster` · refs: K742, y1.104, WHY§1266, Lore's tracks §22
+
+- **Asked (K742):** which other named people have a body that only a script of their death brings out, on a row that no living body of theirs uses. Read over the 213 bound rows that a script brings out: none but 39509138, wherever the scripts tell their
+  conditions. A row that stands on a map and that no script switches is not covered.
+- **Seven rows stay open,** since each way in asks more than eight unnamed numbers: `gowry` 523490040 and 523490140, `rya` 39509038, `bernahl` 523260010, `boc` 41109020, `goldmask` 36660030, `jar_bairn` 44919020. Two more, `hewg` 34510179 and `jar_bairn` 44919320, are open the
+  same way. `hewg`'s is put away once his death number is set, so it is no dead man's.
+- **`rya` 39509038, her true shape in the first room,** is LIKELY alive there, as Lore has it. But her other body in that room is put away by the script once her death number is set, and this one isn't. In the second room the very same exchange brings out
+  39509138. So if she is killed in the first room, 39509038 may lie there dead (SPECULATION), at whatever stage she had reached.
+- **A cheap guard for that:** a last stage for `rya` on `passed('tanith.daughter_dead')` alone, of the kind y1.104 has for the other two. No living body of hers is brought out with that number set, wherever the scripts tell.
+- **`goldmask` 36660070,** in the ashen capital, is LIKELY always dead: Lore's tracks have him found dead there. His profile is silent, so nothing can go wrong, and it can stay.
