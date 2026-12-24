@@ -49,10 +49,15 @@ known topic rumour s0 text lore.beasts.horrors.creeping_hands
 known topic rumour s0 text lore.beasts.horrors.revenants
     Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing
     prayer does them more harm than a sword.
+known topic rumour s0 text lore.beasts.horrors.revenants#bells
+    Hunched figures with a bell are met in ruins, often near revenants. When one rings it, pale wraiths go after whoever
+    is in sight.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#tubes
+    Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
 known topic rumour s0 text lore.beasts.spirit_beasts.spirits
     Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
 known topic rumour s0 text lore.beasts.spirit_beasts.spirits#steed
@@ -71,6 +76,8 @@ known topic rumour s0 text lore.beasts.vermin.vermin
     Rats as big as dogs run in packs in caves, cellars and catacombs.
 known topic rumour s0 text lore.beasts.vermin.vermin#bats
     Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice.
+known topic rumour s0 text lore.beasts.vermin.vermin#ants
+    Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin.
 known topic rumour s0 text lore.beasts.wolves_and_hounds.wolves
     Wolves hunt in packs across the open country, and will run down a lone traveller.
 known topic rumour s0 text lore.beasts.wolves_and_hounds.wolves#strays
@@ -199,6 +206,8 @@ known topic rumour s0 v1 lore.figures.redmane.radahn#general
 known topic rumour s0 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
+known topic rumour s0 text lore.figures.redmane.radahn#stars
+    The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic rumour s0 text lore.figures.road.alexander_jarburg
     Alexander is a great living jar and a warrior, who went out into the world to test himself.
 known topic rumour s0 text lore.peoples.albinaurics.made_folk
@@ -301,6 +310,8 @@ known topic rumour s0 text lore.peoples.invaders.bloody_fingers#hunters
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers#lord
     The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
     in it.
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers#nobles
+    Hooded nobles serve the lord of blood as well. They spring up out of a stain of blood on the ground.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -522,6 +533,8 @@ known topic rumour s0 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 known topic rumour s0 text lore.places.liurnia.manor#seat
     Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
+known topic rumour s0 text lore.places.liurnia.manor#siege
+    The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
 known topic rumour s0 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -894,6 +907,14 @@ known topic fact s0 text lore.figures.the_hold.ensha
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
+known topic fact s0 text lore.history.age_of_the_tree.lake_wars#twice
+    The Golden Order made war on the lake country twice. Nobody won the second war, and a wedding ended it.
+known topic fact s0 text lore.history.age_of_the_tree.godfreys_wars
+    Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his grace began
+    to fade.
+known topic fact s0 text lore.history.age_of_the_tree.godfreys_wars#morne
+    Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
+    for revenge, until Godfrey killed him.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -906,6 +927,16 @@ known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
 known topic fact s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
+known topic fact s0 text lore.history.shattering.malenias_march
+    Late in the Shattering Malenia led her knights all the way south to Caelid. They passed through Liurnia, and no host
+    there could hold them.
+known topic fact s0 text lore.history.shattering.malenias_march#godrick
+    Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
+known topic fact s0 text lore.history.shattering.sieges
+    The first host to march on Leyndell in the Shattering was a league of lords. It fell apart from within before it
+    could take the city, and treachery is spoken of.
+known topic fact s0 text lore.history.shattering.sieges#second
+    When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the city held.
 known topic fact s0 text lore.peoples.homelands.land_of_reeds
     The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
     neighbours know little of it.
@@ -1067,6 +1098,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 known topic fact s0 text lore.things.wayside.sky_stones
     In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
     They are believed to come from a temple up there.
+known topic fact s0 text lore.things.wayside.sword_mounds
+    Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
+    say who fought there.
 known topic fact s0 text lore.figures.the_hold.nepheli#ward
     You took Nepheli Loux in as your daughter.
 
@@ -1089,6 +1123,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
@@ -1171,6 +1207,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
     The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
     frenzy is theirs to give.
@@ -1254,6 +1292,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1320,6 +1360,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1377,6 +1419,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord
     Rykard, the demigod who was lord of Volcano Manor, is dead.
++ known topic rumour s2 v1 lore.places.volcano_manor.house#lord_abroad
+    Rykard, the demigod who was lord of Volcano Manor, is said to be dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
@@ -1493,6 +1537,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord
     Rykard, the demigod who was lord of Volcano Manor, is dead.
++ known topic rumour s2 v1 lore.places.volcano_manor.house#lord_abroad
+    Rykard, the demigod who was lord of Volcano Manor, is said to be dead.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
     The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
     frenzy is theirs to give.
@@ -1561,6 +1607,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
@@ -1647,6 +1695,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
     The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
     frenzy is theirs to give.
@@ -1716,6 +1766,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
@@ -1767,6 +1819,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony

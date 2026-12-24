@@ -52,3 +52,9 @@ kinds = ["noble"]
 to     = "lore.places.volcano_manor.house#lord"
 when   = ["false"]
 inside = true
+
+# The same, as the wider land tells it (B85).
+[[belongs.tie]]
+to     = "lore.places.volcano_manor.house#lord_abroad"
+when   = ["false"]
+inside = true

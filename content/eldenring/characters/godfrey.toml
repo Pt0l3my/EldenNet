@@ -64,3 +64,14 @@ kinds = ["warrior"]
 to     = "lore.peoples.giants.trolls#lord"
 when   = ["false"]
 inside = true
+
+# Nor are his own wars (B85).
+[[belongs.tie]]
+to     = "lore.history.age_of_the_tree.godfreys_wars"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.history.age_of_the_tree.godfreys_wars#morne"
+when   = ["false"]
+inside = true

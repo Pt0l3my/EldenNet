@@ -6,7 +6,7 @@
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== garris @ after_godrick
+== garris @ fresh
 known topic fact s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.
@@ -46,6 +46,8 @@ known topic fact s0 text lore.figures.golden_lineage.marika#churches
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
+known topic fact s0 text lore.history.age_of_the_tree.lake_wars#twice
+    The Golden Order made war on the lake country twice. Nobody won the second war, and a wedding ended it.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -126,8 +128,8 @@ known topic fact s0 text lore.powers.grace.tarnished#why
 known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
-known topic rumour s1 v1 lore.powers.grace.road#on
-    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
+known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
 known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
@@ -177,6 +179,13 @@ known topic rumour s0 text lore.figures.carian.rennala#left
     of it.
 known topic rumour s0 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic rumour s0 text lore.figures.redmane.radahn#stars
+    The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
+known topic rumour s0 text lore.history.shattering.sieges
+    The first host to march on Leyndell in the Shattering was a league of lords. It fell apart from within before it
+    could take the city, and treachery is spoken of.
+known topic rumour s0 text lore.history.shattering.sieges#second
+    When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the city held.
 known topic rumour s0 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.
@@ -194,6 +203,9 @@ known topic rumour s0 text lore.peoples.ancients.night_tale
 known topic rumour s0 text lore.peoples.ancients.clay_priests
     The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
     of it, and went down there to look for a revelation.
+known topic rumour s0 text lore.places.caelid.sellia
+    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
+    to answer to a riddle.
 known topic rumour s0 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 known topic rumour s0 text lore.places.gelmir.mountain#war
@@ -222,6 +234,8 @@ known topic rumour s0 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 known topic rumour s0 text lore.places.liurnia.manor#seat
     Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
+known topic rumour s0 text lore.places.liurnia.manor#siege
+    The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
 known topic rumour s0 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 known topic rumour s0 text lore.places.liurnia.shallows#gate_town
@@ -275,6 +289,8 @@ known topic rumour s0 text lore.places.liurnia.frenzy_tower#village
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 known topic rumour s0 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
+known topic rumour s0 text lore.places.volcano_manor.house
+    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 text lore.powers.dragons.ancient#war
     Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
     before.
@@ -300,9 +316,17 @@ known topic rumour s0 text lore.powers.sorcery.first_masters
 known topic rumour s0 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 
+== garris @ after_godrick
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.powers.grace.road#on
+    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
+
 == garris @ after_mohg
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s2 v3 lore.powers.grace.road#on
@@ -311,10 +335,12 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == garris @ after_morgott
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s2 v3 lore.powers.grace.road#on
@@ -323,31 +349,37 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == garris @ after_radahn
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == garris @ after_rykard
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == garris @ ashen
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -358,21 +390,25 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == garris @ capital_reached
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == garris @ erdtree_burned
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -383,35 +419,32 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == garris @ festival
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
-
-== garris @ fresh
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
-+ known topic fact s0 v0 lore.powers.grace.road#on
-    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == garris @ lake_no_rune
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
-+ known topic fact s0 v0 lore.powers.grace.road#on
-    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
+= as @ fresh
 
 == garris @ two_runes
-= as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
+    The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.

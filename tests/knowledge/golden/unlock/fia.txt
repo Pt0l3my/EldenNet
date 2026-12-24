@@ -19,6 +19,9 @@ known topic rumour s0 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
+    Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his grace began
+    to fade.
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers#hunters
@@ -26,6 +29,8 @@ known topic rumour s0 text lore.peoples.invaders.bloody_fingers#hunters
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers#lord
     The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
     in it.
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers#nobles
+    Hooded nobles serve the lord of blood as well. They spring up out of a stain of blood on the ground.
 known topic rumour s0 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -58,6 +63,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 known topic rumour s0 text lore.places.mountaintops.snows#way
     The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
     Grand Lift of Rold.
+known topic rumour s0 text lore.places.volcano_manor.house
+    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 text lore.things.arms.storied
     A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
     of House Marais; one hewn from a ruin that fell out of the sky.
@@ -246,6 +253,9 @@ known topic fact s0 text lore.things.wayside.talismans
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
+known topic fact s0 text lore.things.wayside.sword_mounds
+    Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
+    say who fought there.
 known topic fact s0 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 known topic fact s0 text lore.figures.the_hold.hewg#chain

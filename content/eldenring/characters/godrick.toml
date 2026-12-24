@@ -62,3 +62,9 @@ inside = true
 to     = "lore.figures.as_found.rogier"
 when   = ["false"]
 inside = true
+
+# His own defeat is no hearsay to him (B85).
+[[belongs.tie]]
+to     = "lore.history.shattering.malenias_march#godrick"
+when   = ["false"]
+inside = true

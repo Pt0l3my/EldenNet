@@ -33,6 +33,7 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
 # the castle and the festival held there are not here.
 [[entry]]
 id      = "lore.places.caelid.swamp"
+audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid"]
@@ -47,12 +48,14 @@ text    = "The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, 
   # B28: a landmark.
   [[entry.part]]
   id      = "sages"
+  audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour"]
   topics  = ["street of sages", "sages", "ruins in the swamp"]
   lexicon = ["Street", "Sages", "Ruins", "Aeonia"]
   text    = "The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms among the stones."
 
 [[entry]]
 id      = "lore.places.caelid.sellia"
+audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:sorcery~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["sellia", "town of sorcery", "sealed town", "riddle"]
@@ -66,6 +69,7 @@ text    = "Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. I
 
   [[entry.part]]
   id      = "church"
+  audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour"]
   topics  = ["church of the plague", "church above the town"]
   text    = "The Church of the Plague stands on the heights behind Sellia."
 
@@ -119,6 +123,7 @@ text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Imp
 
   [[entry.part]]
   id      = "host"
+  audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:warrior~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
   topics  = ["redmanes", "soldiers in red", "the general's host", "radahn's soldiers"]
   lexicon = ["Redmanes", "Radahn"]
   text    = "The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since his battle there."

@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.gelmir.mountain"
+audience = ["home:gelmir", "home:altus~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
 subjects = ["boss:rykard", "w:manor_lord_fallen"]
 when    = ["true"]
 spoiler = 0
