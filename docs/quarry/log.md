@@ -1659,3 +1659,17 @@ refs: y1.69, y1.81; DP52 to DP54; tracks.md §11, §16, §17, §22, §32 · *Lat
 - **`seluvis.cellar_owned` is open.** SPECULATION 1034509328, whose question opens on 400146, or 1034509338, which follows 1034502726. What item 400146 belongs to and what sets 1034502726 would
   settle it. It goes with the next run that is needed anyway.
 - **Closed by Lore (its 41):** Boc's needle, which no lasting flag tells, and Latenna's voice.
+
+### y1.85 When the doll's entry stands in a grace's list: at three graces until 12019280, and in the tower after 1034509406
+
+`2026-12-24` · FACT for what the script asks (en-0092, en-0096; game 2.7.2.0); LIKELY that what is left over is her entry · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242
+
+- **The graces' talk has five ways past her,** each with 9001 and 1042369415 clear: 400394 clear; 12019280 set with 1034509406 clear; none of 12012710 to 12012712 set with 1034509406 clear; 12019280 set with 12012713
+  clear; and none of the four places set.
+- **What is left over** is one rule. She has an entry once she was found (400394), and either at one of the three graces under the earth (12012710 to 12012712) while 12019280 is clear, or in the tower (12012713) once
+  1034509406 is set.
+- **The owner's look fits it.** Late in the witch's road the entry stood at the grace in the tower, and not at the one by the river (told by Lodestar, 16).
+- **In the tower** the talk sets 1034509407 with nothing asked but the place. It sets 12019275 the first time. It sets 12019276 whenever 12019275 is set, also when 12019276 is set already, so that is what she says from then on.
+- **1042369415** keeps her silent everywhere while it is set. It comes with 3759 (y1.80), and the witch's own talk takes it back.
+- O242 isn't touched by this: it lets EldenNet's doll talk in more places than the game's own entry does.
