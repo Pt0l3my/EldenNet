@@ -1985,3 +1985,32 @@ read by their number instead: none lies in a silent range. What came out:
   and 533481030 has a second place that no script read switches. Those five have to wait for the live value.
 - **The stage doesn't hold a fight line.** The region's rule (O219) holds conversations and a person's own calm lines, and a fight's line is asked neither (gates.cpp). So `rogier` may speak against `margit` though his first stage stands in the castle.
   Only a stage with `chat = "mute"` silences those too, and of these people `sellen` alone has any: `stone_given` and `ruined`.
+
+### y1.104 Three people whose body lies there after their death stand at a stage that talks, and nothing EldenNet reads would tell
+
+`2026-12-24` · FACT for what the scripts switch (en-0076, en-0083, en-0084; game 2.7.2.0), for the code and content read (wip/b24 2d7b0afb, feat/lore eb06a384) and for WHY§1266's body; LIKELY that these three bodies are of its kind; none of
+the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§1266, NPC §3.2, §5.3, y1.98; K737; Lore's tracks §20, rows.md
+
+- **Asked:** which bodies the scripts bring out while their person's own death number (+3 of the block) is set, and what EldenNet then holds them for. 227 bodies of ours are brought out by scripts; six of them with that number set. For ten bodies every
+  way in asks more than eight unnamed numbers, and of those this says nothing.
+
+| Who | Body, and when it is out though +3 is set | The stage there | Held back? |
+|---|---|---|---|
+| `diallos` | 523140220 in the jars' village: 3451 and 3443, until 1039449316 | `dying` | **no** |
+| `rya` | 39509138 in the manor: 3429 and 3423. No script read brings it out otherwise | `asks_death` | **no** |
+| `dung_eater` | 523230135 in the gaol: 4243 and 35009323 | `asks_curses` | **no** |
+| `boc` | 523420024 in the library: 3948 and 3943 | `reborn` | yes, `refuse` |
+| `boggart` | 523310033 at the moat: 4147 and 4143 | `dying` | yes, `refuse` |
+| `patches` | 523090310 in his first cave: 3683 with 3691 and 31000850 | `last_shop` | no, and LIKELY rightly: he keeps shop there again |
+
+- **The live reading doesn't hold them.** backend.cpp takes someone for dead with life at 0 and the dead bit, both. WHY§1266 measured one body that a quest left: full health, the dead bit clear. If these three are of that kind, the talk key opens
+  a talk with the dead `diallos`, and he may greet the Tarnished as a friend, from his stage's own seeds. rows.md calls a corpse that answers the worst mistake of all.
+- **NPC §5.3 has a second guard, which isn't built:** the block's +1, +2 and +3 bits (gating.cpp: "wait for the catalogue"). NPC §3.2 leans on it where it says that no persona needs a "dead" stage.
+- **`patches` is why that guard can't be one rule for all.** His +3 is set on the way to his last cave. A rule that reads +3 as dead for good would silence him in his shop.
+- **The small mend, in content alone.** `rya`: take the binding of 39509138 out, since the body is only ever a dead one; the other three of 131310 stay. `diallos` and `dung_eater` have one row alive and dead, so each wants a last stage with
+  `chat = "refuse"` and `state = "senseless"`: `passed('jar_bairn.after_raid') && passed('diallos.dying')`, and +3 of the prisoner's block, 4243, which has no alias yet.
+- **Such a stage needs a `road` of its own,** as `rya`'s `asleep` has. One that only restricts holds while its numbers can't be read (NPC §3.2), so without a road the two would be silent alive, too, until the flags are read.
+- **The six second bodies of y1.98 stay unbound,** and rightly but for `iji`'s sending, which is alive. With WHY§1266 and the numbers there, Lore's bodies found (tracks §20) have what they waited for: each is a character with a row of its own, and one
+  number brings it out.
+- **Tried** in a copy of feat/lore eb06a384 with GCC, nothing of it committed: the binding out, the two stages in, the new alias in the catalogue and, with an invented number, in the tests' own copy of it (pilot-overrides). The content loads and en-core's
+  suite passes but for test_content.cpp:271, which lists `diallos`' stages by name and wants the new one. The step-grounds test (y1.102) passes on eb06a384 as it stands.
