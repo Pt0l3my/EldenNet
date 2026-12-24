@@ -49,7 +49,7 @@ constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "g
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 103> kKeys = {{
+constexpr std::array<Key, 104> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -125,6 +125,7 @@ constexpr std::array<Key, 103> kKeys = {{
     {"reels", Type::Boolean},
     {"rests", Type::Boolean},
     {"noticed", Type::Boolean},
+    {"followed", Type::Boolean},
     {"roundtable", Type::Boolean},
     {"statuses", Type::Array, Type::Word, kStatuses},
     {"block", Type::Unsigned},
@@ -384,6 +385,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
     if (c.reels) w.boolean("reels", true);
     if (c.rests) w.boolean("rests", *c.rests);
     if (c.noticed) w.boolean("noticed", *c.noticed);
+    if (c.followed) w.boolean("followed", true);
     if (std::isfinite(c.dist_m)) w.real("dist_m", c.dist_m);
     if (std::isfinite(c.bearing_deg)) w.real("bearing_deg", c.bearing_deg);
     w.boolean("on_screen", c.on_screen);
@@ -745,6 +747,7 @@ bool read_snap(const Json& j, RecordedLine& out) {
       ch.reels = bool_of(c, "reels");
       if (c.contains("rests")) ch.rests = bool_of(c, "rests");
       if (c.contains("noticed")) ch.noticed = bool_of(c, "noticed");
+      ch.followed = bool_of(c, "followed");
       ch.dist_m = real_of(c, "dist_m");
       ch.bearing_deg = real_of(c, "bearing_deg");
       ch.on_screen = bool_of(c, "on_screen");

@@ -228,6 +228,11 @@ struct Options {
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).
   bool summons_apart = false;
+  // sets: the roster keeps its characters in sets, as the game's own does (round 49), and a handle says where its body
+  // stands: 1, all in the slots of one place's set; 2, all in the open field, by the pairs. The seventh character near
+  // stands on the set of the summoned instead. The near list leaves that one out, and the first character near once it
+  // has died (with bar_span: a great foe that has fallen). Not together with the moves of the world.
+  std::uint32_t sets = 0;
   // throw_spans: pairs (from, to): the player holds the first character near, from the world's second `from` to its
   // second `to`: its state 1 for the first half second, 5 for the last, and 3 between; the other's is 4 throughout.
   std::vector<std::uint32_t> throw_spans;

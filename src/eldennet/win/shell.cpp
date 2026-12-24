@@ -233,7 +233,8 @@ void tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
   const auto of = [](const std::atomic<std::uint64_t>& n) { return n.load(std::memory_order_relaxed); };
   log(Line("readings").num("good", of(st.snapshots)).num("torn", of(st.torn)).num("held", of(st.held))
           .num("lost", of(st.abandoned)).num("no_slot", of(st.no_slot)).num("unread", unread)
-          .num("flags", of(st.flag_frames)).num("flags_short", of(st.flags_short)));
+          .num("flags", of(st.flag_frames)).num("flags_short", of(st.flags_short))
+          .num("odd_slots", of(st.odd_slots)));
 }
 
 // A world has stood for half a minute with a part of it still not read (en-core's State::waits_long): which, once as it

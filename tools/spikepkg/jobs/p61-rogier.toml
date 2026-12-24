@@ -1,0 +1,70 @@
+# Package 61's second job, at Engine's word (K767.3, K771.1): somebody called to a great foe's fight. In round 49 Sorcerer
+# Rogier's type read 19 at one single look and the near list then left him out for the whole fight. He was not on the
+# set of the summoned, and his handle names the castle's own set, slot 2. So the reader now looks through the slots of the
+# fight's place for whoever reads 19, and follows them by handle. The fight need not be won. 10002855 and 10002852 are,
+# by Margit's talk script, LIKELY that the fight is on and that it has turned; 10002703 and 10002705 are asked or set
+# there and LIKELY last no longer than the fight: they are watched while it runs (Quarry, DP54).
+# Places: the players' wiki, read 2026-12-24, a lead until the round shows them.
+schema = 1
+id = "p61-rogier"
+what = "Sorcerer Rogier called to the fight with Margit"
+
+[seek]
+bodies = true
+flags = [[10002700, 10002709], [10002850, 10002859]]
+fields = ["boss_bar.handle[0]", "boss_bar.name_id[0]", "characters.summon_count", "talk_record.speaker",
+          "talk_record.last_speaker", "talk_record.line", "menus.subtitle_talk", "menus.subtitle_event",
+          "menus.screen_state", "menus.open_kinds"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character with Margit alive"
+detail = "ABOUT 25 MINUTES. WHO: the new character of job 1, or any other who has not beaten Margit. WHERE: the grace Castleward Tunnel, Stormhill. ON FOOT: from the grace Stormhill Shack take the road north, turn left at the fork, go up the hill past the soldiers into the tunnel. When you can move there, press Pause."
+button = "I am at Castleward Tunnel"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Call Sorcerer Rogier"
+detail = "WHO: Sorcerer Rogier, a man in a wide pointed hat. WHERE: go out of the tunnel's far end; his golden sign is on the ground right beside the golden fog. Touch it and wait until he has risen. When he stands beside you, press Pause. NO SIGN? Rest at the grace once and look again."
+button = "He stands beside me"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still beside him"
+
+[[step]]
+do = "Go through the fog with him"
+detail = "Go through the golden fog and onto the bridge. Margit, the Fell Omen, comes and speaks. When you see his bar, press Pause."
+button = "I see Margit's bar"
+expect = ["looks", "bar"]
+
+[[step]]
+wait = 90
+title = "Win or lose: fight on"
+detail = "You need not last: if you fall, let the time run out where you are. As long as you stand, let Rogier fight, dodge, and keep both of them in your sight."
+
+[[step]]
+do = "End the fight, won or lost"
+detail = "Beat Margit if you can, or fall: both are good. When it is over and you can move again, press Pause."
+button = "The fight is over"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

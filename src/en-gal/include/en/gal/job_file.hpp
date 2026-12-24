@@ -134,6 +134,9 @@ struct JobFile {
   // [seek] fields: fields of the contract that EldenNet's own reader reads through the build's table, by their labels
   // ("save_data.boss_fight", "boss_bar.name_id[0]"; layout_look.hpp). One the table does not place is "not gathered".
   std::vector<LayoutAsk> fields;
+  // [seek] bodies: the characters that a great foe's bar, the talk or the set of the summoned names, and whoever is called
+  // to a fight, asked for by their handles through the build's [chr_sets], near or not. It needs fields.
+  bool bodies = false;
   std::vector<Watch> watches;
   std::vector<Step> steps;
   std::string end_title, end_detail;  // [end]: the closing step's words where the program's own do not fit; or empty

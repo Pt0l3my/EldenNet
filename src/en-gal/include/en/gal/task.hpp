@@ -101,6 +101,7 @@ struct TaskStatus {
   std::atomic<std::uint64_t> held{0};
   std::atomic<std::uint64_t> unconfirmed_faults{0};
   std::atomic<std::uint64_t> flags_short{0};  // flag frames given up for want of budget, their readings standing
+  std::atomic<std::uint64_t> odd_slots{0};    // ErBackend::odd_slots
   Histogram task_us;   // every invocation, µs
   Histogram build_us;  // every snapshot build, µs
 };
