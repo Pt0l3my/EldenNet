@@ -451,9 +451,9 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-rogier.cmd", "p61-rogier", False),
+    ("1-people.cmd", "p61-people", False),
     ("2-melina.cmd", "p61-melina", False),
-    ("3-people.cmd", "p61-people", False),
+    ("3-rogier.cmd", "p61-rogier", False),
 ]
 # The jobs of packages 60 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
 # file does what the compiled job did (JOB-FILES.md, section 7).

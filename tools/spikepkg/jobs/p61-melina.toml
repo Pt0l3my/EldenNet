@@ -50,7 +50,7 @@ expect = ["looks"]
 
 [[step]]
 do = "Hear Melina out"
-detail = "She offers to tell you words of Queen Marika. Say yes, and listen to the end. When the grace's list is back, or you can move, press Pause."
+detail = "She offers to tell you words of Queen Marika, and a small box asks for your answer. Choose the one that says yes, most likely the first, and listen to the end. When the grace's list is back, or you can move, press Pause."
 button = "Melina has finished"
 expect = ["looks"]
 
