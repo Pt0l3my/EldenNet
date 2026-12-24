@@ -1,7 +1,7 @@
 # Review sheet: the ring given (B71)
 
 Written on 2026-12-24, on V27's results. The same line as in sheet B70: `personas/ranni.toml`, the `road` of the stage
-on `ranni.pledged`. To be read by the Engine session, whose file it is, before it is put in.
+on `ranni.pledged`. Read by the Engine session, whose file it is, on 2026-12-24 (its K645), and put in as written.
 
 | Now | New |
 |---|---|

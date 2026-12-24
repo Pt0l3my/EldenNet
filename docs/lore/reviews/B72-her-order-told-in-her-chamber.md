@@ -1,7 +1,7 @@
 # Review sheet: her order, told in her chamber (B72)
 
 Written on 2026-12-24, on the record of rounds 45 and 46 in play (`docs/ops/probes/2026-11-22-l5.md` on docs/lodestar).
-Two lines of level 3 and one new step. To be read by the Engine session before they are put in.
+Two lines of level 3 and one new step. Read by the Engine session on 2026-12-24 (its K645), and put in as written.
 
 **What was wrong.** Once the ring is on her finger, the doll has the whole of the order that she means to bring (B65).
 In the game she tells it later: a new grace stands in her chamber, atop her tower, and whoever rests there may speak to
@@ -31,3 +31,12 @@ the road first.
 | `melina.accord` | 4680 | at the moment she has given the steed |
 | `iji.told_of_death` | 1034499242 | 0.4 s after the last of his 13 lines on it |
 | `ranni.in_service` | 1034509410 | stands for the two who have finished her road |
+
+**Looked for elsewhere.** All 139 lines of level 2 and 3 that a character holds of its own (block `self`) were read for
+the same fault: a secret or a plan that opens before the game has its keeper tell it. They were read against the step
+that each one waits for, as our notes have it, and not against the pages once more. Hers is the only one.
+
+**In the catalogue.** Four rows carry `verified = true` with their round as evidence, since our own reader saw the
+number come at its moment: `ranni.bell_given`, `melina.accord`, `iji.told_of_death` and the new `ranni.order_told`.
+`ranni.doll_answered` and `ranni.in_service` were only seen to stand, so they stay leads. Two tests that said "nothing
+is verified yet" now name these four.
