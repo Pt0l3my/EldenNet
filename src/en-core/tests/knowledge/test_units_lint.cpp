@@ -236,6 +236,83 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on a flag with no id 
   CHECK_FALSE(finds(lint_unchanged(), {"KN10"}));
 }
 
+TEST_CASE("KN16: what asks \"not yet\" of a step with no number can never open in the game, and is a warning") {
+  // Two steps of the test's own: one with a number and one with none, which a later one may prove.
+  const std::string first = "[[flag]]\nalias = \"";
+  const auto step = [](const std::string& alias, int id, const std::string& more = "") {
+    return "[[flag]]\nalias = \"" + alias + "\"\nid = " + std::to_string(id) +
+           "\nkind = \"state\"\nng = \"unknown\"\nsrc = [\"invented\"]\nverified = false\nspoiler = 0\nevidence = []\n" + more + "\n";
+  };
+  const std::string steps = step("weir.read", 990123) + step("weir.unread", 0) + step("weir.late", 990124) +
+                            step("weir.proved", 0, "proved_by = [\"weir.late\"]\n") + first;
+  const auto with = [&](const std::string& when) {
+    return lint_with({{"flags/catalog.toml", first, steps},
+                      {kWarden, "id        = \"post\"\nwhen      = [\"true\"]", "id        = \"post\"\nwhen      = [" + when + "]"}});
+  };
+  const auto warns = [&](const std::string& when) {
+    return finds(with(when), {"KN16 warn " + kWarden, "segment[0].when: never opens in the game", "weir.unread"});
+  };
+  CHECK(warns("\"!passed('weir.unread')\""));
+  CHECK(warns("\"!flag('weir.unread')\""));
+  CHECK(warns("\"passed('weir.read') && !passed('weir.unread')\""));
+  CHECK(warns("\"!(passed('weir.read') || passed('weir.unread'))\""));
+  // A step that can be read may well not have come, and one criterion that can hold is enough.
+  CHECK_FALSE(warns("\"!passed('weir.read')\""));
+  CHECK_FALSE(warns("\"!passed('weir.read') || !passed('weir.unread')\""));
+  CHECK_FALSE(warns("\"!passed('weir.unread')\", \"passed('weir.read')\""));
+  // One that waits for its own step waits for its number (KN6), and is no finding here.
+  CHECK_FALSE(warns("\"passed('weir.unread')\""));
+  CHECK_FALSE(warns("\"passed('weir.unread') && !passed('weir.proved')\""));
+  // At spoiler 2 every step of a criterion must be read (MEM 7.4), so there an `||` opens nothing by itself, whether it
+  // asks "not yet" or not.
+  const auto deep = [&](const std::string& when) {
+    return finds(lint_with({{"flags/catalog.toml", first, steps},
+                            {kWarden, "when      = [\"knows('castle_fallen')\"]\ncertainty = \"belief\"\nspoiler   = 1",
+                             "when      = [" + when + "]\ncertainty = \"belief\"\nspoiler   = 2"}}),
+                 {"KN16 warn " + kWarden, "segment[2].when: never opens in the game", "weir.unread"});
+  };
+  CHECK(deep("\"!passed('weir.read') || !passed('weir.unread')\""));
+  CHECK(deep("\"passed('weir.read') || passed('weir.unread')\""));
+  CHECK_FALSE(deep("\"!passed('weir.read')\", \"!passed('weir.unread')\""));
+  CHECK_FALSE(deep("\"passed('weir.read') || passed('weir.proved')\""));  // it may be proved
+  // A step that a later one proves can be true, and never "not yet".
+  CHECK_FALSE(finds(with("\"passed('weir.proved')\""), {"KN16"}));
+  CHECK(finds(with("\"!passed('weir.proved')\""), {"KN16 warn", "weir.proved"}));
+  // A character's stage can wait for good in the same way.
+  const auto stage = [&](const std::string& when) {
+    return finds(lint_with({{"flags/catalog.toml", first, steps}, {"personas/test_stake.toml", "when = \"world('castle_fallen')\"", "when = \"" + when + "\""}}),
+                 {"KN16 warn personas/test_stake.toml", "stages[1].when: never holds in the game", "weir.unread"});
+  };
+  CHECK(stage("world('castle_fallen') && !flag('weir.unread')"));
+  CHECK_FALSE(stage("world('castle_fallen') && !flag('weir.read')"));
+  // A deep line of a stage asks that the stage's own steps are read too (Lore's 7): the stage opens by the other side
+  // of its `||`, and the line on it does not.
+  const auto on_stage = [&](const std::string& when, int spoiler) {
+    return finds(lint_with({{"flags/catalog.toml", first, steps},
+                            {"personas/test_stake.toml", "when = \"world('castle_fallen')\"", "when = \"" + when + "\""},
+                            {"knowledge/npcs/test_stake.toml", "when    = [\"since('castle_news')\"]\n  spoiler = 1",
+                             "when    = [\"since('castle_news')\"]\n  spoiler = " + std::to_string(spoiler)}}),
+                 {"KN16 warn knowledge/npcs/test_stake.toml", "segment[0].part[0].when: never opens in the game: at spoiler 2", "weir.unread"});
+  };
+  CHECK(on_stage("world('castle_fallen') || passed('weir.unread')", 2));
+  CHECK_FALSE(on_stage("world('castle_fallen') || passed('weir.unread')", 1));
+  CHECK_FALSE(on_stage("world('castle_fallen') || passed('weir.proved')", 2));
+  // One that waits for its own step is no finding, and nor is a line on it (Melina's story from the bargain on).
+  CHECK_FALSE(on_stage("passed('weir.unread')", 2));
+  // A level is read at the deepest spoiler below it: this one opens for itself, and not for the part that stands in it.
+  const auto part = [&](int spoiler) {
+    return finds(lint_with({{"flags/catalog.toml", first, steps},
+                            {kWarden, "id        = \"post\"\nwhen      = [\"true\"]",
+                             "id        = \"post\"\nwhen      = [\"passed('weir.read') || passed('weir.unread')\"]"},
+                            {kWarden, "id      = \"slack\"\n  when    = [\"knows('castle_fallen')\", \"knows('queen_fallen')\"]\n  spoiler = 1",
+                             "id      = \"slack\"\n  when    = [\"knows('castle_fallen')\", \"knows('queen_fallen')\"]\n  spoiler = " +
+                                 std::to_string(spoiler)}}),
+                 {"KN16 warn " + kWarden, "segment[0].part[0]", "never opens in the game: at spoiler 2", "weir.unread"});
+  };
+  CHECK(part(2));
+  CHECK_FALSE(part(1));
+}
+
 // Gates for the places the KN12 cases name (O207): the plateau's and the mountaintops' on an event, the burnt land's
 // open from the start; the lake country's is left unset. They stand in place of the shipped gates (shipped_gates()).
 const std::string kTestGates = "\n\n[[gate]]\nregion = \"altus\"\nwhen   = \"boss('godrick')\"\n"
