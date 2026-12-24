@@ -9,7 +9,13 @@
 // fixed words and the leads' labels. Its vocabulary has no key that can hold a byte, a pattern, text, a name or an
 // instruction, and the report passes the lint before it is written.
 //
-// Exit codes: 0 written and complete; 1 written, something to read first (the accessor's count outside its range, no
+//   eldennet-engine lodestar diff <old table> <new table> [--same-build]
+//   eldennet-engine lodestar carry <old layout> <draft table> --build <key> --out <layout>
+//
+// Two of a patch day's steps (docs/ops/patch-drill.md): what moved, changed or was lost between two tables, and the old
+// build's layout with the new build's places, everything in it a lead (lib/table_diff.hpp). Neither reads the game.
+//
+// find's exit codes: 0 written and complete; 1 written, something to read first (the accessor's count outside its range, no
 // accepted site, or the shape and the withdrawn pattern not accepting the same sites); 2 usage; 3 the executable
 // refused; 4 a file of gal/ refused; 5 the report refused (a defect); 6 the output not written.
 #include <cstdint>
@@ -28,10 +34,24 @@
 #include "en/gal/recipes.hpp"
 #include "en/gal/report.hpp"
 #include "en/gal/schema.hpp"
+#include "table_diff.hpp"
 
 namespace {
 
 constexpr std::uint64_t kMaxExeBytes = 1ull << 30;
+
+constexpr const char* kTablesUsage =
+    "usage: eldennet-engine lodestar diff <old table> <new table> [--same-build]\n"
+    "       eldennet-engine lodestar carry <old layout> <draft table> --build <key> --out <layout>\n"
+    "\n"
+    "diff says what moved, changed or was lost between two tables of a build's places and fields: files of\n"
+    "gal/layouts, or the draft table a read round writes (lodestar-table.toml), of which the places alone are\n"
+    "compared. Between two builds a place that moved is no difference; --same-build makes it one, for a draft of the\n"
+    "build the old table is for. Exit codes: 0 every place found and every confirmed value the same; 1 something to\n"
+    "read; 2 usage; 4 a table refused.\n"
+    "\n"
+    "carry writes the layout a new build begins with: the places from its read round's draft, and everything else\n"
+    "from the old build's layout, as leads. Exit codes: 0 written; 2 usage; 4 a table refused; 6 not written.\n";
 
 constexpr const char* kUsage =
     "usage: eldennet-engine lodestar find <exe> --gal <folder> --out <report.json>\n"
@@ -213,6 +233,68 @@ int run_find(int argc, char** argv) {
   return complete ? 0 : 1;
 }
 
+// A usage problem of diff's or carry's.
+int tables_usage(const char* problem) {
+  std::fprintf(stderr, "lodestar: %s\n", problem);
+  std::fputs(kTablesUsage, stderr);
+  return 2;
+}
+
+int run_tables(bool carry, int argc, char** argv) {
+  std::string given[2];
+  std::string build, out;
+  std::size_t files = 0;
+  bool same_build = false;
+  for (int i = 0; i < argc; ++i) {
+    const std::string a = argv[i];
+    if (a == "--help" || a == "-h") {
+      std::fputs(kTablesUsage, stdout);
+      return 0;
+    }
+    if (carry && (a == "--build" || a == "--out")) {
+      if (i + 1 >= argc) return tables_usage("an option needs a value");
+      (a == "--build" ? build : out) = argv[++i];
+    } else if (!carry && a == "--same-build") {
+      same_build = true;
+    } else if (a.rfind("--", 0) == 0) {
+      return tables_usage("an option it does not know");
+    } else if (files < 2) {
+      given[files++] = a;
+    } else {
+      return tables_usage("two tables at a time");
+    }
+  }
+  if (files != 2) return tables_usage("two tables are needed");
+  if (carry && (build.empty() || out.empty())) return tables_usage("--build and --out are needed");
+  const std::optional<std::string> was = read_file(given[0], en::gal::kMaxGalFileBytes);
+  const std::optional<std::string> is = read_file(given[1], en::gal::kMaxGalFileBytes);
+  if (!was || !is) {
+    std::fprintf(stderr, "lodestar: the %s table cannot be read, or is larger than 256 KiB\n", was ? "second" : "first");
+    return 4;
+  }
+  if (!carry) {
+    const auto d = en::tools::diff_tables(*was, *is, same_build);
+    if (!d) {
+      std::fprintf(stderr, "lodestar: %s\n", d.error().c_str());
+      return 4;
+    }
+    std::fputs(en::tools::describe(*d).c_str(), stdout);
+    return d->same() ? 0 : 1;
+  }
+  const auto layout = en::tools::carry_layout(*was, *is, build);
+  if (!layout) {
+    std::fprintf(stderr, "lodestar: %s\n", layout.error().c_str());
+    return 4;
+  }
+  if (!write_file(out, *layout)) {
+    std::fputs("lodestar: the layout cannot be written\n", stderr);
+    return 6;
+  }
+  std::fputs("lodestar: layout written, every entry a lead. Still the old build's, to be set by hand: [task]'s group\n"
+             "index (the find report has the new one) and probe_record. Then lint --gal.\n", stdout);
+  return 0;
+}
+
 }  // namespace
 
 int run_lodestar(int argc, char** argv) {
@@ -221,5 +303,7 @@ int run_lodestar(int argc, char** argv) {
     std::fputs(kUsage, stdout);
     return 0;
   }
-  return usage("find is the command built so far (check and diff are still to come)");
+  if (argc >= 2 && std::string(argv[1]) == "diff") return run_tables(false, argc - 2, argv + 2);
+  if (argc >= 2 && std::string(argv[1]) == "carry") return run_tables(true, argc - 2, argv + 2);
+  return usage("find, diff and carry are the commands built so far (check is still to come)");
 }

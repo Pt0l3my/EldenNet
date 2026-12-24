@@ -328,9 +328,54 @@ def check_lodestar(a, exe, leads):
     code, _, se = run(a.engine, "lodestar", "find", exe, "--gal", gal)
     need(code == 2 and a.work not in se, "lodestar find without --out: %s %r" % (code, se))
     code, _, se = run(a.engine, "lodestar", "check", exe)
-    need(code == 2 and "find is the command built so far" in se, "a command not built yet: %s %r" % (code, se))
+    need(code == 2 and "find, diff and carry are the commands built so far" in se, "a command not built yet: %s %r" % (code, se))
     code, so, _ = run(a.engine, "lodestar", "find", "--help")
     need(code == 0 and "Safe use" in so and "never a running game" in so, "lodestar find --help")
+
+
+def check_tables(a):
+    """lodestar diff and carry on the shipped layout: the draft a round of its own would write is found the same, the
+    layout carried to another build passes the reader's lint once builds.toml names it, and every refusal says which
+    table, never where it lies."""
+    base = os.path.join(a.work, "tables")
+    shutil.rmtree(base, ignore_errors=True)
+    shipped = os.path.join(a.gal, "layouts", "2.7.2.0-ww.toml")
+    shutil.copytree(a.gal, os.path.join(base, "gal"))
+    with open(shipped) as f:
+        text = f.read()
+    draft, made = os.path.join(base, "lodestar-table.toml"), os.path.join(base, "gal", "layouts", "9.9.9.0-ww.toml")
+    with open(draft, "w") as f:
+        f.write(text[text.index("\n[provenance]") + 1:text.index("\n[class.") + 1])
+    code, so, se = run(a.engine, "lodestar", "diff", shipped, draft, "--same-build")
+    need(code == 0 and "every place is found" in so and not se, "lodestar diff on a draft: exit %s %r %r" % (code, so, se))
+    code, so, se = run(a.engine, "lodestar", "carry", shipped, draft, "--build", "9.9.9.0-ww", "--out", made)
+    need(code == 0 and "every entry a lead" in so and a.work not in so + se, "lodestar carry: exit %s %r %r" % (code, so, se))
+    code, so, _ = run(a.engine, "lodestar", "diff", shipped, made)
+    need(code == 0 and "the same in everything confirmed" in so and "moved" not in so.split("places:")[0],
+         "the carried layout against the old one: exit %s %r" % (code, so[-600:]))
+    builds = os.path.join(base, "gal", "builds.toml")
+    with open(builds) as f:
+        rows = f.read()
+    row = rows[rows.index("[[build]]"):].replace("2.7.2.0", "9.9.9.0").replace("0x6AABF7E7", "0x6AABF7E8")
+    with open(builds, "a") as f:
+        f.write("\n" + row)
+    code, so, se = run(a.engine, "lint", "--gal", os.path.join(base, "gal"))
+    need(code == 0, "lint --gal on the carried layout: exit %s %r %r" % (code, so[-600:], se[-600:]))
+    with open(made) as f:
+        text = f.read()
+    with open(made, "w") as f:
+        f.write(text.replace("off = 0xAC0", "off = 0xAC8", 1))
+    code, so, _ = run(a.engine, "lodestar", "diff", shipped, made)
+    need(code == 1 and "changed class.game_state.fields.save_slot.off 0xAC0 -> 0xAC8" in so and "not the same" in so,
+         "one place changed: exit %s %r" % (code, so[-600:]))
+    code, _, se = run(a.engine, "lodestar", "diff", shipped, os.path.join(base, "none.toml"))
+    need(code == 4 and "the second table cannot be read" in se and a.work not in se, "no second table: %s %r" % (code, se))
+    code, _, se = run(a.engine, "lodestar", "carry", shipped, shipped, "--build", "9.9.9.0-ww", "--out", made)
+    need(code == 4 and "is not one a read round writes" in se, "carry with no draft: %s %r" % (code, se))
+    for argv in (["diff", shipped], ["diff", shipped, draft, made], ["diff", shipped, draft, "--out"],
+                 ["carry", shipped, draft, "--build", "9.9.9.0-ww"]):
+        code, _, se = run(a.engine, "lodestar", *argv)
+        need(code == 2 and "usage: eldennet-engine lodestar diff" in se and a.work not in se, "usage of %s: %s" % (argv[0], code))
 
 
 def spike_log(path, spike, runs, folders=False):
@@ -867,6 +912,8 @@ def main():
 
     check_gal(a)
     check_lodestar(a, exe, leads)
+    if a.gal:
+        check_tables(a)
     if a.recordings:
         check_spike_tools(a)
     check_foes_sheet(a)

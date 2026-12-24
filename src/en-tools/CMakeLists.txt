@@ -60,7 +60,7 @@ if(EN_BUILD_TESTS AND NOT WIN32)
   # core mode (test_scn_core.cpp).
   # And the dialogue prompt on the shipped templates and the lexicon on the shipped lists (the first conversation's part
   # A: test_dialogue_prompt.cpp), which en-core's own tests leave to invented ones; and the eval (part B: test_eval.cpp).
-  set(_en_tools_suites scn scn_core eval dialogue_prompt tap x1 oracle probes callout_set pool_set speed foes_sheet)
+  set(_en_tools_suites scn scn_core eval dialogue_prompt table_diff tap x1 oracle probes callout_set pool_set speed foes_sheet)
   list(TRANSFORM _en_tools_suites PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ OUTPUT_VARIABLE _en_tools_files)
   list(TRANSFORM _en_tools_files APPEND .cpp)
   add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${_en_tools_files}
@@ -73,7 +73,7 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     EN_TOOLS_PROMPT_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/prompt"
     EN_TOOLS_X1="${PROJECT_SOURCE_DIR}/tests/x1" EN_TOOLS_C11="${PROJECT_SOURCE_DIR}/tests/c11"
     EN_TOOLS_C14="${PROJECT_SOURCE_DIR}/tests/c14" EN_TOOLS_Q9="${PROJECT_SOURCE_DIR}/tests/q9"
-    EN_TOOLS_POOL="${PROJECT_SOURCE_DIR}/tests/pool")
+    EN_TOOLS_POOL="${PROJECT_SOURCE_DIR}/tests/pool" EN_TOOLS_GAL="${PROJECT_SOURCE_DIR}/gal")
   # One test a file, and the scripted conversations in four parts, so that they run side by side: together they are the
   # whole program.
   foreach(_en_suite IN LISTS _en_tools_suites)

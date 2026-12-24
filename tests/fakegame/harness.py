@@ -1184,6 +1184,16 @@ case("launcher-eldennet-watch", GAL[1:] + ["--frames", "720", "--load", "ready:{
                       want(r, "LAUNCHER", "record", kept=1)),
      what="loaded by another loader (the fake game's own --load): eldennet.dll starts the watcher beside it "
           "(--watch <pid>), which makes the block, sees the crash through the DLL's filter and keeps its record")
+case("launcher-eldennet-later", GAL[1:] + ["--frames", "900", "--load", "world:{eldennetdll}"],
+     needs=EN_NEEDS, toolchains=("clang-cl",), settle=True, timeout=180, env=EN_ENV,
+     prepare=install_eldennet(copies=(("eldennet/eldennet-launcher.exe", "launcher"),)),
+     check=lambda r: (want(r, "FAKEGAME", "load", which="first", moment="world", ok=1) +
+                      want(r, "ELDENNET", "init", state="ready") +
+                      any_line(r, "ELDENNET", "change", what="phase", to="in_world") +
+                      any_line(r, "ELDENNET", "change", what="gate_opened") +
+                      want(r, "LAUNCHER", "end", kind="clean") + en_log_is_clean(r)),
+     what="loaded by another loader once the player already stands in the world (ARCH §12.4's delayed injector): Ready, "
+          "the world read as it is, the gate open after its hold")
 
 
 # --- The runs of GraceUI's observer (S0-E's present-hook half, S4): EldenNet's side ---------------------------------------
@@ -2443,8 +2453,11 @@ def check_workshop(r):
          rec.get("Where") == "The recordings folder, in EldenNet's data folder", "the recorder's state: %s" % rec,
          failures)
     flags = (d.get("world") or {}).get("flags", {}).get("rows", [])
-    need(flags and all(f.get("reads") == "U" and f.get("verified_here") == "no" for f in flags) and
-         any(f.get("alias") == "boss.godrick" for f in flags), "the world view's flags: %s" % flags[:3], failures)
+    with open(source_path("content", "eldenring", "flags", "catalog.toml"), encoding="utf-8") as f:
+        seen = {x["alias"] for x in tomllib.loads(f.read())["flag"] if x.get("verified")}
+    wrong = [f for f in flags if f.get("reads") != "U" or f.get("verified_here") != ("yes" if f.get("alias") in seen else "no")]
+    need(flags and not wrong and any(f.get("alias") == "boss.godrick" for f in flags),
+         "the world view's flags: %s of %d" % (wrong[:3], len(flags)), failures)
     kinds = (d.get("kinds") or {}).get("kinds", {}).get("rows", [])
     rules = (d.get("kinds") or {}).get("rules", {}).get("rows", [])
     need([k.get("name") for k in kinds] == kind_names() and rules and
@@ -7790,6 +7803,79 @@ case("launcher-eldennet-read", LGAME + ["--dll", "{eldennetdll}", "--console"] +
           "lint-clean report of numbers and a draft table, and no call into the game")
 
 
+def read_new_build_gal(gal):
+    """gal/ on the day of a patch: the build is in builds.toml, with a layout that holds its head and the task group
+    alone, as nothing of the new build is known. What the game looked like before is kept beside gal/ as the last
+    build's layout, which the drill carries over."""
+    read_round_gal(gal)
+    layout = os.path.join(gal, "layouts", "fakegame.toml")
+    with open(layout) as f:
+        text = f.read()
+    old = re.sub(r'(?m)^build = "[^"]+"', 'build = "3.14.14.0-ww"', text)
+    assert old != text and text.count("\n[class.task_hub]") == 1, "the layout's head or its first class was not found"
+    with open(os.path.join(os.path.dirname(gal), "old-layout.toml"), "w") as f:
+        f.write(old)
+    with open(layout, "w") as f:
+        f.write(text[:text.index("\n[class.task_hub]") + 1])
+
+
+def between_new_build(paths, _):
+    """What a maintainer does between the round and the new build's first start: the old layout carried over with the
+    round's draft, linted, compared, and put in gal/. The next start is a player's: no round is asked for."""
+    old, gal = os.path.join(paths["endir"], "old-layout.toml"), os.path.join(paths["endir"], "gal")
+    draft = os.path.join(paths["appdata"], "EldenNet", "probe", "lodestar-table.toml")
+    made = os.path.join(gal, "layouts", "fakegame.toml")
+    win, tool = paths["as_win"], paths["run_engine"]
+    with open(made) as f:
+        build = re.search(r'(?m)^build = "([^"]+)"', f.read()).group(1)
+    paths["drill"] = [tool(["lodestar", "carry", win(old), win(draft), "--build", build, "--out", win(made)]),
+                      tool(["lodestar", "diff", win(old), win(made)]),
+                      tool(["lodestar", "diff", win(made), win(draft), "--same-build"]),
+                      tool(["lint", "--gal", win(gal)])]
+    with open(os.path.join(paths["appdata"], "EldenNet", "config", "settings.toml"), "w") as f:
+        f.write(EN_RECORD + "[setup]\ndone = true\n")
+
+
+def check_new_build(result):
+    first = result.runs[0]
+    # The round, with nothing known of the build but its fingerprint: every manager named, and the draft written.
+    failures = want(first, "ELDENNET", "read", stage="found", known_build=1, recipe=1, statics=(11, 64))
+    failures += want(first, "ELDENNET", "read", stage="named", named=(12, 13), of=13, ambiguous=0, unlisted=0)
+    failures += want(first, "ELDENNET", "read", stage="table", entries=(16, 17), left_out=0, witnesses_dropped=0)
+    failures += want(first, "LAUNCHER", "end", kind="clean") + ready_no_call(first)
+    drill = result.paths.get("drill") or [(None, "", "the drill did not run")] * 4
+    carried, against_old, against_draft, linted = drill
+    need(carried[0] == 0, "lodestar carry: %s" % (carried,), failures)
+    # The last build's layout had no table of places, so all of them are new; every other value is as it was.
+    need(against_old[0] == 0 and "confirmed values: " in against_old[1] and " 0 changed, 0 lost" in
+         against_old[1].split("confirmed values: ")[1], "the carried layout against the old: %s" % (against_old,), failures)
+    need(against_draft[0] == 0 and "every place is found" in against_draft[1], "against the draft: %s" % (against_draft,),
+         failures)
+    # The tests' gal/ keeps no derivation notes (make_gal); the lint has nothing else to say, of the layout least of all.
+    told = [l for l in linted[1].splitlines() if l.startswith("lint: ") and "derivation note" not in l]
+    need(len(told) == 1 and "problems)" in told[0], "lint --gal: %s" % (linted,), failures)
+    # The same places as the game itself gives them.
+    with open(os.path.join(result.paths["endir"], "gal", "layouts", "fakegame.toml")) as f:
+        items = tomllib.loads(f.read())["item"]
+    truth = {READ_SINGLETONS[s["name"]]: s["static_rva"] for s in result.truth["fd4"]["singletons"]}
+    need(truth and all(items.get(label, {}).get("rva") == rva for label, rva in truth.items()),
+         "the places: %s of %s" % ({k: v.get("rva") for k, v in items.items()}, truth), failures)
+    # Then a start on that table, as a player's: it takes the places from the table, reads, and comes into the world.
+    return failures + check_en_ready("world")(result)
+
+
+case("launcher-eldennet-read-new-build", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--statics-delay-ms", "6000", "--field-mirror", "--pass-time", "--flag-set", frames=3900),
+     again=[LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--press-pause-at", "300", frames=900)],
+     between=between_new_build, program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV,
+     timeout=300, settle=True,
+     prepare=install_eldennet('probe = { round = "read", settle_s = 1 }\n', probe=True, gal_change=read_new_build_gal),
+     check=check_new_build,
+     what="the day of a patch, rehearsed (ARCH §12.5): of the new build only its fingerprint is known; the read round "
+          "names every manager and drafts the places; the last build's layout is carried over with them, compared and "
+          "linted; and the next start reads the game with it, into the world")
+
+
 def read_clock_gal(gal):
     """The read round's gal/ with the world's clock asked for under a class the fake game does not have: as in the
     game, no static's object is of the clock's lead's class, and the round must find the clock by what an object
@@ -12941,6 +13027,8 @@ def cmd_run(args, rerun=False):
         return r_n
 
     runs = [session(argv, beside)]
+    paths["run_engine"] = lambda argv: run_engine(args, env, argv)  # for a `between` that uses the tool
+    paths["as_win"] = lambda p: windows_path(p, args.native)
     for n, more in enumerate(c.again, 1):
         if c.between is not None:
             c.between(paths, n)
