@@ -423,7 +423,8 @@ std::optional<HeardLine> Core::overhear(proto::ChrHandle speaker, std::string_vi
 }
 
 // Block 9's place, hour, others near and the Tarnished, as the persona sees them (here.hpp). The place is the region's
-// name, as the Encyclopedia has it; the others are Augur's, by the names its events give them.
+// name, as the Encyclopedia has it; the others are Augur's, by the names its events give them, and whoever has none by
+// speech.toml's words for the kind, where it lets them be perceived.
 Scene Core::here(std::size_t persona) const {
   Scene s;
   if (!last_ || persona >= directory_.size()) return s;
@@ -462,6 +463,17 @@ Scene Core::here(std::size_t persona) const {
     const auto off = [&](std::size_t axis) { return t.chr.pos[axis] - self->chr.pos[axis]; };
     const float m = std::hypot(off(0), off(2));
     if (!(m <= kSceneM) || !(std::abs(off(1)) <= kSceneFloorM)) continue;  // a position that isn't a number is no place
+    // The mount is loaded near the Tarnished whether it was called or not (WHY§1095): there while the game draws it.
+    if (t.chr.model == kMountModel && !t.chr.on_screen) continue;
+    Sighting seen;
+    for (const proto::BossBar& b : last_->boss.bars) {
+      if (b.handle == t.handle) {
+        seen.bar_holder = true;
+        seen.bar_name_id = b.name_id;
+      }
+    }
+    const Resolved r = identity_.resolve_now(t.chr, seen, view_.build);
+    if (identity_.loaded() && !r.perceivable) continue;
     const augur::ActorRef who = augur::ActorRef::of(t.subject, t.handle);
     NearOne n;
     n.card = who.kind == augur::ActorRef::Kind::Card;
@@ -471,6 +483,7 @@ Scene Core::here(std::size_t persona) const {
     n.fights = t.eng.on;
     n.foe = identity_.hostile(t.chr.team);
     n.spirit = identity_.spirit_summon(t.chr, view_.build);
+    if (who.kind == augur::ActorRef::Kind::Mute) name_kind(n, r.brief);
     n.dist_m = m;
     near.push_back(std::move(n));
   }

@@ -127,6 +127,26 @@ TEST_CASE("here: the others near, the nearest first, a card's counted, the dead 
   CHECK(near_words(crowd) == Lines{"many castle soldiers", "Mire", "Brannoc", "Oda"});
 }
 
+TEST_CASE("here: one who is no persona and no card is named by the words for the kind, or not at all") {
+  const auto kind = [](const char* brief, bool spirit = false) {
+    NearOne n = one("", 2);
+    n.spirit = spirit;
+    name_kind(n, brief);
+    return n;
+  };
+  CHECK(near_words({kind("a troll")}) == Lines{"a troll"});
+  CHECK(near_words({kind("a travelling merchant"), kind("a travelling merchant")}) == Lines{"two travelling merchants"});
+  CHECK(near_words({kind("an old hound")}) == Lines{"an old hound"});
+  CHECK(near_words({foe(kind("a troll")), dead(kind("a troll"))}) ==
+        Lines{"a troll, hostile to the Tarnished", "a troll, dead"});
+  CHECK(near_words({kind("the keeper's mule"), kind("the keeper's mule")}) ==
+        Lines{"the keeper's mule", "the keeper's mule"});  // no article: a name, never counted
+  CHECK(near_words({kind("")}).empty());
+  CHECK(near_words({kind("", true)}) == Lines{"a summoned spirit"});
+  CHECK(near_words({kind("", true), kind("", true)}) == Lines{"two summoned spirits"});
+  CHECK(near_words({kind("a troll", true)}) == Lines{"a troll, a summoned spirit"});
+}
+
 TEST_CASE("here: through the core, whoever stands within ten metres on the same floor is near") {
   stubs::StubSpeech speech;
   Core core(speech.parts());
@@ -168,6 +188,16 @@ TEST_CASE("here: through the core, whoever stands within ten metres on the same 
   soldier(0x603, 4, 8);         // a floor above
   soldier(0x604, 30, 0);        // far off
   soldier(0x605, 7, 0, true);  // fallen before the talk
+  const auto kind = [&](std::uint64_t handle, std::uint32_t param, std::uint32_t model, float x) {
+    proto::Chr c = npc(handle, param, kFriendly, model);
+    c.pos = {x, 0, 0};
+    c.dist_m = x;
+    c.hp = proto::Meter{100, 100};
+    c.on_screen = true;
+    others.push_back(c);
+  };
+  kind(0x606, 46000100, 4600, 8);   // speech.toml's words for the kind
+  kind(0x607, 990000000, 4300, 3);  // nobody EldenNet knows: never in a prompt
   feed(test::in(test::data_ready()));
   feed(CoreInput{proto::NetHealth{true}});
   feed(test::in(test::playthrough_ready()));
@@ -178,7 +208,53 @@ TEST_CASE("here: through the core, whoever stands within ten metres on the same 
   REQUIRE_FALSE(last.requests.empty());
   const Scene& s = speech.prompt.scene;
   CHECK(s.time_word == "by day");
-  CHECK(s.nearby == Lines{"two castle soldiers", "a castle soldier, dead"});
+  CHECK(s.nearby == Lines{"two castle soldiers", "a troll", "a castle soldier, dead"});
+}
+
+TEST_CASE("here: the mount is told while the game draws it, for it stays loaded near when it is sent away") {
+  const auto told = [](bool drawn_now) {
+    stubs::StubSpeech speech;
+    Core core(speech.parts());
+    REQUIRE(core.load_content(verified_godrick(), Realm::Eval).empty());
+    Mono t = 0;
+    Outputs last;
+    const auto feed = [&](CoreInput in) { last = core.step(std::move(in), t); };
+    const auto snaps = [&](int n, bool drawn) {
+      for (int i = 0; i < n; ++i) {
+        t += 250;
+        proto::WorldSnapshot s = test::world(t);
+        s.player->handle = proto::ChrHandle{1};
+        s.player->hp = proto::Meter{400, 400};
+        s.ui.hud = proto::HudState::Default;
+        s.ui.subtitles_on = true;
+        proto::Chr keeper = npc(0x500, 81100, kFriendly);
+        keeper.pos = {2, 0, 0};
+        keeper.dist_m = 2;
+        keeper.hp = proto::Meter{100, 100};
+        keeper.on_screen = true;
+        proto::Chr horse = npc(0x700, 80000000, kFriendly, kMountModel);
+        horse.pos = {4, 0, 0};
+        horse.dist_m = 4;
+        horse.hp = proto::Meter{100, 100};
+        horse.on_screen = drawn;
+        (void)s.chars.try_push_back(keeper);
+        (void)s.chars.try_push_back(horse);
+        feed(test::in(s));
+      }
+    };
+    feed(test::in(test::data_ready()));
+    feed(CoreInput{proto::NetHealth{true}});
+    feed(test::in(test::playthrough_ready()));
+    snaps(30, true);
+    snaps(2, drawn_now);
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{}}});
+    REQUIRE(last.ui.chat.view == proto::BoxView::Open);
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"What do you keep here?"}}});
+    REQUIRE_FALSE(last.requests.empty());
+    return speech.prompt.scene.nearby;
+  };
+  CHECK(told(true) == Lines{"a ghostly horse"});
+  CHECK(told(false).empty());
 }
 
 TEST_CASE("here: a character is named only by one who knows the name, and seen by anyone else") {

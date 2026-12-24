@@ -600,9 +600,11 @@ v0.4 is built offline (O158): who may speak is decided here, and nothing schedul
   2.7.2.0 WW holds nothing yet.
 - **Resolution** (`who.hpp`): persona row, entity id, (a character binding: slice 6), a card's verified match, the
   fallback for a hostile humanoid, else nothing; then speech.toml, then the built-in rules (a) to (e), and (f) as
-  `may_bind_character`; `Resolved` carries the voice, the hint, the path, the rule and the allowance slots. `IdCache`:
-  256 entries, LRU, keyed by row, entity, model, `chr_type`, the bar and its name id, the hostile bit for humanoid
-  models and the content's generation; cleared on loading, at the title, at every load and when the game build changes.
+  `may_bind_character`; `Resolved` carries the voice, the hint, the path, the rule and the allowance slots, and
+  `perceivable` and `brief`, by which block 9's line on who stands near (here.hpp) leaves out whoever may not be
+  perceived and names whoever is no persona and no card ("a troll"). `IdCache`: 256 entries, LRU, keyed by row, entity,
+  model, `chr_type`, the bar and its name id, the hostile bit for humanoid models and the content's generation; cleared
+  on loading, at the title, at every load and when the game build changes.
 - **The core**: `Core::load_content` builds the identity after the knowledge (its errors refuse the pack);
   `AugurView::classify` gives `Card` with its variant, a persona's chat off where speech.toml or a built-in rule takes
   its voice; `persona_may_perceive` reads the persona's speech.toml entry, and a card is never in an audience.

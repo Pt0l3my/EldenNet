@@ -65,6 +65,21 @@ std::string many_of(std::string label) {
 
 }  // namespace
 
+void name_kind(NearOne& n, std::string_view brief) {
+  if (brief.empty() && n.spirit) {
+    brief = "a summoned spirit";
+    n.spirit = false;  // said by the name itself
+  }
+  n.card = false;
+  for (const std::string_view article : {"a ", "an "}) {
+    if (!brief.starts_with(article)) continue;
+    brief.remove_prefix(article.size());
+    n.card = true;
+    break;
+  }
+  n.name = brief;
+}
+
 std::vector<std::string> near_words(std::vector<NearOne> near) {
   std::erase_if(near, [](const NearOne& n) { return n.name.empty(); });
   std::stable_sort(near.begin(), near.end(), [](const NearOne& a, const NearOne& b) {
