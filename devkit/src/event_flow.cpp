@@ -8,7 +8,6 @@
 namespace en::dk {
 namespace {
 
-using After = BodySwitch::After;
 using little::u32;
 using little::u8;
 
@@ -19,23 +18,19 @@ constexpr std::uint32_t kGroups = 0, kFlags = 3;  // conditions: of another grou
 // The kinds of the steps that go by something: 0 waits for it, an odd one leaves out the next steps, an even one ends the
 // event, and from 101 on an odd one goes to a label.
 constexpr std::uint32_t kGoTo = 101, kGoToEnd = 200;
-// Every one of a range of flags set, every one clear, one clear, one set.
-constexpr std::uint32_t kAllSet = 0, kAllClear = 1, kOneSet = 3;  // and 2: one is clear
+// Every one of a range of flags set, every one clear, one set, one clear. The scripts ask the third of the stages of a
+// quest, of which one stands at a time: that one of them is clear would always be so.
+constexpr std::uint32_t kAllSet = 0, kAllClear = 1, kOneSet = 2, kOneClear = 3;
 
 bool leaves_out(std::uint32_t kind) noexcept { return kind < kGoTo && kind % 2 == 1; }
 bool ends(std::uint32_t kind) noexcept { return kind != 0 && kind < kGoTo && kind % 2 == 0; }
 bool goes(std::uint32_t kind) noexcept { return kind >= kGoTo && kind < kGoToEnd && kind % 2 == 1; }
 
-template <class T>
-void take_in(std::vector<T>& into, const T& what, std::size_t most) {
-  const auto at = std::lower_bound(into.begin(), into.end(), what);
-  if ((at == into.end() || *at != what) && into.size() <= most) into.insert(at, what);
-}
-
 }  // namespace
 
-EventFlow::EventFlow(std::uint32_t event, std::uint32_t slot, std::uint32_t steps, After after, std::size_t most_flags)
-    : event_(event), slot_(slot), steps_(steps), most_flags_(most_flags) {
+EventFlow::EventFlow(std::uint32_t event, std::uint32_t slot, std::uint32_t steps, After after,
+                     const Hearing& hearing)
+    : event_(event), slot_(slot), steps_(steps), hearing_(hearing) {
   here_.ways = Ways::free();
   here_.after = after;
 }
@@ -54,6 +49,11 @@ After EventFlow::least_after() const noexcept {
   return any ? least : After::Nothing;
 }
 
+void EventFlow::take_in(Asked& into, std::span<const std::uint32_t> more) {
+  work += (into.size() + more.size()) / 8;
+  hearing_.take_in(into, more);
+}
+
 void EventFlow::meet(State& at, const State& with) {
   if (!with.ways.any()) return;
   if (!at.ways.any()) {
@@ -63,7 +63,7 @@ void EventFlow::meet(State& at, const State& with) {
   work += (at.ways.each().size() + 1) * (with.ways.each().size() + 1);
   at.ways.join(with.ways);
   at.after = std::min(at.after, with.after);
-  for (const std::uint32_t flag : with.asked) take_in(at.asked, flag, most_flags_);
+  take_in(at.asked, with.asked);
   // A group is what the one way has put in it, or the other. Of one that only one of them has filled nothing is known.
   const auto mix = [this](Groups& a, const Groups& b) {
     for (auto& [number, g] : a) {
@@ -143,7 +143,7 @@ std::optional<Condition> EventFlow::flag_of(const Script::Step& s, std::size_t s
   if (want > 2 || whose > 2) return std::nullopt;
   const std::uint32_t flag = whose == 0 ? u32(s.numbers, number) : whose == 1 ? event_ : event_ + slot_;
   if (flag == 0) return Condition{};
-  take_in(here_.asked, flag, most_flags_);
+  take_in(here_.asked, {&flag, 1});
   return want < 2 ? Condition::of(flag, want == 1) : Condition{};  // 2: whether it changes, so either way may be
 }
 
@@ -151,18 +151,23 @@ std::optional<Condition> EventFlow::flag_of(const Script::Step& s, std::size_t s
 std::optional<Condition> EventFlow::flags_of(const Script::Step& s, std::size_t how, std::size_t of) {
   if (s.numbers.size() != 12) return std::nullopt;
   const std::uint32_t ask = u8(s.numbers, how), first = u32(s.numbers, 4), last = u32(s.numbers, 8);
-  if (ask > kOneSet || u8(s.numbers, of) > 2 || first > last) return std::nullopt;
+  if (ask > kOneClear || u8(s.numbers, of) > 2 || first > last) return std::nullopt;
   if (u8(s.numbers, of) != 0 || first == 0) return Condition{};
-  // More than are told anyway: enough of them are taken to say so.
   const bool all = ask == kAllSet || ask == kAllClear, set = ask == kAllSet || ask == kOneSet;
-  const std::uint64_t count = std::uint64_t{last} - first + 1, most = most_flags_ + 1;
   Condition out = Condition::nothing(all);
-  for (std::uint64_t k = 0; k < std::min(count, most); ++k) {
-    const std::uint32_t flag = first + static_cast<std::uint32_t>(k);
-    take_in(here_.asked, flag, most_flags_);
-    out.add(Condition::of(flag, set), all);
+  Asked taken;
+  std::size_t others = 0;
+  for (std::uint64_t flag = first; flag <= last; ++flag) {
+    if (others > hearing_.most()) {  // more than are told anyway: these say so
+      out.add(Condition{}, all);
+      break;
+    }
+    taken.push_back(static_cast<std::uint32_t>(flag));
+    others += hearing_.counts(taken.back()) ? 1 : 0;
+    out.add(Condition::of(taken.back(), set), all);
+    ++work;
   }
-  if (count > most) out.add(Condition{}, all);
+  take_in(here_.asked, taken);
   return out;
 }
 

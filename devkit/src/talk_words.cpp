@@ -40,7 +40,8 @@ enum Byte : std::uint8_t {
   kStillOut = 0xb9,  // whether the machine that was called is still at it
   kCameBack = 0xba,
 };
-constexpr std::int64_t kFlag = 15;  // asks whether a flag is set
+constexpr std::int64_t kFlag = 15;   // asks whether a flag is set
+constexpr std::int64_t kCount = 47;  // LIKELY asks for the number in so many flags, from this one on: a flag, how many
 constexpr std::size_t kMostOnPile = 64;
 constexpr std::size_t kMostOthers = 4096;
 
@@ -178,6 +179,10 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
         asked.push_back(its);
         right = pile.put(Condition::of(its, true));
       } else {
+        // The last number given is the first one taken.
+        if (its_number == kCount && given.size() == 2 && given[1] > 0 && given[0] > 0 && given[0] <= 32) {
+          counted.push_back(static_cast<std::uint32_t>(given[1]));
+        }
         if (its_number && others.size() < kMostOthers) {
           for (const std::int64_t n : given) others.emplace_back(*its_number, n);
         }

@@ -104,7 +104,7 @@ Bytes talk(const std::vector<TalkMachine>& machines) {
   struct State {
     std::size_t branches, branch_count, begins, begin_count, ends, end_count, lasts, last_count;
   };
-  std::vector<State> states;
+  std::vector<State> states;  // each machine's, and behind them the one it begins with again
   for (const TalkMachine& m : machines) {
     const std::size_t first = states.size();
     for (const TalkState& s : m.states) {
@@ -113,6 +113,13 @@ Bytes talk(const std::vector<TalkMachine>& machines) {
       states.push_back(
           {branches, s.branches.size(), begins, s.begins.size(), ends, s.ends.size(), lasts, s.lasts.size()});
     }
+    if (m.states.empty()) continue;
+    State copy = states[first + static_cast<std::size_t>(m.begins)];
+    const std::vector<std::size_t> its(t.places.begin() + static_cast<std::ptrdiff_t>(copy.branches),
+                                       t.places.begin() + static_cast<std::ptrdiff_t>(copy.branches + copy.branch_count));
+    copy.branches = t.places.size();
+    t.places.insert(t.places.end(), its.begin(), its.end());
+    states.push_back(copy);
   }
   constexpr auto kBytes = Tables::kBytes;
   const std::array<std::size_t, 6> counts = {
@@ -138,7 +145,7 @@ Bytes talk(const std::vector<TalkMachine>& machines) {
   for (const TalkMachine& m : machines) {
     put(b, static_cast<std::uint64_t>(m.number), 8), range(at[2], kBytes[2], first, m.states.size());
     put(b, at[2] + kBytes[2] * (first + m.begins), 8);
-    first += m.states.size();
+    first += m.states.empty() ? 0 : m.states.size() + 1;
   }
   for (std::size_t s = 0; s < states.size(); ++s) {
     const State& its = states[s];
