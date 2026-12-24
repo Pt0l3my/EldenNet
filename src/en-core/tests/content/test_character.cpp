@@ -453,6 +453,30 @@ TEST_CASE("PL6: a name in a character's file stands in its lexicon or the public
   CHECK(speech_of(home, "home = \"the bridge Roderika crossed\"").has_value());
 }
 
+TEST_CASE("PL3: a later truth reads what a character may, and hides at least what it reads (NPC §4.8)") {
+  const std::string when = "when = \"knows('castle_fallen')\"";
+  const auto refused = [&](std::string_view criterion, std::string_view words) {
+    const auto k = Knowledge::build(pack_of(with_characters(kWarden, when, "when = \"" + std::string(criterion) + "\"")));
+    REQUIRE_MESSAGE(!k.has_value(), criterion);
+    CHECK_MESSAGE(has_problem(k.error(), words), describe(k.error().front()));
+    CHECK(k.error().front().file == kWarden);  // the profile, by its own file
+  };
+  refused("world('castle_fallen')", "world()");  // what the world is at is no one's knowledge until the news comes
+  refused("knows('no_such_stage')", "no_such_stage");
+  refused("flag('test.no_such_flag')", "test.no_such_flag");
+  refused("knows('castle_fallen'", "knows_when[0]");
+  // KN5: at a spoiler below the world stage it reads, a player who has not reached it could be shown the line.
+  const auto k = Knowledge::build(pack_of(with_characters(kWarden, "spoiler = 1", "spoiler = 0")));
+  REQUIRE_MESSAGE(k.has_value(), (k ? std::string() : describe(k.error().front())));
+  std::vector<std::string> found;
+  for (const UnitFinding& f : lint_units(*k, {}, {})) {
+    if (f.rule == "KN5") found.push_back(describe(f));
+  }
+  REQUIRE(found.size() == 1);
+  CHECK(found[0].find("KN5 error " + std::string(kWarden)) == 0);
+  CHECK(found[0].find("knows_when[0].spoiler: lower than the flags and world stages its criteria read") != std::string::npos);
+}
+
 TEST_CASE("PL4: no two subjects of a profile share four words in a row") {
   const std::string file = fixture(kWarden);
   const std::size_t at = file.find("subjects = [");

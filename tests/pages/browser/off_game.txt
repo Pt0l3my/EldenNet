@@ -451,6 +451,7 @@ page tools.report:
 page tools.devkit: absent
 page tools.texts: absent
 page tools.map: absent
+page tools.pictures: absent
 page settings.interface: present
 page settings.developer:
   Developer
@@ -923,6 +924,7 @@ page tools.report:
 page tools.devkit: absent
 page tools.texts: absent
 page tools.map: absent
+page tools.pictures: absent
 page settings.interface: present
 page settings.developer:
   Developer
@@ -959,7 +961,7 @@ rail: History (icon history): history.events, history.conversations, history.mem
 rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.logs
-rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map
+rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map, tools.pictures
 rail: Settings (icon gear): settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
@@ -1515,6 +1517,50 @@ page tools.map:
   300 pictures at the finest size.
   The expansion
   1 picture at the finest size.
+  SAFE USE
+  The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install.
+  It never changes the game's files, keeps no keys and shares nothing.
+  The viewers are for looking at your own copy.
+  WHAT WE CONDEMN
+  Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;
+  cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;
+  using the viewers to pass the game's assets on, as images, captures or copies.
+  The devkit is not built for any of these, and we will not help with them.
+  RELATED
+  Devkit
+  EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
+  Game texts
+  A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+page tools.pictures:
+  Game pictures
+  I agree to Safe use
+  Open my game again
+  An item's icon in your own copy of Elden Ring, by its number, for making and checking mods.
+  THE PICTURE
+  Previous
+  Next
+  This page shows all that your game holds, places, words and pictures you haven't met yet among them.
+  Number 100.
+  Size
+  1024 by 1024 pixels
+  Format
+  BC7
+  Mip levels in the file
+  1
+  Quality
+  High
+  Number before
+  99
+  Number after
+  None
+  Number
+  Show
+  UNDER THIS NUMBER
+  PICTURE NAME IN THE GAME SIZE FORMAT
+  ACTIONS
+  1 an_invented_icon 1024 by 1024 pixels BC7 Show
   SAFE USE
   The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install.
   It never changes the game's files, keeps no keys and shares nothing.
