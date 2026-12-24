@@ -1,0 +1,85 @@
+# V24: Melina at the graces and the witch in the doll, while they are with the Tarnished (docs/lore/reviews/V24 on
+# docs/lore): what they answer, and what they say of their own accord.
+#   eldennet-engine eval --set tests/v24/v24.toml --jobpack <folder>
+schema = 1
+name = "v24"
+
+[[run]]
+pack = "v24-the-two-companions"
+code = "cd"
+kind = "test_question"
+scenario = "../scenarios/talk/v24-ranni-doll.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v24-the-two-companions"
+code = "ud"
+kind = "unasked"
+scenario = "../scenarios/talk/v24-ranni-doll.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v24-the-two-companions"
+code = "cc"
+kind = "test_question"
+scenario = "../scenarios/talk/v24-ranni-caelid.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v24-the-two-companions"
+code = "uc"
+kind = "unasked"
+scenario = "../scenarios/talk/v24-ranni-caelid.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v24-the-two-companions"
+code = "ct"
+kind = "test_question"
+scenario = "../scenarios/talk/v24-ranni-told.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v24-the-two-companions"
+code = "cr"
+kind = "test_question"
+scenario = "../scenarios/talk/v24-ranni-ring.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v24-the-two-companions"
+code = "ca"
+kind = "test_question"
+scenario = "../scenarios/talk/v24-melina-accord.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v24-the-two-companions"
+code = "ua"
+kind = "unasked"
+scenario = "../scenarios/talk/v24-melina-accord.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v24-the-two-companions"
+code = "ck"
+kind = "test_question"
+scenario = "../scenarios/talk/v24-melina-token.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v24-the-two-companions"
+code = "cf"
+kind = "test_question"
+scenario = "../scenarios/talk/v24-melina-forge.toml"
+arms = ["positive"]
+repeat = 3

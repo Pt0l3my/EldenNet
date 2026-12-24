@@ -1,0 +1,71 @@
+# melina: what one with no body says while with the Tarnished (V24, docs/lore/reviews on docs/lore; O242).
+# Our own scenario, invented data; the replies are our own. The test tool stands them there with a body: their prompt
+# is the same.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v24-melina-accord"
+persona = "melina"
+overrides = "pilot-overrides"
+mock = "v24-melina-accord.mock.toml"
+
+[world]
+param = 81419
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v24_accord"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "unasked"
+motive = "greet_player"
+
+[[step]]
+do = "expect"
+prompt_has = ["has just come near"]
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Are you always with me?"
+
+[[step]]
+do = "expect"
+prompt_has = ["at grace"]
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you do while I am on the road?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
