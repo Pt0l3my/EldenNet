@@ -5,6 +5,9 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-24 `pilot_late` fnv1a64:97dad485815b232b: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
+- 2026-12-24 `pilot_middle` fnv1a64:1350df72e9d5315d: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
+- 2026-12-24 `pilot_start` fnv1a64:0d19d83e7c3393e8: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
 - 2026-12-24 `pilot_start` fnv1a64:98a36aa772b3e8f1: the remedy in Kalé's list is said by what it does (Lore's sheet B93).
 - 2026-12-24 `pilot_start` fnv1a64:19aafb920b03aaaf: Kalé's list of goods is whole, and says so (Lore's sheet B92). 25
   tokens more.

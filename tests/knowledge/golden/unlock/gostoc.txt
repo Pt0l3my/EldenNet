@@ -875,7 +875,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler,
     a studded fist wrap, a bandit's clothes, a herb that shows others' signs, one ancient dragon's smithing stone and a
     few rotting fingers. That is the whole stock.
-+ known topic fact s1 text stock_lacks
++ known always fact s1 text stock_lacks
     Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that
     heals a wound.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen

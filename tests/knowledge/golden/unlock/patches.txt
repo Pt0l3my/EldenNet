@@ -11,7 +11,7 @@ known topic fact s0 text stock
     For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, an
     estoc, a shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a herb
     that shows others' signs and rotting fingers. That is the whole stock.
-known topic fact s0 text stock_lacks
+known always fact s0 text stock_lacks
     Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that
     heals a wound.
 known topic fact s0 text lore.beasts.bears.bears
@@ -638,7 +638,7 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 == patches @ after_rykard
 = as @ after_godrick
 - known topic fact s0 text stock
-- known topic fact s0 text stock_lacks
+- known always fact s0 text stock_lacks
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 text lore.places.liurnia.lake_country
 - known topic rumour s0 text lore.places.liurnia.lake_country#academy

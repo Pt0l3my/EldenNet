@@ -3,9 +3,11 @@
 
 == kale_greets: kale at fresh
 always  fact    trade
+always  fact    stock_lacks
 
 == kale_asked_of_the_castle: kale at fresh
 always  fact    trade
+always  fact    stock_lacks
 =9      fact    lore.places.limgrave.castle
 =9      fact    lore.places.limgrave.castle#lord
 =9      fact    lore.places.limgrave.castle#warden
@@ -14,10 +16,10 @@ always  fact    trade
 =2      fact    lore.places.stormhill.hill
 =2      rumour  lore.places.stormveil.within
 =2      rumour  lore.places.stormveil.within#gate
-=2      rumour  lore.figures.golden_lineage.godrick#blood
 
 == kale_asked_of_this_place: kale at fresh
 always  fact    trade
+always  fact    stock_lacks
 =3      fact    lore.places.limgrave.church#anvil
 =3      fact    lore.peoples.homelands.this_land#lie
 =3      fact    lore.places.limgrave.church
@@ -52,6 +54,7 @@ always  fact    trade
 
 == kale_asked_of_his_people: kale at fresh
 always  fact    trade
+always  fact    stock_lacks
 =4      fact    lore.peoples.merchants.road_traders#buried
 =4      fact    lore.peoples.merchants.road_traders#people
 =4      fact    lore.peoples.merchants.road_traders#routes
@@ -60,6 +63,7 @@ always  fact    trade
 
 == kale_has_heard_the_castle_fell: kale at after_godrick
 always  fact    trade
+always  fact    stock_lacks
 =4      fact    lore.places.limgrave.castle
 =4      rumour  lore.places.limgrave.castle#lord
 =4      rumour  lore.places.limgrave.castle#warden
@@ -68,13 +72,12 @@ always  fact    trade
 =3      rumour  lore.figures.golden_lineage.godrick#lord
 =3      rumour  lore.places.stormveil.within
 =3      rumour  lore.places.stormveil.within#gate
-=3      rumour  lore.places.stormveil.within#stitched
 
 == kale_since_the_star: kale at after_radahn
 always  fact    trade
+always  fact    stock_lacks
 =6      rumour  lore.figures.redmane.radahn#fate
 =6      rumour  lore.figures.redmane.radahn#general
-=6      rumour  lore.figures.redmane.radahn#horse
 
 == rogier_in_the_hold: rogier at after_godrick
 =9      fact    lore.places.roundtable.hold
@@ -155,9 +158,11 @@ always  fact    trade
 
 == kale_himself: kale at fresh
 always  fact    trade
+always  fact    stock_lacks
 
 == kale_asked_of_the_riders_by_their_name: kale at fresh
 always  fact    trade
+always  fact    stock_lacks
 =4      rumour  lore.customs.roads.night_roads#captain
 =4      fact    lore.customs.roads.night_roads#riders
 =2      fact    lore.beasts.vermin.vermin#bats
@@ -166,10 +171,10 @@ always  fact    trade
 =2      fact    lore.places.limgrave.roads
 =2      rumour  lore.places.limgrave.roads#dragon
 =2      fact    lore.places.limgrave.roads#lie
-=2      fact    lore.places.limgrave.roads#soldiers
 
 == kale_asked_of_the_boatman_by_his_name: kale at fresh
 always  fact    trade
+always  fact    stock_lacks
 =9      fact    lore.places.limgrave.summonwater#boatman
 =8      rumour  lore.beasts.the_dead.risen#boatmen
 =2      fact    lore.places.limgrave.summonwater
@@ -178,7 +183,6 @@ always  fact    trade
 =2      fact    lore.beasts.the_dead.risen
 =2      rumour  lore.beasts.the_dead.risen#live_in_death
 =2      fact    lore.beasts.the_dead.risen#shades
-=2      fact    lore.customs.burial.rites
 
 == gowry_asked_of_the_flame_by_its_name: gowry at after_radahn
 =4      rumour  lore.powers.frenzy.yellow_madness
@@ -216,6 +220,7 @@ always  fact    trade
 
 == merchant_asked_after_their_people: kale at fresh
 always  fact    trade
+always  fact    stock_lacks
 =4      fact    lore.peoples.merchants.road_traders#buried
 =4      fact    lore.peoples.merchants.road_traders#people
 =4      fact    lore.peoples.merchants.road_traders#routes
