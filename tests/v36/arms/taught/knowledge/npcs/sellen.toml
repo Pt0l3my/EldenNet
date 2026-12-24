@@ -1,0 +1,102 @@
+# Sellen's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §13 and §21), in our own words. The lore she holds
+# is derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P16.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
+schema = 1
+npc    = "sellen"
+drafted = "assisted"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P16-the-academys-people.
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after R2-a-line-for-each-hole.
+review  = "B33-what-they-offer-to-tell"
+
+# ---- Block 3, her own road (tracks.md §13): each opened by a stage of her persona's track ----
+
+# The heresy, asked further (level 0; sheet R2, line 5b): the word is in her claims; what it was waits.
+[[segment]]
+id      = "heresy_lessons"
+block   = "self"
+when    = ["during('in_the_cellar')"]
+spoiler = 0
+text    = "What the heresy was, you hold to be no part of a pupil's first lessons."
+
+# The first master found (level 2): only what stays true once the second is sent for.
+[[segment]]
+id      = "first_master"
+block   = "self"
+when    = ["during('first_master')"]
+spoiler = 2
+lexicon = ["Caelid", "Azur", "Lusat", "Sellia"]
+text    = "This Tarnished has found Azur, the first of your two old masters, on the volcano. The second, Lusat, is sealed away. You heard that he went home to Sellia, in the east of Caelid, and you think he is shut in near there; the key to his prison is in your hands to give."
+
+# Her true body (level 2; rule 6): the sending opens here, at her asking (§21).
+[[segment]]
+id      = "true_body"
+block   = "self"
+when    = ["during('true_body')"]
+spoiler = 2
+lexicon = ["Limgrave", "Weeping", "Peninsula", "Witchbane", "Ruins"]
+text    = "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall under the Witchbane Ruins, on the Weeping Peninsula, and cannot be freed. You have asked this Tarnished to come to it."
+
+# A new body (level 2): what the Tarnished sees there, not whose cellar it is.
+[[segment]]
+id      = "new_body"
+block   = "self"
+when    = ["during('new_body')"]
+spoiler = 2
+text    = "You live again in a new body, a puppet's, in a hidden cellar behind the royal manor of the lake country."
+
+# The academy taken (level 2; rule 6): her aim opens here and nowhere earlier.
+[[segment]]
+id      = "took_academy"
+block   = "self"
+when    = ["during('took_academy')"]
+spoiler = 2
+text    = "You have come back to the academy to take it. The hunter who came to stop you is dead, and you stand in its great library, where its queen sat."
+
+# What she became (level 3): the end of her road.
+[[segment]]
+id      = "ruined"
+block   = "self"
+when    = ["since('ruined')"]
+spoiler = 3
+text    = "Your reaching went wrong. You are no longer a woman but a mass of sorcerers' heads grown together, at the side of the library. You can still teach."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "queen_own"
+block     = "news"
+by        = "own"
+when      = ["since('took_academy')"]
+news      = "w:queen_fallen"
+spoiler   = 2
+
+# ---- V36: what is taught or sold here (docs/lore/reviews/V36 on docs/lore) ----
+
+[[segment]]
+id        = "taught"
+when      = ["!since('took_academy')"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["what is taught here", "teach me", "do you teach", "be my teacher", "lessons", "learn from you", "sorceries", "incantations", "spells", "lesson cost", "your price"]
+text      = "Sorceries taught here to a pupil, each for its price in runes: glintstone pebble, glintstone stars, glintstone arc, crystal barrage, scholar's armament and scholar's shield. That is all, but for what is written in a scroll that is brought here."
+
+[[segment]]
+id        = "taught_more"
+when      = ["since('took_academy')"]
+spoiler   = 3
+certainty = "fact"
+priority  = 60
+topics    = ["what is taught here", "teach me", "do you teach", "be my teacher", "lessons", "learn from you", "sorceries", "incantations", "spells", "lesson cost", "your price"]
+text      = "Sorceries taught here to a pupil, each for its price in runes: glintstone pebble, glintstone stars, glintstone arc, crystal barrage, scholar's armament, scholar's shield and shard spiral. That is all, but for what is written in a scroll that is brought here."
+
+[[segment]]
+id        = "taught_for"
+mode      = "always"
+when      = ["true"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["what is taught here"]
+text      = "Every lesson here has its price in runes."

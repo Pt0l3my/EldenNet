@@ -1,0 +1,18 @@
+# The replies of v36-thops.toml: our own.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "The rain has not let up for two days."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The rain has not let up for three days."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The rain has not let up for four days."
+first_token_ms = 600
+chunk_ms = 40

@@ -507,6 +507,538 @@ verified = false
 spoiler = 0
 note = "The dragon asleep west of the academy defeated: its own fall."
 
+# The falls of the other great fights (Quarry, 65; y1.114): one flag for each, set by the scripts as the fight is won.
+# EldenNet tells a win by them where the body is lost to sight at the last blow. None has been seen in play.
+[[flag]]
+alias = "boss.gold_warrior"
+id = 9105
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The golden warrior in the capital defeated."
+
+[[flag]]
+alias = "boss.first_lord"
+id = 9107
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 3
+note = "The first Elden Lord defeated before the burnt Erdtree."
+
+[[flag]]
+alias = "boss.gideon"
+id = 9106
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 3
+note = "The one who called himself all-knowing defeated in the capital's ashes."
+
+[[flag]]
+alias = "boss.falls_gargoyles"
+id = 9110
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The gargoyles by the great waterfall underground defeated."
+
+[[flag]]
+alias = "boss.silver_double"
+id = 9134
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The silver double of the Tarnished defeated in the hidden city."
+
+[[flag]]
+alias = "boss.siluria"
+id = 12030390
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The spear knight by the roots underground defeated."
+
+[[flag]]
+alias = "boss.root_champions"
+id = 9135
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The champions called up before the throne in the roots defeated."
+
+[[flag]]
+alias = "boss.dream_dragon"
+id = 9111
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The dragon within the sleeper's dream defeated."
+
+[[flag]]
+alias = "boss.rot_lake_creature"
+id = 9108
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The star-born creature beyond the lake of rot defeated."
+
+[[flag]]
+alias = "boss.antlered_spirit"
+id = 9133
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The great antlered spirit under the hidden city defeated."
+
+[[flag]]
+alias = "boss.academy_wolf"
+id = 9117
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The red wolf in the academy's debate hall defeated."
+
+[[flag]]
+alias = "boss.haligtree_knight"
+id = 9119
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 3
+note = "The mounted knight on the way down the Haligtree defeated."
+
+[[flag]]
+alias = "boss.temple_one"
+id = 9121
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The robed one in the manor's temple defeated."
+
+[[flag]]
+alias = "boss.within_erdtree"
+id = 9123
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 3
+note = "The last fight, within the Erdtree, won."
+
+[[flag]]
+alias = "boss.assassin_liurnia_catacomb"
+id = 9221
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The hidden blade in a catacomb of the lake country defeated."
+
+[[flag]]
+alias = "boss.ordovis"
+id = 9210
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The two crucible knights in the Altus hero's grave defeated."
+
+[[flag]]
+alias = "boss.assassin_stormhill_catacomb"
+id = 9203
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The hidden blade in a catacomb of Stormhill defeated."
+
+[[flag]]
+alias = "boss.tricia"
+id = 9211
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The perfumer and her companion in a catacomb by the mountain defeated."
+
+[[flag]]
+alias = "boss.crystal_knight"
+id = 9237
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The hunting knight in the crystal cave by the lake defeated."
+
+[[flag]]
+alias = "boss.margot"
+id = 9240
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The queen of the small folk in the volcano's cave defeated."
+
+[[flag]]
+alias = "boss.sea_cave_chiefs"
+id = 9234
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 0
+note = "The two chiefs of the small folk in the cave by the sea defeated."
+
+[[flag]]
+alias = "boss.assassin_altus_cave"
+id = 9242
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The hidden blade in a cave of the plateau defeated."
+
+[[flag]]
+alias = "boss.astel_dark"
+id = 9268
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 3
+note = "The star-born creature at the end of the snowfield's tunnel defeated."
+
+[[flag]]
+alias = "boss.sewer_omen"
+id = 9125
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The great omen under the capital defeated."
+
+[[flag]]
+alias = "boss.esgar"
+id = 9222
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The priest of blood in the catacombs under the capital defeated."
+
+[[flag]]
+alias = "boss.cliff_wyrm"
+id = 9126
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The wyrm at the top of the ruined cliff path defeated."
+
+[[flag]]
+alias = "boss.alecto"
+id = 1033420800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The leader of the hidden blades in the gaol on the southern heights defeated."
+
+[[flag]]
+alias = "boss.bols"
+id = 1033450800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The troll knight in a gaol of the lake country defeated."
+
+[[flag]]
+alias = "boss.cleaver_one"
+id = 1035420800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The one with the cleavers in the village of the Albinaurics defeated."
+
+[[flag]]
+alias = "boss.manor_knight"
+id = 9181
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The mounted knight in the manor of the lake country defeated."
+
+[[flag]]
+alias = "boss.maggie"
+id = 1037530800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The queen of the small folk by the hermits' village defeated."
+
+[[flag]]
+alias = "boss.adan"
+id = 1038410800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The thief of fire in a gaol of the lake country defeated."
+
+[[flag]]
+alias = "boss.gilika"
+id = 1038510800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The queen of the small folk under the plateau's ruins defeated."
+
+[[flag]]
+alias = "boss.drowned_mariner_altus"
+id = 1038520800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The boatman of the plateau defeated. One more event of its map sets this number, and what for isn't known."
+
+[[flag]]
+alias = "boss.drowned_mariner_liurnia"
+id = 1039440800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The boatman in the east of the lake country defeated."
+
+[[flag]]
+alias = "boss.godefroy"
+id = 1039500800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The grafted lord in the gaol of the plateau defeated."
+
+[[flag]]
+alias = "boss.shaded_lord"
+id = 9182
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The one who holds the Shaded Castle defeated."
+
+[[flag]]
+alias = "boss.assassin_altus_grave"
+id = 1040520800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The hidden blade before a hero's grave of the plateau defeated."
+
+[[flag]]
+alias = "boss.windmill_one"
+id = 1042550800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The robed one above the village of windmills defeated."
+
+[[flag]]
+alias = "boss.headland_beast"
+id = 9180
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The beast of Castle Morne defeated."
+
+[[flag]]
+alias = "boss.agheel"
+id = 1043360800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 0
+note = "The dragon of the lake in Limgrave defeated."
+
+[[flag]]
+alias = "boss.gaol_prisoner"
+id = 1044350800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 0
+note = "The prisoner of the gaol by the lake in Limgrave defeated."
+
+[[flag]]
+alias = "boss.cellar_keeper"
+id = 1044360800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 0
+note = "The keeper of the cellar under the ruins in Limgrave defeated."
+
+[[flag]]
+alias = "boss.gate_sentinel"
+id = 1045520800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The knight in gold before the capital's gate defeated."
+
+[[flag]]
+alias = "boss.ekzykes"
+id = 1048370800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The rotting dragon on Caelid's road defeated."
+
+[[flag]]
+alias = "boss.cellar_keepers_caelid"
+id = 1048400800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The keepers of the cellar under the ruins in Caelid defeated."
+
+[[flag]]
+alias = "boss.swamp_commander"
+id = 1049380800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The commander in the swamp of Caelid defeated."
+
+[[flag]]
+alias = "boss.hugues"
+id = 1049390850
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The battlemage in the gaol by the sealed town defeated."
+
+[[flag]]
+alias = "boss.theodorix"
+id = 1050560800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 3
+note = "The great wyrm on the ice of the snowfield defeated."
+
+[[flag]]
+alias = "boss.snow_commander"
+id = 9184
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The commander of the castle in the snow defeated."
+
+[[flag]]
+alias = "boss.greyll"
+id = 1052410800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 1
+note = "The dragon on the long bridge in the far north-east defeated."
+
+[[flag]]
+alias = "boss.vyke"
+id = 1053560800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The knight in the gaol on the mountaintops defeated."
+
+[[flag]]
+alias = "boss.borealis"
+id = 1254560800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.114"]
+verified = false
+spoiler = 2
+note = "The dragon of the frozen lake defeated."
+
 [[flag]]
 alias = "story.hub_open"
 id = 104
@@ -837,7 +1369,7 @@ spoiler = 2
 note = "The thief's last shop, in his first cave."
 
 [[flag]]
-alias = "patches.last_contract"
+alias = "patches.begged_off"
 block = "patches"
 offset = 14                           # read in the scripts: the same body in the same cave as at +12 (Quarry, 59)
 kind = "state"
@@ -845,7 +1377,7 @@ ng = "unknown"
 src = ["ER04 §4.4"]
 verified = false
 spoiler = 2
-note = "The thief in his first cave still, after his last shop."
+note = "The thief in his first cave, after his second fight there and before his last shop (LIKELY, from the scripts: Quarry, 64)."
 
 [[flag]]
 alias = "varre.stormveil"

@@ -351,8 +351,13 @@ TEST_CASE("seam: the shipped content's flags, in a tree as large as the game's, 
     }
     CHECK(st.flag_frames.load() > 80);  // one in four of some ten a second
     CHECK(told == b.core.watch_list().version);
-    // The nodes are remembered: a group costs its node and its block, and one of them the way from the root as well.
-    CHECK_MESSAGE(most <= plain + 2 * 34 + 24, most);
+    // The nodes are remembered: a group costs its node and its block, and one of them the way from the root as well. The
+    // groups are the list's own: a flag's number without its last three digits.
+    std::vector<std::uint32_t> groups;
+    for (const std::uint32_t id : ids) groups.push_back(id / 1000);
+    std::sort(groups.begin(), groups.end());
+    groups.erase(std::unique(groups.begin(), groups.end()), groups.end());
+    CHECK_MESSAGE(most <= plain + 2 * groups.size() + 24, most);
     // As much again to spare: the tables grow, and the game's tree is no flatter than this one.
     CHECK_MESSAGE(std::max(most, most_at_first) * 2 <= shipped, most_at_first);
   }

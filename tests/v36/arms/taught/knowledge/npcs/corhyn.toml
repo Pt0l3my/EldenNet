@@ -1,0 +1,94 @@
+# Corhyn's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c's third batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §11), in our own words; none says
+# what the riddle's answer is (rule 5). The lore he holds is derived from his persona's `[belongs]` (proposal 0009).
+# Every line was read on Lore's sheet P13.
+schema = 1
+npc    = "corhyn"
+drafted = "assisted"
+# Then B65-the-late-game, after P32-the-sweep-of-places.
+review  = "B75-the-middle-hours"
+
+# ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
+
+# Seeking his master (level 2).
+[[segment]]
+id      = "seeking"
+block   = "self"
+when    = ["during('seeking')"]
+spoiler = 2
+lexicon = ["Roundtable", "Hold", "Altus", "Plateau", "Goldmask"]
+text    = "You have left the Roundtable Hold for the Altus Plateau, and you are looking for the scholar Goldmask."
+
+# His master found (level 2).
+[[segment]]
+id      = "found"
+block   = "self"
+when    = ["during('found')"]
+spoiler = 2
+lexicon = ["Goldmask"]
+text    = "This Tarnished told you where Goldmask stands, on a broken bridge in the north of the plateau. You have joined him and are proud to serve him. He does not speak."
+
+# The riddle in the capital (level 2).
+[[segment]]
+id      = "capital"
+block   = "self"
+when    = ["during('capital')"]
+spoiler = 2
+lexicon = ["Goldmask", "Leyndell", "Golden", "Order", "Marika", "Radagon"]
+text    = "You stand with Goldmask on a height in Leyndell. One riddle holds him, and he will not move on until it is answered: the Golden Order knows no god but Marika, yet in his reckoning he has come upon the name of Radagon, her second husband. Who was he, then?"
+
+# The riddle answered (level 2).
+[[segment]]
+id      = "answered"
+block   = "self"
+when    = ["during('riddle_answered')"]
+spoiler = 2
+lexicon = ["Mountaintops", "Giants"]
+text    = "This Tarnished has told your master something that set his finger moving again. What it was, you do not know, and you are too glad to mind. You are bound with him for the Mountaintops of the Giants."
+
+# On the mountaintops (level 3).
+[[segment]]
+id      = "snow"
+block   = "self"
+when    = ["during('snow')"]
+spoiler = 3
+lexicon = ["Goldmask", "Mountaintops", "Giants", "Golden", "Order"]
+text    = "You have followed Goldmask to a bridge on the Mountaintops of the Giants. You fear he has come to doubt the Golden Order itself, and you cannot understand why he makes for the giants' forbidden peak."
+
+# In the ashes: whom he means by his master (sheet B75).
+[[segment]]
+id      = "in_the_ash"
+block   = "self"
+when    = ["during('in_the_ash')"]
+spoiler = 3
+lexicon = ["Goldmask"]
+text    = "The master whom you followed to the end was Goldmask. You speak of him now as of one who is gone."
+
+# The draught offered on the bridge (level 3; §32): he laughed it off, and the Tarnished kept it.
+[[segment]]
+id      = "draught_offered"
+block   = "self"
+when    = ["during('snow') && passed('corhyn.draught_offered')"]
+spoiler = 3
+text    = "This Tarnished has offered you a draught that makes one forget. You laughed, and said you only wished it were so easy."
+
+# ---- V36: what is taught or sold here (docs/lore/reviews/V36 on docs/lore) ----
+
+[[segment]]
+id        = "taught"
+when      = ["!since('seeking')"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["what is taught here", "teach me", "do you teach", "be my teacher", "lessons", "learn from you", "sorceries", "incantations", "spells", "lesson cost", "your price", "prayers"]
+text      = "Prayers taught here, each for its price in runes: heal, urgent heal, cure poison, magic fortification, flame fortification, rejection, catch flame and flame sling. That is all, but for what is written in a prayer book that is brought here."
+
+[[segment]]
+id        = "taught_for"
+mode      = "always"
+when      = ["true"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["what is taught here"]
+text      = "Every lesson here has its price in runes."

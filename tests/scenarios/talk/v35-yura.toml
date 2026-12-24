@@ -1,0 +1,36 @@
+# yura's questions of V35 (docs/lore/reviews/V35 on docs/lore), each at a first meeting. Our own scenario,
+# invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v35-yura"
+persona = "yura"
+overrides = "pilot-overrides"
+mock = "v35-yura.mock.toml"
+
+[world]
+param = 81410
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [12, 30]
+subtitles = true
+flags = "v13_irina_start1"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "I'm bleeding badly. Who can help?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
