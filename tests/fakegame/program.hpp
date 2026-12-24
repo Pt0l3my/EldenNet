@@ -191,8 +191,8 @@ struct Options {
   // as both of the game's tapes have it (rounds 44 and 45); at the world's second T1 there is one fewer of its first
   // goods (eleven of them), at T2 of its second (six).
   std::vector<std::uint32_t> bag;
-  // --hands S,V[,...] (with wide_sheet): at the world's second S the sheet's word at 0x324 becomes V: how the weapons
-  // are held.
+  // --hands S,V[,...] (with wide_sheet): at the world's second S the sheet's word at 0x324 becomes V, and `hold`
+  // with it: how the weapons are held.
   std::vector<std::uint32_t> hands;
   std::uint32_t clock_rate = 60;       // game seconds a second of real time in the world (a game minute a second)
   bool day_book = false;               // the first decoy static holds a plain block that keeps the clock's packed word

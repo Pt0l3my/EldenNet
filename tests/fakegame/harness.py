@@ -13096,7 +13096,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p51-names": [1, 1, 1, 1, 2, 2, 1, 1], "p51-character": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 1],
                 "p51-great": [1, 2, 2, 2, 1, 1, 1],
                 "p50-tables": [1, 1, 1, 1], "p50-place": [1, 2, 2, 2] + [1] * 7, "p50-great": [1] * 5,
-                "p50-settings": [1, 2, 2, 2, 2, 2, 1]}
+                "p50-settings": [1, 2, 2, 2, 2, 2, 1], "p58-hands": [1] * 5, "p58-lines": [1] * 10,
+                "p58-foe": [1] * 6, "p58-camp": [1] * 8}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -13585,6 +13586,67 @@ def job_holds(result, d, foes, pictured, folder):
     return failures + check_store_reads(folder)
 
 
+def job_hands(result, d, foes, pictured, folder):
+    """How the weapons are held: EldenNet's own reader has one in each hand, the right's in both, the left's in both and
+    one in each again, a step apiece; and the right hand's other weapon, which moves its slot and nothing else."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p58-hands")[0].decode())
+    for name, want in (("player_data.hold", [(0, 1), (1, 3), (2, 2), (3, 1)]), ("player_data.left_slot", [(0, 0)]),
+                       ("player_data.right_slot", [(0, 0), (4, 1)])):
+        told = [(s[1], s[7]) for s in stands.get(name, []) if s[5] == 3]
+        need(told == want, "%s: %s" % (name, told), failures)
+    need(pictured == list(range(1, 6)), "the presses' pictures: %s" % pictured, failures)
+    return failures
+
+
+def job_spoken(stands, spans):
+    """While someone speaks the talk's record names a character near and a line stands, in the spans told and in no other;
+    and the offer to talk, which the fake game takes away for a talk's length, was read."""
+    failures = []
+    who = [s for s in stands.get("talk_record.speaker", []) if s[5] == 3 and s[6] in (4, 5)]
+    lines = [s for s in stands.get("talk_record.line", []) if s[5] == 3 and s[7] not in (0, 0xFFFFFFFF)]
+    need(sorted({s[1] for s in who}) == spans and all(s[6] == 4 for s in who), "whom the speaker's field names: %s" %
+         stands.get("talk_record.speaker"), failures)
+    need(sorted({s[1] for s in lines}) == spans, "the lines: %s" % stands.get("talk_record.line"), failures)
+    need({s[7] for s in stands.get("speech_a.offer_kind", []) if s[5] == 3} >= {3, 0xFFFFFFFF}, "the offer: %s" %
+         stands.get("speech_a.offer_kind"), failures)
+    return failures, who
+
+
+def job_lines(result, d, foes, pictured, folder):
+    """Lines without the talk key (package 58): one while the first is visited and one in the talk that is asked for, by
+    two speakers, each named with its line in its own step and nobody in the others."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p58-lines")[0].decode())
+    more, who = job_spoken(stands, [1, 5])
+    need(len({s[7] for s in who}) == 2, "the two speakers: %s" % who, failures)
+    need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
+    return failures + more
+
+
+def job_camp(result, d, foes, pictured, folder):
+    """Soldiers and a sleeper (package 58): the lock-on names a character near in the three steps that ask for it and
+    nobody between them, and the talk's record names nobody in the whole run."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p58-camp")[0].decode())
+    locked = [s for s in stands.get("player_character.locked_on", []) if s[5] == 3 and s[6] in (4, 5)]
+    need([s[1] for s in locked] == [1, 3, 6] and all(s[6] == 4 for s in locked), "whom the lock names: %s" %
+         stands.get("player_character.locked_on"), failures)
+    need(not [s for s in stands.get("talk_record.speaker", []) if s[6] in (4, 5)], "someone is said to speak: %s" %
+         stands.get("talk_record.speaker"), failures)
+    need(pictured == list(range(1, 9)), "the presses' pictures: %s" % pictured, failures)
+    return failures
+
+
+def job_foe(result, d, foes, pictured, folder):
+    """A great foe who speaks (package 58): three lines by one speaker, as he comes, in the fight and at the player's fall,
+    with the bar's name's number beside them."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p58-foe")[0].decode())
+    more, who = job_spoken(stands, [1, 2, 3])
+    need(len({s[7] for s in who}) == 1, "the speaker: %s" % who, failures)
+    names = {s[7] for s in stands.get("boss_bar.name_id[0]", []) if s[5] == 3}
+    need(names == {9100, 0xFFFFFFFF}, "the bar's name's numbers: %s" % names, failures)
+    need(pictured == list(range(1, 7)), "the presses' pictures: %s" % pictured, failures)
+    return failures + more
+
+
 def job_fight(result, d, foes, pictured, folder):
     """The hands and the fight: each hand's slot changes in its own step and comes back; who struck the player last names
     the three that struck, in order, by the number of their kinds; and the great foe's bar with its name's number."""
@@ -13690,6 +13752,12 @@ JOB_CASES = {
                   job_great),
     "p50-settings": ("5", ["--families", "4,10,16", "--menu-spans", "10,16", "--menu-kinds", "32784"], 5400,
                      job_settings),
+    "p58-hands": ("5", ["--hands", "10,3,15,2,20,1", "--slot-spans", "25,600,1"], 4200, job_hands),
+    "p58-camp": ("5", ["--lock-spans", "10,20,30,40,60,70"], 6000, job_camp),
+    "p58-lines": ("5", ["--talk-spans", "10,12,40,43", "--talk-lines", "--talk-who", "1,0", "--voice", "--prompt"], 5700,
+                  job_lines),
+    "p58-foe": ("5", ["--talk-spans", "10,12,15,17,20,22", "--talk-lines", "--talk-who", "1,1,1", "--voice",
+                      "--prompt", "--bar-span", "9,31,0"], 4500, job_foe),
 }
 for number, job in enumerate(READ_JOBS, 1):
     pace, happen, close_at, more = JOB_CASES[job]

@@ -108,6 +108,7 @@ constexpr std::array kScreens = {Screen::Unknown, Screen::InGame, Screen::Loadin
 constexpr std::array kHuds = {HudState::Unknown, HudState::HideAll, HudState::ShowAll, HudState::PopupMenu,
                               HudState::Default};
 constexpr std::array kBodies = {BodyType::Unknown, BodyType::A, BodyType::B};
+constexpr std::array kHolds = {Hold::Unknown, Hold::OneEach, Hold::RightInBoth, Hold::LeftInBoth};
 constexpr std::array kStatuses = {Status::Frostbite,  Status::Poison,  Status::ScarletRot, Status::Sleep,
                                   Status::Hemorrhage, Status::Madness, Status::DeathBlight};
 constexpr std::array kPlaceKinds = {PlaceKind::Point, PlaceKind::Grace};
@@ -123,6 +124,7 @@ void read(const json& j, const At& at, LobbyState& out) { read_enum(j, at, kLobb
 void read(const json& j, const At& at, Screen& out) { read_enum(j, at, kScreens, out); }
 void read(const json& j, const At& at, HudState& out) { read_enum(j, at, kHuds, out); }
 void read(const json& j, const At& at, BodyType& out) { read_enum(j, at, kBodies, out); }
+void read(const json& j, const At& at, Hold& out) { read_enum(j, at, kHolds, out); }
 void read(const json& j, const At& at, Status& out) { read_enum(j, at, kStatuses, out); }
 void read(const json& j, const At& at, ParamKind& out) { read_enum(j, at, kParamKinds, out); }
 void read(const json& j, const At& at, PlaceKind& out) { read_enum(j, at, kPlaceKinds, out); }
@@ -223,7 +225,7 @@ void read(const json& j, const At& at, Ui& out) {
 void read(const json& j, const At& at, Gear& out) {
   out = Gear{};
   Fields(j, at)("right_weapon", out.right_weapon)("left_weapon", out.left_weapon)("head", out.head)("chest", out.chest)(
-      "hands", out.hands)("legs", out.legs)
+      "hands", out.hands)("legs", out.legs)("hold", out.hold)
       .done();
 }
 
@@ -516,6 +518,8 @@ void to_json(json& j, HudState v) { j = to_string(v); }
 void from_json(const json& j, HudState& v) { detail::read_root(j, "HudState", v); }
 void to_json(json& j, BodyType v) { j = to_string(v); }
 void from_json(const json& j, BodyType& v) { detail::read_root(j, "BodyType", v); }
+void to_json(json& j, Hold v) { j = to_string(v); }
+void from_json(const json& j, Hold& v) { detail::read_root(j, "Hold", v); }
 void to_json(json& j, Status v) { j = to_string(v); }
 void from_json(const json& j, Status& v) { detail::read_root(j, "Status", v); }
 void to_json(json& j, StatusSet v) { j = detail::write_set(v, detail::kStatuses); }
@@ -584,7 +588,8 @@ void to_json(json& j, const Gear& v) {
        {"head", v.head},
        {"chest", v.chest},
        {"hands", v.hands},
-       {"legs", v.legs}};
+       {"legs", v.legs},
+       {"hold", v.hold}};
 }
 void from_json(const json& j, Gear& v) { detail::read_root(j, "Gear", v); }
 

@@ -851,6 +851,9 @@ name = { off = 0x9C, ty = "utf16[16]", group = "player", status = "confirmed" }
 body = { off = 0xBE, ty = "u8", group = "player", status = "confirmed", enum = "body" }
 archetype = { off = 0xBF, ty = "u8", group = "player", status = "confirmed" }
 keepsake = { off = 0xC3, ty = "u8", group = "player", status = "confirmed" }
+# How the weapons are held: 1 one in each hand, 3 the right hand's in both, 2 the left hand's in both. A LEAD from the
+# tape of round 45, where it followed the owner's three presses and nothing else; EldenNet's own reader has not read it.
+hold = { off = 0x324, ty = "u32", far = true, group = "player", status = "lead", enum = "hold" }
 # Which of its three slots each hand uses (0 to 2): each changed at the owner's two presses alone (round 39), and
 # EldenNet's own reader saw it change with its own hand's switch and back (round 40): CONFIRMED.
 left_slot = { off = 0x328, ty = "u32", far = true, group = "player", status = "confirmed" }
@@ -986,6 +989,8 @@ values = { 0 = "HideAll", 1 = "ShowAll", 2 = "PopupMenu", 3 = "Default" }
 values = { 0 = "OnFoot", 1 = "Riding" }
 [enum.body]
 values = { 0 = "B", 1 = "A" }
+[enum.hold]
+values = { 1 = "OneEach", 2 = "LeftInBoth", 3 = "RightInBoth" }
 
 [param_list]
 off = 0x88
@@ -1076,14 +1081,16 @@ place_names = [429, 329, 19]
 # the tables' ids: each number worn lies within its kind's. Confirmed by round 44 for weapons, armour and talismans: the
 # reader and the walker found the same table and length for each of 16 numbers, and nine names on the screen, a bare
 # head's among them, had the length read. Those 16 were all in the game's own tables: the expansion's two of these kinds
-# have answered for none yet. LEADS: the goods (133 numbers found alike, 7 of them in an expansion's table, and none
-# yet tied to a picture) and the ashes.
+# have answered for none yet. Confirmed by round 47 for the goods: the reader and the walker found the same table and
+# length for each of 451 numbers, and the two that the tester used up, one each, had the length of the name on the
+# screen. 99 of the 451 were in the expansion's first table, and none of those has been held against a picture; one has
+# no name in any. A LEAD: the ashes.
 goods_names = [419, 319, 10]
 weapon_names = [410, 310, 11]
 armour_names = [413, 313, 12]
 talisman_names = [416, 316, 13]
 ash_names = [422, 322, 35]
-leads = ["goods_names", "ash_names"]
+leads = ["ash_names"]
 status = "confirmed"
 
 # Which place of player_data's gear is what (round 39; the comment there). The numbers that stand where nothing is held
