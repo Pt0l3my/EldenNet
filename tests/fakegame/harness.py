@@ -12240,13 +12240,14 @@ def job_journey_read(result, d, foes, pictured, folder):
 
 def job_doll(result, d, foes, pictured, folder):
     """The doll's flags (package 57): a job's own flags stand after the round's own in the report, by their ranges; each of
-    the first range is answered, the one that is set is told with its time, and the second range, for which the fake game
-    has no group, is told as not answered. The talk's speaker is one of those near, and a line stands with it."""
+    the first range is answered, the one that is set is told with its time, and the others, for which the fake
+    game has no group, are told as not answered. The talk's speaker is one of those near, and a line stands with it."""
     failures, stands = job_fields(d, PACKAGE.read_job("p57-doll")[0].decode())
     rows = foes.get("flag_rows") or []
     own = [r for r in rows if r.get("flag_kind") == "job"]
-    need([r["flag"] for r in own] == list(range(3745, 3760)) + list(range(1034509400, 1034509420)) and own == rows[-35:] and
-         foes.get("flags_asked") == len(rows) == 208 + 35, "the job's flags: %d of %d" % (len(own), len(rows)), failures)
+    asked = list(range(3745, 3760)) + list(range(1034509400, 1034509420)) + list(range(400391, 400395)) + [400159]
+    need([r["flag"] for r in own] == asked and own == rows[-40:] and foes.get("flags_asked") == len(rows) == 208 + 40,
+         "the job's flags: %d of %d" % (len(own), len(rows)), failures)
     need([r["flag"] for r in own if r.get("answered")] == list(range(3745, 3760)), "answered: %s" % [
         r["flag"] for r in own if r.get("answered")], failures)
     need([(r["flag"], r["set_first"], r["changes_seen"]) for r in own if r.get("set_now")] == [(3746, False, 1)] and

@@ -2,13 +2,15 @@
 # which no event script sets a flag for (Engine's K568 and K569). The flags of her block and of her tower's are watched by
 # ranges, once a second: for a character that does not have the doll, then for one that has had the first talk. Then, if a
 # later talk of hers is still open at a grace, the talk's record while a doll speaks: whether a speaker is named, whether
-# it is one of those near, and what a second choosing does. No step depends on there being such a talk.
+# it is one of those near, and what a second choosing does. No step depends on there being such a talk. The last five
+# flags are those of what the witch and the doll hand over and of the doll itself, as DataPiler found them (Quarry's
+# y1.64): they say how far on her road the character is that was loaded.
 schema = 1
 id = "p57-doll"
 what = "the flags of a talk with the doll"
 
 [seek]
-flags = [[3745, 3759], [1034509400, 1034509419]]
+flags = [[3745, 3759], [1034509400, 1034509419], [400391, 400394], [400159, 400159]]
 fields = ["talk_record.speaker", "talk_record.last_speaker", "talk_record.line", "menus.screen_state",
           "menus.open_kinds"]
 

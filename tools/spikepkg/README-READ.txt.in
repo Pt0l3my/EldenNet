@@ -137,10 +137,11 @@ What the jobs are after
   who struck anyone else, so a character cannot say whose blow it was. The game must keep that somewhere with the one
   who was struck. You strike a foe, a spirit strikes it, and the foe strikes the spirit; what then names the striker
   is the place. The quiet stretches say whether the game ever clears it.
-  WHEN THE DOLL FIRST ANSWERED. From that moment on she may speak in EldenNet, and none of the game's event scripts says
-  when it is. 35 of the game's event flags may hold it. Which of them stand for a character who has heard her, and not
-  for one who has not, narrows them down. If she still has something to say, the job also sees whether the game names a
-  speaker while a doll talks, as it does for a person.
+  WHEN THE DOLL FIRST ANSWERED. From that moment on she may speak in EldenNet, and none of the game's event scripts
+  says when it is. 35 of the game's event flags may hold it, and five more say how far on her road a character is.
+  Which of them stand for a character who has heard her, and not for one who has not, narrows them down. If she
+  still has something to say, the job also sees whether the game names a speaker while a doll talks, as it does for
+  a person.
   THE CAMERA'S SHAPE: the picture's width to its height as the game has it, so that EldenNet knows who is inside the
   picture.
 
@@ -156,7 +157,7 @@ As in the rounds before: which of the 217 places in the game's memory holds whic
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and, new in this package, each time one of them loses health: when,
 how much it had and has, and its two numbers); the spirits you have called; 209 of the game's event flags, once a
-second, and in the second job 35 more; the spots of the game's display that name a character; and the numbers that say
+second, and in the second job 40 more; the spots of the game's display that name a character; and the numbers that say
 which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
