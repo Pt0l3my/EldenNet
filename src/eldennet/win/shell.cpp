@@ -173,7 +173,8 @@ struct ReaderTold {
   std::uint64_t odd_screen = 0, odd_hud = 0;
   std::uint32_t odd_lines = 0;
   bool waits_long = false;
-  std::uint64_t readings_at = 0;
+  std::uint64_t readings_next = 0;
+  bool played = false;
 };
 
 void tell_reader(const en::gal::TaskStatus& st, ReaderTold& told) {
@@ -213,13 +214,21 @@ void tell_reader(const en::gal::TaskStatus& st, ReaderTold& told) {
   }
 }
 
-// How the readings went so far, once in ten minutes: a real game's share of torn, held and lost ones is known only from
-// a player's log.
+// How the readings went so far: a minute after the first world began, every ten minutes from then on, and each time the
+// player goes back to the title. A real game's share of torn, held and lost ones is known only from a player's log, and
+// a first session is short.
+constexpr std::uint64_t kReadingsFirstMs = 60'000;
 constexpr std::uint64_t kReadingsEveryMs = 600'000;
-void tell_readings(const en::gal::TaskStatus& st, std::uint64_t now, ReaderTold& told) {
-  if (told.readings_at == 0) told.readings_at = now;
-  if (now - told.readings_at < kReadingsEveryMs) return;
-  told.readings_at = now;
+void tell_readings(const en::gal::TaskStatus& st, std::uint64_t now, en::core::Phase phase, ReaderTold& told) {
+  const bool left = told.played && phase == en::core::Phase::Title;
+  if (left) told.played = false;
+  if (phase == en::core::Phase::InWorld) {
+    told.played = true;
+    if (told.readings_next == 0) told.readings_next = now + kReadingsFirstMs;
+  }
+  const bool due = told.readings_next != 0 && now >= told.readings_next;
+  if (!left && !due) return;
+  if (due) told.readings_next = now + kReadingsEveryMs;
   const auto of = [](const std::atomic<std::uint64_t>& n) { return n.load(std::memory_order_relaxed); };
   log(Line("readings").num("good", of(st.snapshots)).num("torn", of(st.torn)).num("held", of(st.held))
           .num("lost", of(st.abandoned)).num("no_slot", of(st.no_slot)));
@@ -500,7 +509,7 @@ DWORD WINAPI core_main(void* param) noexcept {
         snapshots = st.snapshots.load(std::memory_order_relaxed);
         tell_reader(st, reader_told);
         tell_waits(st, cs.waits_long, reader_told);
-        tell_readings(st, now, reader_told);
+        tell_readings(st, now, cs.phase, reader_told);
         block::counts(snapshots,
                       reader.faults(en::gal::FaultKind::Copy) + reader.faults(en::gal::FaultKind::Injected),
                       tripped, static_cast<std::uint32_t>(st.task_us.percentile_us(990)));
