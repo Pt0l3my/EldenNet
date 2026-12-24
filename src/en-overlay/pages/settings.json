@@ -1,9 +1,28 @@
 {
   "schema": {
     "number": 2,
-    "hash": "492844a6457eea15"
+    "hash": "e285ec0637539566"
   },
   "settings": [
+    {
+      "key": "enabled",
+      "type": "bool",
+      "default": true,
+      "label": "EldenNet on",
+      "help": "Off: no more calls to a model from now on, and from the next time you play EldenNet does nothing and has no pages in game. To turn it on again, open EldenNet's dashboard with the game closed.",
+      "synonyms": [
+        "enable",
+        "disable",
+        "off",
+        "turn off",
+        "stop"
+      ],
+      "home": "settings.general",
+      "effect": "next_launch",
+      "availability": "live",
+      "locked": false,
+      "sensitive": true
+    },
     {
       "key": "debug.panel",
       "type": "bool",

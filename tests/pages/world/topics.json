@@ -828,7 +828,7 @@
             "text": "Run setup again"
           },
           {
-            "text": ", on Settings › Interface, opens it. All its choices are also on one page: AI › Models and servers."
+            "text": ", on Settings › General, opens it. All its choices are also on one page: AI › Models and servers."
           }
         ]
       },
@@ -3771,7 +3771,7 @@
             "value": "Read"
           },
           {
-            "label": "All 83",
+            "label": "All 84",
             "value": "As shipped"
           }
         ],
@@ -3844,7 +3844,7 @@
     ],
     "share": {
       "file": "eldennet-report-2026-11-25.txt",
-      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nAll 83: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
+      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nAll 84: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
     }
   },
   "selftest": {

@@ -10,7 +10,7 @@ rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report
-rail: Settings (icon gear): settings.interface, settings.developer
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -382,6 +382,7 @@ page system.logs: present
 page tools.monitor: present
 page tools.report: present
 page tools.workshop: absent
+page settings.general: present
 page settings.interface: present
 page settings.developer:
   Developer
@@ -416,7 +417,7 @@ rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report
-rail: Settings (icon gear): settings.interface, settings.developer
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -788,6 +789,7 @@ page system.logs: present
 page tools.monitor: present
 page tools.report: present
 page tools.workshop: absent
+page settings.general: present
 page settings.interface: present
 page settings.developer:
   Developer
@@ -829,7 +831,7 @@ rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report, tools.workshop
-rail: Settings (icon gear): settings.interface, settings.developer
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -1362,6 +1364,7 @@ page tools.workshop:
   Write a bug report, see everything it holds, then copy it or save it.
   Logs
   EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+page settings.general: present
 page settings.interface: present
 page settings.developer:
   Developer

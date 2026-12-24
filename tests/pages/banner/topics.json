@@ -725,7 +725,7 @@
             "text": "Run setup again"
           },
           {
-            "text": ", on Settings › Interface, opens it. All its choices are also on one page: AI › Models and servers."
+            "text": ", on Settings › General, opens it. All its choices are also on one page: AI › Models and servers."
           }
         ]
       },
@@ -1366,7 +1366,7 @@
             "value": "Refused: EldenNet uses its defaults"
           },
           {
-            "label": "All 83",
+            "label": "All 84",
             "value": "As shipped"
           }
         ],

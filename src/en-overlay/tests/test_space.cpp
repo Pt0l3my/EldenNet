@@ -491,7 +491,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
     if (!p.contains("tag")) CHECK(p["increment"].get<std::string>() <= std::string(kIncrement));
   }
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
-                                        "settings.interface", "setup", "settings.developer", "ai.models",
+                                        "settings.general", "settings.interface", "setup", "settings.developer", "ai.models",
                                         "ai.payloads", "characters.journey", "characters.named",
                                         "characters.types", "history.events",
                                         "history.conversations", "history.memories", "history.world",
@@ -563,10 +563,17 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
   CHECK(pages["minor"] == 38);
-  // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
-  CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
-                                        {"command", "ai.pause"},
-                                        {"state", {{"topic", "status"}, {"field", "ai_paused"}}}, {"home", "home"}}}));
+  // Pause AI for this session, the one quick switch of its own (GraceUI §78's form), and not sensitive: a paired device
+  // may pause. The others are shortcuts to settings (PAGES §4.5), by their keys alone.
+  json quick = json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
+                             {"command", "ai.pause"},
+                             {"state", {{"topic", "status"}, {"field", "ai_paused"}}}, {"home", "home"}}});
+  for (const char* key : {"features.chat", "features.callout", "features.speak_up", "features.barks",
+                          "features.npc_to_npc", "autonomy.enabled", "features.self_awareness", "features.memory",
+                          "features.labels", "enabled"}) {
+    quick.push_back({{"key", key}});
+  }
+  CHECK(pages["quick"] == quick);
   CHECK(std::find(pages["sensitive_commands"].begin(), pages["sensitive_commands"].end(), "ai.pause") ==
         pages["sensitive_commands"].end());
   // Home, Performance, Traces, Requests, Payloads, Event monitor, Workshop and the memory pages are live (D252): their
@@ -680,7 +687,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
 TEST_CASE("space: settings start at their defaults; settings.set validated at its one entry point") {
   Space s;
   REQUIRE(s.valid());
-  json defaults{{"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
+  json defaults{{"enabled", true}, {"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
                 {"journey.pictures", 300}, {"chat.width", 46}, {"chat.rows", 6},
                 {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true},
                 {"pools.max_jobs_per_session", 60}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
@@ -710,11 +717,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 83);
+  CHECK(s.values().size() == 84);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 83);
+  CHECK(body["description"].size() == 84);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -3704,7 +3711,7 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   CHECK(s.body("wizard", f)["start"] == false);
   CHECK(s.body("wizard", f)["done"].size() == 5);
 
-  // Run setup again, on Settings › Interface: the first step, nothing checked, and it does not ask to be shown.
+  // Run setup again, on Settings › General: the first step, nothing checked, and it does not ask to be shown.
   CHECK(frame(s.command(cmd(json::object(), "wizard.restart"), f))["ok"] == true);
   b = s.body("wizard", f);
   CHECK(b["step"] == "notices");

@@ -189,18 +189,19 @@ segment ink.faint      42, 553    1x1    r1 w2 ^
 segment ink.faint      43, 552    1x0    r1 w2 ^
 segment ink.faint      44, 552    1x0    r1 w2 ^
 text    ink.mute       68, 545   53x30   glyphs 5 "Tools"
-line    rule           30, 820  240x1   
-segment gold.hi        49, 846    3x0    w2 v
-segment gold.hi        46, 850    2x2    w2 v
-segment gold.hi        42, 853    0x3    w2 v
-segment gold.hi        35, 850    2x2    w2 ^
-segment gold.hi        32, 846    3x0    w2 v
-segment gold.hi        35, 839    2x2    w2 v
-segment gold.hi        42, 836    0x3    w2 ^
-segment gold.hi        46, 839    2x2    w2 ^
-stroke  gold.hi        37, 841    8x8    r4 w2
-stroke  gold.hi        34, 838   16x16   r8 w2
-text    ink.hi         68, 830   85x30   glyphs 8 "Settings"
+line    rule           30, 780  240x1   
+segment gold.hi        49, 806    3x0    w2 v
+segment gold.hi        46, 810    2x2    w2 v
+segment gold.hi        42, 813    0x3    w2 v
+segment gold.hi        35, 810    2x2    w2 ^
+segment gold.hi        32, 806    3x0    w2 v
+segment gold.hi        35, 799    2x2    w2 v
+segment gold.hi        42, 796    0x3    w2 ^
+segment gold.hi        46, 799    2x2    w2 ^
+stroke  gold.hi        37, 801    8x8    r4 w2
+stroke  gold.hi        34, 798   16x16   r8 w2
+text    ink.hi         68, 790   85x30   glyphs 8 "Settings"
+text    ink.mute       68, 838   59x25   glyphs 7 "General"
 text    ink.mute       68, 878   76x25   glyphs 9 "Interface"
 fill    tint.select     0, 910  300x40  
 fill    gold            0, 910    3x40  
@@ -292,4 +293,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 293 items, 9660 vertices, 32544 indices, 4 commands; check_draw_list: passes
+# 294 items, 9688 vertices, 32586 indices, 4 commands; check_draw_list: passes

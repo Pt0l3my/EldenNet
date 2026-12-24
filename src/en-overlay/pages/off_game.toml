@@ -19,7 +19,7 @@ blocks = ["ai.models/pools/ai.pools"]
 # Said after the description of each page whose changes the game reads at its start.
 [note]
 text = "Changes apply the next time you play."
-pages = ["settings.interface", "settings.developer", "characters.named", "characters.types", "behaviour.conversation",
+pages = ["settings.general", "settings.interface", "settings.developer", "characters.named", "characters.types", "behaviour.conversation",
          "behaviour.speaking", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
 
 # The scope in every scoped page's header: a journey of the character open, or another character (saved.hpp).

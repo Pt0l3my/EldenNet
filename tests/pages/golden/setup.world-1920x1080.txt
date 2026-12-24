@@ -288,9 +288,8 @@ fill    ground.2      340, 858 1540x213  r5 clip1
 stroke  rule          340, 858 1540x213  r5 w1 clip1
 text    gold          365, 878   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 908  350x1    clip1
-text    ink.hi        380, 918   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute      380, 946  312x25   clip1 glyphs 30 "How EldenNet looks in game: its chat "
-text    ink.mute      380, 971  295x25   clip1 glyphs 30 "box, and where people's lines show."
+text    ink.hi        380, 918   66x28   clip1 glyphs 7 "General"
+text    ink.mute      380, 946  287x25   clip1 glyphs 28 "EldenNet on or off, and its setup."
 segment gold          683, 932   14x0    w2 clip1 v
 segment gold          692, 927    5x5    w2 clip1 v
 segment gold          692, 932    5x5    r1 w2 clip1 ^
@@ -323,4 +322,4 @@ stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1781, 780  102x51   r5 w3 clip1
-# 324 items, 11432 vertices, 36792 indices, 4 commands; check_draw_list: passes
+# 323 items, 11296 vertices, 36588 indices, 4 commands; check_draw_list: passes

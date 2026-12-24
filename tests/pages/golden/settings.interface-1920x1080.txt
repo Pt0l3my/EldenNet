@@ -189,18 +189,19 @@ segment ink.faint      42, 553    1x1    r1 w2 ^
 segment ink.faint      43, 552    1x0    r1 w2 ^
 segment ink.faint      44, 552    1x0    r1 w2 ^
 text    ink.mute       68, 545   53x30   glyphs 5 "Tools"
-line    rule           30, 820  240x1   
-segment gold.hi        49, 846    3x0    w2 v
-segment gold.hi        46, 850    2x2    w2 v
-segment gold.hi        42, 853    0x3    w2 v
-segment gold.hi        35, 850    2x2    w2 ^
-segment gold.hi        32, 846    3x0    w2 v
-segment gold.hi        35, 839    2x2    w2 v
-segment gold.hi        42, 836    0x3    w2 ^
-segment gold.hi        46, 839    2x2    w2 ^
-stroke  gold.hi        37, 841    8x8    r4 w2
-stroke  gold.hi        34, 838   16x16   r8 w2
-text    ink.hi         68, 830   85x30   glyphs 8 "Settings"
+line    rule           30, 780  240x1   
+segment gold.hi        49, 806    3x0    w2 v
+segment gold.hi        46, 810    2x2    w2 v
+segment gold.hi        42, 813    0x3    w2 v
+segment gold.hi        35, 810    2x2    w2 ^
+segment gold.hi        32, 806    3x0    w2 v
+segment gold.hi        35, 799    2x2    w2 v
+segment gold.hi        42, 796    0x3    w2 ^
+segment gold.hi        46, 799    2x2    w2 ^
+stroke  gold.hi        37, 801    8x8    r4 w2
+stroke  gold.hi        34, 798   16x16   r8 w2
+text    ink.hi         68, 790   85x30   glyphs 8 "Settings"
+text    ink.mute       68, 838   59x25   glyphs 7 "General"
 fill    tint.select     0, 870  300x40  
 fill    gold            0, 870    3x40  
 text    gold.hi        68, 878   76x25   glyphs 9 "Interface"
@@ -294,29 +295,21 @@ text    ink.body     1814, 889   26x25   clip1 glyphs 3 "300"
 fill    ground.well  1520, 899  240x5    r2 clip1
 fill    gold         1520, 899   35x5    r2 clip1
 circle  gold.hi      1546, 892   18x18   clip1
-fill    ground.2      340, 966 1540x131  r5 clip1
-stroke  rule          340, 966 1540x131  r5 w1 clip1
-text    gold          365, 995   48x20   clip1 glyphs 5 "Setup"
-segment ink.mute     1843,1003    4x4    w2 clip1 ^
-segment ink.mute     1847,1003    4x4    r1 w2 clip1 v
-stroke  edge         1663, 988  157x35   r3 w1 clip1
-text    ink.hi       1678, 993  127x25   clip1 glyphs 13 "Run setup again"
-text    ink.body      365,1044 1275x28   clip1 glyphs 111 "The steps EldenNet showed at the first start: who runs the AI models, which does what, and how to talk. Nothing you have chosen is lost."
-fill    ground.2      340,1117 1540x163  r5 clip1
-stroke  rule          340,1117 1540x163  r5 w1 clip1
-text    gold          365,1137   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1167  730x1    clip1
-text    ink.hi        380,1177  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-segment gold         1063,1191   14x0    w2 clip1 v
-segment gold         1072,1186    5x5    w2 clip1 v
-segment gold         1072,1191    5x5    r1 w2 clip1 ^
-line    rule         1125,1167  730x1    clip1
-text    ink.hi       1140,1177   66x28   clip1 glyphs 7 "Journey"
-text    ink.mute     1140,1205  692x25   clip1 glyphs 66 "The people you have met on this journey and what happened with them, each a chain "
-text    ink.mute     1140,1230  177x25   clip1 glyphs 18 "along your play time."
-segment gold         1823,1191   14x0    w2 clip1 v
-segment gold         1832,1186    5x5    w2 clip1 v
-segment gold         1832,1191    5x5    r1 w2 clip1 ^
+fill    ground.2      340, 966 1540x163  r5 clip1
+stroke  rule          340, 966 1540x163  r5 w1 clip1
+text    gold          365, 986   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1016  730x1    clip1
+text    ink.hi        380,1026  188x28   clip1 glyphs 20 "graceui/graceui.menu"
+segment gold         1063,1040   14x0    w2 clip1 v
+segment gold         1072,1035    5x5    w2 clip1 v
+segment gold         1072,1040    5x5    r1 w2 clip1 ^
+line    rule         1125,1016  730x1    clip1
+text    ink.hi       1140,1026   66x28   clip1 glyphs 7 "Journey"
+text    ink.mute     1140,1054  692x25   clip1 glyphs 66 "The people you have met on this journey and what happened with them, each a chain "
+text    ink.mute     1140,1079  177x25   clip1 glyphs 18 "along your play time."
+segment gold         1823,1040   14x0    w2 clip1 v
+segment gold         1832,1035    5x5    w2 clip1 v
+segment gold         1832,1040    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -346,4 +339,4 @@ stroke  edge          895,1044   42x28   r3 w1
 text    ink.body      903,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     944,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 266  356x41   r5 w3 clip1
-# 331 items, 10436 vertices, 35106 indices, 4 commands; check_draw_list: passes
+# 334 items, 10504 vertices, 35106 indices, 4 commands; check_draw_list: passes

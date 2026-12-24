@@ -646,6 +646,9 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
     }
     s.pictures.set_limit(static_cast<std::uint32_t>(e.number));
   }
+  // EldenNet itself (PAGES §4.5): off, no model is called from now on, and the next start stops at the settings; on again,
+  // that pause ends. With the game closed nothing speaks, and the dashboard's own checks of a server stay as they are.
+  if (e.key == "enabled" && s.host == nullptr) ai_pause(s, !e.flag);
   const bool now_key = e.key == "debug.log_level" || e.key == "journey.pictures" ||
                        e.key == en::overlay::kSetupDone || e.key == en::overlay::kBookWhole;
   said(now_key ? "now" : "next_launch");

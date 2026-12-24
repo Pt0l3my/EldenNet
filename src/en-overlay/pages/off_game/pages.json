@@ -105,6 +105,7 @@
       "name": "Settings",
       "icon": "gear",
       "pages": [
+        "settings.general",
         "settings.interface",
         "settings.developer"
       ],
@@ -374,6 +375,75 @@
       ]
     },
     {
+      "id": "settings.general",
+      "category": "settings",
+      "name": "General",
+      "description": "EldenNet on or off, and its setup. Changes apply the next time you play.",
+      "help": {
+        "purpose": "Turn EldenNet off or on, or go through its setup again.",
+        "steps": [
+          "Turn EldenNet off to play without it: it stops calling models at once, and does nothing from the next start of the game.",
+          "To turn it on again, open EldenNet's dashboard with the game closed, and come back to this page.",
+          "Run setup again opens the steps EldenNet showed at the first start."
+        ]
+      },
+      "related": [
+        "settings.interface",
+        "home"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "eldennet",
+          "title": "EldenNet",
+          "description": "Turned off, EldenNet has no pages in game from the next start: to turn it on again, open its dashboard with the game closed, on this page. To stop only the calls to a model, until you close the game, use Pause AI, on Home.",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "enabled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "always",
+          "title": "Always on",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "Two things have no switch: the rules that keep your journey's surprises, and that no model is called while you play with others."
+              }
+            }
+          ]
+        },
+        {
+          "id": "setup",
+          "title": "Setup",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "The steps EldenNet showed at the first start: who runs the AI models, which does what, and how to talk. Nothing you have chosen is lost."
+              }
+            }
+          ],
+          "actions": [
+            {
+              "id": "again",
+              "label": "Run setup again",
+              "command": "wizard.restart",
+              "tone": "secondary",
+              "opens": "setup"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "settings.interface",
       "category": "settings",
       "name": "Interface",
@@ -440,28 +510,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "setup",
-          "title": "Setup",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "statement",
-              "props": {
-                "text": "The steps EldenNet showed at the first start: who runs the AI models, which does what, and how to talk. Nothing you have chosen is lost."
-              }
-            }
-          ],
-          "actions": [
-            {
-              "id": "again",
-              "label": "Run setup again",
-              "command": "wizard.restart",
-              "tone": "secondary",
-              "opens": "setup"
-            }
-          ]
         }
       ]
     },
@@ -475,11 +523,11 @@
         "steps": [
           "Read each step and do what it asks. Next goes on, Back goes back.",
           "Skip passes over a step that can wait: where models run, and who does what.",
-          "Come back at any time with Run setup again, on Settings › Interface."
+          "Come back at any time with Run setup again, on Settings › General."
         ]
       },
       "related": [
-        "settings.interface",
+        "settings.general",
         "graceui/graceui.menu",
         "graceui/graceui.browser",
         "docs"
@@ -3870,6 +3918,38 @@
     "devkit.picture",
     "devkit.picture.before",
     "devkit.picture.after"
+  ],
+  "quick": [
+    {
+      "key": "features.chat"
+    },
+    {
+      "key": "features.callout"
+    },
+    {
+      "key": "features.speak_up"
+    },
+    {
+      "key": "features.barks"
+    },
+    {
+      "key": "features.npc_to_npc"
+    },
+    {
+      "key": "autonomy.enabled"
+    },
+    {
+      "key": "features.self_awareness"
+    },
+    {
+      "key": "features.memory"
+    },
+    {
+      "key": "features.labels"
+    },
+    {
+      "key": "enabled"
+    }
   ],
   "scope": {
     "label": "Saved character",

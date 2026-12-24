@@ -55,14 +55,45 @@ scope = { label = "Journey", topic = "journeys" }
 # as debug.record_sessions is: recording.set, Workshop's Record this session, which writes to this PC's disk (PV8).
 
 # The top bar's Quick switches (GraceUI D252; PAGES §4.5, §4.6.1): Pause AI for this session, a session switch of the
-# space's own, never a setting (D15), its state `status.ai_paused`, living on Home. The settings PAGES gives a shortcut
-# there (EldenNet on, the features' switches) are not settings of this increment yet.
+# space's own, never a setting (D15), its state `status.ai_paused`, living on Home; then the settings PAGES gives a
+# shortcut there, each at home on its own page: who speaks, what they know, whether they remember, and last, away from
+# Pause AI, EldenNet itself. "They know of statuses" stays on its page alone until its check has passed (its `availability`).
 [[space.quick]]
 id = "pause"
 label = "Pause AI for this session"
 command = "ai.pause"
 state = { topic = "status", field = "ai_paused" }
 home = "home"
+
+[[space.quick]]
+key = "features.chat"
+
+[[space.quick]]
+key = "features.callout"
+
+[[space.quick]]
+key = "features.speak_up"
+
+[[space.quick]]
+key = "features.barks"
+
+[[space.quick]]
+key = "features.npc_to_npc"
+
+[[space.quick]]
+key = "autonomy.enabled"
+
+[[space.quick]]
+key = "features.self_awareness"
+
+[[space.quick]]
+key = "features.memory"
+
+[[space.quick]]
+key = "features.labels"
+
+[[space.quick]]
+key = "enabled"
 
 # ---- Topics (GraceUI DESIGN §6.5's names). System › Status's tabs read one topic, `system.status`, each block its own
 # member of the body (GraceUI D185's `props.field`): the Compatibility tab its `compatibility`. System › Performance
@@ -499,7 +530,7 @@ pages = ["tools.monitor", "tools.report", "tools.workshop"]
 id = "settings"
 name = "Settings"
 icon = "gear"
-pages = ["settings.interface", "settings.developer"]
+pages = ["settings.general", "settings.interface", "settings.developer"]
 foot = true
 
 [[category]]
@@ -515,6 +546,22 @@ name = "Content packs"
 icon = "cube"
 pages = ["content"]
 foot = true
+
+# EldenNet itself, on or off (PAGES §4.5's `enabled`; roadmap S15.2.b). Off, no model is called from the press on (Pause
+# AI, which turning it on again ends), and the game's next start stops at reading this file, with no page in game. The
+# dashboard with the game closed opens all the same (boot.cpp), so its help sends the player there to turn it on again.
+
+[[setting]]
+key = "enabled"
+type = "bool"
+default = true
+label = "EldenNet on"
+help = "Off: no more calls to a model from now on, and from the next time you play EldenNet does nothing and has no pages in game. To turn it on again, open EldenNet's dashboard with the game closed."
+synonyms = ["enable", "disable", "off", "turn off", "stop"]
+home = "settings.general"
+effect = "next_launch"
+availability = "live"
+sensitive = true  # another device could turn it off, and never on again: at this PC alone (D221)
 
 # ---- Settings: those v0.1 reads whose home is on these pages (PAGES §4.5's debug.*). Their effect is v0.1's own: the
 # F11 view is made at the connect and the recorder opened at the core's start, so both wait for the next launch, and
@@ -1901,6 +1948,39 @@ id = "detail"
 title = "Log detail"
 blocks = [{ kind = "shortcuts", keys = ["debug.log_level"] }]
 
+# Settings › General (PAGES §4.6.9): EldenNet on or off, and the first-run setup again.
+
+[[page]]
+id = "settings.general"
+category = "settings"
+name = "General"
+description = "EldenNet on or off, and its setup."
+increment = "0.4"
+related = ["settings.interface", "home"]
+help.purpose = "Turn EldenNet off or on, or go through its setup again."
+help.steps = [
+  "Turn EldenNet off to play without it: it stops calling models at once, and does nothing from the next start of the game.",
+  "To turn it on again, open EldenNet's dashboard with the game closed, and come back to this page.",
+  "Run setup again opens the steps EldenNet showed at the first start.",
+]
+
+[[page.sections]]
+id = "eldennet"
+title = "EldenNet"
+description = "Turned off, EldenNet has no pages in game from the next start: to turn it on again, open its dashboard with the game closed, on this page. To stop only the calls to a model, until you close the game, use Pause AI, on Home."
+blocks = [{ kind = "settings", keys = ["enabled"] }]
+
+[[page.sections]]
+id = "always"
+title = "Always on"
+blocks = [{ kind = "component", component = "statement", props = { text = "Two things have no switch: the rules that keep your journey's surprises, and that no model is called while you play with others." } }]
+
+[[page.sections]]
+id = "setup"
+title = "Setup"
+blocks = [{ kind = "component", component = "statement", props = { text = "The steps EldenNet showed at the first start: who runs the AI models, which does what, and how to talk. Nothing you have chosen is lost." } }]
+actions = [{ id = "again", label = "Run setup again", command = "wizard.restart", tone = "secondary", opens = "setup" }]
+
 # Settings › Interface (PAGES §4.5's chat.*; O218): the chat box's settings, their one home, and Reset, which puts the
 # box back at the bottom centre at its first width and rows (proposal 0012 §3.6, §3.9). The box's gear sheet (with the
 # pointer, a later part) holds shortcuts to these rows, never a second home.
@@ -1939,12 +2019,6 @@ title = "Your journey's pictures"
 description = "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › Installed mods."
 blocks = [{ kind = "settings", keys = ["journey.pictures"] }]
 
-[[page.sections]]
-id = "setup"
-title = "Setup"
-blocks = [{ kind = "component", component = "statement", props = { text = "The steps EldenNet showed at the first start: who runs the AI models, which does what, and how to talk. Nothing you have chosen is lost." } }]
-actions = [{ id = "again", label = "Run setup again", command = "wizard.restart", tone = "secondary", opens = "setup" }]
-
 # ---- First light (PAGES §4.6.10; GraceUI D278, protocol 1.23): the first-run setup, a flow outside the rail, its tabs
 # its steps (en-overlay's setup.hpp, which names the same ids in the same order). It homes no setting: its steps show
 # what the pages show, and settings as shortcuts. The first step's four notices are the launcher's (en-launcher's
@@ -1955,9 +2029,9 @@ category = "home"
 name = "Set up EldenNet"
 description = "A few short steps: what EldenNet does, who runs the AI models, which does what, and how to talk."
 increment = "0.4"
-related = ["settings.interface", "graceui/graceui.menu", "graceui/graceui.browser", "docs"]
+related = ["settings.general", "graceui/graceui.menu", "graceui/graceui.browser", "docs"]
 help.purpose = "Get EldenNet ready to talk, a step at a time. Everything here can be changed later on its own page."
-help.steps = ["Read each step and do what it asks. Next goes on, Back goes back.", "Skip passes over a step that can wait: where models run, who does what and combat lines.", "Come back at any time with Run setup again, on Settings › Interface."]
+help.steps = ["Read each step and do what it asks. Next goes on, Back goes back.", "Skip passes over a step that can wait: where models run, who does what and combat lines.", "Come back at any time with Run setup again, on Settings › General."]
 
 [page.flow]
 topic = "wizard"

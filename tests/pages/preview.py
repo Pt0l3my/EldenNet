@@ -81,8 +81,8 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("characters.journey", "world"), ("tools.monitor", "title"), ("tools.monitor", "world"),
          ("behaviour.conversation", "world"), ("behaviour.speaking", "world"),
          ("behaviour.awareness", "world"), ("behaviour.reactions", "world"), ("behaviour.pacing", "world"),
-         ("settings.interface", "title"), ("setup", "starting"), ("setup", "banner"), ("setup", "title"),
-         ("setup", "multiplayer"), ("setup", "world"))
+         ("settings.general", "title"), ("settings.interface", "title"), ("setup", "starting"), ("setup", "banner"),
+         ("setup", "title"), ("setup", "multiplayer"), ("setup", "world"))
 OFF_GAME = "off_game"  # the state over pages of its own (space.hpp's off_game_pages), in the browser alone
 SIZE = "1920x1080"
 SCALES = ("1.25", "1.5")  # the menu's own size (GraceUI's ui.scale) and its largest, where words have the least room

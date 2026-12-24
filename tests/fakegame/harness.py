@@ -1843,9 +1843,9 @@ def check_graceui_events(r):
 # before its rows, and the first focus is the body's first control). ↓ reads on through the tail, which is as long as
 # the log has lines (GraceUI 0.2.143, D383), so ↓ is pressed to the page's end, where it stays, and ↑ twice, past the
 # two Related links, to Log detail's shortcut row; Enter on it opens its home, Settings › Developer, with the row focused; →
-# there changes it (a command to EldenNet, answered); Page Up twice, past Settings › Interface (the chat box's settings,
-# proposal 0012 §3.6), to Tools › Bug report (PAGES §4.6.8), the category before Settings; then Page Down four times,
-# past Interface back to Settings › Developer and on to Docs and Content packs at the rail's foot (PAGES §4.6.9); F5
+# there changes it (a command to EldenNet, answered); Page Up three times, past Settings › Interface (the chat box's
+# settings, proposal 0012 §3.6) and General, to Tools › Bug report (PAGES §4.6.8), the category before Settings; then Page
+# Down five times, past both back to Settings › Developer and on to Docs and Content packs at the rail's foot (PAGES §4.6.9); F5
 # closes the menu. While it runs, a browser of the tests' own (tests/pages/browser.py) joins GraceUI's server on
 # loopback, at the port the fake game's report gives, reads EldenNet's topics (Content packs', Docs' and Bug report's
 # among them; the logs stream let go once read, so that the menu meets Logs with no rows held), sends commands, and
@@ -1854,8 +1854,8 @@ def check_graceui_events(r):
 # levels the DLL reads, which it leaves out.
 PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 13 * i) for i in range(21)) + ",990:next,"
               "1050:next,1140:next," + ",".join("%d:down" % (1146 + 2 * i) for i in range(30)) + ",1208:up,1212:up,"
-              "1260:return,1380:right,1500:prior,"
-              "1525:prior,1600:next,1625:next,1680:next,1800:next,1920:f5")
+              "1260:return,1380:right,1500:prior,1515:prior,"
+              "1530:prior,1600:next,1615:next,1630:next,1680:next,1800:next,1920:f5")
 PAGES_REPORTS = "360,660,960,1020,1080,1230,1320,1440,1560,1650,1740,1860,1980"
 PAGES_FRAMES = 2100
 # What happened, in words of the case's own (invented), with a line break and a fragment no page shows.
@@ -2226,7 +2226,7 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down 26 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
+# Page Down 26 times to Tools › Bug report, where Tools' rail holds no Workshop, three times more, past Settings › General and Interface,
 # to Settings › Developer, whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the
 # menu has closed, the browser turns Developer views off: each watched Workshop state topic is published empty, the
 # events stream cleared by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is
@@ -2235,7 +2235,7 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
 # Twenty-six Page Downs from Home to Tools › Bug report: AI's three, Voice's two, Characters' three, Map, History's
 # four, Encyclopedia, Behaviour's six, System's four, Tools' Event monitor and Bug report itself.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (668 + 18 * i) for i in range(26)) + ",1200:next,1230:next,1320:f5"
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (668 + 18 * i) for i in range(26)) + ",1190:next,1210:next,1230:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -5254,6 +5254,98 @@ case("launcher-eldennet-graceui-dashboard", LGAME + ["--dll", "{eldennetdll}", "
      check=check_dashboard,
      what="eldennet-dashboard.exe: the pages with the game closed, a second start, its tabs counted, its end by itself, "
           "its end when the launcher starts the game, and its start after a session with a tab open")
+
+
+# Settings › General's "EldenNet on" (PAGES §4.5's `enabled`; roadmap S15.2.b), as its help says it: turned off from the
+# page, no model is called from that moment (Pause AI) and settings.toml keeps it; the game's next start stops at reading
+# that file, with nothing of EldenNet's in game; and the dashboard with the game closed opens all the same, where it is
+# turned on again, with no pause of its own told.
+def turn(paths, view, on, out, name):
+    """The switch as a page sends it, and the settings topic once it says so."""
+    view.sub("eldennet", "settings")
+    before = view.wait("eldennet", "settings", lambda b: "enabled" in b.get("values", {}), timeout=20)
+    out[name + "_before"] = before["values"]["enabled"]
+    out[name] = view.command("eldennet", "settings.set", {"key": "enabled", "value": on})
+    out[name + "_shown"] = view.wait("eldennet", "settings", lambda b: b["values"].get("enabled") is on,
+                                     timeout=10) is not None
+    path = os.path.join(paths["appdata"], "EldenNet", "config", "settings.toml")
+    deadline = time.monotonic() + 15  # written after the pages' quiet (D14)
+    while time.monotonic() < deadline:
+        with open(path, encoding="utf-8") as f:
+            out[name + "_file"] = f.read()
+        if "enabled = %s" % ("true" if on else "false") in out[name + "_file"]:
+            return
+        time.sleep(0.25)
+
+
+def browse_off(paths, out):
+    port, view = grace_port(paths, time.monotonic() + 120), None
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    try:
+        view = browser.Browser(port, timeout=10)
+        turn(paths, view, False, out, "off")
+    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_turned_off(r):
+    first, second, d, failures = r.runs[0], r.runs[1], r.during, []
+    need("error" not in d, "the browser: %s" % d.get("error"), failures)
+    need(d.get("off_before") is True and (d.get("off") or {}).get("ok") is True and d.get("off_shown"),
+         "turned off: %s" % {k: d.get(k) for k in ("off_before", "off", "off_shown")}, failures)
+    need("enabled = false" in d.get("off_file", "") and "done = true" in d.get("off_file", ""),
+         "settings.toml after it: %r" % d.get("off_file"), failures)
+    failures += any_line_kv(first, "ELDENNET", "setting", {"key": "enabled", "effect": "next_launch"})
+    failures += any_line_kv(first, "ELDENNET", "ai_pause", {"on": "1", "changed": "1"})
+    # The next start: EldenNet reads its settings and nothing else, and the game plays on by itself.
+    failures += any_line_kv(second, "ELDENNET", "settings", {"enabled": "0", "refused": "0"})
+    failures += any_line_kv(second, "LAUNCHER", "init", {"state": "exit"})
+    failures += any_line_kv(second, "LAUNCHER", "end", {"kind": "clean"})
+    for never in ("connect", "threads", "discovery", "ai_files"):
+        need(not second.events("ELDENNET", never), "turned off, it went on: %s" % second.events("ELDENNET", never), failures)
+
+    port, out, board = DASH_PORTS.pop(r.paths["case"]), {}, Dashboards(r)
+
+    def turn_on():
+        view = None
+        try:
+            if board.wait("served", port=port, tabs=0) is None:
+                out["error"] = "the dashboard never served"
+                return
+            view = browser.Browser(port, timeout=10)
+            turn(r.paths, view, True, out, "on")
+        except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+            out["error"] = repr(e)
+        finally:
+            if view is not None:
+                view.close()
+
+    ran = launch(r.args, dash_program(r, "--idle-ms", str(DASH_IDLE_MS)), r.env, 120, None, False, None, turn_on)
+    closed = board.result(*ran)
+    need("error" not in out, "the dashboard's browser: %s" % out.get("error"), failures)
+    need(closed.code == 0 and not closed.killed, "the dashboard: exit %s, %s" % (closed.code, closed.out[-600:]), failures)
+    need(out.get("on_before") is False and (out.get("on") or {}).get("ok") is True and out.get("on_shown"),
+         "turned on again: %s" % {k: out.get(k) for k in ("on_before", "on", "on_shown")}, failures)
+    need("enabled = true" in out.get("on_file", ""), "settings.toml in the end: %r" % out.get("on_file"), failures)
+    need(not closed.events("ELDENNET", "ai_pause"), "a pause with the game closed: %s" %
+         closed.events("ELDENNET", "ai_pause"), failures)
+    return failures + en_log_is_clean(first) + en_log_is_clean(second)
+
+
+case("launcher-eldennet-graceui-off", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--grace-report", PLAIN_REPORTS, frames=PLAIN_FRAMES),
+     again=[LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--d3d12", "--stay-title", frames=600)],
+     program="{launcher}", needs=GRACE_NEEDS + ("dashboard",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, GRACEUI_TEST_PORT="{text_port}"), timeout=200,
+     prepare=install_eldennet("schema = 2\n", then=lambda paths: (install_graceui(paths), install_dashboard(paths))),
+     during=browse_off, check=check_turned_off,
+     what="EldenNet turned off on Settings › General: no model called from then on, nothing of it in the game's next "
+          "start, and turned on again from the dashboard with the game closed")
 
 
 # Two sessions of the same save: the first's conversation, then a second session an hour and a bit in, its file found
