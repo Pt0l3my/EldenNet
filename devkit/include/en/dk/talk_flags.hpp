@@ -1,6 +1,7 @@
 #pragma once
 // Where a talk script sets one of the flags that a caller names, or clears it, and which flags it asks on the way there
-// (0013 §16; DataPiler DP52). Numbers alone, of the flags asked about, and nothing else that the script does.
+// (0013 §16; DataPiler DP52). Numbers alone, of the flags asked about, and nothing else that the script does. For a
+// talk that a caller names itself, every flag that it sets, clears or asks can be listed too (§17; DP54).
 //
 // A script is gone through from each machine that nothing calls. A machine that is called is gone through with the
 // numbers it is handed, since a flag to set is often one of them. The way to a step is that of the first arrival: a
@@ -17,19 +18,13 @@
 #include <utility>
 #include <vector>
 
+#include "en/dk/flag_ask.hpp"
 #include "en/dk/talk.hpp"
 
 namespace en::dk {
 
 struct TalkStep {
-  // On which of the ways that lead to the step the flag has to be set, and on which clear: the bit n for the way n.
-  // With `ways` at 0 the first bit speaks for all of them. Neither: it is asked, and the step can be reached either
-  // way.
-  struct Ask {
-    std::uint32_t flag = 0;
-    std::uint32_t set = 0, clear = 0;
-    friend constexpr auto operator<=>(const Ask&, const Ask&) = default;
-  };
+  using Ask = FlagAsk;  // with `ways` at 0 the first bit speaks for all of them
   std::uint32_t flag = 0;
   bool on = false;
   bool too_many = false;   // more flags are asked than a caller wants to hear of: then none is told, and ways is 0
@@ -68,5 +63,26 @@ struct TalkFlagLimits {
 // The flag 0 is none.
 [[nodiscard]] TalkSteps find_talk_steps(const Talk& talk, std::span<const std::uint32_t> wanted,
                                         const TalkFlagLimits& limits = {});
+
+// A flag that a talk sets, clears or asks, whichever it is (DataPiler DP54).
+struct TalkFlag {
+  enum class Does : std::uint8_t {
+    Sets,
+    Clears,
+    Asks,
+    Counts,  // it asks for the number that begins at this flag, so many flags read as its bits: a lead
+  };
+  std::uint32_t flag = 0;
+  Does does = Does::Sets;
+  friend constexpr auto operator<=>(const TalkFlag&, const TalkFlag&) = default;
+};
+
+struct TalkFlags {
+  std::vector<TalkFlag> flags;  // each once, in the order in which the script is gone through
+  TalkSteps read;               // what going through it came to, and no step
+};
+
+// Of `limits`, max_steps holds for the flags too.
+[[nodiscard]] TalkFlags list_talk_flags(const Talk& talk, const TalkFlagLimits& limits = {});
 
 }  // namespace en::dk
