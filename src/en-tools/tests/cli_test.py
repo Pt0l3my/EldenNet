@@ -360,10 +360,17 @@ def check_tables(a):
     row = rows[rows.index("[[build]]"):].replace("2.7.2.0", "9.9.9.0").replace("0x6AABF7E7", "0x6AABF7E8")
     with open(builds, "a") as f:
         f.write("\n" + row)
+    # The old build's record is not the new one's: the layout is refused until the maintainer names its own.
     code, so, se = run(a.engine, "lint", "--gal", os.path.join(base, "gal"))
-    need(code == 0, "lint --gal on the carried layout: exit %s %r %r" % (code, so[-600:], se[-600:]))
+    need(code == 1 and "9.9.9.0-ww.toml: probe_record: is missing" in so and "(1 problems)" in so,
+         "lint --gal on the carried layout as written: exit %s %r %r" % (code, so[-600:], se[-600:]))
     with open(made) as f:
         text = f.read()
+    text = text.replace('derived_from = "probe"\n', 'derived_from = "probe"\nprobe_record = "docs/ops/probes/invented.md"\n', 1)
+    with open(made, "w") as f:
+        f.write(text)
+    code, so, se = run(a.engine, "lint", "--gal", os.path.join(base, "gal"))
+    need(code == 0, "lint --gal on the carried layout: exit %s %r %r" % (code, so[-600:], se[-600:]))
     with open(made, "w") as f:
         f.write(text.replace("off = 0xAC0", "off = 0xAC8", 1))
     code, so, _ = run(a.engine, "lodestar", "diff", shipped, made)

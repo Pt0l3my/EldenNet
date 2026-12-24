@@ -204,8 +204,8 @@ between two builds; with `--same-build`, for a draft of the build the old table 
 place found and every confirmed value the same; 1 something to read; 2 usage; 4 a table refused.
 
 `carry` writes the layout a new build begins with: the places from its draft, and all else from the old build's layout as
-leads, the items' lists of names among them. It leaves out the old build's record, and its head names the tables that
-have no status of their own. Exit codes: 0 written; 2 usage; 4 a table refused; 6 not written.
+leads, the items' lists of names among them. It leaves out the old build's `probe_record`: until the new build's own is
+written there, the layout is refused. Its head names the tables that have no status of their own. Exit codes: 0 written; 2 usage; 4 a table refused; 6 not written.
 
 ## lint --report, lint --recording and lint --gal
 

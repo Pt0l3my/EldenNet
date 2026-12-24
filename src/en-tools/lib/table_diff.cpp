@@ -325,7 +325,7 @@ proto::Expected<std::string, std::string> carry_layout(std::string_view old_text
     silent += (silent.empty() ? "[" : ", [") + std::string(k.str()) + (of_tables ? ".*]" : "]");
   }
   if (!silent.empty()) out += "# So are these, which have no status to say it: " + silent + ".\n";
-  out += "# It names no probe_record until this build has a record of its own.\n";
+  out += "# Its probe_record is still to be written: the name of this build's own record, without which it is refused.\n";
   // Each list of the items' names is a lead of its own: a status that a round confirms holds for those not named here.
   std::string names;
   if (const toml::table* fmg = (*was)["fmg"].as_table()) {
