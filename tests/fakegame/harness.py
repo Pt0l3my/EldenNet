@@ -2632,12 +2632,13 @@ case("launcher-eldennet-graceui-plain", LGAME + ["--dll", "{eldennetdll}", "--co
 # - gives every job to that server, then back; has the models run on the player's own servers alone, then in the cloud;
 # - after the menu's turn, removes the server its jobs are on (they go to the service), pastes NanoGPT's key, removes
 #   OpenRouter with its key (the jobs go to NanoGPT), and clears that key.
-# In between GraceUI's menu opens the page (F5, Page Down). Both keys' values must then be nowhere: no topic, log line,
-# recording, report or file.
-AI_KEYS = "3120:f5,3240:next,3840:f5"
+# In between GraceUI's menu opens the page (F5, Page Down) on its first row, where models run, and steps it to the
+# player's own servers (←), whose card alone is there then, and back to both (→), when the cloud's is there again. Both
+# keys' values must then be nowhere: no topic, log line, recording, report or file.
+AI_KEYS = "3120:f5,3240:next,3400:left,3570:right,3840:f5"
 # The early reports name GraceUI's server to the browser (grace_port), so that its first part ends long before the menu
 # opens.
-AI_REPORTS = "600,900,1200,1500,1800,2460,3060,3180,3300,3780,3900"
+AI_REPORTS = "600,900,1200,1500,1800,2460,3060,3180,3300,3550,3780,3900"
 AI_SETTINGS = 'schema = 2\ndebug = { panel = true, record_sessions = true, log_level = "debug" }\n'
 AI_MODELS = ["invented-talker-small", "invented-talker-large", "invented-keeper"]
 AI_OWN = "lantern-box"  # the server of the case's own: the id EldenNet makes of the name it is given
@@ -3017,7 +3018,8 @@ def check_graceui_ai(r):
     failures += (want_grace(r, 3060, eldennet=1, server=1, spaces=1, menu_open=0) +
                  want_grace(r, 3180, menu_open=1, menu_page="home") +
                  want_grace(r, 3300, menu_open=1, menu_page="ai.models", shows="0111") +
-                 want_grace(r, 3780, menu_open=1, menu_page="ai.models", menu_refusals=0) +
+                 want_grace(r, 3550, menu_open=1, menu_page="ai.models", shows="0110") +
+                 want_grace(r, 3780, menu_open=1, menu_page="ai.models", menu_refusals=0, shows="0111") +
                  want_grace(r, 3900, menu_open=0))
     failures += check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main", "pages": 0}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
