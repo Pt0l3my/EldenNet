@@ -452,6 +452,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--talk-mute") ok = p.number(o.talk_mute);
     else if (n == L"--far-lists") o.far_lists = true;
     else if (n == L"--voice") o.voice = true;
+    else if (n == L"--summons-apart") o.summons_apart = true;
     else if (n == L"--tape") o.tape = true;
     else if (n == L"--tape-page") o.tape_page = true;
     else if (n == L"--prompt") o.prompt = true;
@@ -474,6 +475,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--strip-spans") ok = p.numbers(o.strip_spans) && o.strip_spans.size() % 3 == 0;
     else if (n == L"--slot-spans") ok = p.numbers(o.slot_spans) && o.slot_spans.size() % 3 == 0;
     else if (n == L"--struck-at") ok = p.numbers(o.struck_at) && o.struck_at.size() % 2 == 0;
+    else if (n == L"--near-blows") ok = p.numbers(o.near_blows) && o.near_blows.size() % 3 == 0;
     else if (n == L"--throw-spans") ok = p.numbers(o.throw_spans) && o.throw_spans.size() % 2 == 0;
     else if (n == L"--bar-span") ok = p.numbers(o.bar_span) && o.bar_span.size() % 3 == 0;
     else if (n == L"--wide-hud") ok = p.number(o.wide_hud) && o.wide_hud >= 6 && o.wide_hud <= 7680;
@@ -731,7 +733,7 @@ void print_usage() {
       "usage: fakegame [options]   (README.md describes each)",
       "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
-      "  --throw-spans F,T[,...]",
+      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --summons-apart",
       "  --title-frames N  --load-frames N  --stay-title  --reload-every N  --actors N  --online  --online-at F",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
       "  --shift-groups N  --register normal|fault|ignore",

@@ -63,7 +63,7 @@ void check_limits(const JobFile& job, bool word) {
   for (const Watch& w : job.watches) {
     REQUIRE(w.span >= kLeastSpan);
     REQUIRE(std::uint64_t{w.from} + w.span <= rule_of(w.object).extent);
-    look += std::uint64_t{w.span} * rule_of(w.object).copies;
+    look += std::uint64_t{w.span} * copies_of(w);
   }
   REQUIRE(look <= kMaxLookBytes);
   for (const Object o : job.small_numbers) REQUIRE(rule_of(o).small_span != 0);
@@ -223,9 +223,9 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"button = \"Here\"", "button = \"Here\"\nrun = \"x\"", "has an unknown key \"run\""},
       {"[\"looks\", \"changed:1\"]", "[\"looks\", \"dance\"]", "step[1].expect[1]: must be looks, line, bar"},
       {"[\"looks\", \"changed:1\"]", "[\"changed:2\"]", "step[1].expect: names a watch the job does not have"},
-      {"[\"looks\", \"changed:1\"]", "[\"changed:0\"]", "must be looks, line, bar, changed:N or field:N"},
-      {"[\"looks\", \"changed:1\"]", "[\"changed:01\"]", "must be looks, line, bar, changed:N or field:N"},
-      {"[\"looks\", \"changed:1\"]", "[\"changed:\"]", "must be looks, line, bar, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:0\"]", "must be looks, line, bar, struck, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:01\"]", "must be looks, line, bar, struck, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:\"]", "must be looks, line, bar, struck, changed:N or field:N"},
       {"[\"looks\", \"changed:1\"]", "[\"changed:99999999\"]", "names a watch the job does not have"},
       {"[\"looks\", \"changed:1\"]", "[\"looks\", \"looks\"]", "is asked twice"},
       {"wait = 15", "wait = 601", "line 13: step[2].wait: must be between 1 and 600"},
@@ -262,12 +262,16 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
       {"[[watch]]", "[seek]\nfields = [\"item_id.id[2]\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
       {"[\"looks\", \"changed:1\"]", "[\"field:1\"]", "step[1].expect: names a field the job does not have"},
-      {"[\"looks\", \"changed:1\"]", "[\"field:0\"]", "must be looks, line, bar, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"field:0\"]", "must be looks, line, bar, struck, changed:N or field:N"},
       {"span = 0x100", "span = 0x100\nbehind = true", "watch[1].behind: is not for this object"},
       {"span = 0x100", "span = 0x100\npart = 3", "watch[1].part: is not for this object"},
       {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"parts\"\nspan = 0x100\npart = 32",
        "watch[1].part: is no part of this object"},
-      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near_parts\"\nspan = 0x100", "watch[1]: must name one part"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near\"\nspan = 0x100\npart = 3",
+       "watch[1].part: is not for this object"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near\"\nspan = 0x2010", "goes past what may be read"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near\"\nfrom = 0x40\nspan = 0x100",
+       "watch[1].from: must be 0"},
       {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near_parts\"\nspan = 0x100\npart = 32",
        "watch[1].part: is no part of this object"},
       {"[[watch]]", "[seek]\npattern = \"48 8B\"\n[[watch]]", "has an unknown key \"pattern\""},
@@ -327,6 +331,23 @@ TEST_CASE("job file: fields read through the table, ids by range, and what stand
                                   "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 17\n"));
   REQUIRE(near);
   CHECK(near->watches[0] == Watch{Object::NearParts, 0, 0x40, true, 17});
+  CHECK(copies_of(near->watches[0]) == kNearFollowed);
+  CHECK(copies_of(near->watches[2]) == 1);
+  // The characters nearest themselves, and every part of theirs, with one that is named alone beside it.
+  const auto all = read_job(with("[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",
+                                 "[[watch]]\nobject = \"near\"\nspan = 0x2000\nbehind = true\n"
+                                 "[[watch]]\nobject = \"near_parts\"\nspan = 0x1000\nbehind = true\n"
+                                 "[[watch]]\nobject = \"near_parts\"\nspan = 0x400\npart = 0\n"));
+  REQUIRE(all);
+  CHECK(all->watches[0] == Watch{Object::Near, 0, 0x2000, true, std::nullopt});
+  CHECK(all->watches[1] == Watch{Object::NearParts, 0, 0x1000, true, std::nullopt});
+  CHECK(copies_of(all->watches[0]) == kNearFollowed);
+  CHECK(copies_of(all->watches[1]) == 32 * kNearFollowed);
+  CHECK_FALSE(all->needs_word());
+  // A step may ask whether someone near was struck.
+  const auto struck = read_job(with("[\"looks\", \"changed:1\"]", "[\"struck\"]"));
+  REQUIRE(struck);
+  CHECK(std::ranges::any_of(struck->steps, [](const Step& s) { return s.expect == std::vector<Ask>{{Expect::Struck, 0}}; }));
   // A field of the character's sheet: with the word, and then the whole job needs it.
   const auto sheet = read_job(with("[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]"), kWord);
   REQUIRE(sheet.has_value());
@@ -348,10 +369,9 @@ TEST_CASE("job file: the totals, which no single part breaks") {
   std::string look(kSmall.substr(0, kSmall.find("[[watch]]")));
   for (const ObjectRule& r : object_rules()) {
     look += "[[watch]]\nobject = \"" + std::string(r.label) + "\"\nspan = " + std::to_string(r.extent) + "\n";
-    if (r.object == Object::NearParts) look += "part = 0\n";
   }
   look += "[[step]]\ndo = \"Go\"\ndetail = \"x\"\nbutton = \"y\"\n";
-  CHECK(refusal(look, kWord) == "job file: watch: asks for more than 262144 bytes a look in all");
+  CHECK(refusal(look, kWord) == "job file: watch: asks for more than 786432 bytes a look in all");
   CHECK(refusal(std::string(kMaxFileBytes + 1, '#')) == "job file: is larger than 32 KiB");
   CHECK(refusal("").find("schema: is missing") != std::string::npos);
 }

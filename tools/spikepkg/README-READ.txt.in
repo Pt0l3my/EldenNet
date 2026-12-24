@@ -3,15 +3,15 @@ EldenNet, the read-only round (package @LABEL@)
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-ONE JOB, about 15 minutes. It starts the game, asks a few things of you, and ends when you quit the game. EldenNet
-only reads. You need one character: your usual one for tests, with armour, a talisman and some items to use up. You will
-use up two items yourself, one each of two kinds that you choose.
+ONE JOB, about 10 minutes. It starts the game, asks a few things of you, and ends when you quit the game. EldenNet
+only reads. You need one character: your usual one for tests, with one spirit that comes alone (not a group), and a
+weapon that does little harm, or bare hands.
 
 
 The job
 -------
 
-  1-items.cmd  the names of what you wear and carry  about 15 minutes
+  1-blows.cmd  who struck a character last  about 10 minutes
 
 
 Before you start
@@ -35,7 +35,7 @@ Before you start
 The steps
 ---------
 
-1. Double-click 1-items.cmd. The game starts. (The launcher asks where eldenring.exe is only if it cannot find it
+1. Double-click 1-blows.cmd. The game starts. (The launcher asks where eldenring.exe is only if it cannot find it
    through Steam.) The start file runs one command, the launcher with the job's own file from the jobs folder: a short
    text that says what the job reads and what it asks of you. You can open it and read it, but do not change it: the
    launcher refuses a job file that is not the one this package was made with.
@@ -51,24 +51,23 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-     Load your character at a grace and stand still for half a minute.
-     On the Equipment page, move to one piece after another: the weapon in your right hand, what your left hand
-     holds, headgear, chest, arms, legs, a talisman, an arrow or bolt. Press at each, when its name shows.
-     In the Inventory, choose something you have several of and can use at once (not a flask, and nothing you want to
-     keep). Press when its name and number show. Use one, go back to it, and press again.
-     The same with a second kind of item.
-     Take off your headgear, and press on its empty place. You can put it on again afterwards.
+     Load your character with a weak weapon in hand, or none.
+     Go near one big, slow foe with a lot of health, where the sign for calling spirits shows on your screen. Best is
+     a foe that stands alone.
+     Strike it once, get away, and leave it be for 25 seconds. Then the same once more.
+     Call one spirit and let the two fight; press when the spirit has hit the foe, and stand back for 40 seconds.
+     Strike the foe once yourself while the spirit fights it, press, and stand back for 25 seconds.
+     Travel to any grace. The fight may end as it likes.
 
-   At each press the NAME of one item must be readable on the page: I count its letters in the picture and compare
-   them with the length EldenNet read. If you cannot get a name to show, press anyway and tell me which place on the
-   page it was (the head, the right hand), not the item's name.
+   What counts is WHO STRUCK LAST, so between your own blows please do not strike at all: block, roll or run instead.
+   The foe may hit you as often as it likes. It must LIVE THROUGH your blows: if it falls, find another like it, go on
+   with the row you are at, and tell me. If the spirit falls early, call it again if you can, or go on without it.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
    game. THE GAME GOES ON WHILE YOU TYPE, so do it where nothing can reach you. The note is kept with the time, the
    step and a picture of that moment. Write no name of a person or an account in it.
-   In package 55 the game read none of the keys typed into it. A controller may reach the game even so: if you play
-   with one, move its stick while the box is open and tell me what your character does.
+   The game reads none of the keys you type into it, as package 55 showed.
 
    When a row says "Not gathered", the panel asks what happened: what was on the screen, and what you did. Answer the
    same way, at that moment or some steps later, or not at all, and go on with the next row. The box never opens by
@@ -89,7 +88,7 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folder in it, job-p56-items.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folder in it, job-p57-blows.
 
    In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
@@ -115,14 +114,12 @@ that has a path, an address, or the name your PC knows you or itself by.
 What the job is after
 ---------------------
 
-  THE NAMES OF ITEMS. The game knows an item by a number. With this job EldenNet's own reader learns to find the name
-  that belongs to a number, so that a character can say what you hold and wear, and the Encyclopedia can use the game's
-  own names, read from your own game. Each name is looked up twice, by two parts of the program that share no code, and
-  the pictures say whether the length is right.
-  THE WEAPON IN YOUR HAND, and a bare head: EldenNet should know which of your weapons is the one in use, and that a
-  bare place is bare.
-  YOUR OWN SCREENSHOTS now show EldenNet's panel, as you asked. It is hidden only while the launcher takes a picture of
-  its own.
+  WHO STRUCK WHOM. EldenNet sees each blow in a fight as health that falls. It knows who struck YOU last, and not yet
+  who struck anyone else, so a character cannot say whose blow it was. The game must keep that somewhere with the one
+  who was struck. You strike a foe, a spirit strikes it, and the foe strikes the spirit; what then names the striker
+  is the place. The quiet stretches say whether the game ever clears it.
+  THE CAMERA'S SHAPE: the picture's width to its height as the game has it, so that EldenNet knows who is inside the
+  picture.
 
 
 What it reads, and what goes into the files
@@ -130,26 +127,22 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). This job reads the character's sheet: WHAT YOU WEAR, AND WHICH GOODS YOU
-CARRY AND HOW MANY OF EACH (the consumables, materials and key items that the game lists there), as numbers. EldenNet
-itself does not read that list of goods when you play; this job alone does.
+data on 22 December ("Allow from now on"). This job asks for neither the sheet nor the save data.
 
-As in the rounds before: which of the 217 places in the game's memory holds which of its main objects;
-your character and the characters near you, five times a second (health, distance, and the game's own two numbers for
-each; and how many of them are marked as dead, beside their health); 209 of the game's event flags, once a second; the
-spots of the game's display that name a character; and the numbers that say which menu is up.
+As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
+and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
+of them are marked as dead, beside their health; and, new in this package, each time one of them loses health: when,
+how much it had and has, and its two numbers); the spirits you have called; 209 of the game's event flags, once a
+second; the spots of the game's display that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
-  THE ITEMS: the number of each piece you wear and of each kind of goods you carry, how many of it, in which of the
-  game's tables its name was found, and how many letters the name has. Never the name itself. These numbers are in this
-  job's files alone (the report, the tape and the pictures): EldenNet keeps none of them for play. They stay on your PC
-  until you delete the job's folder, and in the copy you send me.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
-  thirty times a second, from the moment your save is loaded until two seconds after the last press: here the
-  character's sheet. The tape also has the camera and the objects of the older tapes.
+  thirty times a second, from the moment your save is loaded until two seconds after the last press: here the four
+  characters nearest to you, a called spirit before the others, with what the game keeps of each. The tape also has the
+  camera and the objects of the older tapes.
   Before anything reaches a tape, text is blanked, and so are your character's name and your account's number. The
   name is read for that at every look; where it cannot be read, that look is not kept. A tape is 512 MB at the very
   most.
@@ -163,8 +156,8 @@ spots of the game's display that name a character; and the numbers that say whic
   drawing over the game would be in them too.
 
 Where they go: to my scratch folder and nowhere else. The pictures are looked at by me alone and deleted after the
-review. What I write down and tell Engine is places, counts and our own labels: no name, no text of the game's, not
-what you carry, and nothing of your PC.
+review. What I write down and tell Engine is places, counts and our own labels: no name, no text of the game's, and
+nothing of your PC.
 
 If the game stutters, say so: the pictures' pace is the first thing that comes down.
 
@@ -191,7 +184,7 @@ alone, labelled @LABEL@.
 What is in it
 -------------
 
-  1-items.cmd             The job's start file. JOBS.json lists it, with its SHA-256 and its folder.
+  1-blows.cmd             The job's start file. JOBS.json lists it, with its SHA-256 and its folder.
   jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.

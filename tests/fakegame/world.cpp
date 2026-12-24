@@ -476,7 +476,9 @@ void rebuild_near() {
       const float* p = npc->a.parts->motion->pos;
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
-      begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
+      if (!options().summons_apart || npc->a.chr_type != 19) {
+        begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
+      }
       const bool on = looking ? (static_cast<std::uint32_t>(w.world_s / 2.0f) + index) % 2 == 0 : d < 30.0f;
       npc->a.flags = static_cast<std::uint8_t>(on ? (npc->a.flags | (1u << FG::kActorOnScreenBit))
                                                   : (npc->a.flags & ~(1u << FG::kActorOnScreenBit)));
@@ -912,6 +914,18 @@ void FG::ClockTask::run(const FrameInfo* frame) {
       foe->a.parts->vitals->hp -= foe->a.parts->vitals->max_hp / 10;
       foe->a.last_hit_by = w.player->a.handle;
       fakegame::status("foe_hit frame=%llu actor=%u", static_cast<unsigned long long>(frame->frame), o.foe_actor);
+    }
+    // --near-blows: one near strikes another, or the player does.
+    {
+      const std::vector<std::uint32_t>& blows = fakegame::options().near_blows;
+      for (std::size_t i = 0; i + 2 < blows.size(); i += 3) {
+        const std::uint32_t by = blows[i + 1], on = blows[i + 2];
+        if (!crossed(blows[i]) || on == 0 || on > w.npcs.size() || by > w.npcs.size() || w.player == nullptr) continue;
+        FG::ActorFields& a = w.npcs[on - 1]->a;
+        a.parts->vitals->hp = std::max(1, a.parts->vitals->hp - a.parts->vitals->max_hp / 10);
+        a.last_hit_by = by == 0 ? w.player->a.handle : w.npcs[by - 1]->a.handle;
+        fakegame::status("near_blow by=%u on=%u", by, on);
+      }
     }
     // --block-at-s, --block-at-frame: the player crosses into another block.
     if (w.player != nullptr && crossed(fakegame::options().block_at_s)) w.player->a.block_id = 0x0A1C0000u;

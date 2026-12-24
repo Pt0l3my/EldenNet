@@ -43,17 +43,18 @@ std::array<std::uint32_t, kJobSpans> job_late_ms(const job::JobFile& file) {
   return out;
 }
 
-void JobSigns::look(std::uint32_t marks, std::uint64_t ms, bool line, bool bar) noexcept {
+void JobSigns::look(std::uint32_t marks, std::uint64_t ms, bool line, bool bar, bool struck) noexcept {
   const std::uint32_t span = std::min(marks, kJobSpans - 1);
   if (span != span_) {
     span_ = span;
     since_ms_ = ms;
   }
-  if (!line && !bar) return;
+  if (!line && !bar && !struck) return;
   std::uint32_t bits = 1u << span;
   if (span != 0 && ms - since_ms_ <= late_ms_[span - 1]) bits |= 1u << (span - 1);
   if (line) lines_.fetch_or(bits, std::memory_order_release);
   if (bar) bars_.fetch_or(bits, std::memory_order_release);
+  if (struck) blows_.fetch_or(bits, std::memory_order_release);
 }
 
 std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
@@ -75,6 +76,8 @@ std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
           return ((facts.lines >> span) & 1u) != 0;
         case job::Expect::Bar:
           return ((facts.bars >> span) & 1u) != 0;
+        case job::Expect::Struck:
+          return ((facts.blows >> span) & 1u) != 0;
       }
       return false;
     };

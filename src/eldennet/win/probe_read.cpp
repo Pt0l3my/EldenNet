@@ -810,7 +810,8 @@ class Body final : public en::gal::TaskBody {
         world_at_us_ = frame.qpc_now_us;
         // (The foes watch reads the fields in every frame: its look needs the near characters of the same frame.)
         world_fields_now_ = foes || (world_fields_.load(std::memory_order_acquire) && !world_fields_now_);
-        backend->set_summons(world_summons_.load(std::memory_order_acquire));
+        backend->set_summons(world_summons_.load(std::memory_order_acquire),
+                             world_summons_near_.load(std::memory_order_acquire));
         backend->set_menu_leads(world_menu_leads_.load(std::memory_order_acquire));
         backend->set_walk(world_walk_.load(std::memory_order_acquire));
         // The frame's own cost (Engine's K163): its time by this thread's clock, and the bytes and copies of its reads.
@@ -944,7 +945,8 @@ class Body final : public en::gal::TaskBody {
                                          [&](const auto& one) { return is_bar(one.place); });
             // The record's line number reads nothing, or all ones, while no line is spoken.
             const std::uint32_t line = alone.talk.line.value_or(0);
-            job_signs_.look(world_marks_.load(std::memory_order_acquire), foes_ms, line != 0 && line != 0xFFFF'FFFFu, bar);
+            job_signs_.look(world_marks_.load(std::memory_order_acquire), foes_ms, line != 0 && line != 0xFFFF'FFFFu, bar,
+                            foes_watch_.struck());
           }
           const std::uint32_t kind =
               foes_moments_.look(foes_watch_.happened(), foes_self_, scene, menus, foes_ms, *foes_local_);
@@ -1111,7 +1113,10 @@ class Body final : public en::gal::TaskBody {
   // missed between two frames.
   void set_world_fast(bool on) noexcept { world_fast_.store(on, std::memory_order_release); }
   // The summoned spirits' list through the layout: read only in the plan that asks for it.
-  void set_world_summons(bool on) noexcept { world_summons_.store(on, std::memory_order_release); }
+  void set_world_summons(bool on, bool joined = false) noexcept {
+    world_summons_.store(on, std::memory_order_release);
+    world_summons_near_.store(joined, std::memory_order_release);
+  }
   // The leads for the menus by family, through the layout: read only in the plan that asks for them.
   void set_world_menu_leads(bool on) noexcept { world_menu_leads_.store(on, std::memory_order_release); }
   // How many of the near list's elements the backend walks (the narrow tape's plan asks for all it may).
@@ -1437,7 +1442,8 @@ class Body final : public en::gal::TaskBody {
         for (std::uint32_t i = 0; i < a.near_one_n && near_n < nears.size(); ++i) {
           const auto& one = a.near_ones[i];
           nears[near_n++] = {one.handle, one.at, one.entity, one.param, one.distance,
-                             static_cast<std::uint8_t>((one.on_screen ? 1u : 0u) | (one.dead ? 2u : 0u))};
+                             static_cast<std::uint8_t>((one.on_screen ? 1u : 0u) | (one.dead ? 2u : 0u) |
+                                                       (one.summoned ? 4u : 0u))};
         }
         tape->nearby(std::span<const lodestar::TapeSeek::Near>(nears.data(), near_n));
       }
@@ -1814,7 +1820,7 @@ class Body final : public en::gal::TaskBody {
   std::atomic<bool> world_close_{false};  // the characters within three metres are told one by one
   std::atomic<bool> world_fast_{false};  // the world's frame comes ten times a second (the talk's rounds)
   std::uint32_t world_line_at_ = 0xFFFF'FFFFu;  // the row of the pair the frame before read (none)
-  std::atomic<bool> world_summons_{false};
+  std::atomic<bool> world_summons_{false}, world_summons_near_{false};
   std::atomic<bool> world_menu_leads_{false};
   std::atomic<std::uint32_t> world_walk_{en::gal::kWalkEntries};
   std::atomic<en::shell::TalkEvents*> events_{nullptr};
@@ -2019,7 +2025,11 @@ class Round {
     body_ = tape_plan() || job_ ? new Body(*s_.sys, *trial_, en::gal::ReadBudget{131072, 96u << 20})
                                   : new Body(*s_.sys, *trial_);
     body_->set_world_fields(plan_ != w::kPlanRounds);
-    body_->set_world_summons(voice_plan());
+    // A job that watches those near has the summoned among them: the game's own list never holds one.
+    const bool near_watched = job_ && std::any_of(job_->watches.begin(), job_->watches.end(), [](const auto& watch) {
+      return watch.object == en::gal::job::Object::Near || watch.object == en::gal::job::Object::NearParts;
+    });
+    body_->set_world_summons(voice_plan() || near_watched, near_watched);
     if (narrow_plan() || foes_plan()) body_->set_world_walk(en::gal::kWalkMost);
     if (foes_plan()) body_->set_foes();
     if (job_) body_->set_job(en::shell::job_late_ms(*job_));
@@ -2845,9 +2855,24 @@ class Round {
           }
           break;
         case job::Object::NearParts:  // of the nearest characters, each in its slot (and what one pointer leads to)
-          for (std::uint32_t slot = 0; watch.part && o.parts_at != 0 && slot < Tape::kNearSlots; ++slot) {
-            if (o.roots.size() >= Tape::kMaxRoots) break;
-            o.roots.push_back({Tape::kNearPart, 0, 0, slot, *watch.part, watch.span, depth, share, hot});
+          static_assert(job::kNearFollowed == Tape::kNearSlots);
+          for (std::uint32_t slot = 0; o.parts_at != 0 && slot < Tape::kNearSlots; ++slot) {
+            for (std::uint32_t p = 0; p < Tape::kMaxParts && o.roots.size() < Tape::kMaxRoots; ++p) {
+              // As with the player's: one part alone at every look with what stands behind it; every part, with
+              // that in turn, leaves out one that is named alone.
+              const bool alone = std::any_of(job_->watches.begin(), job_->watches.end(), [&](const job::Watch& other) {
+                return other.object == job::Object::NearParts && other.part == std::optional<std::uint32_t>(p);
+              });
+              if (watch.part ? *watch.part != p : alone) continue;
+              o.roots.push_back({Tape::kNearPart, 0, 0, slot, p, watch.span, depth, share,
+                                 depth != 0 && !watch.part ? Tape::kHotSelf : hot});
+            }
+          }
+          break;
+        case job::Object::Near:  // the nearest characters themselves
+          for (std::uint32_t slot = 0; player && slot < Tape::kNearSlots && o.roots.size() < Tape::kMaxRoots; ++slot) {
+            o.roots.push_back({Tape::kNearOne, 0, 0, slot, 0, watch.span, depth, share,
+                               depth != 0 ? Tape::kHotSelf : hot});
           }
           break;
       }
@@ -3154,18 +3179,29 @@ class Round {
     }
     // The nearest characters: each one's first bytes, its motion part and its parts 16 and 18 (the main player's
     // moved with the talks; the one spoken to has a slot, since the two nearest always have one).
+    // Where the job's own watch has one of them, that root stands for it, at the greater extent of the two: a second
+    // root of the same object would be the first one's alias.
+    const auto near_root = [&](std::uint32_t kind, std::uint32_t slot, std::uint32_t part, std::uint32_t span) {
+      for (std::size_t r = 0; r < o.roots.size(); ++r) {
+        Tape::Root& have = o.roots[r];
+        if (have.kind != kind || have.part != slot || have.offset != part) continue;
+        have.span = std::max(have.span, span);
+        return r;
+      }
+      o.roots.push_back({kind, 0, 0, slot, part, span, 0, 0, hot});
+      return o.roots.size() - 1;
+    };
     for (std::uint32_t slot = 0; player && o.parts_at != 0 && slot < Tape::kNearSlots; ++slot) {
-      o.roots.push_back({Tape::kNearOne, 0, 0, slot, 0, 0x400, 0, 0, hot});
-      keep(o.roots.size() - 1, field(roles::Fld::ChrHandle), 0, 8);
+      const std::size_t one = near_root(Tape::kNearOne, slot, 0, 0x400);
+      keep(one, field(roles::Fld::ChrHandle), 0, 8);
       if (const en::gal::FieldLayout* screen = field(roles::Fld::ChrOnScreen)) {
-        o.keep.push_back({static_cast<std::uint32_t>(o.roots.size() - 1), screen->off & ~3u, 4});
+        o.keep.push_back({static_cast<std::uint32_t>(one), screen->off & ~3u, 4});
       }
       if (motion_part < Tape::kMaxParts) {
-        o.roots.push_back({Tape::kNearPart, 0, 0, slot, motion_part, 0x100, 0, 0, hot});
-        keep(o.roots.size() - 1, field(roles::Fld::Pos), 0, 12);
+        keep(near_root(Tape::kNearPart, slot, motion_part, 0x100), field(roles::Fld::Pos), 0, 12);
       }
-      o.roots.push_back({Tape::kNearPart, 0, 0, slot, 16, 0x400, 0, 0, hot});
-      o.roots.push_back({Tape::kNearPart, 0, 0, slot, 18, 0x400, 0, 0, hot});
+      (void)near_root(Tape::kNearPart, slot, 16, 0x400);
+      (void)near_root(Tape::kNearPart, slot, 18, 0x400);
     }
     // Everything else of round 29's roots, the object alone, in turn: the other three leads, the main player's
     // other parts, the named managers, the other items and every other static the round saw.
@@ -3820,6 +3856,7 @@ class Round {
       facts.looks_by = taped.looks_by;
       facts.lines = body_ != nullptr ? body_->job_signs().lines() : 0;
       facts.bars = body_ != nullptr ? body_->job_signs().bars() : 0;
+      facts.blows = body_ != nullptr ? body_->job_signs().blows() : 0;
       facts.moved = moved;
       const lodestar::LayoutFound read = layout_watch_ != nullptr ? layout_watch_->found() : lodestar::LayoutFound{};
       std::vector<std::uint32_t> fields(job_->fields.size(), 0);

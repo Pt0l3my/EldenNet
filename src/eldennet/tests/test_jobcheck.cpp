@@ -94,13 +94,16 @@ TEST_CASE("job check: a line and a bar count in their span, and in the one befor
   s.look(2, 25'001, true, true);    // too late for the one before
   CHECK(s.lines() == 0b101);
   CHECK(s.bars() == 0b111);
+  CHECK(s.blows() == 0);
+  s.look(2, 26'000, false, false, true);
+  CHECK(s.blows() == 0b100);
   s.look(40, 30'000, true, false);  // more marks than there are spans: the last, and nothing past it
   CHECK((s.lines() >> 15) == 1);
 }
 
 TEST_CASE("job check: each question by its own reading, and a step answered only when all are") {
   const job::JobFile f = file(press("\"looks\"") + press("\"looks\", \"changed:2\"") + press("\"line\"") +
-                              press("\"bar\", \"changed:1\"") + press(""));
+                              press("\"bar\", \"changed:1\"") + press("") + press("\"struck\""));
   const std::vector<std::uint32_t> looks{4, 4, 0, 4, 4};
   std::vector<std::uint32_t> moved{0b1000, 0b0010};
   JobFacts x;
@@ -110,9 +113,14 @@ TEST_CASE("job check: each question by its own reading, and a step answered only
   x.bars = 0b1000;
   CHECK(job_verdicts(f, x) == 0);  // no mark yet
   x.marks = 5;
+  x.blows = 0b10'0000;
   const auto of = [&](std::uint32_t mark) { return w::gathered_of(job_verdicts(f, x), mark); };
   for (std::uint32_t m = 1; m <= 5; ++m) CHECK(of(m) == w::kGathered);
   CHECK(of(6) == w::kGatherUntold);
+  x.marks = 6;
+  CHECK(of(6) == w::kGathered);  // someone near was struck
+  x.blows = 0b01'1111;
+  CHECK(of(6) == w::kNotGathered);
   x.marks = 3;
   CHECK(of(4) == w::kGatherUntold);  // not pressed yet
   x.marks = 5;

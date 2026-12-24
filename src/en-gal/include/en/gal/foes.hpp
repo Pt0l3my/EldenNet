@@ -97,6 +97,16 @@ struct FoesLook {
   std::array<std::uint32_t, 4> dead_health{};  // by DeadHealth: characters of this look
   std::array<Odd, kOdd> odd{};                 // those of the two that don't agree
   std::uint32_t odd_n = 0;
+  // The health of each near character it was read of, by which the next look tells a blow (package 57).
+  static constexpr std::size_t kVitals = 128;  // the walk's most (backend_foes.cpp holds the two together)
+  struct Vital {
+    std::uint64_t handle = 0;  // the caller's key, never written
+    std::uint32_t entity = 0;
+    std::uint32_t param = 0;
+    std::uint32_t hp = 0;
+  };
+  std::array<Vital, kVitals> vitals{};
+  std::uint32_t vital_n = 0;
 };
 
 // A flag the round watches, for the report: the game's number and what Lore's sheet takes it for (a lead).
@@ -267,7 +277,20 @@ struct WorldFoes {
     std::uint16_t dist_dm = FoesLook::kNoDistance;  // the least
   };
 
+  // A blow (package 57): a character near had less health at a look than at one before it, a second ago at most.
+  // Whatever took the health, and as one row what two looks a fifth of a second apart do not tell apart.
+  static constexpr std::size_t kBlows = 1024;
+  struct Blow {
+    std::uint64_t ms = 0;  // the look that read less
+    std::uint32_t entity = 0;
+    std::uint32_t param = 0;
+    std::uint32_t before = 0, after = 0;
+  };
+
   bool on = false;
+  std::array<Blow, kBlows> blows{};
+  std::uint32_t blow_n = 0;
+  std::uint64_t blows_more = 0;
   std::array<std::uint64_t, 4> dead_health{};  // by FoesLook::DeadHealth: characters, all looks together
   std::array<OddDead, kOddDead> odd_dead{};
   std::uint32_t odd_dead_n = 0;

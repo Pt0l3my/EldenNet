@@ -329,7 +329,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 46") != std::string::npos);
+  CHECK(text->find("\"schema\": 47") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -493,6 +493,8 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     foes->words_unguarded = 5;
     foes->dead_health = {1, 200, 30, 2};
     foes->odd_dead_n = 1;
+    foes->blow_n = 1;
+    foes->blows[0] = {5400, 14000800, 47100038, 900, 640};
     foes->odd_dead[0].handle = 0x1234'5678'9ABC'DEF0ull;
     foes->odd_dead[0].param = 47100038;
     foes->odd_dead[0].dead = true;
@@ -547,6 +549,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
           "\"flag_kind\": \"bar_in_use\"", "\"flag_kind\": \"world\"", "\"changes_seen\": 41",
           "\"gap_most_ms\": 96", "\"gaps_half_s\": 97", "\"gaps_one_s\": 98", "\"gaps_away\": 99",
           "\"answered\": false", "\"set_first\": true", "\"at_ms\": 93400",
+          "\"at_ms\": 5400", "\"hp_before\": 900", "\"hp_after\": 640", "\"blows_more\": 0",
           "\"words_cut\": false"}) {
       CAPTURE(word);
       CHECK(told->find(word) != std::string::npos);
@@ -830,6 +833,9 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       m.copy_us = m.encode_us = 0xFFFF'FFFFu;
     }
     full->moments_more = 99'999'999'999ull;
+    full->blow_n = en::gal::WorldFoes::kBlows;
+    full->blows.fill({99'999'999'999ull, 0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFF'FFFFu});
+    full->blows_more = ~std::uint64_t{0};
     full->moments_by.fill(0xFFFF'FFFFu);
     full->moments_told.fill(0xFFFF'FFFFu);
     full->moments_held.fill(0xFFFF'FFFFu);
@@ -879,7 +885,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 46);
+  CHECK(v.schema == 47);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

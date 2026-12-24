@@ -776,6 +776,9 @@ matrix = { off = 0x10, ty = "mat4f", group = "camera", status = "confirmed" }
 # CONFIRMED by the tapes of rounds 38 and 40 against who was on the screen (7,200 places of characters near): the
 # whole angle from the lower edge to the upper, in radians, followed as it changed in a fight; and no width's angle.
 fov = { off = 0x50, ty = "f32", group = "camera", status = "confirmed" }
+# LEAD, from the same tapes against the same marks of who is on the screen: the width to the height. Read as such, 95 in a
+# hundred of those marked on it stood within 0.98 of its edge, and 99 in a hundred of the others beyond 1.07.
+aspect = { off = 0x54, ty = "f32", group = "camera", status = "lead" }
 
 # The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth to twenty-sixth rounds saw them:
 # modal 0x4 (something over the menus takes the input: a prompt, or with held), main 0x10 (the game's own menu in

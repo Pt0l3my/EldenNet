@@ -30,7 +30,7 @@ inline constexpr std::uint32_t kMaxMarks = 15;         // the word of the round'
 inline constexpr std::uint32_t kMaxWaitS = 600;
 inline constexpr std::uint32_t kLeastSpan = 0x40;      // the tape's least and its step
 inline constexpr std::uint32_t kSpanStep = 8;
-inline constexpr std::uint32_t kMaxLookBytes = 0x40000;  // of a job's own watches, a look; the parts count each
+inline constexpr std::uint32_t kMaxLookBytes = 0xC0000;  // of a job's own watches, a look; the parts count each
 
 // What a file may name. Each is an object the round names or the layout places today; one that this build does not
 // place is a line in the log and "not gathered", never a refusal.
@@ -45,9 +45,10 @@ enum class Object : std::uint8_t {
   Sheet,       // the main player's sheet
   Player,      // the main player's object
   Parts,       // each part of the main player's object
-  NearParts,   // one part, by its place, of each of the characters nearest to the main player
+  NearParts,   // the parts, or one by its place, of each of the characters nearest to the main player
+  Near,        // the object of each of them
 };
-inline constexpr std::size_t kObjects = 11;
+inline constexpr std::size_t kObjects = 12;
 
 // What code says of a label, whatever a file asks: its own greatest extent (K315, a), how many objects one watch of it
 // copies at a look, whether the small numbers' watch may take it and how much of it, whether the owner's word is
@@ -68,14 +69,17 @@ struct ObjectRule {
 };
 [[nodiscard]] std::span<const ObjectRule> object_rules() noexcept;
 [[nodiscard]] const ObjectRule& rule_of(Object object) noexcept;
+inline constexpr std::uint32_t kNearFollowed = 4;  // the characters nearest that the tape follows (Tape::kNearSlots)
 
 struct Watch {
   Object object = Object::Menus;
   std::uint32_t from = 0, span = 0;
   bool behind = false;  // and what its pointers lead to, one step: in turn, or at every look where one part is named
-  std::optional<std::uint32_t> part = std::nullopt;  // of `parts`: this one alone, by its place; `near_parts` needs one
+  std::optional<std::uint32_t> part = std::nullopt;  // of `parts` and `near_parts`: this one alone, by its place
   friend bool operator==(const Watch&, const Watch&) = default;
 };
+// How many copies one look makes for it: a part named alone is one, or one of each character followed.
+[[nodiscard]] std::uint32_t copies_of(const Watch& watch) noexcept;
 
 // What the round can answer of a step while the tester still plays. A "no" never stops the job and never takes the
 // step's mark away: the panel offers the step again.
@@ -85,6 +89,7 @@ enum class Expect : std::uint8_t {
   Line,     // a line's number was met
   Bar,      // a foe's bar came up
   Field,    // a field of [seek] fields changed during the step, or a little after its press
+  Struck,   // someone near lost health and lived on
 };
 struct Ask {
   Expect what = Expect::Looks;

@@ -206,6 +206,12 @@ struct Options {
   // record, which then stands from the start, names who it was until another strikes (the struck of round 39).
   // A strike makes the player reel for eight tenths of a second (ReactPart's number).
   std::vector<std::uint32_t> struck_at;
+  // near_blows: triples (second, by, on): the by-th character near (0: the player) strikes the on-th, from 1: a tenth of
+  // its health, and its last hit is the striker's (package 57). The health never falls to nothing by it.
+  std::vector<std::uint32_t> near_blows;
+  // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
+  // (rounds 30 to 32).
+  bool summons_apart = false;
   // throw_spans: pairs (from, to): the player holds the first character near, from the world's second `from` to its
   // second `to`: its state 1 for the first half second, 5 for the last, and 3 between; the other's is 4 throughout.
   std::vector<std::uint32_t> throw_spans;
