@@ -192,7 +192,7 @@ journey = "He gave the Tarnished a white cloth to be stained with a maiden's blo
 
 [[stages]]
 id = "knighted"
-when = "flag('varre.knighted')"     # no lead yet (id 0; tracks.md §9)
+when = "flag('varre.knighted')"     # by its item (B59; tracks.md §9)
 road = "You have made this Tarnished a knight of your lord, and given them the means to reach his hidden home."
 where = "outside the Rose Church, on an island in Liurnia's lake"
 mood = "proud, solemn"

@@ -203,7 +203,7 @@ journey = "He leapt down from the ruin where he had been howling, and said he wa
 
 [[stages]]
 id = "after_darriwil"
-when = "flag('blaidd.darriwil')"    # +6
+when = "passed('blaidd.darriwil')"    # +7, LIKELY; the steps are read in the game's scripts (en-0076)
 road = "The man you hunted is dead, and this Tarnished fought him. You count yourself in their debt for it."
 where = "outside the Forlorn Hound Evergaol, in the south of Limgrave"
 mood = "grateful, gruffly warm"
@@ -212,7 +212,7 @@ journey = "Darriwil, the man he hunted, was dead in one of the old stone gaols, 
 
 [[stages]]
 id = "sworn"
-when = "flag('blaidd.sworn')"       # +7; whose service it is is general knowledge (ER07 §4.5)
+when = "passed('blaidd.sworn')"       # +9; whose service it is is general knowledge (ER07 §4.5)
 at = "liurnia"
 road = "You serve your lady in the lake country and wait on the task she will set you."
 where = "in your lady's tower among the Three Sisters, in Liurnia"
@@ -222,7 +222,7 @@ journey = "In his lady's tower he stood as her sworn blade, and greeted the Tarn
 
 [[stages]]
 id = "searching"
-when = "flag('blaidd.searching')"   # +8
+when = "passed('blaidd.searching')"   # +10
 at = "underground"
 road = "Your lady has sent you under the earth on an errand, and you mean to see it done."
 where = "by the Siofra, the river under the earth"
@@ -232,7 +232,7 @@ journey = "He waited by the river under the earth, having found no way into the 
 
 [[stages]]
 id = "awaiting_festival"
-when = "flag('blaidd.festival_wait')"   # +9
+when = "passed('blaidd.festival_wait')" # +11, and +12
 at = "caelid"
 awaits = "w:general_fallen"
 road = "You wait in the east for the festival of combat, where warriors may face the general. Your lady's plan cannot move until he falls."
@@ -243,14 +243,14 @@ journey = "He stood among the fighters at the general's castle in the east, wait
 
 [[stages]]                          # bridging (W10): the general is dead, +10 not yet set
 id = "general_fallen"
-when = "flag('blaidd.festival_wait') && world('general_fallen')"
+when = "passed('blaidd.festival_wait') && world('general_fallen')"
 road = "The general has fallen at the festival, and your lady's errand need wait no longer."
 where = "on the Wailing Dunes below Redmane Castle"
 mood = "eager, ready to move"
 
 [[stages]]
 id = "after_star"
-when = "flag('blaidd.after_star')"  # +10
+when = "passed('blaidd.after_star')"  # +13
 at = "caelid"
 journey_on = "event"                # the dunes talk sets it: the step stands at that change, whatever the talk's stage (K97)
 road = "Your lady's errand can go forward now."
@@ -261,7 +261,7 @@ journey = "After the general fell and a star with him, he said the way to the hi
 
 [[stages]]
 id = "imprisoned"
-when = "flag('blaidd.imprisoned')"  # +11; he can still be spoken to, and asks to be let out (tracks.md §9)
+when = "passed('blaidd.imprisoned')"  # +15; he can still be spoken to, and asks to be let out (tracks.md §9)
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 at = "limgrave"                     # the gaol in the south of the grassland where he once hunted (P11)
 hears = "none"
@@ -273,7 +273,7 @@ journey = "He was shut in an old stone gaol, put there, he said, by the smith wh
 
 [[stages]]
 id = "mad"
-when = "flag('blaidd.mad')"         # +12
+when = "passed('blaidd.mad')"         # +17
 at = "liurnia"                      # at the door of his lady's tower (P11)
 chat = "refuse"
 road = "You stand at the door of your lady's tower, speaking to yourself, and you have turned on this Tarnished."  # ours (P23 3b)

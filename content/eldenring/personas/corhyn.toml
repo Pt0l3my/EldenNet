@@ -90,14 +90,14 @@ mood = "devout, warm"
 journey_title = "The Hold's cleric"
 journey = "He sat at the Hold's table, a cleric of the Golden Order, and taught its prayers for a price."
 
-# His track (S14.1.c's third batch; NPC §3.6, docs/authoring/lore/tracks.md §11, §20 and §32). No research gives his steps
-# a number yet, so his aliases are at id 0 and never read in game (O209). Nothing of his says what the riddle's answer
-# is (rule 5). After the falling city he sits in the capital's ashes; offered the draught on the bridge, he stays
-# there calling for his master and answers no one (§32).
+# His track (S14.1.c's third batch; NPC §3.6, docs/authoring/lore/tracks.md §11, §20 and §32). His numbers are read in
+# the game's own scripts, by where his body stands (en-0076); the draught's has none yet. Nothing of his says what the
+# riddle's answer is (rule 5). After the falling city he sits in the capital's ashes; offered the draught on the
+# bridge, he stays there calling for his master and answers no one (§32).
 
 [[stages]]
 id = "seeking"
-when = "flag('corhyn.left_hold')"   # no lead yet (id 0; tracks.md §11)
+when = "passed('corhyn.left_hold')"   # LIKELY (B59; tracks.md §11); kept (B59)
 at = "altus"
 road = "You have left the Hold for the plateau, searching for the scholar you mean to serve."
 where = "on a road of the Altus Plateau"
@@ -107,7 +107,7 @@ journey = "He was met on the Altus Plateau, having left the Hold to look for the
 
 [[stages]]
 id = "found"
-when = "flag('corhyn.found_master')" # no lead yet (id 0; tracks.md §11)
+when = "passed('corhyn.found_master')" # LIKELY (B59; tracks.md §11); kept (B59)
 road = "You keep beside your master on a broken bridge in the north of the plateau."
 where = "on a broken bridge in the north of the Altus Plateau"
 mood = "proud, devoted"
@@ -116,7 +116,7 @@ journey = "Told where Goldmask stood, on a broken bridge in the north of the pla
 
 [[stages]]
 id = "capital"
-when = "flag('corhyn.in_capital')"  # no lead yet (id 0; tracks.md §11)
+when = "passed('corhyn.in_capital')"  # read in the game's scripts (en-0076), as the next four are
 at = "leyndell"
 road = "You keep beside your master on a height of the capital, waiting on his riddle."
 where = "on a height of Leyndell, the capital, beside your master"
@@ -126,7 +126,7 @@ journey = "He stood with Goldmask on a height in Leyndell, and said his master w
 
 [[stages]]
 id = "riddle_answered"
-when = "flag('corhyn.riddle_answered')" # no lead yet (id 0; tracks.md §11)
+when = "passed('corhyn.riddle_answered')" # the same number as the snow's, and `not_gone` tells the two apart
 road = "You make ready to follow your master to the mountaintops."
 where = "on a height of Leyndell, the capital, beside your master"
 mood = "eager, a little uneasy"
@@ -135,7 +135,7 @@ journey = "After the Tarnished gave his master the answer to the riddle, the two
 
 [[stages]]
 id = "snow"
-when = "flag('corhyn.in_snow')"     # no lead yet (id 0; tracks.md §11)
+when = "passed('corhyn.in_snow') && !flag('corhyn.not_gone')" # tracks.md §11
 at = "mountaintops"
 road = "You keep beside your master on a bridge in the snow of the mountaintops."
 where = "on a bridge in the snow of the Mountaintops of the Giants, beside your master"
@@ -145,7 +145,7 @@ journey = "On a bridge on the Mountaintops of the Giants, he feared his master h
 
 [[stages]]
 id = "in_the_ash"
-when = "flag('corhyn.in_ash')"      # no lead yet (id 0; tracks.md §32): never offered the draught
+when = "passed('corhyn.in_ash') && world('erdtree_burned')" # tracks.md §32: never offered the draught
 at = "leyndell"
 road = "You sit in the capital's ashes, sure your master was mad and meant a creed of his own to take the Golden Order's place. You laugh as the Erdtree burns."
 where = "sitting in the ashes of Leyndell, the capital, below the height where you once stood"
@@ -155,7 +155,7 @@ journey = "In the ashen capital he said that his master had been mad, an enemy o
 
 [[stages]]
 id = "lost"
-when = "flag('corhyn.lost')"        # no lead yet (id 0; §32): the city fallen, the draught offered
+when = "passed('corhyn.lost')"        # LIKELY (en-0076; §32): the city fallen, the draught offered
 at = "mountaintops"
 chat = "refuse"
 journey_on = "seen"

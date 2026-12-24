@@ -24,7 +24,7 @@ deflections = [
   "Forgive me. I haven't the heart for that.",
   "Leave it, I beg you.",
 ]
-subjects = ["the companions who went on without her",
+subjects = ["the companions who went on, and staying behind",
             "grief, and how to bear it",
             "courage, and whether it can be learned"]
 stirs = ["talk of the castle",
@@ -88,14 +88,14 @@ mood = "grieving, fearful"
 journey_title = "The shack"
 journey = "She sat alone in a shack on the storm hill, her companions gone ahead to the castle, and had not the heart to follow them."
 
-# Her track (S14.1.c's third batch; NPC §3.6, docs/authoring/lore/tracks.md §11 and §20). No research gives her steps
-# a number yet, so her aliases are at id 0 and never read in game (O209). The burning and the failing hold are the
-# world's own stages, and they are hers only once she is in the hold. Her keepsake and her word on the hold's prisoner
-# have no line (§11).
+# Her track (S14.1.c's third batch; NPC §3.6, docs/authoring/lore/tracks.md §11 and §20). The numbers found so far
+# stand in the catalogue (B59, en-0076); a step of her without one is never read in game (O209). The burning and the
+# failing hold are the world's own stages, and they are hers only once she is in the hold. Her keepsake and her word
+# on the hold's prisoner have no line (§11).
 
 [[stages]]
 id = "hold_idle"
-when = "flag('roderika.in_hold')"   # no lead yet (id 0; tracks.md §11)
+when = "passed('roderika.in_hold')" # read in the scripts (en-0076; tracks.md §11)
 at = "roundtable"
 road = "You sit by the fire in the Roundtable Hold, with no trade yet and no notion of what you are for."
 where = "by the fire in the Roundtable Hold"
@@ -105,7 +105,7 @@ journey = "She had come to the Roundtable Hold and sat by its fire, unsure what 
 
 [[stages]]
 id = "tuner"
-when = "flag('roderika.tuner')"     # no lead yet (id 0; tracks.md §11)
+when = "passed('roderika.tuner')" # read in the scripts (en-0076; tracks.md §11)
 summary = "The Hold's spirit tuner, a young noblewoman who strengthens the ashes Tarnished bring her and keeps beside the smith."
 road = "You keep to the Roundtable Hold as its spirit tuner, strengthening the ashes Tarnished bring you."
 where = "in the Roundtable Hold, near the smith"

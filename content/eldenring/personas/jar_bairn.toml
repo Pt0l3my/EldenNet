@@ -105,13 +105,14 @@ mood = "bright, trusting"
 journey_title = "The jars' child"
 journey = "A small living jar sat on the steps of the jars' village, and asked whether the Tarnished had come to tend its jars."
 
-# Its track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §16, §20 and §21). No research gives its steps a number
-# yet, so its aliases are at id 0 and never read in game (O209). It asks at the first meeting, and only after that first
-# talk does the child sleep, until the great jar is met: `asleep` has no line, no step and `chat` closed (§16, Later).
-# The hoping ends when the young knight comes, and comes back when he dies: each stage's line says which (P21). `raided`
-# holds while the knight lies hurt, so that `keeper_come` closes at the attack. `setting_out` is level 3, as the great
-# jar's end needs the giants' mountain; after it the child is gone. The village's keeper is never called by the game's
-# own word. The lines for the player say "they", as the persona does, where §20 has "he".
+# Its track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §16, §20 and §21). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of its without one is never read in game (O209). It asks at the first meeting, and
+# only after that first talk does the child sleep, until the great jar is met: `asleep` has no line, no step and
+# `chat` closed (§16, Later). The hoping ends when the young knight comes, and comes back when he dies: each stage's
+# line says which (P21). `raided` holds while the knight lies hurt, so that `keeper_come` closes at the attack.
+# `setting_out` is level 3, as the great jar's end needs the giants' mountain; after it the child is gone. The
+# village's keeper is never called by the game's own word. The lines for the player say "they", as the persona does,
+# where §20 has "he".
 
 [[stages]]
 id = "asked"
@@ -132,7 +133,7 @@ where = "asleep in Jarburg, the hidden village of jars"
 
 [[stages]]
 id = "keeper_come"
-when = "flag('jar_bairn.keeper_come')"   # no lead yet (id 0; tracks.md §16): the young knight has come to the village
+when = "passed('jar_bairn.keeper_come')" # proved by the knight's own step (K548; B59)
 state = "awake"
 road = "The village has someone to tend it now, a young knight. You would have liked a big, strong one."
 where = "in Jarburg, the hidden village of jars under the cliffs"
@@ -142,8 +143,8 @@ journey = "The village had someone to tend it, a young knight, though they said 
 
 [[stages]]
 id = "raided"
-when = "flag('jar_bairn.raided')"    # no lead yet (id 0; tracks.md §16): the village attacked, the knight wounded
-road = "Poachers attacked the village. The knight who tended it fought them, and lies badly hurt."
+when = "passed('jar_bairn.raided') && world('general_fallen')" # proved by the knight's, and read as his is (B59)
+road = "Poachers attacked the village. The knight who tended it fought them, and was badly hurt."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "frightened, anxious"
 journey_title = "The raid"
@@ -154,7 +155,7 @@ beckon = ["Kin! Kin, over here! Quick!", "Kin! Please come!", "Over here, kin! H
 
 [[stages]]
 id = "after_raid"
-when = "flag('jar_bairn.after_raid')"   # no lead yet (id 0; tracks.md §16): the knight dead
+when = "passed('jar_bairn.after_raid') && passed('jar_bairn.raided')" # LIKELY by his death (en-0076; tracks.md §16)
 road = "Poachers attacked the village. The knight who tended it fought them and died, and you sit by what is left of him."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "grieving, quiet"
@@ -166,7 +167,7 @@ beckon = ["Kin... over here.", "Kin? Come and sit by me.", "Hello? Kin?"]
 
 [[stages]]
 id = "setting_out"
-when = "flag('jar_bairn.setting_out')"  # no lead yet (id 0; tracks.md §16): the great jar's innards given to it
+when = "passed('jar_bairn.setting_out')"  # by its item (B59; tracks.md §16): the great jar's innards given to it
 road = "This Tarnished brought you what was left inside the great warrior jar, and you have taken it in. You are setting out to become a warrior jar yourself."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "brave, eager"

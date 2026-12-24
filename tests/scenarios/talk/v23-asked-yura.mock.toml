@@ -1,0 +1,12 @@
+# The scripted model for v23-asked-yura.toml (mockllm): short replies, in our own words.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That is a longer story than the road allows."
+
+[[reply]]
+text = "You and I remember it differently."
+
+[[reply]]
+text = "Ask me that another day."

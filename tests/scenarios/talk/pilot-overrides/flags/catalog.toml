@@ -321,12 +321,23 @@ block = "alexander"
 offset = 6
 kind = "state"
 ng = "unknown"
+proved_by = ["alexander.festival", "alexander.on_field"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
 
 [[flag]]
 alias = "alexander.festival"
+block = "alexander"
+offset = 7
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "alexander.on_field"
 block = "alexander"
 offset = 8
 kind = "state"
@@ -365,7 +376,7 @@ spoiler = 3
 [[flag]]
 alias = "blaidd.darriwil"
 block = "blaidd"
-offset = 6
+offset = 7
 kind = "state"
 ng = "unknown"
 verified = true
@@ -375,35 +386,16 @@ spoiler = 1
 [[flag]]
 alias = "blaidd.sworn"
 block = "blaidd"
-offset = 7
-kind = "state"
-ng = "unknown"
-verified = true
-evidence = ["ci:pilot"]
-spoiler = 2
-
-[[flag]]
-alias = "blaidd.searching"
-block = "blaidd"
-offset = 8
-kind = "state"
-ng = "unknown"
-verified = true
-evidence = ["ci:pilot"]
-spoiler = 2
-
-[[flag]]
-alias = "blaidd.festival_wait"
-block = "blaidd"
 offset = 9
 kind = "state"
 ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["blaidd.searching"]
 
 [[flag]]
-alias = "blaidd.after_star"
+alias = "blaidd.searching"
 block = "blaidd"
 offset = 10
 kind = "state"
@@ -413,9 +405,40 @@ evidence = ["ci:pilot"]
 spoiler = 2
 
 [[flag]]
-alias = "blaidd.imprisoned"
+alias = "blaidd.festival_wait"
 block = "blaidd"
 offset = 11
+kind = "state"
+ng = "unknown"
+proved_by = ["blaidd.at_castle"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "blaidd.at_castle"
+block = "blaidd"
+offset = 12
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "blaidd.after_star"
+block = "blaidd"
+offset = 13
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "blaidd.imprisoned"
+block = "blaidd"
+offset = 15
 kind = "state"
 ng = "unknown"
 verified = true
@@ -425,7 +448,7 @@ spoiler = 3
 [[flag]]
 alias = "blaidd.mad"
 block = "blaidd"
-offset = 12
+offset = 17
 kind = "state"
 ng = "unknown"
 verified = true
@@ -550,6 +573,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["varre.knighted"]
 
 [[flag]]
 alias = "varre.great_rune"
@@ -673,6 +697,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["fia.asleep"]
 
 [[flag]]
 alias = "fia.asleep"
@@ -688,6 +713,7 @@ alias = "devin.armed"
 id = 990206
 kind = "state"
 ng = "unknown"
+proved_by = ["devin.avenged", "devin.gone"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
@@ -697,6 +723,7 @@ alias = "devin.avenged"
 id = 990207
 kind = "state"
 ng = "unknown"
+proved_by = ["devin.gone"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
@@ -727,9 +754,19 @@ alias = "roderika.tuner"
 id = 990059
 kind = "state"
 ng = "unknown"
+proved_by = ["roderika.settled"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+
+[[flag]]
+alias = "roderika.settled"
+id = 990302
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
 
 [[flag]]
 alias = "nepheli.at_village"
@@ -758,6 +795,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["nepheli.lord"]
 
 [[flag]]
 alias = "nepheli.lord"
@@ -804,6 +842,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["corhyn.in_capital", "corhyn.riddle_answered", "corhyn.in_snow", "corhyn.draught_offered", "corhyn.in_ash", "corhyn.lost"]
 
 [[flag]]
 alias = "corhyn.in_capital"
@@ -813,10 +852,21 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["corhyn.riddle_answered"]
 
 [[flag]]
 alias = "corhyn.riddle_answered"
 id = 990069
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+proved_by = ["corhyn.in_snow"]
+
+[[flag]]
+alias = "corhyn.not_gone"
+id = 990300
 kind = "state"
 ng = "unknown"
 verified = true
@@ -831,6 +881,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["corhyn.draught_offered", "corhyn.lost", "corhyn.in_ash"]
 
 [[flag]]
 alias = "gostoc.key_taken"
@@ -858,6 +909,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["kenneth.at_fort"]
 
 [[flag]]
 alias = "kenneth.at_fort"
@@ -867,6 +919,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["kenneth.in_court"]
 
 [[flag]]
 alias = "kenneth.in_court"
@@ -921,6 +974,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["hyetta.told"]
 
 [[flag]]
 alias = "hyetta.told"
@@ -930,6 +984,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["hyetta.at_bellum", "hyetta.at_door", "hyetta.maiden"]
 
 [[flag]]
 alias = "hyetta.at_bellum"
@@ -939,6 +994,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["hyetta.at_door"]
 
 [[flag]]
 alias = "hyetta.at_door"
@@ -948,6 +1004,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["hyetta.maiden"]
 
 [[flag]]
 alias = "hyetta.maiden"
@@ -984,6 +1041,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["sellen.in_puppet"]
 
 [[flag]]
 alias = "sellen.in_puppet"
@@ -993,10 +1051,21 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["sellen.took_academy", "sellen.changed"]
 
 [[flag]]
 alias = "sellen.took_academy"
 id = 990089
+kind = "state"
+ng = "unknown"
+proved_by = ["sellen.changed", "sellen.blade_given"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "sellen.blade_given"
+id = 990304
 kind = "state"
 ng = "unknown"
 verified = true
@@ -1071,6 +1140,7 @@ alias = "rya.asks_death"
 id = 990097
 kind = "state"
 ng = "unknown"
+proved_by = ["rya.forgotten", "rya.woken"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
@@ -1080,6 +1150,7 @@ alias = "rya.forgotten"
 id = 990098
 kind = "state"
 ng = "unknown"
+proved_by = ["rya.woken"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
@@ -1110,7 +1181,16 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
-proved_by = ["diallos.in_jarburg", "diallos.dying"]
+proved_by = ["diallos.in_jarburg", "diallos.dying", "diallos.in_house"]
+
+[[flag]]
+alias = "diallos.in_house"
+id = 990301
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
 
 [[flag]]
 alias = "diallos.in_jarburg"
@@ -1149,6 +1229,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["bernahl.hunt_done"]
 
 [[flag]]
 alias = "bernahl.hunt_done"
@@ -1221,6 +1302,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["gowry.girl_healed"]
 
 [[flag]]
 alias = "gowry.girl_healed"
@@ -1230,6 +1312,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["gowry.back", "gowry.weeping", "millicent.healed"]
 
 [[flag]]
 alias = "gowry.back"
@@ -1266,6 +1349,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["millicent.at_shack", "millicent.on_plateau", "millicent.armed", "millicent.at_windmill", "millicent.in_snows", "millicent.at_tree", "millicent.sisters_beaten", "millicent.went_on"]
 
 [[flag]]
 alias = "millicent.at_shack"
@@ -1279,6 +1363,16 @@ spoiler = 1
 [[flag]]
 alias = "millicent.on_plateau"
 id = 990121
+kind = "state"
+ng = "unknown"
+proved_by = ["millicent.went_on", "millicent.armed", "millicent.at_windmill"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "millicent.went_on"
+id = 990303
 kind = "state"
 ng = "unknown"
 verified = true
@@ -1370,6 +1464,7 @@ spoiler = 1
 alias = "jar_bairn.keeper_come"
 id = 990131
 kind = "state"
+proved_by = ["diallos.in_jarburg"]
 ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
@@ -1379,6 +1474,7 @@ spoiler = 2
 alias = "jar_bairn.raided"
 id = 990132
 kind = "state"
+proved_by = ["diallos.dying"]
 ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
@@ -1415,6 +1511,7 @@ spoiler = 1
 alias = "iji.in_service"
 id = 990136
 kind = "state"
+proved_by = ["ranni.in_service"]
 ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
@@ -1500,6 +1597,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["ranni.sent_away", "ranni.in_service"]
 
 [[flag]]
 alias = "ranni.sent_away"
@@ -1518,6 +1616,8 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["ranni.asleep", "ranni.blade_given", "ranni.body_seen", "ranni.doll_found",
+             "ranni.past_told", "ranni.wolf_told", "ranni.shadow_dead", "ranni.pledged"]
 
 [[flag]]
 alias = "ranni.asleep"
@@ -1554,6 +1654,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["ranni.body_seen", "ranni.doll_found"]
 
 [[flag]]
 alias = "ranni.body_seen"
@@ -1573,6 +1674,17 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["ranni.doll_answered", "ranni.shadow_dead"]
+
+[[flag]]
+alias = "ranni.doll_answered"
+id = 990209
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+proved_by = ["ranni.past_told", "ranni.wolf_told", "ranni.shadow_dead"]
 
 [[flag]]
 alias = "ranni.past_told"
@@ -1600,6 +1712,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["ranni.pledged"]
 
 [[flag]]
 alias = "ranni.pledged"
@@ -1699,6 +1812,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["seluvis.pupil"]
 
 [[flag]]
 alias = "seluvis.pupil"
@@ -1735,6 +1849,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["seluvis.draught_made"]
 
 [[flag]]
 alias = "seluvis.draught_made"
@@ -1750,6 +1865,7 @@ alias = "latenna.trusting"
 id = 990173
 kind = "state"
 ng = "unknown"
+proved_by = ["latenna.errand_done"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
@@ -1816,6 +1932,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["jerren.hunt_done"]
 
 [[flag]]
 alias = "jerren.hunt_done"
@@ -1870,6 +1987,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["tanith.first_letter"]
 
 [[flag]]
 alias = "tanith.first_letter"
@@ -1879,6 +1997,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["tanith.lord_told", "tanith.audience_offered"]
 
 [[flag]]
 alias = "tanith.lord_told"
@@ -1888,6 +2007,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["tanith.audience_offered"]
 
 [[flag]]
 alias = "tanith.audience_offered"
@@ -1930,6 +2050,7 @@ alias = "tanith.daughter_forgot"
 id = 990192
 kind = "state"
 ng = "unknown"
+proved_by = ["rya.forgotten"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
@@ -1957,6 +2078,7 @@ alias = "prisoner.freed"
 id = 990195
 kind = "state"
 ng = "unknown"
+proved_by = ["prisoner.asks_curses"]
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2

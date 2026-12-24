@@ -88,10 +88,10 @@ mood = "fawning, watchful"
 journey_title = "The gatekeeper"
 journey = "He stood by the storm castle's gate, and advised the Tarnished to take the side way in rather than the main gate."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §12, §20 and §21). No research gives his steps a
-# number yet, so his aliases are at id 0 and never read in game (O209). The castle lord's fall is the world's own stage.
-# The dark room is a trap (rule 5): it is in no field before `trading`. His share of the runes of those who die in the
-# castle is in none (§12).
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §12, §20 and §21). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of his without one is never read in game (O209). The castle lord's fall is the
+# world's own stage. The dark room is a trap (rule 5): it is in no field before `trading`. His share of the runes of
+# those who die in the castle is in none (§12).
 
 [[stages]]
 id = "caught"
@@ -104,7 +104,7 @@ journey = "Come upon inside the castle, where he had been following the Tarnishe
 
 [[stages]]
 id = "trading"
-when = "flag('gostoc.key_taken')"   # no lead yet (id 0; tracks.md §12): the key taken from the dark room
+when = "flag('gostoc.key_taken')"   # by its item (B59; tracks.md §12): the key taken from the dark room
 road = "You trade with this Tarnished inside the castle as if the dark room had never been."
 where = "inside Stormveil Castle"
 mood = "oily, unabashed"
@@ -124,7 +124,7 @@ journey = "He stood where his lord had fallen and ground what was left of him un
 
 [[stages]]
 id = "new_court"
-when = "flag('gostoc.in_court')"    # no lead yet (id 0; tracks.md §12)
+when = "passed('gostoc.in_court')" # LIKELY read in the scripts (en-0076; tracks.md §12)
 summary = "A humble, fawning servant in the storm castle's hall, once its gatekeeper, with things to sell."
 road = "You serve in the hall of the castle's new lord, and still keep things to sell."
 where = "in Stormveil Castle's throne room"

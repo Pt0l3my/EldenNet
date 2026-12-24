@@ -94,20 +94,20 @@ mood = "kindly"
 journey_title = "The old sage"
 journey = "He sat in a shack in the rotted east, an old man who asked the Tarnished to find a needle of gold for a girl sick with the rot."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §15, §19 and §20). No research gives his steps a
-# number yet, so his aliases are at id 0 and never read in game (O209). He owns his part by degrees (§15, Later of 2026-12-11): the girl
-# as one of his daughters, a foundling of the rot's swamp, from `girl_healed`; his pride in her as in a thing he is
-# growing at `back_trading`; and what her sisters are for and what he wants done to her only at `weeping` (rules 5
-# and 6). That he is one of the rot's own kindred is in no field, even then: it shows when he is struck down, and he
-# never owns to it (F15). `girl_healed` ends when she stands in his shack, where he is away and has no line (§15), so
-# `back_trading` follows it with no stage between. `bereft` follows the girl's death by any road and says no more
-# than that she is dead. He hints early and asks outright only once the girl has been spoken to at the tree (F15).
-# Dead on the road where the Tarnished fought against the girl, he has no stage: no line and no line for the player
-# (§15, Later).
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §15, §19 and §20). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of his without one is never read in game (O209). He owns his part by degrees (§15,
+# Later of 2026-12-11): the girl as one of his daughters, a foundling of the rot's swamp, from `girl_healed`; his
+# pride in her as in a thing he is growing at `back_trading`; and what her sisters are for and what he wants done to
+# her only at `weeping` (rules 5 and 6). That he is one of the rot's own kindred is in no field, even then: it shows
+# when he is struck down, and he never owns to it (F15). `girl_healed` ends when she stands in his shack, where he is
+# away and has no line (§15), so `back_trading` follows it with no stage between. `bereft` follows the girl's death by
+# any road and says no more than that she is dead. He hints early and asks outright only once the girl has been spoken
+# to at the tree (F15). Dead on the road where the Tarnished fought against the girl, he has no stage: no line and no
+# line for the player (§15, Later).
 
 [[stages]]
 id = "needle_mended"
-when = "flag('gowry.needle_in')"     # no lead yet (id 0; tracks.md §15): the broken needle handed to him
+when = "passed('gowry.needle_in')"     # by its item (B59; tracks.md §15): the broken needle handed to him
 road = "This Tarnished brought you the broken needle. You told them the sealed town's secret in return, and mended the needle for the sick girl in the church above it."
 where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "kindly, grateful"
@@ -116,7 +116,7 @@ journey = "Brought the broken needle, he told the secret of the sealed town in r
 
 [[stages]]
 id = "girl_healed"
-when = "flag('gowry.girl_healed')"   # no lead yet (id 0; tracks.md §15): the girl has the mended needle
+when = "passed('gowry.girl_healed')"  # proved by the girl's own step (K548; B59)
 road = "The girl has the mended needle, and you are grateful to this Tarnished. You call her one of your daughters, a foundling of the rot's swamp."
 where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "grateful, warm"
@@ -125,7 +125,7 @@ journey = "With the needle given to the girl, he thanked the Tarnished and calle
 
 [[stages]]
 id = "back_trading"
-when = "flag('gowry.back')"          # no lead yet (id 0; tracks.md §15): the girl has gone north
+when = "passed('gowry.back')"          # no lead yet (id 0; tracks.md §15): the girl has gone north
 road = "The girl is well enough to walk, and has gone north. You are back in your shack, and you teach sorcery to this Tarnished for a price."
 where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "kindly, patient"
@@ -134,7 +134,7 @@ journey = "With the girl gone north, he was back in his shack, teaching sorcery 
 
 [[stages]]
 id = "weeping"
-when = "flag('gowry.weeping')"       # no lead yet (id 0; tracks.md §15): the choice at the tree is open (F15)
+when = "passed('gowry.weeping')"       # no lead yet (id 0; tracks.md §15): the choice at the tree is open (F15)
 road = "You weep in your shack. You raised the girl and her sisters to bloom in the rot, and want this Tarnished to join her sisters and kill her."
 where = "weeping in your shack near Sellia"
 mood = "tearful, pleading"
@@ -146,7 +146,7 @@ beckon = ["Traveller... a word, I beg you.", "Friend, come here. Please.", "Trav
 
 [[stages]]
 id = "bereft"
-when = "flag('gowry.bereft')"        # no lead yet (id 0; tracks.md §15): the girl dead, by any road
+when = "passed('gowry.bereft')" # LIKELY by her death (en-0076; tracks.md §15), by any road
 road = "You weep in your shack. The girl you tended is dead."
 where = "weeping in your shack near Sellia"
 mood = "grief-stricken"

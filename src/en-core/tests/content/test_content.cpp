@@ -287,8 +287,8 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
                                                 "wolf_freed", "told_of_death"});
   CHECK(ids("yura") == std::vector<std::string>{"by_the_lake", "dragon_dead", "after_gully", "at_gate", "dying"});
   // The witch and the guide (tracks.md §26): thirteen stages, the most a file has held (WHY§1230).
-  CHECK(ids("ranni") == std::vector<std::string>{"church_by_night", "in_tower", "sent_away", "in_service", "asleep",
-                                                  "star_fallen", "drugged", "gone_ahead", "body_seen", "doll",
+  CHECK(ids("ranni") == std::vector<std::string>{"church_by_night", "in_tower", "sent_away", "in_service",
+                                                  "star_fallen", "asleep", "drugged", "gone_ahead", "body_seen", "doll",
                                                   "past_told", "shadow_dead", "pledged"});
   CHECK(ids("melina") == std::vector<std::string>{"at_grace", "accord", "hold_shown", "plateau_told", "parted",
                                                    "door_refused", "own_choice", "at_forge", "forsaken", "burnt"});

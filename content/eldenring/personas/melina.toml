@@ -122,17 +122,19 @@ journey = "She came to the Tarnished at a place of grace and offered a bargain: 
 
 [[stages]]
 id = "accord"
-when = "flag('melina.accord')"        # no lead yet (id 0; tracks.md §18): the bargain taken
+when = "passed('melina.accord')"      # tracks.md §18: the bargain taken; kept (B59)
 at = "here"                         # beside the Tarnished, wherever they rest (§32)
 road = "You travel with this Tarnished towards the Erdtree, and come to them when they rest at grace."
 where = "beside this Tarnished, at grace"
 mood = "calm, guarded"
 journey_title = "The bargain"
 journey = "The Tarnished took her bargain, and she gave them the whistle that calls Torrent, the horned steed."
+[stages.seed]                       # O242: near a grace, resting or not; kept until `forsaken`
+greet  = ["I am here, Tarnished.", "Tarnished. You are back at grace.", "Stay a while, if you will."]
 
 [[stages]]
 id = "hold_shown"
-when = "flag('melina.hold_shown')"    # no lead yet (id 0; tracks.md §18): she has brought them to the Hold
+when = "flag('melina.hold_shown') || (passed('melina.accord') && reached('roundtable'))" # or the Hold stood in
 mood = "calm, guarded"
 road = "You travel with this Tarnished towards the Erdtree, and come to them when they rest at grace. You have brought them to the Roundtable Hold."
 where = "beside this Tarnished, at grace"
@@ -141,7 +143,7 @@ journey = "She brought the Tarnished to the Roundtable Hold."
 
 [[stages]]
 id = "plateau_told"
-when = "flag('melina.plateau_told')"  # no lead yet (id 0; tracks.md §18, Later): her talk at a grace on the plateau
+when = "passed('melina.plateau_told')"  # no lead yet (id 0; tracks.md §18, Later): her talk at a grace on the plateau
 where = "beside this Tarnished, at grace"
 mood = "calm, candid"
 journey_title = "Her task"
@@ -149,7 +151,7 @@ journey = "On the plateau she said that she had been born at the foot of the Erd
 
 [[stages]]
 id = "parted"
-when = "flag('melina.parted')"        # no lead yet (id 0; tracks.md §18): the capital reached, her leave taken
+when = "passed('melina.accord') && reached('leyndell')" # tracks.md §18: the capital reached, her leave taken
 at = "leyndell"
 road = "In the capital you took your leave of this Tarnished's company. They keep the steed and what you do with their runes, but you no longer travel at their side."
 where = "in Leyndell, the capital"
@@ -159,9 +161,10 @@ journey = "In the capital she took her leave of the Tarnished's company, leaving
 
 [[stages]]
 id = "door_refused"
-when = "flag('melina.token_given')"   # no lead yet (id 0; tracks.md §18): the king fallen, the door tried, the token given
+when = "flag('melina.token_given')"   # by its item (B59; tracks.md §18): the king fallen, the token given
 road = "The Erdtree has refused this Tarnished. You came back with the token for the second great lift, and ask to be brought to the giants' fire: the Erdtree must burn."
-where = "in Leyndell, the capital"
+at = "here"                         # O242: near any grace
+where = "beside this Tarnished, at grace"
 mood = "resolute, grave"
 journey_title = "The thorns"
 journey = "After the Erdtree refused the Tarnished at its door she came back to them, gave them the token that works the second great lift, and asked to be brought to the fire the giants kept, by which she meant the Erdtree to burn."
@@ -179,16 +182,16 @@ journey = "After the Tarnished had heard the voice in the mountains, she said th
 [[stages]]
 id = "at_forge"
 when = "flag('melina.at_forge')"      # no lead yet (id 0; tracks.md §18): at the forge, the flame of frenzy not taken
-at = "mountaintops"
+at = "here"                         # O242: near any grace, should the Tarnished turn back first
 road = "You have come with this Tarnished to the giants' forge, high in the mountains beyond the capital."
-where = "at the giants' forge, on the Mountaintops of the Giants"
+where = "beside this Tarnished, at grace"
 mood = "resolute, still"
 journey_title = "The forge"
 journey = "At the giants' forge she asked whether the Tarnished was ready to take on the wrong of burning the Erdtree."
 
 [[stages]]
 id = "forsaken"
-when = "flag('melina.forsaken')"      # no lead yet (id 0; tracks.md §18): the flame of frenzy taken before the forge
+when = "passed('melina.forsaken')"    # tracks.md §18: the flame of frenzy taken before the forge; of two flags
 at = "here"
 road = "This Tarnished has taken the flame of frenzy into themselves, and you are leaving their side."
 where = "beside this Tarnished, at grace"
@@ -200,7 +203,7 @@ greet  = ["You have made your choice.", "I have little left to say to you.", "Sa
 
 [[stages]]
 id = "burnt"
-when = "flag('melina.burnt')"         # no lead yet (id 0; ours, for tracks.md §20's line): she gave herself to the fire
+when = "passed('melina.burnt')"       # ours, for tracks.md §20's line: she gave herself to the fire; of two flags
 at = "mountaintops"
 chat = "refuse"                       # no talk reaches it; its road is for the memory keeper and the lived journey
 road = "You gave yourself to the giants' fire at the forge, and the Erdtree caught."

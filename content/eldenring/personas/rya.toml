@@ -91,16 +91,16 @@ mood = "timid, kind"
 journey_title = "The necklace"
 journey = "She stood by the shore of the lake, and asked the Tarnished to get back a necklace that had been stolen from her."
 
-# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §14, §20 and §21). No research gives her steps a
-# number yet, so her aliases are at id 0 and never read in game (O209). Her shape and her true name open once, at `true_shape`, and the
-# house is "your mistress's house" until the plateau, where the game names it (rule 6). What the thing from the altar
-# told her is in no field: only that she learnt from it how she was born. Her hint follows one of the house's requests,
-# and her last choice is made in a room in the Manor's depths (F13). Killed, spared and gone, or asleep, she has no
-# line (§14).
+# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §14, §20 and §21). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of her without one is never read in game (O209). Her shape and her true name open
+# once, at `true_shape`, and the house is "your mistress's house" until the plateau, where the game names it (rule 6).
+# What the thing from the altar told her is in no field: only that she learnt from it how she was born. Her hint
+# follows one of the house's requests, and her last choice is made in a room in the Manor's depths (F13). Killed,
+# spared and gone, or asleep, she has no line (§14).
 
 [[stages]]
 id = "invited"
-when = "flag('rya.invited')"         # no lead yet (id 0; tracks.md §14): the necklace returned
+when = "passed('rya.invited')"         # by its item (B59; tracks.md §14): the necklace returned
 road = "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house. You mean to go on ahead of them."
 where = "out on Liurnia's lake, about to go on ahead"
 mood = "grateful, shy"
@@ -109,7 +109,7 @@ journey = "With her necklace returned, she gave the Tarnished an invitation to h
 
 [[stages]]
 id = "on_plateau"
-when = "flag('rya.on_plateau')"      # no lead yet (id 0; tracks.md §14)
+when = "passed('rya.on_plateau')" # read in the scripts (en-0076; tracks.md §14)
 at = "altus"
 road = "You wait on the Altus Plateau, ready to carry this Tarnished to the Volcano Manor if they will come."
 where = "on the Altus Plateau"
@@ -119,7 +119,7 @@ journey = "She waited on the Altus Plateau, and offered to carry the Tarnished t
 
 [[stages]]
 id = "at_home"
-when = "flag('rya.at_home')"         # no lead yet (id 0; tracks.md §14): the house joined
+when = "passed('rya.at_home')" # LIKELY read in the scripts (en-0076; tracks.md §14): the house joined
 at = "volcano_manor"
 road = "You are at home in your room at the Volcano Manor, and this Tarnished is of the house now."
 where = "in your room at the Volcano Manor"
@@ -129,7 +129,7 @@ journey = "She was at home in her room at the Volcano Manor, after the Tarnished
 
 [[stages]]
 id = "true_shape"
-when = "flag('rya.true_shape')"      # no lead yet (id 0; tracks.md §14)
+when = "passed('rya.true_shape')"      # no lead yet (id 0; tracks.md §14)
 road = "You have shown this Tarnished what you are, a serpent in a girl's shape, and told them your true name, Zorayas."
 where = "in another room of the Volcano Manor"           # she moves to show it, and stays (P17)
 mood = "exposed, trusting"
@@ -138,7 +138,7 @@ journey = "She showed what she was, a serpent in a girl's shape, and gave her tr
 
 [[stages]]
 id = "hidden_way"
-when = "flag('rya.hint_ready')"      # no lead yet (id 0; tracks.md §14): after a later request of the house (F13)
+when = "passed('rya.hint_ready')"      # no lead yet (id 0; tracks.md §14): after a later request of the house (F13)
 road = "You are ready to hint to this Tarnished that the house has a hidden way."
 where = "in another room of the Volcano Manor"           # where she showed what she is (e345)
 mood = "hesitant, helpful"
@@ -147,7 +147,7 @@ journey = "She hinted that the house had a hidden way."
 
 [[stages]]
 id = "asks_death"
-when = "flag('rya.asks_death')"      # no lead yet (id 0; tracks.md §14): what lay on the altar given to her
+when = "passed('rya.asks_death')" # read in the scripts (en-0076; tracks.md §14): what lay on the altar given to her
 road = "From what lay on the temple's altar you have learnt how you were born. You cannot bear it, and are ready to ask this Tarnished to end your life."
 where = "in a room of the Volcano Manor, and later in one in its depths"   # she asks above; the choice is below (P17)
 mood = "despairing, quiet"
@@ -156,7 +156,7 @@ journey = "Given what lay on the temple's altar, she learnt from it how she was 
 
 [[stages]]
 id = "asleep"
-when = "flag('rya.forgotten')"      # no lead yet (id 0; tracks.md §32): the draught given
+when = "passed('rya.forgotten')"      # no lead yet (id 0; tracks.md §32): the draught given
 chat = "refuse"
 journey_on = "event"
 road = "You drank what this Tarnished gave you, and you sleep."
@@ -165,7 +165,7 @@ journey = "She drank the draught the Tarnished gave her, and slept."
 
 [[stages]]
 id = "forgotten"
-when = "flag('rya.woken')"          # no lead yet (id 0; §32): back in her old room, not her first talk there
+when = "passed('rya.woken')" # LIKELY read in the scripts (en-0076; tracks.md §32): back in her old room
 hears = "none"                      # woken in an emptied house, with no one left to tell her anything (W1 §1)
 road = "You drank what this Tarnished gave you, and slept. You have woken in your old room in an emptied house, your mind at rest, and wait for your mistress."
 where = "in your old room at the Volcano Manor, the house emptied"

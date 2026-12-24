@@ -25,9 +25,9 @@ deflections = [
   "I will not answer.",
   "Enough. Ask no more.",
 ]
-subjects = ["the curse he reveres, never explained",
-            "his contempt for those the curse has not touched",
-            "the Hold's truce, which binds him too"]
+subjects = ["the curse, and the reverence owed to it",
+            "contempt for those the curse has passed over",
+            "the Hold's truce, and whom it binds"]
 stirs = ["a stranger at his door",
          "talk of curses",
          "a question about himself"]
@@ -82,15 +82,15 @@ mood = "cold, contemptuous"
 journey_title = "The locked room"
 journey = "A red phantom kept to a room of the Roundtable Hold that had stood locked, hateful to all comers, and sent the Tarnished away."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20 and §30, sheet P30). No research gives his steps a
-# number yet, so his aliases are at id 0 and never read in game (O209). O208 bounds every line: no deed described.
-# Held with the bodies and the invaders (§20), for Lodestar's finding: the moat, the fifth curse and the potion. The
-# body in its cell and in its chair takes no generated speech (§30); how a stage tells its two places apart goes
-# with Lore's sweep of the tracks for a character in two places under one stage.
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20 and §30, sheet P30). His numbers stand in the
+# catalogue (B59, en-0076), two of them LIKELY. O208 bounds every line: no deed described. Held with the bodies and
+# the invaders (§20), for Lodestar's finding: the moat, the fifth curse and the potion. The body in its cell and in
+# its chair takes no generated speech (§30); how a stage tells its two places apart goes with Lore's sweep of the
+# tracks for a character in two places under one stage.
 
 [[stages]]
 id = "key_given"
-when = "flag('prisoner.key_given')"          # no lead yet (id 0; tracks.md §30): he scented the curse, gave the key
+when = "passed('prisoner.key_given')"          # by its item (B59; tracks.md §30): he scented the curse, gave the key
 road = "A red shade in a room of the Roundtable Hold, you wait for this Tarnished to free your body from its gaol. The Hold's truce binds you too."
 where = "in a room of the Roundtable Hold"
 mood = "curt, expectant"
@@ -104,7 +104,7 @@ greet  = ["Well? Is it done?", "My body waits.", "Go. You know where."]
 # would inherit one that has him still waiting to be freed; `where` unset, as nothing reads it with talk refused.
 [[stages]]
 id = "freed"
-when = "flag('prisoner.freed')"              # no lead yet (id 0; P30 §2): his body let out of its gaol
+when = "passed('prisoner.freed')" # LIKELY read in the scripts (en-0076; tracks.md §30): his body let out of its gaol
 chat = "refuse"
 journey_on = "event"                # nothing sure is met then that resolves to him: the step stands at its change
 road = "This Tarnished has let your body out of its gaol. You left word at the Hold calling them to the capital's outer moat."
@@ -113,7 +113,7 @@ journey = "The Tarnished found his body in a cell under the capital and let him 
 
 [[stages]]
 id = "asks_curses"
-when = "flag('prisoner.asks_curses')"        # no lead yet (id 0; tracks.md §30): beaten at the moat, back at the Hold
+when = "passed('prisoner.asks_curses')" # LIKELY read in the scripts (en-0076; tracks.md §30): beaten, and back
 road = "A red shade in a room of the Roundtable Hold, you wait for this Tarnished to do to your body what you have asked. The Hold's truce binds you too."
 where = "in a room of the Roundtable Hold"
 mood = "fervent, devout"

@@ -108,8 +108,9 @@ journey_title = "By the road"
 journey = "He was found by the road in the shape of a small tree, and said he had been robbed of his sewing things and driven out by his own kind."
 
 # His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §2, §9 and §20). Each later stage stands on its block's
-# flag, read in game as it is (O209); the three with no lead yet (id 0) are never shown in game until research gives
-# one. His stops at three more graces have no flag, so `attendant` holds for all of them and says no place of its own.
+# flag, read in game as it is (O209); `reborn` is LIKELY (en-0076), and the two with no number are never shown in
+# game until research gives one. His stops at three more graces have no flag, so `attendant` holds for all of them and
+# says no place of its own.
 
 [[stages]]
 id = "collapsed"
@@ -123,7 +124,7 @@ journey = "He lay beaten at the mouth of the sea cave, where he had gone back fo
 
 [[stages]]
 id = "attendant"
-when = "flag('boc.attendant')"      # +7, a label (ER07 §4.6)
+when = "passed('boc.attendant')"      # +7, a label (ER07 §4.6); kept (B59)
 at = "here"                         # at whichever grace the Tarnished rests (§32)
 state = "awake"
 road = "You serve the Tarnished as a seamster now, keeping beside the places where they stop to rest."
@@ -134,7 +135,7 @@ journey = "Given back his sewing things, he took service with the Tarnished as a
 
 [[stages]]
 id = "gold_needle"
-when = "flag('boc.gold_needle')"    # no lead yet (id 0; tracks.md §9)
+when = "passed('boc.gold_needle')"    # no lead yet (id 0; tracks.md §9)
 road = "You serve the Tarnished as their seamster, and with the golden needle they gave you, your work has never been finer."
 where = "beside a place of grace where the Tarnished rests"
 mood = "proud of his work, unhappy with himself"
@@ -143,7 +144,7 @@ journey = "Given a golden needle, he could alter the dress of demigods, and afte
 
 [[stages]]
 id = "told_beautiful"
-when = "flag('boc.told_beautiful')" # no lead yet (id 0; tracks.md §9): one of his three ends
+when = "passed('boc.told_beautiful')" # no lead yet (id 0; tracks.md §9): one of his three ends
 road = "You serve on as the Tarnished's seamster, content in your own skin."
 where = "beside a place of grace where the Tarnished rests"
 mood = "content, glad of the work"
@@ -152,7 +153,7 @@ journey = "Told that he was beautiful as he was, he put away the thought of bein
 
 [[stages]]
 id = "reborn"
-when = "flag('boc.reborn')"         # no lead yet (id 0; tracks.md §9): another end; he answers no one
+when = "passed('boc.reborn')" # LIKELY read in the scripts (en-0076; tracks.md §9): another end; he answers no one
 at = "raya_lucaria"
 chat = "refuse"
 road = "You have been made anew, and sit at the academy queen's side in a new shape. You answer no one."  # ours (P23 3b)

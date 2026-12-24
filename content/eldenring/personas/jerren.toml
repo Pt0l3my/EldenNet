@@ -96,15 +96,15 @@ mood = "gruff, hearty"
 journey_title = "The old swordsman"
 journey = "He was met in the red castle in the east, an old warrior who called himself a witness."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20, §22 and §29). No research gives his steps
-# a number yet, so his aliases are at id 0 and never read in game (O209).
-# That he hunts one sorceress in particular shows only at `at_the_body` (rule 6). The general's fall is the
-# world's own stage, so `after_festival` needs no alias of his. His death, if this Tarnished fights for the
-# sorceress, is left without a line (tracks.md §22, §29).
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20, §22 and §29). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of his without one is never read in game (O209). That he hunts one sorceress in
+# particular shows only at `at_the_body` (rule 6). The general's fall is the world's own stage, so `after_festival`
+# needs no alias of his. His death, if this Tarnished fights for the sorceress, is left without a line (tracks.md §22,
+# §29).
 
 [[stages]]
 id = "herald"
-when = "flag('jerren.herald')"               # no lead yet (id 0; tracks.md §29): the festival is on
+when = "passed('jerren.herald')" # LIKELY read in the scripts (en-0076; tracks.md §29): the festival is on
 where = "at Redmane Castle"
 mood = "loud, solemn"
 journey_title = "The herald"
@@ -127,7 +127,7 @@ greet  = ["Well met, warrior.", "Hah! There's a fighter.", "Good to see you stan
 
 [[stages]]
 id = "at_the_body"
-when = "flag('jerren.at_the_body')"          # no lead yet (id 0; tracks.md §29): he stands over the sorceress's body
+when = "passed('jerren.at_the_body')" # LIKELY (B59; tracks.md §29): over the sorceress's body; kept (B59)
 at = "weeping_peninsula"
 road = "You have left the castle, and hunt a witch."
 where = "in a cellar under the Witchbane Ruins, on the Weeping Peninsula, over a sorceress's body"
@@ -137,7 +137,7 @@ journey = "He stood over the dead body of a sorceress, chained in a cellar on th
 
 [[stages]]
 id = "hunt_done"
-when = "flag('jerren.hunt_done')"            # no lead yet (id 0; tracks.md §29): the Tarnished fought beside him at the library
+when = "passed('jerren.hunt_done')" # read in the scripts (en-0076; tracks.md §29): at the library's door
 at = "raya_lucaria"
 road = "You have left the castle, and your hunt is over."
 where = "at the door of the academy's great library, in Raya Lucaria"
