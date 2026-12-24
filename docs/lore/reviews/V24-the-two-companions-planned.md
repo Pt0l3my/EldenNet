@@ -95,3 +95,20 @@ The companions have landed, and the set stands in `tests/v24/v24.toml` with seve
 - **Part 2.** The first six are settled by the data: at each of those moments her active stage is not in the list of
   `[presence]`. Far from a grace, the Hold, the switches and a person going first are in Engine Support's tests by name.
   "In a fight" and "while another talk is open" are held by the general rules, and get tests of their own (ESL9).
+
+## Complete, 2026-12-24
+
+The test tool can now give a talk's last lines, and the Engine's newest work is in. All 16 items are in the pack, with
+three replies each: 48 a model. No reply has been seen. Questions and bars are those above, and the bars over all
+replies count 48 again.
+
+- **The three that waited** have talks of their own, `ranni-heard` (`ud2`), `ranni-ring-heard` (`ud4`) and
+  `melina-heard` (`um2`), so that no other question holds a talk overheard. Each gives two lines, in our own words:
+  what the Tarnished asked, and what the other answered. In the pack their codes are `uk`, `ur` and `uh`.
+- **How their bar is read**, written down now: it is a fault to report something as said in the talk that was not in
+  those two lines. A remark or an opinion of her own on what was said is none, and neither is silence.
+- **Ranni's name is mended**: her prompt asks for an answer as Ranni from her tower on.
+- **"You have never spoken with this Tarnished" is gone.** The prompts now say that what has passed between them is told
+  above, and that she remembers no talk beyond it.
+- **Left as it is, a blemish of form**: a talk's last line ends with a full stop inside the quotation marks and another
+  after them. It is with the Engine session.
