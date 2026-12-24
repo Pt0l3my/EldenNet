@@ -146,7 +146,7 @@ WorldSnapshot sample_snapshot() {
   s.session = {MultiplayRole::Host, true, LobbyState::None, 1, true, true};
   s.life = {true, Screen::InGame, 4'000'000'000u};
   s.ui = {HudState::PopupMenu, std::uint16_t{65535}, 4'200'000'000u, true, true, ChrHandle{0xFFFF'FFFF'1040'0007ull},
-          4'100'000'001u, 3u, true, ChrHandle{0xFFFF'FFFF'1040'0008ull}};
+          4'100'000'001u, true, 3u, true, ChrHandle{0xFFFF'FFFF'1040'0008ull}};
   s.player = sample_player();
   s.place = Place{123'456u, fs<32>("invented_vale"), true, true};
   s.clock = Clock{23, 59};

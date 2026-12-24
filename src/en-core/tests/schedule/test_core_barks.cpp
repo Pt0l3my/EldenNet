@@ -70,6 +70,7 @@ struct Field {
   std::optional<proto::ChrHandle> speaks;  // whom the game's own talk record names
   std::optional<proto::ChrHandle> locked;  // the Tarnished's lock-on
   std::optional<float> lens;               // the game's camera at this angle, 9 m off
+  std::optional<std::vector<std::string>> flags;  // the steps the game has set, the others clear; none: unread
   std::vector<bool> filmed;                // each scene's beginning and end, as the core told them
   store::StoreCore* store = nullptr;  // set: every store request is answered in order, as T9 would
   std::vector<proto::DbRequest> db;   // every store request the core sent, in order
@@ -128,6 +129,17 @@ struct Field {
         s.camera->view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 9, 1};
         s.camera->fov_rad = *lens;
         s.camera->aspect = 16.0f / 9.0f;
+      }
+      if (flags) {
+        const WatchList& watch = core.watch_list();
+        proto::FlagFrame frame;
+        frame.watch_version = watch.version;
+        frame.valid.set();
+        for (std::size_t b = 0; b < watch.flags.size(); ++b) {
+          const std::string& alias = core.knowledge().catalogue().flags[watch.flags[b]].alias;
+          frame.bits[b] = std::count(flags->begin(), flags->end(), alias) != 0;
+        }
+        s.flags = frame;
       }
       if (keeper) {
         proto::Chr k = soldier(0x500, {2, 0, 0}, 100);
@@ -698,6 +710,24 @@ TEST_CASE("core own lines: with no word on a line of the game's own there, a gre
     f.snaps(static_cast<int>(2 * kGameFirstMs / 250));
     CHECK_FALSE(f.page);
   }
+}
+
+TEST_CASE("core own lines: one who may be asleep by a flag nobody has settled is held while it is set or unread") {
+  // The merchant as shipped: `sleep_leads` names a flag of his block.
+  const auto asks = [](std::optional<std::vector<std::string>> flags) {
+    Field f;
+    f.flags = std::move(flags);
+    f.start(builtin_content());
+    proto::Chr merchant = soldier(0x600, {5, 0, 0}, 100);
+    merchant.param = 32000000;
+    merchant.team = kFriendly;
+    f.chars.push_back(merchant);
+    f.snaps(8);
+    return f.requests.size();
+  };
+  CHECK(asks(std::vector<std::string>{}) == 1);  // read clear: his greeting is asked for as anybody's
+  CHECK(asks(std::vector<std::string>{"kale.asleep"}) == 0);
+  CHECK(asks(std::nullopt) == 0);
 }
 
 TEST_CASE("core own lines: the Tarnished answers the Lantern-Keeper's greeting within 10 s: opened_by = Npc(line)") {

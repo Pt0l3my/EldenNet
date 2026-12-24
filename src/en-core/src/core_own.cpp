@@ -28,6 +28,25 @@ std::optional<std::int64_t> pt_in(const proto::PersonaFacts& f, std::string_view
   return it->get<std::int64_t>();
 }
 
+// A flag of the persona's block that may mean it sleeps or lies senseless (`[awareness] sleep_leads`: "+17"; W13): until
+// S6 settles what it means, the flag itself decides: read clear, it doesn't say so, and they may speak; set, or not to be
+// read, it holds them.
+bool may_sleep(const Persona& p, const std::vector<CatalogueFlag>& flags, const FlagState& now) {
+  const auto a = p.record.find("awareness");
+  if (a == p.record.end() || !a->is_object()) return false;
+  const auto leads = a->find("sleep_leads");
+  if (leads == a->end() || !leads->is_array()) return false;
+  return std::any_of(leads->begin(), leads->end(), [&](const nlohmann::json& lead) {
+    const std::string text = lead.is_string() ? lead.get<std::string>() : std::string();
+    const auto f = std::find_if(flags.begin(), flags.end(), [&](const CatalogueFlag& c) {
+      return c.block == p.id && text == "+" + std::to_string(c.offset);
+    });
+    if (f == flags.end() || !now.have_frame) return true;
+    const auto i = static_cast<std::size_t>(f - flags.begin());
+    return i >= now.valid.size() || now.verified[i] == 0 || now.valid[i] == 0 || now.bits[i] != 0;
+  });
+}
+
 }  // namespace
 
 std::size_t Core::persona_stage(std::size_t persona) const {
@@ -49,12 +68,7 @@ StageHold Core::stage_hold(std::size_t persona) const {
   // A companion with no body stands where its own rule says, and only there.
   const bool by_rule = std::any_of(with_.begin(), with_.end(), [&](augur::PersonaId w) { return w.index == persona; });
   if (!by_rule && flags_.region && p.away_at(stage, *flags_.region, flags_.beside)) return StageHold::Away;
-  if (const auto a = p.record.find("awareness"); a != p.record.end() && a->is_object()) {
-    if (const auto l = a->find("sleep_leads"); l != a->end() && l->is_array() && !l->empty()) {
-      return StageHold::SleepLead;  // open until S6 settles it (W13)
-    }
-  }
-  return StageHold::None;
+  return may_sleep(p, knowledge_.catalogue().flags, flags_) ? StageHold::SleepLead : StageHold::None;
 }
 
 std::optional<Beckon> Core::beckon_of(std::size_t persona) const {
