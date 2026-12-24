@@ -1217,6 +1217,40 @@ Built on 2026-12-24 (feat/quarry 77391cf1) and tested on an invented game. Agree
   whole picture made smaller; the program itself through its pipes, with a wide picture, a small one, a form it can't show, a broken pack and one that is too large. The fuzz targets
   `dk_messages`, `dk_pixels` and `dk_texture` cover what is new. There is no new parser and no new library, and DataPiler's interface stays 16.
 
+### 18.9 As built: the page (engine 2d7b0afb)
+
+Tools › Game pictures, the third viewer, by Engine Support; off game, in the browser on this PC alone, behind Developer
+views (O78, O79). The icons alone (K603).
+
+- **What it is for.** To see the picture that a number in the game's own tables means, so that a mod's or a report's number
+  can be checked without another program. One picture at a time: no list of the numbers, no small pictures side by side,
+  nothing to copy, save or download.
+- **How one chooses.** A number, typed, with Show; Previous and Next go to the nearest number that has a picture. What the
+  pack of that number holds stands in a table, each with its size and form. Those names are on the page alone: in no log,
+  no head and no address.
+- **How it is shown.** On GraceUI's map block, which was there already. A map's levels stand in the page's description and
+  can't change with the picture, so one square of 16 by 16 tiles (4,096 pixels a side, five levels) serves for all: the
+  picture lies in its top left corner at the level where its longer side just fits, and each of its own levels (§18.2) is
+  one of the square's, tile for tile. Finer than its full size, `eldennet.dll` repeats the pixels of a tile it has, with
+  hard edges, so that single pixels can be seen; the reader is asked nothing for that.
+- **What is see-through** shows the page's ground behind it, and the page says that the picture has such parts. The four
+  colours each by itself wait for a kind that needs them.
+- **What goes when.** Another picture, the agreement taken back, Developer views off, the reader's end: the map's revision
+  goes up, and GraceUI lets its tiles go. Nothing is written to a file. The log has "picture", the time and "ok" or the
+  fault's word.
+- **Words for what can't be shown.** No picture under the number; a form the viewer can't show; a pack too large; and the
+  faults' words that the other two viewers have.
+- **Two commands made one.** A text and a picture were each asked for by a command of its own, which made a seventeenth
+  sensitive command, one more than GraceUI takes of a space (WHY§1779).
+- **The checks.** No file of the game's in any: invented packs (a gradient, a small one, a wide one, one with see-through
+  parts, one too large, a form nobody knows) in the unit tests; the page through the DLL with an invented game
+  (`launcher-eldennet-devkit-page`); the browser's table of what the pages say.
+- **Not seen yet:** the page with the real game's icons. The count (§18.7) says that all are of one form, which the reader
+  has, so nothing is expected to be missing (LIKELY).
+
+**Open, for later.** Which kinds come after icons (recommended: only those a mod's author looks up by a number), and
+models, a job of their own.
+
 ## 19. A viewer for the game's models: a draft (O78)
 
 *A draft, 2026-12-24, answered by Engine the same day (§19.6): the design stands, and it is built later. Nothing of it is built, and no layout named here is

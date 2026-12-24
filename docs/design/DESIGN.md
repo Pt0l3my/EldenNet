@@ -301,7 +301,8 @@ Dormant is drawn here as a state for brevity. It is implemented as a flag orthog
   the task is registered.
 - **R2 No writes, no calls.** No game memory is written and no game function is called after `register_task`. Before it, the only game-code calls are `register_task` itself and the init-only singleton-name getter fallback (§4.2). Text, params and flags are read from memory (§4.5). The one call into third-party code is the S4-gated Steam floating keyboard (`steam_api64.dll`, never game code; §8.1).
   *2026-11-28 (GraceUI D276):* GraceUI 0.2.69 opens that keyboard for the input holder's field (`pad_keyboard`), so the
-  chat box asks GraceUI and EldenNet makes no call into third-party code of its own, from the pin that takes it.
+  chat box asks GraceUI and EldenNet makes no call into third-party code of its own, from the pin that takes it. Built
+  so on 2026-12-24 (NPC §5.6; WHY§1786): EldenNet calls nothing of Steam's.
 - **R3 Guard foreign entries.** No exception crosses into foreign code. Every entry from it (`DllMain`, the C ABI
   exports, the game's task callback, GraceUI's callbacks, and the callbacks Windows or a library calls, such as
   WinHTTP's status callback and libcurl's write callback) is `noexcept` and starts with `ffi_guard`: a catch-all
@@ -357,7 +358,7 @@ Dormant is drawn here as a state for brevity. It is implemented as a flag orthog
 | An optional group tripped | One toast naming the reduced feature |
 | Slow first token | The "Name …" card keeps pulsing; one silent fallback to the backup model, started early on cloud as a backup request (§11.1) |
 | No reply in 20 s | An uncommitted "…" page plus "No answer: provider timed out" |
-| 401/403, 429 | "API key rejected: paste it again on AI › Providers" (O120, 2026-11-24); "Provider rate limit, try again shortly" (60 s cooldown) |
+| 401/403, 429 | "API key rejected: paste it again on AI › Models and servers" (O120, 2026-11-24); "Provider rate limit, try again shortly" (60 s cooldown) |
 | Reply blocked twice by lint | An authored deflection line (content, never an invented answer). Showing nothing is not allowed (J3 #8) |
 | Multiplayer | Badge: "EldenNet paused (multiplayer)" |
 
@@ -766,7 +767,7 @@ struct Event {
 | `PersonaAttacked` | HP drop by the player, or a +1/+2 bit rising | P | 0.95 | — (later, after S3 shows how they sit beside the game's own attacked lines) |
 | `PersonaDied{by_player}` | Dead bit rising | P | 1.0 | — (later: a witness remark) |
 | `FoughtBeside` | Boss victory with the persona present as a summon | P | 0.9 | — (memory) |
-| `PlayerDied` | Dead rising, `deaths` +1, or banner 5 | P, dedup 5 s | 1.0 | `player_fell` |
+| `PlayerDied` | The first of: health at nothing or dead rising, `deaths` +1, banner 5; one a death, until the Tarnished is alive again (WHY§1793) | P, dedup 5 s | 1.0 | `player_fell` |
 | `NativeTalkStarted/Ended` | Popup talk id, talk camera, or `hud == PopupMenu` with a persona ≤ 3 m (S3 picks the signals) | T + scheduler lock; P with persona, dedup 5 min | 0.6 until S3 | — (gates; `stage_talk`'s fold) |
 | `Struck{att, vic, hard}` | HP Δ > 0, att = `last_hit_by` (unset when the victim is an NPC and its `last_hit_by` names another NPC, until S7 verifies that read; an NPC striking the Tarnished keeps its attacker, read from the Tarnished's `last_hit_by` as `hit_player` is, ARCH §8.3), merged per pair over 2.5 s; `hard` if ≥ 30% of max within 3 s | K `hit:att:vic`, 10 s | 0.9 | `struck_hard` |
 | `LowHp` | Below 25%, re-armed above 35% | K, 20 s | 0.95 | `low_hp` |
@@ -952,7 +953,7 @@ A card is the **kind profile** of §7.7.
 | Group | Fields |
 |---|---|
 | Identity | `id`, `match {params[], ranges[], models[], leads[]}`, `label_fallback`; `leads` are ranges the card doesn't claim, whose people the fallback card speaks for until somebody meets them (WHY§1751) |
-| Speech | `speech = barks \| sounds_only \| silent`, `register`, `bark_words_max` (10), `lexicon[]` (allowed proper nouns), `ambient`, `replies`, `hostile_default` |
+| Speech | `speech = barks \| sounds_only \| silent`, `register`, `bark_words_max` (10), `lexicon[]` (allowed proper nouns), `ambient`, `replies` |
 | What they are | `what_they_are`, `allegiance`, `home`, `knows[]` (3–6 facts), `never[]` |
 | Variants | `[[variants]] {id, weight, temperament, yields}`, picked in code by `hash(entity or handle)` and written gender-neutral |
 | Seeds | `[seed.<trigger>]`, 3 authored lines each |
@@ -2099,6 +2100,9 @@ The wizard opens at the title screen, where the gate's title clause permits its 
 *As built (2026-12-22, S15.1.a; PAGES §4.6.10; WHY§1534 to WHY§1537):* a flow page of six steps on F5 and in the
 browser. The preset comes before the key, which says whose key is needed, and a local server is added on AI › Providers,
 since no probe is built. The menu opens on it once a session until it is finished, where no provider is ready.
+*2026-12-24 (O248; PAGES §4.6.2, §4.6.10; ARCH §11.7):* step 3 asks who runs the models, a service in the cloud, the
+player's own servers or both, and shows that side's cards; a server on this PC is found by itself, no preset and no model
+is chosen, and the first provider that can answer does every job until another is given one. Step 4 tries every job.
 
 The self-test also runs silently at every start, and `eldennet-engine selftest` runs it outside the game.
 
@@ -2944,6 +2948,6 @@ table.
 | [O244](../DECISIONS.md#o244) | May the one in the doll talk from the moment she is found? | No: once her own first talk with the player is over, as the owner asks; until that step can be told, she keeps silent | Decided 2026-12-24 |
 | [O245](../DECISIONS.md#o245) | May the witch show herself before the doll, and from when? | Yes, by her own choice alone: once she has been met in her tower, in her service or not, until she takes her leave or is angry; the talk key doesn't call her | Decided 2026-12-24 |
 | [O246](../DECISIONS.md#o246) | May EldenNet write rumours of its own on what the game leaves open? | Yes: each told as what some say, none against the game, none giving away its answer, and each read by a second reader | Decided 2026-12-24 |
-| [O247](../DECISIONS.md#o247) | May the two companions with no body speak unasked before S3 has proved the observer? | (a) Yes, where the engine reads no talk of the game's own, the HUD at rest and nobody near who may be voicing something (recommended); (b) no, they wait with everyone else | Open |
+| [O247](../DECISIONS.md#o247) | May the two companions with no body speak unasked before S3 has proved the observer? | (a) Yes, where the engine reads no talk of the game's own, the HUD at rest and nobody near who may be voicing something (recommended); (b) no, they wait with everyone else | Decided 2026-12-24: (b); S3's observer passed the same day |
 | [O248](../DECISIONS.md#o248) | What must the player choose for each job on AI › Models and servers? | A provider, and nothing more: the model's name is an optional title, the jobs are Dialogue, Combat, Target selector, Actions and Memory, and the pages set no stand-in | Decided 2026-12-24 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

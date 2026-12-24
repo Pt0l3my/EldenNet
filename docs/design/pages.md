@@ -129,7 +129,7 @@ Plugins (1.1)
 | Category | Pages, with their ids | First shown |
 |---|---|---|
 | Home | Home `home` | 0.2 |
-| AI | Providers `ai.providers` · Models `ai.models` · Self-test `ai.selftest` · Payloads `ai.payloads` (Requests went into it, O239) · Director `ai.director` (WIP: later) | 0.2; Director a statement from 0.6 |
+| AI | Models and servers `ai.models` (Providers, Models and Self-test in one since 2026-12-24, O248) · Payloads `ai.payloads` (Requests went into it, O239) · Director `ai.director` (WIP: later) | 0.2; Director a statement from 0.6 |
 | Voice | Text and subtitles `voice.text` · Text-to-speech `voice.tts` (WIP: v1.5) · Speech-to-text `voice.stt` (WIP: v1.5) | 0.4 (browser), 0.6; the two v1.5 statements from 0.6 |
 | Characters | Journey `characters.journey` · Named NPCs `characters.named` (Playthrough went into it, O239) · NPC types `characters.types` | 0.3; 0.3; 0.4 |
 | Map | Map `map` (WIP: v1.1; GraceUI §4.13) | A statement from 0.6; the page in 1.1 |
@@ -140,7 +140,8 @@ Plugins (1.1)
 | Tools | Event monitor `tools.monitor` · Bug report `tools.report` · Workshop `tools.workshop` (browser, `debug.panel`) | 0.4; 0.2; 0.2 |
 | Foot | Settings `settings` (groups `settings.general`, `settings.interface` (O218), `settings.hotkeys`, `settings.menu`, `settings.browser`, `settings.developer`, and `settings.map` from 1.1; tab `settings.all`) · Docs `docs` · Content packs `content` · Plugins `plugins` (from 1.1, D104) | 0.2 (browser, partly read-only), 0.6 |
 
-*(Since 2026-12-23 a page and a category more: Encyclopedia, O234.)* Home and 30 pages in eight categories: Home and 24
+*(Since 2026-12-24 the five statements stand in the rail already, ahead of 0.6: GraceUI's format gives a tagged page no
+increment, S15.2.b.)* *(Since 2026-12-23 a page and a category more: Encyclopedia, O234.)* Home and 30 pages in eight categories: Home and 24
 pages work in v1, one arrives in 1.1 (Map, GraceUI §4.13), two in
 v1.5, two are later-version statements and Workshop is for developers; then three foot pages, and a fourth, Plugins,
 from 1.1 (D104). Outside the rail: First light (the setup flow), search and confirmation modals (§4.6.10).
@@ -203,8 +204,9 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `ui.hdr`, `ui.paper_white_nits` | HDR; paper white | Voice › Text and subtitles | — | Now |
 | `ui.follow_game_subtitles` | Follow the game's subtitle setting | Voice › Text and subtitles | Conversation | Now |
 | `ui.latency_toasts` | Latency toasts | Settings › Developer | Traces | Now |
-| `pools.max_jobs_per_session` | Prepared-line batches per session | AI › Models (Prepared lines) | Combat | Next request |
-| `[slots.<slot>]` `provider`, `model`, `fallback`, `fallback_provider` (`providers.toml`, ARCH §11.1; O88) | Each job's provider, model and fallback | AI › Models (one row per slot) | — | Next request |
+| `pools.max_jobs_per_session` | Prepared-line batches per session | AI › Models and servers (Combat lines) | Combat | Next request |
+| `ai.where` *(2026-12-24, O248)* (`providers.toml`'s `where`) | Who runs them: a service in the cloud, the player's own servers, or both | AI › Models and servers (Where models run) | Set up EldenNet | Next request |
+| `[slots.<slot>]` `provider`, `model`, `fallback`, `fallback_provider` (`providers.toml`, ARCH §11.1; O88) | Each job's provider, and its model's name, an optional title | AI › Models and servers (Who does what: a row per job; the names under Advanced). A stand-in is the file's alone | Set up EldenNet | Next request |
 | `safety.level` | Content safety: faithful or gentle (O17) | The file alone until it has an effect (2026-12-23) | — | Next request |
 | `knowledge.lines` | What an NPC brings to mind each turn: 4 to 16 lines, 10 by default (proposal 0010) | Behaviour › Conversation | — | Next request |
 | `hotkeys.talk`, `hotkeys.skip_page` | Talk; skip page (*since G37, 2026-11-22: defaults EldenNet registers, rebound on GraceUI › Hotkeys; WHY§362*) | Settings › Hotkeys | Conversation | Now |
@@ -269,19 +271,28 @@ picker's Default is its row's reset. A reset of the job's provider or model remo
 reset of either fallback row the fallback alone. A job's rows count as changed while its table gives a model, its
 fallback rows while it gives a fallback. On a paired device, `settings.set` and `settings.reset` of these rows join
 the commands to refuse.
+*2026-12-24, as built (O248; engine 2d7b0afb; WHY§1777):* five jobs have a row: Dialogue (`dialogue`), Combat (`bark_pool`),
+Target selector (`decisions`), Actions (`actions`, which nothing uses yet) and Memory (`memory`). A row is the job's
+provider alone, and a provider is all a job needs. Its model's name stands under Advanced: an optional title, the job's
+own while it is empty (dialogue, combat, target-selector, actions, memory), sent as the request's `model` and shown in
+the logs and on Payloads. A job with no provider of its own follows Dialogue, and takes the title typed for Dialogue
+too. A call-out, a fighter's quiet remark, a profile's draft and the self-test go by Dialogue (`bark_live`, `draft` and
+`selftest` keep their tables in the file, and no row). The providers offered are those of the side the player runs
+models on (`ai.where`), and a picker with nothing to choose says what to do first. A stand-in (`fallback`) has no field:
+`providers.toml` still takes one.
 
 **Other sources.** From 1.1, `config\plugins.toml` (each plugin's switch, its Cluster or Detached mode and the order;
-changed only through EldenNet's plugin commands) on Plugins. `providers.toml` (read and write) on AI › Providers (its
-entries) and AI › Models (each slot's provider, model and fallback, and the preset); `secrets.toml` **write-only** on
-AI › Providers (the UI sees set, missing or rejected, never a value); `models.toml` (read) on AI › Models;
+changed only through EldenNet's plugin commands) on Plugins. `providers.toml` (read and write) on AI › Models and
+servers (where models run, its entries, and each job's provider and model's name; a fallback is read, never written
+there); `secrets.toml` **write-only** there (the UI sees set, missing or refused, never a value); `models.toml` (read) there;
 `identity/types.toml` (read) on NPC types; persona and bio display fields only (`display_name_fallback`, `title`,
 `public.summary`, `public.role`, `subjects`, the news temperament) on Named NPCs; each persona stage's public line, for
 the stage seen only, on Playthrough; a world stage's `line` only for stages that hold, on History › World; `overrides/`
 and `disable.toml` (read, as relative paths, ids and counts) on Content packs.
 View state, never stored: live updates, the journey in view, the rail collapsed, sections open.
 
-**Actions** (each a command, GraceUI §6.6): Pause AI for this session (Home, D15); run the self-test (AI › Self-test,
-Home); find local servers (AI › Providers); prepare lines now (AI › Models; at rest or at the title only); Forget this
+**Actions** (each a command, GraceUI §6.6): Pause AI for this session (Home, D15); try every job (AI › Models and
+servers, Home); prepare lines now (there too; at rest or at the title only); Forget this
 NPC and Forget this journey (History › Memories; confirmation, a backup, no undo but the backup); reset a row, a page or
 everything; show a sample line (Voice › Text and subtitles); capture a key (Settings › Hotkeys); build, preview, copy or
 save a bug report (Tools › Bug report, after EldenNet's deterministic scan); disconnect every browser (Settings ›
@@ -291,7 +302,7 @@ Browser view); pair a device while `dashboard.lan` is on (in game only), and for
 one `home`, and the home is one of the page ids `home`, `ai.models`, `voice.text`, `characters.types`,
 `history.memories`, `behaviour.conversation`, `behaviour.speaking`, `behaviour.awareness`, `behaviour.reactions`,
 `behaviour.pacing`, `settings.general`, `settings.hotkeys`, `settings.menu`, `settings.browser` or `settings.developer`,
-and from 1.1 `settings.map`. AI › Providers holds `providers.toml` entries and keys, which are not settings rows.
+and from 1.1 `settings.map`. AI › Models and servers holds `providers.toml` entries and keys, which are not settings rows.
 *2026-11-21, as built:* so it is since GraceUI 0.2.8: the second slice's key rows (`keys.<provider>`, secret settings
 homed on AI › Providers) are gone, and each key is its provider's row secret (GraceUI D194).
 
@@ -313,6 +324,9 @@ dialog and Related card of GraceUI §4.2.4.
   `ai.pause` with `on` flipped, its state `status.ai_paused`), beside the quick switch, which stays; in game it is
   Home's first focus. The Model calls card's Text shown is in each row's drawer. Run self-test and Customise are not
   built (Run self-test is on AI › Self-test).
+- *Since 2026-12-24 (S15.2.b):* Quick switches hold §4.5's shortcuts too: conversation, call-out, who speaks unasked, their
+  awareness, memory, the labels and, last, "EldenNet on", away from Pause AI. `features.status_awareness` waits for its
+  check. With the game closed they stand without Pause AI, which has nothing to pause there.
 - **Cards** (a grid of mixed widths, each with an uppercase gold title; the title, or Enter on it, opens its page):
 
 | Card | Width (3 / 5 columns) | Contents | Reads | From |
@@ -352,7 +366,44 @@ dialog and Related card of GraceUI §4.2.4.
 
 #### 4.6.2 AI
 
-**Providers** (`ai.providers`; 0.2 read-only, 0.6 writable in both views).
+**Models and servers** (`ai.models`; since 2026-12-24, O248: one page in place of Providers, Models and Self-test, whose
+text below stands for its record and for the rules it names; engine 2d7b0afb; WHY§1777 to WHY§1780; GraceUI 0.2.165).
+
+- **Purpose.** Who runs the models, a service in the cloud, servers of the player's own or both, and which does each job.
+- **Sections**, in the order a player needs them:
+  1. *Where models run*: the choice (`ai.where`) and, while something stands in the way, one sentence that names it and
+     what to do (`ai.status`).
+  2. *In the cloud*: the services in a table (Service, Key, How it stands, Models), OpenRouter and NanoGPT there from the
+     start with a field for a key on the row. Pasting a key is all: the service is added, its models listed, and every
+     job given to it. *Another service*, folded, takes any address that speaks the OpenAI API.
+  3. *Your own servers*: the player's in a table (Server, Address, How it stands, Models with the one loaded named
+     first). A server on this PC is found by itself while the page is open (ARCH §11.4); one on another PC of the home
+     is added by its address, as its program shows it.
+  4. *Who does what*: a row per job, in the order Dialogue, Combat, Target selector, Actions, Memory, with its provider.
+     The first provider that can answer has taken every job already, the player's own servers before a paid service. Under Advanced, each job's model's name.
+  5. *Try it*: Try every job sends each job but Actions one short question and gives a line each: Passed, Warning or
+     Failed, the seconds, and what is quick for that job.
+  6. *Combat lines* (the lines written ahead) and *Limits*, folded, as they were on Models.
+  Sections 2 and 3 are there only while the choice is for them (GraceUI D443).
+- **A row's buttons.** Look again (`models.list` for that one), Use for every job (`providers.use`, confirmed), Remove
+  (`providers.remove`, confirmed: its jobs go to another one if there is one, and its key goes with it). On a service
+  only offered yet Remove says that there is nothing to remove. The drawer holds the address, its jobs and when it last answered.
+- **Data.** Reads `ai.status`, `ai.where`, `providers`, `ai.choices.*`, `selftest`, `ai.pools`, `ai.budgets`,
+  `settings`. Writes `providers.add` (an address, and a name if the player likes), `providers.key`, `providers.use`,
+  `providers.remove`, `models.list`, `selftest.run`, `settings.set`, `pools.prebake`.
+- **Rules.** Providers' below, but: nothing asks the player for an id, a type of server, a JSON mode, a preset or a
+  model. A provider that refuses a job's title (ARCH §11.4) is told on its row and in the page's first line: a server of
+  the player's own has a name taken for it by EldenNet, a cloud service waits for the player's, since models there cost
+  what they cost. An
+  address is taken as pasted, with or without `/v1` or a call's own path. A provider's id is made from its name, else
+  its place in the list, never from its address, since ids reach logs and Payloads. A server found and removed stays
+  away for the session. Changes are taken while EldenNet starts or is inactive; only what calls a model waits for the
+  gate.
+- **Not built.** Requests at once, JSON answers, API style and headers have no field: they are the file's
+  (`providers.toml`), set by what EldenNet learns of the server.
+- **Related.** Payloads, System › Status.
+
+**Providers** (`ai.providers`; 0.2 read-only, 0.6 writable in both views). *Gone on 2026-12-24 into Models and servers.*
 
 - **Purpose.** Where EldenNet's model calls go: a cloud service with the player's own key, or a local server.
 - **Header actions.** Find local servers (`servers.find`; only while EldenNet's gate allows network, C4) · Add
@@ -413,7 +464,7 @@ dialog and Related card of GraceUI §4.2.4.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* one table (Provider, Key, How it stands, Jobs); the address, the
   type, the requests at once and the JSON mode are in each row's drawer.
 
-**Models** (`ai.models`; 0.2 read-only, 0.6 writable).
+**Models** (`ai.models`; 0.2 read-only, 0.6 writable). *Until 2026-12-24; Models and servers above has its id.*
 
 - **Purpose.** Which model does each job, and the preset that sets them all.
 - **Header actions.** The preset (O88: Cloud budget on OpenRouter, the default; Cloud on NanoGPT; Local 12 GB;
@@ -469,7 +520,7 @@ dialog and Related card of GraceUI §4.2.4.
   behind Advanced, and every job's limits stand in one table at the page's end. The page leads with what stands in the
   way, and with nothing while Conversation is ready, as every AI page does (WHY§1673).
 
-**Self-test** (`ai.selftest`; 0.2).
+**Self-test** (`ai.selftest`; 0.2). *Gone on 2026-12-24 into Models and servers, as Try it.*
 
 - **Purpose.** Is the model fast and well-formed enough for conversation?
 - **Header action.** Run self-test (one at a time; gated like Find local servers).
@@ -558,7 +609,7 @@ stands for its record, and for the calls' figures there; the note at its foot sa
 **Director** (`ai.director`; a later-version statement). A director that chooses who speaks next and starts scenes on
 its own is a later version (EldenNet DESIGN §13, the `Directed` class). In this version NPCs speak through greetings,
 quest business, news, NPC-to-NPC exchanges and autonomy, held by pacing and allowances. Related: Behaviour ›
-Speaking up, Behaviour › Pacing. No controls.
+Speaking up, Behaviour › Pacing. No controls. *Built 2026-12-24 (S15.2.b, WHY§1795), as are the other four.*
 
 #### 4.6.3 Voice
 
@@ -580,9 +631,13 @@ In v1 NPCs speak in text, so Voice opens with the text that carries their words;
 an out-of-process engine, page timing from the audio), and what never comes (cloning the cast's voices). A read-only
 summary of the `tts` allowance by kind, each row a link to Characters › NPC types; voice keys once content carries
 them. No controls in v1. Its v1.5 controls (engine, endpoint, test voice, volume) are designed with v1.5.
+*As built (2026-12-24, S15.2.b):* O62 superseded "what never comes": the page says that each character will speak in the
+voice the game gives them where it has one, made on the player's PC from their own copy of the game, and staying there.
+The summary by kind waits for v1.5, when the allowance does something.
 
 **Speech-to-text** (`voice.stt`; v1.5, a statement page in v1). Talking aloud to named NPCs arrives in v1.5
-(`InputSource::Stt`); typing stays. Push-to-talk will live in Settings › Hotkeys. No controls in v1.
+(`InputSource::Stt`); typing stays. Push-to-talk will live in Settings › Hotkeys. No controls in v1. *(Since G37 every
+key is changed on GraceUI › Hotkeys, and so will this one be.)*
 
 #### 4.6.4 Characters
 
@@ -899,7 +954,7 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Purpose.** Talking with named NPCs, calling out to others, and how faithful lines are.
 - **Sections.** **Conversation**: `features.chat`, with one sentence. **Call-out**: `features.callout`. **Companions**
   (*2026-12-23, O242*): `features.at_graces` and `features.in_doll`, whose help says no more of the story than their
-  labels do. **Content
+  labels do; the second switches the visits too (*2026-12-24, O245*). **Content
   safety**: `safety.level` (faithful, gentle; O17), with "Safety and spoiler rules always apply". **What comes to
   mind**: `knowledge.lines` (4 to 16, 10 by default; proposal 0010), with one sentence: more lines let an NPC bring more
   of what it knows to a turn, at a longer prompt. **Keys**: talk and
@@ -1160,6 +1215,9 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
 
 **Settings** (`settings`; 0.6 for all of it; Developer and Browser view readable in the browser from 0.2).
 
+- *As built (2026-12-24, S15.2.b; WHY§1796):* pages of their own in the rail, General, Interface and Developer, in place of
+  one page with a navigator. General holds "EldenNet on" (`enabled`), what has no switch (the spoiler rules, and that no
+  model is called in multiplayer) and Run setup again. `enabled` is a sensitive setting: this PC alone changes it.
 - **Purpose.** The home of the settings that belong to no category page, and an index of all the rest (D40).
 - **Header actions.** Run setup again (First light) · Reset all (confirmed) · Copy settings (`settings.toml` holds no
   secret; PV7).
@@ -1257,8 +1315,11 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   *As built (2026-12-22, S15.1.a; WHY§1534 to WHY§1537):* page `setup`, topic `wizard`, commands `wizard.step` and
   `wizard.restart`. Its steps: Before you begin, This game, Your provider, A short test, Prepared lines, Ready;
   the third to the fifth can be skipped. Finish writes `[setup] done` in `settings.toml`. "Run setup again" is a section
-  of Settings › Interface; Home has no Setup card.
-  *Later the same day (engine 4dad5338, WHY§1567):* the third step also takes a server of the player's own, by its address, and gives it to
+  of Settings › Interface (of General since 2026-12-24); Home has no Setup card.
+  *2026-12-24 (O248, engine 2d7b0afb):* the third step is Where models run, with Models and servers' own first cards; the
+  fourth is Who does what, the five jobs' providers and Try every job; the fifth is Combat lines. No preset and no model
+  is chosen. The third, the fourth and the fifth can be skipped.
+  *2026-12-22 (engine 4dad5338, WHY§1567):* the third step also takes a server of the player's own, by its address, and gives it to
   the jobs no provider has; the preset's button now has a preset to add.
 - **Modals**: the Forget confirmations, Reset page or Reset all, key capture, the Workshop spoiler confirmation, and
   from 1.1 the plugins-stopped pop-up (D105).
@@ -1347,13 +1408,13 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 - **PV1. This PC only**, unless the player switches on the home network, and then only devices paired with a code shown
   in game (G9): Host, Origin and Fetch Metadata checks and a session cookie on this PC or a device cookie on a paired
   device (GraceUI §7.2); no remote access.
-- **PV2. Write-only secrets.** Keys go in and never come out. A provider's base URL is shown on AI › Providers only.
+- **PV2. Write-only secrets.** Keys go in and never come out. A provider's base URL is shown on AI › Models and servers only (and its cards in First light).
   The character's name shows only in the top bar's Journey control and on pages about the player's own story.
   *Since 2026-12-04 (O185, proposal 0007 §9):* it also shows on AI › Payloads, inside a prompt exactly as it was sent;
   a payload is never masked for it. Keys, base URLs and path-shaped model ids stay masked there as everywhere.
 - **PV3. GraceUI keeps nothing.** GraceUI's framework rule (GraceUI §4.9), binding these pages too.
 - **PV4. Chat and model text stay on screen**: only on Home's Lines and Model calls cards, AI › Requests (shown text
-  only), AI › Self-test and First light (the test line), History › Conversations, History › Memories and Workshop;
+  only), First light (the test line; none since 2026-12-24, when each job is only timed), History › Conversations, History › Memories and Workshop;
   never in a log, report, URL, title, toast history or search.
   *Since 2026-12-04 (O183 to O187):* AI › Requests also shows each call's whole payload, prompt and answer, in its
   payload section (§4.6.2); the rest of this rule stands, so it is never in a log, report, URL, title, toast history,
@@ -1368,7 +1429,7 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 - **PV5. Scrubbing.** System › Logs and the Bug report scrub SteamID64, absolute paths and
   the Windows user name, the character's name, and base-URL hosts that are not a known public provider, and, with
   `dashboard.lan` (G9), the PC's network addresses and the paired devices' names.
-  *2026-11-21, as built (S11.4.a):* the ids a provider's model list sends reach AI › Models' pickers alone, never a
+  *2026-11-21, as built (S11.4.a):* the ids a provider's model list sends reach AI › Models and servers alone (its pickers, its rows' models), never a
   log, a report or another page; one that looks like a path (a backslash, a leading '/' or '~', a drive's letter,
   `/Users/` or `/home/`), as a local server's can, is left out, since it may hold the Windows user name.
 - **PV6. No outside requests.** GraceUI's framework rule (GraceUI §4.9), binding these pages too.
@@ -1379,15 +1440,15 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 
 | EldenNet feature | Home | Also shown (read-only or a shortcut) | Version |
 |---|---|---|---|
-| Providers: cloud with the player's key, local servers, local probes | AI › Providers | Home › Setup, First light | 0.2 / 0.6 |
-| Provider health and error classes | AI › Providers › Health | Home › Status (dots) | 0.2 |
-| Model slots, fallbacks, fixed budgets | AI › Models | — | 0.2 / 0.6 |
-| Model presets and EldenNet's advice | AI › Models | Home › Setup, AI › Providers (advice) | 0.2 |
-| The `decisions` slot: decision calls (the next speaker at a shared place and whom it addresses, and whom the player's line addresses, in v1, O97; the recall gate later) | AI › Models (the Decisions card) | — | 0.4 / 0.6 |
-| A provider's API style for decision calls, Chat or System One (O96) | AI › Providers (the provider's card) | AI › Models (the Decisions card, in words) | 0.4 / 0.6 |
-| Self-test (in First light, and silent at start-up) | AI › Self-test | Home › Setup, First light | 0.2 |
+| Providers: cloud with the player's key, the player's own servers, those found on this PC | AI › Models and servers | Home › Setup, First light | 0.2 / 0.6 |
+| Provider health and error classes | AI › Models and servers (How it stands) | Home › Status (dots) | 0.2 |
+| Model slots, their titles, fixed budgets | AI › Models and servers | — | 0.2 / 0.6 |
+| Model presets (what fills the jobs in when a service is added; no page chooses one since 2026-12-24) | — | — | 0.2 |
+| The `decisions` slot: decision calls (the next speaker at a shared place and whom it addresses, and whom the player's line addresses, in v1, O97; the recall gate later) | AI › Models and servers (Target selector) | — | 0.4 / 0.6 |
+| A provider's API style for decision calls, Chat or System One (O96) | `providers.toml` alone | — | 0.4 / 0.6 |
+| Self-test, every job tried (in First light, and silent at start-up) | AI › Models and servers (Try it) | Home › Setup, First light | 0.2 |
 | Model call log, usage, cost | AI › Payloads (O239) | Home › Model calls | 0.2 |
-| Prepared lines (pools), preparing them | AI › Models (Prepared lines) | — | 0.4 |
+| Prepared lines (pools), preparing them | AI › Models and servers (Combat lines) | — | 0.4 |
 | A director (`Directed` class) | AI › Director (statement) | — | later |
 | Text presentation: subtitles, labels or feed, scale, HDR, a preview | Voice › Text and subtitles | — | 0.4 / 0.6 |
 | Text-to-speech (`SpeechSink`, the `tts` allowance) | Voice › Text-to-speech | NPC types (`tts`) | 1.5 |
@@ -1552,15 +1613,14 @@ sets unless the list says no.
 | System › Logs | The dashboard's own; the last game's is in Tools › Bug report |
 | System › Performance, System › Traces, History › World | Absent |
 | Settings, Docs, Content packs, the Encyclopedia | As in the game |
-| AI › Providers, AI › Self-test | As in the game |
-| AI › Models | Without Prepare lines now, and the prepared lines' counts |
+| AI › Models and servers | As in the game, without Write lines now and the combat lines' counts |
 | AI › Payloads | The calls made from here; the game's are kept in memory alone, and are gone |
 | Characters › Journey, Named NPCs, NPC types | For the character picked, the profiles' editor included; How they are without Has heard of, which is read from the running game |
 | History › Events, Conversations, Memories | For the character picked; without every Forget |
 | Behaviour, all five pages | As in the game |
 | Tools › Bug report | With the last game's log and the build it ran on |
 | Tools › Event monitor, Tools › Workshop | Absent |
-| Tools › Devkit, Tools › Game texts, Tools › Game map | Here alone (O78, O79; proposal 0013 §13), with Developer views on: whether the devkit can read the player's own game, one text of it by its table and number, and its three maps. One agreement to Safe use holds for all three and is asked for again each time the dashboard opens. The two viewers say that they show what the player may not have met yet, and have no copy and no download |
+| Tools › Devkit, Tools › Game texts, Tools › Game map, Tools › Game pictures (*2026-12-24*) | Here alone (O78, O79; proposal 0013 §13, §18.9), with Developer views on: whether the devkit can read the player's own game, one text of it by its table and number, its three maps, and one item's icon by its number. One agreement to Safe use holds for all four and is asked for again each time the dashboard opens. The three viewers say that they show what the player may not have met yet, and have no copy and no download |
 
 ---
 

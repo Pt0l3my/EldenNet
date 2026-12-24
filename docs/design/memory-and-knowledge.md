@@ -509,7 +509,7 @@ The store answers `LoadJobInput{job}` with the evidence for `(watermark, upto]`,
 | Part | Content | Cap |
 |---|---|---|
 | Profile brief | `brief`, `public.summary` and `private.honesty`, from the first-meeting layer as its dialogue prompt shows it now (NPC §7.6; DESIGN §7.8) | 150 |
-| Stage and world | the active stage `gist` and `road` (a character has none), `stage_seen` at the last job, and the `short` of each item new in this conversation's `known` against `world_seen` before it (≤ 3, with its certainty word; §12.7) | 250 |
+| Stage and world | the active stage `gist` and `road` (a character has none), and the `short` of each item new in this conversation's `known` against `world_seen` before it (≤ 3, with its certainty word; §12.7) | 250 |
 | Current journal | summary, keepsakes with id, basis, weight, about and a "keep" mark on the protected one; disposition in words and number; `told_name` | 450 |
 | Talk `L1…` | committed `PlayerSaid`/`NpcSaid` of this persona's conversations, in order, each `pt`-ordered | 60 lines; oldest dropped first, with a line saying so |
 | Notes `N1…` | pending notes (§2.6) | 10 |
@@ -946,6 +946,8 @@ happened. There is no fallback to a unit that does not pass.
 ### 5.3 Ephemeral and persistent conditions
 
 SN04 §9.1 shows that a quest-gated fact must say whether it holds *while* a state lasts or *for ever after*. The catalogue marks every flag `kind = outcome` (latches within a journey: boss kills, Great Runes held, story beats) or `kind = state` (can clear: resting, an NPC's current location bit, weather; ER04 §4.4). **Lint:** if a criterion uses a `state` flag positively and `ephemeral = false`, the entry or segment is rejected with "this entry vanishes when the state clears: use an outcome flag or set ephemeral = true". Example: "the festival is being held" depends on a state flag (`ephemeral = true`); "the general has fallen" depends on an outcome flag.
+
+*As built (2026-12-24, WHY§1790):* the check reads every criterion of the library, of an NPC's own file, of the news and of the encyclopedia. `passed()`, which asks whether a step has ever been read as set, is the way to say "for ever after" of a state flag; only `flag()` on one, under an even number of `!`, is refused. A segment may say `ephemeral = true` instead; the library, the news and the encyclopedia have no such key and use `passed()`. A character's stages are not checked: a stage is meant to follow what holds now.
 
 ### 5.4 Selection per turn
 
@@ -1548,6 +1550,12 @@ WAL with `NORMAL` keeps every committed transaction through a hard kill of the g
 - **Spill ring:** when `try_send` on C8 fails, the shell keeps the request in a 4,096-entry FIFO with 256 entries reserved for speech, and drains it before new requests on every step. Diagnostics are never spilled; they drop. When the non-speech part is full, non-speech P persistence pauses, with the toast "Memory is behind; recent events are not being saved", until C8 drains below 512. When the speech reserve is full, chat holds new pages, so a shown line is never lost (ARCH §8.9).
 - **Breaker:** 3 failed transactions (any error other than BUSY) within 60 s of `mono`, or one `CORRUPT`, `NOTADB` or `IOERR`, trips the store for that file for the session. Memory jobs stop, prompts fall back to RAM state for the session, and one toast names the cause. On `CORRUPT` the file is closed and renamed `*.corrupt-<utc>`; the next session restores the newest backup and says so in a toast.
 - **Free disk** under 200 MB at open gives a warning toast and nothing else.
+- *Since 2026-12-24 (WHY§1798):* the start backup reads the file whole, so damage that the open passed over is found
+  there: the file is set aside at once and the newest sound backup opened in the same session. Each backup is checked
+  before it is used, the newest first. With none, a new file is started, and a toast says so. A file that only did not
+  open (held, no room) is opened again at the character's next load, and the words say so; a tripped one waits for the
+  next session. What is wrong stands in Home's Problems, with what to do, for as long as it holds, and the memory pages
+  say it in place of "Load a character to see this."
 
 ### 8.7 Schema: playthrough file, migration `0001_init.sql` (original)
 
@@ -2388,7 +2396,7 @@ since O181). Prompt and reply come to 4,360 tokens; the server's context is the 
 - Validation (§3.6 step 6): a keepsake with `about = world` whose refs cite only such world `C` lines is dropped as "kept by the world model", and counted. Keepsakes about what was *said* (the Tarnished's claims, the NPC's own words) remain.
 - The memory prompt carries rule 7 (§3.4): "How things stand in the land is kept for {{ name }} elsewhere; keep what was said about it."
 
-**Job input** (§3.3): the Stage part becomes **Stage and world**, with its cap raised from 80 to 250 (at the field caps: `gist` ≈ 107, `road` ≈ 54, three shorts with their certainty words ≈ 55, and the part's fixed text with the runtime name ≈ 25–30): the active `gist` and `road`, `stage_seen` at the last job, and the `short` of each item in this conversation's `known` payload that was absent from `world_seen` before it (≤ 3), each with its certainty word.
+**Job input** (§3.3): the Stage part becomes **Stage and world**, with its cap raised from 80 to 250 (at the field caps: `gist` ≈ 107, `road` ≈ 54, three shorts with their certainty words ≈ 55, and the part's fixed text with the runtime name ≈ 25–30): the active `gist` and `road`, and the `short` of each item in this conversation's `known` payload that was absent from `world_seen` before it (≤ 3), each with its certainty word.
 
 **Claims against known news** (§2.5): `slew:<boss>` is promoted only when `boss('<boss>')` is T **and** P knows the world stage whose `boss = "<boss>"`. A boss with no world stage never promotes: the claim stays the Tarnished's word, because no record lets the persona check it. `name` and `great_runes>=n` are unchanged: the Great Rune is the Tarnished's own state, which vanilla NPCs react to. In §2.8 step D nothing changes: Kalé knows `castle_fallen` by Near at the flag edge, so k2 is promoted then. Any certainty is deliberately enough (DESIGN §18): the promoted group says only that the Tarnished's word fits what the persona holds; the persona weighs hearsay by its own character; the no-doer rule (§12.5) governs world lines, not the Tarnished's own claims; and a stricter rule would rewrite the verified §2.8 worked example for no gain in v1. A proved `slew:<boss>` claim carries its stage's `fallen` to block 8's template (`TarnishedBlock::Line::fallen`; WHY§806).
 

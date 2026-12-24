@@ -909,7 +909,8 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
   - refs: O78, O79, docs/proposals/0013-devkit-reader.md
   - gives: 0014 step 6, with Quarry; each tool its own piece.
     Built by Quarry (0013 §13; in feat/engine at 7d301d85): the self-test (Tools › Devkit), one text by its table and
-    number (Game texts) and the three maps (Game map). Left: the images' viewer (0013 §18, waiting), a content plugin
+    number (Game texts) and the three maps (Game map). The images' viewer on 2026-12-24 (Game pictures: 0013 §18, the
+    reader by Quarry, the page by Engine Support; engine 2d7b0afb): an item's icon by its number. Left: a content plugin
     against the game's ids once there are content plugins, and the models last.
 
 ### S7.13 Spoilers by grounding alone (O86)
@@ -2588,7 +2589,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     DESIGN R2's one third-party call goes, at the pin that takes 0.2.69 and the build of the chat box's keyboard.
     In-game check with Deck testers, as 0.2.68's.
     Pinned on 2026-11-28 with 0.2.70 (engine eceed40, merged at 2411339; WHY§712); unused until the chat box's
-    keyboard is built for S4.
+    keyboard is built for S4. Used since 2026-12-24 (engine 59b1c438, S15.1.a).
 - cd A line icon per rail category, from GraceUI's own set (GraceUI 0.2.70, protocol 1.22) [done]
   - refs: GraceUI:D277, O149
   - gives: GraceUI's D277, built on 2026-11-28 (GraceUI main 5702fae; GraceUI's docs/eldennet-changes.md §103): a
@@ -3487,6 +3488,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     with several providers (for dialogue, target selector, action, etc.)". Engine Support's.
     Later (2026-12-24, O248, WHY§1735; engine 2d7b0afb): built, and simpler once the owner had tried it: a provider is all a
     job needs, five jobs, no stand-ins on the page. In the fourth package; the owner's word on it is left.
+    As built (PAGES §4.6.2, §4.6.10, ARCH §11.4; WHY§1777, WHY§1785): AI › Models and servers in place of Providers,
+    Models and Self-test, on GraceUI 0.2.165; an address taken as pasted; servers on this PC found by themselves with
+    their loaded model; Try every job, a line each; the player's own servers before a paid service; and a server that
+    refuses a title is given a name by itself.
 
 ## S12 v0.3 Remembrance
 
@@ -3744,6 +3749,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-23, engine 2f650c6d, WHY§1619): the player's own characters have the words they choose. Their
     greeting and what makes them speak up wait for S3's in-game check of a character's own lines; `knows_when` waits for
     a list of records in GraceUI's editor.
+    Later (2026-12-24, WHY§1794): a player's own character can learn something later, up to four truths, each once word of
+    a turn of the land has reached them. The editor's list held a choice beside each line already, so nothing waited on
+    GraceUI. Left: seeds, a greeting and speaking up, which S3's observer opened the same day (WHY§1748). Ties, a base
+    card and the companion fields are left out for now: nobody has asked for them, and the page stays one that a new
+    player can fill in.
     Later (2026-12-23, WHY§1620): a fighter's prepared lines can be asked for and read outside the game, so the roster's
     voices are heard before a player hears them.
 - f The roster index, once the census has run [done]
@@ -3926,8 +3936,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - needs: S13.1, S13.2, S13.3
 - S13.4.a Barks at three camps, the taste test, the render feed's cost, hygiene and silence for barks and ambient lines
   - refs: DESIGN§16.3
-- b The character-profile, subject and player-profile scenarios; profile lints PL1 to PL6, PL8 and PL9 (PL7 retired by O86); every card's scripted record
-  - refs: NPC§4.8
+- b The character-profile, subject and player-profile scenarios; profile lints PL1 to PL6, PL8 and PL9 (PL7 retired by O86); every card's scripted record [active]
+  - refs: NPC§4.8, NPC§7.4, WHY§1783, WHY§1784
+  - gives: the scenarios and the lints are built (2026-12-23 and 24, engine 2d7b0afb), the prompts' sizes measured over every
+    card. The castle soldiers' card matches and speaks in a fight since round 48 heard no line of the game's own
+    from them. Left: the other five kinds, each ten minutes within 20 m of the player (Lodestar's next package).
 - c GraceUI's command validation and the event monitor's rates; testers tune pacing
 
 ## S14 v0.5 Veil
@@ -4759,7 +4772,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     file, the talk key, the greeting at a grace, the remarks on a new land and on a talk just over, the memory of the
     lands, the two switches under Companions on Behaviour › Conversation, and a fake-game case. In the game each answers
     once the numbers of their own steps stand in the catalogue; neither says anything unasked before S3 (DESIGN §8.9;
-    WHY§1706; O247). Left for the owner: a word on the two labels and helps,
+    WHY§1706), as the owner decided the same day (O247). Left for the owner: a word on the two labels and helps,
     which are Lore's drafts, and a look in play; and Lore's V24.
 - v A portrait beside the chat box while a companion without a body talks [done]
   - refs: O243, O242, O210, O218, docs/proposals/0016-companions-without-a-body.md
@@ -4771,7 +4784,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (0.2.161). Done on 2026-12-24 (engine 5d019e01): the picture is taken once she stands still in view, and stands
     beside the box while a talk with no body of hers is open. A case of the fake game plays it whole, from the meeting
     to the talk. Her band and her stages are Lore's, LIKELY until the first picture taken in the real game.
-- w She comes when she chooses: visits of the one whose doll comes later, begun by her alone [planned]
+- w She comes when she chooses: visits of the one whose doll comes later, begun by her alone [done]
   - needs: u, v
   - refs: O245, O242, O243, docs/proposals/0016-companions-without-a-body.md
   - gives: from the meeting in her tower until she takes her leave or is angry, she may show herself: her portrait
@@ -4780,6 +4793,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     a long quiet stretch) with an allowance of its own in the pacing settings, the end of a visit, and the one switch
     for the visits and the doll. Lore writes her lines for it. Waits for the numbers of her steps, which Lodestar's
     package 57 reads (all LIKELY).
+    Later (2026-12-24, engine e809458f): built, with Lore's words and numbers: `[presence.visits]` in her file, her line in
+    the strip of the box's history, the talk key that answers it, and a case of the fake game. Its pacing is the
+    autonomy setting's, and no allowance of its own. In the game they come since S3's observer passed, the same day
+    (DESIGN §8.9; WHY§1706, WHY§1748; O247).
 - x Rumours of our own where the game leaves a question open, one to a holder; lines one who knows better isn't given [done]
   - needs: j
   - refs: O246, MEM§12.2, WHY§1715, WHY§1716
@@ -5118,11 +5135,19 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The call-out was built early (2026-12-22, engine 10ecc158; WHY§1528 to WHY§1531): the box, its hint, the one live
     answer or a written line, `features.callout`, a scenario and a fake-game case. So was the first-run setup, the
     same day (PAGES §4.6.10). Left: the pad gesture, and a look in game at a camp.
+    Later (2026-12-24, engine 59b1c438; WHY§1786): the pad gesture's other half is built. The chord had opened the box since
+    v0.2, and nobody could type in it on a pad: the box now brings up Steam's keyboard through GraceUI (S11.2.cc), with a
+    talk by the pad alone in the stand-in game. Left: a look in game at a camp, and one on a Deck or in Big Picture by
+    somebody who has a pad (the owner has none).
     Later (2026-12-22, engine 4dad5338): Q9 measured the answers on two models. The 26B, which quick lines use, met every bar; the
     31B missed two, both from the prompt's own words (WHY§1562, WHY§1563). With the new words both meet every bar (WHY§1565). Left:
     two temperaments' new words, with the next set that runs.
-- b The compatibility matrix and the patch drill, with the JP build as the "new" one
-  - refs: ARCH§12.4, O5
+- b The compatibility matrix and the patch drill, with the JP build as the "new" one [active]
+  - refs: ARCH§12.4, ARCH§12.5, O5, docs/ops/compatibility.md, docs/ops/patch-drill.md, WHY§1781, WHY§1782
+  - gives: built on 2026-12-24 (engine 2d7b0afb): the matrix row by row with where each stands; a game and a player's folder
+    in letters of other alphabets as a case; `lodestar diff` and `lodestar carry`; a patch day played through on the fake
+    game at every whole check. Left: the drill on the JP build, which needs its executable; the rows by hand, which need
+    HDR, Windows 10, a Steam Deck or other mods.
 - c The sightings list and the player's own characters [done]
   - needs: S7.2.b
   - refs: DESIGN§7.7, WHY§521
@@ -5135,7 +5160,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Built early (2026-12-22, engine cb61beac; WHY§1494, WHY§1495, WHY§1496): people met are kept with the journey, and Named NPCs lists them
     for the player to write; a file of theirs is read, checked, drafted and spoken from, by a case that meets somebody,
     writes them in the browser and talks to them. A merchant is a sighting like any other, and the pool key is the
-    persona's form. A player's own later truths, seeds and ties wait in S13.2.e.
+    persona's form. A player's own later truths, seeds and ties wait in S13.2.e (the later truths built on 2026-12-24).
 - d The rest of the base game's roster bios
   - needs: S9.2.c, S14.2.a
 - e Vision, the job: what NPCs, the Tarnished and places look like, and a look at the scene, put into the prompts
@@ -5194,12 +5219,19 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (S11.2.al), First light as a flow page in 0.2.71 (S11.2.ce). Left: EldenNet's First light, Settings, the call-out
     page and the WIP pages.
     Later (2026-12-22): EldenNet's First light is built (S15.1.a). The call-out needs no page: it is a box of its own.
+    Later (2026-12-24, WHY§1795): the WIP pages are built, five statements with no control: AI › Director, Voice ›
+    Text-to-speech and Speech-to-text, Map, Behaviour › Acts. Settings has its first page, General, with
+    "EldenNet on" and Run setup again (WHY§1796); GraceUI's own pages hold the menu, the keys and the browser view
+    (O218, G37). With them the part is whole, but for a look in game.
 
 ### S15.3 The public test
 
 - S15.3.a Crash safety, unknown builds, cost and multiplayer on the full matrix; the wizard's install; latency on the matrix
   - needs: S15.1, S15.2, S7.6.a
-  - refs: DESIGN§16.3
+  - refs: DESIGN§16.3, WHY§1797, WHY§1798
+  - gives: what the stand-in game can show of it, built early (2026-12-24): a configuration file that can't be written
+    or read is told and tried again, and nothing is written over one that can't be read; a memory file that is damaged,
+    held, or of a newer EldenNet is told for as long as it holds, and goes on from its newest sound backup at once.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing
   - needs: S15.2
   - refs: GraceUI:DESIGN§10
@@ -5245,6 +5277,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: G6
   - gives: the pad-only walkthrough and the Steam Deck's scale run on testers' machines; the owner tests with keyboard
     and mouse only (2026-11-22, WHY§350).
+    Later (2026-12-24): GraceUI's own audit of names, roles and contrast went over EldenNet's pages in the browser with
+    every tab, fold and member open, in six states of the game and with Developer views on. It found one thing, which is
+    GraceUI's and was given to it: two forms of one command on a page share their fields' ids, so a press on the second
+    form's label goes to the first. Left: the look in game, the walkthrough by the pad alone, the Deck.
 
 ### S16.3 The release
 

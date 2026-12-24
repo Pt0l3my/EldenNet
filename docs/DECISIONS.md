@@ -3399,6 +3399,9 @@ no idle remarks, no place names).
 
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
 
+*2026-12-24:* the castle soldiers' card matches now, by the eight rows the rounds in the game met (WHY§1784). The other
+five wait for their soldiers to be met.
+
 ## O163
 
 **The roster index in v0.4** · *2026-11-29 · Decided by the owner, as recommended*
@@ -5833,7 +5836,8 @@ terms, and read by a second reader too.
 
 ## O247
 
-**May the two companions with no body speak unasked before the observer is proved?** · *2026-12-24 · Open*
+**May the two companions with no body speak unasked before the observer is proved?** · *2026-12-24 · Decided by the owner:
+no, they wait for S3*
 
 **Question.** DESIGN §8.9 has no named character say anything unasked until step S3 has proved in the real game that
 EldenNet sees the game's own voices, so that a line of ours never stands over one of theirs. S3 is planned, and nothing
@@ -5850,6 +5854,13 @@ metres who may be saying something (recommended). (b) They wait for S3 with ever
 all 16 of her lines there, by a speaker who is not among those near (Lodestar's round 45, 2026-12-24). So (a) asks
 whether the record names anyone, not whether it is someone near. The engine can't yet tell that the Tarnished rests, only
 that the HUD isn't at rest under a grace's list. The witch has no such talk where she visits.
+
+**Decision (2026-12-24).** (b). Asked "May Melina and Ranni speak first before that check is done?", the owner said
+"no". The rule of DESIGN §8.9 stands for everyone, and the engine keeps to it already: both answer when spoken to, and
+say nothing unasked until S3 has passed.
+
+*Later the same day:* S3's observer passed for 2.7.2.0 (WHY§1748), so since engine 2d7b0afb both may speak first, with
+everyone else.
 
 **Follows from.** O242, O245; DESIGN §8.9; WHY§1706.
 
@@ -5879,5 +5890,11 @@ are missing target selector and action. Memory is nice to have."
 service answers to, and a second model for a reply that doesn't come: its own, not the player's to set. `providers.toml`
 may still name a fallback by hand. Some programs answer only to a real name (WHY§1735): Ollama is given the first it
 lists, and Try every job says which job wants one.
+*As built, the same day (WHY§1777, WHY§1785):* one page, AI › Models and servers, stands in place of Providers, Models and
+Self-test, as the owner had asked after the first package: "the page to register provider is a mess, it needs to be
+redesigned fully, add local option with several providers (for dialogue, target selector, action, etc.)". Who runs the
+models comes first on it: a service in the cloud, the player's own servers, or both. A server of the player's own that
+refuses a title is given the name of a model it holds, by itself; a service in the cloud is not, since its models cost
+what they cost, and the page asks for the name.
 
 **Follows from.** O84, O88 (whose providers for each use stay, and whose rows for a model and a fallback go).

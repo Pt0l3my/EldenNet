@@ -1777,6 +1777,30 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1752 | 2026-12-24 | Names typed in a hurry are read as the name they come nearest to | FACT, DECIDED | `#knowledge` `#conversation` `#lore` |
 | 1753 | 2026-12-24 | A library line that waits on the world's news reaches only those whom that news reaches | FACT | `#library` `#news` `#content` |
 | 1754 | 2026-12-24 | Once the Tarnished has fallen only the gloat is heard, from the blow on | FACT, DECIDED | `#barks` `#schedule` |
+| 1775 | 2026-12-24 | Clang refuses to emplace a struct declared inside its own class, which GCC takes; a syntax check by Clang on Linux finds it at once | METHOD | `#build` |
+| 1776 | 2026-12-24 | A test that proves the observer has to name the game's build, or the gate stays shut and says nothing on the page | METHOD | `#tests` `#gates` |
+| 1777 | 2026-12-24 | Add server did nothing the owner could see: four faults in one row (the address, the jobs, the model, the state); the page mended by its order | FACT | `#pages` `#providers` `#play` |
+| 1778 | 2026-12-24 | Two arguments, one move: the MSVC ABI evaluates from the right, and a provider lost its id | METHOD | `#build` `#windows` |
+| 1779 | 2026-12-24 | GraceUI takes sixteen sensitive commands of a space, and refuses the whole space at the seventeenth; the page build checks it now | FACT | `#pages` `#graceui` |
+| 1780 | 2026-12-24 | A drawn page says more than its test: read each state as a picture | METHOD | `#pages` |
+| 1781 | 2026-12-24 | Foreign letters in a folder's name: only the command-line tool stumbled, and a UTF-8 manifest mends it | FACT | `#windows` `#tests` |
+| 1782 | 2026-12-24 | A patch day, rehearsed: one round names the managers, and nothing that is only carried over reads as known | FACT | `#gal` `#probe` `#tests` |
+| 1783 | 2026-12-24 | A card's prompt is measured over every card, variant and subject; the design's sums were older than its rules | FACT | `#barks` `#prompts` `#tests` |
+| 1784 | 2026-12-24 | The first soldiers who may speak: the castle's, by the eight rows the rounds met; they have a model of their own, not c0000 | FACT | `#barks` `#content` `#probe` |
+| 1785 | 2026-12-24 | A model's name is a title, except where a server insists: OpenRouter for one job alone, a server of one's own that refuses, another service in the cloud, a name read as a schema, a paid service before the player's own | FACT | `#providers` `#pages` `#play` |
+| 1786 | 2026-12-24 | On a pad the chat box opened, and nobody could type | FACT | `#npc` `#graceui` `#pad` |
+| 1787 | 2026-12-24 | The stand-in game plays Steam, since the owner has no pad | METHOD | `#fakegame` `#pad` |
+| 1788 | 2026-12-24 | A guide that says "in this version" goes out of date without a change to it | METHOD | `#docs` `#spoilers` |
+| 1789 | 2026-12-24 | A character never knew of the troll or the merchant beside them | FACT | `#npc` `#prompt` |
+| 1790 | 2026-12-24 | A line of the library that rests on a state which can clear is refused unless it says so; the DLL carries its content inside, so a mend needs a new build | FACT | `#knowledge` `#content` `#tests` |
+| 1791 | 2026-12-24 | Every key of the content files held against what the program does with it: six did nothing | METHOD | `#content` `#audit` |
+| 1792 | 2026-12-24 | AI › Payloads says which name was read for a name typed askew; never in eldennet.log | DECIDED | `#pages` `#privacy` |
+| 1793 | 2026-12-24 | One death has several signs up to 6.0 s apart, and the count comes at half of them: told once, until the Tarnished lives again | FACT | `#augur` `#death` |
+| 1794 | 2026-12-24 | A player's own character learns something once word of a turn of the land has reached them; the page names no turn before it has come | DECIDED | `#characters` `#pages` `#knowledge` `#spoilers` |
+| 1795 | 2026-12-24 | Later versions are stated in the rail, five pages tagged WIP; and the log's line on the talk key named a player's own file, mended | FACT | `#pages` `#privacy` `#testing` |
+| 1796 | 2026-12-24 | EldenNet is turned off and on from Settings › General; the settings writer took no key outside a table, which only the whole walk of a player found | FACT | `#pages` `#settings` `#testing` |
+| 1797 | 2026-12-24 | A change that could not be saved is told on the pages and tried again; a configuration file that can't be read is never written over | FACT | `#settings` `#providers` `#pages` `#testing` |
+| 1798 | 2026-12-24 | The memory file in trouble is told on the pages for as long as it lasts; damage is found by the start backup, and the newest sound backup opened at once | FACT | `#memory` `#pages` `#testing` |
 
 ## Entries
 
@@ -24183,6 +24207,8 @@ ARCH §8.4
 - The tests hid it: their rig marks the observer proved, and the fake game's case of a companion opens a talk by the key.
 - The rule is there because one who stands near may be saying a line of the game's own. One with no body has no such
   line. Whether the two may speak under what is left of it is put to the owner (O247).
+- Later (2026-12-24): the owner said no. They wait for S3 with everyone else, as built. Its observer passed the same day
+  (WHY§1748).
 
 ### 1707. The scene a character is told of held only the hour
 
@@ -24851,3 +24877,320 @@ ARCH §8.4
 - (DECIDED) The gate holds every line but the gloat while the Tarnished lies dead.
 - (FACT) A character whom `disable.toml` turns off no longer draws a warning on the shipped speech table: the entry
   that names them is no mistake, and waits for them.
+
+### 1775. Clang refuses to emplace a struct declared inside its own class, which GCC takes
+
+`2026-12-24` · METHOD · `#build` · refs: O245, engine e809458f
+
+- `std::optional<Here>::emplace()` with no argument, where `Here` is a struct declared inside the class that holds the
+  optional and has member initialisers: GCC 13 compiles it, Clang 18 says "no matching member function". Assigning
+  `Here{}` does the same and both take it.
+- The core's 854 cases were green on Linux. The views check, which reads each file with Clang, was what found it, before
+  any Windows build. Clang's `-fsyntax-only` over the changed files takes a minute and spares a failed clang-cl build.
+
+### 1776. A test that proves the observer has to name the game's build
+
+`2026-12-24` · METHOD · `#tests` `#gates` · refs: O245, DESIGN§8.9, WHY§1706
+
+- The checks record is a file per game build. A test's override of it holds only once the core has been told that build
+  (`Core::set_game_build`), and in the fake game the build is the fake game's own (3.14.15.0-ww). The visits' unit test
+  and their fake-game case each missed one of the two, and she came and never spoke.
+- The refusal, `gate:before_s3`, is noted for the event monitor only where the speaker is on screen (SP7), and one with
+  no body never is. So a companion held back leaves no row there. In a test, ask the gate itself.
+
+### 1777. Add server did nothing the owner could see: four faults in one row
+
+`2026-12-24` · FACT · `#pages` `#providers` `#play` · refs: O248, PAGES§4.6.2, ARCH§11.1, engine 2d7b0afb
+
+- The owner's play of the first package: "the page to register provider is a mess, it needs to be redesigned fully".
+  They had added a server of their own and no character spoke. Each step alone was as designed:
+- **The address.** A program shows `http://…:1234/v1/chat/completions`, or no scheme at all. The form refused both, in
+  words that named the rule and not the mend.
+- **The jobs.** A provider added by the form served no job. Its models had to be chosen on another page, once List models
+  had been pressed, five times over.
+- **The model.** Nothing told which of twelve ids was the one loaded. The first one alphabetically makes embeddings.
+- **The state.** Whether it worked stood on a third page, and only after a press.
+- So the page was mended by its order and not by its looks: who runs them, their cards, who does what, try it; and what
+  EldenNet can find out by itself it no longer asks.
+
+### 1778. Two arguments, one move: MSVC's order emptied a provider's id
+
+`2026-12-24` · METHOD · `#build` `#windows` · refs: engine 2d7b0afb
+
+- `row(of(p.id), std::move(p))` is right with GCC and Clang on Linux, which evaluate arguments from the left. The MSVC
+  ABI, clang-cl's too, evaluates them from the right: the id was read from a moved-from entry, and a server was added
+  with no name. The unit suites on Linux were green, and the fake game's case was what found it.
+- Never pass `std::move(x)` beside anything that reads `x`. The unit suites under Wine find it as well, and they belong
+  to every change of en-llm and en-overlay before the long run.
+
+### 1779. GraceUI takes sixteen sensitive commands of a space, and refuses the whole space at the seventeenth
+
+`2026-12-24` · FACT · `#pages` `#graceui` · refs: PAGES§5, engine 2d7b0afb
+
+- The limit stands in GraceUI's `protocol.toml`. A space over it is refused at register, so no page at all is there,
+  with one line in GraceUI's log. EldenNet reached it with the provider page's commands and the picture viewer's. Of two
+  commands that did the same for a text and for a picture, one was made.
+- `tools/pages/build.py` now refuses a seventeenth, and more than 64 commands, when the page data is made.
+
+### 1780. A drawn page says more than its test
+
+`2026-12-24` · METHOD · `#pages` · refs: O248, WHY§1777
+
+- The page tests were green with a line that said "Characters speak once a model answers Conversation" above a list in
+  which Conversation had just passed. At the title nobody is there to talk to, and the sentence took that for a missing
+  model. Reading the page as a picture, in each of its states, found it in a minute.
+- Three states are worth a picture each time this page changes: a service with no key, the player's own servers alone,
+  and both.
+
+### 1781. Foreign letters in a folder's name: only the command-line tool stumbled
+
+`2026-12-24` · FACT · `#windows` `#tests` · refs: ARCH§12.4, S15.1.b
+
+- The fake game's cases run with the game, the player's folder and their settings each under names in Polish, Greek and
+  Japanese (`FAKEGAME_LETTERS=1`, and one case that always has them). The DLL, the launcher, the dashboard and the
+  devkit's page open, write and restore there as anywhere: they are wide throughout.
+- `eldennet-engine` has a narrow `main`, and could not open a file by such a path. `setlocale(".UTF-8")` does nothing
+  under Wine. A manifest with `activeCodePage` UTF-8 does, on Windows 10 1903 and later as under Wine, for the arguments,
+  `std::ifstream` and `std::filesystem` alike. It is embedded by an `.rc` with `/MANIFEST:NO`.
+
+### 1782. A patch day, rehearsed: one round names the managers, and nothing that is only carried over reads as known
+
+`2026-12-24` · FACT · `#gal` `#probe` `#tests` · refs: ARCH§12.5, 0005§8, S15.1.b, Lodestar 7 and 8
+
+- `launcher-eldennet-read-new-build`: of the fake game's build nothing is known but its fingerprint. One managers' round
+  names all thirteen and writes the draft; `lodestar carry` makes the new layout, the reader's lint takes it, `lodestar
+  diff` says what differs, and the next start reads the game by it with the gate open. The steps for the real day, with
+  Lodestar's times, are in `docs/ops/patch-drill.md`.
+- A find report alone can't name a manager: it has slots with no name. The round names them by class, so pairing slots by
+  their order was not built.
+- What is carried must not say more than is known. Lodestar found four places where the first version did: a confirmed
+  value that is only a lead now counted as the same; the items' lists that a later status would have confirmed unread;
+  tables with no status at all; and the old build's record. Each now says that it is unread.
+- Classes' method tables will move by different distances on a real patch (LIKELY). A list as long as it was, each of it
+  found, is a move, said with its least and greatest distance.
+
+### 1783. A card's prompt is measured, and the design's sums were older than its rules
+
+`2026-12-24` · FACT · `#barks` `#prompts` `#tests` · refs: NPC§7.4, NPC§7.8, S13.4.b, engine 2d7b0afb
+
+- `test_card_prompts.cpp` renders every shipped card with each variant, subject and moment and counts: frame and card
+  455 to 563 tokens, a live line's moment and task 105 to 295, a call-out's 353 to 419. The design said 570 for a whole
+  call-out and 615 for a live line. The frame had gained its rules on names and on yielding since.
+- The cost stays small: a live line in its worst case is about 860 tokens and not 615, so 240 an hour come to about
+  $0.02 an hour where the design has $0.014 (LIKELY, by the same price).
+- The caps in the test are the measured maxima with little room, so that a rule added to the frame is seen as a cost.
+
+### 1784. The first soldiers who may speak: the castle's, by the rows the rounds met
+
+`2026-12-24` · FACT · `#barks` `#content` `#probe` · refs: O162, NPC§1.2, NPC§9.11, l5 round 48, engine 2d7b0afb
+
+- Lodestar's rounds 38 to 48 had castle soldiers alive within 20 m for 937 s: no speaker, no line, no subtitle; the owner
+  heard shouts, some perhaps garbled words, none to be understood. So the card's `scripted` is `none` (S3's ten minutes).
+- Eight rows of the range were met, all of the model 4311; one was pictured. The card matches those eight and not the
+  range: Quarry's count of 2026-12-24 (job en-0102) finds 46 rows in it, none with a name number, and of the 24 pairs of
+  a row and a model that the maps place, 4 with another model. A model can't narrow a range in a card's match, where any
+  one of the three is enough, so the list grows with each round. One row, 43113906, holds a boss's place on a map.
+- **What the design had wrong**: these soldiers don't share the human model c0000. They have one of their own, so a
+  soldier no card matched was never the fallback card in the game (O162's (a)): he was no one, and silent. Lore found the
+  same (WHY§1741), and the card's `leads` keep its old range for the fallback card since (WHY§1751).
+- A scenario with the card as shipped (castle_as_shipped.scn) and a test in the game's own realm show that the line comes
+  out. Someone of a kind not yet heard, within 20 m, still keeps a soldier silent.
+
+### 1785. A model's name is a title, except where a server insists: the places a title alone would have failed
+
+`2026-12-24` · FACT · `#providers` `#pages` `#play` · refs: O248, ARCH§11.4, WHY§1777, engine 2d7b0afb
+
+- The owner, after the fourth package: "there is no model required to be selected, the model itself is the function". The
+  page had taken a job without a model for a job without anybody, so a provider added was offered nowhere and nothing
+  could be tried. A request's `model` is now the job's title unless the player typed one.
+- **OpenRouter for one job alone.** The preset's names held only while the preset was in use; with the other jobs on a
+  server of one's own, that job went out as "memory" and would have been refused. The name a shipped preset gives a job at
+  a provider is now taken on any preset.
+- **A server of one's own that insists.** Its first refusal names its jobs, by the loaded model or the first listed that
+  writes text, and the try-out runs again (`launcher-eldennet-graceui-ai-named`).
+- **Another service in the cloud.** Refused in play, the chat said that the provider failed and the page that all was well,
+  since a refused request is no illness of the provider. Both now say that it wants a model's name, and where to type it.
+- **A refused name was read as a refused schema.** A 4xx to a request with a JSON schema that named neither was put down to
+  the schema for the whole session, so Combat, Target selector and Memory went on failing under the right name. It was so
+  for any mistyped name before; only the case with a strict server showed it. `refuses_model` and `names_form` tell them
+  apart by the words of the refusal (LIKELY for servers not tried: a body that says nothing is still read as the schema's).
+- **Whose servers first.** An earlier version's file with a paid service, its key, and servers of the player's own, and
+  nobody on Dialogue, went to the paid one by itself. The player's own go first now, and the first of them gives the jobs
+  up to one that answers (`launcher-eldennet-graceui-ai-both`).
+- Whether a player can go on without knowing what a model is, is asked of each place that can refuse, not of the page.
+
+### 1786. On a pad the chat box opened, and nobody could type
+
+`2026-12-24` · FACT · `#npc` `#graceui` `#pad` · refs: NPC§5.6, O11, GraceUI:D276, S15.1.a, S11.2.cc, engine 59b1c438
+
+- The pad gesture is two things, a chord that opens the box and a keyboard to type with. The chord came with v0.2; the
+  keyboard waited "for S4", and GraceUI's half of it lay ready and unused from 2026-11-28 on. The roadmap said "left: the
+  pad gesture", which reads as if the chord were missing, so an audit by names alone passed over it.
+- Built: the box asks for Steam's keyboard when the pad opened it. Its words come as keys and its Enter sends; Steam then
+  takes it away, so A on the empty line asks again. GraceUI takes it away with the box.
+- A pad that finds no Steam keyboard (a PC outside Big Picture) is told so in the empty line, not in a notice: the line is
+  where the player looks for the reason.
+- METHOD: an entry of the roadmap that names a thing of two halves says which half is left.
+
+### 1787. The stand-in game plays Steam, since the owner has no pad
+
+`2026-12-24` · METHOD · `#fakegame` `#pad` · refs: GraceUI:D276, engine 59b1c438
+
+- GraceUI's test build looks for Steam's four functions in the module a test names. The fake game exports them itself
+  (`--steam-keyboard shows|declines`), so the whole way runs: the pad's chord, the request with the line's place in the
+  window, the words as keys, the dismissal at the end. The place is checked to lie inside the window.
+- What it can't show: how Steam's keyboard looks beside the box, and whether it covers the line on a Deck's 800 rows.
+
+### 1788. A guide that says "in this version" goes out of date without a change to it
+
+`2026-12-24` · METHOD · `#docs` `#spoilers` · refs: O209, S16.1.b, PAGES§4.6.2, engine 59b1c438
+
+- The guide on spoilers told players that no sign of the story counts before it was checked in the game, and that History
+  › World stays empty. O209 had ended both on 2026-12-06. No check could tell: the sentences quote no page and no key.
+- Four guides were read against the program, sentence by sentence. A decision that changes what a player meets lists the
+  guides it touches from now on, as it lists the design's sections.
+
+### 1789. A character never knew of the troll or the merchant beside them
+
+`2026-12-24` · FACT · `#npc` `#prompt` · refs: NPC§1.3, NPC§7.2, WHY§1095, engine 59b1c438
+
+- speech.toml has had words for them since v0.4 ("a troll", "a travelling merchant", "a ghostly horse"), with a mark for
+  who may be perceived. The resolution carried both, and nothing read them: block 9 named personas and cards alone.
+- Said now, nearest first, four at most, counted as cards are. Whoever has no words stays unsaid: a name the game has not
+  shown yet never goes into a prompt.
+- The mount is an exception. It is loaded near the Tarnished whether it was called or not (WHY§1095: 62 looks of 62
+  outside), so it is told only while the game draws it. That fails towards silence when the camera looks away.
+
+### 1790. A line that rests on a state which can clear says so, and the check for it was never built
+
+`2026-12-24` · FACT · `#knowledge` `#content` `#tests` · refs: MEM§5.3, WHY§1791
+
+- MEM §5.3 promised a check that no line of the library is silently taken back when a flag of `kind = state` clears. The
+  reader took the key it needs (`ephemeral`) and looked at nothing. Nobody saw it, as every shipped line already asked
+  `passed()`, which is "has it ever been" and never clears.
+- Built now, in the reader itself: `flag()` on a state flag, under an even number of `!`, is refused in the library, the
+  NPCs' own files, the news and the encyclopedia. Its first catch came the same day, in a line on a dragon killed.
+- The DLL carries the content inside it. A mend to a content file made while a build runs is not in that build, and the
+  game then refuses its whole content for one line: every case of the fake game fails at once with `content_load ok=0`,
+  while the linter, which reads the folder, finds nothing.
+
+### 1791. Read every key a file takes against what the program does with it: six did nothing
+
+`2026-12-24` · METHOD · `#content` `#audit` · refs: NPC§9.1, NPC§4.2, MEM§3.3, WHY§1790
+
+- For each key that a content reader accepts, the audit looked for a place where its value changes what the game does. A
+  key that is read, checked and never used passes every test there is, as its tests test the reader.
+- It found: four numbers of `[limits]` in `barks/triggers.toml` (the program has each as a constant of its own, equal by
+  luck), the cards' `hostile_default`, `stage_seen` in the memory job's input, and `ambient = false` in 31 character
+  files, which had no effect: such a character would have spoken up on a quiet moment like any other once S3 passes.
+- The numbers and the two unused fields are gone from the files, the reader and the design. `ambient` works now: it holds
+  the idle remark alone, never a greeting or an answer.
+- Kept on purpose, each waiting for something named: `approach_m` and `approach_played` (S3), `clears` on a world stage
+  (W10), `identity_lag` of a reveal stage, and `features.status_awareness` (S8), whose row on the page says it waits.
+
+### 1792. The page says which name was read for a name typed askew
+
+`2026-12-24` · DECIDED · `#pages` `#privacy` · refs: PAGES§4.6.2, WHY§1791
+
+- EldenNet reads the nearest known name for one typed askew ("malania" as Malenia). When an answer is about someone else
+  than the player meant, that reading is the first thing to look at, so the call's entry on AI › Payloads lists each word
+  with the name it was read as, under what was sent, and `requests.log` holds the same (`names_read`).
+- It is the player's own typing, so it stays where the line itself already is: never in `eldennet.log`, whose lines hold
+  no words, and masked like the rest of the request.
+
+### 1793. One death has several signs, seconds apart, and not all of them come
+
+`2026-12-24` · FACT · `#augur` `#death` · refs: DESIGN§6.5, WHY§1754
+
+- Asked after a scenario told one death twice; answered by Lodestar from three recordings of the owner's game, eight
+  deaths (seven in a fight, one a fall from a height). After the health first reads nothing the game takes the death
+  2.6 to 6.0 s later (0.66 s at the fall from a height). The count rises at that same moment, and at only four of the
+  eight. The health is above nothing again 8.5 to 15.0 s after the fall. The dead bit was not set for the player's own
+  character at any of them.
+- So the 5 s of play time that joined our three `player_died` rules told a death twice whenever the count came later. A
+  death is now one from its first sign until the Tarnished is seen alive again, with no seconds in it, and a rise of
+  the count with no fall seen still tells one.
+- Why the count skips deaths is not known. The recording and EldenNet's own reader agree on it, so it is LIKELY the
+  game's own doing.
+
+### 1794. A player's own character learns something once word of a turn of the land has reached them
+
+`2026-12-24` · DECIDED · `#characters` `#pages` `#knowledge` `#spoilers` · refs: NPC§4.5, NPC§4.7, MEM§6.2, MEM§12.5, WHY§1495; S13.2.e
+
+- It asks `knows('<stage>')`, never whether the turn has happened: an own file does not read the world's true state. So
+  the character learns it as our own do, by the sky, near its place, or by word of the road when its spoiler is 1 or less.
+- The page offers the turns this journey has seen and no others, and has no such field while there is none: an empty list
+  would tell a new player that something is to come. The guide on writing a character names no turn either.
+- At most four, where a shipped bio may have six: a prompt shows the last four that hold, and a player should never have
+  to learn why one of their own is not said.
+- A file by hand may name a turn this EldenNet lacks, one from a later version say. That truth is left out with a
+  warning; a whole character is not worth refusing for it. A `when` in any other form is refused.
+- The list was thought to need work in GraceUI's editor (S13.2.e said so). It did not: a list's item has had a choice
+  beside its words since the editor's first version. Read the other side's reader before writing "waits for".
+- Drafting leaves the field out, for a model must not pick a turn.
+- Shown whole in the stand-in game: no field before the general falls, then that one turn offered, saved from a browser,
+  and the truth in the prompt of the next conversation, with none of its words in the log.
+
+### 1795. Later versions are stated in the rail from now on, and a hand-made log check caught a name the log had learnt to write
+
+`2026-12-24` · FACT · `#pages` `#privacy` `#testing` · refs: PAGES§4.1, PAGES§4.6.3, GraceUI:G7, O62; S15.2.b
+
+- Five statement pages, each tagged "WIP", with what is to come, in which version where one is named, and what holds
+  until then. They were planned to appear at 0.6. GraceUI's format gives a page an increment or a tag, never both, so
+  they stand in the rail from now on; Voice and Map were categories with no page, which the rail had left out.
+- PAGES' older words for Text-to-speech said that cloning the cast's voices "never comes". O62 had decided the opposite on
+  2026-11-09, six weeks before the page was written: a statement about later is checked against DECISIONS too.
+- The talk key's line in the log names whom it was for by the profile's id (since engine 72b52163). For a character of
+  the player's own that id is their file's name. The stand-in game's case of a file written by hand looks for exactly
+  that word in the log and failed; the line now says `who=own` with the row, kind and distance. That case was in no
+  shortened run, only in the whole one: a new word in a log line asks for the cases that read the log for what it must
+  not hold (`hand`, `own`, `editor`, `report`).
+
+### 1796. EldenNet can be turned off from a page, and the case that turns it off found that nothing had been written
+
+`2026-12-24` · FACT · `#pages` `#settings` `#testing` · refs: PAGES§4.5, PAGES§4.6.9, ARCH§1.5, ARCH§11.6; S15.2.b
+
+- Off, no model is called from the press on: it is Pause AI's own path, which turning it on again ends. The game's next
+  start stops at its settings, so EldenNet has no page in game then. The dashboard with the game closed opens all the
+  same, as ARCH says of the start off game, and is the way back on. The page says so beside the switch, not in the help.
+- The switch showed as changed and settings.toml never held it: `edit_settings` took no key that stands outside every
+  table, and `enabled` is the first of a page's that does. The log had the refusal (`settings_write ok=0`) and no page
+  did. Every unit test passed. What found it was a case that does the whole of what a player would: turn it off, start
+  the game again, look for silence, open the closed game's dashboard and turn it on.
+- A test now writes every key of `page_values` into a file, so a setting a page shows and the file refuses can't return.
+
+### 1797. A change that can't be saved is told and tried again, and a file that can't be read is no longer taken for a missing one
+
+`2026-12-24` · FACT · `#settings` `#providers` `#pages` `#testing` · refs: ARCH§11.5, ARCH§11.6, PAGES§4.6.1; S15.2.b
+
+- Every change from a page is written by reading the file, editing its text and renaming a new file over it. A file that
+  was there but could not be read, held by an editor or a virus check, read as an empty one: the write that followed
+  would have left secrets.toml with the newest key alone, or settings.toml with this session's changes alone. Found by
+  reading the writer for another reason; no report of it.
+- Now "there and can't be read" is a state of its own (`held`). Nothing is written over such a file, the change waits
+  and is tried every five seconds, each file by itself, and Home's Problems say which file lacks what was changed. The
+  log has a file's trouble once, not at every try.
+- Two things followed from waiting. The folder's watch reads the files again and would have put the older ones back in
+  use while a change waited: what it reads is left out until the change is written. And letting a file go is no change
+  of it, so no signal came for one that had been held at the start: a held file is looked at again by the clock.
+- The stand-in game's case puts folders where the part files go and in secrets.toml's place, which Wine can do and a
+  second program's lock from the test's side can't.
+
+### 1798. The memory's own file in trouble is told for as long as it lasts, and damage is found as the file opens
+
+`2026-12-24` · FACT · `#memory` `#pages` `#testing` · refs: MEM§8.1, MEM§8.6, PAGES§4.6.1, ARCH§10.3; S15.3.a
+
+- A file that could not be opened gave one passing toast. After it the memory pages said "Load a character to see this.",
+  with one loaded. Home's Problems now keep the toast's words, with what to do, and the memory pages say why they are
+  empty. Where the next load opens the file again (it was held, or the disk was full) the words say so, in place of
+  "for this session".
+- A damaged file with no backup was followed by a new one with no word at all: every memory gone, and nothing said. It
+  is told now, as a restored backup was.
+- The start backup reads the whole file, so it finds damage that the open passes over. Its answer was thrown away, and
+  the session went on with a file that would trip in the middle of play, memory off from there. Now the file is set
+  aside then and the newest backup opened, before the player has said a word.
+- The newest backup is checked before it is trusted, and an older one taken if it is damaged too. A log left behind by
+  the damaged file is removed first, since SQLite would read it into the copy.
+- They remember you, turned on while playing, starts at the next load: the pages say that too.
+- The stand-in game breaks the file between five starts of one save. It can't show a file held by another program: that
+  one is a test of the core's, with a second connection.

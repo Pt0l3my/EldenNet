@@ -298,14 +298,15 @@ words. Replies to you are never held back.
 Every type of character, and what each may do: speak, start lines unasked, talk in battle.
 Allowances only ever narrow what a type may do; the safety and spoiler rules always apply.
 
-### Providers
+### Models and servers
 
-- image: providers.webp
-- from: ai.providers.png
+- image: models-and-servers.webp
+- from: ai.models.png
 
-Where the model calls go: a cloud service with your own key, or a model server on your own computer.
-A key goes in and is never shown again. Each job (dialogue, combat, who answers, memory) can have a
-provider of its own, and needs nothing more than that.
+Who runs the models: a cloud service with your own key, model servers of your own, or both. A server on
+your computer is found by itself. A key goes in and is never shown again. Your first one does every job;
+dialogue, combat, who answers and memory can each have a provider of their own, and need nothing more
+than that.
 
 ## In game, on a test backdrop {#preview}
 

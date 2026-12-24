@@ -1692,6 +1692,10 @@ own labels) is reviewed into a draft table; R1's call (step 3) leaves the round 
 in game that names the statics by their instances' classes and adds the witnesses; and the release of `gal/` carries
 the new build's table, `ids.toml` and `recipes.toml`, with no pattern cut from the game. The steps below describe the
 rounds as they ran on 2.7.2.0 and stay until L5 lands.
+*Since 2026-12-24 (S15.1.b; WHY§1782):* the day itself, step by step with its times, is in
+[docs/ops/patch-drill.md](../ops/patch-drill.md). R1 is now the managers' round (plan 0), which writes the new build's
+draft table; `eldennet-engine lodestar carry` makes the layout from it and the last build's, with all that is carried
+over as leads, and `lodestar diff` says what differs. No call is made in the game. Steps 5 and 6 below stand.
 
 ```mermaid
 flowchart LR
@@ -2152,7 +2156,7 @@ struct NativeTalkStarted { std::optional<PersonaId> persona; TalkSignals signals
 struct NativeTalkEnded { std::optional<PersonaId> persona; std::uint32_t held_ms; };
 struct StageChanged { PersonaId persona; StageId from, to; };                             // P, the persona only
 // player
-struct PlayerDied { std::optional<ActorRef> killer; bool in_boss; };  // dead rising | deaths +1 | banner 5; dedup 5 s
+struct PlayerDied { std::optional<ActorRef> killer; bool in_boss; };  // dead rising | deaths +1 | banner 5; one a death
 struct MountChanged { bool riding; };                                                     // K 30 s
 // combat (K)
 struct Struck { std::optional<ActorRef> att; ActorRef vic; bool hard, unseen; std::uint16_t count; float frac_total;
@@ -2548,7 +2552,7 @@ running out of memory. The caps keep each of these out of reach.
 | Task or structural group tripped | L1 | Banner: "EldenNet stopped reading the game after an error. Your game is not affected." |
 | Optional group tripped | L3 | One toast naming the feature, for example "Floating labels are off for this session." |
 | Core subsystem disabled | L3 | Toast: "Conversations are off for this session after an internal error." |
-| Store tripped | L3 | Toast: "Memory is off for this session." |
+| Store tripped | L3 | Toast: "Memory is off for this session." It stays in Home's Problems while it holds (2026-12-24) |
 | No healthy provider | L2 | Badge: "AI paused: provider unavailable"; the menu's Home and AI pages lead with the cause (PAGES §4.4) |
 | Slow first token, no reply in 20 s, 401/403, 429, lint twice | — | As in DESIGN §2.7 |
 | Multiplayer | Dormant | Badge: "EldenNet paused (multiplayer)" |
@@ -2616,6 +2620,13 @@ fallback = "google/gemma-4-31b-it"
 # slot, and for the fallback the primary model's
 ```
 
+- **Where models run** (*2026-12-24, O248; engine 2d7b0afb*). `where = "cloud" | "own" | "both"` stands at the head of
+  `providers.toml`: which side the pages offer and the jobs are kept to. A provider is on the player's own side when it
+  is `local`. A change moves the jobs that stand on the other side to the first provider there that answers, and what
+  each job had comes back with the way back, for the session. With nobody on the chosen side yet, the jobs stay where
+  they are until there is, so that characters go on answering. A file without the line is read by its entries.
+- **A name beside the id** (*2026-12-24*). An entry may have a `name`, what the pages show. The id is made from the name
+  the player gave, else numbered (`server`, `server-2`), and never from the address.
 - **Base URLs, and keys in clear text** (*2026-11-21, as built: S11.4.a's third slice; O98 (a)*). One check in
   en-proto (`base_url.hpp`) serves AI › Providers' form, `parse_config` on the player's own `providers.toml` and the
   pages' key rows:
@@ -2643,6 +2654,10 @@ fallback = "google/gemma-4-31b-it"
   lower-cased and a trailing '/' taken off. The entry is `flavor = "openai"`, `json_mode = "json_schema"`; local (no
   `key_ref`) when it is reached by `http://` on this PC or the home network, cloud with `key_ref = "secrets:<id>"`
   otherwise. A key set on the row of a provider of this PC with no `key_ref` gives it `secrets:<id>` first.
+  *2026-12-24 (O248, engine 2d7b0afb; WHY§1777):* the form takes an address as a program or a site gives it: without a
+  scheme on this PC or a private address, with or without `/v1`, or a call's whole path, which is cut back to the base.
+  A name is not asked for. The entry asks for JSON by schema; a server that refuses such a request is sent the bare
+  one, as any provider is (§11.2).
 - **A key's states** (*2026-11-21, as built, S11.4.a's fourth slice*). A provider with no `key_ref` takes no key while no
   call has asked for one: the pages show Not needed and refuse a key on its row. Once a call is refused for want of a
   key (HTTP 401 or 403), its row takes one, which gives it `secrets:<id>` first; a provider reached by `http://` on
@@ -2657,7 +2672,7 @@ fallback = "google/gemma-4-31b-it"
 | `FirstTokenTimeout` | No content delta by the slot's first-token time | Fallback model once (already sent if a backup request started, below), then "…" and a toast | Seed | Retry once | Retry (2 total), then requeue | +1 failure |
 | `TotalTimeout` | Total time exceeded | Commit shown pages; "…" and a toast | Seed | Keep seeds | Requeue | +1 |
 | `RateLimited` | HTTP 429 | Fallback model once, then a toast | Seed | Drop the batch | Requeue | Provider cooling 60 s (honour `Retry-After` up to 300 s, impl) |
-| `Auth` | HTTP 401/403 | Toast "API key rejected: paste it again on AI › Providers" (O120, 2026-11-24) | Seed | Drop | Requeue | Provider disabled until `providers.toml` or `secrets.toml` changes |
+| `Auth` | HTTP 401/403 | Toast "API key rejected: paste it again on AI › Models and servers" (O120, 2026-11-24) | Seed | Drop | Requeue | Provider disabled until `providers.toml` or `secrets.toml` changes |
 | `BadRequest` | HTTP 400/404/422 | Retry once without the optional fields (`json_schema`, `stream_options`, the rest of `extra_body`), but never without the reasoning switch or the quantisation floor (below), then a toast | Seed | Drop | Retry once stripped the same way, then requeue | Not counted (our request) |
 | `Server` | HTTP 5xx, connection reset | Fallback model once | Seed | Retry once | Requeue | +1 |
 | `Empty` | `[DONE]` with no content | Fallback model once | Seed | Batch rejected | Retry | +1 |
@@ -2817,6 +2832,28 @@ all = { model_hint = ["qwen3.5-9b"], quant = "Q4" }
 - *2026-11-21 (O98 (a)):* the probes look at this PC alone. A server on another PC of the home network is never probed
   or found: the player adds it on AI › Providers by its private address (§11.1).
 
+- *2026-12-24 (O248, engine 2d7b0afb):* they run by themselves while AI › Models and servers or First light's step is open and
+  models run on the player's own side, never while the gate is false; the button is gone. A server found is added under
+  its program's name; one the player removes is not found again that session. LM Studio's and Ollama's own lists also say
+  which models are loaded, so that the loaded one is offered first and named on the row, and one that only makes
+  embeddings is left out.
+
+*2026-12-24 (O248, engine 2d7b0afb; WHY§1777):* **a job is chosen by its provider alone.** The first provider that can answer
+is given every job, and a job given one of its own keeps it. Where both sides may, a server of the player's own goes
+before a service, which costs money, and one that has listed its models before one that has not. A server that got the
+jobs so, before it had ever answered, gives them up to one that does; a job the player gave is never moved. `[slots.<slot>]` with a `provider` and no `model` is whole.
+What its requests name is, in this order: the `model` the player typed, a title or a real name; the model a preset of
+`models.toml` gives that job at that provider, whether or not the preset is in use, since a cloud service answers to its
+models' names alone; else the job's title (`dialogue`, `combat`, `target-selector`, `actions`, `memory`), which most
+servers of one's own answer with the model they have loaded. A slot with no table follows Dialogue, its typed title
+too. A server of the player's own that refuses a title (a 4xx) has its jobs named by itself, by the model it says it
+holds loaded, else the first it lists that writes text, and a try-out that met the refusal runs again; Ollama's are
+named so from the start. A cloud service's are not: the pages say that it wants a name. A refusal that names the model
+alone says nothing of the JSON schema (§11.2), which is asked for again; one that names the form asked for says nothing
+of the title. When a provider is removed, its
+jobs go to the first one left. `preset` stays in the file for what it fills in; no page shows it. `fallback` is read and
+kept; no page writes it, and a job whose provider the player chose has none but the file's.
+
 *2026-11-21, as built (S11.4.a's third slice).* The pages' model list (AI › Providers' List models) asks every
 provider, those no job uses after the others, so that a provider just added is checked at once; the self-test asks the
 providers a slot in use names. Each list keeps the ids it was sent, within en-llm's limits (1000 ids of at most 256
@@ -2972,6 +3009,10 @@ their own path. Not yet: `content/` in developer builds. `config/` is followed t
 reads `settings.toml`, `providers.toml` and `secrets.toml` again, and T6 applies each value that differs as if its page
 had set it. A refused file keeps the version before. A page's own change to `settings.toml` or `providers.toml` leaves
 the player's comments and layout in it (WHY§1544).
+*Since 2026-12-24 (WHY§1797):* a file that is there and can't be read is never taken for a missing one. Nothing is written
+over it, and T10 looks at it again every two seconds, since letting a file go gives no signal. A page's change that can't
+be written stays in use and is tried again every five seconds, each file by itself; until then the files T10 reads are
+older than what is in use and are not taken, and Home's Problems name the file.
 
 When each change takes effect:
 
@@ -3011,6 +3052,13 @@ The wizard opens at the title screen on the first run, or when `providers.toml` 
 | 4d JSON check | The `memory` slot returns a 2-field object against a schema | Parses |
 | 4e Verdict | Estimated first page = TTFT + 15 tokens ÷ tokens per second. Shown as "quick" (≤ 1.6 s), "acceptable" (≤ 3.0 s) or "slow", plus the figures. The words follow C5's cloud targets | Informational |
 | 5 Pre-bake | Optional bark pool pre-bake with a progress bar; play can start at once | Optional |
+
+*2026-12-24, as built (O248, engine 2d7b0afb; PAGES §4.6.10):* step 3 is where models run, then the cards of that side: a key
+pasted on a service's row, or a server of the player's own, found on this PC or given by its address. No preset is
+asked for, and a key's form is not read. Step 4 shows the five jobs' providers and tries every job but Actions on its own
+slot, with a short question of its kind and a line each: what is quick is each job's own (Dialogue by 4e's words; Target
+selector within 1.5 s; Combat and Memory, which work in the background, by whether they answer in the form asked). Step
+5 is Combat lines.
 
 **Silent self-test** at every Ready while the gate allows: steps 4a and 4b only. A failure gives one toast and one log
 line with the cause. `eldennet-engine selftest` runs steps 4a–4e outside the game.
@@ -3269,6 +3317,11 @@ server and the cost caps wait for a later need (O140).
 
 Each increment runs the rows its own features touch, with that increment's expectations: from v0.1 the builds (the unknown one included), the load paths (double load included), ERSC through the player's me3, Reforged, Proton, the Steam overlay, another DInput-hooking overlay (the present hook, GraceUI's since its G15, S0-E), the GraceUI rows that need no input (GraceUI's hooks alone, a second copy idling, a failed connect, the launcher's install), SDR and HDR; from v0.2 the input-leak axis, across every input holder, with the menu's F5, Esc and B, every exit path of GraceUI §5.1 and the other overlays above; from v0.4 labels × HDR. The full matrix certifies v0.6.
 
+*2026-12-24 (S15.1.b; engine 2d7b0afb):* [docs/ops/compatibility.md](../ops/compatibility.md) has each row with who tries it,
+how, and where it stands: the fake game's cases, the unit tests, and nine steps by hand for a real PC. The row of
+non-ASCII folders is a case since then (WHY§1781). What waits is the JP build's executable, and testers with HDR, Windows
+10, a Steam Deck or the mods named.
+
 ### 12.5 Patch drill
 
 At v0.1's exit (or v0.2's, if the JP layout is not ready by then), and again before v0.6, the team rehearses §6.10 using **JP as the "new" build**:
@@ -3277,6 +3330,11 @@ At v0.1's exit (or v0.2's, if the JP layout is not ready by then), and again bef
 3. Ship a data-only `gal/` to testers.
 
 The drill is timed. It passes if the regenerated layout equals the shipped one in every confirmed field, and the golden events match.
+
+*2026-12-24 (S15.1.b; WHY§1782):* `gal/` never held a row of the JP build, whose executable nobody on the project has, so
+there is nothing to remove: the first time will be the real thing. The whole day is rehearsed at every whole check on the
+fake game (`launcher-eldennet-read-new-build`), and `lodestar diff … --same-build` is the judge of a drill. The steps,
+their times and what is still to do are in [docs/ops/patch-drill.md](../ops/patch-drill.md).
 
 ---
 
