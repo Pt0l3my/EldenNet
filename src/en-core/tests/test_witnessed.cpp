@@ -257,7 +257,7 @@ TEST_CASE("seen_lately: who fell is one of the living, or of those who live in d
   CHECK(told(1100, false) == std::vector<std::string>{"the Tarnished just killed a castle soldier nearby"});
   CHECK(told(20000, true) ==
         std::vector<std::string>{
-            "a moment ago, the Tarnished killed a castle soldier nearby, one of those who live in death"});
+            "a moment ago the Tarnished killed a castle soldier nearby, one of those who live in death"});
   SUBCASE("of several, it is said of the last; a type that doesn't say adds nothing") {
     s.kill(rider, 1200);
     CHECK(told(1300, true) ==

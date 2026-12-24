@@ -88,7 +88,7 @@ label = "Finger reader"
 kind = "humanoid"
 tags = { race = "human", faction = "two_fingers" }
 life = "living"
-match = { range = [21601010, 21601066] }     # as in speech.toml; not yet seen in game (S1)
+match = { range = [21600000, 21601099] }     # as in speech.toml; not yet seen in game (S1)
 
 [[type]]
 id = "creature:troll"

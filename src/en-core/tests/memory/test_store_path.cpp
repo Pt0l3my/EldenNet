@@ -1827,7 +1827,8 @@ TEST_CASE("store path: the Prepared lines card names one who fights only once me
   text.insert(text.find('\n', seed) + 1, lines);
   files.push_back(over("personas/lantern_keeper.toml", text));
   TempDir dir;
-  Session s(dir.path(), 600000, true, true);
+  Session s(dir.path(), 600000, false, true);
+  (void)s.feed(CoreInput{CoreInput::Account{kAccount, "newest", true}});
   const auto errors = s.core.load_content(files, Realm::Eval);
   for (const ContentError& e : errors) MESSAGE(describe(e));
   REQUIRE(errors.empty());

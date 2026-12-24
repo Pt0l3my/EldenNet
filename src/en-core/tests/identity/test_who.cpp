@@ -115,7 +115,7 @@ TEST_CASE("speech.toml over what resolved: a silent family mutes a card inside i
     CHECK(m.brief == "a travelling merchant");
   }
   // One who reads fingers, the same.
-  for (const std::uint32_t row : {21601010u, 21601066u}) {
+  for (const std::uint32_t row : {21600000u, 21601010u, 21601066u, 21601099u}) {
     const Resolved m = id.resolve_now(npc(4, row, kFriendly), {}, "");
     CHECK(m.hint == Hint::NothingToSay);
     CHECK(m.slots.type == "folk:finger_reader");
