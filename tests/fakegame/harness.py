@@ -27,6 +27,7 @@ import socket
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import tomllib
 import time
@@ -4979,8 +4980,12 @@ def free_port():
 def beside(r, argv, timeout=100):
     """A second program in the prefix a first one runs in (launch() ends the prefix's programs before its own)."""
     cmd = argv if r.args.native else [r.args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24", r.args.wine] + argv
-    done = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=r.env, timeout=timeout, check=False)
-    return done.returncode, done.stdout.decode("utf-8", "replace")
+    # Into a file, not a pipe: the dashboard's program that the launcher starts after a session holds the launcher's
+    # output, and a pipe would only end with it.
+    with tempfile.TemporaryFile() as out:
+        done = subprocess.run(cmd, stdout=out, stderr=subprocess.DEVNULL, env=r.env, timeout=timeout, check=False)
+        out.seek(0)
+        return done.returncode, out.read().decode("utf-8", "replace")
 
 
 # A second character of the same account, played an hour before the first: its file is the first's, told apart by the
