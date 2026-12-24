@@ -1893,3 +1893,13 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
 
 - **What follows for the cards:** four ranges are clean where a map places a body. Two are not, and counts can't say which rows. A card's match takes a row, a range or a model, any one of them (who.cpp), so a range can't be narrowed by a model there.
   A match by the model alone would leave the odd ones out, but may take in rows outside the range, which nobody has counted.
+
+### y1.99 The demi-humans' card has a range ten times as wide as every other card's, so its six odd pairs LIKELY belong to the next models' rows
+
+`2026-12-24` · LIKELY; the count is in job en-0103, which waits for the next run that is needed anyway · `#devkit` `#datapiler` `#roster` · refs: y1.98, ER04 §2.7, DP8, DP40, DP53; Engine's K721, Engine Support's ESQ18
+
+- **The width.** Five of the six cards take the ten thousand rows that begin with their model's number. demi_human takes a hundred thousand, 41000000 to 41099999: the rows of the models 4100 to 4109.
+- **Why that matters.** On the maps, 32,391 of 32,464 characters with a model stand with a row that begins with their model's number (en-0102's log). So a body with another model than 4100 in that range LIKELY has a row of its own model, as 4101.
+- **What follows.** 41000000 to 41009999 is the range of the one model. en-0103 counts the pairs in it, how many of those have another model, and what stands in the rest. This doesn't touch 4311's four pairs: they stand within the narrow range.
+- **The six rows' numbers can't be given.** A share file may hold rows that a job picks by name or by an explicit list of ids (DP8), and a list of every number that a range could use isn't one (DP40's option (b)). It would take the owner's yes and a new step in DataPiler, and with a clean count nobody needs it.
+- **Settled for 4311** (ESQ18): its card is matched by the eight rows met in play, and grows with each round.
