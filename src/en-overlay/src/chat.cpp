@@ -1089,6 +1089,59 @@ void Surfaces::show_sheet(std::uint64_t now) {
   }
 }
 
+void Surfaces::show_portrait(const proto::UiModel& model, std::uint64_t now) {
+  const proto::ChatBox& box = model.chat;
+  const bool here = portrait_texture_ != 0 && bounds_cap_ && box_.shown && !box.callout &&
+                    box.view != proto::BoxView::Closed;
+  portrait_fade_.update(here, here && model.page && model.page->speaker == box.partner, now);
+  if (!portrait_fade_.on()) {
+    hide(portrait_);
+    portrait_side_.reset();
+    return;
+  }
+  // The side is chosen where the box stands, and kept while the player drags or resizes it.
+  if (drag_ == Drag::None || !portrait_side_) portrait_side_ = surfaces::portrait_side(display_, box_.desc);
+  const auto want = surfaces::portrait_panel(display_, box_.desc, portrait_side_);
+  if (!want) {
+    hide(portrait_);  // no room there now
+    return;
+  }
+  if (portrait_.id == 0) {
+    portrait_.desc = *want;
+    if (api_.create_panel(me_, *want, portrait_.id) != GRACEUI_OK) {
+      portrait_.id = 0;
+      ++counts_.refused;
+      portrait_texture_ = 0;  // asked once: the talk goes on without it
+      return;
+    }
+  } else if (want->x != portrait_.desc.x || want->y != portrait_.desc.y || want->width != portrait_.desc.width ||
+             want->height != portrait_.desc.height) {
+    if (want->width == portrait_.desc.width && want->height == portrait_.desc.height) {
+      // Moved alone: its bounds, and its list as it is.
+      if (api_.set_panel_bounds(me_, portrait_.id, *want) == GRACEUI_OK) {
+        portrait_.desc = *want;
+      } else {
+        ++counts_.refused;
+      }
+    } else if (!resize(portrait_, *want)) {
+      hide(portrait_);
+      return;
+    }
+  }
+  // A step ahead, as the box's fades are: a list is drawn until the next, at most kSubmitEveryMs on.
+  const float alpha = portrait_fade_.alpha(now + surfaces::kSubmitEveryMs);
+  const bool changed = !portrait_.shown || portrait_.resized || portrait_drawn_ != portrait_texture_ ||
+                       portrait_alpha_ != alpha;
+  if (!changed || !due(portrait_, now)) return;
+  portrait_.painter.reset(portrait_.desc.width, portrait_.desc.height, white_, 0.5f, 0.5f);
+  surfaces::paint_portrait(portrait_.painter, display_, portrait_.desc.width, portrait_.desc.height, portrait_texture_,
+                           alpha);
+  if (submit(portrait_, now, false)) {
+    portrait_drawn_ = portrait_texture_;
+    portrait_alpha_ = alpha;
+  }
+}
+
 void Surfaces::address(std::size_t who) {
   // "@Name " at the line's start, replacing an address it had, the caret at the line's end (§3.5).
   std::string line = "@" + heard_names_[who] + " ";
@@ -1499,8 +1552,11 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
   // ---- The lower third: 16 px above the box while the box is up (proposal 0012 §3.1), moved in place (D350).
   if (bounds_cap_ && page_.id != 0) {
     const GraceUiPanelDesc base = surfaces::page_panel(display_);
+    // Clear of the portrait too, where that stands higher than a low box.
+    GraceUiPanelDesc under = box_.desc;
+    if (portrait_.shown) under.height = std::max(under.height, portrait_.desc.height);
     const GraceUiPanelDesc want =
-        box.view != proto::BoxView::Closed ? surfaces::page_clear_of(display_, base, box_.desc) : base;
+        box.view != proto::BoxView::Closed ? surfaces::page_clear_of(display_, base, under) : base;
     // Asked once for each place: a refusal (a defect, counted) is not asked again every frame.
     if (want.y != page_.desc.y && want.y != page_asked_y_) {
       page_asked_y_ = want.y;
@@ -1534,6 +1590,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     release(&out, proto::CloseReason::Shut);  // the model closed it (danger, an ending): its draft goes back
     asked_ = false;
     hide(box_);
+    show_portrait(model, now);  // gone with the box, at once
     last_box_.reset();
   } else {
     bool opening = false;
@@ -1686,6 +1743,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       }
     }
     show_sheet(now);  // §3.6: the gear's sheet beside the box, while it is open
+    show_portrait(model, now);  // O243: the picture of one without a body, beside the box
     if (opening) {
       asked_ = true;
       if (!box_.shown) {

@@ -109,6 +109,11 @@ struct Grace {
   std::vector<std::pair<std::uint32_t, std::string>> notice_calls;
   std::vector<std::pair<std::uint32_t, std::string>> log_lines;  // the mod's lines in GraceUI's log: level, text
   std::vector<std::uint64_t> textures;
+  // A picture GraceUI gives the mod to draw after warm-up, without a registration of the mod's: its texture id.
+  std::uint64_t picture() {
+    textures.push_back(0x7F00 + textures.size());
+    return textures.back();
+  }
   bool window_closed = false;  // the first submit closed the registration window
   std::uint32_t texture_too_late = 0;
   std::map<std::uint64_t, Panel> panels;

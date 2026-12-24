@@ -576,6 +576,81 @@ TEST_CASE("chat: the lower third moved 16 px above the box while the box is up, 
   CHECK(s.g.refused_lists == 0);
 }
 
+TEST_CASE("chat: the portrait beside the box comes with the first words, moves with it and goes with it (O243)") {
+  Session s;
+  const auto picture = [&]() -> const fake::Panel* {
+    const auto it = s.g.panels.find(s.o->surfaces()->portrait_panel());
+    return it == s.g.panels.end() ? nullptr : &it->second;
+  };
+  const auto left_of = [&](const GraceUiPanelDesc& p) { return std::floor((1920 - p.width) * 0.5f) + p.x; };
+  s.g.press("talk");
+  (void)s.poll();
+  s.now += 100;
+  proto::UiModel m = open_box();
+  (void)s.show(m);
+  REQUIRE(s.g.holder() != nullptr);
+  // A picture ready, and no word yet: none beside the box. Another's words bring none either.
+  s.o->surfaces()->portrait(s.g.picture());
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(s.o->surfaces()->portrait_panel() == 0);
+  m.page = speech(0);
+  m.page->speaker = "Another";
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(s.o->surfaces()->portrait_panel() == 0);
+  // Their first words: beside the box on its right, as high as it is, taking no input.
+  m.page->speaker = m.chat.partner;
+  s.now += 100;
+  (void)s.show(m);
+  REQUIRE(picture() != nullptr);
+  CHECK(picture()->shown);
+  const GraceUiPanelDesc box = s.g.holder()->desc;
+  CHECK(picture()->desc.height == box.height);
+  CHECK(left_of(picture()->desc) == doctest::Approx(left_of(box) + box.width + 8));
+  CHECK((picture()->desc.flags & GRACEUI_PANEL_TAKES_INPUT) == 0);
+  // Its strength rises over 240 ms, then no list more is sent while nothing changes.
+  for (int i = 0; i < 4; ++i) {
+    s.now += 100;
+    (void)s.show(m);
+  }
+  const std::uint64_t whole = picture()->lists;
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(picture()->lists == whole);
+  // Their words gone: still there, weaker.
+  m.page.reset();
+  for (int i = 0; i < 4; ++i) {
+    s.now += 100;
+    (void)s.show(m);
+  }
+  CHECK(picture()->shown);
+  CHECK(picture()->lists > whole);
+  // The box moved to the screen's right edge: the portrait on its left, by its bounds.
+  surfaces::BoxStyle right;
+  right.attach_x = surfaces::AttachX::Right;
+  s.o->surfaces()->style(right);
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(left_of(picture()->desc) + picture()->desc.width ==
+        doctest::Approx(1920 - s.g.holder()->desc.width - 8));
+  // Closed by the game's danger: gone with the box in the same show, and not back before new words.
+  s.now += 100;
+  (void)s.show(proto::UiModel{});
+  CHECK_FALSE(picture()->shown);
+  CHECK(s.g.refused_lists == 0);
+  CHECK(s.g.bounds_refused == 0);
+  // No picture: the talk has none.
+  Session n;
+  n.open();
+  proto::UiModel w = open_box();
+  w.page = speech(0);
+  w.page->speaker = w.chat.partner;
+  n.now += 100;
+  (void)n.show(w);
+  CHECK(n.o->surfaces()->portrait_panel() == 0);
+}
+
 TEST_CASE("chat: the line keeps NPC §8.5's limit, and the kept draft is typed on, never replaced") {
   Session s;
   s.g.press("talk");
