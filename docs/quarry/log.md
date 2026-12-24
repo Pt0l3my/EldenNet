@@ -1948,3 +1948,40 @@ read by their number instead: none lies in a silent range. What came out:
 - **One thing it makes plain:** `ranni` in her tower (3747) counts as away until 1034509405, 1034509410 or 1034509411 is set. That is LIKELY as it should be. The game's own first talk there sets one of them, and she gives her name in it.
 - **What it doesn't see:** a body that stands in two places at one step, where a flag of the person's own decides (`sellen`, 3466 and 3467), and any step that no script switches a body for and no stage names.
 - *Later (2026-12-24, Engine's K732, DECIDED):* DP50 lets EldenNet commit the numbers it uses, and 71 of the 160 steps had no alias then (67 since Lore's mends) and are read by nothing. So the table holds no number at all: a step stands there by its alias, or as a place in the order with its ground alone. That asks the same, since a number without an alias changes nothing when it is set. One of several unnamed steps running, with the same ground, is enough, which leaves 135 places, 93 of them by an alias. On Lore's mends (feat/lore 007e81e9) every step passes, so no unnamed step needs an alias of its own.
+
+### y1.103 Whom the player can call to a fight: Lore's fifteen are on the game's maps, 20 of their 24 rows are bound already, and none as a helper
+
+`2026-12-24` · FACT for the rows, the maps and what the scripts switch (en-0013, en-0014, en-0076, en-0102; game 2.7.2.0) and for the code read (wip/b24 2d7b0afb and before), LIKELY or SPECULATION where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#roster` · refs: O42, O85, NPC §1.3, DESIGN §7.6, y1.95, y1.98; Lore's sheet B88; Engine's K736
+
+- **How a helper's body is told:** its row has team 2, it is put away at the map's start, and the common event 90005781 brings it out while the fight's own fall is unset. On the festival's ground an event of that map does the same. So the
+  script itself says which fight a body belongs to.
+
+| Who | Row, and the fight by our own ids | Bound |
+|---|---|---|
+| `rogier` | 533250014 `margit` | yes |
+| `nepheli_loux` | 533340014 `godrick` · 533340020 `foe:cleaver_one` · 533340070 `foe:first_lord` | the first |
+| `d` | 533190020 `foe:drowned_mariner` · 533190120 `foe:catacomb_assassin` | yes |
+| `sellen` | 533160124 `foe:academy_wolf` | no |
+| `blaidd` | 20109310 `foe:gaol_prisoner` · 20109140 `radahn` | yes |
+| `alexander` | 44909040 `radahn` · 44909850 `fire_giant` | yes |
+| `patches` | 533090040 `radahn` | yes |
+| `melina` | 21801034 `morgott` | yes |
+| `yura` | 533181110 `agheel` | yes |
+| `edgar` | 533110012 `foe:headland_beast` | yes |
+| `boggart` | 533310026 `makar` | no; LIKELY his |
+| `millicent` | 533481026 `makar` · 533481030 `foe:windmill_one` · 533481033 `foe:gate_sentinel` · 533481050 one on the mountaintops that no list of ours has | yes |
+| `jerren` | 533121040 `radahn` | yes |
+| `bernahl` | 533260072 `foe:hooded_pair`, two bodies | yes |
+| `dung_eater` | 533230035 `foe:sewer_omen` · 533230034 `morgott` | yes |
+
+- **Against the wiki's list (B88):** every fight in it is borne out but one: `sellen`'s wolf is the academy's and not the capital's. `millicent` has a fourth. The library's fight between `sellen` and `jerren` is another thing: their bodies there, 533160024 and
+  533120024, are bound and have a talk number, and no script read switches them.
+- **Two more personas answer a call:** `devin`, 533190065, against `foe:falls_gargoyles`, and `shabriri`, 533181070, against `foe:first_lord`. Both rows are bound. Of the characters, `tragoth` (three fights), `istvan`, `okina`, `therolina` and `polyanna` do.
+- **Three rows want nothing but their binding:** 533160124, 533340020 and 533340070, whose names en-0102 settled.
+- **`boggart`'s was asked with the wrong word.** 133101 doesn't hold `boggart`, which y1.98 took as leaving it open. But his own number, 133100, doesn't hold it either (en-0047); it holds `blackguard` (en-0048). en-0103 now asks 133101 for that word.
+- **No row in the content has the form `summon`.** All are bound as `default`, where NPC §1.3 wants `form = "summon"` or `chr_type` 19. So it rests on the live `chr_type` alone that a called helper keeps to fight lines, holds no conversation and isn't
+  taken for the person at home. That value in our builds is still S1's to measure. If a called body has another one, the talk key could open a talk with `rogier` on the way to `margit`, as if he were at home in the castle.
+- **What the form can be set on:** a row that stands nowhere else. That holds for all of the table but five: 20109140, 44909040, 533121040 and 533090040 also stand on the festival's ground by themselves, the first three with a talk number of their own there,
+  and 533481030 has a second place that no script read switches. Those five have to wait for the live value.
+- **The stage doesn't hold a fight line.** The region's rule (O219) holds conversations and a person's own calm lines, and a fight's line is asked neither (gates.cpp). So `rogier` may speak against `margit` though his first stage stands in the castle.
+  Only a stage with `chat = "mute"` silences those too, and of these people `sellen` alone has any: `stone_given` and `ruined`.
