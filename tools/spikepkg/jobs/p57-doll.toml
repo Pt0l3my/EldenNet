@@ -40,7 +40,7 @@ title = "Stand still"
 
 [[step]]
 do = "Rest at a grace where she may still speak"
-detail = "The one in the eternal city under the earth, or the one by the waterfall after it. Look whether the list has an entry to speak with the doll. Do not choose it yet. Press Pause with the list open."
+detail = "The one in the eternal city under the earth, or the one by the waterfall after it. Look whether the list has an entry to speak with the doll. Do not choose it yet: press Pause with the list open. If you would rather keep that talk for your own play, don't choose it: press at the next rows and go on."
 button = "I see the list"
 expect = ["looks"]
 
