@@ -16,21 +16,21 @@ play.
 | Blaidd | the knight in the hound's evergaol; Radahn | yes, S1 |
 | Alexander | Radahn; the Fire Giant | yes, S1 |
 | Patches | Radahn | yes, S1 |
-| Melina | Morgott | no |
-| Yura | the dragon on the lake | no |
-| Edgar | the beast at Castle Morne | no |
-| Boggart | the wyrm in the ravine | no |
-| Millicent | the wyrm; the godskin at the windmills; the sentinel at the capital's gate; one more, on the mountaintops | no |
-| Jerren | Radahn; Sellen | no |
-| Bernahl | the godskin pair in Farum Azula | no |
-| The Dung Eater | the omen in the sewers; Morgott | no |
+| Melina | Morgott | second part |
+| Yura | the dragon on the lake | second part |
+| Edgar | the beast at Castle Morne | second part |
+| Boggart | the wyrm in the ravine | second part |
+| Millicent | the wyrm; the godskin at the windmills; the sentinel at the capital's gate; one more, on the mountaintops | second part |
+| Jerren | Radahn; Sellen | second part |
+| Bernahl | the godskin pair in Farum Azula | second part |
+| The Dung Eater | the omen in the sewers; Morgott | second part |
 | Devin, D's brother | the gargoyles by the falls | yes |
-| Shabriri | Godfrey, at the end | no |
+| Shabriri | Godfrey, at the end | second part |
 
 The four new ones are Nepheli and Sellen, whose helpers' rows Quarry found (533160124, 533340020, 533340070), and Rogier
-and D, who are called early. The eight below them, and Shabriri, can follow in the same way when these four have proved
-themselves. Of the characters with a profile, Tragoth, Istvan, Okina and Polyanna answer a call too, and have their
-lines; Therolina does as well, and is silent.
+and D, who are called early. The second part, written the same day, gives nine more their lines, so that every helper
+whose row is bound has some of their own. Of the characters with a profile, Tragoth, Istvan, Okina and Polyanna answer a
+call too, and have their lines; Therolina does as well, and is silent.
 
 The fight in the library is unlike the others: the two stand there with a talk of their own, and whether the Tarnished
 calls one or joins one is open.
@@ -106,6 +106,123 @@ companion.skills = "A spear, held from behind a shield as tall as he is. Pokes, 
 companion.beside = "Grumbles about the odds, takes the credit for whatever goes well, and lets others go first. Talks of leaving before the end."
 ```
 
+## The second part
+
+By the same rules, for Millicent, Boggart, Yura, Edgar, Jerren, Bernahl, the Dung Eater, Shabriri and Melina. A
+helper's fight line is one nobody asked for, and the owner wanted none from Melina before S3 (O247); the Engine says
+that S3's observer has passed (K741). Their arms were looked up on the wiki's pages. Edgar's halberd stands there for
+the man he becomes, not for the castellan (LIKELY).
+
+```toml
+[millicent]
+companion.skills = "A slender curved sword, quick and light on her feet. Now and then she leaves the ground and comes down in a whirl of cuts that few can stand before."
+companion.beside = "Watches over whoever fights beside her, is thankful for every opening made for her, and says nothing of her own pain until it slows her."
+engaged     = ["My hand is steady. Let's begin.", "I won't falter. Come.", "Forgive me. I must fight."]
+struck_hard = ["Ah! That hurt.", "Oh... a cruel blow.", "I felt that. I'm still standing."]
+low_hp      = ["I've borne worse than this.", "Please... a little longer.", "I won't fall here. I won't."]
+ally_fell   = ["Oh, no. No, please.", "Fallen... I'm so sorry.", "Rest now. I'll fight on."]
+foe_fell    = ["It's over. What a relief.", "There. It's done.", "Be at peace."]
+status_self = ["I know this feeling too well.", "My body won't obey me. Not now.", "It's spreading. I can bear it."]
+status_warn = ["You're unwell. Please, tend to it.", "Please, step back and heal.", "Don't just bear that. See to it."]
+answer      = ["Yes. I hear you.", "I'm here.", "Thank you. I understand."]
+
+[boggart]
+companion.skills = "A heavy iron ball worn over the fist. No art to it: he walks in close and hits until the other stops moving."
+companion.beside = "Grumbles the whole way and looks after his own skin first, yet stays and fights. Rough with a warning, and pleased with himself when a blow lands."
+engaged     = ["Right. You asked for it.", "Eh, let's have it, then.", "Come on! I've a pot on the boil."]
+struck_hard = ["Oi! That hurt!", "Gah! Watch the face!", "You'll pay for that one."]
+low_hp      = ["I'm not dying for this.", "I've had worse. Not by much.", "Still on my feet, ain't I?"]
+ally_fell   = ["Oh, that's just grand.", "Done for. Blast it.", "Should've kept your head down."]
+foe_fell    = ["Stay down.", "That's that, then.", "Hah. Not so tough now."]
+status_self = ["Ugh, me guts. What is that?", "Something's crawling in me blood.", "Worse than a bad prawn, this."]
+status_warn = ["You look rotten. Sort it out.", "Oi, that's eating you. Fix it.", "Back off and deal with that."]
+answer      = ["Yeah, yeah.", "I heard you.", "What? I'm busy."]
+
+[yura]
+companion.skills = "A katana with an uncommonly long blade. Keeps his distance, waits for the opening, and strikes once where others would strike three times."
+companion.beside = "Courteous even in a fight: warns of a blow before it comes, owns his own mistakes, and gives credit where it is due."
+engaged     = ["Keep your guard up. It begins.", "My blade is drawn. So be it.", "Enough words. Come."]
+struck_hard = ["Well struck. Too well.", "Hm! I was slow.", "A heavy hand, that."]
+low_hp      = ["I am not finished. Not yet.", "Breathe. The blade is still true.", "So much blood. I have seen more."]
+ally_fell   = ["A brave end. It won't be wasted.", "Fallen. Forgive me, I was slow.", "Grieve after. Guard up."]
+foe_fell    = ["It is done. Well fought.", "Let that be the end of it.", "Rest. The fight is over."]
+status_self = ["Something foul is in the wound.", "My grip weakens. Steady, now.", "An ill thing. I must be brief."]
+status_warn = ["You are afflicted. See to it.", "Step back. Tend to yourself.", "Careful. That can be your death."]
+answer      = ["I hear you.", "As you say.", "Indeed. Understood."]
+
+[edgar]
+companion.skills = "A long halberd, swung wide, with a soldier's drill in every stroke. Holds his ground and keeps the foe at the length of it."
+companion.beside = "Fights as he stands watch: gives short orders, wastes no movement, and never leaves whoever is beside him."
+engaged     = ["Halt. You'll go no further.", "Stand fast. Here it comes.", "To arms. Hold the line."]
+struck_hard = ["Hm. A sound blow.", "I stand. I still stand.", "Heavy. Keep your footing."]
+low_hp      = ["Wounded. Not relieved.", "I can hold. That's my duty.", "Duty first. Blood after."]
+ally_fell   = ["One lost. Close ranks.", "Fallen at the post. An honest end.", "We mourn after. Hold."]
+foe_fell    = ["It's down. Stay watchful.", "Settled. Back to the watch.", "That's the end of it."]
+status_self = ["I'm afflicted. I can still stand.", "Some sickness. See it through.", "My limbs are heavy. No matter."]
+status_warn = ["You're afflicted. Fall back and mend.", "See to yourself. Quickly, now.", "That will kill you. Tend to it."]
+answer      = ["Understood.", "Heard.", "Very good."]
+
+[jerren]
+companion.skills = "A great wave-edged sword, set alight when he wants it so, and a little sorcery besides: a conjured blade that hangs in the air and strikes late."
+companion.beside = "Enjoys a good fight and says so. Laughs at a near miss, cheers a strong blow from anyone, and has no use for those who hang back."
+engaged     = ["Hah! Now we're talking.", "A proper fight at last!", "Come on, then! Show me something."]
+struck_hard = ["Hah! That's more like it!", "Oof. There's an arm behind that.", "Felt that one in my teeth."]
+low_hp      = ["These old bones aren't done yet.", "Hah... still standing, aren't I?", "Bleeding like a pig. Go on!"]
+ally_fell   = ["Down fighting. Can't ask for better.", "Blast. A good sword gone.", "Fell on the field. An honest end."]
+foe_fell    = ["Hah! Down it goes!", "Good fight. Short, but good.", "That's how it's done!"]
+status_self = ["Bah, some filth in the blood.", "My arm's gone numb. Other one works.", "Feeling foul. Never mind it!"]
+status_warn = ["You're green as grass. Fix that!", "Shake it off, or it'll floor you.", "Get clear and patch yourself up!"]
+answer      = ["Hah! Loud and clear.", "Right you are!", "Aye, aye."]
+
+[bernahl]
+companion.skills = "Heavy arms swung in both hands with a lifetime's practice, and the arts of battle he teaches. Steels himself with a prayer before the first blow."
+companion.beside = "Wastes no breath: names a mistake once, gives credit in a word or two, and fights as if it were one more day's work."
+engaged     = ["Right. To work.", "Feet apart. Here we go.", "No more talk. Fight."]
+struck_hard = ["Hm. Clean hit.", "Sloppy of me.", "Hard arm. Fair enough."]
+low_hp      = ["I've walked off worse.", "Not like this.", "Still breathing. Still swinging."]
+ally_fell   = ["Gone. That's war for you.", "One less. Keep your feet.", "No time to weep. Fight."]
+foe_fell    = ["Done. Next.", "That's finished.", "Fought hard. Died anyway."]
+status_self = ["Bad blood in me. Keep going.", "Hm. That's not right.", "Arms like lead. Swing anyway."]
+status_warn = ["You're sick. Deal with it.", "Don't fight with that in you.", "Back off and cure it."]
+answer      = ["Hm. Heard.", "Right.", "Got it."]
+
+[dung_eater]
+companion.skills = "A long jagged greatsword that looks torn out of some huge body. Slow, heavy strokes, with nothing held back."
+companion.beside = "Fights beside another without regard for them. Says little, thanks nobody, and finds friend and foe alike beneath him."
+engaged     = ["Come and be nothing.", "Another one. Very well.", "Not worth the blade."]
+struck_hard = ["It changes nothing.", "Is that all there is?", "I felt it. No more."]
+low_hp      = ["I do not end here.", "Blood. Only blood.", "This flesh is nothing."]
+ally_fell   = ["Weak.", "Leave it where it lies.", "Nothing is lost."]
+foe_fell    = ["Now lie there.", "Worthless.", "So it ends. As it should."]
+status_self = ["Filth in the blood. Let it stay.", "This? This is little.", "Rot or venom. All one to me."]
+status_warn = ["It has you already.", "You sicken. See to it, or don't.", "It eats at you."]
+answer      = ["Be silent.", "I heard.", "Speak less."]
+
+[shabriri]
+companion.skills = "A swordsman's body and the flame of frenzy: a katana in one hand, a yellow fire that pours from the eyes, and a scream that maddens whoever hears it."
+companion.beside = "Courteous and delighted: praises the fight as if it were a sermon, and sees the flame in every blow given or taken."
+engaged     = ["Ah! Let us begin, gladly.", "Come. The flame is patient.", "Now, burn a little."]
+struck_hard = ["Ah! How it blazes.", "Wonderful. Such fervour.", "This body complains. I do not."]
+low_hp      = ["The flame has not gone out.", "Flesh fails. The flame does not.", "Almost ash. Almost!"]
+ally_fell   = ["Do not weep. All return to one.", "Gone to the flame ahead of us.", "One light fewer. The fire remains."]
+foe_fell    = ["There. No more suffering.", "At rest. How I envy it.", "See how easily it ends."]
+status_self = ["Some lesser fire is in me.", "This flesh sickens. Let it.", "Ah. A small thing."]
+status_warn = ["You are ailing, dear friend.", "Tend to yourself. The flame can wait.", "Something gnaws at you. Burn it away."]
+answer      = ["I hear you. Always.", "Yes, yes. Gladly.", "Ah. As you wish."]
+
+[melina]
+companion.skills = "A short blade and the golden prayers of the Erdtree. She closes in for one quick stroke, draws off, and can mend the wounds of whoever stands near."
+companion.beside = "Quiet beside another. Says only what needs saying, watches for wounds more than for openings, and lets a victory pass without remark."
+engaged     = ["I'm ready.", "There's no avoiding this.", "Quietly, now. And quickly."]
+struck_hard = ["I'm hurt. It can wait.", "That was heavy.", "I should have seen that coming."]
+low_hp      = ["I can't take much more of this.", "Not yet. There's more to do.", "A little further. That's all."]
+ally_fell   = ["Gone. I'm sorry.", "Someone has fallen. Stay close.", "There was nothing to be done."]
+foe_fell    = ["It's over.", "It won't get up.", "Be still now."]
+status_self = ["Something's wrong. I can feel it.", "This is slowing me.", "I'm unwell. I can manage."]
+status_warn = ["You're not well. See to it.", "That's spreading. Don't leave it.", "Stop a moment. Tend to yourself."]
+answer      = ["Yes.", "I hear you.", "Very well."]
+```
+
 ## In the files
 
 On the Engine's word (K734) the lines stand in the seven files on `feat/lore`, with the cases of
@@ -113,7 +230,14 @@ On the Engine's word (K734) the lines stand in the seven files on `feat/lore`, w
 
 Stages at which one of the new four cannot fight, or cannot be called, are marked `fights = false`, so that no line is
 prepared for them: Nepheli at the Hold (three stages), Rogier at the Hold (six) and Sellen in chains, as a stone and
-ruined (three). D has none: he is called both before and after he first sits at the Hold.
+ruined (three). D has none: he is called both before and after he first sits at the Hold. Of the second part, Millicent
+sick in the church and after her sisters, Boggart and Yura dying, the Dung Eater before his body is let out, and Melina
+everywhere but in the capital, once she has parted from the Tarnished.
+
+**A fault found on the way (FACT).** The batch prompt took the stage by its place among the stages with fight lines, not
+among all of them, so a persona with a barred stage was given an earlier stage's road: Alexander at the festival was
+told that the general is dead. It had been in the game since those marks came (K278). Mended in 99af09d2, a commit of
+its own (K741), with a case that failed at 22 stages of eight people without it.
 
 ## Settled by the Engine (K738)
 
