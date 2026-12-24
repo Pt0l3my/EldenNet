@@ -880,3 +880,32 @@ For the items that are still missing nobody has a number, and 20 more steps wait
 question of words alone (DP49): DataPiler tells the lots of the items whose names hold them, or none when more than four items do.
 The reader doesn't change for it. en-0073 asks for the items in the lots that are handed over or picked up, and first about eight
 flags that are leads; en-0074 asks for them among what is dropped.
+
+### 15.11 Which flags an event asks before it switches a character (devkit.17, DataPiler 0.2.65, DP50)
+
+96 of the quest stages have no flag of their own, and for many of them what tells is whether a character stands somewhere. Which
+flags decide that stands in the event scripts. On 2026-12-24 the owner allowed DataPiler to ask for it, within bounds: only for
+characters that EldenNet binds to one of its own, 500 at most, one row for each step, eight flags at most, numbers only.
+
+- **Whose body it is** comes from the maps: `en_dk_bodies` gives the bodies that a map holds for the rows of the table of
+  characters that a caller names, each with its own number and the up to eight groups it belongs to. A script can switch a group too.
+- **Which steps count:** `en_dk_switches` takes those numbers and gives the steps that switch one of them on or off (2004:5), each
+  with its event, what the event has waited for before (nothing, time alone, something else), and the flags it has asked.
+- **An event is followed as a flow** (`event_flow.hpp`). A step may end the event, leave out the next ones or go to a label, by one
+  flag, by a range of flags, by a group of conditions, or by something that isn't a flag. The reader keeps the ways that lead to
+  each step, with the flags that each way needs set and those it needs clear. A flag that was asked before a wait may be otherwise
+  after it; then the later answer counts.
+- **What a flag has to be** can differ between the ways, so the answer doesn't put them into one word (Engine's K567): it gives how
+  many ways there are, and for each flag on which of them it has to be set and on which clear. A flag that is on neither list was
+  asked, but the step is reached either way.
+- **Where it claims nothing:** past 16 ways, or 12 flags on one of them, it says so and gives the flags alone. When an event asks for
+  more than eight flags, none is told. What it asks that isn't a flag isn't told at all, so a way may need more than the flags show.
+- **All of it is a lead** from other projects' notes: the kinds of steps, how their numbers are laid out, and where a body's groups
+  stand in a map's file. The job's log has the counts that bear it out or don't: jumps that lead nowhere, steps that no way
+  leads to, steps passed over, and how many of the bodies' and groups' numbers begin as their map's do.
+- **How it is tested:** events of random shape are gone through once by the reader and once step by step, for every state of their
+  flags, and the ways have to give the same answer.
+
+What EldenNet takes from it into the catalogue is marked as read in the script, until play confirms it.
+
+en-0076 asks for the 417 rows that EldenNet binds today, 117 of the catalogue's characters and 300 of the personas.
