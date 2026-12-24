@@ -52,6 +52,13 @@ class Check(unittest.TestCase):
         self.assertEqual(faults, ["no body that can talk stands in 10 to 20, where a troll should be"])
         self.assertEqual(([n[0] for n in rest], kinds), ([6], 1))
 
+    def test_a_row_of_nobody_has_its_reason(self):
+        nobody = self.run_on({1: "ann"}, {})[1]
+        self.assertEqual(c.unexplained({5, 6}, nobody), [])
+        self.assertIn("row 6 (name number 300, on 61440000) can talk and is nobody we know",
+                      c.unexplained({5}, nobody)[0])
+        self.assertEqual(c.unexplained({5, 6, 7}, nobody), ["row 7 is said to be nobody's, and is not left over"])
+
     def test_the_shipped_files(self):
         self.assertEqual(c.main([]), 0)
 

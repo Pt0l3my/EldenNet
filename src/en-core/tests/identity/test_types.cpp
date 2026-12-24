@@ -53,6 +53,7 @@ TEST_CASE("types.toml: every shipped card has its type, labelled in our words; t
   }
   CHECK(t.match(46000100, 4000, {})->id == "creature:troll");
   CHECK(t.match(32001110, 3200, {})->id == "merchant:nomadic");
+  CHECK(t.match(21601033, 2160, {})->id == "folk:finger_reader");
   const std::array<std::string_view, 1> mount = {"mount"};
   CHECK(t.match(0, 8000, mount)->id == "mount");
   const std::array<std::string_view, 1> boss = {"boss"};

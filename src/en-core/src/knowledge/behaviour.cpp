@@ -53,8 +53,8 @@ bool allow_key_form(std::string_view key) noexcept {
   const std::string_view rest = key.substr(colon + 1);
   if (head == "kind") return rest != "unknown" && npc_kind_of(rest).has_value();
   if (head == "named") return row_number(rest);
-  constexpr std::array<std::string_view, 7> kPrefixes = {"persona",  "character", "mine",  "card",
-                                                         "creature", "merchant",  "summon"};
+  constexpr std::array<std::string_view, 8> kPrefixes = {"persona",  "character", "mine",   "card",
+                                                         "creature", "merchant",  "summon", "folk"};
   return std::find(kPrefixes.begin(), kPrefixes.end(), head) != kPrefixes.end() && slug(rest);
 }
 

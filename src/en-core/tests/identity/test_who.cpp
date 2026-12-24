@@ -114,6 +114,13 @@ TEST_CASE("speech.toml over what resolved: a silent family mutes a card inside i
     CHECK(m.slots.type == "merchant:nomadic");
     CHECK(m.brief == "a travelling merchant");
   }
+  // One who reads fingers, the same.
+  for (const std::uint32_t row : {21601010u, 21601066u}) {
+    const Resolved m = id.resolve_now(npc(4, row, kFriendly), {}, "");
+    CHECK(m.hint == Hint::NothingToSay);
+    CHECK(m.slots.type == "folk:finger_reader");
+    CHECK(m.brief == "an old finger reader");
+  }
 }
 
 TEST_CASE("built-in rules (a) and (c): a bar holder and a persona's summon row speak combat lines only") {

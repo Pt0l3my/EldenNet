@@ -29,7 +29,7 @@ std::optional<NpcKind> kind_of_id(std::string_view id) {
   const std::size_t colon = id.find(':');
   if (colon == std::string_view::npos || !is_slug(id.substr(colon + 1), 32)) return std::nullopt;
   const std::string_view head = id.substr(0, colon);
-  if (head == "card") return NpcKind::Humanoid;
+  if (head == "card" || head == "folk") return NpcKind::Humanoid;  // `folk`: people of no card, who have nothing to say
   if (head == "creature") return NpcKind::Creature;
   if (head == "merchant") return NpcKind::Merchant;
   if (head == "summon") return NpcKind::Summon;
@@ -245,8 +245,8 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
             const auto* s = tv.as_string();
             if (s == nullptr || !kind_of_id(s->get())) {
               check.error(tv, path,
-                          "must be a type's id: card:, creature:, merchant: or summon: and an id, or boss, "
-                          "invader, mount or unknown");
+                          "must be a type's id: card:, folk:, creature:, merchant: or summon: and an id, or "
+                          "boss, invader, mount or unknown");
               ok = false;
             } else {
               ty.id = s->get();

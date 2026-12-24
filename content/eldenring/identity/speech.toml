@@ -42,3 +42,11 @@ may_speak = false
 may_remember = false
 hint = "nothing_to_say"
 brief = "a travelling merchant"
+
+[[entry]]                         # the old women who read fingers: eight name numbers, seven of them placed with a talk
+match = { range = [21601010, 21601066] }   # of their own (the census); not yet seen in game (S1)
+perceivable = true
+may_speak = false
+may_remember = false
+hint = "nothing_to_say"
+brief = "an old finger reader"

@@ -9,9 +9,9 @@ name number. The census (docs/research/eldenring/leads/named-census.json) holds 
 and its talk id. A placed row that can talk belongs to somebody when its name number, or its talk group, is one of a
 bound row's of theirs. Such a row is bound, or stands in left_out.toml with a reason; anything else is a fault: a person
 whom EldenNet would not know when the player stands before them. A kind that has nothing to say, a range of rows in
-identity/speech.toml with that hint, must hold at least one such row: a range that holds none was guessed wrong. --list
-names the talking rows that belong to nobody we know and to no such kind. Prints one line for each fault and a line of
-counts; exits 1 on any fault.
+identity/speech.toml with that hint, must hold at least one such row: a range that holds none was guessed wrong. What is
+left over in the base game stands in left_out.toml's `nobody` with what it is taken for: a new one is a fault. --list
+names them. Prints one line for each fault and a line of counts; exits 1 on any fault.
 """
 import argparse
 import json
@@ -49,6 +49,15 @@ def of_kinds(kinds, nobody):
     faults = ["no body that can talk stands in %d to %d, where %s should be" % k for k in kinds if not held[k]]
     in_one = {n[0] for rows in held.values() for n in rows}
     return faults, [n for n in nobody if n[0] not in in_one], len(in_one)
+
+
+def unexplained(known, nobody):
+    """The faults between the rows left_out.toml says are nobody's and those the census leaves over."""
+    over = {n[0]: n for n in nobody}
+    return (["row %d (name number %d, on %s) can talk and is nobody we know: bind it, give its kind, or say what it is "
+             "in left_out.toml" % (r, over[r][1], ", ".join(map(str, over[r][2]))) for r in sorted(over)
+             if r not in known] +
+            ["row %d is said to be nobody's, and is not left over" % r for r in sorted(known) if r not in over])
 
 
 def talking(census):
@@ -98,14 +107,15 @@ def main(argv=None):
     ap.add_argument("--left-out", type=pathlib.Path, default=pathlib.Path(__file__).with_name("left_out.toml"))
     ap.add_argument("--list", action="store_true", help="name the talking rows that belong to nobody we know")
     a = ap.parse_args(argv)
+    doc = tomllib.loads(a.left_out.read_text(encoding="utf-8"))
     rows = talking(json.loads(a.census.read_text(encoding="utf-8")))
-    left = {r["row"]: r["who"] for r in tomllib.loads(a.left_out.read_text(encoding="utf-8")).get("rows", [])}
+    left = {r["row"]: r["who"] for r in doc.get("rows", [])}
     faults, nobody, known = check(bound_rows(a.content), left, rows)
     more, nobody, kinds = of_kinds(silent_kinds(a.content), nobody)
-    faults += more
+    here = [n for n in nobody if not all(str(m).startswith(EXPANSION) for m in n[2])]
+    faults += more + unexplained({r["row"] for r in doc.get("nobody", [])}, here)
     for f in faults:
         print("bindings: " + f)
-    here = [n for n in nobody if not all(str(m).startswith(EXPANSION) for m in n[2])]
     if a.list:
         for row, name, maps in here:
             print("nobody we know: row %d, name number %d, on %s" % (row, name, ", ".join(map(str, maps))))
