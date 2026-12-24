@@ -1903,3 +1903,21 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
 - **What follows.** 41000000 to 41009999 is the range of the one model. en-0103 counts the pairs in it, how many of those have another model, and what stands in the rest. This doesn't touch 4311's four pairs: they stand within the narrow range.
 - **The six rows' numbers can't be given.** A share file may hold rows that a job picks by name or by an explicit list of ids (DP8), and a list of every number that a range could use isn't one (DP40's option (b)). It would take the owner's yes and a new step in DataPiler, and with a clean count nobody needs it.
 - **Settled for 4311** (ESQ18): its card is matched by the eight rows met in play, and grows with each round.
+
+### y1.100 Iji is silent in the shipped content, taken for a troll; and 4717 is a step of Kalé's at which he is there
+
+`2026-12-24` · FACT for what the engine does (wip/start 17a2a855, whose content is wip/b23's) and for what the scripts ask (en-0070, en-0076, en-0083, en-0084); LIKELY and SPECULATION where it says so · `#devkit` `#roster` `#quests` · refs: y1.62, y1.99, DESIGN §7.5, NPC §1.3, O63, O242, ER07 §4.2; Engine's K722
+
+**Who `identity/speech.toml` silences.** Every bound row of the shipped content, 417, went through the engine's own resolution:
+
+- **`iji`, all three rows** (46040000, 46040020, 46040220): perceived as "a troll", never speaks, never remembers. The entry for the trolls takes 46000000 to 46099999, the rows of ten models, and his model is 4604. An entry holds for a bound person too, unless one names them (DESIGN §7.5), and none names him.
+- **`melina`, row 21800000 alone:** not perceived, not speaking. That entry is older than O63 and O242, which let her talk. Her four other rows speak, and so does she with no body at a grace. No map places this row. But a body of hers on it would keep the one without a body away (`place_companions`), and she'd be mute while it stands.
+- **The others who don't speak** are nine whose own files say so: `azur`, `ensha`, `garris`, `goldmask`, `lusat`, `phillia`, `tanith_knight`, `therolina`, `twin_maidens`, and nobody by mistake.
+- **The mend, tried:** an entry `match = { persona = "iji" }` with all three set to true. He then speaks and remembers, and the trolls stay as they are. A test that walks through every bound row would catch the next one.
+
+**4717, offset 17 of Kalé's block:**
+
+- **Who sets it:** event 4719 of the script that every map shares, and no script of a map. The same event takes it back, along with the other steps of his block, so LIKELY only one of them stands at a time (y1.62). His own talk (block 800) asks it once and never sets or clears it. Other talks weren't asked.
+- **What hangs on it:** his body at the church is out while 4705 or 4717 stands, and put away while neither does. And event 4719 sets 4705 once 4700 and 4717 both stand.
+- **What it LIKELY is:** a step before his usual one, at which he is there, and which ends by itself. The label that others give it, asleep in the church, fits that. "Away" doesn't: he is away when neither stands.
+- **Open:** what event 4719 checks before it sets 4717. en-0103 asks that now, and whether another talk sets it.
