@@ -65,21 +65,60 @@ void StoresWatch::gear(std::uint32_t presses, const GearSeen& seen) {
   }
 }
 
-void StoresWatch::goods(std::uint32_t presses, std::span<const GoodsSeen> seen) {
+namespace {
+
+// What two looks at a list have differently, both in the order of their entries: `tell` is given each such entry's
+// number, what it held and what it holds, a null one for nothing.
+template <class Tell>
+void list_changes(std::span<const GoodsSeen> was, std::span<const GoodsSeen> is, Tell&& tell) {
+  for (std::size_t a = 0, b = 0; a < was.size() || b < is.size();) {
+    if (b == is.size() || (a < was.size() && was[a].entry < is[b].entry)) {
+      tell(was[a].entry, &was[a], nullptr);
+      ++a;
+    } else if (a == was.size() || is[b].entry < was[a].entry) {
+      tell(is[b].entry, nullptr, &is[b]);
+      ++b;
+    } else {
+      if (!(was[a] == is[b])) tell(is[b].entry, &was[a], &is[b]);
+      ++a;
+      ++b;
+    }
+  }
+}
+
+}  // namespace
+
+bool StoresWatch::goods(std::uint32_t presses, std::span<const GoodsSeen> seen) {
+  std::vector<GoodsSeen> now;
   for (const GoodsSeen& one : seen) {
-    if (one.bits == GoodsList::kKindGoods) want_item(proto::ItemKind::Goods, one.number);
+    if (one.bits != GoodsList::kKindGoods) continue;
+    want_item(proto::ItemKind::Goods, one.number);
+    now.push_back(one);
   }
   const std::lock_guard lock(mutex_);
   ++goods_looks_;
-  if (goods_looks_ != 1 && presses == goods_presses_) return;
-  goods_presses_ = presses;
-  for (const GoodsSeen& one : seen) {
-    if (goods_.size() >= kMaxGoodsRows * 5) {
-      ++items_more_;
-      continue;
-    }
-    goods_.insert(goods_.end(), {presses, one.entry, one.bits, one.number, one.count});
+  goods_entries_ = {static_cast<std::uint32_t>(seen.size()), static_cast<std::uint32_t>(now.size()),
+                    seen.empty() ? 0 : seen.back().entry};
+  bool fewer = false;
+  if (goods_looks_ != 1) {
+    list_changes(goods_last_, now, [&](std::uint32_t, const GoodsSeen* was, const GoodsSeen* is) {
+      fewer = fewer || (was != nullptr && (is == nullptr || (is->number == was->number && is->count < was->count)));
+    });
   }
+  if (goods_looks_ == 1 || presses != goods_presses_) {
+    goods_presses_ = presses;
+    list_changes(goods_kept_, now, [&](std::uint32_t entry, const GoodsSeen*, const GoodsSeen* is) {
+      if (goods_.size() >= kMaxGoodsRows * 5) {
+        ++items_more_;
+        return;
+      }
+      const GoodsSeen one = is != nullptr ? *is : GoodsSeen{entry};
+      goods_.insert(goods_.end(), {presses, one.entry, one.bits, one.number, one.count});
+    });
+    goods_kept_ = now;
+  }
+  goods_last_ = std::move(now);
+  return fewer;
 }
 
 std::optional<StoresWatch::Ask> StoresWatch::next() const noexcept {
@@ -161,6 +200,7 @@ StoresFound StoresWatch::found() const {
   f.places_more = places_more_;
   f.gear = gear_;
   f.goods = goods_;
+  f.goods_entries = goods_entries_;
   f.gear_looks = gear_looks_;
   f.goods_looks = goods_looks_;
   f.items_more = items_more_;

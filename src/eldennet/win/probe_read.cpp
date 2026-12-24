@@ -1011,7 +1011,9 @@ class Body final : public en::gal::TaskBody {
           stores->gear(presses, gear);
           if (items->list.len != 0 && gear.sheet != 0 && (pressed || frame.qpc_now_us >= goods_due_us_)) {
             goods_due_us_ = frame.qpc_now_us + 5'000'000;
-            if (backend->goods_look(gt, gear.sheet, items->list, goods_seen_)) stores->goods(presses, goods_seen_);
+            if (backend->goods_look(gt, gear.sheet, items->list, goods_seen_) && stores->goods(presses, goods_seen_)) {
+              job_signs_.look(presses, (frame.qpc_now_us - foes_zero_us_) / 1000, false, false, false, true);
+            }
           }
           if (auto* tables = tables_.load(std::memory_order_acquire)) {
             for (std::size_t i = 0; i < gear.n; ++i) {
@@ -3857,6 +3859,7 @@ class Round {
       facts.lines = body_ != nullptr ? body_->job_signs().lines() : 0;
       facts.bars = body_ != nullptr ? body_->job_signs().bars() : 0;
       facts.blows = body_ != nullptr ? body_->job_signs().blows() : 0;
+      facts.fewer = body_ != nullptr ? body_->job_signs().fewer() : 0;
       facts.moved = moved;
       const lodestar::LayoutFound read = layout_watch_ != nullptr ? layout_watch_->found() : lodestar::LayoutFound{};
       std::vector<std::uint32_t> fields(job_->fields.size(), 0);

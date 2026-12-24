@@ -444,6 +444,7 @@ def find(a):
 READ_JOBS = [
     ("1-blows.cmd", "p57-blows", False),
     ("2-doll.cmd", "p57-doll", False),
+    ("3-bag.cmd", "p57-bag", True),
 ]
 # The jobs of packages 56 to 50, in no package now: the harness still runs them, package 50's four as the proof that a
 # job file does what the compiled job did (JOB-FILES.md, section 7).

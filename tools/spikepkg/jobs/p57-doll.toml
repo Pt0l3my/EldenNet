@@ -2,16 +2,20 @@
 # which no event script sets a flag for (Engine's K568 and K569). The flags of her block and of her tower's are watched by
 # ranges, once a second: for a character that does not have the doll, then for one that has had the first talk. Then, if a
 # later talk of hers is still open at a grace, the talk's record while a doll speaks: whether a speaker is named, whether
-# it is one of those near, and what a second choosing does. No step depends on there being such a talk. The nine
-# flags after the two ranges say how far on her road the character is that was loaded: what the witch and the doll hand
-# over and the doll itself, as DataPiler found them (Quarry's y1.64), and four leads of Quarry's that the scripts ask
-# before they show her body in the tower.
+# it is one of those near, and what a second choosing does. No step depends on there being such a talk. The doll's own
+# six come first: the script of her talk sets the second and the fourth, asks all of them but the last and clears that one
+# (Quarry's y1.70); LIKELY the second says that she was heard. Of her tower's block the four are left out that Quarry's
+# y1.68 has told already. The nine flags after the ranges say how far on her road the character is that was loaded: what
+# the witch and the doll hand over and the doll itself, as DataPiler found them (Quarry's y1.64), and four leads of
+# Quarry's that the scripts ask before they show her body in the tower.
 schema = 1
 id = "p57-doll"
 what = "the flags of a talk with the doll"
 
 [seek]
-flags = [[3745, 3759], [1034509400, 1034509419], [400391, 400394], [400159, 400159],
+flags = [[12019270, 12019273], [1045379208, 1045379208], [12012716, 12012716], [3745, 3759],
+         [1034509400, 1034509405], [1034509407, 1034509410], [1034509412, 1034509412], [1034509414, 1034509414],
+         [1034509416, 1034509419], [400391, 400394], [400159, 400159],
          [1034509429, 1034509429], [1051369358, 1051369358], [9410, 9410], [9412, 9412]]
 fields = ["talk_record.speaker", "talk_record.last_speaker", "talk_record.line", "menus.screen_state",
           "menus.open_kinds"]

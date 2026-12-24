@@ -38,28 +38,31 @@ struct JobCopy {
 // By the mark that ends a span (0 for the first mark): how long after it the span's questions stay open.
 [[nodiscard]] std::array<std::uint32_t, kJobSpans> job_late_ms(const gal::job::JobFile& job);
 
-// Which spans met a talk's line, a foe's bar and a blow that someone near lived through, as the reader's thread sees its frames. A sign that is there in a
-// span's first frame came with it from the span before: it counts for both.
+// Which spans met a talk's line, a foe's bar, a blow that someone near lived through, and an item fewer in the job's list
+// of goods, as the reader's thread sees its frames. A sign that is there in a span's first frame came with it from the
+// span before: it counts for both.
 class JobSigns {
  public:
   void late(const std::array<std::uint32_t, kJobSpans>& ms) noexcept { late_ms_ = ms; }  // before the thread runs
-  void look(std::uint32_t marks, std::uint64_t ms, bool line, bool bar, bool struck = false) noexcept;  // the reader's
+  void look(std::uint32_t marks, std::uint64_t ms, bool line, bool bar, bool struck = false,
+            bool fewer = false) noexcept;  // the reader's
   [[nodiscard]] std::uint32_t lines() const noexcept { return lines_.load(std::memory_order_acquire); }  // any thread
   [[nodiscard]] std::uint32_t bars() const noexcept { return bars_.load(std::memory_order_acquire); }
   [[nodiscard]] std::uint32_t blows() const noexcept { return blows_.load(std::memory_order_acquire); }
+  [[nodiscard]] std::uint32_t fewer() const noexcept { return fewer_.load(std::memory_order_acquire); }
 
  private:
   std::array<std::uint32_t, kJobSpans> late_ms_{};
   std::uint32_t span_ = 0;
   std::uint64_t since_ms_ = 0;  // the first frame of this span
-  std::atomic<std::uint32_t> lines_{0}, bars_{0}, blows_{0};
+  std::atomic<std::uint32_t> lines_{0}, bars_{0}, blows_{0}, fewer_{0};
 };
 
 // What the round knows when it judges. Bits are by span.
 struct JobFacts {
   std::uint32_t marks = 0;                   // seen so far
   std::span<const std::uint32_t> looks_by;   // the tape's looks by span; empty: no tape was made
-  std::uint32_t lines = 0, bars = 0, blows = 0;
+  std::uint32_t lines = 0, bars = 0, blows = 0, fewer = 0;
   std::span<const std::uint32_t> moved;      // by [[watch]], in the file's order: it read differently (none: no tape)
   std::span<const std::uint32_t> fields;     // by [seek] fields, likewise: it read differently through the table
   std::span<const std::uint32_t> fields_by;  // the looks at the fields by span; empty: no look was taken

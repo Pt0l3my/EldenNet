@@ -90,6 +90,7 @@ enum class Expect : std::uint8_t {
   Bar,      // a foe's bar came up
   Field,    // a field of [seek] fields changed during the step, or a little after its press
   Struck,   // someone near lost health and lived on
+  Fewer,    // the job's list of goods holds fewer of an item than a look before
 };
 struct Ask {
   Expect what = Expect::Looks;

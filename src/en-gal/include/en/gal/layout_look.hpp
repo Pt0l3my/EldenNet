@@ -130,11 +130,12 @@ struct GearSeen {
   std::size_t n = 0;
 };
 
-// The list of goods in the player's sheet, as a job's file gives it: where its first entry stands, the step and the
-// number of entries. An entry's first word is the item's number under its kind's four bits, and its second how many.
+// A list of goods of the player's sheet, as a job's file gives it: where its first entry stands, the step and the
+// number of entries; in the sheet itself, or behind the pointer that the sheet holds at `at` (0: in the sheet). An
+// entry's first word is the item's number under its kind's four bits, and its second how many.
 struct GoodsList {
-  static constexpr std::uint32_t kMost = 512, kKindGoods = 4;
-  std::uint32_t off = 0, step = 0, len = 0;
+  static constexpr std::uint32_t kMost = 3072, kKindGoods = 4;
+  std::uint32_t off = 0, step = 0, len = 0, at = 0;
   friend bool operator==(const GoodsList&, const GoodsList&) = default;
 };
 struct GoodsSeen {
@@ -177,9 +178,12 @@ struct StoresFound {
   std::vector<std::uint32_t> places;
   std::uint32_t places_more = 0;  // stands beyond the watch's room
   // The gear at each press and at each change, 5 numbers a place: the presses passed, the place, the kind, 1 the slot in
-  // use, and the item's own number (0: nothing there). And the goods of the job's list at each press, 5 numbers an entry
-  // that holds something: the presses passed, the entry, its kind's bits, the item's number and how many.
+  // use, and the item's own number (0: nothing there). And the goods of the job's list, 5 numbers an entry: the presses
+  // passed, the entry, its kind's bits, the item's number and how many; whole at the first look, and at each press the
+  // entries that are not as they were (three times 0: nothing there any more). What is no goods is counted alone, in
+  // the 3 numbers of `goods_entries`: the entries the last look found in use, the goods among them, the last one's own.
   std::vector<std::uint32_t> gear, goods;
+  std::array<std::uint32_t, 3> goods_entries{};
   std::uint32_t gear_looks = 0, goods_looks = 0, items_more = 0;  // looks that read them; rows beyond the watch's room
 };
 
@@ -197,10 +201,12 @@ class StoresWatch {
   void want_kind(std::uint32_t kind) noexcept;
   void want_bar(std::int32_t number, std::uint32_t kind) noexcept;
   void want_item(proto::ItemKind kind, std::uint32_t number) noexcept;
-  // What a look read of the gear, and of the job's list of goods: kept where the first differs from the last one kept or
-  // a press has passed since, and the numbers in them wanted by name.
+  // What a look read of the gear: kept where it differs from the last one kept or a press has passed since, and the
+  // numbers in it wanted by name.
   void gear(std::uint32_t presses, const GearSeen& seen);
-  void goods(std::uint32_t presses, std::span<const GoodsSeen> seen);
+  // And of the job's list of goods, by entry: the first look whole, then at each press what is not as it was when last
+  // kept. Answers whether an entry holds fewer of its item than at the look before, or none.
+  bool goods(std::uint32_t presses, std::span<const GoodsSeen> seen);
   // Whether a tick is due: while a store's proof goes on, or a name waits for one that has passed.
   [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;
   // The next name to look up, once the stores it needs are proved; nothing where none waits.
@@ -231,6 +237,8 @@ class StoresWatch {
   std::uint32_t places_more_ = 0, place_presses_ = 0;
   std::uint64_t place_began_us_ = 0, place_due_us_ = 0;
   std::vector<std::uint32_t> gear_, goods_;
+  std::vector<GoodsSeen> goods_last_, goods_kept_;  // the goods of the last look, and of the last one that was kept
+  std::array<std::uint32_t, 3> goods_entries_{};
   GearSeen gear_last_;
   std::uint32_t gear_presses_ = 0, goods_presses_ = 0, gear_looks_ = 0, goods_looks_ = 0, items_more_ = 0;
   std::size_t n_ = 0;

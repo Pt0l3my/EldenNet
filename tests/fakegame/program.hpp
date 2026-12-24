@@ -182,6 +182,13 @@ struct Options {
   // 0xB14 on the sheet lists eight goods (24 bytes each: the number under its kind's four bits, how many); from the
   // world's tenth second on there is one more of the first.
   bool items = false;
+  // --bag T1,T2 (with items): the sheet holds at 0x410 a pointer to a list of 2,688 entries of the same form from its
+  // fifth byte on, 853 of them in use, every third one goods (the first two have names); at the world's second T1 there is one fewer of its first
+  // goods (eleven of them), at T2 of its second (six).
+  std::vector<std::uint32_t> bag;
+  // --hands S,V[,...] (with wide_sheet): at the world's second S the sheet's word at 0x324 becomes V: how the weapons
+  // are held.
+  std::vector<std::uint32_t> hands;
   std::uint32_t clock_rate = 60;       // game seconds a second of real time in the world (a game minute a second)
   bool day_book = false;               // the first decoy static holds a plain block that keeps the clock's packed word
                                        // twice (0x10 and 0x18 bytes in): a clock behind a static no lead names

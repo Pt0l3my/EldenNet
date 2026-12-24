@@ -365,7 +365,8 @@ class ErBackend final : public proto::GameBackend {
   // those of a bare place too.
   GearSeen gear_look(const proto::GameThread& gt);
   // The goods of the list in the player's sheet, by the place the job's file gives: read by such a job alone, never in
-  // play (the owner's word; Engine's K535). `sheet`: gear_look's.
+  // play (the owner's word; Engine's K535). `sheet`: gear_look's. False: a read was refused, or a list behind a pointer
+  // has none there.
   bool goods_look(const proto::GameThread& gt, std::uint64_t sheet, const GoodsList& list, std::vector<GoodsSeen>& out);
   // The states of the thousand flags from group * 1000 on, a tick of its own (the sheets' search of a job): 1 read,
   // 0 the game keeps no such group, -1 not now (no store yet, a read refused, or the group is off).

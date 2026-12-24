@@ -118,10 +118,13 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
       const auto off = l.integer("off", true, 0, 0xFFFF);
       const auto step = l.integer("step", true, 8, 256);
       const auto len = l.integer("len", true, 1, GoodsList::kMost);
+      const auto at = l.integer("at", false, 8, 0xFFFF);
       l.done();
       if (off && step && len) {
-        of.list = {static_cast<std::uint32_t>(*off), static_cast<std::uint32_t>(*step), static_cast<std::uint32_t>(*len)};
+        of.list = {static_cast<std::uint32_t>(*off), static_cast<std::uint32_t>(*step), static_cast<std::uint32_t>(*len),
+                   static_cast<std::uint32_t>(at.value_or(0))};
         if (of.list.off % 4 != 0 || of.list.step % 4 != 0) errors.add(i.where("list"), "off and step are multiples of 4");
+        if (of.list.at % 8 != 0) errors.add(i.where("list"), "at is a multiple of 8");
       }
     }
     i.done();
@@ -243,6 +246,7 @@ std::optional<Ask> ask_of(std::string_view text) {
   if (text == "line") return Ask{Expect::Line, 0};
   if (text == "bar") return Ask{Expect::Bar, 0};
   if (text == "struck") return Ask{Expect::Struck, 0};
+  if (text == "fewer") return Ask{Expect::Fewer, 0};
   constexpr std::string_view changed = "changed:", field = "field:";
   const bool of_field = text.substr(0, field.size()) == field;
   if (!of_field && text.substr(0, changed.size()) != changed) return std::nullopt;
@@ -278,7 +282,7 @@ void read_step(const toml::table& t, const std::string& path, Errors& errors, Jo
       const std::string where = toml_read::indexed(s.where("expect"), i);
       const auto ask = ask_of((*list)[i]);
       if (!ask) {
-        errors.add(where, "must be looks, line, bar, struck, changed:N or field:N");
+        errors.add(where, "must be looks, line, bar, struck, fewer, changed:N or field:N");
       } else if (std::find(step.expect.begin(), step.expect.end(), *ask) != step.expect.end()) {
         errors.add(where, "is asked twice");
       } else {
@@ -401,6 +405,9 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
       }
       if (a.what == Expect::Field && a.watch >= out.fields.size()) {
         errors.add(toml_read::indexed("step", i + 1) + ".expect", "names a field the job does not have");
+      }
+      if (a.what == Expect::Fewer && (!out.items || out.items->list.len == 0)) {
+        errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for the list of goods, and [seek.items] gives none");
       }
     }
   }

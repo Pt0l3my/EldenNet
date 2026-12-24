@@ -97,6 +97,9 @@ TEST_CASE("job check: a line and a bar count in their span, and in the one befor
   CHECK(s.blows() == 0);
   s.look(2, 26'000, false, false, true);
   CHECK(s.blows() == 0b100);
+  CHECK(s.fewer() == 0);
+  s.look(2, 26'500, false, false, false, true);
+  CHECK(s.fewer() == 0b100);
   s.look(40, 30'000, true, false);  // more marks than there are spans: the last, and nothing past it
   CHECK((s.lines() >> 15) == 1);
 }

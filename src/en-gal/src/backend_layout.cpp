@@ -351,13 +351,21 @@ bool ErBackend::goods_look(const GameThread& gt, std::uint64_t sheet, const Good
   out.clear();
   if (inert_ || sheet == 0 || list.step < 8 || list.len == 0 || list.len > GoodsList::kMost) return false;
   reader_.begin_tick();
-  // Whole entries, a page's worth a copy at the most.
+  std::uint64_t base = sheet;
+  if (list.at != 0) {
+    std::array<std::byte, 8> word{};
+    if (!reader_.copy_into(gt, Group::Player, sheet + list.at, word, 8)) return false;
+    std::memcpy(&base, word.data(), word.size());
+    if (base < kLowestAddress || base >= kAddressEnd || base % 8 != 0) return false;
+  }
+  // A page's worth of entries a copy at the most, and none past the last one's two words: the list may end its block.
   std::array<std::byte, 0x1000> room{};
   const std::uint32_t each = std::min<std::uint32_t>(static_cast<std::uint32_t>(room.size()) / list.step, list.len);
   for (std::uint32_t done = 0; done < list.len;) {
     const std::uint32_t n = std::min(each, list.len - done);
-    const std::span<std::byte> bytes = std::span(room).first(std::size_t{n} * list.step);
-    if (n == 0 || !reader_.copy_into(gt, Group::Player, sheet + list.off + std::uint64_t{done} * list.step, bytes)) {
+    if (n == 0) return false;  // (an entry longer than a copy)
+    const std::span<std::byte> bytes = std::span(room).first(std::size_t{n - 1} * list.step + 8);
+    if (!reader_.copy_into(gt, Group::Player, base + list.off + std::uint64_t{done} * list.step, bytes)) {
       out.clear();
       return false;  // (a refused copy is no fault of the player's group: play does not read this list)
     }

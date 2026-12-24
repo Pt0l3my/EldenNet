@@ -3,13 +3,15 @@ EldenNet, the read-only round (package @LABEL@)
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-TWO JOBS, about 17 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
+THREE JOBS, about 23 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
 ends when you quit the game. EldenNet only reads. You need:
 
   - for the first, your usual character for tests, with one spirit that comes alone (not a group), and a weapon that
     does little harm, or bare hands;
   - for the second, a character who does not have the witch's doll, best one who has not met her in her tower, and one
-    who has spoken with the doll and still has her.
+    who has spoken with the doll and still has her;
+  - for the third, your usual character for tests again, with two kinds of items that you have several of. You will use
+    up one of each.
 
 
 The jobs
@@ -17,6 +19,8 @@ The jobs
 
   1-blows.cmd  who struck a character last        about 10 minutes
   2-doll.cmd   the flags of a talk with the doll  about 7 minutes, no fight
+  3-bag.cmd    the names of the items in your bag, about 6 minutes, no fight
+               and a weapon held in both hands
 
 
 Before you start
@@ -83,6 +87,16 @@ The steps
 
    If you have more than one character who has spoken with her, take the one who has gone the least far since.
 
+   3-bag.cmd:
+
+     Load your character at a grace and stand still for 15 seconds.
+     Hold your right hand's weapon in both hands and press; the same with what is in your left hand, if it can be held
+     so; then one in each hand again.
+     In the Inventory, choose something you have several of and can use at once (not a flask, and nothing you want to
+     keep). Press when its name and number show. Use one, go back to it, and press again.
+     The same with a second kind of item.
+     The two kinds that you used in package 56 will do.
+
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
    game. THE GAME GOES ON WHILE YOU TYPE, so do it where nothing can reach you. The note is kept with the time, the
@@ -108,8 +122,8 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it, job-p57-blows and
-   job-p57-doll. After both jobs or after each, as you like.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it, job-p57-blows,
+   job-p57-doll and job-p57-bag. After all three jobs or after each, as you like.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
@@ -139,11 +153,16 @@ What the jobs are after
   who struck anyone else, so a character cannot say whose blow it was. The game must keep that somewhere with the one
   who was struck. You strike a foe, a spirit strikes it, and the foe strikes the spirit; what then names the striker
   is the place. The quiet stretches say whether the game ever clears it.
-  WHEN THE DOLL FIRST ANSWERED. From that moment on she may speak in EldenNet, and none of the game's event scripts
-  says when it is. 35 of the game's event flags may hold it, and nine more say how far on her road a character is.
-  Which of them stand for a character who has heard her, and not for one who has not, narrows them down. If she
-  still has something to say, the job also sees whether the game names a speaker while a doll talks, as it does for
-  a person.
+  WHEN THE DOLL FIRST ANSWERED. From that moment on she may speak in EldenNet. The game's talk scripts, which you
+  allowed DataPiler to read, name six flags of her talk, and one of them is likely the one. The job watches those six,
+  and 40 more that say how far on her road a character is. It is the right one if it stands for a character who has
+  heard her, and not for one who has not. If she still has something to say, the job also sees whether the game names a
+  speaker while a doll talks, as it does for a person.
+  THE NAMES OF THE ITEMS YOU USE UP. Package 56 read the names of what you wear, all of them right, and of what lies in
+  your bag for good. The two items that you used up were not on the list it read: they are on another, and that was my
+  mistake, not yours. The third job reads that other list.
+  A WEAPON HELD IN BOTH HANDS. EldenNet knows which weapon each hand has, and not yet whether both hands are on one. A
+  character should not speak of a sword that is on your back.
   THE CAMERA'S SHAPE: the picture's width to its height as the game has it, so that EldenNet knows who is inside the
   picture.
 
@@ -153,25 +172,32 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). These jobs ask for neither the sheet nor the save data.
+data on 22 December ("Allow from now on"). The first two jobs ask for neither the sheet nor the save data. The third
+reads the first part of the character's sheet, and one list: WHICH GOODS YOU CARRY AND HOW MANY OF EACH, as numbers.
+EldenNet itself does not read that list when you play; this job alone does.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and, new in this package, each time one of them loses health: when,
 how much it had and has, and its two numbers); the spirits you have called; 209 of the game's event flags, once a
-second, and in the second job 44 more; the spots of the game's display that name a character; and the numbers that say
+second, and in the second job 46 more; the spots of the game's display that name a character; and the numbers that say
 which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
   In the second job one of them is the number of the line being spoken, a number and never a word: it stays in the
   report, on your PC and in my scratch folder.
+  THE ITEMS, in the third job: the number of each kind of goods you carry, how many of it, in which of the game's tables
+  its name was found, and how many letters the name has. Never the name itself. Of the other things in your bag it says
+  only how many there are. These numbers are in this job's files alone. They stay on your PC until you delete the
+  job's folder, and in the copy you send me.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
   thirty times a second, from the moment your save is loaded until two seconds after the last press: in the first job
   the four characters nearest to you, a called spirit before the others, with what the game keeps of each; in the
-  second what the game keeps of a talk. Each tape also has the camera and the objects of the older tapes.
+  second what the game keeps of a talk; in the third the first part of your character's sheet, which says where that
+  list is and how your weapons are held. Each tape also has the camera and the objects of the older tapes.
   Before anything reaches a tape, text is blanked, and so are your character's name and your account's number. The
   name is read for that at every look; where it cannot be read, that look is not kept. A tape is 512 MB at the very
   most.
@@ -185,8 +211,8 @@ which menu is up.
   drawing over the game would be in them too.
 
 Where they go: to my scratch folder and nowhere else. The pictures are looked at by me alone and deleted after the
-review. What I write down and tell Engine is places, counts and our own labels: no name, no text of the game's, and
-nothing of your PC.
+review. What I write down and tell Engine is places, counts and our own labels: no name, no text of the game's, not
+what you carry, and nothing of your PC.
 
 If the game stutters, say so: the pictures' pace is the first thing that comes down.
 

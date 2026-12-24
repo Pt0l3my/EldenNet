@@ -223,9 +223,9 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"button = \"Here\"", "button = \"Here\"\nrun = \"x\"", "has an unknown key \"run\""},
       {"[\"looks\", \"changed:1\"]", "[\"looks\", \"dance\"]", "step[1].expect[1]: must be looks, line, bar"},
       {"[\"looks\", \"changed:1\"]", "[\"changed:2\"]", "step[1].expect: names a watch the job does not have"},
-      {"[\"looks\", \"changed:1\"]", "[\"changed:0\"]", "must be looks, line, bar, struck, changed:N or field:N"},
-      {"[\"looks\", \"changed:1\"]", "[\"changed:01\"]", "must be looks, line, bar, struck, changed:N or field:N"},
-      {"[\"looks\", \"changed:1\"]", "[\"changed:\"]", "must be looks, line, bar, struck, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:0\"]", "must be looks, line, bar, struck, fewer, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:01\"]", "must be looks, line, bar, struck, fewer, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:\"]", "must be looks, line, bar, struck, fewer, changed:N or field:N"},
       {"[\"looks\", \"changed:1\"]", "[\"changed:99999999\"]", "names a watch the job does not have"},
       {"[\"looks\", \"changed:1\"]", "[\"looks\", \"looks\"]", "is asked twice"},
       {"wait = 15", "wait = 601", "line 13: step[2].wait: must be between 1 and 600"},
@@ -251,8 +251,8 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\n[seek.items]\ngoods = [7]\n[[watch]]", "seek.items.goods: needs tables = true"},
       {"[[watch]]", "[seek]\ntables = true\n[seek.items]\n[[watch]]", "seek.items: must name one kind's tables"},
       {"[[watch]]", "[seek]\ntables = true\n[seek.items]\nboots = [7]\n[[watch]]", "unknown key \"boots\""},
-      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\ngoods = [7]\nlist = { off = 0, step = 24, len = 513 }\n[[watch]]",
-       "seek.items.list.len: must be between 1 and 512"},
+      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\ngoods = [7]\nlist = { off = 0, step = 24, len = 3073 }\n[[watch]]",
+       "seek.items.list.len: must be between 1 and 3072"},
       {"[[watch]]", "[seek]\ntables = true\n[seek.items]\ngoods = [7]\nlist = { off = 2, step = 24, len = 5 }\n[[watch]]",
        "seek.items.list: off and step are multiples of 4"},
       {"[[watch]]", "[seek]\nfields = []\n[[watch]]", "seek.fields: must name one field at least"},
@@ -262,7 +262,7 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
       {"[[watch]]", "[seek]\nfields = [\"item_id.id[2]\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
       {"[\"looks\", \"changed:1\"]", "[\"field:1\"]", "step[1].expect: names a field the job does not have"},
-      {"[\"looks\", \"changed:1\"]", "[\"field:0\"]", "must be looks, line, bar, struck, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"field:0\"]", "must be looks, line, bar, struck, fewer, changed:N or field:N"},
       {"span = 0x100", "span = 0x100\nbehind = true", "watch[1].behind: is not for this object"},
       {"span = 0x100", "span = 0x100\npart = 3", "watch[1].part: is not for this object"},
       {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"parts\"\nspan = 0x100\npart = 32",
@@ -300,6 +300,21 @@ TEST_CASE("job file: the items' tables by kind and the sheet's list of goods, by
   CHECK(r->items->tables[3] == std::vector<std::uint32_t>{13});
   CHECK(r->items->list == GoodsList{0xB14, 24, 384});
   CHECK(r->needs_word());
+  // The list may lie behind a pointer of the sheet; and a step may ask whether it holds fewer of an item.
+  const auto changed = [&](std::string_view from, std::string_view to) {
+    std::string t = text;
+    const auto i = t.find(from);
+    REQUIRE(i != std::string::npos);
+    return t.replace(i, from.size(), to);
+  };
+  const auto behind = read_job(changed("off = 0xB14, step = 24, len = 384", "at = 0x410, off = 4, step = 24, len = 2688"), {true});
+  REQUIRE(behind.has_value());
+  CHECK(behind->items->list == GoodsList{4, 24, 2688, 0x410});
+  CHECK(refusal(changed("off = 0xB14", "at = 0x414, off = 4"), {true}).find("at is a multiple of 8") != std::string::npos);
+  const auto fewer = read_job(changed("[\"looks\", \"changed:1\"]", "[\"fewer\"]"), {true});
+  REQUIRE(fewer.has_value());
+  CHECK(std::ranges::any_of(fewer->steps, [](const Step& s) { return s.expect == std::vector<Ask>{{Expect::Fewer, 0}}; }));
+  CHECK(refusal(with("[\"looks\", \"changed:1\"]", "[\"fewer\"]")).find("[seek.items] gives none") != std::string::npos);
 }
 
 TEST_CASE("job file: every file in the repository is one the program takes") {

@@ -1216,6 +1216,7 @@ constexpr auto kKeys = std::to_array<Key>({
     // Since package 56 (schema 46), in a job of items: the gear and the goods held, by their numbers, and each one's name
     // by the walker (StoresFound and TablesFound name the columns); EldenNet's reader answers them among `store_names`.
     AU("store_gear"), U("store_gear_looks"), AU("store_goods"), U("store_goods_looks"), U("store_items_more"),
+    AU("store_goods_entries"),
     AU("item_lookups"), U("items_wanted"),
     // Since package 57 (schema 47), beside the foes: each time a character near had less health than a look before.
     AO("blows"), U("hp_before"), U("hp_after"), U("blows_more"),
@@ -2976,6 +2977,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "store_gear", f.gear);
     w.number("store_gear_looks", f.gear_looks);
     numbers(w, "store_goods", f.goods);
+    numbers(w, "store_goods_entries", {f.goods_entries.begin(), f.goods_entries.end()});
     w.number("store_goods_looks", f.goods_looks);
     w.number("store_items_more", f.items_more);
     w.end_object();

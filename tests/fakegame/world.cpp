@@ -685,6 +685,21 @@ void world_create_singletons() {
     auto* at = reinterpret_cast<std::uint8_t*>(hero) + 0xB14;
     std::memset(at, 0, 8 * 24);
     for (std::size_t i = 0; i < 8; ++i) std::memcpy(at + 24 * i, list[i], 8);
+    if (!options().bag.empty()) {
+      constexpr std::uint32_t kRoom = 2688, kUsed = 853;
+      auto* bag = static_cast<std::uint8_t*>(alloc_block(std::size_t{24} * kRoom));
+      std::memset(bag, 0, std::size_t{24} * kRoom);
+      for (std::uint32_t i = 0; i < kRoom; ++i) {
+        const std::uint32_t entry[2] = {i >= kUsed ? 0xFFFF'FFFF : i % 3 == 2 ? kGoods | (i == 2 ? 2001 : i == 5 ? 1003 : 3000 + i) : (i % 3) << 28 | (500 + i),
+                                        i >= kUsed ? 0u : i == 2 ? 11u : i == 5 ? 6u : 1u};
+        std::memcpy(bag + 24 * std::size_t{i} + 4, entry, 8);
+      }
+      const std::uint32_t counts[2] = {kRoom, kUsed};
+      auto* sheet = reinterpret_cast<std::uint8_t*>(hero);
+      std::memcpy(sheet + 0x40C, &counts[0], 4);
+      std::memcpy(sheet + 0x410, &bag, sizeof bag);
+      std::memcpy(sheet + 0x418, &counts[1], 4);
+    }
   }
   auto* ledger = options().wide_sheet ? new (wide(sizeof(FG::SaveLedgerImp))) FG::SaveLedgerImp()
                                       : make<FG::SaveLedgerImp>();
@@ -971,6 +986,23 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
           const std::uint32_t six = 6;
           std::memcpy(reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0xB18, &six, 4);
+        }
+      }
+      // --hands: how the weapons are held.
+      for (std::size_t k = 0; t.wide_sheet && k + 1 < t.hands.size(); k += 2) {
+        if (!crossed(t.hands[k])) continue;
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          std::memcpy(reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x324, &t.hands[k + 1], 4);
+        }
+      }
+      // --bag: one fewer of its first goods, and of its second.
+      for (std::size_t k = 0; k < t.bag.size(); ++k) {
+        if (!crossed(t.bag[k])) continue;
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          std::uint8_t* bag = nullptr;
+          std::memcpy(&bag, reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x410, sizeof bag);
+          const std::uint32_t left = k == 0 ? 10 : 5;
+          std::memcpy(bag + 24 * (k == 0 ? 2 : 5) + 8, &left, 4);
         }
       }
       // --strip-spans: a slot of the gear emptied for a while.
