@@ -3590,7 +3590,7 @@ def check_talk_calls(r):
     rows = (d.get("calls") or {}).get("rows", [])
     row = next((x for x in rows if x.get("call") == "reply"), {})
     # The speaker as the fake game names its row 81100 (world.cpp's text table), never by the test persona's own record.
-    need(row.get("job") == "Conversation" and row.get("who") == "Brine Keeper" and
+    need(row.get("job") == "Dialogue" and row.get("who") == "Brine Keeper" and
          row.get("model") == "invented-lantern-a" and row.get("ended") == "shown" and
          row.get("tokens") == "36" and "first" in row and "first_ms" in row, "the reply's row: %s" % row, failures)
     blocks = (d.get("opened") or {}).get("blocks", [])
@@ -3802,7 +3802,7 @@ def check_talk_traces(r):
     traces = d.get("traces") or {}
     row = next((x for x in traces.get("rows", []) if x.get("kind") == "reply"), {})
     seconds = re.compile(r"^[0-9]+\.[0-9]{2} s$")
-    need(row.get("slot") == "Conversation" and row.get("verdict") in ("quick", "acceptable", "slow") and
+    need(row.get("slot") == "Dialogue" and row.get("verdict") in ("quick", "acceptable", "slow") and
          all(seconds.match(row.get(k, "")) for k in ("queue", "first_token", "first_page", "total")),
          "the reply's line: %s" % row, failures)
     tiles = {t.get("label"): t.get("value") for t in traces.get("tiles", [])}
@@ -6362,9 +6362,9 @@ def browse_ai_own(paths, out):
         out["add"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_FIRST})
         out["all"] = values(view.wait(E, "settings", lambda b: all(provider(b, j) == "dialogue-provider" for j in AI_JOBS),
                                       timeout=15))
-        # Nothing stands in the way any more: the page's first line is empty, and the server's row says that it answers.
-        out["ready"] = view.wait(E, "ai.status", lambda b: b.get("sentence") == "", timeout=20)
-        out["row"] = view.wait(E, "providers", lambda b: any(r.get("state", "").startswith("Answers") for r in
+        # Nothing stands in the way any more: the page leads with that, and the server's row says that it answers.
+        out["ready"] = view.wait(E, "ai.status", lambda b: b.get("sentence", "").startswith("Dialogue is ready"), timeout=20)
+        out["row"] = view.wait(E, "providers", lambda b: any(r.get("state", "").startswith(("Answers at", "Answers in")) for r in
                                                              b.get("own", {}).get("rows", [])), timeout=20)
         out["add_second"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_SECOND})
         view.wait(E, "providers", lambda b: len(b.get("own", {}).get("rows", [])) == 2, timeout=15)

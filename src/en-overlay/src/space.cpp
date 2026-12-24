@@ -601,7 +601,7 @@ bool on_side(const AiFacts& ai, const AiProvider& p) noexcept {
   return ai.where == AiWhere::Both || (ai.where == AiWhere::Cloud) == p.cloud;
 }
 
-// Whether characters would answer now: nothing for the AI pages to lead with then.
+// Whether characters would answer now: the AI pages then lead with another job's trouble, if there is one.
 bool ai_ready(const SpaceFacts& f) {
   const AiFacts& ai = *f.ai;
   if (f.level == Level::Inactive || f.ai_paused || (ai.files == AiFiles::Refused && !ai.kept) || !f.gate_open) return false;
@@ -627,8 +627,8 @@ std::string provider_trouble(const AiProvider& p) {
   return {};
 }
 
-// What the AI can do now and why, which AI › Models and servers leads with while something stands in the way (PAGES
-// §4.4: L2, no healthy model, the gate).
+// What the AI can do now and why, which AI › Models and servers leads with (PAGES §4.4): what stands in the way (L2, no
+// healthy model, the gate), else that Dialogue is ready.
 std::string ai_cause(const SpaceFacts& f) {
   const AiFacts& ai = *f.ai;
   if (f.level == Level::Inactive) return banner_words(f);  // the greyed page's one form (O95)
@@ -728,7 +728,10 @@ std::string job_trouble(const AiFacts& ai) {
 
 json ai_status_body(const SpaceFacts& f) {
   if (f.ai == nullptr) return json::object();
-  return json{{"sentence", ai_ready(f) ? job_trouble(*f.ai) : ai_cause(f)}};
+  std::string words = ai_ready(f) ? job_trouble(*f.ai) : std::string();
+  // With nothing in the way it says that Dialogue is ready: an empty line would read as something missing.
+  if (words.empty()) words = ai_cause(f);
+  return json{{"sentence", std::move(words)}};
 }
 
 // How a provider stands, in words and the lamp's tones: its key first, then its model list, then what its calls came
@@ -755,7 +758,11 @@ Standing standing_of(const AiProvider& p) {
     return {p.why == AiFailure::None ? "Answered with something EldenNet could not read." : failure_words(p.why), "rot"};
   }
   if (p.asked == AiStep::Passed) {
-    if (p.listed == 0) return {"Answers, but it has no model yet", "ember"};
+    // A job needs no name from the list, so a server that lists nothing is as good as any; Ollama alone answers by
+    // name only, and one with nothing listed has nothing to answer with.
+    if (p.listed == 0 && p.base_url.find(":11434/") != std::string::npos) {
+      return {"Answers, but it has no model yet", "ember"};
+    }
     if (p.list_ms < 100) return {"Answers at once", "moss"};
     char text[32];
     std::snprintf(text, sizeof text, "Answers in %.1f s", static_cast<double>(p.list_ms) / 1000.0);

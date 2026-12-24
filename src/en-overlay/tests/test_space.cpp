@@ -1035,7 +1035,8 @@ TEST_CASE("space: L3 and L4 show as ready to talk, in their own words, not as L2
   CHECK(b["tone"] == "moss");
   CHECK(b["reason"] == "EldenNet is ready: characters answer when you speak to them.");
   CHECK(b["sentence"] == b["reason"]);
-  CHECK(s.body("ai.status", f)["sentence"] == "");  // nothing in the way: the AI pages have nothing to lead with
+  // Nothing in the way: the AI page leads with that, never with an empty line.
+  CHECK(s.body("ai.status", f)["sentence"] == "Dialogue is ready: characters answer when you speak to them.");
   bool solo = false;
   const json system = s.body("system.status", f);  // held: a range over a temporary's member would dangle
   for (const json& i : system["items"]) solo = solo || i["label"] == "Offline and solo";
@@ -1047,7 +1048,7 @@ TEST_CASE("space: L3 and L4 show as ready to talk, in their own words, not as L2
   CHECK(b["tone"] == "ember");
   CHECK(b["reason"] == "Characters answer when you speak to them, but part of the game EldenNet reads has stopped: System "
                        "› Status says which.");
-  CHECK(s.body("ai.status", f)["sentence"] == "");
+  CHECK(s.body("ai.status", f)["sentence"] == "Dialogue is ready: characters answer when you speak to them.");
 
   // Dormant over either speaking level, as over L2; the AI pages lead with the gate's cause, not with speech.
   for (const Level l : {Level::SpeakingInPart, Level::Speaking}) {
@@ -1218,9 +1219,13 @@ TEST_CASE("space: how a service or a server stands, in words and the lamp's tone
   own.why = AiFailure::None;
   CHECK(stands().second == "rot");
   own.asked = AiStep::Passed;
-  own.listed = 0;
-  CHECK(stands() == Stands{"Answers, but it has no model yet", "ember"});
+  own.listed = 0;  // it lists nothing, and needs to list nothing
+  CHECK(stands() == Stands{"Answers in 1.2 s", "moss"});
   CHECK(row()["models"] == "");
+  const std::string address = own.base_url;
+  own.base_url = "http://127.0.0.1:11434/v1";  // Ollama's place: it answers to the names it lists alone
+  CHECK(stands() == Stands{"Answers, but it has no model yet", "ember"});
+  own.base_url = address;
   own.listed = 3;
   own.loaded.clear();
   CHECK(row()["models"] == "3 models");
@@ -1292,7 +1297,7 @@ TEST_CASE("space: how a service or a server stands, in words and the lamp's tone
   CHECK(lead() == "Lantern box answers. Choose it for Dialogue under Who does what.");
 }
 
-TEST_CASE("space: with Dialogue ready, the lead names another job that nothing answers for, and is silent else") {
+TEST_CASE("space: with Dialogue ready, the lead names another job that nothing answers for, else that it is ready") {
   const Space s;
   AiFacts ai = ai_own();
   SpaceFacts f = facts_of("world");
@@ -1301,7 +1306,7 @@ TEST_CASE("space: with Dialogue ready, the lead names another job that nothing a
   f.dormant = false;
   f.ai_paused = false;
   const auto lead = [&]() { return s.body("ai.status", f)["sentence"].get<std::string>(); };
-  CHECK(lead().empty());
+  CHECK(lead() == "Dialogue is ready: characters answer when you speak to them.");
   ai.providers[1].asked = AiStep::Failed;
   ai.providers[1].why = AiFailure::Unreachable;
   CHECK(lead() == "Lantern box does not answer: is it switched on? It does Memory.");
