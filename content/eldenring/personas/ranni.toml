@@ -182,7 +182,7 @@ journey = "She received the Tarnished at the top of her tower under her own name
 
 [[stages]]
 id = "sent_away"
-when = "flag('ranni.sent_away')"      # no lead yet (id 0; tracks.md §18): the Tarnished came on another's errand
+when = "flag('ranni.sent_away')"      # LIKELY by her talk (B59; tracks.md §18): the Tarnished came on another's errand
 identity = "You are Ranni."
 road = "This Tarnished came to your tower on another's errand, and you have sent them away."
 where = "at the top of your tower among the Three Sisters"
