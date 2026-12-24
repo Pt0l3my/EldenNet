@@ -1695,6 +1695,15 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1670 | 2026-12-23 | A character's step flags say where they are now, not what they have been through | FACT, LIKELY, DECIDED | `#engine` `#flags` `#knowledge` |
 | 1671 | 2026-12-23 | A later step proves an earlier one, for a journey EldenNet did not see from the start | DECIDED | `#engine` `#flags` `#knowledge` |
 | 1672 | 2026-12-23 | Every blow makes the player reel, so reeling can't tell a hard one | FACT, DECIDED | `#engine` `#augur` `#combat` |
+| 1673 | 2026-12-23 | A page says what stands in the way, and nothing while nothing does | METHOD | `#pages` |
+| 1674 | 2026-12-23 | A setting that does nothing yet, or that nobody can judge, is no setting | DECIDED | `#pages` `#settings` |
+| 1675 | 2026-12-23 | A rule that every page needs three steps found the step a removed setting left behind | FACT | `#pages` |
+| 1676 | 2026-12-23 | What a filter or a search reads need be no column | METHOD | `#pages` `#graceui` |
+| 1677 | 2026-12-23 | The words and the numbers pass every check, and a picture of each page still finds what is said twice | METHOD | `#pages` |
+| 1678 | 2026-12-23 | A part's own small tests are run with it, not left to the whole check | METHOD | `#build` `#pages` |
+| 1679 | 2026-12-23 | For a moment two programs answer at the dashboard's address, and a test must ask which one it has | FACT | `#dashboard` `#build` |
+| 1680 | 2026-12-23 | A row that stays keeps what another save said of it, unless it is taken back | FACT | `#pages` `#graceui` |
+| 1681 | 2026-12-23 | One person met under two names has two lines | DECIDED | `#pages` `#spoilers` |
 
 ## Entries
 
@@ -23626,3 +23635,84 @@ S14.1.m
   it is.
 - (FACT) A hold reads 1, 3, 5 on the one who does it and 2, 4, 6 on the one it is done to, four of four times. The
   critical hit's test, 3 against 4, was right as it stood, and a foe's grasp of the player can't pass for one.
+
+### 1673. A page says what stands in the way, and nothing while nothing does
+
+`2026-12-23` · METHOD · `#pages` · refs: O238; handover-2026-12-23/pages-as-a-player.md points 1, 2, 32, 40
+
+- A lead sentence that is always there ("Conversation is ready") is read once and then hides the day it changes. So the
+  AI pages' lead, the setup's This game and System › Status's list now lead with what failed or waits, and what passes
+  is one line ("16 others pass"), its names folded below.
+- The report still carries the whole sentence: whoever reads a report was not there to see that nothing was said.
+
+### 1674. A setting that does nothing yet, or that nobody can judge, is no setting
+
+`2026-12-23` · DECIDED (Engine Support, within O238's job) · `#pages` `#settings` · refs: points 34, 37, 39
+
+- `pacing.window_s` made every number on Pacing depend on another number on the same page. The window is a minute now,
+  so "lines a minute" is what the row says; a file that still has the key is read without a word, and the key has no
+  effect. A reaction's wait ends at half an hour on the page, and at five minutes for the twelve that a fight or a
+  status brings (O239's job): with half an hour at its end a slider's first step was longer than most of those waits. A
+  longer one in a file counts as the most its row takes.
+- `safety.level` has no effect before the version that fills its list, so its row left the pages and its key stays.
+
+### 1675. A rule that every page needs three steps found the step a removed setting left behind
+
+`2026-12-23` · FACT · `#pages` · refs: tests/pages/lint.py; point 39
+
+- With `safety.level` gone, Behaviour › Conversation's help had two steps; the page lint asks for three to five and
+  said so, while the builder and every other suite passed. The lint belongs beside them after any change to the pages.
+
+### 1676. What a filter or a search reads need be no column
+
+`2026-12-23` · METHOD · `#pages` `#graceui` · refs: GraceUI D250, D409; points 20, 45
+
+- A list's search and its groups read a member of each row whether or not a column shows it. So Docs shows what each
+  document is for and still finds one by its headings, and Conversations stands grouped under each person's name.
+
+
+### 1677. The words and the numbers pass every check, and a picture of each page still finds what is said twice
+
+`2026-12-23` · METHOD · `#pages` · refs: engine beaaef3d, 67f21409; PAGES §4.6
+
+- The layouts' goldens compare a page with itself, and the lint reads its rules: neither sees that a row repeats the
+  heading above it, or that one meeting stands as a first and a last. Pictures of all 31 pages, two at a time, showed
+  four such places in a few minutes. They are worth taking after any change to a page's data.
+
+### 1678. A part's own small tests are run with it, not left to the whole check
+
+`2026-12-23` · METHOD · `#build` `#pages` · refs: engine d112a5cf, a50e9a8d; tools/docs/test_build.py
+
+- The guides' builder gained a fifth part and its test still read four. The builder's own check, the engine's tests and
+  the harness all passed, since none of them runs that file; it was found only when the next GraceUI was tried. All
+  87 Linux tests that are no harness case are run before a branch is pushed, not only the changed part's.
+
+### 1679. For a moment two programs answer at the dashboard's address, and a test must ask which one it has
+
+`2026-12-23` · FACT · `#dashboard` `#build` · refs: engine 61e74e2b; O232; tests/fakegame/harness.py (dash_gives_way)
+
+- The closed game's program says that it was asked to end before its server has stopped. A browser that comes in between
+  gets an answer from it, then loses it. A player's page tries the same address again; the harness's did not, so its tab
+  was never the game's, and the launcher rightly started no program after the session. The state's word, "Game closed",
+  tells the two apart.
+
+### 1680. A row that stays keeps what another save said of it, unless it is taken back
+
+`2026-12-23` · FACT · `#pages` `#graceui` · refs: O239; PAGES §4.6.4, §4.8 (SP5); engine 7d301d85
+
+- On Playthrough the list was of the people met, so somebody not met in the save just loaded had no row, and what
+  GraceUI's server still held of them could not be seen. On Named NPCs the row is there whatever save is loaded, and the
+  server gives a topic's newest body to whoever opens it: a How they are once sent would show for somebody not met on
+  this journey. The space now sends an empty body for a member that had one and has none. The same holds for any family
+  whose rows outlive a save.
+
+### 1681. One person met under two names has two lines
+
+`2026-12-23` · DECIDED · `#pages` `#spoilers` · refs: O239; PAGES §4.8 (SP3, SP5); engine 7d301d85
+
+- Named NPCs names a character as a first meeting does, and the journey as the game shows them by now. Where the two
+  names share no word, one line with both a profile and a How they are would say that they are one person, which the
+  game may not have told yet. So the journey's name has a line of its own, with How they are alone, and the profile's
+  line stays with those not met.
+- **Rejected:** the profile's line with the journey's name on it; and leaving the one met out, which Playthrough did
+  not do.

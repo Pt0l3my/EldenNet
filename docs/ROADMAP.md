@@ -3502,6 +3502,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     topics), beside v0.2's Named NPCs. Memories' tiles and its `features.memory` switch wait for the behaviour pages.
     Done once the owner has approved the words. Approved with four changes on 2026-11-28 (O148), applied in v0.3's
     fourth slice (engine 30f63ea, merged at 2411339; WHY§713). Checked in game at S12.3.
+    Later (2026-12-23, O239): Playthrough goes into Named NPCs, as its first tab (S15.1.i).
 - b Home's Nearby; Speaking up for named NPCs; the top bar's Journey [done]
   - gives: noted on 2026-11-27: Speaking up moves to S13.3.a, with the own lines (O145, O147).
     Home's Nearby and the top bar's Journey built on 2026-11-28 (engine 889f763; WHY§705); done once the owner has
@@ -4726,6 +4727,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     memory pages, and a foe felled is named on the Journey page. It waits in game for the text tables in the layout.
     Later (2026-12-22, engine 00236723; WHY§1506): History › World is in, and Has heard of on Playthrough's card. Both
     stay empty in game until a world stage's flag is verified. Left: names at the title.
+    Later (2026-12-23, O239): that card is Named NPCs' tab, How they are (S15.1.i).
 - S14.3.b Playthrough as a 3D graph of the journey, the browser first, then in game [done]
   - refs: O210, WHY§1104, PAGES§4.6.4
   - gives: the owner's ask of 2026-12-06 (O210, the recommended option on all three points). The people met, the
@@ -5053,6 +5055,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Built 2026-12-23 (engine 2f650c6d; WHY§1627, WHY§1628): all of it, the page on GraceUI 0.2.153 and the floor at
     0.2.154. Left: the words of the two lists a prompt may hold (Lore's V18), the signs without a number, and a question
     put to the book itself, a decision of its own.
+- i The pages as a player meets them: each says what stands in the way, shows a thing once, and keeps the rest folded [done]
+  - refs: O238, O239, PAGES§4.6
+  - gives: from GraceUI's walk through every page with a player's eyes (GR89, 46 points), done page by page: a lead only while
+    something stands in the way, lists grouped and searched by name, the same words for the same thing everywhere, and two
+    settings gone that did nothing a player could see (`pacing.window_s`, `safety.level`'s row).
+    Built 2026-12-23 (engine 2d69cc0e; WHY§1673 to WHY§1676): every point but the three that O239 asked the owner.
+    Then, the owner having answered "Change all three" (engine 7d301d85): AI › Requests and Behaviour › Combat are gone,
+    Payloads carries the session's figures, and on GraceUI 0.2.158 a reaction has its wait beside its switch, Home is
+    in two columns and a conversation is a transcript. On GraceUI 0.2.159 Playthrough is Named NPCs' first tab, there
+    only for somebody met on the journey chosen (WHY§1680, WHY§1681).
 
 ### S15.2 GraceUI 0.6
 

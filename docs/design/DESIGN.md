@@ -1648,7 +1648,7 @@ Pacing defaults and bounds (`settings.toml` `[pacing]`, in play time; the Pacing
 |---|---|---|---|
 | `gap_s` | 2.5 | 0.5–10 | Time between lines |
 | `group_gap_s` | 8.0 | 0–30 | Time between lines from one fighting group |
-| `window_s` | 60 | 30–300 | Window length |
+| `window_s` | 60 | fixed | No setting since 2026-12-23 (WHY§1674): a minute, so the limits below are "a minute" |
 | `fight_max` | 6 | 0–20 | Lines per window in a fight |
 | `idle_max` | 2 | 0–8 | Idle remarks per window: off 0, sparse 2 (O14's default), normal 4 |
 | `talk_max` | 4 | 0–12 | Talk per window: greetings, quest business, exchanges, autonomy, witness remarks, calm status lines |
@@ -2922,6 +2922,7 @@ table.
 | [O236](../DECISIONS.md#o236) | The talk guard, where the step that would move a character's stage can't be read yet: refuse, or let them talk? | (a): let them talk there, without the old stage's place in the prompt; the guard comes back for each step whose flag is proved | Open since 2026-12-23 |
 | [O237](../DECISIONS.md#o237) | May characters make up harmless small talk where the game gives no answer? | Yes, as long as it contradicts nothing in the game; no prompt may invite invention, and what contradicts is mended | Decided 2026-12-23 |
 | [O238](../DECISIONS.md#o238) | One Engine session, or two? | Two, Engine and Engine Support, sharing whole jobs and keeping their queues even | Decided 2026-12-23 |
+| [O239](../DECISIONS.md#o239) | Three pages that say what another page says already: Playthrough, Requests and Combat | Playthrough into Named NPCs, Requests over Payloads' list, Combat's rows left on their own pages | Decided 2026-12-23 |
 | [O240](../DECISIONS.md#o240) | May EldenNet keep a session's requests and replies in a file on the player's PC, while they have that switched on? | (a): a switch on AI › Payloads, off by default, Developer views only; masked as on the page, sent by nobody but the player | Open 2026-12-23 |
 | [O241](../DECISIONS.md#o241) | May a character be told that part of a subject still lies ahead of the player? | No: the tag is dropped, unmeasured | Decided 2026-12-23 |
 | [O242](../DECISIONS.md#o242) | Two companions who talk without a body near: where and when? | The guide at every site of grace from her accord on; the one in the doll wherever the Tarnished goes, from her first answer until the shadow falls and again after the ring; each may speak first and has a switch (amends O63; proposal 0016) | Decided 2026-12-23 |

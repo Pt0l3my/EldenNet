@@ -2781,7 +2781,7 @@ enabled = true                                           # false → Off at the 
 features = { chat = true, barks = true, speak_up = true, callout = true, memory = true, labels = true, npc_to_npc = true, self_awareness = true, status_awareness = true }
 autonomy = { enabled = true, period_s = 120 }           # 30–1800; enabled gates the autonomy motive only, the tick still runs (DESIGN §9.8); free-tier presets write enabled = false
 range    = { talk_m = 8.0, hear_m = 20.0, fight_m = 40.0 }   # 3–16, 8–30, 10–40
-pacing   = { gap_s = 2.5, group_gap_s = 8.0, window_s = 60, fight_max = 6, idle_max = 2, talk_max = 4 }
+pacing   = { gap_s = 2.5, group_gap_s = 8.0, fight_max = 6, idle_max = 2, talk_max = 4 }   # a minute's; window_s is read past since 2026-12-23
 # NPC §10.7. `scale` and the menu's options are GraceUI's (GraceUI D84, D115), and EldenNet's text follows the scale
 # over GraceUI's default (O93: designed sizes at the default, 1.25 since GraceUI D177);
 # `show_world` and `home_cards` (Home's cards, their order and Setup's place) are EldenNet's (PAGES §4.5).
@@ -2795,7 +2795,7 @@ augur = { allow_custom_rules = false }
 debug = { panel = false, record_sessions = false, record_redact_text = false, log_level = "info" }
 # tables last: every key above is top-level
 
-[reactions]                                              # every reaction id but autonomy (NPC §9.1); cooldown_s 0–21600, seconds of play
+[reactions]                                              # every reaction id but autonomy (NPC §9.1); cooldown_s 0–1800, seconds of play (a longer one counts as 1800, 2026-12-23)
 engaged      = { on = true, cooldown_s = 20 }
 struck_hard  = { on = true, cooldown_s = 20 }
 low_hp       = { on = true, cooldown_s = 60 }

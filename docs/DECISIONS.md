@@ -2218,6 +2218,13 @@ where to look.
 
 **Owner's words.** "Approve as written (Recommended)", twice (the question dialog, 2026-11-23).
 
+*Later (2026-12-23, engine 2d69cc0e; O238):* the lamp's two words read "Ready to talk" (L4) and "Ready to talk, in part"
+(L3), since "Speaking" stood there while nobody spoke; and the levels' sentences say the same: "EldenNet is ready:
+characters answer when you speak to them.", and "Characters answer when you speak to them, but part of the game EldenNet
+reads has stopped: System › Status says which." The AI pages lead with a sentence only while something stands in the way,
+so "Conversation is ready: …" shows no more. The toast stays as approved. Changed by Engine Support within the pages job,
+and told to the owner in its report.
+
 **Follows from.** NPC §5.1, §5.5; PAGES §4.5; S11.3.a; S11.4.a; WHY§442, WHY§495, WHY§496.
 
 ## O111
@@ -5589,6 +5596,39 @@ try to make sure you don't split each job's tasks up between the two of you only
 to Engine Support.
 
 **Follows from.** WHY§810, WHY§1076.
+
+## O239
+
+**Three pages that say what another page says already** · *2026-12-23 · Decided by the owner:
+all three, as recommended*
+
+**Question.** Grace read every page as a player meets it (the owner's job of 2026-12-23, O238). 43 of her 46 points are
+done. These three take away or join pages the owner has approved, so they are the owner's.
+
+*Part 1: Characters › Playthrough.* One person now stands on five pages: Named NPCs, Playthrough, Conversations,
+Memories and the Journey. **Options:**
+- (a) Playthrough goes into Named NPCs. A person's page there has three tabs: How they are (Playthrough's two sections,
+  only for someone met on the journey chosen at the top), Profile, and Your notes. **Recommended.**
+- (b) Both stay, each naming the other under Related, as now.
+
+*Part 2: AI › Requests.* Requests lists each call to a model with its figures, and Payloads lists the same calls again,
+to read what was sent. **Options:**
+- (a) Requests goes: its totals for the session stand over Payloads' list, which has the figures and the filters
+  already. **Recommended.**
+- (b) Both stay.
+
+*Part 3: Behaviour › Combat.* The page has no setting of its own: its 13 rows are shortcuts to rows on other pages.
+**Options:**
+- (a) It goes. Its moments stay on Reactions, its limits on Pacing, its switch on Speaking up; and Speaking up leaves
+  out the "Wait" rows, which stand on Reactions. **Recommended.**
+- (b) It stays as a page of shortcuts.
+
+**What each answer changes.** The pages alone; no setting, no stored thing and no line an NPC says. For Part 1 (a),
+nobody not met shows a word about how they are (SP5), and the journey is chosen on Named NPCs as it is on Playthrough.
+
+**Decision (2026-12-23, the owner): "Change all three".** Part 1 (a), part 2 (a) and part 3 (a).
+
+**Follows from.** O238. **Amends** PAGES §4.6.2, §4.6.4 and §4.6.6, and O183 to O187 for where a call's figures stand.
 
 ## O240
 

@@ -2783,7 +2783,7 @@ A squad is the hostiles of one side (the same card, or the same live team for no
 |---|---|---|---|
 | `gap_s` | 2.5 | 0.5–10 | Time between lines |
 | `group_gap_s` | 8.0 | 0–30 | Time between lines from one fighting group |
-| `window_s` | 60 | 30–300 | Window length |
+| `window_s` | 60 | fixed | No setting since 2026-12-23 (WHY§1674): a minute, so the limits below are "a minute" |
 | `fight_max` | 6 | 0–20 | Lines per window in a fight |
 | `idle_max` | 2 | 0–8 | Idle remarks per window: off 0, sparse 2 (O14's default), normal 4 |
 | `talk_max` | 4 | 0–12 | Talk per window: greetings, quest business, exchanges, autonomy, witness remarks, calm status lines |
