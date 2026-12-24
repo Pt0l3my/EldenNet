@@ -89,6 +89,17 @@ known topic fact s0 text lore.figures.as_found.iji
     courteously told strangers to keep away from the manor.
 known topic fact s0 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
+known topic fact s0 text lore.figures.as_found.thops
+    A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
+    spare key to his academy.
+known topic fact s0 text lore.figures.as_found.miriel
+    The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+known topic fact s0 text lore.figures.as_found.boggart
+    A rough man, his face shut in an iron mask, has long boiled shellfish in the Boilprawn Shack, out in Liurnia's
+    shallows, and has met strangers with a challenge.
+known topic fact s0 text lore.figures.as_found.gowry
+    An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
+    with a sick girl.
 known topic fact s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic fact s0 text lore.figures.carian.rennala#children
@@ -350,6 +361,9 @@ known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
     together again.
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
+known topic rumour s0 text lore.figures.as_found.yura
+    A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who
+    kill their own kind, and warned travellers of the dragon there.
 known topic rumour s0 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -453,8 +467,6 @@ known topic rumour s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic rumour s0 text lore.places.limgrave.church#anvil
     Travellers rest at the Church of Elleh, and its anvil still serves.
-known topic rumour s0 text lore.places.limgrave.church#fire
-    A road trader has kept a fire in the Church of Elleh of late.
 known topic rumour s0 text lore.places.limgrave.river
     A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid

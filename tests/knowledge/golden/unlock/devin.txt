@@ -282,6 +282,8 @@ known topic rumour s0 text lore.customs.roads.night_roads#captain
 known topic rumour s0 text lore.figures.as_found.tanith
     The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
     silent knight beside her.
+known topic rumour s0 text lore.figures.as_found.miriel
+    The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
 known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#blood

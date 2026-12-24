@@ -35,6 +35,9 @@ known topic rumour s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic rumour s0 text lore.figures.as_found.gowry
+    An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
+    with a sick girl.
 known topic rumour s0 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -369,6 +372,14 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
 known topic fact s0 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
+known topic fact s0 text lore.figures.as_found.thops
+    A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
+    spare key to his academy.
+known topic fact s0 text lore.figures.as_found.miriel
+    The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+known topic fact s0 text lore.figures.as_found.boggart
+    A rough man, his face shut in an iron mask, has long boiled shellfish in the Boilprawn Shack, out in Liurnia's
+    shallows, and has met strangers with a challenge.
 known topic fact s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic fact s0 text lore.figures.carian.rennala#children

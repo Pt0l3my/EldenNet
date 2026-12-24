@@ -14,7 +14,7 @@
 @ fresh: 295 records, 0 locked texts open
 @ lake_no_rune: 295 records, 0 locked texts open
 @ two_runes: 295 records, 9 locked texts open
-= 589 texts open from the start, 108 locked
+= 600 texts open from the start, 109 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
@@ -90,6 +90,7 @@ lore.figures.the_hold.roderika#tuner event: -
 lore.figures.the_hold.ensha#gone event: -
 person.ranni#true_name event: -
 person.devin@devin place: after_mohg, ashen, erdtree_burned
+lore.figures.as_found.hyetta event: -
 person.shabriri@shabriri place: ashen, erdtree_burned
 person.polyanna@amy place: ashen
 person.polyanna@mary place: ashen

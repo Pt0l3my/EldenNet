@@ -81,6 +81,14 @@ known topic fact s0 text lore.figures.as_found.patches
 known topic fact s0 text lore.figures.as_found.blaidd
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
+known topic fact s0 text lore.figures.as_found.kale
+    A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
+    plain goods to whoever stops there.
+known topic fact s0 text lore.figures.as_found.yura
+    A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who
+    kill their own kind, and warned travellers of the dragon there.
+known topic fact s0 text lore.figures.as_found.boc
+    A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -187,8 +195,6 @@ known topic fact s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic fact s0 text lore.places.limgrave.church#anvil
     Travellers rest at the Church of Elleh, and its anvil still serves.
-known topic fact s0 text lore.places.limgrave.church#fire
-    A road trader has kept a fire in the Church of Elleh of late.
 known topic fact s0 text lore.places.limgrave.river
     A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic fact s0 text lore.places.limgrave.river#waylaid
@@ -379,6 +385,13 @@ known topic rumour s0 text lore.figures.as_found.bernahl
 known topic rumour s0 text lore.figures.as_found.roderika
     A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
     castle.
+known topic rumour s0 text lore.figures.as_found.irina
+    A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
+    Peninsula.
+known topic rumour s0 text lore.figures.as_found.alexander
+    A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
+known topic rumour s0 text lore.figures.as_found.miriel
+    The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.carian.rennala#left

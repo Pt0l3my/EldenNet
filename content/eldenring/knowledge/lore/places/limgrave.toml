@@ -132,11 +132,6 @@ text    = "The Church of Elleh stands in ruins beside the coast road, the first 
   topics  = ["anvil", "smith", "inn", "place to sleep", "place to rest", "bed for the night"]
   text    = "Travellers rest at the Church of Elleh, and its anvil still serves."
 
-  [[entry.part]]
-  id      = "fire"
-  topics  = ["merchant", "trader"]
-  text    = "A road trader has kept a fire in the Church of Elleh of late."
-
 # ---- B3: the river and the shore, reviewed by the owner on 2026-12-04 (docs/lore/reviews/B3-first-meetings.md). ----
 
 [[entry]]
