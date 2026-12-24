@@ -304,8 +304,8 @@ Allowances only ever narrow what a type may do; the safety and spoiler rules alw
 - from: ai.providers.png
 
 Where the model calls go: a cloud service with your own key, or a model server on your own computer.
-A key goes in and is never shown again. Each use (conversation, quick lines, memory and the rest) can
-name a provider of its own.
+A key goes in and is never shown again. Each job (dialogue, combat, who answers, memory) can have a
+provider of its own, and needs nothing more than that.
 
 ## In game, on a test backdrop {#preview}
 

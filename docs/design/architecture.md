@@ -80,6 +80,12 @@ which makes the same edit on the file as it is then and writes it beside and ren
 §11.5's access list. T6 makes T7–T8 when a self-test or a model list first needs them. Log words: `ai_change
 what=add|add_own|preset|key|key_place|model|model_reset|remove`, with no URL, model id or typed name.
 
+**The calls' two files** (O240; engine 2d7b0afb, WHY§1718). T6 makes an entry of each request a turn of its loop sent and
+of each answer that ended in it, masks it as AI › Payloads is masked, and posts it to T11, which alone holds
+`requests.log` and `replies.log`. At most 16 MiB waits; what comes beyond is dropped, which the log says once. At a
+file's first entry T11 moves the last run's to `<name>.1.log`, and so again past 32 MiB. A forget is posted the same way
+and deletes all four. Log words: `call_files op=write|wait|forget`, with no word of a call.
+
 **GraceUI's calls, as built** (the first in-game build's part 12, 2026-11-20; WHY§216 to §218, §230). T1 alone looks
 for GraceUI and connects (§1.4, §3.2), and makes, with `debug.panel`, the F11 view's context, atlas, panel and hotkey,
 and the Mark's hotkey when it is asked for then. Once T1 has published the connection, T6 alone calls GraceUI, after
@@ -1386,7 +1392,8 @@ confirmed. Who runs the reading is `FrameProvider` (`GameTask` or `OwnThread`); 
 which. For a reader that is not in step with the frame the backend reads steadily (`BackendOptions::steady`):
 structure words are read again before a snapshot is published and one that changed drops the reading
 (`ReadError::Unsteady`), a change of the lifecycle is published at its second sighting, and a group's fault counts
-toward its breaker only when it comes twice running.
+toward its breaker only when it comes twice running. A reading dropped for a changed word is read again at once, twice
+at the most, so that it leaves no gap (WHY§1732); one held back for its second sighting is not.
 
 ```cpp
 // en-proto
@@ -1558,7 +1565,7 @@ class GuardedReader {
 
 **Reading copied values.** `ObjView` reads fields from the copied bytes by layout offset, with bounds-checked `get`. Each typed field is checked against its `range`.
 
-**Budget per tick** (impl): ≤ 512 copies and ≤ 256 KiB. Past either cap, the snapshot is abandoned for this tick and the next snapshot carries `gap = true`; this counts as a soft fault.
+**Budget per tick** (impl): ≤ 512 copies and ≤ 256 KiB on the game's own frame; ≤ 4,096 copies and ≤ 1 MiB on a thread of our own (§6.7), where the fullest reading measured at the game's sizes takes 1,358 copies and 101 KiB (WHY§1733). Past either cap, the snapshot is abandoned for this tick and the next snapshot carries `gap = true`; this counts as a soft fault. A flag frame looks at what is left before each group of flags: too little for the deepest walk gives the frame up, counted (`flags_short`), and the reading stands without its flags.
 
 **Faults.**
 - A caught exception, or a failed plausibility check on a structural field, is a **hard fault** for the field's group (§6.7).
@@ -1585,7 +1592,9 @@ Each snapshot tick:
 
 ### 6.7 Read groups, self-tests and breakers
 
-**Phase A** runs on the first ticks after registration, wherever the game is (usually the title). **Phase B** runs at each playthrough start, on the first in-world snapshots (DESIGN §4.3). A phase-A test that needs the world is deferred to phase B.
+**Phase A** begins on the first ticks after registration, wherever the game is, and lasts at most 8 of them. **Phase B** runs at each playthrough start, on the in-world snapshots (DESIGN §4.3). A phase-A test that needs the world is deferred to phase B.
+
+*Amended 2026-12-24 after the owner's first test and an independent read of its mend (WHY§1725, WHY§1726, WHY§1728):* the process begins with none of the game's objects made, at the title some are still missing, and a quit takes some away before the body goes. So no group is tested before the game is up (its title shown, or the main player there), and what is not there is waited for without a limit and counts against nobody: every snapshot outside a loading screen looks again. What is there and can't be right turns its group off, alone, once it has stood: an instance of another class, or a text or param table of another form, for 30 looks running (3 s), and phase-B values that can't be right for 300 full snapshots of a world (30 s; 600 for `text` and `params`). A group that has once passed phase B is only waited for in a later world. A number of the screen or the HUD that the layout has no word for is read as unknown and logged, and is no fault. `player_set_len` counts only when the set holds the main player, and is 0 otherwise. `PlaythroughReady` goes out once `session`, `world` and `player` have passed and the sheet has named the same character in five readings running; it is told again when the sheet then names another, or when the play time goes back, and the core then begins that character's playthrough. When a world has stood for 30 s and can't be read, the core's state says so (`waits_long`): Home and the lamp say "Still waiting", and the log names the groups. The log also names each group as it passes, and each object as it comes or goes.
 
 | Group | Phase A | Phase B | Per-tick plausibility | Structural |
 |---|---|---|---|---|
@@ -1597,11 +1606,12 @@ Each snapshot tick:
 | `text` | ≥ 20 tables | Known NpcName and PlaceName IDs give 1–64 printable chars | String length ≤ 256 UTF-16 units | No |
 | `ui` | `hud_state` in 0–3; screen state in {0, 1, 256} | Banner and popup values in range | The same | No |
 | `place` | — | The place ID resolves; hour < 24 | The same | No |
-| `camera` | — | Orthonormal rotation (each row's length within 1 ± 0.01, rows orthogonal within 0.01); FOV in 0.3–2.5 rad | The same | No |
+| `camera` | — | Orthonormal rotation (each row's length within 1 ± 0.01, rows orthogonal within 0.01); FOV in 0.02–2.5 rad (since 2026-12-24, WHY§1746) | The same | No |
 | `params` | Known rows found; row sizes match the paramdef | — | Row IDs ascending in the descriptor table | No |
 | `status` | — | Every walked list ends within its bound; classified statuses map to DESIGN §9.9's set; the Tarnished's gauge slots in range | The same | No |
 
-**Breaker.** Each group counts hard faults in a sliding 60 s mono window. On the third fault it trips: the group is off
+**Breaker.** Each group counts hard faults in a sliding 60 s mono window; a reader on a thread of its own counts one
+only when two readings running show it, and at most one a second (2026-12-24, WHY§1728). On the third fault it trips: the group is off
 for the session, its fields read as empty (`std::nullopt`), the features that depend on it degrade (§6.8), and one toast
 names the reduced feature (R8). There is no half-open state in v1: a reset needs a restart. A structural group tripping
 moves the ladder to L1, and the task goes inert.
@@ -1729,7 +1739,11 @@ struct Life { bool main_player; /* WorldChrMan */ Screen screen; /* CSMenuMan: I
 struct Ui { HudState hud; /* CSFeMan 0–3 */ std::optional<std::uint16_t> banner; /* CSFeMan, empty if 0 or -1 */
   std::optional<std::uint32_t> popup_talk_id; /* CSMenuMan popup, empty if < 0 */
   bool talk_cam; /* GameMan id != -1 */
-  std::optional<bool> subtitles_on; /* GameDataMan settings; empty where not read (WHY§1689) */ };
+  std::optional<bool> subtitles_on; /* GameDataMan settings; empty where not read (WHY§1689) */
+  std::optional<ChrHandle> talk_speaker; std::optional<std::uint32_t> talk_line; /* the talk's record (WHY§1309) */
+  bool subtitle; /* a line of the game's own stands on the screen (WHY§1748) */
+  std::optional<std::uint32_t> offer_kind; std::optional<bool> offer_shown;
+  std::optional<ChrHandle> offer_at_hand; /* the game's offer of an act with a character at hand */ };
 struct Player {
   ChrHandle handle; std::uint16_t level; std::uint8_t archetype; BodyType body;                 // PGD
   Meter hp, fp, stamina;                                                                         // data module
@@ -2445,7 +2459,7 @@ stateDiagram-v2
   Ready --> Playthrough: main_player true (very late load)
   Title --> Playthrough: main_player, phase-B tests, slot/name/play time valid
   Playthrough --> InWorld: DbOpened and rollback resolved
-  InWorld --> Loading: main_player false, load counter moved, or screen != InGame
+  InWorld --> Loading: main_player false, load counter moved, screen Loading or Title, or another character named
   Loading --> InWorld: same playthrough key, screen InGame, counter stable
   Loading --> Playthrough: different playthrough key
   Loading --> Title: screen == Title
@@ -2460,7 +2474,7 @@ stateDiagram-v2
 | → Ready | `Lifecycle::DataReady{caps}` from the task | Load content. Ask for the grace and place-name param export through `ResolveParams` batches (≤ 1 ms per tick). Open `pools.sqlite` and `diag.sqlite`. Run the silent self-test if the gate allows (§11.7) |
 | Ready/Title → Playthrough | `life.main_player`; phase-B results in `health`; `player.save_slot` in 0–9; the name is valid (from `PlaythroughReady`); `play_time_ms` > 0 and rising over 2 snapshots | Compute the playthrough key `(SteamID, slot, fp8)` (DESIGN §10.5). Send `DbRequest::Open`. Writes are buffered until the rollback check resolves |
 | Playthrough → InWorld | `DbResult::Opened{rollback}`: silent trim, modal, or clean | Close open conversations and queue their memory jobs. Load facts. Lift the write buffer |
-| InWorld → Loading | `!life.main_player`, or `life.load_counter` changed, or `life.screen != InGame` | End the conversation (commit shown lines only, reason `travel`). Clear barks, K events, squads and engagements. `SetTracked{[]}`. The task now reads only the lifecycle subset (R11) |
+| InWorld → Loading | `!life.main_player`, or `life.load_counter` changed, or `life.screen` is Loading or Title (a screen that can't be read, or has no word yet, is no leaving: 2026-12-24, WHY§1728), or a `PlaythroughReady` naming another character than the one under way | End the conversation (commit shown lines only, reason `travel`). Clear barks, K events, squads and engagements. `SetTracked{[]}`. The task now reads only the lifecycle subset (R11) |
 | Loading → InWorld | `main_player`, `screen == InGame`, and the load counter the same on 2 consecutive snapshots | Re-arm `PersonaSeen` (DESIGN §6.5) |
 | Loading → Playthrough | The new key ≠ the old key (slot or fingerprint changed) | Flush and close the old DB, then the Playthrough actions |
 | → Title | `screen == Title` | Flush and close the playthrough DB. Journey state cleared |
@@ -2470,7 +2484,7 @@ stateDiagram-v2
 | Active → Dormant | Gate `clean` false (§5.1) | §5.2 effects. The badge shows in the world when the cause is the session, never for a loading screen alone (§5.4) |
 | Dormant → Active | `clean` for 5 s | Badge removed. Barks and chat become available on the next step |
 
-The task sends `Lifecycle` messages for `DataReady`, the playthrough identity (`PlaythroughReady{slot, name, archetype, keepsake, play_time_ms}`, read once) and group trips. Everything else is derived by the core from snapshot fields, so a lost lifecycle message can always be rebuilt (C2).
+The task sends `Lifecycle` messages for `DataReady`, the playthrough identity (`PlaythroughReady{slot, name, archetype, keepsake, play_time_ms}`, told once five readings running agree and again when another character's sheet is there) and group trips. Everything else is derived by the core from snapshot fields, so a lost lifecycle message can always be rebuilt (C2).
 
 *v0.1's slice, as built (2026-11-16; WHY§176):* a playthrough is told by `PlaythroughReady`'s slot, name, class and
 keepsake, compared as they are (the store's fp8 is its file name). Loading → InWorld also needs the same character: a
@@ -2518,7 +2532,7 @@ running out of memory. The caps keep each of these out of reach.
 | Sanitizer and splitter | Input per reply ≤ 16 KB; iterative, never recursive; output 600 bytes per reply and 180 per page (DESIGN §8.4) |
 | Predicate DSL | Expression ≤ 1 KB; parse depth ≤ 32 |
 | Regex | RE2 (linear time), where a pattern comes from content, with `max_mem` at 2 MB for its compiled program and its DFA together; patterns ≤ 1,024 bytes; `std::regex` never on content or player text |
-| Content files | 64 KB per file, 256 KB for `flags/catalog.toml` alone (WHY§1685), 16 KB per persona, card or character profile (DESIGN §11.4); the override tree and the player's `profiles\` together ≤ 8 MB and ≤ 2,000 files; `profiles\` ≤ 256 files of ≤ 8 KB |
+| Content files | 64 KB per file, 256 KB for `flags/catalog.toml` alone (WHY§1685), 24 KB per persona (WHY§1713), 16 KB per card or character profile (DESIGN §11.4); the override tree and the player's `profiles\` together ≤ 8 MB and ≤ 2,000 files; `profiles\` ≤ 256 files of ≤ 8 KB |
 | Core memory | Event FIFO 256; RAM ring 4,096; trackers 256; K store 512; text cache 4,096; param cache 2,048; target ≤ 64 MB resident for all of EldenNet |
 | Threads | Core stack 8 MB; the net's workers 2 MB each (built: en-llm's `StackThread` for the handle's workers and dispatcher and WinHTTP's drivers); no recursion on T2–T5 |
 | SQLite | `PRAGMA max_page_count` sized to a 512 MB file cap; `diag.sqlite` rotated at 50 MB (DESIGN §10.5) |
@@ -2979,8 +2993,8 @@ while throttled); and a cached prefix is keyed by every input it renders and reb
 cached by time alone. A request that waits is bounded by its class's expiry, and its gates are checked again at
 display (DESIGN §9.4).
 
-**Caps:** 64 KB per file (`flags/catalog.toml` 256 KB), 16 KB per persona, card or character profile, 8 KB per player
-profile file, and the override tree and `profiles\` as in §10.2.
+**Caps:** 64 KB per file (`flags/catalog.toml` 256 KB), 24 KB per persona, 16 KB per card or character profile, 8 KB per
+player profile file, and the override tree and `profiles\` as in §10.2.
 
 ### 11.7 Wizard and self-test
 

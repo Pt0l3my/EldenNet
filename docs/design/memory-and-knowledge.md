@@ -182,10 +182,16 @@ K events never reach the DB. They reach a prompt only as block 9 lines (DESIGN �
   - **Several kills** of the Tarnished's in the event's 120 s are one line: "just killed three nearby, the last a
     castle soldier", or "just killed three foes nearby".
   - **A great foe's fall** (`BossFightEnded`, victory: a P event, kept 120 s for this): "the Tarnished just brought down
-    a great foe nearby". Its own death is not counted as a kill beside it.
+    a great foe nearby". Its own death is not counted as a kill beside it. *Since 2026-12-24 (WHY§1712)* it names the
+    foe: by the word the one who is told has for them where they have a profile, else "by the name of" what the game
+    showed on its bar.
   - **A fall ends its fight:** once a character's death is told, the blows and turns with them are not.
   - **One who cannot see** (`[awareness] sight = false`) has one line at most, of what is heard: "fighting has just
     broken out nearby", "there is fighting close by", "there was fighting nearby, and it has stopped".
+  - **The living and the dead** (since 2026-12-24, engine 2d7b0afb, WHY§1736): a hearer whose `[awareness]` says
+    `tells_dead = true` reads after a fall whom it took, ", one of the living" or ", one of those who live in death",
+    by the type's `life` (NPC §1.4) as the character stood when it fell. Never after a blow, nor for a type that says
+    nothing, nor for several of whom the last has no name.
   - Nothing about the persona itself, for one who sees nothing only heard, nothing under confidence 0.6; one deed is
     copied once into `shown_context`, whichever of its two forms was shown.
 - Each shown line is copied into `Conversation.shown_context` (NPC §6.1), so the memory job sees exactly what the NPC was told (DESIGN §10.3).
@@ -895,9 +901,10 @@ link      = ["lore.places.leyndell.great_tree"]   # an entry with every part, or
 
 | Level | Fields | Rule (load or lint) |
 |---|---|---|
-| Entry | `id`, `when`, `spoiler`, `topics`, `lexicon`, `see`, `src`, `ids`, `about`, `content`, `note`, `drafted`, `review`; `text` or parts | ≤ 8 parts; `see`, `src`, `ids` and `note` are never rendered; `about` (figures only) names the profile the entry tells of, and that NPC never links it |
-| Part | `id`, `when`, `spoiler`, `topics`, `lexicon`; `text` or versions | narrows its entry or segment; ≤ 4 versions; an entry's or segment's own `text` is its first part |
+| Entry | `id`, `when`, `spoiler`, `topics`, `lexicon`, `see`, `src`, `ids`, `about`, `called`, `content`, `note`, `drafted`, `review`; `text` or parts | ≤ 8 parts; `see`, `src`, `ids` and `note` are never rendered; `about` (figures only) names the profile the entry tells of, and that NPC never links it; `called` is the name its own text gives them (2026-12-24, WHY§1708) |
+| Part | `id`, `when`, `spoiler`, `topics`, `lexicon`, `called` (an entry's part); `text` or versions | narrows its entry or segment; ≤ 4 versions; an entry's or segment's own `text` is its first part |
 | Version | `when`, `spoiler`, `text`, `lexicon` | **the last in file order whose criteria hold is given** (O172); with none, the part is silent |
+| `tales` | beside a library `text` | 2026-12-24 (O246, WHY§1715): 2 to 4 sentences, each one thing that some say of what no one knows; each fits with its text under 300 characters. Who holds the text holds one of them, always the same one; the encyclopedia tells them all |
 | Segment | `id`, `when`, `block`, `mode`, `certainty`, `spoiler`, `topics`, `lexicon`, `priority`, `ephemeral`, `text`, `link`, `news`, `from`, `by`, `basis`, `evidence`, `over`; parts | `block`: `known` (block 7, the default), `self` (block 3) or `news` (block 5b through `known(P)`, §12.2); `link` and `mode` in `known` only |
 | `text` | | library and `known`: ≤ 300 chars, impersonal, our own words, no catalogue alias or CJK; `self`: ≤ 80 words; `news`: ≤ 25 words and 160 chars. A unit is best one short sentence (about 110 characters): block 7's room is shared (NPC §7.3) |
 | `when` | a list of ≤ 4 criteria, each ≤ 400 chars | any one opens the level, in Unlock mode (§6.4); the terms each file may use are in §6.5 |
@@ -912,8 +919,10 @@ link      = ["lore.places.leyndell.great_tree"]   # an entry with every part, or
   `true` (KN5). What is open at every state is spoiler 0. A memory term (§6.5) is no criterion for this rule.
 - **`world()` in the library reads as `knows()`** for the NPC: it holds only when the stage holds and that NPC has
   the news by some path of `known(P)` (§12.5), and the unit is held no more surely than the NPC holds that news.
-- **A stand-in** (`over = "<ref>"`, O180): while the segment is open, the library unit it names is hidden for that
-  NPC and the segment's own text shows instead: the NPC's own view, true or mistaken, at its own certainty.
+- **A stand-in** (`over = ["<ref>"]`, O180; ≤ 4): while the segment is open, the library units it names are hidden for
+  that NPC and the segment's own text shows instead: the NPC's own view, true or mistaken, at its own certainty. A
+  `self` segment may be one too since 2026-12-24 (WHY§1716), for one whose own story holds what the line says that no
+  one knows.
 - **Until M3 (2026-12-04)** a persona file carried `[knowledge]`, `[[awareness.tie]]`, and a stage's `knows` and
   `unlock`. They are refused at load now, each with words that say where its content went.
 
@@ -925,7 +934,8 @@ At each flag generation, for each NPC (`Knowledge::open_units`), memoised as `kn
 
 1. **Open.** A unit is open when every level of its chain holds, each at the unit's effective spoiler (§7.4).
 2. **Choose a version.** For each open part with versions, the last in file order whose criteria hold; none, silence.
-3. **Stand-ins.** A library unit an open segment is `over` is dropped for that NPC.
+3. **Stand-ins.** A library unit an open segment is `over` is dropped for that NPC. One its `[belongs]` names in
+   `without` was never given to it (proposal 0009 §2.1).
 4. **Route.** `self` units go to block 3, every open one in file order, within 80 words together; `news` segments
    are inputs of `known(P)` (§12.2) and reach block 5b, the since-line and the cue; `known` units go to block 7 by
    §5.4.
@@ -976,6 +986,12 @@ text or its topics, without those any question has. They choose nothing and give
   `topic = "wolf"`: several words or a phrase can stand for one topic word. Aliases are used for matching only and
   never rendered, so an alias may even name what no prompt shows yet: a match only chooses among units that are
   already open, and a word in the Tarnished's line never opens anything.
+- **Names typed in a hurry (since 2026-12-24; engine 2d7b0afb, Lore's sheet B87, WHY§1752):** `names` in the same file lists the
+  names a line may mean, and `ordinary` the everyday words that are none of them. A word of four letters or more that is
+  no known word is read as the one name it comes nearest to, by sound or by one letter (two where both are long); two
+  names equally near, nothing. The player's own name and those in hearing are never read as another's, and a line
+  whose other words are mostly unknown is in another language and is left alone. Only this pick and the encyclopedia's
+  look-up read the name; the prompt, the stored line, the memories and every check of a line see what was typed.
 - **Asked of the place (since 2026-12-22; engine 4db16c33, WHY§1610):** "What is this place?" holds no topic word.
   `here` in the same file lists such phrases; when the newest line holds one, the words of the active stage's `where`
   count for the lines whose `subjects` name that stage's region: 2 for one word and 3 for more, below the 4 of a word
@@ -984,6 +1000,9 @@ text or its topics, without those any question has. They choose nothing and give
 - **Asked of their own people (since 2026-12-23; engine 2d69cc0e, WHY§1666):** `kin` lists the phrases that ask after
   the speaker's own people, as "your folk". The lines that people tell of themselves count then: theirs by race or
   faction and what they know from inside, and no line that others hold of the same people.
+- **Pointing back (since 2026-12-24; engine 2d7b0afb, Lore's sheet B79):** "Does it hurt?" names nothing. `back` lists such
+  words and phrases; where the newest line holds one, names nothing before it and gives nothing to any line of the turn
+  before, those lines stay chosen, with the 2 of an older line. They bring no neighbours and make no line strong.
 - **Described and not named (since 2026-12-23; engine 2d69cc0e, Lore's sheet B57):** "What is that burning snake in the
   graveyard?" names nothing. `described` is the most library lines a turn takes by the question's own words, where no
   topic word finds them: a line must share two words with it, and rare words count for more. Such a line is never
@@ -2794,7 +2813,7 @@ beckons(P, now):
 
 **Rollback and NG+.** Both events are trimmed by rollback, so the fold is rollback-correct. `JourneyChanged` empties `spoke_pt`. The base stage's `t_S` is the journey's first flag frame.
 
-**Strict mode.** `beckon` unlocks behaviour, so it needs every `when` alias verified (W13). `state = asleep | senseless | unknown` and `approach = unknown` only restrict. A persona with an open sleep lead (an offset in `awareness.sleep_leads`: Kalé's +17) speaks no own-initiative line until S6 settles it (W13).
+**Strict mode.** `beckon` unlocks behaviour, so it needs every `when` alias verified (W13). `state = asleep | senseless | unknown` and `approach = unknown` only restrict. A persona with an open sleep lead (an offset in `awareness.sleep_leads`: Kalé's +17) speaks no own-initiative line while it is set or unread, until S6 settles it (W13; WHY§1749).
 
 **Tests.** T14 (§12.11).
 

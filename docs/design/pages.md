@@ -57,8 +57,8 @@ EldenNet's space they read:
    *Since 2026-12-04 (O183 to O187; proposal 0007):* one exception, by the owner's word: AI › Requests' payload
    section (§4.6.2) shows every call's prompt and its whole answer to every player, in both views, with no guard.
    Since 2026-12-23 (O239) that page is AI › Payloads, and Requests is gone.
-   Nothing else changes: no other view receives a prompt or unshown text, and the payload is never in a log, report or
-   search (PV4).
+   Nothing else changes: no other view receives a prompt or unshown text, and the payload is never in a report or
+   search, nor in any log but the two files that are for it (PV4; O240).
 2. **Absence is silent.** Nothing not reached is shown, counted, greyed or hinted at; the veiled look is only for a
    perceived character whose name the game has not shown (SP5; the goldens, §5). The one exception is the roster, by
    the owner's decision (G5, G8): every NPC type, and every named NPC's and named boss's general profile, are listed
@@ -462,6 +462,9 @@ dialog and Related card of GraceUI §4.2.4.
   this session or not, with its moments ready and their lines (`ai.pools`; "Not met yet" for a kind not read this
   session; never a line), and "Prepare lines now" as its section action (`pools.prebake`, confirmed, refused in words
   away from rest), its batches outside the session's cap.
+- *2026-12-24 (engine 2d7b0afb):* after the kinds, the table has a row for each named character who fights, by the name their
+  lines wear, only once they were met on this journey (SP4): until then no row and no word of the sentence tells of
+  them.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* a job's card shows its line and its status; its four choices are
   behind Advanced, and every job's limits stand in one table at the page's end. The page leads with what stands in the
   way, and with nothing while Conversation is ready, as every AI page does (WHY§1673).
@@ -1076,6 +1079,11 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   longer holds.
 - *Since 2026-11-27 (engine d1a96c2; GraceUI D262; O133):* the Level filter offers Errors, Warnings, Information and
   Details, in that order.
+- *Since 2026-12-24 (engine 2d7b0afb; S11.6.b, WHY§1727), after the owner's first test ("where are the logs??? how do I
+  share logs?"):* the page's own button, Open the logs folder (`logs.open`), opens `%APPDATA%\EldenNet\logs` in Windows'
+  own file window on this PC, and says which two files to send; when the folder does not open, the answer names it. The
+  section "To send your logs" says what the files hold and where GraceUI's own log lies. Nothing is served or
+  downloaded: a browser on another device opens the folder on the PC that runs the game, as the answer says.
 
 #### 4.6.8 Tools
 
@@ -1353,6 +1361,10 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   *Later, 2026-12-04 (proposal 0007 §9):* the payloads have a page of their own, AI › Payloads (§4.6.2), in place of
   the drawer's section; the same holds for it. *Since 2026-12-23 (O239)* it is the one page of the calls: AI › Requests
   is gone.
+  *Since 2026-12-24 (O240; engine 2d7b0afb, WHY§1718):* every request and every answer also goes into two files on the
+  player's PC, `requests.log` and `replies.log` in EldenNet's `logs` folder (`dashboard-…` with the game closed), whole,
+  masked by PV5 as on the page. They are the one exception: `eldennet.log`, the pages' logs stream and the bug report
+  hold no word of a call. The last run's files are kept beside them, and a forget deletes all of them.
 - **PV5. Scrubbing.** System › Logs and the Bug report scrub SteamID64, absolute paths and
   the Windows user name, the character's name, and base-URL hosts that are not a known public provider, and, with
   `dashboard.lan` (G9), the PC's network addresses and the paired devices' names.

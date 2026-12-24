@@ -94,7 +94,7 @@ A line may be chosen when it is open, is a `topic` line and has a certainty. It 
 | It is about someone in an event the speaker perceived in the last two minutes | 2 |
 | It is about a named one who stands near | 2 |
 | It stands beside a line the moment is about (below) | 2 |
-| It is about the region the two stand in | 1 |
+| It is about the region the two stand in | 1; *since 2026-12-24 (WHY§1710)* nothing for a line that merely stands beside another: among such lines it decides after the question's own words |
 | It was shown last turn | 1, for the order alone |
 
 - **Chosen** when the talk touches it, or when the rest gives it two points. So the region alone chooses nothing;

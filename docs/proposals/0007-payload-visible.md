@@ -45,7 +45,8 @@ too": the prompt and the Recall line visible to every player in a call's details
   a session, and the Spoilers ribbon shows while it is open, as Workshop's is (SP8).
 - **Privacy.** On screen only. Never in a log, a report, the bug report, a search, a recording or a file; PV4 keeps
   holding for all of those. The section holds the player character's name as the prompt does; nothing else personal
-  enters a prompt.
+  enters a prompt. *Since 2026-12-24 (O240):* two files of the player's own hold every call as well, `requests.log` and
+  `replies.log`; the rest stands.
 - **Keeping.** The payloads of the last 20 calls (200 with Developer views on) in memory beside the calls record,
   cleared when the game closes, and a persona's cleared by "Forget this NPC". About 16 KB a dialogue call.
 - **Workshop.** Its "last prompt and reply" section stays for Developer views, and points to AI › Requests for older
