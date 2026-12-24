@@ -13947,7 +13947,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p58-foe": [1] * 6, "p58-camp": [1] * 8,
                 "p59-margit": [1] * 4, "p59-shack": [1] * 7, "p59-hold": [1] * 6, "p59-road": [1] * 7,
                 "p60-rest": [1] * 8, "p60-near": [1] * 9, "p60-liurnia": [1] * 9, "p60-gelmir": [1] * 5,
-                "p61-cave": [1] * 3, "p61-rogier": [1] * 4, "p61-field": [1] * 3}
+                "p61-cave": [1] * 3, "p61-rogier": [1] * 4, "p61-melina": [1] * 8, "p61-field": [1] * 3}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -14716,12 +14716,25 @@ def job_called(result, d, foes, pictured, folder):
     return failures + more
 
 
+def job_maiden(result, d, foes, pictured, folder):
+    """Somebody called at a grace (package 61): the job's own flags after the round's, the one that says that it was said
+    told with its time; whom the talk's record names, with a line; and the speaker followed by the handle."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p61-melina")[0].decode())
+    church = list(range(1046389200, 1046389204))
+    asked = list(range(4651, 4658)) + [4680, 4681, 10009655, 10009656, 1042369415] + list(range(1042379200, 1042379210))
+    more, by = job_bodies(d, 0)
+    need(by[2] and {r["state"] for r in by[2]} == {3}, "the speaker by the handle: %s" % by[2], failures)
+    return failures + more + job_talk_flags(foes, stands, pictured, asked + church, church, 1046389202, 8)
+
+
 JOB_CASES = {
     # (The first near is the great foe: its bar goes two seconds after its fall.)
     "p61-cave": ("5", ["--sets", "1", "--bar-span", "8,24,0", "--kill-at-s", "20"], 3600, job_fall("p61-cave", 0)),
     "p61-field": ("5", ["--sets", "2", "--bar-span", "8,24,0", "--kill-at-s", "20"], 3600, job_fall("p61-field", 1)),
     "p61-rogier": ("5", ["--sets", "1", "--bar-span", "18,60,0", "--summon-span", "10,60", "--summons-apart"],
                    4500, job_called),
+    "p61-melina": ("5", ["--sets", "1", "--foe-flag", "1046389202,25", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0",
+                         "--voice", "--summon-span", "10,60", "--summons-apart"], 4800, job_maiden),
     # (The spirit is the sixth near: the list of the summoned holds it from the 29th second on, the near list never. The
     # foe is the second: the first names the player as its striker every other second, with no blow.)
     "p57-blows": ("5", ["--voice", "--summon-span", "29,60", "--summons-apart",

@@ -452,6 +452,7 @@ def find(a):
 # that fails or is left out stops none after it.
 READ_JOBS = [
     ("1-rogier.cmd", "p61-rogier", False),
+    ("2-melina.cmd", "p61-melina", False),
 ]
 # The jobs of packages 60 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
 # file does what the compiled job did (JOB-FILES.md, section 7).
@@ -497,6 +498,9 @@ WORD_OBJECTS = {"sheet", "save_data"}  # the objects whose reading needs the own
 WORD_CLASSES = {"player_data", "save_data", "item_id"}  # and the classes, for a job's fields (layout_look.cpp)
 
 
+LONGEST_WAIT_S = 120
+
+
 def read_job(job):
     """A job file's bytes as they are, its SHA-256 and its text parsed. The launcher and the DLL hold it to every rule;
     what is checked here is what the package adds: its name is its id, and the word is asked for where it is needed."""
@@ -507,6 +511,11 @@ def read_job(job):
     if parsed.get("id") != job:
         fail("jobs/%s.toml has another id" % job)
     return data, hashlib.sha256(data).hexdigest(), parsed
+
+
+def too_long(parsed):
+    """The waits of a job that last longer than the owner allows (2026-12-24: no step of any job over two minutes)."""
+    return [s["wait"] for s in parsed.get("step", []) if s.get("wait", 0) > LONGEST_WAIT_S]
 
 
 def needs_word(parsed):
@@ -583,6 +592,8 @@ def read_job_files(label):
     for name, job, word in READ_JOBS:
         data = read_cmd(label, name, job, word)
         text, sha, parsed = read_job(job)
+        if too_long(parsed):
+            fail("%s has a wait of more than %d s: %s" % (job, LONGEST_WAIT_S, too_long(parsed)))
         for layout in layouts:
             if unplaced_fields(parsed, layout):
                 fail("%s names fields that gal/ has no place for: %s" % (job, unplaced_fields(parsed, layout)))

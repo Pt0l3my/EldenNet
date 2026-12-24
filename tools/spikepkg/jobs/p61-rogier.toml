@@ -14,7 +14,7 @@ bodies = true
 flags = [[10002700, 10002709], [10002850, 10002859]]
 fields = ["boss_bar.handle[0]", "boss_bar.name_id[0]", "characters.summon_count", "talk_record.speaker",
           "talk_record.last_speaker", "talk_record.line", "menus.subtitle_talk", "menus.subtitle_event",
-          "menus.screen_state", "menus.open_kinds"]
+          "menus.screen_state", "menus.open_kinds", "vitals.noticed", "animation.number"]
 
 [[watch]]
 object = "near"

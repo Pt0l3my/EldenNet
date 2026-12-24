@@ -1,0 +1,91 @@
+# Package 61's second job, the first on a person with a voice (the owner's direction of 2026-12-24): Melina where the
+# player calls her, at a grace. Quarry's table of appearances (y1.115) reads from the files that 4652 stands while she
+# is out and 4655 while she speaks of the place; that each thing she has to say has a flag for "there is something"
+# (1046389201 at the Third Church of Marika) and one or two for "it was said" (1046389202 and 203); and that no map
+# holds a body of hers. If the four hold here, its whole table of her talks can be trusted. In round 49 her body stood
+# on the set of the summoned, beside no near list, so the speaker is also followed by handle (`bodies`). The first
+# meeting and the witch's at the church were read in round 45 and are not asked for again.
+# Places: the players' wiki, read 2026-12-24, a lead until the round shows them.
+schema = 1
+id = "p61-melina"
+what = "Melina, called at two graces of Limgrave"
+
+[seek]
+bodies = true
+flags = [[4651, 4657], [4680, 4681], [10009655, 10009656], [1042369415, 1042369415], [1042379200, 1042379209],
+         [1046389200, 1046389203]]
+fields = ["characters.summon_count", "talk_record.speaker", "talk_record.last_speaker", "talk_record.line",
+          "menus.subtitle_talk", "menus.subtitle_event", "menus.screen_state", "menus.open_kinds", "vitals.noticed",
+          "animation.number", "view.fov"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character at the Third Church of Marika"
+detail = "ABOUT 8 MINUTES. WHO: a character who took Melina's offer (she gave you Torrent) but never chose Talk to Melina at the Third Church of Marika. WHERE: the grace Third Church of Marika, in the Mistwood, the east of Limgrave. Light it before this job. Stand beside it, do not rest yet, and press Pause."
+button = "I stand at the Third Church"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Rest at the grace and look at its list"
+detail = "WHERE: the same grace, Third Church of Marika. Sit down and look for the row Talk to Melina. Do not choose it yet: press Pause while the list is open. NO SUCH ROW? Press Pause all the same, and say so in a note with Scroll Lock: the next three steps are then only a press each."
+button = "I see the list"
+expect = ["looks"]
+
+[[step]]
+do = "Choose Talk to Melina"
+detail = "WHO: Melina, a young woman in a dark hooded cloak, one eye closed. She appears beside the grace. Press Pause as soon as you see her, and let her go on speaking."
+button = "I see Melina"
+expect = ["looks"]
+
+[[step]]
+do = "Hear Melina out"
+detail = "She offers to tell you words of Queen Marika. Say yes, and listen to the end. When the grace's list is back, or you can move, press Pause."
+button = "Melina has finished"
+expect = ["looks"]
+
+[[step]]
+do = "Choose Talk to Melina once more"
+detail = "At the same grace. If the row is still there, choose it, hear her out, and press Pause when the list is back. If the row has gone, just press Pause."
+button = "Done, or the row has gone"
+expect = ["looks"]
+
+[[step]]
+do = "Leave the grace"
+detail = "Stand up from the grace Third Church of Marika. When you can move, press Pause."
+button = "I can move"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Travel to the grace Gatefront and rest"
+detail = "WHERE: by the map to the grace Gatefront, Limgrave, beside the road at the Gatefront Ruins. Rest, and look for the row Talk to Melina. If it is there, choose it, and press Pause as soon as you see her. NO SUCH ROW? Just press Pause, with the list open."
+button = "I see her, or no such row"
+expect = ["looks"]
+
+[[step]]
+do = "Hear Melina out, then leave the grace"
+detail = "Still at Gatefront. When she has finished, stand up from the grace. When you can move, press Pause. If she was not there, just stand up and press."
+button = "I can move again"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

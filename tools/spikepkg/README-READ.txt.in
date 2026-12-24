@@ -3,20 +3,27 @@ EldenNet, the read-only round: package @PACKAGE@
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-ONE JOB. It starts the game, asks a few things of you, and ends when you quit the game. EldenNet only reads.
+TWO JOBS, on any day, in any order. Each starts the game, asks a few things of you, and ends when you quit the game.
+EldenNet only reads. No step takes longer than two minutes. If you have time for one alone, take 2-melina.cmd: it is
+the shorter, and the first on the people who have a voice.
 
-
-Which character
----------------
+Which character for which job
+-----------------------------
 
   1-rogier.cmd: a character who has not beaten Margit, the Fell Omen. A strong one makes it easy.
 
+  2-melina.cmd: a character who took Melina's offer (she gave you Torrent) but never chose "Talk to Melina" at the
+  grace Third Church of Marika. Light that grace BEFORE you start the job: the church is a ruin in the Mistwood, the
+  east of Limgrave. From the grace Agheel Lake North ride east, past the Artist's Shack. The character of
+  1-rogier.cmd will do if that is so.
 
-The job
--------
+
+The jobs
+--------
 
   1-rogier.cmd    Margit, with Sorcerer Rogier called to    about 15 minutes, one fight that you
                   your side                                 need not win
+  2-melina.cmd    Melina, called at two graces              about 8 minutes, no fight
 
 
 Before you start
@@ -68,6 +75,19 @@ The steps
      as you stand, let Rogier fight, dodge, and keep both of them in your sight. When it is over, won or lost, and you
      can move again, press.
 
+   2-melina.cmd (a character who has met Melina):
+
+     WHERE: the grace Third Church of Marika, in the Mistwood, the east of Limgrave. Stand beside it and press, before
+     you rest.
+     Rest, and look for the row "Talk to Melina" in the grace's list. Press while the list is open, BEFORE you choose
+     the row. Then choose it, and press as soon as you see her: Melina, a young woman in a dark hooded cloak, one eye
+     closed. She offers to tell you words of Queen Marika. Say yes, hear her out, and press when the list is back.
+     Choose the row once more if it is still there, then stand up from the grace and press when you can move.
+     Then by the map to the grace Gatefront, beside the road at the Gatefront Ruins, and rest there. If the row is in
+     that list too, choose it, press when you see her, and hear her out. If not, just press.
+     NO ROW "Talk to Melina" at the church? Then this character has heard her there already. Press all the same, and
+     say so in a note or in the chat: another character may still have it.
+
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
    game. THE GAME GOES ON WHILE YOU TYPE, so do it where nothing can reach you. The note is kept with the time, the
@@ -93,9 +113,10 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folder in it: job-p61-rogier.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p61-rogier
+   and job-p61-melina.
 
-   In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
+   In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
    (your notes, and the steps you were asked about: open it, and change or remove any line you like) and
    lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
@@ -119,25 +140,31 @@ that has a path, an address, or the name your PC knows you or itself by.
 What the jobs are after
 -----------------------
 
-  WHO CAME TO HELP. When you call somebody to a fight, the game leaves them out of its list of who is near you, and
-  so EldenNet lost sight of Rogier in package 59. Now its reader finds a character by the number that the game keeps
-  for each, wherever they stand.
-  WHO HAS JUST FALLEN. The game leaves a great foe out of that list too, a blink before the blow that fells it. With the
-  same number EldenNet should see the fall itself, so that your companions can speak of it.
+  WHERE MELINA IS WHEN SHE SPEAKS (2-melina.cmd). You asked for the people with a voice: where Ranni, Melina and the
+  others can appear. The game's own files now tell most of the places and what brings each of them out. What they can't
+  tell is whether Melina stands there as a body or is only heard, and which of the game's marks say that she is out,
+  that she has something to say, and that she has said it. With those four known, EldenNet can tell at any grace whether
+  the game is about to let her speak, and keep out of her way.
+  WHO CAME TO HELP (1-rogier.cmd). When you call somebody to a fight, the game leaves them out of its list of who is
+  near you, and so EldenNet lost sight of Rogier in package 59. Now its reader finds a character by the number that
+  the game keeps for each, wherever they stand.
+  WHO HAS JUST FALLEN (1-rogier.cmd). The game leaves a great foe out of that list too, a blink before the blow that
+  fells it. With the same number EldenNet should see the fall itself, so that your companions can speak of it.
+
 
 What it reads, and what goes into the files
 -------------------------------------------
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). This job reads neither the sheet nor the save data.
+data on 22 December ("Allow from now on"). Neither of these jobs reads the sheet or the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
-of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and has,
-and its two numbers); the spirits you have called; 209 of the game's event flags and, twenty of
-Margit's, once a second; the spots of the game's display that name a character; and the numbers that say which menu is
-up.
+of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and
+has, and its two numbers); the spirits you have called; 208 of the game's event flags and, once a second, twenty of
+Margit's in the first job and 26 of Melina's in the second; the spots of the game's display that name a character; and
+the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
@@ -193,7 +220,7 @@ the one before.
 What is in it
 -------------
 
-  1-rogier.cmd            The job's start file. JOBS.json lists it, with its SHA-256 and its folder.
+  the two .cmd files      The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
   jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
