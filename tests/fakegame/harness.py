@@ -12257,8 +12257,8 @@ def job_church(result, d, foes, pictured, folder):
     talk's record names, and a line."""
     failures, stands = job_fields(d, PACKAGE.read_job("p57-church")[0].decode())
     church = list(range(1042369400, 1042369416))
-    asked = list(range(4680, 4690)) + list(range(3740, 3752)) + [3758, 3759] + church + [
-        60110, 60100, 1034509419, 3062, 4650, 4651]
+    asked = list(range(4680, 4689)) + list(range(3740, 3752)) + [3758, 3759] + church + [
+        1042362732, 1042362733, 1042362734, 60110, 60100, 1034509419, 3062]
     return failures + job_talk_flags(foes, stands, pictured, asked, church, 1042369407)
 
 
