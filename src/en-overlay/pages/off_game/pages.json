@@ -265,10 +265,11 @@
       "id": "system.logs",
       "category": "system",
       "name": "Logs",
-      "description": "The dashboard's own log, with nothing personal in it.",
+      "description": "The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.",
       "help": {
-        "purpose": "Read what EldenNet has written to its log since the dashboard opened. It holds EldenNet's own words and numbers only; the last game's log is in Tools › Bug report.",
+        "purpose": "Read what EldenNet has written to its log since the dashboard opened, or open the folder that holds the last game's log to send it. It holds EldenNet's own words and numbers only.",
         "steps": [
+          "Press Open the logs folder to send the log to somebody: eldennet.log and launcher.log are the files to send.",
           "Read the newest lines at the top of the log.",
           "Narrow it to one level, or find a word in it.",
           "Change how much it writes with Log detail; the change applies at once."
@@ -279,7 +280,21 @@
         "settings.developer"
       ],
       "increment": "0.1",
+      "actions": [
+        {
+          "id": "open",
+          "label": "Open the logs folder",
+          "command": "logs.open",
+          "tone": "primary"
+        }
+      ],
       "sections": [
+        {
+          "id": "share",
+          "title": "To send your logs",
+          "description": "Send eldennet.log and launcher.log from %APPDATA%\\EldenNet\\logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type that folder and press Enter. The files of the run before end in .1.log.",
+          "blocks": []
+        },
         {
           "id": "log",
           "title": "Log",
@@ -3458,6 +3473,7 @@
     "wizard.step",
     "wizard.restart",
     "encyclopedia.whole",
+    "logs.open",
     "devkit.agree",
     "devkit.check",
     "devkit.table",
@@ -3476,6 +3492,7 @@
     "profile.reset",
     "profile.restore",
     "report.save",
+    "logs.open",
     "devkit.agree",
     "devkit.check",
     "devkit.table",

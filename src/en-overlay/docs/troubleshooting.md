@@ -11,9 +11,10 @@ value that changes, such as the game's build, it is written ‹build› here.
 2. **System › Status**: Health, EldenNet's parts, with what has stopped or still waits first and What passes folded
    below, and on its Compatibility tab the versions and how the game was started.
 3. **System › Logs**: EldenNet's log of this session. Set **Log detail** to Detailed before you try something again
-   for a bug report.
-4. Without the menu, the log files are in `%APPDATA%\EldenNet\logs`: `eldennet.log` and `launcher.log`. Beside
-   them, `requests.log` and `replies.log` hold what was asked of a model and what it answered
+   for a bug report. **Open the logs folder** at its top opens the folder to send the files from.
+4. Without the menu, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. Send
+   `eldennet.log` and `launcher.log`: they hold no key and nothing that was said. Beside them, `requests.log` and
+   `replies.log` hold what was asked of a model and what it answered
    ([Privacy](doc:privacy#What you type, and what characters say) says more).
    GraceUI keeps its own log in the game's `GraceUI\user` folder: `graceui.log` for this session and
    `graceui-previous.log` for the one before. Send them too when the menu went wrong, in game or in your

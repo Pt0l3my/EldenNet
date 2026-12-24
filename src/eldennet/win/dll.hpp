@@ -145,6 +145,10 @@ struct ReportWritten {
 bool post_report_write(ReportWrite write) noexcept;
 // T6: the one T11 made; false when none waits.
 bool take_report_written(ReportWritten& out) noexcept;
+// T6: the logs folder, for T11 to open in the PC's Explorer, a process of its own (none of the shell's own code comes
+// into the game); false while one waits. And how it went, once: nothing while it is on its way.
+bool post_logs_open() noexcept;
+std::optional<bool> take_logs_opened() noexcept;
 
 // ---- Paths and the process (platform.cpp) ----
 struct Paths {
@@ -177,6 +181,8 @@ bool make_dirs(const std::wstring& path);
 // (offgame.hpp). Null in the game, and in every other program.
 [[nodiscard]] en::proto::offgame::Host* off_game_host() noexcept;
 bool start_process(const std::wstring& exe, std::wstring command_line);
+// A folder of EldenNet's own in the PC's Explorer, Windows' own copy of it by its full path.
+bool open_folder(const std::wstring& folder);
 
 // ---- The watch block (block.cpp): the launcher's crash watcher and its dev console (O71, O90) ----
 namespace block {

@@ -374,6 +374,10 @@ inline constexpr std::string_view kChatPlace = "chat.place";
 // which goes to the DLL (take_report_save) and is answered once the file is written (report_saved).
 inline constexpr std::string_view kReportTopic = "report";
 inline constexpr std::string_view kReportSave = "report.save";
+// System › Logs' button: the folder the log files are in, opened in the PC's Explorer (from this PC alone). The DLL does
+// it (take_logs_open) and says how it went (logs_opened).
+inline constexpr std::string_view kLogsOpen = "logs.open";
+inline constexpr std::string_view kLogsFolder = "%APPDATA%\\EldenNet\\logs";
 inline constexpr std::size_t kReportWhatMax = 2000;  // characters: the form's prose field's max (D251)
 inline constexpr std::size_t kReportLogLines = 30;   // the log's newest lines in the preview
 inline constexpr std::string_view kReportFolder = "%APPDATA%\\EldenNet\\reports";  // as the answer names it (PV5)
@@ -497,6 +501,9 @@ class Space {
   // (another of the day may stand there), or "" when it could not be written. One at a time.
   [[nodiscard]] std::optional<ReportSave> take_report_save() { return std::exchange(report_save_, std::nullopt); }
   void report_saved(std::string_view file);
+  // The logs folder the player asks to see, for the DLL to open; and its answer. One at a time.
+  [[nodiscard]] bool take_logs_open() { return std::exchange(logs_open_, false); }
+  void logs_opened(bool ok);
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
   // How a forget ended, by its request's `ask` (MEM §9.5): its answer waits for the store, so that "ok" means done.
@@ -643,6 +650,8 @@ class Space {
   std::set<std::string, std::less<>> report_off_;  // the optional parts of the bug report left out
   std::optional<ReportSave> report_save_;          // the report to save, until the DLL takes it
   std::optional<std::pair<std::uint64_t, nlohmann::json>> report_saving_;  // the save on its way: its reply, its id
+  bool logs_open_ = false;                                                 // the logs folder to open, until taken
+  std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_opening_;   // on its way: its reply, its id
   std::vector<std::pair<std::uint64_t, std::string>> answers_;             // the space's own late answers
   std::map<std::uint64_t, std::pair<std::uint64_t, nlohmann::json>> forgetting_;  // the forgets on their way, by ask
   std::uint64_t forget_seq_ = 0;

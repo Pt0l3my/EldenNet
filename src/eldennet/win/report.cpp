@@ -66,6 +66,8 @@ void report_tick(const Shell& s, en::overlay::Space& space) noexcept {
     }
     ReportWritten done;
     if (take_report_written(done)) space.report_saved(done.file);
+    if (space.take_logs_open() && !post_logs_open()) space.logs_opened(false);
+    if (const std::optional<bool> opened = take_logs_opened()) space.logs_opened(*opened);
   });
 }
 

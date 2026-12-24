@@ -42,7 +42,7 @@ commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "pr
             "providers.key", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "report.save", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
             "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
-            "wizard.step", "wizard.restart", "encyclopedia.whole"]
+            "wizard.step", "wizard.restart", "encyclopedia.whole", "logs.open"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
 slow_commands = ["profile.draft"]
 # From this PC alone, never a paired device (G9, D221; S11.4.e): a provider of one's own with its address, a provider's
@@ -50,7 +50,7 @@ slow_commands = ["profile.draft"]
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
                       "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey",
-                      "report.save"]
+                      "report.save", "logs.open"]
 # And report.save (PAGES §4.6.8, GraceUI D263): the report's file is written on this PC, on its player's own press.
 # (allow.save and allow.reset are not here: an allowance is a behaviour setting like any other, open as those are.)
 # The memory pages' forgets (PAGES §4.6.5) likewise: they change this PC's files, from this PC alone.
@@ -2020,16 +2020,31 @@ props = { empty = "No line yet this session." }
 id = "system.logs"
 category = "system"
 name = "Logs"
-description = "EldenNet's own log of this session, with nothing personal in it."
+description = "EldenNet's own log of this session, with nothing personal in it, and the folder to send it from."
 increment = "0.1"
 related = ["system.status", "settings.developer"]
-help.purpose = "Read what EldenNet has written to its log this session. It holds EldenNet's own words and numbers only."
+help.purpose = "Read what EldenNet has written to its log this session, or open the folder it is in to send it. It holds EldenNet's own words and numbers only."
 help.steps = [
+  "Press Open the logs folder to send the log to somebody: eldennet.log and launcher.log are the files to send.",
   "Read the newest lines at the top of the log.",
   "Narrow it to one level, or find a word in it.",
   "Change how much it writes with Log detail; the change applies at once.",
   "Keep the page open while you play: new lines join the log as they are written.",
 ]
+
+# Where the files are, and the button that opens the folder (the owner's first test, 2026-12-24: "where are the logs???
+# how do I share logs?"). Not from a paired device: the folder opens on this PC.
+[[page.actions]]
+id = "open"
+label = "Open the logs folder"
+command = "logs.open"
+tone = "primary"
+
+[[page.sections]]
+id = "share"
+title = "To send your logs"
+description = "Send eldennet.log and launcher.log from %APPDATA%\\EldenNet\\logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type that folder and press Enter. The files of the run before end in .1.log."
+blocks = []
 
 # The scrubbed tail, newest first, with its filter bar (GraceUI D257; PAGES §4.6.7's level tiles and search): a filter
 # on each row's level, the logger's own, and a search in its lines; both views filter what they hold. No sort: the rows
