@@ -6,7 +6,6 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <optional>
 #include <utility>
 #include <vector>
 
@@ -23,6 +22,7 @@ namespace {
 constexpr std::uint64_t kThem = 0x600;
 constexpr std::uint8_t kFriend = 1;             // a team that is no foe's
 constexpr std::uint32_t kJar = 44909000;        // alexander, in the hole he calls from
+constexpr std::uint32_t kTree = 41109010;       // boc, a bush by the road
 constexpr std::uint32_t kSorcerer = 523250000;  // rogier
 
 struct Meeting {
@@ -34,13 +34,15 @@ struct Meeting {
   bool flags_read = true;  // every step read, and clear; else no frame comes
   std::size_t asked = 0;   // the model calls sent
   std::vector<proto::RequestId> open;
-  std::optional<proto::PageView> page;
+  proto::PageId shown{};
 
   void feed(CoreInput in) {
     Outputs o = core.step(std::move(in), t);
     asked += o.requests.size();
     for (const proto::LlmRequest& r : o.requests) open.push_back(r.id);
-    page = o.ui.page;
+    if (!o.ui.page || o.ui.page->id == shown) return;
+    shown = o.ui.page->id;  // drawn at once
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::PageShown{shown, t}}});
   }
   void start() {
     REQUIRE(core.load_content(builtin_content(), Realm::Game).empty());
@@ -154,4 +156,24 @@ TEST_CASE("unasked: with no step of the journey read, one whose stage hangs on a
   s.flags_read = true;
   s.run(130000);
   CHECK(s.asked > 0);
+}
+
+TEST_CASE("unasked: a talk with one who calls on and on lasts, and every line sent during a call is answered") {
+  Meeting s;
+  s.start();
+  s.row = kTree;
+  s.run(4000);
+  s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  REQUIRE(s.talking());
+  for (int i = 0; i < 8; ++i) {
+    s.calls = true;
+    s.run(3000);
+    const std::size_t before = s.asked;
+    s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"What do they want with you?"}}});
+    s.run(3000);
+    CHECK(s.asked == before + 1);
+    s.calls = false;
+    s.run(7000);
+    CHECK(s.talking());
+  }
 }

@@ -573,6 +573,44 @@ TEST_CASE("the observer passed: another's line holds the pages at any distance, 
   CHECK(r.ended[0] == EndReason::NativeTalk);
 }
 
+TEST_CASE("Held: a line sent while the pages are held is answered after the hold, and the talk goes on") {
+  Rig r;
+  r.open_box();
+  r.say("Go on.");
+  r.delta("One. Two. ");
+  REQUIRE(r.page().has_value());
+  SUBCASE("the game's own talk") {
+    r.add(character(kWren, 4100, 6.0f, 40.0f));
+    r.observer = true;
+    r.snap.ui.talk_speaker = kWren;
+    r.snap.ui.subtitle = true;
+  }
+  SUBCASE("a banner") { r.snap.ui.banner = 3; }
+  r.wait(3000);
+  REQUIRE(r.conv.state() == ConvState::Held);
+  REQUIRE(r.conv.box_open());
+  r.say("And then?");  // three seconds into the hold
+  const std::size_t asked = r.requests.size();
+  CHECK(asked == 2);
+  r.delta("Three. ");
+  r.finish();
+  r.wait(2000);
+  CHECK_FALSE(r.page().has_value());
+  r.snap.ui.talk_speaker.reset();
+  r.snap.ui.subtitle = false;
+  r.snap.ui.banner.reset();
+  r.wait(1750);
+  CHECK(r.ended.empty());  // no timer of the talk's runs ahead of the clock, and reads as long past
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "One.");  // the page he was cut off at has its time first
+  r.wait(2000);
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "Three.");
+  r.wait(10000);
+  CHECK(r.conv.state() == ConvState::Open);
+  CHECK(r.requests.size() == asked);
+}
+
 TEST_CASE("the observer passed: the game's line of one beyond 8 m keeps the talk key from nobody at hand") {
   Rig r;
   r.observer = true;

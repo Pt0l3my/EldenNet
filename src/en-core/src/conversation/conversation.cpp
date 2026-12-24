@@ -2040,6 +2040,22 @@ struct Conversation::Impl {
     return conv->reply.has_value() || conv->tail.has_value();
   }
 
+  // The talk's timers stood still since `paused`, and move on by that time. One set meanwhile (the player's line, sent
+  // while the pages were held) moves by its own share of it alone: past `now` it would read as an hour gone by.
+  void move_on(Mono paused) {
+    const auto on = [&](Mono& since) { since += now - std::max(since, paused); };
+    on(conv->idle_from);
+    if (conv->reply) {
+      on(conv->reply->submitted);
+      if (conv->reply->shown_at) on(*conv->reply->shown_at);
+      on(conv->reply->published_at);
+    }
+    if (conv->tail) {
+      if (conv->tail->shown_at) on(*conv->tail->shown_at);
+      on(conv->tail->created);
+    }
+  }
+
   // §5.8: native talk within 20 m (not the partner's) or the overlay hidden hold what is not yet shown.
   void hold() {
     const bool native = around.native;
@@ -2072,17 +2088,7 @@ struct Conversation::Impl {
       if (!resume && held >= T::kHiddenDropMs) return drop_held();
     }
     if (resume) {
-      // The timers paused while held: they move on by the time held.
-      conv->idle_from += held;
-      if (conv->reply) {
-        conv->reply->submitted += held;
-        if (conv->reply->shown_at) *conv->reply->shown_at += held;
-        conv->reply->published_at += held;
-      }
-      if (conv->tail) {
-        if (conv->tail->shown_at) *conv->tail->shown_at += held;
-        conv->tail->created += held;
-      }
+      move_on(conv->held_since);
       if (conv->failure_until) *conv->failure_until += held;
       conv->hold = Hold::None;
     }
@@ -2128,21 +2134,12 @@ struct Conversation::Impl {
   // S14.1.q: the gate reopened. The timers paused while held move on by the time held, and the line goes again.
   void gap_reopen() {
     const Mono held = now - *conv->gap_since;
+    move_on(*conv->gap_since);
     conv->gap_since.reset();
-    conv->idle_from += held;
     if (conv->hold != Hold::None) conv->held_since += held;  // a native or hidden hold counts its own time alone
     for (std::optional<Mono>* since : {&conv->native_ended_at, &conv->danger_since, &conv->far_since,
                                        &conv->missing_since, &conv->failure_until}) {
       if (*since) **since += held;
-    }
-    if (conv->reply) {
-      conv->reply->submitted += held;
-      if (conv->reply->shown_at) *conv->reply->shown_at += held;
-      conv->reply->published_at += held;
-    }
-    if (conv->tail) {
-      if (conv->tail->shown_at) *conv->tail->shown_at += held;
-      conv->tail->created += held;
     }
     if (conv->gap_line) {
       std::string line = std::move(*conv->gap_line);
