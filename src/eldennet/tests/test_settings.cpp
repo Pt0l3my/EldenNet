@@ -490,6 +490,10 @@ TEST_CASE("settings: the probe table only in a probe build") {
   CHECK(probe.settings.probe.fault_group == en::proto::Group::World);
   CHECK(probe.settings.probe.fault_every == 5);
   CHECK(parse_settings("probe = { settle_s = 121 }\n", true).refused);
+  const LoadedSettings quiet = parse_settings("probe = { quiet_from_s = 8, quiet_s = 40 }\n", true);
+  REQUIRE_FALSE(quiet.refused);
+  CHECK(quiet.settings.probe.quiet_from_s == 8);
+  CHECK(quiet.settings.probe.quiet_s == 40);
   // The read-only round (Lodestar's L5): a probe build's too, and a word of its own.
   const LoadedSettings read = parse_settings("probe = { round = \"read\", settle_s = 1 }\n", true);
   REQUIRE_FALSE(read.refused);

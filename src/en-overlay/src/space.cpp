@@ -74,12 +74,17 @@ const char* fix_words(Stop s) noexcept {
 // A world has stood for half a minute, and a part of it that EldenNet needs is still not there: what the pages say until
 // it is, unless they have something surer to say (other players, a co-op mod).
 bool waits_long(const SpaceFacts& f) noexcept {
-  return f.waits_long && !f.badge && f.gate_why != Unclean::NotSolo && f.gate_why != Unclean::Lobby &&
+  return (f.waits_long || f.no_reading) && !f.badge && f.gate_why != Unclean::NotSolo && f.gate_why != Unclean::Lobby &&
          f.gate_why != Unclean::AntiCheat && f.gate_why != Unclean::CoopMod && f.gate_why != Unclean::SessionFailed;
 }
 constexpr const char* kWaitsLong =
     "EldenNet is still waiting for a part of the game, and goes on trying: System › Status says which. If this stays, "
     "send your logs: System › Logs opens their folder.";
+// The same with no reading at all: what EldenNet reads never holds still, or its reader has stopped (WHY§1820).
+constexpr const char* kNoReading =
+    "EldenNet has had no reading of the game for half a minute, and goes on trying. If this stays, restart the game, and "
+    "send your logs: System › Logs opens their folder.";
+const char* waits_words(const SpaceFacts& f) noexcept { return f.no_reading ? kNoReading : kWaitsLong; }
 
 // Why EldenNet is dormant, in the player's words.
 const char* dormant_words(const SpaceFacts& f) noexcept {
@@ -89,7 +94,7 @@ const char* dormant_words(const SpaceFacts& f) noexcept {
   if (f.gate_why == Unclean::AntiCheat) return "EldenNet stays off while Easy Anti-Cheat runs.";
   if (f.gate_why == Unclean::CoopMod) return "EldenNet stays off while a co-op mod is loaded.";
   if (f.gate_why == Unclean::SessionFailed) return "EldenNet could not confirm that this session is offline and solo.";
-  if (waits_long(f)) return kWaitsLong;
+  if (waits_long(f)) return waits_words(f);
   if (f.where == Where::Title) return "At the title screen: EldenNet waits until a character is loaded.";
   if (f.where == Where::Loading || f.gate_why == Unclean::Loading) return "Loading: EldenNet waits for the world.";
   if (f.gate_why == Unclean::Gap) return "EldenNet missed a reading of the game and waits for the next.";
@@ -144,7 +149,7 @@ std::string reason_of(const SpaceFacts& f) {
     case Level::Inactive: return std::string(f.stop_text);
     default: break;
   }
-  if (waits_long(f)) return kWaitsLong;
+  if (waits_long(f)) return waits_words(f);
   switch (f.level) {
     case Level::Starting:
     case Level::Inactive: break;
@@ -192,6 +197,7 @@ std::string packed_version(std::uint32_t v) {
 // The build's words beside its number (O114): supported only once EldenNet reads the game; a build in its table that
 // it has not read (yet, or at all) is recognised, not readable yet.
 std::string build_words(const SpaceFacts& f) {
+  if (f.stop_own_files) return ", EldenNet's files for it are incomplete";
   if (!f.build_supported) return ", not supported yet";
   return f.reading != Reading::None ? ", supported" : ", recognised, not readable yet";
 }
@@ -292,7 +298,10 @@ json status_body(const SpaceFacts& f) {
 json errors_body(const SpaceFacts& f) {
   json checks = json::array();
   if (f.stop != Stop::None && !f.stop_text.empty()) {
-    checks.push_back(check(f.stop_text, f.stop == Stop::SpikeRun ? "warn" : "fail", fix_words(f.stop)));
+    checks.push_back(check(f.stop_text, f.stop == Stop::SpikeRun ? "warn" : "fail",
+                           f.stop_own_files ? "Replace EldenNet's folder with a fresh copy of the download. The game "
+                                              "itself runs as usual."
+                                            : fix_words(f.stop)));
   }
   for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
     if ((f.tripped & (1ull << g)) == 0 || f.stop == Stop::TaskTripped) continue;
@@ -477,6 +486,7 @@ json compatibility_body(const SpaceFacts& f) {
     const char* state = read ? "pass" : f.build_supported && f.stop_text.empty() ? "wait" : "fail";
     checks.push_back(check("Game build " + build_of(f.build), state,
                            read                ? "Supported"
+                           : f.stop_own_files  ? "EldenNet's files for it are incomplete"
                            : f.build_supported ? "Recognised, not readable yet"
                                                : "Not supported yet"));
   }

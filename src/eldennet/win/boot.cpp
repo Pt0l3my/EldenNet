@@ -49,7 +49,7 @@ std::uint64_t allocations_watched() noexcept;
 
 namespace {
 
-constexpr std::uint64_t kStartLimitMs = 120'000;  // WaitWindow and WaitEngine, from T1's start
+constexpr std::uint64_t kStartLimitMs = 120'000;  // WaitWindow and WaitEngine, from T1's start (start_limit_ms)
 constexpr std::uint64_t kFirstReadingMs = 30'000;
 
 void enter(w::InitState s) {
@@ -91,7 +91,7 @@ en::shell::SpikeWaits waits_of(std::optional<BannerReason> reason, std::string_v
     case BannerReason::AntiCheat: return SpikeWaits::Anticheat;
     case BannerReason::NotStarted: return SpikeWaits::NotStarted;
     case BannerReason::DiscoveryFailed:
-      return detail == "files" || detail == "gal_files" ? SpikeWaits::Files : SpikeWaits::Layout;
+      return en::core::own_files_reason(detail) ? SpikeWaits::Files : SpikeWaits::Layout;
     default: return SpikeWaits::None;
   }
 }
@@ -130,6 +130,7 @@ class Body final : public en::gal::TaskBody {
         task_.backend().reader().inject(en::gal::Injection{p.fault_group, p.fault_every, at});
       }
     }
+    if (p.quiet_s != 0 && quiet(p, frame)) return;
 #endif
     task_.run(gt, frame);
 #if EN_PROBE
@@ -138,6 +139,19 @@ class Body final : public en::gal::TaskBody {
   }
 
  private:
+#if EN_PROBE
+  // The probe's silence: from `quiet_from_s` seconds after the first world snapshot, no reading for `quiet_s` seconds.
+  bool quiet(const en::shell::ProbeSettings& p, const en::gal::FrameCtx& frame) noexcept {
+    if (quiet_since_us_ == 0) {
+      if (task_.backend().last_mode() != en::gal::ReadMode::Full) return false;
+      quiet_since_us_ = frame.qpc_now_us;
+    }
+    const std::uint64_t in_us = frame.qpc_now_us - quiet_since_us_;
+    const std::uint64_t from_us = std::uint64_t{p.quiet_from_s} * 1'000'000;
+    return in_us >= from_us && in_us < from_us + std::uint64_t{p.quiet_s} * 1'000'000;
+  }
+  std::uint64_t quiet_since_us_ = 0;
+#endif
   en::gal::GalTask& task_;
   [[maybe_unused]] Shell& s_;  // the probe build's settings
   bool named_ = false;
@@ -176,6 +190,19 @@ std::optional<std::string> gal_text(const Shell& s, const std::string& name) {
   return read_text(s.paths.gal + L"\\" + wide, 256u << 10);
 }
 
+// kStartLimitMs; in a probe build the tests may shorten it (ELDENNET_TEST_START_LIMIT_MS), so that a start that waits in
+// vain is tried without two minutes of it.
+std::uint64_t start_limit_ms() {
+#if EN_PROBE
+  wchar_t text[16];
+  const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_START_LIMIT_MS", text, 16);
+  if (n > 0 && n < 16) {
+    if (const unsigned long asked = std::wcstoul(text, nullptr, 10); asked > 0 && asked < kStartLimitMs) return asked;
+  }
+#endif
+  return kStartLimitMs;
+}
+
 bool wait_window(std::uint64_t limit_ms) {
   while (!main_window()) {
     if (since_ms() >= limit_ms) return false;
@@ -206,7 +233,7 @@ void show_banner(Shell& s, BannerReason reason, const char* detail) {
 // The banner path (ARCH §3.2's WaitWindow_B and ConnectB): the window waited for, the crash filter, the banner, end.
 void banner_path(Shell& s, BannerReason reason, const char* detail) {
   enter(w::InitState::WaitWindow);
-  const bool window = wait_window(kStartLimitMs);
+  const bool window = wait_window(start_limit_ms());
   log(Line("window").flag("found", window).num("ms", since_ms()));
   if (window) block::install_filter();
   connect_overlay(s, true);  // ConnectB: the banner reaches GraceUI's notice through T6 (overlay.cpp)
@@ -418,7 +445,11 @@ void run(HMODULE module) {
   s.watcher_started.store(watcher, std::memory_order_relaxed);
   log(Line("threads").flag("core", core).flag("watcher", watcher).flag("logger", logging));
 
-  if (!*gated) return banner_path(s, BannerReason::UnknownBuild, gate_word);
+  if (!*gated) {
+    // builds.toml missing or damaged is EldenNet's own trouble, not a build it does not know.
+    const bool own = gated->error().what == en::gal::GateFailure::What::BuildsFile;
+    return banner_path(s, own ? BannerReason::DiscoveryFailed : BannerReason::UnknownBuild, gate_word);
+  }
   if (anticheat) return banner_path(s, BannerReason::AntiCheat, protected_parent ? "parent" : "module");
 
   // The AI pages' files (ai.cpp), on the main path alone: at L1 EldenNet calls no model.
@@ -428,7 +459,7 @@ void run(HMODULE module) {
 
   // ---- WaitWindow, Connect ----
   enter(w::InitState::WaitWindow);
-  if (!wait_window(kStartLimitMs)) return stop_at(s, BannerReason::NotStarted, "no_window");
+  if (!wait_window(start_limit_ms())) return stop_at(s, BannerReason::NotStarted, "no_window");
   log(Line("window").flag("found", true).num("ms", since_ms()));
   g_window_seen = true;
   // The game's own thread, for the crash filter's record: v1 runs nothing on it (O101), so it is known only as the
@@ -517,7 +548,17 @@ void run(HMODULE module) {
           .num("of", r.items.size()).num("table", r.table_items).num("table_refused", r.table_refused)
           .num("fd4_names", r.fd4_names).num("getter_calls", r.getter_calls).num("rtti_classes", r.rtti_classes)
           .num("pass_us", r.pass_us).num("ms", since_ms()));
-  if (!r.ready) return stop_at(s, BannerReason::DiscoveryFailed, r.failure);
+  if (!r.ready) {
+    // Which ones, by our own labels: what a patch day asks of a player's log first (docs/ops/patch-drill.md).
+    for (std::size_t i = 0; i < r.items.size(); ++i) {
+      const en::gal::ItemStatus status = r.items[i].status;
+      if (status == en::gal::ItemStatus::Resolved) continue;
+      const en::gal::roles::ItemInfo& item = en::gal::roles::info(static_cast<en::gal::roles::Item>(i));
+      log(Line("discovery_item").word("label", item.label).word("status", en::gal::to_string(status))
+              .flag("needed", r.items[i].lacking), r.items[i].lacking ? LogLevel::Error : LogLevel::Warn);
+    }
+    return stop_at(s, BannerReason::DiscoveryFailed, r.failure);
+  }
   publish_names(s, d->layout());
 
   // ---- WaitEngine: a static the game sets as it starts is non-null (ARCH §3.2), ≤ 120 s from T1's start ----
@@ -538,7 +579,7 @@ void run(HMODULE module) {
     std::uint64_t inst = 0;
     if (s.sys->image().read(static_cast<std::uint32_t>(*started_at), v)) std::memcpy(&inst, v.data(), 8);
     engine = inst != 0;
-    if (!engine && since_ms() >= kStartLimitMs) return stop_at(s, BannerReason::NotStarted, "engine");
+    if (!engine && since_ms() >= start_limit_ms()) return stop_at(s, BannerReason::NotStarted, "engine");
     if (!engine) Sleep(100);
   }
   log(Line("engine").flag("ready", true).word("by", waited_on).num("ms", since_ms()));

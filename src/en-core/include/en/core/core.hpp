@@ -113,6 +113,11 @@ enum class BannerReason : std::uint8_t {
 // What the player reads (ARCH §5.4, §10.3). `build` is the game build as players know it ("2.x.y.z"); `reason` the
 // fixed words T1 gives with DiscoveryFailed, RegisterFaulted and Inert. The texts are ours.
 [[nodiscard]] std::string banner_text(BannerReason r, std::string_view build, std::string_view reason);
+// DiscoveryFailed's reasons that are EldenNet's own files for the game's builds (gal/), missing or damaged: a fresh copy
+// of EldenNet mends them, and no update has to come.
+[[nodiscard]] constexpr bool own_files_reason(std::string_view reason) noexcept {
+  return reason == "files" || reason == "gal_files" || reason == "builds_file" || reason == "no_builds_file";
+}
 inline constexpr std::string_view kBadgeMultiplayer = "EldenNet paused (multiplayer)";
 
 // A banner from T1, before or instead of DataReady (ARCH §1.4: "Banner(reason) → L1").
@@ -511,6 +516,10 @@ class Core {
   void silence_in(const proto::WorldSnapshot& s, Outputs& out);
   void on_flags(const proto::WorldSnapshot& s);
   void forget_flags();
+  // The gate after a snapshot or a silence: its change told, and the state's two words of it.
+  void on_gate(bool changed, Mono at, Outputs& out);
+  // A tick, or the time before a snapshot: readings that have stopped shut the gate (gate.hpp).
+  void on_silence(Mono now, Outputs& out);
   void on_snapshot(const proto::WorldSnapshot& s, Outputs& out);
   void on_lifecycle(const proto::Lifecycle& l, Mono now, Outputs& out);
   void step_off_game(CoreInput& input, Mono now, Outputs& out);

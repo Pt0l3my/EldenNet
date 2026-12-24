@@ -174,16 +174,16 @@ void ErBackend::count_fault(Group g) noexcept {
 
 void ErBackend::soft(Group g) noexcept { ++soft_[static_cast<std::size_t>(g)]; }
 
-void ErBackend::remember(std::uint64_t address, std::uint64_t value) noexcept {
+void ErBackend::remember(Group g, std::uint64_t address, std::uint64_t value) noexcept {
   if (!opts_.steady || !building_ || word_count_ >= words_.size()) return;
-  words_[word_count_++] = Word{address, value};
+  words_[word_count_++] = Word{g, address, value};
 }
 
 // Reads every remembered word again: each static's instance, each object's table of methods, the near list's ends.
 // One that cannot be read now, or reads otherwise, means the structure changed while the snapshot was being read.
 bool ErBackend::structure_held(const GameThread& gt) {
   for (std::size_t i = 0; i < word_count_ && i < words_.size(); ++i) {
-    const auto again = reader_.copy<std::uint64_t>(gt, Group::Session, words_[i].address);
+    const auto again = reader_.copy<std::uint64_t>(gt, words_[i].group, words_[i].address);
     if (!again || *again != words_[i].value) return false;
   }
   return true;
@@ -250,7 +250,7 @@ std::optional<ObjView> ErBackend::object(const GameThread& gt, Group g, Cls c, s
       if (mismatch != nullptr) *mismatch = true;
       return std::nullopt;
     }
-    remember(address, vt);  // steady reading: the object is still of this class when the snapshot is done
+    remember(g, address, vt);  // steady reading: the object is still of this class when the snapshot is done
   }
   return view;
 }
@@ -279,7 +279,7 @@ std::optional<ObjView> ErBackend::item_object(const GameThread& gt, Group g, Ite
     }
     inst_[i] = *inst;
     state = kStaticRead;
-    remember(*slot_addr, *inst);  // steady reading: the static still holds this instance when the snapshot is done
+    remember(g, *slot_addr, *inst);  // steady reading: the static still holds this instance at the snapshot's end
   }
   if (inst_[i] == 0) {
     state = kNull;  // null: not a fault (the title, a load), simply nothing to read
@@ -837,8 +837,8 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const std::uint32_t count = std::min(near_all_, kWalkEntries);
   // Steady reading: the list's two ends are still these when the snapshot is done.
   if (vec != nullptr && instance(Item::Characters) != 0) {
-    remember(instance(Item::Characters) + vec->off, *begin);
-    remember(instance(Item::Characters) + vec->off + 8, *end);
+    remember(Group::World, instance(Item::Characters) + vec->off, *begin);
+    remember(Group::World, instance(Item::Characters) + vec->off + 8, *end);
   }
   if (count == 0) return;
   const std::span<std::byte> list = scratch_->list().first(std::min<std::size_t>(std::size_t{count} * stride, scratch_->list().size()));

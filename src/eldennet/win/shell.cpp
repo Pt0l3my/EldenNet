@@ -360,7 +360,12 @@ DWORD WINAPI core_main(void* param) noexcept {
       }
       for (const en::augur::Event& e : out.events) overlay_event(e);  // Augur's events, for the F11 view's list
       workshop_events(s, out.events);  // and every one of them, unfiltered, for Tools › Workshop while it is on
-      conversation_out(s, out);  // its requests to the model client, its cancels, its commits logged as numbers
+      // Its requests to the model client, its cancels, its commits logged as numbers. The client hears of the gate in
+      // the same step: opened before what this step asks, shut once its cancels are in.
+      const bool allowed = may_call(s, *core);
+      if (allowed) ai_gate(s, true);
+      conversation_out(s, out);
+      if (!allowed) ai_gate(s, false);
       // The journey's pictures (S14.3.e): a capture for each moment the Journey draws, a journey's forget's deleted.
       overlay_pictures(s, *core, out.db, out.forgot,
                        latest->player ? std::optional<std::uint64_t>(latest->player->play_time_ms) : std::nullopt);
@@ -516,19 +521,21 @@ DWORD WINAPI core_main(void* param) noexcept {
         block::counts(snapshots,
                       reader.faults(en::gal::FaultKind::Copy) + reader.faults(en::gal::FaultKind::Injected),
                       tripped, static_cast<std::uint32_t>(st.task_us.percentile_us(990)));
-        // The stall detector: a running task that has built no snapshot for 5 s (WHY§175: the gate does not act on
-        // a silence; the log says it).
+        // The stall detector: a running task that has built no snapshot for 5 s. The gate shuts at the same time, by
+        // the core's own tick (gate.hpp), so this only says it.
         if (stall_since == 0) stall_since = now;
+        s.no_reading = false;
         if (st.state.load(std::memory_order_relaxed) == en::gal::TaskState::Running) {
           if (snapshots != stall_snapshots) {
             if (stalled) log(Line("stall").flag("over", true).num("ms", now - stall_since));
             stalled = false;
             stall_snapshots = snapshots;
             stall_since = now;
-          } else if (!stalled && now - stall_since >= 5000) {
+          } else if (!stalled && now - stall_since >= en::core::kGateSilenceMs) {
             stalled = true;
             log(Line("stall").flag("over", false).num("snapshots", snapshots), LogLevel::Warn);
           }
+          s.no_reading = now - stall_since >= en::core::kWaitsLongMs;  // and the pages say it
         }
       }
       // GraceUI (overlay.cpp): the banner and the badge as notices, the world-state claims, the Mark, the F11 view and

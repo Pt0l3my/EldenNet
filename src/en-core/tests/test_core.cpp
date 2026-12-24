@@ -225,6 +225,39 @@ TEST_CASE("a world read well and a gate that never opens for readings lost: stil
   CHECK(o.state.badge);
 }
 
+TEST_CASE("in the world, no reading for 5 s: no model is called until they come again and have held; no badge") {
+  Session s;
+  s.to_title();
+  Outputs o = s.to_world();
+  for (int i = 0; i < 24; ++i) o = s.snap(world(s.t + 250));
+  REQUIRE(o.ai_allowed);
+  const Mono last = s.t;
+  std::size_t told = 0;
+  for (Mono t = last + 100; t <= last + 20000; t += 100) {
+    o = s.core.step(CoreInput{CoreInput::Tick{}}, t);
+    CHECK(o.state.gate_open == (t < last + kGateSilenceMs));
+    CHECK(o.ai_allowed == o.state.gate_open);
+    CHECK(o.state.dormant != o.state.gate_open);
+    CHECK_FALSE(o.state.badge);  // nobody is said to be there
+    for (const Change& c : o.changes) {
+      CHECK(c.what == Change::What::GateClosed);
+      CHECK(c.from == static_cast<std::uint8_t>(Unclean::Gap));
+      ++told;
+    }
+  }
+  CHECK(told == 1);
+  s.t = last + 20000;
+  for (int i = 0; i < 20; ++i) CHECK_FALSE(s.snap(world(s.t + 250)).ai_allowed);
+  CHECK(s.snap(world(s.t + 250)).ai_allowed);
+
+  // A replay holds no tick: the same silence is told with the reading that ends it, once, and the hold goes again.
+  o = s.snap(world(s.t + 7000));
+  CHECK_FALSE(o.ai_allowed);
+  REQUIRE(o.changes.size() == 1);
+  CHECK(o.changes[0].what == Change::What::GateClosed);
+  CHECK(o.changes[0].from == static_cast<std::uint8_t>(Unclean::Gap));
+}
+
 TEST_CASE("in the world: Dormant until the gate has held 5 s; then speech; co-op closes it at once with the badge") {
   Session s;
   s.to_title();
@@ -383,6 +416,12 @@ TEST_CASE("T1's banners: L1, the banner kept, the gate's effects off; the texts"
   // A build in the table that EldenNet cannot read: what failed, in plain words, no code (O114).
   CHECK(banner_text(BannerReason::DiscoveryFailed, "2.0.0.1", "gal_files") ==
         "EldenNet inactive: its files for game build 2.0.0.1 are incomplete. Reinstall EldenNet, or look for an update.");
+  for (const char* files : {"files", "builds_file", "no_builds_file"}) {
+    CHECK(banner_text(BannerReason::DiscoveryFailed, "2.0.0.1", files) ==
+          banner_text(BannerReason::DiscoveryFailed, "2.0.0.1", "gal_files"));
+  }
+  CHECK(banner_text(BannerReason::UnknownBuild, "unknown", "image") ==
+        "EldenNet inactive: this game build not supported yet");
   CHECK(banner_text(BannerReason::DiscoveryFailed, "2.0.0.1", "layout") ==
         "EldenNet inactive: it cannot read game build 2.0.0.1 yet. Look for an update of EldenNet.");
   CHECK(banner_text(BannerReason::DiscoveryFailed, "2.0.0.1", "a required item was not found") ==
@@ -511,7 +550,7 @@ TEST_CASE("a null snapshot and a tick change nothing") {
   const State before = s.core.state();
   auto o = s.core.step(CoreInput{std::unique_ptr<proto::WorldSnapshot>{}}, 99999);
   CHECK(o.state == before);
-  o = s.core.step(CoreInput{CoreInput::Tick{}}, 99999);
+  o = s.core.step(CoreInput{CoreInput::Tick{}}, s.t + 100);  // much later it is a silence (above)
   CHECK(o.state == before);
   CHECK(o.changes.empty());
 }

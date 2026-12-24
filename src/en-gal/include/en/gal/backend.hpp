@@ -613,7 +613,7 @@ class ErBackend final : public proto::GameBackend {
   void push_lifecycle(const proto::Lifecycle& l) noexcept;
   void trip(proto::Group g, GroupWhy why) noexcept;
   // Steady reading: a word of the structure this snapshot rests on, and the check that each is still what it was.
-  void remember(std::uint64_t address, std::uint64_t value) noexcept;
+  void remember(proto::Group g, std::uint64_t address, std::uint64_t value) noexcept;
   [[nodiscard]] bool structure_held(const proto::GameThread& gt);
   void count_fault(proto::Group g) noexcept;
   // The same for what has stood already for test_misses looks: it needs no second reading, only fault_gap_ms.
@@ -635,6 +635,7 @@ class ErBackend final : public proto::GameBackend {
   // Steady reading's state: the structure words of the snapshot being built, the groups that faulted in it and in the
   // one before, and the lifecycle last published and the change waiting for its second sighting.
   struct Word {
+    proto::Group group = proto::Group::Session;  // whose reading found it: read again as that group's
     std::uint64_t address = 0;
     std::uint64_t value = 0;
   };

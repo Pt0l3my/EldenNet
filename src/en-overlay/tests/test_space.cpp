@@ -684,6 +684,29 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(body["description"] == settings["settings"]);
 }
 
+TEST_CASE("space: a start stopped by EldenNet's own files asks for a fresh copy, and never blames the game's build") {
+  Space s;
+  REQUIRE(s.valid());
+  SpaceFacts f = banner();
+  f.stop = Stop::DiscoveryFailed;
+  f.stop_text = "EldenNet inactive: its files for game build 3.14.15.0 are incomplete. Reinstall EldenNet, or look for "
+                "an update.";
+  f.settings_refused = false;
+  f.stop_own_files = true;
+  const json told = s.body("errors", f);
+  REQUIRE(told["checks"].size() == 1);
+  CHECK(told["checks"][0]["label"].get<std::string>() == f.stop_text);
+  CHECK(told["checks"][0]["detail"].get<std::string>() ==
+        "Replace EldenNet's folder with a fresh copy of the download. The game itself runs as usual.");
+  const json status = s.body("system.status", f);
+  CHECK(status.dump().find("not supported yet") == std::string::npos);
+  CHECK(status["compatibility"]["checks"][0]["detail"].get<std::string>() == "EldenNet's files for it are incomplete");
+  f.stop_own_files = false;  // it knows the build and cannot read it yet: an update mends that
+  const json waits = s.body("errors", f);
+  CHECK(waits["checks"][0]["detail"].get<std::string>() ==
+        "Look for an update of EldenNet for this build. The game itself runs as usual.");
+}
+
 TEST_CASE("space: what is wrong with the memory is told on Home, and the memory pages say why they are empty") {
   Space s;
   REQUIRE(s.valid());
@@ -1032,6 +1055,11 @@ TEST_CASE("space: the words: no lamp while starting, the banner's own words, abs
   CHECK(s.body("status", waits)["sentence"].get<std::string>().find("System › Status says which") != std::string::npos);
   waits.dormant = false;  // the gate is open, and the clock (say) is still missing: no character can answer yet
   CHECK(s.body("status", waits)["word"] == "Still waiting");
+  waits.waits_long = false;  // everything was read, and then no reading came at all
+  CHECK(s.body("status", waits)["word"] != "Still waiting");
+  waits.no_reading = true;
+  CHECK(s.body("status", waits)["word"] == "Still waiting");
+  CHECK(s.body("status", waits)["sentence"].get<std::string>().starts_with("EldenNet has had no reading of the game"));
   waits.gate_why = Unclean::NotSolo;
   waits.dormant = true;
   CHECK(s.body("status", waits)["word"] == "Paused online");
