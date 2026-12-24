@@ -3500,10 +3500,10 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
       continue;
     }
     json b = body(topic, facts);
-    // The Encyclopedia's switch takes back what it had shown (a record that waits whole), and GraceUI's server holds a
-    // topic's newest body: once published, such a topic is emptied, not left.
+    // GraceUI's server holds a topic's newest body, so once published, a topic is emptied, not left: a conversation or a
+    // journal that was forgotten (MEM §9.5), a record the Encyclopedia's switch holds back, and what was another save's.
     const auto sent = topics_.find(topic);
-    const bool emptied = topic.rfind(kBookFamily, 0) == 0 && sent != topics_.end() && sent->second.rev != 0;
+    const bool emptied = sent != topics_.end() && sent->second.rev != 0;
     if (b.empty() && !emptied) continue;
     Topic& t = topics_[topic];
     std::string text = text_of(b);

@@ -618,6 +618,43 @@ TEST_CASE("memory pages: through the space: greyed at the title, and the forget 
   CHECK(refused["error"] == "not_now");
 }
 
+TEST_CASE("memory pages: what a page showed of someone goes with the Forget, whether it is open or opened again") {
+  const auto sub = [](std::string_view topic, std::string_view t = "sub") {
+    return json{{"v", 1}, {"t", t}, {"space", "eldennet"}, {"id", 0}, {"topic", topic}}.dump();
+  };
+  Space s;
+  MemoryFacts lived = *world();
+  SpaceFacts f;
+  f.memory = &lived;
+  std::vector<std::string> frames;
+  const auto bodies = [&](std::uint64_t now) {
+    frames.clear();
+    s.collect(f, now, frames);
+    std::map<std::string, json> out;
+    for (const std::string& frame : frames) {
+      const json j = json::parse(frame);
+      if (j["t"] == "state") out[j["topic"]] = j["body"];
+    }
+    return out;
+  };
+  s.watched(sub("conversation/12"));
+  s.watched(sub("journal/1.lantern_keeper"));
+  s.watched(sub("conversation/404"));  // nobody's: never said anything of
+  const auto before = bodies(0);
+  REQUIRE(before.size() == 2);
+  CHECK_FALSE(before.at("conversation/12")["lines"].empty());
+  s.unwatched(sub("journal/1.lantern_keeper", "unsub"));
+  for (JourneyFacts& j : lived.journeys) {
+    std::erase_if(j.conversations, [](const ConversationFacts& c) { return c.persona == "lantern_keeper"; });
+    std::erase_if(j.members, [](const MemberFacts& m) { return m.persona == "lantern_keeper"; });
+  }
+  // The open page is emptied, once: GraceUI's server would hold the words otherwise, for whoever opens it next.
+  CHECK(bodies(1000) == std::map<std::string, json>{{"conversation/12", json::object()}});
+  CHECK(bodies(2000).empty());
+  s.watched(sub("journal/1.lantern_keeper"));
+  CHECK(bodies(3000) == std::map<std::string, json>{{"journal/1.lantern_keeper", json::object()}});
+}
+
 TEST_CASE("memory pages: the member keys") {
   CHECK(MemoryPages::member_key("2.lantern_keeper") == std::pair<std::uint16_t, std::string>{2, "lantern_keeper"});
   CHECK_FALSE(MemoryPages::member_key("lantern_keeper"));
