@@ -20,4 +20,5 @@ play. The Engine asked for a last stage for each (K743).
 **Left as it is.** The bodies of D, Thops, Seluvis, Pidia and Irina are bound to nobody, so nobody speaks from them. How
 others could find them (tracks §20) is a job of its own.
 
-**Second reader:** for the Engine to read: three roads, three lines for the player.
+**Second reader:** read by the Engine (K745). Rya can lie dead in either of her shapes, so she is seen as "someone lying
+dead".

@@ -1,6 +1,7 @@
 # B88: whom the Tarnished calls to a fight
 
-Drafted by Lore, 2026-12-24, on the Engine's word (K727, K734): what a called helper says. For the Engine to read.
+Drafted by Lore, 2026-12-24, on the Engine's word (K727, K734): what a called helper says. Read by the Engine (K745):
+no change.
 
 ## Who can be called
 
