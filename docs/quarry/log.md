@@ -2135,6 +2135,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **What no flag tells:** the foe's health, and the Tarnished's death by them. `margit`'s line at that death hangs on something this list doesn't show, LIKELY the script's own look at the player. If 10002852 comes at six tenths of his health, the map's event script sets it.
 - **What it may give:** two flags for each great fight, its beginning and its turn, for less than any reading of health. Lodestar watches `margit`'s four in the next fight with him that is needed anyway.
 - **What sets them** wasn't asked. That is DP53's question, allowed, and can go with the next job that is needed.
+  *Later (2026-12-24):* en-0104 asks it for all 72 fights (y1.114).
 
 ### y1.112 The rest of en-0103: many soldiers' rows are on team 48, which EldenNet doesn't take for hostile; and Kalé is put away for Ranni
 
@@ -2172,3 +2173,17 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **The mend:** 48 in the set at core.cpp:279, which is Engine's. It touches nobody EldenNet knows: of the 699 rows with a name none is on 48.
 - **It rests on a list,** and the unnamed rows are on 35 teams. Whoever strikes from another one would be missed in the same way. SPECULATION: a rule that takes the Tarnished's last striker for a foe, whatever the team, would close that.
 - **Team 0:** some living soldiers read 0 in play, most of them on row 43110010. None of the card's 46 rows is on 0, so the game sets it while it runs. SPECULATION: such a soldier isn't roused yet; none of the 37 strikes came from one. If a foe's team fell to 0 again and again in a fight, the fight would end and begin anew each time.
+  *Later (2026-12-24):* Engine's 46266572 has 48 in the set, and takes whoever strikes the Tarnished for a foe from then on, but for the named people and those called to the Tarnished's side.
+  *Later (2026-12-24, Lodestar 27):* where a tape held who had noticed the Tarnished, every soldier who had was on 48, and 0 came only at rest. 0 also came and went once within seconds, on a tape that doesn't hold it. So a side that is gone for seconds shouldn't end a fight.
+
+### y1.114 The game marks the fall of all 72 great fights, each by a flag of its own
+
+`2026-12-24` · FACT (what the event scripts of game 2.7.2.0 set, en-0067 and en-0070, DP43 and DP44), LIKELY (that play does the same) · `#devkit` `#datapiler` `#bosses` `#engine` · refs: y1.56, y1.58, y1.111; Engine's K768; S14.3.f
+
+- **Why it matters now:** in Lodestar's round 49 a great foe left the list of characters at the blow that felled it, so EldenNet tells a win by the fall's flag. The catalogue holds 15 of them.
+- **All 72 have one, and no two share one:** `docs/research/eldenring/leads/great-falls.json`. 41 are flags of the 9100s to 9200s, the others the foe's own number. 57 are new to the catalogue: 36 are for 30 foes of foes.toml, 21 for people with a profile alone.
+- **What foes.toml still lacks** is `earth_shadow` alone, whose fight shows no bar. Its fall was never asked about.
+- **None of the 49 that en-0070 asked about is ever taken back by an event script.** The other 23 weren't asked; en-0104 asks.
+- **Three have a second way to rise:** 9100 (`margit`) at Morgott's fall too, 1034500800 (`adula`) by two more events of its map, 1038520800 (a mariner) by one more. What those events are for isn't known.
+- **`lansseax` and `adula` have two fights each,** every one with its own flag. `lansseax`'s two share the name number 904510600, so the bar's name doesn't tell which fight it is; the map does. Whether the first one's flag rises if she flies off instead of falling isn't told.
+- **en-0104 is written and waits for a run that is needed anyway** (DP53, 173 flags): what sets the marks of y1.111, + 2005 and + 2002, for all 72, and whether anything takes back the 23.
