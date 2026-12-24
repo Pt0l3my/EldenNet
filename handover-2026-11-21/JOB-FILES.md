@@ -242,7 +242,12 @@ alone, away from the panel. From now on every step that sends the player somewhe
 
 The names are the ones a player's guide uses, looked up on the wiki and against our own notes before the package is
 built. They are typed by us, never read from the game's files. ASCII still holds (Kale, not the accent). A step that
-goes nowhere needs none of it. The dry run is read once more with one question: could someone who has never seen our
+goes nowhere needs none of it.
+
+**No step lasts longer than two minutes** (the owner's word, 2026-12-24), a wait or a thing to do. What needs longer is
+split, or left out. The package's builder refuses a job with a longer wait; a step to do is ours to judge as it is written.
+
+The dry run is read once more with one question: could someone who has never seen our
 notes walk there from this text alone?
 
 ## 7. How the reader itself is proved, once, by a full verification
