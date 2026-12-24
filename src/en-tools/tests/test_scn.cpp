@@ -56,7 +56,8 @@ TEST_CASE("the parser: what v0.1 can say, and each refusal with its line") {
     return ok;
   };
   CHECK(bad("at 0 spawn a team=6 pos=1,2,3\n", "has no route line"));
-  CHECK(bad("route r\nat 100 set_flag rest=false\n", "waits for the flag catalogue"));
+  CHECK(bad("route r\nat 100 set_flag rest=false\n", "takes an alias of the flag catalogue"));
+  CHECK(bad("route r\nmode core\nat 100 set_flag boss.margit on\n", "needs `flags on`"));
   CHECK(bad("route r\nat 100 say kale hello\n", "waits for the Pipeline source"));
   CHECK(bad("route r\nexpect bark engaged speaker=s1\n", "is expected with `expect line`"));
   CHECK(bad("route r\nat 100 dance\n", "an unknown verb"));

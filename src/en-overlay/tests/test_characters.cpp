@@ -111,19 +111,20 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   // disk, as debug.record_sessions does (D221), and so does a bug report saved in game (D263).
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
-                                            "memory.forget_journey", "report.save"});
-  CHECK(pages["minor"] == 36);  // the floor's (GraceUI 0.2.159, D429), on 1.33's to 1.8's marks
+                                            "memory.forget_journey", "report.save", "logs.open"});
+  CHECK(pages["minor"] == 38);  // the floor's (GraceUI 0.2.166, D448), on 1.33's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
   }
-  // Sensitive settings: the developer view, the recordings and the journey's pictures (what is written to this PC's
-  // disk, WHY§1130), and nothing else (S11.4.e).
+  // Sensitive settings: EldenNet itself (turned off from another device, no device could turn it on), the developer
+  // view, the recordings and the journey's pictures (what is written to this PC's disk, WHY§1130), and nothing else
+  // (S11.4.e).
   std::vector<std::string> sensitive;
   const json description = json::parse(settings_description());
   for (const json& s : description["settings"]) {
     if (s.value("sensitive", false)) sensitive.push_back(s["key"]);
   }
-  CHECK(sensitive == std::vector<std::string>{"debug.panel", "debug.record_sessions", "journey.pictures"});
+  CHECK(sensitive == std::vector<std::string>{"enabled", "debug.panel", "debug.record_sessions", "journey.pictures"});
 }
 
 TEST_CASE("characters: the list and a general profile hold what a first meeting shows, in our labels") {
@@ -393,7 +394,9 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
     if (field["id"] != "identity") CHECK(field["value"].is_null());
     CHECK_FALSE(field.contains("reference"));  // nothing shipped stands beside it
   }
-  CHECK(ids == std::vector<std::string>(kOwnDocFields.begin(), kOwnDocFields.end()));
+  std::vector<std::string> all(kOwnDocFields.begin(), kOwnDocFields.end());
+  std::erase(all, "later");  // no turn of the land is seen yet: nothing says that one may come (SP1)
+  CHECK(ids == all);
   CHECK(doc_of(blank, "identity")["value"] == "");
   CHECK(doc_of(blank, "brief")["kind"] == "line");
   CHECK(doc_of(blank, "knows")["max_items"] == 6);
@@ -402,6 +405,15 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   CHECK(mine["state"]["word"] == "Met elsewhere");
   CHECK(mine["rev"] == 2);
   CHECK(doc_of(mine, "knows")["value"].size() == 2);
+  const json later = doc_of(mine, "later");
+  CHECK(later["kind"] == "list");
+  CHECK(later["max_items"] == 4);
+  CHECK(later["nullable"] == true);
+  CHECK(later["value"] ==
+        json::array({json{{"text", "No carts come from the mill any more."}, {"choice", "mill_burned"}}}));
+  CHECK(later["choices"] ==
+        json::array({json{{"value", "mill_burned"}, {"label", "The burning of the old mill"}},
+                     json{{"value", "bridge_lost"}, {"label", "The loss of the stone bridge"}}}));
   CHECK(doc_of(mine, "pronouns")["value"] == "she");
   CharacterFacts odd = *f.characters;
   odd.rows[2].again = false;
@@ -440,8 +452,11 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   for (const std::string_view id : kOwnDocFields) doc[std::string(id)] = nullptr;
   doc["identity"] = "You mend nets.";
   doc["knows"] = json::array({"The toll is a coin.", {{"text", "The bridge is old."}, {"key", "2"}}});
+  doc["later"] = json::array({{{"text", "The mill is ash."}, {"choice", "mill_burned"}, {"key", "1"}}});
   CHECK(save("mine.p70200", doc) == "deferred");
   CHECK(save("mine.p70200", {{"knows", "one"}}) == "invalid_value");
+  CHECK(save("mine.p70200", {{"later", json::array({"one"})}}) == "invalid_value");  // no turn is named
+  CHECK(save("mine.p70200", {{"later", json::array({{{"text", "one"}}})}}) == "invalid_value");
   CHECK(save("mine.p70200", {{"identity", json::array({"one"})}}) == "invalid_value");
   CHECK(save("mine.p70200", {{"stages", "one"}}) == "invalid_value");
   CHECK(save("persona.weaver", {{"identity", "You weave."}}) == "invalid_value");  // never over one of ours
@@ -451,6 +466,7 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   REQUIRE(rs.size() == 2);
   CHECK(rs[0].key == "mine.p70200");
   CHECK(rs[0].doc["knows"] == json::array({"The toll is a coin.", "The bridge is old."}));
+  CHECK(rs[0].doc["later"] == json::array({json{{"text", "The mill is ash."}, {"choice", "mill_burned"}}}));
 }
 
 TEST_CASE("characters: the Tarnished's own bio: the list's first row, its two fields and its commands (O46)") {

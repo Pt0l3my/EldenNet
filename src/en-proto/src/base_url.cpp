@@ -97,6 +97,22 @@ UrlProblem url_extras(std::string_view url) noexcept {
   return UrlProblem::None;
 }
 
+std::string_view base_of_pasted(std::string_view url) noexcept {
+  const auto trim = [](std::string_view s) {
+    while (!s.empty() && s.back() == '/') s.remove_suffix(1);
+    return s;
+  };
+  url = trim(url);
+  for (const std::string_view path : {std::string_view("/chat/completions"), std::string_view("/completions"),
+                                      std::string_view("/responses"), std::string_view("/embeddings"),
+                                      std::string_view("/models")}) {
+    if (url.size() > path.size() && starts_with_nocase(url.substr(url.size() - path.size()), path)) {
+      return trim(url.substr(0, url.size() - path.size()));
+    }
+  }
+  return url;
+}
+
 bool is_loopback_host(std::string_view host) noexcept {
   const std::string h = lowered(host);
   return h == "localhost" || h == "[::1]" || loopback_v4(h);
@@ -144,6 +160,16 @@ BaseUrl check_base_url(std::string_view typed) {
       })) {
     return fail(UrlProblem::Characters);
   }
+  // As the player has it: the request's path taken off, and a scheme given where there is none.
+  const bool request = base_of_pasted(typed).size() != typed.size();
+  typed = base_of_pasted(typed);
+  std::string with_scheme;
+  if (typed.find("://") == std::string_view::npos) {
+    const std::string host = host_of_url(typed);
+    with_scheme = std::string(is_loopback_host(host) || is_private_host(host) ? "http://" : "https://") +
+                  std::string(typed);
+    typed = with_scheme;
+  }
   std::string_view rest;
   if (starts_with_nocase(typed, "https://")) {
     out.https = true;
@@ -157,7 +183,7 @@ BaseUrl check_base_url(std::string_view typed) {
   if (const UrlProblem extras = url_extras(typed); extras != UrlProblem::None) return fail(extras);
   const std::size_t slash = rest.find('/');
   const std::string_view authority = rest.substr(0, slash);
-  const std::string_view path = slash == std::string_view::npos ? std::string_view() : rest.substr(slash);
+  std::string_view path = slash == std::string_view::npos ? std::string_view() : rest.substr(slash);
 
   // host[:port], or [v6]:port
   std::string_view host;
@@ -211,6 +237,11 @@ BaseUrl check_base_url(std::string_view typed) {
   if (!out.https && !out.loopback && !out.home) return fail(UrlProblem::PlainRemote);
   out.url = std::string(out.https ? "https://" : "http://") + lowered(host);
   if (has_port) out.url += ":" + std::string(port);
+  // No path: /v1, where the OpenAI API is, but for a service of whose address only a request's path was taken off. Ollama's
+  // own API on a server of the player's is not it: the OpenAI one is beside it.
+  const bool own = out.loopback || out.home;
+  const bool ollama = !out.https && (path == "/api" || path == "/api/chat" || path == "/api/generate" || path == "/api/tags");
+  if ((path.empty() && (own || !request)) || ollama) path = "/v1";
   out.url += path;
   out.problem = UrlProblem::None;
   return out;

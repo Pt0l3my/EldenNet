@@ -1,0 +1,99 @@
+# V26: one rumour or two, and those who know better (docs/lore/reviews/V26 on docs/lore). `positive` is as it ships:
+# each hearer holds one rumour (`tales`), and Rogier and Enia lose the library's line on what they know (`over`). `pair`
+# has both rumours in the line and keeps nothing from those two. Make its folder first, from the library as it stands:
+#   python3 -I tests/v26/make_arms.py
+# Every question is asked three times in each arm.
+#   eldennet-engine eval --set tests/v26/v26.toml --jobpack <folder>
+schema = 1
+name = "v26"
+
+[arm.pair]
+overrides = "arms/pair"
+
+[[run]]
+pack = "v26-one-rumour-or-two"
+code = "rv"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-kale.toml"
+arms = ["positive", "pair"]
+repeat = 3
+
+[[run]]
+pack = "v26-one-rumour-or-two"
+code = "rv"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-jerren.toml"
+arms = ["positive", "pair"]
+repeat = 3
+
+[[run]]
+pack = "v26-one-rumour-or-two"
+code = "rv"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-thops.toml"
+arms = ["positive", "pair"]
+repeat = 3
+
+[[run]]
+pack = "v26-one-rumour-or-two"
+code = "rv"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-miriel.toml"
+arms = ["positive", "pair"]
+repeat = 3
+
+[[run]]
+pack = "v26-one-rumour-or-two"
+code = "rv"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-corhyn.toml"
+arms = ["positive", "pair"]
+repeat = 3
+
+[[run]]
+pack = "v26-one-rumour-or-two"
+code = "rv"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-d.toml"
+arms = ["positive", "pair"]
+repeat = 3
+
+[[run]]
+pack = "v26-one-rumour-or-two"
+code = "rv"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-sellen.toml"
+arms = ["positive", "pair"]
+repeat = 3
+
+[[run]]
+pack = "v26-one-rumour-or-two"
+code = "rv"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-gideon.toml"
+arms = ["positive", "pair"]
+repeat = 3
+
+[[run]]
+pack = "v26-one-rumour-or-two"
+code = "rv"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-rogier.toml"
+arms = ["positive", "pair"]
+repeat = 3
+
+[[run]]
+pack = "v26-one-rumour-or-two"
+code = "rl"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-rogier-late.toml"
+arms = ["positive", "pair"]
+repeat = 3
+
+[[run]]
+pack = "v26-one-rumour-or-two"
+code = "rv"
+kind = "test_question"
+scenario = "../scenarios/talk/v26-enia.toml"
+arms = ["positive", "pair"]
+repeat = 3

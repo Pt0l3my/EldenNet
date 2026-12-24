@@ -27,7 +27,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   # B28: a landmark.
   [[entry.part]]
   id      = "dominula"
-  topics  = ["dominula", "windmill village", "dancing", "laughter"]
+  topics  = ["dominula", "windmill village", "dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing"]
   lexicon = ["Dominula"]
   text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are warned away."
 

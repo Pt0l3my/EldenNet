@@ -62,10 +62,6 @@ enum class LineSource : std::uint8_t { PoolThenSeed, Seed, Pool, LiveThenSeed };
 [[nodiscard]] const char* to_string(LineSource s) noexcept;  // "pool_then_seed", "seed", "pool", "live_then_seed"
 
 struct TriggerLimits {
-  float squad_window_s = 10.0f;
-  float squad_radius_m = 20.0f;
-  std::uint8_t max_labels = 2;
-  float quiet_after_conversation_s = 3.0f;
   float persona_suppress_m = 15.0f;  // the fail-closed rule until S3 (DESIGN §8.7)
   float heard_ttl_s = 6.0f;          // a heard line's life (§9.8)
 

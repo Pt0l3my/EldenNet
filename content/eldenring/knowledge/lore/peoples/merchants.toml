@@ -20,7 +20,7 @@ inside  = "You are of the nomadic merchants, who camp by the roads, each alone w
 
   [[entry.part]]
   id      = "people"
-  topics  = ["dress", "music", "kin", "song"]
+  topics  = ["dress", "music", "song", "other traders", "traders kin"]
   text    = "The road traders are one people, alike in dress and in their music, and they say little of themselves."
   inside  = "Your people are one people, alike in dress and in music, and say little of themselves to others."
 
@@ -32,7 +32,7 @@ inside  = "You are of the nomadic merchants, who camp by the roads, each alone w
 
   [[entry.part]]
   id      = "welcome"
-  topics  = ["welcomed", "not welcome", "made welcome", "are you welcome", "tarnished welcome", "distrust", "settled"]
+  topics  = ["not welcome", "made welcome", "are you welcome", "tarnished welcome", "distrust", "settled folk", "settled people", "ever welcomed", "welcomed anywhere"]
   text    = "Settled folk do not welcome the road traders, and the traders do not ask to be welcomed."
   inside  = "Settled folk do not welcome your people, and your people do not ask to be welcomed."
 

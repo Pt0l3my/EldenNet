@@ -5,10 +5,11 @@
 # Two parts:
 # - en_shell, portable and tested on Linux and under Wine in every build: settings.toml, the log lines, the channels,
 #   the recorder's lines, the safety checks' file names, the S0 runs' report (spikerun.hpp), Tools › Workshop's
-#   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), what a bug report must not hold (report.hpp), the read
-#   round's talk as events (talkevents.hpp), its foes watch's tally (foeswatch.hpp) and Tools › Devkit's side of the
-#   devkit's reader (devkit.hpp). en-tools links it for the lint's recording and spike_run vocabularies; the read-only
-#   round's report is en-gal's offline part's (lodestar.hpp), so that the launcher lints it without en-core.
+#   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), the entries of the calls' two files (callfiles.hpp), what a
+#   bug report must not hold (report.hpp), the read round's talk as events (talkevents.hpp), its foes watch's
+#   tally (foeswatch.hpp) and Tools › Devkit's side of the devkit's reader (devkit.hpp, picture.hpp). en-tools links it for the
+#   lint's recording and spike_run vocabularies; the read-only round's report is en-gal's offline part's
+#   (lodestar.hpp), so that the launcher lints it without en-core.
 # - eldennet.dll (win/), the clang-cl build's alone (NativeSys needs structured exception handling): the Win32 shell
 #   around en-core and en-gal. With the tests or EN_PROBE on, the same DLL is also built with the probe option
 #   (probe/eldennet.dll), which runs the read-only round.
@@ -24,11 +25,13 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikerun.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/callfiles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/report.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/steamid.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spill.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/c4.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/devkit.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/picture.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/types_facts.cpp)
 en_dll_module(en_shell)
 target_include_directories(en_shell PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -50,14 +53,16 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spikerun.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_callfiles.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_report.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_steamid.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_picture.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_facts.cpp)
   # en_overlay for its settings' description, whose bounds are held to the core's.
-  target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_doctest)
+  target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_llm en_doctest)
   add_test(NAME en_shell_tests COMMAND en_shell_tests)
 endif()
 

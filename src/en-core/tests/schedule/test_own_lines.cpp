@@ -19,6 +19,7 @@
 #include "en/core/core.hpp"  // builtin_content
 #include "en/core/next_speaker.hpp"
 #include "en/core/stubs.hpp"
+#include "en/core/visits.hpp"
 
 using namespace en;
 using namespace en::core;
@@ -49,11 +50,15 @@ struct Road {
   bool decisions = false;  // the `decisions` slot usable
   Mono decisions_bound = 1500;
   bool hostile = false;
+  bool ambient = true;  // false: the keeper's file gives it no idle remark of its own
   augur::Subject::Body body = augur::Subject::Body::Own;  // whether the keeper is there with one (O242)
+  bool visiting = false;  // or visits the Tarnished with none (O245)
   bool engaged = false;
   bool live = false;  // a call may go (L3 or above)
   bool conversation_open = false;
   bool native_talk = false;
+  std::optional<proto::ChrHandle> native_speaker;  // whom the game's own talk record names
+  Approach approach = Approach::None;  // the keeper's stage: whether the game has a line of its own there
   StageHold hold = StageHold::None;
   std::optional<StageHold> hold2;  // the warden's own, where a case gives it one
   std::optional<bool> asleep2;     // the warden read asleep or awake
@@ -129,6 +134,7 @@ struct Road {
     w.epoch = epoch;
     w.conversation_open = conversation_open;
     w.native_talk = native_talk;
+    w.native_speaker = native_speaker;
     w.player_engaged = engaged;
     if (banner) w.banner = std::uint16_t{1};
     BarkActor a;
@@ -138,7 +144,9 @@ struct Road {
     a.dist_m = dist;
     a.on_screen = body == augur::Subject::Body::Own;
     a.body = body;
+    a.visiting = visiting;
     a.hostile = hostile;
+    a.ambient = ambient;
     a.voice = true;
     a.slots.profile = a.slots.type = "persona:keeper_test";
     a.slots.kind = NpcKind::Named;
@@ -146,6 +154,8 @@ struct Road {
     a.persona = 0;
     a.name = "Keeper";
     a.stage_hold = hold;
+    a.stage = stage;
+    a.approach = approach;
     a.engaged_last = engaged_last;
     w.actors.push_back(a);
     if (second) {
@@ -326,6 +336,15 @@ struct Road {
     e.t_mono_ms = now;
     e.audience.push_back(augur::AudienceEntry{augur::PersonaId{0}});
     deeds.add(Deed{std::move(e), std::move(line), now, std::move(about)});
+  }
+  // What brings one who visits (O245), as the core keeps it.
+  void visit(std::string words) {
+    augur::Event e = came_near();
+    e.id = augur::EventId{next_event++, 0};
+    e.audience.push_back(augur::AudienceEntry{augur::PersonaId{0}});
+    Deed d{std::move(e), {}, now, std::move(words)};
+    d.visit = true;
+    deeds.add(std::move(d));
   }
   [[nodiscard]] std::size_t count(BarkNote::What w, std::string_view why = {}) const {
     return static_cast<std::size_t>(std::count_if(notes.begin(), notes.end(), [&](const BarkNote& n) {
@@ -562,6 +581,24 @@ TEST_CASE("own lines: an autonomy remark on the tick within talk_m, a label and 
   CHECK(q.views.empty());
 }
 
+TEST_CASE("own lines: one whose file says ambient = false starts no idle remark; it still greets (NPC §4.5)") {
+  Road r;
+  r.live = true;
+  r.ambient = false;
+  r.dist = 6.0f;
+  r.spoke["greet_player"] = 900;  // greeted already: cooling
+  r.at(1000, {r.tick()});
+  CHECK(r.requests.empty());
+  Road q;
+  q.ambient = false;
+  q.dist = 15.0f;
+  q.at(1000);
+  CHECK(q.count(BarkNote::What::Admitted) == 1);
+  q.dist = 7.0f;
+  q.at(1200, {q.came_near()});
+  CHECK(q.page);
+}
+
 TEST_CASE("own lines: the gates: S3, the stage's hold, hostile, a fight, speak_up and the allowance, spoke_pt") {
   const auto asks = [](auto&& set) {
     Road r;
@@ -573,7 +610,7 @@ TEST_CASE("own lines: the gates: S3, the stage's hold, hostile, a fight, speak_u
   CHECK(asks([](Road&) {}) == 1);
   CHECK(asks([](Road& r) { r.checks.s3_observer = Verification{}; }) == 0);
   CHECK(asks([](Road& r) { r.hold = StageHold::State; }) == 0);
-  CHECK(asks([](Road& r) { r.hold = StageHold::Approach; }) == 0);
+  CHECK(asks([](Road& r) { r.approach = Approach::Unknown; }) == 1);  // asked for, and shown once the game had its say
   CHECK(asks([](Road& r) { r.hold = StageHold::SleepLead; }) == 0);
   CHECK(asks([](Road& r) { r.hostile = true; }) == 0);
   CHECK(asks([](Road& r) { r.engaged = true; }) == 0);
@@ -689,6 +726,62 @@ namespace {
 const proto::DecisionCall* decision_of(const proto::LlmRequest& r) { return std::get_if<proto::DecisionCall>(&r.body); }
 
 }  // namespace
+
+TEST_CASE("own lines: the game speaks first: a greeting waits by the Tarnished until nothing was said for 5 s") {
+  Road r;
+  r.approach = Approach::Unknown;
+  r.dist = 15.0f;
+  r.at(1000);
+  REQUIRE(r.count(BarkNote::What::Admitted) == 1);  // prepared meanwhile
+  r.dist = 7.0f;
+  r.at(2000, {r.came_near()});  // the visit begins
+  CHECK_FALSE(r.page);
+  r.at(2000 + kGameFirstMs - 1);
+  CHECK_FALSE(r.page);
+  CHECK(r.count(BarkNote::What::Dropped) == 0);
+  r.at(2000 + kGameFirstMs);
+  REQUIRE(r.page);
+  CHECK(r.page->text == "Well met, traveller.");
+}
+
+TEST_CASE("own lines: the game speaks first: its line lets the prepared one go, and a later remark comes after it") {
+  Road r;
+  r.approach = Approach::Unknown;
+  r.dist = 15.0f;
+  r.at(1000);
+  r.dist = 7.0f;
+  r.at(2000, {r.came_near()});
+  r.native_talk = true;
+  r.native_speaker = proto::ChrHandle{kKeeper};
+  r.at(3000);
+  CHECK_FALSE(r.page);
+  CHECK(r.count(BarkNote::What::Dropped, "native_talk") == 1);
+  r.native_talk = false;
+  r.native_speaker.reset();
+  r.at(6000);  // the game's line has ended: 3 s more, and no wait of 5 s besides
+  r.at(6000 + kPersonaTalkAfterMs - 1, {r.tick()});
+  CHECK(r.count(BarkNote::What::Admitted) == 1);
+  r.live = true;
+  r.at(6000 + kPersonaTalkAfterMs + 1, {r.tick()});
+  REQUIRE(r.requests.size() == 1);
+  r.answer("The oil runs low again.");
+  r.step();
+  CHECK_FALSE((r.views.empty() && !r.page));
+}
+
+TEST_CASE("own lines: the game speaks first: a line the record knows of is waited for, however long it takes") {
+  Road r;
+  r.approach = Approach::Native;
+  r.dist = 15.0f;
+  r.at(1000);
+  r.dist = 7.0f;
+  r.at(2000, {r.came_near()});
+  r.at(2000 + 2 * kGameFirstMs);
+  CHECK_FALSE(r.page);
+  r.at(1000 + kOwnReadyMs + 1);
+  CHECK_FALSE(r.page);
+  CHECK(r.count(BarkNote::What::Dropped, "expired") == 1);
+}
 
 TEST_CASE("own lines: two greeters at one step: the next-speaker decision, each with the Tarnished, silence offered") {
   Road r;
@@ -1414,6 +1507,26 @@ TEST_CASE("own lines: one with no body says its thoughts to the Tarnished, in th
   CHECK(r.said[0].motive == augur::Motive::Autonomy);
 }
 
+TEST_CASE("own lines: one with no body is silent in a fight and while another talk is open, and speaks once it is over") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::WithTarnished;
+  r.dist = 0.0f;
+  SUBCASE("a fight of the Tarnished's") { r.engaged = true; }
+  SUBCASE("a talk with someone else") { r.conversation_open = true; }
+  SUBCASE("a talk of the game's own") { r.native_talk = true; }
+  r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
+  r.at(1100, {r.tick()});  // a moment of hers and a thought alike
+  r.at(2000, {r.tick()});
+  CHECK(r.requests.empty());
+  r.engaged = r.conversation_open = r.native_talk = false;
+  r.at(2100);  // over
+  r.at(9000);  // and past the quiet after a talk
+  r.moment(augur::PlaceEntered{8, {}}, "you just came with the Tarnished into Caelid", "Caelid");
+  r.at(9100);
+  CHECK(r.requests.size() == 1);
+}
+
 TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land and on a talk just over, and no other") {
   const auto land = [](Road& r) {
     r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
@@ -1479,6 +1592,53 @@ TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land a
         CHECK(n.trigger != "talk_ended");
       }
     }
+  }
+}
+
+TEST_CASE("own lines: one who visits says what brought it, to the Tarnished, and nothing else unasked") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::WithTarnished;
+  r.visiting = true;
+  r.dist = 0.0f;
+  r.beckon = Beckon{"base", "a word about the lamp"};
+  SUBCASE("its line, and its answer's window as long as its stay") {
+    r.visit("A star fell. You may speak of it.");
+    r.at(1100);
+    REQUIRE(r.requests.size() == 1);
+    CHECK(r.notes.back().trigger == "visit");
+    CHECK(r.tasks.back().motive_line == "A star fell. You may speak of it.");
+    CHECK(r.tasks.back().to_whom == " to the Tarnished");
+    r.answer("So it fell at last.");
+    REQUIRE(r.page);
+    r.ack_page();
+    REQUIRE(r.said.size() == 1);
+    CHECK(r.said[0].motive == augur::Motive::Visit);
+    CHECK(r.said[0].to_tarnished);
+    const Mono shown = r.now;
+    r.at(shown + VisitTimes::kStayMs - 1);
+    CHECK(r.barks.own().answer().has_value());
+    r.at(shown + VisitTimes::kStayMs + 1);
+    CHECK_FALSE(r.barks.own().answer().has_value());
+  }
+  SUBCASE("neither a thought, a greeting nor a remark on what it did not come for") {
+    r.at(900, {r.came_near(), r.tick()});
+    r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
+    r.deed(true, {0});
+    r.at(1100, {r.tick()});
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("the line of a visit is no one's who does not visit") {
+    r.visiting = false;
+    r.visit("A star fell.");
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("autonomy off: none") {
+    r.behaviour.autonomy.enabled = false;
+    r.visit("A star fell.");
+    r.at(1100);
+    CHECK(r.requests.empty());
   }
 }
 

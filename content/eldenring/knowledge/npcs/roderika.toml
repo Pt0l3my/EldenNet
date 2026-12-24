@@ -6,7 +6,9 @@ npc    = "roderika"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P13-the-holds-four, and
 # B60-the-first-hours (her companions).
-review  = "B60-the-first-hours"
+# Then B73-the-first-hours, after B60-the-first-hours.
+# Then B83-the-girl-in-the-shack (her name), after B73-the-first-hours.
+review  = "B83-the-girl-in-the-shack"
 
 # ---- Block 3, her own road (tracks.md §11): each opened by a stage of her persona's track ----
 
@@ -18,13 +20,21 @@ when    = ["during('in_the_shack')"]
 spoiler = 0
 text    = "You see no gift in yourself: no courage and no craft, nothing anyone would have a use for."
 
+# Her name (level 0; B83): at the shack she never offers it, and at the Hold she says that she should have.
+[[segment]]
+id      = "name_unsaid"
+block   = "self"
+when    = ["during('in_the_shack')"]
+spoiler = 0
+text    = "You do not think to give your name unless somebody asks for it."
+
 # What became of her companions (level 1; B60): she tells it at the first meeting, in these two words of hers.
 [[segment]]
 id      = "companions"
 block   = "self"
 when    = ["during('in_the_shack')"]
 spoiler = 1
-text    = "Your companions came over the sea for your sake, and up at the castle a many-limbed thing took them. You call it the spider, and the folk grafted into it its chrysalids."
+text    = "Your companions came over the sea for your sake, and up at the castle a many-limbed thing took them. You call it the spider, and those it has taken into its body you call chrysalids."
 
 # By the hold's fire, before she has a trade (level 1).
 [[segment]]

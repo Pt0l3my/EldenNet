@@ -99,7 +99,7 @@ kind = "custom"
 title = "The hosts and their camps"
 themes = ["war"]
 entries = ["lore.customs.war.hosts_at_war"]
-see = ["event.shattering", "people.soldiers_of_the_hosts"]
+see = ["event.shattering", "people.soldiers_of_the_hosts", "thing.sword_mounds"]
 opens = "start"
 
 [[record]]
@@ -117,7 +117,16 @@ kind = "custom"
 title = "What people eat"
 themes = ["nature", "trade"]
 entries = ["lore.customs.daily.food"]
-see = ["custom.wayside_trade", "thing.smithing_and_the_mines"]
+see = ["custom.wayside_trade", "thing.smithing_and_the_mines", "custom.getting_by"]
+opens = "start"
+
+[[record]]
+id = "custom.getting_by"
+kind = "custom"
+title = "Rain, water and wounds"
+themes = ["nature", "trade"]
+entries = ["lore.customs.daily.getting_by"]
+see = ["custom.food"]
 opens = "start"
 
 [[record]]

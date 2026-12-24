@@ -86,6 +86,7 @@ void Barks::set_content(const Triggers* triggers, const Directory* personas) noe
 void Barks::clear() {
   own_.clear(pacer_);
   live_.clear(pacer_);
+  approach_.clear();
   pairs_.clear();
   arrivals_.clear();
   answered_.clear();
@@ -589,7 +590,7 @@ void Barks::sweep(const BarkWorld& w, const BarkContext& ctx, bool new_epoch, Ba
     const BarkActor* sp = w.find(d.view.speaker);
     if (d.shown) {
       // Once shown, a line holds for its full time (P2 §2.3): only the interrupts take it down.
-      bool interrupted = !w.active || w.conversation_open;
+      bool interrupted = !w.active || w.conversation_open || w.hud_hidden;
       if (w.native_talk && w.player_pos && sp != nullptr && dist3(sp->pos, *w.player_pos) <= kScriptedNearM) {
         interrupted = true;
       }
@@ -660,6 +661,7 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
   // Two personas, or two cards, on the same side come near each other (pair_near.hpp; greet_npc's edge, NPC §9.8):
   // their CameNear{X, Y} join this step's events, after Augur's, for the own lines and the triggers alike.
   const float talk_m = ctx.behaviour != nullptr ? ctx.behaviour->range.talk_m : Ranges{}.talk_m;
+  approach_.step(w, talk_m);
   std::vector<augur::Event> arrivals = pairs_.step(w, talk_m, [](const BarkActor& x, const BarkActor& y) {
     return x.side == y.side && !x.bodiless() && !y.bodiless() && ((x.is_persona() && y.is_persona() && !same_person(x, y)) || (x.is_card() && y.is_card()));
   });

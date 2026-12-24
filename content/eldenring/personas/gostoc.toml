@@ -1,12 +1,12 @@
 # Gostoc, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2, ER05 §5;
 # Lore's note docs/authoring/lore/npcs/gostoc.md), never from the game's text. The fawning keeper of the castle's main
-# gate. An unbound draft: the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1
-# captures his rows and S6 reads his block (his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets
-# at the first meeting is here: what he does to the fallen and what he thinks of his lord are hidden, so neither is in a
-# field (F1's rule for a hidden loyalty; O46, O86); they go in his knowledge file behind their stages. His title is the
-# one our notes hold (ER04: "Gatekeeper Gostoc"; O196). What he is and whom he serves, and his race, are Lore's values,
-# verbatim; his faction is `castle_garrison`, what he claims to be, since a tag only groups characters and makes no ally
-# or enemy (O193; WHY§975). Every field waits for review (O43, O45, O46, O194).
+# gate. Bound by identity/personas.toml, each row held to its name by the names' check (DP38; his stage track came with
+# S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: what he does to the fallen and what he
+# thinks of his lord are hidden, so neither is in a field (F1's rule for a hidden loyalty; O46, O86); they go in his
+# knowledge file behind their stages. His title is the one our notes hold (ER04: "Gatekeeper Gostoc"; O196). What he is
+# and whom he serves, and his race, are Lore's values, verbatim; his faction is `castle_garrison`, what he claims to be,
+# since a tag only groups characters and makes no ally or enemy (O193; WHY§975). Every field waits for review (O43, O45,
+# O46, O194).
 id = "gostoc"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -15,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P32-the-sweep-of-places"
 display_name_fallback = "Gostoc"
+seen_as = "a tall, bowing old man who has lost a hand"
 title = "Gatekeeper"                # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human", faction = "castle_garrison" }  # O193: what he claims to be, and no more
 register = "colloquial"
@@ -101,7 +102,7 @@ journey = "He stood by the storm castle's gate, and advised the Tarnished to tak
 
 [[stages]]
 id = "caught"
-when = "flag('gostoc.caught')"      # no lead yet (id 0; tracks.md §32): come upon in the castle
+when = "flag('gostoc.caught')"      # B59 (tracks.md §32): come upon in the castle
 road = "This Tarnished has come on you inside the castle, where you were following them. You passed it off with a small gift, and you trade with them now."
 where = "inside Stormveil Castle"
 mood = "fawning, shifty"

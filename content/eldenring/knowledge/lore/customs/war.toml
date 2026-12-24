@@ -18,7 +18,7 @@ text    = "The hosts hold their ground behind stakes and barricades, with great 
 
   [[entry.part]]
   id      = "horns"
-  topics  = ["war horn", "sentry", "alarm"]
+  topics  = ["war horn", "sentry", "the alarm", "sound a horn"]
   text    = "A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers."
 
   [[entry.part]]

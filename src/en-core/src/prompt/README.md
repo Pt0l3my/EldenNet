@@ -26,14 +26,15 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 | `voice.cadence`, `.diction`, `.deflection`, `.openers` (list), `.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.…`; `persona.tics` holds the texts |
 | `instructions`, `address_forms` (list: the first, then the others) | `persona.instructions`, `persona.address`, `persona.address_also` |
 | `stage.identity` | `persona.identity` |
-| `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist`, `.left` |
+| `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist`, `.left`, `.visiting` |
 
 Phrases (`title`, `public.role`, `public.what_they_are`, `private.honesty`, `private.allegiance`, `stage.where`,
 `stage.mood`) lose a final full stop, since the templates end their clauses.
 
 `stage.left` is no field of the record: it is true, and `stage.where` null, where the persona is met away from its
 stage's place while a later stage that has it here can't be read yet (O219, O236). Block 5b then tells the road as what
-it was until lately, and block 7 names no place.
+it was until lately, and block 7 names no place. `stage.visiting` is none either: the whole sentence of one who visits
+the Tarnished with no body (`[presence.visits]`'s `where`; O245), with `stage.where` null beside it; null otherwise.
 
 ## The template data
 
@@ -44,8 +45,8 @@ space or comma, compared without regard to case; whole when it is only the title
 file's order; proposal 0006 §5); `standing.tied` and `standing.land`, each `{known, heard, believed}` (block 5b's
 lines); `kb.know`, `kb.heard` and `kb.believe` (block 7's knowledge lines by certainty, each list in the selection's
 order, what is always shown first; MEM §5.4, §5.5; the selection is knowledge.hpp's `knowledge_lines`);
-`asked.unknown` (at most two titles: what the newest line names that the character holds nothing of; proposal 0015 §6;
-no shipped template prints it yet); `earlier`
+`asked.unknown` (at most two titles: what the newest line names that no line of the character's names; proposal 0015 §6;
+block 7's last line); `earlier`
 and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weather_word`, `nearby` (at most four),
 `tarnished`, `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three);
 `spent_tics` (one tic at most, the newest whose count in the context's tally has reached its `max_per_conversation`:

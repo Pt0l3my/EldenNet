@@ -280,6 +280,27 @@ TEST_CASE("eval: a scenario's errors") {
   // A heard line's words: an answer's alone, said by an extra whose name the engine holds.
   CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"unasked\"\nmotive = \"answer\"\nheard = \"Halt.\"\n", ".").error() ==
         "line 7: step[0].heard: an answer's alone, said by an extra (who), with no other");
+  // A talk just over with its last lines, each by one of its two.
+  const std::string over = head + "[[step]]\ndo = \"unasked\"\nmotive = \"talk_ended\"\nother = \"Warden\"\n";
+  const auto said = parse_eval_scenario(
+      over + "heard = [[\"the Tarnished\", \"Is it open?\"], [\"Warden\", \"Not tonight.\"]]\n", ".");
+  REQUIRE(said.has_value());
+  CHECK(said->steps[0].last ==
+        std::vector<std::pair<bool, std::string>>{{true, "Is it open?"}, {false, "Not tonight."}});
+  CHECK(parse_eval_scenario(over + "heard = [[\"Someone\", \"No.\"]]\n", ".").error() ==
+        "line 11: step[0].heard: each is [the Tarnished or the other's name, the words]");
+  CHECK(parse_eval_scenario(over + "heard = []\n", ".").error() ==
+        "line 7: step[0].heard: a list is talk_ended's alone, one to four lines");
+  CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"unasked\"\nmotive = \"new_land\"\nother = \"Liurnia\"\n"
+                                   "heard = [[\"the Tarnished\", \"No.\"]]\n", ".")
+            .error() == "line 7: step[0].heard: a list is talk_ended's alone, one to four lines");
+  // A visit's moment, by its place in the profile, and the land it may name.
+  const auto visit = parse_eval_scenario(
+      head + "[[step]]\ndo = \"unasked\"\nmotive = \"visit\"\nsubject = 2\nother = \"Liurnia\"\n", ".");
+  REQUIRE(visit.has_value());
+  CHECK(visit->steps[0].subject == 2);
+  CHECK(visit->steps[0].other == "Liurnia");
+  CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"unasked\"\nmotive = \"visit\"\n", ".").has_value());
   CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"unasked\"\nmotive = \"autonomy\"\nheard_to = \"you\"\n", ".")
             .error() == "line 7: step[0].heard_to: a heard line's alone, the Tarnished or you");
   CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"expect\"\naudience = { kind = \"NpcSaid\", persona = "

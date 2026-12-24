@@ -1,11 +1,12 @@
 # A raider of a feral band of small, hunched folk (NPC §4; DESIGN §7.4): our own card, every field and seed in our own
 # words, in the broken register. Its words wait for the owner's review sheet (O166). Its range is a community row
-# name's lead (ER04 §2.7), cut short so that no persona's row lies in it (NPC §2.2), until S1 verifies it (O162); until
-# then this card never resolves, and a hostile one is the fallback card.
+# name's lead (ER04 §2.7), kept to the ten thousand rows of their own model, as every other card's: on the maps, people
+# of other models stand on the rows after them. No persona's row lies in it (NPC §2.2). Until S1 verifies it (O162) this
+# card never resolves, and a hostile one is the fallback card.
 id = "demi_human"
 schema = 1
 review = "pending"
-match = { ranges = [[41000000, 41099999]], verified = false, evidence = [] }  # S1
+match = { ranges = [[41000000, 41009999]], verified = false, evidence = [] }  # S1
 label_fallback = "Feral raider"
 speech = "barks"
 scripted = "unknown"
@@ -14,7 +15,6 @@ bark_words_max = 8
 lexicon = []
 ambient = true
 replies = true
-hostile_default = true
 what_they_are = "A small, hunched raider of a feral band, quick to swarm, quicker to flee, hungry for anything shiny."
 allegiance = "the band, and whichever brute is strongest in it this season"
 home = "caves, burrows and dug-out camps among the rocks"

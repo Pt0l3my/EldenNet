@@ -1,0 +1,23 @@
+# A character as the content ships it speaks first (DESIGN §8.9; NPC §5.8's second column), in the game's own realm but
+# for the observer, which the shipped record of 2.7.2.0 holds and a scenario's own record must name. Nobody has written
+# down whether the game itself says something when the Tarnished comes near him, so the core waits for it: 5 s of quiet,
+# and only then his own greeting, once in a visit. Our own positions.
+route speak-up-as-shipped
+mode core
+seeds 3
+step 250
+end 120000
+check s3.observer
+flags on
+play_time 2000
+
+at 0       spawn player hp=1000/1000 pos=0,0,40
+at 0       place 61001
+at 0       spawn kale param=32000000 team=1 pos=0,0,0 hp=100/100
+at 20000   move player to=0,0,5
+at 60000   move player to=0,0,40
+at 70000   move player to=0,0,5
+
+expect no line within 0..24000
+expect line trigger=greet_player speaker=kale within 24000..30000
+expect line speaker=kale class=autonomous within 20000..60000 count 1

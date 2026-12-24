@@ -143,7 +143,8 @@ proto::Expected<Identity, std::vector<ContentError>> Identity::build(const Conte
     errors.push_back(ContentError{std::string(kTypesPath), 0, "is missing"});
   }
   // A persona's two fields from the cards (O193) are held to the cards' seed rule 5, as the cards' own are: no coinage
-  // of the signature list. Rule 1 (no gendered word) is the cards' alone: a persona has its pronouns.
+  // of the signature list. Rule 1 (no gendered word) is not held to a persona's own file, since a persona has its
+  // pronouns; the lines prepared for one are held to it as a card's are (NPC §9.5).
   if (!id.cards_.words.signature.empty()) {
     for (const Persona& p : pack.personas) {
       for (const auto& [table, key] : {std::pair{"public", "what_they_are"}, std::pair{"private", "allegiance"}}) {
@@ -243,7 +244,7 @@ IdKey Identity::key_of(const proto::Chr& c, const Sighting& seen) const noexcept
   k.bar_holder = seen.bar_holder;
   k.bar = seen.bar_holder ? seen.bar_name_id : 0;
   const bool hostile_now = hostile(c.team);
-  k.hostile_for_fallback = hostile_now && cards_.humanoid_model(c.model);
+  k.hostile_for_fallback = hostile_now && cards_.falls_back(c.param, c.model);
   k.named_friendly = seen.has_name && !hostile_now;
   k.gen = gen_;
   return k;
@@ -301,8 +302,8 @@ Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::s
     try_cards(IdPath::CardModel, [&](const CardMatch& m) {
       return std::find(m.models.begin(), m.models.end(), c.model) != m.models.end();
     });
-    // 4. The fallback card for a hostile character of a humanoid model.
-    if (!at && cards_.fallback && hostile_now && cards_.humanoid_model(c.model)) {
+    // 4. The fallback card for a hostile character of a humanoid model, or of a card's match that is still a lead.
+    if (!at && cards_.fallback && hostile_now && cards_.falls_back(c.param, c.model)) {
       at = *cards_.fallback;
       path = IdPath::Fallback;
     }

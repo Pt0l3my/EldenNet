@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../identity/who_rig.hpp"
@@ -163,6 +164,11 @@ TEST_CASE("gates: the line's world: loading, the HUD, banners, the epoch and a c
   Rig r;
   r.soldier(1, {5, 0, 0});
   CHECK(r.held("player_fell", 1) == Held::None);
+  r.w.player_dead = true;  // some seconds before the banner: a foe's line for a comrade must not come in between
+  CHECK(r.held("engaged", 1) == Held::Banner);
+  CHECK(r.held("player_fell", 1) == Held::None);
+  r.w.player_dead = false;
+  CHECK(r.held("engaged", 1) == Held::None);
   r.w.banner = 3;
   CHECK(r.held("engaged", 1) == Held::Banner);
   CHECK(r.held("player_fell", 1) == Held::None);  // the gloat, before the death banner
@@ -219,6 +225,16 @@ TEST_CASE("gates: the speaker: alive, conscious, a voice, allowed, in the fight 
   r.behaviour.allow.clear();
   r.w.actors[0].engaged = false;
   CHECK(r.held("engaged", 1) == Held::NotInFight);
+  // The last foe's fall ends the fight: who was in it within 30 s may still say a word of it, and of nothing else.
+  CHECK(r.held("foe_fell", 1) == Held::NotInFight);
+  const Mono then = std::exchange(r.w.now.mono, 40000);
+  r.w.actors[0].engaged_last = 9999;
+  CHECK(r.held("foe_fell", 1) == Held::NotInFight);
+  r.w.actors[0].engaged_last = 10000;
+  CHECK(r.held("foe_fell", 1) == Held::None);
+  CHECK(r.held("engaged", 1) == Held::NotInFight);
+  r.w.now.mono = then;
+  r.w.actors[0].engaged_last = 0;
   r.w.actors[0].engaged = true;
   r.w.actors[0].dist_m = 41;
   CHECK(r.held("engaged", 1) == Held::NotInFight);  // range.fight_m 40

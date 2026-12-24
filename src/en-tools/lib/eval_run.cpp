@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <map>
@@ -86,8 +87,8 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     }
   }
   if (const toml::table* w = root["world"].as_table()) {
-    constexpr std::array<std::string_view, 9> kWorld = {"param", "distance_m", "bearing_deg", "clock", "subtitles",
-                                                        "flags",  "walk",       "meet",        "extra"};
+    constexpr std::array<std::string_view, 10> kWorld = {"param", "distance_m", "bearing_deg", "clock", "subtitles",
+                                                         "flags",  "walk",       "meet",        "extra", "look"};
     for (auto&& [k, v] : *w) {
       if (std::find(kWorld.begin(), kWorld.end(), k.str()) == kWorld.end()) return proto::Unexpected{at(v, "world: an unknown key")};
     }
@@ -114,6 +115,22 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
         if ((x.param == 0) == x.card.empty()) return proto::Unexpected{at(e, "world.extra: param or card is needed")};
         s.extras.push_back(x);
       }
+    }
+    if (const toml::table* l = (*w)["look"].as_table()) {
+      for (auto&& [k, v] : *l) {
+        if (k.str() != "body" && k.str() != "worn" && k.str() != "held") {
+          return proto::Unexpected{at(v, "world.look: an unknown key")};
+        }
+      }
+      EvalScenario::Look look;
+      const std::string body = (*l)["body"].value_or(std::string());
+      if (!body.empty() && body != "A" && body != "B") {
+        return proto::Unexpected{std::string("world.look: body is \"A\" or \"B\"")};
+      }
+      look.body = body == "A" ? proto::BodyType::A : body == "B" ? proto::BodyType::B : proto::BodyType::Unknown;
+      look.worn = (*l)["worn"].value_or(std::string());
+      look.held = (*l)["held"].value_or(std::string());
+      s.look = std::move(look);
     }
     if (const toml::array* c = (*w)["clock"].as_array(); c != nullptr && c->size() == 2) {
       s.clock_h = static_cast<std::uint8_t>((*c)[0].value_or(std::int64_t{12}) % 24);
@@ -188,13 +205,27 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
       while (m < core::kOwnMotiveCount && motive != core::to_string(static_cast<core::OwnMotive>(m))) ++m;
       if (m == core::kOwnMotiveCount) {
         return proto::Unexpected{at(t, where + ".motive: must be one of greet_player, stage_talk, autonomy, answer, "
-                                               "greet_npc, saw_kill, saw_victory, new_land, talk_ended")};
+                                               "greet_npc, saw_kill, saw_victory, new_land, talk_ended, visit")};
       }
       st.motive = static_cast<core::OwnMotive>(m);
       st.subject = static_cast<std::size_t>(std::max<std::int64_t>(0, t["subject"].value_or(std::int64_t{1})));
       st.other = t["other"].value_or(std::string());
       st.to = t["to"].value_or(std::string());
       st.heard = t["heard"].value_or(std::string());
+      if (const toml::array* lines = t["heard"].as_array()) {  // a talk just over: its last lines, each by its speaker
+        for (const toml::node& n : *lines) {
+          const toml::array* l = n.as_array();
+          const std::string by = l != nullptr && l->size() == 2 ? (*l)[0].value_or(std::string()) : std::string();
+          const std::string words = by.empty() ? std::string() : (*l)[1].value_or(std::string());
+          if (words.empty() || (by != "the Tarnished" && by != st.other)) {
+            return proto::Unexpected{at(n, where + ".heard: each is [the Tarnished or the other's name, the words]")};
+          }
+          st.last.emplace_back(by == "the Tarnished", words);
+        }
+        if (st.motive != core::OwnMotive::TalkEnded || st.last.empty() || st.last.size() > 4) {
+          return proto::Unexpected{at(t, where + ".heard: a list is talk_ended's alone, one to four lines")};
+        }
+      }
       if (!st.heard.empty()) {  // the speaker is there and says it: its name is the engine's own
         if (st.motive != core::OwnMotive::Answer || st.who == 0 || !st.other.empty()) {
           return proto::Unexpected{at(t, where + ".heard: an answer's alone, said by an extra (who), with no other")};
@@ -207,9 +238,9 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
       const bool names = st.heard.empty() &&
                          (st.motive == core::OwnMotive::Answer || st.motive == core::OwnMotive::GreetNpc ||
                           st.motive == core::OwnMotive::NewLand || st.motive == core::OwnMotive::TalkEnded);
-      if (st.heard.empty() && names == st.other.empty()) {
+      if (st.heard.empty() && names == st.other.empty() && st.motive != core::OwnMotive::Visit) {
         return proto::Unexpected{at(t, where + ".other: an answer, greet_npc and talk_ended need the other's name, and "
-                                               "new_land the land's; no other motive takes one")};
+                                               "new_land the land's; no other motive but visit takes one")};
       }
     }
     if (const auto m = t["mode"].value<std::string>()) st.mode = *m;
@@ -277,6 +308,15 @@ namespace {
 constexpr proto::ChrHandle kPlayer{1};
 constexpr proto::ChrHandle kPartner{0x500};
 constexpr std::uint64_t kEvalAccount = 76561190000000009ull;  // invented
+// `look`: the invented numbers of the armour and the weapon, and of the tables that name them.
+constexpr std::uint32_t kCoat = 510000, kWeapon = 9000000;
+constexpr std::uint16_t kCoatNames = 12, kWeaponNames = 11;
+
+// Where a character stands, so far from the Tarnished (at the origin) and on that bearing.
+std::array<float, 3> place_at(float dist_m, float bearing_deg) {
+  const float a = bearing_deg * 0.0174532925f;
+  return {dist_m * std::sin(a), 0.0f, dist_m * std::cos(a)};
+}
 
 const char* mode_word(core::StorePath::Mode m) {
   switch (m) {
@@ -457,6 +497,13 @@ class Runner {
     core_.reset();
     core_ = std::make_unique<core::Core>(tap_->parts());
     core_->take_content(*content_);
+    if (s_.look) {
+      core::NameTables names;
+      names.items[static_cast<std::size_t>(proto::ItemKind::Armour)] = {kCoatNames};
+      names.items[static_cast<std::size_t>(proto::ItemKind::Weapon)] = {kWeaponNames};
+      core_->set_name_tables(std::move(names));
+    }
+    texts_.clear();
     watch_.reset();
     replies_.clear();
     ack_.reset();
@@ -615,6 +662,11 @@ class Runner {
     p.play_time_ms = play_ms();
     p.ng_lvl = ng_;
     p.hp = proto::Meter{player_hp_, 420};
+    if (s_.look) {
+      p.body = s_.look->body;
+      p.gear.chest = s_.look->worn.empty() ? 0 : kCoat;
+      p.gear.right_weapon = s_.look->held.empty() ? 0 : kWeapon;
+    }
     if (hurt_ && hurt_->first == seq_) p.last_hit_by = extra_handle(hurt_->second);
     s.player = p;
     if (talk_until_ && t_ < *talk_until_) s.ui.popup_talk_id = 1;
@@ -625,6 +677,7 @@ class Runner {
     c.param = s_.param;
     c.dist_m = distance_;
     c.bearing_deg = s_.bearing_deg;
+    c.pos = place_at(c.dist_m, c.bearing_deg);
     c.hp = proto::Meter{partner_hp_, 100};
     c.on_screen = true;
     const auto struck = [&](std::size_t who) { return strike_ && strike_->first == seq_ && strike_->second == who; };
@@ -636,6 +689,7 @@ class Runner {
       x.param = extras_[i].param;
       x.dist_m = extras_[i].distance_m;
       x.bearing_deg = s_.extras[i].bearing_deg;
+      x.pos = place_at(x.dist_m, x.bearing_deg);
       x.hp = proto::Meter{extras_[i].hp, 100};
       x.on_screen = true;
       if (struck(i + 1)) x.last_hit_by = kPlayer;
@@ -654,6 +708,8 @@ class Runner {
   }
 
   void see(proto::WorldSnapshot s) {
+    for (const proto::TextEntry& e : texts_) (void)s.new_text.try_push_back(e);
+    texts_.clear();
     if (options_.as_table) as_table(s);
     feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
   }
@@ -690,6 +746,15 @@ class Runner {
   void absorb(const core::Outputs& o) {
     for (const proto::GameCommand& c : o.game) {
       if (const auto* w = std::get_if<proto::GameCommand::SetWatchFlags>(&c.payload)) watch_ = *w;
+      if (const auto* t = std::get_if<proto::GameCommand::ResolveText>(&c.payload); t != nullptr && s_.look) {
+        for (const std::uint32_t id : t->ids) {
+          proto::TextEntry e;
+          e.fmg = t->fmg;
+          e.id = id;
+          e.text = proto::FixedString<256>::from(t->fmg == kCoatNames ? s_.look->worn : s_.look->held);
+          texts_.push_back(e);
+        }
+      }
     }
     for (const core::Commit& c : o.commits) {
       switch (c.kind) {
@@ -832,6 +897,14 @@ class Runner {
       subject = (*subjects)[st.subject - 1].get<std::string>();
     }
     std::string other = st.other;
+    if (st.motive == core::OwnMotive::Visit) {  // what brings one who visits: its `subject`th moment, a land named in it
+      const core::Visits* v = p.presence && p.presence->visits ? &*p.presence->visits : nullptr;
+      if (v == nullptr || !v->at(p, host.stage(*who))) return fail("the persona does not visit at its stage");
+      if (st.subject == 0 || st.subject > v->moments.size()) return fail("the persona has no such moment");
+      const core::VisitMoment& m = v->moments[st.subject - 1];
+      if ((m.words.find("{}") != std::string::npos) == other.empty()) return fail("a land's moment needs its name, no other one");
+      other = core::visit_words(m, other);
+    }
     std::optional<augur::EventId> moment;
     if (!st.heard.empty()) {  // said near by a moment ago, by one who is there: what the answer is about
       std::optional<augur::ActorRef> whom;
@@ -844,6 +917,7 @@ class Runner {
       other = heard->speaker_name;
       moment = heard->ev.id;
     }
+    if (!st.last.empty()) moment = core_->talk_ended(*who, st.other, st.last);
     core::UnaskedTask task = core::unasked_task(st.motive, beckon, subject, p.reply_words_max, other, st.to);
     task.moment = moment;
     auto prompt = host.prompt(*who, kPartner, task);
@@ -852,7 +926,8 @@ class Runner {
     u.motive = task.motive;
     u.about = task.about;
     u.flags = flags_name_;
-    const core::OwnReading read = core::own_reading(p, p.display_name_fallback);
+    const std::size_t stage = host.stage ? host.stage(*who) : 0;
+    const core::OwnReading read = core::own_reading(p, stage, p.name_at(stage));
     u.context.names = read.self;
     u.context.self_names = read.self;
     u.context.lint_names = read.names;
@@ -1090,6 +1165,7 @@ class Runner {
   proto::UiModel ui_;
   std::vector<Mono> said_at_;
   std::optional<proto::GameCommand::SetWatchFlags> watch_;  // the core's last watch list
+  std::vector<proto::TextEntry> texts_;                     // `look`: the names asked for, for the next snapshot
   std::optional<core::FlagState> flags_;                    // the world's flag state, by the catalogue's aliases
   std::vector<std::string> walk_;                           // `walk`: the regions to stand in, in order
   std::size_t walk_at_ = 0;                                 // the next of them; the last stays once all are walked

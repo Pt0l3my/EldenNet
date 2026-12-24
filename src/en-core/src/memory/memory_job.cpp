@@ -179,7 +179,7 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
   in.conv = r.job.conv_id;
   const Persona* p = ctx.persona;
   if (p != nullptr) {
-    in.name = p->display_name_fallback;
+    in.name = p->name_at(ctx.stage);
     const json rec = p->resolved(ctx.stage);
     if (const auto pub = rec.find("public"); pub != rec.end() && pub->is_object()) {
       in.brief = pub->value("summary", std::string());
@@ -191,9 +191,6 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
       in.gist = st->value("gist", std::string());
       if (!ctx.left_its_place) in.road = st->value("road", std::string());
     }
-  }
-  if (ctx.facts != nullptr) {
-    if (const proto::FactRow* s = find_fact(*ctx.facts, fact::kStageSeen)) in.stage_seen = s->value;
   }
   in.new_world = ctx.new_world;
   if (r.journal) in.journal = journal_of(*r.journal);

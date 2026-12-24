@@ -235,8 +235,9 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   CHECK(ids("varre") == std::vector<std::string>{"first_step", "after_stormveil", "roundtable", "after_rune", "rose_church",
                                                   "trials", "last_trial", "knighted", "maze_fight", "maze_beaten"});
   // The road of the dead (tracks.md §10, with §21's `named` and `counsel`).
-  CHECK(ids("rogier") == std::vector<std::string>{"in_the_chapel", "hold", "mark_sought", "named", "counsel", "sleeping"});
-  CHECK(ids("d") == std::vector<std::string>{"by_the_village", "hold", "way_marked", "comrade"});
+  CHECK(ids("rogier") == std::vector<std::string>{"in_the_chapel", "hold", "mark_sought", "named", "counsel", "sleeping",
+                                                   "asleep"});
+  CHECK(ids("d") == std::vector<std::string>{"by_the_village", "hold", "way_marked", "comrade", "dead"});
   CHECK(ids("fia") == std::vector<std::string>{"at_the_hold", "clue", "dagger_given", "farewell", "at_the_roots", "asleep"});
   // The Hold's four (tracks.md §11).
   CHECK(ids("roderika") == std::vector<std::string>{"in_the_shack", "hold_idle", "tuner", "tree_burning", "failing_hold"});
@@ -263,12 +264,12 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   // The academy's people (tracks.md §13 and §21); the tortoise has no stages.
   CHECK(ids("sellen") == std::vector<std::string>{"in_the_cellar", "first_master", "true_body", "stone_given", "new_body",
                                                    "took_academy", "ruined"});
-  CHECK(ids("thops") == std::vector<std::string>{"in_the_church", "key_given"});
+  CHECK(ids("thops") == std::vector<std::string>{"in_the_church", "key_given", "dead"});
   // The Manor's people (tracks.md §14).
   CHECK(ids("rya") == std::vector<std::string>{"on_the_lake", "invited", "on_plateau", "at_home", "true_shape",
-                                                "hidden_way", "asks_death", "asleep", "forgotten"});
+                                                "hidden_way", "asks_death", "asleep", "forgotten", "dead"});
   CHECK(ids("diallos") == std::vector<std::string>{"at_the_hold", "found_her", "learned", "joined", "jar_keeper",
-                                                    "dying"});
+                                                    "dying", "dead"});
   CHECK(ids("bernahl") == std::vector<std::string>{"in_the_shack", "at_manor", "hunt_offered", "hunt_done",
                                                     "lord_fallen"});
   // The lake's cook and the rot country's two (tracks.md §15).
@@ -284,7 +285,7 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
                                                       "after_raid", "setting_out"});
   // The royal house's smith and the hunter (tracks.md §17); the voice in the hunter's body waits for its own file.
   CHECK(ids("iji") == std::vector<std::string>{"at_the_anvil", "sent_by_wolf", "in_service", "wolf_gaoled",
-                                                "wolf_freed", "told_of_death"});
+                                                "told_of_death"});
   CHECK(ids("yura") == std::vector<std::string>{"by_the_lake", "dragon_dead", "after_gully", "at_gate", "dying"});
   // The witch and the guide (tracks.md §26): thirteen stages, the most a file has held (WHY§1230).
   CHECK(ids("ranni") == std::vector<std::string>{"church_by_night", "in_tower", "sent_away", "in_service",
@@ -317,11 +318,11 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
     CHECK(pack->persona(id)->title.empty());
   }
   // Part 38's nine: the same rule. The witch's title is the one her first meeting's name carries (ER04 §7), and her
-  // display name is the name she gives there (ER04 §1); the scribe's name waits for S6's check (Lore's note; O196).
+  // display name is the name she gives there (ER04 §1); the teacher of prayers gives his own there too (B73).
   CHECK(pack->persona("ranni")->title == "Witch");
   CHECK(pack->persona("ranni")->display_name_fallback == "Renna");
   CHECK(pack->persona("gideon_ofnir")->title == "the All-Knowing");
-  CHECK(pack->persona("corhyn")->display_name_fallback == "the scribe");
+  CHECK(pack->persona("corhyn")->display_name_fallback == "Corhyn");
   for (const char* id : {"melina", "d", "sellen", "fia", "hewg", "enia", "corhyn"}) {
     CAPTURE(id);
     CHECK(pack->persona(id)->title.empty());
@@ -722,6 +723,56 @@ TEST_CASE("a stage's own seed lines: kept by the later stages key by key, a stag
   CHECK(has(errors_of(kIndex, other.c_str()), "stages[1].seed"));
 }
 
+TEST_CASE("a persona met under a false name: a stage's own name holds until a later one sets another") {
+  const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"Aldis\"") +
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                           "[[stages]]\nid = \"last\"\nwhen = \"runes >= 4\"\nname = \"Wren\"\n";
+  auto pack = load_content(pack_of(kIndex, text.c_str()));
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.name_at(0) == p.display_name_fallback);
+  CHECK(p.name_at(1) == "Aldis");
+  CHECK(p.name_at(2) == "Aldis");  // kept
+  CHECK(p.name_at(3) == "Wren");
+  CHECK(p.names() == std::vector<std::string>{p.display_name_fallback, "Aldis"});
+  CHECK(p.stages[1].shows);
+  CHECK(p.resolved(1).dump().find("Aldis") == std::string::npos);  // the prompt's words name it, its record does not
+  const std::string base = with(kWren, "forbid = [\"where the boats went\"]\n",
+                                "forbid = [\"where the boats went\"]\nname = \"Aldis\"\n");
+  CHECK(has(errors_of(kIndex, base.c_str()), "stages[0].name: the base stage's is display_name_fallback"));
+}
+
+TEST_CASE("the names a persona calls others by, and what one who doesn't know it sees, by stage") {
+  const std::string seen = with(kWren, "schema = 1\n",
+                                "schema = 1\nseen_as = \"a mender of nets\"\n"
+                                "calls = [{ who = \"kale\", name = \"the peddler\" }]\n");
+  const std::string text = with(seen.c_str(), "state = \"asleep\"", "state = \"asleep\"\nseen_as = \"a sleeper\"") +
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n";
+  const auto files = pack_of(kIndex, text.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  REQUIRE(p.calls.size() == 1);
+  CHECK(p.calls[0].who == "kale");
+  CHECK(p.calls[0].name == "the peddler");
+  CHECK(p.seen_as_at(0) == "a mender of nets");
+  CHECK(p.seen_as_at(1) == "a sleeper");
+  CHECK(p.seen_as_at(2) == "a sleeper");  // kept
+  CHECK(p.stages[1].shows);
+  // Neither is ever in a prompt's record.
+  CHECK(p.resolved(1).dump().find("a sleeper") == std::string::npos);
+  CHECK(p.resolved(1).dump().find("peddler") == std::string::npos);
+  const auto bad = [&](const char* more) {
+    return errors_of(kIndex, with(kWren, "schema = 1\n", (std::string("schema = 1\n") + more).c_str()).c_str());
+  };
+  CHECK(has(bad("calls = [{ who = \"wren\", name = \"Me\" }]\n"), "calls.who: is the persona itself"));
+  CHECK(has(bad("calls = [{ who = \"kale\", name = \"A\" }, { who = \"kale\", name = \"B\" }]\n"),
+            "is called by two names"));
+  CHECK(has(bad("calls = [{ who = \"kale\" }]\n"), "calls[0].name"));
+  CHECK(has(errors_of(kIndex, with(kWren, "at = \"limgrave\"", "at = \"limgrave\"\nseen_as = \"A.\"").c_str()),
+            "stages[0].seen_as: the base stage's is the persona's own"));
+}
+
 TEST_CASE("a stage's summary: who a persona has become, for the decisions alone, kept by the later stages") {
   const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nsummary = \"A keeper of bees.\"") +
                            "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
@@ -742,6 +793,25 @@ TEST_CASE("a stage's summary: who a persona has become, for the decisions alone,
   const nlohmann::json r = p.resolved(1);
   CHECK(r["public"]["summary"] == "A mender of nets.");
   CHECK(r.dump().find("keeper of bees") == std::string::npos);
+}
+
+TEST_CASE("a stage's name: what the speaker is called from there on, kept by the later stages") {
+  const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"Jenny\"") +
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n";
+  CHECK(has(errors_of(kIndex, with(kWren, "at = \"limgrave\"", "at = \"limgrave\"\nname = \"Jenny\"").c_str()),
+            "stages[0].name: the base stage's is display_name_fallback"));
+  CHECK(has(errors_of(kIndex, with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"\"").c_str()),
+            "stages[1].name: is empty"));
+  const auto files = pack_of(kIndex, text.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.name_at(0) == p.display_name_fallback);
+  CHECK(p.name_at(1) == "Jenny");
+  CHECK(p.name_at(2) == "Jenny");  // kept
+  CHECK(p.name_at(9) == "Jenny");  // past the last: the last
+  CHECK(p.stages[1].shows);        // another name shows who they are: never on an Unknown `when`
+  CHECK_FALSE(p.stages[2].shows);
 }
 
 TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its line on the fell step (K72)") {
@@ -824,6 +894,54 @@ TEST_CASE("O242: a presence with no body: its kind, its stages, each of which sh
     if (q.presence) who[q.id] = q.presence->by;
   }
   CHECK(who == std::map<std::string, Presence::By>{{"melina", Presence::By::Grace}, {"ranni", Presence::By::Tarnished}});
+}
+
+TEST_CASE("O245: the visits of one who travels along later: their stages, regions, words and moments") {
+  const std::string visits =
+      "[presence]\nby = \"tarnished\"\nstages = [\"later\"]\n"
+      "[presence.visits]\nstages = [\"tower\"]\nnot_in = [\"roundtable\"]\nwhere = \"You show yourself to them.\"\n"
+      "[[presence.visits.moment]]\non = \"land\"\nwords = \"They came into {}, a new land.\"\n"
+      "[[presence.visits.moment]]\non = \"quiet\"\nwords = \"It has been quiet.\"\n[voice]";
+  const std::string text = with(kWren, "[voice]", visits) + "[[stages]]\nid = \"tower\"\nwhen = \"runes >= 3\"\n";
+  const auto errors = [&](const char* from, const char* to) {
+    return errors_of(kIndex, with(text, from, to).c_str());
+  };
+  const auto pack = load_content(pack_of(kIndex, text.c_str()));
+  if (!pack) {
+    for (const ContentError& e : pack.error()) MESSAGE(describe(e));
+  }
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  REQUIRE(p.presence.has_value());
+  REQUIRE(p.presence->visits.has_value());
+  const Visits& v = *p.presence->visits;
+  CHECK(v.at(p, 2));
+  CHECK_FALSE(v.at(p, 0));
+  CHECK_FALSE(v.at(p, 1));
+  CHECK_FALSE(p.presence->at(p, 2));  // she is not with them for good at it
+  CHECK(p.stages[2].shows);
+  CHECK(v.not_in == std::vector<std::string>{"roundtable"});
+  CHECK(v.where == "You show yourself to them.");
+  REQUIRE(v.moments.size() == 2);
+  CHECK(v.moments[0].on == VisitMoment::On::Land);
+  CHECK(visit_words(v.moments[0], "the Fen") == "They came into the Fen, a new land.");
+  CHECK(v.moments[1].on == VisitMoment::On::Quiet);
+  CHECK(visit_words(v.moments[1], "the Fen") == "It has been quiet.");
+  CHECK(p.resolved(2).dump().find("show yourself") == std::string::npos);  // no block reads the rule itself
+  CHECK(has(errors("stages = [\"tower\"]", "stages = [\"base\"]"), "presence.visits.stages: never the base stage"));
+  CHECK(has(errors("stages = [\"tower\"]", "stages = [\"after\"]"), "presence.visits.stages: names no stage of this file"));
+  CHECK(has(errors("stages = [\"tower\"]", "stages = [\"later\"]"),
+            "presence.visits.stages: one it is always there at needs no visit"));
+  CHECK(has(errors("by = \"tarnished\"", "by = \"grace\""), "presence.visits: only one who later travels with the Tarnished"));
+  CHECK(has(errors("on = \"quiet\"", "on = \"noon\""), "presence.visits.moment[1].on"));
+  CHECK(has(errors("on = \"quiet\"", "on = \"world\""), "presence.visits.moment[1].is: a world stage for `world`"));
+  CHECK(has(errors("on = \"quiet\"", "on = \"foe\"\nis = \"fen\""), "presence.visits.moment[1].is: a world stage for"));
+  CHECK(has(errors("It has been quiet.", "It has been quiet in {}."),
+            "presence.visits.moment[1].words: only a land has a name to stand for the braces"));
+  // The one who ships with them (proposal 0016 §12).
+  const auto shipped = load_content(builtin_content());
+  REQUIRE(shipped.has_value());
+  for (const Persona& q : shipped->personas) CHECK((q.presence && q.presence->visits) == (q.id == "ranni"));
 }
 
 TEST_CASE("the overrides replace a shipped file whole and add their own") {
@@ -928,8 +1046,8 @@ TEST_CASE("errors name the file, the line and the key, and never quote a value")
     const std::string bad = with(kWren, "schema = 1", "schema = 1\n\x01");
     CHECK(has(errors_of(kIndex, bad.c_str()), "is refused before it is parsed"));
     std::string big = kWren;
-    big += "# " + std::string(17 * 1024, 'x') + "\n";
-    CHECK(has(errors_of(kIndex, big.c_str()), "personas/wren.toml:0: is larger than 16 KB"));
+    big += "# " + std::string(25 * 1024, 'x') + "\n";
+    CHECK(has(errors_of(kIndex, big.c_str()), "personas/wren.toml:0: is larger than 24 KB"));
   }
   SUBCASE("a disabled row's record is not read") {
     const std::string off = with(kIndex, "npc_params", "enabled = false\nnpc_params");

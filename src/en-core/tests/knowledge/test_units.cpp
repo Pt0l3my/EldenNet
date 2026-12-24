@@ -145,7 +145,7 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
   CHECK(bridge_link.parts.empty());
   CHECK(bridge_link.link.size() == 2);
   const Segment& view = warden->segments[2];
-  CHECK(view.over == "lore.things.test_bridge.toll_bridge#watch");
+  CHECK(view.over == std::vector<std::string>{"lore.things.test_bridge.toll_bridge#watch"});
   CHECK(view.certainty == Certainty::Belief);
   const Segment& keeper = warden->segments[4];
   CHECK(keeper.block == UnitBlock::Self);
@@ -220,6 +220,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                     in(".customs.faith.") || in(".grazers.");
     const bool b9 = in(".sorcerers.") || in(".omens.") || in(".albinaurics.") || in(".customs.war.") ||
                     in(".spirit_beasts.") || in(".moon_and_stars.");
+    const bool b85 = e.id == "lore.history.age_of_the_tree.godfreys_wars" || e.id == "lore.history.shattering.malenias_march" ||
+                     e.id == "lore.history.shattering.sieges" || e.id == "lore.things.wayside.sword_mounds";
     const bool b10 = in(".figures.") || e.id == "lore.history.shattering.caelid_battle";
     const bool b11 = in(".raya_lucaria.") || in(".altus.") || in(".leyndell.") || in(".gelmir.") ||
                      in(".dragonbarrow.") || in(".underground.") || e.id == "lore.places.liurnia.manor" ||
@@ -290,15 +292,19 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.things.wayside.lone_towers" || e.id == "lore.customs.faith.saint_trina";
     // B41, people, powers and old days: two homelands, the pipers of the capital (level 2), and the rot while new.
     // B48, the wide world: the land by its name, and the gods that stand over it and outside it.
-    const bool b50 = in(".customs.daily.") || in(".things.arms.") || e.id == "lore.peoples.homelands.eochaid" ||
+    // Sheet B91: rain, water and wounds, what a stranger asks about living here.
+    const bool b91 = e.id == "lore.customs.daily.getting_by";
+    const bool b50 = (in(".customs.daily.") && !b91) || in(".things.arms.") || e.id == "lore.peoples.homelands.eochaid" ||
                      e.id == "lore.peoples.ancients.clay_priests";
     const bool b49 = e.id == "lore.beasts.horrors.creeping_hands" || e.id == "lore.beasts.horrors.revenants" ||
                      e.id == "lore.peoples.sorcerers.crystal_folk";
     const bool b48 = in(".powers.gods.") || e.id == "lore.peoples.homelands.this_land";
     const bool b43 = in(".things.from_the_land.");
+    // Sheet B77, the two in the storm castle, who have gone on once its lord has fallen.
+    const bool b77 = e.id == "lore.figures.as_found.nepheli" || e.id == "lore.figures.as_found.rogier";
     // Sheet B63, the people met on the road: as a stranger has seen them, like B42's.
-    static constexpr std::string_view kMet[] = {"varre", "kale", "yura", "boc", "irina", "alexander", "nepheli",
-                                                "rogier", "thops", "miriel", "boggart", "gowry", "hyetta"};
+    static constexpr std::string_view kMet[] = {"varre", "kale", "yura", "boc", "irina", "alexander", "thops",
+                                                "miriel", "boggart", "gowry", "hyetta"};
     const bool b63 = std::any_of(std::begin(kMet), std::end(kMet), [&](std::string_view who) {
       return e.id == "lore.figures.as_found." + std::string(who);
     });
@@ -352,15 +358,22 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                     e.id == "lore.peoples.giants.trolls" || e.id == "lore.places.stormhill.hill" ||
                     e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.caelid.redmane_castle" ||
                     e.id == "lore.figures.carian.rennala" || e.id == "lore.places.limgrave.castle";
-    const char* sheet = a1    ? "A1-the-late-state-audit"
+    // Sheet B75, the middle and the late hours: two entries with a line or two more, and one that closes in time.
+    const bool b75 = e.id == "lore.powers.ring_and_runes.ring" || e.id == "lore.things.crafts.smithing";
+    const char* sheet = b75   ? "B75-the-middle-hours"
+                        : a1  ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
                         : b43 ? "B43-what-the-land-gives"
+                        : e.id == "lore.powers.grace.road" ? "B73-the-first-hours"
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
+                        : b85 ? "B85-the-old-battles"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
+                        : b91 ? "B91-getting-by"
                         : b50 ? "B50-the-wider-world"
                         : b49 ? "B49-the-later-regions"
                         : b48 ? "B48-the-wide-world"
+                        : b77 ? "B77-gone-on-since"
                         : b63 ? "B63-the-people-on-the-road"
                         : b42 ? "B42-without-the-spoiler"
                         : b41 ? "B41-people-powers-and-old-days"
@@ -420,7 +433,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.beasts.horrors.revenants", "lore.beasts.shore_and_marsh.shallows",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs",
-                   "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.painters",
+                   "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads",
@@ -454,8 +467,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",
                    "lore.figures.the_hold.roderika", "lore.figures.the_hold.twin_maidens",
                    "lore.figures.the_hold.ensha",
-                   "lore.history.age_of_the_tree.lake_wars",
+                   "lore.history.age_of_the_tree.lake_wars", "lore.history.age_of_the_tree.godfreys_wars",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
+                   "lore.history.shattering.malenias_march", "lore.history.shattering.sieges",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk", "lore.peoples.ancients.night_tale",
                    "lore.peoples.ancients.clay_priests",
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins", "lore.peoples.clergy.pale_skins",
@@ -510,7 +524,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.frenzy.yellow_madness", "lore.powers.frenzy.three_fingers",
                    "lore.powers.gods.greater_will", "lore.powers.gods.outer",
                    "lore.powers.golden_order.order",
-                   "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.moon_and_stars.stars",
+                   "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.grace.road",
+                   "lore.powers.moon_and_stars.stars",
                    "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
                    "lore.powers.sorcery.glintstone", "lore.powers.sorcery.teachers",
                    "lore.powers.sorcery.first_masters", "lore.powers.sorcery.cast_out",
@@ -528,7 +543,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts",
-                   "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones"});
+                   "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones",
+                   "lore.things.wayside.sword_mounds"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch
@@ -595,7 +611,24 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B64 (the middle of the game) gave six of them the line that the player comes to them for.
     const bool middle = v == "boggart" || v == "rya" || v == "blaidd" || v == "diallos" || v == "ranni" ||
                         v == "gideon_ofnir";
-    CHECK_MESSAGE(n.review == (v == "enia" ? "B54-what-no-one-knows"
+    // B65 (the late game) did the same for four, two of them B64's.
+    const bool late = v == "enia" || v == "rya" || v == "corhyn" || v == "ranni";
+    // B73 (the first hours again) gave two of them a line, and said two more plainly.
+    const bool again = v == "enia" || v == "nepheli_loux" || v == "ranni" || v == "roderika";
+    // B75 (the middle and the late hours) gave one of these the name of the master he speaks of.
+    const bool ash = v == "corhyn";
+    // B83 (the girl in the shack) gave one of them the line on her name.
+    const bool name = v == "roderika";
+    // B92 (what the sellers sell) gave three of them their stock, by topic.
+    const bool sells = v == "patches" || v == "gostoc" || v == "iji";
+    // B93 gave two of them what a buyer asks for in vain.
+    const bool lacks = v == "patches" || v == "gostoc";
+    CHECK_MESSAGE(n.review == (lacks     ? "B93-what-they-have-not-got"
+                               : sells   ? "B92-what-the-sellers-sell"
+                               : name    ? "B83-the-girl-in-the-shack"
+                               : ash     ? "B75-the-middle-hours"
+                               : again   ? "B73-the-first-hours"
+                               : late    ? "B65-the-late-game"
                                : middle  ? "B64-the-middle-of-the-game"
                                : hours   ? "B60-the-first-hours"
                                : offers  ? "B33-what-they-offer-to-tell"
@@ -624,6 +657,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
       }
       ++own;
       const std::string at = n.npc + "." + s.id;
+      // A seller's stock (B92) is block 7's and no step of a road: the lists by topic, what the shop has not got always (V34).
+      if (sells && s.id.rfind("stock", 0) == 0) {
+        CHECK_MESSAGE(s.block == UnitBlock::Known, at);
+        CHECK_MESSAGE(s.mode == (s.id == "stock_lacks" ? UnitMode::Always : UnitMode::Topic), at);
+        continue;
+      }
       CHECK_MESSAGE(s.block != UnitBlock::Known, at);
       const bool tracked = std::all_of(s.when.source.begin(), s.when.source.end(), [&](const std::string& c) {
         return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind("flag" + own_step, 0) == 0 ||
@@ -642,14 +681,15 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // (sheet I1), and he has no news of his own yet.
   const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
-  CHECK(boc.review == "B33-what-they-offer-to-tell");  // P1-boc read block 7, P11 block 3 (S14.1.c), B33 its first line
-  REQUIRE(boc.segments.size() > 6);
+  // P1-boc read block 7, P11 block 3 (S14.1.c), B33 its first line, and B73 added the tree he was.
+  CHECK(boc.review == "B73-the-first-hours");
+  REQUIRE(boc.segments.size() > 7);
   CHECK(boc.segments[0].id == "craft");
-  const std::vector<std::string> road = {"robbed", "beaten", "service", "gold_needle", "as_he_is"};
+  const std::vector<std::string> road = {"robbed", "as_a_tree", "beaten", "service", "gold_needle", "as_he_is"};
   for (std::size_t i = 0; i < boc.segments.size(); ++i) {
     CHECK(boc.segments[i].block != UnitBlock::News);
-    CHECK(boc.segments[i].derived == (i >= 6));
-    if (i >= 1 && i <= 5) {
+    CHECK(boc.segments[i].derived == (i >= 7));
+    if (i >= 1 && i <= 6) {
       CHECK(boc.segments[i].id == road[i - 1]);
       CHECK(boc.segments[i].block == UnitBlock::Self);
     }
@@ -738,6 +778,9 @@ TEST_CASE("K1: the library's schema, caps and ids are refused in fixed words") {
       {"see resolves", kBridge, "see     = [\"lore.things.test_bridge.toll_bridge#watch\"]", "see     = [\"lore.things.test_bridge.toll_bridge#gate\"]",
        "entry[1].see[0]: names no entry or part of the library"},
       {"about is a figure's", kBridge, "ids     = [900001]", "about   = \"test_stake\"", "about: only a figures entry tells of a profile"},
+      {"a name needs whom it is of", kAge, "spoiler = 2", "spoiler = 2\ncalled  = \"Smoke\"", "entry[0].called: needs the entry's about"},
+      {"an entry's name is its own text's", kFolk, "spoiler = 0", "spoiler = 0\ncalled  = \"Tam\"",
+       "entry[0].called: is the name in the entry's own text: a part has its own"},
       {"content is base or dlc", kStrangers, "content = \"base\"", "content = \"both\"", "entry[0].content"},
       {"ids are whole numbers", kBridge, "ids     = [900001]", "ids     = [\"nine\"]", "entry[0].ids"},
       {"shipped entries are reviewed", kBridge, "review  = \"fixture\"\ntext    = \"A stone", "text    = \"A stone",
@@ -801,8 +844,8 @@ TEST_CASE("K1: a personal file's schema, caps and the rules of each block are re
        "segment[1].link[1]: names no entry or part of the library"},
       {"a link is a reference", kWarden, "\"lore.peoples.tollfolk.wardens#trade\"]", "\"wardens\"]",
        "segment[1].link[1]: names no entry or part of the library"},
-      {"a stand-in resolves", kWarden, "over      = \"lore.things.test_bridge.toll_bridge#watch\"", "over      = \"lore.things.test_bridge.gate\"",
-       "segment[2].over: names no entry or part of the library"},
+      {"a stand-in resolves", kWarden, "over      = [\"lore.things.test_bridge.toll_bridge#watch\"]", "over      = [\"lore.things.test_bridge.gate\"]",
+       "segment[2].over[0]: names no entry or part of the library"},
       {"a stand-in has its own text", kWarden,
        "text      = \"The castle's men will be back on the bridge before the season turns.\"",
        "link      = [\"lore.things.test_bridge.gully_ford\"]", "segment[2].over: a stand-in needs its own text"},

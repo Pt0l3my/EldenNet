@@ -1,4 +1,4 @@
-# Installing and starting EldenNet, and updating GraceUI
+# Installing, starting and updating
 
 EldenNet is a mod of its own with its own launcher. It needs no mod loader, changes no game file, and runs beside
 GraceUI, the menu and on-screen layer it draws through.
@@ -55,12 +55,13 @@ settings and these guides. On Journey, Named NPCs and the pages of History, choo
 - It has no window of its own. It ends ten minutes after you close its last tab, or at once when you start the game.
 - If the menu was open in your browser when you stopped playing, the launcher starts it for you, so that the tab goes on
   working.
-- It answers on this PC only, and calls a model only when you ask for it: a self-test, a list of models or a profile
-  draft.
+- It answers on this PC only, and calls a model only when you ask for it, with Try every job or for a profile draft. It
+  asks your services and servers which models they have while AI › Models and servers is open.
 
 With Developer views on (Settings › Developer), it also has EldenNet's tools for making and checking mods: Tools ›
-Devkit checks that they can read your copy of the game, Tools › Game texts shows what it says under a number, and
-Tools › Game map shows its whole map. They never change the game, and start only once you have agreed to their safe use.
+Devkit checks that they can read your copy of the game, Tools › Game texts shows what it says under a number, Tools ›
+Game map shows its whole map, and Tools › Game pictures shows an item's icon by its number. They never change the game,
+and start only once you have agreed to their safe use.
 
 It uses the GraceUI in the game's folder, so start the game with the launcher once before you use it.
 

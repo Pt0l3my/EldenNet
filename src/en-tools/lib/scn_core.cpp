@@ -94,6 +94,9 @@ std::optional<std::string> verify_card(std::vector<core::ContentFile>& files, co
   const std::string path = "archetypes/" + id + ".toml";
   auto text = text_of(files, path);
   if (!text) return "card names no card file: " + id;
+  if (text->find("match = {") != std::string::npos && text->find("verified = true, evidence = [\"") != std::string::npos) {
+    return std::nullopt;  // the shipped card says so itself, by a round in the game
+  }
   constexpr std::string_view kLead = "verified = false, evidence = []";
   const std::size_t at = text->find(kLead);
   if (at == std::string::npos) return "card " + id + ": its match is not an unverified lead";
@@ -124,6 +127,7 @@ proto::Expected<std::vector<core::ContentFile>, std::string> core_content(const 
     const std::string path = "archetypes/" + id + ".toml";
     auto text = text_of(files, path);
     if (!text) return proto::Unexpected{"card names no card file: " + id};
+    if (text->find("scripted = \"none\"") != std::string::npos) continue;  // the shipped card says so itself
     const std::string from = "scripted = \"unknown\"";
     const std::size_t at = text->find(from);
     if (at == std::string::npos) return proto::Unexpected{"card " + id + ": it is not recorded unknown"};
@@ -290,6 +294,20 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   if (const auto bad = core.set_behaviour(behaviour)) return proto::Unexpected{"the settings are refused: " + *bad};
   core.set_line_seed(line_seed);
   const CardRow rows = [&](std::string_view id) { return card_row(core.identity(), id); };
+  // The flags the scenario sets (`at <ms> set_flag <alias> on|off`), by the catalogue's numbers.
+  struct FlagStep {
+    std::uint64_t at = 0;
+    std::uint32_t id = 0;
+    bool on = false;
+  };
+  std::vector<FlagStep> flag_steps;
+  for (const Action& a : sc.actions) {
+    if (a.verb != "set_flag") continue;
+    const std::vector<core::CatalogueFlag>& all = core.knowledge().catalogue().flags;
+    const auto f = std::find_if(all.begin(), all.end(), [&](const core::CatalogueFlag& x) { return x.alias == a.args[0]; });
+    if (f == all.end() || f->id == 0) return proto::Unexpected{"set_flag names no number of the flag catalogue: " + a.args[0]};
+    flag_steps.push_back({a.at, f->id, a.args[1] == "on"});
+  }
   CoreRun run;
   // C7 over every seed of every card loaded.
   for (const core::Card& card : core.identity().cards().cards) {
@@ -385,12 +403,19 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
     now_t = st.now;
     auto* snap = std::get_if<std::unique_ptr<proto::WorldSnapshot>>(&st.input.payload);
     if (snap != nullptr && *snap) {
-      // The game task's flag frame: every watched flag valid and false.
+      // The game task's flag frame: every watched flag valid, and false until the scenario sets it.
       if (sc.flags && watch_seen) {
         const core::WatchList& wl = core.watch_list();
         proto::FlagFrame f;
         f.watch_version = wl.version;
-        for (std::size_t i = 0; i < wl.ids.size() && i < f.valid.size(); ++i) f.valid.set(i);
+        for (std::size_t i = 0; i < wl.ids.size() && i < f.valid.size(); ++i) {
+          f.valid.set(i);
+          bool on = false;
+          for (const FlagStep& x : flag_steps) {
+            if (x.at <= st.now && x.id == wl.ids[i]) on = x.on;
+          }
+          if (on) f.bits.set(i);
+        }
         (*snap)->flags = f;
       }
       // The stand-in model's answers to the calls of the last step.
@@ -457,6 +482,7 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   if (const auto e = simulate_each(sc, 0, 0, &rows, run.names, play)) {
     return proto::Unexpected{"line " + std::to_string(e->line) + ": " + e->problem};
   }
+  run.fates = core.fates();
   return run;
 }
 

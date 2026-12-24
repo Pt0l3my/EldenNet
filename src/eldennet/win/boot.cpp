@@ -253,15 +253,15 @@ Guards look_for_guards(Shell& s) {
 
 // settings.toml (ARCH §11.5) into the shell, with its problems logged; the file's text, for the AI files after it.
 std::optional<std::string> read_settings(Shell& s) {
-  const std::optional<std::string> text = read_text(s.paths.data + L"\\config\\settings.toml",
-                                                    en::shell::kMaxSettingsBytes);
+  auto [text, held] = read_config(s.paths.data + L"\\config\\settings.toml", en::shell::kMaxSettingsBytes);
   const en::shell::LoadedSettings loaded = en::shell::parse_settings(text.value_or(""), kProbeBuild);
   s.settings = loaded.settings;
   s.settings_refused = loaded.refused;
   set_log_level(s.settings.log_level);
   set_settings_file(s.paths.data.empty() ? std::wstring() : s.paths.data + L"\\config\\settings.toml", kProbeBuild);
-  log(Line("settings").flag("file", text.has_value()).flag("refused", loaded.refused).flag("enabled", s.settings.enabled)
-          .flag("record", s.settings.record_sessions).word("copy", en::shell::to_string(s.settings.copy))
+  log(Line("settings").flag("file", text.has_value()).flag("held", held).flag("refused", loaded.refused)
+          .flag("enabled", s.settings.enabled).flag("record", s.settings.record_sessions)
+          .word("copy", en::shell::to_string(s.settings.copy))
           .word("log_level", en::shell::to_string(s.settings.log_level))
           .word("probe", en::shell::to_string(s.settings.probe.round)));
   for (const en::shell::SettingsProblem& p : loaded.problems) {

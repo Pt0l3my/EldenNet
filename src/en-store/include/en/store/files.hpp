@@ -44,6 +44,7 @@ struct Located {
   bool create = false;            // 5: no file yet
   bool renamed = false;           // 2
   bool restored_backup = false;   // 3
+  bool no_backup = false;         // 5, where 3 found this file set aside and no sound backup of it
   bool restored_archive = false;  // 4
   bool archived_other = false;    // 3 to 5: another character's file moved to the archive
 };
@@ -79,9 +80,6 @@ struct FileIdentity {
 [[nodiscard]] std::filesystem::path pre_migration_backup(const SaveFolder& folder, std::uint8_t slot,
                                                          std::string_view fp8, std::uint32_t from, std::uint32_t to,
                                                          std::size_t keep = 2);
-// The newest rotating backup of this file, if any (`.1`, else `.2`, else `.3`).
-[[nodiscard]] std::optional<std::filesystem::path> newest_backup(const SaveFolder& folder, std::uint8_t slot,
-                                                                 std::string_view fp8);
 // The backups' count and times, for the Memories page's section (no path; PAGES §4.6.5).
 struct BackupInfo {
   std::size_t count = 0;
@@ -92,7 +90,8 @@ struct BackupInfo {
 // A file that read as corrupt, renamed aside with its -wal and -shm (`*.corrupt-<utc>`), so the next open restores the
 // newest backup (MEM §8.6).
 [[nodiscard]] bool set_aside(const std::filesystem::path& live, std::int64_t wall);
-// The newest backup copied into the live file's place; false when there is none or it cannot be copied.
+// The newest sound backup copied into the live file's place, one found damaged itself passed over; false when there is
+// none or it cannot be copied, and then nothing stands there.
 [[nodiscard]] bool restore_newest(const SaveFolder& folder, std::uint8_t slot, std::string_view fp8);
 // A live file moved to the archive while closed: its WAL emptied into it first (a TRUNCATE checkpoint).
 [[nodiscard]] bool archive_file(const SaveFolder& folder, const std::filesystem::path& live, std::int64_t wall);

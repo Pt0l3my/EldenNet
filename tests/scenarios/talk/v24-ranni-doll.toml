@@ -1,0 +1,85 @@
+# ranni: what one with no body says while with the Tarnished (V24, docs/lore/reviews on docs/lore; O242).
+# Our own scenario, invented data; the replies are our own. The test tool stands them there with a body: their prompt
+# is the same.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v24-ranni-doll"
+persona = "ranni"
+overrides = "pilot-overrides"
+mock = "v24-ranni-doll.mock.toml"
+
+[world]
+param = 81420
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [22, 10]
+subtitles = true
+flags = "v24_doll"
+walk = true
+meet = true
+
+[[world.extra]]
+param = 81999
+distance_m = 12.0
+bearing_deg = 40.0
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "fell"
+who = 1
+
+[[step]]
+do = "wait"
+ms = 1000
+
+[[step]]
+do = "unasked"
+motive = "saw_victory"
+to = "the Tarnished"
+
+[[step]]
+do = "expect"
+prompt_has = ["just brought down a great foe"]
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you want of me?"
+
+[[step]]
+do = "expect"
+prompt_has = ["small doll"]
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How did you come to be in a doll?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000

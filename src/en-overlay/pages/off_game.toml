@@ -6,7 +6,7 @@
 # says, on a link or a mention of a page left out, and on a setting whose home is gone. A topic, a command or a quick
 # switch that only what is left out used goes with it. Every word here is a draft for the owner's review.
 
-# Left out: what shows the running game, and what only the game may change (a forget, Pause AI, Prepare lines now).
+# Left out: what shows the running game, and what only the game may change (a forget, Pause AI, Write lines now).
 [leave]
 pages = ["system.performance", "system.traces", "history.world", "tools.monitor", "tools.workshop"]
 quick = ["pause"]
@@ -14,12 +14,12 @@ actions = ["home/pause", "ai.models/prebake", "history.memories/forget_journey"]
 tabs = ["setup/status", "setup/lines"]
 sections = ["home/calls", "home/nearby", "home/now", "home/events", "characters.named/heard", "history.memories/forget"]
 # "<page>/<section>/<topic>": the prepared lines' state and counts, which the game's core holds.
-blocks = ["ai.models/bark_pool/ai.pools"]
+blocks = ["ai.models/pools/ai.pools"]
 
 # Said after the description of each page whose changes the game reads at its start.
 [note]
 text = "Changes apply the next time you play."
-pages = ["settings.interface", "settings.developer", "characters.named", "characters.types", "behaviour.conversation",
+pages = ["settings.general", "settings.interface", "settings.developer", "characters.named", "characters.types", "behaviour.conversation",
          "behaviour.speaking", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
 
 # The scope in every scoped page's header: a journey of the character open, or another character (saved.hpp).
@@ -45,8 +45,14 @@ blocks = [{ kind = "component", component = "table", topic = "saved", props = { 
 # player's agreement to Safe use, which the page has at its foot in proposal 0002 §2.4's words; nothing is read before
 # it. No download, no copy and no path: a line says a kind of file, whether it reads, and what to do if not.
 [commands]
-names = ["devkit.agree", "devkit.check", "devkit.table", "devkit.text", "devkit.before", "devkit.after"]
-sensitive = ["devkit.agree", "devkit.check", "devkit.table", "devkit.text", "devkit.before", "devkit.after"]
+names = [
+  "devkit.agree", "devkit.check", "devkit.text", "devkit.before", "devkit.after",
+  "devkit.picture", "devkit.picture.before", "devkit.picture.after",
+]
+sensitive = [
+  "devkit.agree", "devkit.check", "devkit.text", "devkit.before", "devkit.after",
+  "devkit.picture", "devkit.picture.before", "devkit.picture.after",
+]
 
 [[topic]]
 id = "devkit"
@@ -178,7 +184,7 @@ actions = [
 [[page.sections]]
 id = "tables"
 title = "Tables"
-blocks = [{ kind = "component", component = "table", topic = "devkit.texts", props = { empty = "The tables of texts appear here once your game has been opened." }, row_actions = [{ id = "open", label = "Open", command = "devkit.table", key = "id", tone = "secondary" }] }]
+blocks = [{ kind = "component", component = "table", topic = "devkit.texts", props = { empty = "The tables of texts appear here once your game has been opened." }, row_actions = [{ id = "open", label = "Open", command = "devkit.text", key = "id", tone = "secondary" }] }]
 
 [[page.sections]]
 id = "safe_use"
@@ -368,6 +374,98 @@ blocks = [
   { kind = "component", component = "statement", props = { text = "The devkit is not built for any of these, and we will not help with them." } },
 ]
 
+# ---- Tools › Game pictures, the third viewer (O78): one picture of the player's own copy at a time, an item's icon first,
+# by the number that the game's own table of items has for it. It lies on a square of 4,096 pixels on GraceUI's map block,
+# at the size that just fits, so its pixels can be seen one by one. It shows and never exports: no list of the numbers, no
+# small pictures side by side, no copy and no download, and nothing of it in a log or a file (devkit.hpp).
+[[topic]]
+id = "devkit.pictures"
+shape = "state"
+pc_only = true
+
+[[topic]]
+id = "devkit.picture"
+shape = "state"
+pc_only = true
+
+[[map]]
+id = "devkit.picture"
+revision = "devkit.picture"
+name = "The picture"
+levels = [{ tiles = [16, 16], scale = 1 }, { tiles = [8, 8], scale = 0.5 }, { tiles = [4, 4], scale = 0.25 }, { tiles = [2, 2], scale = 0.125 }, { tiles = [1, 1], scale = 0.0625 }]
+
+[[page]]
+after = "tools.map"
+id = "tools.pictures"
+category = "tools"
+name = "Game pictures"
+description = "An item's icon in your own copy of Elden Ring, by its number, for making and checking mods."
+increment = "0.4"
+browser_only = true
+pc_only = true
+shown_with = "debug.panel"
+related = ["tools.devkit", "tools.texts", "settings.developer"]
+help.purpose = "See the icon that a mod, a table or a report names by its number."
+help.steps = [
+  "Read Safe use at the foot of the page, then turn on I agree to Safe use at the top. One agreement holds for all the devkit's tools.",
+  "Type a number and press Show. If your game has no picture under it, the page says so.",
+  "Previous and Next go to the nearest number that has a picture.",
+  "Zoom in with the wheel until you see single pixels, and drag to move over it. Where a picture is see-through, the ground behind it shows.",
+  "This page shows the pictures and never exports them.",
+]
+
+[[page.actions]]
+id = "agree"
+label = "I agree to Safe use"
+command = "devkit.agree"
+tone = "secondary"
+state = { topic = "devkit.pictures", field = "agreed" }
+
+[[page.actions]]
+id = "check"
+label = "Open my game again"
+command = "devkit.check"
+tone = "secondary"
+
+[[page.sections]]
+id = "picture"
+title = "The picture"
+description = "This page shows all that your game holds, places, words and pictures you haven't met yet among them."
+blocks = [
+  { kind = "component", component = "computed_sentence", topic = "devkit.pictures" },
+  { kind = "component", component = "map", topic = "devkit.picture", props = { map = "devkit.picture" } },
+  { kind = "component", component = "key_value_list", topic = "devkit.pictures", props = { empty = "Its size and the numbers beside it appear here." } },
+  { kind = "form", command = "devkit.picture", fields = [{ id = "number", label = "Number", max = 10 }], submit = "Show" },
+]
+actions = [
+  { id = "before", label = "Previous", command = "devkit.picture.before", tone = "secondary" },
+  { id = "after", label = "Next", command = "devkit.picture.after", tone = "secondary" },
+]
+
+[[page.sections]]
+id = "pack"
+title = "Under this number"
+blocks = [{ kind = "component", component = "table", topic = "devkit.pictures", props = { empty = "The pictures under the number shown appear here." }, row_actions = [{ id = "open", label = "Show", command = "devkit.picture", key = "id", tone = "secondary" }] }]
+
+[[page.sections]]
+id = "safe_use"
+title = "Safe use"
+blocks = [
+  { kind = "component", component = "statement", props = { text = "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install." } },
+  { kind = "component", component = "statement", props = { text = "It never changes the game's files, keeps no keys and shares nothing." } },
+  { kind = "component", component = "statement", props = { text = "The viewers are for looking at your own copy." } },
+]
+
+[[page.sections]]
+id = "condemned"
+title = "What we condemn"
+blocks = [
+  { kind = "component", component = "statement", props = { text = "Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;" } },
+  { kind = "component", component = "statement", props = { text = "cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;" } },
+  { kind = "component", component = "statement", props = { text = "using the viewers to pass the game's assets on, as images, captures or copies." } },
+  { kind = "component", component = "statement", props = { text = "The devkit is not built for any of these, and we will not help with them." } },
+]
+
 # Words that differ: each `from` is a whole text of the pages, and an empty `to` takes a step of a page's help away.
 
 [[say]]
@@ -415,12 +513,12 @@ from = "Versions and start"
 to = "Versions"
 
 [[say]]
-from = "EldenNet's own log of this session, with nothing personal in it."
-to = "The dashboard's own log, with nothing personal in it."
+from = "EldenNet's own log of this session, with nothing personal in it, and the folder to send it from."
+to = "The dashboard's own log, with nothing personal in it, and the folder the last game's log is in."
 
 [[say]]
-from = "Read what EldenNet has written to its log this session. It holds EldenNet's own words and numbers only."
-to = "Read what EldenNet has written to its log since the dashboard opened. It holds EldenNet's own words and numbers only; the last game's log is in Tools › Bug report."
+from = "Read what EldenNet has written to its log this session, or open the folder it is in to send it. It holds EldenNet's own words and numbers only."
+to = "Read what EldenNet has written to its log since the dashboard opened, or open the folder that holds the last game's log to send it. It holds EldenNet's own words and numbers only."
 
 [[say]]
 from = "Keep the page open while you play: new lines join the log as they are written."
@@ -431,16 +529,16 @@ from = "Each change takes effect at once, also while the box is open."
 to = ""
 
 [[say]]
-from = "Skip passes over a step that can wait: your provider, the self-test and prepared lines."
-to = "Skip passes over a step that can wait: your provider and the self-test."
+from = "Skip passes over a step that can wait: where models run, who does what and combat lines."
+to = "Skip passes over a step that can wait: where models run, and who does what."
 
 [[say]]
 from = "Turn on Developer views for the F11 debug view, from the next start of the game, and for Tools › Workshop in the browser, at once."
 to = "Turn on Developer views for the F11 debug view and Workshop in the game, and for Tools › Devkit here, at once."
 
 [[say]]
-from = "Press Run self-test. It takes a few seconds, and works at the title screen too."
-to = "Press Run self-test. It takes a few seconds."
+from = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
+to = "Sends one short question for each job, and says how quickly its answer comes."
 
 [[say]]
 from = "What this session's model calls came to, and what each one sent and got back, word for word."
@@ -448,11 +546,11 @@ to = "What the model calls made from here came to, and what each one sent and go
 
 [[say]]
 from = "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept."
-to = "Read exactly what was sent to a model from here, the self-test's and a profile draft's, and exactly what the model answered. The calls made while you play are not kept once the game closes."
+to = "Read exactly what was sent to a model from here, the self-test's and a profile draft's, and exactly what the model answered. The calls made while you play are in requests.log and replies.log, in EldenNet's logs folder."
 
 [[say]]
-from = "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the game closes."
-to = "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the dashboard closes."
+from = "The last 20 calls are kept, 200 from the next start with Developer views on. The page is empty again once the game closes; requests.log and replies.log, in EldenNet's logs folder, keep every call of this time and the last."
+to = "The last 20 calls are kept, 200 from the next start with Developer views on. The page is empty again once the dashboard closes; dashboard-requests.log and dashboard-replies.log, in EldenNet's logs folder, keep every call of this time and the last."
 
 [[say]]
 from = "Choose a journey at the top: the current one shows first; an earlier one is read only."

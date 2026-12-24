@@ -4,7 +4,8 @@
 schema = 1
 npc    = "gostoc"
 drafted = "assisted"
-review  = "P15-the-castle-and-the-headland"
+# Then B92-what-the-sellers-sell (his stock) and B93-what-they-have-not-got, after P15-the-castle-and-the-headland.
+review  = "B93-what-they-have-not-got"
 
 # ---- Block 3, his own road (tracks.md §12): each opened by a stage of his persona's track ----
 
@@ -41,3 +42,37 @@ by        = "own"
 when      = ["since('lord_dead')"]
 news      = "w:castle_fallen"
 spoiler   = 2
+
+# ---- Block 7, by topic ----
+
+# His stock (B92): from the day he takes up trading, but not while he stands over his dead lord; one thing more once
+# the castle has its new lord.
+[[segment]]
+id        = "stock"
+when      = ["since('caught') && !during('lord_dead') && !since('new_court')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
+text      = "For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler, a studded fist wrap, a bandit's clothes, a herb that shows others' signs and a few rotting fingers. That is the whole stock."
+
+[[segment]]
+id        = "stock_at_court"
+when      = ["since('new_court')"]
+spoiler   = 3
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
+text      = "For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler, a studded fist wrap, a bandit's clothes, a herb that shows others' signs, one ancient dragon's smithing stone and a few rotting fingers. That is the whole stock."
+
+# What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
+[[segment]]
+# V34: always there, for a buyer's wants are worded in endless ways.
+id        = "stock_lacks"
+mode      = "always"
+when      = ["since('caught') && !during('lord_dead')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
+text      = "Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that heals a wound."

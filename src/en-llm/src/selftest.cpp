@@ -45,21 +45,23 @@ Verdict verdict_of(Millis first_page) noexcept {
 }
 
 bool SelfTestReport::done() const noexcept {
-  const bool lists = std::all_of(this->lists.begin(), this->lists.end(), [](const ListCheck& c) {
-    return c.state != CheckState::Waiting && c.state != CheckState::Running;
-  });
-  if (lists_only) return lists;
-  auto over = [](CheckState s) { return s != CheckState::Waiting && s != CheckState::Running; };
-  return lists && over(latency) && over(json);
+  const auto over = [](CheckState s) { return s != CheckState::Waiting && s != CheckState::Running; };
+  return std::all_of(lists.begin(), lists.end(), [&](const ListCheck& c) { return over(c.state); }) &&
+         std::all_of(jobs.begin(), jobs.end(), [&](const JobCheck& c) { return over(c.state); });
 }
 
 bool SelfTestReport::passed() const noexcept {
-  const bool lists = std::all_of(this->lists.begin(), this->lists.end(),
-                                 [](const ListCheck& c) { return c.state == CheckState::Passed; });
-  return lists && (lists_only || (latency == CheckState::Passed && json == CheckState::Passed));
+  return std::all_of(lists.begin(), lists.end(), [](const ListCheck& c) { return c.state == CheckState::Passed; }) &&
+         std::all_of(jobs.begin(), jobs.end(), [](const JobCheck& c) { return c.state == CheckState::Passed; });
 }
 
-SelfTest::SelfTest(const Config& config, bool lists_only, RequestId first_id) : first_id_(first_id) {
+const JobCheck* SelfTestReport::job(std::string_view slot) const noexcept {
+  const auto at = std::find_if(jobs.begin(), jobs.end(), [&](const JobCheck& c) { return c.slot == slot; });
+  return at != jobs.end() ? &*at : nullptr;
+}
+
+SelfTest::SelfTest(const Config& config, bool lists_only, RequestId first_id, std::string_view only)
+    : first_id_(first_id) {
   report_.lists_only = lists_only;
   // Each provider a slot in use names, in the slots' order; a slot that borrows another's models adds nothing of its
   // own (its models are that slot's).
@@ -77,14 +79,17 @@ SelfTest::SelfTest(const Config& config, bool lists_only, RequestId first_id) : 
         wants_.emplace_back();
         at = report_.lists.end() - 1;
       }
-      if (borrowed) continue;
+      // A name is looked for on a cloud service's list alone: a server of the player's own answers whatever it is asked
+      // for by, and there the name is only a title.
+      const ProviderConfig* on = config.provider(m.provider);
+      if (borrowed || m.titled || on == nullptr || on->kind != ProviderKind::Cloud) continue;
       std::vector<Want>& want = wants_[static_cast<std::size_t>(at - report_.lists.begin())];
       if (std::none_of(want.begin(), want.end(), [&](const Want& w) { return w.slot == name && w.model == m.model; })) {
         want.push_back(Want{std::string(name), m.model});
       }
     }
   }
-  // The model list (Providers' "List models") asks every provider, those no job uses after: whether a provider of the
+  // The model list (the pages' "Look again") asks every provider, those no job uses after: whether a provider of the
   // player's own answers, and what it lists for the pages' model pickers.
   if (lists_only) {
     for (const ProviderConfig& p : config.providers) {
@@ -97,28 +102,50 @@ SelfTest::SelfTest(const Config& config, bool lists_only, RequestId first_id) : 
       wants_.emplace_back();
     }
   }
+  if (lists_only && !only.empty()) {
+    for (std::size_t i = report_.lists.size(); i-- > 0;) {
+      if (report_.lists[i].provider == only) continue;
+      report_.lists.erase(report_.lists.begin() + static_cast<std::ptrdiff_t>(i));
+      wants_.erase(wants_.begin() + static_cast<std::ptrdiff_t>(i));
+    }
+  }
   list_ids_.resize(report_.lists.size());
   if (lists_only) return;
-  const SlotConfig& selftest = config.slot(kSelftest);
-  if (!selftest.models.empty()) {
-    report_.provider = selftest.models.front().provider;
-    report_.model = selftest.models.front().model;
+  for (const std::string_view slot : kTriedJobs) {
+    JobCheck c;
+    c.slot = slot;
+    if (const SlotConfig& sc = config.slot(slot); !sc.models.empty()) {
+      c.provider = sc.models.front().provider;
+      c.model = sc.models.front().model;
+    }
+    report_.jobs.push_back(std::move(c));
+    models_.push_back(config.slot(slot).models);
   }
 }
 
-ChatRequest SelfTest::latency_request() {
+ChatRequest SelfTest::talk_request() {
   ChatRequest r;
-  r.slot = std::string(kSelftest);
+  r.slot = std::string(kDialogue);
   r.purpose = Purpose::Reply;  // the player asked for it
   r.messages = {Message::system("You answer a test of a connection. Answer in one short sentence of plain words."),
                 Message::user("Describe a lantern beside a quiet road at dusk.")};
   return r;
 }
 
-ChatRequest SelfTest::json_request() {
+DecisionCall SelfTest::pick_request() {
+  DecisionCall c;
+  c.task = "selftest";
+  c.question = "Whom does the traveller speak to?";
+  c.state = {DecisionRecord{"words", "Miller, is the wheel turning today?"}};
+  c.options = {DecisionOption{"A", "the fisher"}, DecisionOption{"B", "the miller"}};
+  c.rule = "A";
+  return c;
+}
+
+ChatRequest SelfTest::json_request(std::string_view slot) {
   ChatRequest r;
-  r.slot = std::string(kMemory);
-  r.purpose = Purpose::Reply;
+  r.slot = std::string(slot);
+  r.purpose = Purpose::Background;
   r.messages = {Message::system("You answer a test of a connection with one JSON object and nothing else."),
                 Message::user("Give an object with two fields: \"place\", one word naming a quiet place, and "
                               "\"count\", a whole number from 1 to 9.")};
@@ -163,41 +190,44 @@ void SelfTest::step(Service& service) {
       c.error = ErrorClass::NoHealthyProvider;
     }
   }
-  if (report_.lists_only) return;
-  const bool lists_over = std::all_of(report_.lists.begin(), report_.lists.end(), [](const ListCheck& c) {
-    return c.state != CheckState::Waiting && c.state != CheckState::Running;
+  const auto over = [](CheckState c) { return c != CheckState::Waiting && c != CheckState::Running; };
+  if (!std::all_of(report_.lists.begin(), report_.lists.end(), [&](const ListCheck& c) { return over(c.state); })) return;
+  // The jobs, one at a time.
+  for (std::size_t i = 0; i < report_.jobs.size(); ++i) {
+    if (report_.jobs[i].state == CheckState::Running) return;
+    if (report_.jobs[i].state != CheckState::Waiting) continue;
+    send(service, i);
+    if (report_.jobs[i].state == CheckState::Running) return;
+  }
+}
+
+// One job's request, unless it has no model, or no provider of its models answered its list.
+void SelfTest::send(Service& service, std::size_t job) {
+  JobCheck& c = report_.jobs[job];
+  const SlotConfig& slot = service.client().config()->slot(c.slot);
+  const bool reachable = std::any_of(slot.models.begin(), slot.models.end(), [&](const ModelRef& m) {
+    return std::none_of(report_.lists.begin(), report_.lists.end(),
+                        [&](const ListCheck& l) { return l.provider == m.provider && failed_to_answer(l); });
   });
-  if (!lists_over) return;
-  auto provider_failed = [&](const std::string& provider) {
-    return std::any_of(report_.lists.begin(), report_.lists.end(),
-                       [&](const ListCheck& c) { return c.provider == provider && failed_to_answer(c); });
-  };
-  // 4b, then 4d, one at a time, each only when its slot's provider answered its list.
-  if (!latency_sent_) {
-    latency_sent_ = true;
-    if (report_.model.empty() || provider_failed(report_.provider)) {
-      report_.latency = CheckState::Skipped;
-    } else if (service.submit(LlmRequest::chat(first_id_, latency_request())) == SubmitResult::Accepted) {
-      report_.latency = CheckState::Running;
-      return;
-    } else {
-      report_.latency = CheckState::Failed;
-      report_.latency_error = ErrorClass::Busy;
-    }
+  if (!reachable) {
+    c.state = CheckState::Skipped;
+    return;
   }
-  if (report_.latency == CheckState::Running) return;
-  if (!json_sent_) {
-    json_sent_ = true;
-    const SlotConfig& memory = service.client().config()->slot(kMemory);
-    if (memory.models.empty() || provider_failed(memory.models.front().provider)) {
-      report_.json = CheckState::Skipped;
-    } else if (service.submit(LlmRequest::chat(first_id_ + 1, json_request())) == SubmitResult::Accepted) {
-      report_.json = CheckState::Running;
-    } else {
-      report_.json = CheckState::Failed;
-      report_.json_error = ErrorClass::Busy;
-    }
+  const RequestId id = first_id_ + job;
+  LlmRequest request = c.slot == kDialogue    ? LlmRequest::chat(id, talk_request())
+                       : c.slot == kDecisions ? LlmRequest::decision(id, pick_request(), std::nullopt)
+                                              : LlmRequest::chat(id, json_request(c.slot));
+  if (service.submit(std::move(request)) == SubmitResult::Accepted) {
+    c.state = CheckState::Running;
+  } else {
+    c.state = CheckState::Failed;
+    c.error = ErrorClass::Busy;
   }
+}
+
+std::string_view SelfTest::job_of(RequestId id) const noexcept {
+  if (id < first_id_ || id - first_id_ >= report_.jobs.size()) return {};
+  return report_.jobs[id - first_id_].slot;
 }
 
 bool SelfTest::take(const LlmEvent& event) {
@@ -211,6 +241,8 @@ bool SelfTest::take(const LlmEvent& event) {
       c.status = m.status;
       c.listed = static_cast<int>(m.models.size());
       c.models = m.models;
+      c.loaded = m.loaded;
+      c.time = m.time;
       if (m.error != ErrorClass::None) {
         c.state = CheckState::Failed;
         return true;
@@ -226,70 +258,103 @@ bool SelfTest::take(const LlmEvent& event) {
     }
     return false;
   }
-  if (event.kind == EventKind::Ended && event.chat) {
-    if (event.id == first_id_ && latency_sent_ && report_.latency == CheckState::Running) {
-      finish_latency(*event.chat);
-      return true;
-    }
-    if (event.id == first_id_ + 1 && json_sent_ && report_.json == CheckState::Running) {
-      finish_json(*event.chat);
-      return true;
-    }
-    return event.id == first_id_ || event.id == first_id_ + 1;
+  if (job_of(event.id).empty()) return false;
+  // The run's own Started, Delta and Reset events are taken too: its text is never kept.
+  const std::size_t job = static_cast<std::size_t>(event.id - first_id_);
+  JobCheck& c = report_.jobs[job];
+  if (event.kind == EventKind::Ended && c.state == CheckState::Running) {
+    finish(c, event);
+    share(job);
   }
-  // The run's own Started, Delta and Reset events: its text is never kept.
-  return (event.id == first_id_ && latency_sent_) || (event.id == first_id_ + 1 && json_sent_);
+  return true;
 }
 
-void SelfTest::finish_latency(const ChatResult& r) {
-  report_.latency_error = r.error;
-  if (!r.provider.empty()) report_.provider = r.provider;
-  if (!r.model.empty()) report_.model = r.model;
-  if (!r.ok() || r.first_token.count() < 0) {
-    report_.latency = CheckState::Failed;
-    if (r.ok()) report_.latency_error = ErrorClass::Empty;
+void SelfTest::finish(JobCheck& c, const LlmEvent& event) {
+  const auto by = [&](const std::string& provider, const std::string& model) {
+    if (model.empty()) return;
+    c.stood_in = model != c.model || provider != c.provider;
+    c.provider = provider;
+    c.model = model;
+  };
+  if (event.pick) {
+    const DecisionPick& p = *event.pick;
+    c.error = p.error;
+    c.total = p.latency;
+    c.first_token = p.latency;  // a pick is one word: its first token is its answer
+    if (p.by == DecidedBy::Model) by(p.provider, p.model);
+    c.state = p.by == DecidedBy::Model ? CheckState::Passed : CheckState::Failed;
     return;
   }
-  report_.latency = CheckState::Passed;
-  report_.first_token = r.first_token;
-  report_.tokens = r.usage.completion_tokens > 0 ? r.usage.completion_tokens
-                                                 : std::max(1, static_cast<int>((r.text.size() + 3) / 4));
+  if (!event.chat) {
+    c.state = CheckState::Failed;
+    c.error = ErrorClass::Server;
+    return;
+  }
+  const ChatResult& r = *event.chat;
+  c.error = r.error;
+  c.total = r.total;
+  c.first_token = r.first_token;
+  for (auto it = r.attempts.rbegin(); it != r.attempts.rend() && c.status == 0; ++it) c.status = it->http_status;
+  if (!r.ok()) {
+    c.state = CheckState::Failed;
+    return;
+  }
+  by(r.provider, r.model);
+  if (r.first_token.count() < 0 || r.text.empty()) {
+    c.state = CheckState::Failed;
+    c.error = ErrorClass::Empty;
+    return;
+  }
+  if (c.slot != kDialogue) {
+    // An answer that is not the object asked for fails with no error class: the provider answered, wrongly.
+    c.state = json_answer_ok(r.text) ? CheckState::Passed : CheckState::Failed;
+    return;
+  }
+  c.state = CheckState::Passed;
+  c.tokens = r.usage.completion_tokens > 0 ? r.usage.completion_tokens
+                                           : std::max(1, static_cast<int>((r.text.size() + 3) / 4));
   // The rate over the time the reply streamed, at least 50 ms, so that a reply sent in one piece does not read as
   // infinitely fast.
   const double streamed_s = static_cast<double>(std::max<std::int64_t>((r.total - r.first_token).count(), 50)) / 1000.0;
-  report_.tokens_per_second = static_cast<double>(report_.tokens) / streamed_s;
+  c.tokens_per_second = static_cast<double>(c.tokens) / streamed_s;
   const double page_ms = static_cast<double>(r.first_token.count()) +
-                         1000.0 * static_cast<double>(kPageTokens) / report_.tokens_per_second;
-  report_.first_page = Millis(static_cast<std::int64_t>(std::llround(page_ms)));
-  report_.verdict = verdict_of(report_.first_page);
+                         1000.0 * static_cast<double>(kPageTokens) / c.tokens_per_second;
+  c.first_page = Millis(static_cast<std::int64_t>(std::llround(page_ms)));
+  c.verdict = verdict_of(c.first_page);
 }
 
-void SelfTest::finish_json(const ChatResult& r) {
-  report_.json_error = r.error;
-  if (!r.ok()) {
-    report_.json = CheckState::Failed;
-    return;
+// A background job's result stands for the others that still wait on the same models: the same words would go to them.
+void SelfTest::share(std::size_t job) {
+  const auto background = [](std::string_view s) { return s == kBarkPool || s == kMemory; };
+  const JobCheck& c = report_.jobs[job];
+  if (!background(c.slot)) return;
+  const auto same = [](const ModelRef& a, const ModelRef& b) { return a.provider == b.provider && a.model == b.model; };
+  for (std::size_t i = 0; i < report_.jobs.size(); ++i) {
+    JobCheck& o = report_.jobs[i];
+    if (o.state != CheckState::Waiting || !background(o.slot) ||
+        !std::equal(models_[i].begin(), models_[i].end(), models_[job].begin(), models_[job].end(), same)) {
+      continue;
+    }
+    const std::string_view slot = o.slot;
+    o = c;
+    o.slot = slot;
   }
-  // An answer that is not the object asked for fails with no error class: the provider answered, wrongly.
-  report_.json = json_answer_ok(r.text) ? CheckState::Passed : CheckState::Failed;
 }
 
 void SelfTest::skip_rest() {
   for (ListCheck& c : report_.lists) {
     if (c.state == CheckState::Waiting || c.state == CheckState::Running) c.state = CheckState::Skipped;
   }
-  if (report_.latency == CheckState::Waiting || report_.latency == CheckState::Running) {
-    report_.latency = CheckState::Skipped;
+  for (JobCheck& c : report_.jobs) {
+    if (c.state == CheckState::Waiting || c.state == CheckState::Running) c.state = CheckState::Skipped;
   }
-  if (report_.json == CheckState::Waiting || report_.json == CheckState::Running) report_.json = CheckState::Skipped;
-  latency_sent_ = true;
-  json_sent_ = true;
   next_list_ = report_.lists.size();
 }
 
 void SelfTest::cancel(Service& service) {
-  if (report_.latency == CheckState::Running) service.cancel(first_id_);
-  if (report_.json == CheckState::Running) service.cancel(first_id_ + 1);
+  for (std::size_t i = 0; i < report_.jobs.size(); ++i) {
+    if (report_.jobs[i].state == CheckState::Running) service.cancel(first_id_ + i);
+  }
   skip_rest();
 }
 

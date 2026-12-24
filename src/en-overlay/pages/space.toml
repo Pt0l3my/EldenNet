@@ -5,15 +5,9 @@
 # register_pages; GraceUI's own lint checks it in CTest (en_pages_lint, from a pinned GraceUI).
 #
 # The first slice (roadmap S11.4.a): Home and System as far as v0.1 has data, and Settings › Developer, the home of the
-# developer settings v0.1 reads (PAGES §4.5). The second: AI's Providers, Models and Self-test (PAGES §4.6.2), as far as
-# the engine has them: the presets of O88 and their providers, the providers' health, and the model list and the
-# self-test as long commands. The third, on GraceUI 0.2.8's protocol 1.2 (D192 to D196, G34): a Remove and a key on each
-# provider's row, a small form for a provider of one's own, and a model picker for each job, its choices what the job's
-# provider lists. The fourth, on GraceUI 0.2.9 (D197, D198): a provider picker for each job, a key's Refused and Not
-# needed, and the changed mark of a job's rows only where the player's providers file holds a pick for it. The fifth, on
-# GraceUI 0.2.12 (D202, protocol 1.3): AI › Models as one card per job, each a section with its state as its live
-# status, a line on which model does it, its provider, model and fallback behind Advanced, and every job's fixed budgets
-# in one table at the end.
+# developer settings v0.1 reads (PAGES §4.5). The second to the fifth built the AI pages, three of them, on GraceUI's
+# protocol 1.2 (D192 to D198: a row's actions and its key, a small form, pickers) and 1.3; since 2026-12-24 they are one,
+# AI › Models and servers, redesigned after the owner's play of the first package (PAGES §4.6.2).
 # The profile editor (S7.2.b), on GraceUI 0.2.22 (D215 to D218, protocol 1.7): Characters › Named NPCs, the roster as the
 # page's master list (`named.list`), each profile's general profile (the family `named`) and the player's own layer in an
 # editor block (the family `profiles`), with its five commands, `profile.draft` a slow one (D216). And, for GraceUI
@@ -39,10 +33,10 @@ id = "eldennet"
 name = "EldenNet"
 settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
-            "providers.key", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
+            "providers.key", "providers.use", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "report.save", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
             "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
-            "wizard.step", "wizard.restart", "encyclopedia.whole"]
+            "wizard.step", "wizard.restart", "encyclopedia.whole", "logs.open"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
 slow_commands = ["profile.draft"]
 # From this PC alone, never a paired device (G9, D221; S11.4.e): a provider of one's own with its address, a provider's
@@ -50,7 +44,7 @@ slow_commands = ["profile.draft"]
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
                       "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey",
-                      "report.save"]
+                      "report.save", "logs.open"]
 # And report.save (PAGES §4.6.8, GraceUI D263): the report's file is written on this PC, on its player's own press.
 # (allow.save and allow.reset are not here: an allowance is a behaviour setting like any other, open as those are.)
 # The memory pages' forgets (PAGES §4.6.5) likewise: they change this PC's files, from this PC alone.
@@ -61,14 +55,45 @@ scope = { label = "Journey", topic = "journeys" }
 # as debug.record_sessions is: recording.set, Workshop's Record this session, which writes to this PC's disk (PV8).
 
 # The top bar's Quick switches (GraceUI D252; PAGES §4.5, §4.6.1): Pause AI for this session, a session switch of the
-# space's own, never a setting (D15), its state `status.ai_paused`, living on Home. The settings PAGES gives a shortcut
-# there (EldenNet on, the features' switches) are not settings of this increment yet.
+# space's own, never a setting (D15), its state `status.ai_paused`, living on Home; then the settings PAGES gives a
+# shortcut there, each at home on its own page: who speaks, what they know, whether they remember, and last, away from
+# Pause AI, EldenNet itself. "They know of statuses" stays on its page alone until its check has passed (its `availability`).
 [[space.quick]]
 id = "pause"
 label = "Pause AI for this session"
 command = "ai.pause"
 state = { topic = "status", field = "ai_paused" }
 home = "home"
+
+[[space.quick]]
+key = "features.chat"
+
+[[space.quick]]
+key = "features.callout"
+
+[[space.quick]]
+key = "features.speak_up"
+
+[[space.quick]]
+key = "features.barks"
+
+[[space.quick]]
+key = "features.npc_to_npc"
+
+[[space.quick]]
+key = "autonomy.enabled"
+
+[[space.quick]]
+key = "features.self_awareness"
+
+[[space.quick]]
+key = "features.memory"
+
+[[space.quick]]
+key = "features.labels"
+
+[[space.quick]]
+key = "enabled"
 
 # ---- Topics (GraceUI DESIGN §6.5's names). System › Status's tabs read one topic, `system.status`, each block its own
 # member of the body (GraceUI D185's `props.field`): the Compatibility tab its `compatibility`. System › Performance
@@ -103,10 +128,10 @@ id = "logs"
 shape = "stream"
 ring = 500
 
-# The AI pages' (GraceUI DESIGN §6.5's `providers`, `health` and `selftest`; `ai.status`, the cause every AI page leads
-# with (PAGES §4.4), is EldenNet's own: one body per topic, Q4 of the first slice). Models' cards read two of their own,
-# a member per job: `ai.jobs`, each card's live status ({word, tone}, GraceUI D202), and `ai.budgets`, each card's
-# fixed budgets (D185's field).
+# AI › Models and servers' (GraceUI DESIGN §6.5's `providers` and `selftest`; `ai.status`, the line the page leads with
+# (PAGES §4.4), is EldenNet's own: one body per topic, Q4 of the first slice). `providers` holds two tables, a member
+# each: the services in the cloud and the player's own servers (D185's field); `ai.where`, which of their cards are
+# there; `selftest`, a line for each job that was tried; `ai.budgets`, each job's fixed budgets.
 
 [[topic]]
 id = "ai.status"
@@ -117,16 +142,16 @@ id = "providers"
 shape = "state"
 
 [[topic]]
-id = "ai.jobs"
+id = "ai.where"
 shape = "state"
 
 [[topic]]
 id = "ai.budgets"
 shape = "state"
 
-# AI › Models' Prepared lines card (PAGES §4.6.2; NPC §9.5): the pools' state in words and a row per kind of character
-# that may speak, met or not (G5), its moments and lines counted; never a line (pool lines are never listed before they
-# play).
+# AI › Models and servers' Combat lines (PAGES §4.6.2; NPC §9.5): the pools' state in words and a row per kind of character
+# that may speak, met or not (G5), then per named one who fights, once met (SP4), its moments and lines counted; never a
+# line (pool lines are never listed before they play).
 [[topic]]
 id = "ai.pools"
 shape = "state"
@@ -162,52 +187,11 @@ shape = "state"
 family = true
 private = true
 
-# Each job's model picker's choices (GraceUI D193): what the job's provider listed last, as {"choices": [...]}; each
-# job's fallback picker's, what its fallback's provider listed; and every provider picker's: the providers of
-# providers.toml whose key was not refused.
-
-[[topic]]
-id = "ai.choices.dialogue"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.bark_live"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.bark_pool"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.memory"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.selftest"
-shape = "state"
+# Every job's provider picker's choices (GraceUI D193): the providers of providers.toml on the side the player runs
+# models on, whose key was not refused.
 
 [[topic]]
 id = "ai.choices.providers"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.dialogue.fallback"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.bark_live.fallback"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.bark_pool.fallback"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.memory.fallback"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.selftest.fallback"
 shape = "state"
 
 # GraceUI's framework topic (D188, GraceUI 0.2.7): the pages greyed and their words. At L1 Home and the AI pages are
@@ -492,13 +476,13 @@ pages = ["home"]
 id = "ai"
 name = "AI"
 icon = "spark"
-pages = ["ai.providers", "ai.models", "ai.selftest", "ai.payloads"]
+pages = ["ai.models", "ai.payloads", "ai.director"]
 
 [[category]]
 id = "voice"
 name = "Voice"
 icon = "voice"
-pages = []
+pages = ["voice.tts", "voice.stt"]
 
 [[category]]
 id = "characters"
@@ -510,7 +494,7 @@ pages = ["characters.journey", "characters.named", "characters.types"]
 id = "map"
 name = "Map"
 icon = "map"
-pages = []
+pages = ["map"]
 
 [[category]]
 id = "history"
@@ -528,7 +512,7 @@ pages = ["encyclopedia"]
 id = "behaviour"
 name = "Behaviour"
 icon = "sliders"
-pages = ["behaviour.conversation", "behaviour.speaking", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
+pages = ["behaviour.conversation", "behaviour.speaking", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing", "behaviour.acts"]
 
 [[category]]
 id = "system"
@@ -546,7 +530,7 @@ pages = ["tools.monitor", "tools.report", "tools.workshop"]
 id = "settings"
 name = "Settings"
 icon = "gear"
-pages = ["settings.interface", "settings.developer"]
+pages = ["settings.general", "settings.interface", "settings.developer"]
 foot = true
 
 [[category]]
@@ -562,6 +546,22 @@ name = "Content packs"
 icon = "cube"
 pages = ["content"]
 foot = true
+
+# EldenNet itself, on or off (PAGES §4.5's `enabled`; roadmap S15.2.b). Off, no model is called from the press on (Pause
+# AI, which turning it on again ends), and the game's next start stops at reading this file, with no page in game. The
+# dashboard with the game closed opens all the same (boot.cpp), so its help sends the player there to turn it on again.
+
+[[setting]]
+key = "enabled"
+type = "bool"
+default = true
+label = "EldenNet on"
+help = "Off: no more calls to a model from now on, and from the next time you play EldenNet does nothing and has no pages in game. To turn it on again, open EldenNet's dashboard with the game closed."
+synonyms = ["enable", "disable", "off", "turn off", "stop"]
+home = "settings.general"
+effect = "next_launch"
+availability = "live"
+sensitive = true  # another device could turn it off, and never on again: at this PC alone (D221)
 
 # ---- Settings: those v0.1 reads whose home is on these pages (PAGES §4.5's debug.*). Their effect is v0.1's own: the
 # F11 view is made at the connect and the recorder opened at the core's start, so both wait for the next launch, and
@@ -708,25 +708,21 @@ home = "settings.interface"
 effect = "now"
 availability = "live"
 
-# The AI pages' settings: the preset in use, providers.toml's `preset`, and each job's provider, model and fallback, its
-# `[slots.<slot>]` (PAGES §4.5's row per slot, home AI › Models, on the job's card): pickers (GraceUI D193), a
-# provider's choices the providers of providers.toml, a model's what its provider lists, their values the job's now,
-# the preset's or the ones chosen. A provider chosen that does not list the job's model (or its fallback) waits for one
-# of its models. A reset of the job's provider or model clears the job's pick, its fallback with it, so the preset's
-# hold again; a reset of either fallback row clears the fallback alone; a picker's Default (D199) is the row's reset.
-# The job's rows count as changed only while providers.toml holds a model for it, its fallback rows while it holds a
-# fallback (D198), so their help says what Default means. A fallback is chosen only for a job with a model of its own.
-# Their effect is the next request: en-llm takes a changed configuration at once. Keys are no settings rows since
-# GraceUI 0.2.8: each is its provider's row secret on Providers (D194). The local presets wait for Find local servers.
+# AI › Models and servers' settings, in providers.toml (PAGES §4.6.2): where models run, and each job's provider and model
+# name, its `[slots.<slot>]`. A provider is a picker (GraceUI D193) over those of the side chosen; a job with none of its
+# own shows Default, and its help says whose that is. A model's name is the player's own words, never needed: left empty
+# it is the job's title, which the field shows, faint, as its `example` (GraceUI D448; a test holds the five beside
+# en-llm's job_title). Their effect is the next request: en-llm takes a changed configuration at once. Keys are no
+# settings rows since GraceUI 0.2.8: each is its provider's row secret (D194).
 
 [[setting]]
-key = "ai.preset"
+key = "ai.where"
 type = "choice"
-default = "cloud-budget"
-choices = [{ value = "cloud-budget", label = "Cloud budget, on OpenRouter" }, { value = "cloud-nanogpt", label = "Cloud, on NanoGPT" }, { value = "custom", label = "Custom" }]
-label = "Preset"
-help = "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its key goes."
-synonyms = ["preset", "models", "cloud", "openrouter", "nanogpt"]
+default = "cloud"
+choices = [{ value = "cloud", label = "A service in the cloud" }, { value = "own", label = "My own servers" }, { value = "both", label = "Both" }]
+label = "Who runs them"
+help = "A service in the cloud runs them with a key of your own, and you pay it for what you use. Your own servers run on this PC or on another PC of your home, and what you type stays there. Changing it keeps what you chose for each job until you close the game."
+synonyms = ["where", "local", "cloud", "server", "own", "provider", "openrouter", "ollama", "lm studio"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
@@ -736,93 +732,9 @@ key = "slots.dialogue.provider"
 type = "text"
 choices_from = "ai.choices.providers"
 default = ""
-label = "Conversation's provider"
-help = "Where Conversation's calls go: one of the providers on Providers. If it does not list the job's model, choose one of its models below. Default: the preset's provider."
-synonyms = ["provider", "conversation", "dialogue", "chat"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.dialogue.model"
-type = "text"
-choices_from = "ai.choices.dialogue"
-default = ""
-label = "Conversation's model"
-help = "The model that answers when you talk to a character, from the models its provider lists. Reset it to use the preset's provider, model and fallback again. Default: the preset's model."
-synonyms = ["model", "conversation", "dialogue", "chat"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.dialogue.fallback_provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Conversation's fallback provider"
-help = "Where Conversation's fallback is: one of the providers on Providers. If it does not list the fallback, choose one of its models below. Default: the preset's, or none."
-synonyms = ["fallback", "provider", "conversation", "dialogue", "chat"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.dialogue.fallback"
-type = "text"
-choices_from = "ai.choices.dialogue.fallback"
-default = ""
-label = "Conversation's fallback"
-help = "The model that stands in when Conversation's model fails or rests after failures, from the models its provider lists. Reset it to use the preset's fallback again. Default: the preset's fallback, or none."
-synonyms = ["fallback", "backup", "model", "conversation", "dialogue", "chat"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.bark_live.provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Quick lines' provider"
-help = "Where Quick lines' calls go: one of the providers on Providers. If it does not list the job's model, choose one of its models below. Default: the preset's provider."
-synonyms = ["provider", "quick lines", "barks", "call-outs"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.bark_live.model"
-type = "text"
-choices_from = "ai.choices.bark_live"
-default = ""
-label = "Quick lines' model"
-help = "The model for short lines said in the moment, such as the answer when you call out to someone. It needs a fast first word. Reset it to use the preset's provider, model and fallback again. Default: the preset's model."
-synonyms = ["model", "quick lines", "barks", "call-outs"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.bark_live.fallback_provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Quick lines' fallback provider"
-help = "Where Quick lines' fallback is: one of the providers on Providers. If it does not list the fallback, choose one of its models below. Default: the preset's, or none."
-synonyms = ["fallback", "provider", "quick lines", "barks", "call-outs"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.bark_live.fallback"
-type = "text"
-choices_from = "ai.choices.bark_live.fallback"
-default = ""
-label = "Quick lines' fallback"
-help = "The model that stands in when Quick lines' model fails or rests after failures, from the models its provider lists. Reset it to use the preset's fallback again. Default: the preset's fallback, or none."
-synonyms = ["fallback", "backup", "model", "quick lines", "barks", "call-outs"]
+label = "Dialogue"
+help = "What characters say outside a fight: their answers when you talk to them, and what they say on their own. Choose the provider that does it. Default: your first provider."
+synonyms = ["provider", "server", "model", "conversation", "talk", "chat", "reply", "greeting"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
@@ -832,9 +744,57 @@ key = "slots.bark_pool.provider"
 type = "text"
 choices_from = "ai.choices.providers"
 default = ""
-label = "Prepared lines' provider"
-help = "Where Prepared lines' calls go: one of the providers on Providers. If it does not list the job's model, choose one of its models below. Default: the preset's provider."
-synonyms = ["provider", "prepared lines", "pool", "batches"]
+label = "Combat"
+help = "The lines fighters say in a fight, soldiers and named characters alike. They are written ahead in quiet moments, since a model answers too slowly in the middle of a fight. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
+synonyms = ["provider", "server", "model", "combat", "fight", "barks", "battle", "lines"]
+home = "ai.models"
+effect = "next_request"
+availability = "live"
+
+[[setting]]
+key = "slots.decisions.provider"
+type = "text"
+choices_from = "ai.choices.providers"
+default = ""
+label = "Target selector"
+help = "Works out which character you mean when several are near, and who speaks next. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
+synonyms = ["provider", "server", "model", "target", "selector", "decisions", "addressee", "who", "next"]
+home = "ai.models"
+effect = "next_request"
+availability = "live"
+
+[[setting]]
+key = "slots.actions.provider"
+type = "text"
+choices_from = "ai.choices.providers"
+default = ""
+label = "Actions"
+help = "For what characters do besides talking. Nothing uses it yet: in this version characters only talk. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
+synonyms = ["provider", "server", "model", "actions", "gestures", "do"]
+home = "ai.models"
+effect = "next_request"
+availability = "live"
+
+[[setting]]
+key = "slots.memory.provider"
+type = "text"
+choices_from = "ai.choices.providers"
+default = ""
+label = "Memory"
+help = "Writes down what characters remember of you and of what happened. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
+synonyms = ["provider", "server", "model", "memories", "remember", "diary"]
+home = "ai.models"
+effect = "next_request"
+availability = "live"
+
+[[setting]]
+key = "slots.dialogue.model"
+type = "text"
+default = ""
+example = "dialogue"
+label = "Dialogue: model name"
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"dialogue\". It is sent as the model's name, so type a real one where a service asks for it."
+synonyms = ["model", "title", "name", "conversation", "talk", "chat", "reply", "greeting"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
@@ -842,41 +802,53 @@ availability = "live"
 [[setting]]
 key = "slots.bark_pool.model"
 type = "text"
-choices_from = "ai.choices.bark_pool"
 default = ""
-label = "Prepared lines' model"
-help = "The model that prepares lines ahead of time, in batches, while nothing waits for them. Reset it to use the preset's provider, model and fallback again. Default: the preset's model."
-synonyms = ["model", "prepared lines", "pool", "batches"]
+example = "combat"
+label = "Combat: model name"
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"combat\", or the title you gave Dialogue while Combat has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
+synonyms = ["model", "title", "name", "combat", "fight", "barks", "battle", "lines"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
 
 [[setting]]
-key = "slots.bark_pool.fallback_provider"
+key = "slots.decisions.model"
 type = "text"
-choices_from = "ai.choices.providers"
 default = ""
-label = "Prepared lines' fallback provider"
-help = "Where Prepared lines' fallback is: one of the providers on Providers. If it does not list the fallback, choose one of its models below. Default: the preset's, or none."
-synonyms = ["fallback", "provider", "prepared lines", "pool", "batches"]
+example = "target-selector"
+label = "Target selector: model name"
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"target-selector\", or the title you gave Dialogue while the target selector has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
+synonyms = ["model", "title", "name", "target", "selector", "decisions", "addressee", "who", "next"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
 
 [[setting]]
-key = "slots.bark_pool.fallback"
+key = "slots.actions.model"
 type = "text"
-choices_from = "ai.choices.bark_pool.fallback"
 default = ""
-label = "Prepared lines' fallback"
-help = "The model that stands in when Prepared lines' model fails or rests after failures, from the models its provider lists. Reset it to use the preset's fallback again. Default: the preset's fallback, or none."
-synonyms = ["fallback", "backup", "model", "prepared lines", "pool", "batches"]
+example = "actions"
+label = "Actions: model name"
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"actions\". It is sent as the model's name, so type a real one where a service asks for it."
+synonyms = ["model", "title", "name", "actions", "gestures", "do"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
 
-# The Prepared lines card's own (PAGES §4.5, §4.6.2; NPC §9.5): settings.toml's `[pools] max_jobs_per_session`, a
-# behaviour key the core takes at its next step. "Prepare lines now" is outside it.
+[[setting]]
+key = "slots.memory.model"
+type = "text"
+default = ""
+example = "memory"
+label = "Memory: model name"
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"memory\", or the title you gave Dialogue while Memory has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
+synonyms = ["model", "title", "name", "memories", "remember", "diary"]
+home = "ai.models"
+effect = "next_request"
+availability = "live"
+
+# The Combat lines card's own (PAGES §4.5, §4.6.2; NPC §9.5): settings.toml's `[pools] max_jobs_per_session`, a
+# behaviour key the core takes at its next step. "Write lines now" is outside it.
 [[setting]]
 key = "pools.max_jobs_per_session"
 type = "integer"
@@ -884,9 +856,9 @@ default = 60
 min = 0
 max = 600
 step = 10
-label = "Prepared-line batches per session"
-help = "How many batches of prepared lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 nothing is prepared, and characters say their written lines. Prepare lines now is not counted. A change takes effect from the next batch."
-synonyms = ["prepared lines", "pool", "pools", "batches", "barks", "limit", "calls"]
+label = "Combat-line batches per session"
+help = "How many batches of combat lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 none are asked for, and fighters say their written lines. Write lines now is not counted. A change takes effect from the next batch."
+synonyms = ["combat lines", "prepared lines", "pool", "pools", "batches", "barks", "limit", "calls"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
@@ -933,7 +905,7 @@ key = "features.in_doll"
 type = "bool"
 default = true
 label = "Ranni speaks through the doll"
-help = "Where your story has come to it, she can be spoken to wherever you are, with nobody else near. Off, she says nothing that way; what she remembers is kept. Takes effect at once."
+help = "Where your story allows it, she may show herself and speak first, and later she can be spoken to wherever you are, with nobody else near. Off, she does neither; what she remembers is kept. Takes effect at once."
 synonyms = ["ranni", "doll", "companion", "features"]
 home = "behaviour.conversation"
 effect = "next_moment"
@@ -1029,7 +1001,7 @@ key = "autonomy.enabled"
 type = "bool"
 default = true
 label = "Speak their own thoughts"
-help = "A named character near you may say something from their own concerns, with nothing to prompt it. Each such line is a call to the model for Conversation. Takes effect from the next line."
+help = "A named character near you may say something from their own concerns, with nothing to prompt it. Each such line is a call to Dialogue's provider. Takes effect from the next line."
 synonyms = ["autonomy", "think aloud", "own accord", "unprompted"]
 home = "behaviour.speaking"
 effect = "next_moment"
@@ -1220,7 +1192,7 @@ key = "reactions.foe_fled.on"
 type = "bool"
 default = true
 label = "A foe breaks away"
-help = "Someone speaks when the one they fought runs. These are prepared lines only. Takes effect from the next line."
+help = "Someone speaks when the one they fought runs. These are written ahead only. Takes effect from the next line."
 synonyms = ["reaction", "foe fled", "react"]
 home = "behaviour.reactions"
 effect = "next_moment"
@@ -1247,7 +1219,7 @@ key = "reactions.foe_healed.on"
 type = "bool"
 default = true
 label = "A foe heals"
-help = "Someone speaks when the one they fight heals. These are prepared lines only. Takes effect from the next line."
+help = "Someone speaks when the one they fight heals. These are written ahead only. Takes effect from the next line."
 synonyms = ["reaction", "foe healed", "react"]
 home = "behaviour.reactions"
 effect = "next_moment"
@@ -1712,102 +1684,6 @@ home = "behaviour.pacing"
 effect = "next_moment"
 availability = "live"
 
-[[setting]]
-key = "slots.memory.provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Memory's provider"
-help = "Where Memory's calls go: one of the providers on Providers. If it does not list the job's model, choose one of its models below. Default: the preset's provider."
-synonyms = ["provider", "memory", "journal"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.memory.model"
-type = "text"
-choices_from = "ai.choices.memory"
-default = ""
-label = "Memory's model"
-help = "The model that writes what characters remember of what happened. Reset it to use the preset's provider, model and fallback again. Default: the preset's model."
-synonyms = ["model", "memory", "journal"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.memory.fallback_provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Memory's fallback provider"
-help = "Where Memory's fallback is: one of the providers on Providers. If it does not list the fallback, choose one of its models below. Default: the preset's, or none."
-synonyms = ["fallback", "provider", "memory", "journal"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.memory.fallback"
-type = "text"
-choices_from = "ai.choices.memory.fallback"
-default = ""
-label = "Memory's fallback"
-help = "The model that stands in when Memory's model fails or rests after failures, from the models its provider lists. Reset it to use the preset's fallback again. Default: the preset's fallback, or none."
-synonyms = ["fallback", "backup", "model", "memory", "journal"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.selftest.provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Self-test's provider"
-help = "Where Self-test's calls go: one of the providers on Providers. If it does not list the job's model, choose one of its models below. Default: the preset's provider."
-synonyms = ["provider", "self-test", "test"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.selftest.model"
-type = "text"
-choices_from = "ai.choices.selftest"
-default = ""
-label = "Self-test's model"
-help = "The model the self-test measures. Reset it to use the preset's provider, model and fallback again. Default: the preset's model."
-synonyms = ["model", "self-test", "test"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.selftest.fallback_provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Self-test's fallback provider"
-help = "Where Self-test's fallback is: one of the providers on Providers. If it does not list the fallback, choose one of its models below. Default: the preset's, or none."
-synonyms = ["fallback", "provider", "self-test", "test"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.selftest.fallback"
-type = "text"
-choices_from = "ai.choices.selftest.fallback"
-default = ""
-label = "Self-test's fallback"
-help = "The model that stands in when Self-test's model fails or rests after failures, from the models its provider lists. Reset it to use the preset's fallback again. Default: the preset's fallback, or none."
-synonyms = ["fallback", "backup", "model", "self-test", "test"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
 # ---- Pages.
 
 [[page]]
@@ -1982,11 +1858,11 @@ category = "system"
 name = "Traces"
 description = "How long each line took, from its request to the screen."
 increment = "0.2"
-related = ["ai.payloads", "ai.selftest", "settings.developer"]
+related = ["ai.payloads", "ai.models", "settings.developer"]
 help.purpose = "See how quickly each line reached the screen this session, against EldenNet's targets."
 help.steps = [
   "Read the tiles: how soon half the lines show, how soon 9 in 10 do (from 10 lines on), and how many there were.",
-  "The sentence under them says what EldenNet aims for where your Conversation model runs, and whether it does.",
+  "The sentence under them says what EldenNet aims for where your Dialogue model runs, and whether it does.",
   "Read Lines: each line's wait to be sent, its first token, its first page on screen, its total and its verdict.",
   "Quick is a first page within 1.6 s, acceptable within 3.0 s, slow beyond. AI › Payloads says how each call ended.",
 ]
@@ -2020,16 +1896,31 @@ props = { empty = "No line yet this session." }
 id = "system.logs"
 category = "system"
 name = "Logs"
-description = "EldenNet's own log of this session, with nothing personal in it."
+description = "EldenNet's own log of this session, with nothing personal in it, and the folder to send it from."
 increment = "0.1"
 related = ["system.status", "settings.developer"]
-help.purpose = "Read what EldenNet has written to its log this session. It holds EldenNet's own words and numbers only."
+help.purpose = "Read what EldenNet has written to its log this session, or open the folder it is in to send it. It holds EldenNet's own words and numbers only."
 help.steps = [
+  "Press Open the logs folder to send the log to somebody: eldennet.log and launcher.log are the files to send.",
   "Read the newest lines at the top of the log.",
   "Narrow it to one level, or find a word in it.",
   "Change how much it writes with Log detail; the change applies at once.",
   "Keep the page open while you play: new lines join the log as they are written.",
 ]
+
+# Where the files are, and the button that opens the folder (the owner's first test, 2026-12-24: "where are the logs???
+# how do I share logs?"). Not from a paired device: the folder opens on this PC.
+[[page.actions]]
+id = "open"
+label = "Open the logs folder"
+command = "logs.open"
+tone = "primary"
+
+[[page.sections]]
+id = "share"
+title = "To send your logs"
+description = "Send eldennet.log and launcher.log from the folder logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type %APPDATA%\\EldenNet and press Enter: logs is in there. The files of the run before end in .1.log."
+blocks = []
 
 # The scrubbed tail, newest first, with its filter bar (GraceUI D257; PAGES §4.6.7's level tiles and search): a filter
 # on each row's level, the logger's own, and a search in its lines; both views filter what they hold. No sort: the rows
@@ -2056,6 +1947,39 @@ search = { columns = ["line"], label = "Find in the log" }
 id = "detail"
 title = "Log detail"
 blocks = [{ kind = "shortcuts", keys = ["debug.log_level"] }]
+
+# Settings › General (PAGES §4.6.9): EldenNet on or off, and the first-run setup again.
+
+[[page]]
+id = "settings.general"
+category = "settings"
+name = "General"
+description = "EldenNet on or off, and its setup."
+increment = "0.4"
+related = ["settings.interface", "home"]
+help.purpose = "Turn EldenNet off or on, or go through its setup again."
+help.steps = [
+  "Turn EldenNet off to play without it: it stops calling models at once, and does nothing from the next start of the game.",
+  "To turn it on again, open EldenNet's dashboard with the game closed, and come back to this page.",
+  "Run setup again opens the steps EldenNet showed at the first start.",
+]
+
+[[page.sections]]
+id = "eldennet"
+title = "EldenNet"
+description = "Turned off, EldenNet has no pages in game from the next start: to turn it on again, open its dashboard with the game closed, on this page. To stop only the calls to a model, until you close the game, use Pause AI, on Home."
+blocks = [{ kind = "settings", keys = ["enabled"] }]
+
+[[page.sections]]
+id = "always"
+title = "Always on"
+blocks = [{ kind = "component", component = "statement", props = { text = "Two things have no switch: the rules that keep your journey's surprises, and that no model is called while you play with others." } }]
+
+[[page.sections]]
+id = "setup"
+title = "Setup"
+blocks = [{ kind = "component", component = "statement", props = { text = "The steps EldenNet showed at the first start: who runs the AI models, which does what, and how to talk. Nothing you have chosen is lost." } }]
+actions = [{ id = "again", label = "Run setup again", command = "wizard.restart", tone = "secondary", opens = "setup" }]
 
 # Settings › Interface (PAGES §4.5's chat.*; O218): the chat box's settings, their one home, and Reset, which puts the
 # box back at the bottom centre at its first width and rows (proposal 0012 §3.6, §3.9). The box's gear sheet (with the
@@ -2095,25 +2019,19 @@ title = "Your journey's pictures"
 description = "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › Installed mods."
 blocks = [{ kind = "settings", keys = ["journey.pictures"] }]
 
-[[page.sections]]
-id = "setup"
-title = "Setup"
-blocks = [{ kind = "component", component = "statement", props = { text = "The steps EldenNet showed at the first start: your provider, a short test and how to talk. Nothing you have chosen is lost." } }]
-actions = [{ id = "again", label = "Run setup again", command = "wizard.restart", tone = "secondary", opens = "setup" }]
-
 # ---- First light (PAGES §4.6.10; GraceUI D278, protocol 1.23): the first-run setup, a flow outside the rail, its tabs
 # its steps (en-overlay's setup.hpp, which names the same ids in the same order). It homes no setting: its steps show
 # what the pages show, and settings as shortcuts. The first step's four notices are the launcher's (en-launcher's
-# texts.cpp), the second without its folder's path (PV5); the preset comes before the key, since it says whose key is needed (WHY).
+# texts.cpp), the second without its folder's path (PV5). Its third and fourth steps are AI › Models and servers' own cards.
 [[page]]
 id = "setup"
 category = "home"
 name = "Set up EldenNet"
-description = "A few short steps: what EldenNet does, your AI provider, a short test, and how to talk."
+description = "A few short steps: what EldenNet does, who runs the AI models, which does what, and how to talk."
 increment = "0.4"
-related = ["settings.interface", "graceui/graceui.menu", "graceui/graceui.browser", "docs"]
+related = ["settings.general", "graceui/graceui.menu", "graceui/graceui.browser", "docs"]
 help.purpose = "Get EldenNet ready to talk, a step at a time. Everything here can be changed later on its own page."
-help.steps = ["Read each step and do what it asks. Next goes on, Back goes back.", "Skip passes over a step that can wait: your provider, the self-test and prepared lines.", "Come back at any time with Run setup again, on Settings › Interface."]
+help.steps = ["Read each step and do what it asks. Next goes on, Back goes back.", "Skip passes over a step that can wait: where models run, who does what and combat lines.", "Come back at any time with Run setup again, on Settings › General."]
 
 [page.flow]
 topic = "wizard"
@@ -2134,18 +2052,18 @@ sections = [{ id = "status", title = "How EldenNet stands", blocks = [{ kind = "
 
 [[page.tabs]]
 id = "provider"
-name = "Your provider"
-sections = [{ id = "preset", title = "Choose where the model runs", description = "Characters speak through an AI model, which runs at a provider: a service on the internet, or a program on your own PC. Choose a preset, press Add the preset's provider, then paste your key for it.", blocks = [{ kind = "component", component = "statement", props = { text = "Cloud budget suits most players: it runs on OpenRouter, with a key of your own. A dollar there pays for roughly a thousand replies, at the prices of December 2026." } }, { kind = "shortcuts", keys = ["ai.preset"] }], actions = [{ id = "add", label = "Add the preset's provider", command = "providers.add", tone = "primary" }] }, { id = "key", title = "Paste your key", description = "A key is made on the provider's own site: OpenRouter's at openrouter.ai/keys, NanoGPT's at nano-gpt.com/api. You pay the provider for what you use. The key is kept on this PC, sent to that provider alone, and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { empty = "No provider yet: add the preset's provider first." }, row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "own", title = "Or use a server of your own", collapsed = true, description = "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose Conversation's provider and model.", blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "name", label = "Name", max = 32 }, { id = "base_url", label = "Base URL", max = 200 }], submit = "Add" }, { kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.dialogue.model"] }], actions = [{ id = "list", label = "List models", command = "models.list", tone = "secondary" }] }]
+name = "Where models run"
+sections = [{ id = "where", title = "Where models run", description = "Characters speak through AI models. Choose who runs them: you can change it at any time.", blocks = [{ kind = "shortcuts", keys = ["ai.where"] }, { kind = "component", component = "computed_sentence", topic = "ai.status" }] }, { id = "cloud", title = "In the cloud", shown_with = { topic = "ai.where", field = "cloud" }, description = "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "services", empty = "No service yet: add one under Another service." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "another", title = "Another service", shown_with = { topic = "ai.where", field = "cloud" }, description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.", collapsed = true, blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }] }, { id = "own", title = "Your own servers", shown_with = { topic = "ai.where", field = "own" }, description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "http://127.0.0.1:1234" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }] }]
 
 [[page.tabs]]
 id = "selftest"
-name = "A short test"
-sections = [{ id = "test", title = "Test your provider", description = "This checks in a few seconds whether the model answers, how quickly, and in the form EldenNet needs.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Run self-test to check your provider." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each step appears here once the self-test has run." } }], actions = [{ id = "run", label = "Run self-test", command = "selftest.run", tone = "primary" }] }]
+name = "Who does what"
+sections = [{ id = "jobs", title = "Who does what", description = "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.", blocks = [{ kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.bark_pool.provider", "slots.decisions.provider", "slots.actions.provider", "slots.memory.provider"] }] }, { id = "try", title = "Try it", description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Not tried yet." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }], actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }] }]
 
 [[page.tabs]]
 id = "lines"
-name = "Prepared lines"
-sections = [{ id = "lines", title = "Prepare lines ahead", description = "Soldiers and passers-by say short lines, which your model writes ahead of time. EldenNet prepares them while you rest; you can also have them all prepared now.", blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.pools" }], actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?" }] }]
+name = "Combat lines"
+sections = [{ id = "lines", title = "Lines for a fight", description = "What fighters say in a fight is written ahead, since a model answers too slowly in the middle of one. EldenNet has new lines written while you rest; you can also have them all written now.", blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.pools" }], actions = [{ id = "prebake", label = "Write lines now", command = "pools.prebake", tone = "secondary", confirm = "This has lines written for every kind of character, about 200 model calls to Combat's provider, one at a time, at the title or while you rest. If it is a service, you pay for them as for any call. Go on?" }] }]
 
 [[page.tabs]]
 id = "ready"
@@ -2167,154 +2085,77 @@ id = "developer"
 title = "Developer"
 blocks = [{ kind = "settings", keys = ["debug.panel", "debug.record_sessions", "debug.log_level"] }]
 
-# ---- AI (PAGES §4.6.2). Each page leads with what the AI can do now and why (PAGES §4.4: L2, no healthy model, or the
-# gate), from `ai.status`. Increment 0.2, the AI pages' (PAGES §4.6.2).
-
-[[page]]
-id = "ai.providers"
-category = "ai"
-name = "Providers"
-description = "Where EldenNet's model calls go, with whose key, and whether each answers."
-increment = "0.2"
-related = ["ai.models", "ai.selftest"]
-help.purpose = "Set up where EldenNet's model calls go: your preset's provider or one of your own, and each one's key."
-help.steps = ["Press Add the preset's provider, or fill in a name and a base URL under Your own provider.", "Paste each provider's key on its row. It is kept on this PC and never shown again.", "Press List models to check that every provider answers and serves the models your jobs use.", "How it stands says whether a provider answers; open its row for its address and when it last answered.", "Remove a provider no job uses with Remove on its row; its key goes with it."]
-
-[[page.actions]]
-id = "add"
-label = "Add the preset's provider"
-command = "providers.add"
-tone = "primary"
-
-[[page.actions]]
-id = "list"
-label = "List models"
-command = "models.list"
-tone = "secondary"
-
-[[page.sections]]
-id = "now"
-title = "Now"
-blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.status" }]
-
-[[page.sections]]
-id = "providers"
-title = "Providers"
-description = "Each key is kept on this PC, sent to its provider alone, and never shown again."
-blocks = [{ kind = "component", component = "table", topic = "providers", props = { empty = "No provider yet: add the preset's provider, or one of your own below." }, row_actions = [{ id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this provider and its key? If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "shortcuts", keys = ["ai.preset"] }]
-
-[[page.sections]]
-id = "own"
-title = "Your own provider"
-description = "A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key."
-blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "name", label = "Name", max = 32 }, { id = "base_url", label = "Base URL", max = 200 }], submit = "Add" }]
-
-[[page.sections]]
-id = "listed"
-title = "Models listed"
-blocks = [{ kind = "component", component = "check_list", topic = "providers", props = { empty = "Press List models to ask each provider for its models." } }]
+# ---- AI (PAGES §4.6.2). One page sets up who runs the models and which does each job (the owner's play of the first
+# package, 2026-12-24): where they run, the services with their keys, the player's own servers, the five jobs, a try-out
+# of each, and, folded, the combat lines and the budgets. It leads with what the AI can do now and why (PAGES §4.4: L2,
+# no healthy model, or the gate), from `ai.status`.
 
 [[page]]
 id = "ai.models"
 category = "ai"
-name = "Models"
-description = "Which model does each job, and the preset that sets them all."
-increment = "0.2"
-related = ["ai.providers", "ai.selftest"]
-help.purpose = "See which model does each job, choose the preset that sets them all, and choose a job's provider, model and fallback yourself."
-help.steps = ["Choose a preset. Cloud budget, on OpenRouter, suits most players.", "Read each job's card: its state, and which model does it. A job with no model of its own uses Conversation's, and so do the drafts of your notes; who speaks next is Quick lines' choice.", "To choose for yourself, open Advanced on a job's card: its provider first, then its model from what that provider lists (press List models on Providers first), and its fallback likewise. Reset a row, or choose Default, to use the preset's again.", "Open Self-test to check that the models answer quickly enough."]
+name = "Models and servers"
+description = "Who runs the AI models, and who does each job."
+increment = "0.4"
+related = ["ai.payloads", "system.status"]
+help.purpose = "Choose who runs the models characters speak through, a service in the cloud or servers of your own, and which of them does each job."
+help.steps = ["Choose who runs them: a service in the cloud, your own servers, or both.", "In the cloud, paste your key on the service's row. On your own servers, start the program that runs your models: EldenNet finds it on this PC, or give its address if it is on another one.", "Under Who does what, give a job to another provider where you like. A provider is all a job needs; a model's name, under Advanced, is optional.", "Press Try every job to hear how quickly each answers, and what is wrong where one does not.", "Open a row for its address, its jobs and when it last answered. Look again asks it for its models."]
 
 [[page.sections]]
-id = "now"
-title = "Now"
-blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.status" }]
+id = "where"
+title = "Where models run"
+description = "Characters speak through AI models. Choose who runs them: you can change it at any time."
+blocks = [{ kind = "settings", keys = ["ai.where"] }, { kind = "component", component = "computed_sentence", topic = "ai.status" }]
 
 [[page.sections]]
-id = "preset"
-title = "Preset"
-blocks = [{ kind = "settings", keys = ["ai.preset"] }]
-
-# One card per job (PAGES §4.6.2; GraceUI D202): the player's label as its title, the job's state as its live status, a
-# line on which model does it, and its four rows behind Advanced. The fixed budgets are one table at the page's end.
-
-[[page.sections]]
-id = "dialogue"
-title = "Conversation"
-description = "Replies when you talk to a character."
-blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "dialogue" } }]
-advanced = [{ kind = "settings", keys = ["slots.dialogue.provider", "slots.dialogue.model", "slots.dialogue.fallback_provider", "slots.dialogue.fallback"] }]
-status = { topic = "ai.jobs", field = "dialogue" }
+id = "cloud"
+title = "In the cloud"
+shown_with = { topic = "ai.where", field = "cloud" }
+description = "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again."
+blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "services", empty = "No service yet: add one under Another service." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }]
 
 [[page.sections]]
-id = "bark_live"
-title = "Quick lines"
-description = "Short lines said in the moment, such as the answer when you call out to someone."
-blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "bark_live" } }]
-advanced = [{ kind = "settings", keys = ["slots.bark_live.provider", "slots.bark_live.model", "slots.bark_live.fallback_provider", "slots.bark_live.fallback"] }]
-status = { topic = "ai.jobs", field = "bark_live" }
+id = "another"
+title = "Another service"
+shown_with = { topic = "ai.where", field = "cloud" }
+description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced."
+collapsed = true
+blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }]
 
 [[page.sections]]
-id = "bark_pool"
-title = "Prepared lines"
-description = "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow."
-blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "bark_pool" } }, { kind = "settings", keys = ["pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }]
-advanced = [{ kind = "settings", keys = ["slots.bark_pool.provider", "slots.bark_pool.model", "slots.bark_pool.fallback_provider", "slots.bark_pool.fallback"] }]
-status = { topic = "ai.jobs", field = "bark_pool" }
-actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?" }]
+id = "own"
+title = "Your own servers"
+shown_with = { topic = "ai.where", field = "own" }
+description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name."
+blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "http://127.0.0.1:1234" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }]
 
 [[page.sections]]
-id = "memory"
-title = "Memory"
-description = "Writes what characters remember of what happened."
-blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "memory" } }]
-advanced = [{ kind = "settings", keys = ["slots.memory.provider", "slots.memory.model", "slots.memory.fallback_provider", "slots.memory.fallback"] }]
-status = { topic = "ai.jobs", field = "memory" }
+id = "jobs"
+title = "Who does what"
+description = "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is."
+blocks = [{ kind = "settings", keys = ["slots.dialogue.provider", "slots.bark_pool.provider", "slots.decisions.provider", "slots.actions.provider", "slots.memory.provider"] }]
+advanced = [{ kind = "settings", keys = ["slots.dialogue.model", "slots.bark_pool.model", "slots.decisions.model", "slots.actions.model", "slots.memory.model"] }]
 
 [[page.sections]]
-id = "selftest"
-title = "Self-test"
-description = "What the self-test measures."
-blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "selftest" } }]
-advanced = [{ kind = "settings", keys = ["slots.selftest.provider", "slots.selftest.model", "slots.selftest.fallback_provider", "slots.selftest.fallback"] }]
-status = { topic = "ai.jobs", field = "selftest" }
+id = "try"
+title = "Try it"
+description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
+blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Not tried yet." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }]
+actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }]
+
+[[page.sections]]
+id = "pools"
+title = "Combat lines"
+description = "Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow."
+collapsed = true
+blocks = [{ kind = "settings", keys = ["pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }]
+actions = [{ id = "prebake", label = "Write lines now", command = "pools.prebake", tone = "secondary", confirm = "This has lines written for every kind of character, about 200 model calls to Combat's provider, one at a time, at the title or while you rest. If it is a service, you pay for them as for any call. Go on?" }]
 
 [[page.sections]]
 id = "limits"
 title = "Limits"
-description = "How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset."
+description = "How long each job's answer may be, and how long EldenNet waits for it."
 collapsed = true
 blocks = [{ kind = "component", component = "table", topic = "ai.budgets", props = { empty = "Each job appears here once EldenNet has read your providers." } }]
-
-[[page]]
-id = "ai.selftest"
-category = "ai"
-name = "Self-test"
-description = "Does the model answer fast enough, and in the form EldenNet needs?"
-increment = "0.2"
-related = ["ai.models", "ai.providers", "system.traces"]
-help.purpose = "Check that your provider answers, how quickly, and that its answers come in the form EldenNet needs."
-help.steps = ["Press Run self-test. It takes a few seconds, and works at the title screen too.", "Read the verdict: quick, acceptable or slow, for a reply in a conversation.", "Look down the steps below it: each says what it checked, and what went wrong if it failed."]
-
-[[page.actions]]
-id = "run"
-label = "Run self-test"
-command = "selftest.run"
-tone = "primary"
-
-[[page.sections]]
-id = "now"
-title = "Now"
-blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.status" }]
-
-[[page.sections]]
-id = "verdict"
-title = "The last run"
-blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Run self-test to check your provider." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each step appears here once the self-test has run." } }]
-
-[[page.sections]]
-id = "earlier"
-title = "Earlier runs this session"
-blocks = [{ kind = "component", component = "table", topic = "selftest", props = { empty = "No earlier run this session." } }]
 
 # AI › Payloads (PAGES §4.6.2; O183 to O187, O239; proposal 0007 §9; roadmap S13.2.k): the session's figures (cost only
 # where a provider reported one, D18), then each call the record keeps (20, or 200 with Developer views) as a line of one compact list, its speeds and how it ended in sight (the owner's word of
@@ -2339,7 +2180,7 @@ help.steps = [
   "Under Calls, each call has a line: what it was for, its speed, its tokens and how it ended. Narrow or sort it as you like.",
   "Open a call: Sent holds its settings and each message as the model read it, Received the whole answer as it came.",
   "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
-  "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the game closes.",
+  "The last 20 calls are kept, 200 from the next start with Developer views on. The page is empty again once the game closes; requests.log and replies.log, in EldenNet's logs folder, keep every call of this time and the last.",
 ]
 
 # An opened call is one document (GraceUI D251): Sent, its settings and its messages, and beside it Received, the
@@ -2474,7 +2315,7 @@ help.steps = [
   "Choose a kind, a type or a named character in the list.",
   "Under What they may do, set each row on or off, or leave it: a row left alone follows its type, then its kind, then EldenNet's own choice, and says which.",
   "Under What moves them, choose which moments they may react to.",
-  "Under Your notes, write how a type of fighter speaks, in your own words: a model reads it when it prepares their lines.",
+  "Under Your notes, write how a type of fighter speaks, in your own words: a model reads it when it writes their lines.",
   "Save keeps your choices; Reset clears yours for the row chosen.",
 ]
 master = { topic = "types.list", key = "id", detail = "types", label = "NPC types", group = "kind", empty = "No types are loaded yet.", none = "Choose a type to see what it may do." }
@@ -2838,7 +2679,7 @@ category = "behaviour"
 name = "Speaking up"
 description = "Who speaks without being spoken to, and about what."
 increment = "0.4"
-related = ["behaviour.conversation", "behaviour.reactions", "behaviour.pacing", "characters.types"]
+related = ["behaviour.conversation", "behaviour.reactions", "behaviour.pacing", "characters.types", "ai.director"]
 help.purpose = "Choose who may start talking on their own. Replies to you are never affected."
 help.steps = [
   "Turn named characters, everyone else, or talk among themselves on or off at the top of each part.",
@@ -2879,7 +2720,7 @@ category = "behaviour"
 name = "Awareness"
 description = "What people know of their own state, of you, and of the statuses they and others suffer."
 increment = "0.4"
-related = ["behaviour.reactions", "behaviour.conversation", "characters.types"]
+related = ["behaviour.reactions", "behaviour.conversation", "characters.types", "behaviour.acts"]
 help.purpose = "Choose whether people take notice of wounds and statuses, and whether named characters remember you."
 help.steps = [
   "They know how they are lets a character you talk with speak of their wounds.",
@@ -3300,3 +3141,128 @@ filter_bar = { search = { columns = ["title", "headings"], label = "Find a docum
 id = "document"
 title = "Document"
 blocks = [{ kind = "document", topic = "docs" }]
+
+# ---- The pages for later versions (PAGES §4.1 item 8, §4.6; the owner's G7, G24; roadmap S15.2.b): five statements
+# with no control, each tagged "WIP" (a tagged page has no increment: it is there from the start), which say what is to
+# come, in which version where one is named, and what holds until then. A page leaves this list for one of its own when
+# its version is built. Never one for what is not planned (PAGES §4.11). Their words are drafts for the owner's review.
+
+[[page]]
+id = "ai.director"
+category = "ai"
+name = "Director"
+description = "Small scenes that begin by themselves, in a later version."
+tag = "wip"
+related = ["behaviour.speaking", "behaviour.pacing"]
+help.purpose = "Read what a director will add."
+help.steps = [
+  "Read what the later version adds, and what holds until then.",
+  "Until then, Behaviour › Speaking up holds what people say of their own accord.",
+  "Behaviour › Pacing sets how often they do.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In a later version"
+blocks = [{ kind = "component", component = "statement", props = { text = "When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them." } }]
+
+[[page]]
+id = "voice.tts"
+category = "voice"
+name = "Text-to-speech"
+description = "Characters who speak their lines aloud, in version 1.5."
+tag = "wip"
+related = ["behaviour.conversation", "settings.interface"]
+help.purpose = "Read what spoken voices will add."
+help.steps = [
+  "Read what version 1.5 adds, and what holds until then.",
+  "Until then, Settings › Interface holds how a line is shown.",
+  "A line you missed is on History › Conversations.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In version 1.5"
+blocks = [{ kind = "component", component = "statement", props = { text = "Characters will say their lines aloud, each in the voice the game gives them where it has one. The voices will be made on your PC from your own copy of the game, and stay there." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "Every line is text: in the chat box when you talk with somebody, and over the speaker's head or at the side of the screen when they speak up." } }]
+
+[[page]]
+id = "voice.stt"
+category = "voice"
+name = "Speech-to-text"
+description = "Talking to characters aloud, in version 1.5."
+tag = "wip"
+related = ["behaviour.conversation"]
+help.purpose = "Read what talking aloud will add."
+help.steps = [
+  "Read what version 1.5 adds, and what holds until then.",
+  "Until then, type what you want to say in the chat box.",
+  "GraceUI › Hotkeys names the talk key, and lets you change it.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In version 1.5"
+blocks = [{ kind = "component", component = "statement", props = { text = "You will hold a key and talk, and your words will reach the character as if you had typed them. Typing stays, for whoever prefers it." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "Press the talk key beside somebody and type. EldenNet never listens to a microphone." } }]
+
+[[page]]
+id = "map"
+category = "map"
+name = "Map"
+description = "The map of your journey, in version 1.1."
+tag = "wip"
+related = ["characters.journey", "characters.named"]
+help.purpose = "Read what the map will add."
+help.steps = [
+  "Read what version 1.1 adds, and what holds until then.",
+  "Until then, Characters › Journey shows whom you have met and how they stand to one another.",
+  "Choose somebody there to read how they are now and what you spoke of.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In version 1.1"
+blocks = [{ kind = "component", component = "statement", props = { text = "A map of the lands you have uncovered, drawn from your own copy of the game, with the people you have met and the places where you talked. It will show nothing that your journey has not shown you." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "The people of your journey stand on Characters › Journey, joined by what they are to one another." } }]
+
+[[page]]
+id = "behaviour.acts"
+category = "behaviour"
+name = "Acts"
+description = "Characters who act as well as speak, in a later version."
+tag = "wip"
+related = ["characters.types", "behaviour.speaking"]
+help.purpose = "Read what acts and gestures will add."
+help.steps = [
+  "Read what the later version adds, and what holds until then.",
+  "Until then, Acts and Gestures stay locked on Characters › NPC types.",
+  "What people say of their own accord is on Behaviour › Speaking up.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In a later version"
+blocks = [{ kind = "component", component = "statement", props = { text = "Characters will be able to do something about what is said: flee, heal, hand something over, or make a gesture as they talk." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "People only talk. EldenNet reads the game and changes nothing in it, so nothing you say can cost you an item, a quest or a character." } }]

@@ -10,7 +10,7 @@ id      = "lore.places.mountaintops.snows"
 audience = ["home:mountaintops", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["mountaintops", "mountaintops of the giants", "giants' country", "far north-east", "so cold"]
+topics  = ["mountaintops", "mountaintops of the giants", "giants' country", "far north-east", "so cold", "how cold does it get", "cold in the mountains", "cold up there"]
 see     = ["lore.peoples.giants.trolls", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.mountaintops.snows"]
 lexicon = ["Mountaintops", "Giants"]
@@ -51,7 +51,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   # B28: a landmark.
   [[entry.part]]
   id      = "zamor"
-  topics  = ["zamor", "ruined town", "knights in the snow"]
+  topics  = ["zamor", "ruined town", "knights in the snow", "up in the snow", "live in the snow", "lives in the snow"]
   lexicon = ["Zamor", "Grand", "Lift", "Rold"]
   text    = "From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it yet."
 

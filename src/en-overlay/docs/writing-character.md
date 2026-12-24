@@ -100,6 +100,15 @@ a model will fill the gap. Say how things stand now, and they will not be talked
 - The smith at the ford buys all your charcoal, and is two months behind with the money.
 - You left the army after your captain sold the winter stores and blamed the cook.
 
+### What they learn later
+
+Up to four truths, each up to 20 words, and for each a turn of the land it waits for. The field is there once your
+journey has seen such a turn, and its list holds the turns you have seen and no others. The character knows the truth
+once word of that turn has reached them, and not before: on a new journey they begin without it. So write how things
+stand for them after it, as you would under What they know, and leave the news itself out, for they hear that anyway.
+
+**For her:** Nobody comes from the west to buy charcoal any more, and the price is down by half.
+
 ### What they like to talk about
 
 Up to eight short phrases, each up to 10 words. What a quiet moment may turn them to: phrases, not sentences or

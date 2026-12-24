@@ -164,7 +164,7 @@ what they count. A new key waits for a schema 2 and a DataPiler that reads it.
 eldennet-engine lodestar find <exe> --gal <folder> --out <report.json>
 ```
 
-The first of Lodestar's devkit commands (proposal 0005 §9.7; `check` and `diff` are still to come). It reads a game's
+The first of Lodestar's devkit commands (proposal 0005 §9.7; `check` is still to come). It reads a game's
 executable file, never a running game (O73, O75), with what gal/ says to look for (`leads.toml` and `recipes.toml`,
 both required; `builds.toml` for the gate's verdict; `ids.toml` for the labels of `lead_classes`), and writes a
 report of kind
@@ -185,6 +185,27 @@ hold bytes, a pattern, text, a name or an instruction in any form, so `lint --re
 one. Exit codes: 0 written and complete; 1 written, something to read first; 2 usage; 3 the executable refused; 4 a
 file of gal/ refused; 5 the report refused (a defect); 6 the output not written. No message repeats a path. CTest's
 `en_tools_cli` runs it on the derivation tests' invented program.
+
+## lodestar diff and lodestar carry
+
+```text
+eldennet-engine lodestar diff <old table> <new table> [--same-build]
+eldennet-engine lodestar carry <old layout> <draft table> --build <key> --out <layout>
+```
+
+The day the game is patched, on our own numbers alone (`table_diff.hpp`; the day's steps are in the documents'
+`docs/ops/patch-drill.md`). A table is a file of gal/layouts, or the draft that a read round writes
+(`lodestar-table.toml`), whose places alone are compared.
+
+`diff` says, a line each, what moved (a list of methods as one move, with its least and greatest distance), what changed
+in value, what is lost, what is new, and what was found with fewer witnesses. A value that is only a lead in the new
+table is unread, not the same, and the last line says how many are still to be read. A place that moved is no difference
+between two builds; with `--same-build`, for a draft of the build the old table is for, it is one. Exit codes: 0 every
+place found and every confirmed value the same; 1 something to read; 2 usage; 4 a table refused.
+
+`carry` writes the layout a new build begins with: the places from its draft, and all else from the old build's layout as
+leads, the items' lists of names among them. It leaves out the old build's `probe_record`: until the new build's own is
+written there, the layout is refused. Its head names the tables that have no status of their own. Exit codes: 0 written; 2 usage; 4 a table refused; 6 not written.
 
 ## lint --report, lint --recording and lint --gal
 
@@ -354,10 +375,10 @@ action by default), then `at <ms> <verb> ...`, applied at the first snapshot at 
 | `boss <name> on\|off [bar=<name id>]` | a boss bar for the character (its name id, by default its `param`) |
 | `session solo\|coop`, `title`, `load [over=<ms>] [revive]` | another player in the world (the gate closes); the title screen; a loading screen, the Tarnished revived after it |
 | `wait`, `drop_snapshots <n>` | nothing; the next n snapshots are not delivered (gaps) |
+| `set_flag <alias> on\|off` (the core mode's, with `flags on`) | a flag of the catalogue, set or clear from then on |
 | `call <words>` (the core mode's) | the talk key and, if it opens a call-out's box, the words (NPC §9.7) |
 
-`set_flag` (the flag catalogue, v0.2) and `say` (the Pipeline source) are refused with the version they wait for;
-`expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
+`say` (the Pipeline source) is refused with the version it waits for; `expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
 [within <a>..<b>]` (at least one), `expect no <Kind> ...` (none), `expect count <n> <Kind> ...` (exactly n) and `expect
 audience <Kind> ... = [<ids>]` (the first match's audience). A field is a top-level key of the event's golden form
 (`subject`, `object`, `key`, `class`, `conf`, `count`, `merged`, `source`) or one of its payload's; a character matches
@@ -382,7 +403,7 @@ player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in th
 and `home`) until the content has its index of characters.
 
 - **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as `KN4 warn
-  <file>:<line>: <key>: <fixed words>` (KN1 to KN15; errors, warnings and reports), then a line of counts. No
+  <file>:<line>: <key>: <fixed words>` (KN1 to KN18; errors, warnings and reports), then a line of counts. No
   finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry, an NPC's
   knowledge file or a profile whose `review` is empty or `pending`, or a card whose lines the owner has not read
   (`reviewed`, O166), is refused for a release (PL12), so text nobody has reviewed never ships. `tools/release` asks
@@ -391,7 +412,9 @@ and `home`) until the content has its index of characters.
   lexicon. Every rule reads a memory term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of
   memory terms alone for no criterion. KN15 is the encyclopedia's (`encyclopedia/`, proposal 0015): every entry of the
   shipped library stands in one record, a link has its way back, `opens` says what the texts do, a region has a name
-  for the page, a profile has a public summary, and a locked text has a place or an event that can open it. Exit codes:
+  for the page, a profile has a public summary, and a locked text has a place or an event that can open it. KN17 holds
+  a library entry's `called` to the text it is the name in, and whoever a profile calls by a name (`calls`) to the
+  characters of the indexes. KN18 warns of a library text that no character is given at any of the states. Exit codes:
   0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
@@ -460,6 +483,7 @@ Line expectations: `expect line [trigger= speaker= class=] count <a>[..<b>]`, `.
 within <ms>`, `expect no line ...`, `expect lines gap|window|group_gap|expiry|p95 ...` (with `except <trigger>` and
 filters), `expect dropped [why=] count ...`. `scn` plays a scenario over its seeds and checks every expectation, the
 event ones too; `--trace` prints the first seed's events and lines by the scenario's names, without their text.
+It also lists each line that a rule held back, with the rule and how often.
 
 `eval --barks` plays every core-mode scenario of a folder (tests/scenarios/barks/) over its seeds and counts C7 (each
 line shown and each seed of each card loaded: at most 120 bytes, untouched by the sanitizer) and C8 (no line shown
@@ -473,7 +497,11 @@ The scenarios (tests/scenarios/barks/, our own numbers): `camp_of_five` (three l
 gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`, `late_draw`, `ambient_walk` (ten
 minutes past camps, S8 verified in the scenario), `chatter` (NPC §9.8's exchange of three lines between two soldiers
 at rest, and its end), `persona_near` (the 15 m rule before S3), `boss_lines`, `boss_lines_held`, `autonomy_bound` (32
-soldiers ask, four a minute speak) and `npc_vs_npc_held` (nobody remarks on a fight between NPCs before S7). NPC
+soldiers ask, four a minute speak), `autonomy_camp` (one of a camp has something of its own to say),
+`camp_before_s8` (before S8 none of that camp says a word at rest, and one that is struck speaks at once),
+`npc_vs_npc_held` (nobody remarks on a fight between NPCs before S7), `called_to_a_fight` (one called to the
+Tarnished's side fights the bar's holder and says so, once the scenario's record has both kinds' detectors) and
+`called_to_a_fight_held` (the same fight, silent without them). NPC
 §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7: it runs line for line on
 the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with NPC-pair engagement (slice
 8). `epoch` and `conversation_end` need a conversation and run in en-core's tests/schedule/test_core_barks.cpp.
@@ -519,7 +547,8 @@ stood in. An alias without a number is not read in a state, as in the game, unle
 (`true` or `false` in `[flags]`, `passed`, a block's offset, a track's step). A state's `unproved` lists further ones
 that the runner's FlagFrame marks as not read: `roderika_in_the_hold` meets a character so, moved by a step nothing can read yet (O236), and
 `d_in_two_places` one whose stage says where he is by region (`where_in`), and
-`past_the_first_meeting` one who knew the Tarnished before EldenNet did. A failed
+`past_the_first_meeting` one who knew the Tarnished before EldenNet did, and
+`her_own_name` one who first gave a false name. A failed
 `prompt_has` names its line and index.
 `tests/scenarios/talk/` holds five: `pilot-two-states` (the pilot asked for news on a fresh journey and again after the
 general's fall and the star: his prompt holds his road alone, then the star as known and the two falls as heard),
@@ -533,13 +562,20 @@ stream is cancelled while it streams).
 the Tarnished and land one, and be hostile from then on; `fell` brings down a great foe, the extra `who`: its bar shown,
 its fall, the bar gone and the victory shown. `unasked` renders the prompt of a line said with nobody asking, by its
 `motive`; an `answer` takes the other's name in `other`, or, with `who` and `heard`, the words that extra says, heard
-through the core as a bark is (`Core::overhear`), to `heard_to` (the Tarnished, you, or no one). `fights-kale` plays
+through the core as a bark is (`Core::overhear`), to `heard_to` (the Tarnished, you, or no one). A `talk_ended`, for one
+who travels along with no body, may hold the talk's last lines in `heard`, one to four of them in order, each
+`["the Tarnished", "the words"]` or by the name in `other`; what she is told is built from the last two, as the game
+builds it (`Core::talk_ended`). A `visit`, of one who comes to the Tarnished before that (`[presence.visits]`), is asked
+by its moment: `subject` counts them from 1 in the profile's order, and `other` names the land where its words have a
+place for one. `fights-kale` plays
 them all, and holds the first meeting to its line in block 8 until a talk was held.
 
 **Memory** (v0.3; MEM §2.8, §3.8, §9; Q6: the design's names, the runner's TOML). `store = true` runs the core against
 en-store's StoreCore on a temporary folder of the run's own (removed after it), the account attached, each step's store
 requests answered in order, each answer the core's next input, as T9 would. `character` names the Tarnished (invented),
-and `[[world.extra]]` places more invented characters after the partner. The steps: `native_talk` (the game's own talk
+and `[[world.extra]]` places more invented characters after the partner. `[world.look]` says how the Tarnished looks to
+them (block 9): `body` ("A" or "B"), `worn` and `held` (invented words for the armour on the body and the weapon in
+hand, asked for and answered as the game's own names are). The steps: `native_talk` (the game's own talk
 with the partner), `strike` (the Tarnished's blow), `ng_plus`, `reload` (the title, then a new session's core and store
 thread on the same file), `kill` (the process dies: nothing closed or flushed), `load` (an older save at `pt`, its world
 in the flag state `flags` when given), `choose` (the rollback's answer), `wait_jobs` (nothing to wait for until the

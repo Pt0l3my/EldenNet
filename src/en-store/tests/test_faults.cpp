@@ -197,6 +197,66 @@ TEST_CASE("store faults: a file found corrupt in session is closed and set aside
   CHECK(count(next.store.playthrough()->db, "events") == 40);
 }
 
+TEST_CASE("store faults: damage the open passes over is found by the start backup, and the newest sound one restored") {
+  TempDir dir;
+  const fs::path saves = dir.path() / "saves";
+  const fs::path live = live_of(saves);
+  const fs::path backups = save_folder(saves, invented_key().steamid64).backups();
+  const std::string stem = live.filename().string().substr(0, live.filename().string().size() - 7);  // no ".sqlite"
+  const auto nth = [&](int n) { return backups / (stem + "." + std::to_string(n) + ".sqlite"); };
+  const auto play = [&](proto::Pt from) {
+    Session s(saves);
+    const proto::DbResult r = s.open(from);
+    const auto* o = std::get_if<db::Opened>(&r.result);
+    REQUIRE(o != nullptr);
+    const db::Opened opened = *o;
+    for (proto::Pt t = from; t < from + 40; ++t) REQUIRE(std::holds_alternative<db::Done>(s.put(t).result));
+    REQUIRE(std::holds_alternative<db::Done>(s.send(db::Checkpoint{}).result));
+    REQUIRE(std::holds_alternative<db::Done>(s.send(db::Close{}).result));
+    return opened;
+  };
+  // The second half garbled, past the schema's pages: the live file still opens and names its version.
+  const auto damage = [](const fs::path& p) {
+    std::string bytes = test::read_file(p);
+    REQUIRE(bytes.size() > 8 * 4096);
+    for (std::size_t i = bytes.size() / 8192 * 4096; i < bytes.size(); ++i) bytes[i] = '\x7f';
+    test::write_file(p, bytes);
+  };
+  const auto opens = [&] {
+    const auto db = Db::open_to_read(live, FileKind::Playthrough);
+    return db && user_version(*db).has_value();
+  };
+  (void)play(61000);
+  (void)play(62000);
+  (void)play(63000);
+  REQUIRE(events_in(nth(1)) == 80);
+  REQUIRE(events_in(nth(2)) == 40);
+
+  damage(live);
+  REQUIRE(opens());
+  CHECK(play(64000).restored_backup);  // in the same session: nobody plays on with the damaged file
+  CHECK(events_in(live) == 120);       // the backup's 80 and this session's 40
+  CHECK(events_in(nth(1)) == 80);      // the damaged file pushed no backup out, nor did a second copy of the same one
+
+  damage(live);
+  damage(nth(1));
+  const db::Opened older = play(65000);
+  CHECK(older.restored_backup);
+  CHECK_FALSE(older.started_anew);
+  CHECK(events_in(live) == 80);  // the older backup's 40 and this session's 40
+
+  damage(live);
+  for (int n = 1; n <= 3; ++n) {
+    if (fs::exists(nth(n)) && n != 1) damage(nth(n));
+  }
+  const db::Opened anew = play(66000);
+  CHECK_FALSE(anew.restored_backup);
+  CHECK(anew.started_anew);
+  CHECK(anew.created);
+  CHECK(events_in(live) == 40);
+  CHECK_FALSE(play(67000).started_anew);  // said once
+}
+
 TEST_CASE("store faults: a forget whose backup cannot be written forgets nothing, and memory goes on") {
   TempDir dir;
   std::uint64_t clock = 1000;

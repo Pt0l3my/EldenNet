@@ -83,6 +83,28 @@ bool meta(std::string_view text) {
   return false;
 }
 
+// A text's parts between its stops, commas and dashes.
+std::vector<std::string_view> split_clauses(std::string_view text) {
+  std::vector<std::string_view> out;
+  std::size_t from = 0;
+  while (from <= text.size()) {
+    std::size_t to = text.find_first_of(",.!?;:", from);
+    std::size_t over = 1;  // the bytes of what parts them
+    for (const std::string_view dash : {std::string_view("\xE2\x80\x94"), std::string_view("\xE2\x80\x93"),
+                                        std::string_view("\xE2\x80\xA6"), std::string_view(" - ")}) {
+      const std::size_t at = text.find(dash, from);
+      if (at < to) {
+        to = at;
+        over = dash.size();
+      }
+    }
+    if (to == std::string_view::npos) to = text.size();
+    out.push_back(text.substr(from, to - from));
+    from = to + over;
+  }
+  return out;
+}
+
 std::set<std::string> word_set(std::string_view text) {
   const std::vector<std::string> w = lint_words(text);
   return {w.begin(), w.end()};
@@ -174,11 +196,33 @@ const char* to_string(PoolReject v) noexcept {
     case PoolReject::Meta: return "meta";
     case PoolReject::Duplicate: return "duplicate";
     case PoolReject::NearDuplicate: return "near_duplicate";
+    case PoolReject::ThirdPerson: return "third_person";
   }
   return "";
 }
 
 // ---- Validation ----
+
+bool of_the_tarnished(std::string_view text) {
+  // Verbs a fighter says of a foe; not every word in "s", for "Tarnished bones" and "Tarnished dogs" are right.
+  static constexpr std::array<std::string_view, 34> kVerbs = {
+      "is",    "was",   "has",    "does",  "bleeds", "breaks", "burns",  "comes",  "crawls", "dies",  "falls", "fights",
+      "flees", "goes",  "hits",   "keeps", "knows",  "limps",  "lives",  "looks",  "moves",  "needs", "runs",  "staggers",
+      "stands", "stays", "strikes", "swings", "thinks", "tires", "turns", "wants", "wavers", "yields"};
+  static constexpr std::array<std::string_view, 6> kBetween = {"still", "just", "only", "never", "already", "now"};
+  // The words with what parts them: a comma or a stop after "Tarnished" makes it a call to them.
+  for (const std::string_view part : split_clauses(text)) {
+    const std::vector<std::string> w = lint_words(part);
+    for (std::size_t i = 0; i < w.size(); ++i) {
+      if (w[i] != "tarnished") continue;
+      if (i > 0 && (w[i - 1] == "the" || w[i - 1] == "this" || w[i - 1] == "that")) return true;
+      std::size_t next = i + 1;
+      if (next < w.size() && std::find(kBetween.begin(), kBetween.end(), w[next]) != kBetween.end()) ++next;
+      if (next < w.size() && std::find(kVerbs.begin(), kVerbs.end(), w[next]) != kVerbs.end()) return true;
+    }
+  }
+  return false;
+}
 
 PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> lines, const PoolChecks& checks) {
   PoolBatch out;
@@ -232,6 +276,10 @@ PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> l
     for (const std::string& l : *seeds) remember(l);
   }
   const std::vector<std::string> self = {card.label_fallback};
+  // Said to the Tarnished, in every moment but the three whose line is for a comrade ("get the Tarnished"; the prompt's
+  // own three, prompts/pool/02_task.j2).
+  const bool to_them = key.ctx == "vs:tarnished" && key.base() != "answer" && key.base() != "status_warn" &&
+                       key.base() != "status_plea";
 
   struct Kept {
     std::size_t index;
@@ -254,6 +302,11 @@ PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> l
     }
     if (const std::vector<BarkRule> broken = lint.check(text, bk); !broken.empty()) {
       r.rule = broken.front();
+      out.rejected.push_back(r);
+      continue;
+    }
+    if (to_them && of_the_tarnished(text)) {
+      r.why = PoolReject::ThirdPerson;
       out.rejected.push_back(r);
       continue;
     }
@@ -391,6 +444,9 @@ std::string pool_reminder(const PoolBatch* batch) {
   if (top == "rule/context") return say("spoke of the hour, the sky or a place. Speak of the moment alone.");
   if (top == "rule/greeting") return say("were greetings. Nobody is greeted here.");
   if (top == "player_name") return say("named someone. Name no one.");
+  if (top == "third_person") {
+    return say("spoke of the Tarnished as of someone else. Said to them it is \"Tarnished\", never \"the Tarnished\".");
+  }
   if (top == "tarnished_share") return say("said \"Tarnished\". At most one line in four may.");
   if (top == "meta") return say("held notes, numbers or markup. Write only the spoken words.");
   if (top == "duplicate") return say("repeated a line already written, or each other. Make every line different.");
@@ -469,7 +525,14 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
   // companion layer in a `vs:other` key, the bucket a summoned persona meets (O85).
   json context = card_context(c, in.variant);
   if (in.persona != nullptr) {
-    const json r = in.persona->resolved(in.variant);
+    // The stage by its id: one that bars the combat keys is no variant (K278), so the places of the two lists differ.
+    // A variant of no stage is given no stage's words, never the first one's.
+    const std::vector<PersonaStage>& stages = in.persona->stages;
+    const auto at = std::find_if(stages.begin(), stages.end(), [&](const PersonaStage& s) {
+      return in.variant < c.variants.size() && s.id == c.variants[in.variant].id;
+    });
+    const bool known = at != stages.end();
+    const json r = in.persona->resolved(known ? static_cast<std::size_t>(at - stages.begin()) : 0);
     const auto text = [](const json& j, std::string_view table, std::string_view key) {
       const auto t = j.find(std::string(table));
       if (t == j.end() || !t->is_object()) return std::string();
@@ -485,14 +548,14 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
         {"cadence", text(r, "voice", "cadence")},
         {"diction", text(r, "voice", "diction")},
         {"instructions", r.value("instructions", std::string())},
-        {"road", text(r, "stage", "road")},
+        {"road", known ? text(r, "stage", "road") : std::string()},
         {"skills", opponent == "other" ? text(in.persona->record, "companion", "skills") : std::string()},
         {"beside", opponent == "other" ? text(in.persona->record, "companion", "beside") : std::string()}};
     // A character's block (NPC §4.5): who it is, whom it serves, its ground and what it knows at every state. Its later
     // truths (`knows_when`) stay out: the store serves every playthrough, and a line written after one could be said
     // before it.
     const std::optional<CharacterFields>& bio = in.persona->character;
-    context["persona"]["identity"] = bio ? text(r, "stage", "identity") : std::string();
+    context["persona"]["identity"] = bio && known ? text(r, "stage", "identity") : std::string();
     context["persona"]["allegiance"] = bio ? text(r, "private", "allegiance") : std::string();
     context["persona"]["ground"] = bio ? text(r, "private", "ground") : std::string();
     context["persona"]["knows"] = bio ? strings(bio->knows) : json::array();

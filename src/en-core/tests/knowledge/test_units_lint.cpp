@@ -17,9 +17,10 @@ using namespace en::core::test;
 namespace {
 
 // The fixture states in the order the tool reads them: by file name.
-constexpr std::array<const char*, 12> kByName = {"after_godrick", "after_mohg", "after_morgott", "after_radahn",
+constexpr std::array<const char*, 14> kByName = {"after_godrick", "after_mohg", "after_morgott", "after_radahn",
                                                  "after_rykard", "ashen", "capital_reached", "erdtree_burned",
-                                                 "festival", "fresh", "lake_no_rune", "two_runes"};
+                                                 "festival", "fresh", "lake_no_rune", "late_on",
+                                                 "midway", "two_runes"};
 
 const std::string kBridge = "knowledge/lore/things/test_bridge.toml";
 const std::string kAge = "knowledge/lore/history/test_age.toml";
@@ -92,10 +93,11 @@ std::string repeated(std::string_view word, std::size_t n) {
 
 }  // namespace
 
-TEST_CASE("KN: the fixtures lint with no error and no warning, and the profiles with no file are reported") {
+TEST_CASE("KN: the fixtures lint with no error, and no warning but of what nobody is given; no file: reported") {
   const std::vector<std::string>& found = lint_unchanged();
   for (const std::string& f : found) {
-    CHECK_MESSAGE(f.rfind("KN9 report ", 0) == 0, f);  // every region has its gate since Lore's e76 (O207)
+    // Every region has its gate since Lore's e76 (O207); what nobody is given (KN18) has a case of its own.
+    CHECK_MESSAGE((f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 warn ", 0) == 0), f);
   }
   CHECK_FALSE(finds(found, {"lantern_keeper"}));  // his file ships since M2
   CHECK_FALSE(finds(found, {"kale"}));  // the pilot's file ships, and lints clean
@@ -114,7 +116,7 @@ TEST_CASE("KN: a finding reads rule, level, file, line and key in fixed words, a
 
 TEST_CASE("KN1: a stand-in for a unit its file does not link is a warning") {
   const std::vector<std::string> found =
-      lint_with({{kWarden, "over      = \"lore.things.test_bridge.toll_bridge#watch\"", "over      = \"lore.peoples.tollfolk.wardens#oath\""}});
+      lint_with({{kWarden, "over      = [\"lore.things.test_bridge.toll_bridge#watch\"]", "over      = [\"lore.peoples.tollfolk.wardens#oath\"]"}});
   CHECK_MESSAGE(finds(found, {"KN1 warn", "segment[2].over: stands in for a unit this file does not link"}), joined(found));
 }
 
@@ -230,7 +232,8 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on a flag with no id 
     // KN10: only a shipped entry or file may still wait for the owner's review; a fixture's review is "fixture".
     const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
                        f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
-    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits), f);
+    const bool counted = f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 warn ", 0) == 0;  // each has a case of its own
+    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || counted || waits), f);
   }
   CHECK_FALSE(finds(lint_unchanged(), {"KN6"}));
   CHECK_FALSE(finds(lint_unchanged(), {"KN10"}));
@@ -327,7 +330,7 @@ TEST_CASE("KN12: a unit of spoiler 2 or 3 asks its floor and its place reached o
   const std::string_view at = "KN12 error knowledge/lore/history/test_age.toml";
   CHECK_FALSE(finds(lint_unchanged(), {at}));  // its event seen opens it alone at level 2
   // A step of a character's own story has happened as well, so it opens a line alone (O235); while it has not, no.
-  CHECK_FALSE(finds(age("when = [\"flag('tanith.devouring')\"]"), {at}));
+  CHECK_FALSE(finds(age("when = [\"passed('tanith.devouring')\"]"), {at}));
   CHECK(finds(age("when = [\"!flag('tanith.devouring')\"]"), {at, "its chain lacks runes >= 2"}));
   CHECK(finds(age("when = [\"runes >= 2\"]"), {at, "its chain lacks a place reached or an event seen"}));
   CHECK(finds(age("when = [\"reached('altus')\"]"), {at, "its chain lacks runes >= 2"}));
@@ -398,6 +401,38 @@ TEST_CASE("KN10: a release refuses a profile and a card whose review is still to
                    "KN10 error archetypes/unread.toml:2: review: is still to come (PL12; O166)",
                    "KN10 error archetypes/sheet.toml:2: review: is still to come (PL12; O166)",
                });
+}
+
+TEST_CASE("KN17: what a text calls the one it is about stands in that text") {
+  const char* path = "knowledge/lore/figures/strangers.toml";
+  const auto called = [&](const std::string& name) {
+    return lint_with({{path, "about   = \"test_stake\"", "about   = \"test_stake\"\ncalled  = \"" + name + "\""}});
+  };
+  // Read before the check: a message that itself holds a check waits for ever on doctest's lock once that one fails.
+  const std::vector<std::string> wrong = called("Wren");
+  CHECK_MESSAGE(finds(wrong, {"KN17 error knowledge/lore/figures/strangers.toml", "entry[0]: holds no \"Wren\""}), joined(wrong));
+  CHECK_FALSE(finds(called("A stranger"), {"KN17"}));
+}
+
+TEST_CASE("KN17: whoever a profile calls by a name is a character of the indexes") {
+  const auto file = [](const char* path, const char* text) { return ContentFile{path, text, ContentOrigin::Shipped}; };
+  const std::vector<ContentFile> files{
+      file("identity/personas.toml",
+           "schema = 1\n"
+           "[[persona]]\nid = \"one\"\nfile = \"personas/one.toml\"\nenabled = true\n"
+           "[[persona]]\nid = \"off\"\nfile = \"personas/off.toml\"\nenabled = false\n"),
+      file("identity/characters.toml",
+           "schema = 1\n[[character]]\nid = \"two\"\nfile = \"characters/two.toml\"\nbindings = []\n"),
+      file("personas/one.toml",
+           "id = \"one\"\ncalls = [\n  { who = \"two\", name = \"Two\" },\n  { who = \"off\", name = \"Off\" },\n"
+           "  { who = \"gone\", name = \"Gone\" },\n]\n"),
+      file("characters/two.toml", "id = \"two\"\n"),
+      ContentFile{"personas/own.toml", "calls = [{ who = \"gone\", name = \"Gone\" }]\n", ContentOrigin::Override},
+  };
+  std::vector<std::string> out;
+  for (const UnitFinding& f : lint_calls(files)) out.push_back(describe(f));
+  CHECK(out == std::vector<std::string>{
+                   "KN17 error personas/one.toml:5: calls[2].who: names no character of the indexes"});
 }
 
 TEST_CASE("PL10: a release names the profiles and the great foes that nothing in the game reaches") {
@@ -571,6 +606,12 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
                    {kBridge, ford, "where the Patient bank fell in"}});
     CHECK_MESSAGE(finds(titled, {"KN8 error", "entry[1].text: a capitalised word is in neither"}), joined(titled));
   }
+  SUBCASE("a library text's tales, each as impersonal as the text (O246)") {
+    const std::string text = "text    = \"A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.\"\n";
+    const auto found = lint_with({{kBridge, text, text + "tales   = [\"Some say giants built it.\", \"Some say you built it.\"]\n"}});
+    CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/things/test_bridge.toml", "entry[0].tales[1]: is impersonal"}), joined(found));
+    CHECK_MESSAGE(!finds(found, {"entry[0].tales[0]"}), joined(found));
+  }
   SUBCASE("the library speaks to no one") {
     const std::vector<std::string> found = lint_with({{kBridge, "a toll is asked at its gate", "a toll is asked of you at its gate"}});
     CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/things/test_bridge.toml", "entry[0].text: is impersonal"}), joined(found));
@@ -598,6 +639,19 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
     const std::vector<std::string> found = lint_with({{kWarden, "fewer carts pay the toll", "fewer carts on a quest pay the toll"}});
     CHECK_MESSAGE(finds(found, {"KN8 error", "segment[0].part[0].text: holds a banned word"}), joined(found));
   }
+}
+
+TEST_CASE("KN18: a library text that no character is given at any state is reported, by its part or its version") {
+  const std::vector<std::string>& found = lint_unchanged();
+  // A part no file links, an entry of its own that none links, and a version that wins at no state anybody is asked at.
+  CHECK(finds(found, {"KN18 warn", "tollfolk.toml", "entry[0].part[1]: "}));
+  CHECK(finds(found, {"KN18 warn", "snowfield.toml", "entry[0]: "}));
+  CHECK(finds(found, {"KN18 warn", "test_bridge.toml", "entry[0].part[0].version[2]: "}));
+  // What the tollwarden or the stake is told of is no finding: the bridge, and the watch on it as it first was.
+  CHECK_FALSE(finds(found, {"KN18", "test_bridge.toml", "entry[0]: "}));
+  CHECK_FALSE(finds(found, {"KN18", "test_bridge.toml", "entry[0].part[0].version[0]: "}));
+  // With one character's file read, nobody can say what the others are given: the rule is left out.
+  CHECK_FALSE(finds(lint_with({{kAge, "spoiler = 2", "spoiler = 1"}}), {"KN18"}));
 }
 
 TEST_CASE("KN9: the census's ids no entry holds are counted, never listed") {

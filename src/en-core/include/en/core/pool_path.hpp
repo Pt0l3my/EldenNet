@@ -32,10 +32,10 @@
 // A persona who fights (part e; NPC §9.11) has a card of its own (cards.hpp's persona_bark_card) among the cards, one
 // variant per stage: its stage is read as the persona is met there, and its keys are its combat triggers' (and the
 // unseeded `foe_fled` and `foe_healed`), `vs:other` first for a persona who can be summoned, never `idle` or
-// `player_fell`. Its prompt is the persona's block at that stage. "Prepare lines now" reads no persona's stage it has
+// `player_fell`. Its prompt is the persona's block at that stage. "Write lines now" reads no persona's stage it has
 // not met: a persona's variants come only from meeting it.
 //
-// "Prepare lines now" (part d2; PAGES §4.6.2; NPC §9.5's pre-bake): the player asks for every variant of every card
+// "Write lines now" (part d2; PAGES §4.6.2; NPC §9.5's pre-bake): the player asks for every variant of every card
 // that may speak to be read and filled now. Its batches start at rest, which is the title screen, or the calm in the
 // world without its minute's hold, and they are counted apart from the session's cap. It ends when no key is wanted
 // and every variant it asked for has been read; the cap set to 0 ends it, as does a new content load.
@@ -84,7 +84,7 @@ struct PoolJobInput {
   std::string_view idle_ctx;                  // `{region}:{time}:-` where the Tarnished is; empty: no idle key
   std::uint32_t max_jobs = 0;                 // Behaviour::pools.max_jobs_per_session; 0 is off
   bool calm = false;                          // the core's calm (above), held kPoolCalmMs
-  bool rest = false;                          // "Prepare lines now"'s: the title, or the calm without its hold
+  bool rest = false;                          // "Write lines now"'s: the title, or the calm without its hold
   const LightList* light = nullptr;           // the light check's keys (O224); null while features.light_check is off
   Safety safety = Safety::Faithful;           // Behaviour::safety, for what a batch may hold
 };
@@ -110,7 +110,7 @@ class PoolCache {
   // {r}:{t}:- and {r}:-:- with lines, and its lines; the key itself and nothing when none has.
   [[nodiscard]] std::pair<std::string, std::span<const LineRef>> idle(std::string_view key) const;
   [[nodiscard]] std::size_t size() const noexcept { return lines_held_; }
-  // The keys starting with `prefix` that hold lines, and their lines (the Prepared lines card's counts).
+  // The keys starting with `prefix` that hold lines, and their lines (the Combat lines card's counts).
   [[nodiscard]] std::pair<std::size_t, std::size_t> counts(std::string_view prefix) const;
   void clear() noexcept;
 
@@ -128,7 +128,7 @@ class PoolPath {
   void set_cards(std::span<const Card> cards);
   // A card variant in the world: its lines are read the first time in the session.
   void saw(const Card& card, std::string_view variant);
-  // "Prepare lines now": every variant of each card that may speak is read (as saw()), and its keys are filled at
+  // "Write lines now": every variant of each card that may speak is read (as saw()), and its keys are filled at
   // rest, outside the session's cap. False, and nothing done, while the path is not attached or is off.
   bool prebake(std::span<const Card> cards);
   // Whether a result is the pools' (by its sequence number), and if so taken. A key's wait is the store's time to
@@ -159,7 +159,7 @@ class PoolPath {
   [[nodiscard]] std::size_t failed() const noexcept { return failed_; }
   // The key of the job in flight or waiting for its retry; empty when none.
   [[nodiscard]] std::string running() const;
-  // "Prepare lines now" runs, and the batches it started.
+  // "Write lines now" runs, and the batches it started.
   [[nodiscard]] bool prebaking() const noexcept { return prebake_; }
   [[nodiscard]] std::uint32_t prebake_jobs() const noexcept { return prebake_jobs_; }
   // Whether a key is wanted now (the job would start one, calm and within its cap).
@@ -182,7 +182,7 @@ class PoolPath {
     std::string reminder;
     std::optional<proto::RequestId> request;
     std::optional<Mono> retry_at;
-    bool prebake = false;  // started by "Prepare lines now", outside the cap
+    bool prebake = false;  // started by "Write lines now", outside the cap
     std::shared_ptr<const LightKeys> light;  // a persona's keys its prompt left live (light_for); null: none
   };
 

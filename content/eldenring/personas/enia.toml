@@ -1,13 +1,12 @@
 # Enia, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/enia.md), never from the game's text. The old finger reader of the Roundtable Hold, who
-# speaks for the Two Fingers and receives only a Tarnished who bears a Great Rune. An unbound draft: the persona index
-# gives her no NpcParam row yet, so nothing resolves her in game until S1 captures her rows and S6 reads her block (her
-# stage track came with S14.1.c, 2026-12-11). She is first met only by a rune-bearer, so her own fields say so; her base
-# stage's `when` is "true", as every base stage's is (NPC §3.2), since neither Lore's note nor NPC §3.6 gives it
-# another, and the game itself keeps her from a Tarnished with no rune. Only what a stranger meets at the first meeting
-# is here: what becomes of the Fingers waits for her later stages (level 3). No title: none is held in our notes (O196).
-# What she is and whom she serves, and her tags, are Lore's values, verbatim, as reworded in the note for PL5 (O193).
-# Read field by field on Lore's P5 sheet (O194).
+# speaks for the Two Fingers and receives only a Tarnished who bears a Great Rune. Bound by identity/personas.toml, each
+# row held to its name by the names' check (DP38; her stage track came with S14.1.c, 2026-12-11). She is first met only
+# by a rune-bearer, so her own fields say so; her base stage's `when` is "true", as every base stage's is (NPC §3.2),
+# since neither Lore's note nor NPC §3.6 gives it another, and the game itself keeps her from a Tarnished with no rune.
+# Only what a stranger meets at the first meeting is here: what becomes of the Fingers waits for her later stages (level
+# 3). No title: none is held in our notes (O196). What she is and whom she serves, and her tags, are Lore's values,
+# verbatim, as reworded in the note for PL5 (O193). Read field by field on Lore's P5 sheet (O194).
 id = "enia"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -15,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
 review = "P25-batches-sixteen-and-seventeen"
 display_name_fallback = "Enia"
+seen_as = "a very old woman sitting beside the Two Fingers"
 tags = { race = "human", faction = "two_fingers" }  # O193
 register = "formal"
 reply_words_max = 30
@@ -111,7 +111,7 @@ journey = "When the Tarnished held two Great Runes, she read that they had earne
 
 [[stages]]
 id = "refused"
-when = "flag('enia.refused')"        # no lead yet (id 0; tracks.md §16): the thorns have turned the Tarnished away
+when = "flag('enia.refused')"        # B59 (tracks.md §16): the thorns have turned the Tarnished away
 road = "The Erdtree has refused this Tarnished. The Fingers are still: they consult the Greater Will, and as you read them no guidance will come again for a very long time."
 where = "in the Roundtable Hold"
 mood = "grave, troubled"

@@ -25,6 +25,8 @@ using proto::Unexpected;
 // SQLite's result code as a Fault (its primary class: SQLITE_BUSY and SQLITE_LOCKED are Busy, SQLITE_FULL Full, every
 // SQLITE_IOERR_* IoErr, SQLITE_CORRUPT Corrupt, SQLITE_NOTADB NotADb, SQLITE_CONSTRAINT Constraint).
 [[nodiscard]] Fault fault_of(int rc) noexcept;
+// The file itself is damaged, or is no file of ours: it is set aside, and a backup takes its place (MEM §8.6).
+[[nodiscard]] constexpr bool is_damage(Fault f) noexcept { return f == Fault::Corrupt || f == Fault::NotADb; }
 
 // The pragmas and application id of one kind of file (MEM §8.5's table): a playthrough, or the bark pools.
 enum class FileKind : std::uint8_t { Playthrough, Pools };

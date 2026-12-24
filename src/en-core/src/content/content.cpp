@@ -12,6 +12,7 @@
 #include <toml.hpp>
 
 #include "en/core/cards.hpp"    // kPersonaCombatKeys
+#include "en/core/knowledge.hpp"  // kWorldStagesPath
 #include "en/core/profile.hpp"  // the player's layers
 #include "en/core/prompt.hpp"   // kRecordFields
 #include "belongs_read.hpp"  // proposal 0009 §2.1
@@ -44,13 +45,14 @@ constexpr std::string_view kMovedKnows =
 constexpr std::string_view kMovedUnlock =
     "is no key of a stage since proposal 0006: write a segment of block \"self\", opened by since('<stage>'), in the "
     "NPC's knowledge file (knowledge/npcs/<id>.toml)";
-constexpr std::array<Field, 6> kAwareness = {
+constexpr std::array<Field, 7> kAwareness = {
     regions("home", 3),
     moved("tie", kMovedTie),
     list("skip", 0, 12, 0, 120),
     list("sleep_leads", 0, 20, 0, 8),
     choice("news", kNews),
-    boolean("sight"),  // false: one who cannot see (Persona::sees)
+    boolean("sight"),       // false: one who cannot see (Persona::sees)
+    boolean("tells_dead"),  // true: one who tells the living from those who live in death (Persona::tells_dead)
 };
 // The persona's own [seed]: its greetings and, for a persona who fights, the combat keys of NPC §9.11 (cards.hpp's
 // kPersonaCombatKeys, all of them or none; one breath each, held to the seed rules when the identity is built).
@@ -62,7 +64,7 @@ constexpr std::array<Field, 10> kPersonaSeed = {
 constexpr Spec kPersonaSeedSpec{kPersonaSeed};
 constexpr std::array<Field, 2> kWhereIn = {required(region("region")), required(text("where", 20))};
 constexpr Spec kWhereInSpec{kWhereIn};
-constexpr std::array<Field, 31> kStage = {
+constexpr std::array<Field, 33> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -74,6 +76,9 @@ constexpr std::array<Field, 31> kStage = {
     text("gist", 60),
     text("road", 30),
     region("at"),
+    // What the speaker is called from this stage on, where it is another name than display_name_fallback, the one of the
+    // first meeting; kept by the later stages until one sets its own (Persona::name_at).
+    text("name", 0, 32),
     choice("hears", kHears),
     moved("knows", kMovedKnows),
     text("awaits", 0, 64),
@@ -107,6 +112,8 @@ constexpr std::array<Field, 31> kStage = {
     // Who the persona has become, for the two decisions that say who speaks or is spoken to (NPC §9.2): it stands in
     // for `public.summary`, the first meeting's, from this stage on (Persona::summary_at). Never in a prompt of dialogue.
     text("summary", 40),
+    // What someone who doesn't know its name sees from this stage on, in the persona's own `seen_as`' stead.
+    text("seen_as", 10),
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kAwarenessSpec{kAwareness};
@@ -115,13 +122,32 @@ constexpr std::array<Field, 3> kPortrait = {required(list("stages", 1, 16, 0, 32
 constexpr Spec kPortraitSpec{kPortrait};
 // `[presence]` (O242; companions.hpp): a persona who is there with no body, beside a lit grace or with the Tarnished.
 constexpr std::array<std::string_view, 2> kPresenceBy = {"grace", "tarnished"};
-constexpr std::array<Field, 3> kPresence = {
+// `[presence.visits]` (O245; visits.hpp): one who comes to the Tarnished now and then, before it travels with them.
+constexpr std::array<std::string_view, 4> kVisitOn = {"world", "land", "foe", "quiet"};
+constexpr std::array<Field, 3> kVisitMoment = {
+    required(choice("on", kVisitOn)),
+    text("is", 0, 32),
+    required(text("words", 40)),
+};
+constexpr Spec kVisitMomentSpec{kVisitMoment};
+constexpr std::array<Field, 4> kVisits = {
+    required(list("stages", 1, 16, 0, 32)),
+    regions("not_in", 8),
+    required(text("where", 40)),
+    required(tables("moment", 1, 8, &kVisitMomentSpec)),
+};
+constexpr Spec kVisitsSpec{kVisits};
+constexpr std::array<Field, 4> kPresence = {
     required(choice("by", kPresenceBy)),
     required(list("stages", 1, 16, 0, 32)),
     regions("not_in", 8),
+    table("visits", &kVisitsSpec),
 };
 constexpr Spec kPresenceSpec{kPresence};
-constexpr std::array<Field, 27> kPersona = {
+// One other the character knows, by the id of its row, and what it calls them (Lore's e458; content.hpp's Call).
+constexpr std::array<Field, 2> kCall = {required(text("who", 0, 32)), required(text("name", 0, 32))};
+constexpr Spec kCallSpec{kCall};
+constexpr std::array<Field, 29> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),  // provenance, code only (PL12; NPC §4.5): how it was drafted
@@ -147,6 +173,8 @@ constexpr std::array<Field, 27> kPersona = {
     table("companion", &kCompanionSpec),
     table("portrait", &kPortraitSpec),
     table("presence", &kPresenceSpec),
+    text("seen_as", 10),  // what someone who doesn't know its name sees: "an old smith in chains"
+    tables("calls", 0, 48, &kCallSpec),
     table("seed", &kPersonaSeedSpec),
     required(tables("stages", 1, 16, &kStageSpec)),  // NPC §3.2: 16 since WHY§1230 (the witch's track has 13)
 };
@@ -408,18 +436,26 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     } else if (!p.stages.empty()) {
       s.at = p.stages.back().at;
     }
+    if (const auto v = st["name"].value<std::string>()) {
+      s.name = *v;
+    } else if (!p.stages.empty()) {
+      s.name = p.stages.back().name;
+    }
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
     // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
     // Unknown `when`.
-    constexpr std::array<std::string_view, 14> kShows = {"identity", "beckon", "gist",  "where",   "mood",
+    constexpr std::array<std::string_view, 16> kShows = {"identity", "beckon", "gist",  "where",   "mood",
                                                          "road",     "at",     "hears", "heard",   "short",
-                                                         "journey",  "journey_fell", "seed", "summary"};
+                                                         "journey",  "journey_fell", "seed", "summary", "seen_as",
+                                                         "name"};
     s.shows = std::any_of(kShows.begin(), kShows.end(), [&](std::string_view k) { return st.contains(k); }) ||
               (s.own_chat && s.chat == ChatMode::Allowed);
     if (i == 0) {
       if (s.when != "true") errors.add(file.path, s.line, at + ".when: the base stage's must be \"true\"");
       if (st.contains("seed")) errors.add(file.path, s.line, at + ".seed: the base stage's seed is the persona's [seed]");
       if (st.contains("summary")) errors.add(file.path, s.line, at + ".summary: the base stage's is public.summary");
+      if (st.contains("seen_as")) errors.add(file.path, s.line, at + ".seen_as: the base stage's is the persona's own");
+      if (st.contains("name")) errors.add(file.path, s.line, at + ".name: the base stage's is display_name_fallback");
       for (const std::string_view k : {std::string_view("road"), std::string_view("at"), std::string_view("state")}) {
         if (!st.contains(k)) errors.add(file.path, s.line, at + "." + std::string(k) + ": the base stage must set it");
       }
@@ -478,6 +514,19 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     }
     p.stages.push_back(std::move(s));
   }
+  p.seen_as = t["seen_as"].value_or(std::string());
+  if (const auto* calls = t["calls"].as_array()) {
+    for (const toml::node& n : *calls) {
+      const toml::table& c = *n.as_table();
+      Call call{c["who"].value_or(std::string()), c["name"].value_or(std::string())};
+      if (call.who == p.id) {
+        errors.add(file.path, line_of(n), "calls.who: is the persona itself");
+      } else if (std::any_of(p.calls.begin(), p.calls.end(), [&](const Call& o) { return o.who == call.who; })) {
+        errors.add(file.path, line_of(n), "calls.who: " + shown(call.who) + " is called by two names");
+      }
+      p.calls.push_back(std::move(call));
+    }
+  }
   if (const auto* pt = t["portrait"].as_table()) {
     const std::size_t line = line_of(*t.get("portrait"));
     Portrait v;
@@ -503,22 +552,65 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     Presence q;
     q.line = line_of(*pr);
     q.by = (*pr)["by"].value_or(std::string()) == "tarnished" ? Presence::By::Tarnished : Presence::By::Grace;
-    const auto words = [&](const char* key, std::vector<std::string>& to) {
-      if (const auto* a = (*pr)[key].as_array()) {
+    const auto words = [](const toml::table& from, const char* key, std::vector<std::string>& to) {
+      if (const auto* a = from[key].as_array()) {
         for (const toml::node& n : *a) to.push_back(n.value_or(std::string()));
       }
     };
-    words("stages", q.stages);
-    words("not_in", q.not_in);
-    for (const std::string& id : q.stages) {
-      const auto at = std::find_if(p.stages.begin(), p.stages.end(), [&](const PersonaStage& s) { return s.id == id; });
-      if (at == p.stages.end()) {
-        errors.add(file.path, q.line, "presence.stages: names no stage of this file");
-      } else if (at == p.stages.begin()) {
-        errors.add(file.path, q.line, "presence.stages: never the base stage, which stands while no flag is read");
-      } else {
-        at->shows = true;  // it is there at this stage alone: never on a flag that cannot be read
+    const auto stages = [&](const std::vector<std::string>& ids, std::size_t line_at, const std::string& key) {
+      for (const std::string& id : ids) {
+        const auto at = std::find_if(p.stages.begin(), p.stages.end(), [&](const PersonaStage& s) { return s.id == id; });
+        if (at == p.stages.end()) {
+          errors.add(file.path, line_at, key + ": names no stage of this file");
+        } else if (at == p.stages.begin()) {
+          errors.add(file.path, line_at, key + ": never the base stage, which stands while no flag is read");
+        } else {
+          at->shows = true;  // it is there at this stage alone: never on a flag that cannot be read
+        }
       }
+    };
+    words(*pr, "stages", q.stages);
+    words(*pr, "not_in", q.not_in);
+    stages(q.stages, q.line, "presence.stages");
+    if (const auto* vt = (*pr)["visits"].as_table()) {
+      Visits v;
+      v.line = line_of(*vt);
+      words(*vt, "stages", v.stages);
+      words(*vt, "not_in", v.not_in);
+      v.where = (*vt)["where"].value_or(std::string());
+      stages(v.stages, v.line, "presence.visits.stages");
+      if (q.by != Presence::By::Tarnished) {
+        errors.add(file.path, v.line, "presence.visits: only one who later travels with the Tarnished visits them");
+      }
+      if (std::any_of(v.stages.begin(), v.stages.end(), [&](const std::string& s) {
+            return std::find(q.stages.begin(), q.stages.end(), s) != q.stages.end();
+          })) {
+        errors.add(file.path, v.line, "presence.visits.stages: one it is always there at needs no visit");
+      }
+      if (const auto* ms = (*vt)["moment"].as_array()) {
+        for (const toml::node& n : *ms) {
+          const toml::table* mt = n.as_table();
+          if (mt == nullptr) continue;
+          VisitMoment m;
+          m.line = line_of(*mt);
+          const std::string on = (*mt)["on"].value_or(std::string());
+          m.on = on == "world"  ? VisitMoment::On::World
+                 : on == "land" ? VisitMoment::On::Land
+                 : on == "foe"  ? VisitMoment::On::Foe
+                                : VisitMoment::On::Quiet;
+          m.is = (*mt)["is"].value_or(std::string());
+          m.words = (*mt)["words"].value_or(std::string());
+          const std::string key = "presence.visits.moment[" + std::to_string(v.moments.size()) + "]";
+          if (m.on == VisitMoment::On::World ? m.is.empty() : !m.is.empty() && m.on != VisitMoment::On::Land) {
+            errors.add(file.path, m.line, key + ".is: a world stage for `world`, a region for `land` if only that one, else none");
+          }
+          if (m.words.find("{}") != std::string::npos && m.on != VisitMoment::On::Land) {
+            errors.add(file.path, m.line, key + ".words: only a land has a name to stand for the braces");
+          }
+          v.moments.push_back(std::move(m));
+        }
+      }
+      q.visits = std::move(v);
     }
     p.presence = std::move(q);
   }
@@ -611,6 +703,33 @@ std::string Persona::summary_at(std::size_t active) const {
   return pub != record.end() && pub->is_object() ? pub->value("summary", std::string()) : std::string();
 }
 
+namespace {
+// The latest stage up to `active` that sets `key`, a text; `own` when none does.
+const std::string& latest_text(const nlohmann::json& record, std::size_t active, const char* key,
+                               const std::string& own) {
+  if (const auto rs = record.find("stages"); rs != record.end() && rs->is_array() && !rs->empty()) {
+    for (std::size_t i = std::min(active, rs->size() - 1); i > 0; --i) {
+      if (const auto s = (*rs)[i].find(key); s != (*rs)[i].end() && s->is_string()) return s->get_ref<const std::string&>();
+    }
+  }
+  return own;
+}
+}  // namespace
+
+const std::string& Persona::seen_as_at(std::size_t active) const {
+  return latest_text(record, active, "seen_as", seen_as);
+}
+
+std::vector<std::string> Persona::names() const {
+  std::vector<std::string> all;
+  const auto add = [&](const std::string& n) {
+    if (!n.empty() && std::find(all.begin(), all.end(), n) == all.end()) all.push_back(n);
+  };
+  add(display_name_fallback);
+  for (std::size_t i = 1; i < stages.size(); ++i) add(name_at(i));
+  return all;
+}
+
 std::vector<std::string> Persona::seed_at(std::size_t active, std::string_view key) const {
   const std::string k(key);
   const auto lines_of = [](const nlohmann::json& holder) -> const nlohmann::json* {
@@ -635,11 +754,28 @@ std::vector<std::string> Persona::seed_at(std::size_t active, std::string_view k
   return out;
 }
 
-bool Persona::sees() const noexcept {
+namespace {
+// A yes or no of `[awareness]`; `unset` where the record has none.
+bool awareness_flag(const nlohmann::json& record, const char* key, bool unset) noexcept {
   const auto aw = record.find("awareness");
-  if (aw == record.end() || !aw->is_object()) return true;
-  const auto sight = aw->find("sight");
-  return sight == aw->end() || !sight->is_boolean() || sight->get<bool>();
+  if (aw == record.end() || !aw->is_object()) return unset;
+  const auto it = aw->find(key);
+  return it == aw->end() || !it->is_boolean() ? unset : it->get<bool>();
+}
+}  // namespace
+
+bool Persona::sees() const noexcept { return awareness_flag(record, "sight", true); }
+
+bool Persona::tells_dead() const noexcept { return awareness_flag(record, "tells_dead", false); }
+
+std::string visit_words(const VisitMoment& m, std::string_view land) {
+  std::string out = m.words;
+  if (const auto at = out.find("{}"); at != std::string::npos) out.replace(at, 2, land);
+  return out;
+}
+
+bool Visits::at(const Persona& p, std::size_t stage) const noexcept {
+  return stage < p.stages.size() && std::find(stages.begin(), stages.end(), p.stages[stage].id) != stages.end();
 }
 
 bool Presence::at(const Persona& p, std::size_t stage) const noexcept {
@@ -665,6 +801,12 @@ Approach Persona::approach_at(std::size_t active) const noexcept {
 ChatMode Persona::chat_at(std::size_t active) const noexcept {
   if (stages.empty()) return ChatMode::Mute;
   return stages[std::min(active, stages.size() - 1)].chat;
+}
+
+const std::string& Persona::name_at(std::size_t active) const noexcept {
+  if (stages.empty()) return display_name_fallback;
+  const std::string& name = stages[std::min(active, stages.size() - 1)].name;
+  return name.empty() ? display_name_fallback : name;
 }
 
 bool Persona::away_at(std::size_t active, std::string_view region, std::span<const std::string> beside) const noexcept {
@@ -793,6 +935,8 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
     const auto stock = by_path.find(std::string(kOwnDefaultsPath));
     std::optional<OwnDefaults> defaults;
     if (stock != by_path.end()) defaults = read_own_defaults(*stock->second, errors);
+    const auto stages = by_path.find(std::string(kWorldStagesPath));
+    const std::vector<OwnTurn> turns = stages == by_path.end() ? std::vector<OwnTurn>() : own_turns(*stages->second);
     std::size_t kept = 0;
     for (const auto& [path, f] : by_path) {
       const auto target = layer_target(path);
@@ -805,7 +949,15 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
       auto layer = read_layer(*f, pack.layer_findings);
       if (!layer) continue;
       std::optional<OwnCharacter> made;
-      if (defaults && kept < kOwnFilesMax) made = own_character(*layer, *defaults, *f);
+      if (defaults && kept < kOwnFilesMax) made = own_character(*layer, *defaults, *f, turns);
+      if (const auto later = layer->fields.find("later"); made && later != layer->fields.end()) {
+        for (std::size_t i = 0; i < later->size(); ++i) {
+          const std::string turn = (*later)[i]["choice"].get<std::string>();
+          if (std::any_of(turns.begin(), turns.end(), [&](const OwnTurn& o) { return o.id == turn; })) continue;
+          pack.layer_findings.push_back(
+              LayerFinding{path, "later", static_cast<int>(i), false, LayerProblem::NotAChoice, 0, 0});
+        }
+      }
       if (!made) {
         const bool many = kept >= kOwnFilesMax;
         pack.layer_findings.push_back(

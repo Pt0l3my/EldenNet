@@ -30,6 +30,8 @@ known topic fact s0 text lore.figures.as_found.miriel
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
+known topic fact s0 text lore.history.age_of_the_tree.lake_wars#twice
+    The Golden Order made war on the lake country twice. Nobody won the second war, and a wedding ended it.
 known topic fact s0 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
@@ -92,6 +94,8 @@ known topic rumour s0 text lore.figures.as_found.thops
 known topic rumour s0 text lore.figures.as_found.gowry
     An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
     with a sick girl.
+known topic rumour s0 text lore.figures.redmane.radahn#stars
+    The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic rumour s0 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.
@@ -102,17 +106,18 @@ known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
 known topic rumour s0 text lore.peoples.ancients.night_folk#offence
-    What the people of the night did to anger the Greater Will, the tale does not say.
+    What the people of the night did to anger the Greater Will, the tale does not say. Some say that it was pride.
 known topic rumour s0 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
 known topic rumour s0 text lore.peoples.ancients.clay_priests
     The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
     of it, and went down there to look for a revelation.
+known topic rumour s0 text lore.places.caelid.sellia
+    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
+    to answer to a riddle.
 known topic rumour s0 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
-known topic rumour s0 text lore.places.liurnia.manor#seat
-    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 known topic rumour s0 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 known topic rumour s0 text lore.places.liurnia.shallows#gate_town
@@ -155,7 +160,7 @@ known topic rumour s0 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 known topic rumour s0 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-known topic rumour s0 text lore.places.liurnia.academy_ways#key_where
+known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 known topic rumour s0 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
@@ -210,6 +215,7 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
 
 == rennala @ ashen
 = as @ after_godrick
+- known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -218,6 +224,8 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
     Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 
 == rennala @ capital_reached
 = as @ after_godrick
@@ -257,6 +265,36 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
 
 == rennala @ lake_no_rune
 = as @ after_godrick
+
+== rennala @ late_on
+= as @ after_godrick
++ known always fact s1 text bio_knows_when_0
+    This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
++ known always fact s1 text bio_knows_when_1
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
++ known always fact s1 text bio_knows_when_2
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+
+== rennala @ midway
+= as @ after_godrick
++ known always fact s1 text bio_knows_when_0
+    This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
++ known always fact s1 text bio_knows_when_1
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
++ known always fact s1 text bio_knows_when_2
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic fact s2 text lore.figures.carian.iji
+    Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
+    careful.
++ known topic fact s2 text lore.figures.carian.blaidd
+    Blaidd is a half-wolf, a warrior sworn to the lake country's royal house, blunt in his talk and loyal.
++ known topic fact s2 text lore.figures.carian.seluvis
+    Seluvis is known as a preceptor in sorcery with a tower of his own at the Three Sisters, and for looking down on the
+    others in the same lady's service.
 
 == rennala @ two_runes
 = as @ after_godrick

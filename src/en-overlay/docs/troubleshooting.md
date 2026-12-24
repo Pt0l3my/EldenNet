@@ -11,8 +11,11 @@ value that changes, such as the game's build, it is written ‹build› here.
 2. **System › Status**: Health, EldenNet's parts, with what has stopped or still waits first and What passes folded
    below, and on its Compatibility tab the versions and how the game was started.
 3. **System › Logs**: EldenNet's log of this session. Set **Log detail** to Detailed before you try something again
-   for a bug report.
-4. Without the menu, the log files are in `%APPDATA%\EldenNet\logs`: `eldennet.log` and `launcher.log`.
+   for a bug report. **Open the logs folder** at its top opens the folder to send the files from.
+4. Without the menu, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. Send
+   `eldennet.log` and `launcher.log`: they hold no key and nothing that was said. Beside them, `requests.log` and
+   `replies.log` hold what was asked of a model and what it answered
+   ([Privacy](doc:privacy#What you type, and what characters say) says more).
    GraceUI keeps its own log in the game's `GraceUI\user` folder: `graceui.log` for this session and
    `graceui-previous.log` for the one before. Send them too when the menu went wrong, in game or in your
    browser.
@@ -101,9 +104,12 @@ The lamp at the top of the menu reads one of these words, and How it stands, on 
 - **Loading**: "Loading: EldenNet waits for the world." It passes by itself.
 - **Checking**: "EldenNet checks that this session is offline and solo." or "EldenNet missed a reading of the game and
   waits for the next." It passes by itself.
-- **Waiting for a model**: EldenNet reads the game, but no model answers Conversation yet. Home says "EldenNet reads the
-  game. Characters speak once a model answers Conversation: AI › Providers says what is missing." Open AI › Providers:
-  its Now line says what is missing.
+- **Still waiting**: "EldenNet is still waiting for a part of the game, and goes on trying: System › Status says which."
+  It shows after half a minute in the world with nobody able to answer yet. Play on: it goes on trying. If it stays,
+  send your logs, as [Reporting a bug](doc:troubleshooting#Reporting a bug) says.
+- **Waiting for a model**: EldenNet reads the game, but nobody does Dialogue yet. Home says "EldenNet reads the game.
+  Characters speak once a provider does Dialogue: AI › Models and servers says what is missing." Open that page: its
+  first card says what is missing.
 - **AI paused**: "AI is paused for this session. No model is called until you turn Pause AI off."
 - **Paused online**: "EldenNet pauses while you play with others online." See
   [Paused for multiplayer](doc:troubleshooting#Paused for multiplayer).
@@ -132,50 +138,86 @@ Besides the banner's words, Problems may list these.
   and hold no name or password (a key goes in `secrets.toml`, named by `key_ref`). A cloud provider, and any provider
   with a key on another computer, must use `https://`. Correct the line: EldenNet reads the file again by itself. When
   a change made during play is at fault, it "keeps the providers it had".
+- **"Your last changes are not saved: they work now, and are gone at the next start."**, or the same of your key.
+  EldenNet could not write the file it names, in `%APPDATA%\EldenNet\config`. Close the program that holds it, a text
+  editor say; or, in the file's Properties, untick **Read-only**. EldenNet tries again every few seconds, and the line
+  goes once the change is saved.
 
 System › Status adds a lamp for each of EldenNet's parts: Start, Reading the game, The core, The providers file,
 Anti-cheat watch, The log, Recording (when it is on) and GraceUI. Each says in a few words what it is doing, or what
 failed.
 
-## The AI pages' Now line
+## What Models and servers says
 
-Each AI page starts with a line that says what the AI can do now, and why.
+The first card of AI › Models and servers says in one line what stands in the way, and is silent when nothing does. The
+setup shows the same line.
 
-- **"No provider yet: on Providers, add the preset's provider or one of your own."**
-- **"Conversation has no model yet: choose a preset on Models, or name one in your providers file."**
-- **"‹provider› has no key yet: paste it on its row on Providers."**
-- **"‹provider› asks for a key: paste it on its row on Providers."** The server asked for a key EldenNet did not have.
-- **"‹provider› refused its key: paste it again on its row on Providers."** Check that the key is whole, and still
-  valid at that provider.
-- **"No model answers Conversation now: its models are resting after failures, and try again within a minute."**
+- **"Nobody can answer you yet: paste the key of a service below."** or **"Nothing runs the models yet: paste a
+  service's key, or add a server of your own."**
+- **"No server yet: start one on this PC and it shows here, or add its address below."** EldenNet looks for a server on
+  this PC while the page is open.
+- **"Your servers are asked for their models once EldenNet has confirmed that this session is offline and solo."** It
+  passes by itself.
+- **"Nobody does Dialogue yet: choose its provider under Who does what."** A provider is all a job needs.
+- **"‹service› waits for its key: paste it on its row."**
+- **"‹server› asks for a key: paste it on its row."** The server asked for a key EldenNet did not have.
+- **"‹service› refused its key: paste it again on its row."** Check that the key is whole, and still valid at that
+  service.
+- **"‹server› does not answer: is it switched on?"** Start it, check its address, and press Look again on its row.
+- **"‹service› cannot be reached: is this PC online?"**
+- **"‹service› takes too long to answer."** Press Look again on its row, or give its jobs to another one.
+- **"‹service› wants a model's name: type one for ‹job› on AI › Models and servers, under Advanced."** That service
+  answers only to a model's name: type it as the service writes it, under Who does what, Advanced.
+- **"Nobody answers for Dialogue now: its provider rests after failures, and is tried again within a minute."**
   EldenNet rests a model for a minute after three failures in a row. If it keeps happening, look at How it stands on
-  its provider's row on Providers.
+  its server's row.
 - **"Model calls wait while you play with others online."**
 - **"Model calls wait while a co-op mod is loaded."**
 - **"Model calls wait until EldenNet has confirmed that this session is offline and solo."**
 - **"Your providers file has a problem, so EldenNet calls no model: System › Status says what."**
-- **"Conversation is ready: characters answer when you speak to them."** All is well.
-- **"Characters speak once a model answers Conversation. The self-test checks your provider meanwhile."** None of the
-  above, but no model has answered Conversation yet. Run the self-test on AI › Self-test.
+- **"Characters speak once Dialogue's provider answers. Try every job checks every provider meanwhile."** None of the
+  above, but nobody has answered for Dialogue yet. Press Try every job.
+- **"Dialogue is ready for when you play. Try every job checks every provider now."** Nothing is wrong: you are at the
+  title screen, or the game is closed, and there is nobody to talk to yet.
 
-Each job's card on AI › Models shows its state: Ready, No model, No key yet, Failing (its provider refused its key, or
-asked for one), Cooling down (its provider asked EldenNet to wait), or Resting after failures. On Providers, How it
-stands on its row and the model lists say what went wrong with a provider:
+With Dialogue ready, the line may name a server in trouble and the jobs it does. Those jobs wait, and characters answer
+you meanwhile.
 
-- "Could not be reached.": check its address, and that the server runs.
-- "Refused the key.": paste the key again on its row.
-- "Asked EldenNet to wait: too many requests.": wait a little; the provider limits how often it may be asked.
+On each row, How it stands says what went wrong with that service or server:
+
+- "Does not answer: is it switched on?" or "Cannot be reached: is this PC online?": check its address, and that the
+  server runs.
+- "Refused its key": paste the key again on its row. "Asks for a key": paste one there.
+- "Wants a model's name": type one under Who does what, Advanced.
+- "Cooling down" or "Asked EldenNet to wait: too many requests.": wait a little; the service limits how often it may be
+  asked.
+- "Answers, but it has no model yet" (Ollama): download a model with Ollama, then press Look again.
 - "Took too long to answer.": the model may be too large or too busy. Try a smaller or faster one.
-- "Refused the request: the model may not exist there.": press List models, and choose a model the provider lists.
+- "Refused the request: the model may not exist there.": press Look again, and choose a model it lists.
 - "Answered with something EldenNet could not read." or "Declined to answer.": try again, or choose another model.
+
+### When a server cannot be added
+
+- **"http:// goes only to this PC, or to another PC of your home by its numbers (such as those your router shows), not
+  its name. For a service on the internet, give its https:// address."** Your words would cross the network unencrypted
+  otherwise.
+- A server on another PC must accept calls from your home network. Many answer their own PC alone until you switch that
+  on in their settings, and that PC's firewall may ask you too.
 
 ## Messages about memory
 
-- **"Memory is off for this session: …"** EldenNet keeps nothing new this session; conversations still work. The words
-  after the colon say why: the file is in use by another program, the disk is full, the file is damaged (its newest
-  backup is used next time), it was made by a newer EldenNet, it could not be read or written, or no Elden Ring save
-  folder was found.
+Home's Problems keep these for as long as they hold, with what to do.
+
+- **"Memory is off until you load your character again: …"**, or **"for this session"**. EldenNet keeps nothing new
+  until then; conversations still work. The words after the colon say why: the file is in use by another program (a
+  backup or syncing program, say), the disk is full, the file is damaged (its newest backup is used next time), it was
+  made by a newer EldenNet, it could not be read or written, or no Elden Ring save folder was found.
 - **"EldenNet's memory file was damaged, so its newest backup was restored."** What came after that backup is lost.
+- **"EldenNet's memory file was damaged and had no backup, so a new one was started."** What characters remembered of
+  you is lost. In both cases the damaged file stays beside the new one, in `%APPDATA%\EldenNet\saves`, with
+  `.corrupt-` and the date in its name.
+- **"Memory starts when you next load your character."** You turned **They remember you** on while playing. Load your
+  character again to start it now.
 - **"Less than 200 MB of disk is free: EldenNet may stop saving memories."** Free some space.
 - **"Memory is behind; recent events are not being saved."** The PC is very busy; it passes on its own.
 - **"(Not yet: EldenNet is waiting for your answer about this save.)"** You loaded an older save: answer the panel in
@@ -196,11 +238,14 @@ stands on its row and the model lists say what went wrong with a provider:
   moment.
 - **"No answer: provider timed out"**, **"No answer: the provider failed"** or **"Provider rate limit, try again
   shortly"**. Your provider did not answer in time, failed, or asked EldenNet to wait. Try again; its row on AI ›
-  Providers says more.
-- **"API key rejected: paste it again on AI › Providers"**. Your provider refused the key. Open the menu with F5,
-  then AI › Providers, and paste the key again on its row.
-- **"No answer: no model is ready"**. No model answers Conversation: see
-  [The AI pages' Now line](doc:troubleshooting#The AI pages' Now line).
+  Models and servers says more.
+- **"No answer: request refused, see AI › Models and servers"**. Your provider refused the request, most often because
+  it does not know the model it was asked for. The first card of that page says what to do. On a server of your own,
+  EldenNet by itself takes a model the server lists: speak again.
+- **"API key rejected: paste it again on AI › Models and servers"**. Your provider refused the key. Open the menu with
+  F5, then AI › Models and servers, and paste the key again on its row.
+- **"No answer: no model is ready"**. Nobody answers for Dialogue: see
+  [What Models and servers says](doc:troubleshooting#What Models and servers says).
 - **"No answer: the conversation's prompt could not be made"**. EldenNet could not build the request from its content.
   Look at Content packs for a refused file, and keep the log for a bug report.
 - **"Conversation paused: part of the game EldenNet reads stopped working."** See System › Status.
@@ -236,8 +281,9 @@ It tells only of people on your screen and of those you have met, so an empty ta
   [Updating GraceUI](doc:installing#Updating GraceUI).
 - GraceUI may be older than EldenNet needs. GraceUI then shows a notice naming EldenNet and both versions: update
   GraceUI from EldenNet's download.
-- Your settings file may hold `enabled = false`, which turns EldenNet off, or `overlay = { connect = false }`, which
-  starts it with nothing shown.
+- EldenNet may be turned off. Close the game, open EldenNet's dashboard, and turn **EldenNet on** back on, on
+  Settings › General.
+- Your settings file may hold `overlay = { connect = false }`, which starts EldenNet with nothing shown.
 - With Easy Anti-Cheat running, only the banner shows.
 - The log says what happened: look in `eldennet.log` for the line that starts `ELDENNET connect`.
 
@@ -252,15 +298,13 @@ You may edit the file, `providers.toml` and `secrets.toml` beside it, and the fi
 play: EldenNet reads what you save within a few seconds. A setting that needs a restart on its page needs one here too.
 A mistake in the middle of play changes nothing: EldenNet keeps what it had, and System › Status says so.
 
-Two keys have no page, and may be set by hand. They count from the game's next start:
+One key has no page, and may be set by hand. It counts from the game's next start:
 
 ```
 schema = 2
-enabled = true
 overlay = { connect = true }
 ```
 
-- `enabled`: false turns EldenNet off.
 - `overlay.connect`: false starts EldenNet with nothing shown.
 
 ## The launcher's messages
@@ -381,5 +425,5 @@ starts. A record holds numbers and fixed words only, and the names of the progra
 
 ## See also
 
-[Installing and starting EldenNet, and updating GraceUI](doc:installing) · [Keys and pad](doc:keys) ·
+[Installing, starting and updating](doc:installing) · [Keys and pad](doc:keys) ·
 [What is sent to your provider](doc:provider)

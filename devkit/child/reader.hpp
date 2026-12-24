@@ -1,6 +1,7 @@
 #pragma once
 // The answers of the dashboard's reader (proposal 0013 §13.4) to the questions of en/dk/messages.hpp, from the player's
-// own game. It keeps what was read last, the tiles' list and one text binder, and nothing else. Used by one thread.
+// own game. It keeps what was read last, the tiles' list, one text binder, the icons' list and one icon's pack, and
+// nothing else. Used by one thread.
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -10,11 +11,13 @@
 
 #include "en/dk/bnd4.hpp"
 #include "en/dk/game_files.hpp"
+#include "en/dk/icons.hpp"
 #include "en/dk/map_tiles.hpp"
 #include "en/dk/messages.hpp"
 #include "en/dk/paths.hpp"
 #include "en/dk/player_game.hpp"
 #include "en/dk/text.hpp"
+#include "en/dk/texture.hpp"
 
 namespace en::dk::child {
 
@@ -47,6 +50,18 @@ class Reader {
     std::uint32_t refused = 0;
   };
 
+  struct Picture {
+    std::string name;
+    messages::Outcome why = messages::Outcome::Ok;  // how it reads, and whether it can be shown
+    dk::Image image;
+  };
+  struct OnePack {  // its images point into its bytes, which stay where they are
+    std::uint32_t number = 0;
+    std::vector<std::byte> bytes;
+    std::vector<Picture> pictures;  // kMostImages at most
+    std::uint32_t more = 0;
+  };
+
   explicit Reader(PlayerGame game) noexcept : game_(std::move(game)) {}
 
   [[nodiscard]] GameFiles files() const noexcept;
@@ -54,6 +69,8 @@ class Reader {
   [[nodiscard]] Read<const Drawn*> drawn();
   [[nodiscard]] Read<messages::TileDrawn> draw(const TileName& tile);
   [[nodiscard]] Read<const Texts*> texts(TextBinder binder);
+  [[nodiscard]] Read<const Icons*> icons();
+  [[nodiscard]] Read<const OnePack*> pack(std::uint32_t number);
   [[nodiscard]] messages::Outcome piece_of(MapId map, bool model) const;
 
   [[nodiscard]] messages::Answer reply(const messages::Check& question);
@@ -61,10 +78,15 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Tile& question);
   [[nodiscard]] messages::Answer reply(const messages::Tables& question);
   [[nodiscard]] messages::Answer reply(const messages::Text& question);
+  [[nodiscard]] messages::Answer reply(const messages::Packs& question);
+  [[nodiscard]] messages::Answer reply(const messages::Pack& question);
+  [[nodiscard]] messages::Answer reply(const messages::Image& question);
 
   PlayerGame game_;
   std::optional<Drawn> drawn_;
   std::optional<Texts> texts_;
+  std::optional<Icons> icons_;
+  std::optional<OnePack> pack_;
 };
 
 }  // namespace en::dk::child

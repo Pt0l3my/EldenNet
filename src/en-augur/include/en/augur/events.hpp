@@ -24,7 +24,8 @@ namespace en::augur {
 
 // ---- Helper types the catalogue names ----
 
-enum class BossOutcome : std::uint8_t { Victory, Death, Left };
+// Unknown: the fight is over, and nothing told how: the foe was lost to sight while its bar still showed.
+enum class BossOutcome : std::uint8_t { Victory, Death, Left, Unknown };
 enum class AttackVia : std::uint8_t { HpDrop, HostilityBit };
 enum class EngageVia : std::uint8_t { Hit, LockClosing, Near, LockOnly };
 enum class DisengageWhy : std::uint8_t { Timeout, Distance };
@@ -35,6 +36,7 @@ struct TalkSignals {
   bool talk_cam = false;  // ui.talk_cam
   bool popup_menu = false;  // hud == PopupMenu with a persona within 3 m (needs personas: never at v0.1)
   bool record = false;      // ui.talk_speaker is set: the game's talk record names a speaker (WHY§1309)
+  bool subtitle = false;    // ui.subtitle: a line of the game's own on the screen (WHY§1748)
   friend constexpr bool operator==(const TalkSignals&, const TalkSignals&) = default;
 };
 // The ladder's levels as events name them (ARCH §6.8).
@@ -73,8 +75,9 @@ enum class Motive : std::uint8_t {
   Autonomy,
   NewLand,    // a companion with no body (O242): a land the Tarnished has not stood in before, or a talk just over
   TalkEnded,
+  Visit,      // one who comes to the Tarnished now and then with no body, before it travels with them (O245)
 };
-inline constexpr std::size_t kMotiveCount = static_cast<std::size_t>(Motive::TalkEnded) + 1;
+inline constexpr std::size_t kMotiveCount = static_cast<std::size_t>(Motive::Visit) + 1;
 struct Opener {
   enum class Kind : std::uint8_t { Player, Npc };
   Kind kind = Kind::Player;

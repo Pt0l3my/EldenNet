@@ -1,0 +1,7 @@
+# The scripted model for here_and_now.toml (mockllm): an invented reply in our own words.
+schema = 1
+
+[[reply]]
+text = "Quiet enough. The soldier keeps to his side of it."
+first_token_ms = 500
+chunk_ms = 40

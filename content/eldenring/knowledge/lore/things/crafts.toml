@@ -15,8 +15,14 @@ see     = ["lore.places.limgrave.church", "lore.places.roundtable.hold"]
 src     = ["lore-note:things.crafts.smithing"]
 content = "base"
 drafted = "assisted"
-review  = "B8-ways-and-works"
+review  = "B75-the-middle-hours"
 text    = "Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil."
+
+  # The two kinds, by the word that players use (B75).
+  [[entry.part]]
+  id      = "stones"
+  topics  = ["smithing stone", "somber stone", "somber smithing stone", "kinds of stone", "kind of stone", "what stone"]
+  text    = "The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other."
 
   [[entry.part]]
   id      = "miners"

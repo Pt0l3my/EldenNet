@@ -1,13 +1,12 @@
 # Corhyn, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2, §7; Lore's
 # note docs/authoring/lore/npcs/corhyn.md), never from the game's text. A devout, warm-spoken man of the faith who
-# teaches the Erdtree's prayers, met first at the Roundtable Hold. An unbound draft: the persona index gives him no
-# NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his stage track
-# came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: where his faith later leads
-# him, and with whom, waits for his stages (levels 2 and 3). He is first known only as a scribe (ER04 §7; Lore's note),
-# and his name's first use is S6's check (O196), so his display name is that plain description, not his name (WHY§945).
-# The hold is his first stage's place, in its road and `at` (WHY§982). No title: none is held in our notes for the first
-# meeting (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193). Read field by field
-# on Lore's P5 sheet (O194).
+# teaches the Erdtree's prayers, met first at the Roundtable Hold. Bound by identity/personas.toml, each row held to its
+# name by the names' check (DP38; his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the
+# first meeting is here: where his faith later leads him, and with whom, waits for his stages (levels 2 and 3). He gives
+# his name in his first words at the Hold, so his display name is that name (sheet B73; O196). It was "the scribe"
+# before (WHY§945). The hold is his first stage's place, in its road and `at` (WHY§982). No title: none is held in our
+# notes for the first meeting (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193).
+# Read field by field on Lore's P5 sheet (O194).
 id = "corhyn"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -15,7 +14,8 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P32-the-sweep-of-places"
-display_name_fallback = "the scribe"  # first known only as a scribe (ER04 §7); his name waits for S6's check (O196)
+display_name_fallback = "Corhyn"  # he gives his name in his first words (sheet B73; O196)
+seen_as = "a gentle man in a cleric's robe"
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"
 reply_words_max = 35

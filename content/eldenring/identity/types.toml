@@ -9,8 +9,17 @@
 # sets reads off. `actions` and `gestures` are later-version seams and never turn on (O41).
 #
 # `[[boss]]` (by NpcParam family) and `[[named]]` (by row or family) hold only S3's `scripted` result for a boss or
-# another named NPC, never a name; none is recorded yet, so every one reads `unknown` and its combat lines are held.
+# another named NPC, never a name; one with no record reads `unknown` and its combat lines, and in a boss's fight
+# everyone's, are held. A record is held against the game's own talk record while the game runs: a row it names once
+# reads `unknown` from then on, and the log says `not_silent`.
 schema = 1
+
+# Two whole fights, 50 s with the Tarnished's death in one: the talk record named nobody, held no line, and no subtitle
+# came. The game's own data gives neither body a talk of its own.
+[[boss]]
+match = { params = [48100020, 48100920] }
+scripted = "none"
+note = "s3 rounds 38 and 39"
 
 # The words a tag may take (O193): a type's tags above and a named character's (its persona's `tags`) are among them,
 # so the settings page can group named characters with the types. Our own words; a word is added here with the first
@@ -30,6 +39,7 @@ label = "Castle soldier"
 kind = "humanoid"
 tags = { race = "human", faction = "castle_garrison" }
 match = { card = "godrick_soldier" }
+life = "living"
 
 [[type]]
 id = "card:vulgar_militia"
@@ -37,6 +47,7 @@ label = "Ragged watchman"
 kind = "humanoid"
 tags = { race = "small_folk", faction = "hired_watch" }
 match = { card = "vulgar_militia" }
+life = "living"
 
 [[type]]
 id = "card:kaiden_sellsword"
@@ -44,6 +55,7 @@ label = "Mounted sellsword"
 kind = "humanoid"
 tags = { race = "human", faction = "sellswords" }
 match = { card = "kaiden_sellsword" }
+life = "living"
 
 [[type]]
 id = "card:raya_lucaria_soldier"
@@ -51,6 +63,7 @@ label = "Academy soldier"
 kind = "humanoid"
 tags = { race = "human", faction = "academy_guard" }
 match = { card = "raya_lucaria_soldier" }
+life = "living"
 
 [[type]]
 id = "card:leyndell_soldier"
@@ -58,6 +71,7 @@ label = "Capital soldier"
 kind = "humanoid"
 tags = { race = "human", faction = "capital_guard" }
 match = { card = "leyndell_soldier" }
+life = "living"
 
 [[type]]
 id = "card:demi_human"
@@ -65,6 +79,7 @@ label = "Feral raider"
 kind = "humanoid"
 tags = { race = "demi_human", faction = "feral_bands" }
 match = { card = "demi_human" }
+life = "living"
 
 [[type]]
 id = "card:nameless_soldier"
@@ -80,7 +95,16 @@ id = "merchant:nomadic"
 label = "Travelling merchant"
 kind = "merchant"
 tags = { faction = "merchants" }
-match = { range = [528010000, 528019999] }   # talk code 801's rows; UNVERIFIED (S1)
+match = { range = [32001100, 32003099] }     # as in speech.toml: named so by the game
+life = "living"
+
+[[type]]
+id = "folk:finger_reader"
+label = "Finger reader"
+kind = "humanoid"
+tags = { race = "human", faction = "two_fingers" }
+life = "living"
+match = { range = [21600000, 21601099] }     # as in speech.toml; not yet seen in game (S1)
 
 [[type]]
 id = "creature:troll"
@@ -88,6 +112,7 @@ label = "Troll"
 kind = "creature"
 tags = { race = "troll" }
 match = { range = [46000000, 46099999] }     # UNVERIFIED (S1)
+life = "living"
 
 [[type]]
 id = "boss"

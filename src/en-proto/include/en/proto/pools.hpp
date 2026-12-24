@@ -1,6 +1,6 @@
 #pragma once
-// AI › Models' Prepared lines card (PAGES §4.6.2; NPC §9.5; roadmap S13.2.a slice 9 part d2): the bark pools' state in
-// plain data the core fills (Core::pools_view) and en-overlay's space publishes (the topic `ai.pools`).
+// AI › Models and servers' Combat lines card (PAGES §4.6.2; NPC §9.5; roadmap S13.2.a slice 9 part d2): the bark
+// pools' state in plain data the core fills (Core::pools_view) and en-overlay's space publishes (the topic `ai.pools`).
 //
 // - **Counts only.** A pool line is never listed before it plays (PAGES §4.6.2's rule), so nothing here holds a line,
 //   a key's text or a prompt: the state, the session's batches, and per kind of NPC (a card) how many moments have
@@ -25,15 +25,15 @@ enum class PoolState : std::uint8_t {
   Held,         // no model call is allowed now (the gate, the ladder)
   Talk,         // a conversation is open on a local model, which serves the reply alone
   Fight,        // someone is engaged, or a boss's bar is up
-  Prebake,      // "Prepare lines now" runs: its variants are being read, or its next batch is about to start
+  Prebake,      // "Write lines now" runs: its variants are being read, or its next batch is about to start
   Ready,        // no moment is wanted: every kind met has its lines (or waits after failing twice)
   Spent,        // the session's batches are used, and moments are still wanted
-  Away,         // not in the world (the title, a load): batches wait for the world, or "Prepare lines now"
+  Away,         // not in the world (the title, a load): batches wait for the world, or "Write lines now"
   Calming,      // in the world, waiting for a minute of calm
 };
 
 struct PoolCardRow {
-  std::string label;        // the card's own words
+  std::string label;        // the card's own words, or a named character's name
   bool met = false;         // a variant of it was read this session
   std::size_t moments = 0;  // its keys with lines, as read this session
   std::size_t lines = 0;    // the lines they hold
@@ -43,14 +43,14 @@ struct PoolCardRow {
 
 struct PoolsView {
   PoolState state = PoolState::Closed;
-  std::string preparing;         // Preparing: the card's words of the batch in flight
-  bool prebake = false;          // "Prepare lines now" runs
+  std::string preparing;         // Preparing: the row's label of the batch in flight; empty for one with no row
+  bool prebake = false;          // "Write lines now" runs
   std::uint32_t jobs = 0;        // batches started this session, within the cap
-  std::uint32_t prebake_jobs = 0;  // batches "Prepare lines now" started, outside it
+  std::uint32_t prebake_jobs = 0;  // batches "Write lines now" started, outside it
   std::uint32_t max_jobs = 0;    // pools.max_jobs_per_session
   std::size_t filled = 0;        // batches whose lines went in, this session
   std::size_t failed = 0;        // moments that failed twice and wait an hour
-  std::vector<PoolCardRow> cards;  // each card that may speak, in the content's order
+  std::vector<PoolCardRow> cards;  // each card that may speak, in the content's order, then who was met of the named
 
   friend bool operator==(const PoolsView&, const PoolsView&) = default;
 };

@@ -50,10 +50,21 @@ bool about(const augur::Event& ev, augur::PersonaId p) {
 
 // Whose fall the event is, and the characters whose fight it tells: a fall told leaves the rest of its fight untold.
 std::optional<std::uint64_t> fallen(const augur::Event& ev) {
-  if (const auto* a = std::get_if<augur::AllyDied>(&ev.kind)) return a->victim.handle.raw;
-  if (const auto* f = std::get_if<augur::FoeKilled>(&ev.kind)) return f->victim.handle.raw;
-  if (std::holds_alternative<augur::KilledNear>(ev.kind) && ev.subject) return ev.subject->handle.raw;
-  return std::nullopt;
+  const auto who = fallen_one(ev);
+  return who ? std::optional<std::uint64_t>(who->handle.raw) : std::nullopt;
+}
+
+// What a fall's line adds for one who tells the living from those who live in death.
+std::string_view life_words(Life life) noexcept {
+  switch (life) {
+    case Life::Living:
+      return ", one of the living";
+    case Life::InDeath:
+      return ", one of those who live in death";
+    case Life::Unsaid:
+      break;
+  }
+  return {};
 }
 
 bool fights(const augur::Event& ev, const std::set<std::uint64_t>& dead) {
@@ -67,7 +78,14 @@ bool fights(const augur::Event& ev, const std::set<std::uint64_t>& dead) {
 
 }  // namespace
 
-std::string seen_line(const augur::Event& ev, const ActorNamer& name, std::size_t kills) {
+std::optional<augur::ActorRef> fallen_one(const augur::Event& ev) {
+  if (const auto* a = std::get_if<augur::AllyDied>(&ev.kind)) return a->victim;
+  if (const auto* f = std::get_if<augur::FoeKilled>(&ev.kind)) return f->victim;
+  if (std::holds_alternative<augur::KilledNear>(ev.kind)) return ev.subject;
+  return std::nullopt;
+}
+
+std::string seen_line(const augur::Event& ev, const ActorNamer& name, std::size_t kills, std::string_view bar) {
   const auto named = [&](const augur::ActorRef& a) { return name ? name(a) : std::string(); };
   return std::visit(
       [&](const auto& k) -> std::string {
@@ -117,8 +135,17 @@ std::string seen_line(const augur::Event& ev, const ActorNamer& name, std::size_
           if (by.empty()) return who.empty() ? std::string() : who + " just fell nearby";
           return by + " just killed " + (who.empty() ? std::string("someone") : who) + " nearby";
         } else if constexpr (std::is_same_v<K, augur::BossFightEnded>) {
-          return k.outcome == augur::BossOutcome::Victory ? "the Tarnished just brought down a great foe nearby"
-                                                          : std::string();
+          if (k.outcome != augur::BossOutcome::Victory) return {};
+          std::string line = "the Tarnished just brought down a great foe nearby", who;
+          std::vector<std::uint32_t> told;  // one with two bars, one after the other, is told once
+          for (const augur::BossRef& r : k.bars) {
+            if (r.boss.kind != augur::ActorRef::Kind::Persona) continue;
+            if (std::find(told.begin(), told.end(), r.boss.id) != told.end()) continue;
+            told.push_back(r.boss.id);
+            if (const std::string n = named(r.boss); !n.empty()) who += (who.empty() ? "" : " and ") + n;
+          }
+          if (!who.empty()) return line + ", " + who;
+          return bar.empty() ? line : line + ", by the name of " + std::string(bar);
         } else {
           return {};
         }
@@ -143,7 +170,7 @@ bool companions_moment(const Deed& d) noexcept {
 }
 
 void Deeds::add(Deed d) {
-  if (d.line.empty() || augur::audience_size(d.ev) == 0) return;
+  if ((d.line.empty() && !d.visit) || augur::audience_size(d.ev) == 0) return;
   deeds_.push_back(std::move(d));
   while (deeds_.size() > kDeedsMax) deeds_.pop_front();
 }
@@ -154,10 +181,23 @@ void Deeds::forget(augur::PersonaId persona) {
 
 void Deeds::expire(Mono now) {
   std::erase_if(deeds_, [&](const Deed& d) { return now >= d.at + kDeedKeptMs; });
+  std::erase_if(fell_, [&](const Fell& f) { return now >= f.at + kDeedKeptMs; });
+}
+
+void Deeds::fell(proto::ChrHandle who, Life life, Mono at) {
+  std::erase_if(fell_, [&](const Fell& f) { return f.who == who; });
+  if (life == Life::Unsaid) return;
+  fell_.push_back(Fell{who, life, at});
+  while (fell_.size() > kFellMax) fell_.pop_front();
+}
+
+Life Deeds::life_of(proto::ChrHandle who) const noexcept {
+  const auto it = std::find_if(fell_.begin(), fell_.end(), [&](const Fell& f) { return f.who == who; });
+  return it != fell_.end() ? it->life : Life::Unsaid;
 }
 
 std::vector<JustNow> seen_lately(augur::PersonaId p, Mono now, const augur::KStore& live, const Deeds& deeds,
-                                 const ActorNamer& name, bool sees) {
+                                 const ActorNamer& name, bool sees, bool tells_dead) {
   struct Seen {
     const augur::Event* ev;
     Mono at;
@@ -229,7 +269,10 @@ std::vector<JustNow> seen_lately(augur::PersonaId p, Mono now, const augur::KSto
       line.text = seen_line(*s.ev, name, kills.size());
       for (const augur::Event* k : kills) line.events.push_back(k->id);
     } else {
-      line.text = seen_line(*s.ev, name);
+      const auto fall = std::find_if(deeds.deeds().begin(), deeds.deeds().end(),
+                                     [&](const Deed& d) { return d.ev.id == s.ev->id; });
+      line.text = seen_line(*s.ev, name, 1, fall != deeds.deeds().end() ? std::string_view(fall->about)
+                                                                        : std::string_view());
       line.events.push_back(s.ev->id);
     }
     if (line.text.empty()) continue;
@@ -239,6 +282,11 @@ std::vector<JustNow> seen_lately(augur::PersonaId p, Mono now, const augur::KSto
         blow != nullptr && blow->att && is_player(*blow->att) && name && !name(blow->vic).empty() &&
         line.text.ends_with(kCloseBy)) {
       line.text.replace(line.text.size() - kCloseBy.size(), kCloseBy.size(), ", who still stands");
+    }
+    // Of many with no name for the last one, nothing shows which of them it would be said of.
+    if (const auto one = tells_dead ? fallen_one(*s.ev) : std::nullopt;
+        one && (line.events.size() == 1 || (name && !name(*one).empty()))) {
+      line.text += life_words(deeds.life_of(one->handle));
     }
     if (now - s.at > kJustNowMs) line.text = aged_line(line.text);
     line.at = s.at;

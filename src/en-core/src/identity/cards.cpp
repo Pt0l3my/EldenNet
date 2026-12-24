@@ -55,7 +55,6 @@ constexpr std::array<Field, 23> kCard = {
     list("lexicon", 0, 8, 3, 32),
     boolean("ambient"),
     boolean("replies"),
-    boolean("hostile_default"),
     required(text("what_they_are", 30)),
     required(text("allegiance", 20)),
     required(text("home", 20)),
@@ -102,7 +101,7 @@ std::optional<CardMatch> match_of(const toml::node& n, const std::string& at, Ch
         }
         (key == "params" ? m.params : m.models).push_back(*u);
       }
-    } else if (key == "ranges") {
+    } else if (key == "ranges" || key == "leads") {
       const auto* a = v.as_array();
       if (a == nullptr) {
         check.error(v, path, "must be an array of [lo, hi] pairs");
@@ -118,7 +117,7 @@ std::optional<CardMatch> match_of(const toml::node& n, const std::string& at, Ch
           ok = false;
           continue;
         }
-        m.ranges.emplace_back(*lo, *hi);
+        (key == "ranges" ? m.ranges : m.leads).emplace_back(*lo, *hi);
       }
     } else if (key == "verified") {
       if (!v.is_boolean()) {
@@ -207,7 +206,6 @@ std::optional<Card> read_card(const ContentFile& f, std::string_view want_id, Er
   c.lexicon = strings_at(*t, "lexicon");
   c.ambient = (*t)["ambient"].value_or(true);
   c.replies = (*t)["replies"].value_or(true);
-  c.hostile_default = (*t)["hostile_default"].value_or(true);
   c.what_they_are = (*t)["what_they_are"].value_or(std::string());
   c.allegiance = (*t)["allegiance"].value_or(std::string());
   c.home = (*t)["home"].value_or(std::string());
@@ -566,6 +564,19 @@ bool CardSet::humanoid_model(std::uint32_t model) const noexcept {
   return std::any_of(humanoid.begin(), humanoid.end(), [&](const HumanoidModel& m) { return m.model == model; });
 }
 
+bool CardMatch::covers(std::uint32_t param, std::uint32_t model) const noexcept {
+  if (std::find(models.begin(), models.end(), model) != models.end()) return true;
+  if (param == 0) return false;
+  const auto holds = [&](const auto& r) { return param >= r.first && param <= r.second; };
+  return std::find(params.begin(), params.end(), param) != params.end() ||
+         std::any_of(ranges.begin(), ranges.end(), holds) || std::any_of(leads.begin(), leads.end(), holds);
+}
+
+bool CardSet::falls_back(std::uint32_t param, std::uint32_t model) const noexcept {
+  return humanoid_model(model) ||
+         std::any_of(cards.begin(), cards.end(), [&](const Card& c) { return c.match.covers(param, model); });
+}
+
 std::string canonical_toml(const nlohmann::json& record) {
   std::string out;
   if (record.is_object()) put_table(out, record, "");
@@ -793,15 +804,14 @@ std::optional<Card> persona_bark_card(const Persona& p) {
   if (p.character && p.character->words_max != 0) c.bark_words_max = p.character->words_max;
   c.ambient = false;  // a persona's calm lines are its own, live (NPC §9.6)
   c.replies = false;
-  c.hostile_default = false;
   // Its own name and title, the title without its article ("Seamster" of "the Seamster"): no one else's. A character's
   // are the names its bio lists (NPC §4.5); its label is our own words for it and names no one.
   if (p.character) {
     c.lexicon = p.character->lexicon;
     c.base = p.character->base;
     c.home = p.record.at("private").value("ground", std::string());  // whose places its lines may name (seed rule 7)
-  } else if (!p.display_name_fallback.empty()) {
-    c.lexicon.push_back(p.display_name_fallback);
+  } else {
+    c.lexicon = p.names();
   }
   std::string title = p.title;
   for (const std::string_view article : {"the ", "The "}) {

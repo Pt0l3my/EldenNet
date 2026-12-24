@@ -50,6 +50,10 @@ struct Image {
   [[nodiscard]] Colour at(std::uint32_t x, std::uint32_t y) const noexcept;
 };
 
+// The image's `level` as an image of its own, the first being itself. The sides are halved for each, rounded down but
+// never 0. One that the image doesn't hold, or whose format isn't known, has no pixels and no sides.
+[[nodiscard]] Image level_of(const Image& image, std::uint32_t level) noexcept;
+
 // Faults: Malformed; Unsupported, for an image of more than one face, slice or picture; TooLarge.
 [[nodiscard]] proto::Expected<Image, Fault> read_dds(std::span<const std::byte> file, const TextureLimits& limits = {});
 [[nodiscard]] proto::Expected<Image, Fault> read_bmp(std::span<const std::byte> file, const TextureLimits& limits = {});

@@ -1,13 +1,12 @@
 # Thops, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2, §2.4; Lore's
 # note docs/authoring/lore/npcs/thops.md), never from the game's text. A poor scholar of the academy, humble and
-# wistful, shut out of his school, who asks after a spare key and teaches sorcery. An unbound draft: the persona index
-# gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his
-# stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: what he would do
-# with a key, what he finds at his desk and what becomes of him wait for his stages (level 2; Lore's note), and no field
-# says that a second key exists. The ruined church is his first stage's place, in its road and `at` (WHY§982). The key
-# he asks after is his `seeks`, as the note has it. No title: none is held in our notes (O196). What he is and whom he
-# serves, and his tags, are Lore's values, verbatim (O193); his [belongs] table is Lore's, as tried on sheet P7. Read
-# field by field on Lore's P9 sheet (O43, O45, O46, O194).
+# wistful, shut out of his school, who asks after a spare key and teaches sorcery. Bound by identity/personas.toml, each
+# row held to its name by the names' check (DP38; his stage track came with S14.1.c, 2026-12-11). Only what a stranger
+# meets at the first meeting is here: what he would do with a key, what he finds at his desk and what becomes of him
+# wait for his stages (level 2; Lore's note), and no field says that a second key exists. The ruined church is his first
+# stage's place, in its road and `at` (WHY§982). The key he asks after is his `seeks`, as the note has it. No title:
+# none is held in our notes (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193); his
+# [belongs] table is Lore's, as tried on sheet P7. Read field by field on Lore's P9 sheet (O43, O45, O46, O194).
 id = "thops"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -16,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Thops"
+seen_as = "a poor scholar of the academy"
 tags = { race = "human", faction = "academy" }  # O193
 register = "formal"
 reply_words_max = 35
@@ -89,14 +89,28 @@ journey_title = "The scholar outside"
 journey = "He sat in a church in the lake country, a scholar shut out of the academy, and asked for a spare key if the Tarnished found one."
 
 # His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §13, §20 and §21). No research gives his steps a
-# number yet, so his aliases are at id 0 and never read in game (O209). His death at his desk is held with the bodies found until Lodestar's
-# research says whether the engine can perceive it (§20); his discovery is known only from what he is found with.
+# number yet, so his aliases are at id 0 and never read in game (O209). His death at his desk is
+# his last stage below (B90); his discovery is known only from what he is found with.
 
 [[stages]]
 id = "key_given"
-when = "flag('thops.key_given')"    # no lead yet (id 0; tracks.md §13): the second key given to him
+when = "flag('thops.key_given')"    # B59 (tracks.md §13): the second key given to him
 road = "This Tarnished has given you a key to the academy of your own, and you are ready to go back to your studies."
 where = "in the ruined Church of Irith, ready to leave for the academy"
 mood = "grateful, hopeful"
 journey_title = "The key"
 journey = "Given a key to the academy of his own, he set off back to his studies."
+
+# His body, brought out by one number (Quarry's y1.98; Lore's B90). Talk refused, so that nobody speaks from the body; a
+# road of its own, so that the stage doesn't hold while the number can't be read.
+[[stages]]
+id = "dead"
+seen_as = "a poor scholar of the academy, dead at a desk"
+when = "passed('thops.dead')" # LIKELY read in the scripts: his death number
+chat = "refuse"
+state = "senseless"
+hears = "none"
+journey_on = "seen"
+road = "You are dead, at a desk in the academy you were shut out of."
+journey_title = "At his desk"
+journey = "He was found dead at a desk in the academy."

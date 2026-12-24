@@ -138,13 +138,16 @@ TEST_CASE("the shipped world: nine world stages, Tanith's track, the regions' sk
   CHECK(sky("limgrave"));
   CHECK_FALSE(sky("roundtable"));
   CHECK_FALSE(sky("underground"));
-  // Nothing is verified in game yet; since O209 the game reads every alias with an id from research all the same, and
-  // one with no id never (MEM §6.2), save a step made of others, all of them read.
+  // Verified are the aliases whose ids were seen in play to come at their moment, and no other (Lore's B72). Since O209
+  // the game reads every alias with an id from research all the same, and one with no id never (MEM §6.2), save a step
+  // made of others, all of them read.
+  const std::vector<std::string> seen = {"iji.told_of_death", "melina.accord", "ranni.bell_given", "ranni.order_told"};
   std::vector<std::uint32_t> ids;
   for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
     const CatalogueFlag& f = w.knowledge.catalogue().flags[i];
-    CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Game));
-    CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Eval));
+    const bool in_play = std::find(seen.begin(), seen.end(), f.alias) != seen.end();
+    CHECK_MESSAGE(w.knowledge.catalogue().verified(i, Realm::Game) == in_play, f.alias);
+    CHECK_MESSAGE(w.knowledge.catalogue().verified(i, Realm::Eval) == in_play, f.alias);
     CHECK(w.knowledge.catalogue().read(i, Realm::Game) == (f.id != 0 || f.made()));
     CHECK(w.knowledge.catalogue().read(i, Realm::Eval) == (f.id != 0 || f.made()));
     if (f.id != 0) ids.push_back(f.id);
@@ -154,8 +157,8 @@ TEST_CASE("the shipped world: nine world stages, Tanith's track, the regions' sk
   CHECK_FALSE(ids.empty());
   CHECK(w.knowledge.watch(Realm::Game, 1).ids == ids);
   CHECK(w.knowledge.watch(Realm::Eval, 1).ids == ids);
-  REQUIRE(w.knowledge.catalogue().find("kale.howl_told").has_value());
-  CHECK(w.knowledge.catalogue().flags[*w.knowledge.catalogue().find("kale.howl_told")].id == 0);  // unresolved
+  REQUIRE(w.knowledge.catalogue().find("boc.gold_needle").has_value());
+  CHECK(w.knowledge.catalogue().flags[*w.knowledge.catalogue().find("boc.gold_needle")].id == 0);  // unresolved
   // Every stage with a boss names the one who fell, for block 8's template (WHY 802); a stage without one, none.
   for (const WorldStage& s : w.knowledge.stages()) {
     CAPTURE(s.id);
@@ -317,8 +320,9 @@ TEST_CASE("predicates in three values: Kleene's and, or and not; runes, journey,
   CHECK(w.knowledge.eval("journey >= 2", two, v2) == Tri::F);
   CHECK(w.knowledge.eval("world('castle_fallen')", two, v2) == Tri::T);
   CHECK(w.knowledge.eval("world('star_fallen')", two, v2) == Tri::F);
-  CHECK(w.knowledge.eval("stage('kale', 'howl_told')", two, v2) == Tri::U);  // its flag has no number yet
+  CHECK(w.knowledge.eval("stage('kale', 'howl_told')", two, v2) == Tri::F);  // a state that says nothing of it: not yet
   CHECK(w.knowledge.eval("stage('kale', 'howl_told')", none, vn) == Tri::U);
+  CHECK(w.knowledge.eval("stage('boc', 'gold_needle')", two, v2) == Tri::U);  // its flag has no number yet
   CHECK(w.knowledge.eval("region('limgrave')", two, v2) == Tri::U);  // the place group maps no region yet
   CHECK(w.knowledge.eval("flag('no.such_alias')", two, v2) == Tri::U);  // does not compile: Unknown
 }
@@ -382,7 +386,7 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
                  "flag[0].verified: needs its evidence"));
 }
 
-TEST_CASE("the howl stage: Unknown in game and at every fixture state that says nothing of it, and shown once its flag is set") {
+TEST_CASE("the howl stage: not reached where nothing is read and at every fixture state that says nothing of it, and shown once its flag is set") {
   const World w = shipped();
   CHECK(w.knowledge.active_stage(w.kale, w.knowledge.unread()) == 0);
   CHECK(w.knowledge.active_stage(w.kale, state(w, "after_radahn")) == 0);
@@ -408,7 +412,13 @@ TEST_CASE("the howl stage: Unknown in game and at every fixture state that says 
   // The grounding names the later stages that can't be read, for O219's guard: none once every flag is read.
   const auto unread = [&](const FlagState& fs) { return w.knowledge.view(fs).personas[w.kale].unread; };
   CHECK(unread(w.knowledge.unread()) == std::vector<std::size_t>{1});
-  CHECK(unread(state(w, "after_radahn")) == std::vector<std::size_t>{1});
+  CHECK(unread(state(w, "after_radahn")).empty());
+  // A step with no number is one of them at a state that says nothing of it too.
+  const auto& people = w.pack.personas;
+  const auto boc = std::find_if(people.begin(), people.end(), [](const auto& p) { return p.id == "boc"; });
+  REQUIRE(boc != people.end());
+  CHECK(w.knowledge.view(state(w, "fresh")).personas[static_cast<std::size_t>(boc - people.begin())].unread ==
+        std::vector<std::size_t>{3});
   CHECK(unread(*not_yet).empty());
   CHECK(unread(*told).empty());
   const nlohmann::json r = w.pack.personas[w.kale].resolved(1);
@@ -655,8 +665,8 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   CHECK(out([](Behaviour& b) { b.pacing.idle_max = 0; b.pools.max_jobs_per_session = 0; }).empty());
   // The forms an allow table's key takes.
   for (const char* key : {"kind:creature", "kind:boss", "card:vulgar_militia", "persona:kale", "character:a_b",
-                          "mine:x1", "named:523010000", "creature:troll", "merchant:nomadic", "summon:spirit",
-                          "boss", "invader", "mount"}) {
+                          "mine:x1", "named:523010000", "creature:troll", "merchant:nomadic", "folk:finger_reader",
+                          "summon:spirit", "boss", "invader", "mount"}) {
     CAPTURE(key);
     CHECK(allow_key_form(key));
   }

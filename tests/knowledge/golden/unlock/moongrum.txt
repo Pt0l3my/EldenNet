@@ -73,6 +73,8 @@ known topic fact s0 text lore.figures.golden_lineage.marika#churches
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
+known topic fact s0 text lore.history.age_of_the_tree.lake_wars#twice
+    The Golden Order made war on the lake country twice. Nobody won the second war, and a wedding ended it.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -82,7 +84,9 @@ known topic fact s0 text lore.history.shattering.war#linger
 known topic fact s0 text lore.history.shattering.war#queen
     Of Marika, the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
-    No one on the road can say who broke the Elden Ring, or why.
+    No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
+known topic fact s0 text lore.history.shattering.war#since_the_war
+    The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
 known topic fact s0 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 known topic fact s0 text lore.peoples.giants.trolls
@@ -139,7 +143,7 @@ known topic fact s0 text lore.powers.erdtree.tree#faith
 known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
-    What lies within the Erdtree, no one on the road can say.
+    What lies within the Erdtree, no one on the road can say. Some say nothing but light.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -153,6 +157,11 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.grace.tarnished#why
     Why grace was taken from the Tarnished's forebears, folk do not know.
+known topic fact s0 text lore.powers.grace.road
+    The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
+    meant to go.
+known topic rumour s1 v1 lore.powers.grace.road#on
+    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
 known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
@@ -184,6 +193,8 @@ known topic fact s0 text lore.things.arms.storied
     of House Marais; one hewn from a ruin that fell out of the sky.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.smithing#stones
+    The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other.
 known topic fact s0 text lore.things.crafts.smithing#miners
     Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
 known topic fact s0 text lore.things.crafts.smithing#making
@@ -196,6 +207,9 @@ known topic fact s0 text lore.things.wayside.golems
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
+known topic fact s0 text lore.things.wayside.sword_mounds
+    Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
+    say who fought there.
 known topic rumour s0 text lore.beasts.horrors.creeping_hands
     About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
     come in numbers, and the largest could hold a man.
@@ -217,14 +231,27 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
 known topic rumour s0 text lore.figures.golden_lineage.malenia#where
     Where her knight carried Malenia, no one who tells the tale can say.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#why
-    Why Malenia came against Radahn was never made known.
+    Why Malenia came against Radahn was never made known. Some say she wanted a match for her blade.
 known topic rumour s0 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic rumour s0 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
+known topic rumour s0 text lore.figures.redmane.radahn#stars
+    The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
+    Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his grace began
+    to fade.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars#morne
+    Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
+    for revenge, until Godfrey killed him.
 known topic rumour s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
+known topic rumour s0 text lore.history.shattering.malenias_march
+    Late in the Shattering Malenia led her knights all the way south to Caelid. They passed through Liurnia, and no host
+    there could hold them.
+known topic rumour s0 text lore.history.shattering.malenias_march#godrick
+    Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
 known topic rumour s0 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.
@@ -235,7 +262,7 @@ known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
 known topic rumour s0 text lore.peoples.ancients.night_folk#offence
-    What the people of the night did to anger the Greater Will, the tale does not say.
+    What the people of the night did to anger the Greater Will, the tale does not say. Some say that it was pride.
 known topic rumour s0 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
@@ -258,16 +285,26 @@ known topic rumour s0 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 known topic rumour s0 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
+known topic rumour s0 text lore.places.caelid.sellia
+    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
+    to answer to a riddle.
+known topic rumour s0 text lore.places.caelid.redmane_castle#host
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
     There is talk among warriors of a festival of arms at Redmane Castle.
 known topic rumour s0 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
+known topic rumour s0 text lore.places.dragonbarrow.heights
+    Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 known topic rumour s0 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 known topic rumour s0 text lore.places.liurnia.manor#seat
     Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
+known topic rumour s0 text lore.places.liurnia.manor#siege
+    The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
 known topic rumour s0 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 known topic rumour s0 text lore.places.liurnia.shallows#gate_town
@@ -312,7 +349,7 @@ known topic rumour s0 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 known topic rumour s0 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-known topic rumour s0 text lore.places.liurnia.academy_ways#key_where
+known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 known topic rumour s0 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
@@ -346,11 +383,14 @@ known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
 == moongrum @ after_mohg
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -364,11 +404,14 @@ known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
 == moongrum @ after_morgott
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -381,9 +424,13 @@ known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
 
 == moongrum @ after_radahn
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -397,22 +444,30 @@ known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
 == moongrum @ after_rykard
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == moongrum @ ashen
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -422,17 +477,24 @@ known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 
 == moongrum @ capital_reached
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == moongrum @ erdtree_burned
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -442,6 +504,8 @@ known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -455,20 +519,81 @@ known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
 == moongrum @ festival
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
 
 == moongrum @ fresh
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 
 == moongrum @ lake_no_rune
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
+
+== moongrum @ late_on
+= as @ after_godrick
+- known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s2 text lore.figures.redmane.radahn#fate
+    The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
+    ended him.
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+
+== moongrum @ midway
+= as @ after_godrick
+- known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s2 text lore.figures.carian.iji
+    Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
+    careful.
++ known topic fact s2 text lore.figures.carian.blaidd
+    Blaidd is a half-wolf, a warrior sworn to the lake country's royal house, blunt in his talk and loyal.
++ known topic fact s2 text lore.figures.carian.seluvis
+    Seluvis is known as a preceptor in sorcery with a tower of his own at the Three Sisters, and for looking down on the
+    others in the same lady's service.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
 
 == moongrum @ two_runes
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.

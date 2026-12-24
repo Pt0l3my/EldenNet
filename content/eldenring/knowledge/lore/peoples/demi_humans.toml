@@ -33,7 +33,7 @@ inside  = "You are a demi-human: small, and of a folk that lives in packs in cav
 
   [[entry.part]]
   id      = "speakers"
-  topics  = ["speech", "tailor", "seamster"]
+  topics  = ["tailor", "seamster", "can they speak", "can they talk", "learn to speak", "talking demi-human", "demi-human speak"]
   text    = "A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike."
   inside  = "Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike."
 

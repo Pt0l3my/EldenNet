@@ -15,6 +15,7 @@ reached = ["limgrave", "stormhill", "stormveil", "liurnia", "caelid", "altus", "
 "roderika.in_hold" = true
 "runes.ge2" = true
 "jar_bairn.asked" = true
+"jar_bairn.awake" = true
 "diallos.at_body" = true
 "diallos.learned" = true
 "diallos.joined" = true

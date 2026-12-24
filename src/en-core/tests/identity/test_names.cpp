@@ -3,6 +3,7 @@
 // header by the game's name while the prompt keeps the record's. Invented names.
 #include <doctest.h>
 
+#include <functional>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -228,6 +229,7 @@ TEST_CASE("names: on screen the game's own name, in the prompt the record's") {
   std::vector<proto::LlmRequest> requests;
   std::vector<std::string> hints;
   Outputs last;
+  std::function<void(proto::WorldSnapshot&)> dress;  // a case's own touch on each snapshot
   const auto feed = [&](CoreInput in) {
     last = core.step(std::move(in), t);
     game.take(last.game);
@@ -252,6 +254,7 @@ TEST_CASE("names: on screen the game's own name, in the prompt the record's") {
       k.on_screen = true;
       k.kind = 5;
       (void)s.chars.try_push_back(k);
+      if (dress) dress(s);
       s.new_text = game.next.new_text;
       s.new_params = game.next.new_params;
       game.next = proto::WorldSnapshot{};
@@ -278,6 +281,37 @@ TEST_CASE("names: on screen the game's own name, in the prompt the record's") {
     }
     CHECK(game.asked_rows == 1 + core.directory().index().checks().size());  // the identity pack's check asks its own
     CHECK(game.asked_texts == 1);
+  }
+  SUBCASE("the prompt says how the Tarnished looks, by the names of the gear") {
+    dress = [](proto::WorldSnapshot& s) {
+      s.player->body = proto::BodyType::B;
+      s.player->hp = proto::Meter{240, 400};
+      s.player->gear.right_weapon = 9000125;  // its level is no part of the name's number
+      s.player->gear.chest = 510100;
+      s.clock = proto::Clock{18, 30};
+      proto::Chr mute = s.chars[0];
+      mute.handle = proto::ChrHandle{0x501};
+      mute.param = 1;
+      mute.pos = {4, 0, 0};
+      (void)s.chars.try_push_back(mute);
+    };
+    game.texts.push_back({11, 9000100, "Reed-cutter"});
+    game.texts.push_back({12, 510100, "Ferryman's Coat (Altered)"});
+    NameTables tables{{7}, std::uint8_t{1}};
+    tables.items[static_cast<std::size_t>(proto::ItemKind::Weapon)] = {11};
+    tables.items[static_cast<std::size_t>(proto::ItemKind::Armour)] = {12};
+    core.set_name_tables(tables);
+    feed(test::in(test::data_ready()));
+    feed(CoreInput{proto::NetHealth{true}});
+    feed(test::in(test::playthrough_ready()));
+    snaps(30);
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{}}});
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"What do you keep here?"}}});
+    REQUIRE_FALSE(requests.empty());
+    const Scene& scene = speech.prompt.scene;
+    CHECK(scene.tarnished == "she, in Ferryman's Coat, carrying Reed-cutter, bloodied");
+    CHECK(scene.time_word == "at dusk");
+    CHECK(scene.nearby.empty());  // a mute has no name to give
   }
   SUBCASE("in a script EldenNet has no letters for, the record's own stands") {
     game.texts = {{7, 1101, "\xD8\xAD\xD8\xA7\xD8\xB1\xD8\xB3"}};

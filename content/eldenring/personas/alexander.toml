@@ -1,10 +1,10 @@
 # Alexander, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2), never
-# from the game's text. A great living jar who calls himself a warrior, met first on the grassland. An unbound draft:
-# the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows (his stage
-# track came with S14.1.c's first batch, 2026-12-11; his base stage is NPC §3.6's `stuck`, WHY§976). Only what a stranger meets at the first
-# meeting is here: no field holds a later truth, which goes in his knowledge file behind its stage (O46, O86). His name
-# and title are kept apart (O196); what he is and whom he serves, and his tags, are Lore's F1 values, verbatim (O193).
-# Every field waits for review (O43, O45, O46, O194).
+# from the game's text. A great living jar who calls himself a warrior, met first on the grassland. Bound by
+# identity/personas.toml, each row held to its name by the names' check (DP38; his stage track came with S14.1.c's first
+# batch, 2026-12-11; his base stage is NPC §3.6's `stuck`, WHY§976). Only what a stranger meets at the first meeting is
+# here: no field holds a later truth, which goes in his knowledge file behind its stage (O46, O86). His name and title
+# are kept apart (O196); what he is and whom he serves, and his tags, are Lore's F1 values, verbatim (O193). Every field
+# waits for review (O43, O45, O46, O194).
 id = "alexander"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -12,6 +12,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P11-the-first-stage-tracks, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Alexander"
+seen_as = "a huge clay jar on short legs, scuffed by fights"
 title = "Iron Fist"                 # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "living_jar" }      # O193, F1: no faction
 register = "formal"
@@ -55,6 +56,10 @@ tics = [ { text = "A warrior is made in battle", max_per_conversation = 1 } ]
 
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
 # knowledge/npcs/alexander.toml (proposal 0006), written by the Lore session.
+
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "Two great fists and his whole weight behind them: he pounds, spins and rolls, as hard as fired clay."
+beside = "Booms with joy at every exchange, his own knocks included. Praises a fine blow, whoever struck it, and urges everyone on."
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Ha! Well met, traveller.", "Ah, hello there, friend. A fine day for a fight.", "Well met, Tarnished! How goes the road?"]

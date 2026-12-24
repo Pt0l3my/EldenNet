@@ -10,7 +10,7 @@ schema = 1
 id      = "lore.places.limgrave.roads"
 when    = ["true"]
 spoiler = 0
-topics  = ["road", "grassland", "gate", "coast"]
+topics  = ["grassland", "gate", "coast", "the road", "this road", "that road", "which road", "old road", "a road", "any road"]
 see     = ["lore.places.limgrave.castle", "lore.places.limgrave.church", "lore.places.limgrave.east_woods"]
 src     = ["lore-note:places.limgrave.roads"]
 lexicon = ["Stormgate", "Castle", "Agheel", "Lake", "Mistwood", "Bridge", "Sacrifice"]
@@ -33,14 +33,21 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
   id      = "dragon"
   audience = ["home:limgrave~rumour", "home:stormhill~rumour"]
   topics  = ["dragon", "lake"]
-  text    = "A dragon is said to hunt over Agheel Lake."
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A dragon is said to hunt over Agheel Lake."
+    [[entry.part.version]]
+    # B84: he has fallen. It says neither who felled him nor that anyone did.
+    when    = ["passed('yura.dragon_dead')"]
+    spoiler = 1
+    text    = "The dragon that used to hunt over Agheel Lake is seen there no more."
 
 [[entry]]
 id      = "lore.places.limgrave.east_woods"
 subjects = ["npc:blaidd"]
 when    = ["true"]
 spoiler = 0
-topics  = ["woods", "mist", "howl", "howling", "wolf"]
+topics  = ["woods", "howl", "howling", "wolf", "misty woods", "mist in the woods", "mist in the trees", "this mist", "the mist"]
 src     = ["lore-note:places.limgrave.east_woods"]
 lexicon = ["Mistwood"]
 content = "base"
@@ -50,10 +57,10 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
 
   [[entry.part]]
   id      = "beasts"
-  topics  = ["bear", "beast", "beasts"]
+  topics  = ["beast", "beasts", "a bear", "the bear", "any bears", "there bears", "big bear", "huge bear", "those bears"]
   text    = "Bears live in the Mistwood, and worse."
 
-  # Hints at what lies under the woods, so it waits until the journey is under way: one Great Rune held.
+  # Hints at what lies under the woods. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "well"
   topics  = ["the well", "a well", "old well", "go underground", "down the well"]
@@ -129,7 +136,7 @@ text    = "The Church of Elleh stands in ruins beside the coast road, the first 
 
   [[entry.part]]
   id      = "anvil"
-  topics  = ["anvil", "smith", "inn", "place to sleep", "place to rest", "bed for the night"]
+  topics  = ["anvil", "smith", "inn", "place to sleep", "place to rest", "bed for the night", "people sleep"]
   text    = "Travellers rest at the Church of Elleh, and its anvil still serves."
 
 # ---- B3: the river and the shore, reviewed by the owner on 2026-12-04 (docs/lore/reviews/B3-first-meetings.md). ----
@@ -166,7 +173,7 @@ text    = "West of the road the land ends in cliffs, with a wet shore below them
 
   [[entry.part]]
   id      = "dens"
-  topics  = ["shore cave", "coastal cave", "demi-human", "dusk"]
+  topics  = ["shore cave", "coastal cave", "demi-human", "at dusk", "after dusk"]
   lexicon = ["Coastal", "Cave"]
   text    = "Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk."
 
@@ -188,8 +195,14 @@ text    = "Summonwater Village, in the north-east of Limgrave, lies in ruins und
 
   [[entry.part]]
   id      = "boatman"
-  topics  = ["boatman", "boat", "horn", "tibia mariner", "mariner"]
-  text    = "A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead."
+  topics  = ["boatman", "boat", "tibia mariner", "mariner", "a horn", "that horn", "the horn"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead."
+    [[entry.part.version]]
+    # B84: he has fallen. It says neither who felled him nor that anyone did.
+    when    = ["flag('boss.drowned_mariner')"]
+    text    = "The boatman of bones who rowed among the ruins of Summonwater Village is gone from there, and his horn is heard no more."
 
 # B27: a lord's fort, and from inside for the lord whose it is. Who holds it, and what he asks, are his own road's.
 [[entry]]
@@ -247,7 +260,17 @@ lexicon = ["Tree", "Sentinel", "Church", "Elleh"]
 content = "base"
 drafted = "assisted"
 review  = "B37-the-ground-they-stand-on"
-text    = "A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never been a friend to Tarnished."
+
+  [[entry.part]]
+  id      = "rider"
+  topics  = ["tree sentinel", "golden knight", "knight in gold", "golden horseman", "golden rider", "road to the church"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never been a friend to Tarnished."
+    [[entry.part.version]]
+    # B84: he has fallen. It says neither who felled him nor that anyone did.
+    when    = ["flag('boss.road_sentinel')"]
+    text    = "The Tree Sentinel, the knight in gold who long rode the road to the Church of Elleh, is seen there no more."
 
   [[entry.part]]
   id      = "first_step"

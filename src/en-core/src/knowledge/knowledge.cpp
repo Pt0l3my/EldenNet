@@ -16,6 +16,7 @@
 #include <toml.hpp>
 
 #include "en/prompt/messages.hpp"  // estimate_tokens
+#include "en/core/here.hpp"       // wound_word
 #include "en/core/npc_types.hpp"  // TagWords
 #include "../content/schema.hpp"
 #include "units_read.hpp"
@@ -106,12 +107,14 @@ std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
 }
 
 // knowledge/aliases.toml (MEM §5.4): `[[alias]]` tables, each the words that stand for one topic word; and `here`, the
-// phrases that ask of the place the two stand in, which name nothing.
+// phrases that ask of the place the two stand in, which name nothing; `kin` asks after the speaker's own people, `back`
+// points at what was just spoken of.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 5> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 16, 0, 32),
-                                          list("kin", 0, 16, 0, 32), integer("described", 0, 10),
-                                          tables("alias", 0, 255, &kAliasSpec)};
+constexpr std::array<Field, 8> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 16, 0, 32),
+                                          list("kin", 0, 16, 0, 32), list("back", 0, 64, 0, 32),
+                                          list("names", 0, 255, 1, 24), list("ordinary", 0, 255, 0, 120),
+                                          integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec)};
 constexpr Spec kAliasesSpec{kAliases};
 
 // lexicon/public.toml (MEM §7.2): the proper nouns any authored text may use, word by word.
@@ -231,6 +234,9 @@ std::vector<Token> lex(std::string_view s) {
 enum class Use : std::uint8_t { WorldStage, Step, PersonaStage, Tie, Library, Segment, SelfSegment, NewsSegment, Gate };
 
 constexpr bool personal(Use u) { return u == Use::Segment || u == Use::SelfSegment || u == Use::NewsSegment; }
+// What a character is told, or the encyclopedia tells the player: it outlasts a state of the game that clears, so it
+// asks whether a step has been, unless a segment says that it is of the moment (MEM §5.3).
+constexpr bool told(Use u) { return personal(u) || u == Use::Library; }
 // W1's kind of criterion, saved in the game itself: a world stage's, and O207's gate of a region, which floors.toml
 // gives (outcome flags, runes and world() only).
 constexpr bool latched(Use u) { return u == Use::WorldStage || u == Use::Gate; }
@@ -272,6 +278,8 @@ struct KnowledgeBuilder {
   const KnowledgePersona* subject = nullptr;
   // The region a library entry of `places` is filed under, while that entry is compiled (O198); empty otherwise.
   std::string_view place = {};
+  // Whether the segment being compiled says that it holds only while a state lasts (`ephemeral`; MEM §5.3).
+  bool ephemeral = false;
 
   std::size_t new_slot() {
     k.programs_.emplace_back();
@@ -403,6 +411,10 @@ struct KnowledgeBuilder {
           if (k.catalogue_.flags[*i].outcome) {
             fail(t.col, "passed() asks a flag of the kind state; an outcome stays set: use flag()");
           }
+        } else if (told(use) && !k.catalogue_.flags[*i].outcome && negated % 2 == 0 && !ephemeral) {
+          fail(t.col, use == Use::Segment || use == Use::SelfSegment
+                          ? "this line vanishes when the state clears: use passed(), or set ephemeral = true"
+                          : "this line vanishes when the state clears: use passed()");
         }
         prog.push_back(Op{name == "passed" ? Op::Code::Passed : Op::Code::Flag, static_cast<std::uint32_t>(*i)});
         return;
@@ -1143,12 +1155,18 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
       Checker(f->path, errors).check(*t, kAliasesSpec, "");
       if (errors.count() == before) {
-        for (auto [key, into] : {std::pair{"here", &k.here_}, std::pair{"kin", &k.kin_}}) {
+        for (auto [key, into] : {std::pair{"here", &k.here_}, std::pair{"kin", &k.kin_}, std::pair{"back", &k.back_}}) {
           for (const std::string& phrase : strings_at(*t, key)) {
             if (std::vector<std::string> words = topic_words(phrase); !words.empty()) into->push_back(std::move(words));
           }
         }
         k.described_ = static_cast<std::size_t>((*t)["described"].value_or(std::int64_t{0}));
+        for (const std::string& name : strings_at(*t, "names")) {
+          for (const std::string& w : topic_words(name)) k.spelling_.add_name(w);
+        }
+        for (const std::string& some : strings_at(*t, "ordinary")) {
+          for (const std::string& w : topic_words(some)) k.spelling_.add_known(w);
+        }
         if (const auto* as = (*t)["alias"].as_array()) {
           for (std::size_t i = 0; i < as->size(); ++i) {
             const toml::table& at = *as->get(i)->as_table();
@@ -1182,9 +1200,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   // Ids are unique across world stages, tracks and personas (MEM §12.2), so world() and stage() never collide.
   std::set<std::string> ids;
   for (const Persona& p : pack.personas) ids.insert(p.id);
-  // Each persona's name (its display_name_fallback; O196): a word KN8 knows, as lexicon/public.toml's are.
+  // Each persona's names (its display_name_fallback and its stages' own; O196): words KN8 knows, as lexicon/public.toml's.
   for (const Persona& p : pack.personas) {
-    if (!p.display_name_fallback.empty()) k.persona_names_.push_back(p.display_name_fallback);
+    for (std::string& n : p.names()) k.persona_names_.push_back(std::move(n));
   }
 
   // world/stages.toml: read first, compiled once every slot exists.
@@ -1379,6 +1397,24 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     if (p.presence && !k.regions_.empty()) {
       for (const std::string& r : p.presence->not_in) {
         if (!b.region_index(r)) errors.add(p.file, p.presence->line, "presence.not_in: names no region of regions.toml");
+      }
+    }
+    if (p.presence && p.presence->visits) {
+      const Visits& v = *p.presence->visits;
+      for (const std::string& r : v.not_in) {
+        if (!k.regions_.empty() && !b.region_index(r)) {
+          errors.add(p.file, v.line, "presence.visits.not_in: names no region of regions.toml");
+        }
+      }
+      for (std::size_t i = 0; i < v.moments.size(); ++i) {
+        const VisitMoment& m = v.moments[i];
+        const std::string mat = "presence.visits.moment[" + std::to_string(i) + "].is";
+        if (m.on == VisitMoment::On::World && !b.world_index(m.is)) {
+          errors.add(p.file, m.line, mat + ": names no world stage");
+        }
+        if (m.on == VisitMoment::On::Land && !m.is.empty() && !k.regions_.empty() && !b.region_index(m.is)) {
+          errors.add(p.file, m.line, mat + ": names no region of regions.toml");
+        }
       }
     }
     k.personas_.push_back(std::move(info));
@@ -1617,6 +1653,16 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         std::vector<std::string> refs;
       };
       std::vector<Group> groups;
+      std::vector<bool> kept(be.without.size(), false);  // which of its `without` keep a line from it
+      const auto withheld = [&](const LoreEntry& e, const KnPart& part) {
+        bool out = false;
+        for (std::size_t i = 0; i < be.without.size(); ++i) {
+          const auto ref = parse_lore_ref(be.without[i]);
+          if (!ref || ref->entry != e.id || (!ref->part.empty() && ref->part != part.id)) continue;
+          out = kept[i] = true;
+        }
+        return out;
+      };
       for (std::size_t ei = 0; ei < k.files_.entries.size(); ++ei) {
         const LoreEntry& e = k.files_.entries[ei];
         if (e.about == n.npc) continue;  // its bio is its own account
@@ -1691,6 +1737,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           if (!held_back && always() == got.end() && wanders_far && level0 && !among_them && (place || !audience.empty())) {
             offer(Certainty::Rumour, kFar, nullptr, "far");
           }
+          if (!got.empty() && withheld(e, part)) continue;
           // The always-open path gives the unit; a membership's path gives it once more only where it is surer, so a
           // rumour of the road becomes a fact when the bond that tells it opens (the surer open copy is the one shown).
           const auto open = always();
@@ -1704,6 +1751,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             n.paths.push_back(DerivedPath{ei, pi, g.certainty, g.by, g.opens != nullptr ? g.opens->at : std::string()});
           }
         }
+      }
+      for (std::size_t i = 0; i < kept.size(); ++i) {
+        if (kept[i]) continue;
+        k.notes_.push_back(Note{ContentError{be.file, be.line, "belongs.without[" + std::to_string(i) + "]: names a line the character is not given"}, true});
       }
       for (std::size_t gi = 0; gi < groups.size(); ++gi) {
         Group& g = groups[gi];
@@ -1765,10 +1816,12 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       const Use use = seg.block == UnitBlock::Self ? Use::SelfSegment : seg.block == UnitBlock::News ? Use::NewsSegment : Use::Segment;
       // A derived segment's criteria are its membership's, in the file that gives the [belongs].
       const std::string& file = n.file_of(seg);
+      b.ephemeral = seg.ephemeral;
       criteria(seg.when, use, file, seg.at);
       parts(seg.parts, use, file);
     }
   }
+  b.ephemeral = false;
   b.subject = nullptr;
   // Each NPC's links, resolved to the library's units (0006 §4.3): an entry gives every part, a part itself alone.
   for (NpcKnowledge& n : k.files_.npcs) {
@@ -1809,7 +1862,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       Segment& seg = n.segments[si];
       link(seg.link, si, kNoPart, seg.at, seg.line);
       for (std::size_t pi = 0; pi < seg.parts.size(); ++pi) link(seg.parts[pi].link, si, pi, seg.parts[pi].at, seg.parts[pi].line);
-      seg.hides = resolve(seg.over);
+      for (const std::string& ref : seg.over) {
+        for (const auto& unit : resolve(ref)) seg.hides.push_back(unit);
+      }
     }
     if (n.belongs.given && n.linked.size() > kDerivedUnitsMax) {
       errors.add(n.file, 0, "is given more than " + std::to_string(kDerivedUnitsMax) + " units of the library by its [belongs]");
@@ -1935,6 +1990,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   if (!problems.empty()) return proto::Unexpected{std::move(problems)};
   k.list_book();
   k.index_texts();
+  k.index_names();
   return k;
 }
 
@@ -2134,7 +2190,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
           if (st == tr->steps.end()) return proto::Unexpected{"tracks: a step its track lacks: " + sid};
           // The step's flags are set: every alias its `when` names.
           for (const KnowledgeOp& op : programs_[step_when_[ti][static_cast<std::size_t>(st - tr->steps.begin())]]) {
-            if (op.code == KnowledgeOp::Code::Flag) fs.bits[op.a] = named[op.a] = 1;
+            if (op.code == KnowledgeOp::Code::Flag || op.code == KnowledgeOp::Code::Passed) fs.bits[op.a] = named[op.a] = 1;
           }
         }
       }
@@ -2259,6 +2315,17 @@ WorldView Knowledge::derive(const FlagState& fs) const {
   }
   for (std::size_t p = 0; p < personas_.size(); ++p) v.personas.push_back(active_stage(p, fs));
   return v;
+}
+
+std::vector<Knowledge::LandTurn> Knowledge::land_turns(const FlagState& fs) const {
+  std::vector<std::optional<Tri>> read(stages_.size());
+  KnowledgeEval e{programs_, stage_when_, stages_, regions_, catalogue_, fs, std::move(read)};
+  std::vector<LandTurn> out;
+  for (std::size_t x = 0; x < stages_.size(); ++x) {
+    if (stages_[x].reach == Reach::Linked) continue;
+    out.push_back({stages_[x].id, stages_[x].short_text, fs.have_frame && e.world_stage(x) == Tri::T});
+  }
+  return out;
 }
 
 std::size_t Knowledge::active_stage(std::size_t persona, const FlagState& fs) const {
@@ -3262,7 +3329,6 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       o.spoiler = p.spoiler;
       o.version = part.versioned ? static_cast<int>(p.version) : -1;
       o.text = part.versions[p.version].text;
-      o.ephemeral = seg.ephemeral;
       o.bio = seg.bio;
       if (seg.block == UnitBlock::Known && seg.certainty) {
         o.certainty = p.cap ? std::max(*seg.certainty, *p.cap) : *seg.certainty;  // no surer than the news it rests on
@@ -3284,10 +3350,14 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       if (part.id == "base") hidden.insert(hidden.end(), seg.hides.begin(), seg.hides.end());  // the stand-in is open
       // A stand-in is about what it stands for (proposal 0010 §2.1), so the situation picks it as it would them.
       if (part.id == "base") {
-        for (const auto& [entry, lore_part] : seg.hides) {
-          for (std::string& key : unit_subjects(files_.entries[entry], files_.entries[entry].parts[lore_part])) {
+        for (const auto& [entry_at, lore_part] : seg.hides) {
+          for (std::string& key : unit_subjects(files_.entries[entry_at], files_.entries[entry_at].parts[lore_part])) {
             const bool held = std::find(o.subjects.begin(), o.subjects.end(), key) != o.subjects.end();
             if (!held) o.subjects.push_back(std::move(key));
+          }
+          const LoreEntry& entry = files_.entries[entry_at];
+          if (const std::string& called = entry.parts[lore_part].called; !called.empty()) {
+            o.names.push_back(Call{entry.about, called});
           }
         }
       }
@@ -3312,8 +3382,11 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       if (seg.inside && !part.versions[p->version].inside.empty()) {
         o.text = part.versions[p->version].inside;
         o.inside = true;
+      } else {
+        o.text = told_to(part.versions[p->version], file->npc, o.id);
       }
       o.subjects = unit_subjects(entry, part);
+      if (!part.called.empty()) o.names.push_back(Call{entry.about, part.called});
       for (const std::string& ref : entry.see) {
         if (const auto r = parse_lore_ref(ref)) o.related.push_back(r->entry);
       }
@@ -3345,16 +3418,27 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
   return kept;
 }
 
+std::vector<Call> Knowledge::names_known(std::size_t subject, const FlagState& fs, const WorldView& view) const {
+  std::vector<Call> out;
+  for (const OpenUnit& u : open_units(subject, fs, view)) {
+    for (const Call& c : u.names) {
+      const auto at = std::find_if(out.begin(), out.end(), [&](const Call& o) { return o.who == c.who; });
+      if (at == out.end()) {
+        out.push_back(c);
+      } else {
+        at->name = c.name;
+      }
+    }
+  }
+  return out;
+}
+
 std::string you_now(const proto::Meter& hp, bool fighting, bool self_awareness) {
   if (!self_awareness) return {};
-  const char* wounds = "unhurt";
-  if (hp.max > 0) {
-    const double share = static_cast<double>(std::min(hp.cur, hp.max)) / static_cast<double>(hp.max);
-    wounds = share >= 0.75 ? "unhurt" : share >= 0.5 ? "bloodied" : share >= 0.25 ? "badly hurt" : "barely standing";
-  }
-  const bool hurt = std::string_view(wounds) != "unhurt";
+  const std::string_view wounds = wound_word(hp);
+  const bool hurt = wounds != "unhurt";
   if (!hurt && !fighting) return {};  // a calm prompt pays nothing (NPC §7.3)
-  std::string out = wounds;
+  std::string out(wounds);
   if (fighting) out += ", in the thick of a fight";
   return out;  // the statuses' words join after S8 (DESIGN §9.9)
 }

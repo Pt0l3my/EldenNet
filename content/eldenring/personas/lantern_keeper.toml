@@ -4,6 +4,7 @@
 id = "lantern_keeper"
 schema = 1
 display_name_fallback = "Lantern-Keeper"
+seen_as = "a stooped figure with a brass lantern on a staff"
 tags = { race = "human" }                 # O193, F1: no faction
 register = "formal"
 reply_words_max = 30

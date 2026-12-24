@@ -26,7 +26,7 @@ std::vector<ContentFile> militia_with(std::string_view from, std::string_view to
 
 }  // namespace
 
-TEST_CASE("cards: the six shipped cards and the fallback load, every one pending review, none matching before S1") {
+TEST_CASE("cards: the six shipped cards and the fallback load, every one pending review, one matching so far") {
   const Identity id = loaded(builtin_content());
   const CardSet& set = id.cards();
   REQUIRE(set.cards.size() == 7);
@@ -38,8 +38,12 @@ TEST_CASE("cards: the six shipped cards and the fallback load, every one pending
     REQUIRE(set.cards[i].id == ids[i]);
     const Card& c = set.cards[i];
     CHECK(c.review == Review::Pending);          // O166: the words wait for the owner's sheet
-    CHECK_FALSE(c.match.verification.verified);  // O162: every range is a lead until S1
-    CHECK(c.scripted == Scripted::Unknown);      // S7's camps or S3 record it
+    // O162: a card matches once S1 has met its soldiers, and its fights wait for S7's camps or S3. The castle's are
+    // both since round 48; the other five and the fallback are not.
+    const bool met = ids[i] == "godrick_soldier";
+    CHECK(c.match.verification.verified == met);
+    CHECK_FALSE(c.match.verification.ci);
+    CHECK(c.scripted == (met ? Scripted::None : Scripted::Unknown));
     CHECK(c.lexicon.empty());                    // no proper noun of the game's in any line
     CHECK(c.hash.size() == 8);
     CHECK(c.seed.size() == (ids[i] == "nameless_soldier" ? kFallbackSeedKeys : kSeedKeys.size()));
@@ -113,6 +117,17 @@ TEST_CASE("seed rule 1: no gendered word, in a seed or any field") {
                     "seed.player_fell[0]: uses a gendered word (seed rule 1)"));
   CHECK(has_problem(problems_of(militia_with("Vicious and quick;", "Vicious, quick, a man of the watch;")),
                     "variants[0].temperament: uses a gendered word (seed rule 1)"));
+  // The short forms hold the word as well (V31).
+  for (const char* line : {"He's down.", "Run, and she'll follow.", "That was some man\xE2\x80\x99s boot."}) {
+    CAPTURE(line);
+    CHECK(has_problem(problems_of(militia_with("Big ones fall just the same.", line)),
+                      "seed.player_fell[0]: uses a gendered word (seed rule 1)"));
+  }
+  for (const char* line : {"There's one less.", "They're down.", "Here's a boot."}) {
+    CAPTURE(line);
+    CHECK_FALSE(has_problem(problems_of(militia_with("Big ones fall just the same.", line)),
+                            "seed.player_fell[0]: uses a gendered word (seed rule 1)"));
+  }
 }
 
 TEST_CASE("seed rule 2: nothing implies an earlier meeting") {

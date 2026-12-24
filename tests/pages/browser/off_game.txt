@@ -1,21 +1,23 @@
 # eldennet: the browser view at increment 0.4, by GraceUI's space check (D265)
 == this PC's browser
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads, ai.director
+rail: Voice (icon voice): voice.tts, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
+rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
-rail: Settings (icon gear): settings.interface, settings.developer
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
   HOW IT STANDS
-  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your provider, and write your notes on characters.
+  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your models, and write your notes on characters.
   PROBLEMS
   No problems.
   SAVED CHARACTERS
@@ -31,111 +33,85 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-  The dashboard's own log, with nothing personal in it.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
-  DETAILS
-  PROVIDER KEY HOW IT STANDS JOBS
-  ACTIONS
-  openrouter
-  Set
-  Save
-  Answers Conversation, Quick lines, Prepared lines, Self-test Remove
-  lantern-box
-  Not needed
-  Answers Memory Remove
-  Preset
-  Lives in Models
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  YOUR OWN PROVIDER
-  A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.
-  Name
-  Base URL
-  Add
-  MODELS LISTED
-  Passed
-  openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  lantern-box
-  Lists 2 models, every job's model among them.
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
 page ai.models:
-  Models
-  Which model does each job, and the preset that sets them all.
-  PRESET
-  Preset
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  CONVERSATION
-  Ready
-  Replies when you talk to a character.
-  talker-small on openrouter; if it fails, talker-large.
+  Models and servers
+  Who runs the AI models, and who does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
+  Dialogue is ready for when you play. Try every job checks every provider now.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
+  DETAILS
+  SERVICE KEY HOW IT STANDS MODELS
+  ACTIONS
+  OpenRouter
+  Set
+  Change
+  Answers in 0.6 s 214 models Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  YOUR OWN SERVERS
+  LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
+  DETAILS
+  SERVER ADDRESS HOW IT STANDS MODELS
+  ACTIONS
+  Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
+  Address
+  Name, if you like
+  Add server
+  WHO DOES WHAT
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
+  Default
+  OpenRouter
+  Lantern box
+  Combat
+  Default
+  OpenRouter
+  Lantern box
+  Target selector
+  Default
+  OpenRouter
+  Lantern box
+  Actions
+  Default
+  OpenRouter
+  Lantern box
+  Memory
+  Default
+  OpenRouter
+  Lantern box
   Advanced
-  QUICK LINES
-  Ready
-  Short lines said in the moment, such as the answer when you call out to someone.
-  talker-small on openrouter.
-  Advanced
-  PREPARED LINES
-  Ready
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
-  pool-flash on openrouter.
-  Prepared-line batches per session
-  60
-  Advanced
-  MEMORY
-  Ready
-  Writes what characters remember of what happened.
-  lantern-keeper on lantern-box.
-  Advanced
-  SELF-TEST
-  Ready
-  What the self-test measures.
-  As Conversation: talker-small on openrouter; if it fails, talker-large.
-  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes.
+  Every job gets an answer.
+  Passed
+  Dialogue
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
+  Answers in 0.6 s.
+  Warning
+  Memory
+  Works, but slowly: 21 s for a few words. Characters may remember a talk late.
+  COMBAT LINES
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
-  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
+  How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.selftest:
-  Self-test
-  Run self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-  THE LAST RUN
-  Quick: talker-small on openrouter answers soon enough for a conversation.
-  Passed
-  Reaches openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  A short reply
-  The first words show after about 0.67 s. It writes 61 tokens a second.
-  Passed
-  An answer in JSON
-  Answered with the object asked for.
-  EARLIER RUNS THIS SESSION
-  TIME MODEL VERDICT
-  0:10:10 talker-small Acceptable
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
 page ai.payloads:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
@@ -153,7 +129,7 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Self-test
+  Try-out
   How it ended
   All
   answered
@@ -167,12 +143,28 @@ page ai.payloads:
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   model list lantern-box 0.14 s answered 0:11:45
   model list openrouter 0.61 s answered 0:11:45
-  self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
-  self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test TRY-OUT talker-small 0.42 s 0.59 s 106 answered 0:11:30
   self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
+  Models and servers
+  Who runs the AI models, and who does each job.
+page ai.director:
+  Director
+  WIP
+  (ARRIVES IN A LATER VERSION)
+  Small scenes that begin by themselves, in a later version.
+  IN A LATER VERSION
+  When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them.
+  UNTIL THEN
+  People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them.
+  RELATED
+  Speaking up
+  Who speaks without being spoken to, and about what. Changes apply the next time you play.
+  Pacing
+  How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
+page voice.tts: present
+page voice.stt: present
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -228,6 +220,7 @@ page characters.named:
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
+page map: present
 page history.events:
   Events
   What you saw happen on this journey, as EldenNet recorded it.
@@ -358,6 +351,7 @@ page behaviour.speaking: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
+page behaviour.acts: present
 page system.status:
   Status
   How EldenNet stands on this PC, and which versions are here.
@@ -376,7 +370,7 @@ page system.status:
   WHAT PASSES
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
 page system.logs: present
@@ -404,14 +398,14 @@ page tools.report:
   State
   Game closed
   AI
-  Conversation is ready for when you play. The self-test checks your provider now.
+  Dialogue is ready for when you play. Try every job checks every provider now.
   The log
   Writing
   Settings
   Included
   Settings file
   Read
-  All 93
+  All 84
   As shipped
   Content
   Included
@@ -445,12 +439,14 @@ page tools.report:
   GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Docs
   EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
 page tools.devkit: absent
 page tools.texts: absent
 page tools.map: absent
+page tools.pictures: absent
+page settings.general: present
 page settings.interface: present
 page settings.developer:
   Developer
@@ -469,28 +465,30 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Status
   How EldenNet stands on this PC, and which versions are here.
 page docs: present
 page content: present
 == a paired device
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads, ai.director
+rail: Voice (icon voice): voice.tts, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
+rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
-rail: Settings (icon gear): settings.interface, settings.developer
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
   HOW IT STANDS
-  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your provider, and write your notes on characters.
+  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your models, and write your notes on characters.
   PROBLEMS
   No problems.
   SAVED CHARACTERS
@@ -506,111 +504,85 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-  The dashboard's own log, with nothing personal in it.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
-  DETAILS
-  PROVIDER KEY HOW IT STANDS JOBS
-  ACTIONS
-  openrouter
-  Set
-  Save
-  Answers Conversation, Quick lines, Prepared lines, Self-test Remove
-  lantern-box
-  Not needed
-  Answers Memory Remove
-  Preset
-  Lives in Models
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  YOUR OWN PROVIDER
-  A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.
-  Name
-  Base URL
-  Add
-  MODELS LISTED
-  Passed
-  openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  lantern-box
-  Lists 2 models, every job's model among them.
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
 page ai.models:
-  Models
-  Which model does each job, and the preset that sets them all.
-  PRESET
-  Preset
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  CONVERSATION
-  Ready
-  Replies when you talk to a character.
-  talker-small on openrouter; if it fails, talker-large.
+  Models and servers
+  Who runs the AI models, and who does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
+  Dialogue is ready for when you play. Try every job checks every provider now.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
+  DETAILS
+  SERVICE KEY HOW IT STANDS MODELS
+  ACTIONS
+  OpenRouter
+  Set
+  Change
+  Answers in 0.6 s 214 models Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  YOUR OWN SERVERS
+  LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
+  DETAILS
+  SERVER ADDRESS HOW IT STANDS MODELS
+  ACTIONS
+  Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
+  Address
+  Name, if you like
+  Add server
+  WHO DOES WHAT
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
+  Default
+  OpenRouter
+  Lantern box
+  Combat
+  Default
+  OpenRouter
+  Lantern box
+  Target selector
+  Default
+  OpenRouter
+  Lantern box
+  Actions
+  Default
+  OpenRouter
+  Lantern box
+  Memory
+  Default
+  OpenRouter
+  Lantern box
   Advanced
-  QUICK LINES
-  Ready
-  Short lines said in the moment, such as the answer when you call out to someone.
-  talker-small on openrouter.
-  Advanced
-  PREPARED LINES
-  Ready
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
-  pool-flash on openrouter.
-  Prepared-line batches per session
-  60
-  Advanced
-  MEMORY
-  Ready
-  Writes what characters remember of what happened.
-  lantern-keeper on lantern-box.
-  Advanced
-  SELF-TEST
-  Ready
-  What the self-test measures.
-  As Conversation: talker-small on openrouter; if it fails, talker-large.
-  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes.
+  Every job gets an answer.
+  Passed
+  Dialogue
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
+  Answers in 0.6 s.
+  Warning
+  Memory
+  Works, but slowly: 21 s for a few words. Characters may remember a talk late.
+  COMBAT LINES
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
-  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
+  How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.selftest:
-  Self-test
-  Run self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-  THE LAST RUN
-  Quick: talker-small on openrouter answers soon enough for a conversation.
-  Passed
-  Reaches openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  A short reply
-  The first words show after about 0.67 s. It writes 61 tokens a second.
-  Passed
-  An answer in JSON
-  Answered with the object asked for.
-  EARLIER RUNS THIS SESSION
-  TIME MODEL VERDICT
-  0:10:10 talker-small Acceptable
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
 page ai.payloads:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
@@ -628,7 +600,7 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Self-test
+  Try-out
   How it ended
   All
   answered
@@ -642,12 +614,28 @@ page ai.payloads:
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   model list lantern-box 0.14 s answered 0:11:45
   model list openrouter 0.61 s answered 0:11:45
-  self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
-  self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test TRY-OUT talker-small 0.42 s 0.59 s 106 answered 0:11:30
   self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
+  Models and servers
+  Who runs the AI models, and who does each job.
+page ai.director:
+  Director
+  WIP
+  (ARRIVES IN A LATER VERSION)
+  Small scenes that begin by themselves, in a later version.
+  IN A LATER VERSION
+  When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them.
+  UNTIL THEN
+  People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them.
+  RELATED
+  Speaking up
+  Who speaks without being spoken to, and about what. Changes apply the next time you play.
+  Pacing
+  How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
+page voice.tts: present
+page voice.stt: present
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -703,6 +691,7 @@ page characters.named:
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
+page map: present
 page history.events:
   Events
   What you saw happen on this journey, as EldenNet recorded it.
@@ -833,6 +822,7 @@ page behaviour.speaking: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
+page behaviour.acts: present
 page system.status:
   Status
   How EldenNet stands on this PC, and which versions are here.
@@ -851,7 +841,7 @@ page system.status:
   WHAT PASSES
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
 page system.logs: present
@@ -879,14 +869,14 @@ page tools.report:
   State
   Game closed
   AI
-  Conversation is ready for when you play. The self-test checks your provider now.
+  Dialogue is ready for when you play. Try every job checks every provider now.
   The log
   Writing
   Settings
   Included
   Settings file
   Read
-  All 93
+  All 84
   As shipped
   Content
   Included
@@ -917,12 +907,14 @@ page tools.report:
   GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Docs
   EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
 page tools.devkit: absent
 page tools.texts: absent
 page tools.map: absent
+page tools.pictures: absent
+page settings.general: present
 page settings.interface: present
 page settings.developer:
   Developer
@@ -941,7 +933,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Status
   How EldenNet stands on this PC, and which versions are here.
 page docs: present
@@ -953,21 +945,23 @@ page setup#selftest: present
 page setup#ready: present
 == this PC's browser, debug.panel on
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads, ai.director
+rail: Voice (icon voice): voice.tts, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
+rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
 rail: System (icon pulse): system.status, system.logs
-rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map
-rail: Settings (icon gear): settings.interface, settings.developer
+rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map, tools.pictures
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
   HOW IT STANDS
-  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your provider, and write your notes on characters.
+  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your models, and write your notes on characters.
   PROBLEMS
   No problems.
   SAVED CHARACTERS
@@ -983,111 +977,85 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-  The dashboard's own log, with nothing personal in it.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
-  DETAILS
-  PROVIDER KEY HOW IT STANDS JOBS
-  ACTIONS
-  openrouter
-  Set
-  Save
-  Answers Conversation, Quick lines, Prepared lines, Self-test Remove
-  lantern-box
-  Not needed
-  Answers Memory Remove
-  Preset
-  Lives in Models
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  YOUR OWN PROVIDER
-  A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.
-  Name
-  Base URL
-  Add
-  MODELS LISTED
-  Passed
-  openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  lantern-box
-  Lists 2 models, every job's model among them.
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
 page ai.models:
-  Models
-  Which model does each job, and the preset that sets them all.
-  PRESET
-  Preset
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  CONVERSATION
-  Ready
-  Replies when you talk to a character.
-  talker-small on openrouter; if it fails, talker-large.
+  Models and servers
+  Who runs the AI models, and who does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
+  Dialogue is ready for when you play. Try every job checks every provider now.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
+  DETAILS
+  SERVICE KEY HOW IT STANDS MODELS
+  ACTIONS
+  OpenRouter
+  Set
+  Change
+  Answers in 0.6 s 214 models Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  YOUR OWN SERVERS
+  LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
+  DETAILS
+  SERVER ADDRESS HOW IT STANDS MODELS
+  ACTIONS
+  Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
+  Address
+  Name, if you like
+  Add server
+  WHO DOES WHAT
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
+  Default
+  OpenRouter
+  Lantern box
+  Combat
+  Default
+  OpenRouter
+  Lantern box
+  Target selector
+  Default
+  OpenRouter
+  Lantern box
+  Actions
+  Default
+  OpenRouter
+  Lantern box
+  Memory
+  Default
+  OpenRouter
+  Lantern box
   Advanced
-  QUICK LINES
-  Ready
-  Short lines said in the moment, such as the answer when you call out to someone.
-  talker-small on openrouter.
-  Advanced
-  PREPARED LINES
-  Ready
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
-  pool-flash on openrouter.
-  Prepared-line batches per session
-  60
-  Advanced
-  MEMORY
-  Ready
-  Writes what characters remember of what happened.
-  lantern-keeper on lantern-box.
-  Advanced
-  SELF-TEST
-  Ready
-  What the self-test measures.
-  As Conversation: talker-small on openrouter; if it fails, talker-large.
-  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes.
+  Every job gets an answer.
+  Passed
+  Dialogue
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
+  Answers in 0.6 s.
+  Warning
+  Memory
+  Works, but slowly: 21 s for a few words. Characters may remember a talk late.
+  COMBAT LINES
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
-  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
+  How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.selftest:
-  Self-test
-  Run self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-  THE LAST RUN
-  Quick: talker-small on openrouter answers soon enough for a conversation.
-  Passed
-  Reaches openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  A short reply
-  The first words show after about 0.67 s. It writes 61 tokens a second.
-  Passed
-  An answer in JSON
-  Answered with the object asked for.
-  EARLIER RUNS THIS SESSION
-  TIME MODEL VERDICT
-  0:10:10 talker-small Acceptable
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
 page ai.payloads:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
@@ -1105,7 +1073,7 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Self-test
+  Try-out
   How it ended
   All
   answered
@@ -1119,12 +1087,28 @@ page ai.payloads:
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   model list lantern-box 0.14 s answered 0:11:45
   model list openrouter 0.61 s answered 0:11:45
-  self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
-  self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test TRY-OUT talker-small 0.42 s 0.59 s 106 answered 0:11:30
   self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
+  Models and servers
+  Who runs the AI models, and who does each job.
+page ai.director:
+  Director
+  WIP
+  (ARRIVES IN A LATER VERSION)
+  Small scenes that begin by themselves, in a later version.
+  IN A LATER VERSION
+  When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them.
+  UNTIL THEN
+  People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them.
+  RELATED
+  Speaking up
+  Who speaks without being spoken to, and about what. Changes apply the next time you play.
+  Pacing
+  How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
+page voice.tts: present
+page voice.stt: present
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -1180,6 +1164,7 @@ page characters.named:
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
+page map: present
 page history.events:
   Events
   What you saw happen on this journey, as EldenNet recorded it.
@@ -1310,6 +1295,7 @@ page behaviour.speaking: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
+page behaviour.acts: present
 page system.status:
   Status
   How EldenNet stands on this PC, and which versions are here.
@@ -1328,7 +1314,7 @@ page system.status:
   WHAT PASSES
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
 page system.logs: present
@@ -1356,14 +1342,14 @@ page tools.report:
   State
   Game closed
   AI
-  Conversation is ready for when you play. The self-test checks your provider now.
+  Dialogue is ready for when you play. Try every job checks every provider now.
   The log
   Writing
   Settings
   Included
   Settings file
   Read
-  All 93
+  All 84
   As shipped
   Content
   Included
@@ -1397,7 +1383,7 @@ page tools.report:
   GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Docs
   EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
 page tools.devkit:
@@ -1457,7 +1443,7 @@ page tools.devkit:
   Bug report
   Write a bug report, see everything it holds, then copy it or save it.
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
 page tools.texts:
   Game texts
   I agree to Safe use
@@ -1531,6 +1517,51 @@ page tools.map:
   A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
   Developer
   Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+page tools.pictures:
+  Game pictures
+  I agree to Safe use
+  Open my game again
+  An item's icon in your own copy of Elden Ring, by its number, for making and checking mods.
+  THE PICTURE
+  Previous
+  Next
+  This page shows all that your game holds, places, words and pictures you haven't met yet among them.
+  Number 100.
+  Size
+  1024 by 1024 pixels
+  Format
+  BC7
+  Mip levels in the file
+  1
+  Quality
+  High
+  Number before
+  99
+  Number after
+  None
+  Number
+  Show
+  UNDER THIS NUMBER
+  PICTURE NAME IN THE GAME SIZE FORMAT
+  ACTIONS
+  1 an_invented_icon 1024 by 1024 pixels BC7 Show
+  SAFE USE
+  The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install.
+  It never changes the game's files, keeps no keys and shares nothing.
+  The viewers are for looking at your own copy.
+  WHAT WE CONDEMN
+  Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;
+  cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;
+  using the viewers to pass the game's assets on, as images, captures or copies.
+  The devkit is not built for any of these, and we will not help with them.
+  RELATED
+  Devkit
+  EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
+  Game texts
+  A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+page settings.general: present
 page settings.interface: present
 page settings.developer:
   Developer
@@ -1549,7 +1580,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Status
   How EldenNet stands on this PC, and which versions are here.
 page docs: present

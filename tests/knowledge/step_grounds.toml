@@ -1,0 +1,338 @@
+# Where each step of a quest puts its people, for test_step_grounds.cpp: read in the script, not yet confirmed in play.
+# From the game's own scripts and maps (docs/quarry y1.62, y1.97, y1.101 and y1.102); our own names alone, no number.
+#
+# The game marks the steps of a person's road by flags, and takes one back as it sets the next. So a stage that reads
+# flag(...) ends with its step, and one that reads passed(...) holds on. The test sets each step alone, with everything
+# the stages before it ask, and wants the person on the right ground and never back in an earlier stage.
+#
+# [[person]] id: the persona. steps: in the order of the story.
+#   step: the step's alias in the catalogue. None: the game has steps here that nothing of ours reads, so none of theirs
+#   is set and those before have passed. on: the grounds (regions.toml's keys) where the person may be spoken
+#   to then; none where the place isn't known, or where other flags of theirs say it. with: what else has come by then.
+#   back: why this step rightly gives an earlier stage.
+# A persona whose stage names a step has to have it here, so a new one gets its lines with its file.
+schema = 1
+
+[[person]]
+id = "alexander"
+steps = [
+  { on = ["stormhill"] },
+  { step = "alexander.tunnel", on = ["caelid"] },
+  { step = "alexander.festival", on = ["caelid"] },
+  { step = "alexander.on_field", on = ["caelid"], with = ["boss.radahn"] },
+  { step = "alexander.stuck_again", on = ["liurnia"] },
+  { step = "alexander.lava", on = ["gelmir"] },
+  { step = "alexander.duel", on = ["farum_azula"] },
+]
+
+[[person]]
+id = "bernahl"
+steps = [{ step = "bernahl.at_manor", on = ["volcano_manor"] }]
+
+[[person]]
+id = "blaidd"
+steps = [
+  { on = ["limgrave"] },
+  { step = "blaidd.darriwil", on = ["limgrave"] },
+  { step = "blaidd.sworn", on = ["liurnia"] },
+  { step = "blaidd.searching", on = ["underground"] },
+  { step = "blaidd.festival_wait", on = ["caelid"] },
+  { step = "blaidd.at_castle", on = ["caelid"] },
+  { step = "blaidd.after_star", on = ["caelid"], with = ["boss.radahn"] },
+  { step = "blaidd.imprisoned", on = ["limgrave"] },
+  { step = "blaidd.mad", on = ["liurnia"] },
+]
+
+[[person]]
+id = "boc"
+steps = [
+  { on = ["limgrave"] },
+  { step = "boc.collapsed", on = ["limgrave"] },
+  { step = "boc.attendant", on = ["liurnia", "altus", "leyndell"] },
+  { on = ["raya_lucaria"] },
+  { step = "boc.reborn", on = ["raya_lucaria"] },
+]
+
+[[person]]
+id = "boggart"
+steps = [
+  { step = "boggart.at_moat", on = ["altus"] },
+  { step = "boggart.dying", on = ["altus"] },
+]
+
+[[person]]
+id = "corhyn"
+steps = [
+  { on = ["roundtable"] },
+  { step = "corhyn.left_hold", on = ["altus"] },
+  { step = "corhyn.found_master", on = ["altus"] },
+  { step = "corhyn.in_capital", on = ["leyndell"] },
+  { step = "corhyn.riddle_answered", on = ["mountaintops"] },
+  { step = "corhyn.in_ash", on = ["leyndell"], with = ["story.erdtree_burned"] },
+  { step = "corhyn.lost", on = ["mountaintops"] },
+]
+
+[[person]]
+id = "d"
+steps = [
+  { on = ["limgrave", "stormhill"] },
+  { on = ["roundtable"] },
+  { step = "d.dead", on = ["roundtable"] },
+]
+
+[[person]]
+id = "devin"
+steps = [
+  { step = "devin.armed", on = ["underground"] },
+  { step = "devin.avenged", on = ["depths"] },
+]
+
+[[person]]
+id = "diallos"
+steps = [
+  { on = ["roundtable"] },
+  { step = "diallos.at_body", on = ["liurnia"] },
+  { step = "diallos.learned", on = ["roundtable"] },
+  { step = "diallos.joined", on = ["volcano_manor"] },
+  { step = "diallos.in_house", on = ["volcano_manor"] },
+  { step = "diallos.in_jarburg", on = ["liurnia"] },
+  { step = "diallos.dying", on = ["liurnia"] },
+]
+
+[[person]]
+id = "dung_eater"
+steps = [{ on = ["roundtable"] }]
+
+[[person]]
+id = "edgar"
+steps = [
+  { on = ["weeping_peninsula"] },
+  { step = "edgar.at_body", on = ["weeping_peninsula"] },
+]
+
+[[person]]
+id = "enia"
+steps = [
+  { on = ["roundtable"] },
+  { step = "enia.refused", on = ["roundtable"] },
+  { on = ["roundtable"], back = "the refusal is over once the tree burns" },
+]
+
+[[person]]
+id = "fia"
+steps = [
+  { on = ["roundtable"] },
+  { step = "fia.left_hold" },
+  { step = "fia.at_roots", on = ["depths"] },
+]
+
+[[person]]
+id = "gideon_ofnir"
+steps = [{ on = ["roundtable"] }]
+
+[[person]]
+id = "gostoc"
+steps = [{ step = "gostoc.in_court", on = ["stormveil"] }]
+
+[[person]]
+id = "gurranq"
+steps = [{ on = ["dragonbarrow"] }]
+
+[[person]]
+id = "hyetta"
+steps = [
+  { step = "hyetta.first_fruit", on = ["liurnia"] },
+  { on = ["liurnia"] },
+  { step = "hyetta.at_bellum", on = ["liurnia"] },
+  { step = "hyetta.at_door", on = ["depths"] },
+  { step = "hyetta.maiden", on = ["depths"] },
+]
+
+[[person]]
+id = "iji"
+steps = [{ on = ["liurnia"] }]
+
+[[person]]
+id = "irina"
+steps = [{ on = ["weeping_peninsula"] }]
+
+[[person]]
+id = "jar_bairn"
+steps = [
+  { step = "jar_bairn.awake", on = ["liurnia"] },
+  { on = ["liurnia"] },
+]
+
+[[person]]
+id = "jerren"
+steps = [
+  { step = "jerren.herald", on = ["caelid"] },
+  { step = "jerren.at_the_body", on = ["weeping_peninsula"] },
+  { step = "jerren.hunt_done", on = ["raya_lucaria"] },
+]
+
+[[person]]
+id = "kale"
+steps = [
+  { step = "kale.asleep", on = ["limgrave"] },
+  { on = ["limgrave"] },
+]
+
+[[person]]
+id = "kenneth_haight"
+steps = [
+  { on = ["limgrave"] },
+  { step = "kenneth.at_fort", on = ["limgrave"] },
+  { step = "kenneth.in_court", on = ["stormveil"] },
+]
+
+[[person]]
+id = "latenna"
+steps = [
+  { on = ["liurnia"] },
+  { step = "latenna.errand_done", on = ["snowfield"] },
+]
+
+[[person]]
+id = "millicent"
+steps = [
+  { on = ["caelid"] },
+  { step = "millicent.healed", on = ["caelid"] },
+  { step = "millicent.at_shack", on = ["caelid"] },
+  { step = "millicent.went_on", on = ["altus"] },
+  { step = "millicent.at_windmill", on = ["altus"] },
+  { step = "millicent.in_snows", on = ["mountaintops"] },
+  { step = "millicent.at_tree", on = ["haligtree"] },
+  { on = ["haligtree"] },
+]
+
+[[person]]
+id = "miriel"
+steps = [{ on = ["liurnia"] }]
+
+[[person]]
+id = "nepheli_loux"
+steps = [
+  { on = ["roundtable"], with = ["boss.godrick"] },
+  { step = "nepheli.at_village", on = ["liurnia"] },
+  { step = "nepheli.heartsick", on = ["roundtable"] },
+  { step = "nepheli.lord", on = ["stormveil"] },
+]
+
+[[person]]
+id = "patches"
+steps = [
+  { on = ["limgrave"] },
+  { step = "patches.lake", on = ["liurnia"] },
+  { step = "patches.after_kick", on = ["gelmir"] },
+  { step = "patches.manor", on = ["volcano_manor"] },
+  { step = "patches.wounded", on = ["altus"] },
+  { step = "patches.ambush_again", on = ["limgrave"] },
+  { step = "patches.last_shop", on = ["limgrave"] },
+  { step = "patches.last_contract", on = ["limgrave"] },
+]
+
+[[person]]
+id = "pidia"
+steps = [{ on = ["liurnia"] }]
+
+# From the church she goes to her tower, and is held there until the game's own first talk is over, in which she gives
+# her name.
+[[person]]
+id = "ranni"
+steps = [
+  { on = ["limgrave"] },
+  { on = ["liurnia"], with = ["ranni.met_in_tower"] },
+  { step = "ranni.asleep", on = ["liurnia"] },
+  { on = ["liurnia"], with = ["ranni.pledged"] },
+]
+
+[[person]]
+id = "rennala"
+steps = [{ step = "sellen.took_academy", on = ["raya_lucaria"] }]
+
+[[person]]
+id = "roderika"
+steps = [
+  { on = ["stormhill"] },
+  { step = "roderika.in_hold", on = ["roundtable"] },
+  { step = "roderika.tuner", on = ["roundtable"] },
+  { step = "roderika.settled", on = ["roundtable"] },
+]
+
+[[person]]
+id = "rogier"
+steps = [
+  { on = ["stormveil"] },
+  { on = ["roundtable"], with = ["boss.godrick"] },
+  { step = "rogier.asleep", on = ["roundtable"] },
+]
+
+[[person]]
+id = "rya"
+steps = [
+  { step = "rya.on_plateau", on = ["liurnia", "altus"] },
+  { step = "rya.at_home", on = ["volcano_manor"] },
+  { step = "rya.hint_ready", on = ["volcano_manor"] },
+  { step = "rya.asks_death", on = ["volcano_manor"] },
+  { step = "rya.woken", on = ["volcano_manor"] },
+]
+
+# Between her cellar and the academy she has several bodies, and flags of her own say which one speaks: not asked here.
+[[person]]
+id = "sellen"
+steps = [
+  { on = ["limgrave"] },
+  { step = "sellen.took_academy", on = ["raya_lucaria"] },
+  { step = "sellen.changed", on = ["raya_lucaria"] },
+]
+
+[[person]]
+id = "seluvis"
+steps = [
+  { on = ["liurnia"] },
+  { step = "seluvis.dead", on = ["liurnia"] },
+]
+
+[[person]]
+id = "shabriri"
+steps = [{ on = ["mountaintops"] }]
+
+[[person]]
+id = "tanith"
+steps = [
+  { step = "tanith.hosting", on = ["volcano_manor"] },
+  { step = "tanith.hosting_letters", on = ["volcano_manor"] },
+  { step = "tanith.hosting_later", on = ["volcano_manor"] },
+  { on = ["volcano_manor"], with = ["boss.rykard"] },
+  { step = "tanith.devouring", on = ["volcano_manor"] },
+  { on = ["volcano_manor"] },
+]
+
+[[person]]
+id = "thops"
+steps = [
+  { on = ["liurnia"] },
+  { step = "thops.dead", on = ["raya_lucaria"] },
+]
+
+[[person]]
+id = "varre"
+steps = [
+  { on = ["limgrave"] },
+  { step = "varre.stormveil" },
+  { step = "varre.roundtable", on = ["limgrave"] },
+  { step = "varre.great_rune", on = ["limgrave"] },
+  { step = "varre.audience", on = ["liurnia"] },
+  { step = "varre.invasions", on = ["liurnia"] },
+  { step = "varre.last_trial", on = ["liurnia"] },
+  { step = "varre.maze_fight" },
+  { step = "varre.maze_beaten" },
+]
+
+[[person]]
+id = "yura"
+steps = [
+  { on = ["limgrave"] },
+  { step = "yura.dying", on = ["altus"] },
+]

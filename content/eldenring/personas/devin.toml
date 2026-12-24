@@ -1,16 +1,18 @@
 # The hunter's twin, a persona with one short talk (O226; NPC §3.6): original text, written from our own spec and the
 # Lore session's track (docs/authoring/lore/tracks.md §33; npcs/roster-batch-01.md), never from the game's text. A
 # knight of the Golden Order asleep by a waterfall far under the earth, who wakes to his brother's armour, fights beside
-# the Tarnished, and is found once more over the one he has killed. An unbound draft: the persona index gives him no
-# NpcParam row yet. The game shows him under his brother's name, so the name here is our own label (as the smith's is),
-# and the two are told apart by their rows. He can be talked with at one stage alone, once his anger is spent.
-# No field read at every stage tells of a brother of his, of the armour or of the roots (PL11; Lore's e280): his `road`
-# at `armed` and his `self` line at `over_her_body` do. His `subjects` are on the Named NPCs page before he wakes.
+# the Tarnished, and is found once more over the one he has killed. Bound by identity/personas.toml, each row held to
+# its name by the names' check (DP38). The game shows him under his brother's name, so the name here is our own label
+# (as the smith's is), and the two are told apart by their rows. He can be talked with at one stage alone, once his
+# anger is spent. No field read at every stage tells of a brother of his, of the armour or of the roots (PL11; Lore's
+# e280): his `road` at `armed` and his `self` line at `over_her_body` do. His `subjects` are on the Named NPCs page
+# before he wakes.
 id = "devin"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "tracks-33-the-hunters-twin"
 display_name_fallback = "the knight by the falls"  # our label: the name the game shows is his brother's
+seen_as = "a man of a knight's build, asleep where he sits"
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"
 reply_words_max = 30
@@ -105,7 +107,8 @@ journey = "On a ledge by a great waterfall, deep under the earth, a man sat asle
 
 [[stages]]
 id = "armed"
-when = "passed('devin.armed')"        # no lead yet (id 0): his brother's armour given to him
+seen_as = "a man in gold and silver armour, his face hidden"
+when = "passed('devin.armed')"        # B59: his brother's armour given to him
 state = "awake"
 chat = "refuse"                     # a few broken sounds, and no talk
 road = "You have been given your twin brother's armour, and know by it that he is dead. You mean to find who killed him. You will fight beside this Tarnished meanwhile."

@@ -68,12 +68,21 @@ known topic fact s0 text lore.history.shattering.war#linger
 known topic fact s0 text lore.history.shattering.war#queen
     Of Marika, the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
-    No one on the road can say who broke the Elden Ring, or why.
+    No one on the road can say who broke the Elden Ring, or why. Some blame an enemy from outside the land.
+known topic fact s0 text lore.history.shattering.war#since_the_war
+    The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
 known topic fact s0 text lore.peoples.commoners.folk
     Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
     where they are going.
 known topic fact s0 text lore.peoples.commoners.folk#wary
     The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.commoners.folk#few
+    Few folk are left along the roads since the war, and most of those no longer know themselves.
+known topic fact s0 text lore.peoples.commoners.folk#children
+    Children are hardly ever seen on the roads: few folk of any age are left there since the war.
+known topic fact s0 text lore.peoples.commoners.folk#work
+    Much of the work still done in the land is old work that no one called off: diggers in the mines, soldiers at their
+    posts.
 known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
@@ -102,7 +111,7 @@ known topic fact s0 text lore.powers.erdtree.tree#faith
 known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
-    What lies within the Erdtree, no one on the road can say.
+    What lies within the Erdtree, no one on the road can say. Some say nothing but light.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -116,11 +125,21 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.grace.tarnished#why
     Why grace was taken from the Tarnished's forebears, folk do not know.
+known topic fact s0 text lore.powers.grace.road
+    The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
+    meant to go.
+known topic rumour s1 v1 lore.powers.grace.road#on
+    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
+known topic rumour s0 text lore.history.shattering.sieges
+    The first host to march on Leyndell in the Shattering was a league of lords. It fell apart from within before it
+    could take the city, and treachery is spoken of.
+known topic rumour s0 text lore.history.shattering.sieges#second
+    When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the city held.
 known topic rumour s0 text lore.peoples.homelands.eochaid
     Eochaid was a small realm that is long gone. Its swords are told of still: they left the hand, and fought by their
     owner's will alone.
@@ -130,6 +149,10 @@ known topic rumour s0 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 known topic rumour s0 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
+known topic rumour s0 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
+known topic rumour s0 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -142,20 +165,31 @@ known topic rumour s0 text lore.things.arms.storied
 
 == tanith @ after_mohg
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 
 == tanith @ after_morgott
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 
 == tanith @ after_radahn
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == tanith @ after_rykard
 = as @ after_godrick
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + self - - s2 text lord_told
     Your lord is Rykard, who truly rules the house: he scorned to contend with others for the little grace the Erdtree
     deals out, and raised the house against it, heresy or no.
@@ -168,11 +202,15 @@ known topic rumour s0 text lore.things.arms.storied
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == tanith @ ashen
 = as @ after_godrick
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + self - - s2 text lord_told
     Your lord is Rykard, who truly rules the house: he scorned to contend with others for the little grace the Erdtree
     deals out, and raised the house against it, heresy or no.
@@ -184,32 +222,118 @@ known topic rumour s0 text lore.things.arms.storied
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 
 == tanith @ capital_reached
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == tanith @ erdtree_burned
 = as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 
 == tanith @ festival
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == tanith @ fresh
 = as @ after_godrick
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 
 == tanith @ lake_no_rune
 = as @ after_godrick
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
+
+== tanith @ late_on
+= as @ after_godrick
+- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ self - - s2 text lord_told
+    Your lord is Rykard, who truly rules the house: he scorned to contend with others for the little grace the Erdtree
+    deals out, and raised the house against it, heresy or no.
++ self - - s3 text at_the_body
+    You are where your lord fell, with what is left of him, and you eat of it: you mean to take him into yourself.
+    Nothing will move you from him.
++ news - fact s2 text manor_lord_own
+    Inside the burning mountain, the one the manor served has been slain.
++ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic fact s1 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
++ known topic fact s2 text lore.figures.manor.rya#away
+    Rya has not been in her room at Volcano Manor of late.
++ known topic fact s2 text lore.figures.manor.bernahl
+    Bernahl is a veteran knight who joined Volcano Manor. He teaches the arts of battle and says plainly what he thinks.
++ known topic fact s2 text lore.figures.manor.bernahl#left
+    Bernahl has left Volcano Manor since its lord fell.
++ known topic fact s2 text lore.figures.manor.patches
+    Patches is a bald, smooth-talking trader who came to Volcano Manor with things to sell.
++ known topic fact s2 text lore.figures.manor.patches#left
+    Patches has gone from Volcano Manor since its lord fell.
++ known topic fact s2 text lore.figures.manor.diallos
+    Diallos, a young knight of House Hoslow, came to join Volcano Manor, and has seemed unsure that he should have.
++ known topic fact s2 text lore.figures.manor.diallos#left
+    Diallos has gone from Volcano Manor since its lord fell.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
+
+== tanith @ midway
+= as @ after_godrick
+- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ self - - s2 text lord_told
+    Your lord is Rykard, who truly rules the house: he scorned to contend with others for the little grace the Erdtree
+    deals out, and raised the house against it, heresy or no.
++ news - fact s2 text manor_lord_own
+    Inside the burning mountain, the one the manor served has been slain.
++ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic fact s1 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
++ known topic fact s2 text lore.figures.manor.rya#away
+    Rya has not been in her room at Volcano Manor of late.
++ known topic fact s2 text lore.figures.manor.bernahl
+    Bernahl is a veteran knight who joined Volcano Manor. He teaches the arts of battle and says plainly what he thinks.
++ known topic fact s2 text lore.figures.manor.bernahl#left
+    Bernahl has left Volcano Manor since its lord fell.
++ known topic fact s2 text lore.figures.manor.patches
+    Patches is a bald, smooth-talking trader who came to Volcano Manor with things to sell.
++ known topic fact s2 text lore.figures.manor.patches#left
+    Patches has gone from Volcano Manor since its lord fell.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == tanith @ two_runes
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.

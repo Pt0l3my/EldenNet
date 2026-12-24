@@ -7,7 +7,7 @@ drafted = "assisted"                # provenance (PL12): from our own notes (doc
 review = "P33-the-rosters-first-nine"
 brief = "the academy's queen"
 speech = "barks"
-ambient = false
+ambient = true                       # she sits calm once she has fallen, and may speak up then (ESL15)
 register = "archaic-regal"
 reply_words_max = 40
 pronouns = "she"
@@ -111,3 +111,14 @@ inside = true
 
 [[belongs.tie]]
 to = "lore.powers.moon_and_stars.stars#moon"
+
+# Her own house's seat, and the siege of it, are no hearsay to her (B85).
+[[belongs.tie]]
+to     = "lore.places.liurnia.manor#seat"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.places.liurnia.manor#siege"
+when   = ["false"]
+inside = true

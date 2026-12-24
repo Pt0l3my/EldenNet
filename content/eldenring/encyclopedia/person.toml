@@ -97,6 +97,7 @@ entries = ["lore.figures.golden_lineage.godfrey"]
 see = [
   "person.queen_marika", "person.godwyn", "person.radagon", "people.trolls", "power.crucible_and_its_knights",
   "power.tarnished", "person.godfrey_shade", "event.war_with_the_giants",
+  "event.godfreys_wars",
 ]
 opens = "part"
 

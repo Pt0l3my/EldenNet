@@ -1,11 +1,11 @@
 # Blaidd, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2, ER07 §4.5),
-# never from the game's text. A wolf-headed warrior on a hunt, met first in the misty woods of the grassland's east. An
-# unbound draft: the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his
-# rows and S6 reads his block (his stage track came with S14.1.c's first batch, 2026-12-11). Only what a stranger meets at the first meeting is here:
-# whom he truly serves is a hidden loyalty, never these fields; it goes in his knowledge file behind its stage (O46,
-# O86), and his tags stay without a faction for good (O193). No title yet: whether the game gives him one at the first
-# meeting is for S6's name check (O196). What he is and whom he serves, and his tags, are Lore's F1 values, verbatim
-# (O193). Every field waits for review (O43, O45, O46, O194).
+# never from the game's text. A wolf-headed warrior on a hunt, met first in the misty woods of the grassland's east.
+# Bound by identity/personas.toml, each row held to its name by the names' check (DP38; his stage track came with
+# S14.1.c's first batch, 2026-12-11). Only what a stranger meets at the first meeting is here: whom he truly serves is a
+# hidden loyalty, never these fields; it goes in his knowledge file behind its stage (O46, O86), and his tags stay
+# without a faction for good (O193). No title yet: whether the game gives him one at the first meeting is for S6's name
+# check (O196). What he is and whom he serves, and his tags, are Lore's F1 values, verbatim (O193). Every field waits
+# for review (O43, O45, O46, O194).
 id = "blaidd"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -14,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Blaidd"
+seen_as = "a tall warrior with a wolf's head"
 tags = { race = "half_wolf" }       # O193, F1: no faction, for good (a hidden loyalty)
 register = "colloquial"
 reply_words_max = 30
@@ -31,6 +32,11 @@ subjects = ["the hunt, and a quarry worth the chase",
 stirs = ["a howl, or word of wolves",
          "talk of a hunt or a hunted man",
          "a broken promise or a betrayal"]
+
+calls = [
+  { who = "ranni", name = "Lady Ranni" },
+  { who = "kale", name = "Kalé" },
+]
 
 [public]
 summary = "A towering wolf-headed warrior in dark armour, met in the misty woods of the grassland's east, who is hunting a man and wants help with it."
@@ -55,6 +61,10 @@ tics = [ { text = "Trust is earned", max_per_conversation = 1 } ]
 
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
 # knowledge/npcs/blaidd.toml (proposal 0006), written by the Lore session.
+
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A greatsword nearly as long as he is tall, swung in wide, leaping strokes, with a killing cold on the blade."
+beside = "Few words and a wolf's patience. Goes straight for the worst of it, keeps an ear on whoever is beside him, and grunts at a stroke well struck."
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Hm. Well met.", "You found me, then. Good.", "Keep your wits about you."]
@@ -174,6 +184,11 @@ to      = "lore.figures.road.jerren"
 when    = ["during('awaiting_festival')"]
 spoiler = 2
 
+[[belongs.tie]]                     # known to him by name, never told as of a stranger (B73)
+to     = "lore.figures.as_found.kale"
+when   = ["false"]
+inside = true
+
 [[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
 to     = "lore.figures.as_found.iji"
 when   = ["false"]
@@ -214,7 +229,7 @@ journey = "Darriwil, the man he hunted, was dead in one of the old stone gaols, 
 id = "sworn"
 when = "passed('blaidd.sworn')"       # +9; whose service it is is general knowledge (ER07 §4.5)
 at = "liurnia"
-road = "You serve your lady in the lake country and wait on the task she will set you."
+road = "You serve your lady in the lake country, and will soon go under the earth on her errand."
 where = "in your lady's tower among the Three Sisters, in Liurnia"
 mood = "proud, at ease with the Tarnished"
 journey_title = "His lady's blade"

@@ -214,7 +214,7 @@ enum class BarkSurface : std::uint8_t {
 // before `deadline_ms`, on the process-wide mono clock the core and the overlay share, and sends BarkShown on that
 // frame; past the deadline it drops it and sends BarkDropped{Late}. Once shown it holds its full time: the core lists
 // it until the feed's 4 s are over, and takes it out at once on an interrupt (a newer input epoch, a native talk within
-// 20 m, a loading screen), which the overlay fades over 300 ms. The display caps (at most 2 labels, the feed's 3 lines)
+// 20 m, a hidden HUD, a loading screen), which the overlay fades over 300 ms. The display caps (at most 2 labels, the feed's 3 lines)
 // are the overlay's.
 struct BarkView {
   std::uint32_t id = 0;  // the core's, unique in the session

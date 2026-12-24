@@ -6,7 +6,8 @@
 schema = 1
 npc    = "patches"
 drafted = "assisted"
-review  = "P11-the-first-stage-tracks"
+# Then B92-what-the-sellers-sell (his stock) and B93-what-they-have-not-got, after P11-the-first-stage-tracks.
+review  = "B93-what-they-have-not-got"
 
 # ---- Block 5b: the manor's affairs: the lady's while he is its guest (MEM §12.2); the lord's fall his own from then on ----
 
@@ -70,3 +71,25 @@ block   = "self"
 when    = ["since('last_shop')"]
 spoiler = 2
 text    = "You are back in your old cave by the river, keeping shop as if nothing had happened."
+
+# ---- Block 7, by topic ----
+
+# His stock (B92): the same wherever he keeps shop. Not while he lies hurt.
+[[segment]]
+id        = "stock"
+when      = ["!during('wounded')"]
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "goods in stock"]
+text      = "For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, an estoc, a shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a herb that shows others' signs and rotting fingers. That is the whole stock."
+
+# What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
+[[segment]]
+# V34: always there, for a buyer's wants are worded in endless ways.
+id        = "stock_lacks"
+mode      = "always"
+when      = ["!during('wounded')"]
+certainty = "fact"
+priority  = 60
+topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
+text      = "Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that heals a wound."

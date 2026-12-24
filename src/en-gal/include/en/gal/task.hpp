@@ -89,6 +89,10 @@ struct TaskStatus {
   std::atomic<std::uint64_t> throttle_entries{0};
   std::atomic<bool> throttled{false};
   std::array<std::atomic<proto::GroupState>, proto::kGroupCount> groups{};  // each group's state, after every tick
+  std::array<std::atomic<GroupWhy>, proto::kGroupCount> whys{};  // why it is off, before its GroupTripped goes out
+  std::atomic<std::uint64_t> objects{0};                         // ErBackend::objects, after every snapshot
+  std::atomic<std::uint32_t> in_world{0};                        // the groups that have passed phase B in this world, a bit each
+  std::atomic<std::uint64_t> odd_screen{0}, odd_hud{0};          // ErBackend::odd_screen and odd_hud, bit 32 set; 0: none met
   std::atomic<ReadMode> mode{ReadMode::Dormant};  // the last snapshot's
   std::atomic<std::uint64_t> vtable_skips{0};
   // Steady reading (a reader on a thread of our own): readings dropped because the structure changed while they were
@@ -96,6 +100,7 @@ struct TaskStatus {
   std::atomic<std::uint64_t> torn{0};
   std::atomic<std::uint64_t> held{0};
   std::atomic<std::uint64_t> unconfirmed_faults{0};
+  std::atomic<std::uint64_t> flags_short{0};  // flag frames given up for want of budget, their readings standing
   Histogram task_us;   // every invocation, µs
   Histogram build_us;  // every snapshot build, µs
 };

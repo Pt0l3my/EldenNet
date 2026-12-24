@@ -1,0 +1,112 @@
+# V31: those who come when the Tarnished calls for help, on the game's own prompt (docs/lore/reviews/V31 on docs/lore).
+# Each is asked, at a stage at which the game lets them be called, for what they say against another foe: a fight's
+# first line, a heavy blow, and by turns a friend down or their foe down. Our own set.
+#   eldennet-engine eval --set tests/v31/v31.toml --jobpack <folder>
+schema = 1
+name   = "v31"
+kind   = "pool"
+pack   = "v31-called-to-a-fight"
+seed   = 20261224
+seeds  = 2
+
+[[ask]]
+who     = ["rogier"]
+stage   = "in_the_chapel"
+moments = ["engaged", "struck_hard", "ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["d"]
+stage   = "by_the_village"
+moments = ["engaged", "struck_hard", "foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["yura"]
+stage   = "by_the_lake"
+moments = ["engaged", "struck_hard", "ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["edgar"]
+stage   = "at_his_post"
+moments = ["engaged", "struck_hard", "ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["jerren"]
+stage   = "herald"
+moments = ["engaged", "struck_hard", "foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["bernahl"]
+stage   = "lord_fallen"
+moments = ["engaged", "struck_hard", "ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["shabriri"]
+stage   = "past_capital"
+moments = ["engaged", "struck_hard", "foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["alexander"]
+stage   = "festival"
+moments = ["engaged", "struck_hard", "ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["patches"]
+stage   = "lake"
+moments = ["engaged", "struck_hard", "foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["nepheli_loux"]
+stage   = "in_the_castle"
+moments = ["engaged", "struck_hard", "foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["sellen"]
+stage   = "in_the_cellar"
+moments = ["engaged", "struck_hard", "foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["millicent"]
+stage   = "on_plateau"
+moments = ["engaged", "struck_hard", "ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["boggart"]
+stage   = "prawn_seller"
+moments = ["engaged", "struck_hard", "foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["dung_eater"]
+stage   = "freed"
+moments = ["engaged", "struck_hard", "ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["blaidd"]
+stage   = "mistwood"
+moments = ["engaged", "struck_hard", "foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["devin"]
+stage   = "armed"
+moments = ["engaged", "struck_hard", "ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["melina"]
+stage   = "parted"
+moments = ["engaged", "struck_hard", "foe_fell"]
+against = ["other"]

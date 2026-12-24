@@ -24,7 +24,7 @@ constexpr std::array<const char*, 7> kSources = {"lifecycle", "snapshot_diff", "
                                                  "timer",     "hook",          "subscriber"};
 constexpr std::array<const char*, 4> kActors = {"player", "persona", "card", "mute"};
 constexpr std::array<const char*, 3> kSides = {"tarnished", "card", "team"};
-constexpr std::array<const char*, 3> kOutcomes = {"Victory", "Death", "Left"};
+constexpr std::array<const char*, 4> kOutcomes = {"Victory", "Death", "Left", "Unknown"};
 constexpr std::array<const char*, 4> kVias = {"Hit", "LockClosing", "Near", "LockOnly"};
 constexpr std::array<const char*, 2> kAttackVias = {"HpDrop", "HostilityBit"};
 constexpr std::array<const char*, 2> kWhys = {"Timeout", "Distance"};
@@ -34,7 +34,7 @@ constexpr std::array<const char*, kMotiveCount> kMotives = {
     "reply",       "engaged",     "struck_hard", "low_hp",     "ally_fell",    "foe_fell",   "player_fell", "foe_fled",
     "foe_healed",  "status_self", "status_plea", "status_warn", "status_foe",  "idle",       "greet_player",
     "greet_npc",   "answer",      "stage_talk",  "news",        "saw_kill",    "saw_victory", "autonomy",
-    "new_land",    "talk_ended"};
+    "new_land",    "talk_ended",  "visit"};
 
 static_assert(kSources.size() == static_cast<std::size_t>(SourceId::Subscriber) + 1);
 static_assert(kRadii.size() == static_cast<std::size_t>(Radius::Subject) + 1);
@@ -97,7 +97,8 @@ Reason reason(const Event& ev) noexcept {
             if (e.signals.popup) return said("popup");
             if (e.signals.talk_cam) return said("talk_cam");
             if (e.signals.popup_menu) return said("popup_menu");
-            return said(e.signals.record ? "record" : nullptr);
+            if (e.signals.record) return said("record");
+            return said(e.signals.subtitle ? "subtitle" : nullptr);
           },
           [](const NativeLineHeard& e) { return said(to_string(e.phase)); },
           [](const NativeTalkEnded& e) { return counted("held_ms", e.held_ms); },

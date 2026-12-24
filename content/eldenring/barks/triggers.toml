@@ -9,11 +9,9 @@
 # cards at rest, for a card's generated lines and then its seeds (NPC §9.8); no one answers a line in a fight.
 schema = 1
 
+# Fixed numbers of the program, not set here: who counts as one squad (10 s, 20 m: en-augur's world.hpp), two labels on
+# the screen (the overlay's barks.hpp) and 3 s of quiet after a conversation (conversation.hpp).
 [limits]
-squad_window_s = 10.0
-squad_radius_m = 20.0
-max_labels = 2
-quiet_after_conversation_s = 3.0
 persona_suppress_m = 15.0  # the fail-closed rule until S3 (DESIGN §8.7)
 heard_ttl_s = 6.0          # a heard line's life, below the answer cooldown (§9.8)
 
@@ -221,6 +219,19 @@ speaker = "nearest_witness"
 scope = "speaker"
 priority = 6
 expiry_s = 25.0
+class = "autonomous"
+lines = "live_then_seed"
+
+# The one line of a companion who comes to the Tarnished now and then before it travels with them (O245): what brings it
+# is its own file's (`[presence.visits]`), and how often is the engine's (visits.hpp). To the Tarnished alone, under
+# autonomy's switch, with no seed: a line that does not come leaves no trace of the visit.
+[[trigger]]
+id = "visit"
+on = "CameNear"
+speaker = "subject"
+scope = "speaker"
+priority = 4
+expiry_s = 30.0
 class = "autonomous"
 lines = "live_then_seed"
 

@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.dragonbarrow.heights"
+audience = ["home:dragonbarrow", "home:caelid~rumour", "kind:hunter~rumour", "kind:warrior~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["dragonbarrow", "dragon country"]
@@ -27,6 +28,7 @@ text    = "Dragonbarrow is the high country in the north of Caelid, where dragon
   # B28: a landmark.
   [[entry.part]]
   id      = "fort"
+  audience = ["home:dragonbarrow", "home:caelid~rumour"]
   topics  = ["fort faroth", "fort"]
   lexicon = ["Fort", "Faroth"]
   text    = "Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead."
@@ -34,6 +36,7 @@ text    = "Dragonbarrow is the high country in the north of Caelid, where dragon
   # B28: a landmark.
   [[entry.part]]
   id      = "tower"
+  audience = ["home:dragonbarrow", "home:caelid~rumour"]
   topics  = ["divine tower", "tower of caelid"]
   lexicon = ["Divine", "Tower", "Caelid"]
   text    = "The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it."

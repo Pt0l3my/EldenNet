@@ -236,7 +236,8 @@ Result<Located> locate(const SaveFolder& folder, const proto::PlaythroughKey& ke
     if (archive_file(folder, p, wall)) out.archived_other = true;
   }
   const std::string aside = out.path.filename().string() + ".corrupt-";
-  if (!files_like(folder.dir, aside, "").empty() && restore_newest(folder, key.slot, key.fp8)) {
+  const bool was_aside = !files_like(folder.dir, aside, "").empty();
+  if (was_aside && restore_newest(folder, key.slot, key.fp8)) {
     out.restored_backup = true;
     return out;
   }
@@ -246,6 +247,7 @@ Result<Located> locate(const SaveFolder& folder, const proto::PlaythroughKey& ke
     return out;
   }
   out.create = true;
+  out.no_backup = was_aside;
   return out;
 }
 
@@ -284,15 +286,6 @@ fs::path pre_migration_backup(const SaveFolder& folder, std::uint8_t slot, std::
   return target;
 }
 
-std::optional<fs::path> newest_backup(const SaveFolder& folder, std::uint8_t slot, std::string_view fp8) {
-  std::error_code ec;
-  for (int n = 1; n <= 3; ++n) {
-    const fs::path p = folder.backups() / (file_stem(slot, fp8) + "." + std::to_string(n) + ".sqlite");
-    if (fs::exists(p, ec)) return p;
-  }
-  return std::nullopt;
-}
-
 BackupInfo backups_of(const SaveFolder& folder, std::uint8_t slot, std::string_view fp8) {
   BackupInfo info;
   std::error_code ec;
@@ -310,12 +303,23 @@ bool set_aside(const fs::path& live, std::int64_t wall) {
 }
 
 bool restore_newest(const SaveFolder& folder, std::uint8_t slot, std::string_view fp8) {
-  const auto b = newest_backup(folder, slot, fp8);
-  if (!b) return false;
-  std::error_code ec;
   const fs::path live = folder.live(slot, fp8);
-  fs::copy_file(*b, live, fs::copy_options::overwrite_existing, ec);
-  return !ec;
+  // A log left behind by the file set aside would be read into the copy.
+  remove_quietly(with_suffix(live, "-wal"));
+  remove_quietly(with_suffix(live, "-shm"));
+  for (int n = 1; n <= 3; ++n) {
+    const fs::path from = folder.backups() / (file_stem(slot, fp8) + "." + std::to_string(n) + ".sqlite");
+    std::error_code ec;
+    if (!fs::exists(from, ec)) continue;
+    bool sound = false;
+    if (fs::copy_file(from, live, fs::copy_options::overwrite_existing, ec); !ec) {
+      const auto db = Db::open_to_read(live, FileKind::Playthrough);
+      sound = db && healthy(*db).value_or(false);
+    }
+    if (sound) return true;
+    remove_quietly(live);
+  }
+  return false;
 }
 
 }  // namespace en::store

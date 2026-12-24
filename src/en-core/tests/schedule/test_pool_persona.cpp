@@ -48,14 +48,18 @@ beside = "Calls out where a foe is closing, and says little else."
 
 )";
 
-// The shipped file without its combat lines: no combat key in its [seed], no stage set, no stage barred.
+// The shipped file without its combat lines: no combat key in its [seed], no stage set, no stage barred, and no
+// companion layer.
 std::string unfighting(std::string text) {
   std::string out;
   bool skip = false;
   for (std::size_t at = 0; at < text.size();) {
     const std::size_t eol = std::min(text.find('\n', at), text.size());
     const std::string_view line(text.data() + at, eol - at);
-    if (line.starts_with("[")) skip = line.starts_with("[stages.seed]") && line.find("combat") != std::string_view::npos;
+    if (line.starts_with("[")) {
+      skip = line.starts_with("[companion]") ||
+             (line.starts_with("[stages.seed]") && line.find("combat") != std::string_view::npos);
+    }
     const bool combat = std::any_of(kPersonaCombatKeys.begin(), kPersonaCombatKeys.end(), [&](std::string_view k) {
       return line.starts_with(k) && line.substr(k.size()).find_first_not_of(' ') != std::string_view::npos &&
              line.substr(k.size())[line.substr(k.size()).find_first_not_of(' ')] == '=';
@@ -132,13 +136,13 @@ std::vector<std::string> fighting_personas(const std::vector<ContentFile>& files
 }  // namespace
 
 TEST_CASE("pool persona: a persona who fights seeds all eight combat keys or none, each line held to the seed rules") {
-  // The shipped personas: the four who fight (Lore's S1) and the sleeping
-  // knight, every line clean.
+  // The shipped personas: the four who fight (Lore's S1), the sleeping knight,
+  // and the thirteen who answer a call (Lore's B88), every line clean.
   const Identity shipped = loaded(builtin_content());
-  CHECK(fighting_personas(builtin_content(), shipped).size() == 5);
+  CHECK(fighting_personas(builtin_content(), shipped).size() == 18);
   // All eight: one card, its seeds clean (the others keep theirs).
   const Identity id = loaded(fighting());
-  REQUIRE(fighting_personas(fighting(), id).size() == 5);
+  REQUIRE(fighting_personas(fighting(), id).size() == 18);
   // Seven of eight: the content load refuses the file.
   std::string seven(kCombat);
   seven.erase(seven.find("answer"));
@@ -165,7 +169,7 @@ TEST_CASE("pool persona: its card: its stages as variants, its own name, its see
   CHECK(persona_fights(p));
   const Card* c = id.persona_card(i);
   REQUIRE(c != nullptr);
-  CHECK(id.persona_card(persona_index(pack, "melina")) == nullptr);  // one who never fights
+  CHECK(id.persona_card(persona_index(pack, "gideon_ofnir")) == nullptr);  // one who never fights
   CHECK(c->id == "persona:blaidd");
   CHECK(persona_of(*c) == "blaidd");
   CHECK(persona_of(*id.cards().find("vulgar_militia")).empty());
@@ -291,7 +295,58 @@ TEST_CASE("pool persona: the prompt is the persona's block at the key's stage, i
   CHECK(text(card_in, 1).find("How the speaker fights") == std::string::npos);
 }
 
-TEST_CASE("pool persona: Prepare lines now reads no persona's stage") {
+TEST_CASE("pool persona: a batch is given the road of its own stage, also after a stage that bars the keys (K278)") {
+  const std::vector<ContentFile> files = builtin_content();
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);
+  const Triggers triggers = *Triggers::from(pack.others);
+  const auto system_text = [&](const PoolPromptInput& in) {
+    const auto messages = pool_messages(pack.others, in);
+    REQUIRE(messages.has_value());
+    std::string text;
+    for (const proto::Part& part : messages->front().parts) text += part.text;
+    return text;
+  };
+  std::size_t after_a_bar = 0;
+  for (const std::string& card : fighting_personas(files, id)) {
+    CAPTURE(card);
+    const std::size_t i = persona_index(pack, card.substr(card.find(':') + 1));
+    const Persona& p = pack.personas[i];
+    const Card& c = *id.persona_card(i);
+    std::string road;  // inherited from the last stage that has one (NPC §3.2)
+    std::size_t variant = 0;
+    for (std::size_t s = 0; s < p.stages.size(); ++s) {
+      const auto& stage = p.record.at("stages").at(s);
+      if (stage.contains("road")) road = stage.at("road").get<std::string>();
+      if (!p.stages[s].fights) continue;
+      CAPTURE(p.stages[s].id);
+      REQUIRE(variant < c.variants.size());
+      PoolPromptInput in;
+      in.card = &c;
+      in.variant = static_cast<std::uint8_t>(variant);
+      in.persona = &p;
+      in.key = pool_keys(c, p.stages[s].id, triggers, "", &p).front();
+      REQUIRE_FALSE(road.empty());
+      CHECK(system_text(in).find("Where their road stands now: " + road + "\n") != std::string::npos);
+      if (variant != s) ++after_a_bar;
+      ++variant;
+    }
+  }
+  CHECK(after_a_bar > 0);  // the case would say nothing without one
+  // A variant of no stage: who they are, and no stage's road, the first one's neither.
+  const std::size_t b = persona_index(pack, "blaidd");
+  Card stray = *id.persona_card(b);
+  stray.variants.front().id = "no_such_stage";
+  PoolPromptInput in;
+  in.card = &stray;
+  in.persona = &pack.personas[b];
+  in.key = pool_keys(stray, "no_such_stage", triggers, "", &pack.personas[b]).front();
+  const std::string text = system_text(in);
+  CHECK(text.find("Who speaks: Blaidd") != std::string::npos);
+  CHECK(text.find("Where their road stands now") == std::string::npos);
+}
+
+TEST_CASE("pool persona: Write lines now reads no persona's stage") {
   const std::vector<ContentFile> files = fighting();
   const Identity id = loaded(files);
   std::vector<Card> cards = id.cards().cards;
@@ -428,8 +483,12 @@ TEST_CASE("pool persona: those who fight (Lore's S1): a stage's own set served t
   const ContentPack pack = pack_of(files);
   const Identity id = loaded(files);  // every line of theirs held to the seed rules, each stage's set too
   const std::vector<std::string> fighters = fighting_personas(files, id);
-  CHECK(fighters == std::vector<std::string>{"persona:alexander", "persona:blaidd", "persona:devin", "persona:patches",
-                                             "persona:varre"});
+  CHECK(fighters == std::vector<std::string>{"persona:alexander", "persona:bernahl", "persona:blaidd",
+                                             "persona:boggart", "persona:d", "persona:devin", "persona:dung_eater",
+                                             "persona:edgar", "persona:jerren", "persona:melina",
+                                             "persona:millicent", "persona:nepheli_loux", "persona:patches",
+                                             "persona:rogier", "persona:sellen", "persona:shabriri", "persona:varre",
+                                             "persona:yura"});
   const auto variant_ids = [](const Card& c) {
     std::vector<std::string> out;
     for (const CardVariant& v : c.variants) out.push_back(v.id);
@@ -438,7 +497,15 @@ TEST_CASE("pool persona: those who fight (Lore's S1): a stage's own set served t
   // Each stage that bars the combat keys is no variant; every other stage is one.
   const std::vector<std::pair<std::string_view, std::vector<std::string>>> barred = {
       {"blaidd", {"imprisoned"}}, {"alexander", {"stuck", "stuck_again"}}, {"patches", {"wounded"}},
-      {"varre", {"maze_beaten"}}};
+      {"varre", {"maze_beaten"}}, {"d", {"dead"}},
+      {"nepheli_loux", {"hold_after_castle", "heartsick", "restored"}},
+      {"rogier", {"hold", "mark_sought", "named", "counsel", "sleeping", "asleep"}},
+      {"sellen", {"true_body", "stone_given", "ruined"}},
+      {"millicent", {"in_the_church", "after_sisters"}}, {"boggart", {"dying"}}, {"yura", {"dying"}},
+      {"dung_eater", {"in_the_hold", "key_given", "dead"}},
+      {"melina", {"at_grace", "accord", "hold_shown", "plateau_told", "door_refused", "own_choice", "at_forge",
+                  "forsaken", "burnt"}},
+      {"bernahl", {}}, {"edgar", {}}, {"jerren", {}}, {"shabriri", {}}};
   for (const auto& [who, stages] : barred) {
     CAPTURE(who);
     const std::size_t i = persona_index(pack, who);
@@ -487,6 +554,30 @@ TEST_CASE("pool persona: those who fight (Lore's S1): a stage's own set served t
   const auto* q = std::get_if<db::PoolQuery>(&db[0].op);
   REQUIRE(q != nullptr);
   CHECK(q->variant == "mad");
+}
+
+TEST_CASE("pool persona: who answers a call meets other foes first (Lore's B88); the white mask never does") {
+  const std::vector<ContentFile> files = builtin_content();
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);
+  const Triggers triggers = *Triggers::from(pack.others);
+  const std::vector<std::pair<std::string_view, bool>> called = {
+      {"alexander", true}, {"bernahl", true},   {"blaidd", true},    {"boggart", true},      {"d", true},
+      {"devin", true},     {"dung_eater", true}, {"edgar", true},    {"jerren", true},       {"melina", true},
+      {"millicent", true}, {"nepheli_loux", true}, {"patches", true}, {"rogier", true},      {"sellen", true},
+      {"shabriri", true},  {"varre", false},    {"yura", true}};
+  REQUIRE(called.size() == fighting_personas(files, id).size());
+  for (const auto& [who, answers] : called) {
+    CAPTURE(who);
+    const std::size_t i = persona_index(pack, who);
+    const Persona& p = pack.personas[i];
+    CHECK(p.record.contains("companion") == answers);
+    const Card& c = *id.persona_card(i);
+    REQUIRE_FALSE(c.variants.empty());
+    const std::vector<PoolKey> keys = pool_keys(c, c.variants.front().id, triggers, "", &p);
+    REQUIRE_FALSE(keys.empty());
+    CHECK(keys.front().ctx == (answers ? "vs:other" : "vs:tarnished"));
+  }
 }
 
 TEST_CASE("pool persona: a stage's combat set is all eight keys or none, only where the persona fights, never barred") {

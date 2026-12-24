@@ -140,15 +140,7 @@ void read_limits(const toml::node& n, Reader& r, TriggerLimits& out) {
   for (auto&& [k, v] : *t) {
     const std::string key(k.str());
     const std::string at = "limits." + key;
-    if (key == "squad_window_s") {
-      if (const auto d = r.num(v, at, 1, 60)) out.squad_window_s = static_cast<float>(*d);
-    } else if (key == "squad_radius_m") {
-      if (const auto d = r.num(v, at, 1, 60)) out.squad_radius_m = static_cast<float>(*d);
-    } else if (key == "max_labels") {
-      if (const auto i = r.whole(v, at, 0, 8)) out.max_labels = static_cast<std::uint8_t>(*i);
-    } else if (key == "quiet_after_conversation_s") {
-      if (const auto d = r.num(v, at, 0, 30)) out.quiet_after_conversation_s = static_cast<float>(*d);
-    } else if (key == "persona_suppress_m") {
+    if (key == "persona_suppress_m") {
       if (const auto d = r.num(v, at, 0, 40)) out.persona_suppress_m = static_cast<float>(*d);
     } else if (key == "heard_ttl_s") {
       if (const auto d = r.num(v, at, 1, 30)) out.heard_ttl_s = static_cast<float>(*d);
@@ -171,14 +163,16 @@ std::optional<Trigger> read_trigger(const toml::table& t, const std::string& at,
     if (key == "id") {
       has_id = true;
       const auto* s = v.as_string();
-      // The two of a companion who travels with the Tarnished with no body (O242) go by autonomy's switch and period.
+      // Those of a companion who travels with the Tarnished with no body (O242), or visits them (O245), go by autonomy's
+      // switch and period.
       const auto alone = [](std::string_view id) {
-        return id == "autonomy" || id == "addressed" || id == "new_land" || id == "talk_ended";
+        return id == "autonomy" || id == "addressed" || id == "new_land" || id == "talk_ended" ||
+               id == "visit";
       };
       if (s == nullptr || (!alone(s->get()) && !reaction_of(s->get()))) {
         r.check().error(v, path,
-                        "must be a reaction of the catalogue (NPC 9.1), \"autonomy\", \"addressed\", \"new_land\" or "
-                        "\"talk_ended\"");
+                        "must be a reaction of the catalogue (NPC 9.1), \"autonomy\", \"addressed\", \"new_land\", "
+                        "\"talk_ended\" or \"visit\"");
         ok = false;
       } else {
         tr.id = s->get();

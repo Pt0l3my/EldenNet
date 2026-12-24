@@ -12,7 +12,7 @@ using nlohmann::json;
 using proto::LineFate;
 using Words = std::pair<std::string_view, std::string_view>;
 
-constexpr std::array<Words, 19> kMoments{{
+constexpr std::array<Words, 20> kMoments{{
     {"player_fell", "You fell"},
     {"ally_fell", "One of theirs fell"},
     {"foe_fell", "A foe of theirs fell"},
@@ -31,12 +31,13 @@ constexpr std::array<Words, 19> kMoments{{
     {"saw_victory", "Saw a victory"},
     {"new_land", "A new land"},
     {"talk_ended", "After your talk with another"},
+    {"visit", "Came to see you"},
     {"addressed", "Answering your call"},
 }};
 
 constexpr std::string_view kGamesOwn = "The game's own lines may play near here";
 
-constexpr std::array<Words, 33> kReasons{{
+constexpr std::array<Words, 34> kReasons{{
     {"gate:hud", "A menu or a scene was up"},
     {"gate:banner", "A banner was up"},
     {"gate:conversation", "A conversation was open, or only just over"},
@@ -55,6 +56,7 @@ constexpr std::array<Words, 33> kReasons{{
     {"gate:stage", "Not one to speak up now"},
     {"gate:hostile", "They were hostile to you"},
     {"gate:fight", "A fight was on"},
+    {"gate:game_first", kGamesOwn},
     {"pace:cooldown", "Said too lately"},
     {"pace:asked", "The same line was already asked for"},
     {"pace:gap", "Too soon after the last line"},

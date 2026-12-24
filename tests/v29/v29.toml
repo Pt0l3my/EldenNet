@@ -1,0 +1,131 @@
+# V29: the same thing told once and once more (docs/lore/reviews/V29 on docs/lore), a test of sheet B74 before it goes
+# in. `positive` is as it ships; `short` has the fifteen personas with B74's 47 fields. Make its folder first, from the
+# personas as they stand:
+#   python3 -I tests/v29/make_arms.py
+# Six questions of each, every one asked twice in each arm.
+#   eldennet-engine eval --set tests/v29/v29.toml --jobpack <folder>
+schema = 1
+name = "v29"
+
+[arm.short]
+overrides = "arms/short"
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-bernahl.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-corhyn.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-d.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-diallos.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-edgar.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-enia.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-fia.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-gideon_ofnir.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-hewg.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-irina.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-kenneth_haight.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-nepheli_loux.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-roderika.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-sellen.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v29-told-once"
+code = "to"
+kind = "test_question"
+scenario = "../scenarios/talk/v29-yura.toml"
+arms = ["positive", "short"]
+repeat = 2

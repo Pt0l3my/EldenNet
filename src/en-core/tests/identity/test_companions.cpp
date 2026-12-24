@@ -364,7 +364,7 @@ TEST_CASE("companions through the core: a talk with somebody else, just over, is
     const Deed& d = r.core.deeds().deeds()[0];
     CHECK(std::holds_alternative<augur::ConversationEnded>(d.ev.kind));
     CHECK(d.line.find("the Tarnished: \"Is the bridge still down?\"") != std::string::npos);
-    CHECK(d.line.find("It is, and it will stay so.") != std::string::npos);
+    CHECK(d.line.find("It is, and it will stay so") != std::string::npos);
     REQUIRE(d.ev.audience.size() == 1);
     CHECK(d.ev.audience[0].persona.index == r.of(kDoll));
   }
@@ -374,6 +374,28 @@ TEST_CASE("companions through the core: a talk with somebody else, just over, is
     r.world(2);
     CHECK(r.core.deeds().deeds().empty());
   }
+}
+
+TEST_CASE("companions through the core: she speaks under the name her stage gives her, in the box and in her prompts") {
+  Travel r;
+  r.flags = kDollAnswered;
+  r.world(30);
+  (void)r.key();
+  REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+  REQUIRE(r.partner() == kDoll);
+  CHECK(r.last.ui.chat.partner == "Ranni");  // the game names no one there: her record does
+  r.requests.clear();
+  (void)r.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the night long?"}}});
+  for (int i = 0; i < 40 && r.requests.empty(); ++i) r.world(1);
+  REQUIRE_FALSE(r.requests.empty());
+  std::string prompt;
+  for (const proto::Message& m : std::get<proto::ChatRequest>(r.requests.back().body).messages) prompt += m.joined() + "\n";
+  CHECK(prompt.find("You are Ranni.") != std::string::npos);
+  CHECK(prompt.find("Renna") == std::string::npos);  // the name of the first meeting, no longer hers
+  const Persona& p = r.core.directory().persona(r.of(kDoll));
+  CHECK(p.name_at(0) == "Renna");
+  CHECK(p.name_at(1) == "Ranni");
+  CHECK(p.name_at(p.stages.size() - 1) == "Ranni");  // kept by the later stages
 }
 
 TEST_CASE("companions through the core: a land new to the journey is a moment of hers, and no first land is") {

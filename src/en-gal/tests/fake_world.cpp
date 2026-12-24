@@ -658,8 +658,10 @@ void FakeWorld::build_image(const WorldOptions& options) {
     constexpr std::string_view kFields =
         "row_size = 0x20\nstatus = \"confirmed\"\nfields = { flag = { off = 0x4, ty = \"u32\" }, "
         "map = { off = 0x8, ty = \"u32\" }, pos = { off = 0xC, ty = \"vec3f\" }, name = { off = 0x18, ty = \"i32\" }";
-    const std::string rows = "[place_rows.points]\nslot = 5\nrows = 3\ntype_mark = 0xB2C7A60B\n" + std::string(kFields) +
-                             " }\n\n[place_rows.graces]\nslot = 6\nrows = 2\ntype_mark = 0xE5551AE1\n" + std::string(kFields) +
+    const std::string rows = "[place_rows.points]\nslot = 5\nrows = " + std::to_string(options.place_points) +
+                             "\ntype_mark = 0xB2C7A60B\n" + std::string(kFields) +
+                             " }\n\n[place_rows.graces]\nslot = 6\nrows = " + std::to_string(options.place_graces) +
+                             "\ntype_mark = 0xE5551AE1\n" + std::string(kFields) +
                              ", area = { off = 0x1C, ty = \"i32\" } }\n\n";
     layout.insert(layout.find("[fmg]\n"), rows);
   }
@@ -896,6 +898,29 @@ void FakeWorld::rebuild_near() {
   }
   mem.put<std::uint64_t>(roster + rf_ + 0x20, near);
   mem.put<std::uint64_t>(roster + rf_ + 0x28, near + 0x10 * npcs.size());
+}
+
+void FakeWorld::hide(std::initializer_list<const char*> items) {
+  for (const char* item : items) {
+    const std::uint64_t slot = at(std::string("st_") + item);
+    if (hidden_.try_emplace(item, mem.get<std::uint64_t>(slot)).second) mem.put<std::uint64_t>(slot, 0);
+  }
+}
+
+void FakeWorld::show(std::initializer_list<const char*> items) {
+  const auto put = [&](const std::pair<const std::string, std::uint64_t>& kept) {
+    mem.put<std::uint64_t>(at("st_" + kept.first), kept.second);
+  };
+  if (items.size() == 0) {
+    for (const auto& kept : hidden_) put(kept);
+    hidden_.clear();
+  }
+  for (const char* item : items) {
+    if (const auto kept = hidden_.find(item); kept != hidden_.end()) {
+      put(*kept);
+      hidden_.erase(kept);
+    }
+  }
 }
 
 void FakeWorld::title() {

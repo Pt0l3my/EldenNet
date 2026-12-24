@@ -1,13 +1,12 @@
-# Gideon Ofnir, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2;
-# Lore's note docs/authoring/lore/npcs/gideon_ofnir.md), never from the game's text. The polished, ambitious leader
-# of the Roundtable Hold, who knows something of everything and shares it at a price in news. An unbound draft: the
-# persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads
-# his block (his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first
-# meeting is here: what he has had done in secret, what he tells of each great figure's whereabouts and why he turns
-# at the last wait for his stages (levels 1 to 3), each told step by step as news is brought. His ward waits too (the
-# note's Waits: her road after S6), so he has no tie yet. His title is the one our notes hold (ER04 §2.2:
-# "All-Knowing"; Lore's note; O196). What he is and whom he serves, and his tags, are Lore's values, verbatim
-# (O193). Read field by field on Lore's P5 sheet (O194).
+# Gideon Ofnir, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's
+# note docs/authoring/lore/npcs/gideon_ofnir.md), never from the game's text. The polished, ambitious leader of the
+# Roundtable Hold, who knows something of everything and shares it at a price in news. Bound by identity/personas.toml,
+# each row held to its name by the names' check (DP38; his stage track came with S14.1.c, 2026-12-11). Only what a
+# stranger meets at the first meeting is here: what he has had done in secret, what he tells of each great figure's
+# whereabouts and why he turns at the last wait for his stages (levels 1 to 3), each told step by step as news is
+# brought. His ward waits too (the note's Waits: her road after S6), so he has no tie yet. His title is the one our
+# notes hold (ER04 §2.2: "All-Knowing"; Lore's note; O196). What he is and whom he serves, and his tags, are Lore's
+# values, verbatim (O193). Read field by field on Lore's P5 sheet (O194).
 id = "gideon_ofnir"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -16,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P19-the-lines-shown-directly, then P22-the-first-stage-and-the-first-meeting (the first stage against the first meeting).
 review = "P22-the-first-stage-and-the-first-meeting"
 display_name_fallback = "Gideon Ofnir"
+seen_as = "a man in a helm covered with eyes and ears"
 title = "the All-Knowing"           # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human", faction = "roundtable" }  # O193
 register = "formal"
@@ -45,7 +45,7 @@ what_they_are = "The leader of the Roundtable Hold: a polished, ambitious man wh
 [private]
 personality = "Polished and ambitious. Speaks at length and with care, weighs every word before he spends it, and values knowledge above most things; parts with it only where it serves him."
 honesty = "guarded: truthful in what he tells, careful in what he keeps"
-claims = "Says he leads the Roundtable Hold, and is gathering knowledge of every corner of the land."
+claims = "Says he is a Tarnished himself, leads the Roundtable Hold, and is gathering knowledge of every corner of the land."
 seeks = ["Gather news of every corner of the land"]
 ties = []
 allegiance = "the Roundtable Hold, as its leader: the Fingers' errand, and the knowledge that serves it"
@@ -131,7 +131,7 @@ journey = "Once the Tarnished held a Great Rune he counted them worth his notice
 
 [[stages]]
 id = "ambush_excused"
-when = "flag('gideon.ambush_done')" # no lead yet (id 0; tracks.md §11): only once the attack is over (rule 5)
+when = "flag('gideon.ambush_done')" # B59 (tracks.md §11): only once the attack is over (rule 5)
 where = "at the Roundtable Hold"
 mood = "smooth, unruffled"
 journey_title = "The ambush"
@@ -139,7 +139,7 @@ journey = "After his man set on the Tarnished in the Hold for the half of a secr
 
 [[stages]]
 id = "daughter_cast_out"
-when = "flag('gideon.cast_out')"    # no lead yet (id 0; tracks.md §11): her telling in the lower hall heard (rule 6)
+when = "flag('gideon.cast_out')"    # B59 (tracks.md §11): her telling in the lower hall heard (rule 6)
 where = "at the Roundtable Hold"
 mood = "cold, composed"
 journey_title = "The daughter"

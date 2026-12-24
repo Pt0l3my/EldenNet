@@ -66,7 +66,9 @@ inline ProfileRow reed_cutter() {
               {"brief", "the reed-cutter"},
               {"pronouns", "she"},
               {"knows", {"The lake was a field once.", "Reeds cut at dusk last longest."}},
+              {"later", {{{"text", "No carts come from the mill any more."}, {"choice", "mill_burned"}}}},
               {"subjects", {"the price of thatch"}}};
+  r.turns = {{"mill_burned", "the burning of the old mill"}, {"bridge_lost", "the loss of the stone bridge"}};
   r.summary = r.fields["summary"].get<std::string>();
   r.subjects = {"the price of thatch"};
   r.register_id = "";

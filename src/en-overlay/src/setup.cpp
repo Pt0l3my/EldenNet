@@ -31,21 +31,21 @@ bool Setup::judge(const SetupFacts& f) noexcept {
 }
 
 std::string_view setup_blocked(std::string_view step, const SetupFacts& f) noexcept {
-  if (step == "provider" && !f.ready) {
-    if (f.unplaced) return "Press List models and choose Conversation's model first, or skip this step.";
-    return f.provider.empty()
-               ? "Add your preset's provider and paste its key, or add a server of your own first, or skip this step."
-               : "Paste your provider's key first, or skip this step.";
+  if (step == "provider" && !f.ready && !f.unplaced) {
+    return f.cloud && f.own ? "Paste a key, or add a server that answers, first; or skip this step."
+           : f.own          ? "Add a server that answers first, or skip this step."
+                            : "Paste your key first, or skip this step.";
   }
   if (step == "selftest") {
+    if (f.unplaced) return "Choose a provider for Dialogue first, or skip this step.";
     switch (f.test) {
-      case Test::None: return "Run the self-test first, or skip this step.";
-      case Test::Running: return "The self-test is running: it takes a few seconds.";
-      case Test::Failed: return "The self-test failed: see its steps, then run it again or skip this step.";
+      case Test::None: return "Press Try every job first, or skip this step.";
+      case Test::Running: return "The jobs are being tried: it takes about ten seconds.";
+      case Test::Failed: return "Dialogue got no answer: see its line, then try again or skip this step.";
       case Test::Passed: break;
     }
   }
-  if (step == "lines" && !f.lines_asked) return "Press Prepare lines now first, or skip this step.";
+  if (step == "lines" && !f.lines_asked) return "Press Write lines now first, or skip this step.";
   return {};
 }
 
@@ -97,21 +97,28 @@ json Setup::body(const SetupFacts& f) const {
   // The last step's check list: what is ready, and where each of the rest is done.
   json checks = json::array();
   if (!f.closed) checks.push_back(row("EldenNet on this game", f.runs && !f.stopped, f.stands));
-  checks.push_back(f.ready ? row("Your provider", true, f.provider)
-                           : row("Your provider", false,
-                                 f.unplaced ? "Conversation has no model yet: choose one on AI › Models."
-                                            : "Not ready yet: add it and paste its key on AI › Providers."));
+  checks.push_back(f.ready ? row("Where models run", true, f.provider)
+                           : row("Where models run", false,
+                                 f.unplaced ? "Nobody does Dialogue yet: AI › Models and servers."
+                                 : !f.cloud ? "No server answers yet: AI › Models and servers."
+                                            : "No service has its key yet: AI › Models and servers."));
+  const std::string count = std::to_string(f.passed) + " of " + std::to_string(f.of) + " jobs get an answer.";
   switch (f.test) {
-    case Test::Passed: checks.push_back(row("The self-test", true, f.verdict)); break;
-    case Test::Running: checks.push_back(row("The self-test", false, "It is running.")); break;
-    case Test::Failed: checks.push_back(row("The self-test", false, "It failed: AI › Self-test says where.")); break;
-    case Test::None: checks.push_back(row("The self-test", false, "Not run this session: AI › Self-test.")); break;
+    case Test::Passed:
+      checks.push_back(f.passed == f.of ? row("Who does what", true, "Every job gets an answer.")
+                                        : row("Who does what", false, count));
+      break;
+    case Test::Running: checks.push_back(row("Who does what", false, "The jobs are being tried.")); break;
+    case Test::Failed: checks.push_back(row("Who does what", false, count)); break;
+    case Test::None:
+      checks.push_back(row("Who does what", false, "Not tried this session: AI › Models and servers, Try every job."));
+      break;
   }
-  checks.push_back(row("Prepared lines", true,
-                       f.lines_asked ? "Being prepared: AI › Models counts them." : "They are prepared as you play."));
+  checks.push_back(row("Combat lines", true,
+                       f.lines_asked ? "Being written: AI › Models and servers counts them." : "They are written as you play."));
   b["checks"] = std::move(checks);
   if (!f.ready) {
-    b["sentence"] = "Without a provider nobody can hold a conversation yet. Soldiers and passers-by still say the short "
+    b["sentence"] = "Without a model that answers, nobody can hold a conversation yet. Soldiers and passers-by still say the short "
                     "lines EldenNet ships with.";
   } else if (f.closed) {  // the talk key is GraceUI's to name, in the game
     b["sentence"] = "Start the game and walk up to somebody listed on Characters › Named NPCs. When the hint names them, "

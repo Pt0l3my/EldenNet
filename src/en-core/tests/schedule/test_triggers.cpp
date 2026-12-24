@@ -96,7 +96,8 @@ TEST_CASE("triggers: the schema's refusals, each with its line and key") {
       with_replaced(with_replaced(s, "on = \"Engaged\"", "on = \"LowHp\""), "scope = \"squad\"", "scope = \"speaker\"");
   CHECK(has_problem(problems(row(s) + "[[trigger]]\n" + other), "differ in class or scope"));
   CHECK(has_problem(problems("[[trigger]]\n" + s), "schema: is missing"));
-  CHECK(has_problem(problems(row(s) + "[limits]\nmax_labels = 99\n"), "limits.max_labels"));
+  CHECK(has_problem(problems(row(s) + "[limits]\nheard_ttl_s = 99\n"), "limits.heard_ttl_s"));
+  CHECK(has_problem(problems(row(s) + "[limits]\nmax_labels = 2\n"), "has an unknown key"));  // a fixed number now
   // The overrides' file replaces the shipped one, and a bad one is refused, named.
   const auto bad =
       Triggers::from(pack_of(shipped_with({over(std::string(kTriggersPath), row(s + "loud = true\n"))})).others);

@@ -1,9 +1,9 @@
 # Boc, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2, ER07 §4.6), never
 # from the game's text. A demi-human who has learnt to sew, met first hiding in the brush by a grassland road (NPC
-# §3.6's `hiding`; the cave is his later stage, collapsed: WHY§976). An unbound draft: the persona index gives him no
-# NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his stage track
-# came with S14.1.c's first batch, 2026-12-11). His name and title are kept apart (O196). Read field by field on Lore's P4 sheet (O194), whose seven
-# rewordings are applied: his longing to look better waits for the stage that opens it (WHY§982).
+# §3.6's `hiding`; the cave is his later stage, collapsed: WHY§976). Bound by identity/personas.toml, each row held to
+# its name by the names' check (DP38; his stage track came with S14.1.c's first batch, 2026-12-11). His name and title
+# are kept apart (O196). Read field by field on Lore's P4 sheet (O194), whose seven rewordings are applied: his longing
+# to look better waits for the stage that opens it (WHY§982).
 id = "boc"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -12,6 +12,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Boc"
+seen_as = "a small, hunched creature with a tail, in patched clothes"
 title = "the Seamster"              # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "demi_human" }      # O193, F1: no faction
 register = "colloquial"
@@ -144,7 +145,7 @@ journey = "Given a golden needle, he could alter the dress of demigods, and afte
 
 [[stages]]
 id = "told_beautiful"
-when = "passed('boc.told_beautiful')" # no lead yet (id 0; tracks.md §9): one of his three ends
+when = "passed('boc.told_beautiful')" # B59 (tracks.md §9): one of his three ends
 road = "You serve on as the Tarnished's seamster, content in your own skin."
 where = "beside a place of grace where the Tarnished rests"
 mood = "content, glad of the work"
@@ -153,6 +154,7 @@ journey = "Told that he was beautiful as he was, he put away the thought of bein
 
 [[stages]]
 id = "reborn"
+seen_as = "a silent young man in patched clothes"
 when = "passed('boc.reborn')" # LIKELY read in the scripts (en-0076; tracks.md §9): another end; he answers no one
 at = "raya_lucaria"
 chat = "refuse"

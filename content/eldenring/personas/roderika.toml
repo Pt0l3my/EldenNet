@@ -1,11 +1,10 @@
 # Roderika, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's
 # note docs/authoring/lore/npcs/roderika.md), never from the game's text. A grieving noblewoman sitting alone in a shack
-# by the road below the castle. An unbound draft: the persona index gives her no NpcParam row yet, so nothing resolves
-# her in game until S1 captures her rows and S6 reads her block (her stage track came with S14.1.c, 2026-12-11). Only
-# what a stranger meets at the first meeting is here: what became of her companions in the castle is her first stage's
-# own line, and the hold she goes to and the gift she finds there wait for her later stages. No title: none is held in
-# our notes (O196). What she is and whom she serves, and her tags, are Lore's values, verbatim (O193). Every field waits
-# for review (O43, O45, O46, O194).
+# by the road below the castle. Bound by identity/personas.toml, each row held to its name by the names' check (DP38;
+# her stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: what became
+# of her companions in the castle is her first stage's own line, and the hold she goes to and the gift she finds there
+# wait for her later stages. No title: none is held in our notes (O196). What she is and whom she serves, and her tags,
+# are Lore's values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
 id = "roderika"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -14,6 +13,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Roderika"
+seen_as = "a quiet young noblewoman"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
 reply_words_max = 30
@@ -40,7 +40,7 @@ what_they_are = "A noblewoman, gentle and well-mannered, marked by grief."
 [private]
 personality = "Gentle and well-mannered, marked by grief. Speaks softly and apologises for herself; slow to trust her own courage, quick to thank a kindness."
 honesty = "truthful: speaks plainly of her grief, though it costs her"
-claims = "Says her companions went on up to the castle, and that she could not follow them."
+claims = "Says she is a Tarnished, whose companions went on up to the castle, and that she could not follow them."
 seeks = ["Bear what became of her companions"]
 ties = ["Her companions of the road: they went up to the castle, and she did not follow"]
 allegiance = "no lord: the companions of her road, who went up to the castle without her"

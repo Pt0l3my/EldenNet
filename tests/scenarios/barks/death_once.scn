@@ -1,0 +1,25 @@
+# One death is told once (DESIGN §6.5), in the core mode: the banner and the count come 6 s after the fall, as in the
+# owner's game, and are of the same death; the next death, after a reload, is a second. Our own numbers.
+route death-once
+mode core
+seeds 1
+step 250
+end 50000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+
+at 0     spawn player hp=300/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn brute card=godrick_soldier team=6 pos=0,0,12 hp=500/500
+at 6000  hit player -> brute dmg=10
+at 6500  hit brute -> player dmg=100
+at 12000 kill player by=brute
+at 18000 banner 5
+at 20000 banner none
+at 21000 load over=3000 revive
+at 34000 hit player -> brute dmg=10
+at 34500 hit brute -> player dmg=100
+at 38000 kill player by=brute
+at 44000 banner 5
+
+expect count 2 PlayerDied

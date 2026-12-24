@@ -1,0 +1,18 @@
+# A flag state of V26's talks (docs/lore/reviews/V26 on docs/lore): the sorcerer on the balcony, near his last sleep.
+# Invented test data, our own; an alias not listed reads false (verified).
+schema = 1
+state = "v26_rogier_sleeps"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "caelid", "altus", "gelmir",
+           "leyndell", "mountaintops", "roundtable"]    # the regions stood in so far (O207)
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"boss.radahn" = true
+"rogier.mark_sought" = true
+"rogier.named" = true
+"rogier.sleeping" = true

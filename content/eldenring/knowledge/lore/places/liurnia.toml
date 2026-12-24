@@ -43,6 +43,7 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
 # and the towers beyond it, are not here.
 [[entry]]
 id      = "lore.places.liurnia.manor"
+audience = ["home:liurnia", "home:stormveil~rumour", "home:raya_lucaria~rumour", "home:altus~rumour", "kind:sorcery~rumour", "kind:learned~rumour", "kind:noble~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["caria manor", "carian manor", "manor in the north"]
@@ -68,12 +69,20 @@ text    = "Caria Manor stands on the heights in the north-west of Liurnia."
   lexicon = ["Caria", "Manor", "Rennala"]
   text    = "Caria Manor is the seat of the lake country's royal house, and that house is Rennala's."
 
+  # B85: the siege that failed.
+  [[entry.part]]
+  id      = "siege"
+  audience = ["home:liurnia", "home:raya_lucaria~rumour", "kind:sorcery~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
+  topics  = ["siege of the manor", "attacked the manor", "manor was attacked", "graves at the manor", "dead at the manor gate", "at the gate of the manor", "died at the manor"]
+  lexicon = ["Caria", "Manor"]
+  text    = "The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate."
+
 [[entry]]
 id      = "lore.places.liurnia.lift"
 audience = ["home:liurnia", "home:altus", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["grand lift", "great lift", "dectus", "medallion"]
+topics  = ["grand lift", "great lift", "dectus", "medallion", "get to the capital", "way to the capital", "road to the capital", "reach the capital", "to the plateau", "reach the plateau", "up to altus"]
 see     = ["lore.places.liurnia.lake_country", "lore.places.altus.plateau"]
 src     = ["lore-note:places.liurnia.lift"]
 lexicon = ["Grand", "Lift", "Dectus", "Altus", "Plateau"]
@@ -188,7 +197,7 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
 id      = "lore.places.liurnia.church_of_vows"
 when    = ["true"]
 spoiler = 0
-topics  = ["church of vows", "absolution", "atonement", "pastor", "forgiven", "forgiveness", "done something bad", "make amends"]
+topics  = ["church of vows", "absolution", "atonement", "pastor", "forgiveness", "done something bad", "make amends", "be forgiven", "forgiven for", "get forgiven"]
 see     = ["lore.places.liurnia.highways", "lore.history.age_of_the_tree.lake_wars"]
 src     = ["lore-note:places.liurnia.church_of_vows"]
 lexicon = ["Church", "Vows"]
@@ -199,13 +208,14 @@ text    = "The Church of Vows stands on the heights east of Liurnia's lake, and 
 
   [[entry.part]]
   id      = "wedding"
+  audience = ["home:liurnia", "home:stormveil~rumour", "home:raya_lucaria~rumour", "home:altus~rumour", "kind:learned~rumour", "kind:faithful~rumour"]
   topics  = ["wedding", "vows", "queen's marriage", "radagon", "married here", "got married", "wed here", "who was wed"]
   text    = "The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows."
 
   [[entry.part]]
   id      = "dew"
   audience = ["tie:lore.places.liurnia.church_of_vows", "home:liurnia~rumour", "kind:faithful~rumour"]
-  topics  = ["celestial dew", "dew", "forgiven", "forgiveness", "absolution", "basin", "make amends", "atone", "water at the back"]
+  topics  = ["celestial dew", "dew", "forgiveness", "absolution", "basin", "make amends", "atone", "water at the back", "be forgiven", "forgiven for", "get forgiven"]
   text    = "Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion who wed the queen did so once, and those who were wronged let their grudge go."
 
 [[entry]]
@@ -266,7 +276,13 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
   id      = "key_where"
   audience = ["home:liurnia~rumour", "home:raya_lucaria~rumour"]    # "is said to lie": hearsay to those who live there
   topics  = ["where a key lies", "islet", "sleeping dragon"]
-  text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."
+    [[entry.part.version]]
+    # B84: he has fallen. It says neither who felled him nor that anyone did.
+    when    = ["flag('boss.islet_dragon')"]
+    text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep."
 
 # B18: the towers behind the manor, as the map names them: where three of the eight first met at level 2 stand.
 [[entry]]

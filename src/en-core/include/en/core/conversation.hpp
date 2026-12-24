@@ -90,7 +90,9 @@ struct ConversationTimes {
   static constexpr Mono kQuietBarksMs = 3000;
   static constexpr Mono kHintLeadMs = 500;
   static constexpr Mono kObserverMs = 3000;        // free of native talk, and since the persona came within reach
+  static constexpr Mono kTalkRestMs = 1000;        // free of native talk, once S3's observer has passed: the gap of two lines
   static constexpr Mono kOfferWaitMs = 5000;       // after native talk, the longest wait for the game's offer to return
+  static constexpr Mono kOfferBeforeMs = 2000;     // a talk begun this soon after an offer was taken up, or may have been
   static constexpr Mono kUnresolvedMs = 2000;
   static constexpr Mono kAttackedMs = 30000;
   static constexpr Mono kUnackedTailMs = 500;      // a page up when cut off, not yet acknowledged, waits this long
@@ -98,7 +100,9 @@ struct ConversationTimes {
   static constexpr float kNearestM = 5.0f;         // rule 5 (8 m sheltered)
   static constexpr float kConeDeg = 25.0f;
   static constexpr float kWalkAwayM = 12.0f;
-  static constexpr float kNativePartnerM = 3.0f;   // native talk this near the partner is with the partner (before S3)
+  static constexpr float kNativeKeyM = 8.0f;       // native talk within this of the Tarnished keeps the key
+  static constexpr std::size_t kListWhole = 16;    // fewer than the reader's least: the snapshot lists all who are near
+  static constexpr float kNativePartnerM = 3.0f;   // native talk of nobody named, this near the partner, is the partner's
 };
 
 // Why a persona may not talk now (NPC §5.3), the first check that fails, in this order.
@@ -125,8 +129,15 @@ struct Surroundings {
   bool caps_combat = true;   // the combat group reads; without it no hostile within 25 m at all
   bool menu = false;         // the HUD not at Default
   bool banner = false;       // a game banner: it stops the box opening, never closes an open one (O108)
-  bool native = false;       // the pop-up's talk id, the talk camera, the HUD at PopupMenu, or the talk record's speaker
+  bool native = false;       // the pop-up's talk id, the talk camera, the HUD at PopupMenu, the talk record's speaker, or
+                             // a subtitle of the game's own
+  // Who has the game's own talk, once S3's observer has passed: the last its record named since the talk began. Empty
+  // while nobody has been, and before S3.
+  std::optional<proto::ChrHandle> native_by;
+  bool native_near = false;    // native, and not a line called out from beyond 8 m: what keeps the key (§5.8)
+  bool native_called = false;  // native, as a line alone: no pop-up, no talk camera, no menu (after S3)
   bool hidden = false;       // the HUD hidden, or a banner: the overlay's pages are held
+  bool hud_off = false;      // the game shows no HUD at all, as in a filmed scene (scene.hpp): the toasts wait too
   bool caps_conversation = false;  // session, world, player, flags, ui, place and params all read
   bool degraded = false;     // flags, ui or params tripped
   bool camera = false;       // the camera group reads: the cone rule
@@ -184,7 +195,7 @@ struct ConversationWorld {
   const Directory* cast = nullptr;         // the personas; null before content is loaded
   const Predicates* predicates = nullptr;  // for the stages' `when`
   PredicateFacts facts;
-  std::span<const std::uint8_t> hostile_teams;  // teams.toml's hostile set
+  std::function<bool(const proto::Chr&)> hostile;  // a foe of the Tarnished's now (augur's WorldModel); none: nobody is
   const MemoryLog* log = nullptr;          // block 6 (a): the previous conversation's lines
   // Quest and world awareness (knowledge.hpp; S11.3.c, d), each defaulting to what changes nothing: the core's view of
   // the newest flag state, which then gives each persona's active stage and block 5b's lines (else the stage comes from
@@ -213,6 +224,9 @@ struct ConversationWorld {
   // A common character the key may call out to stands at hand (callout.hpp; NPC §5.2, rule 6): with no one to talk with,
   // the key is the call-out's (ConversationOutput::call), before the words for the mute.
   bool callout = false;
+  // S3's talk observer has passed for this build (checks.hpp; NPC §5.8's second column): the game's own record says who
+  // speaks, so its talk is told from the partner's by name, and nothing waits out a greeting that may never come.
+  bool observer = false;
   // The store's spill ring is full (MEM §8.6): no new page shows; what waits is held as for a hidden overlay (§5.8).
   bool pages_held = false;
   // Memory (v0.3; MEM §4): the store path while its file is open, whose facts and bundles give block 8 and block 6 (a);
@@ -223,7 +237,15 @@ struct ConversationWorld {
   bool memory_off = false;
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
+  std::string player_name;  // the Tarnished's own, as the game shows it: never read as another's (spelling.hpp)
   const FlagState* flags = nullptr;
+  // One who visits the Tarnished with no body (O245; visits.hpp), by its index, and what its prompt says of where it is.
+  // The talk key never calls it: it speaks first, and is answered by rule 0.
+  struct Visitor {
+    std::size_t persona = 0;
+    std::string_view where;
+  };
+  std::optional<Visitor> visitor;
   // Target rule 0 (NPC §5.2, §5.9; v0.4 slice 4): a persona's line addressed to the Tarnished that showed within the
   // last 10 s. While it may be answered the hint reads "Answer", and the talk key opens a conversation with its speaker
   // (`opened_by = Npc(line)`), the line its first NPC turn in block 6.
@@ -249,6 +271,11 @@ struct ConversationWorld {
   // Block 9's "just now" lines for `persona` (MEM §1.4; heard.hpp): the lines it heard said lately, at most three.
   // Unset, block 9 has none.
   std::function<std::vector<std::string>(std::size_t persona)> just_now;
+  // Block 9's place, hour, others near and the Tarnished, as this persona sees them (here.hpp); unset: none of them.
+  std::function<Scene(std::size_t persona)> here;
+  // What a persona calls the others, by profile id (Core::names_for), for what it remembers of them; unset: each by its
+  // record's name.
+  std::function<std::function<std::string(std::string_view)>(std::size_t persona)> names_for;
   // A persona's name on screen (names.hpp; NPC §2.7 item 1): as the game names the row it was last seen by. Unset, or
   // while the game's text is unread, its record's name, which every prompt keeps.
   std::function<std::string(std::size_t persona)> shown_name;
@@ -280,8 +307,20 @@ struct CallNote {
   // call's by its request), `slot` what came of it (proto::LightEnd's name) and `text` the catch's short ids
   // (light_catch), never a word; one note a catch. CallOut: a call-out sent (callout.hpp), a row of its own. Shown: the
   // line of a common character's call (its own live line, a call-out's reply) came on screen, by its request, `text`
-  // its words, or empty where a written line stood in for an answer that did not come or pass.
-  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision, Batch, Filled, Light, CallOut, Shown };
+  // its words, or empty where a written line stood in for an answer that did not come or pass. NameRead (Lore's B87): a
+  // word of the line the reply answers, `text` as typed, was read as `name`; one note a word.
+  enum class What : std::uint8_t {
+    Sent,
+    Withheld,
+    RecallLine,
+    Decision,
+    Batch,
+    Filled,
+    Light,
+    CallOut,
+    Shown,
+    NameRead,
+  };
   What what = What::Sent;
   proto::RequestId request = 0;  // Sent, RecallLine, Batch and Filled: the request
   proto::ConvId conv = 0;
@@ -289,8 +328,22 @@ struct CallNote {
   std::string slot;              // Sent and Batch: the request's slot; Light: what came of the catch
   std::string speaker;           // Sent: as shown; Batch: the card's label
   std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids
+  std::string name{};            // NameRead: the name
 
   friend bool operator==(const CallNote&, const CallNote&) = default;
+};
+
+// What a press of the talk key came to, for the log alone: a press that opens nothing is often silent on the screen
+// (NPC §5.1), and a player's log is the only witness to why. `what` is a fixed word: opened, again, retarget or call;
+// chat_off, held (the content's own hold), ending, nobody or mute; a refusal's (NotConversable's or Unsafe's); or the
+// observer's: hud, talk_rest (3 s after the game's own talk) or just_met (3 s since they came within reach).
+struct KeyNote {
+  std::string_view what;
+  std::string who;          // the persona it would have opened on, by id; empty: no one; "own": one the player wrote,
+                            // whose id names the player's own file, which no log does
+  std::uint32_t row = 0;    // nobody, mute: the nearest living character, whom the content may not know; own: theirs
+  std::uint32_t model = 0;
+  float m = 0.0f;           // how far they stand
 };
 
 struct ConversationOutput {
@@ -307,6 +360,7 @@ struct ConversationOutput {
   // call-out's; and the talk key went down so, with someone to call out to at hand.
   bool nobody = false;
   bool call = false;
+  std::optional<KeyNote> key;  // the talk key went down on this step
 };
 
 // A line of an earlier session for the chat box's history, and whom it was with (its persona's id), for a Forget.

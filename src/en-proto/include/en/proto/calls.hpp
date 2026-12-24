@@ -10,8 +10,8 @@
 // a server's message (a call's failure is its error class and HTTP status alone). A call's payload, its prompt as sent
 // and its whole answer (a reply's Recall line among it, O181), lives apart, in payloads.hpp, kept by the DLL for the
 // rows kept here and shown on AI › Payloads alone (O183 to O187). Ids are the configuration's: providers.toml's
-// provider ids and the models it names, a model id that looks like a path left out (PV5, as AI › Models' pickers leave
-// one out).
+// provider ids and the models it names, a model id that looks like a path left out (PV5, as AI › Models and servers'
+// pickers leave one out).
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -38,7 +38,7 @@ enum class CallPurpose : std::uint8_t {
   PreparedBatch,  // "prepared-line batch": lines for a pool
   Memory,         // "memory work"
   SelfTest,       // "self-test": its two requests and the model lists it asks for
-  ModelList,      // "model list": a provider's list, asked from AI › Providers (ours)
+  ModelList,      // "model list": a provider's list, asked from AI › Models and servers (ours)
   ProfileDraft,   // "profile draft": the profile editor's draft helper (ours)
   Decision,       // "decision": a decision call on the `decisions` slot (ARCH §11.8), whom the Tarnished's line
                   // addresses in v1 (ours)
@@ -64,6 +64,16 @@ enum class CallOutcome : std::uint8_t {
 };
 inline constexpr std::size_t kCallOutcomes = 9;
 inline constexpr std::size_t kCallLightIds = 3;
+inline constexpr std::size_t kCallNamesRead = 4;       // the names a row keeps, and each of their two texts' bytes
+inline constexpr std::size_t kCallNameMaxBytes = 48;
+
+// A name read for what the Tarnished typed (knowledge/aliases.toml's `names`; Lore's B87): "malania" as "malenia".
+struct NameRead {
+  std::string typed;  // as it stood in their line
+  std::string name;   // the name's own word, in lower case
+
+  friend bool operator==(const NameRead&, const NameRead&) = default;
+};
 
 // What came of a light check's catch (O224; K286 h): the reply asked again with its reminder, a reply turned aside,
 // a line cut short before the caught sentence, or the sentence, line or entry left out (an own line's first sentence,
@@ -99,6 +109,9 @@ struct CallRow {
   // word.
   std::array<std::uint32_t, kLightEnds> light{};
   std::vector<std::string> light_ids;
+  // The names read for what was typed in the line the call answers, at most kCallNamesRead: for the page and for
+  // requests.log, which hold the line itself; never for eldennet.log.
+  std::vector<NameRead> names_read;
   // System › Traces' two (traces.hpp): from at_ms to its first request's first attempt
   // sent, -1 until that request ended or when none left; and, for a line, to its first page's showing, -1 before.
   std::int64_t queue_ms = -1;

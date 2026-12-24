@@ -13,7 +13,6 @@ bark_words_max = 10
 lexicon = []
 ambient = true
 replies = true
-hostile_default = true
 what_they_are = "A hired blade who fights from the saddle, loyal to the coin until a better offer comes along."
 allegiance = "whoever pays, for as long as they pay, and the company's own captain above all"
 home = "open roads and the camps of whoever is paying, mostly from the saddle"

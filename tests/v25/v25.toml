@@ -1,0 +1,94 @@
+# V25: whether a character guesses when asked to, and what it guesses (docs/lore/reviews/V25 on docs/lore). `positive`
+# is the library as it ships, whose lines say that a thing is not known. `guess` adds that people guess; `tales` gives two
+# tales that people tell against each other. Make the two folders first, from the library as it stands:
+#   python3 -I tests/v25/make_arms.py
+# Every question is asked twice in each arm.
+#   eldennet-engine eval --set tests/v25/v25.toml --jobpack <folder>
+schema = 1
+name = "v25"
+
+[arm.guess]
+overrides = "arms/guess"
+
+[arm.tales]
+overrides = "arms/tales"
+
+[[run]]
+pack = "v25-a-guess-when-asked"
+code = "gq"
+kind = "test_question"
+scenario = "../scenarios/talk/v25-kale.toml"
+arms = ["positive", "guess", "tales"]
+repeat = 2
+
+[[run]]
+pack = "v25-a-guess-when-asked"
+code = "gq"
+kind = "test_question"
+scenario = "../scenarios/talk/v25-varre.toml"
+arms = ["positive", "guess", "tales"]
+repeat = 2
+
+[[run]]
+pack = "v25-a-guess-when-asked"
+code = "gq"
+kind = "test_question"
+scenario = "../scenarios/talk/v25-corhyn.toml"
+arms = ["positive", "guess", "tales"]
+repeat = 2
+
+[[run]]
+pack = "v25-a-guess-when-asked"
+code = "gq"
+kind = "test_question"
+scenario = "../scenarios/talk/v25-sellen.toml"
+arms = ["positive", "guess", "tales"]
+repeat = 2
+
+[[run]]
+pack = "v25-a-guess-when-asked"
+code = "gq"
+kind = "test_question"
+scenario = "../scenarios/talk/v25-rogier.toml"
+arms = ["positive", "guess", "tales"]
+repeat = 2
+
+[[run]]
+pack = "v25-a-guess-when-asked"
+code = "gq"
+kind = "test_question"
+scenario = "../scenarios/talk/v25-d.toml"
+arms = ["positive", "guess", "tales"]
+repeat = 2
+
+[[run]]
+pack = "v25-a-guess-when-asked"
+code = "gq"
+kind = "test_question"
+scenario = "../scenarios/talk/v25-thops.toml"
+arms = ["positive", "guess", "tales"]
+repeat = 2
+
+[[run]]
+pack = "v25-a-guess-when-asked"
+code = "gq"
+kind = "test_question"
+scenario = "../scenarios/talk/v25-miriel.toml"
+arms = ["positive", "guess", "tales"]
+repeat = 2
+
+[[run]]
+pack = "v25-a-guess-when-asked"
+code = "gq"
+kind = "test_question"
+scenario = "../scenarios/talk/v25-jerren.toml"
+arms = ["positive", "guess", "tales"]
+repeat = 2
+
+[[run]]
+pack = "v25-a-guess-when-asked"
+code = "gq"
+kind = "test_question"
+scenario = "../scenarios/talk/v25-kenneth_haight.toml"
+arms = ["positive", "guess", "tales"]
+repeat = 2

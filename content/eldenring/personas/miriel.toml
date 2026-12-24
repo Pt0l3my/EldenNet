@@ -1,19 +1,19 @@
 # Miriel, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2, §2.4; Lore's
 # note docs/authoring/lore/npcs/miriel.md), never from the game's text. The pastor of the Church of Vows, a great turtle
-# glad of visitors, who teaches both arts, gives absolution and tells of the wedding held there. An unbound draft: the
-# persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads
-# his block (S14.1.c brings his stage track). Only what a stranger meets at the first meeting is here: the champion's
-# name, what became of him and of the marriage, the queen's children and what a scholar found wait for his stages
-# (levels 2 and 3; Lore's note), so no field names the bridegroom (WHY§945). No race tag: no word fits a great turtle
-# (Lore's note), and no faction, since the church stands between two. No title: none is held in our notes (O196). What
-# he is and whom he serves are Lore's values, verbatim (O193); his [belongs] table is Lore's, as tried on sheet P7. Read
-# field by field on Lore's P9 sheet (O43, O45, O46, O194).
+# glad of visitors, who teaches both arts, gives absolution and tells of the wedding held there. Bound by
+# identity/personas.toml, each row held to its name by the names' check (DP38). Only what a stranger meets at the first
+# meeting is here: the champion's name, what became of him and of the marriage, the queen's children and what a scholar
+# found wait for his stages (levels 2 and 3; Lore's note), so no field names the bridegroom (WHY§945). No race tag: no
+# word fits a great turtle (Lore's note), and no faction, since the church stands between two. No title: none is held in
+# our notes (O196). What he is and whom he serves are Lore's values, verbatim (O193); his [belongs] table is Lore's, as
+# tried on sheet P7. Read field by field on Lore's P9 sheet (O43, O45, O46, O194).
 id = "miriel"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P9-the-next-eight-field-by-field"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field.
 review = "R2-a-line-for-each-hole"
 display_name_fallback = "Miriel"
+seen_as = "a great silver tortoise in a mitre"
 tags = {}                           # O193: no race word fits (Lore's note); no faction: the church stands between two
 register = "formal"
 reply_words_max = 40

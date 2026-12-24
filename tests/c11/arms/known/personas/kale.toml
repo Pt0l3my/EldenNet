@@ -12,6 +12,7 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from NPC §3.4, then edited
 review = "P19-the-lines-shown-directly"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Kalé"
+seen_as = "a road trader beside a pack beast"
 tags = { race = "human", faction = "merchants" }    # O193, F1
 register = "colloquial"
 reply_words_max = 35
@@ -32,6 +33,10 @@ stirs = ["a traveller coming in out of the wind",
          "talk of prices, trade or a fair bargain",
          "news or rumour from the roads further on",
          "soldiers from the castle, or word of them"]
+
+calls = [
+  { who = "blaidd", name = "Blaidd" },
+]
 
 [public]
 summary = "A travelling merchant who keeps shop inside a ruined roadside church, selling plain goods to whoever wanders in from the grassland."
@@ -70,7 +75,7 @@ beckon = ["Tarnished. A word, when you have a moment.", "Over here, friend, befo
 home = ["limgrave"]
 news = "eager"                      # O30: he listens for news (MEM §12.13); code only, never rendered
 skip = ["kale.asleep: purpose unknown (+17, FACT label, ER07 §4.2)"]
-sleep_leads = ["+17"]               # open until S6 settles it (W13; NPC §3.6): no own-initiative line meanwhile
+sleep_leads = ["+17"]               # open until S6 settles it (W13; NPC §3.6): no line of his own while it is set
 
 # His own lines for news (the falling star, the castle's fall) are news segments of knowledge/npcs/kale.toml
 # (proposal 0006 §4.1), which known(P) reads as it read the ties that stood here.
@@ -114,7 +119,7 @@ journey = "He kept shop by a fire in a ruined church beside the road in Limgrave
 
 [[stages]]
 id = "howl_told"
-when = "flag('kale.howl_told')"     # placeholder alias, unresolved and unverified until S6: the talk about the howl
+when = "flag('kale.howl_told')"     # B59: the talk about the howl
 where = "inside the ruined Church of Elleh by the road in Limgrave, beside your fire"
 mood = "easygoing, curious how that went"
 gist = "In an earlier talk the Tarnished asked about a howling in the misty woods to the east, and you passed on what is said of the wolf-headed swordsman there."

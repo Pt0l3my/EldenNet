@@ -5,6 +5,26 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-24 `pilot_late` fnv1a64:97dad485815b232b: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
+- 2026-12-24 `pilot_middle` fnv1a64:1350df72e9d5315d: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
+- 2026-12-24 `pilot_start` fnv1a64:0d19d83e7c3393e8: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
+- 2026-12-24 `pilot_start` fnv1a64:98a36aa772b3e8f1: the remedy in Kalé's list is said by what it does (Lore's sheet B93).
+- 2026-12-24 `pilot_start` fnv1a64:19aafb920b03aaaf: Kalé's list of goods is whole, and says so (Lore's sheet B92). 25
+  tokens more.
+- 2026-12-24 `pilot_start` fnv1a64:2ec715412b2f95fb: both of the day's changes together, the mark of B73 and the goods of B78: 1499
+  tokens.
+- 2026-12-24 `pilot_start` fnv1a64:2386a37da4a18878: block 4 marks the words the speaker calls the Tarnished by. "You
+  call the Tarnished Tarnished" could not be read at once (Lore's sheet B73). One or two tokens more.
+- 2026-12-24 `pilot_middle` fnv1a64:81a4aaf0eecbf342: the same.
+- 2026-12-24 `pilot_late` fnv1a64:516836286e3a5700: the same.
+- 2026-12-24 `first_meeting` fnv1a64:12dc744219c5a94a: the same.
+- 2026-12-24 `long_talk` fnv1a64:589bf8503d876e90: the same.
+- 2026-12-24 `crowded_regen` fnv1a64:fbf14def146d0112: the same.
+- 2026-12-24 `over_cap` fnv1a64:b86e57a587bfa39c: the same.
+- 2026-12-24 `pilot_start` fnv1a64:507c5b858dcb4b23: asked what he sells, Kalé has his own goods alone, without the
+  library's lines on trade in the land (Lore's sheet B78): 1,497 tokens.
+- 2026-12-24 `pilot_start` fnv1a64:8664b6903f68c175: Kalé names the goods that his shop has (Lore's sheet B73): 1,586
+  tokens.
 - 2026-12-23 `pilot_middle` fnv1a64:59d7930a95793ebd and `pilot_start` fnv1a64:aec4e2f9a65f33f5: block 7 no longer
   points at block 8 for whether the two have met. Where that block was empty, a model filled the pointer with a past of
   its own (Lore's e398); block 8 says it itself.

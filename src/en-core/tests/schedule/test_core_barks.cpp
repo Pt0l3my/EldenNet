@@ -44,12 +44,8 @@ proto::Chr soldier(std::uint64_t h, std::array<float, 3> pos, std::uint32_t hp) 
 
 // The castle soldiers verified (ci:) and recorded `scripted = "none"`, as S7's camps would.
 std::vector<ContentFile> camp_content() {
-  const std::string path = "archetypes/godrick_soldier.toml";
-  std::string card = with_replaced(shipped_text(path), "verified = false, evidence = []",
-                                   "verified = true, evidence = [\"ci: a fixture's range\"]");
-  card = with_replaced(card, "scripted = \"unknown\"", "scripted = \"none\"");
   std::vector<ContentFile> files = content_with_overrides();
-  files.push_back(over(path, card));
+  files.push_back(over("archetypes/godrick_soldier.toml", castle_card("none")));
   return files;
 }
 
@@ -71,7 +67,12 @@ struct Field {
   std::optional<proto::PageView> page;      // the lower third after the last step
   bool ack = true;
   bool keeper = false;  // the Lantern-Keeper at 2 m
+  std::optional<proto::ChrHandle> speaks;  // whom the game's own talk record names
   std::optional<proto::ChrHandle> locked;  // the Tarnished's lock-on
+  std::optional<float> lens;               // the game's camera at this angle, 9 m off
+  std::optional<std::vector<std::string>> flags;  // the steps the game has set, the others clear; none: unread
+  std::vector<bool> filmed;                // each scene's beginning and end, as the core told them
+  std::vector<std::uint32_t> spoke;        // each row recorded as silent that the game's record named, as the core told
   store::StoreCore* store = nullptr;  // set: every store request is answered in order, as T9 would
   std::vector<proto::DbRequest> db;   // every store request the core sent, in order
   std::vector<CallNote> calls;        // every note for the calls' record, in order
@@ -94,6 +95,8 @@ struct Field {
     calls.insert(calls.end(), o.calls.begin(), o.calls.end());
     cancels.insert(cancels.end(), o.cancels.begin(), o.cancels.end());
     page = o.ui.page;
+    if (o.filmed) filmed.push_back(*o.filmed);
+    if (o.spoke) spoke.push_back(*o.spoke);
     for (const proto::GameCommand& c : o.game) {
       if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload)) tracked.push_back(*t);
     }
@@ -122,6 +125,24 @@ struct Field {
       s.player->locked_on = locked;
       s.ui.hud = proto::HudState::Default;
       s.ui.subtitles_on = true;
+      s.ui.talk_speaker = speaks;
+      if (lens) {
+        s.camera.emplace();
+        s.camera->view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 9, 1};
+        s.camera->fov_rad = *lens;
+        s.camera->aspect = 16.0f / 9.0f;
+      }
+      if (flags) {
+        const WatchList& watch = core.watch_list();
+        proto::FlagFrame frame;
+        frame.watch_version = watch.version;
+        frame.valid.set();
+        for (std::size_t b = 0; b < watch.flags.size(); ++b) {
+          const std::string& alias = core.knowledge().catalogue().flags[watch.flags[b]].alias;
+          frame.bits[b] = std::count(flags->begin(), flags->end(), alias) != 0;
+        }
+        s.flags = frame;
+      }
       if (keeper) {
         proto::Chr k = soldier(0x500, {2, 0, 0}, 100);
         k.param = 81100;
@@ -247,6 +268,63 @@ TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and
   CHECK(f.views.empty());
 }
 
+TEST_CASE("core barks: one recorded as silent whom the game's record names: held from then on, and told once") {
+  Field f;
+  f.start(camp_content());
+  f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+  f.speaks = proto::ChrHandle{kSoldier};
+  f.snaps(8);
+  f.speaks.reset();
+  f.snaps(20);  // 5 s: whatever the game said is long over
+  CHECK(f.spoke == std::vector<std::uint32_t>{43110100});
+  f.strike(kSoldier, 40);
+  f.snaps(8);
+  CHECK(f.count(BarkNote::What::Shown) == 0);
+  // Every body of the same row is held with it, and the record's second word of it says nothing new.
+  f.chars.push_back(soldier(kOther, {5, 0, 0}, 500));
+  f.speaks = proto::ChrHandle{kOther};
+  f.snaps(4);
+  f.speaks.reset();
+  f.snaps(20);
+  f.strike(kOther, 40);
+  f.snaps(8);
+  CHECK(f.count(BarkNote::What::Shown) == 0);
+  CHECK(f.spoke.size() == 1);
+}
+
+TEST_CASE("core barks: a filmed scene of the game's: the line that is up goes, and none comes until it is over") {
+  Field f;
+  f.start(camp_content());
+  f.lens = 0.84f;
+  f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+  f.snaps(2);
+  f.strike(kSoldier, 40);
+  f.snaps(2);
+  REQUIRE(f.count(BarkNote::What::Shown) == 1);
+  REQUIRE(f.views.size() == 1);
+  f.lens = 0.35f;
+  f.snaps(2);  // 0.25 s: not yet
+  CHECK(f.views.size() == 1);
+  f.snaps(1);
+  CHECK(f.views.empty());
+  CHECK(f.filmed == std::vector<bool>{true});
+  // Another soldier is struck while it lasts: the engaged line that would come is held.
+  f.chars.push_back(soldier(kOther, {5, 0, 0}, 500));
+  f.snaps(2);
+  f.strike(kOther, 40);
+  f.snaps(20);
+  CHECK(f.count(BarkNote::What::Shown) == 1);
+  f.lens = 0.84f;
+  f.snaps(6);
+  CHECK(f.filmed == std::vector<bool>{true, false});
+  // A loading screen in a scene ends it.
+  f.lens = 0.35f;
+  f.snaps(4);
+  f.t += 250;
+  (void)f.feed(in(loading(f.t)));
+  CHECK(f.filmed == std::vector<bool>{true, false, true, false});
+}
+
 TEST_CASE("core barks: floating labels off: the feed's line alone, and no head asked of the render feed") {
   Field f;
   f.start(camp_content());
@@ -263,7 +341,23 @@ TEST_CASE("core barks: floating labels off: the feed's line alone, and no head a
                      [](const proto::GameCommand::SetTracked& t) { return t.handles.size() != 0; }));
 }
 
-TEST_CASE("core barks: unknown means held: the shipped card, and the game's realm, say nothing") {
+TEST_CASE("core barks: a castle soldier as shipped speaks in the game's own realm, on a row the rounds met alone") {
+  for (const std::uint32_t row : {43112010u, 43119999u}) {
+    CAPTURE(row);
+    Field f;
+    f.start(builtin_content(), Realm::Game);
+    proto::Chr c = soldier(kSoldier, {6, 0, 0}, 500);
+    c.param = row;
+    c.model = 4311;
+    f.chars.push_back(c);
+    f.snaps(2);
+    f.strike(kSoldier, 40);
+    f.snaps(4);
+    CHECK(f.notes.empty() == (row == 43119999u));
+  }
+}
+
+TEST_CASE("core barks: unknown means held: a card not yet recorded, and a ci: record in the game's realm, say nothing") {
   {
     Field f;
     f.start(verified_godrick());  // verified, but its card not recorded `scripted = "none"`
@@ -556,10 +650,6 @@ TEST_CASE("core barks: without the shell's word, or with the pools file missing,
 TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at CameNear, a P NpcSaid, no conversation") {
   Field f;
   std::vector<ContentFile> files = content_with_overrides();
-  files.push_back(over("checks/2.7.2.0-ww.toml",
-                       with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
-                                     "observer = { verified = false, evidence = [] }",
-                                     "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
   f.start(files);
   REQUIRE(f.core.state().level >= Level::L3);
   f.keeper = true;  // at 2 m: inside the prepare ring at once
@@ -612,13 +702,63 @@ TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at Cam
   CHECK(f.requests.size() == 1);
 }
 
+TEST_CASE("core own lines: with no word on a line of the game's own there, a greeting lets the game speak first") {
+  // The Lantern-Keeper as the shipped characters are: no record of whether the game speaks when the Tarnished comes.
+  std::vector<ContentFile> files = content_with_overrides();
+  files.push_back(over("personas/lantern_keeper.toml", with_replaced(shipped_text("personas/lantern_keeper.toml"),
+                                                                     "approach = \"none\"", "approach = \"unknown\"")));
+  Field f;
+  f.start(files);
+  f.keeper = true;
+  f.snaps(1);
+  REQUIRE(f.requests.size() == 1);
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = f.requests[0].id;
+  d.text = "Rest a while by the lamp.";
+  (void)f.feed(CoreInput{d});
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = f.requests[0].id;
+  e.chat = proto::ChatResult{};
+  (void)f.feed(CoreInput{e});
+  f.snaps(6);  // CameNear has fired: another would have greeted by now
+  CHECK_FALSE(f.page);
+  SUBCASE("nothing is said: the greeting comes") {
+    f.snaps(static_cast<int>(kGameFirstMs / 250) - 6);
+    REQUIRE(f.page);
+    CHECK(f.page->text == "Rest a while by the lamp.");
+  }
+  SUBCASE("the game speaks: the greeting goes") {
+    f.speaks = proto::ChrHandle{0x500};
+    f.snaps(4);
+    f.speaks.reset();
+    f.snaps(static_cast<int>(2 * kGameFirstMs / 250));
+    CHECK_FALSE(f.page);
+  }
+}
+
+TEST_CASE("core own lines: one who may be asleep by a flag nobody has settled is held while it is set or unread") {
+  // The merchant as shipped: `sleep_leads` names a flag of his block.
+  const auto asks = [](std::optional<std::vector<std::string>> flags) {
+    Field f;
+    f.flags = std::move(flags);
+    f.start(builtin_content());
+    proto::Chr merchant = soldier(0x600, {5, 0, 0}, 100);
+    merchant.param = 32000000;
+    merchant.team = kFriendly;
+    f.chars.push_back(merchant);
+    f.snaps(8);
+    return f.requests.size();
+  };
+  CHECK(asks(std::vector<std::string>{}) == 1);  // read clear: his greeting is asked for as anybody's
+  CHECK(asks(std::vector<std::string>{"kale.asleep"}) == 0);
+  CHECK(asks(std::nullopt) == 0);
+}
+
 TEST_CASE("core own lines: the Tarnished answers the Lantern-Keeper's greeting within 10 s: opened_by = Npc(line)") {
   Field f;
   std::vector<ContentFile> files = content_with_overrides();
-  files.push_back(over("checks/2.7.2.0-ww.toml",
-                       with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
-                                     "observer = { verified = false, evidence = [] }",
-                                     "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
   f.start(files);
   f.keeper = true;
   f.snaps(1);
@@ -667,10 +807,6 @@ TEST_CASE("core own lines on the core's own speech: a Recall line is dropped; in
     CAPTURE(c.answer);
     Field f(true);
     std::vector<ContentFile> files = content_with_overrides();
-    files.push_back(over("checks/2.7.2.0-ww.toml",
-                         with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
-                                       "observer = { verified = false, evidence = [] }",
-                                       "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
     f.start(files);
     f.keeper = true;
     f.snaps(1);
@@ -714,7 +850,7 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   CHECK(f.core.pools().answered() == 1);
   CHECK(calls().empty());  // not 60 s of calm yet
   const Card& c = *f.core.identity().cards().find("godrick_soldier");
-  // The Prepared lines card (part d2): waiting for a minute of calm; every card that may speak listed, the one met
+  // The Combat lines card (part d2): waiting for a minute of calm; every card that may speak listed, the one met
   // with no moment ready yet, the others not met.
   const auto card_row = [&](const proto::PoolsView& v) {
     const auto it = std::find_if(v.cards.begin(), v.cards.end(),
@@ -786,19 +922,21 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   // starts while it is open.
   (void)f.feed(CoreInput{proto::NetHealth{true, false, 0, true}});
   f.snaps(1);
-  CHECK(f.cancels.empty());  // no conversation yet
+  // The Lantern-Keeper's own lines, which nothing here answers, are let go by themselves.
+  const proto::RequestId batch = calls()[1].id;
+  const auto let_go = [&] { return std::count(f.cancels.begin(), f.cancels.end(), batch); };
+  CHECK(let_go() == 0);  // no conversation yet
   (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
   REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
   f.snaps(1);
-  REQUIRE(f.cancels.size() == 1);
-  CHECK(f.cancels[0] == calls()[1].id);
+  CHECK(let_go() == 1);
   CHECK(f.core.pools().running().empty());
   CHECK(f.core.pools_view().state == proto::PoolState::Talk);
   for (int i = 0; i < 70; ++i) f.snaps(1);
   CHECK(calls().size() == 2);  // the conversation is still open: nothing new
 }
 
-TEST_CASE("core barks: Prepare lines now: every variant read, its batches at rest without the minute's hold") {
+TEST_CASE("core barks: Write lines now: every variant read, its batches at rest without the minute's hold") {
   TempDir dir;
   store::StoreCore st(pools_config(dir.path()));
   Field f;
@@ -841,10 +979,13 @@ namespace {
 
 // A sentry 14 m ahead and the talk key (NPC §9.7): the call-out's box, its one call and what the soldier says back.
 struct Sentry : Field {
-  explicit Sentry(bool keeper_near = false, bool friendly = false) : Field(true) {  // the real clean-up of an answer
+  explicit Sentry(bool keeper_near = false, bool friendly = false, std::optional<std::uint32_t> row = {},
+                  const std::vector<ContentFile>& content = camp_content())
+      : Field(true) {  // the real clean-up of an answer
     keeper = keeper_near;
-    start(camp_content());
+    start(content);
     proto::Chr c = soldier(kSoldier, {14, 0, 0}, 500);
+    if (row) c.param = *row;  // someone else in the soldier's place
     c.bearing_deg = 5.0f;
     if (friendly) c.team = kFriendly;
     chars.push_back(c);
@@ -1127,6 +1268,34 @@ TEST_CASE("core call-out: who may be called out to, and when") {
     f.core.set_behaviour(b);
   }));
   CHECK_FALSE(hinted([](Sentry& f) { (void)f.feed(CoreInput{CoreInput::Pause{true}}); }));  // AI paused
+}
+
+TEST_CASE("core call-out: none to a character with a profile, a boss among them (NPC §5.2)") {
+  // The invented toll-warden (roster-overrides), where the soldier stood who is called out to.
+  std::vector<ContentFile> files = camp_content();
+  for (ContentFile& f : files_under("tests/scenarios/talk/roster-overrides/", ContentOrigin::Override)) {
+    files.push_back(std::move(f));
+  }
+  constexpr std::uint32_t kWarden = 99000100;
+  for (const bool friendly : {false, true}) {
+    {
+      Sentry f(false, friendly, std::nullopt, files);
+      REQUIRE(f.ui.hint.has_value());
+      REQUIRE(f.ui.hint->verb == proto::HintVerb::CallOut);
+    }
+    Sentry f(false, friendly, kWarden, files);
+    const auto who = f.core.directory().index().resolve(f.chars[0]);
+    REQUIRE(who.has_value());
+    REQUIRE(f.core.directory().persona(who->persona).id == "test_tollwarden");
+    f.chars[0].dist_m = 5;
+    f.chars[0].pos = {5, 0, 0};
+    f.go(4);
+    CHECK_FALSE((f.ui.hint && f.ui.hint->verb == proto::HintVerb::CallOut));
+    (void)f.key();
+    f.go(1);
+    CHECK_FALSE(f.ui.chat.callout);
+    CHECK(f.asked().empty());
+  }
 }
 
 TEST_CASE("core call-out: a named character at hand is spoken to instead, and holds call-outs near before S3") {

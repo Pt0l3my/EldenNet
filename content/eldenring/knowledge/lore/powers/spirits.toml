@@ -18,7 +18,7 @@ drafted = "assisted"
 review  = "B7-tarnished-ground"
 text    = "The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell."
 
-  # Names a craft met later, so it waits until the journey is under way: one Great Rune held.
+  # Names a craft met later. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "tuner"
   subjects = ["npc:roderika"]

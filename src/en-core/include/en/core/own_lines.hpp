@@ -22,8 +22,8 @@
 //   line's own prompt holds no form of, the Tarnished's quoted lines left out (light_for, worked out at the request).
 // - **A prepared line** stays valid 30 s once ready while its motive holds and the Tarnished stays in the prepare ring;
 //   it shows when `CameNear` fires, or at once within `range.talk_m` once `CameNear` has fired and not re-armed (talk_m
-//   + 4 m). Autonomy shows at once. The gates are checked again at display, and the gap (pacer.shown). Otherwise it is
-//   discarded. Cancelled, unshown, by a new input epoch (a box opening), a conversation, native talk within 20 m, the
+//   + 4 m). Autonomy shows at once. The gates are checked again at display, and the gap (pacer.shown); while the game may
+//   be about to speak for the persona (approach.hpp), the line waits. Otherwise it is discarded. Cancelled, unshown, by a new input epoch (a box opening), a conversation, native talk within 20 m, the
 //   speaker gone. The reservation keeps its slot either way.
 // - **Display:** a line addressed to the Tarnished is one lower-third page with the speaker's name (PageId{0, view,
 //   0}), acknowledged by PageShown; an autonomy remark is a label and a feed line (BarkView), acknowledged by BarkShown.
@@ -100,13 +100,13 @@ inline constexpr Mono kAnswerExpiryMs = 8000;               // an answer's life 
 // How an own line's answer is read (finish(), and the eval's sets of unasked lines): the names that are the speaker's
 // own, the lint's lists and the line's words.
 struct OwnReading {
-  std::vector<std::string> self;       // the shown name and the profile's
+  std::vector<std::string> self;       // the shown name, and the profile's at the stage and at first
   std::vector<std::string> names;      // those, and the persona's ways to address the Tarnished
   std::vector<std::string> tics;
   std::vector<std::uint8_t> tic_max;
   std::uint16_t words = 0;             // min(20, reply_words_max)
 };
-[[nodiscard]] OwnReading own_reading(const Persona& p, std::string_view shown_name);
+[[nodiscard]] OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view shown_name);
 
 struct OwnHost {
   // MEM §12.14's beckons(P, now) for persona P: its stage's id and beckon, when its stage waits on the Tarnished.
@@ -119,6 +119,8 @@ struct OwnHost {
   // P's dialogue prompt with the task; none when it does not render (then nothing is sent).
   std::function<std::optional<RenderedPrompt>(std::size_t persona, proto::ChrHandle who, const UnaskedTask& task)>
       prompt;
+  // What P calls another, for the task's words (Core::namer); unset, as the heard line or the scene names them.
+  std::function<std::string(std::size_t persona, const augur::ActorRef& who)> called;
 };
 
 struct OwnIn {
@@ -141,8 +143,8 @@ struct OwnIn {
   Safety safety = Safety::Faithful;  // Behaviour::safety, for the lint of a live line
 };
 
-// A line the Tarnished may answer for 10 s (NPC §5.9): the talk key opens a conversation with its speaker by target
-// rule 0, with the line as its first NPC turn.
+// A line the Tarnished may answer for 10 s (NPC §5.9), or for as long as a visitor stays (O245): the talk key opens a
+// conversation with its speaker by target rule 0, with the line as its first NPC turn.
 struct OwnAnswer {
   std::size_t persona = 0;
   proto::ChrHandle speaker;
@@ -194,6 +196,10 @@ class OwnLines {
   void forget(std::optional<std::size_t> persona, Pacer& pacer);
 
   [[nodiscard]] const std::optional<OwnAnswer>& answer() const noexcept { return answer_; }
+  // Whose own page is up, to the Tarnished.
+  [[nodiscard]] std::optional<std::size_t> page_of() const noexcept {
+    return page_ && line_ ? std::optional<std::size_t>(line_->persona) : std::nullopt;
+  }
   // The conversation took the answer (rule 0), or its window must close.
   void answered() noexcept { answer_.reset(); }
   [[nodiscard]] bool busy() const noexcept { return line_.has_value(); }
@@ -289,7 +295,8 @@ class OwnLines {
     return m == OwnMotive::StageTalk || m == OwnMotive::GreetPlayer;
   }
   [[nodiscard]] static bool on_deed(OwnMotive m) noexcept {
-    return m == OwnMotive::SawKill || m == OwnMotive::SawVictory || m == OwnMotive::NewLand || m == OwnMotive::TalkEnded;
+    return m == OwnMotive::SawKill || m == OwnMotive::SawVictory || m == OwnMotive::NewLand || m == OwnMotive::TalkEnded ||
+           m == OwnMotive::Visit;
   }
   [[nodiscard]] std::optional<Prepared> prepare(const BarkActor& a, OwnMotive m, const BarkWorld& w,
                                                const BarkContext& ctx, const OwnIn& in, const Triggers& triggers,

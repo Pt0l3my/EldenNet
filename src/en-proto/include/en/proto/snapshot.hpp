@@ -186,6 +186,10 @@ struct Ui {
   // holds none or was not read.
   std::optional<ChrHandle> talk_speaker;
   std::optional<std::uint32_t> talk_line;
+  // A line of the game's own stands on the screen as a subtitle, a talk's or an event's (WHY§1748). It outlasts the
+  // record's speaker by up to half a second, once by almost four, so the talk is over when both are. False where the
+  // build places neither.
+  bool subtitle = false;
   // The game's own offer of an act with a character at hand (the prompt to talk to one, and its like), where the
   // build places the offer's two objects and the layout binds their rows (confirmed by the thirty-fourth round):
   // the kind of act offered, by the game's own number, empty where it offers none; whether the offer is on screen,

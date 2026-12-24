@@ -133,6 +133,17 @@ std::optional<std::string> read_text(const std::wstring& path, std::size_t max_b
   return out;
 }
 
+ConfigText read_config(const std::wstring& path, std::size_t max_bytes) {
+  ConfigText out;
+  for (int tries = 0; tries < 10; ++tries) {
+    if (tries != 0) Sleep(33);
+    out.text = read_text(path, max_bytes);
+    out.held = !out.text && GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (!out.held) break;
+  }
+  return out;
+}
+
 bool write_text(const std::wstring& path, std::string_view text) {
   const std::wstring part = path + L".part";
   HANDLE f = CreateFileW(part.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -268,6 +279,15 @@ bool start_process(const std::wstring& exe, std::wstring command_line) {
   CloseHandle(pi.hThread);
   CloseHandle(pi.hProcess);
   return true;
+}
+
+bool open_folder(const std::wstring& folder) {
+  std::array<wchar_t, MAX_PATH> room{};
+  const UINT n = GetSystemDirectoryW(room.data(), static_cast<UINT>(room.size()));
+  if (n == 0 || n >= room.size() || folder.find(L'"') != std::wstring::npos) return false;
+  const std::wstring system(room.data(), n);
+  const std::wstring exe = system.substr(0, system.find_last_of(L'\\')) + L"\\explorer.exe";
+  return start_process(exe, L"\"" + exe + L"\" \"" + folder + L"\"");
 }
 
 std::string word_of(std::wstring_view name) {

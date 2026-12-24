@@ -59,7 +59,7 @@ review  = "B10-the-queens-house"
     text    = "Godrick, the demigod who was lord of Stormveil Castle, is dead."
 
   # B19: where he stood in the queen's line, as those who weigh such things tell it; told as past, so that it holds
-  # after his fall. Waits until the journey is under way.
+  # after his fall. Open since B46 (O235).
   [[entry.part]]
   id      = "blood"
   audience = ["kind:learned", "kind:noble", "kind:guided~rumour"]
@@ -74,7 +74,7 @@ review  = "B10-the-queens-house"
   topics  = ["grafting", "grafted", "limbs of others"]
   text    = "Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong."
 
-# Tells where the Tarnished come from by name, so it waits until the journey is under way: one Great Rune held.
+# Tells where the Tarnished come from by name. It waited for one Great Rune until B46 (O235).
 [[entry]]
 id      = "lore.figures.golden_lineage.godfrey"
 about   = "godfrey"
@@ -97,7 +97,7 @@ text    = "Godfrey was the first Elden Lord. He and his warriors lost grace and 
   lexicon = ["Godfrey", "Marika"]
   text    = "Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her."
 
-# The first death among the demigods, by name, so it waits until the journey is under way: one Great Rune held.
+# The first death among the demigods, by name. It waited for one Great Rune until B46 (O235).
 [[entry]]
 id      = "lore.figures.golden_lineage.godwyn"
 audience = ["kind:death_wise", "kind:learned"]
@@ -124,6 +124,7 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   topics  = ["who sent the assassins", "sent the assassins", "had godwyn killed", "wanted godwyn dead", "behind godwyn's death"]
   lexicon = ["Godwyn"]
   text    = "Who sent the assassins against Godwyn was never made known."
+  tales   = ["Some suspect those whom the Golden Order drove out.", "Some suspect a traitor in his own guard."]   # B68
 
   # B19: how he died, as those who know the dead hold it and the learned have heard, once the journey is well on.
   # Level 2: where his body lies, what it became and what spreads from it are level 3 and are not here.
@@ -149,8 +150,8 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   lexicon = ["Godwyn", "Marika", "Godfrey"]
   text    = "Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole."
 
-# B19: the swordswoman of the battle in the east, by the name the battle's own entry gives (O196), so it waits as that
-# entry does: one Great Rune held. Worded without a tense of her own, so that it holds whatever becomes of her. Her
+# B19: the swordswoman of the battle in the east, by the name the battle's own entry gives (O196), and open as that
+# entry is, since B46 (O235). Worded without a tense of her own, so that it holds whatever becomes of her. Her
 # brother is not named. What she is to the rot beyond bearing it, where she lies now and what waking would mean are
 # level 3 and are not here.
 [[entry]]
@@ -195,6 +196,7 @@ text    = "Malenia, a demigod and a swordswoman sworn as her twin brother's blad
   topics  = ["why did malenia", "malenia fight radahn", "malenia attack", "malenia come against", "malenia march"]
   lexicon = ["Malenia", "Radahn"]
   text    = "Why Malenia came against Radahn was never made known."
+  tales   = ["Some say she wanted his Great Rune.", "Some say she wanted a match for her blade."]   # B68
 
 # B32: where those who hold a Great Rune are to be found, as the head of the Hold tells it in the game to a Tarnished who
 # has won one. It is his alone, by a tie that opens at that stage: the other entries still hold the names back until
@@ -238,7 +240,7 @@ text    = "The Hold has known where five of the shardbearers were to be found: G
 
   [[entry.part]]
   id      = "rykard"
-  topics  = ["rykard", "volcano manor", "shardbearer"]
+  topics  = ["rykard", "volcano manor", "lord of the volcano", "shardbearer"]
   lexicon = ["Rykard", "Volcano", "Manor", "Mount", "Gelmir", "Altus", "Plateau"]
     [[entry.part.version]]
     when    = ["runes >= 1"]
@@ -330,6 +332,7 @@ text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then
   topics  = ["where is radagon", "what became of radagon", "radagon now"]
   lexicon = ["Radagon"]
   text    = "Where Radagon has been since the Elden Ring was broken, no one can say."
+  tales   = ["Some say that he is dead.", "Some say that he has left the land."]   # B68
 
   # B54: the pastor calls it a mystery to any visitor.
   [[entry.part]]
@@ -337,6 +340,7 @@ text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then
   topics  = ["why did radagon leave", "why radagon left", "radagon leave rennala", "radagon left rennala"]
   lexicon = ["Radagon", "Rennala"]
   text    = "Why Radagon left Rennala, no one has ever learnt."
+  tales   = ["Some say that he loved the queen in the capital more.", "Some say that duty called him."]   # B68
 
   # B46: the pastor speaks of it to any visitor, and what it is stays untold.
   [[entry.part]]

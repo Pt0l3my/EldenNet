@@ -6,7 +6,8 @@ npc    = "rya"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P32-the-sweep-of-places.
 # Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
-review  = "B64-the-middle-of-the-game"
+# Then B65-the-late-game, after B64-the-middle-of-the-game.
+review  = "B65-the-late-game"
 
 # ---- Block 3, her own road (tracks.md §14): each opened by a stage of her persona's track ----
 
@@ -87,3 +88,12 @@ when    = ["during('invited')"]
 spoiler = 1
 lexicon = ["Volcano", "Manor", "Altus", "Plateau", "Grand", "Lift", "Dectus"]
 text    = "You look out for Tarnished of worth to bring to the Volcano Manor. The way lies over the Altus Plateau. The Grand Lift of Dectus has long stood still, but at its foot, down in the valley, an old tunnel leads up through the cliff."
+
+# Whose child she takes herself for, told with her true name (B65).
+[[segment]]
+id      = "mother"
+block   = "self"
+when    = ["during('true_shape')"]
+spoiler = 2
+lexicon = ["Tanith"]
+text    = "Tanith, the lady of the house, is the only mother you know. You have been told that a great king's favour lies behind your birth. You go about as a girl because people turn from what you are."

@@ -61,7 +61,7 @@ struct AugurStats {
   std::uint64_t refused = 0;        // a payload builder refused (no witnesses, no place)
   std::uint64_t by_requires = 0;    // suppressed by `requires`
   std::uint64_t by_cooldown = 0;    // suppressed by the cooldown
-  std::uint64_t by_dedup = 0;       // a P event within its dedup window
+  std::uint64_t by_dedup = 0;       // a P event within its dedup window, or a later sign of a death already told
   std::uint64_t merged = 0;         // K fires coalesced into an entry
   std::uint64_t emitted = 0;
 };
@@ -79,6 +79,8 @@ class Augur {
   void set_tuning(const Tuning& t) noexcept { world_.set_tuning(t); }
   // One step. The events are appended to `out` in dispatch order, with their ids, audiences and interrupts.
   void step(const AugurInput& input, Mono now, const AugurCtx& ctx, EventBatch& out);
+  // The game has just marked a great foe as fallen (WorldModel): said before the step of that snapshot.
+  void note_great_fall() noexcept { world_.note_great_fall(); }
 
   // For events subscribers emit (BusCtx::emit): the same resolution, against the world as it stands.
   void resolve_audience(Event& ev, const AugurCtx& ctx) const;

@@ -61,7 +61,7 @@ std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundi
   }
   if (p.hostile) return NotConversable::Hostile;  // the +1/+2/+3 bits wait for the catalogue
   if (p.attacked_at && now - *p.attacked_at < ConversationTimes::kAttackedMs) return NotConversable::RecentlyAttacked;
-  if (w.native) return NotConversable::NativeTalk;  // before S3 the observer cannot tell how near: any native talk
+  if (w.native_near) return NotConversable::NativeTalk;  // before S3 any: the observer cannot tell how near
   if (p.summon || p.holds_boss_bar) return NotConversable::Busy;
   if (!w.caps_conversation) return NotConversable::Unavailable;
   return std::nullopt;

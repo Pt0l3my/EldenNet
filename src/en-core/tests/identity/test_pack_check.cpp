@@ -176,10 +176,7 @@ TEST_CASE("pack check: the index follows it, by row, by entity and as a whole") 
 
 TEST_CASE("pack check: no card speaks for a persona it silences") {
   // A row in a card's range (verified here alone) that is held as a persona's: the card is not asked.
-  const std::string path = "archetypes/godrick_soldier.toml";
-  Identity id = loaded(shipped_with({over(path, with_replaced(shipped_text(path), "verified = false, evidence = []",
-                                                              "verified = true, evidence = [\"ci: the test's own\"]"))}),
-                       Realm::Eval);
+  Identity id = loaded(shipped_with({over("archetypes/godrick_soldier.toml", castle_card("unknown"))}), Realm::Eval);
   REQUIRE(std::holds_alternative<Target::Card>(id.resolve_now(chr(43110005), Sighting{}, "").target.v));
   PackCheck held;
   held.state = Pack::Checking;

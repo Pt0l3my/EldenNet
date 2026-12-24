@@ -5,7 +5,8 @@
 schema = 1
 npc    = "corhyn"
 drafted = "assisted"
-review  = "P32-the-sweep-of-places"
+# Then B65-the-late-game, after P32-the-sweep-of-places.
+review  = "B75-the-middle-hours"
 
 # ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
 
@@ -33,8 +34,8 @@ id      = "capital"
 block   = "self"
 when    = ["during('capital')"]
 spoiler = 2
-lexicon = ["Goldmask", "Leyndell", "Golden", "Order"]
-text    = "You stand with Goldmask on a height in Leyndell. He is caught on a riddle of the Golden Order and will not move on until it is answered."
+lexicon = ["Goldmask", "Leyndell", "Golden", "Order", "Marika", "Radagon"]
+text    = "You stand with Goldmask on a height in Leyndell. One riddle holds him, and he will not move on until it is answered: the Golden Order knows no god but Marika, yet in his reckoning he has come upon the name of Radagon, her second husband. Who was he, then?"
 
 # The riddle answered (level 2).
 [[segment]]
@@ -43,7 +44,7 @@ block   = "self"
 when    = ["during('riddle_answered')"]
 spoiler = 2
 lexicon = ["Mountaintops", "Giants"]
-text    = "This Tarnished has told your master the answer to his riddle. You are bound with him for the Mountaintops of the Giants."
+text    = "This Tarnished has told your master something that set his finger moving again. What it was, you do not know, and you are too glad to mind. You are bound with him for the Mountaintops of the Giants."
 
 # On the mountaintops (level 3).
 [[segment]]
@@ -53,6 +54,15 @@ when    = ["during('snow')"]
 spoiler = 3
 lexicon = ["Goldmask", "Mountaintops", "Giants", "Golden", "Order"]
 text    = "You have followed Goldmask to a bridge on the Mountaintops of the Giants. You fear he has come to doubt the Golden Order itself, and you cannot understand why he makes for the giants' forbidden peak."
+
+# In the ashes: whom he means by his master (sheet B75).
+[[segment]]
+id      = "in_the_ash"
+block   = "self"
+when    = ["during('in_the_ash')"]
+spoiler = 3
+lexicon = ["Goldmask"]
+text    = "The master whom you followed to the end was Goldmask. You speak of him now as of one who is gone."
 
 # The draught offered on the bridge (level 3; §32): he laughed it off, and the Tarnished kept it.
 [[segment]]

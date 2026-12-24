@@ -1,17 +1,17 @@
 # Albus, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/albus.md), never from the game's text. An old Albinauric hiding in the ruins of his village,
-# fearful and near the end of his strength. An unbound draft: the persona index gives him no NpcParam row yet, so
-# nothing resolves him in game until S1 captures his rows and S6 reads his block. Only what a stranger meets at the
-# first meeting is here: what he carries and asks, who ordered the killing and what the token opens wait for his one
-# stage (levels 2 and 3; Lore's note), and no field says how his end comes: his legs fail, as his kind's do (tracks.md
-# §29), and that is his stage's to say. No title: none is held in our notes (O196). What he is and whom he serves, and
-# his tags, are Lore's values, verbatim (O193); his [belongs] table is Lore's, as tried on 2026-12-06 and read again on
-# sheet P27, his people from inside.
+# fearful and near the end of his strength. Bound by identity/personas.toml, each row held to its name by the names'
+# check (DP38). Only what a stranger meets at the first meeting is here: what he carries and asks, who ordered the
+# killing and what the token opens wait for his one stage (levels 2 and 3; Lore's note), and no field says how his end
+# comes: his legs fail, as his kind's do (tracks.md §29), and that is his stage's to say. No title: none is held in our
+# notes (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193); his [belongs] table is
+# Lore's, as tried on 2026-12-06 and read again on sheet P27, his people from inside.
 id = "albus"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
 display_name_fallback = "Albus"
+seen_as = "an old, frail Albinauric keeping out of sight"
 tags = { race = "albinauric" }      # O193: no faction
 register = "colloquial"
 reply_words_max = 25

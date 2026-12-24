@@ -54,6 +54,7 @@
 #include "en/core/pool_path.hpp"
 #include "en/proto/pools.hpp"
 #include "en/core/predicates.hpp"
+#include "en/core/scene.hpp"
 #include "en/core/situation.hpp"
 #include "en/core/seen.hpp"
 #include "en/core/fates.hpp"
@@ -61,6 +62,7 @@
 #include "en/core/store_path.hpp"
 #include "en/core/there.hpp"
 #include "en/core/triggers.hpp"
+#include "en/core/visits.hpp"
 #include "en/core/who.hpp"
 #include "en/proto/command.hpp"
 #include "en/proto/lifecycle.hpp"
@@ -175,14 +177,15 @@ struct CoreInput {
     std::uint32_t width = 0;
     std::uint32_t height = 0;
   };
-  // A character's portrait GraceUI took, its capture ended ok (O243; Core::portrait_due): noted with the journey, so that
-  // no other is asked until the save is taken back past it.
+  // A character's portrait GraceUI took, its capture ended ok (O243; Core::portrait_due): noted with the journey, so
+  // that no other is asked until the save is taken back past it.
   struct PortraitTaken {
     std::uint16_t journey = 1;
     std::string persona;
   };
-  // AI › Models' "Prepare lines now" (PAGES §4.6.2; NPC §9.5's pre-bake; pool_path.hpp), through the space's one
-  // command path, which refused it unless the pools may run. Never stored: it lasts until done or the session ends.
+  // AI › Models and servers' "Write lines now" (PAGES §4.6.2; NPC §9.5's pre-bake; pool_path.hpp), through the
+  // space's one command path, which refused it unless the pools may run. Never stored: it lasts until done or the
+  // session ends.
   struct Prebake {};
   // The dashboard with the game closed (O76; proposal 0014 §4): the first input of a core with no game to read. From
   // then on it asks no model for anything, says nothing, writes nothing and sends the game nothing. What it still takes
@@ -197,12 +200,14 @@ struct CoreInput {
   // C1's snapshot, C2's lifecycle message, T1's banner, the tick; then the surfaces' event (C7), the model client's
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
   // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
-  // forget the pages asked, a picture GraceUI took, and "Prepare lines now". Last, the two of the dashboard off game.
+  // forget the pages asked, a picture GraceUI took, and "Write lines now". Last, the two of the dashboard off game.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
                Forget, Picture, PortraitTaken, Prebake, OffGame, Browse>
       payload;
 };
+
+inline constexpr Mono kWaitsLongMs = 30'000;  // a world shown for this long and not read: the pages say so (State)
 
 // Where the slice stands after a step: what the status block and the debug view show.
 struct State {
@@ -212,6 +217,9 @@ struct State {
   Unclean gate_why = Unclean::Loading;  // the last snapshot's verdict
   bool dormant = true;                  // speech off: the gate is closed, or not in a world (§6.8)
   bool badge = false;                   // "EldenNet paused (multiplayer)" is up
+  // The game has shown a world for kWaitsLongMs, and a part of it that EldenNet needs still isn't there or can't be read.
+  // It goes on trying; the pages and the log say so meanwhile.
+  bool waits_long = false;
   bool ai_paused = false;               // Pause AI is on (D15): L2 at most, for the reason "AI paused"
   bool off_game = false;                // the dashboard with the game closed (CoreInput::OffGame): it stays
   std::optional<BannerReason> banner;   // the L1 banner, once shown (it stays)
@@ -265,6 +273,9 @@ struct Outputs {
   // recording or a numbers-only report (PV rules).
   std::vector<Commit> commits;
   std::optional<EndReason> ended;  // a conversation ended on this step
+  std::optional<KeyNote> key;      // the talk key went down on this step, and what came of it: for the log
+  std::optional<bool> filmed;      // a filmed scene of the game's began or ended on this step (scene.hpp): for the log
+  std::optional<std::uint32_t> spoke;  // the row of a body recorded as silent that the game's record named: for the log
   // C8: the requests for the store, in order (store_path.hpp). Chat text and the file's key: never logged.
   std::vector<proto::DbRequest> db;
   // The bark scheduler's notes of the step (barks.hpp; v0.4): each line admitted, shown or dropped, with its text, so
@@ -290,7 +301,8 @@ class AugurView final : public augur::AugurCtx {
   [[nodiscard]] std::uint64_t rng(augur::EventId ev, std::uint32_t salt) const override;
   // PersonaAway's points (DESIGN §6.5): the core's, from the open file's facts (facts.hpp's away_watch).
   [[nodiscard]] std::span<const augur::AwayPoint> away_points() const override { return away; }
-  // The companions with no body whom the Tarnished travels with (companions.hpp; O242): the core's, from the flags read.
+  // The companions with no body whom the Tarnished travels with (companions.hpp; O242): the core's, from the flags
+  // read.
   [[nodiscard]] std::span<const augur::PersonaId> travelling() const override { return with; }
 
   std::optional<proto::ChrHandle> player;  // the Tarnished's handle at the last snapshot
@@ -363,8 +375,8 @@ class Core {
   std::vector<ContentError> load_content(std::span<const ContentFile> files, Realm realm);
   // The same with the parts made already (content_parts.hpp): what load_content does once they are.
   void take_content(ContentParts parts);
-  // The last load's warnings: disable.toml's ids that name nothing (S11.3.g), then the player's own records whose block 2
-  // passes its cap (WHY§388), which still render.
+  // The last load's warnings: disable.toml's ids that name nothing (S11.3.g), then the player's own records whose block
+  // 2 passes its cap (WHY§388), which still render.
   [[nodiscard]] const std::vector<ContentError>& content_warnings() const noexcept { return content_warnings_; }
 
   [[nodiscard]] const Directory& directory() const noexcept { return directory_; }
@@ -376,9 +388,12 @@ class Core {
   [[nodiscard]] const MemoryLog& log() const noexcept { return log_; }
   // The store's side (store_path.hpp): its mode, the choice's summary while it waits, the journey's facts.
   [[nodiscard]] const StorePath& store() const noexcept { return store_; }
+  // What is wrong with the playthrough's memory now, for the pages: the file's troubles, no account to keep one under
+  // (MEM §8.2), and the shell's spill ring behind (§8.6). None at the title or with They remember you off.
+  [[nodiscard]] std::vector<MemoryTrouble> memory_troubles() const;
   [[nodiscard]] const PoolPath& pools() const noexcept { return pools_; }
-  // AI › Models' Prepared lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts per card
-  // that may speak; never a line.
+  // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts
+  // per card that may speak; never a line.
   [[nodiscard]] proto::PoolsView pools_view() const;
   // Whether a forget may go now: the file open on the journey, and no conversation open (its rows would go under it).
   [[nodiscard]] bool can_forget(std::uint16_t journey) const noexcept;
@@ -396,8 +411,9 @@ class Core {
   // world. `world_rev` moves whenever the flags' reading does, so that a caller asks again only then.
   [[nodiscard]] proto::WorldNews world_news(std::span<const std::string> people) const;
   [[nodiscard]] std::uint64_t world_rev() const noexcept { return world_rev_; }
-  // The encyclopedia of a journey of the open file (proposal 0015; O234; book.hpp): what is open from the start and what
-  // the journey has opened, or every record with `whole`. Its revision moves whenever a journey's may have changed.
+  // The encyclopedia of a journey of the open file (proposal 0015; O234; book.hpp): what is open from the start and
+  // what the journey has opened, or every record with `whole`. Its revision moves whenever a journey's may have
+  // changed.
   [[nodiscard]] proto::Book book(std::uint16_t journey, bool whole) const;
   [[nodiscard]] std::uint64_t book_rev() const noexcept { return store_.book_rev() + watch_version_; }
   // What a crop of the journey's pictures frames a persona by (S14.3.e; WHY§1164): its position in the newest snapshot
@@ -476,17 +492,23 @@ class Core {
   [[nodiscard]] const Triggers& triggers() const noexcept { return triggers_; }
   [[nodiscard]] const Barks& barks() const noexcept { return barks_; }
   void set_line_seed(std::uint64_t root) noexcept { barks_.set_line_seed(root); }
-  // What the scheduler asks the core for a persona's own line (own_lines.hpp): its stage, its beckon, its prompt. Public
-  // for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
+  // What the scheduler asks the core for a persona's own line (own_lines.hpp): its stage, its beckon, its prompt.
+  // Public for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
   [[nodiscard]] OwnHost own_host() const;
   // A line said by someone here, heard as a bark or an own line is (hear()): the line as kept, or none when no one is
-  // at that handle, no name is held for the speaker or no one hears it. For the eval's sets of answers alone: the game's
-  // own lines come by their steps.
+  // at that handle, no name is held for the speaker or no one hears it. For the eval's sets of answers alone: the
+  // game's own lines come by their steps.
   std::optional<HeardLine> overhear(proto::ChrHandle speaker, std::string_view text,
                                     const std::optional<augur::ActorRef>& to);
+  // A talk of the Tarnished's with `with`, just over, as one who travels along knows it (note_moments), with its last
+  // lines, each with whether the Tarnished said it. For the eval's sets of unasked lines alone, as overhear is.
+  std::optional<augur::EventId> talk_ended(std::size_t witness, const std::string& with,
+                                           std::span<const std::pair<bool, std::string>> last);
 
  private:
   void place_in(proto::WorldSnapshot& s) const;
+  void scene_in(proto::WorldSnapshot& s, Outputs& out);
+  void silence_in(const proto::WorldSnapshot& s, Outputs& out);
   void on_flags(const proto::WorldSnapshot& s);
   void forget_flags();
   void on_snapshot(const proto::WorldSnapshot& s, Outputs& out);
@@ -514,6 +536,8 @@ class Core {
   [[nodiscard]] StageHold stage_hold(std::size_t persona) const;
   [[nodiscard]] std::optional<Beckon> beckon_of(std::size_t persona) const;
   [[nodiscard]] std::optional<PlayMs> spoke_of(std::size_t persona, std::string_view key) const;
+  // Whether the Tarnished has attacked it, and the two haven't spoken since nor a later stage of its begun (O245).
+  [[nodiscard]] bool wronged(std::size_t persona) const;
   [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, const UnaskedTask& task) const;
   void speak_record(const std::vector<augur::Event>& events);
   void own_said(const OwnSaid& s, Outputs& out);
@@ -521,10 +545,23 @@ class Core {
   // kept for the next steps' readers, the old ones gone.
   void hear(Mono at, const Outputs& out);
   void note_moments(Mono at, const Outputs& out);
+  [[nodiscard]] Scene here(std::size_t persona) const;  // block 9's place, hour, others near and the Tarnished
   // Block 9's "just now" lines for a persona (MEM §1.4): what it heard and saw lately, `moment`'s line first.
   [[nodiscard]] std::vector<std::string> just_now(std::size_t persona, Mono at,
                                                   const augur::EventId* moment = nullptr) const;
   [[nodiscard]] std::string actor_named(const augur::ActorRef& r) const;
+  // Whether a character near the Tarnished lives or lives in death, by its card's type, else the type of its row or
+  // model (types.toml's `life`). A profile's own character has no type: nothing is said of it.
+  [[nodiscard]] Life life_of(const augur::ActorRef& r) const;
+  // What `persona` calls others: another persona by its own word for them (Persona::calls), else by the name what it
+  // knows gives them (Knowledge::names_known), else by what it sees of them (seen_as), and by the name of actor_named
+  // only where nobody has written that; everyone else as actor_named has it. Made for one prompt, never kept.
+  [[nodiscard]] ActorNamer namer(std::size_t persona) const;
+  // The same by profile ids, for what it remembers: the last resort is content_name, and "" stays for an id the content
+  // does not hold. A memory is worded as they were known when it was written.
+  [[nodiscard]] std::function<std::string(std::string_view)> names_for(std::size_t persona) const;
+  // Both's own part: its word for another persona (by index), empty where nothing says.
+  [[nodiscard]] std::function<std::string(std::size_t)> words_for(std::size_t persona) const;
   void speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out);
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
   void choice_model(Mono now, Outputs& out);
@@ -534,6 +571,11 @@ class Core {
   void follow_turns(const proto::WorldSnapshot& s);
   // Who travels with the Tarnished with no body (companions.hpp), put among the snapshot's characters where they are.
   void follow_companions(proto::WorldSnapshot& s);
+  // One who comes to them for a while before that (visits.hpp): what may bring her, her coming and her going.
+  void follow_visits(const proto::WorldSnapshot& s, std::string_view region);
+  // The box while she stays and no talk is open: the strip with her line, holding no input, and her portrait beside it.
+  void show_visit(Outputs& out) const;
+  void show_portrait(std::size_t persona, Outputs& out) const;  // beside the box, when this journey holds it (O243)
   [[nodiscard]] bool portrait_kept(const std::string& persona) const;  // this journey holds their portrait (O243)
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_met(const proto::WorldSnapshot& s, Mono now);
@@ -554,6 +596,8 @@ class Core {
   // The name a prompt gives an NPC, by its profile id: its record's, never its runtime name (NPC §2.7 item 3); empty
   // for an id the content does not hold.
   [[nodiscard]] std::string content_name(std::string_view persona) const;
+  // Its record's name for it, at its stage now; it lives as long as the persona.
+  [[nodiscard]] const std::string& record_name(std::size_t persona) const;
   void init();
 
   State state_;
@@ -565,6 +609,7 @@ class Core {
   bool play_rising_ = false;
   std::optional<std::uint32_t> prev_counter_;  // the load counter on the previous snapshot
   bool prev_in_world_ = false;                 // the previous snapshot showed a world (main player, InGame)
+  std::optional<Mono> shown_since_;            // since when the game has shown a world that EldenNet can't talk in yet
   std::uint8_t stable_ = 0;                    // consecutive snapshots in a world with the same counter (Loading)
   std::string banner_detail_;
   bool paused_multiplayer_ = false;  // the gate closed in a world for a session reason
@@ -583,6 +628,7 @@ class Core {
   Conversation conversation_;
   Directory directory_;
   NpcNames names_;
+  ItemNames items_;
   struct ShownBy {  // what the game names a persona by: the bar it was last seen to hold, else its NpcParam row
     std::uint32_t row = 0;
     std::uint32_t bar = 0;
@@ -590,6 +636,8 @@ class Core {
   std::vector<ShownBy> shown_by_;  // by persona; empty before it was seen in this playthrough
   std::vector<bool> turned_;       // by persona: its bar shows the name of its fight's second part (kTurnStage)
   std::vector<augur::PersonaId> with_;  // the companions with no body at a stage of their presence (companions.hpp)
+  VisitRun visits_;                // and one who visits them now, who is then among those (O245)
+  std::vector<Tri> world_was_;     // by world stage: as last read on this journey, unknown where never
   std::string new_land_;           // a region first stood in this journey, not the journey's first: its key, one step
   MeetWatch meet_;
   StepWatch steps_;
@@ -666,11 +714,12 @@ class Core {
   RecentEvents recent_;                         // what each persona perceived lately (situation.hpp)
   SeenLog seen_log_;                            // what the Tarnished perceived lately (seen.hpp)
   FateLog fates_;                               // what became of each line lately (fates.hpp)
-  std::vector<std::uint8_t> hostile_teams_;
 
   // Quest and world awareness, and the behaviour settings.
   Knowledge knowledge_;
   There there_;  // whom the game has loaded and switched off, as well as can be told
+  FilmedScene scene_;  // whether the game's own camera films (scene.hpp)
+  std::set<std::uint32_t> spoke_;  // the rows recorded as silent that were heard all the same (silence_in)
   Realm realm_ = Realm::Game;
   WatchList watch_;
   std::uint32_t watch_version_ = 0;

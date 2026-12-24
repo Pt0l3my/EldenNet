@@ -14,8 +14,8 @@
 //
 // Load lints (errors): two entries of equal specificity for the same key (the same persona, the same row and form, the
 // same param, the same model, or two ranges of the same width that overlap); a range whose ends are reversed; a
-// `persona_row` whose persona has no row of that form. A `persona` or `persona_row` naming no enabled persona of the
-// pack is a warning (disable.toml may have turned it off).
+// `persona_row` whose persona has no row of that form. A `persona` or `persona_row` naming no persona of the pack is a
+// warning; one that disable.toml turned off is none, and its entry waits for them.
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -70,7 +70,7 @@ class SpeechTable {
   SpeechTable() = default;
 
   // `rows`: the persona index's rows (for the persona and form lints). Errors name the file, the line and the key, in
-  // fixed words; `warnings` gets the entries that name no enabled persona.
+  // fixed words; `warnings` gets the entries that name no persona of the pack.
   [[nodiscard]] static proto::Expected<SpeechTable, std::vector<ContentError>> parse(
       const ContentFile& file, std::span<const PersonaRow> rows, std::vector<ContentError>& warnings);
 

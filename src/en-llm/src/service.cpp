@@ -200,6 +200,7 @@ struct ListJob {
   RequestId id = 0;
   std::shared_ptr<const Config> config;  // the snapshot its provider is read from
   std::string provider;
+  bool probe = false;  // no provider's list: the local probe (probe_local)
 };
 
 }  // namespace
@@ -228,6 +229,7 @@ struct Service::Impl {
   void settle(const std::shared_ptr<Job>& job, LlmEvent ended);
   void run_warm_up(const WarmUp& w);
   void run_list(const ListJob& l);
+  void run_probe(const ListJob& l);
   void end_pending_lists_locked(ErrorClass error);
   ErrorClass exchange_warm_up(Transport& session, const HttpRequest& http, TimePoint sent, int& status);
 
@@ -400,7 +402,7 @@ void Service::Impl::worker_main() {
       const ListJob l = std::move(lists.front());
       lists.pop_front();
       lock.unlock();
-      run_list(l);
+      l.probe ? run_probe(l) : run_list(l);
       lock.lock();
       continue;
     }
@@ -853,10 +855,12 @@ void Service::Impl::run_list(const ListJob& l) {
     out.error = listed.error;
     out.status = listed.http_status;
     out.models = std::move(listed.models);
+    out.loaded = std::move(listed.loaded);
+    out.time = listed.time;
     out.omitted = static_cast<int>(std::min<std::size_t>(listed.omitted, 1u << 20));
     if (out.error == ErrorClass::Cancelled && !stopping.load() && !client.gate_open()) out.error = ErrorClass::GateClosed;
   }
-  out.time = since(sent, clock->now());
+  if (out.error != ErrorClass::None) out.time = since(sent, clock->now());
   // Ours: the provider's id, the class, the status and a count; never a key, an address or an id the server listed.
   log(out.error == ErrorClass::None ? LogLevel::Debug : LogLevel::Info,
       "provider " + l.provider + ": model list " +
@@ -871,15 +875,52 @@ void Service::Impl::run_list(const ListJob& l) {
   if (events.push_ending(std::move(e))) signal_notify_locked();
 }
 
+void Service::Impl::run_probe(const ListJob& l) {
+  ProbeOutcome out;
+  const TimePoint sent = clock->now();
+  std::stop_token stop;
+  {
+    std::lock_guard lock(mutex);
+    stop = lists_stop.get_token();
+  }
+  if (stopping.load()) {
+    out.error = ErrorClass::Cancelled;
+  } else if (!client.gate_open()) {
+    out.error = ErrorClass::GateClosed;
+  } else {
+    ProbeOptions options;
+    options.clock = clock;
+    options.poll_slice = slice;
+    for (LocalEndpoint& e : probe_local(*transport, options, stop)) {
+      out.servers.push_back(FoundServer{e.port, to_string(e.confirmed ? e.flavor : e.hint), e.confirmed,
+                                        static_cast<int>(e.models.size())});
+    }
+    if (stop.stop_requested()) {
+      out.servers.clear();
+      out.error = stopping.load() ? ErrorClass::Cancelled : ErrorClass::GateClosed;
+    }
+  }
+  out.time = since(sent, clock->now());
+  log(LogLevel::Info, "local probe: " + (out.error == ErrorClass::None
+                                             ? std::to_string(out.servers.size()) + " found in " + ms_text(out.time)
+                                             : std::string("stopped (") + to_string(out.error) + ")"));
+  LlmEvent e;
+  e.kind = EventKind::ProbeEnded;
+  e.id = l.id;
+  e.probe = std::move(out);
+  std::lock_guard lock(mutex);
+  if (events.push_ending(std::move(e))) signal_notify_locked();
+}
+
 void Service::Impl::end_pending_lists_locked(ErrorClass error) {
   while (!lists.empty()) {
     const ListJob l = std::move(lists.front());
     lists.pop_front();
     LlmEvent e;
-    e.kind = EventKind::ModelsEnded;
+    e.kind = l.probe ? EventKind::ProbeEnded : EventKind::ModelsEnded;
     e.id = l.id;
     e.provider = l.provider;
-    e.models.error = error;
+    (l.probe ? e.probe.error : e.models.error) = error;
     if (events.push_ending(std::move(e))) signal_notify_locked();
   }
 }
@@ -1078,7 +1119,25 @@ std::optional<RequestId> Service::list_models(std::string_view provider) {
     if (s.events.push_ending(std::move(e))) s.signal_notify_locked();
     return id;
   }
-  s.lists.push_back(ListJob{id, config, std::string(provider)});
+  s.lists.push_back(ListJob{id, config, std::string(provider), false});
+  s.work_cv.notify_one();
+  return id;
+}
+
+std::optional<RequestId> Service::find_local() {
+  Impl& s = *impl_;
+  std::lock_guard lock(s.mutex);
+  if (s.closing) return std::nullopt;
+  const RequestId id = s.next_list++;
+  if (!s.transport || !s.client.gate_open()) {
+    LlmEvent e;
+    e.kind = EventKind::ProbeEnded;
+    e.id = id;
+    e.probe.error = !s.transport ? ErrorClass::NoHealthyProvider : ErrorClass::GateClosed;
+    if (s.events.push_ending(std::move(e))) s.signal_notify_locked();
+    return id;
+  }
+  s.lists.push_back(ListJob{id, nullptr, {}, true});
   s.work_cv.notify_one();
   return id;
 }

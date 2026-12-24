@@ -72,7 +72,7 @@ until you save. A draft goes to your provider: see
 [What a profile draft sends](doc:provider#What a profile draft sends).
 
 A type of fighter takes notes too: on **Characters › NPC types**, choose the type, then the tab **Your notes**. A
-model reads them when it prepares lines for that type, so what they say changes as new lines are prepared; the lines
+model reads them when it writes lines for that type, so what they say changes as new lines are written; the lines
 EldenNet ships for them stay as they are. In place of the longest reply, a type has its longest line, 6 to 12 words.
 
 If EldenNet's profile of the character has changed since you saved, the editor says so. A file written by a newer
@@ -84,8 +84,9 @@ Once you have met somebody whom EldenNet has no profile for, they are in the sam
 by the name the game gives them, with "Not written yet" beside it. A soldier has no name there, and somebody you only
 ever fought is not offered. Under **Your notes**, write who they are, said to them: "You cut reeds by the lake, as
 your mother did." That field alone must be there; the others are how they look, what others call them, their temper,
-the rhythm of their speech, the words they choose, what they know and what they like to talk about. **Save**, and you
-can talk with them. [Writing your own character](doc:writing-character) goes through them one by one, with an example.
+the rhythm of their speech, the words they choose, what they know, what they learn later and what they like to talk
+about. **Save**, and you can talk with them. [Writing your own character](doc:writing-character) goes through them one
+by one, with an example.
 
 They are recognised by where and as whom you met them. If you find the same person somewhere else, the page says so:
 save again, and they keep your profile there too. **Reset** takes your character away, and the file with it.
@@ -116,7 +117,9 @@ For a type of fighter, the file is `layers/card-<id>.toml`, its target is `card:
 `reply_words_max`'s place.
 
 A character of your own is `characters/<id>.toml`, and holds the whole of them. Its `id` and its `seen` are the game's
-own numbers for somebody, which only a meeting gives you, so let the editor write the first one.
+own numbers for somebody, which only a meeting gives you, so let the editor write the first one. What they learn later
+stands at its end, a `[[knows_when]]` for each truth, with its `text` and its `when`. The editor writes the `when`: a
+turn that EldenNet does not have leaves that one truth out, and the rest of the character stays.
 
 Your words on yourself are in `tarnished.toml`, at the overrides folder's top:
 

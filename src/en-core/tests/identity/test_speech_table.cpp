@@ -113,7 +113,7 @@ TEST_CASE("speech.toml: the schema's errors, in fixed words; an unknown persona 
   std::vector<ContentError> warnings;
   CHECK(table("schema = 1\n[[entry]]\nmatch = { persona = \"nobody\" }\n", &warnings));
   REQUIRE(warnings.size() == 1);
-  CHECK(has_problem(warnings, "entry[0].match.persona: names no enabled persona of the pack"));
+  CHECK(has_problem(warnings, "entry[0].match.persona: names no persona of the pack"));
   const auto key = table("schema = 1\n[[entry]]\nmatch = { param = 1 }\nloud = true\n");
   REQUIRE_FALSE(key.has_value());
   CHECK(has_problem(key.error(), "entry[0]: has an unknown key \"loud\""));
@@ -156,8 +156,11 @@ TEST_CASE("speech.toml: the shipped file loads; its families are mute, its merch
   REQUIRE(troll != nullptr);
   CHECK(troll->perceivable);
   CHECK_FALSE(troll->may_speak);
-  const SpeechEntry* merchant = t.find(SpeechKey{{}, {}, 528010500, 0});
-  REQUIRE(merchant != nullptr);
-  CHECK(merchant->hint == Hint::NothingToSay);
+  for (const std::uint32_t row : {32001100u, 32003099u}) {
+    const SpeechEntry* merchant = t.find(SpeechKey{{}, {}, row, 0});
+    REQUIRE(merchant != nullptr);
+    CHECK(merchant->hint == Hint::NothingToSay);
+  }
+  CHECK(t.find(SpeechKey{{}, {}, 528010500, 0}) == nullptr);  // a talk's number, once taken for a row's: nobody's
   CHECK(t.find(SpeechKey{{}, {}, 0, 8000})->brief == "a ghostly horse");
 }

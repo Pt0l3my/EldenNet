@@ -69,7 +69,7 @@ is Mute until cards exist (v0.4).
 | Event | v0.1 | From |
 |---|---|---|
 | `PlaceEntered` | emitted | `place_id` stable 2 s; P, dedup 10 min per place |
-| `BossFightStarted`, `BossFightEnded` | emitted | `boss_active`'s edges; Victory on a victory banner, Death on a PlayerDied, Left 10 s on (the boss flag's evidence waits for flags) |
+| `BossFightStarted`, `BossFightEnded` | emitted | `boss_active`'s edges; Victory on a victory banner, Death on a PlayerDied, the caller's word that the game has marked a great foe as fallen (`note_great_fall`), or on every foe its bars showed seen dead; Left 10 s on, or Unknown where a foe was lost to sight with its bar still up |
 | `NativeTalkStarted`, `NativeTalkEnded` | emitted, no persona | the popup's talk id, the talk camera or the game's talk record naming a speaker (`ui.talk_speaker`, WHY§1309; read where the layout binds the record, a probe build today) (T, 0.6); `hud == PopupMenu` with a persona within 3 m waits for personas |
 | `PlayerDied` | emitted | the dead bit, the death count, banner 5: three rules, one event (dedup 5 s) |
 | `MountChanged` | emitted | the ride edge (K 30 s) |
@@ -112,7 +112,8 @@ What this build adds to the schema, each the smallest reading of a rule the cata
   (`data_ready`, `playthrough_ready`, `loading_started`, `loading_ended`, `title_reached`, `gate_changed`,
   `group_tripped`, `ladder_changed`), so that every event, the lifecycle's included, has a rule file.
 - `payload` may be left out when one builder makes the kind (`boss_outcome` must be named: it defers).
-- Signals: `crit_by_player` (CritLanded), `native_talk` (talk popup, talk camera or the talk record's speaker),
+- Signals: `crit_by_player` (CritLanded), `native_talk` (talk popup, talk camera or the talk record's speaker, held for
+  a second after the last of them: between two parts of one talk the record names no speaker for 0.07 to 0.15 s),
   `native_line` (the talk record's line id, for the probe build's two rules) and `lifecycle` (the facts) join §8.3's
   registry. `clock_bucket` is not registered (the seven words' hours are not set down), nor `flag:<alias>`
   (v0.2: a rule naming one is refused); `team_turned`, `crouching` and `invisible` are registered and never sampled

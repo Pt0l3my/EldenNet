@@ -5,6 +5,7 @@
 
 #include "en/core/barks.hpp"
 #include "en/core/next_speaker.hpp"
+#include "en/core/visits.hpp"  // VisitTimes
 
 namespace en::core {
 
@@ -32,6 +33,8 @@ augur::Motive augur_motive(OwnMotive m) noexcept {
       return augur::Motive::NewLand;
     case OwnMotive::TalkEnded:
       return augur::Motive::TalkEnded;
+    case OwnMotive::Visit:
+      return augur::Motive::Visit;
   }
   return augur::Motive::Autonomy;
 }
@@ -57,8 +60,9 @@ float reach(OwnMotive m, bool to_player, const Behaviour& b) noexcept {
 
 // What one with no body may speak up for (O242): its greeting where the Tarnished comes to it, the matter of its stage,
 // a thought, and what the Tarnished has just done; one who travels with them, their two moments besides. Never an
-// answer or a greeting to someone else, nor a word on a common kill.
+// answer or a greeting to someone else, nor a word on a common kill. One who visits (O245), what brought it alone.
 bool own_motive(const BarkActor& a, OwnMotive m) noexcept {
+  if (a.visiting || m == OwnMotive::Visit) return a.visiting && m == OwnMotive::Visit;
   const bool with = a.body == augur::Subject::Body::WithTarnished;
   switch (m) {
     case OwnMotive::NewLand:
@@ -170,9 +174,9 @@ void OwnLines::fall_back(const Directory& personas, Pacer& pacer, Mono now, std:
   l.ready_at = now;
 }
 
-OwnReading own_reading(const Persona& p, std::string_view shown_name) {
+OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view shown_name) {
   OwnReading r;
-  for (const std::string_view n : {shown_name, std::string_view(p.display_name_fallback)}) {
+  for (const std::string_view n : {shown_name, std::string_view(p.name_at(stage)), std::string_view(p.display_name_fallback)}) {
     if (!n.empty() && std::find(r.self.begin(), r.self.end(), n) == r.self.end()) r.self.emplace_back(n);
   }
   r.names = r.self;
@@ -200,7 +204,7 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
     return;
   }
   const Persona& p = personas.persona(l.persona);
-  const OwnReading read = own_reading(p, l.name);
+  const OwnReading read = own_reading(p, l.stage_at, l.name);
   std::vector<Sentence> sentences;
   auto stream = in.parts->sanitizer.open(SanitizeContext{read.self});
   stream->feed(l.raw, sentences);
@@ -405,10 +409,23 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
                                  std::uint64_t{b.autonomy.period_s} * 1000);
     if (i) subject = subjects[*i];
   }
+  // The others in the task's words as the speaker calls them, never by a name it doesn't know.
+  std::string to, from;
+  if (aim != nullptr) {
+    to = aim->to_name;
+    if (in.host.called && aim->to != nullptr && aim->to->is_persona()) {
+      const augur::ActorRef other{augur::ActorRef::Kind::Persona, aim->to->handle,
+                                  static_cast<std::uint32_t>(aim->to->persona), 0};
+      to = in.host.called(a.persona, other);
+    }
+    if (aim->heard != nullptr) {
+      from = in.host.called ? in.host.called(a.persona, aim->heard->said().speaker) : aim->heard->speaker_name;
+    }
+  }
   UnaskedTask task =
-      m == OwnMotive::Answer     ? unasked_task(m, {}, {}, p.reply_words_max, aim->heard->speaker_name, aim->to_name)
-      : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, p.reply_words_max, aim->to_name, aim->to_name)
-      : on_deed(m)               ? unasked_task(m, {}, {}, p.reply_words_max, aim->deed->about, aim->to_name)
+      m == OwnMotive::Answer     ? unasked_task(m, {}, {}, p.reply_words_max, from, to)
+      : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, p.reply_words_max, to, to)
+      : on_deed(m)               ? unasked_task(m, {}, {}, p.reply_words_max, aim->deed->about, to)
       : a.bodiless()             ? unasked_task(m, beckon, subject, p.reply_words_max, {}, "the Tarnished")
                                  : unasked_task(m, beckon, subject, p.reply_words_max);
   if (m == OwnMotive::Answer) task.moment = aim->heard->ev.id;
@@ -665,7 +682,8 @@ void OwnLines::remarks(const OwnIn& in, const BarkWorld& w, const BarkContext& c
   });
   for (const Deed* deed : deeds) {
     const bool land = std::holds_alternative<augur::PlaceEntered>(deed->ev.kind);
-    const OwnMotive m = won(*deed)                  ? OwnMotive::SawVictory
+    const OwnMotive m = deed->visit                 ? OwnMotive::Visit
+                        : won(*deed)                ? OwnMotive::SawVictory
                         : land                      ? OwnMotive::NewLand
                         : companions_moment(*deed) ? OwnMotive::TalkEnded
                                                     : OwnMotive::SawKill;
@@ -722,7 +740,9 @@ void OwnLines::remarks(const OwnIn& in, const BarkWorld& w, const BarkContext& c
       if (first) out.refused.push_back(std::move(*first));
       continue;
     }
-    for (const Deed* d : deeds) deeds_seen_.insert(d->ev.id);
+    for (const Deed* d : deeds) {
+      if (d == deed || (!d->visit && !deed->visit)) deeds_seen_.insert(d->ev.id);  // a visit's is its own alone
+    }
     in_order(pairs);
     if (pairs.size() == 1 || !in.speech || !in.decisions || in.parts == nullptr) {
       for (const Pair& pr : pairs) {
@@ -781,7 +801,8 @@ void OwnLines::shown(Mono at, OwnOut& out) {
   out.said.push_back(
       OwnSaid{l.persona, l.speaker, augur_motive(l.motive), l.key, l.text, l.to_player, l.to_npc, l.seed, at});
   if (l.to_player) {
-    answer_ = OwnAnswer{l.persona, l.speaker, l.name, l.text, l.view, at + kAnswerMs};
+    answer_ = OwnAnswer{l.persona, l.speaker, l.name, l.text, l.view,
+                        at + (l.motive == OwnMotive::Visit ? VisitTimes::kStayMs : kAnswerMs)};
     page_until_ = at + l.hold_ms;
   } else {
     // A label line is let go once shown, its label kept to the feed's 4 s, so that an answer may follow it.
@@ -917,6 +938,8 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       why = "gone";
     } else if (w.native_talk && w.player_pos && dist3(sp->pos, *w.player_pos) <= kScriptedNearM) {
       why = "native_talk";
+    } else if (w.hud_hidden && line_->phase == Line::Phase::Showing) {
+      why = "hud";  // one not yet shown waits at its gate
     } else if (line_->expires != 0 && now >= line_->expires && line_->phase != Line::Phase::Showing) {
       why = "expired";  // an answer, 8 s after the line it answers; a remark, its row's time after the deed
     } else if (line_->phase == Line::Phase::Calling && now - line_->sent_at >= kOwnCallMs) {
@@ -995,7 +1018,9 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       const Trigger* tr = triggers->find(trigger_id(line_->motive));
       const LineAsk ask{tr, 1.0f, line_->epoch, line_->to_player};
       const Held h = tr != nullptr ? gate(ask, *sp, w, ctx, GateAt::Display) : Held::Allowed;
-      if (h != Held::None) {
+      if (h == Held::GameFirst) {
+        // The game may be about to speak for them: the line waits, for as long as it is good.
+      } else if (h != Held::None) {
         discard(pacer, now, h == Held::Epoch ? std::string("epoch") : std::string("gate:") + to_string(h), out);
       } else if (!pacer.shown(line_->reservation, w.now)) {
         // The gap, checked again at display: refused, the reservation ended with no line.
@@ -1013,8 +1038,8 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       page_.reset();
       view_.reset();
       line_.reset();
-    } else if (w.conversation_open || w.epoch != line_->epoch) {
-      page_.reset();  // the conversation takes the lower third; the line was committed already
+    } else if (w.conversation_open || w.hud_hidden || w.epoch != line_->epoch) {
+      page_.reset();  // the conversation takes the lower third, or a scene the picture; the line was committed already
       view_.reset();
       line_.reset();
     }

@@ -69,7 +69,7 @@ struct CheckOffer {
 // The job's input, assembled (MEM §3.3).
 struct JobInput {
   std::string persona, name;
-  std::string brief, honesty, gist, road, stage_seen;
+  std::string brief, honesty, gist, road;
   std::vector<std::string> new_world;  // "(heard) the fall of …": at most 3
   std::optional<Journal> journal;
   std::vector<JobLine> lines, notes, context;

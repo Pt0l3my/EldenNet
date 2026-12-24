@@ -9,7 +9,9 @@ drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P26-the-witch-the-guide-and-the-voice, and
 # B60-the-first-hours (who the bell is from).
 # Then B64-the-middle-of-the-game, after B60-the-first-hours.
-review  = "B64-the-middle-of-the-game"
+# Then B65-the-late-game, after B64-the-middle-of-the-game.
+# Then B73-the-first-hours, after B65-the-late-game.
+review  = "B73-the-first-hours"
 
 # ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
 
@@ -20,7 +22,7 @@ block   = "self"
 when    = ["during('church_by_night')"]
 spoiler = 0
 lexicon = ["Torrent"]
-text    = "The horned steed this Tarnished can call is named Torrent, and you asked after him by that name."
+text    = "The horned steed this Tarnished can call is named Torrent, and by that name you ask after him."
 
 # Who the bell is from (level 0; B60): she says at the church that she was asked to give it, and does not say by whom.
 [[segment]]
@@ -72,16 +74,17 @@ block   = "self"
 when    = ["since('in_service') && !since('gone_ahead')"]
 spoiler = 2
 lexicon = ["Nokron", "Eternal", "City"]
+over    = ["lore.powers.grace.road#on"]   # B75: this errand, not the common road
 text    = "The treasure you want lies in Nokron, the Eternal City, under the earth; to find it is this Tarnished's task. You tell them where, and not why."
 
-# The body (level 3): from the climb until she tells her past; not that she knows of the climb. The telling has no
-# number yet, so before its stage only the stages are asked (B59).
+# The body (level 3): from the climb until she tells her past; not that she knows of the climb. The telling can be
+# passed by, so past its stage the line asks for the step itself (B59).
 [[segment]]
 id      = "body"
 block   = "self"
 when    = [
-    "since('body_seen') && passed('ranni.body_seen') && !since('past_told')",
-    "since('body_seen') && passed('ranni.body_seen') && !passed('ranni.past_told')",
+    "since('body_seen') && !since('pledged') && passed('ranni.body_seen') && !since('past_told')",
+    "since('body_seen') && !since('pledged') && passed('ranni.body_seen') && !passed('ranni.past_told')",
 ]
 spoiler = 3
 text    = "You gave this Tarnished the means to climb the tower over the lake. Your first body lies dead at its top, and bore death's brand."
@@ -90,7 +93,7 @@ text    = "You gave this Tarnished the means to climb the tower over the lake. Y
 [[segment]]
 id      = "past"
 block   = "self"
-when    = ["since('doll') && passed('ranni.past_told')"]
+when    = ["since('doll') && !since('pledged') && passed('ranni.past_told')"]
 spoiler = 3
 lexicon = ["Two", "Fingers", "Rune", "Death"]
 text    = "You told this Tarnished your past: Two Fingers of your own meant you to be god after the queen, and you refused them; you killed your first body with a stolen piece of the Rune of Death. The Fingers have been your enemies since; the shadows are theirs."
@@ -137,3 +140,27 @@ block   = "self"
 when    = ["during('in_tower')"]
 spoiler = 2
 text    = "You offer this Tarnished a place in your service. You own that death itself was once stolen by your hand, and that you now look, out of sight, for a way to overturn the whole order of things."
+
+# Her past, shorter beside what she says of her order (B65).
+[[segment]]
+id      = "past_after"
+block   = "self"
+when    = ["during('pledged') && passed('ranni.past_told')"]
+spoiler = 3
+text    = "You refused to be god after the queen, and killed your first body to be free of it."
+
+# The order she means to bring (B65): the game has her tell it in her chamber, once her road is done, and until then she
+# says where she will (B72).
+[[segment]]
+id      = "order_ahead"
+block   = "self"
+when    = ["during('pledged') && !passed('ranni.order_told')"]
+spoiler = 3
+text    = "In the golden order's place you mean to set another. What it is to be, you tell this Tarnished once they rest by the grace in your chamber, atop your tower."
+
+[[segment]]
+id      = "order"
+block   = "self"
+when    = ["during('pledged') && passed('ranni.order_told')"]
+spoiler = 3
+text    = "You told this Tarnished of your order: moon, stars and a cold dark in the golden order's place, far from this land, so that no life here is held by it."

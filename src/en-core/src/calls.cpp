@@ -157,6 +157,16 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
     settle(*e);
     return;
   }
+  if (n.what == CallNote::What::NameRead) {  // a regeneration reads the same line again: each name once
+    if (e == nullptr || n.text.empty() || n.name.empty()) return;
+    pr::NameRead read{std::string(utf8_cut(n.text, pr::kCallNameMaxBytes)),
+                      std::string(utf8_cut(n.name, pr::kCallNameMaxBytes))};
+    std::vector<pr::NameRead>& names = e->row.names_read;
+    if (names.size() >= pr::kCallNamesRead || std::find(names.begin(), names.end(), read) != names.end()) return;
+    names.push_back(std::move(read));
+    settle(*e);
+    return;
+  }
   if (n.what == CallNote::What::Withheld) {
     if (e != nullptr && !e->withheld) {
       e->withheld = true;

@@ -89,35 +89,103 @@ bool printable_name(const proto::FixedString<256>& s) {
 
 // ---- Flags ----
 
-std::optional<std::uint64_t> ErBackend::flag_block(const GameThread& gt, const ObjView& flags, std::uint32_t group) {
-  const auto head = flags.ptr(b_.field(Fld::FlagMap));
-  const auto holder = flags.ptr(b_.field(Fld::HolderBase));
-  if (!head || *head == 0 || !holder) return std::nullopt;
-  const auto h = object(gt, Group::Flags, Cls::FlagNode, *head, kNode);
-  if (!h) return std::nullopt;
-  std::uint64_t node = h->ptr(b_.field(Fld::NodeParent)).value_or(0);  // the sentinel head's parent is the root
+// The copies kept back for the tests that end a reading, the structure's words apart (the proofs look for themselves).
+constexpr std::uint32_t kAfterFlags = 128;
+// The most copies a text takes: the way to its table, the table's head, the search of its groups, the entry, the string.
+constexpr std::uint32_t kTextCopies = 48;
+constexpr std::uint32_t kRowCopies = 8;  // and a row
+constexpr std::uint32_t kFlagWalk = kFlagTreeDepth + 2;  // a group's flags: the tree's head, the deepest way, the block
+
+bool ErBackend::short_of(std::uint32_t need) const noexcept {
+  return reader_.copies_left() < need + static_cast<std::uint32_t>(word_count_) + kAfterFlags;
+}
+
+std::optional<ErBackend::FlagTree> ErBackend::flag_tree(const GameThread& gt, const ObjView& flags) {
+  FlagTree tree;
+  tree.at = inst_[roles::index(Item::EventFlags)];
+  tree.head = flags.ptr(b_.field(Fld::FlagMap)).value_or(0);
+  tree.count = flags.second(b_.field(Fld::FlagMap)).value_or(0);
+  tree.holder = flags.ptr(b_.field(Fld::HolderBase)).value_or(0);
+  if (tree.head != 0) {
+    const auto h = object(gt, Group::Flags, Cls::FlagNode, tree.head, kNode);
+    if (!h) return std::nullopt;
+    tree.root = h->ptr(b_.field(Fld::NodeParent)).value_or(0);  // the sentinel head's parent is the root
+  }
+  // Nothing is kept from before the known flag has read as it must in this world: a load may make the tree anew.
+  if (tree != flag_tree_ || !book_.phase_b(Group::Flags)) {
+    flag_seats_.fill(FlagSeat{});
+    flag_tree_ = tree;
+  }
+  return tree;
+}
+
+std::optional<std::uint64_t> ErBackend::flag_block_at(const FlagTree& tree, const ObjView& node) const {
+  const auto mode = node.integer(b_.field(Fld::NodeMode));
+  const auto value = node.u64(b_.field(Fld::NodeValue));
+  // Mode 1: the value is the block's index in the holder, not a byte offset (the ninth read-only round: of the
+  // game's 11,928 records only 94 hold a multiple of a block's size, and the flags decode only by index).
+  if (mode == std::optional<std::int64_t>(1) && value && tree.holder != 0 &&
+      *value <= (kAddressEnd - tree.holder) / kFlagBlockBytes) {
+    return tree.holder + *value * kFlagBlockBytes;
+  }
+  if (mode == std::optional<std::int64_t>(2) && value) return *value;
+  return std::nullopt;
+}
+
+std::optional<std::uint64_t> ErBackend::flag_block(const GameThread& gt, const FlagTree& tree, std::uint32_t group,
+                                                   bool* moved) {
+  if (tree.head == 0 || tree.holder == 0) return std::nullopt;
+  // The group's place among those remembered: its own, or the first that is free, or the first of the few there are.
+  const std::size_t first = (group * 0x9E37'79B1u) >> 24;
+  FlagSeat* seat = &flag_seats_[first];
+  for (std::size_t k = kFlagSeatsTried; k-- > 0;) {
+    FlagSeat& s = flag_seats_[(first + k) % kFlagSeats];
+    if (s.node == 0) seat = &s;
+  }
+  for (std::size_t k = 0; k < kFlagSeatsTried; ++k) {
+    FlagSeat& s = flag_seats_[(first + k) % kFlagSeats];
+    if (s.node != 0 && s.group == group) seat = &s;
+  }
+  const std::uint64_t kept = seat->node != 0 && seat->group == group ? seat->node : 0;
+  if (kept != 0 && moved == nullptr) {
+    // What it says of itself is asked each time. One that can't be read, or is another group's by now, is no fault: the
+    // game has made its tree anew, and the group is looked for from the root.
+    const auto n = object(gt, Group::Flags, Cls::FlagNode, kept, kNode, nullptr, false);
+    if (n && n->integer(b_.field(Fld::NodeKey)) == std::optional<std::int64_t>(group)) {
+      if (const auto at = flag_block_at(tree, *n)) return at;
+    }
+    if (reader_.spent()) return std::nullopt;
+    *seat = FlagSeat{};
+  }
+  std::uint64_t node = tree.root;
   for (std::uint32_t depth = 0; depth < kFlagTreeDepth; ++depth) {
-    if (node == 0 || node == *head) return std::nullopt;  // no such group: its flags read false (ARCH §6.9)
+    if (node == 0 || node == tree.head) {  // no such group: its flags read false (ARCH §6.9)
+      if (moved != nullptr) *moved = kept != 0;
+      return std::nullopt;
+    }
     const auto n = object(gt, Group::Flags, Cls::FlagNode, node, kNode);
     if (!n) return std::nullopt;
     const auto key = n->integer(b_.field(Fld::NodeKey));
     if (!key) return std::nullopt;
     if (*key == group) {
-      const auto mode = n->integer(b_.field(Fld::NodeMode));
-      const auto value = n->u64(b_.field(Fld::NodeValue));
-      // Mode 1: the value is the block's index in the holder, not a byte offset (the ninth read-only round: of the
-      // game's 11,928 records only 94 hold a multiple of a block's size, and the flags decode only by index).
-      if (mode == std::optional<std::int64_t>(1) && value && *value <= (kAddressEnd - *holder) / kFlagBlockBytes) {
-        return *holder + *value * kFlagBlockBytes;
+      if (moved != nullptr) *moved = kept != 0 && kept != node;
+      const auto at = flag_block_at(tree, *n);
+      if (!at) {
+        fault(Group::Flags);  // a descriptor of no mode the design names
+      } else if (book_.phase_b(Group::Flags)) {
+        *seat = FlagSeat{group, node};
       }
-      if (mode == std::optional<std::int64_t>(2) && value) return *value;
-      fault(Group::Flags);  // a descriptor of no mode the design names
-      return std::nullopt;
+      return at;
     }
     node = group < *key ? n->ptr(b_.field(Fld::NodeLeft)).value_or(0) : n->ptr(b_.field(Fld::NodeRight)).value_or(0);
   }
   fault(Group::Flags);  // deeper than a balanced tree of these sizes can be
   return std::nullopt;
+}
+
+std::optional<std::uint64_t> ErBackend::flag_block(const GameThread& gt, const ObjView& flags, std::uint32_t group) {
+  const auto tree = flag_tree(gt, flags);
+  return tree ? flag_block(gt, *tree, group) : std::nullopt;
 }
 
 void ErBackend::read_flags(const GameThread& gt, proto::WorldSnapshot& out) {
@@ -127,9 +195,19 @@ void ErBackend::read_flags(const GameThread& gt, proto::WorldSnapshot& out) {
     fault(Group::Flags);
     return;
   }
+  // The flags are read last and can wait for the next flag frame: what is left must do for the deepest walk, the block,
+  // and what ends the reading. Without this the budget ran out here and took all of the reading along.
+  const auto too_little = [&] {
+    if (!short_of(kFlagWalk)) return false;
+    ++flags_short_;
+    return true;
+  };
+  if (too_little()) return;
+  const auto tree = flag_tree(gt, *flags);
+  if (!tree) return;
   proto::FlagFrame frame;
   frame.watch_version = watch_version_;
-  std::uint32_t current = 0xFFFF'FFFF;
+  std::uint32_t current = 0xFFFF'FFFF, groups = 0;
   bool have_block = false;
   const std::span<std::byte> block = scratch_->block();
   for (std::size_t k = 0; k < watch_count_ && watch_; ++k) {
@@ -140,7 +218,16 @@ void ErBackend::read_flags(const GameThread& gt, proto::WorldSnapshot& out) {
     if (group != current) {
       current = group;
       have_block = false;
-      if (const auto at = flag_block(gt, *flags, group)) {
+      if (too_little()) return;
+      // One group a frame, each in its turn, is looked for from the root whatever is remembered of it. Where that
+      // leads elsewhere the game has left the remembered nodes behind: nothing that rests on them is told.
+      bool moved = false;
+      const auto at = flag_block(gt, *tree, group, groups++ == flag_again_ ? &moved : nullptr);
+      if (moved) {
+        flag_seats_.fill(FlagSeat{});
+        return;
+      }
+      if (at) {
         have_block = static_cast<bool>(reader_.copy_into(gt, Group::Flags, *at, block));
         if (!have_block) fault(Group::Flags);
       }
@@ -152,6 +239,7 @@ void ErBackend::read_flags(const GameThread& gt, proto::WorldSnapshot& out) {
     frame.valid.set(idx);
     frame.bits.set(idx, ((static_cast<unsigned>(block[at]) >> bit) & 1u) != 0);
   }
+  flag_again_ = groups == 0 ? 0 : (flag_again_ + 1) % groups;
   out.flags = frame;
 }
 
@@ -329,7 +417,11 @@ PhaseA ErBackend::text_phase_a(const GameThread& gt) {
   const auto msgs = item_object(gt, Group::Text, Item::Messages);
   if (!msgs) return tick_[roles::index(Item::Messages)] == kNull ? PhaseA::Running : PhaseA::Failed;
   const auto count = msgs->integer(b_.field(Fld::MsgCount));
-  if (!count || *count < kMinTextTables || *count > 4096) return miss_text(0, TextMiss::Count);
+  if (!count || *count < 0 || *count > 4096) {
+    return ++text_count_misses_ < opts_.test_misses ? PhaseA::Running : miss_text(0, TextMiss::Count);
+  }
+  text_count_misses_ = 0;
+  if (*count < kMinTextTables) return PhaseA::Running;  // fewer than any game has: the store is still being filled
   return prove_text(gt);
 }
 
@@ -337,12 +429,15 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
   const std::uint32_t stride = b_.stride_of(Cls::FmgGroup);
   std::uint32_t read = 0;
   bool any = texts_.empty();
-  // A table that is not in the form turns the text off where it is the game's own. An expansion's is left out alone, and
-  // told.
+  // A table that is not in the form turns the text off where it is the game's own, once it has not been for test_misses
+  // proofs running: the game may be filling it. An expansion's is left out alone, and told.
   const auto miss = [&](TextProof& p, TextMiss why) {
+    p.done = p.entries = 0;
+    p.last = 0;
+    if (++p.misses < opts_.test_misses) return PhaseA::Running;
     (void)miss_text(p.table, why);
     p.refused = !p.base;
-    return p.refused;
+    return p.refused ? PhaseA::Passed : PhaseA::Failed;
   };
   for (TextProof& p : texts_) {
     if (p.refused) continue;
@@ -357,8 +452,8 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
     const auto head = text_head(gt, *block, head_read);
     if (!head) {
       if (!head_read) return PhaseA::Running;
-      if (miss(p, TextMiss::Head)) continue;
-      return PhaseA::Failed;
+      if (const PhaseA end = miss(p, TextMiss::Head); end != PhaseA::Passed) return end;
+      continue;
     }
     // The groups, a stretch a copy: each one's ids above the last one's, its first entry the one after the last one's.
     bool order = true;
@@ -391,8 +486,8 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
       }
     }
     if (!order || static_cast<std::uint64_t>(p.entries) > (head->end - head->entries_at) / 8) {
-      if (miss(p, order ? TextMiss::Head : TextMiss::Order)) continue;
-      return PhaseA::Failed;
+      if (const PhaseA end = miss(p, order ? TextMiss::Head : TextMiss::Order); end != PhaseA::Passed) return end;
+      continue;
     }
     // The first of its entries that is there, among the first 64: the place of a string behind them all.
     if (reader_.bytes() + kProofSpare > opts_.budget.bytes || reader_.copies() + kProofCopies > opts_.budget.copies) {
@@ -408,8 +503,8 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
     std::uint64_t entry = 0;
     for (std::size_t i = 0; entry == 0 && i < n; ++i) std::memcpy(&entry, firsts.data() + i * 8, 8);
     if (entry != 0 && string_at(head->at, behind, head->end, entry) == 0) {
-      if (miss(p, TextMiss::Strings)) continue;
-      return PhaseA::Failed;
+      if (const PhaseA end = miss(p, TextMiss::Strings); end != PhaseA::Passed) return end;
+      continue;
     }
     p.passed = true;
     any = true;
@@ -495,7 +590,10 @@ PhaseA ErBackend::prove_rows(const GameThread& gt, ParamProof& p, std::uint32_t&
   const std::uint32_t stride = b_.stride_of(Cls::ParamRow);
   const std::uint32_t refs_off = d_.layout().param_list()->refs_off;
   const ParamLayout& pl = *p.layout;
-  const auto missed = [&miss](ParamMiss why) {
+  const auto missed = [&](ParamMiss why) {  // for good once it has missed test_misses proofs running
+    p.block = 0;
+    p.done = 0;
+    if (++p.misses < opts_.test_misses) return PhaseA::Running;
     miss = why;
     return PhaseA::Failed;
   };
@@ -565,6 +663,7 @@ PhaseA ErBackend::prove_rows(const GameThread& gt, ParamProof& p, std::uint32_t&
       p.ids[p.done] = static_cast<std::uint32_t>(*id);
     }
   }
+  p.misses = 0;
   return PhaseA::Passed;
 }
 
@@ -713,18 +812,31 @@ PlaceSeen::State ErBackend::find_place(const GameThread& gt, std::uint64_t self)
     measured(here, {*x, *y, *z});
     return near_place_ ? PlaceSeen::kFound : PlaceSeen::kNone;
   }
-  (void)none(PlaceSeen::kLater);
-  if (!place_rows_ready(gt)) return PlaceSeen::kLater;
+  if (!place_rows_ready(gt)) return none(PlaceSeen::kLater);
   const auto flags = item_object(gt, Group::Flags, Item::EventFlags);
-  if (!flags || flags->integer(b_.field(Fld::Divisor)) != std::optional<std::int64_t>(kFlagDivisor)) return PlaceSeen::kLater;
+  if (!flags || flags->integer(b_.field(Fld::Divisor)) != std::optional<std::int64_t>(kFlagDivisor)) {
+    return none(PlaceSeen::kLater);
+  }
+  // Too little left of the reading for even one flag: asked again at the next, and what was found stands until then.
+  const auto wait = [&] {
+    if (!place_known_ || here != place_map_) return none(PlaceSeen::kLater);
+    measured(here, {*x, *y, *z});
+    return near_place_ ? PlaceSeen::kFound : PlaceSeen::kNone;
+  };
+  if (short_of(kFlagWalk)) return wait();
+  const auto tree = flag_tree(gt, *flags);
+  if (!tree) return none(PlaceSeen::kLater);
 
   class Asked final : public PlaceFlags {
    public:
-    Asked(ErBackend& own, const GameThread& gt, const ObjView& flags) : own_(own), gt_(gt), flags_(flags) {}
+    Asked(ErBackend& own, const GameThread& gt, const FlagTree& tree) : own_(own), gt_(gt), tree_(tree) {}
+    [[nodiscard]] bool short_of_copies() const noexcept { return short_; }
     std::optional<bool> set(std::uint32_t flag) override {
       const std::uint32_t group = flag / kFlagDivisor, at = (flag % kFlagDivisor) / 8;
-      if (own_.reader_.spent()) return std::nullopt;
-      const auto block = own_.flag_block(gt_, flags_, group);
+      // A place can wait, and a spent budget would drop the whole reading: what is left is looked at first.
+      short_ = short_ || own_.short_of(kFlagWalk);
+      if (short_) return std::nullopt;
+      const auto block = own_.flag_block(gt_, tree_, group);
       if (!block) return std::nullopt;
       const auto byte = own_.reader_.copy<std::uint8_t>(gt_, Group::Flags, *block + at);
       if (!byte) {
@@ -737,13 +849,17 @@ PlaceSeen::State ErBackend::find_place(const GameThread& gt, std::uint64_t self)
    private:
     ErBackend& own_;
     const GameThread& gt_;
-    const ObjView& flags_;
-  } asked(*this, gt, *flags);
+    const FlagTree& tree_;
+    bool short_ = false;
+  } asked(*this, gt, *tree);
 
-  near_place_ = nearest_place(places_[0].rows, places_[1].rows, here, {*x, *y, *z}, asked);
-  near_area_ = nearest_area(places_[1].rows, here, {*x, *y, *z});
-  near_lit_ = nearest_lit(places_[1].rows, here, {*x, *y, *z}, asked);
+  const auto place = nearest_place(places_[0].rows, places_[1].rows, here, {*x, *y, *z}, asked);
+  const auto lit = nearest_lit(places_[1].rows, here, {*x, *y, *z}, asked);
   if (reader_.spent()) return none(PlaceSeen::kLater);
+  if (asked.short_of_copies()) return wait();
+  near_place_ = place;
+  near_lit_ = lit;
+  near_area_ = nearest_area(places_[1].rows, here, {*x, *y, *z});
   measured(here, {*x, *y, *z});
   place_known_ = true;
   place_map_ = here;
@@ -754,10 +870,17 @@ PlaceSeen::State ErBackend::find_place(const GameThread& gt, std::uint64_t self)
 // ---- The core's look-ups, within the per-tick caps ----
 
 void ErBackend::read_requests(const GameThread& gt, proto::WorldSnapshot& out) {
+  // An ask that finds too little left waits for the next reading: a spent budget would drop this one and its answers.
+  // Of what follows only phase B may take copies, and only until every group has passed it in this world.
+  const auto room = [&](std::uint32_t need) {
+    return reader_.copies_left() >= need + (phase_b_pending_ ? kAfterFlags : 0);
+  };
   std::size_t done = 0;
   if (book_.live(Group::Text)) {
-    const std::size_t take = std::min<std::size_t>({text_count_, opts_.text_per_tick, proto::kMaxNewText});
-    for (; done < take; ++done) {
+    // The asks wait until the texts have passed both tests: before, a table may be there that is not proved yet.
+    const bool ready = ok(Group::Text) && book_.phase_b(Group::Text);
+    const std::size_t take = std::min<std::size_t>({ready ? text_count_ : 0, opts_.text_per_tick, proto::kMaxNewText});
+    for (; done < take && room(kTextCopies); ++done) {
       proto::TextEntry e;
       e.fmg = text_asks_[done].fmg;
       e.id = text_asks_[done].id;
@@ -772,12 +895,13 @@ void ErBackend::read_requests(const GameThread& gt, proto::WorldSnapshot& out) {
   text_count_ -= done;
 
   done = 0;
-  const PhaseA proved = param_count_ != 0 && book_.live(Group::Params) ? prove_params(gt) : PhaseA::Running;
+  const PhaseA proved =
+      param_count_ != 0 && ok(Group::Params) && room(kProofCopies) ? prove_params(gt) : PhaseA::Running;
   if (proved == PhaseA::Failed) trip(Group::Params, GroupWhy::Proof);
   if (book_.live(Group::Params)) {
     if (proved != PhaseA::Passed) return;  // the asks wait for the proof
     const std::size_t take = std::min<std::size_t>({param_count_, opts_.params_per_tick, proto::kMaxNewParams});
-    for (; done < take; ++done) {
+    for (; done < take && room(kRowCopies); ++done) {
       proto::ParamRowInfo row;
       RowSeen seen = RowSeen::Unread;
       if (!param_lookup(gt, param_asks_[done].kind, param_asks_[done].id, row, seen)) break;

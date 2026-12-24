@@ -1,12 +1,12 @@
 # Irina, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/irina.md), never from the game's text. A blind woman waiting alone by the road on the rainy
-# headland, fled from the castle its servants have taken, with a letter for her father, its castellan. An unbound draft:
-# the persona index gives her no NpcParam row yet, so nothing resolves her in game until S1 captures her rows and S6
-# reads her block (her stage track came with S14.1.c, 2026-12-11: her letter and her plea, in her words). She cannot
-# see, so nothing in these fields is held as seen. Her father is not named, since his name is his own profile's to give.
-# A later character shares her talk code (ER04 §1): the persona index binds each by NpcParam rows, never by the code, so
-# neither reads the other's file (WHY§975). No title: none is held in our notes (O196). What she is and whom she serves,
-# and her tags, are Lore's values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
+# headland, fled from the castle its servants have taken, with a letter for her father, its castellan. Bound by
+# identity/personas.toml, each row held to its name by the names' check (DP38; her stage track came with S14.1.c,
+# 2026-12-11: her letter and her plea, in her words). She cannot see, so nothing in these fields is held as seen. Her
+# father is not named, since his name is his own profile's to give. A later character shares her talk code (ER04 §1):
+# the persona index binds each by NpcParam rows, never by the code, so neither reads the other's file (WHY§975). No
+# title: none is held in our notes (O196). What she is and whom she serves, and her tags, are Lore's values, verbatim
+# (O193). Every field waits for review (O43, O45, O46, O194).
 id = "irina"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -15,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Irina"
+seen_as = "a blind young woman, a ribbon over her eyes"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
 reply_words_max = 25
@@ -32,6 +33,10 @@ subjects = ["a father left at his post",
 stirs = ["talk of the castle",
          "word of her father",
          "an offer of help"]
+
+calls = [
+  { who = "edgar", name = "your father Edgar" },
+]
 
 [public]
 summary = "A blind woman sitting alone by the road on the rainy headland, fled from a castle its servants have taken, with a letter to send on to her father, its castellan."

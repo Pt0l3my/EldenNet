@@ -5,7 +5,7 @@
 // it from ai.cpp: each attempt's body the model client sent (en-llm's SentBody, its own serialised JSON), each event of
 // the client's, then the record, once its events are in (sync). Nothing here is written anywhere: a payload goes when
 // its row leaves the record (kCallsKept, or kCallsKeptDeveloper with debug.panel), all of them at a forget (clear), and
-// everything when the game closes (PV4).
+// everything when the game closes (PV4). The calls' two files are callfiles.hpp's (O240), from the same bodies and ends.
 //
 // - **Sent**: the first attempt's messages in order, each with its role and its text (a message sent as parts is its
 //   parts joined, as en-llm joins them: every attempt carries the same words), and each attempt's other fields of the

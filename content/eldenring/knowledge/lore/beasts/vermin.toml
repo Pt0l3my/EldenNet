@@ -19,8 +19,16 @@ text    = "Rats as big as dogs run in packs in caves, cellars and catacombs."
 
   [[entry.part]]
   id      = "bats"
-  topics  = ["bat", "singing", "night song", "song"]
+  topics  = ["bat", "night song", "hear singing", "heard singing", "someone singing", "who is singing", "singing at night", "hear a song", "singing out there", "that singing"]
   text    = "Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice."
+
+  # B85: what lives below.
+  [[entry.part]]
+  id      = "ants"
+  audience = ["kind:lowly~rumour", "kind:hunter~rumour", "kind:traveller~rumour"]
+  topics  = ["ants", "giant ant", "red ant", "huge insects"]
+  lexicon = ["Ainsel"]
+  text    = "Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin."
 
 # B13: the scarabs, reviewed by Lore as the owner delegated (O194). Spoiler 0.
 [[entry]]

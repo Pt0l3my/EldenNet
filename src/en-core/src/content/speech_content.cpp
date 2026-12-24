@@ -92,7 +92,9 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
   std::vector<std::string> known = public_words(pack);
   for (const Persona& p : pack.personas) {
     if (p.character) continue;  // its label is our own words for a stranger, and holds no name
-    for (std::string& w : wording::proper_words(p.display_name_fallback, true)) known.push_back(std::move(w));
+    for (const std::string& n : p.names()) {
+      for (std::string& w : wording::proper_words(n, true)) known.push_back(std::move(w));
+    }
   }
   for (const Persona& p : pack.personas) {
     if (p.character && p.character->own) continue;  // the player's own: read as a layer is (layer.cpp's apply_own)
@@ -159,6 +161,19 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
         }
       }
     }
+    if (p.presence && p.presence->visits) {  // what a visit puts in block 7 and its task
+      const Visits& v = *p.presence->visits;
+      const auto check = [&](const std::string& t, const std::string& at, std::size_t line) {
+        if (banned(t)) hard.push_back(ContentError{p.file, line, "presence.visits." + at + ": holds a banned word (PL5)"});
+        if (has_quote(t)) {
+          hard.push_back(ContentError{p.file, line, "presence.visits." + at + ": a quoted sample line (PL5; NPC §3.3)"});
+        }
+      };
+      check(v.where, "where", v.line);
+      for (std::size_t i = 0; i < v.moments.size(); ++i) {
+        check(v.moments[i].words, "moment[" + std::to_string(i) + "].words", v.moments[i].line);
+      }
+    }
     for (const std::string_view field : kNoQuotes) {
       for (const std::string& t : texts_at(p.record, field)) {
         if (has_quote(t)) hard.push_back(ContentError{p.file, 0, std::string(field) + ": a quoted sample line (PL5; NPC §3.3)"});
@@ -213,7 +228,7 @@ void lint_identity_blocks(const ContentPack& pack, const DialoguePrompt& prompt,
       DialogueContext c;
       c.persona = p.id;
       c.record = &record;
-      c.name = p.display_name_fallback;
+      c.name = p.name_at(i);
       const std::string at = "stages[" + std::to_string(i) + "]";
       const auto tokens = prompt.block_tokens(c, Block::Identity);
       if (!tokens) {
@@ -293,6 +308,10 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
     if (p.presence && p.presence->by == Presence::By::Tarnished) {
       measure(OwnMotive::NewLand, "", "", "new_land", "a land with a long, long name");
       measure(OwnMotive::TalkEnded, "", "", "talk_ended", "a speaker with a long, long name");
+      for (std::size_t i = 0; p.presence->visits && i < p.presence->visits->moments.size(); ++i) {
+        measure(OwnMotive::Visit, "", "", "visit " + std::to_string(i + 1),
+                visit_words(p.presence->visits->moments[i], "a land with a long, long name"));
+      }
     }
     if (broken) {
       errors.push_back(ContentError{p.file, 0, "the own-line task block (11_unasked) does not render"});

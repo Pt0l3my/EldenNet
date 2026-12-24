@@ -245,7 +245,7 @@ TEST_CASE("saved: the self-test runs with the game closed, and First light leave
   SpaceFacts f = closed(saved);
   f.ai = &ai;
   Space s;
-  CHECK(s.body("ai.status", f)["sentence"] == "");  // ready for when they play: nothing to lead with
+  CHECK(s.body("ai.status", f)["sentence"] == "Dialogue is ready for when you play. Try every job checks every provider now.");
   CHECK(answered(s.command(cmd("selftest.run", json::object()), f))["ok"] == true);
   const auto asked = s.take_requests();
   REQUIRE(asked.size() == 1);
@@ -283,13 +283,16 @@ TEST_CASE("saved: the pages with the game closed leave out what the game alone h
     CHECK_FALSE(ids.contains(gone));
   }
   // Only here (test_devkit.cpp).
-  for (const char* here : {"tools.devkit", "tools.texts", "tools.map"}) CHECK(ids.erase(here) == 1);
+  for (const char* here : {"tools.devkit", "tools.texts", "tools.map", "tools.pictures"}) CHECK(ids.erase(here) == 1);
   CHECK(ids.size() + 5 == game["pages"].size());
   for (const char* never : {"memory.forget_npc", "memory.forget_journey", "pools.prebake", "ai.pause", "recording.set"}) {
     CAPTURE(never);
     CHECK(std::find(off["commands"].begin(), off["commands"].end(), json(never)) == off["commands"].end());
   }
-  CHECK_FALSE(off.contains("quick"));
+  // The settings' shortcuts alone: Pause AI has nothing to pause.
+  REQUIRE(off["quick"].size() == 10);
+  CHECK(off["quick"].back() == json{{"key", "enabled"}});
+  for (const json& q : off["quick"]) CHECK_FALSE(q.contains("command"));
   CHECK(off["scope"]["label"] == "Saved character");
   // First light's tabs are the steps it stands on here.
   json setup;

@@ -81,6 +81,7 @@ std::string_view seen_sort(proto::SeenKind k) {
     case Kind::GreatFightBegan:
     case Kind::GreatFightWon:
     case Kind::GreatFightLeft:
+    case Kind::GreatFightOver:
     case Kind::PersonaAttacked:
     case Kind::PersonaDied:
     case Kind::FoughtBeside:
@@ -125,6 +126,7 @@ std::pair<std::string, std::string> seen_words(const proto::SeenEvent& e, const 
     case Kind::GreatFightBegan: return {"You", "Began a great fight"};
     case Kind::GreatFightWon: return {"You", "Won a great fight"};
     case Kind::GreatFightLeft: return {"You", "Left a great fight"};
+    case Kind::GreatFightOver: return {"You", "A great fight ended"};
     case Kind::PersonaSeen: return person("First seen");
     case Kind::PersonaAttacked: return person("Attacked by you");
     case Kind::PersonaDied: return person(e.by_tarnished ? "Died by your hand" : "Died");
@@ -166,7 +168,9 @@ std::optional<PastEvent> past_of(const proto::StoredEvent& e) {
     out.event.kind = Kind::GreatFightBegan;
   } else if (e.kind == "BossFightEnded") {
     if (is("outcome", "Death")) return std::nullopt;
-    out.event.kind = is("outcome", "Victory") ? Kind::GreatFightWon : Kind::GreatFightLeft;
+    out.event.kind = is("outcome", "Victory") ? Kind::GreatFightWon
+                     : is("outcome", "Left")  ? Kind::GreatFightLeft
+                                              : Kind::GreatFightOver;
   } else if (e.kind == "PlayerDied") {
     out.event.kind = Kind::PlayerDied;
     out.event.who.kind = Actor::Tarnished;

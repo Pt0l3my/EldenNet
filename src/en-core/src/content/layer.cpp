@@ -131,6 +131,8 @@ std::string words(const LayerFinding& f) {
              std::to_string(kLayerReplyWordsMax) + ".";
     case LayerProblem::NotAChoice:
       if (f.field == "pronouns") return "Not one of he, she, they and it.";
+      if (f.field == "later" && f.error) return "Choose the turn of the land it waits for from the list.";
+      if (f.field == "later") return "Left out: this EldenNet has no such turn of the land.";
       return "Not one of the ways of speaking EldenNet knows.";
     case LayerProblem::Empty:
       if (f.field == "identity") return "Say who they are: they speak from this, so it cannot be left out.";
@@ -324,7 +326,8 @@ static void apply_own(ContentPack& pack, const DialoguePrompt& prompt, const Lex
       if (value.is_string()) wording_of(f, lexicon, key, -1, value.get<std::string>(), false);
       if (!value.is_array()) continue;
       for (std::size_t i = 0; i < value.size(); ++i) {
-        wording_of(f, lexicon, key, static_cast<int>(i), value[i].get<std::string>(), key == "subjects");
+        const auto& words = value[i].is_object() ? value[i]["text"] : value[i];  // `later`'s items are {text, choice}
+        wording_of(f, lexicon, key, static_cast<int>(i), words.get<std::string>(), key == "subjects");
       }
     }
     if (f.errors()) {

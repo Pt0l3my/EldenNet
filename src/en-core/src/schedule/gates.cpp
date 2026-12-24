@@ -17,7 +17,7 @@ constexpr std::array<std::string_view, kHeldCount> kHeldNames = {
     "none",          "inactive", "hud",          "banner",     "epoch",       "conversation", "speaker",
     "voice",         "allowed",  "boss",         "sleep",      "native_talk", "before_s3",    "persona_near",
     "scripted_near", "scripted", "not_in_fight", "idle_range", "concealed",   "confidence",   "stage",
-    "hostile",       "fight"};
+    "hostile",       "fight",    "game_first"};
 
 bool passed(const BarkContext& ctx, std::string_view check) {
   return ctx.checks != nullptr && core::passed(*ctx.checks, check, ctx.realm);
@@ -139,6 +139,8 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   // The line's world.
   if (!w.active) return Held::Inactive;
   if (!w.hud_default) return Held::Hud;
+  // The Tarnished has fallen: the gloat alone, from the blow on and not only once the banner shows (DESIGN §6.5).
+  if (w.player_dead && !gloat) return Held::Banner;
   if (w.banner && (!gloat || (t.until_banner && *w.banner == *t.until_banner))) return Held::Banner;
   if (ask.epoch != w.epoch) return Held::Epoch;
   if (w.conversation_open || (w.quiet_until && w.now.mono < *w.quiet_until)) return Held::Conversation;
@@ -162,8 +164,11 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   }
   // An own line: the persona's stage lets it speak up, it is not hostile, and no fight is on (DESIGN §8.9).
   if (own) {
+    if (!sp.ambient && t.id == "autonomy") return Held::Voice;
     if (sp.stage_hold != StageHold::None) return Held::Stage;
     if (sp.hostile) return Held::Hostile;
+    // The game speaks first (approach.hpp): a line may be asked for meanwhile, and waits.
+    if (sp.game_first && (at == GateAt::Display || sp.calls_again)) return Held::GameFirst;
     if (w.player_engaged) return Held::Fight;
     for (const BarkActor& a : w.actors) {
       if (a.present && !a.dead && a.hostile && a.engaged && dist3(a.pos, sp.pos) <= kIdleCalmM) return Held::Fight;
@@ -185,8 +190,10 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   if (const Held h = beside_scripted(sp, w, ctx); h != Held::None) return h;
   if (combat) {
     if (!scripted_ok(sp, ctx)) return Held::Scripted;
-    // The death gloat's speaker was in the fight within the last 30 s (its rule); every other combat line's is in it.
-    const bool lately = gloat && sp.engaged_last != 0 && w.now.mono - sp.engaged_last <= kEngagedRecentMs;
+    // The speaker of the death gloat, and of a line on a foe's fall, was in the fight within the last 30 s (their rules):
+    // the last foe's fall is the fight's end. Every other combat line's is in it.
+    const bool after = gloat || t.reaction == Reaction::FoeFell;
+    const bool lately = after && sp.engaged_last != 0 && w.now.mono - sp.engaged_last <= kEngagedRecentMs;
     if ((!sp.engaged && !lately) || sp.dist_m > b.range.fight_m) return Held::NotInFight;
   }
   if (t.reaction == Reaction::Idle) {
@@ -308,7 +315,7 @@ std::optional<proto::ChrHandle> pick_speaker(const Trigger& t, const augur::Even
       return nearest(cands, v->pos);
     }
     case SpeakerRule::NearestEngagedWithSubject: {
-      // Engagements are with the Tarnished alone until S7, so only a Tarnished subject has opponents to read.
+      // Until S7 a foe's engagement is with the Tarnished alone, so only a Tarnished subject has opponents to read.
       const auto who = named_actor(t.speaker, ev.kind);
       if (!who || who->kind != ActorRef::Kind::Player || !w.player_pos) return std::nullopt;
       for (const BarkActor& a : w.actors) {

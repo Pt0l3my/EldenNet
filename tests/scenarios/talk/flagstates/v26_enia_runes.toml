@@ -1,0 +1,16 @@
+# A flag state of V26's talks (docs/lore/reviews/V26 on docs/lore): the Hold with two Great Runes held.
+# Invented test data, our own; an alias not listed reads false (verified).
+schema = 1
+state = "v26_enia_runes"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "roundtable"]    # the regions stood in so far (O207)
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"runes.ge1" = true
+"roderika.in_hold" = true
+"roderika.tuner" = true
+"boss.rennala" = true
+"runes.ge2" = true

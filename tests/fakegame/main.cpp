@@ -424,6 +424,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--block-at-s") ok = p.number(o.block_at_s);
     else if (n == L"--die-at-s") ok = p.number(o.die_at_s);
     else if (n == L"--big-tree") ok = p.number(o.big_tree);
+    else if (n == L"--full-tree") o.full_tree = true;
     else if (n == L"--tour-noise") o.tour_noise = true;
     else if (n == L"--menu-from-s") ok = p.number(o.menu_from_s);
     else if (n == L"--menu-to-s") ok = p.number(o.menu_to_s);
@@ -490,6 +491,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--title-frames") ok = p.number(o.title_frames);
     else if (n == L"--load-frames") ok = p.number(o.load_frames);
     else if (n == L"--stay-title") o.stay_title = true;
+    else if (n == L"--late-statics") ok = p.number(o.late_statics);
     else if (n == L"--reload-every") ok = p.number(o.reload_every);
     else if (n == L"--actors") ok = p.number(o.actors);
     else if (n == L"--online") o.online = true;
@@ -592,6 +594,11 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--grace-report") ok = p.numbers(o.grace_report_at);
     else if (n == L"--grace-copy-at") ok = p.numbers(o.grace_copy_at);
     else if (n == L"--pad-chord-at") ok = p.numbers(o.pad_chord_at);
+    else if (n == L"--steam-keyboard") {
+      std::wstring how;
+      ok = p.value(how) && (how == L"shows" || how == L"declines");
+      if (ok) o.steam_keyboard = how == L"shows" ? 1u : 2u;
+    }
     else if (n == L"--foe-actor") ok = p.number(o.foe_actor);
     else if (n == L"--hit-foe-at") ok = p.number(o.hit_foe_at);
     else if (n == L"--fell-foe-at") ok = p.number(o.fell_foe_at);
@@ -637,6 +644,10 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
       }
     }
     else if (n == L"--shot-at") ok = p.numbers(o.shot_at);
+    else if (n == L"--behind") {
+      ok = p.numbers(o.behind) && o.behind.size() == 2 && o.behind[0] < o.behind[1];
+      if (!ok && error.empty()) error = "--behind is two frames, the first before the second";
+    }
     else if (n == L"--shot-dir") ok = p.value(o.shot_dir);
     else if (n == L"--cursor-once") o.cursor_once = true;
     else if (n == L"--one-block") o.one_block = true;
@@ -738,10 +749,10 @@ namespace {
 void print_usage() {
   static const char* const kUsage[] = {
       "usage: fakegame [options]   (README.md describes each)",
-      "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
+      "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --full-tree  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
       "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --summons-apart  --bag T1,T2  --hands S,V[,...]",
-      "  --title-frames N  --load-frames N  --stay-title  --reload-every N  --actors N  --online  --online-at F",
+      "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --actors N  --online  --online-at F",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
       "  --shift-groups N  --register normal|fault|ignore",
       "  --crash av-read|av-write|av-exec|div-zero|illegal|stack-overflow|breakpoint|fastfail|terminate",
@@ -756,7 +767,7 @@ void print_usage() {
       "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --no-camera",
       "  --one-block  --near-ring  --block-at-frame F",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N",
-      "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --cursor-once",
+      "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --behind F,F  --cursor-once",
       "  --describe  --verbose"};
   for (const char* line : kUsage) status("usage %s", line);
 }
@@ -899,6 +910,24 @@ int run(HINSTANCE instance) {
         SetWindowPos(window, nullptr, under ? wide - width : 0, under ? 0 : high - height, width, height,
                      SWP_NOZORDER | SWP_NOACTIVATE);
         status("window under=%d frame=%llu", lies, static_cast<unsigned long long>(frame));
+      }
+    }
+    if (!o.behind.empty()) {
+      static HWND other = nullptr;
+      if (frame == o.behind[0]) {
+        other = CreateWindowExW(0, L"STATIC", L"Another program", WS_POPUP | WS_VISIBLE, 0, 0, 200, 100, nullptr, nullptr,
+                                GetModuleHandleW(nullptr), nullptr);
+        SetForegroundWindow(other);
+        SetFocus(other);
+        status("behind on=1 front=%d frame=%llu", GetForegroundWindow() == other ? 1 : 0,
+               static_cast<unsigned long long>(frame));
+      } else if (frame == o.behind[1] && other != nullptr) {
+        DestroyWindow(other);
+        other = nullptr;
+        SetForegroundWindow(window);
+        SetFocus(window);
+        status("behind on=0 front=%d frame=%llu", GetForegroundWindow() == window ? 1 : 0,
+               static_cast<unsigned long long>(frame));
       }
     }
     hub_run_frame(frame, static_cast<float>(dt_s > 0.25 ? 0.25 : dt_s));

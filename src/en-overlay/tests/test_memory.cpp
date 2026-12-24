@@ -201,6 +201,7 @@ TEST_CASE("memory pages: a stored event as History › Events tells it, from its
   CHECK(kind("BossFightStarted", "", R"({"bars":[1]})") == Kind::GreatFightBegan);
   CHECK(kind("BossFightEnded", "", R"({"bars":[1],"outcome":"Victory"})") == Kind::GreatFightWon);
   CHECK(kind("BossFightEnded", "", R"({"bars":[1],"outcome":"Left"})") == Kind::GreatFightLeft);
+  CHECK(kind("BossFightEnded", "", R"({"bars":[1],"outcome":"Unknown"})") == Kind::GreatFightOver);
   CHECK_FALSE(kind("BossFightEnded", "", R"({"bars":[1],"outcome":"Death"})"));  // the Tarnished's death says it
   CHECK(kind("PlayerDied", "player", "{}") == Kind::PlayerDied);
   CHECK(kind("PersonaSeen", "persona:kale", "{}") == Kind::PersonaSeen);

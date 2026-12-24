@@ -11,10 +11,13 @@
 namespace en::proto::graceui_pin {
 
 inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR, which `connect` asks
-// GraceUI 0.2.159 (D429 to D432, protocol 1.36), for Named NPCs, a page of a journey and of a person at once: a family's
-// `of`, a list while no journey is in view (`master.unscoped`) and a tab there only for whom it has something
-// (`shown_with`). register_pages refuses page data of a newer minor (EldenNet's is its floor's, 36). It holds what the
-// floor held before: 0.2.158's wait drawn in its reaction's row (`with`), two columns (`column`) and conversation drawn
+// GraceUI 0.2.166 (D448, protocol 1.38), for AI › Models and servers' five model names: a text setting's `example`, faint
+// while its field is empty. register_pages refuses page data of a newer minor (EldenNet's is its floor's, 38). It holds
+// what the floor held before: 0.2.165's section there only while a topic has something for it (`shown_with`), a
+// picker on another's row (`with`) and an example in a form's empty field, for the same page and First light (D443 to
+// D445, protocol 1.37); 0.2.159's page of a journey and of a person at once (D429 to D432, protocol 1.36), Named NPCs': a
+// family's `of`, a list while no journey is in view (`master.unscoped`) and a tab there only for whom it has something;
+// 0.2.158's wait drawn in its reaction's row (`with`), two columns (`column`) and conversation drawn
 // as one (`transcript`; D425 to D427, protocol 1.35); 0.2.154's settings file that two programs share
 // (D413), since the program that shows the pages with the game closed (O232) runs beside the game for a moment, and an
 // older GraceUI there could write its own hotkeys over a key changed in the game; 0.2.153's list under headings and
@@ -120,13 +123,21 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // in a mod's own panel (D434, cap "panel-picture"), the portrait beside the chat box (O243), behind its has_cap: the headers move, the
 // floor and the protocol stay; and at 0.2.162 (main 2087add) for an editor whose document says that no file of the
 // player's is there ("saved": false: no Restore, and no Reset before something is typed, D436), a page's own form and
-// refusal (D438) and an opening without a flicker (D437): the floor, the protocol, the ABI and the headers stay;
+// refusal (D438) and an opening without a flicker (D437): the floor, the protocol, the ABI and the headers stay; and at
+// 0.2.163 (main 083afa8) for a change that stays as the player chose it, in game too, until EldenNet has answered
+// (D440): all of these stay; and at 0.2.164 (main cb112a4) for the menu that stays on the screen while another program is in front
+// (G49, D441) and the game's own cursor that goes while the menu has the mouse (D442), the player's first two points on the first
+// package: of the headers only the test build's moves; and at 0.2.165 (main 42719ae) for protocol 1.37's three parts of the
+// provider pages (D443 to D445): the floor moves with the page data's minor, and the ABI and the headers stay; and at
+// 0.2.166 (main f8baf6f) for protocol 1.38's example in a text setting's empty field (D448), with the table's first
+// column that gives way on a narrow screen (D446), an empty picker's word in its box (D447) and a Change button for a key that
+// is there (D449): the same again;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
-inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 159};
-inline constexpr std::string_view kCommit = "2087add";  // GraceUI's main (D169 to D439), GraceUI 0.2.162
+inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 166};
+inline constexpr std::string_view kCommit = "f8baf6f";  // GraceUI's main (D169 to D449), GraceUI 0.2.166
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

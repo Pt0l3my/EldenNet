@@ -13,7 +13,9 @@ memory and the store come later.
 
 - **The gate** (`gate.hpp`, ARCH §5.1, DESIGN §3.4). `judge(snapshot, session_failed)` is the predicate: `session` Ok,
   no anti-cheat, no co-op mod, and a solo world of one's own (Host, one's own world, no lobby, one entry in the player
-  set) when the main player is there, else a quiet title (the title screen, no lobby). The first clause that fails is
+  set) when the main player is there, else a quiet title (the title screen, no lobby). At the title an untested
+  `session` is no failure where the table lacks the lobby's state: what tests it is made when a save is loaded, and a
+  world is never clean before it has passed. The first clause that fails is
   the verdict's reason (`Unclean`: `gap`, `session_failed`, `anticheat`, `coop_mod`, `not_solo`, `lobby`, `loading`).
   The role, one's own world and the lobby are asked for only where the game's table carries them
   (`Session::carries_…`); a co-op mod's module is never clean (DECISIONS O230). A value the table carries and that was
@@ -61,7 +63,7 @@ memory and the store come later.
   splitmix64's finaliser over the seed root (0 until the store). Since v0.3 the conversation's commits are events too
   (`speech_events`): ConversationStarted (T), PlayerSaid and NpcSaid (P, at a reply's first page; later pages grow it),
   ConversationEnded (P, the persona only), each with its audience resolved and frozen by Augur and dispatched after
-  Augur's own (`Outputs::events`). `world_facts()` gives the game's meanings (teams.toml's hostile set {6, 7, 27, 29},
+  Augur's own (`Outputs::events`). `world_facts()` gives the game's meanings (teams.toml's hostile set {6, 7, 27, 29, 48},
   the victory banners 1 to 4 and 22, the throw states 3 and 4 of a critical hit, the open world's areas 60 and 61), each
   to verify in its spike. The shipped rule files, `content/eldenring/augur/*.toml`, are built in at configure time
   (`builtin_rule_files()`: v0.1 has no content loader); `load_rules` replaces them, keeping the old set on any error.
@@ -168,7 +170,7 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
   persona index (`identity/personas.toml`) and each enabled row's record (`personas/<id>.toml`) from the files the
   shell hands over: the shipped pack's, then the overrides folder's, each of which replaces the shipped file of its
   path whole. Every file passes en-proto's `unsafe_for_toml` first (so a record has no multi-line string), its cap
-  (64 KB, a persona's 16 KB) and a schema of ours written from NPC §3.1's table: unknown keys, types, the closed values,
+  (64 KB, a persona's 24 KB, a character's 16 KB) and a schema of ours written from NPC §3.1's table: unknown keys, types, the closed values,
   counts and caps in words and characters, the base stage's `when = "true"` with its `road`, `at` and `state`, the
   four keys proposal 0006 moved to the knowledge file (`[knowledge]`, `[[awareness.tie]]`, a stage's `knows` and
   `unlock`) refused with where their content went, `beckon` with `beckon_src`, a `ci:` source only on a test
@@ -251,7 +253,7 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
 - **Toasts** (`toasts.hpp`): NPC §10.5's policy, in the core. The words (DESIGN §2.7's and ours, drafts until the owner
   approves them): "They have nothing to say to you." (2 s), "(Name will not speak with you)", "(Name is asleep.)",
   "(Name does not stir.)", "Not now: danger is near.", "The moment has passed.", "No answer: provider timed out", "API
-  key rejected: paste it again on AI › Providers" (O120), "Provider rate limit, try again shortly", "No answer: the
+  key rejected: paste it again on AI › Models and servers" (O120), "Provider rate limit, try again shortly", "No answer: the
   provider failed", "No answer: the conversation's prompt could not be made", "No answer: no model is ready", "Chat
   cannot take the keyboard just now.", "Conversation paused: part of the game EldenNet reads stopped working.",
   "Conversation closed after a fault in EldenNet." A box GraceUI refused names the holder by the id GraceUI gives
@@ -548,12 +550,16 @@ the conversation part B's (above); the core holds both.
   again), what the layer supersedes in block 3, and scenes and meetings read from the cited keepsakes' events (here a
   keepsake's `since_pt` stands for its scene).
 - **Its words** (drafts for the owner): `kChoicePending` "(Not yet: EldenNet is waiting for your answer about this
-  save.)"; `kBackupRestored` "EldenNet's memory file was damaged, so its newest backup was restored."; `kLowDisk` "Less
-  than 200 MB of disk is free: EldenNet may stop saving memories."; and `memory_off_text(cause)`, "Memory is off for
-  this session: " with "its file is in use by another program.", "the disk is full.", "its file is damaged. The newest
-  backup will be used next time.", "its file was made by a newer EldenNet." or "its file could not be read or
-  written."; and since slice 3 `kMemoryBehind` "Memory is behind; recent events are not being saved." and `kNoAccount`
-  "Memory is off for this session: no Elden Ring save folder was found.".
+  save.)"; `kBackupRestored` "EldenNet's memory file was damaged, so its newest backup was restored."; `kMemoryAnew`
+  "EldenNet's memory file was damaged and had no backup, so a new one was started."; `kLowDisk` "Less than 200 MB of
+  disk is free: EldenNet may stop saving memories."; and `memory_off_text(cause, for_session)`, "Memory is off for
+  this session: ", or "Memory is off until you load your character again: " where the next load opens the file anew,
+  with "its file is in use by another program.", "the disk is full.", "its file is damaged. The newest backup will be
+  used next time.", "its file was made by a newer EldenNet." or "its file could not be read or written.".
+  `memory_troubles()` gives the pages the same words for as long as they hold, with what to do, and `kMemoryNextLoad`
+  "Memory starts when you next load your character.", which is no toast; and since slice 3 `kMemoryBehind` "Memory is
+  behind; recent events are not being saved." and `kNoAccount` "Memory is off for this session: no Elden Ring save
+  folder was found.".
 - **The shell's part** (slice 3): `CoreInput::Account{0}` says the shell found no account (MEM §8.2 step 4), toasted
   once at the first playthrough; `CoreInput::StoreBacklog{behind, pages_held}` is the spill ring's state, `behind`
   toasting as it turns on and `pages_held` holding the reply's pages as a hidden overlay does (§5.8's 30 s), so a shown
@@ -598,9 +604,11 @@ v0.4 is built offline (O158): who may speak is decided here, and nothing schedul
   2.7.2.0 WW holds nothing yet.
 - **Resolution** (`who.hpp`): persona row, entity id, (a character binding: slice 6), a card's verified match, the
   fallback for a hostile humanoid, else nothing; then speech.toml, then the built-in rules (a) to (e), and (f) as
-  `may_bind_character`; `Resolved` carries the voice, the hint, the path, the rule and the allowance slots. `IdCache`:
-  256 entries, LRU, keyed by row, entity, model, `chr_type`, the bar and its name id, the hostile bit for humanoid
-  models and the content's generation; cleared on loading, at the title, at every load and when the game build changes.
+  `may_bind_character`; `Resolved` carries the voice, the hint, the path, the rule and the allowance slots, and
+  `perceivable` and `brief`, by which block 9's line on who stands near (here.hpp) leaves out whoever may not be
+  perceived and names whoever is no persona and no card ("a troll"). `IdCache`: 256 entries, LRU, keyed by row, entity,
+  model, `chr_type`, the bar and its name id, the hostile bit for humanoid models and the content's generation; cleared
+  on loading, at the title, at every load and when the game build changes.
 - **The core**: `Core::load_content` builds the identity after the knowledge (its errors refuse the pack);
   `AugurView::classify` gives `Card` with its variant, a persona's chat off where speech.toml or a built-in rule takes
   its voice; `persona_may_perceive` reads the persona's speech.toml entry, and a card is never in an audience.
@@ -681,7 +689,7 @@ behind its in-game check, as the shipped checks record holds nothing.
   (`PoolPath::yield`); each call is a row of the Requests page (`CallNote::Batch`, the card's label as its speaker),
   read pool filled when its lines went in (`Filled`) and not shown when they were refused (`Withheld` by request).
   An answer to an idle mutter is a mutter's (the Lore session's e231).
-- **Prepare lines now and the Prepared lines card** (part d2; PAGES §4.6.2; `pool_path.hpp`, en-proto's `pools.hpp`).
+- **Write lines now and the Combat lines card** (part d2; PAGES §4.6.2; `pool_path.hpp`, en-proto's `pools.hpp`).
   `CoreInput::Prebake` (the pages' `pools.prebake`, refused while `pools.max_jobs_per_session` is 0, AI is paused or no
   content is loaded) has `PoolPath::prebake` read every variant of each card that may speak, met or not, and fill
   their wanted keys one batch at a time at rest (`PoolJobInput::rest`: the title, or the world's calm without its
@@ -715,7 +723,14 @@ behind its in-game check, as the shipped checks record holds nothing.
 - **Remarks on a deed** (`saw_kill`, `saw_victory`): a kill, or a great foe's fall, may move the personas that saw it
   to a line of their own, to nobody: the nearest, or the next speaker's call where two or more may speak. Never one
   engaged now, nor for a kill one that fought in the last 30 s. A deed is put once, for 8 s (a victory for 20 s, past
-  its banner), and has no seed. In game no shipped character says one yet: S3 records nobody's approach.
+  its banner), and has no seed.
+- **The game speaks first** (S13.2.q; DESIGN §8.9 rule 2, `approach.hpp`). A calm line of a persona's own is asked for
+  as before, but shown only once the game has had its chance at this visit: the Tarnished has been with them (within
+  `range.talk_m`, until 4 m beyond it) for 5 s with nothing of the game's own said, or the game's own line for them has
+  ended, and the 3 s after it have passed. A new stage or a loading screen begins the visit anew. A stage's `approach`
+  shortens that where it is written: `none` waits for nothing, `native` for the game's line alone. Until then the line
+  waits, `Held::GameFirst`, and goes stale as any prepared line does; a line of the game's that begins over ours takes
+  ours down at once.
 
 ## The companions with no body (O242; docs/proposals/0016-companions-without-a-body.md; `companions.hpp`)
 
@@ -738,6 +753,24 @@ waits for its flags) and the regions it is `not_in`. No id stands in the code.
   line of their own in the same step. They greet and answer nobody, and nobody greets or answers them. The one who travels
   along has two motives more, by the Autonomy switch and its period: `new_land` (a region new to the journey, but for the
   first one read in it) and `talk_ended` (a talk of ours with someone else, whose last two lines stand in block 9).
+
+**Visits** (O245; proposal 0016 §12; `visits.hpp`). Before one who travels along does so, `[presence.visits]` lets it come
+now and then of its own accord: at its own `stages` (none of the rule's), out of its `not_in` regions, and with a `where`,
+the whole sentence that block 7 says in place of the stage's. Each `[[presence.visits.moment]]` is one thing that brings
+it: `on` a stage of the `world` just reached (`is`), a `land` new to the journey ("{}" in its words is the land's name), a
+great `foe` brought down, or a long `quiet`; its `words` are the line's whole task, told to it as "you".
+
+- **When.** `Core::follow_visits` steps `VisitRun` at each snapshot. It comes where a line could be said now (a model
+  answers, no talk, no fight, no banner, the HUD shown), 10 autonomy periods of play after the two last spoke, or 20 for a
+  quiet stretch; a moment waits 120 s for that. It stays away with `features.in_doll`, `features.speak_up` or
+  `autonomy.enabled` off, beside a body of its own, where the region can't be read, after an attack on it until the two
+  have spoken since or a later stage has begun, and while a later stage at which it neither visits nor travels along can't
+  be read: it may be asleep, or have sent them away.
+- **Its line** is the scheduler's own (`visit`, `barks/triggers.toml`) under every gate and gap a line said unasked has.
+  Nobody can tell that it is there before that: no hint, and the talk key passes it by. With no line in 45 s it was never
+  there. The line stands in the strip of the history, with its portrait, and the key answers it for as long as it stays.
+- **It stays** two minutes from its line, or for the talk that line opens, and goes with a fight, another talk, a load, or
+  a Forget of it.
 
 ## Tests
 

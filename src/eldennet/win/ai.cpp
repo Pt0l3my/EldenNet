@@ -44,9 +44,28 @@ struct AiFilesRead {
 
 namespace {
 
-// The jobs this increment's Models page shows, in ARCH §11.4's order (Decisions from 0.4, Profile drafts from 0.6).
-constexpr std::array<std::string_view, 5> kShownSlots = {llm::kDialogue, llm::kBarkLive, llm::kBarkPool, llm::kMemory,
-                                                         llm::kSelftest};
+// The jobs AI › Models and servers shows, in its order (the owner's five, 2026-12-24): those "Try every job" tries, and
+// Actions, whose provider is kept for a later version. The live short lines and a profile's draft are Dialogue's; the
+// `selftest` slot stays in the files alone, so that an older providers.toml reads.
+constexpr std::array<std::string_view, 5> kShownSlots = {llm::kDialogue, llm::kBarkPool, llm::kDecisions, llm::kActions,
+                                                         llm::kMemory};
+
+// Whom a shown job is on: Actions' own pick, else Dialogue's.
+const std::vector<llm::ModelRef>& models_of(const llm::Config& cfg, std::string_view slot) {
+  if (const auto it = cfg.reserved.find(slot); it != cfg.reserved.end() && !it->second.empty()) return it->second;
+  return cfg.slot(slot).models;
+}
+constexpr std::uint64_t kSearchAgainMs = 15'000;  // between two searches for a server on this PC
+
+// A provider's newest model list of this session, as the pages show it.
+struct Listed {
+  llm::CheckState state = llm::CheckState::Waiting;
+  llm::ErrorClass error = llm::ErrorClass::None;
+  int status = 0;
+  int count = 0;
+  std::int64_t ms = -1;
+  std::vector<std::string> loaded;
+};
 
 // T6's own, made at the first wake that finds T1's files, never destroyed (R14).
 struct AiState {
@@ -61,29 +80,46 @@ struct AiState {
   std::unique_ptr<llm::Service> service;
   bool gate = false;      // as the handle was last told
   bool gate_now = false;  // the core's, at the last wake
+  bool settled = false;   // the files as read at the start have been looked at for a job with nobody on it
   std::optional<llm::SelfTest> selftest;
-  llm::RequestId selftest_first = 0;  // its latency request's id; its JSON check's is the next (the calls' record)
   std::uint64_t selftest_at = 0;
   bool selftest_logged = false;
-  std::optional<llm::SelfTest> listing;
-  bool listing_logged = false;
-  std::vector<ov::AiRun> earlier;
+  // The model lists: one run a provider, side by side, and those asked for that wait for the gate, for Pause AI's end
+  // or for the end of a try-out. A provider is asked when it is added, when its key is set, when the player presses
+  // "Look again", and once when the pages first show it.
+  std::map<std::string, llm::SelfTest, std::less<>> listing;
+  std::set<std::string, std::less<>> to_list;
+  std::map<std::string, Listed, std::less<>> lists;
+  // The search for model servers on this PC, for a player who runs their own and has none there yet: when the pages with
+  // the tables open, and every fifteen seconds while they stay open, for a server is often started after looking. It
+  // ends for the session once one is found or the player removes one, which must not come back by itself.
+  bool search_wanted = false;
+  bool search_over = false;
+  std::uint64_t searched_at = 0;
+  std::optional<llm::RequestId> searching;
+  bool pages_open = false;  // the pages with the providers' tables are being looked at
+  // The jobs as they were on the other side of `where`, for the player who tries one and returns (this session).
+  std::map<llm::Where, llm::ProvidersEdit> kept_jobs;
   llm::RequestId next_id = 1;
   std::map<std::string, std::int64_t, std::less<>> answered;  // provider → when it last answered (since T1's start)
   // Providers whose last call was refused for their key (a model list's, or the handle's health), or for want of one:
   // kept until the provider answers again or its key or key's place changes, since a reload clears the health's.
   std::set<std::string, std::less<>> rejected;
   ov::AiFacts facts;
-  bool values_set = false;  // the space's ai.preset from the files
   std::uint64_t written_at = 0;  // when the pages' last change went to T11: an older reading of the files is passed over
   std::uint64_t revision = 1;  // the configuration's, each time one is taken (the space's model rows follow it)
   // What each provider listed at its newest answered list (the model list or a self-test): the pickers' choices.
   std::map<std::string, std::vector<std::string>, std::less<>> listed;
+  std::set<std::string, std::less<>> refused_title;  // providers that refused a job asked for by its title alone
+  // The server of the player's own that got every job by itself before it had ever answered: it gives them up to one that
+  // does, should it turn out not to. Empty once anybody chooses who does a job.
+  std::string unproven;
   std::set<llm::RequestId> live;  // the conversation's requests submitted and not yet ended
-  // What only the files and the chosen preset decide, worked out again when either changes (toml++ reads the files):
-  // not on every wake.
+  // What only the files decide, worked out again when they change (toml++ reads them): not on every wake.
   bool dirty = true;
-  std::string chosen;
+  std::vector<llm::ProviderEntry> offered;  // the presets' services that providers.toml has not
+  std::map<std::string, std::string, std::less<>> names;  // provider id → what the pages call it
+  std::set<std::string, std::less<>> suggested;           // the addresses of the presets' services
 };
 constinit AiState* g_ai = nullptr;
 
@@ -206,26 +242,6 @@ ov::AiVerdict verdict_of(llm::Verdict v) noexcept {
   return ov::AiVerdict::None;
 }
 
-ov::AiFlavor flavor_of(llm::Flavor f) noexcept {
-  switch (f) {
-    case llm::Flavor::OpenAI: return ov::AiFlavor::OpenAI;
-    case llm::Flavor::Ollama: return ov::AiFlavor::Ollama;
-    case llm::Flavor::LlamaCpp: return ov::AiFlavor::LlamaCpp;
-    case llm::Flavor::LmStudio: return ov::AiFlavor::LmStudio;
-    case llm::Flavor::KoboldCpp: return ov::AiFlavor::KoboldCpp;
-  }
-  return ov::AiFlavor::OpenAI;
-}
-
-ov::AiJson json_of(llm::JsonMode m) noexcept {
-  switch (m) {
-    case llm::JsonMode::None: return ov::AiJson::None;
-    case llm::JsonMode::JsonObject: return ov::AiJson::Object;
-    case llm::JsonMode::JsonSchema: return ov::AiJson::Schema;
-  }
-  return ov::AiJson::None;
-}
-
 // en-proto's slot names, as string views of constants (the facts keep views).
 std::string_view slot_name(std::string_view s) noexcept {
   for (const std::string_view k : llm::known_slots()) {
@@ -248,42 +264,73 @@ std::vector<ov::AiList> lists_of(const llm::SelfTestReport& r) {
   return out;
 }
 
-// The chosen preset's providers that providers.toml lacks.
-void fill_preset(AiState& st, const std::string& chosen) {
-  st.facts.preset_missing.clear();
-  st.facts.preset_needs_probe = false;
-  if (chosen == "custom" || !st.files->models) return;
-  try {
-    const std::vector<llm::ProviderEntry> missing = llm::preset_providers(
-        *st.files->models, chosen, st.config ? st.config->providers : std::vector<llm::ProviderConfig>{});
-    for (const llm::ProviderEntry& e : missing) st.facts.preset_missing.push_back(e.id);
-  } catch (const llm::ConfigError&) {
-    st.facts.preset_needs_probe = std::find(st.facts.presets.begin(), st.facts.presets.end(), chosen) !=
-                                  st.facts.presets.end();
+ov::AiWhere where_of(llm::Where w) noexcept {
+  switch (w) {
+    case llm::Where::Cloud: return ov::AiWhere::Cloud;
+    case llm::Where::Own: return ov::AiWhere::Own;
+    case llm::Where::Both: return ov::AiWhere::Both;
+  }
+  return ov::AiWhere::Cloud;
+}
+
+llm::Where where_now(const AiState& st) noexcept { return st.config ? st.config->where : llm::Where::Cloud; }
+
+// The services the presets know that providers.toml has not, and what the pages call each provider.
+void fill_offered(AiState& st) {
+  st.offered.clear();
+  st.names.clear();
+  st.suggested.clear();
+  const std::string_view models = st.files->models ? std::string_view(*st.files->models) : std::string_view();
+  const std::vector<llm::ProviderConfig> none;
+  for (const std::string& preset : llm::preset_ids(models)) {
+    try {
+      for (const llm::ProviderEntry& e : llm::preset_providers(models, preset, {})) st.suggested.insert(e.base_url);
+      for (llm::ProviderEntry& e : llm::preset_providers(models, preset, st.config ? st.config->providers : none)) {
+        if (std::none_of(st.offered.begin(), st.offered.end(), [&](const auto& o) { return o.base_url == e.base_url; })) {
+          st.offered.push_back(std::move(e));
+        }
+      }
+    } catch (const llm::ConfigError&) {
+      continue;  // a preset of a server on this PC: the search finds it
+    }
+  }
+  if (!st.config) return;
+  for (const llm::ProviderConfig& p : st.config->providers) {
+    std::string name = !p.name.empty() ? p.name : llm::service_name(models, p.base_url);
+    st.names[p.id] = name.empty() ? p.id : std::move(name);
   }
 }
 
-void fill_facts(AiState& st, const ov::Space& space) {
+void fill_facts(AiState& st) {
   ov::AiFacts& f = st.facts;
   f.files = st.refused ? ov::AiFiles::Refused : st.config ? ov::AiFiles::Ready : ov::AiFiles::Missing;
   f.refusal = st.refusal;
   f.refusal_line = st.refusal_line;
   f.kept = st.refused && st.config.has_value();
-  f.preset = st.config ? st.config->preset : std::string();
-  const std::string chosen = space.values().value("ai.preset", std::string("custom"));
-  if (st.dirty || chosen != st.chosen) {
-    f.presets = st.files->models ? llm::preset_ids(*st.files->models) : std::vector<std::string>{};
+  f.where = where_of(where_now(st));
+  if (st.dirty) {
     f.keys_set = llm::keys_set(st.secrets.reveal());
-    fill_preset(st, chosen);
-    st.chosen = chosen;
+    fill_offered(st);
+    f.offered.clear();
+    for (const llm::ProviderEntry& e : st.offered) {
+      ov::AiProvider a;
+      a.id = e.id;
+      a.name = e.name.empty() ? e.id : e.name;
+      a.cloud = e.kind == llm::ProviderKind::Cloud;
+      a.base_url = e.base_url;
+      a.key = e.key_ref.empty() ? ov::AiKey::NotNeeded : ov::AiKey::Missing;
+      a.key_place = e.key_ref.empty() ? ov::AiKeyPlace::None : ov::AiKeyPlace::Secrets;
+      a.key_name = e.id;
+      a.offered = true;
+      f.offered.push_back(std::move(a));
+    }
     st.dirty = false;
   }
   f.providers.clear();
   f.slots.clear();
-  f.unused.clear();
   // Each shown job's fixed budgets, en-llm's slot table (ARCH §11.4): code, the same in every preset and without a file.
   if (f.budgets.empty()) {
-    for (const std::string_view slot : kShownSlots) {
+    for (const std::string_view slot : llm::kTriedJobs) {
       const llm::SlotBudget b = llm::default_budget(slot);
       const auto ms = [](llm::Millis m) { return static_cast<std::uint32_t>(m.count()); };
       f.budgets.push_back(ov::AiBudget{slot, b.max_tokens, b.temperature, ms(b.first_token), ms(b.first_token_local),
@@ -309,11 +356,10 @@ void fill_facts(AiState& st, const ov::Space& space) {
     for (const llm::ProviderConfig& p : cfg.providers) {
       ov::AiProvider a;
       a.id = p.id;
+      const auto name = st.names.find(p.id);
+      a.name = name != st.names.end() ? name->second : p.id;
       a.cloud = p.kind == llm::ProviderKind::Cloud;
-      a.flavor = flavor_of(p.flavor);
       a.base_url = p.base_url;
-      a.concurrency = p.max_concurrency;
-      a.json = json_of(p.json_mode);
       const auto* h = provider_health(p.id);
       a.disabled = h != nullptr && h->disabled;
       a.cooling_s = h != nullptr ? static_cast<std::uint32_t>((h->cooling_left.count() + 999) / 1000) : 0;
@@ -326,6 +372,7 @@ void fill_facts(AiState& st, const ov::Space& space) {
       } else if (p.key_ref.rfind("env:", 0) == 0) {
         a.key_place = ov::AiKeyPlace::Env;
       }
+      a.suggests = st.suggested.count(p.base_url) != 0;
       a.plain = en::proto::plain_remote(p.base_url);
       if (a.disabled) st.rejected.insert(p.id);
       const bool refused = st.rejected.count(p.id) != 0;
@@ -339,44 +386,58 @@ void fill_facts(AiState& st, const ov::Space& space) {
         a.key = p.key ? ov::AiKey::Set : ov::AiKey::Missing;
       }
       if (const auto it = st.answered.find(p.id); it != st.answered.end()) a.answered_ms = it->second;
+      a.wants_name = st.refused_title.count(p.id) != 0 &&
+                     std::any_of(kShownSlots.begin(), kShownSlots.end(), [&](std::string_view slot) {
+                       const std::vector<llm::ModelRef>& on = models_of(cfg, slot);
+                       return !on.empty() && on.front().titled && on.front().provider == p.id;
+                     });
       for (const std::string_view slot : kShownSlots) {
-        const llm::SlotConfig& sc = cfg.slot(slot);
-        if (std::any_of(sc.models.begin(), sc.models.end(), [&](const llm::ModelRef& m) { return m.provider == p.id; })) {
+        const std::vector<llm::ModelRef>& on = models_of(cfg, slot);
+        if (std::any_of(on.begin(), on.end(), [&](const llm::ModelRef& m) { return m.provider == p.id; })) {
           a.slots.push_back(slot);
         }
+      }
+      if (st.listing.count(p.id) != 0) {
+        a.asked = ov::AiStep::Running;
+      } else if (const auto it = st.lists.find(p.id); it != st.lists.end()) {
+        const Listed& l = it->second;
+        // A list that came is an answer, whether or not a job's model is on it (the job's row says that).
+        a.asked = l.error == llm::ErrorClass::None ? ov::AiStep::Passed : step_of(l.state);
+        a.why = failure_of(l.error, l.status);
+        a.listed = l.count;
+        a.list_ms = l.ms;
+        a.loaded = l.loaded;
       }
       f.providers.push_back(std::move(a));
     }
     for (const std::string_view slot : kShownSlots) {
-      const llm::SlotConfig& sc = cfg.slot(slot);
+      const std::vector<llm::ModelRef>& on = models_of(cfg, slot);
       ov::AiSlot s;
       s.slot = slot;
       if (const auto it = cfg.borrowed.find(slot); it != cfg.borrowed.end()) s.same_as = slot_name(it->second);
-      if (!sc.models.empty()) {
-        s.provider = sc.models[0].provider;
-        s.model = sc.models[0].model;
-      }
       s.picked = cfg.picked.count(slot) != 0;
-      s.fallback_picked = cfg.picked_fallback.count(slot) != 0;
-      if (sc.models.size() > 1) {
-        s.fallback_provider = sc.models[1].provider;
-        s.fallback = sc.models[1].model;
+      if (slot == llm::kActions && !s.picked) s.same_as = llm::kDialogue;
+      if (!on.empty()) {
+        s.provider = on[0].provider;
+        s.model = on[0].model;
+        s.titled = on[0].titled;
       }
-      s.healthy = std::any_of(sc.models.begin(), sc.models.end(), [&](const llm::ModelRef& m) {
+      if (on.size() > 1) {
+        s.fallback_provider = on[1].provider;
+        s.fallback = on[1].model;
+      }
+      s.healthy = std::any_of(on.begin(), on.end(), [&](const llm::ModelRef& m) {
         const auto* h = provider_health(m.provider);
         return (h == nullptr || (!h->disabled && h->cooling_left.count() == 0)) && !pair_cooling(m.provider, m.model);
       });
       f.slots.push_back(std::move(s));
     }
-    f.unused = llm::unused_providers(cfg);
   }
   f.revision = st.revision;
   f.models.clear();
   for (const auto& [provider, ids] : st.listed) f.models.push_back(ov::AiModels{provider, ids});
   // The runs.
-  f.listing = st.listing && !st.listing->done();
-  f.listed = st.listing.has_value();
-  f.lists = st.listing ? lists_of(st.listing->report()) : std::vector<ov::AiList>{};
+  f.searching = st.searching && st.searched_at == 0;  // the first search alone is told: the others would only flicker
   ov::AiSelfTest& t = f.selftest;
   t = ov::AiSelfTest{};
   if (st.selftest) {
@@ -385,17 +446,21 @@ void fill_facts(AiState& st, const ov::Space& space) {
     t.running = !st.selftest->done();
     t.at_ms = st.selftest_at;
     t.lists = lists_of(r);
-    t.latency = step_of(r.latency);
-    t.latency_why = failure_of(r.latency_error, 0);
-    t.json = step_of(r.json);
-    t.json_why = failure_of(r.json_error, 0);
-    t.provider = r.provider;
-    t.model = r.model;
-    t.first_token_ms = r.latency == llm::CheckState::Passed ? r.first_token.count() : -1;
-    t.tokens_per_second = r.tokens_per_second;
-    t.first_page_ms = r.first_page.count();
-    t.verdict = verdict_of(r.verdict);
-    t.earlier = st.earlier;
+    for (const llm::JobCheck& c : r.jobs) {
+      ov::AiJob j;
+      j.slot = c.slot;
+      j.state = step_of(c.state);
+      j.why = failure_of(c.error, c.status);
+      j.provider = c.provider;
+      j.model = c.model;
+      j.stood_in = c.stood_in;
+      j.first_token_ms = c.first_token.count();
+      j.total_ms = c.total.count();
+      j.tokens_per_second = c.tokens_per_second;
+      j.first_page_ms = c.first_page.count();
+      j.verdict = verdict_of(c.verdict);
+      t.jobs.push_back(std::move(j));
+    }
   }
 }
 
@@ -431,44 +496,67 @@ bool ensure_service(Shell& s, AiState& st) {
 }
 
 void log_selftest(const llm::SelfTestReport& r) {
-  int passed = 0;
-  for (const llm::ListCheck& c : r.lists) passed += c.state == llm::CheckState::Passed ? 1 : 0;
+  const auto passed = [](const auto& checks) {
+    return static_cast<std::uint64_t>(std::count_if(checks.begin(), checks.end(), [](const auto& c) {
+      return c.state == llm::CheckState::Passed;
+    }));
+  };
   Line l("selftest");
-  l.word("result", r.passed() ? "passed" : "failed").word("verdict", llm::to_string(r.verdict));
-  l.num("lists", r.lists.size()).num("lists_passed", static_cast<std::uint64_t>(passed));
-  l.word("latency", llm::to_string(r.latency)).word("json", llm::to_string(r.json));
-  if (r.latency == llm::CheckState::Passed) {
-    l.num("first_token_ms", static_cast<std::uint64_t>(r.first_token.count()))
-        .num("tps", static_cast<std::uint64_t>(r.tokens_per_second + 0.5))
-        .num("first_page_ms", static_cast<std::uint64_t>(r.first_page.count()));
+  const llm::JobCheck* talk = r.job(llm::kDialogue);
+  l.word("result", r.passed() ? "passed" : "failed")
+      .word("verdict", llm::to_string(talk != nullptr ? talk->verdict : llm::Verdict::None));
+  l.num("lists", r.lists.size()).num("lists_passed", passed(r.lists));
+  l.num("jobs", r.jobs.size()).num("jobs_passed", passed(r.jobs));
+  if (talk != nullptr && talk->state == llm::CheckState::Passed) {
+    l.num("first_token_ms", static_cast<std::uint64_t>(std::max<std::int64_t>(talk->first_token.count(), 0)))
+        .num("tps", static_cast<std::uint64_t>(talk->tokens_per_second + 0.5))
+        .num("first_page_ms", static_cast<std::uint64_t>(talk->first_page.count()));
   }
   log(l);
+  for (const llm::JobCheck& c : r.jobs) {
+    log(Line("selftest_job").word("slot", c.slot).word("state", llm::to_string(c.state))
+            .word("why", llm::to_string(c.error)).num("ms", static_cast<std::uint64_t>(c.total.count()))
+            .flag("stood_in", c.stood_in));
+  }
+}
+
+// One provider's list, from a run of lists or a try-out's: how it stands, and the pickers' choices.
+void note_list(AiState& st, const llm::ListCheck& c) {
+  if (c.state == llm::CheckState::Running || c.state == llm::CheckState::Waiting || c.state == llm::CheckState::Skipped ||
+      c.error == llm::ErrorClass::GateClosed || c.error == llm::ErrorClass::Cancelled) {
+    return;  // not asked: how it stood still holds
+  }
+  if (st.config && st.config->provider(c.provider) == nullptr) return;  // removed while it was asked
+  st.lists[c.provider] = Listed{c.state, c.error, c.status, c.listed, c.time.count(), c.loaded};
+  if (c.error == llm::ErrorClass::None) {
+    st.answered[c.provider] = static_cast<std::int64_t>(since_ms());
+    st.listed[c.provider] = c.models;  // the pickers' choices: never logged
+    st.rejected.erase(c.provider);
+  }
+  // Refused for its key, or for want of one: never for a key that was not sent (its key_ref names none kept yet),
+  // whose row says Missing.
+  if (c.error == llm::ErrorClass::Auth) {
+    const llm::ProviderConfig* p = st.config ? st.config->provider(c.provider) : nullptr;
+    if (p != nullptr && p->keys_resolved()) st.rejected.insert(c.provider);
+  }
 }
 
 void note_answers(AiState& st, const llm::SelfTestReport& r) {
-  const std::int64_t now = static_cast<std::int64_t>(since_ms());
-  for (const llm::ListCheck& c : r.lists) {
-    if (c.state == llm::CheckState::Running || c.state == llm::CheckState::Waiting) continue;
-    if (c.error == llm::ErrorClass::None) {
-      st.answered[c.provider] = now;
-      st.listed[c.provider] = c.models;  // the pickers' choices: never logged
-      st.rejected.erase(c.provider);
-    }
-    // Refused for its key, or for want of one: never for a key that was not sent (its key_ref names none kept yet),
-    // whose row says Missing.
-    if (c.error == llm::ErrorClass::Auth) {
-      const llm::ProviderConfig* p = st.config ? st.config->provider(c.provider) : nullptr;
-      if (p != nullptr && p->keys_resolved()) st.rejected.insert(c.provider);
-    }
-  }
-  if (r.latency == llm::CheckState::Passed) {
-    st.answered[r.provider] = now;
-    st.rejected.erase(r.provider);
+  for (const llm::ListCheck& c : r.lists) note_list(st, c);
+  for (const llm::JobCheck& c : r.jobs) {
+    if (c.state != llm::CheckState::Passed || c.provider.empty()) continue;
+    st.answered[c.provider] = static_cast<std::int64_t>(since_ms());
+    st.rejected.erase(c.provider);
   }
 }
 
 // providers.toml edited as `edit` says, checked, then held and written; false with a log line when refused.
+// A file the player has just broken by hand is theirs to mend: it is never written over (the pages refuse too).
 bool change_providers(AiState& st, const llm::ProvidersEdit& edit, const char* what) {
+  if (st.refused) {
+    log(Line("ai_change").word("what", what).flag("ok", false).word("why", "file_refused"), LogLevel::Warn);
+    return false;
+  }
   const llm::EditedText edited = llm::edit_providers(st.providers_present ? st.providers : std::string(), edit);
   if (!edited.ok) {
     log(Line("ai_change").word("what", what).flag("ok", false).word("why", edited.why), LogLevel::Warn);
@@ -480,6 +568,7 @@ bool change_providers(AiState& st, const llm::ProvidersEdit& edit, const char* w
     return false;
   }
   commit(st, edited.text, llm::Secret(st.secrets.reveal()), std::move(*cfg));
+  if (!edit.slots.empty() || edit.preset) st.unproven.clear();
   post_ai_write(AiWrite::providers(edit));
   st.written_at = since_ms();
   log(Line("ai_change").word("what", what).flag("ok", true).num("added", edit.add.size())
@@ -514,37 +603,319 @@ bool edit_key(AiState& st, std::string_view name, const llm::Secret* key) {
   return true;
 }
 
-// The chosen preset's providers added (and the preset written): the pages' Add provider and a new preset.
-bool apply_preset(AiState& st, const std::string& preset, const char* what) {
-  llm::ProvidersEdit edit;
-  edit.preset = preset;
-  if (preset != "custom" && st.files->models) {
-    try {
-      edit.add = llm::preset_providers(*st.files->models, preset,
-                                       st.config ? st.config->providers : std::vector<llm::ProviderConfig>{});
-    } catch (const llm::ConfigError&) {
-      log(Line("ai_change").word("what", what).flag("ok", false).word("why", "preset"), LogLevel::Warn);
-      return false;
-    }
-  }
-  return change_providers(st, edit, what);
+// Whether a provider may answer: its key is kept, or it takes none, and no call has been refused for it.
+bool may_answer(const AiState& st, const llm::ProviderConfig& p) {
+  return p.keys_resolved() && st.rejected.count(p.id) == 0;
 }
 
-// What an event of the self-test is for the calls' record: its latency request on the selftest slot, its JSON check on
-// the memory slot (SelfTest's ids), and the providers' lists it asks for.
+// The preset every job could take now: one all of whose services are in providers.toml, each ready to answer. Empty: none.
+std::string ready_preset(const AiState& st, std::string_view of = {}) {
+  if (!st.config || !st.files->models) return {};
+  for (const std::string& preset : llm::preset_ids(*st.files->models)) {
+    try {
+      if (!llm::preset_providers(*st.files->models, preset, st.config->providers).empty()) continue;
+      bool ready = true;
+      bool names = of.empty();
+      for (const llm::ProviderEntry& e : llm::preset_providers(*st.files->models, preset, {})) {
+        for (const llm::ProviderConfig& p : st.config->providers) {
+          if (p.base_url != e.base_url) continue;
+          ready = ready && may_answer(st, p);
+          names = names || p.id == of;
+        }
+      }
+      if (ready && names) return preset;
+    } catch (const llm::ConfigError&) {
+      continue;
+    }
+  }
+  return {};
+}
+
+// Whether each provider an edit names is still in providers.toml, and its preset's too.
+bool still_there(const AiState& st, const llm::ProvidersEdit& edit) {
+  if (!st.config) return false;
+  const auto there = [&](const std::string& id) { return id.empty() || st.config->provider(id) != nullptr; };
+  if (!std::all_of(edit.slots.begin(), edit.slots.end(), [&](const auto& e) { return there(e.provider); }) ||
+      !std::all_of(edit.fallbacks.begin(), edit.fallbacks.end(), [&](const auto& e) { return there(e.provider); })) {
+    return false;
+  }
+  if (!edit.preset || *edit.preset == "custom") return true;
+  try {
+    return st.files->models && llm::preset_providers(*st.files->models, *edit.preset, st.config->providers).empty();
+  } catch (const llm::ConfigError&) {
+    return false;
+  }
+}
+
+// The model's name a job is given with a server of the player's own: none, since most answer with what they have
+// loaded, whatever they are asked for by. Ollama answers to a name alone, and so does a server that has refused a title:
+// theirs is the model they hold loaded, or the first they list.
+bool needs_a_name(const AiState& st, const llm::ProviderConfig& p) {
+  return p.flavor == llm::Flavor::Ollama || p.base_url.find(":11434/") != std::string::npos ||
+         (p.kind == llm::ProviderKind::Local && st.refused_title.count(p.id) != 0);
+}
+
+std::string name_to_give(const AiState& st, const llm::ProviderConfig& p) {
+  const auto ids = st.listed.find(p.id);
+  if (!needs_a_name(st, p) || ids == st.listed.end()) return {};
+  const auto l = st.lists.find(p.id);
+  return en::proto::model_to_start(ids->second, l != st.lists.end() ? l->second.loaded : std::vector<std::string>{});
+}
+
+// Dialogue's provider, or null when it has none.
+const llm::ProviderConfig* talk_provider(const AiState& st) {
+  if (!st.config) return nullptr;
+  const std::vector<llm::ModelRef>& talk = st.config->slot(llm::kDialogue).models;
+  return talk.empty() ? nullptr : st.config->provider(talk.front().provider);
+}
+
+// The jobs moved by themselves, where the player's own choice leaves one answer (O88's presets, and the owner's word of
+// 2026-12-24 for servers of one's own): Dialogue has nobody, or is on the side of `where` the player has turned from. The
+// first provider that may answer does every job, by itself alone: a job needs no model's name. Where both sides may, the
+// player's own servers go before a service, which costs money. Jobs that have somebody stay there until the other side
+// can answer: a service with its key, or a server that has listed its models; so do those of a server that got them by
+// itself and then did not answer. Once Dialogue is on the right side, any other job still on the wrong one follows it.
+// True when it changed.
+bool settle_jobs(AiState& st) {
+  if (!st.config || st.refused) return false;
+  const llm::Config& cfg = *st.config;
+  const llm::Where where = cfg.where;
+  const llm::ProviderConfig* on = talk_provider(st);
+  const bool wrong_side = on != nullptr && ((where == llm::Where::Cloud && on->kind == llm::ProviderKind::Local) ||
+                                            (where == llm::Where::Own && on->kind == llm::ProviderKind::Cloud));
+  const bool silent = on != nullptr && on->id == st.unproven && [&] {
+    const auto l = st.lists.find(on->id);  // a server that has no list to give is there all the same
+    return l != st.lists.end() && l->second.error != llm::ErrorClass::None && l->second.error != llm::ErrorClass::BadRequest;
+  }();
+  // The first server of the player's own that may answer, or else the first service. One that has listed its models is
+  // known to run, so it goes before one that has not.
+  const auto first_of = [&](llm::ProviderKind kind) {
+    for (const bool answered : {true, false}) {
+      if (!answered && on != nullptr) break;
+      for (const llm::ProviderConfig& p : cfg.providers) {
+        if (p.kind != kind || !may_answer(st, p) || (answered && st.listed.count(p.id) == 0)) continue;
+        const std::string name = name_to_give(st, p);
+        if (needs_a_name(st, p) && name.empty()) continue;  // once it has listed one
+        const std::string id = p.id;
+        const bool own = kind == llm::ProviderKind::Local;
+        if (!change_providers(st, llm::all_jobs_on(id, name), own ? "jobs_server" : "jobs_service")) return false;
+        if (own && !answered) st.unproven = id;
+        return true;
+      }
+    }
+    return false;
+  };
+  if (silent && first_of(llm::ProviderKind::Local)) return true;
+  if (on != nullptr && !wrong_side) {
+    if (where == llm::Where::Both) return false;
+    const std::optional<llm::ProvidersEdit> kept = llm::jobs_kept_to(
+        cfg, where == llm::Where::Own ? llm::ProviderKind::Local : llm::ProviderKind::Cloud);
+    return kept && change_providers(st, *kept, "jobs_kept");
+  }
+  if (const auto was = st.kept_jobs.find(where); was != st.kept_jobs.end()) {
+    const llm::ProvidersEdit edit = std::move(was->second);
+    st.kept_jobs.erase(was);
+    if (still_there(st, edit) && change_providers(st, edit, "jobs_back")) return true;
+  }
+  if (where != llm::Where::Cloud && first_of(llm::ProviderKind::Local)) return true;
+  if (where == llm::Where::Own) return false;
+  if (const std::string preset = ready_preset(st); !preset.empty()) {
+    return change_providers(st, llm::all_jobs_as(preset), "jobs_preset");
+  }
+  return first_of(llm::ProviderKind::Cloud);
+}
+
+// A call that asked for a job by its title alone, as it ended. Refused by a server of the player's own, that server's
+// jobs are named from what it lists (give_names). A service's models cost money, so which one it is stays the player's
+// choice: the pages say that it wants a name. One that refused the form of the answer says nothing of the title.
+void note_title(AiState& st, const std::string& provider, const std::string& model, llm::ErrorClass error,
+                const std::string& message) {
+  const llm::ProviderConfig* p = st.config ? st.config->provider(provider) : nullptr;
+  if (p == nullptr || (error != llm::ErrorClass::BadRequest && error != llm::ErrorClass::None)) return;
+  const auto asked = [&](const std::vector<llm::ModelRef>& on) {
+    return !on.empty() && on.front().titled && on.front().provider == provider && on.front().model == model;
+  };
+  if (!std::any_of(st.config->slots.begin(), st.config->slots.end(), [&](const auto& s) { return asked(s.second.models); })) {
+    return;
+  }
+  if (error == llm::ErrorClass::None) {
+    st.refused_title.erase(provider);  // it answers to a title after all
+    return;
+  }
+  if (llm::names_form(message)) return;
+  if (st.refused_title.insert(provider).second && p->kind == llm::ProviderKind::Local && st.listed.count(provider) == 0) {
+    st.to_list.insert(provider);
+  }
+}
+
+// The names the servers that refused a title need, each once its models are listed. True when a job got one.
+bool give_names(AiState& st) {
+  if (!st.config || st.refused || st.refused_title.empty()) return false;
+  std::vector<llm::ProvidersEdit> edits;
+  for (const std::string& id : st.refused_title) {
+    const llm::ProviderConfig* p = st.config->provider(id);
+    if (p == nullptr) continue;
+    if (std::optional<llm::ProvidersEdit> edit = llm::titles_named(*st.config, id, name_to_give(st, *p))) {
+      edits.push_back(std::move(*edit));
+    }
+  }
+  bool any = false;
+  for (const llm::ProvidersEdit& e : edits) any = change_providers(st, e, "named") || any;
+  return any;
+}
+
+// `where` as the player chose it. The jobs' picks on the side they leave are kept for this session, and come back with
+// it. The jobs move once the other side can answer (settle_jobs).
+bool change_where(AiState& st, llm::Where where) {
+  const llm::Where was = where_now(st);
+  llm::ProvidersEdit edit;
+  edit.where = where;
+  std::optional<llm::ProvidersEdit> jobs;
+  // Only where Dialogue is on the side they leave: jobs still waiting to move are none of its own.
+  if (const llm::ProviderConfig* on = talk_provider(st); on != nullptr && was != where && was != llm::Where::Both &&
+      (on->kind == llm::ProviderKind::Cloud) == (was == llm::Where::Cloud)) {
+    jobs = llm::jobs_as_they_are(*st.config);
+  }
+  if (!change_providers(st, edit, "where")) return false;
+  if (jobs) st.kept_jobs[was] = std::move(*jobs);
+  if (where != llm::Where::Cloud) st.search_wanted = true;
+  (void)settle_jobs(st);
+  return true;
+}
+
+// Whether a provider is a server on this PC.
+bool on_this_pc(const llm::ProviderConfig& p) {
+  return p.kind == llm::ProviderKind::Local && en::proto::is_loopback_host(en::proto::host_of_url(p.base_url));
+}
+
+// A provider of the player's own, named by them or by what it is (never by its address, which its id would carry into
+// the logs). The names keys are kept under are taken too: a new server must not find another's key under its own name.
+llm::ProviderEntry own_entry(const AiState& st, const std::vector<llm::ProviderEntry>& beside, std::string name,
+                             std::string base_url, bool local) {
+  if (name.empty()) {
+    name = !local ? "Another service"
+           : en::proto::is_loopback_host(en::proto::host_of_url(base_url)) ? "This PC"
+                                                                            : "Home server";
+  }
+  std::vector<std::string> taken = llm::keys_set(st.secrets.reveal());
+  if (st.config) {
+    for (const llm::ProviderConfig& p : st.config->providers) taken.push_back(p.id);
+    const std::vector<std::string> refs = llm::secret_names(st.config->providers);
+    taken.insert(taken.end(), refs.begin(), refs.end());
+  }
+  for (const llm::ProviderEntry& e : beside) taken.push_back(e.id);
+  for (const llm::ProviderEntry& e : st.offered) taken.push_back(e.id);
+  std::string id = llm::provider_id(name, taken);  // before the name is moved from
+  return llm::own_provider(std::move(id), std::move(base_url), local, std::move(name));
+}
+
+// The model servers the search found on this PC, each added once under its product's name where it said what it is.
+void take_search(AiState& st, const en::proto::ProbeOutcome& found) {
+  st.searching.reset();
+  if (found.error != llm::ErrorClass::None) {  // the gate closed: looked for again when it opens
+    log(Line("servers_found").word("result", llm::to_string(found.error)));
+    st.search_wanted = found.error == llm::ErrorClass::GateClosed;
+    return;
+  }
+  const bool first = st.searched_at == 0;
+  st.searched_at = std::max<std::uint64_t>(since_ms(), 1);
+  llm::ProvidersEdit edit;
+  if (where_now(st) != llm::Where::Cloud) {
+    for (const en::proto::FoundServer& s : found.servers) {
+      std::string url = "http://127.0.0.1:" + std::to_string(s.port) + "/v1";
+      const std::string port = ":" + std::to_string(s.port) + "/";
+      if (st.config && std::any_of(st.config->providers.begin(), st.config->providers.end(), [&](const auto& p) {
+            return en::proto::is_loopback_host(en::proto::host_of_url(p.base_url)) &&
+                   p.base_url.find(port) != std::string::npos;
+          })) {
+        continue;
+      }
+      std::string name;
+      llm::Flavor flavor = llm::Flavor::OpenAI;
+      if (s.confirmed && s.kind == "ollama") name = "Ollama", flavor = llm::Flavor::Ollama;
+      if (s.confirmed && s.kind == "llamacpp") name = "llama.cpp", flavor = llm::Flavor::LlamaCpp;
+      if (s.kind == "lmstudio") name = "LM Studio";  // its own port, which nothing else uses by custom
+      if (s.kind == "koboldcpp") name = "KoboldCpp";  // likewise
+      llm::ProviderEntry entry = own_entry(st, edit.add, std::move(name), std::move(url), true);
+      entry.flavor = flavor;
+      edit.add.push_back(std::move(entry));
+    }
+  }
+  if (first || !found.servers.empty()) {  // finding nothing again and again is said once
+    log(Line("servers_found").word("result", "ok").num("found", found.servers.size()).num("added", edit.add.size())
+            .num("ms", static_cast<std::uint64_t>(found.time.count())));
+  }
+  if (edit.add.empty()) return;
+  st.search_over = true;
+  if (change_providers(st, edit, "found")) {
+    for (const llm::ProviderEntry& e : edit.add) st.to_list.insert(e.id);
+  }
+}
+
+// The lists and the search that wait, started once calls may go out: not while AI is paused, the gate is closed or a
+// try-out runs, which asks the same providers itself.
+void start_waiting(Shell& s, AiState& st) {
+  if (s.ai_paused || !st.gate_now || (st.selftest && !st.selftest->done())) return;
+  if (st.search_wanted && !st.search_over && !st.searching) {
+    st.search_wanted = false;
+    const bool one_here = st.config && std::any_of(st.config->providers.begin(), st.config->providers.end(), on_this_pc);
+    if (where_now(st) != llm::Where::Cloud && !one_here && ensure_service(s, st)) st.searching = st.service->find_local();
+  }
+  if (st.to_list.empty() || !st.config || !ensure_service(s, st)) return;
+  std::set<std::string, std::less<>> ids;
+  ids.swap(st.to_list);
+  for (const std::string& id : ids) {
+    const llm::ProviderConfig* p = st.config->provider(id);
+    if (p == nullptr || st.listing.count(id) != 0) continue;
+    if (!p->keys_resolved()) continue;  // its row says that it has no key yet
+    const auto [at, fresh] = st.listing.try_emplace(id, *st.config, true, st.next_id, id);
+    (void)fresh;
+    st.next_id += llm::kSelfTestIds;
+    at->second.step(*st.service);
+  }
+}
+
+// "Try every job", from its first step. The lists that run are the try-out's own.
+void start_selftest(AiState& st) {
+  for (auto& [id, list] : st.listing) list.cancel(*st.service);
+  st.listing.clear();
+  st.selftest.emplace(*st.config, false, st.next_id);
+  st.next_id += llm::kSelfTestIds;
+  st.selftest_at = since_ms();
+  st.selftest_logged = false;
+  st.selftest->step(*st.service);
+  log(Line("selftest").word("result", "started").num("lists", st.selftest->report().lists.size()));
+}
+
+// The runs of lists that have ended: noted, logged, and the jobs moved where they waited for this answer.
+void end_lists(AiState& st) {
+  bool any = false;
+  for (auto at = st.listing.begin(); at != st.listing.end();) {
+    if (!at->second.done()) {
+      ++at;
+      continue;
+    }
+    for (const llm::ListCheck& c : at->second.report().lists) {
+      if (c.error == llm::ErrorClass::GateClosed || c.error == llm::ErrorClass::Cancelled) {
+        st.to_list.insert(c.provider);  // the gate closed on it: asked again when it opens
+      }
+      note_list(st, c);
+      log(Line("models_list").word("result", c.error == llm::ErrorClass::None ? "answered" : llm::to_string(c.error))
+              .num("listed", static_cast<std::uint64_t>(std::max(c.listed, 0))).num("loaded", c.loaded.size())
+              .num("ms", static_cast<std::uint64_t>(std::max<std::int64_t>(c.time.count(), 0))));
+    }
+    at = st.listing.erase(at);
+    any = true;
+  }
+  if (any) (void)settle_jobs(st);
+}
+
+// What an event of a try-out is for the calls' record: a job's request on its slot, or one of the lists it asks for.
 en::core::CallStart run_start(const AiState& st, const llm::LlmEvent& e) {
   en::core::CallStart start;
   start.purpose = en::proto::CallPurpose::SelfTest;
-  if (e.kind != en::proto::EventKind::ModelsEnded) {
-    start.slot = std::string(e.id == st.selftest_first ? llm::kSelftest : llm::kMemory);
-  }
+  if (e.kind != en::proto::EventKind::ModelsEnded) start.slot = std::string(st.selftest->job_of(e.id));
   return start;
-}
-
-// The preset's row as the file has it: a choice the page offers, else Custom.
-std::string preset_shown(const AiState& st) {
-  const std::string preset = st.config ? st.config->preset : std::string("cloud-budget");
-  return preset == "cloud-budget" || preset == "cloud-nanogpt" ? preset : std::string("custom");
 }
 
 AiState* state(Shell& s) {
@@ -590,9 +961,9 @@ void read_ai_files(Shell& s, const std::optional<std::string>& settings_text) no
     auto* files = new AiFilesRead();  // lives for the process (R14)
     const std::wstring config = s.paths.data + L"\\config";
     constexpr std::size_t kMax = 64u << 10;  // DESIGN §11.4: a larger file is refused by its size
-    files->providers = read_text(config + L"\\providers.toml", kMax);
-    if (std::optional<std::string> secrets = read_text(config + L"\\secrets.toml", kMax)) {
-      files->secrets = llm::Secret(std::move(*secrets));
+    files->providers = read_config(config + L"\\providers.toml", kMax).text;
+    if (ConfigText secrets = read_config(config + L"\\secrets.toml", kMax); secrets.text) {
+      files->secrets = llm::Secret(std::move(*secrets.text));
     }
     // The presets: a models.toml beside the DLL, else those built in (ARCH §11.4).
     files->models = read_text(s.paths.dll_dir + L"\\content\\eldenring\\models.toml", kMax);
@@ -607,10 +978,12 @@ void read_ai_files(Shell& s, const std::optional<std::string>& settings_text) no
   });
 }
 
-void ai_files_again(ConfigAgain& again, Shell& s, en::overlay::Space& space) noexcept {
+void ai_files_again(ConfigAgain& again, Shell& s) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     AiState* st = state(s);
     if (st == nullptr || !again.providers || (st->written_at != 0 && again.at_ms <= st->written_at)) return;
+    const Unsaved left = unsaved();
+    if (left.providers || left.secrets || (left.saved_ms != 0 && again.at_ms <= left.saved_ms)) return;
     llm::Secret secrets = again.secrets ? std::move(*again.secrets) : llm::Secret();
     const bool same_keys = secrets.reveal() == st->secrets.reveal();
     if (st->providers_present && *again.providers == st->providers && same_keys) {
@@ -630,7 +1003,11 @@ void ai_files_again(ConfigAgain& again, Shell& s, en::overlay::Space& space) noe
     }
     if (!same_keys) st->rejected.clear();
     commit(*st, std::move(*again.providers), std::move(secrets), std::move(*cfg));
-    (void)space.set_by_hand("ai.preset", preset_shown(*st));
+    if (st->pages_open) {
+      for (const llm::ProviderConfig& p : st->config->providers) {
+        if (st->lists.count(p.id) == 0) st->to_list.insert(p.id);
+      }
+    }
     log(Line("ai_again").word("result", "ready").num("providers", st->config->providers.size())
             .word("preset", st->config->preset).flag("keys", !same_keys));
   });
@@ -641,15 +1018,28 @@ const en::overlay::AiFacts* ai_tick(Shell& s, bool gate_open, en::overlay::Space
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     AiState* st = state(s);
     if (st == nullptr) return;
-    st->gate_now = gate_open;
-    if (!st->values_set) {
-      st->values_set = true;
-      // Each job's model row follows the facts (the space's sync); each key's status is its provider's row (the
-      // providers topic).
-      space.set_value("ai.preset", preset_shown(*st));
+    st->gate_now = gate_open;  // the handle's gate and its events are ai_pump's, every wake
+    if (!st->settled) {  // a file with a provider and nobody on Dialogue, as an earlier version left it
+      st->settled = true;
+      if (talk_provider(*st) == nullptr) (void)settle_jobs(*st);
     }
-    (void)gate_open;  // the handle's gate and its events are ai_pump's, every wake
-    fill_facts(*st, space);
+    // The pages with the providers' tables, just opened: each provider that has not answered this session is asked for
+    // its models, and a player with servers of their own has this PC searched for one.
+    const bool open = space.watching("providers");
+    if (open && !st->pages_open) {
+      if (st->config) {
+        for (const llm::ProviderConfig& p : st->config->providers) {
+          const auto l = st->lists.find(p.id);
+          if (l == st->lists.end() || l->second.error != llm::ErrorClass::None) st->to_list.insert(p.id);
+        }
+      }
+    }
+    if (open && !st->search_over && !st->searching && where_now(*st) != llm::Where::Cloud &&
+        (st->searched_at == 0 || since_ms() - st->searched_at >= kSearchAgainMs)) {
+      st->search_wanted = true;
+    }
+    st->pages_open = open;
+    fill_facts(*st);
     out = &st->facts;
   });
   return out;
@@ -665,6 +1055,7 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
     const auto bound = static_cast<std::uint32_t>(st->config ? st->config->requests_per_hour : 0);
     const int hour = st->service ? st->service->client().requests_last_hour() : 0;
     s.calls.hour(static_cast<std::uint32_t>(std::max(hour, 0)), bound, at);
+    if (!st->service) start_waiting(s, *st);  // the first list or search makes the handle
     if (!st->service) return;
     if (allowed != st->gate) {
       st->gate = allowed;
@@ -672,8 +1063,12 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
     }
     std::vector<llm::LlmEvent> events;
     st->service->drain(events);
+    std::vector<llm::LlmEvent> ends;
     for (llm::LlmEvent& e : events) {
-      s.payloads.event(e);  // AI › Payloads: what streams and what came, every call's (O183)
+      if (e.kind != en::proto::EventKind::ProbeEnded) s.payloads.event(e);  // AI › Payloads: what streams and what came, every call's (O183)
+      if (e.kind == en::proto::EventKind::Ended) ends.push_back(e);  // replies.log's, once its row has taken it
+      if (e.kind == en::proto::EventKind::Ended && e.chat) note_title(*st, e.chat->provider, e.chat->model, e.error(), e.chat->message);
+      if (e.kind == en::proto::EventKind::Ended && e.pick) note_title(*st, e.pick->provider, e.pick->model, e.error(), {});
       // Each event into the calls' record first (it keeps no text but the pages shown, PV4): the runs' requests and
       // lists are made rows at their first event, the rest were made when sent.
       if (st->selftest && st->selftest->take(e)) {
@@ -681,7 +1076,11 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
         s.calls.event(e, at, &start);
         continue;
       }
-      if (st->listing && st->listing->take(e)) {
+      if (e.kind == en::proto::EventKind::ProbeEnded) {  // no call: it asked this PC alone
+        if (st->searching == e.id) take_search(*st, e.probe);
+        continue;
+      }
+      if (std::any_of(st->listing.begin(), st->listing.end(), [&](auto& l) { return l.second.take(e); })) {
         const en::core::CallStart start{std::string(), en::proto::CallPurpose::ModelList, std::string()};
         s.calls.event(e, at, &start);
         continue;
@@ -704,23 +1103,39 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
     // to the record's rows, which took the same events above.
     std::vector<llm::SentBody> bodies;
     st->service->drain_bodies(bodies);
-    for (const llm::SentBody& b : bodies) s.payloads.body(b.id, b.attempt, b.info, b.body);
+    // The calls' two files (O240; callfiles.hpp), from the same bodies and ends, masked by the same scrub.
+    const std::string when = bodies.empty() && ends.empty() ? std::string() : local_time_text();
+    const auto scrub = [&s](std::string_view text) { return ai_mask_keys(s, text); };
+    for (const llm::SentBody& b : bodies) {
+      s.payloads.body(b.id, b.attempt, b.info, b.body);
+      post_call_entry(en::shell::CallFile::Requests,
+                      en::shell::request_entry(s.calls, scrub, when, at, b.id, b.attempt, b.info, b.body));
+    }
+    for (const llm::LlmEvent& e : ends) {
+      // One that failed, by its class (not one let go on purpose): replies.log has the whole, but may not be to hand.
+      const llm::ErrorClass error = e.chat ? e.chat->error : e.pick ? e.pick->error : llm::ErrorClass::None;
+      if (error != llm::ErrorClass::None && error != llm::ErrorClass::Cancelled) {
+        log(Line("llm").word("what", "failed").word("error", llm::to_string(error)).num("id", e.id), LogLevel::Warn);
+      }
+      post_call_entry(en::shell::CallFile::Replies, en::shell::reply_entry(s.calls, scrub, when, at, e));
+    }
     s.payloads.sync(s.calls);
     if (st->selftest && !st->selftest->done()) st->selftest->step(*st->service);
-    if (st->listing && !st->listing->done()) st->listing->step(*st->service);
+    for (auto& [id, list] : st->listing) {
+      if (!list.done()) list.step(*st->service);
+    }
     if (st->selftest && st->selftest->done() && !st->selftest_logged) {
       st->selftest_logged = true;
       log_selftest(st->selftest->report());
       note_answers(*st, st->selftest->report());
+      const bool named = give_names(*st);
+      (void)settle_jobs(*st);
+      // A server that wanted a name has one now: tried again at once, so that the page tells how the jobs stand.
+      if (named && !s.ai_paused && ensure_service(s, *st)) start_selftest(*st);
     }
-    if (st->listing && st->listing->done() && !st->listing_logged) {
-      st->listing_logged = true;
-      const llm::SelfTestReport& r = st->listing->report();
-      int passed = 0;
-      for (const llm::ListCheck& c : r.lists) passed += c.state == llm::CheckState::Passed ? 1 : 0;
-      log(Line("models_list").num("providers", r.lists.size()).num("passed", static_cast<std::uint64_t>(passed)));
-      note_answers(*st, r);
-    }
+    end_lists(*st);
+    if (!st->selftest || st->selftest->done()) (void)give_names(*st);  // a refusal in play, or a list that came since
+    start_waiting(s, *st);
   });
 }
 
@@ -894,94 +1309,67 @@ void ai_change(Shell& s, en::overlay::Space& space, en::overlay::Space::Change& 
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     AiState* st = state(s);
     if (st == nullptr) return;
-    if (c.key == "ai.preset") {
-      const std::string preset = c.value.is_string() ? c.value.get<std::string>() : std::string("custom");
-      const std::string before = st->config ? st->config->preset : std::string();
-      if (!apply_preset(*st, preset, "preset")) {
-        space.set_value("ai.preset", before.empty() ? std::string("cloud-budget") : before);  // as the file has it
-      }
+    if (c.key == "ai.where") {  // the space checked the value; the facts give the row back what the file holds
+      const std::string to = c.value.is_string() ? c.value.get<std::string>() : std::string();
+      (void)change_where(*st, to == "own" ? llm::Where::Own : to == "both" ? llm::Where::Both : llm::Where::Cloud);
       return;
     }
-    // A job's pick: "slots.<slot>.model", on the provider the space names with it (the job's, or one chosen for it, and
-    // a model it listed: the space checked both); an empty one is a reset, the preset's provider, model and fallback
-    // again. A fallback the job's table gives stays where it is. Its fallback: "slots.<slot>.fallback", on the provider
-    // named with it; an empty one removes the table's fallback, the preset's again. Neither a model's id nor a
-    // provider's is logged.
-    const auto ends_with = [&](std::string_view suffix) {
-      return c.key.size() > 6 + suffix.size() && c.key.compare(c.key.size() - suffix.size(), suffix.size(), suffix) == 0;
-    };
-    const bool of_fallback = ends_with(".fallback");
-    if (c.key.rfind("slots.", 0) != 0 || (!of_fallback && !ends_with(".model"))) return;
-    const std::string slot = c.key.substr(6, c.key.size() - 6 - (of_fallback ? 9 : 6));
+    // A job's pick: "slots.<slot>.model", the provider the space names with it, and the model's name where the player
+    // typed one: with none the pick is whole (the owner's words of 2026-12-24). No provider either is a reset: the
+    // preset's again, or Dialogue's. Neither a model's name nor a provider's id is logged.
+    constexpr std::string_view kSuffix = ".model";
+    if (c.key.rfind("slots.", 0) != 0 || c.key.size() <= 6 + kSuffix.size() ||
+        c.key.compare(c.key.size() - kSuffix.size(), kSuffix.size(), kSuffix) != 0) {
+      return;
+    }
+    const std::string slot = c.key.substr(6, c.key.size() - 6 - kSuffix.size());
     const std::string model = c.value.is_string() ? c.value.get<std::string>() : std::string();
     const auto restore = [&] {  // the job's rows as the configuration has them
       std::string now;
       std::string provider;
-      std::string fallback;
-      std::string fallback_provider;
       if (st->config) {
-        const llm::SlotConfig& sc = st->config->slot(slot);
-        if (!sc.models.empty()) {
-          now = sc.models.front().model;
-          provider = sc.models.front().provider;
-        }
-        if (sc.models.size() > 1) {
-          fallback = sc.models[1].model;
-          fallback_provider = sc.models[1].provider;
+        if (const std::vector<llm::ModelRef>& on = models_of(*st->config, slot); !on.empty()) {
+          now = on.front().titled ? std::string() : on.front().model;
+          provider = on.front().provider;
         }
       }
       space.set_value("slots." + slot + ".model", now);
       space.set_value("slots." + slot + ".provider", provider);
-      space.set_value("slots." + slot + ".fallback", fallback);
-      space.set_value("slots." + slot + ".fallback_provider", fallback_provider);
     };
     if (std::find(kShownSlots.begin(), kShownSlots.end(), slot) == kShownSlots.end() || !st->config) {
       restore();
       return;
     }
     llm::ProvidersEdit edit;
-    if (of_fallback) {
-      llm::FallbackEdit fallback;
-      fallback.slot = slot;
-      if (!model.empty()) {
-        if (c.provider.empty() || st->config->provider(c.provider) == nullptr) {
-          restore();
-          return;
-        }
-        fallback.provider = c.provider;
-        fallback.model = model;
-      }
-      edit.fallbacks.push_back(std::move(fallback));
-      if (!change_providers(*st, edit, model.empty() ? "fallback_reset" : "fallback")) restore();
-      return;
-    }
     llm::SlotEdit pick;
     pick.slot = slot;
-    const llm::SlotConfig& sc = st->config->slot(slot);
-    const std::string before = sc.models.empty() ? std::string() : sc.models.front().provider;
-    if (!model.empty()) {
+    const std::vector<llm::ModelRef>& on = models_of(*st->config, slot);
+    const std::string before = on.empty() ? std::string() : on.front().provider;
+    const bool reset = c.provider.empty() && model.empty();
+    if (!reset) {
       pick.provider = !c.provider.empty() ? c.provider : before;
-      if (pick.provider.empty() || st->config->provider(pick.provider) == nullptr) {
+      const llm::ProviderConfig* chosen = st->config->provider(pick.provider);
+      if (chosen == nullptr) {
         restore();
         return;
       }
-      pick.model = model;
-      if (sc.models.size() > 1) pick.fallback_provider = sc.models[1].provider;
+      pick.model = model.empty() ? name_to_give(*st, *chosen) : model;
     }
-    const char* what = model.empty() ? "model_reset" : pick.provider != before ? "provider" : "model";
+    const char* what = reset ? "job_reset" : pick.provider != before ? "provider" : "model";
     edit.slots.push_back(std::move(pick));
     if (!change_providers(*st, edit, what)) restore();
+    if (reset) (void)settle_jobs(*st);  // Dialogue reset with no preset: the first provider again
   });
 }
 
-void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& r) noexcept {
+void ai_request(Shell& s, en::overlay::AiRequest& r) noexcept {
   // Pause AI for this session (the space's ai.pause, D15): for the core, in this wake, whether or not the AI files are
   // read yet.
   if (r.kind == ov::AiRequest::Kind::Pause) {
     ai_pause(s, r.on);
     return;
   }
-  // "Prepare lines now" (the space's pools.prebake, PAGES §4.6.2): for the core, in this wake; it reads no AI file.
+  // "Write lines now" (the space's pools.prebake, PAGES §4.6.2): for the core, in this wake; it reads no AI file.
   if (r.kind == ov::AiRequest::Kind::Prebake) {
     s.prebake_asked = true;
     return;
@@ -1003,65 +1391,84 @@ void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& r) 
           return;
         }
         if (!st->config || !ensure_service(s, *st)) return;
-        if (st->selftest) {
-          const llm::SelfTestReport& prev = st->selftest->report();
-          st->earlier.insert(st->earlier.begin(), ov::AiRun{st->selftest_at, prev.model, verdict_of(prev.verdict),
-                                                            prev.passed()});
-          if (st->earlier.size() > 10) st->earlier.resize(10);
-        }
-        st->selftest.emplace(*st->config, false, st->next_id);
-        st->selftest_first = st->next_id;
-        st->next_id += 2;
-        st->selftest_at = since_ms();
-        st->selftest_logged = false;
-        st->selftest->step(*st->service);
-        log(Line("selftest").word("result", "started").num("lists", st->selftest->report().lists.size()));
+        start_selftest(*st);
         return;
       case ov::AiRequest::Kind::ListModels:
         if (s.ai_paused) {  // Pause AI (D15): no provider is asked (the space says kAiPausedModelList)
           log(Line("models_list").word("result", "refused").word("why", "paused"));
           return;
         }
-        if (!st->config || !ensure_service(s, *st)) return;
-        st->listing.emplace(*st->config, true, st->next_id);
-        st->next_id += 2;
-        st->listing_logged = false;
-        st->listing->step(*st->service);
-        return;
-      case ov::AiRequest::Kind::AddPreset:
-        (void)apply_preset(*st, space.values().value("ai.preset", std::string("custom")), "add");
+        if (!st->config) return;
+        for (const llm::ProviderConfig& p : st->config->providers) {
+          if (r.id.empty() || p.id == r.id) st->to_list.insert(p.id);
+        }
+        start_waiting(s, *st);
         return;
       case ov::AiRequest::Kind::AddOwn: {
         // The space checked the name and the address (en-proto's check_base_url); parse_config checks the result.
         llm::ProvidersEdit edit;
-        edit.add.push_back(llm::own_provider(r.id, r.base_url, r.local));
-        (void)change_providers(*st, edit, "add_own");
+        edit.add.push_back(own_entry(*st, {}, r.name, r.base_url, r.local));
+        const llm::Where where = where_now(*st);
+        if (where == (r.local ? llm::Where::Cloud : llm::Where::Own)) edit.where = llm::Where::Both;  // seen on the page
+        const std::string id = edit.add.front().id;
+        if (!change_providers(*st, edit, "add_own")) return;
+        (void)settle_jobs(*st);  // the first one does every job at once
+        st->to_list.insert(id);
+        start_waiting(s, *st);
+        return;
+      }
+      case ov::AiRequest::Kind::UseForAll: {
+        if (provider == nullptr) return;
+        if (provider->kind == llm::ProviderKind::Cloud) {
+          if (const std::string preset = ready_preset(*st, r.id); !preset.empty()) {
+            (void)change_providers(*st, llm::all_jobs_as(preset), "all_jobs");
+            return;
+          }
+        }
+        (void)change_providers(*st, llm::all_jobs_on(r.id, name_to_give(*st, *provider)), "all_jobs");
         return;
       }
       case ov::AiRequest::Kind::Remove: {
         if (provider == nullptr) return;
-        const std::vector<std::string> unused = llm::unused_providers(*st->config);
-        if (std::find(unused.begin(), unused.end(), r.id) == unused.end()) {
-          log(Line("ai_change").word("what", "remove").flag("ok", false).word("why", "in_use"), LogLevel::Warn);
-          return;
-        }
-        llm::ProvidersEdit edit;
-        edit.remove.push_back(r.id);
+        const llm::ProvidersEdit edit = llm::without_provider(
+            *st->config, st->files->models ? std::string_view(*st->files->models) : std::string_view(), r.id);
         // Its key goes too, where no provider that stays names it.
         std::vector<llm::ProviderConfig> staying;
         std::vector<llm::ProviderConfig> going;
         for (const llm::ProviderConfig& p : st->config->providers) (p.id == r.id ? going : staying).push_back(p);
         const std::vector<std::string> kept = llm::secret_names(staying);
+        const bool here = on_this_pc(*provider);
         if (!change_providers(*st, edit, "remove")) return;
+        st->search_over = st->search_over || here;
         st->listed.erase(r.id);
+        st->lists.erase(r.id);
+        st->to_list.erase(r.id);
         st->rejected.erase(r.id);
+        st->refused_title.erase(r.id);
+        if (const auto list = st->listing.find(r.id); list != st->listing.end()) {
+          list->second.cancel(*st->service);
+          st->listing.erase(list);
+        }
         for (const std::string& name : llm::secret_names(going)) {
           if (std::find(kept.begin(), kept.end(), name) == kept.end()) (void)edit_key(*st, name, nullptr);
         }
+        (void)settle_jobs(*st);  // Dialogue may have lost its provider with it
         return;
       }
       case ov::AiRequest::Kind::SetKey: {
-        if (provider == nullptr || !key) return;
+        if (!key) return;
+        if (provider == nullptr) {
+          // A service EldenNet offers: written to providers.toml with its key, in the same press.
+          const auto offer = std::find_if(st->offered.begin(), st->offered.end(),
+                                          [&](const llm::ProviderEntry& e) { return e.id == r.id; });
+          if (offer == st->offered.end() || (st->config && st->config->provider(r.id) != nullptr)) return;
+          llm::ProvidersEdit edit;
+          edit.add.push_back(*offer);
+          if (where_now(*st) == llm::Where::Own) edit.where = llm::Where::Both;
+          if (!change_providers(*st, edit, "add_service")) return;
+          provider = st->config->provider(r.id);
+          if (provider == nullptr) return;
+        }
         // Never a key to an address it would reach in clear text, nor over an environment variable's (the space
         // refused both; checked again here).
         if (en::proto::plain_remote(provider->base_url) || provider->key_ref.rfind("env:", 0) == 0) {
@@ -1084,7 +1491,11 @@ void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& r) 
           st->rejected.erase(r.id);
           name = r.id;
         }
-        (void)edit_key(*st, name, &*key);
+        if (!edit_key(*st, name, &*key)) return;
+        st->lists.erase(r.id);
+        st->to_list.insert(r.id);  // whether the key is taken, its row says as soon as the service has answered
+        (void)settle_jobs(*st);
+        start_waiting(s, *st);
         return;
       }
       case ov::AiRequest::Kind::ClearKey:
@@ -1125,10 +1536,12 @@ void ai_pause_taken(Shell& s, bool on) noexcept {
         st->selftest->cancel(*st->service);
         selftest_stopped = true;
       }
-      if (st->listing && !st->listing->done()) {
-        st->listing->cancel(*st->service);
+      for (auto& [id, list] : st->listing) {
+        list.cancel(*st->service);
+        st->to_list.insert(id);  // asked again once AI is resumed
         list_stopped = true;
       }
+      st->listing.clear();
     }
     log(Line("ai_pause").flag("on", on).flag("changed", changed).flag("selftest_stopped", selftest_stopped)
             .flag("list_stopped", list_stopped));

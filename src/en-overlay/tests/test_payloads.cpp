@@ -154,10 +154,10 @@ TEST_CASE("payloads: a line for each call, newest first, by the record's row id,
   for (const json& c : b["columns"]) columns.push_back(c["label"]);
   CHECK(columns == std::vector<std::string>{"Call", "Speaker", "Model", "First words", "In all", "Tokens", "Ended", "Time"});
   REQUIRE(b["rows"].size() == calls.rows.size());  // every call the record keeps, its payload kept or not (O239)
-  CHECK(b["rows"][0] == json{{"id", "19"}, {"call", "reply"}, {"job", "Conversation"}, {"job_tone", "kind1"},
+  CHECK(b["rows"][0] == json{{"id", "19"}, {"call", "reply"}, {"job", "Dialogue"}, {"job_tone", "kind1"},
                              {"who", "Ysolde"}, {"model", "talker-small"}, {"ended", "waiting"}, {"time", "1:05:05"},
                              {"at_ms", 3905000}});  // no colour and no figures while it waits
-  CHECK(b["rows"][1] == json{{"id", "18"}, {"call", "reply"}, {"job", "Conversation"}, {"job_tone", "kind1"},
+  CHECK(b["rows"][1] == json{{"id", "18"}, {"call", "reply"}, {"job", "Dialogue"}, {"job_tone", "kind1"},
                              {"who", "Old Bram"}, {"model", "talker-small"}, {"first", "1.18 s"}, {"first_ms", 1180},
                              {"first_tone", "moss"}, {"total", "1.72 s"}, {"total_ms", 1720}, {"tokens", "858"}, {"tokens_sum", 858},
                              {"ended", "shown"}, {"ended_tone", "moss"}, {"time", "1:00:55"}, {"at_ms", 3655000}});
@@ -294,6 +294,21 @@ TEST_CASE("payloads: what EldenNet made of an answer: the words shown where they
         json{{"list", json::array({"Light check: 1 asked again, 1 turned aside (keys 3f9a2c 81b0e4)"})}});
   // Nothing of an answer that never reached the screen.
   CHECK_FALSE(has(payload_body(&v, &calls, "19"), "What EldenNet made of it"));
+}
+
+TEST_CASE("payloads: the names read for what was typed stand under what was sent (Lore's B87)") {
+  pr::CallsView calls = *test::calls_fixture("world");
+  CHECK(payload_body(&world(), &calls, "18").dump().find("Names in your line") == std::string::npos);
+  calls.rows[1].names_read = {{"malania", "malenia"}, {"general radan", "radahn"}};
+  const json doc = payload_body(&world(), &calls, "18");
+  check_caps(doc);
+  const json& blocks = doc["blocks"];
+  const auto column = std::find(blocks.begin(), blocks.end(), json{{"column", true}});
+  REQUIRE(column != blocks.end());
+  REQUIRE(column - blocks.begin() >= 2);
+  CHECK(*(column - 1) == json{{"list", json::array({"\"malania\" was read as \"malenia\"",
+                                                    "\"general radan\" was read as \"radahn\""})}});
+  CHECK((*(column - 2))["heading"] == "Names in your line");
 }
 
 TEST_CASE("payloads: a call whose payload was not kept shows its figures alone") {

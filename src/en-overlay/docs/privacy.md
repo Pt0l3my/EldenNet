@@ -18,7 +18,7 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | reports | The bug reports you saved from the menu in game, until you delete them |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
 
-Beside the folders, `pools.sqlite` holds the lines prepared for each kind of character: nothing you typed, and nothing
+Beside the folders, `pools.sqlite` holds the lines written for each kind of character: nothing you typed, and nothing
 of your journey.
 
 In `config`, `settings.toml` holds your settings, `providers.toml` your providers and each job's choices, and
@@ -64,22 +64,30 @@ they stay on this PC unless you choose to share one.
 ## What you type, and what characters say
 
 Lines are shown on screen: in the chat box and as the character speaks, and afterwards on History › Conversations,
-which reads them from your character's file in saves. No log, title, notice history or search holds them. They go to
-your provider as [What a conversation sends](doc:provider#What a conversation sends) says, and nowhere else.
+which reads them from your character's file in saves. No title, notice history or search holds them, and of the logs
+only the two told of below. They go to your provider as
+[What a conversation sends](doc:provider#What a conversation sends) says, and nowhere else.
 
 With Developer views on, Tools › Workshop, in the browser, also shows the newest request as it was sent and its reply
 as the model wrote it, with your keys and your character's name left out. It keeps them in memory alone, until the
 next request or until the game closes, and writes them nowhere.
 
-Tools › Devkit, Tools › Game texts and Tools › Game map, in the browser while the game is closed and with Developer
+Tools › Devkit, Game texts, Game map and Game pictures, in the browser while the game is closed and with Developer
 views on, read your own game's files on this PC, once you have agreed to it there. What they read is shown to you alone
 and sent to nobody. It is in this PC's memory while you look at it, and EldenNet and GraceUI write it to no file.
 
 AI › Payloads, in game and in the browser, shows each model call EldenNet keeps: the request exactly as it was sent,
 your own words in it, and the model's whole answer as it came back, its reasoning and what EldenNet removed before a
-line was shown included. It keeps the last 20 calls, or 200 with Developer views on, in memory alone: a forget on
-History › Memories clears them, nothing is written anywhere, and nothing is left once the game closes. A key never
+line was shown included. It keeps the last 20 calls, or 200 with Developer views on, until the game closes. A key never
 shows there: a mark stands in for its value, and for anything shaped like a file path, a local address or a SteamID.
+
+EldenNet also writes every request and every answer to two files on this PC, so that you can look
+up afterwards why a character said what it said: `requests.log` and `replies.log`, in `%APPDATA%\EldenNet\logs`. They
+hold what AI › Payloads shows, whole, with the same marks in place of keys, paths, addresses and SteamIDs. Your own
+words are in them, and what the characters answered. EldenNet sends them to nobody and puts them in no bug report, so
+read one before you give it to anyone. Each time you play they begin anew, and the last time's are kept beside them, as
+`requests.1.log` and `replies.1.log`. What the dashboard asks a model with the game closed goes into files of its own
+there, whose names begin with `dashboard-`. A forget on History › Memories clears the page and deletes these files.
 
 ## Your characters' memories
 
@@ -91,10 +99,11 @@ Behaviour › Awareness, nothing more is written to the file or read from it, an
 ## Pictures of your journey
 
 At certain moments, such as a great foe's fall or the end of a talk, EldenNet has a picture of the game taken for
-**Characters › Journey**, without the menu or the chat box in it. GraceUI keeps the pictures on this PC, in `pictures`
-inside its `user` folder. They go to no provider and into no log, report or recording. Making everyone forget a journey
-also deletes its pictures. **Pictures per journey**, on Settings › Interface, says how many are kept, and GraceUI ›
-Installed mods turns them off.
+**Characters › Journey**, without the menu or the chat box in it. Of a companion who later talks with you from nowhere
+in sight, it has one taken when you meet, to show beside the chat box. GraceUI keeps the pictures on this PC, in
+`pictures` inside its `user` folder. They go to no provider and into no log, report or recording. Making everyone forget
+a journey also deletes its pictures. **Pictures per journey**, on Settings › Interface, says how many are kept, and
+GraceUI › Installed mods turns them off.
 
 ## Your character's name
 
@@ -109,18 +118,19 @@ Keys are write-only. Once pasted, a key is never shown again, and no log, page, 
 
 ## The menu in your browser
 
-- GraceUI serves the browser view to this PC alone, and only while the game runs. The pages load nothing from outside
-  this PC.
-- Other devices of your home network can reach it only if you switch that on, on GraceUI › Browser view, and each one
-  only after you pair it with a code shown in game. A paired device cannot add or remove a provider, set a key, change
-  the developer settings, or save, reset or restore your notes on a character.
+- The browser view is served to this PC alone: by GraceUI while the game runs, and by `eldennet-dashboard.exe` while you
+  use it with the game closed. The pages load nothing from outside this PC.
+- Other devices of your home network can reach it only while the game runs and only if you switch that on, on GraceUI ›
+  Browser view, and each one only after you pair it with a code shown in game. A paired device cannot add or remove a
+  provider, set a key, change the developer settings, or save, reset or restore your notes on a character.
 - The clipboard is used only when you click a copy button.
 - GraceUI › Browser view also turns the browser view off.
 
 ## Model names a provider lists
 
-The names of the models a provider lists fill the pickers on AI › Models, and go to no log, report or other page. A
-name that looks like a path on a PC is left out, since a server on a PC may give names that hold a user name.
+The names of the models a provider lists stand on its row and in the pickers of AI › Models and servers, and go to no
+log or report. A name that looks like a path on a PC is left out, since a server on a PC may give names that hold a
+user name.
 
 ## See also
 

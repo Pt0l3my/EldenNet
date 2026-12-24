@@ -1,11 +1,12 @@
 // The profile editor's glue in the DLL (dll.hpp; S7.2.b; NPC §4.7): the Characters pages' facts from the loaded content
 // and the player's own layer files, and the editor's commands made on T6: a check by en-core's own load
-// (profile.hpp's check_layer), a save written by T11 (logger.cpp: beside the file and renamed over it, the previous kept
-// as <file>.bak) and answered when it is written, a reset and a restore likewise, and a draft asked of en-llm's handle on
-// the draft slot (ai.cpp) and answered when it ends. After a write, the content is loaded again once no conversation is
-// open, so the next line takes the player's notes (NPC §4.7's "Effect").
+// (profile.hpp's check_layer), a save written by T11 (logger.cpp: beside the file and renamed over it, the previous
+// kept as <file>.bak) and answered when it is written, a reset and a restore likewise, and a draft asked of en-llm's
+// handle on the draft slot (ai.cpp) and answered when it ends. After a write, the content is loaded again once no
+// conversation is open, so the next line takes the player's notes (NPC §4.7's "Effect").
 //
-// - **One validating entry point** (GraceUI's invariant 3): the space has checked each command's shape; here the text is
+// - **One validating entry point** (GraceUI's invariant 3): the space has checked each command's shape; here the text
+// is
 //   checked as the load checks it, and nothing is written that the load would refuse.
 // - **Privacy** (NPC §4.7, PV4): the log names the target, the revision, the size and the outcome's codes, never the
 //   player's text, their notes or the model's draft.
@@ -70,6 +71,7 @@ struct ProfilesState {
   ov::CharacterFacts facts;
   std::vector<ec::MetPerson> met;        // the journey's people, as last looked at (kMetEveryMs)
   std::uint64_t met_at = 0;
+  std::vector<ec::Knowledge::LandTurn> turns;  // the turns of the land, and which this journey has seen (as `met`)
   std::vector<ec::OwnListed> own;        // the player's own characters and whom one may be written for, by the rows
   std::map<std::string, LayerRead> reads;  // by path, while no file changes
   std::optional<std::map<std::string, ec::LayerCheck>> checks;  // one load's answer for all of them
@@ -210,7 +212,8 @@ std::vector<std::string> subjects_of(const nlohmann::json& record) {
   return out;
 }
 
-// The kinds that have lines, for Characters › NPC types' notes: each archetype card as shipped, with the player's layer.
+// The kinds that have lines, for Characters › NPC types' notes: each archetype card as shipped, with the player's
+// layer.
 std::vector<ov::ProfileRow> card_rows(ProfilesState& st, const ec::Core& core) {
   std::vector<ov::ProfileRow> rows;
   for (const ec::Card& c : core.identity().cards().cards) {
@@ -233,6 +236,7 @@ std::vector<ov::ProfileRow> card_rows(ProfilesState& st, const ec::Core& core) {
 // them where it is known, else by the player's words.
 void own_rows(ProfilesState& st, const ec::Core& core, std::vector<ov::ProfileRow>& rows) {
   st.met = core.met();  // as the content loaded now binds them
+  st.turns = core.knowledge().land_turns(core.flags());
   st.own = ec::own_list(st.files, st.met, core.directory());
   for (const ec::OwnListed& o : st.own) {
     ov::ProfileRow r;
@@ -247,12 +251,13 @@ void own_rows(ProfilesState& st, const ec::Core& core, std::vector<ov::ProfileRo
     r.summary = string_at(r.fields, {"summary"});
     r.subjects = subjects_of(r.fields);
     r.register_id = string_at(r.fields, {"register"});
+    r.turns = en::shell::turns_for(st.turns, r.fields);
     rows.push_back(std::move(r));
   }
 }
 
-// The rows of Named NPCs: the Tarnished's own bio, then every persona and character of the loaded content that the realm
-// voices (a test one only in the tests' realm), by its first-meeting name, with its first-meeting fields and the
+// The rows of Named NPCs: the Tarnished's own bio, then every persona and character of the loaded content that the
+// realm voices (a test one only in the tests' realm), by its first-meeting name, with its first-meeting fields and the
 // player's own layer file as it stands.
 void work_out_rows(ProfilesState& st, const ec::Core& core) {
   std::vector<ov::ProfileRow> rows;
@@ -309,8 +314,8 @@ ov::ProfileAnswer refusal(std::string code, std::string words = {}) {
   return a;
 }
 
-// The candidate layer a check or a save makes of the view's doc: the fields set (null and an empty note leave a field to
-// the shipped profile), at revision `rev`, over the shipped record's hash; a character of the player's own, for whom
+// The candidate layer a check or a save makes of the view's doc: the fields set (null and an empty note leave a field
+// to the shipped profile), at revision `rev`, over the shipped record's hash; a character of the player's own, for whom
 // they were met as (`seen`). A number that is no whole number is said in `bad`.
 ec::PersonaLayer layer_of(const ov::ProfileRequest& r, const ec::LayerTarget& t, const std::string& hash,
                           std::vector<ec::SeenRecord> seen, std::uint32_t rev, bool assisted,
@@ -569,6 +574,7 @@ const ov::CharacterFacts* profiles_facts(Shell& s, const ec::Core& core, bool ga
         st->met = std::move(met);
         st->rows_dirty = true;
       }
+      if (core.knowledge().land_turns(core.flags()) != st->turns) st->rows_dirty = true;
     }
     if (st->rows_dirty) work_out_rows(*st, core);
     // The draft helper's provider, and why it cannot run now (draft words, for the owner's review).
@@ -576,7 +582,7 @@ const ov::CharacterFacts* profiles_facts(Shell& s, const ec::Core& core, bool ga
     std::string provider = ai_slot_provider(s, en::proto::kDraft);
     std::string blocked;
     if (provider.empty()) {
-      blocked = "Drafts need a model: set one up on AI › Models.";
+      blocked = "Drafts need a model: set one up on AI › Models and servers.";
     } else if (ai_paused(s)) {
       blocked = std::string(en::proto::kAiPausedDraft);  // Pause AI (D15): no call leaves
     } else if (!gate_open) {

@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "../identity/who_rig.hpp"
 #include "../snapshots.hpp"
 #include "../test_files.hpp"
 #include "en/core/choice.hpp"
@@ -66,9 +67,10 @@ proto::WorldSnapshot with_keeper(proto::WorldSnapshot s) {
   return s;
 }
 
-store::StoreCfg config(const fs::path& saves) {
+store::StoreCfg config(const fs::path& saves, bool pools = false) {
   store::StoreCfg c;
   c.saves = saves;
+  if (pools) c.pools = saves / "pools.sqlite";
   c.build = "test-build";
   c.wall = [] { return std::int64_t{1764201600}; };
   c.mono_ms = [] { return std::uint64_t{0}; };
@@ -80,8 +82,8 @@ store::StoreCfg config(const fs::path& saves) {
 // A session: the core, the stubs' speech, and the store answering every request in order. `play` is the save's play
 // time at the first snapshot.
 struct Session {
-  explicit Session(const fs::path& saves, proto::Pt play = 600000, bool attach = true)
-      : store(config(saves)), play0(play) {
+  explicit Session(const fs::path& saves, proto::Pt play = 600000, bool attach = true, bool pools = false)
+      : store(config(saves, pools)), play0(play) {
     REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
     if (attach) (void)feed(CoreInput{CoreInput::Account{kAccount, "newest"}});
   }
@@ -675,8 +677,52 @@ TEST_CASE("store path: a lock at open is retried three times, then the world goe
   std::size_t opens = 0;
   for (const proto::DbRequest& r : s.sent) opens += std::holds_alternative<db::Open>(r.op) ? 1 : 0;
   CHECK(opens == 1 + StorePath::kBusyRetries);
-  CHECK(s.toasted(memory_off_text(db::Fault::Busy)));
+  CHECK(memory_off_text(db::Fault::Busy, false) ==
+        "Memory is off until you load your character again: its file is in use by another program.");
+  CHECK(s.toasted(memory_off_text(db::Fault::Busy, false)));
+  // The pages say it for as long as it is so; the next load finds the file free and opens it.
+  auto told = s.core.memory_troubles();
+  REQUIRE(told.size() == 1);
+  CHECK(told[0].off);
+  CHECK(told[0].words == memory_off_text(db::Fault::Busy, false));
+  CHECK(told[0].fix == "Conversations still work, but nothing said is kept. Close the program that holds the file, then "
+                       "load your character again.");
   REQUIRE(store::exec(*other, "ROLLBACK").has_value());
+  s.leave();
+  CHECK(s.core.memory_troubles().empty());
+  s.boot();
+  s.world(20);
+  CHECK(s.core.store().mode() == StorePath::Mode::Open);
+  CHECK(s.core.memory_troubles().empty());
+}
+
+TEST_CASE("store path: a damaged file's backup, or a new file where there is none, is told, and stands on the pages") {
+  TempDir dir;
+  const fs::path saves = dir.path() / "saves";
+  for (int i = 0; i < 2; ++i) {  // the second open takes a backup of what the first left
+    Session s(saves);
+    s.boot();
+    s.world(40);
+    REQUIRE(s.core.store().mode() == StorePath::Mode::Open);
+    s.leave();
+  }
+  const auto told = [&](std::string_view words) {
+    { std::ofstream(live_of(saves, the_key()), std::ios::binary | std::ios::trunc) << std::string(8192, '\x7f'); }
+    Session s(saves);
+    s.boot();
+    s.world(40);
+    CHECK(s.core.store().mode() == StorePath::Mode::Open);
+    CHECK(s.toasted(std::string(words)));
+    const auto now = s.core.memory_troubles();
+    REQUIRE(now.size() == 1);
+    CHECK(now[0].words == words);
+    CHECK_FALSE(now[0].off);
+    CHECK(now[0].fix.find("The damaged file is kept") != std::string::npos);
+    s.leave();
+  };
+  told(kBackupRestored);
+  fs::remove_all(live_of(saves, the_key()).parent_path() / "backups");
+  told(kMemoryAnew);
 }
 
 TEST_CASE("store path: the choice holds named chat with a toast and the writes; Forget trims, then lifts them") {
@@ -750,11 +796,15 @@ TEST_CASE("store path: They remember you, off in a session closes the file, and 
   s.world(12);
   CHECK(s.sent.size() == n);  // nothing more is written
   CHECK(s.core.state().phase == Phase::InWorld);
+  CHECK(s.core.memory_troubles().empty());  // by the player's own setting: no trouble
   b.features.memory = true;
   REQUIRE_FALSE(s.core.set_behaviour(b).has_value());
   s.world(4);
   CHECK(s.core.store().mode() == StorePath::Mode::Off);  // a file is opened where a playthrough starts
   CHECK(s.sent.size() == n);
+  REQUIRE(s.core.memory_troubles().size() == 1);
+  CHECK(s.core.memory_troubles()[0].words == kMemoryNextLoad);
+  CHECK(s.core.memory_troubles()[0].off);
   s.leave();
   s.boot();
   s.world(4);
@@ -770,7 +820,10 @@ TEST_CASE("store path: a tripped store leaves memory off for the session, with o
   (void)s.feed_result(proto::DbResult{999, db::Tripped{db::Fault::Full}});
   CHECK(s.core.store().mode() == StorePath::Mode::Down);
   s.world(2);
-  CHECK(s.toasted(memory_off_text(db::Fault::Full)));
+  CHECK(s.toasted(memory_off_text(db::Fault::Full, true)));
+  REQUIRE(s.core.memory_troubles().size() == 1);
+  CHECK(s.core.memory_troubles()[0].fix == "Conversations still work, but nothing said is kept. Free some space on the "
+                                           "disk, then start the game again.");
   const std::size_t n = s.sent.size();
   s.t += 250;
   (void)s.feed(in(loading(s.t)));
@@ -997,6 +1050,9 @@ TEST_CASE("store path: no account found: memory off for the session, one toast a
   CHECK(s.core.state().phase == Phase::InWorld);
   CHECK(s.sent.empty());
   CHECK(s.toasted(kNoAccount));
+  REQUIRE(s.core.memory_troubles().size() == 1);
+  CHECK(s.core.memory_troubles()[0].words == kNoAccount);
+  CHECK(s.core.memory_troubles()[0].off);
   s.t += 250;
   (void)s.feed(in(loading(s.t)));
   s.world(4);
@@ -1810,6 +1866,47 @@ TEST_CASE("store path: one who only witnessed a deed, a death or a talk has a jo
   REQUIRE(saved.size() == 1);  // the one spoken with had too few lines for a job of its own
   CHECK(saved[0].persona == id(2));
   CHECK(saved[0].cause == proto::JobCause::Witness);
+}
+
+TEST_CASE("store path: the Combat lines table names one who fights only once spoken with on this journey") {
+  // The Lantern-Keeper with a line for each moment of a fight.
+  std::vector<ContentFile> files = content_with_overrides();
+  std::string text(shipped_text("personas/lantern_keeper.toml"));
+  const std::size_t seed = text.find("[seed]");
+  REQUIRE(seed != std::string::npos);
+  std::string lines;
+  for (const std::string_view key : kPersonaCombatKeys) {
+    lines.append(key).append(" = [\"The lamp holds.\", \"Mind the lamp.\", \"Not by my lamp.\"]\n");
+  }
+  text.insert(text.find('\n', seed) + 1, lines);
+  files.push_back(over("personas/lantern_keeper.toml", text));
+  TempDir dir;
+  Session s(dir.path(), 600000, false, true);
+  (void)s.feed(CoreInput{CoreInput::Account{kAccount, "newest", true}});
+  const auto errors = s.core.load_content(files, Realm::Eval);
+  for (const ContentError& e : errors) MESSAGE(describe(e));
+  REQUIRE(errors.empty());
+  const auto rows = [&s] {
+    std::vector<std::string> named;
+    for (const proto::PoolCardRow& r : s.core.pools_view().cards) {
+      if (r.label == "Lantern-Keeper") named.push_back(r.met ? "met" : "not met");
+    }
+    return named;
+  };
+  CHECK(rows().empty());  // nobody met: no row, and no word that there will be one
+  s.boot();
+  s.world(40);
+  REQUIRE(s.core.pools().attached());
+  CHECK(rows().empty());  // seen beside the road, and never spoken with
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));  // the talk's end
+  s.world(4);
+  CHECK(rows() == std::vector<std::string>{"met"});
+  const std::size_t kinds = static_cast<std::size_t>(
+      std::count_if(s.core.identity().cards().cards.begin(), s.core.identity().cards().cards.end(),
+                    [](const Card& c) { return c.may_speak(); }));
+  CHECK(s.core.pools_view().cards.size() == kinds + 1);
 }
 
 TEST_CASE("store path (0014): off game a saved character is read as in the game, and nothing is ever written") {

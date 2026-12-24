@@ -1,0 +1,66 @@
+# One met under a false name goes by her own once she has given it (Lore's 12.1): the task's line asks for an answer as
+# the name of her stage, and the false one stands in no line about her. Our own scenario; the replies only end the run.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "her_own_name"
+persona = "ranni"
+overrides = "pilot-overrides"
+mock = "her_own_name.mock.toml"
+
+[world]
+param = 81420
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [22, 10]
+subtitles = true
+flags = "fresh"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who are you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You are Renna.", "answer as Renna"]
+prompt_lacks = ["Ranni"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v9_names_service"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who are you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["You are Ranni.", "answer as Ranni"]
+prompt_lacks = ["Renna"]

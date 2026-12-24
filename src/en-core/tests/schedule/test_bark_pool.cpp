@@ -163,6 +163,38 @@ TEST_CASE("bark pool: each validation step has a line it rejects") {
   CHECK_FALSE(b.ok());
 }
 
+TEST_CASE("bark pool: said to the Tarnished, a line never speaks of them as of someone else (Lore's V15)") {
+  for (const char* line : {"The Tarnished is mine!", "Cut the Tarnished down.", "This Tarnished bleeds like any other.",
+                           "I'll have that Tarnished on my blade!", "Tarnished hits hard, watch it!",
+                           "Look, Tarnished still stands.", "Slow now. Tarnished tires at last.",
+                           "Run\xE2\x80\x94the Tarnished!", "Ha - this Tarnished again!"}) {
+    CAPTURE(line);
+    CHECK(of_the_tarnished(line));
+  }
+  for (const char* line : {"Tarnished, this ends here!", "Stand still, Tarnished!", "Tarnished blood on my boots.",
+                           "Your bones break, Tarnished. Is that all?", "Another Tarnished for the pit.",
+                           "Come on, Tarnished! Hits like that won't do.", "The purse, Tarnished!", "Get it down!",
+                           "The purse \xE2\x80\x94 Tarnished!"}) {
+    CAPTURE(line);
+    CHECK_FALSE(of_the_tarnished(line));
+  }
+  const Rig r;
+  const std::vector<std::string> lines = {"The Tarnished is mine!", kGood[1], kGood[2], kGood[3], "Stand still, Tarnished!"};
+  const auto first = [&](const char* trigger, const char* ctx) { return rejection(r.run(r.key(trigger, ctx), lines), 0); };
+  for (const char* moment : {"engaged", "struck_hard", "low_hp", "ally_fell", "foe_fell"}) {
+    CAPTURE(moment);
+    REQUIRE(first(moment, "vs:tarnished"));
+    CHECK(first(moment, "vs:tarnished")->why == PoolReject::ThirdPerson);
+  }
+  // Called to a comrade, it is right.
+  CHECK_FALSE(first("answer:engaged", "vs:tarnished"));
+  CHECK_FALSE(first("status_warn:Poison", "vs:tarnished"));
+  CHECK_FALSE(first("status_plea:Poison", "vs:tarnished"));
+  const PoolBatch b = r.run(r.key("engaged", "vs:tarnished"), {"The Tarnished is mine!", "Tarnished hits hard!", kGood[1]});
+  CHECK(b.accepted == std::vector<std::string>{kGood[1]});
+  CHECK(pool_reminder(&b).find("never \"the Tarnished\"") != std::string::npos);
+}
+
 TEST_CASE("bark pool: the key's kept lines are not repeated, and a near copy of one goes too") {
   Rig r;
   r.kept = {"Another fool with heavy pockets."};

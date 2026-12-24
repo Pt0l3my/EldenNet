@@ -1,10 +1,10 @@
 # Varré, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2), never from
-# the game's text. A masked man who greets the Tarnished where they first arrive. An unbound draft: the persona index
-# gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block
-# (his stage track came with S14.1.c's first batch, 2026-12-11). Only what a stranger meets at the first meeting is here: whom he truly serves is a
-# hidden loyalty, never these fields; it goes in his knowledge file behind its stage (O46, O86), and his tags stay
-# without a faction for good (O193). His name and title are kept apart (O196); what he is and whom he serves, and his
-# tags, are Lore's F1 values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
+# the game's text. A masked man who greets the Tarnished where they first arrive. Bound by identity/personas.toml, each
+# row held to its name by the names' check (DP38; his stage track came with S14.1.c's first batch, 2026-12-11). Only
+# what a stranger meets at the first meeting is here: whom he truly serves is a hidden loyalty, never these fields; it
+# goes in his knowledge file behind its stage (O46, O86), and his tags stay without a faction for good (O193). His name
+# and title are kept apart (O196); what he is and whom he serves, and his tags, are Lore's F1 values, verbatim (O193).
+# Every field waits for review (O43, O45, O46, O194).
 id = "varre"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -15,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Varré"
+seen_as = "a slender, courteous man in a white mask"
 title = "White Mask"                # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human" }           # O193, F1: no faction, for good (a hidden loyalty)
 register = "formal"
@@ -79,6 +80,7 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["roundtable"]
 kinds  = ["folk", "guided", "learned", "faithful", "guide"]
+without = ["lore.places.haligtree.tale#raiser"]   # he serves the lord who holds him (B68)
 
 [[belongs.tie]]                     # the god of his own cause: his road tells it at its stage, so kept back (B21)
 to      = "lore.powers.blood.mother"

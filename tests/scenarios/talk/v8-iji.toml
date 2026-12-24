@@ -38,4 +38,4 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["Seluvis is a preceptor"]
+prompt_has = ["Seluvis is known as a preceptor"]

@@ -67,6 +67,9 @@ struct Options {
   // big_tree: so many more records in the flags' tree (groups 4322 on, each naming the holder's second block), so
   // that the walk of the tree takes as long as the game's does and outlasts a round's tasks.
   std::uint32_t big_tree = 0;
+  // full_tree: the flags' tree in the game's own size and shape, 11,928 records and more, balanced: some thirteen steps
+  // from its root to a record. Each step is a copy of the reader's, and it takes the walk for each group it watches.
+  bool full_tree = false;
   // tour_noise (with wide_sheet): the 1,792 fields from 0x400 to 0x2000 after the save ledger's start read another
   // number while the player is at the other place, as much of the game's memory does: so many fits of the place's
   // pattern that are not the place.
@@ -244,6 +247,10 @@ struct Options {
   std::uint64_t title_frames = 30;
   std::uint64_t load_frames = 10;
   bool stay_title = false;
+  // late_statics: the statics as the real game has them (Lodestar's nineteen runs, 2026-12-24): for the title's first
+  // N frames all but the task hub are empty; after them the roster, the gauges, the run warden and the clock stay
+  // empty until a world loads, and are empty again at the second title. 0: every static from the start.
+  std::uint64_t late_statics = 0;
   std::uint64_t reload_every = 0;  // world frames between loading screens; 0 never
   std::uint32_t actors = 6;        // besides the main player; at most kMaxNear - 1
   bool online = false;
@@ -319,6 +326,7 @@ struct Options {
   // conversation's own rules do not.
   std::vector<std::uint64_t> grace_copy_at;
   std::vector<std::uint64_t> pad_chord_at;
+  std::uint32_t steam_keyboard = 0;  // --steam-keyboard: 0 none, 1 "shows", 2 "declines"
   std::vector<std::uint64_t> lock_on_at;
   // Own-initiative lines (v0.4 slice 3; the barks' cases): --foe-actor I puts the I-th character near (from 1) on a
   // hostile team, 6 (a number of ours that EldenNet's core counts hostile, as its teams.toml would); --hit-foe-at F has
@@ -359,6 +367,9 @@ struct Options {
   std::uint32_t swap_height = 540;
   std::uint32_t swap_format = 28;  // DXGI_FORMAT_R8G8B8A8_UNORM; 24, DXGI_FORMAT_R10G10B10A2_UNORM, on request
   std::vector<std::uint64_t> shot_at;
+  // --behind F,F: from the first frame until the second another window of ours lies in front with the keyboard, as when
+  // the player goes to another program (Alt+Tab).
+  std::vector<std::uint64_t> behind;
   std::wstring shot_dir;
   // --cursor-once: the cursor put in the window at the first key press alone (as GraceUI's harness puts it), so that
   // the later presses move no mouse; otherwise it is put there before every press.

@@ -118,10 +118,9 @@ proto::Expected<SpeechTable, std::vector<ContentError>> SpeechTable::parse(const
               std::find_if(rows.begin(), rows.end(), [&](const PersonaRow& r) {
                 return r.id == e.match.persona && (!r.character || e.match.kind == SpeechMatch::Kind::PersonaRow);
               });
-          if (row == rows.end() || !row->enabled) {
-            warnings.push_back(
-                ContentError{file.path, e.line, at + ".match.persona: names no enabled persona of the pack"});
-          } else if (e.match.kind == SpeechMatch::Kind::PersonaRow &&
+          if (row == rows.end()) {
+            warnings.push_back(ContentError{file.path, e.line, at + ".match.persona: names no persona of the pack"});
+          } else if (row->enabled && e.match.kind == SpeechMatch::Kind::PersonaRow &&
                      std::none_of(row->npc_params.begin(), row->npc_params.end(),
                                   [&](const NpcParamRow& p) { return p.form == e.match.form; }) &&
                      !(row->character && !row->bars.empty() && e.match.form == "boss")) {  // a bar's form is "boss"

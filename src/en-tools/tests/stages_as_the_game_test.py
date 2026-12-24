@@ -24,11 +24,7 @@ import tempfile
 import tomllib
 
 # (character, the line's block, its id): the steps it waits for, and where it is shut meanwhile.
-WAITING = {
-    ("tanith", "self", "draught_given"): "tanith.daughter_forgot and tanith.daughter_dead; shut everywhere (KN16)",
-    ("melina", "self", "story"): "melina.plateau_told; shut from the capital to the forge",
-    ("ranni", "self", "body"): "ranni.past_told; shut from the shadow's fall",
-}
+WAITING = {}
 
 ASKS = re.compile(r"(?:flag|passed)\('([a-z0-9_.]+)'\)")
 HOLDS = re.compile(r"(?<!!)(?:flag|passed)\('([a-z0-9_.]+)'\)")  # not under a `!` of its own

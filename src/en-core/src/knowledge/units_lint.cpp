@@ -51,6 +51,7 @@ struct UnitLint {
   std::vector<UnitFinding> out;
   std::vector<WorldView> views;
   std::vector<std::string> names;  // the words of the personas' names (O196), each known to KN8
+  std::set<std::string> held;      // the library texts somebody holds at some state (KN18), by held_key
 
   void add(const char* rule, LintLevel level, const std::string& file, std::size_t line, std::string words) {
     UnitFinding f{rule, level, file, line, std::move(words)};
@@ -163,10 +164,11 @@ struct UnitLint {
   // KN8, for one text. `kind`: 'l' the library's, 'k' a known segment's, 's' a self segment's, 'n' a news line.
   // 'i' is a library text's `inside`: told to one who is in the thing, so it holds the second person. 'f' is a great
   // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field. 'b' is a
-  // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character.
+  // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character. 't' is
+  // one of a library text's tales, as impersonal as the text.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
                const std::string& where) {
-    const std::string at = kind == 'i' ? where + ".inside" : kind == 'f' ? where : where + ".text";
+    const std::string at = kind == 'i' ? where + ".inside" : kind == 'f' || kind == 't' ? where : where + ".text";
     const std::vector<std::string> words = lint_words(text);
     const std::string low = lower(text);
     for (const std::string& w : wording::proper_words(text)) {
@@ -182,7 +184,7 @@ struct UnitLint {
         break;
       }
     }
-    if (kind == 'l' || kind == 'k' || kind == 'f') {
+    if (kind == 'l' || kind == 'k' || kind == 'f' || kind == 't') {
       for (const std::string_view w : kSecondPerson) {
         if (has_word(words, w)) {
           add("KN8", LintLevel::Error, file, line, at + ": is impersonal, with no second person");
@@ -243,6 +245,7 @@ struct UnitLint {
         lx.insert(lx.end(), v.lexicon.begin(), v.lexicon.end());
         wording(v.text, kind, lx, file, v.line, v.at);
         if (!v.inside.empty()) wording(v.inside, 'i', lx, file, v.line, v.at);
+        for (std::size_t i = 0; i < v.tales.size(); ++i) wording(v.tales[i], 't', lx, file, v.line, v.at + ".tales[" + std::to_string(i) + "]");
       }
       // The world stages the versions name: each is also turned off (as W10 turns an awaited one off).
       std::set<std::size_t> named;
@@ -404,6 +407,7 @@ struct UnitLint {
       std::size_t self_words = 0;
       std::vector<std::string> later;
       for (const OpenUnit& u : k.open_units(*subject, states[s].state, views[s], {}, kRecallFavour)) {
+        if (u.library) held.insert(held_key(u.id, u.version));
         if (u.bio && u.block == UnitBlock::Known && u.via.rfind(kBioKnowsWhen, 0) == 0) {
           later.push_back("knows_when[" + std::string(u.via.substr(kBioKnowsWhen.size())) + "]");
         }
@@ -517,6 +521,32 @@ struct UnitLint {
     }
   }
 
+  // KN18: a library text that is given to nobody at any fixture state. KN4 says of a version that its conditions hold
+  // nowhere; this asks who hears it where they do, for a line that waits on the news of a thing is given only to those
+  // whom that news reaches. Said once for a part, or of each version that never wins for anybody.
+  static std::string held_key(const std::string& id, int version) {
+    return version < 0 ? id : id + "~" + std::to_string(version);
+  }
+  void unheld() {
+    if (states.empty() || !options.npcs.empty() || k.knowledge_files().npcs.empty()) return;
+    for (const LoreEntry& e : k.knowledge_files().entries) {
+      for (const KnPart& p : e.parts) {
+        const std::string id = p.id == "base" ? e.id : e.id + "#" + p.id;
+        std::vector<std::size_t> lost;
+        for (std::size_t v = 0; v < p.versions.size(); ++v) {
+          if (held.count(held_key(id, p.versioned ? static_cast<int>(v) : -1)) == 0) lost.push_back(v);
+        }
+        if (lost.size() == p.versions.size()) {
+          add("KN18", LintLevel::Warn, e.file, p.line, p.at + ": is given to nobody at any fixture state");
+          continue;
+        }
+        for (const std::size_t v : lost) {
+          add("KN18", LintLevel::Warn, e.file, p.versions[v].line, p.versions[v].at + ": is given to nobody at any fixture state");
+        }
+      }
+    }
+  }
+
   void run() {
     for (const LintState& s : states) views.push_back(k.derive(s.state));
     // KN1: what the build accepted and says so: a tie to a persona the player turned off (a report), a file or an
@@ -528,6 +558,7 @@ struct UnitLint {
     for (const NpcKnowledge& n : k.knowledge_files().npcs) {
       if (options.npcs.empty() || std::find(options.npcs.begin(), options.npcs.end(), n.npc) != options.npcs.end()) npc(n);
     }
+    unheld();
     // KN9: profiles with no knowledge file.
     for (std::size_t s = 0; s < k.subjects(); ++s) {
       const std::string id(k.subject_id(s));
@@ -637,6 +668,15 @@ struct UnitLint {
         add("KN15", LintLevel::Error, entry.file, entry.line, entry.at + ": stands in no record of the encyclopedia");
       }
     }
+    // KN17's other half: a `called` is a name its own text gives, in every version, or the one who holds it wouldn't know it.
+    for (const LoreEntry& e : k.knowledge_files().entries) {
+      for (const KnPart& p : e.parts) {
+        for (const KnVersion& v : p.versions) {
+          if (p.called.empty() || v.text.find(p.called) != std::string::npos) continue;
+          add("KN17", LintLevel::Error, e.file, v.line, v.at + ": holds no \"" + p.called + "\", its `called`");
+        }
+      }
+    }
     // KN13: news of a great foe who has a profile says so (`about`), or their own fall would come to them as news. A
     // foe's key is its profile's id, or that id and what tells this form of them apart ("<id>_lord").
     for (std::size_t i = 0; i < k.stages().size(); ++i) {
@@ -698,6 +738,29 @@ std::vector<UnitFinding> lint_reviews(std::span<const ContentFile> files) {
   return out;
 }
 
+std::vector<UnitFinding> lint_calls(std::span<const ContentFile> files) {
+  std::set<std::string> known;
+  for (const PersonaRow& r : shipped_index(files)) known.insert(r.id);
+  std::vector<UnitFinding> out;
+  for (const ContentFile& f : files) {
+    const std::string_view path = f.path;
+    if (f.origin != ContentOrigin::Shipped || !path.ends_with(".toml") ||
+        (!path.starts_with("personas/") && !path.starts_with("characters/"))) {
+      continue;
+    }
+    const toml::parse_result parsed = toml::parse(f.text);
+    if (!parsed) continue;
+    const auto* calls = parsed.table()["calls"].as_array();
+    for (std::size_t i = 0; calls != nullptr && i < calls->size(); ++i) {
+      const auto* row = calls->get(i)->as_table();
+      if (row == nullptr || known.contains((*row)["who"].value_or(std::string()))) continue;
+      out.push_back({"KN17", LintLevel::Error, f.path, schema::line_of(*row),
+                     "calls[" + std::to_string(i) + "].who: names no character of the indexes"});
+    }
+  }
+  return out;
+}
+
 std::vector<UnitFinding> lint_reach(std::span<const ContentFile> files, const KnowledgeFiles& k) {
   std::vector<UnitFinding> out;
   const auto tell = [&](const char* file, std::size_t of, const char* what, const std::vector<std::string>& who) {
@@ -729,7 +792,7 @@ std::vector<UnitFinding> lint_reach(std::span<const ContentFile> files, const Kn
 }
 
 std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states, const UnitLintOptions& options) {
-  UnitLint lint{k, states, options, {}, {}, {}};
+  UnitLint lint{k, states, options, {}, {}, {}, {}};
   for (const std::string& name : k.persona_names()) {
     for (std::string& w : wording::proper_words(name, true)) lint.names.push_back(std::move(w));
   }

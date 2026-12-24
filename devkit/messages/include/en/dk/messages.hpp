@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 1;                 // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 2;                 // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -30,6 +30,26 @@ inline constexpr std::size_t kMostLabel = 64;
 inline constexpr std::array<std::uint32_t, 3> kPlaces = {41, 31, 9};  // columns, and rows, of each level of a map
 inline constexpr std::size_t kTileSide = 256;                // pixels
 inline constexpr std::size_t kTileBytes = kTileSide * kTileSide * 4;
+inline constexpr std::size_t kMostImages = 128;              // told of one pack
+inline constexpr std::uint32_t kMostSide = 16'384;           // pixels of an image
+inline constexpr std::uint32_t kMostStored = 15;             // levels of an image as its file has them
+
+// An image's levels, as both sides reckon them: the first is the image itself, each has sides half as long as the one
+// before, rounded down but never 0, and the last is the first that lies in one tile. Its tiles count from the top left,
+// and those at the right and at the bottom may reach over its edge.
+[[nodiscard]] constexpr std::uint32_t side_at(std::uint32_t side, std::uint32_t level) noexcept {
+  return side >> level == 0 ? 1 : side >> level;
+}
+[[nodiscard]] constexpr std::uint32_t tiles_along(std::uint32_t side, std::uint32_t level) noexcept {
+  return (side_at(side, level) + std::uint32_t{kTileSide} - 1) / std::uint32_t{kTileSide};
+}
+[[nodiscard]] constexpr std::uint32_t levels_of(std::uint32_t width, std::uint32_t height) noexcept {
+  std::uint32_t last = 0;
+  while (tiles_along(width, last) > 1 || tiles_along(height, last) > 1) ++last;
+  return last + 1;
+}
+inline constexpr std::uint32_t kMostLevels = levels_of(kMostSide, 1);
+static_assert(kMostLevels == 7);
 
 // How something went: well, or the kind of fault (proposal 0013 §7), or a fault of the reader's own.
 enum class Outcome : std::uint8_t {
@@ -39,6 +59,7 @@ enum class Outcome : std::uint8_t {
 
 enum class Map : std::uint8_t { Base, Under, Expansion };
 enum class Binder : std::uint8_t { Items, Menus };
+enum class Pictures : std::uint8_t { Icons };  // a kind of the game's pictures, each under a number of the game's
 
 // ---- Questions. `id` is the asker's own number for one, from 1 on; its answer has the same.
 
@@ -71,7 +92,26 @@ struct Text {  // one text
   std::int32_t table = 0, number = 0;  // a table's is never below 0
   friend bool operator==(const Text&, const Text&) = default;
 };
-using Question = std::variant<Open, Check, Maps, Tile, Tables, Text>;
+struct Packs {  // how many pictures of a kind there are
+  std::uint32_t id = 0;
+  Pictures kind = Pictures::Icons;
+  friend bool operator==(const Packs&, const Packs&) = default;
+};
+struct Pack {  // what lies under one number
+  std::uint32_t id = 0;
+  Pictures kind = Pictures::Icons;
+  std::uint32_t number = 0;
+  friend bool operator==(const Pack&, const Pack&) = default;
+};
+struct Image {  // one tile of one image of a pack
+  std::uint32_t id = 0;
+  Pictures kind = Pictures::Icons;
+  std::uint32_t number = 0;
+  std::uint32_t image = 0;  // its turn in PackFound::images
+  std::uint32_t level = 0, column = 0, row = 0;  // below kMostLevels, and tiles_along(kMostSide, level)
+  friend bool operator==(const Image&, const Image&) = default;
+};
+using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image>;
 
 // ---- Answers.
 
@@ -121,12 +161,44 @@ struct TextFound {
   std::string text;                           // UTF-8; it may be empty with Has::Text
   friend bool operator==(const TextFound&, const TextFound&) = default;
 };
+struct PacksFound {
+  std::uint32_t id = 0;
+  std::uint32_t packs = 0;             // different numbers with a pack
+  std::optional<std::uint32_t> first;  // the lowest of them; none when there are none
+  friend bool operator==(const PacksFound&, const PacksFound&) = default;
+};
+struct PackFound {
+  enum class Quality : std::uint8_t { High, Low };  // the game has most packs in both; low only when high is missing
+  enum class Format : std::uint8_t { Other, Bc1, Bc2, Bc3, Bc4, Bc5, Bc6, Bc7, Rgba8, Bgra8, Bgr8 };
+  struct Image {
+    std::string name;  // the game's own, as UTF-8 without a control character
+    Format format = Format::Other;
+    std::uint32_t width = 0, height = 0;  // 0 when even that isn't known
+    std::uint32_t levels = 0;  // that can be asked for: levels_of its size, or 0 for one that the reader can't show
+    std::uint32_t stored = 0;  // that the file has
+    friend bool operator==(const Image&, const Image&) = default;
+  };
+  std::uint32_t id = 0;
+  std::optional<Quality> quality;              // none when there is no pack under the number
+  Outcome why = Outcome::Ok;                   // how the pack read: any other word, and `images` says nothing of it
+  std::optional<std::uint32_t> before, after;  // the nearest numbers with a pack; none at either end
+  std::vector<Image> images;                   // kMostImages at most; none without a pack that could be read
+  std::uint32_t more = 0;                      // how many were left out
+  friend bool operator==(const PackFound&, const PackFound&) = default;
+};
+struct ImageDrawn {
+  std::uint32_t id = 0;
+  std::uint32_t seen = 0;  // pixels that aren't wholly clear, as those past the image's edge are
+  std::string pixels;      // as TileDrawn's, and as they are stored: a colour isn't worked into its alpha
+  friend bool operator==(const ImageDrawn&, const ImageDrawn&) = default;
+};
 struct Fault {
   std::uint32_t id = 0;
   Outcome why = Outcome::Failed;  // never Ok
   friend bool operator==(const Fault&, const Fault&) = default;
 };
-using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault>;
+using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
+                            ImageDrawn>;
 
 // ---- A message's bytes.
 
@@ -143,7 +215,7 @@ enum class Broken : std::uint8_t {
   Word,        // a word that isn't known
   Fields,      // one missing, one too many, or one of another kind
   Range,       // a number outside its range
-  Body,        // no UTF-8, or an empty path
+  Body,        // no UTF-8, an empty path, or names that aren't one a line for each image
 };
 [[nodiscard]] std::string_view to_string(Broken broken) noexcept;
 
