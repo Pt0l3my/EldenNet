@@ -31,7 +31,7 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
 page ai.providers:
   Providers
   Add the preset's provider
@@ -376,7 +376,7 @@ page system.status:
   WHAT PASSES
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
 page system.logs: present
@@ -445,7 +445,7 @@ page tools.report:
   GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Docs
   EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
 page tools.devkit: absent
@@ -469,7 +469,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Status
   How EldenNet stands on this PC, and which versions are here.
 page docs: present
@@ -506,7 +506,7 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
 page ai.providers:
   Providers
   Add the preset's provider
@@ -851,7 +851,7 @@ page system.status:
   WHAT PASSES
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
 page system.logs: present
@@ -917,7 +917,7 @@ page tools.report:
   GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Docs
   EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
 page tools.devkit: absent
@@ -941,7 +941,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Status
   How EldenNet stands on this PC, and which versions are here.
 page docs: present
@@ -983,7 +983,7 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
 page ai.providers:
   Providers
   Add the preset's provider
@@ -1328,7 +1328,7 @@ page system.status:
   WHAT PASSES
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
 page system.logs: present
@@ -1397,7 +1397,7 @@ page tools.report:
   GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Docs
   EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
 page tools.devkit:
@@ -1457,7 +1457,7 @@ page tools.devkit:
   Bug report
   Write a bug report, see everything it holds, then copy it or save it.
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
 page tools.texts:
   Game texts
   I agree to Safe use
@@ -1549,7 +1549,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
   Status
   How EldenNet stands on this PC, and which versions are here.
 page docs: present
