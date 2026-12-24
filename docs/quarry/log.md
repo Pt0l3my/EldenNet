@@ -1368,7 +1368,7 @@ In the table a flag in **bold** is set by a talk, "any" means one of these, and 
 | Rogier 3900 | 3906: 9101 or 10009610 · 3907: 9101 · 3908: **11109532** or Ranni's **1034509421**, from any stage; or 110 with 11109506 clear or with **1034509410** | `rogier.mark_sought`: **11109506**, said in 3907. `rogier.sleeping`: 3908 |
 | D 4040 | 4046: 1045390800 · 4047: **1045399206** or 11109609, or any of 132, 3063, 3064, **1051439205** · 4048: 4120, 4125 and **11109625**, set by Fia's event 4139 | `d.comrade`: 11109625 |
 | Devin 4060 | 4066: 4077, 4131 and 9502 · 4067: **12039005**, or 4077 and 4123 with 4128 or 4129 | |
-| Sellen 3460 | 3466: 3369 · 3467: 9118 and **1034509256** · 3468: the same two, with 3363 or 7609 · 3469: **14009266**, and either **14009263** or **1044369228** | `sellen.at_body`: 3466. `sellen.stone_given` and `sellen.in_puppet`: **1034509256**, said in 3466 |
+| Sellen 3460 | 3466: 3369 · 3467: 9118 and **1034509256** · 3468: the same two, with 3363 or 7609 · 3469: **14009266**, and either **14009263** or **1044369228** | `sellen.in_puppet`: **1034509256**, said in 3466 by the body behind the manor. 3466 waits for Jerren's 3369, so it isn't `sellen.at_body`, which stays open |
 | Tanith 3100 | 3106: 400073 · 3108: 16000800 and **16009208** · 3109: **16009246**, or 16000800 without 16009208 · 3110: **16009265** · 3111: 16009264 | 16000800 is the manor's lord |
 | Rya 3420 | 3426: **1037429210** · 3427: Tanith's **16009208** or **1038519205** · 3428: **16009306** · 3429: **16009319** · 3431: **16009335**; or **16009328** without **16009327**; or 16000800 without 16009319 · 3430: more than eight flags | `rya.true_shape`: 16009306. SPECULATION: `rya.forgotten` is 16009327, which Tanith's talk asks beside 3423 |
 | Edgar 3400 | 3406: **1043319206** · 3407: 1043300800 · 3408: **1043319207** or 1045342719, once Hyetta is past 3385 or both 3383 and 3385 are set · 3409: **1045349255**, or Hyetta's **1039409206**; back to 3407 by **1045349256** cleared | `edgar.letter_read`: 1043319206, which Hyetta's 3386 may wait for too |
@@ -1386,6 +1386,8 @@ In the table a flag in **bold** is set by a talk, "any" means one of these, and 
 
 - **Corrects y1.68:** 1034509416 isn't a later talk of no known use but the flag her sleep waits for, and Seluvis's and Iji's with it. An event
   (1034500733) can set it too. 1034509412 and 1034509417 are set by events, as was thought there.
+- **Hardly a step needs two flags,** now that each has the flag behind its stage. Two are left, and in both the second flag goes back:
+  `corhyn.in_snow` (4209, once 11009554 is clear again) and, SPECULATION, `ranni.absolved` (1034509424, once 1034509425 is clear again).
 - **Rogier's mark is the errand** that makes Ranni send the Tarnished away: 1034509405 asks 11109506.
 - **Melina: nothing.** No event script and no talk sets one of 4681 to 4699. Her accord, 4680, shows here only as asked: by the event
   1042360711, for Ranni's 3758. Her talks LIKELY lie in a script of the graces, or the game's own program keeps her steps.
