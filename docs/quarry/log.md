@@ -2234,3 +2234,18 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Melina's four under Leyndell** stand in the order 35009350, 352, 355, 358 in the graces' talk and in her own. So 35009359 is LIKELY the last to be heard. Her talk asks for none of them whether an earlier one was heard, so they may come out of order.
 - **Boc:** the body of 3948 has another row and model than all his others and stands 14 m from the queen's place. The body of 3949 has his old model and stands 61 m off, 11 m from Jerren's after the hunt. So `boc.reborn` is LIKELY **3948**, and 3949 the course in which he stays as he was.
 - **Two bodies whose number names another map than theirs:** Varré's 1053440700 in `m60_35_44` and Vyke's 1038480700 in `m60_37_49`. The game has them so: the events that switch them carry the numbers of these maps.
+
+### y1.118 The stages themselves change as the map loads, together with the bodies, so nobody LIKELY waits in the old place with the new stage's words
+
+`2026-12-24` · FACT for what switches a body and for the counts (en-0076, en-0082, en-0083, en-0085, en-0101, en-0102), LIKELY for what follows, nothing seen in play · `#devkit` `#datapiler` `#quests` `#prompts` · refs: Engine's K790.5; y1.65, y1.78, y1.115
+
+- **A person's stage numbers are set by one shared event a person,** such as 3479 for the block of 3460. In en-0082, en-0083 and en-0085 these events have 52, 86 and 3 of the steps told, and the reader counted 54, 88 and 3 steps as done while the map starts. By the counts alone at least 113 of the 141 are such steps, and LIKELY all of them.
+- **So a stage and its body change at the same load.** What a talk sets is another matter: a number such as 1042369407 is set at once, and the stage that waits for it comes with the next load.
+- **For EldenNet:** a stage of ours that reads a block's stage can't run ahead of the body. One that reads a talk's number can, while the person still stands there, and says rightly what was just said. It is wrong only where it also names the next place.
+- **Two stages of ours run ahead** (feat/lore 3a198bf6). `rogier`'s `hold` and `nepheli_loux`'s `hold_after_castle` read `world('castle_fallen')`, which is 9101 and comes as the castle's lord falls, and both name the Hold in `at`. Their bodies in Stormveil stand until the next load, by 3905 and 4225. Until then both are refused where they stand, since in a great dungeon the map tells the region. Their own numbers for the Hold are 3907 and 4226, and no step in the catalogue has them.
+- **How that was looked for:** every stage of the personas whose `at` differs from the stage's before it and whose condition names no number of a block. Of the 251 stages these are the only two where the number comes before the body goes.
+- **The body tells it, too:** in `leads/appearances.toml` each of 146 talking bodies of 43 people has the stages that bring it out in `any`, and 34 of the 43 have more than one body.
+- **Bodies that a script also switches while the map is up,** calls and invasions left out: 20 bodies of 13 people.
+  - They come: `albus` 1035420700, `blaidd` 1044350700, `boc` 1043370750, `ensha` 11100765, `goldmask` 11000715, 1040540700 and 1051560710, `latenna` 1047580705, `patches` 31000800 and 31000850, `rennala` 14000700, 14000701, 14000800 and 14000801, `tanith` 16000701, `yura` 1043380700.
+  - They go: `albus` 1035420700, `azur` 1037530700, `latenna` 1036410700 and 1047580705, `lusat` 31110700, `patches` 31000800 and 31000850, `rya` 16000722, `tanith` 16000701, `yura` 1043380700.
+- **What would settle it in play:** one round with a watched talk, the time at which the block's stage changes, and the time of the next load.
