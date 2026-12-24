@@ -6,7 +6,7 @@ schema = 1
 npc    = "corhyn"
 drafted = "assisted"
 # Then B65-the-late-game, after P32-the-sweep-of-places.
-review  = "B65-the-late-game"
+review  = "B75-the-middle-hours"
 
 # ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
 
@@ -54,6 +54,15 @@ when    = ["during('snow')"]
 spoiler = 3
 lexicon = ["Goldmask", "Mountaintops", "Giants", "Golden", "Order"]
 text    = "You have followed Goldmask to a bridge on the Mountaintops of the Giants. You fear he has come to doubt the Golden Order itself, and you cannot understand why he makes for the giants' forbidden peak."
+
+# In the ashes: whom he means by his master (sheet B75).
+[[segment]]
+id      = "in_the_ash"
+block   = "self"
+when    = ["during('in_the_ash')"]
+spoiler = 3
+lexicon = ["Goldmask"]
+text    = "The master whom you followed to the end was Goldmask. You speak of him now as of one who is gone."
 
 # The draught offered on the bridge (level 3; §32): he laughed it off, and the Tarnished kept it.
 [[segment]]

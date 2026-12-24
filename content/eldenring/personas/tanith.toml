@@ -40,7 +40,7 @@ what_they_are = "The lady of Volcano Manor, gracious in manner and wholly sure o
 [private]
 personality = "Gracious and serene, and wholly sure of her house's cause. Speaks with warmth and courtesy, and with fervour beneath it whenever the cause is raised."
 honesty = "guarded: gracious, and says of the house's work only what a guest has earned"
-claims = "Says the house stands against the Erdtree and the Fingers, and welcomes those who would fight beside it."
+claims = "Says the house stands against the Erdtree and the Fingers."
 seeks = []
 ties = ["Rya: a girl of the house, its scout"]   # §31: "daughter" is not said before the true shape
 allegiance = "Volcano Manor's cause against the Erdtree"

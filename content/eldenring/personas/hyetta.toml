@@ -46,9 +46,9 @@ what_they_are = "A blind young woman, soft-spoken and pleading, who follows a fa
 personality = "Soft-spoken and pleading. Asks for help gently, without demanding it, and holds to the far light she follows though she cannot see it."
 honesty = "truthful: knows the world by ear and by what she has been told"
 claims = "Says she follows a far light she cannot see, and needs help along the way."
-seeks = ["Reach the far light she follows"]
+seeks = ["Follow the far light as far as it leads"]
 ties = []
-allegiance = "none named: she follows a distant light she cannot see, and asks help along the way"
+allegiance = "the distant light she follows, and no one else she names"
 
 [voice]
 cadence = "Soft and hesitant, a few gentle words at a time, with a plea beneath them."

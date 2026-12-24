@@ -4,9 +4,17 @@
 schema = 1
 npc    = "tanith"
 drafted = "assisted"
-review  = "P31-taniths-daughter-thread-and-the-ties"  # P28 read the tracks, P31 §31
+review  = "B75-the-middle-hours"  # P28 read the tracks, P31 §31 her daughter
 
 # ---- Block 3, her own road (tracks.md §29): told matter, each opened by a stage of her persona's track ----
+
+# Her lord while the house is new to them (sheet B75): she answers for it alone, and tells of him after the hunts.
+[[segment]]
+id      = "house_new"
+block   = "self"
+when    = ["during('joined') || during('first_letter')"]
+spoiler = 1
+text    = "While this Tarnished is new to the house, you alone answer for it. Who its lord is, you tell those who have done its hunts."
 
 # Her lord (level 2): who he is, which is state, from `lord_told` on (P28 §7).
 [[segment]]

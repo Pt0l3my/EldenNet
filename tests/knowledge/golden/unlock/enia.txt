@@ -111,6 +111,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
+known topic fact s0 text lore.powers.ring_and_runes.ring#woken
+    A Great Rune taken from a demigod sleeps until it is brought to the top of a Divine Tower, where its power wakes
+    again.
 known topic fact s0 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 known topic fact s0 text lore.powers.sorcery.teachers
@@ -198,6 +201,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     second one, and so become Elden Lord and set the Golden Order right.
 + known topic rumour s1 v1 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
+    Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -212,6 +217,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic fact s0 text lore.history.shattering.war#breaker
 - known topic fact s0 text lore.powers.erdtree.tree#within
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -227,6 +233,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
+    Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -241,6 +249,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic fact s0 text lore.history.shattering.war#breaker
 - known topic fact s0 text lore.powers.erdtree.tree#within
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -256,6 +265,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
+    Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -281,6 +292,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
+    Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -306,6 +319,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
+    Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -319,6 +334,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -337,6 +353,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
+    Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -364,6 +382,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
+    Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -378,6 +398,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.tree#within
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -402,6 +423,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
+    Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -429,6 +452,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
+    Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -457,6 +482,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
+    Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord

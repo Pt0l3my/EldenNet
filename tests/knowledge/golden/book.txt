@@ -2,19 +2,19 @@
 # which it is open, folded at 120 columns. A text not listed is open from the start. Made by
 # `eldennet-engine golden update --book`; read it, never edit it.
 
-@ after_godrick: 295 records, 7 locked texts open
-@ after_mohg: 306 records, 45 locked texts open
-@ after_morgott: 298 records, 32 locked texts open
-@ after_radahn: 295 records, 17 locked texts open
-@ after_rykard: 297 records, 16 locked texts open
-@ ashen: 315 records, 74 locked texts open
-@ capital_reached: 297 records, 15 locked texts open
-@ erdtree_burned: 311 records, 55 locked texts open
-@ festival: 295 records, 17 locked texts open
+@ after_godrick: 295 records, 8 locked texts open
+@ after_mohg: 306 records, 46 locked texts open
+@ after_morgott: 298 records, 33 locked texts open
+@ after_radahn: 295 records, 18 locked texts open
+@ after_rykard: 297 records, 17 locked texts open
+@ ashen: 315 records, 75 locked texts open
+@ capital_reached: 297 records, 16 locked texts open
+@ erdtree_burned: 311 records, 56 locked texts open
+@ festival: 295 records, 18 locked texts open
 @ fresh: 295 records, 0 locked texts open
 @ lake_no_rune: 295 records, 0 locked texts open
-@ two_runes: 295 records, 10 locked texts open
-= 606 texts open from the start, 112 locked
+@ two_runes: 295 records, 11 locked texts open
+= 608 texts open from the start, 113 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
@@ -140,3 +140,5 @@ lore.powers.grace.road#on~1 event: after_godrick, after_mohg, after_morgott, aft
     capital_reached, erdtree_burned, festival, two_runes
 lore.powers.grace.road#on~3 event: after_mohg, after_morgott, ashen, erdtree_burned
 lore.powers.moon_and_stars.stars#stilled~1 event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned
+lore.powers.ring_and_runes.ring#godricks event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard,
+    ashen, capital_reached, erdtree_burned, festival, two_runes
