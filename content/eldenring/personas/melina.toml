@@ -143,7 +143,7 @@ journey = "She brought the Tarnished to the Roundtable Hold."
 
 [[stages]]
 id = "plateau_told"
-when = "flag('melina.plateau_told')"  # no lead yet (id 0; tracks.md §18, Later): her talk at a grace on the plateau
+when = "passed('melina.plateau_told')"  # no lead yet (id 0; tracks.md §18, Later): her talk at a grace on the plateau
 where = "beside this Tarnished, at grace"
 mood = "calm, candid"
 journey_title = "Her task"
