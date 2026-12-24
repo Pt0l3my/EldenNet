@@ -513,7 +513,7 @@ known topic rumour s0 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 known topic rumour s0 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-known topic rumour s0 text lore.places.liurnia.academy_ways#key_where
+known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 known topic rumour s0 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
@@ -599,6 +599,7 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -607,6 +608,8 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 
 == hyetta @ capital_reached
 = as @ after_godrick

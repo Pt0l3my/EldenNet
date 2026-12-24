@@ -155,7 +155,7 @@ known topic rumour s0 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 known topic rumour s0 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-known topic rumour s0 text lore.places.liurnia.academy_ways#key_where
+known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 known topic rumour s0 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
@@ -210,6 +210,7 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
 
 == rennala @ ashen
 = as @ after_godrick
+- known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -218,6 +219,8 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
     Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 
 == rennala @ capital_reached
 = as @ after_godrick

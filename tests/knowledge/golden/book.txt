@@ -7,14 +7,14 @@
 @ after_morgott: 298 records, 35 locked texts open
 @ after_radahn: 295 records, 20 locked texts open
 @ after_rykard: 297 records, 19 locked texts open
-@ ashen: 315 records, 77 locked texts open
+@ ashen: 315 records, 81 locked texts open
 @ capital_reached: 297 records, 18 locked texts open
 @ erdtree_burned: 311 records, 58 locked texts open
 @ festival: 295 records, 20 locked texts open
 @ fresh: 295 records, 0 locked texts open
 @ lake_no_rune: 295 records, 0 locked texts open
 @ two_runes: 295 records, 13 locked texts open
-= 608 texts open from the start, 115 locked
+= 608 texts open from the start, 119 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
@@ -124,12 +124,16 @@ lore.places.haligtree.tree#knights event: ashen
 lore.places.leyndell.capital#king~1 event: after_mohg, after_morgott, ashen, erdtree_burned
 lore.places.leyndell.capital#ash event: ashen
 place.leyndell_the_royal_capital#ash event: ashen
+lore.places.limgrave.roads#dragon~1 event: ashen
 lore.places.limgrave.east_woods#crater event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned
 lore.places.limgrave.east_woods#below event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned
 lore.places.limgrave.castle#lord~1 event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard, ashen,
     capital_reached, erdtree_burned, festival, two_runes
 lore.places.limgrave.castle#warden~1 event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard, ashen,
     capital_reached, erdtree_burned, festival, two_runes
+lore.places.limgrave.summonwater#boatman~1 event: ashen
+lore.places.limgrave.sentinel_road#rider~1 event: ashen
+lore.places.liurnia.academy_ways#key_where~1 event: ashen
 lore.places.mountaintops.hidden_field event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#town event: ashen, erdtree_burned
 lore.places.roundtable.hold#burning event: ashen, erdtree_burned
