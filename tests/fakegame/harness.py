@@ -886,7 +886,7 @@ def install_eldennet(settings="", probe=False, gal_change=None, copies=(), then=
         dll = os.path.join(folder, "eldennet.dll")
         shutil.copy2(paths["eldennet_probe" if probe else "eldennet"], dll)
         shutil.copytree(paths["galdir"], os.path.join(folder, "gal"))
-        with open(os.path.join(paths["work"], "gal-leads.toml")) as f:
+        with open(paths["galleads"]) as f:
             leads = f.read()
         with open(os.path.join(folder, "gal", "leads.toml"), "w") as f:
             f.write(leads)
@@ -6689,7 +6689,7 @@ def install_package(paths):
     shutil.copytree(paths["pkg"], pkg)
     shutil.rmtree(os.path.join(pkg, "gal"))
     shutil.copytree(paths["galdir"], os.path.join(pkg, "gal"))
-    shutil.copy2(os.path.join(paths["work"], "gal-leads.toml"), os.path.join(pkg, "gal", "leads.toml"))
+    shutil.copy2(paths["galleads"], os.path.join(pkg, "gal", "leads.toml"))
     shutil.copytree(os.path.join(pkg, "GraceUI"), os.path.join(paths["gamedir"], "GraceUI"))
     cfg = os.path.join(paths["appdata"], "EldenNet", "config")
     os.makedirs(cfg)
@@ -6884,7 +6884,7 @@ def install_s0_package(drop):
         shutil.copytree(paths["pkg"], pkg)
         shutil.rmtree(os.path.join(pkg, "gal"))
         shutil.copytree(paths["galdir"], os.path.join(pkg, "gal"))
-        shutil.copy2(os.path.join(paths["work"], "gal-leads.toml"), os.path.join(pkg, "gal", "leads.toml"))
+        shutil.copy2(paths["galleads"], os.path.join(pkg, "gal", "leads.toml"))
         paths["endir"] = pkg
         s0_table(drop)(paths)
         with_saves(paths)
@@ -12072,16 +12072,21 @@ def as_table(text, table):
 def make_gal(args, env, real=False):
     """gal/ for fakegame.exe as the derivation round gives it: probe-exe --derive with the leads (decoys left out) and
     the AOB statics' slots (from --describe, standing in for the in-game round), then builds.toml, patterns.toml,
-    recipes.toml (the accessor as a shape) and layouts/fakegame.toml from derive.json and the template. Answers the folder and --describe's truth."""
+    recipes.toml (the accessor as a shape) and layouts/fakegame.toml from derive.json and the template. All of it goes in
+    a folder of the case's own, so that cases run side by side never read each other's half-written files. Answers gal/
+    and --describe's truth; set_paths' `galleads` is the leads without the decoys."""
     truth = describe_truth(args, env)
+    own = os.path.join(args.work, "gal", "%s-%s" % (args.toolchain, args.case))
+    shutil.rmtree(own, ignore_errors=True)
+    os.makedirs(own)
     leads = read_leads(args.set_paths["leads"])
     as_win = lambda p: windows_path(p, args.native)
-    clean = os.path.join(args.work, "gal-leads.toml")
+    clean = args.set_paths["galleads"] = os.path.join(own, "leads.toml")
     with open(args.set_paths["leads"]) as f:
         text = "".join(l for l in f if not re.match(r"^(duplicata|strayling|rockbound) ", l))
     with open(clean, "w") as f:
         f.write(text)
-    out = os.path.join(args.work, "gal-derive-%s.json" % args.toolchain)
+    out = os.path.join(own, "derive.json")
     statics = [a for a in truth["aob"] if a["kind"] == "static"]
     argv = ["probe-exe", as_win(args.exe), "--derive", "--out", as_win(out), "--leads", as_win(clean)]
     for (label, _), a in zip(STATIC_ITEMS, statics):
@@ -12091,7 +12096,7 @@ def make_gal(args, env, real=False):
         raise ValueError("probe-exe --derive: exit %s" % code)
     with open(out) as f:
         d = json.load(f)
-    gal = os.path.join(args.work, "gal-%s" % args.toolchain)
+    gal = os.path.join(own, "gal")
     os.makedirs(os.path.join(gal, "layouts"), exist_ok=True)
     img = d["image"]
     version = ".".join(str(v) for v in img["file_version"])
