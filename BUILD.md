@@ -553,6 +553,13 @@ file of numbers. Its own tests need no build: `python3 -I tools/speedpkg/test_bu
 python3 -I tools/speedpkg/build.py --build build-cl-rel --engine build/src/en-tools/eldennet-engine --out EldenNet-Speed.zip
 ```
 
+## Reading what was asked and answered
+
+EldenNet keeps every request and every answer in `requests.log` and `replies.log` on the player's PC (O240).
+`tools/calls/calls.py` reads a folder of them: a line a call, those near a time on the clock (`--at 21:04`), one call whole
+(`--show 17`), or the times and failures by job (`--summary`). Its tests need no build:
+`python3 -I tools/calls/test_calls.py`. The files hold what the player typed, so they stay out of every commit and issue.
+
 ## Checks: compile-fail tests and CI greps
 
 R1's compile-fail tests (ARCH §10.1): CTest builds `src/en-proto/tests/compile_fail/game_thread.cpp` once as a control,

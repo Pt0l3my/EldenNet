@@ -170,6 +170,8 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     # The search for views of texts that are gone (tools/views), on its sample; skipped where there is no clang-query.
     add_test(NAME tools_views COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/views/test_check.py)
     set_tests_properties(tools_views PROPERTIES SKIP_RETURN_CODE 77)
+    # The reader of requests.log and replies.log (tools/calls; O240), on invented entries.
+    add_test(NAME tools_calls COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/calls/test_calls.py)
     # The bark taste test's sheet and its scoring (X2; tools/taste), on invented lines.
     add_test(NAME en_tools_taste
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/taste/test_taste.py)

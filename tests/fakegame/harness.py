@@ -18,6 +18,7 @@ import importlib.util
 import json
 import math
 import os
+import pathlib
 import pwd
 import re
 import shutil
@@ -3598,18 +3599,15 @@ def leave_calls(paths, *names):
 
 
 def call_entries(text):
-    """The entries of one of the files as objects; a text that is not made of entries alone raises."""
-    out, rest = [], text
-    while rest:
-        head = re.match(r"\[[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}\] ", rest)
-        if head is None:
-            raise ValueError("no header at %r" % rest[:80])
-        entry, end = json.JSONDecoder().raw_decode(rest, head.end())
-        if rest[end:end + 1] != "\n":
-            raise ValueError("no line's end after an entry")
-        out.append(entry)
-        rest = rest[end + 1:]
-    return out
+    """The entries of one of the files, by the reader we use on them (tools/calls): whole, or it raises."""
+    where = pathlib.Path(__file__).resolve().parents[2] / "tools" / "calls" / "calls.py"
+    spec = importlib.util.spec_from_file_location("eldennet_calls", where)
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    found, bad = reader.entries(text)
+    if bad:
+        raise ValueError("%d entries that can't be read" % bad)
+    return [{k: v for k, v in e.items() if k != "when"} for e in found]
 
 
 def install_talk_calls(paths):
