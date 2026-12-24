@@ -1344,3 +1344,82 @@ its own, and that event LIKELY waits for it. So sheet B59's stages can't be told
 - **`sellen.at_body` and `sellen.in_puppet`:** no talk sets 3465 to 3467.
 - **What would find the rest:** which flags the event asks before it sets a stage, and then which talk sets those. The first half is
   outside DP44 and DP50, so it is the owner's to allow (DP53).
+
+### y1.69 What each stage of a quest waits for: one event a character sets them in order, each once a flag of a talk or a foe's fall is there
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0082 to en-0084; game 2.7.2.0); LIKELY for which step a number is, unless it says
+otherwise · `#devkit` `#datapiler` `#talk` `#quests` · refs: 0013§17.6; DP53, DP54; sheet B59; tracks.md §18; y1.58, y1.65, y1.68
+
+**The rule.** A character's stages are set, all but a few, by one event of the script that belongs to no map: the block's first number and 19, so
+3759 for the block 3740. It sets the first stage while none stands, and each later one once the stage before it and one more flag are
+set. That flag is mostly one that a conversation sets, else a foe's fall or a flag of a place. This bears out what y1.68 took as LIKELY.
+
+**What that means for a step.** A stage is taken back at the next one, while no talk clears the flag behind it. So a step that is to
+stay told is better read from the flag, and "where they are now" from the stage. Whether an event clears such a flag wasn't asked.
+
+In the table a flag in **bold** is set by a talk, "any" means one of these, and the stage before is left out.
+
+| Who | Stage, and what it waits for | What it LIKELY is |
+|---|---|---|
+| Ranni 3740 | 3746: 1042369411 · 3747: any of **1042369407**, **1042369410**, 1034509419, 3062 · 3748: **1034509416** · 3749: **1034509421** · 3750: 1035420150, from any stage · 3751: **1034509406** | 1034509416 opens her sleep: `ranni.asleep` is 3748. There 1034509421 follows on 1034509420. `ranni.drugged`: **1034509424** and **1034509425**, set together there once 1034509422 is, as Seluvis's death waits for the one, and 1034509421 can't come while the other stands |
+| Ranni, the tower | 1034509412: **1034509410** while 9130 is clear · 1034509417: Seluvis's **1034509306**, and **1034509358** of block 224, and either **1034509205** of block 216 or 1034509412 clear | 1034509417: the three have been met |
+| Seluvis 3560 | 3566: **1034509410** · 3567: **1034509416** · 3568: **1034509315** · 3569: **1034509424** or 1034509433, from any stage | Ranni's service, her sleep, his scheme told to its end, his death |
+| Iji 3760 | 3766: **1034509410** · 3767: **1034509416** · 3768: **1034499242**, from any stage | Ranni's service, her sleep, his last talk. 3769 to 3772 are set by nothing |
+| Rogier 3900 | 3906: 9101 or 10009610 · 3907: 9101 · 3908: **11109532** or Ranni's **1034509421**, from any stage; or 110 with 11109506 clear or with **1034509410** | `rogier.mark_sought`: **11109506**, said in 3907. `rogier.sleeping`: 3908 |
+| D 4040 | 4046: 1045390800 · 4047: **1045399206** or 11109609, or any of 132, 3063, 3064, **1051439205** · 4048: 4120, 4125 and **11109625**, set by Fia's event 4139 | `d.comrade`: 11109625 |
+| Devin 4060 | 4066: 4077, 4131 and 9502 · 4067: **12039005**, or 4077 and 4123 with 4128 or 4129 | |
+| Sellen 3460 | 3466: 3369 · 3467: 9118 and **1034509256** · 3468: the same two, with 3363 or 7609 · 3469: **14009266**, and either **14009263** or **1044369228** | `sellen.in_puppet`: **1034509256**, said in 3466 by the body behind the manor. 3466 waits for Jerren's 3369, so it isn't `sellen.at_body`, which stays open |
+| Tanith 3100 | 3106: 400073 · 3108: 16000800 and **16009208** · 3109: **16009246**, or 16000800 without 16009208 · 3110: **16009265** · 3111: 16009264 | 16000800 is the manor's lord |
+| Rya 3420 | 3426: **1037429210** · 3427: Tanith's **16009208** or **1038519205** · 3428: **16009306** · 3429: **16009319** · 3431: **16009335**; or **16009328** without **16009327**; or 16000800 without 16009319 · 3430: more than eight flags | `rya.true_shape`: 16009306. SPECULATION: `rya.forgotten` is 16009327, which Tanith's talk asks beside 3423 |
+| Edgar 3400 | 3406: **1043319206** · 3407: 1043300800 · 3408: **1043319207** or 1045342719, once Hyetta is past 3385 or both 3383 and 3385 are set · 3409: **1045349255**, or Hyetta's **1039409206**; back to 3407 by **1045349256** cleared | `edgar.letter_read`: 1043319206, which Hyetta's 3386 may wait for too |
+| Hyetta 3380 | 3386: **1045349207**, and any of 3062, 3403, 9101, **1043319206** · 3387: at once · 3388 to 3393: **1039409206**, **1038419205**, **1038439206**, **1038439209**, **1036499207**, **35009209** | one talk a stage |
+| Gostoc 3260 | 3266: **10009360** without **10009362** · 3268: both · 3269: 10000800 while 4229 is clear · 3270: 4229 | he goes where Nepheli goes |
+| Nepheli 4220 | 4226: 9101 or Seluvis's **1034509305** · 4227: **11109909** · 4228: **1034429205** and 1035420800 · 4229: 9101 and 10009722 · 4230: **11109919** | 11109919: the potion is given, as Seluvis asks it too. `nepheli.restored`: **11109921**, which keeps the later stages open once 9116 is set |
+| Boc 3940 | 3946: **1043379356** · 3947: **31159206** · 3948: 9118 and **11109808** · 3949: 9118 and **11109812**; both only while **1039409260** is clear | 1039409260 closes both roads, so it may be `boc.told_beautiful` |
+| Millicent 4180 | 4186: **1050389255** · 4187: **1050389257** · 4188: **1038519257** and 1042550800 · 4189: **1042559205** · 4190: **1051569256** · 4193: 15000398, **15009206** and either 15009213 or Gowry's **1050389227** · 4191: 7610 · 4192: **15009211** · 4194: 7611 · 4197: **1050389266** | `millicent.armed`: 1038519257 |
+| Gowry 4160 | 4167: Millicent's **1050389255** · 4168: 4193 · 4169: 4191 or 4192 · 4170: 4183 while neither of these is set · 4171: 7611 | `gowry.girl_healed`: 1050389255. `gowry.weeping`: 4170 |
+| Corhyn 4200 | 4206: **11109859** · 4207: **1040529259** · 4208: **1040549205** · 4209: 11009555 · 4210: 9116 without **1051569361** · 4211: 9116 with it | `corhyn.draught_offered`: 1051569361. So 4211 is `corhyn.lost`, as y1.65 took it |
+| The Hold's prisoner 4240 | 4246: **11109957** · 4247: **35009306** · 4248: 1045520180 · 4249: **11109959** · 4251: **35009326** | `prisoner.potion`: 11109959, said in 4248 |
+| Gideon 3960 | 3966: **11109659** · 3967: 110; or 181 and 11109659; or Enia's **11109358** and his **11109660** · 3968: 9116 | `gideon.ambush_done`: 11109659 |
+| Diallos 3440, jar bairn 3820 | 3443: 9122 in 3445 to 3447, or the village's event 1039443712 in 3451 until 1039449315 · 3826: 1039449258, and either 3663 or Alexander's **1043399313** · 3827: 1039449278 · 3828: 3443 and **1039449270** | |
+| Hewg, Enia, Thops, Latenna | 3226: 110 · 3488: 110 · 3806: **1039399220** · 4106: **1036419209** | `enia.refused` LIKELY 3488. `thops.key_given`: 1039399220 |
+
+- **Corrects y1.68:** 1034509416 isn't a later talk of no known use but the flag her sleep waits for, and Seluvis's and Iji's with it. An event
+  (1034500733) can set it too. 1034509412 and 1034509417 are set by events, as was thought there.
+- **Hardly a step needs two flags,** now that each has the flag behind its stage. Two are left, and in both the second flag goes back:
+  `corhyn.in_snow` (4209, once 11009554 is clear again) and, SPECULATION, `ranni.absolved` (1034509424, once 1034509425 is clear again).
+- **Rogier's mark is the errand** that makes Ranni send the Tarnished away: 1034509405 asks 11109506.
+- **Melina: nothing.** No event script and no talk sets one of 4681 to 4699. Her accord, 4680, shows here only as asked: by the event
+  1042360711, for Ranni's 3758. Her talks LIKELY lie in a script of the graces, or the game's own program keeps her steps.
+- **58 of the 195 flags are set by no event script.** Nine of them a talk sets: 11109506, 1034509405, 1034509406, 1034509410, 1034509411,
+  1034509413, 1034509415, 1034509431 and 1050389266. Nothing that was read sets Melina's 19, 3752 to 3757, 3759, 3769 to 3772, 4107 to
+  4112, and 1034509402, 404, 407, 408, 409, 414 and 418 of the tower. The other six (60110, 9504, 10007500, 34117500, 11109518,
+  1034509432) weren't all asked of the talks; items and the game's own program set such flags as well.
+- **The named talks:** en-0084 tells seven whole. D's two and four rows of Seluvis's third passed its 500 rows. D's are in en-0081 with the
+  doll's, whose rows aren't here yet. Of the three talks of block 106 that en-0081 asked for, one isn't there as a script.
+- **A mistake of the reader, found here.** It had the last two kinds of a question about a range the wrong way round: "one of them is
+  clear" where the scripts mean "one of them is set". The answers show it: a first stage would have waited for all the stages at once, and
+  later ones for a thing that is always so. It is corrected (68615395), and the table above is read the right way. Of y1.65's 231 bodies five are
+  touched, all of them Gostoc's block, and none of them stands in its tables.
+- **My mistake in the first two jobs:** en-0079 and en-0080 failed at the end, as their table was called by a word that is in one of the game's names.
+  DataPiler's own check of a job now refuses such a table before it is sent.
+- *Later (2026-12-24, Lore's 36):* Lore set the numbers beside the order of the steps in the game and reads five otherwise, LIKELY each.
+  11109625 is the dagger handed to D, and so 4048 his death; `d.comrade` stays open. 11109659 is Gideon's first greeting, not
+  `gideon.ambush_done`. 11109959 is `prisoner.asks_curses`; the potion is LIKELY given later, SPECULATION 35009326. 11109506 is Rogier's
+  second errand, the witch's mark, and `rogier.mark_sought` is his first, so that stays open. `gowry.weeping` is 1050389227, not 4170.
+  Rya's stage 3428 is `rya.hint_ready`.
+
+### y1.70 The doll's talk sets two flags, 12019271 and 12019273, and no talk that was read clears them
+
+`2026-12-24` · FACT for what the script does (en-0081; game 2.7.2.0); LIKELY for what each flag means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: 0013§17.6; DP54; y1.67 to y1.69; K593
+
+- **The script** is the fourth of block 106. It asks 12019270 to 12019273 and 1045379208, sets 12019271 and 12019273, clears 12012716, and does
+  nothing else with a flag. Of the two talks of the bodies near the graces (y1.67), 106101201 and 106111201, only one is there as a script. LIKELY it is
+  the first, which four of the five bodies have.
+- **LIKELY two talks in turn:** 12019270 lets the first begin and 12019271 says that it was heard; 12019272 and 12019273 do the same for the second.
+  12019271 would then be `ranni.doll_answered`. An event has to set 12019270 and 12019272, as no part of this script does.
+- **For telling the two apart in play:** 12019271 is a flag that is set once she has answered. Her talk in the tower asks none of the four.
+- **1045379208** is asked by the script of block 216 as well (y1.69: before 1034509205), so LIKELY it says that Blaidd was met, and part of what the doll says hangs on it.
+- **What would settle it:** which event sets 12019270 and 12019272, and what it asks. DP53 allows that question, and it goes along with the next run.
+- **D's two talks** hold the same flags in the same order, 69 rows each. So which of them stands in the Hold makes no difference to the numbers.

@@ -4,7 +4,8 @@
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
 reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
-(§15.5) and §16 (§16.7). §17 is built and waits for its run.**
+(§15.5), §16 (§16.7) and §17 (§17.6).** §18 is answered and waits (§18.6);
+nothing of it is built.
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -1059,3 +1060,103 @@ Interface 15, devkit.20. Invented events and talks alone: each step is found wit
 lead to a flag's step as to a body's in its place (§15.11). Both fuzz targets go through the new parts. DataPiler 0.2.68 was tried with the
 real reader on an invented game, where an event waits for a flag that a talk sets. The jobs are `en-0079-dp53` and `en-0080-dp53`,
 for 195 flags, and `en-0081-dp54`, for ten talks.
+
+### 17.6 The run (DataPiler 0.2.68, en-0081 to en-0084; game 2.7.2.0; about a second each)
+
+- **Both halves bear out.** en-0082 found 66 steps of 22 events for 101 flags, and 103 steps of 24 talks for the flags they ask.
+  en-0083 found 101 steps of 30 events for 94 flags, and 217 steps of 44 talks. Of the 195 flags 137 are set by an event, and nearly every
+  stage has the flag it waits for and the talk that sets it. What they mean is in y1.69.
+- **The named talks:** en-0084 has seven whole, in 497 rows; three more would have passed 500. en-0081 has nine of its ten; one isn't there
+  as a script.
+- **Two kinds of question were the wrong way round.** Of a range of flags the scripts can ask whether all are set, all are clear, one is set
+  or one is clear. The reader had the last two swapped. The answers show it: 20 first stages would have waited for every stage at once, and later ones for
+  one of several stages to be clear, which always holds. The order is now 0 to 3 as just told; that 3 means "one is clear" is LIKELY, by
+  what is left, as no answer shows it. In §15.11's run five bodies of 231 are touched, and none that y1.65 names.
+- **What the head counts** (§17.4). 357 scripts differ in two counts and no more: the states and the places of branches. In the three heads the log
+  tells, there are as many more states as there are machines (42, 36, 39) and one fewer than that more places. So LIKELY each machine has one
+  record more behind its states, its first state again, with a list of places of its own. The reader now looks there, takes such a record for what
+  it is only when its calls and branches are the same, and counts it. The next run's log tells whether the counts then come out.
+- **Checked** on invented files that have such records, with each of the four things altered that must be the same (68615395).
+- **Two jobs failed** at the very end, en-0079 and en-0080: a table's name was a word that also stands in one of the game's names. DataPiler's
+  `tools/realcheck.py` now refuses a job whose tables aren't named by number.
+
+## 18. A viewer for the game's images: the reader's half (O78)
+
+*A note, 2026-12-24. Engine Support writes the page's half (their ESQ9; Engine has the proposal as ES25). Nothing is built before Engine
+agrees. Every layout named here is a lead (O48).*
+
+O78 has the dashboard's tools show models, textures and texts. The texts and the map are there (§13.7). Images come next, as the reader
+has nearly all they need. Models come later: of a model the reader gives the shape alone (§12.1), and the page would need a drawing
+in 3D of its own.
+
+### 18.1 What can be asked
+
+Always a **kind** of ours and a **number** of the game's, never a path or a name, as §13.4 has it. The reader makes the path from the two by
+one pattern a kind, as it does for a map (§12.1), so there is still no list of paths.
+
+| Kind | The number | Where it lies (leads) |
+|---|---|---|
+| `icons`, first | An item's icon, which the game's own table of items holds | One binder in two files, like the map's tiles: one image is read without the others |
+| `characters`, later | A character's model, four digits, which the maps' placement files hold | A pack of textures for each |
+
+Three questions are added, and `v` goes up by one (§13.4):
+
+| To the child | Fields | The answer |
+|---|---|---|
+| `packs` | `kind` | `packs`: how many numbers of that kind the game has, and the `first` of them |
+| `pack` | `kind`, `number` | `has`: whether it is there. `before` and `after`: the nearest numbers that are, or none. `images`: for each its `format`, `width`, `height` and `levels`, 128 at most. `more`: how many were left out. Body: their names, as the pack has them |
+| `image` | `kind`, `number`, `image` (its turn in the pack), `level`, `column`, `row` | As `tile`: `seen`, how many pixels aren't wholly clear; body: 256 by 256 pixels, four bytes each, rows top first; none when `seen` is 0 |
+
+- **One pack and one image at a time.** `before` and `after` let the page step on, as with the texts. No question gives a list of the
+  numbers, and none looks for a word in a name.
+- **The names** in an opened pack are the game's words, so they go in the body: to the page that asked, never in a head or a log.
+
+### 18.2 What comes back
+
+- **Levels** are the image's own, each half the size of the one before, down to the first that fits in one tile. GraceUI's maps allow such
+  steps (WHY§734), and the page asks for the coarsest first. If an image has only its full size, the reader makes the smaller ones.
+- **A tile** is unpacked by itself: 64 by 64 blocks, whatever the image's size. What lies past the image's edge is clear.
+- **Pixels as they are stored:** red, green, blue and alpha, not worked into each other. So the page can show each by itself, which an image that
+  isn't a picture (a surface's bumps, a mask) needs. The page is told the format's name and no more.
+- **What can't be shown** is told as `unsupported`: images of several faces or slices, and those with more than eight bits a colour. The
+  page says so in words.
+
+### 18.3 Bounds
+
+| | At most |
+|---|---|
+| An image's side | 16,384 pixels, as today (`TextureLimits`) |
+| A pack, unpacked | 256 MiB for this tool, where the reader's own limit is 1 GiB: the job holds the whole process to 1 GiB (§13.2). A larger one is `too_large` |
+| Packs in memory | One. It goes when another is asked for, and with the reader |
+| Tiles in hand | Twelve, as the map's page has it (§13.2) |
+
+### 18.4 What is never kept, and never offered
+
+- No file, no copy between two starts, no download and no button that saves or copies. The tiles go as the map's do: with the reader, the
+  agreement or Developer views (§13.7). The page keeps O78's two sentences and O75's line.
+- The log has the question's word, the time and the fault: no kind, no number, no size and no name.
+- Not in the game, and in none of the commands: they show nothing of the game.
+- No question for all images of a kind, none for a small picture of each, and no search.
+
+### 18.5 What is missing, and one run first
+
+- **The formats.** BC1 and BC7 are unpacked today. The reader knows BC2 to BC5, and plain pixels in three layouts, but doesn't unpack them. As
+  with the map (§12.1), an unpacker is written only for a format that is met.
+- **The patterns.** Whether the icons and the characters' packs lie where the leads say, how many there are, how large, and with one level or
+  several.
+- **So one short run on the owner's PC,** before the page: counts alone. For each kind, how many numbers have a pack; of up to 200 packs,
+  spread evenly, how many images of each format, of each size and with how many levels, and the largest pack. No name, no
+  number of an item and no pixel leaves the PC. That is a new question to the owner's files, so it needs their word: DP55, asked once Engine agrees.
+- **Then,** each with its fuzz target or in one that is there: the tile's unpacker, the formats that were met, the three questions
+  (`dk_messages`), and invented packs for the tests. No new library.
+
+### 18.6 For Engine to answer
+
+1. Whether the viewer comes now, or waits. Nothing that is planned needs it.
+2. Whether `characters` is wanted at all in the first version, or the icons alone. Recommended: the icons alone, as the smaller step that shows
+   whether the page is of use.
+3. Whether the run's question may go to the owner.
+
+**Answered by Engine, 2026-12-24 (K603):** (1) it waits: O78 stands, but the playable version and the talks come first. (2) The icons alone in
+the first version. (3) DP55 may go to the owner, though not as a round of its own: it is asked when the next job for DataPiler is ready
+anyway, and the counts run along with that job.
