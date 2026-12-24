@@ -89,7 +89,7 @@ TEST_CASE("conversable: each clause alone, in order") {
   CHECK_FALSE(conversable(p, w, 110000).has_value());  // 30 s on
   p.attacked_at.reset();
   auto native = w;
-  native.native = true;
+  native.native = native.native_near = true;
   CHECK(conversable(p, native, 100000) == NotConversable::NativeTalk);
   p.summon = true;
   CHECK(conversable(p, w, 100000) == NotConversable::Busy);

@@ -167,7 +167,7 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
     if (sp.stage_hold != StageHold::None) return Held::Stage;
     if (sp.hostile) return Held::Hostile;
     // The game speaks first (approach.hpp): a line may be asked for meanwhile, and waits.
-    if (at == GateAt::Display && sp.game_first) return Held::GameFirst;
+    if (sp.game_first && (at == GateAt::Display || sp.calls_again)) return Held::GameFirst;
     if (w.player_engaged) return Held::Fight;
     for (const BarkActor& a : w.actors) {
       if (a.present && !a.dead && a.hostile && a.engaged && dist3(a.pos, sp.pos) <= kIdleCalmM) return Held::Fight;
