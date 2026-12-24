@@ -1841,3 +1841,19 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
 - **It has neighbours.** The talk at the graces asks 3062, 3063, 3064 and 3065 one after another. `d` is at the hold (4047) by 132 (the academy reached), 3063, 3064 or 1051439205: each a place further on. Roderika's talk, the talk
   of block 351 and that of the jars' village (226) ask 3063 alone.
 - **What it may give:** SPECULATION: 3063 is `reached.altus`, which has no number yet. en-0102 now asks what sets or clears 3060 to 3069, in the event scripts and in the talks: the map of such a step would tell the place.
+
+### y1.97 Nobody who can be spoken to is refused by the region: the open country's rule holds against the game's own places
+
+`2026-12-24` · FACT for the places and the numbers (en-0050, en-0063, en-0075, en-0076; game 2.7.2.0) and for the content read (feat/lore d9736851), LIKELY where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#map` `#quests` · refs: O219, WHY§1648, y1.51, y1.95; Lore's tracks.md §32
+
+- **What was asked:** a character whose stage stands in another region than the Tarnished's is held as away and stays silent. In the open country the region is the nearest site of grace's. Lore's sweep of 2026-12-23 was made
+  before that was read. So each place where a bound person stands was held against regions.toml and against the ground of their stages, a stage without `at` keeping the last one's.
+- **How it was reckoned:** a grace is known only by its square of the map, so for each place all the regions were taken that the nearest grace could have. 62 of the 106 places in the open have one such region, 36 have two and 8 have
+  three. Each has to fit.
+- **It fits.** Every body that a step puts in a place (flags/bodies.toml, 49 of them) stands where its stage says, or in a region beside it. The one exception is meant: the prisoner in his cell, whose stage refuses talk.
+- **Three people have a body with a talk number that no stage of theirs reaches:** `bernahl` in the capital and in the falling city, and the prisoner in his cell and at the moat. Those are the fights and the cell that Lore has settled
+  so. The third is `yura` at the Hold, 11100730: its one switch in the scripts puts it away at the map's start and asks nothing, so LIKELY it is never seen.
+- **Close, and not neighbours in regions.toml:** `gelmir` and `liurnia`, whose graces lie within three squares of each other 47 times. No stage of anyone's meets that border today. A new one would have to name it.
+- **One number asked in the wrong way.** `nepheli.lord` (4229) lies in the range that her block's event takes back at each change of stage (y1.62 has the ranges). as_found.toml asks it twice as `!flag(…)`; everything else asks
+  `passed(…)`. Once it is taken back, one line would have her gone on and another would have her as the castle's lord. Two more stage numbers are asked with `flag(…)`, `enia.refused` (3487)
+  and `ranni.asleep` (3748), and rightly: both say what holds at the moment.
