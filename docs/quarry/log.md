@@ -2189,3 +2189,16 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **`lansseax` and `adula` have two fights each,** every one with its own flag. `lansseax`'s two share the name number 904510600, so the bar's name doesn't tell which fight it is; the map does. Whether the first one's flag rises if she flies off instead of falling isn't told. For `adula` it is LIKELY, by the two more events that set 1034500800. So Engine leaves the four out of the catalogue until it is known (K772).
 - **en-0104 is written and waits for a run that is needed anyway** (DP53, 176 flags): what sets the marks of y1.111, + 2005 and + 2002, for all 72, whether anything takes back the 23, and what the further events of `adula`'s and the mariner's maps wait for.
   *Later (2026-12-24):* Lore's catalogue at f0a7f709 holds 68 of the 72, each with the number of the list. The four of `lansseax` and `adula` wait.
+
+### y1.115 Where Ranni and Melina appear: a table for the owner's new direction, one number that LIKELY says Melina is there, and two of her steps found
+
+`2026-12-24` · FACT for what the maps and scripts hold (game 2.7.2.0, the runs named in the file), LIKELY for what a number means, nothing new seen in play · `#devkit` `#datapiler` `#quests` `#talk` · refs: Lodestar's 28 (the owner: to look at the people with a voice, and no longer at common fighters' words); y1.65, y1.78, y1.80, y1.82, y1.83, y1.85; O242
+
+- **The table:** `docs/research/eldenring/leads/appearances.md`. Ranni and Melina place by place, then 50 others with 228 bodies in all. No new run was needed.
+- **`melina.hold_shown` is LIKELY 10009655.** 10009656 is one of the 24 things that she has to say, and the first that her talk goes through. The graces' talk asks 10009655, 10000851 (Margit met) and 3062 to 3065 right before it. The catalogue has no number for the step.
+- **`melina.parted` is LIKELY 11009256 or 11009257.** They say that 11009255 was heard, which is offered in a region of Leyndell, 11002740, and nowhere else. The catalogue has no number for this step either.
+- **4652 LIKELY says that she is out at a grace:** the graces' talk sets it and clears it as the rest ends, and her own talk asks it before all she says. EldenNet could read it in place of a body.
+- **No map holds a body of hers but one helper's,** which has no talk number. So wherever she speaks, the graces' talk brought her.
+- **Of the 205 talking bodies of our people, 147 come out by a stage of a block,** and 153 of the 177 that a script brings out are looked at only as the map is loaded. So after a new stage a person LIKELY changes place at the next load or rest, and not before the player's eyes.
+- **Bodies of the plain model 1000 with a talk of a known person's block:** eight of Ranni's, four of Blaidd's, two of Latenna's, one each of Bernahl's and Miriel's. LIKELY voices without anybody to look at. 14000750 may be Ranni's in the queen's fight. That answers a part of y1.107, which didn't know who speaks from it.
+- **en-0105 is written and waits beside en-0104** (DP50, DP52 to DP54; nothing new to be allowed): what brings out those bodies, what ten of their talks do, and what sets the flags that bring Melina.
