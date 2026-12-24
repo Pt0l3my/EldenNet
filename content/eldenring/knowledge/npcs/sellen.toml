@@ -27,7 +27,7 @@ block   = "self"
 when    = ["during('first_master')"]
 spoiler = 2
 lexicon = ["Caelid", "Azur", "Lusat", "Sellia"]
-text    = "The first of your two old masters, Azur, was on the volcano. The second, Lusat, is sealed away. You heard that he went home to Sellia, in the east of Caelid, and you think he is shut in near there; the key to his prison is in your hands to give."
+text    = "Azur, the first of your two old masters, is on the volcano. The second, Lusat, is sealed away. You heard that he went home to Sellia, in the east of Caelid, and you think he is shut in near there; the key to his prison is in your hands to give."
 
 # Her true body (level 2; rule 6): the sending opens here, at her asking (§21).
 [[segment]]

@@ -171,6 +171,10 @@ says  = ["demigod"]
 topic = "shardbearer"
 
 [[alias]]
+says  = ["I come back", "dying the end", "afraid of dying", "afraid to die", "fear dying"]
+topic = "death"
+
+[[alias]]
 says  = ["religion", "creed"]
 topic = "the faith"
 

@@ -40,7 +40,7 @@ id      = "lore.places.limgrave.east_woods"
 subjects = ["npc:blaidd"]
 when    = ["true"]
 spoiler = 0
-topics  = ["woods", "howl", "howling", "wolf", "misty woods", "mist in the woods", "mist in the trees"]
+topics  = ["woods", "howl", "howling", "wolf", "misty woods", "mist in the woods", "mist in the trees", "this mist", "the mist"]
 src     = ["lore-note:places.limgrave.east_woods"]
 lexicon = ["Mistwood"]
 content = "base"
@@ -50,7 +50,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
 
   [[entry.part]]
   id      = "beasts"
-  topics  = ["beast", "beasts", "a bear", "the bear", "any bears", "big bear", "huge bear", "those bears"]
+  topics  = ["beast", "beasts", "a bear", "the bear", "any bears", "there bears", "big bear", "huge bear", "those bears"]
   text    = "Bears live in the Mistwood, and worse."
 
   # Hints at what lies under the woods, so it waits until the journey is under way: one Great Rune held.

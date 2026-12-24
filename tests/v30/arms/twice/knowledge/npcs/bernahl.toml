@@ -1,0 +1,56 @@
+# Bernahl's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his
+# track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §14), in our own words. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P17-the-manors-people.
+schema = 1
+npc    = "bernahl"
+drafted = "assisted"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P17-the-manors-people.
+# Then B80-the-road-and-the-own-line (nothing told twice), after B33-what-they-offer-to-tell.
+review  = "B80-the-road-and-the-own-line"
+
+# ---- Block 3, his own road (tracks.md §14): each opened by a stage of his persona's track ----
+
+# The recusant (level 2; rule 6): his place in the house opens here, true of a first meeting (P13).
+[[segment]]
+id      = "at_manor"
+block   = "self"
+when    = ["during('at_manor')"]
+spoiler = 2
+lexicon = ["Volcano", "Manor"]
+text    = "This Tarnished has joined the Volcano Manor too. You still trade in battle arts."
+
+# The hunt offered (level 2): holds before and after his letter is handed over.
+[[segment]]
+id      = "hunt_offered"
+block   = "self"
+when    = ["during('hunt_offered')"]
+spoiler = 2
+lexicon = ["Vargram", "Wilhelm", "Roundtable", "Hold"]
+text    = "The hunt you offer this Tarnished is for two others of their kind, you and they against the pair: Vargram and Wilhelm, the second a sorcerer. Both were among the first to sit at the Roundtable Hold."
+
+# The hunt (level 2).
+[[segment]]
+id      = "hunt_done"
+block   = "self"
+when    = ["during('hunt_done')"]
+spoiler = 2
+text    = "This Tarnished fought the two you hunted side by side with you."
+
+# The lord's fall (level 2).
+[[segment]]
+id      = "lord_fallen"
+block   = "self"
+when    = ["during('lord_fallen')"]
+spoiler = 2
+lexicon = ["Volcano", "Manor", "Erdtree"]
+text    = "The lord of the Volcano Manor is dead by this Tarnished's hand. You hold no grudge for it: the house is finished, and you mean to carry on its war against the Erdtree alone."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "manor_lord_own"
+block     = "news"
+by        = "own"
+when      = ["since('lord_fallen')"]
+news      = "w:manor_lord_fallen"
+spoiler   = 2

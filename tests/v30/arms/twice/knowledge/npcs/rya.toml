@@ -1,0 +1,100 @@
+# Rya's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §14), in our own words. The lore she holds is
+# derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P17-the-manors-people.
+schema = 1
+npc    = "rya"
+drafted = "assisted"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P32-the-sweep-of-places.
+# Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
+# Then B65-the-late-game, after B64-the-middle-of-the-game.
+# Then B80-the-road-and-the-own-line (nothing told twice), after B65-the-late-game.
+review  = "B80-the-road-and-the-own-line"
+
+# ---- Block 3, her own road (tracks.md §14): each opened by a stage of her persona's track ----
+
+# Who robbed her, and where he is to be found (level 0; sheet B33).
+[[segment]]
+id      = "thief"
+block   = "self"
+when    = ["during('on_the_lake')"]
+spoiler = 0
+text    = "The one who took your necklace is a Tarnished too. You think he is resting in an old house, left empty, a little way off along the lake."
+
+# The invitation (level 1): the invitation itself names the house (rule 6; K613).
+[[segment]]
+id      = "invited"
+block   = "self"
+when    = ["during('invited')"]
+spoiler = 1
+lexicon = ["Volcano", "Manor"]
+text    = "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house."
+
+# On the plateau (level 2): where the game names the house.
+[[segment]]
+id      = "on_plateau"
+block   = "self"
+when    = ["during('on_plateau')"]
+spoiler = 2
+lexicon = ["Altus", "Plateau", "Volcano", "Manor"]
+text    = "You are ready to carry this Tarnished to the Volcano Manor, if they will come."
+
+# At home (level 2).
+[[segment]]
+id      = "at_home"
+block   = "self"
+when    = ["during('at_home')"]
+spoiler = 2
+lexicon = ["Volcano", "Manor"]
+text    = "This Tarnished is of your mistress's house now."
+
+# Her true shape (level 2; rule 6): her shape and her name open here and stay open.
+[[segment]]
+id      = "true_shape"
+block   = "self"
+when    = ["since('true_shape')"]
+spoiler = 2
+lexicon = ["Zorayas"]
+text    = "You have shown this Tarnished what you are: a serpent in a girl's shape, whose true name is Zorayas. Only your mistress and this Tarnished know it."
+
+# The hint, which is what she saw by night (level 2; sheet B33): after her own shape, for she says that it was like her.
+# It stands in place of the bare hint, which her stage's own line gives (P17), and never says where the way is.
+[[segment]]
+id      = "night_shape"
+block   = "self"
+when    = ["during('hidden_way')"]
+spoiler = 2
+text    = "By night you saw a thing like a serpent, like yourself, go into the room beside yours and not come out. You wonder what the house keeps from you, and have asked this Tarnished to tell you if they find out."
+
+# The altar (level 2): only that she learnt how she was born, which is all she says of it.
+[[segment]]
+id      = "asks_death"
+block   = "self"
+when    = ["during('asks_death')"]
+spoiler = 2
+text    = "This Tarnished brought you what lay on the temple's altar, and it told you of your birth. You want this Tarnished to end your life."
+
+# The waking (level 2; §32): her line does not tell her there was a grief, nor why the house is empty.
+[[segment]]
+id      = "forgotten"
+block   = "self"
+when    = ["during('forgotten')"]
+spoiler = 2
+text    = "You drank what this Tarnished gave you, and slept. You have woken in a house that has emptied, and your mind is at rest."
+
+# The way she tells, once the necklace is back (B64).
+[[segment]]
+id      = "way_up"
+block   = "self"
+when    = ["during('invited')"]
+spoiler = 1
+lexicon = ["Volcano", "Manor", "Altus", "Plateau", "Grand", "Lift", "Dectus"]
+text    = "You look out for Tarnished of worth to bring to the Volcano Manor. The way lies over the Altus Plateau. The Grand Lift of Dectus has long stood still, but at its foot, down in the valley, an old tunnel leads up through the cliff."
+
+# Whose child she takes herself for, told with her true name (B65).
+[[segment]]
+id      = "mother"
+block   = "self"
+when    = ["during('true_shape')"]
+spoiler = 2
+lexicon = ["Tanith"]
+text    = "Tanith, the lady of the house, is the only mother you know. You have been told that a great king's favour lies behind your birth. You go about as a girl because people turn from what you are."

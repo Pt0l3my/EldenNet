@@ -1,0 +1,44 @@
+# Gostoc's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §12), in our own words. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P15.
+schema = 1
+npc    = "gostoc"
+drafted = "assisted"
+# Then B80-the-road-and-the-own-line (nothing told twice), after P15-the-castle-and-the-headland.
+review  = "B80-the-road-and-the-own-line"
+
+# ---- Block 3, his own road (tracks.md §12): each opened by a stage of his persona's track ----
+
+# The dark room, sprung and survived (level 1; rule 5). Its own flag beside since(): the lord's fall may follow without it.
+[[segment]]
+id      = "trading"
+block   = "self"
+when    = ["since('trading') && passed('gostoc.key_taken')"]
+spoiler = 1
+text    = "You shut this Tarnished in a dark room with one of the castle's knights, and laughed. They came out with the key, and you are ready to trade with them as if nothing had passed."
+
+# His lord dead (level 1).
+[[segment]]
+id      = "lord_dead"
+block   = "self"
+when    = ["during('lord_dead')"]
+spoiler = 1
+text    = "Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any love, and you need not hide it now."
+
+# The new court (level 3).
+[[segment]]
+id      = "new_court"
+block   = "self"
+when    = ["during('new_court')"]
+spoiler = 3
+text    = "New lord or old, you still have things to sell."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "castle_own"
+block     = "news"
+by        = "own"
+when      = ["since('lord_dead')"]
+news      = "w:castle_fallen"
+spoiler   = 2

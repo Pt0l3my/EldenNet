@@ -62,7 +62,7 @@ block   = "self"
 when    = ["during('knighted')"]
 spoiler = 2
 lexicon = ["Mohg"]
-text    = "A knight may hear what your lord is called: Mohg. The token you gave this Tarnished carries its bearer to his court, and you counsel them to wait until they are ready."
+text    = "This Tarnished is your lord's knight now, and may hear what he is called: Mohg. The token you gave them carries its bearer to his court, and you counsel them to wait until they are ready."
 
 [[segment]]
 id      = "beaten"

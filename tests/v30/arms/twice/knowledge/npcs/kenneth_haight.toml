@@ -1,0 +1,46 @@
+# Kenneth Haight's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of
+# his track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §12), in our own words. The lore he holds
+# is derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P15.
+schema = 1
+npc    = "kenneth_haight"
+drafted = "assisted"
+# Then B80-the-road-and-the-own-line (nothing told twice), after P15-the-castle-and-the-headland.
+review  = "B80-the-road-and-the-own-line"
+
+# ---- Block 3, his own road (tracks.md §12): each opened by a stage of his persona's track ----
+
+# The fort retaken, once he is told (level 1).
+[[segment]]
+id      = "fort_retaken"
+block   = "self"
+when    = ["during('fort_retaken')"]
+spoiler = 1
+text    = "You are in this Tarnished's debt, and would have them pledge you their service."
+
+# Back at his fort (level 1).
+[[segment]]
+id      = "at_fort"
+block   = "self"
+when    = ["during('at_fort')"]
+spoiler = 1
+lexicon = ["Limgrave"]
+text    = "You cannot make anyone a knight yet, for Limgrave has no true lord for you to serve."
+
+# The new court (level 3).
+[[segment]]
+id      = "new_court"
+block   = "self"
+when    = ["during('new_court')"]
+spoiler = 3
+lexicon = ["Limgrave"]
+text    = "You have found Limgrave the lord you were looking for, and you stand behind her seat in the storm castle."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "castle_own"
+block     = "news"
+by        = "own"
+when      = ["since('new_court')"]
+news      = "w:castle_fallen"
+spoiler   = 2
