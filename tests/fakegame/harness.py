@@ -7915,8 +7915,14 @@ def between_new_build(paths, _):
     win, tool = paths["as_win"], paths["run_engine"]
     with open(made) as f:
         build = re.search(r'(?m)^build = "([^"]+)"', f.read()).group(1)
-    paths["drill"] = [tool(["lodestar", "carry", win(old), win(draft), "--build", build, "--out", win(made)]),
-                      tool(["lodestar", "diff", win(old), win(made)]),
+    paths["drill"] = [tool(["lodestar", "carry", win(old), win(draft), "--build", build, "--out", win(made)])]
+    with open(made) as f:
+        text = f.read()
+    # The one line left to the maintainer: the name of this build's own record. Without it the layout is refused.
+    assert not re.search(r"(?m)^probe_record", text), "the old build's record was carried over"
+    with open(made, "w") as f:
+        f.write(re.sub(r'(?m)^(derived_from = .*)$', r'\1\nprobe_record = "docs/ops/probes/invented.md"', text, count=1))
+    paths["drill"] += [tool(["lodestar", "diff", win(old), win(made)]),
                       tool(["lodestar", "diff", win(made), win(draft), "--same-build"]),
                       tool(["lint", "--gal", win(gal)])]
     with open(os.path.join(paths["appdata"], "EldenNet", "config", "settings.toml"), "w") as f:
