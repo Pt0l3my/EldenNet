@@ -590,7 +590,7 @@ void Barks::sweep(const BarkWorld& w, const BarkContext& ctx, bool new_epoch, Ba
     const BarkActor* sp = w.find(d.view.speaker);
     if (d.shown) {
       // Once shown, a line holds for its full time (P2 §2.3): only the interrupts take it down.
-      bool interrupted = !w.active || w.conversation_open;
+      bool interrupted = !w.active || w.conversation_open || w.hud_hidden;
       if (w.native_talk && w.player_pos && sp != nullptr && dist3(sp->pos, *w.player_pos) <= kScriptedNearM) {
         interrupted = true;
       }

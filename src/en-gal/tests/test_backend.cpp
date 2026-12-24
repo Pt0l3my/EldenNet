@@ -1093,6 +1093,11 @@ TEST_CASE("backend: per-tick plausibility: a camera that is no rotation, an hour
   REQUIRE(r.io.last().camera.has_value());
   for (std::size_t i = 0; i < 16; ++i) CHECK(r.io.last().camera->view[i] == r.w.mem.get<float>(view + i * 4));
   CHECK(r.io.last().camera->fov_rad == r.w.mem.get<float>(view + 0x40));
+  r.w.mem.put<float>(view + 0x40, 0.05f);  // a filmed scene's long lens is a camera as any
+  r.run(0.3, 60);
+  REQUIRE(r.io.last().camera.has_value());
+  CHECK(r.io.last().camera->fov_rad == 0.05f);
+  CHECK(r.task.backend().book().breaker_total(Group::Camera) == 0);
   r.w.mem.put<float>(view + 0x40, 5.0f);  // a field of view past 2.5 rad
   r.w.set_hour(25);
   r.run(0.3, 60);

@@ -774,9 +774,9 @@ void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot& out) {
   for (std::size_t i = 0; i < 16; ++i) cam_[i] = view->f32(b_.field(Fld::ViewMatrix), i).value_or(NAN);
   cam_fov_ = view->f32(b_.field(Fld::ViewFov)).value_or(NAN);
   cam_aspect_ = view->f32(b_.field(Fld::ViewAspect)).value_or(0.0f);
-  // ARCH §6.7: an orthonormal rotation (rows of length 1 ± 0.01, orthogonal within 0.01), and a field of view of 0.3
-  // to 2.5 rad.
-  bool ok = std::isfinite(cam_fov_) && cam_fov_ >= 0.3f && cam_fov_ <= 2.5f;
+  // ARCH §6.7: an orthonormal rotation (rows of length 1 ± 0.01, orthogonal within 0.01), and a field of view of 0.02
+  // to 2.5 rad: the game films its own scenes through a long lens (WHY§1746), and three faults trip the group for good.
+  bool ok = std::isfinite(cam_fov_) && cam_fov_ >= 0.02f && cam_fov_ <= 2.5f;
   for (std::size_t r = 0; r < 3 && ok; ++r) {
     const float len = std::sqrt(cam_[4 * r] * cam_[4 * r] + cam_[4 * r + 1] * cam_[4 * r + 1] +
                                 cam_[4 * r + 2] * cam_[4 * r + 2]);

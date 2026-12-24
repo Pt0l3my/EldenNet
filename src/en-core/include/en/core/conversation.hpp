@@ -127,6 +127,7 @@ struct Surroundings {
   bool banner = false;       // a game banner: it stops the box opening, never closes an open one (O108)
   bool native = false;       // the pop-up's talk id, the talk camera, the HUD at PopupMenu, or the talk record's speaker
   bool hidden = false;       // the HUD hidden, or a banner: the overlay's pages are held
+  bool hud_off = false;      // the game shows no HUD at all, as in a filmed scene (scene.hpp): the toasts wait too
   bool caps_conversation = false;  // session, world, player, flags, ui, place and params all read
   bool degraded = false;     // flags, ui or params tripped
   bool camera = false;       // the camera group reads: the cone rule

@@ -340,6 +340,7 @@ struct Conversation::Impl {
     w.banner = s.ui.banner.has_value();
     w.native = s.ui.hud == proto::HudState::PopupMenu || s.ui.talk_cam || s.ui.popup_talk_id.has_value() ||
                s.ui.talk_speaker.has_value();  // the game's talk record, as Augur's world reads it
+    w.hud_off = s.ui.hud == proto::HudState::HideAll;
     w.hidden = s.ui.hud == proto::HudState::HideAll || s.ui.hud == proto::HudState::Unknown || s.ui.banner.has_value();
     w.caps_conversation = true;
     if (const FlagState* fs = in->world.flags; fs != nullptr && fs->region) {  // O219's guard
@@ -801,6 +802,8 @@ struct Conversation::Impl {
   }
 
   void toast(ToastClass cls, proto::ToastLevel level, std::string_view text, Mono hold = Toasts::kHoldMs) {
+    // What the player tried just now is stale once a scene of the game's is over.
+    if (around.hud_off && (cls == ToastClass::Status || cls == ToastClass::Danger || cls == ToastClass::Input)) return;
     toasts.post(cls, level, std::string(text), now, hold);
   }
 
@@ -2365,7 +2368,7 @@ struct Conversation::Impl {
     }
     if (input.llm != nullptr) on_llm(*input.llm);
     advance();
-    toasts.step(now, around.boss);
+    toasts.step(now, around.boss || around.banner, around.hud_off);
     {
       Surroundings w = around;
       w.active = true;  // the ladder's clause aside: the choice needs no model

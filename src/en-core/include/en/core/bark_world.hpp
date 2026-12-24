@@ -154,6 +154,7 @@ struct BarkWorld {
   PaceClock now;
   bool active = false;  // in a world, not loading, not dormant
   bool hud_default = true;
+  bool hud_hidden = false;  // the game shows none of its own, as in a filmed scene (scene.hpp): a line that is up goes
   std::optional<std::uint16_t> banner;
   std::optional<std::array<float, 3>> player_pos;
   bool player_dead = false;

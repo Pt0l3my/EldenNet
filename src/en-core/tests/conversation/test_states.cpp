@@ -628,6 +628,24 @@ TEST_CASE("Held: the overlay hidden holds the pages until it shows again, and dr
   CHECK(r.conv.state() == ConvState::Open);
 }
 
+TEST_CASE("a filmed scene: the box closes without a word, and none comes when it is over") {
+  Rig r;
+  r.open_box();
+  r.snap.ui.hud = proto::HudState::HideAll;
+  r.wait(250);
+  CHECK(r.last.ui.chat.view == proto::BoxView::Closed);
+  CHECK(r.last.ui.toasts.empty());
+  r.wait(5000);
+  r.snap.ui.hud = proto::HudState::Default;
+  r.wait(250);
+  CHECK(r.last.ui.toasts.empty());
+  // At a menu of the game's it says so, as ever.
+  r.open_box();
+  r.snap.ui.hud = proto::HudState::ShowAll;
+  r.wait(250);
+  CHECK(r.last.ui.toasts.size() == 1);
+}
+
 TEST_CASE("timers: walking away, idle, an unresolvable partner") {
   SUBCASE("more than 12 m for 2 s") {
     Rig r;

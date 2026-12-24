@@ -938,6 +938,8 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       why = "gone";
     } else if (w.native_talk && w.player_pos && dist3(sp->pos, *w.player_pos) <= kScriptedNearM) {
       why = "native_talk";
+    } else if (w.hud_hidden && line_->phase == Line::Phase::Showing) {
+      why = "hud";  // one not yet shown waits at its gate
     } else if (line_->expires != 0 && now >= line_->expires && line_->phase != Line::Phase::Showing) {
       why = "expired";  // an answer, 8 s after the line it answers; a remark, its row's time after the deed
     } else if (line_->phase == Line::Phase::Calling && now - line_->sent_at >= kOwnCallMs) {
@@ -1036,8 +1038,8 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       page_.reset();
       view_.reset();
       line_.reset();
-    } else if (w.conversation_open || w.epoch != line_->epoch) {
-      page_.reset();  // the conversation takes the lower third; the line was committed already
+    } else if (w.conversation_open || w.hud_hidden || w.epoch != line_->epoch) {
+      page_.reset();  // the conversation takes the lower third, or a scene the picture; the line was committed already
       view_.reset();
       line_.reset();
     }

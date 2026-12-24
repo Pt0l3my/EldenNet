@@ -1,8 +1,9 @@
 #pragma once
 // The toasts' policy (NPC §10.5), in the core so that one rule holds for every surface and runs on a simulated clock:
 // at most two up at once, each for 6 s (a status refusal may ask for less); one per class per minute for the classes
-// of errors and degradations; held while a boss fight lasts, and shown when it ends; a queue of eight, from which the
-// oldest info toast is dropped first; error before degradation before info. The model lists what is up now
+// of errors and degradations; held while a boss fight or a game banner lasts, and shown when it ends; taken down while
+// the game hides its HUD, and shown anew after; a queue of eight, from which the oldest info toast is dropped first;
+// error before degradation before info. The model lists what is up now
 // (proto::UiModel::toasts), each with an id unique in the session, which a surface posts once as a GraceUI notice.
 // The texts are DESIGN §2.7's and our own (src/en-core/README.md lists them, drafts until the owner approves them).
 #include <cstddef>
@@ -40,8 +41,9 @@ class Toasts {
   // Posts a toast at `now`. A limited class already posted in the last minute drops it; a toast whose text is up or
   // waiting already is not posted twice. Returns whether it was taken.
   bool post(ToastClass cls, proto::ToastLevel level, std::string text, Mono now, Mono hold_ms = kHoldMs);
-  // Takes down the toasts whose time is up, and puts up what waits (none while a boss fight lasts).
-  void step(Mono now, bool boss_fight);
+  // Takes down the toasts whose time is up, and puts up what waits: none while `held` (a boss fight, a game banner), and
+  // with the HUD `hidden` those that are up go back to the head of the queue.
+  void step(Mono now, bool held, bool hidden = false);
   [[nodiscard]] std::vector<proto::Toast> visible() const;
   [[nodiscard]] std::size_t waiting() const noexcept { return queue_.size(); }
 

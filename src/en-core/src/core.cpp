@@ -503,6 +503,17 @@ bool on_a_map(const proto::WorldSnapshot& s) {
 
 }  // namespace
 
+// A filmed scene of the game's hides the HUD for everything the core does, whatever the game says of it (scene.hpp).
+void Core::scene_in(proto::WorldSnapshot& s, Outputs& out) {
+  const bool was = scene_.on();
+  if (!s.life.main_player || state_.phase != Phase::InWorld) {
+    scene_.clear();
+  } else if (scene_.look(s) && s.ui.hud == proto::HudState::Default) {
+    s.ui.hud = proto::HudState::HideAll;
+  }
+  if (scene_.on() != was) out.filmed = scene_.on();
+}
+
 void Core::place_in(proto::WorldSnapshot& s) const {
   if (!on_a_map(s)) return;
   if (!s.place) s.place.emplace();
@@ -748,6 +759,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                      at = s->mono_ms;
                      snapshot = s.get();
                      place_in(*s);
+                     scene_in(*s, out);
                      if (!s->life.main_player || state_.phase == Phase::Loading) there_.clear();
                      there_.mark(*s);
                      on_snapshot(*s, out);
@@ -1203,6 +1215,7 @@ BarkWorld Core::bark_world(Mono at) const {
   w.active = state_.phase == Phase::InWorld && !state_.dormant && s != nullptr && s->player.has_value();
   if (s == nullptr || !s->player || !identity_.loaded()) return w;
   w.hud_default = s->ui.hud == proto::HudState::Default;
+  w.hud_hidden = s->ui.hud == proto::HudState::HideAll;
   w.banner = s->ui.banner;
   w.player_pos = s->player->pos;
   w.player_dead = s->player->dead;

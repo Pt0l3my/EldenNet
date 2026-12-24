@@ -241,6 +241,7 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     // The talk key, before what it opened: a press that opens nothing may say nothing on the screen. Whom it was for by
     // the content's own id; with no one, the nearest character's row, which the content may not know.
+    if (out.filmed) log(Line("filmed").flag("on", *out.filmed));  // a scene of the game's own (scene.hpp)
     if (out.key) {
       Line l("key");
       l.word("what", out.key->what).word("who", out.key->who.empty() ? std::string_view("none") : std::string_view(out.key->who));
