@@ -38,7 +38,7 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
     text    = "A dragon is said to hunt over Agheel Lake."
     [[entry.part.version]]
     # B84: he has fallen. It says neither who felled him nor that anyone did.
-    when    = ["flag('yura.dragon_dead')"]
+    when    = ["passed('yura.dragon_dead')"]
     spoiler = 1
     text    = "The dragon that used to hunt over Agheel Lake is seen there no more."
 
