@@ -5,11 +5,11 @@
 //
 // - The lists: each provider a slot in use names (its model or its fallback) lists its models (Service::list_models);
 //   it passes when it answers and lists every model of those slots that it serves.
-// - The jobs, one at a time, each a short request of our own on the job's own slot, so with its model, its fallback and
-//   its budgets: Conversation answers in a sentence, "Who is meant" picks one of two (a decision call), Quick lines call
-//   out, and the three that work in the background (prepared lines, memories, profile drafts) answer with a small object
-//   in JSON, against a schema. Background jobs on the same model are asked once, and share what it answered.
-// - Each job's report: whether it answered, its time to the first words, and why not. Conversation has a verdict: the
+// - The jobs, one at a time, each a short request of our own on the job's own slot, so with its model, its fallback
+//   and its budgets: Dialogue answers in a sentence, the target selector picks one of two (a decision call), and the
+//   two that work in the background (combat lines, memory) answer with a small object in JSON, against a schema.
+//   Background jobs on the same model are asked once, and share what it answered.
+// - Each job's report: whether it answered, its time to the first words, and why not. Dialogue has a verdict: the
 //   first page's estimated time, the first token's plus 15 tokens at the measured rate: quick (1.6 s or less),
 //   acceptable (3.0 s or less) or slow (C5's cloud targets).
 //
@@ -42,8 +42,7 @@ inline constexpr int kPageTokens = 15;  // ARCH §11.7's first page
 [[nodiscard]] Verdict verdict_of(Millis first_page) noexcept;
 
 // The jobs a run tries, in the pages' order, and so the number of ids it takes.
-inline constexpr std::array<std::string_view, 6> kTriedJobs = {kDialogue, kDecisions, kBarkLive,
-                                                               kBarkPool, kMemory,    kDraft};
+inline constexpr std::array<std::string_view, 4> kTriedJobs = {kDialogue, kBarkPool, kDecisions, kMemory};
 inline constexpr RequestId kSelfTestIds = kTriedJobs.size();
 
 struct ListCheck {
@@ -107,8 +106,7 @@ class SelfTest {
 
   // The requests, for the tests: our own words, no player text.
   [[nodiscard]] static ChatRequest talk_request();     // Conversation
-  [[nodiscard]] static DecisionCall pick_request();    // Who is meant
-  [[nodiscard]] static ChatRequest call_out_request();  // Quick lines
+  [[nodiscard]] static DecisionCall pick_request();    // the target selector
   [[nodiscard]] static ChatRequest json_request(std::string_view slot);  // the background jobs
   // Whether a JSON check's answer is the object it asked for.
   [[nodiscard]] static bool json_answer_ok(std::string_view text);

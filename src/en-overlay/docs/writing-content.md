@@ -72,7 +72,7 @@ until you save. A draft goes to your provider: see
 [What a profile draft sends](doc:provider#What a profile draft sends).
 
 A type of fighter takes notes too: on **Characters › NPC types**, choose the type, then the tab **Your notes**. A
-model reads them when it prepares lines for that type, so what they say changes as new lines are prepared; the lines
+model reads them when it writes lines for that type, so what they say changes as new lines are written; the lines
 EldenNet ships for them stay as they are. In place of the longest reply, a type has its longest line, 6 to 12 words.
 
 If EldenNet's profile of the character has changed since you saved, the editor says so. A file written by a newer

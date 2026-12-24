@@ -178,7 +178,7 @@ fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  358x45   clip1 glyphs 16 "Models and servers"
-text    ink.mute      340, 136  439x25   clip1 glyphs 42 "Who runs the AI models, and which one does each job."
+text    ink.mute      340, 136  388x25   clip1 glyphs 37 "Who runs the AI models, and who does each job."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x253  r5 clip1
@@ -236,186 +236,122 @@ stroke  edge         1361, 692   81x35   r3 w1 clip1
 text    ink.hi       1376, 697   51x25   clip1 glyphs 6 "Change"
 text    ink.body      862, 697   59x25   clip1 glyphs 7 "Refused"
 text    rot           937, 697  127x25   clip1 glyphs 13 "Refused its key"
-fill    ground.2      340, 767 1540x95   r5 clip1
-stroke  rule          340, 767 1540x95   r5 w1 clip1
+fill    ground.2      340, 767 1540x120  r5 clip1
+stroke  rule          340, 767 1540x120  r5 w1 clip1
 text    gold          365, 787  144x20   clip1 glyphs 14 "Another service"
 segment ink.mute     1843, 795    4x4    w2 clip1 v
 segment ink.mute     1847, 795    4x4    r1 w2 clip1 ^
-text    ink.mute      365, 812 1358x25   clip1 glyphs 130 "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what."
-fill    ground.2      340, 882 1540x505  r5 clip1
-stroke  rule          340, 882 1540x505  r5 w1 clip1
-text    gold          365, 902  125x20   clip1 glyphs 11 "Who does what"
-segment ink.mute     1843, 910    4x4    w2 clip1 ^
-segment ink.mute     1847, 910    4x4    r1 w2 clip1 v
-text    ink.mute      365, 927 1299x25   clip1 glyphs 124 "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is."
-line    rule          365, 962 1490x1    clip1
-text    ink.hi        365, 978  112x28   clip1 glyphs 12 "Conversation"
-fill    ground.well  1038, 975  350x35   r3 clip1
-stroke  edge         1038, 975  350x35   r3 w1 clip1
-text    ink.body     1069, 980   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1052, 989    4x4    w2 clip1 ^
-segment ink.mute     1052, 992    4x4    r1 w2 clip1 v
-segment ink.mute     1371, 989    4x4    w2 clip1 v
-segment ink.mute     1371, 992    4x4    r1 w2 clip1 ^
-text    ink.hi       1428, 978   47x28   clip1 glyphs 5 "Model"
-fill    ground.well  1505, 975  350x35   r3 clip1
-stroke  edge         1505, 975  350x35   r3 w1 clip1
-text    ink.body     1536, 980   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519, 989    4x4    w2 clip1 ^
-segment ink.mute     1519, 992    4x4    r1 w2 clip1 v
-segment ink.mute     1838, 989    4x4    w2 clip1 v
-segment ink.mute     1838, 992    4x4    r1 w2 clip1 ^
-line    rule          365,1022 1490x1    clip1
-text    ink.hi        365,1038  112x28   clip1 glyphs 10 "Who is meant"
-fill    ground.well  1038,1035  350x35   r3 clip1
-stroke  edge         1038,1035  350x35   r3 w1 clip1
-text    ink.body     1069,1040   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1052,1049    4x4    w2 clip1 ^
-segment ink.mute     1052,1052    4x4    r1 w2 clip1 v
-segment ink.mute     1371,1049    4x4    w2 clip1 v
-segment ink.mute     1371,1052    4x4    r1 w2 clip1 ^
-text    ink.hi       1428,1038   47x28   clip1 glyphs 5 "Model"
-fill    ground.well  1505,1035  350x35   r3 clip1
-stroke  edge         1505,1035  350x35   r3 w1 clip1
-text    ink.body     1536,1040   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519,1049    4x4    w2 clip1 ^
-segment ink.mute     1519,1052    4x4    r1 w2 clip1 v
-segment ink.mute     1838,1049    4x4    w2 clip1 v
-segment ink.mute     1838,1052    4x4    r1 w2 clip1 ^
-line    rule          365,1082 1490x1    clip1
-text    ink.hi        365,1098  103x28   clip1 glyphs 10 "Quick lines"
-fill    ground.well  1038,1095  350x35   r3 clip1
-stroke  edge         1038,1095  350x35   r3 w1 clip1
-text    ink.body     1069,1100   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1052,1109    4x4    w2 clip1 ^
-segment ink.mute     1052,1112    4x4    r1 w2 clip1 v
-segment ink.mute     1371,1109    4x4    w2 clip1 v
-segment ink.mute     1371,1112    4x4    r1 w2 clip1 ^
-text    ink.hi       1428,1098   47x28   clip1 glyphs 5 "Model"
-fill    ground.well  1505,1095  350x35   r3 clip1
-stroke  edge         1505,1095  350x35   r3 w1 clip1
-text    ink.body     1536,1100   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519,1109    4x4    w2 clip1 ^
-segment ink.mute     1519,1112    4x4    r1 w2 clip1 v
-segment ink.mute     1838,1109    4x4    w2 clip1 v
-segment ink.mute     1838,1112    4x4    r1 w2 clip1 ^
-line    rule          365,1142 1490x1    clip1
-text    ink.hi        365,1158  131x28   clip1 glyphs 13 "Prepared lines"
-fill    ground.well  1038,1155  350x35   r3 clip1
-stroke  edge         1038,1155  350x35   r3 w1 clip1
-text    ink.body     1069,1160   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1052,1169    4x4    w2 clip1 ^
-segment ink.mute     1052,1172    4x4    r1 w2 clip1 v
-segment ink.mute     1371,1169    4x4    w2 clip1 v
-segment ink.mute     1371,1172    4x4    r1 w2 clip1 ^
-text    ink.hi       1428,1158   47x28   clip1 glyphs 5 "Model"
-fill    ground.well  1505,1155  350x35   r3 clip1
-stroke  edge         1505,1155  350x35   r3 w1 clip1
-text    ink.body     1536,1160   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519,1169    4x4    w2 clip1 ^
-segment ink.mute     1519,1172    4x4    r1 w2 clip1 v
-segment ink.mute     1838,1169    4x4    w2 clip1 v
-segment ink.mute     1838,1172    4x4    r1 w2 clip1 ^
-line    rule          365,1202 1490x1    clip1
-text    ink.hi        365,1218   75x28   clip1 glyphs 8 "Memories"
-fill    ground.well  1038,1215  350x35   r3 clip1
-stroke  edge         1038,1215  350x35   r3 w1 clip1
-text    ink.body     1069,1220   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1052,1229    4x4    w2 clip1 ^
-segment ink.mute     1052,1232    4x4    r1 w2 clip1 v
-segment ink.mute     1371,1229    4x4    w2 clip1 v
-segment ink.mute     1371,1232    4x4    r1 w2 clip1 ^
-text    ink.hi       1428,1218   47x28   clip1 glyphs 5 "Model"
-fill    ground.well  1505,1215  350x35   r3 clip1
-stroke  edge         1505,1215  350x35   r3 w1 clip1
-text    ink.body     1536,1220   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519,1229    4x4    w2 clip1 ^
-segment ink.mute     1519,1232    4x4    r1 w2 clip1 v
-segment ink.mute     1838,1229    4x4    w2 clip1 v
-segment ink.mute     1838,1232    4x4    r1 w2 clip1 ^
-line    rule          365,1262 1490x1    clip1
-text    ink.hi        365,1278  131x28   clip1 glyphs 13 "Profile drafts"
-fill    ground.well  1038,1275  350x35   r3 clip1
-stroke  edge         1038,1275  350x35   r3 w1 clip1
-text    ink.body     1069,1280   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1052,1289    4x4    w2 clip1 ^
-segment ink.mute     1052,1292    4x4    r1 w2 clip1 v
-segment ink.mute     1371,1289    4x4    w2 clip1 v
-segment ink.mute     1371,1292    4x4    r1 w2 clip1 ^
-text    ink.hi       1428,1278   47x28   clip1 glyphs 5 "Model"
-fill    ground.well  1505,1275  350x35   r3 clip1
-stroke  edge         1505,1275  350x35   r3 w1 clip1
-text    ink.body     1536,1280   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519,1289    4x4    w2 clip1 ^
-segment ink.mute     1519,1292    4x4    r1 w2 clip1 v
-segment ink.mute     1838,1289    4x4    w2 clip1 v
-segment ink.mute     1838,1292    4x4    r1 w2 clip1 ^
-line    rule          365,1322 1490x1    clip1
-text    gold          365,1337   93x25   clip1 glyphs 9 "Advanced  +"
-fill    ground.2      340,1407 1540x403  r5 clip1
-stroke  rule          340,1407 1540x403  r5 w1 clip1
-text    gold          365,1436   58x20   clip1 glyphs 5 "Try it"
-segment ink.mute     1843,1444    4x4    w2 clip1 ^
-segment ink.mute     1847,1444    4x4    r1 w2 clip1 v
-fill    gold         1680,1429  140x35   r3 clip1
-text    on.gold      1695,1434  110x25   clip1 glyphs 11 "Try every job"
-text    ink.mute      365,1470  937x25   clip1 glyphs 91 "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
-text    ink.body      365,1510  295x25   clip1 glyphs 29 "Every job has a model that answers."
-line    rule          365,1545 1490x1    clip1
-text    moss          365,1553   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1551  112x28   clip1 glyphs 12 "Conversation"
-text    ink.mute      636,1553  481x25   clip1 glyphs 48 "First words after 0.7 s: quick enough for a conversation."
-line    rule          365,1585 1490x1    clip1
-text    moss          365,1593   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1591  112x28   clip1 glyphs 10 "Who is meant"
-text    ink.mute      636,1593  143x25   clip1 glyphs 14 "Answers in 0.6 s."
-line    rule          365,1625 1490x1    clip1
-text    moss          365,1633   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1631  103x28   clip1 glyphs 10 "Quick lines"
-text    ink.mute      626,1633  202x25   clip1 glyphs 20 "First words after 0.4 s."
-line    rule          365,1665 1490x1    clip1
-text    moss          365,1673   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1671  131x28   clip1 glyphs 13 "Prepared lines"
-text    ink.mute      654,1673  608x25   clip1 glyphs 60 "Works. These are written while you rest, so their speed does not matter."
-line    rule          365,1705 1490x1    clip1
-text    moss          365,1713   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1711   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute      598,1713   51x25   clip1 glyphs 6 "Works."
-line    rule          365,1745 1490x1    clip1
-text    moss          365,1753   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1751  131x28   clip1 glyphs 13 "Profile drafts"
-text    ink.mute      654,1753  278x25   clip1 glyphs 27 "Works. A draft may take its time."
-fill    ground.2      340,1830 1540x138  r5 clip1
-stroke  rule          340,1830 1540x138  r5 w1 clip1
-text    gold          365,1859  134x20   clip1 glyphs 13 "Prepared lines"
-segment ink.mute     1843,1867    4x4    w2 clip1 v
-segment ink.mute     1847,1867    4x4    r1 w2 clip1 ^
-stroke  edge         1647,1852  173x35   r3 w1 clip1
-text    ink.hi       1662,1857  143x25   clip1 glyphs 15 "Prepare lines now"
-text    ink.mute      365,1893 1468x25   clip1 glyphs 142 "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character "
-text    ink.mute      365,1918  270x25   clip1 glyphs 26 "reacts to, such as a heavy blow."
-fill    ground.2      340,1988 1540x95   r5 clip1
-stroke  rule          340,1988 1540x95   r5 w1 clip1
-text    gold          365,2008   58x20   clip1 glyphs 6 "Limits"
-segment ink.mute     1843,2016    4x4    w2 clip1 v
-segment ink.mute     1847,2016    4x4    r1 w2 clip1 ^
-text    ink.mute      365,2033  591x25   clip1 glyphs 57 "How long each job's answer may be, and how long EldenNet waits for it."
-fill    ground.2      340,2103 1540x163  r5 clip1
-stroke  rule          340,2103 1540x163  r5 w1 clip1
-text    gold          365,2123   67x20   clip1 glyphs 7 "Related"
-line    rule          365,2153  730x1    clip1
-text    ink.hi        380,2163   75x28   clip1 glyphs 8 "Payloads"
-text    ink.mute      380,2191  700x25   clip1 glyphs 67 "What this session's model calls came to, and what each one sent and got back, word "
-text    ink.mute      380,2216   76x25   clip1 glyphs 8 "for word."
-segment gold         1063,2177   14x0    w2 clip1 v
-segment gold         1072,2172    5x5    w2 clip1 v
-segment gold         1072,2177    5x5    r1 w2 clip1 ^
-line    rule         1125,2153  730x1    clip1
-text    ink.hi       1140,2163   56x28   clip1 glyphs 6 "Status"
-text    ink.mute     1140,2191  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-segment gold         1823,2177   14x0    w2 clip1 v
-segment gold         1832,2172    5x5    w2 clip1 v
-segment gold         1832,2177    5x5    r1 w2 clip1 ^
+text    ink.mute      365, 812 1468x25   clip1 glyphs 138 "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does "
+text    ink.mute      365, 837  127x25   clip1 glyphs 14 "what, Advanced."
+fill    ground.2      340, 907 1540x445  r5 clip1
+stroke  rule          340, 907 1540x445  r5 w1 clip1
+text    gold          365, 927  125x20   clip1 glyphs 11 "Who does what"
+segment ink.mute     1843, 935    4x4    w2 clip1 ^
+segment ink.mute     1847, 935    4x4    r1 w2 clip1 v
+text    ink.mute      365, 952 1139x25   clip1 glyphs 107 "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is."
+line    rule          365, 987 1490x1    clip1
+text    ink.hi        365,1003   75x28   clip1 glyphs 8 "Dialogue"
+fill    ground.well  1505,1000  350x35   r3 clip1
+stroke  edge         1505,1000  350x35   r3 w1 clip1
+text    ink.body     1536,1005   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1519,1014    4x4    w2 clip1 ^
+segment ink.mute     1519,1018    4x4    r1 w2 clip1 v
+segment ink.mute     1838,1014    4x4    w2 clip1 v
+segment ink.mute     1838,1018    4x4    r1 w2 clip1 ^
+line    rule          365,1047 1490x1    clip1
+text    ink.hi        365,1063   56x28   clip1 glyphs 6 "Combat"
+fill    ground.well  1505,1060  350x35   r3 clip1
+stroke  edge         1505,1060  350x35   r3 w1 clip1
+text    ink.body     1536,1065   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1519,1074    4x4    w2 clip1 ^
+segment ink.mute     1519,1078    4x4    r1 w2 clip1 v
+segment ink.mute     1838,1074    4x4    w2 clip1 v
+segment ink.mute     1838,1078    4x4    r1 w2 clip1 ^
+line    rule          365,1107 1490x1    clip1
+text    ink.hi        365,1123  141x28   clip1 glyphs 14 "Target selector"
+fill    ground.well  1505,1120  350x35   r3 clip1
+stroke  edge         1505,1120  350x35   r3 w1 clip1
+text    ink.body     1536,1125   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1519,1134    4x4    w2 clip1 ^
+segment ink.mute     1519,1138    4x4    r1 w2 clip1 v
+segment ink.mute     1838,1134    4x4    w2 clip1 v
+segment ink.mute     1838,1138    4x4    r1 w2 clip1 ^
+line    rule          365,1167 1490x1    clip1
+text    ink.hi        365,1183   66x28   clip1 glyphs 7 "Actions"
+fill    ground.well  1505,1180  350x35   r3 clip1
+stroke  edge         1505,1180  350x35   r3 w1 clip1
+text    ink.body     1536,1185   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1519,1194    4x4    w2 clip1 ^
+segment ink.mute     1519,1198    4x4    r1 w2 clip1 v
+segment ink.mute     1838,1194    4x4    w2 clip1 v
+segment ink.mute     1838,1198    4x4    r1 w2 clip1 ^
+line    rule          365,1227 1490x1    clip1
+text    ink.hi        365,1243   56x28   clip1 glyphs 6 "Memory"
+fill    ground.well  1505,1240  350x35   r3 clip1
+stroke  edge         1505,1240  350x35   r3 w1 clip1
+text    ink.body     1536,1245   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1519,1254    4x4    w2 clip1 ^
+segment ink.mute     1519,1258    4x4    r1 w2 clip1 v
+segment ink.mute     1838,1254    4x4    w2 clip1 v
+segment ink.mute     1838,1258    4x4    r1 w2 clip1 ^
+line    rule          365,1287 1490x1    clip1
+text    gold          365,1302   93x25   clip1 glyphs 9 "Advanced  +"
+fill    ground.2      340,1372 1540x323  r5 clip1
+stroke  rule          340,1372 1540x323  r5 w1 clip1
+text    gold          365,1401   58x20   clip1 glyphs 5 "Try it"
+segment ink.mute     1843,1409    4x4    w2 clip1 ^
+segment ink.mute     1847,1409    4x4    r1 w2 clip1 v
+fill    gold         1680,1394  140x35   r3 clip1
+text    on.gold      1695,1399  110x25   clip1 glyphs 11 "Try every job"
+text    ink.mute      365,1435  937x25   clip1 glyphs 91 "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
+text    ink.body      365,1475  211x25   clip1 glyphs 21 "Every job gets an answer."
+line    rule          365,1510 1490x1    clip1
+text    moss          365,1518   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503,1516   75x28   clip1 glyphs 8 "Dialogue"
+text    ink.mute      598,1518  481x25   clip1 glyphs 48 "First words after 0.7 s: quick enough for a conversation."
+line    rule          365,1550 1490x1    clip1
+text    moss          365,1558   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503,1556   56x28   clip1 glyphs 6 "Combat"
+text    ink.mute      579,1558  582x25   clip1 glyphs 58 "Works. These lines are written ahead, so their speed does not matter."
+line    rule          365,1590 1490x1    clip1
+text    moss          365,1598   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503,1596  141x28   clip1 glyphs 14 "Target selector"
+text    ink.mute      664,1598  143x25   clip1 glyphs 14 "Answers in 0.6 s."
+line    rule          365,1630 1490x1    clip1
+text    moss          365,1638   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503,1636   56x28   clip1 glyphs 6 "Memory"
+text    ink.mute      579,1638   51x25   clip1 glyphs 6 "Works."
+fill    ground.2      340,1715 1540x138  r5 clip1
+stroke  rule          340,1715 1540x138  r5 w1 clip1
+text    gold          365,1744  115x20   clip1 glyphs 11 "Combat lines"
+segment ink.mute     1843,1752    4x4    w2 clip1 v
+segment ink.mute     1847,1752    4x4    r1 w2 clip1 ^
+stroke  edge         1663,1737  157x35   r3 w1 clip1
+text    ink.hi       1678,1742  127x25   clip1 glyphs 13 "Write lines now"
+text    ink.mute      365,1778 1460x25   clip1 glyphs 141 "Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy "
+text    ink.mute      365,1803   42x25   clip1 glyphs 5 "blow."
+fill    ground.2      340,1873 1540x95   r5 clip1
+stroke  rule          340,1873 1540x95   r5 w1 clip1
+text    gold          365,1893   58x20   clip1 glyphs 6 "Limits"
+segment ink.mute     1843,1901    4x4    w2 clip1 v
+segment ink.mute     1847,1901    4x4    r1 w2 clip1 ^
+text    ink.mute      365,1918  591x25   clip1 glyphs 57 "How long each job's answer may be, and how long EldenNet waits for it."
+fill    ground.2      340,1988 1540x163  r5 clip1
+stroke  rule          340,1988 1540x163  r5 w1 clip1
+text    gold          365,2008   67x20   clip1 glyphs 7 "Related"
+line    rule          365,2038  730x1    clip1
+text    ink.hi        380,2048   75x28   clip1 glyphs 8 "Payloads"
+text    ink.mute      380,2076  700x25   clip1 glyphs 67 "What this session's model calls came to, and what each one sent and got back, word "
+text    ink.mute      380,2101   76x25   clip1 glyphs 8 "for word."
+segment gold         1063,2062   14x0    w2 clip1 v
+segment gold         1072,2057    5x5    w2 clip1 v
+segment gold         1072,2062    5x5    r1 w2 clip1 ^
+line    rule         1125,2038  730x1    clip1
+text    ink.hi       1140,2048   56x28   clip1 glyphs 6 "Status"
+text    ink.mute     1140,2076  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
+segment gold         1823,2062   14x0    w2 clip1 v
+segment gold         1832,2057    5x5    w2 clip1 v
+segment gold         1832,2062    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -433,4 +369,4 @@ stroke  edge          576,1044   42x28   r3 w1
 text    ink.body      584,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     626,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1423, 289  435x44   r5 w3 clip1
-# 288 items, 11888 vertices, 34524 indices, 4 commands; check_draw_list: passes
+# 276 items, 11476 vertices, 32952 indices, 4 commands; check_draw_list: passes

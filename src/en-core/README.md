@@ -683,7 +683,7 @@ behind its in-game check, as the shipped checks record holds nothing.
   (`PoolPath::yield`); each call is a row of the Requests page (`CallNote::Batch`, the card's label as its speaker),
   read pool filled when its lines went in (`Filled`) and not shown when they were refused (`Withheld` by request).
   An answer to an idle mutter is a mutter's (the Lore session's e231).
-- **Prepare lines now and the Prepared lines card** (part d2; PAGES §4.6.2; `pool_path.hpp`, en-proto's `pools.hpp`).
+- **Write lines now and the Combat lines card** (part d2; PAGES §4.6.2; `pool_path.hpp`, en-proto's `pools.hpp`).
   `CoreInput::Prebake` (the pages' `pools.prebake`, refused while `pools.max_jobs_per_session` is 0, AI is paused or no
   content is loaded) has `PoolPath::prebake` read every variant of each card that may speak, met or not, and fill
   their wanted keys one batch at a time at rest (`PoolJobInput::rest`: the title, or the world's calm without its

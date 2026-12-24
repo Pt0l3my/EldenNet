@@ -116,7 +116,7 @@ struct SettingsEdit {
   friend bool operator==(const SettingsEdit&, const SettingsEdit&) = default;
 };
 
-// The Prepared lines card's setting (PAGES §4.5, §4.6.2): the bark pools' batches per session, a behaviour key.
+// The Combat lines card's setting (PAGES §4.5, §4.6.2): the bark pools' batches per session, a behaviour key.
 inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";
 
 // Whether `key` is one of the behaviour keys the core takes (ARCH §11.5's `features.*`, `range.*`, `pacing.*`,

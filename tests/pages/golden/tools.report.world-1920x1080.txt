@@ -251,7 +251,7 @@ fill    gold         1805,1572   50x28   r14 clip1
 circle  on.gold      1831,1576   20x20   clip1
 text    ink.mute      365,1621  110x25   clip1 glyphs 12 "Settings file"
 text    ink.body      812,1621   34x25   clip1 glyphs 4 "Read"
-text    ink.mute      365,1659   51x25   clip1 glyphs 5 "All 97"
+text    ink.mute      365,1659   51x25   clip1 glyphs 5 "All 83"
 text    ink.body      812,1659   84x25   clip1 glyphs 9 "As shipped"
 line    rule          365,1700 1490x1    clip1
 text    ink.mute      365,1716   66x28   clip1 glyphs 7 "Content"

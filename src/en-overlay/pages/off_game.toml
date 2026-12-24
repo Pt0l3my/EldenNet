@@ -6,7 +6,7 @@
 # says, on a link or a mention of a page left out, and on a setting whose home is gone. A topic, a command or a quick
 # switch that only what is left out used goes with it. Every word here is a draft for the owner's review.
 
-# Left out: what shows the running game, and what only the game may change (a forget, Pause AI, Prepare lines now).
+# Left out: what shows the running game, and what only the game may change (a forget, Pause AI, Write lines now).
 [leave]
 pages = ["system.performance", "system.traces", "history.world", "tools.monitor", "tools.workshop"]
 quick = ["pause"]
@@ -529,7 +529,7 @@ from = "Each change takes effect at once, also while the box is open."
 to = ""
 
 [[say]]
-from = "Skip passes over a step that can wait: where models run, who does what and prepared lines."
+from = "Skip passes over a step that can wait: where models run, who does what and combat lines."
 to = "Skip passes over a step that can wait: where models run, and who does what."
 
 [[say]]

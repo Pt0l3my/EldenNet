@@ -193,11 +193,11 @@ text    ink.faint     949, 200    8x25   clip1 glyphs 1 "4"
 text    ink.faint     977, 201  126x22   clip1 glyphs 11 "Who does what"
 stroke  edge         1132, 198   28x28   r14 w2 clip1
 text    ink.faint    1142, 200    8x25   clip1 glyphs 1 "5"
-text    ink.faint    1170, 201  136x22   clip1 glyphs 13 "Prepared lines"
-circle  gold         1335, 198   28x28   clip1
-text    on.gold      1345, 200    8x25   clip1 glyphs 1 "6"
-text    gold.hi      1373, 201   48x22   clip1 glyphs 5 "Ready"
-fill    gold         1373, 232   47x3    clip1
+text    ink.faint    1170, 201  116x22   clip1 glyphs 11 "Combat lines"
+circle  gold         1315, 198   28x28   clip1
+text    on.gold      1325, 200    8x25   clip1 glyphs 1 "6"
+text    gold.hi      1353, 201   48x22   clip1 glyphs 5 "Ready"
+fill    gold         1353, 232   47x3    clip1
 line    rule          340, 235 1540x1    clip1
 fill    ground.2      340, 260 1540x110  r5 clip1
 stroke  rule          340, 260 1540x110  r5 w1 clip1
@@ -217,11 +217,11 @@ text    ink.mute      673, 493   84x25   clip1 glyphs 10 "OpenRouter"
 line    rule          365, 525 1490x1    clip1
 text    moss          365, 533   51x25   clip1 glyphs 6 "Passed"
 text    ink.body      503, 531  122x28   clip1 glyphs 11 "Who does what"
-text    ink.mute      645, 533  295x25   clip1 glyphs 29 "Every job has a model that answers."
+text    ink.mute      645, 533  211x25   clip1 glyphs 21 "Every job gets an answer."
 line    rule          365, 565 1490x1    clip1
 text    moss          365, 573   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503, 571  131x28   clip1 glyphs 13 "Prepared lines"
-text    ink.mute      654, 573  253x25   clip1 glyphs 25 "They are prepared as you play."
+text    ink.body      503, 571  112x28   clip1 glyphs 11 "Combat lines"
+text    ink.mute      636, 573  245x25   clip1 glyphs 24 "They are written as you play."
 fill    ground.2      340, 650 1540x113  r5 clip1
 stroke  rule          340, 650 1540x113  r5 w1 clip1
 text    gold          365, 670   96x20   clip1 glyphs 9 "Reading it"
@@ -269,4 +269,4 @@ stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1781, 780  102x51   r5 w3 clip1
-# 270 items, 10084 vertices, 31350 indices, 4 commands; check_draw_list: passes
+# 270 items, 10032 vertices, 31272 indices, 4 commands; check_draw_list: passes

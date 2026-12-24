@@ -111,11 +111,9 @@ SpaceFacts multiplayer() {
 // Each job's fixed budgets as the DLL fills them, from en-llm's slot table (ARCH §11.4).
 std::vector<AiBudget> budgets() {
   return {AiBudget{en::proto::kDialogue, 180, 0.8, 6000, 10000, 20000, 0},
-          AiBudget{en::proto::kDecisions, 100, 0.0, 1500, 3000, 5000, 0},
-          AiBudget{en::proto::kBarkLive, 32, 0.9, 1500, 1500, 3000, 0},
           AiBudget{en::proto::kBarkPool, 600, 1.0, 15000, 15000, 60000, 1},
-          AiBudget{en::proto::kMemory, 500, 0.3, 20000, 20000, 60000, 2},
-          AiBudget{en::proto::kDraft, 500, 0.7, 20000, 20000, 60000, 0}};
+          AiBudget{en::proto::kDecisions, 100, 0.0, 1500, 3000, 5000, 0},
+          AiBudget{en::proto::kMemory, 500, 0.3, 20000, 20000, 60000, 2}};
 }
 
 // A job as the try-out left it: answered by its own model in so many milliseconds.
@@ -149,8 +147,7 @@ AiFacts ai_ready() {
   p.asked = AiStep::Passed;
   p.listed = 214;
   p.list_ms = 640;
-  p.slots = {en::proto::kDialogue, en::proto::kDecisions, en::proto::kBarkLive,
-             en::proto::kBarkPool, en::proto::kMemory,    en::proto::kDraft};
+  p.slots = {en::proto::kDialogue, en::proto::kBarkPool, en::proto::kDecisions, en::proto::kActions, en::proto::kMemory};
   ai.providers.push_back(p);
   // As the DLL fills them: a slot that borrows another's models has that slot's provider and models too.
   auto slot = [](std::string_view name, std::string model, std::string fallback, std::string_view same) {
@@ -166,11 +163,10 @@ AiFacts ai_ready() {
     return s;
   };
   ai.slots = {slot(en::proto::kDialogue, "talker-small", "talker-large", ""),
-              slot(en::proto::kDecisions, "talker-small", "", en::proto::kBarkLive),
-              slot(en::proto::kBarkLive, "talker-small", "", ""),
               slot(en::proto::kBarkPool, "pool-flash", "", ""),
-              slot(en::proto::kMemory, "keeper-large", "", ""),
-              slot(en::proto::kDraft, "talker-small", "talker-large", en::proto::kDialogue)};
+              slot(en::proto::kDecisions, "talker-small", "", en::proto::kBarkLive),
+              slot(en::proto::kActions, "talker-small", "talker-large", en::proto::kDialogue),
+              slot(en::proto::kMemory, "keeper-large", "", "")};
   ai.budgets = budgets();
   ai.revision = 3;
   // What the service listed (invented ids; one shaped like a local server's model file, which no picker shows).
@@ -185,11 +181,9 @@ AiFacts ai_ready() {
   l.listed = 214;
   st.lists = {l};
   st.jobs = {tried(en::proto::kDialogue, "openrouter", "talker-small", 420, 1900),
-             tried(en::proto::kDecisions, "openrouter", "talker-small", 420, 610),
-             tried(en::proto::kBarkLive, "openrouter", "talker-small", 420, 610),
              tried(en::proto::kBarkPool, "openrouter", "pool-flash", 900, 2400),
-             tried(en::proto::kMemory, "openrouter", "keeper-large", 1200, 4100),
-             tried(en::proto::kDraft, "openrouter", "talker-small", 420, 1900)};
+             tried(en::proto::kDecisions, "openrouter", "talker-small", 420, 610),
+             tried(en::proto::kMemory, "openrouter", "keeper-large", 1200, 4100)};
   st.jobs[0].first_page_ms = 666;
   st.jobs[0].tokens_per_second = 61;
   st.jobs[0].verdict = AiVerdict::Quick;
@@ -235,16 +229,15 @@ AiProvider lantern() {
   return p;
 }
 
-// The title screen's: ai_ready with that server added, Memories' pick on it (providers.toml's [slots.memory]), and
-// models run on both sides.
+// The title screen's: ai_ready with that server added, Memory's pick on it (providers.toml's [slots.memory]) with a name
+// the player typed, and models run on both sides.
 AiFacts ai_own() {
   AiFacts ai = ai_ready();
   ai.where = AiWhere::Both;
   AiProvider own = lantern();
   own.slots = {en::proto::kMemory};
   own.answered_ms = 705'000;
-  ai.providers[0].slots = {en::proto::kDialogue, en::proto::kDecisions, en::proto::kBarkLive, en::proto::kBarkPool,
-                           en::proto::kDraft};
+  ai.providers[0].slots = {en::proto::kDialogue, en::proto::kBarkPool, en::proto::kDecisions, en::proto::kActions};
   ai.providers.push_back(own);
   ai.slots[4].provider = "lantern-box";
   ai.slots[4].model = "lantern-keeper";
@@ -254,11 +247,11 @@ AiFacts ai_own() {
   l.provider = "lantern-box";
   l.listed = 2;
   ai.selftest.lists.push_back(l);
-  ai.selftest.jobs[4] = tried(en::proto::kMemory, "lantern-box", "lantern-keeper", 900, 21'000);
+  ai.selftest.jobs[3] = tried(en::proto::kMemory, "lantern-box", "lantern-keeper", 900, 21'000);
   return ai;
 }
 
-// Servers of the player's own alone, a first one just found: nothing in the cloud, and every job on it.
+// Servers of the player's own alone, a first one just found: nothing in the cloud, and every job on it, by itself alone.
 AiFacts ai_home() {
   AiFacts ai;
   ai.files = AiFiles::Ready;
@@ -266,14 +259,16 @@ AiFacts ai_home() {
   ai.budgets = budgets();
   ai.offered = {offer()};
   AiProvider p = lantern();
-  p.slots = {en::proto::kDialogue, en::proto::kDecisions, en::proto::kBarkLive,
-             en::proto::kBarkPool, en::proto::kMemory,    en::proto::kDraft};
+  p.slots = {en::proto::kDialogue, en::proto::kBarkPool, en::proto::kDecisions, en::proto::kActions, en::proto::kMemory};
   ai.providers = {p};
   for (const std::string_view name : p.slots) {
     AiSlot s;
     s.slot = name;
     s.provider = p.id;
-    s.model = "lantern-keeper";
+    s.model = name == en::proto::kDecisions ? "target-selector" : name == en::proto::kBarkPool ? "combat" : name;
+    s.titled = true;
+    s.same_as = name == en::proto::kDialogue ? std::string_view() : en::proto::kDialogue;
+    s.picked = name == en::proto::kDialogue;
     ai.slots.push_back(s);
   }
   ai.models = {AiModels{"lantern-box", {"lantern-talker", "lantern-keeper"}}};
@@ -289,7 +284,7 @@ const AiFacts& ai_fixture(std::string_view state) {
     AiFacts ai = ai_ready();
     ai.providers[0].cooling_s = 42;
     ai.providers[0].pairs_cooling = 1;
-    ai.slots[3].healthy = false;
+    ai.slots[1].healthy = false;
     // A second service whose key its model list refused.
     AiProvider spare;
     spare.id = "spare-cloud";
@@ -356,7 +351,7 @@ void feed(Space& s, std::string_view state) {
 
 const char* const kStates[] = {"starting", "title", "world", "multiplayer", "banner"};
 
-// AI › Models and servers' Prepared lines card (en-proto's pools.hpp): three invented kinds of character; closed while
+// AI › Models and servers' Combat lines card (en-proto's pools.hpp): three invented kinds of character; closed while
 // starting and under the banner, away at the title (none met yet), a batch in flight in the world, held in multiplayer.
 const en::proto::PoolsView* pools_fixture(std::string_view state) {
   using en::proto::PoolCardRow;
@@ -433,7 +428,7 @@ SpaceFacts facts_of(std::string_view state) {
   f.traces = en::overlay::test::traces_fixture(state);          // System › Traces (system_fixture.hpp)
   f.workshop = en::overlay::test::workshop_fixture(state);      // Tools › Workshop (workshop_fixture.hpp)
   f.memory = en::overlay::test::memory_fixture(state);          // the memory pages (memory_fixture.hpp)
-  f.pools = pools_fixture(state);                               // AI › Models and servers' Prepared lines card
+  f.pools = pools_fixture(state);                               // AI › Models and servers' Combat lines card
   return f;
 }
 
@@ -444,19 +439,7 @@ const char* const kAiTopics[] = {"ai.status",
                                  "ai.pools",
                                  "selftest",
                                  "space.state",
-                                 "ai.choices.dialogue",
-                                 "ai.choices.decisions",
-                                 "ai.choices.bark_live",
-                                 "ai.choices.bark_pool",
-                                 "ai.choices.memory",
-                                 "ai.choices.draft",
                                  "ai.choices.providers",
-                                 "ai.choices.dialogue.fallback",
-                                 "ai.choices.decisions.fallback",
-                                 "ai.choices.bark_live.fallback",
-                                 "ai.choices.bark_pool.fallback",
-                                 "ai.choices.memory.fallback",
-                                 "ai.choices.draft.fallback",
                                  "usage"};
 
 json frame(const std::string& text) { return json::parse(text); }
@@ -638,19 +621,19 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(block_of("system.logs", "log")["props"]["newest_first"] == true);
   CHECK(block_of("system.status", "versions")["props"]["field"] == "compatibility");
   CHECK(block_of("system.status", "versions")["topic"] == "system.status");
-  // Each job's model row is a picker on a topic of the space's own (D193), on its server's row (D444).
+  // Each job's provider is a picker on a topic of the space's own (D193); its model's name is typed, and may stay empty.
   for (const json& s : settings["settings"]) {
     const std::string key = s["key"].get<std::string>();
     if (key.rfind("slots.", 0) != 0) continue;
     CHECK(s["type"] == "text");
-    CHECK(s["choices_from"].get<std::string>().rfind("ai.choices.", 0) == 0);
+    CHECK(s["default"] == "");
     CHECK(s["home"] == "ai.models");
-    const std::string job = key.substr(0, key.rfind('.'));
-    const std::string part = key.substr(job.size() + 1);
-    if (part == "provider" || part == "fallback_provider") {
-      CHECK_FALSE(s.contains("with"));
+    if (key.substr(key.rfind('.') + 1) == "provider") {
+      CHECK(s["choices_from"] == "ai.choices.providers");
     } else {
-      CHECK((s["with"] == json{{"key", job + (part == "model" ? ".provider" : ".fallback_provider")}, {"label", "Model"}}));
+      CHECK(key.substr(key.rfind('.') + 1) == "model");
+      CHECK_FALSE(s.contains("choices_from"));
+      CHECK(s["help"].get<std::string>().rfind("Optional: ", 0) == 0);
     }
   }
   // The cards of the side that runs the models, on the page and in First light alike: there while the player runs models
@@ -702,19 +685,19 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   }
   CHECK(forty == 40);
   defaults["ai.where"] = "cloud";
-  for (const char* slot : {"dialogue", "decisions", "bark_live", "bark_pool", "memory", "draft"}) {
-    for (const char* row : {"provider", "model", "fallback_provider", "fallback"}) {
-      defaults[std::string("slots.") + slot + "." + row] = "";  // each job's four rows: the preset's (GraceUI D199)
+  for (const char* slot : {"dialogue", "bark_pool", "decisions", "actions", "memory"}) {
+    for (const char* row : {"provider", "model"}) {
+      defaults[std::string("slots.") + slot + "." + row] = "";  // each job's two rows: EldenNet's choice (GraceUI D199)
     }
   }
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 97);
+  CHECK(s.values().size() == 83);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 97);
+  CHECK(body["description"].size() == 83);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -1107,7 +1090,7 @@ TEST_CASE("space: AI › Models and servers' topics: projections only, an addres
   CHECK(row["state_tone"] == "moss");
   CHECK(row["models"] == "214 models");
   CHECK(row["answered"] == "0:11:40");
-  CHECK(row["jobs"] == "Conversation, Who is meant, Quick lines, Prepared lines, Profile drafts");
+  CHECK(row["jobs"] == "Dialogue, Combat, Target selector, Actions");
   const auto columns = [](const json& table, bool drawer) {
     std::vector<std::string> out;
     for (const json& c : table["columns"]) {
@@ -1124,30 +1107,17 @@ TEST_CASE("space: AI › Models and servers' topics: projections only, an addres
   CHECK(own["address"] == "http://127.0.0.1:1234/v1");
   CHECK(own["state"] == "Answers at once");
   CHECK(own["models"] == "lantern-keeper loaded, 1 more");
-  CHECK(own["jobs"] == "Memories");
+  CHECK(own["jobs"] == "Memory");
   CHECK(own["key"] == "none");
   CHECK(columns(providers["own"], false) == std::vector<std::string>{"name", "address", "state", "models"});
-  for (const char* topic : {"ai.status", "ai.where", "ai.budgets", "selftest", "ai.choices.dialogue",
-                            "ai.choices.memory", "ai.choices.providers", "ai.choices.dialogue.fallback"}) {
+  for (const char* topic : {"ai.status", "ai.where", "ai.budgets", "selftest", "ai.choices.providers"}) {
     CHECK_FALSE(holds(s.body(topic, f), "example.invalid"));
     CHECK_FALSE(holds(s.body(topic, f), "://"));
   }
   // Which cards there are for where the player has models run.
   CHECK(s.body("ai.where", f) == json{{"cloud", true}, {"own", true}});
   CHECK(s.body("ai.where", facts_of("starting")) == json{{"cloud", true}, {"own", false}});
-  // A job's picker: what its server listed, in its order, with nothing shaped like a path (PV5); a job that borrows
-  // another's models picks from the same server's list; Memories, on the server of one's own, from that one's.
-  const json choices = s.body("ai.choices.bark_pool", f)["choices"];
-  REQUIRE(choices.size() == 5);
-  CHECK(choices[0] == json{{"value", "talker-small"}, {"label", "talker-small"}});
-  CHECK(choices[4]["value"] == "keeper-small");
-  CHECK_FALSE(holds(choices, "Users"));
-  CHECK(s.body("ai.choices.decisions", f)["choices"].size() == 5);
-  CHECK(s.body("ai.choices.draft", f)["choices"].size() == 5);
-  CHECK(s.body("ai.choices.memory", f)["choices"] ==
-        json::array({json{{"value", "lantern-keeper"}, {"label", "lantern-keeper"}},
-                     json{{"value", "lantern-talker"}, {"label", "lantern-talker"}}}));
-  // Every job's server picker: the providers by their names, in providers.toml's order, those of the side chosen.
+  // Every job's provider picker: the providers by their names, in providers.toml's order, those of the side chosen.
   CHECK(s.body("ai.choices.providers", f)["choices"] ==
         json::array({json{{"value", "openrouter"}, {"label", "OpenRouter"}},
                      json{{"value", "lantern-box"}, {"label", "Lantern box"}}}));
@@ -1162,33 +1132,22 @@ TEST_CASE("space: AI › Models and servers' topics: projections only, an addres
   // A picker with nothing to choose from says what to do (GraceUI 1.37's `empty`).
   CHECK(s.body("ai.choices.providers", facts_of("starting")) ==
         json{{"choices", json::array()}, {"empty", "Paste a service's key first"}});
-  CHECK(s.body("ai.choices.dialogue", facts_of("starting")) ==
-        json{{"choices", json::array()}, {"empty", "Then it fills in by itself"}});
-  CHECK(s.body("ai.choices.dialogue", title())["choices"].empty());
   side = ai_first_run();
   side.where = AiWhere::Own;
   CHECK(s.body("ai.choices.providers", one_side)["empty"] == "Add a server first");
-  side = ai_own();
-  side.models.pop_back();
-  CHECK(s.body("ai.choices.memory", one_side)["empty"] == "It has no model yet");
-  side.providers[1].asked = AiStep::Running;
-  CHECK(s.body("ai.choices.memory", one_side)["empty"] == "Asking for its models");
-  side.providers[1].asked = AiStep::Failed;
-  CHECK(s.body("ai.choices.memory", one_side)["empty"] == "Its models show once it answers");
   // The limits, every job's in one table (GR89's point 26), its rows in the jobs' order.
   const json budgets = s.body("ai.budgets", f);
-  REQUIRE(budgets["rows"].size() == 6);
+  REQUIRE(budgets["rows"].size() == 4);
   CHECK(budgets["columns"].size() == 6);
-  CHECK(budgets["rows"][0] == json{{"id", "dialogue"}, {"job", "Conversation"}, {"longest", "180 tokens"},
+  CHECK(budgets["rows"][0] == json{{"id", "dialogue"}, {"job", "Dialogue"}, {"longest", "180 tokens"},
                                    {"temperature", "0.8"}, {"first", "6 s, 10 s on a local server"}, {"whole", "20 s"},
                                    {"retries", "None"}});
-  CHECK(budgets["rows"][1]["job"] == "Who is meant");
-  CHECK(budgets["rows"][1]["temperature"] == "0");
-  CHECK(budgets["rows"][2]["job"] == "Quick lines");
-  CHECK(budgets["rows"][2]["first"] == "1.5 s");
-  CHECK(budgets["rows"][4]["job"] == "Memories");
-  CHECK(budgets["rows"][4]["retries"] == "2");
-  CHECK(budgets["rows"][5]["job"] == "Profile drafts");
+  CHECK(budgets["rows"][1]["job"] == "Combat");
+  CHECK(budgets["rows"][1]["first"] == "15 s");
+  CHECK(budgets["rows"][2]["job"] == "Target selector");
+  CHECK(budgets["rows"][2]["temperature"] == "0");
+  CHECK(budgets["rows"][3]["job"] == "Memory");
+  CHECK(budgets["rows"][3]["retries"] == "2");
 
   // GraceUI's space.state (D188): nothing greyed but at L1, where the AI pages carry the banner's words, and the memory
   // pages before a playthrough ("Load a character to see this.").
@@ -1315,10 +1274,10 @@ TEST_CASE("space: how a service or a server stands, in words and the lamp's tone
   ai.providers.push_back(lantern());
   ai.providers[1].asked = AiStep::Running;
   CHECK(lead() == "Asking Lantern box for its models. Until then OpenRouter answers.");
-  // A server that answers, and nothing chosen for Conversation.
+  // A server that answers, and nobody chosen for Dialogue.
   ai = ai_home();
   for (AiSlot& slot : ai.slots) slot.model.clear();
-  CHECK(lead() == "Lantern box answers. Choose Conversation's server and model under Who does what.");
+  CHECK(lead() == "Lantern box answers. Choose it for Dialogue under Who does what.");
   f.gate_open = false;
   ai.providers[0].asked = AiStep::Waiting;
   CHECK(lead().rfind("Your servers are asked for their models once", 0) == 0);
@@ -1330,10 +1289,10 @@ TEST_CASE("space: how a service or a server stands, in words and the lamp's tone
   CHECK(lead() == "OpenRouter waits for its key: paste it on its row.");
   ai.where = AiWhere::Both;
   ai.providers.push_back(lantern());
-  CHECK(lead() == "Lantern box answers. Choose Conversation's server and model under Who does what.");
+  CHECK(lead() == "Lantern box answers. Choose it for Dialogue under Who does what.");
 }
 
-TEST_CASE("space: with Conversation ready, the lead names another job that nothing answers for, and is silent else") {
+TEST_CASE("space: with Dialogue ready, the lead names another job that nothing answers for, and is silent else") {
   const Space s;
   AiFacts ai = ai_own();
   SpaceFacts f = facts_of("world");
@@ -1345,21 +1304,20 @@ TEST_CASE("space: with Conversation ready, the lead names another job that nothi
   CHECK(lead().empty());
   ai.providers[1].asked = AiStep::Failed;
   ai.providers[1].why = AiFailure::Unreachable;
-  CHECK(lead() == "Lantern box does not answer: is it switched on? It does Memories.");
+  CHECK(lead() == "Lantern box does not answer: is it switched on? It does Memory.");
   ai.slots[4].fallback = "talker-small";
   ai.slots[4].fallback_provider = "openrouter";
-  CHECK(lead() == "Lantern box does not answer: is it switched on? A stand-in does Memories until then.");
+  CHECK(lead() == "Lantern box does not answer: is it switched on? A stand-in does Memory until then.");
   ai = ai_own();
-  ai.slots[3].healthy = false;
-  CHECK(lead() == "The model for Prepared lines is resting after failures, and tries again within a minute.");
-  // Two jobs of one server, each named; Conversation itself is ready.
+  ai.slots[1].healthy = false;
+  CHECK(lead() == "Combat's provider rests after failures, and is tried again within a minute.");
+  // Two jobs of one server, each named; Dialogue itself is ready.
   ai = ai_own();
-  ai.slots[5].same_as = {};
-  ai.slots[5].provider = "lantern-box";
-  ai.slots[5].model = "lantern-talker";
-  ai.slots[5].fallback.clear();
+  ai.slots[1].provider = "lantern-box";
+  ai.slots[1].model = "combat";
+  ai.slots[1].titled = true;
   ai.providers[1].key = AiKey::Rejected;
-  CHECK(lead() == "Lantern box asks for a key: paste it on its row. It does Memories and Profile drafts.");
+  CHECK(lead() == "Lantern box asks for a key: paste it on its row. It does Combat and Memory.");
 }
 
 TEST_CASE("space: Try every job says one line for each, in seconds and in words") {
@@ -1375,20 +1333,17 @@ TEST_CASE("space: Try every job says one line for each, in seconds and in words"
   };
   using Line = std::pair<std::string, std::string>;
   json b = body();
-  CHECK(b["sentence"] == "Every job has a model that answers.");
-  REQUIRE(b["checks"].size() == 6);
+  CHECK(b["sentence"] == "Every job gets an answer.");
+  REQUIRE(b["checks"].size() == 4);
   std::vector<std::string> labels;
   for (const json& c : b["checks"]) labels.push_back(c["label"].get<std::string>());
-  CHECK(labels == std::vector<std::string>{"Conversation", "Who is meant", "Quick lines", "Prepared lines", "Memories",
-                                           "Profile drafts"});
+  CHECK(labels == std::vector<std::string>{"Dialogue", "Combat", "Target selector", "Memory"});
   CHECK(line(0) == Line{"pass", "First words after 0.7 s: quick enough for a conversation."});
-  CHECK(line(1) == Line{"pass", "Answers in 0.6 s."});
-  CHECK(line(2) == Line{"pass", "First words after 0.4 s."});
-  CHECK(line(3) == Line{"pass", "Works. These are written while you rest, so their speed does not matter."});
-  CHECK(line(4) == Line{"warn",
+  CHECK(line(1) == Line{"pass", "Works. These lines are written ahead, so their speed does not matter."});
+  CHECK(line(2) == Line{"pass", "Answers in 0.6 s."});
+  CHECK(line(3) == Line{"warn",
                         "Works, but slowly: 21 s for a few words. Characters may remember a talk late."});
-  CHECK(line(5) == Line{"pass", "Works. A draft may take its time."});
-  // Slow ones, a stand-in, one that failed, one that could not be asked, one without a model.
+  // Slow ones, a stand-in, one that failed, one that wants a model's name, one that could not be asked, one with nobody.
   std::vector<AiJob>& jobs = ai.selftest.jobs;
   jobs[0].verdict = AiVerdict::Slow;
   jobs[0].first_page_ms = 11'400;
@@ -1397,39 +1352,43 @@ TEST_CASE("space: Try every job says one line for each, in seconds and in words"
   jobs[0].verdict = AiVerdict::Acceptable;
   jobs[0].first_page_ms = 2'100;
   CHECK(line(0) == Line{"warn", "First words after 2.1 s: a little late for a conversation."});
-  jobs[1].total_ms = 2'600;
-  CHECK(line(1) == Line{"warn", "Answers in 2.6 s: people wait that long before anybody answers."});
-  jobs[2].first_token_ms = 1'300;
-  CHECK(line(2) == Line{"warn", "First words after 1.3 s: late for a word in passing."});
-  jobs[3].stood_in = true;
-  CHECK(line(3).first == "warn");
-  CHECK(line(3).second.rfind("Its stand-in answered, not its model. Works.", 0) == 0);
-  jobs[4].state = AiStep::Failed;
-  jobs[4].why = AiFailure::None;
-  CHECK(line(4) == Line{"fail",
+  jobs[2].total_ms = 2'600;
+  CHECK(line(2) == Line{"warn", "Answers in 2.6 s: people wait that long before anybody answers."});
+  jobs[1].stood_in = true;
+  CHECK(line(1).first == "warn");
+  CHECK(line(1).second.rfind("Its stand-in answered, not its model. Works.", 0) == 0);
+  jobs[3].state = AiStep::Failed;
+  jobs[3].why = AiFailure::None;
+  CHECK(line(3) == Line{"fail",
                         "lantern-keeper answered, but not in the form asked for: choose another model for it."});
-  jobs[4].model = "C:\\Users\\someone\\models\\invented.gguf";  // never shown (PV5)
-  CHECK(line(4).second.rfind("Its model answered", 0) == 0);
-  jobs[4].why = AiFailure::TimedOut;
-  CHECK(line(4).first == "fail");
-  CHECK(line(4).second.rfind("Lantern box: ", 0) == 0);
-  jobs[5].state = AiStep::Skipped;
-  jobs[5].model.clear();
-  CHECK(line(5) == Line{"warn", "Has no model yet."});
-  jobs[5].model = "talker-small";
-  jobs[5].provider = "openrouter";
+  jobs[3].model = "C:\\Users\\someone\\models\\invented.gguf";  // never shown (PV5)
+  CHECK(line(3).second.rfind("Its model answered", 0) == 0);
+  jobs[3].why = AiFailure::TimedOut;
+  CHECK(line(3).first == "fail");
+  CHECK(line(3).second.rfind("Lantern box: ", 0) == 0);
+  jobs[3].why = AiFailure::BadRequest;
+  CHECK(line(3).second.rfind("Lantern box: ", 0) == 0);  // its name is one the player typed
+  ai.slots[4].titled = true;
+  CHECK(line(3) == Line{"fail", "Lantern box wants a model's name: type one for Memory on AI › Models and servers, under "
+                                "Advanced."});
+  ai.slots[4].titled = false;
+  jobs[2].state = AiStep::Skipped;
+  jobs[2].model.clear();
+  CHECK(line(2) == Line{"warn", "Has no provider yet."});
+  jobs[2].model = "talker-small";
+  jobs[2].provider = "openrouter";
   ai.selftest.lists[0].state = AiStep::Failed;
   ai.selftest.lists[0].why = AiFailure::KeyRefused;
-  CHECK(line(5).first == "fail");
-  CHECK(line(5).second.rfind("OpenRouter: ", 0) == 0);
-  CHECK(body()["sentence"] == "4 of 6 jobs have a model that answers.");
+  CHECK(line(2).first == "fail");
+  CHECK(line(2).second.rfind("OpenRouter: ", 0) == 0);
+  CHECK(body()["sentence"] == "2 of 4 jobs get an answer.");
   // While it runs.
   ai.selftest.running = true;
-  jobs[4].state = AiStep::Running;
-  jobs[5].state = AiStep::Waiting;
+  jobs[3].state = AiStep::Running;
+  jobs[2].state = AiStep::Waiting;
   CHECK(body()["sentence"] == "Trying every job: it takes about ten seconds.");
-  CHECK(line(4) == Line{"wait", "Asking Lantern box."});
-  CHECK(line(5) == Line{"wait", "Waiting for its turn."});
+  CHECK(line(3) == Line{"wait", "Asking Lantern box."});
+  CHECK(line(2) == Line{"wait", "Waiting for its turn."});
 }
 
 namespace {
@@ -1532,23 +1491,16 @@ TEST_CASE("space: the AI page's commands, each answered at once; the long ones h
   CHECK(answer_of("models.list")["detail"].get<std::string>().find("providers file") != std::string::npos);
   CHECK(s.take_requests().empty());
 
-  // Use for every job: a server of one's own with a model that can talk, or a service whose models EldenNet chose.
+  // Use for every job: any provider in the list, whatever it listed, but one that waits for its key or refused it.
   ai = ai_own();
+  ai.models.clear();
+  ai.providers[0].suggests = false;
   CHECK(answer_of("providers.use", {{"id", "lantern-box"}})["ok"] == true);
   CHECK(answer_of("providers.use", {{"id", "openrouter"}})["ok"] == true);
   CHECK(s.take_requests() == std::vector<AiRequest>{request(K::UseForAll, "lantern-box"), request(K::UseForAll, "openrouter")});
-  ai.providers[0].suggests = false;
-  CHECK(answer_of("providers.use", {{"id", "openrouter"}})["detail"].get<std::string>().rfind("Choose Conversation's", 0) ==
-        0);
   ai.providers[0].key = AiKey::Rejected;
   CHECK(answer_of("providers.use", {{"id", "openrouter"}})["detail"] ==
         "OpenRouter refused its key: paste it again on its row first.");
-  ai.models[1].ids = {"lantern-embedding"};
-  ai.providers[1].loaded.clear();
-  CHECK(answer_of("providers.use", {{"id", "lantern-box"}})["detail"] == "Lantern box has no model that can talk.");
-  ai.models.pop_back();
-  CHECK(answer_of("providers.use", {{"id", "lantern-box"}})["detail"] ==
-        "Lantern box has not listed its models yet: press Look again on its row.");
   CHECK(answer_of("providers.use", {{"id", "nobody"}})["error"] == "not_now");
   ai.selftest.running = true;
   CHECK(answer_of("providers.use", {{"id", "lantern-box"}})["detail"] == "The jobs are being tried: a few seconds more.");
@@ -1757,67 +1709,134 @@ TEST_CASE("space: a key on a provider's row: write-only, never echoed, never pub
   }
 }
 
-TEST_CASE("space: where models run and each job's model through settings.set: a model only from what its server has") {
+TEST_CASE("space: a job's provider through settings.set is written at once, and its model's name may stay empty") {
+  Space s;
+  AiFacts ai = ai_own();
+  SpaceFacts f = title();
+  f.ai = &ai;
+  std::vector<std::string> frames;
+  s.collect(f, 0, frames);
+  // The rows follow the facts: each job's provider now, and its model's name; the changed ones are Memory's, its pick.
+  CHECK(s.values()["slots.dialogue.provider"] == "openrouter");
+  CHECK(s.values()["slots.dialogue.model"] == "talker-small");  // the preset's, a real name
+  CHECK(s.values()["slots.actions.provider"] == "openrouter");  // borrowed from Dialogue
+  CHECK(s.values()["slots.memory.provider"] == "lantern-box");
+  CHECK(s.values()["slots.memory.model"] == "lantern-keeper");
+  CHECK(s.values()["ai.where"] == "both");
+  const json memory_only = json::array({"ai.where", "slots.memory.provider", "slots.memory.model"});
+  CHECK(s.settings_body()["changed"] == memory_only);
+  const auto set = [&](const std::string& key, const json& value) {
+    return frame(s.command(cmd({{"key", key}, {"value", value}}), f));
+  };
+  const auto reset = [&](const char* scope, const char* target) {
+    return frame(s.command(cmd({{"scope", scope}, {"target", target}, {"confirm", true}}, "settings.reset"), f));
+  };
+  using Changes = std::vector<std::array<std::string, 3>>;
+  const auto changes = [&] {  // each its key, its value and its provider
+    Changes out;
+    for (const Space::Change& c : s.take_changes()) out.push_back({c.key, c.value.get<std::string>(), c.provider});
+    return out;
+  };
+
+  // Not one of the providers, or one whose key was refused: refused, in words. The jobs with no row have none.
+  CHECK(set("slots.bark_pool.provider", "invented-nowhere")["detail"] == "That provider is not in your list: add it first.");
+  CHECK(set("slots.bark_pool.provider", 5)["error"] == "invalid_value");
+  ai.providers[1].key = AiKey::Rejected;
+  CHECK(set("slots.bark_pool.provider", "lantern-box")["detail"] ==
+        "Lantern box asks for a key: paste it on its row first.");
+  ai.providers[1].key = AiKey::NotNeeded;
+  for (const char* gone : {"slots.vision.provider", "slots.bark_live.provider", "slots.draft.model",
+                           "slots.dialogue.fallback", "slots.dialogue.fallback_provider"}) {
+    CHECK(set(gone, "openrouter")["error"] == "unknown_key");
+  }
+  CHECK(changes().empty());
+
+  // A provider is all a job needs: written at once, whether or not it has listed a model, the name typed before it gone.
+  ai.models.clear();
+  ai.providers[1].asked = AiStep::Failed;
+  CHECK(set("slots.bark_pool.provider", "lantern-box")["ok"] == true);
+  CHECK(changes() == Changes{{"slots.bark_pool.model", "", "lantern-box"}});
+  CHECK(s.values()["slots.bark_pool.provider"] == "lantern-box");
+  CHECK(s.values()["slots.bark_pool.model"] == "");
+  CHECK(set("slots.actions.provider", "lantern-box")["ok"] == true);
+  CHECK(changes() == Changes{{"slots.actions.model", "", "lantern-box"}});
+  // The one the job has already: nothing to write.
+  CHECK(set("slots.dialogue.provider", "openrouter")["ok"] == true);
+  CHECK(changes().empty());
+  // The DLL takes them (a new revision): the title is no value of the row's, and the job counts as changed.
+  ai.slots[1].provider = "lantern-box";
+  ai.slots[1].model = "combat";
+  ai.slots[1].titled = true;
+  ai.slots[1].picked = true;
+  ai.revision = 4;
+  s.collect(f, 10, frames);
+  CHECK(s.values()["slots.bark_pool.provider"] == "lantern-box");
+  CHECK(s.values()["slots.bark_pool.model"] == "");
+  CHECK(s.values()["slots.actions.provider"] == "openrouter");  // the facts', as long as the DLL has it so
+  CHECK(s.settings_body()["changed"] == json::array({"ai.where", "slots.bark_pool.provider", "slots.memory.provider",
+                                                     "slots.bark_pool.model", "slots.memory.model"}));
+
+  // A name of the player's own, whatever the provider listed: written with the job's provider; never one like a path.
+  CHECK(set("slots.bark_pool.model", "My fighters")["ok"] == true);
+  CHECK(changes() == Changes{{"slots.bark_pool.model", "My fighters", "lantern-box"}});
+  CHECK(set("slots.memory.model", "lantern-keeper")["ok"] == true);  // as it is
+  CHECK(changes().empty());
+  CHECK(set("slots.memory.model", "C:\\Users\\someone\\models\\invented.gguf")["error"] == "invalid_value");
+  CHECK(set("slots.memory.model", 4)["error"] == "invalid_value");
+  CHECK(set("slots.memory.model", std::string(201, 'm'))["error"] == "invalid_value");
+  CHECK(changes().empty());
+  // Emptied, it is the job's own title again, and the provider stays.
+  CHECK(set("slots.memory.model", "")["ok"] == true);
+  CHECK(changes() == Changes{{"slots.memory.model", "", "lantern-box"}});
+  CHECK(s.values()["slots.memory.model"] == "");
+  CHECK(s.values()["slots.memory.provider"] == "lantern-box");
+
+  // A reset of either row, or the picker's Default, takes the job's pick away: one change, neither provider nor name. A
+  // job with no pick has nothing to write.
+  CHECK(reset("key", "slots.bark_pool.provider")["ok"] == true);
+  CHECK(changes() == Changes{{"slots.bark_pool.model", "", ""}});
+  CHECK(set("slots.memory.provider", "")["ok"] == true);
+  CHECK(changes() == Changes{{"slots.memory.model", "", ""}});
+  CHECK(reset("key", "slots.dialogue.model")["ok"] == true);
+  CHECK(changes().empty());
+  CHECK(reset("page", "ai.models")["ok"] == true);  // each job's once
+  Changes all = changes();
+  std::sort(all.begin(), all.end());
+  CHECK(all == Changes{{"slots.bark_pool.model", "", ""}, {"slots.memory.model", "", ""}});
+  ai.slots[1] = ai_ready().slots[1];
+  ai.revision = 5;
+  s.collect(f, 20, frames);
+  CHECK(s.values()["slots.bark_pool.provider"] == "openrouter");
+  CHECK(s.settings_body()["changed"] == memory_only);
+
+  // With nobody on it, a job takes a provider first; with no provider at all, the words say to add one.
+  for (AiSlot& slot : ai.slots) {
+    slot.provider.clear();
+    slot.model.clear();
+    slot.titled = slot.picked = false;
+  }
+  CHECK(set("slots.dialogue.model", "My talker")["detail"] == "Choose a provider for Dialogue first.");
+  ai.providers.clear();
+  CHECK(set("slots.memory.model", "My keeper")["detail"] == "Add a provider first.");
+  CHECK(changes().empty());
+}
+
+TEST_CASE("space: where models run through settings.set, and what a refused file holds") {
   Space s;
   AiFacts ai = ai_ready();
   SpaceFacts f = title();
   f.ai = &ai;
-  // The model rows follow the facts: each job's model now.
   std::vector<std::string> frames;
   s.collect(f, 0, frames);
-  CHECK(s.values()["slots.dialogue.model"] == "talker-small");
-  CHECK(s.values()["slots.memory.model"] == "keeper-large");
-  CHECK(s.values()["slots.draft.model"] == "talker-small");  // borrowed from Conversation
-  CHECK(s.values()["slots.decisions.model"] == "talker-small");  // from Quick lines
   CHECK(s.values()["ai.where"] == "cloud");
   const auto set = [&](const std::string& key, const json& value) {
     return frame(s.command(cmd({{"key", key}, {"value", value}}), f));
   };
-  json r = set("slots.memory.model", "keeper-small");
-  CHECK(r["ok"] == true);
-  std::vector<Space::Change> changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.memory.model");
-  CHECK(changes[0].value == "keeper-small");
-  CHECK(s.values()["slots.memory.model"] == "keeper-small");
-  // Not one it listed, or shaped like a path, or nothing: refused, in words.
-  r = set("slots.memory.model", "invented-elsewhere");
-  CHECK(r["error"] == "invalid_value");
-  CHECK(r["detail"] == "OpenRouter does not have that model now: press Look again on its row.");
-  CHECK(set("slots.memory.model", "C:\\Users\\someone\\models\\invented.gguf")["error"] == "invalid_value");
-  CHECK(set("slots.memory.model", 4)["error"] == "invalid_value");
-  // A picker's Default (GraceUI D199) is the row's reset: with no pick in providers.toml, nothing to write, and the row
-  // shows the job's model again.
-  CHECK(set("slots.memory.model", "")["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(s.values()["slots.memory.model"] == "keeper-large");
-  // Before a list has answered, not now.
-  ai.models.clear();
-  CHECK(set("slots.dialogue.model", "talker-large")["detail"] ==
-        "OpenRouter has not listed its models yet: press Look again on its row.");
-  ai = ai_ready();
-  ai.slots[2].provider.clear();
-  CHECK(set("slots.bark_live.model", "talker-large")["detail"] == "Choose a server for Quick lines first.");
-  CHECK(s.take_changes().empty());
-  // A reset: the preset's model again (the DLL clears the job's [slots.*]), once the DLL has taken the pick.
-  ai = ai_ready();
-  ai.slots[4].model = "keeper-small";
-  ai.slots[4].picked = true;
-  ai.revision = 4;
-  s.collect(f, 5, frames);
-  CHECK(frame(s.command(cmd({{"scope", "key"}, {"target", "slots.memory.model"}}, "settings.reset"), f))["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].value == "");
-  // Once the DLL takes the edited configuration (its revision), the rows follow it again.
-  ai.revision = 5;
-  ai.slots[4].model = "keeper-large";
-  ai.slots[4].picked = false;
-  s.collect(f, 10, frames);
-  CHECK(s.values()["slots.memory.model"] == "keeper-large");
-  // A refused settings.toml does not hold them; a refused providers.toml does.
+  std::vector<Space::Change> changes;
+  // A refused settings.toml does not hold the jobs' rows; a refused providers.toml does.
   f.settings_refused = true;
   CHECK(set("slots.memory.model", "keeper-small")["ok"] == true);
+  CHECK(s.take_changes().size() == 1);
   ai.files = AiFiles::Refused;
   CHECK(set("slots.memory.model", "talker-small")["error"] == "not_now");
   CHECK(frame(s.command(cmd({{"scope", "key"}, {"target", "slots.memory.model"}}, "settings.reset"), f))["error"] ==
@@ -1827,7 +1846,7 @@ TEST_CASE("space: where models run and each job's model through settings.set: a 
   CHECK(set("ai.where", "own")["ok"] == true);
   CHECK(set("ai.where", "both")["ok"] == true);
   CHECK(set("ai.where", "elsewhere")["error"] == "invalid_value");
-  CHECK(s.take_changes().size() == 3);
+  CHECK(s.take_changes().size() == 2);
   f.settings_refused = false;
   ai.where = AiWhere::Own;
   ai.revision = 6;
@@ -1845,163 +1864,6 @@ TEST_CASE("space: where models run and each job's model through settings.set: a 
   REQUIRE(changes.size() == 1);
   CHECK(changes[0].key == "ai.where");
   CHECK(changes[0].value == "cloud");
-}
-
-TEST_CASE("space: a job's provider: one of the providers, written with its model at once or waiting for one") {
-  Space s;
-  AiFacts ai = ai_own();
-  SpaceFacts f = title();
-  f.ai = &ai;
-  std::vector<std::string> frames;
-  s.collect(f, 0, frames);
-  // The rows follow the facts: each job's provider and model now; the changed ones are Memory's, its pick.
-  CHECK(s.values()["slots.dialogue.provider"] == "openrouter");
-  CHECK(s.values()["slots.memory.provider"] == "lantern-box");
-  CHECK(s.values()["slots.memory.model"] == "lantern-keeper");
-  CHECK(s.values()["slots.draft.provider"] == "openrouter");  // borrowed from Conversation
-  CHECK(s.settings_body()["changed"] == json::array({"ai.where", "slots.memory.provider", "slots.memory.model"}));
-  const auto set = [&](const std::string& key, const json& value) {
-    return frame(s.command(cmd({{"key", key}, {"value", value}}), f));
-  };
-  const auto choices = [&](std::string_view topic) {
-    std::vector<std::string> out;
-    const json body = s.body(topic, f);  // held: a range-for over a temporary's member would dangle (WHY§269)
-    for (const json& c : body["choices"]) out.push_back(c["value"].get<std::string>());
-    return out;
-  };
-  // Not one of the providers, or one whose key was refused: refused, in words. The reserved jobs have no rows.
-  json r = set("slots.bark_pool.provider", "invented-nowhere");
-  CHECK(r["error"] == "invalid_value");
-  CHECK(r["detail"] == "That server is not in your list: add it first.");
-  CHECK(set("slots.bark_pool.provider", 5)["error"] == "invalid_value");
-  ai.providers[1].key = AiKey::Rejected;
-  CHECK(set("slots.bark_pool.provider", "lantern-box")["detail"] ==
-        "Lantern box asks for a key: paste it on its row first.");
-  ai.providers[1].key = AiKey::NotNeeded;
-  CHECK(set("slots.actions.provider", "openrouter")["error"] == "unknown_key");
-  CHECK(set("slots.vision.model", "talker-small")["error"] == "unknown_key");
-  CHECK(s.take_changes().empty());
-
-  // A service that lacks the job's model waits on its row, nothing written, and the job's models follow it: which of its
-  // hundreds is the player's to say. (Here the invented server stands in for one, as a service in the cloud.)
-  ai.providers[1].cloud = true;
-  CHECK(set("slots.bark_pool.provider", "lantern-box")["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(s.values()["slots.bark_pool.provider"] == "lantern-box");
-  CHECK(s.values()["slots.bark_pool.model"] == "pool-flash");
-  CHECK(choices("ai.choices.bark_pool") == std::vector<std::string>{"lantern-keeper", "lantern-talker"});
-  CHECK(s.settings_body()["changed"] == json::array({"ai.where", "slots.memory.provider", "slots.memory.model"}));
-  r = set("slots.bark_pool.model", "pool-flash");
-  CHECK(r["error"] == "invalid_value");
-  CHECK(r["detail"] == "Lantern box does not have that model now: press Look again on its row.");
-  // A model of its list: the pick, written on that provider.
-  CHECK(set("slots.bark_pool.model", "lantern-talker")["ok"] == true);
-  std::vector<Space::Change> changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.bark_pool.model");
-  CHECK(changes[0].value == "lantern-talker");
-  CHECK(changes[0].provider == "lantern-box");
-  // The DLL takes it (a new revision): the job's rows count as changed now, and only they and Memory's.
-  ai.slots[3].provider = "lantern-box";
-  ai.slots[3].model = "lantern-talker";
-  ai.slots[3].picked = true;
-  ai.revision = 4;
-  s.collect(f, 10, frames);
-  CHECK(s.values()["slots.bark_pool.provider"] == "lantern-box");
-  CHECK(s.settings_body()["changed"] == json::array({"ai.where", "slots.bark_pool.provider", "slots.bark_pool.model",
-                                                     "slots.memory.provider", "slots.memory.model"}));
-
-  // A provider that lists the job's model takes the job at once, with that model; the job's own again changes nothing.
-  ai.models[1].ids.push_back("talker-small");
-  CHECK(set("slots.dialogue.provider", "lantern-box")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.dialogue.model");
-  CHECK(changes[0].value == "talker-small");
-  CHECK(changes[0].provider == "lantern-box");
-  CHECK(set("slots.dialogue.provider", "openrouter")["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(set("slots.dialogue.model", "talker-small")["ok"] == true);  // its model now, on its provider now
-  CHECK(s.take_changes().empty());
-
-  // A reset of either row takes the job's pick away: one change, an empty model; the rows count as changed no more once
-  // the DLL has taken it.
-  CHECK(frame(s.command(cmd({{"scope", "key"}, {"target", "slots.bark_pool.provider"}}, "settings.reset"), f))["ok"] ==
-        true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.bark_pool.model");
-  CHECK(changes[0].value == "");
-  ai.slots[3] = ai_ready().slots[3];
-  ai.revision = 5;
-  s.collect(f, 20, frames);
-  CHECK(s.values()["slots.bark_pool.provider"] == "openrouter");
-  CHECK(s.settings_body()["changed"] == json::array({"ai.where", "slots.memory.provider", "slots.memory.model"}));
-  // A job with no pick but a provider waiting: its reset drops the provider, writes nothing, and the rows are the
-  // job's.
-  ai.models[1].ids.pop_back();
-  CHECK(set("slots.draft.provider", "lantern-box")["ok"] == true);
-  CHECK(s.values()["slots.draft.provider"] == "lantern-box");
-  CHECK(frame(s.command(cmd({{"scope", "key"}, {"target", "slots.draft.model"}}, "settings.reset"), f))["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(s.values()["slots.draft.provider"] == "openrouter");
-  CHECK(s.values()["slots.draft.model"] == "talker-small");
-  CHECK(choices("ai.choices.draft").size() == 5);
-  // A provider waiting whose entry goes (the player removed it) is dropped at the next revision.
-  CHECK(set("slots.draft.provider", "lantern-box")["ok"] == true);
-  AiFacts gone = ai_ready();
-  gone.revision = 6;
-  f.ai = &gone;
-  s.collect(f, 30, frames);
-  CHECK(s.values()["slots.draft.provider"] == "openrouter");
-  CHECK(s.settings_body()["changed"] == json::array());
-
-  // A server of the player's own takes the job at once: with the job's model where it has it, else with the one it
-  // holds loaded, else its first that can talk.
-  AiFacts home = ai_own();
-  home.revision = 7;
-  f.ai = &home;
-  s.collect(f, 40, frames);
-  CHECK(set("slots.dialogue.provider", "lantern-box")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.dialogue.model");
-  CHECK(changes[0].value == "lantern-keeper");
-  CHECK(changes[0].provider == "lantern-box");
-  CHECK(s.values()["slots.dialogue.model"] == "lantern-keeper");  // its row follows at once
-  home.providers[1].loaded.clear();
-  home.models[1].ids = {"lantern-embedding", "lantern-talker"};
-  CHECK(set("slots.bark_pool.provider", "lantern-box")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].value == "lantern-talker");
-  // One that has not answered yet: the row waits for it.
-  home.models.pop_back();
-  CHECK(set("slots.bark_live.provider", "lantern-box")["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(s.values()["slots.bark_live.provider"] == "lantern-box");
-
-  // A job with no model yet: its provider first, then a model of its list, written together.
-  AiFacts none = ai_own();
-  for (AiSlot& slot : none.slots) {
-    slot.provider.clear();
-    slot.model.clear();
-    slot.picked = false;
-  }
-  none.revision = 9;
-  f.ai = &none;
-  s.collect(f, 60, frames);
-  none.providers[1].cloud = true;
-  CHECK(set("slots.dialogue.model", "talker-small")["detail"] == "Choose a server for Conversation first.");
-  CHECK(set("slots.dialogue.provider", "lantern-box")["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(set("slots.dialogue.model", "lantern-talker")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].provider == "lantern-box");
-  // With no provider at all, the words say to add one.
-  none.providers.clear();
-  CHECK(set("slots.memory.model", "lantern-keeper")["detail"] == "Add a service or a server first.");
 }
 
 TEST_CASE("space: AI › Models and servers sets everything up on one page, and First light shows its cards again") {
@@ -2051,23 +1913,20 @@ TEST_CASE("space: AI › Models and servers sets everything up on one page, and 
     CHECK(form["fields"][0]["id"] == "base_url");  // the address alone will do
     CHECK(form["fields"][1]["id"] == "name");
   }
-  // Six jobs, each its server and its model, one under the other in the jobs' order; their stand-ins behind Advanced.
-  json pairs = json::array(), standins = json::array();
-  for (const char* slot : {"dialogue", "decisions", "bark_live", "bark_pool", "memory", "draft"}) {
-    const std::string base = std::string("slots.") + slot + ".";
-    pairs.push_back(base + "provider");
-    pairs.push_back(base + "model");
-    standins.push_back(base + "fallback_provider");
-    standins.push_back(base + "fallback");
+  // Five jobs, each its provider, in the jobs' order; the names their models may have, behind Advanced.
+  json providers = json::array(), names = json::array();
+  for (const char* slot : {"dialogue", "bark_pool", "decisions", "actions", "memory"}) {
+    providers.push_back(std::string("slots.") + slot + ".provider");
+    names.push_back(std::string("slots.") + slot + ".model");
   }
   const json jobs = section(models["sections"], "jobs");
-  CHECK(jobs["blocks"] == json::array({json{{"kind", "settings"}, {"keys", pairs}}}));
-  CHECK(jobs["advanced"] == json::array({json{{"kind", "settings"}, {"keys", standins}}}));
+  CHECK(jobs["blocks"] == json::array({json{{"kind", "settings"}, {"keys", providers}}}));
+  CHECK(jobs["advanced"] == json::array({json{{"kind", "settings"}, {"keys", names}}}));
   const json tried_out = section(models["sections"], "try");
   CHECK(tried_out["actions"][0]["command"] == "selftest.run");
   CHECK(tried_out["blocks"][1] == json{{"kind", "component"}, {"component", "check_list"}, {"topic", "selftest"},
                                        {"props", tried_out["blocks"][1]["props"]}});
-  // Prepared lines: its batches per session, the pools' state and kinds, and "Prepare lines now" (PAGES §4.6.2), its
+  // Combat lines: its batches per session, the pools' state and kinds, and "Write lines now" (PAGES §4.6.2), its
   // confirmation saying what it costs.
   const json pools = section(models["sections"], "pools");
   CHECK(pools["blocks"][0] == json{{"kind", "settings"}, {"keys", json::array({"pools.max_jobs_per_session"})}});
@@ -2116,129 +1975,6 @@ TEST_CASE("space: AI › Models and servers sets everything up on one page, and 
     if (key.rfind("slots.", 0) == 0) CHECK(section_of[key] == "ai.models/jobs");
   }
   CHECK(homes.size() == settings["settings"].size());
-}
-
-TEST_CASE("space: a job's fallback: its provider and model from that provider's list, written together or waiting") {
-  Space s;
-  AiFacts ai = ai_own();
-  SpaceFacts f = title();
-  f.ai = &ai;
-  std::vector<std::string> frames;
-  s.collect(f, 0, frames);
-  const auto set = [&](const std::string& key, const json& value) {
-    return frame(s.command(cmd({{"key", key}, {"value", value}}), f));
-  };
-  const auto reset = [&](const std::string& key) {
-    return frame(s.command(cmd({{"scope", "key"}, {"target", key}}, "settings.reset"), f));
-  };
-  const auto choices = [&](std::string_view topic) {
-    std::vector<std::string> out;
-    const json body = s.body(topic, f);  // held: a range-for over a temporary's member would dangle (WHY§269)
-    for (const json& c : body["choices"]) out.push_back(c["value"].get<std::string>());
-    return out;
-  };
-  // The rows follow the facts: Conversation's fallback, the preset's; none for Memory; the changed rows Memory's model.
-  CHECK(s.values()["slots.dialogue.fallback"] == "talker-large");
-  CHECK(s.values()["slots.dialogue.fallback_provider"] == "openrouter");
-  CHECK(s.values()["slots.memory.fallback"] == "");
-  CHECK(s.values()["slots.memory.fallback_provider"] == "");
-  CHECK(s.settings_body()["changed"] == json::array({"ai.where", "slots.memory.provider", "slots.memory.model"}));
-  // A fallback's choices: what its provider listed, or, with none yet, what the job's provider listed.
-  CHECK(choices("ai.choices.dialogue.fallback").size() == 5);
-  CHECK(choices("ai.choices.memory.fallback") == std::vector<std::string>{"lantern-keeper", "lantern-talker"});
-
-  // Memory's fallback from its provider's list: written with that provider; not the job's own model there; not one it
-  // did not list.
-  json r = set("slots.memory.fallback", "lantern-keeper");
-  CHECK(r["error"] == "invalid_value");
-  CHECK(r["detail"] == "That is the job's own model: choose another to stand in for it.");
-  CHECK(set("slots.memory.fallback", "talker-large")["detail"] ==
-        "Lantern box does not have that model now: press Look again on its row.");
-  CHECK(set("slots.memory.fallback", "lantern-talker")["ok"] == true);
-  std::vector<Space::Change> changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.memory.fallback");
-  CHECK(changes[0].value == "lantern-talker");
-  CHECK(changes[0].provider == "lantern-box");
-  // A job that borrows another's models, or has none, takes no fallback until it has a model of its own.
-  r = set("slots.draft.fallback", "talker-small");
-  CHECK(r["error"] == "not_now");
-  CHECK(r["detail"] == "This job uses the models of Conversation: choose one of its own first.");
-  CHECK(set("slots.draft.fallback_provider", "lantern-box")["detail"] == r["detail"]);
-  // A fallback's provider: one of the providers, its key not refused.
-  CHECK(set("slots.bark_live.fallback_provider", "invented-nowhere")["detail"] ==
-        "That server is not in your list: add it first.");
-  ai.providers[1].key = AiKey::Rejected;
-  CHECK(set("slots.bark_live.fallback_provider", "lantern-box")["detail"] ==
-        "Lantern box asks for a key: paste it on its row first.");
-  ai.providers[1].key = AiKey::NotNeeded;
-  CHECK(s.take_changes().empty());
-  // Quick lines has no fallback: its provider chosen waits on its row, its choices that provider's; then a model of it.
-  CHECK(set("slots.bark_live.fallback_provider", "lantern-box")["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(s.values()["slots.bark_live.fallback_provider"] == "lantern-box");
-  CHECK(choices("ai.choices.bark_live.fallback") == std::vector<std::string>{"lantern-keeper", "lantern-talker"});
-  CHECK(set("slots.bark_live.fallback", "lantern-keeper")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.bark_live.fallback");
-  CHECK(changes[0].provider == "lantern-box");
-  // A provider that lists the fallback now takes it at once; the fallback's own again changes nothing.
-  ai.models[1].ids.push_back("talker-large");
-  CHECK(set("slots.dialogue.fallback_provider", "lantern-box")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.dialogue.fallback");
-  CHECK(changes[0].value == "talker-large");
-  CHECK(changes[0].provider == "lantern-box");
-  CHECK(set("slots.dialogue.fallback_provider", "openrouter")["ok"] == true);
-  CHECK(set("slots.dialogue.fallback", "talker-large")["ok"] == true);
-  CHECK(s.take_changes().empty());
-
-  // The DLL takes Conversation's and Memory's fallbacks: their fallback rows count as changed, the rest as before.
-  ai.slots[0].fallback_provider = "lantern-box";
-  ai.slots[0].fallback_picked = true;
-  ai.slots[4].fallback = "lantern-talker";
-  ai.slots[4].fallback_provider = "lantern-box";
-  ai.slots[4].fallback_picked = true;
-  ai.revision = 4;
-  s.collect(f, 10, frames);
-  CHECK(s.values()["slots.dialogue.fallback_provider"] == "lantern-box");
-  CHECK(s.settings_body()["changed"] == json::array({"ai.where", "slots.dialogue.fallback_provider", "slots.dialogue.fallback",
-                                                     "slots.memory.provider", "slots.memory.model",
-                                                     "slots.memory.fallback_provider", "slots.memory.fallback"}));
-  // A fallback row's reset, or its picker's Default, takes the fallback alone away.
-  CHECK(reset("slots.dialogue.fallback_provider")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.dialogue.fallback");
-  CHECK(changes[0].value == "");
-  CHECK(set("slots.dialogue.fallback", "")["ok"] == true);
-  CHECK(s.take_changes().size() == 1);
-  // A reset of the job's own rows takes its whole pick away, its fallback with it: one change.
-  CHECK(reset("slots.memory.provider")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.memory.model");
-  CHECK(changes[0].value == "");
-  // A page's reset: each job's table once, the fallbacks that stand alone once each.
-  CHECK(frame(s.command(cmd({{"scope", "page"}, {"target", "ai.models"}, {"confirm", true}}, "settings.reset"),
-                        f))["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 2);
-  CHECK(changes[0].key == "slots.memory.model");
-  CHECK(changes[1].key == "slots.dialogue.fallback");
-  // A provider waiting for a fallback goes when its entry does; with no model, a job takes no fallback.
-  CHECK(set("slots.memory.fallback_provider", "openrouter")["ok"] == true);
-  CHECK(s.values()["slots.memory.fallback_provider"] == "openrouter");
-  AiFacts none = ai_own();
-  none.providers.erase(none.providers.begin());
-  none.slots[2].model.clear();
-  none.revision = 5;
-  f.ai = &none;
-  s.collect(f, 20, frames);
-  CHECK(s.values()["slots.memory.fallback_provider"] == "");
-  CHECK(set("slots.bark_live.fallback", "lantern-talker")["detail"] == "Choose a model for Quick lines first.");
 }
 
 TEST_CASE("space: Content packs: one topic, a member per section; relative paths, lines and fixed words alone") {
@@ -3393,8 +3129,8 @@ TEST_CASE("space: System › Traces: tiles against C5's targets, the table in PA
                                         "verdict"});
   const json& rows = b["rows"];
   REQUIRE(rows.size() == 7);
-  CHECK(rows[0] == json{{"time", "1:05:05"}, {"kind", "reply"}, {"slot", "Conversation"}});  // still waiting
-  CHECK(rows[1] == json{{"time", "1:00:55"}, {"kind", "reply"}, {"slot", "Conversation"}, {"queue", "0.04 s"},
+  CHECK(rows[0] == json{{"time", "1:05:05"}, {"kind", "reply"}, {"slot", "Dialogue"}});  // still waiting
+  CHECK(rows[1] == json{{"time", "1:00:55"}, {"kind", "reply"}, {"slot", "Dialogue"}, {"queue", "0.04 s"},
                         {"first_token", "0.64 s"}, {"first_page", "1.18 s"}, {"total", "1.72 s"},
                         {"verdict", "quick"}, {"verdict_tone", "moss"}});
   CHECK(rows[2]["verdict"] == "slow");
@@ -3843,9 +3579,9 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   CHECK(s.body("wizard", f)["blocked"] == "Add a server that answers first, or skip this step.");
   ai.providers[0].asked = AiStep::Passed;  // it answers: this step is done, and the next one waits for the choice
   CHECK_FALSE(s.body("wizard", f).contains("blocked"));
-  CHECK(s.body("wizard", f).dump().find("Conversation has no model yet") != std::string::npos);
+  CHECK(s.body("wizard", f).dump().find("Nobody does Dialogue yet") != std::string::npos);
   CHECK(press("provider", "next")["ok"] == true);
-  CHECK(s.body("wizard", f)["blocked"] == "Choose Conversation's server and its model first, or skip this step.");
+  CHECK(s.body("wizard", f)["blocked"] == "Choose a provider for Dialogue first, or skip this step.");
   CHECK(press("selftest", "back")["ok"] == true);
   ai = ai_ready();
   ai.selftest = {};
@@ -3879,7 +3615,7 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   job.state = AiStep::Failed;
   ai.selftest.jobs = {job, tried(en::proto::kMemory, id, "keeper-large", 400, 900)};
   CHECK(s.body("wizard", f)["blocked"] ==
-        "Conversation got no answer: see its line, then try again or skip this step.");
+        "Dialogue got no answer: see its line, then try again or skip this step.");
   CHECK(press("selftest", "skip")["ok"] == true);
   b = s.body("wizard", f);
   CHECK(b["step"] == "lines");
@@ -3889,7 +3625,7 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   ai.selftest.jobs[0].state = AiStep::Passed;
   ai.selftest.jobs[1].state = AiStep::Failed;  // a conversation is what the setup is for: Ready says the rest
   CHECK(press("selftest", "next")["ok"] == true);
-  CHECK(s.body("wizard", f)["blocked"].get<std::string>().find("Press Prepare lines now") == 0);
+  CHECK(s.body("wizard", f)["blocked"].get<std::string>().find("Press Write lines now") == 0);
   CHECK(press("lines", "skip")["ok"] == true);
 
   // The last step: what is ready, how to talk; Done is kept, once, and the setup asks no more.
@@ -3920,7 +3656,7 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   REQUIRE(b["checks"].size() == 4);
   CHECK(b["checks"][1]["state"] == "pass");
   CHECK(b["checks"][1]["detail"] == "OpenRouter");
-  CHECK(b["checks"][2]["detail"] == "1 of 2 jobs have a model that answers.");
+  CHECK(b["checks"][2]["detail"] == "1 of 2 jobs get an answer.");
   CHECK(b["checks"][2]["state"] != "pass");
   ai.selftest.jobs[1].state = AiStep::Passed;
   CHECK(s.body("wizard", f)["checks"][2]["state"] == "pass");
@@ -4046,7 +3782,7 @@ TEST_CASE("space: Behaviour > Pacing: nine settings in their bounds, three prese
   CHECK(s.take_changes().empty());
 }
 
-TEST_CASE("space: the Prepared lines card's state in words and every kind counted, never a line (PAGES §4.6.2)") {
+TEST_CASE("space: the Combat lines card's state in words and every kind counted, never a line (PAGES §4.6.2)") {
   using en::proto::PoolState;
   Space s;
   SpaceFacts f = facts_of("world");
@@ -4055,7 +3791,7 @@ TEST_CASE("space: the Prepared lines card's state in words and every kind counte
   f.pools = &p;
   const auto sentence = [&] { return s.body("ai.pools", f)["sentence"].get<std::string>(); };
   // A batch in flight, named by its kind; the session's batches and the moments that failed twice counted.
-  CHECK(sentence() == "Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and "
+  CHECK(sentence() == "Writing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and "
                       "will be tried again in an hour.");
   // Every kind listed (G5), met or not, with counts alone: three columns, no line.
   const json b = s.body("ai.pools", f);
@@ -4064,25 +3800,25 @@ TEST_CASE("space: the Prepared lines card's state in words and every kind counte
   REQUIRE(b["rows"].size() == 3);
   CHECK(b["rows"][0] == json{{"kind", "Gate warden"}, {"moments", "2"}, {"lines", "18"}});
   CHECK(b["rows"][2] == json{{"kind", "Reed scavenger"}, {"moments", "Not met this session"}, {"lines", ""}});
-  // "Prepare lines now" running: its own batches, outside the cap.
+  // "Write lines now" running: its own batches, outside the cap.
   p.prebake = true;
   p.prebake_jobs = 2;
   p.failed = 0;
-  CHECK(sentence() == "Preparing lines for Lamp pilgrim. Prepare lines now has started 2 batches so far. 4 of 60 "
+  CHECK(sentence() == "Writing lines for Lamp pilgrim. Write lines now has started 2 batches so far. 4 of 60 "
                       "batches used this session.");
   p.prebake = false;
   // Each state in its own words, the first that holds (the core's order).
   const std::pair<PoolState, std::string_view> words[] = {
-      {PoolState::Closed, "Prepared lines start once EldenNet has found your saves."},
-      {PoolState::Unavailable, "Prepared lines are unavailable this session, and characters say their written lines"},
-      {PoolState::Off, "Prepared lines are off, and characters say their written lines."},
-      {PoolState::Paused, "Paused with the AI: nothing is prepared until you resume it. 4 of 60"},
+      {PoolState::Closed, "Combat lines start once EldenNet has found your saves."},
+      {PoolState::Unavailable, "New combat lines are unavailable this session, and fighters say their written lines"},
+      {PoolState::Off, "New combat lines are off, and fighters say their written lines."},
+      {PoolState::Paused, "Paused with the AI: nothing is written until you resume it. 4 of 60"},
       {PoolState::Held, "Held: no model call may go out now."},
       {PoolState::Talk, "Waiting while you talk: your local model serves the conversation alone."},
-      {PoolState::Fight, "Paused in a fight: preparing resumes after a minute of calm."},
-      {PoolState::Prebake, "Prepare lines now is running: each kind of character's lines are prepared in turn."},
+      {PoolState::Fight, "Paused in a fight: writing resumes after a minute of calm."},
+      {PoolState::Prebake, "Write lines now is running: each kind of character's lines are written in turn."},
       {PoolState::Ready, "Ready: every kind of character met so far has its lines."},
-      {PoolState::Away, "Batches start in the world after a minute of calm, or at once with Prepare lines now."},
+      {PoolState::Away, "Batches start in the world after a minute of calm, or at once with Write lines now."},
       {PoolState::Calming, "Waiting for a minute of calm before the next batch."},
   };
   for (const auto& [state, said] : words) {
@@ -4095,14 +3831,14 @@ TEST_CASE("space: the Prepared lines card's state in words and every kind counte
   CHECK(sentence().find("batches used") == std::string::npos);
   p.state = PoolState::Spent;
   p.jobs = 60;
-  CHECK(sentence() == "This session's 60 batches are used: the rest wait for the next session, or for Prepare lines "
+  CHECK(sentence() == "This session's 60 batches are used: the rest wait for the next session, or for Write lines "
                       "now.");
   p.max_jobs = 1;
   p.jobs = 1;
   CHECK(sentence().rfind("This session's 1 batch is used", 0) == 0);
 }
 
-TEST_CASE("space: Prepare lines now, at the title or at rest, handed to the DLL (PAGES §4.6.2)") {
+TEST_CASE("space: Write lines now, at the title or at rest, handed to the DLL (PAGES §4.6.2)") {
   using en::proto::PoolState;
   Space s;
   AiFacts ai = ai_ready();
@@ -4136,17 +3872,17 @@ TEST_CASE("space: Prepare lines now, at the title or at rest, handed to the DLL 
   p.state = PoolState::Held;
   CHECK(detail().rfind("No model call may go out now.", 0) == 0);
   p.state = PoolState::Off;
-  CHECK(detail() == "Set Prepared-line batches per session above 0 first.");
+  CHECK(detail() == "Set Combat-line batches per session above 0 first.");
   p.state = PoolState::Unavailable;
-  CHECK(detail().rfind("Prepared lines are unavailable this session.", 0) == 0);
+  CHECK(detail().rfind("New combat lines are unavailable this session.", 0) == 0);
   p.state = PoolState::Closed;
-  CHECK(detail() == "Prepared lines start once EldenNet has found your saves.");
+  CHECK(detail() == "Combat lines start once EldenNet has found your saves.");
   f.pools = nullptr;
-  CHECK(detail() == "Prepared lines start once EldenNet has found your saves.");
+  CHECK(detail() == "Combat lines start once EldenNet has found your saves.");
   f.pools = &p;
   p.state = PoolState::Away;
   f.ai_paused = true;
-  CHECK(detail() == "Pause AI is on: resume it to prepare lines.");
+  CHECK(detail() == "Pause AI is on: resume it to have lines written.");
   f.ai_paused = false;
   f.gate_open = false;
   CHECK(detail().rfind("Model calls wait until", 0) == 0);

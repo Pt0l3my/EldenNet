@@ -768,7 +768,7 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   CHECK(f.core.pools().answered() == 1);
   CHECK(calls().empty());  // not 60 s of calm yet
   const Card& c = *f.core.identity().cards().find("godrick_soldier");
-  // The Prepared lines card (part d2): waiting for a minute of calm; every card that may speak listed, the one met
+  // The Combat lines card (part d2): waiting for a minute of calm; every card that may speak listed, the one met
   // with no moment ready yet, the others not met.
   const auto card_row = [&](const proto::PoolsView& v) {
     const auto it = std::find_if(v.cards.begin(), v.cards.end(),
@@ -852,7 +852,7 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   CHECK(calls().size() == 2);  // the conversation is still open: nothing new
 }
 
-TEST_CASE("core barks: Prepare lines now: every variant read, its batches at rest without the minute's hold") {
+TEST_CASE("core barks: Write lines now: every variant read, its batches at rest without the minute's hold") {
   TempDir dir;
   store::StoreCore st(pools_config(dir.path()));
   Field f;

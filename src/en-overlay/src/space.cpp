@@ -151,7 +151,7 @@ std::string reason_of(const SpaceFacts& f) {
     case Level::Observing:
       if (f.dormant) return dormant_words(f);
       if (f.ai_paused) return std::string(proto::kAiPausedStatus);  // the ladder's reason (D15)
-      return "EldenNet reads the game. Characters speak once a model answers Conversation: AI › Models and servers says "
+      return "EldenNet reads the game. Characters speak once a provider does Dialogue: AI › Models and servers says "
              "what is missing.";
     case Level::SpeakingInPart:
       return f.dormant ? dormant_words(f)
@@ -526,14 +526,6 @@ const AiSlot* slot_of(const AiFacts& ai, std::string_view slot) {
   return nullptr;
 }
 
-// What a provider listed last, or null when it has not answered a list this session.
-const std::vector<std::string>* listed_of(const AiFacts& ai, std::string_view provider) {
-  for (const AiModels& m : ai.models) {
-    if (m.provider == provider) return &m.ids;
-  }
-  return nullptr;
-}
-
 // The banner's own words at L1 (en-core's, "EldenNet inactive: …", O95's one form), at most 200 bytes, cut at a
 // character: the greyed pages' words, the AI pages' lead and their refusals alike.
 std::string banner_words(const SpaceFacts& f) {
@@ -547,32 +539,19 @@ std::string banner_words(const SpaceFacts& f) {
   return words;
 }
 
-// The jobs of AI › Models and servers' Who does what, in the page's order, each with four rows: its server and its
-// model, and its stand-in's (the fallback's), each model row with its choices' topic; every server row's choices are
-// every job's (`ai.choices.providers`). The reserved slots (actions, vision) have none until their features exist
-// (PAGES §4.5).
+// The jobs a provider does, in the pages' order (the owner's five, 2026-12-24), each with its two rows on AI › Models and
+// servers: its provider, which is all a job needs, and, for whoever wants one, its model's name.
 struct Job {
   std::string_view slot;
-  std::string_view key;
-  std::string_view topic;
+  std::string_view key;  // the name's
   std::string_view provider_key;
-  std::string_view fallback_key;
-  std::string_view fallback_topic;
-  std::string_view fallback_provider_key;
 };
-constexpr std::array<Job, 6> kJobs = {{
-    {proto::kDialogue, "slots.dialogue.model", "ai.choices.dialogue", "slots.dialogue.provider",
-     "slots.dialogue.fallback", "ai.choices.dialogue.fallback", "slots.dialogue.fallback_provider"},
-    {proto::kDecisions, "slots.decisions.model", "ai.choices.decisions", "slots.decisions.provider",
-     "slots.decisions.fallback", "ai.choices.decisions.fallback", "slots.decisions.fallback_provider"},
-    {proto::kBarkLive, "slots.bark_live.model", "ai.choices.bark_live", "slots.bark_live.provider",
-     "slots.bark_live.fallback", "ai.choices.bark_live.fallback", "slots.bark_live.fallback_provider"},
-    {proto::kBarkPool, "slots.bark_pool.model", "ai.choices.bark_pool", "slots.bark_pool.provider",
-     "slots.bark_pool.fallback", "ai.choices.bark_pool.fallback", "slots.bark_pool.fallback_provider"},
-    {proto::kMemory, "slots.memory.model", "ai.choices.memory", "slots.memory.provider", "slots.memory.fallback",
-     "ai.choices.memory.fallback", "slots.memory.fallback_provider"},
-    {proto::kDraft, "slots.draft.model", "ai.choices.draft", "slots.draft.provider", "slots.draft.fallback",
-     "ai.choices.draft.fallback", "slots.draft.fallback_provider"},
+constexpr std::array<Job, 5> kJobs = {{
+    {proto::kDialogue, "slots.dialogue.model", "slots.dialogue.provider"},
+    {proto::kBarkPool, "slots.bark_pool.model", "slots.bark_pool.provider"},
+    {proto::kDecisions, "slots.decisions.model", "slots.decisions.provider"},
+    {proto::kActions, "slots.actions.model", "slots.actions.provider"},
+    {proto::kMemory, "slots.memory.model", "slots.memory.provider"},
 }};
 constexpr std::string_view kProviderChoices = "ai.choices.providers";
 constexpr std::string_view kProviders = "providers";  // the services and the player's own servers, a table each
@@ -580,8 +559,8 @@ constexpr std::string_view kWhereKey = "ai.where";     // where models run: the 
 constexpr std::string_view kBudgets = "ai.budgets";  // every job's fixed budgets, a table
 constexpr std::string_view kContentTopic = "content";  // Content packs, a member per section
 
-// Which of a job's four rows a setting's key is.
-enum class Part : std::uint8_t { Model, Provider, Fallback, FallbackProvider };
+// Which of a job's two rows a setting's key is.
+enum class Part : std::uint8_t { Model, Provider };
 struct JobRow {
   const Job* job = nullptr;
   Part part = Part::Model;
@@ -591,13 +570,9 @@ JobRow row_of_key(std::string_view key) {
   for (const Job& j : kJobs) {
     if (j.key == key) return {&j, Part::Model};
     if (j.provider_key == key) return {&j, Part::Provider};
-    if (j.fallback_key == key) return {&j, Part::Fallback};
-    if (j.fallback_provider_key == key) return {&j, Part::FallbackProvider};
   }
   return {};
 }
-
-bool of_fallback(Part p) noexcept { return p == Part::Fallback || p == Part::FallbackProvider; }
 
 const Job* job_of_slot(std::string_view slot) {
   for (const Job& j : kJobs) {
@@ -624,16 +599,6 @@ std::string name_of(const AiFacts& ai, std::string_view id) {
 // Whether a provider is on the side the player runs models on.
 bool on_side(const AiFacts& ai, const AiProvider& p) noexcept {
   return ai.where == AiWhere::Both || (ai.where == AiWhere::Cloud) == p.cloud;
-}
-
-// Why a job's fallback cannot be chosen now, in the player's words, or nothing. It needs a model of the job's own: a
-// table that gives a fallback alone keeps the preset's model, and a job that borrows another's models has none to keep.
-std::string fallback_refusal(const Job& job, const AiSlot* s) {
-  if (s == nullptr || s->model.empty()) return "Choose a model for " + std::string(job_words(job.slot)) + " first.";
-  if (!s->same_as.empty()) {
-    return "This job uses the models of " + std::string(job_words(s->same_as)) + ": choose one of its own first.";
-  }
-  return {};
 }
 
 // Whether characters would answer now: nothing for the AI pages to lead with then.
@@ -693,7 +658,7 @@ std::string ai_cause(const SpaceFacts& f) {
       if (there->asked == AiStep::Running) return "Asking " + there->name + " for its models." + until;
       if (std::string why = provider_trouble(*there); !why.empty()) return why + until;
       if (there->asked == AiStep::Passed) {
-        return there->name + " answers. Choose Conversation's server and model under Who does what." + until;
+        return there->name + " answers. Choose it for Dialogue under Who does what." + until;
       }
     }
     if (ai.where == AiWhere::Own && !f.gate_open) {
@@ -706,13 +671,13 @@ std::string ai_cause(const SpaceFacts& f) {
       return ai.where == AiWhere::Both ? "Nothing runs the models yet: paste a service's key, or add a server of your own."
                                        : "Nobody can answer you yet: paste the key of a service below.";
     }
-    return "Conversation has no model yet: choose its server and its model under Who does what.";
+    return "Nobody does Dialogue yet: choose its provider under Who does what.";
   }
   if (p != nullptr) {
     if (std::string why = provider_trouble(*p); !why.empty()) return why;
   }
   if (!talk->healthy) {
-    return "No model answers Conversation now: its models are resting after failures, and try again within a minute.";
+    return "Nobody answers for Dialogue now: its provider rests after failures, and is tried again within a minute.";
   }
   if (!f.gate_open) {
     if (f.badge || f.gate_why == Unclean::NotSolo || f.gate_why == Unclean::Lobby) {
@@ -723,13 +688,13 @@ std::string ai_cause(const SpaceFacts& f) {
   }
   // At the title nobody is there to talk to yet, so a model that answers is all that can be ready.
   const bool title = f.where == Where::Title && p != nullptr && p->asked == AiStep::Passed;
-  if (f.saved != nullptr || title) return "Conversation is ready for when you play. Try every job checks the models now.";
+  if (f.saved != nullptr || title) return "Dialogue is ready for when you play. Try every job checks every provider now.";
   if (f.level == Level::Starting) return "EldenNet is still starting.";
-  if (f.level >= Level::SpeakingInPart) return "Conversation is ready: characters answer when you speak to them.";
-  return "Characters speak once a model answers Conversation. Try every job checks the models meanwhile.";
+  if (f.level >= Level::SpeakingInPart) return "Dialogue is ready: characters answer when you speak to them.";
+  return "Characters speak once Dialogue's provider answers. Try every job checks every provider meanwhile.";
 }
 
-// "Memories", "Memories and Profile drafts".
+// "Memory", "Combat and Memory".
 std::string listed_jobs(const std::vector<std::string_view>& slots) {
   std::string out;
   for (std::size_t i = 0; i < slots.size(); ++i) {
@@ -739,7 +704,7 @@ std::string listed_jobs(const std::vector<std::string_view>& slots) {
   return out;
 }
 
-// With Conversation ready, what else stands in the way: the first server in trouble with the jobs it does, those that
+// With Dialogue ready, what else stands in the way: the first server in trouble with the jobs it does, those that
 // have no stand-in first, else a job whose models rest.
 std::string job_trouble(const AiFacts& ai) {
   for (const AiProvider& p : ai.providers) {
@@ -755,7 +720,7 @@ std::string job_trouble(const AiFacts& ai) {
   }
   for (const AiSlot& s : ai.slots) {
     if (s.slot != proto::kDialogue && s.same_as.empty() && !s.model.empty() && !s.healthy) {
-      return "The model for " + std::string(job_words(s.slot)) + " is resting after failures, and tries again within a minute.";
+      return std::string(job_words(s.slot)) + "'s provider rests after failures, and is tried again within a minute.";
     }
   }
   return {};
@@ -906,7 +871,7 @@ std::string counted(std::size_t n, std::string_view one, std::string_view many) 
   return std::to_string(n) + " " + std::string(n == 1 ? one : many);
 }
 
-// AI › Models and servers' Prepared lines (kPoolsTopic): the pools' state in words, then a row per kind of character
+// AI › Models and servers' Combat lines (kPoolsTopic): the pools' state in words, then a row per kind of character
 // that may speak, its moments and lines counted. Never a line, a key or a prompt; nothing before the DLL fills the
 // facts.
 json pools_body(const SpaceFacts& f) {
@@ -916,21 +881,21 @@ json pools_body(const SpaceFacts& f) {
   std::string s;
   switch (p.state) {
     case S::Closed:
-      s = "Prepared lines start once EldenNet has found your saves.";
+      s = "Combat lines start once EldenNet has found your saves.";
       break;
     case S::Unavailable:
-      s = "Prepared lines are unavailable this session, and characters say their written lines instead. System › Logs "
+      s = "New combat lines are unavailable this session, and fighters say their written lines instead. System › Logs "
           "says why.";
       break;
     case S::Off:
-      s = "Prepared lines are off, and characters say their written lines. Set Prepared-line batches per session above "
-          "0 to prepare them.";
+      s = "New combat lines are off, and fighters say their written lines. Set Combat-line batches per session above 0 "
+          "to have them written.";
       break;
     case S::Preparing:
-      s = p.preparing.empty() ? std::string("Preparing lines.") : "Preparing lines for " + p.preparing + ".";
+      s = p.preparing.empty() ? std::string("Writing lines.") : "Writing lines for " + p.preparing + ".";
       break;
     case S::Paused:
-      s = "Paused with the AI: nothing is prepared until you resume it.";
+      s = "Paused with the AI: nothing is written until you resume it.";
       break;
     case S::Held:
       s = "Held: no model call may go out now. System › Status says why.";
@@ -939,27 +904,27 @@ json pools_body(const SpaceFacts& f) {
       s = "Waiting while you talk: your local model serves the conversation alone.";
       break;
     case S::Fight:
-      s = "Paused in a fight: preparing resumes after a minute of calm.";
+      s = "Paused in a fight: writing resumes after a minute of calm.";
       break;
     case S::Prebake:
-      s = "Prepare lines now is running: each kind of character's lines are prepared in turn.";
+      s = "Write lines now is running: each kind of character's lines are written in turn.";
       break;
     case S::Ready:
       s = "Ready: every kind of character met so far has its lines.";
       break;
     case S::Spent:
       s = "This session's " + counted(p.max_jobs, "batch is", "batches are") +
-          " used: the rest wait for the next session, or for Prepare lines now.";
+          " used: the rest wait for the next session, or for Write lines now.";
       break;
     case S::Away:
-      s = "Batches start in the world after a minute of calm, or at once with Prepare lines now.";
+      s = "Batches start in the world after a minute of calm, or at once with Write lines now.";
       break;
     case S::Calming:
       s = "Waiting for a minute of calm before the next batch.";
       break;
   }
   if (p.prebake && p.state == S::Preparing) {
-    s += " Prepare lines now has started " + counted(p.prebake_jobs, "batch", "batches") + " so far.";
+    s += " Write lines now has started " + counted(p.prebake_jobs, "batch", "batches") + " so far.";
   }
   if (p.state != S::Closed && p.state != S::Unavailable && p.state != S::Off && p.state != S::Spent && p.jobs > 0) {
     s += " " + std::to_string(p.jobs) + " of " + counted(p.max_jobs, "batch", "batches") + " used this session.";
@@ -995,7 +960,7 @@ json tried_job(const AiFacts& ai, const AiSelfTest& run, const AiJob& j) {
     case AiStep::Waiting: return check(label, "wait", "Waiting for its turn.");
     case AiStep::Running: return check(label, "wait", "Asking " + name_of(ai, j.provider) + ".");
     case AiStep::Skipped: {
-      if (j.model.empty()) return check(label, "warn", "Has no model yet.");
+      if (j.model.empty()) return check(label, "warn", "Has no provider yet.");
       const auto l = std::find_if(run.lists.begin(), run.lists.end(), [&](const AiList& a) { return a.provider == j.provider; });
       if (l != run.lists.end() && l->why != AiFailure::None) {
         return check(label, "fail", name_of(ai, j.provider) + ": " + failure_words(l->why));
@@ -1003,6 +968,12 @@ json tried_job(const AiFacts& ai, const AiSelfTest& run, const AiJob& j) {
       return check(label, "warn", "Not tried.");
     }
     case AiStep::Failed: {
+      // A server that holds several models, or a service, may insist on a name: said with the way to give it one.
+      const AiSlot* slot = slot_of(ai, j.slot);
+      if (j.why == AiFailure::BadRequest && slot != nullptr && slot->titled) {
+        return check(label, "fail", name_of(ai, j.provider) + " wants a model's name: type one for " + label +
+                                        " on AI › Models and servers, under Advanced.");
+      }
       const std::string who = proto::shown_model(j.model) ? j.model : std::string("Its model");
       return check(label, "fail", j.why == AiFailure::None
                                       ? who + " answered, but not in the form asked for: choose another model for it."
@@ -1021,16 +992,11 @@ json tried_job(const AiFacts& ai, const AiSelfTest& run, const AiJob& j) {
   } else if (j.slot == proto::kDecisions) {
     good = j.total_ms <= 1500;
     words = "Answers in " + spoken_seconds(j.total_ms) + (good ? "." : ": people wait that long before anybody answers.");
-  } else if (j.slot == proto::kBarkLive) {
-    good = j.first_token_ms <= 1000;
-    words = "First words after " + spoken_seconds(j.first_token_ms) + (good ? "." : ": late for a word in passing.");
   } else if (j.slot == proto::kMemory && j.total_ms > 15'000) {
     good = false;
     words = "Works, but slowly: " + spoken_seconds(j.total_ms) + " for a few words. Characters may remember a talk late.";
   } else {
-    words = j.slot == proto::kBarkPool ? "Works. These are written while you rest, so their speed does not matter."
-            : j.slot == proto::kMemory ? "Works."
-                                       : "Works. A draft may take its time.";
+    words = j.slot == proto::kBarkPool ? "Works. These lines are written ahead, so their speed does not matter." : "Works.";
   }
   if (j.stood_in) {
     good = false;
@@ -1052,40 +1018,12 @@ json selftest_body(const SpaceFacts& f) {
   const std::size_t of = st.jobs.size();
   std::string s = st.running ? std::string("Trying every job: it takes about ten seconds.")
                   : static_cast<std::size_t>(passed) == of
-                      ? std::string("Every job has a model that answers.")
-                      : std::to_string(passed) + " of " + std::to_string(of) + " jobs have a model that answers.";
+                      ? std::string("Every job gets an answer.")
+                      : std::to_string(passed) + " of " + std::to_string(of) + " jobs get an answer.";
   return json{{"sentence", std::move(s)}, {"checks", std::move(checks)}};
 }
 
-// A job's model picker's choices (GraceUI D193): what the job's provider (the one chosen and waiting for its model,
-// else the job's now) listed last, in its order, each id pickable, at most 256 (what GraceUI reads). None before a list
-// has answered: the picker says why in `empty`'s words (GraceUI 1.37), and keeps the job's model shown. With no service
-// or server to choose, the first one's models fill every job in by themselves.
-json choices_body(const SpaceFacts& f, std::string_view provider) {
-  json choices = json::array();
-  if (f.ai != nullptr) {
-    const std::vector<std::string>* ids = provider.empty() ? nullptr : listed_of(*f.ai, provider);
-    if (ids != nullptr) {
-      for (const std::string& id : *ids) {
-        if (!pickable(id)) continue;
-        choices.push_back(json{{"value", id}, {"label", id}});
-        if (choices.size() == 256) break;
-      }
-    }
-  }
-  const AiProvider* p = f.ai != nullptr ? provider_of(*f.ai, provider) : nullptr;
-  const bool any = f.ai != nullptr && std::any_of(f.ai->providers.begin(), f.ai->providers.end(), [&](const AiProvider& a) {
-    return !key_refused(a) && on_side(*f.ai, a);
-  });
-  const char* empty = p == nullptr                    ? any ? "Choose a server first" : "Then it fills in by itself"
-                      : p->key == AiKey::Missing      ? "It waits for its key"
-                      : p->asked == AiStep::Running   ? "Asking for its models"
-                      : p->asked == AiStep::Passed    ? "It has no model yet"
-                                                      : "Its models show once it answers";
-  return json{{"choices", std::move(choices)}, {"empty", empty}};
-}
-
-// Every job's server picker's choices: providers.toml's providers on the side the player runs models on, in its order,
+// Every job's provider picker's choices: providers.toml's providers on the side the player runs models on, in its order,
 // but one whose last call was refused for its key (a job's pick of it stays shown, unlisted, and its row says why).
 json provider_choices_body(const SpaceFacts& f) {
   json choices = json::array();
@@ -1237,7 +1175,7 @@ json performance_body(const SpaceFacts& f) {
   return body;
 }
 
-// Whether the Conversation job's model runs on a local provider (this PC, or one of the home network), for C5's
+// Whether Dialogue's model runs on a local provider (this PC, or one of the home network), for C5's
 // targets; a cloud provider's otherwise, or before EldenNet knows (the default presets are cloud ones, O88).
 bool local_dialogue(const SpaceFacts& f) {
   if (f.ai == nullptr) return false;
@@ -1253,7 +1191,7 @@ std::string target_of(std::int64_t ms) {
   return text;
 }
 
-// Traces' sentence, one line in game: the session's first pages against C5's targets for where the Conversation job's
+// Traces' sentence, one line in game: the session's first pages against C5's targets for where Dialogue's
 // model runs; with no line shown yet, the calls for one that ended with nothing on screen (AI › Payloads says why).
 std::string traces_words(const proto::TraceSummary& s, bool local) {
   if (s.lines == 0) {
@@ -1892,19 +1830,7 @@ constexpr std::array<std::string_view, 38> kStates = {
     kBookStateTopic,
     "selftest",
     "space.state",
-    "ai.choices.dialogue",
-    "ai.choices.decisions",
-    "ai.choices.bark_live",
-    "ai.choices.bark_pool",
-    "ai.choices.memory",
-    "ai.choices.draft",
     kProviderChoices,
-    "ai.choices.dialogue.fallback",
-    "ai.choices.decisions.fallback",
-    "ai.choices.bark_live.fallback",
-    "ai.choices.bark_pool.fallback",
-    "ai.choices.memory.fallback",
-    "ai.choices.draft.fallback",
     kContentTopic,
     kReportTopic,
     kUsageTopic,
@@ -1943,13 +1869,13 @@ const char* level_word(LogLevel level) noexcept {
 }  // namespace
 
 const char* job_words(std::string_view slot) noexcept {
-  if (slot == proto::kDialogue) return "Conversation";
-  if (slot == proto::kBarkLive) return "Quick lines";
-  if (slot == proto::kBarkPool) return "Prepared lines";
-  if (slot == proto::kMemory) return "Memories";
+  if (slot == proto::kDialogue || slot == proto::kBarkLive) return "Dialogue";  // a short live line is Dialogue's too
+  if (slot == proto::kBarkPool) return "Combat";
+  if (slot == proto::kMemory) return "Memory";
+  if (slot == proto::kActions) return "Actions";
   if (slot == proto::kSelftest) return "Try-out";  // an older record's: the jobs are tried on their own slots now
-  if (slot == proto::kDecisions) return "Who is meant";
-  if (slot == proto::kDraft) return "Profile drafts";
+  if (slot == proto::kDecisions) return "Target selector";
+  if (slot == proto::kDraft) return "Profile draft";  // Dialogue's provider writes it
   return "";
 }
 
@@ -2198,8 +2124,8 @@ std::string Space::set(const json& id, const json& args, const SpaceFacts& facts
   }
   const JobRow row = row_of_key(key);
   // A picker's Default (GraceUI D199: an empty default, offered first, sent back as ""): the row's reset, the preset's
-  // again.
-  if (row.job != nullptr && value == "") {
+  // again. A name emptied on a job the player has given a provider takes the name alone away (below).
+  if (row.job != nullptr && value == "" && (row.part == Part::Provider || picked_.count(row.job->slot) == 0)) {
     return reset(id, json{{"scope", "key"}, {"target", key}}, facts);
   }
   const auto hold = [&](const json& v) {
@@ -2209,117 +2135,40 @@ std::string Space::set(const json& id, const json& args, const SpaceFacts& facts
       ++settings_rev_;
     }
   };
-  // A job's provider, or its fallback's: one of providers.toml's, its key not refused (invariant 3).
-  if (row.job != nullptr && (row.part == Part::Provider || row.part == Part::FallbackProvider)) {
-    const Job* job = row.job;
+  // A job's provider: one of providers.toml's, its key not refused (invariant 3). It is all the job needs, so it is
+  // written at once; a name typed for the job goes, since it was the other provider's.
+  if (row.job != nullptr && row.part == Part::Provider) {
     const std::string& v = value.get_ref<const std::string&>();
     const AiProvider* p = provider_of(*facts.ai, v);
-    if (p == nullptr) {
-      return refuse("invalid_value", "That server is not in your list: add it first.");
-    }
+    if (p == nullptr) return refuse("invalid_value", "That provider is not in your list: add it first.");
     if (key_refused(*p)) return refuse("invalid_value", refused_words(*p));
-    const AiSlot* slot = slot_of(*facts.ai, job->slot);
-    if (row.part == Part::Provider) {
-      // Written at once with the job's model where the new one has it too, or, for a server of the player's own, with
-      // the model it holds loaded (else its first); a service lists hundreds, and one that has not answered none: then
-      // it waits, shown on its row, for a model of its list.
-      const std::string now = slot != nullptr ? slot->provider : std::string();
-      const std::string model = slot != nullptr ? slot->model : std::string();
-      pending_.erase(std::string(job->slot));
-      hold(value);
-      if (v != now) {
-        const std::vector<std::string>* ids = listed_of(*facts.ai, v);
-        std::string next;
-        if (ids != nullptr && !model.empty() && std::find(ids->begin(), ids->end(), model) != ids->end()) {
-          next = model;
-        } else if (ids != nullptr && !p->cloud) {
-          next = proto::model_to_start(*ids, p->loaded);
-          if (!pickable(next)) next.clear();
-        }
-        if (!next.empty()) {
-          changes_.push_back(Change{std::string(job->key), next, v});
-          if (json& shown = values_[std::string(job->key)]; shown != next) {
-            shown = next;
-            ++settings_rev_;
-          }
-        } else {
-          pending_[std::string(job->slot)] = v;
-        }
+    const AiSlot* slot = slot_of(*facts.ai, row.job->slot);
+    hold(value);
+    if (slot == nullptr || slot->provider != v) {
+      if (json& name = values_[std::string(row.job->key)]; name != "") {
+        name = "";
+        ++settings_rev_;
       }
-    } else {
-      // The fallback's provider, for a job with a model of its own: chosen while the fallback now is one it listed (and
-      // not the job's own model there), it is written at once with it; otherwise it waits for a model of its list.
-      if (const std::string why = fallback_refusal(*job, slot); !why.empty()) return refuse("not_now", why);
-      const std::string now = slot->fallback.empty() ? std::string() : slot->fallback_provider;
-      pending_fallback_.erase(std::string(job->slot));
-      hold(value);
-      if (v != now) {
-        const std::vector<std::string>* ids = listed_of(*facts.ai, v);
-        if (!slot->fallback.empty() && ids != nullptr &&
-            std::find(ids->begin(), ids->end(), slot->fallback) != ids->end() &&
-            !(v == slot->provider && slot->fallback == slot->model)) {
-          changes_.push_back(Change{std::string(job->fallback_key), slot->fallback, v});
-        } else {
-          pending_fallback_[std::string(job->slot)] = v;
-        }
-      }
+      changes_.push_back(Change{std::string(row.job->key), "", v});
     }
     note.result = "ok";
     return answer(id, "", "");
   }
-  // A job's model: one of the choices its picker shows, what the job's provider listed (GraceUI D193; invariant 3), on
-  // the provider chosen for it and waiting, else the job's own.
+  // The name a job's requests give their model, as the player types it, on the job's provider: a title, unless that
+  // provider asks for a model by name.
   if (row.job != nullptr && row.part == Part::Model) {
-    const Job* job = row.job;
-    const AiSlot* slot = slot_of(*facts.ai, job->slot);
-    const auto waiting = pending_.find(job->slot);
-    const std::string provider = waiting != pending_.end() ? waiting->second
-                                 : slot != nullptr         ? slot->provider
-                                                           : std::string();
-    if (provider.empty()) {
-      return refuse("not_now", facts.ai->providers.empty() ? std::string("Add a service or a server first.")
-                                                           : "Choose a server for " + std::string(job_words(job->slot)) + " first.");
+    const AiSlot* slot = slot_of(*facts.ai, row.job->slot);
+    if (slot == nullptr || slot->provider.empty()) {
+      return refuse("not_now", facts.ai->providers.empty() ? std::string("Add a provider first.")
+                                                           : "Choose a provider for " +
+                                                                 std::string(job_words(row.job->slot)) + " first.");
     }
-    const std::vector<std::string>* ids = listed_of(*facts.ai, provider);
-    if (ids == nullptr) {
-      return refuse("not_now", name_of(*facts.ai, provider) + " has not listed its models yet: press Look again on its row.");
+    const std::string name(value.get_ref<const std::string&>());
+    if (!name.empty() && !pickable(name)) {
+      return refuse("invalid_value", "A model's name is one line of at most 200 letters, and not a path.");
     }
-    const std::string& v = value.get_ref<const std::string&>();
-    if (!pickable(v) || std::find(ids->begin(), ids->end(), v) == ids->end()) {
-      return refuse("invalid_value",
-                    name_of(*facts.ai, provider) + " does not have that model now: press Look again on its row.");
-    }
-    const bool same = slot != nullptr && waiting == pending_.end() && v == slot->model;
-    if (waiting != pending_.end()) pending_.erase(waiting);
-    hold(value);
-    if (!same) changes_.push_back(Change{s->key, value, provider});  // the job's model now again: nothing to write
-    note.result = "ok";
-    return answer(id, "", "");
-  }
-  // A job's fallback: one of what its provider listed (the provider chosen for it and waiting, else the fallback's now,
-  // else the job's), for a job with a model of its own, and not the job's own model there.
-  if (row.job != nullptr && row.part == Part::Fallback) {
-    const Job* job = row.job;
-    const AiSlot* slot = slot_of(*facts.ai, job->slot);
-    if (const std::string why = fallback_refusal(*job, slot); !why.empty()) return refuse("not_now", why);
-    const std::string provider = fallback_source(job->slot, *facts.ai);
-    const std::vector<std::string>* ids = listed_of(*facts.ai, provider);
-    if (ids == nullptr) {
-      return refuse("not_now", name_of(*facts.ai, provider) + " has not listed its models yet: press Look again on its row.");
-    }
-    const std::string& v = value.get_ref<const std::string&>();
-    if (!pickable(v) || std::find(ids->begin(), ids->end(), v) == ids->end()) {
-      return refuse("invalid_value",
-                    name_of(*facts.ai, provider) + " does not have that model now: press Look again on its row.");
-    }
-    if (provider == slot->provider && v == slot->model) {
-      return refuse("invalid_value", "That is the job's own model: choose another to stand in for it.");
-    }
-    const auto waiting = pending_fallback_.find(job->slot);
-    const bool same = waiting == pending_fallback_.end() && v == slot->fallback && provider == slot->fallback_provider;
-    if (waiting != pending_fallback_.end()) pending_fallback_.erase(waiting);
-    hold(value);
-    if (!same) changes_.push_back(Change{s->key, value, provider});
+    hold(name);
+    if (slot->titled ? !name.empty() : name != slot->model) changes_.push_back(Change{s->key, name, slot->provider});
     note.result = "ok";
     return answer(id, "", "");
   }
@@ -2430,10 +2279,10 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
   }
 
   if (name == kPrebakeCommand) {
-    // "Prepare lines now" (PAGES §4.6.2): at the title or at rest only, with the pools open and on; the core starts it
+    // "Write lines now" (PAGES §4.6.2): at the title or at rest only, with the pools open and on; the core starts it
     // at the next step, and `ai.pools` follows.
     using S = proto::PoolState;
-    if (facts.ai_paused) return refuse("not_now", "Pause AI is on: resume it to prepare lines.");
+    if (facts.ai_paused) return refuse("not_now", "Pause AI is on: resume it to have lines written.");
     if (ai->providers.empty()) {
       return refuse("not_now", "Paste a service's key, or add a server, first: AI › Models and servers.");
     }
@@ -2441,13 +2290,13 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
       return refuse("not_now", "Model calls wait until EldenNet has confirmed that this session is offline and solo.");
     }
     if (facts.pools == nullptr || facts.pools->state == S::Closed) {
-      return refuse("not_now", "Prepared lines start once EldenNet has found your saves.");
+      return refuse("not_now", "Combat lines start once EldenNet has found your saves.");
     }
     const proto::PoolsView& p = *facts.pools;
     if (p.state == S::Unavailable) {
-      return refuse("not_now", "Prepared lines are unavailable this session. System › Logs says why.");
+      return refuse("not_now", "New combat lines are unavailable this session. System › Logs says why.");
     }
-    if (p.state == S::Off) return refuse("not_now", "Set Prepared-line batches per session above 0 first.");
+    if (p.state == S::Off) return refuse("not_now", "Set Combat-line batches per session above 0 first.");
     if (p.prebake) return refuse("busy", "");
     if (p.state == S::Held) return refuse("not_now", "No model call may go out now. System › Status says why.");
     if (p.state == S::Talk) {
@@ -2471,7 +2320,8 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
     if (url.problem != proto::UrlProblem::None) return refuse("invalid_value", url_words(url.problem));
     for (const std::vector<AiProvider>* list : {&ai->providers, &ai->offered}) {
       for (const AiProvider& a : *list) {
-        if (a.base_url == url.url) {
+        // A server may stand twice under two names, one for each job it does; a service EldenNet knows, once.
+        if (a.base_url == url.url && (typed.empty() || a.offered || a.suggests)) {
           return refuse("invalid_value", a.offered ? a.name + " is in the list above: paste its key there."
                                                    : a.name + " is at that address already.");
         }
@@ -2495,15 +2345,6 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
     if (p->key == AiKey::Missing) return refuse("not_now", p->name + " waits for its key: paste it first.");
     if (key_refused(*p)) return refuse("not_now", refused_words(*p));
     if (ai->selftest.running) return refuse("not_now", kTrying);
-    if (p->cloud && !p->suggests) {
-      return refuse("not_now", "Choose Conversation's server and model under Who does what: a job without a model of its "
-                               "own uses the same.");
-    }
-    if (!p->cloud) {
-      const std::vector<std::string>* ids = listed_of(*ai, p->id);
-      if (ids == nullptr) return refuse("not_now", p->name + " has not listed its models yet: press Look again on its row.");
-      if (proto::model_to_start(*ids, p->loaded).empty()) return refuse("not_now", p->name + " has no model that can talk.");
-    }
     AiRequest r;
     r.kind = AiRequest::Kind::UseForAll;
     r.id = p->id;
@@ -2643,52 +2484,23 @@ std::string Space::reset(const json& id, const json& args, const SpaceFacts& fac
       return refuse("not_now", "Your providers file has a problem: correct it first. System › Status says what.");
     }
   }
-  // A job's provider and model rows reset as one: its pick removed from providers.toml, its whole [slots.<slot>] (the
-  // preset's provider, model and fallback again), or, with no pick there, its provider waiting for a model dropped and
-  // its rows as the facts have them. Its two fallback rows likewise, but for the fallback alone, after the jobs' own
-  // rows, so that a page's reset removes each table once.
+  // A job's two rows reset as one: its pick removed from providers.toml, its whole [slots.<slot>], so that the preset's
+  // choice holds again, or Dialogue's; once, however many of its rows a page's reset names.
   std::set<std::string_view> jobs_reset;
-  std::set<std::string_view> fallbacks_reset;
-  const auto hold = [&](std::string_view key, const json& value) {
-    json& held = values_[std::string(key)];
-    if (held != value) {
-      held = value;
-      ++settings_rev_;
+  for (const Setting* s : chosen) {
+    const JobRow row = row_of_key(s->key);
+    if (row.job == nullptr) {
+      change(*s, s->fallback);
+      continue;
     }
-  };
-  for (const bool fallbacks : {false, true}) {
-    for (const Setting* s : chosen) {
-      const JobRow row = row_of_key(s->key);
-      if (row.job == nullptr) {
-        if (!fallbacks) change(*s, s->fallback);
-        continue;
+    if (picked_.count(row.job->slot) == 0 || !jobs_reset.insert(row.job->slot).second) continue;
+    for (const std::string_view key : {row.job->key, row.job->provider_key}) {
+      if (json& held = values_[std::string(key)]; held != "") {
+        held = "";
+        ++settings_rev_;
       }
-      if (of_fallback(row.part) != fallbacks) continue;
-      const Job* job = row.job;
-      const AiSlot* slot = slot_of(*facts.ai, job->slot);
-      const bool picked = picked_.count(job->slot) != 0;
-      if (!fallbacks) {
-        if (!jobs_reset.insert(job->slot).second) continue;
-        pending_.erase(std::string(job->slot));
-        pending_fallback_.erase(std::string(job->slot));
-        hold(job->key, picked || slot == nullptr ? json("") : json(slot->model));
-        hold(job->provider_key, picked || slot == nullptr ? json("") : json(slot->provider));
-        if (picked) {
-          hold(job->fallback_key, "");
-          hold(job->fallback_provider_key, "");
-          changes_.push_back(Change{std::string(job->key), "", ""});
-        }
-        continue;
-      }
-      if (!fallbacks_reset.insert(job->slot).second) continue;
-      pending_fallback_.erase(std::string(job->slot));
-      const bool fallback_picked = fallback_picked_.count(job->slot) != 0;
-      if (picked && jobs_reset.count(job->slot) != 0) continue;  // the job's table goes already, its fallback with it
-      const bool none = fallback_picked || slot == nullptr || slot->fallback.empty();
-      hold(job->fallback_key, none ? json("") : json(slot->fallback));
-      hold(job->fallback_provider_key, none ? json("") : json(slot->fallback_provider));
-      if (fallback_picked) changes_.push_back(Change{std::string(job->fallback_key), "", ""});
     }
+    changes_.push_back(Change{std::string(row.job->key), "", ""});
   }
   note.result = "ok";
   return answer(id, "", "");
@@ -2848,51 +2660,26 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
 void Space::sync(const SpaceFacts& facts) {
   if (facts.ai == nullptr) return;
   std::set<std::string, std::less<>> picked;
-  std::set<std::string, std::less<>> fallback_picked;
   for (const AiSlot& s : facts.ai->slots) {
     if (job_of_slot(s.slot) == nullptr) continue;
     if (s.picked) picked.insert(std::string(s.slot));
-    if (s.fallback_picked) fallback_picked.insert(std::string(s.slot));
   }
   if (const json where = facts.ai->where == AiWhere::Cloud ? "cloud" : facts.ai->where == AiWhere::Own ? "own" : "both";
       find(kWhereKey) != nullptr && values_[std::string(kWhereKey)] != where) {
     values_[std::string(kWhereKey)] = where;
     ++settings_rev_;
   }
-  if (picked != picked_ || fallback_picked != fallback_picked_) {
+  if (picked != picked_) {
     picked_ = std::move(picked);
-    fallback_picked_ = std::move(fallback_picked);
     ++settings_rev_;
   }
   for (const Job& j : kJobs) {
     const AiSlot* s = slot_of(*facts.ai, j.slot);
-    // A provider waiting for a model goes once it is the job's own (or its fallback's), or no longer in providers.toml.
-    if (const auto waiting = pending_.find(j.slot); waiting != pending_.end()) {
-      if (provider_of(*facts.ai, waiting->second) == nullptr || (s != nullptr && s->provider == waiting->second)) {
-        pending_.erase(waiting);
-      }
-    }
-    if (const auto waiting = pending_fallback_.find(j.slot); waiting != pending_fallback_.end()) {
-      if (provider_of(*facts.ai, waiting->second) == nullptr ||
-          (s != nullptr && !s->fallback.empty() && s->fallback_provider == waiting->second)) {
-        pending_fallback_.erase(waiting);
-      }
-    }
-    const auto waiting = pending_.find(j.slot);
-    const auto waiting_fallback = pending_fallback_.find(j.slot);
-    // GraceUI holds a picked value to 200 bytes (D193): a longer id from the player's file shows as none chosen.
-    const json model = s != nullptr && s->model.size() <= 200 ? s->model : std::string();
-    const json provider = waiting != pending_.end() ? waiting->second
-                          : s != nullptr             ? s->provider
-                                                     : std::string();
-    const bool fallback = s != nullptr && !s->fallback.empty() && s->fallback.size() <= 200;
-    const json fallback_model = fallback ? s->fallback : std::string();
-    const json fallback_provider = waiting_fallback != pending_fallback_.end() ? waiting_fallback->second
-                                   : fallback                                   ? s->fallback_provider
-                                                                                : std::string();
-    for (const auto& [key, value] : {std::pair{j.key, model}, std::pair{j.provider_key, provider},
-                                     std::pair{j.fallback_key, fallback_model},
-                                     std::pair{j.fallback_provider_key, fallback_provider}}) {
+    // The job's provider now, and its model's name where it has one of its own; GraceUI holds a text to 200 bytes (D193),
+    // so a longer one from the player's file shows as none.
+    const json name = s != nullptr && !s->titled && s->model.size() <= 200 ? s->model : std::string();
+    const json provider = s != nullptr ? s->provider : std::string();
+    for (const auto& [key, value] : {std::pair{j.key, name}, std::pair{j.provider_key, provider}}) {
       if (find(key) == nullptr) continue;
       json& held = values_[std::string(key)];
       if (held != value) {
@@ -2901,13 +2688,6 @@ void Space::sync(const SpaceFacts& facts) {
       }
     }
   }
-}
-
-std::string Space::fallback_source(std::string_view slot, const AiFacts& ai) const {
-  if (const auto waiting = pending_fallback_.find(slot); waiting != pending_fallback_.end()) return waiting->second;
-  const AiSlot* s = slot_of(ai, slot);
-  if (s == nullptr) return {};
-  return s->fallback.empty() ? s->provider : s->fallback_provider;
 }
 
 std::vector<Space::Change> Space::take_changes() {
@@ -2933,7 +2713,7 @@ void Space::log_line(std::string_view text, std::uint64_t t_ms, LogLevel level) 
   while (rows_.size() > 500) rows_.pop_front();  // the topic's ring (pages/space.toml)
 }
 
-// What First light's steps look at (setup.hpp): where models run, Conversation's provider, the newest try-out, and how
+// What First light's steps look at (setup.hpp): where models run, Dialogue's provider, the newest try-out, and how
 // EldenNet stands.
 SetupFacts Space::setup_facts(const SpaceFacts& f) const {
   SetupFacts s;
@@ -2978,13 +2758,12 @@ SetupFacts Space::setup_facts(const SpaceFacts& f) const {
   return s;
 }
 
-// A job's provider and model rows are changed when providers.toml holds a model of its own for it, its fallback rows
-// when it holds a fallback (their values are the job's now, whose default stands for the preset's); any other row by
-// its value.
+// A job's two rows are changed when providers.toml holds a pick of its own for it (their values are the job's now, whose
+// default stands for the preset's, or Dialogue's); any other row by its value.
 bool Space::is_changed(const Setting& s) const {
   const JobRow row = row_of_key(s.key);
   if (row.job == nullptr) return values_.contains(s.key) && values_.at(s.key) != s.fallback;
-  return of_fallback(row.part) ? fallback_picked_.count(row.job->slot) != 0 : picked_.count(row.job->slot) != 0;
+  return picked_.count(row.job->slot) != 0;
 }
 
 json Space::settings_body() const {
@@ -3112,17 +2891,6 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   }
   if (topic.rfind(std::string(kProfilesFamily) + "/", 0) == 0) {
     return Characters::document_body(facts.characters, topic.substr(kProfilesFamily.size() + 1));
-  }
-  for (const Job& j : kJobs) {
-    if (topic == j.fallback_topic) {
-      return choices_body(facts, facts.ai != nullptr ? fallback_source(j.slot, *facts.ai) : std::string());
-    }
-    if (topic != j.topic) continue;
-    const auto waiting = pending_.find(j.slot);
-    const AiSlot* s = facts.ai != nullptr ? slot_of(*facts.ai, j.slot) : nullptr;
-    return choices_body(facts, waiting != pending_.end() ? std::string_view(waiting->second)
-                               : s != nullptr          ? std::string_view(s->provider)
-                                                       : std::string_view());
   }
   return json::object();
 }

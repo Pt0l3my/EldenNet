@@ -118,7 +118,7 @@ shape = "state"
 id = "ai.budgets"
 shape = "state"
 
-# AI › Models and servers' Prepared lines (PAGES §4.6.2; NPC §9.5): the pools' state in words and a row per kind of character
+# AI › Models and servers' Combat lines (PAGES §4.6.2; NPC §9.5): the pools' state in words and a row per kind of character
 # that may speak, met or not (G5), its moments and lines counted; never a line (pool lines are never listed before they
 # play).
 [[topic]]
@@ -160,56 +160,11 @@ private = true
 # stand-in's, what the stand-in's server listed; and every server picker's: the providers of providers.toml on the side
 # the player runs models on, whose key was not refused.
 
-[[topic]]
-id = "ai.choices.dialogue"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.decisions"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.bark_live"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.bark_pool"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.memory"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.draft"
-shape = "state"
+# Every job's provider picker's choices (GraceUI D193): the providers of providers.toml on the side the player runs
+# models on, whose key was not refused.
 
 [[topic]]
 id = "ai.choices.providers"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.dialogue.fallback"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.decisions.fallback"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.bark_live.fallback"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.bark_pool.fallback"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.memory.fallback"
-shape = "state"
-
-[[topic]]
-id = "ai.choices.draft.fallback"
 shape = "state"
 
 # GraceUI's framework topic (D188, GraceUI 0.2.7): the pages greyed and their words. At L1 Home and the AI pages are
@@ -737,147 +692,9 @@ key = "slots.dialogue.provider"
 type = "text"
 choices_from = "ai.choices.providers"
 default = ""
-label = "Conversation"
-help = "Answers when you talk to a character. Choose the service or the server that does it. Default: the one EldenNet chose."
-synonyms = ["provider", "server", "conversation", "dialogue", "chat", "talk"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.dialogue.model"
-type = "text"
-choices_from = "ai.choices.dialogue"
-with = { key = "slots.dialogue.provider", label = "Model" }
-default = ""
-label = "Conversation: model"
-help = "The model that does it, from those its server has. Default: the one EldenNet chose."
-synonyms = ["model", "conversation", "dialogue", "chat", "talk"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.dialogue.fallback_provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Conversation: stand-in's server"
-help = "Where the stand-in runs, which answers when this job's model fails. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "provider", "server", "conversation", "dialogue", "chat", "talk"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.dialogue.fallback"
-type = "text"
-choices_from = "ai.choices.dialogue.fallback"
-with = { key = "slots.dialogue.fallback_provider", label = "Model" }
-default = ""
-label = "Conversation: stand-in"
-help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "model", "conversation", "dialogue", "chat", "talk"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.decisions.provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Who is meant"
-help = "Chooses which character you mean when several are near, and who speaks next. Choose the service or the server that does it. Default: the one EldenNet chose."
-synonyms = ["provider", "server", "decisions", "target", "selector", "speaker", "next"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.decisions.model"
-type = "text"
-choices_from = "ai.choices.decisions"
-with = { key = "slots.decisions.provider", label = "Model" }
-default = ""
-label = "Who is meant: model"
-help = "The model that does it, from those its server has. Default: the one EldenNet chose."
-synonyms = ["model", "decisions", "target", "selector", "speaker", "next"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.decisions.fallback_provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Who is meant: stand-in's server"
-help = "Where the stand-in runs, which answers when this job's model fails. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "provider", "server", "decisions", "target", "selector", "speaker", "next"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.decisions.fallback"
-type = "text"
-choices_from = "ai.choices.decisions.fallback"
-with = { key = "slots.decisions.fallback_provider", label = "Model" }
-default = ""
-label = "Who is meant: stand-in"
-help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "model", "decisions", "target", "selector", "speaker", "next"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.bark_live.provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Quick lines"
-help = "Short lines said in the moment, such as the answer when you call out to someone. Choose the service or the server that does it. Default: the one EldenNet chose."
-synonyms = ["provider", "server", "barks", "lines", "shouts", "action"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.bark_live.model"
-type = "text"
-choices_from = "ai.choices.bark_live"
-with = { key = "slots.bark_live.provider", label = "Model" }
-default = ""
-label = "Quick lines: model"
-help = "The model that does it, from those its server has. Default: the one EldenNet chose."
-synonyms = ["model", "barks", "lines", "shouts", "action"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.bark_live.fallback_provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Quick lines: stand-in's server"
-help = "Where the stand-in runs, which answers when this job's model fails. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "provider", "server", "barks", "lines", "shouts", "action"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.bark_live.fallback"
-type = "text"
-choices_from = "ai.choices.bark_live.fallback"
-with = { key = "slots.bark_live.fallback_provider", label = "Model" }
-default = ""
-label = "Quick lines: stand-in"
-help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "model", "barks", "lines", "shouts", "action"]
+label = "Dialogue"
+help = "What characters say outside a fight: their answers when you talk to them, and what they say on their own. Choose the provider that does it. Default: your first provider."
+synonyms = ["provider", "server", "model", "conversation", "talk", "chat", "reply", "greeting"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
@@ -887,47 +704,33 @@ key = "slots.bark_pool.provider"
 type = "text"
 choices_from = "ai.choices.providers"
 default = ""
-label = "Prepared lines"
-help = "Short lines written ahead for soldiers and passers-by. Choose the service or the server that does it. Default: the one EldenNet chose."
-synonyms = ["provider", "server", "barks", "lines", "prepared", "pool"]
+label = "Combat"
+help = "The lines fighters say in a fight, soldiers and named characters alike. They are written ahead in quiet moments, since a model answers too slowly in the middle of a fight. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
+synonyms = ["provider", "server", "model", "combat", "fight", "barks", "battle", "lines"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
 
 [[setting]]
-key = "slots.bark_pool.model"
-type = "text"
-choices_from = "ai.choices.bark_pool"
-with = { key = "slots.bark_pool.provider", label = "Model" }
-default = ""
-label = "Prepared lines: model"
-help = "The model that does it, from those its server has. Default: the one EldenNet chose."
-synonyms = ["model", "barks", "lines", "prepared", "pool"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.bark_pool.fallback_provider"
+key = "slots.decisions.provider"
 type = "text"
 choices_from = "ai.choices.providers"
 default = ""
-label = "Prepared lines: stand-in's server"
-help = "Where the stand-in runs, which answers when this job's model fails. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "provider", "server", "barks", "lines", "prepared", "pool"]
+label = "Target selector"
+help = "Works out which character you mean when several are near, and who speaks next. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
+synonyms = ["provider", "server", "model", "target", "selector", "decisions", "addressee", "who", "next"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
 
 [[setting]]
-key = "slots.bark_pool.fallback"
+key = "slots.actions.provider"
 type = "text"
-choices_from = "ai.choices.bark_pool.fallback"
-with = { key = "slots.bark_pool.fallback_provider", label = "Model" }
+choices_from = "ai.choices.providers"
 default = ""
-label = "Prepared lines: stand-in"
-help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "model", "barks", "lines", "prepared", "pool"]
+label = "Actions"
+help = "For what characters do besides talking. Nothing uses it yet: in this version characters only talk. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
+synonyms = ["provider", "server", "model", "actions", "gestures", "do"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
@@ -937,9 +740,53 @@ key = "slots.memory.provider"
 type = "text"
 choices_from = "ai.choices.providers"
 default = ""
-label = "Memories"
-help = "Writes what characters remember of what happened. Choose the service or the server that does it. Default: the one EldenNet chose."
-synonyms = ["provider", "server", "memory", "memories", "remember"]
+label = "Memory"
+help = "Writes down what characters remember of you and of what happened. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
+synonyms = ["provider", "server", "model", "memories", "remember", "diary"]
+home = "ai.models"
+effect = "next_request"
+availability = "live"
+
+[[setting]]
+key = "slots.dialogue.model"
+type = "text"
+default = ""
+label = "Dialogue: model name"
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+synonyms = ["model", "title", "name", "conversation", "talk", "chat", "reply", "greeting"]
+home = "ai.models"
+effect = "next_request"
+availability = "live"
+
+[[setting]]
+key = "slots.bark_pool.model"
+type = "text"
+default = ""
+label = "Combat: model name"
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+synonyms = ["model", "title", "name", "combat", "fight", "barks", "battle", "lines"]
+home = "ai.models"
+effect = "next_request"
+availability = "live"
+
+[[setting]]
+key = "slots.decisions.model"
+type = "text"
+default = ""
+label = "Target selector: model name"
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+synonyms = ["model", "title", "name", "target", "selector", "decisions", "addressee", "who", "next"]
+home = "ai.models"
+effect = "next_request"
+availability = "live"
+
+[[setting]]
+key = "slots.actions.model"
+type = "text"
+default = ""
+label = "Actions: model name"
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+synonyms = ["model", "title", "name", "actions", "gestures", "do"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
@@ -947,93 +794,16 @@ availability = "live"
 [[setting]]
 key = "slots.memory.model"
 type = "text"
-choices_from = "ai.choices.memory"
-with = { key = "slots.memory.provider", label = "Model" }
 default = ""
-label = "Memories: model"
-help = "The model that does it, from those its server has. Default: the one EldenNet chose."
-synonyms = ["model", "memory", "memories", "remember"]
+label = "Memory: model name"
+help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is the job's own. It is sent as the model's name, so type a real one where a service asks for it."
+synonyms = ["model", "title", "name", "memories", "remember", "diary"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
 
-[[setting]]
-key = "slots.memory.fallback_provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Memories: stand-in's server"
-help = "Where the stand-in runs, which answers when this job's model fails. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "provider", "server", "memory", "memories", "remember"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.memory.fallback"
-type = "text"
-choices_from = "ai.choices.memory.fallback"
-with = { key = "slots.memory.fallback_provider", label = "Model" }
-default = ""
-label = "Memories: stand-in"
-help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "model", "memory", "memories", "remember"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.draft.provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Profile drafts"
-help = "Drafts a character's profile from your notes, when you ask for one. Choose the service or the server that does it. Default: the one EldenNet chose."
-synonyms = ["provider", "server", "draft", "profile", "notes"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.draft.model"
-type = "text"
-choices_from = "ai.choices.draft"
-with = { key = "slots.draft.provider", label = "Model" }
-default = ""
-label = "Profile drafts: model"
-help = "The model that does it, from those its server has. Default: the one EldenNet chose."
-synonyms = ["model", "draft", "profile", "notes"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.draft.fallback_provider"
-type = "text"
-choices_from = "ai.choices.providers"
-default = ""
-label = "Profile drafts: stand-in's server"
-help = "Where the stand-in runs, which answers when this job's model fails. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "provider", "server", "draft", "profile", "notes"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-[[setting]]
-key = "slots.draft.fallback"
-type = "text"
-choices_from = "ai.choices.draft.fallback"
-with = { key = "slots.draft.fallback_provider", label = "Model" }
-default = ""
-label = "Profile drafts: stand-in"
-help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
-synonyms = ["fallback", "stand-in", "model", "draft", "profile", "notes"]
-home = "ai.models"
-effect = "next_request"
-availability = "live"
-
-# The Prepared lines card's own (PAGES §4.5, §4.6.2; NPC §9.5): settings.toml's `[pools] max_jobs_per_session`, a
-# behaviour key the core takes at its next step. "Prepare lines now" is outside it.
+# The Combat lines card's own (PAGES §4.5, §4.6.2; NPC §9.5): settings.toml's `[pools] max_jobs_per_session`, a
+# behaviour key the core takes at its next step. "Write lines now" is outside it.
 [[setting]]
 key = "pools.max_jobs_per_session"
 type = "integer"
@@ -1041,9 +811,9 @@ default = 60
 min = 0
 max = 600
 step = 10
-label = "Prepared-line batches per session"
-help = "How many batches of prepared lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 nothing is prepared, and characters say their written lines. Prepare lines now is not counted. A change takes effect from the next batch."
-synonyms = ["prepared lines", "pool", "pools", "batches", "barks", "limit", "calls"]
+label = "Combat-line batches per session"
+help = "How many batches of combat lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 none are asked for, and fighters say their written lines. Write lines now is not counted. A change takes effect from the next batch."
+synonyms = ["combat lines", "prepared lines", "pool", "pools", "batches", "barks", "limit", "calls"]
 home = "ai.models"
 effect = "next_request"
 availability = "live"
@@ -1186,7 +956,7 @@ key = "autonomy.enabled"
 type = "bool"
 default = true
 label = "Speak their own thoughts"
-help = "A named character near you may say something from their own concerns, with nothing to prompt it. Each such line is a call to the model for Conversation. Takes effect from the next line."
+help = "A named character near you may say something from their own concerns, with nothing to prompt it. Each such line is a call to Dialogue's provider. Takes effect from the next line."
 synonyms = ["autonomy", "think aloud", "own accord", "unprompted"]
 home = "behaviour.speaking"
 effect = "next_moment"
@@ -1377,7 +1147,7 @@ key = "reactions.foe_fled.on"
 type = "bool"
 default = true
 label = "A foe breaks away"
-help = "Someone speaks when the one they fought runs. These are prepared lines only. Takes effect from the next line."
+help = "Someone speaks when the one they fought runs. These are written ahead only. Takes effect from the next line."
 synonyms = ["reaction", "foe fled", "react"]
 home = "behaviour.reactions"
 effect = "next_moment"
@@ -1404,7 +1174,7 @@ key = "reactions.foe_healed.on"
 type = "bool"
 default = true
 label = "A foe heals"
-help = "Someone speaks when the one they fight heals. These are prepared lines only. Takes effect from the next line."
+help = "Someone speaks when the one they fight heals. These are written ahead only. Takes effect from the next line."
 synonyms = ["reaction", "foe healed", "react"]
 home = "behaviour.reactions"
 effect = "next_moment"
@@ -2047,7 +1817,7 @@ related = ["ai.payloads", "ai.models", "settings.developer"]
 help.purpose = "See how quickly each line reached the screen this session, against EldenNet's targets."
 help.steps = [
   "Read the tiles: how soon half the lines show, how soon 9 in 10 do (from 10 lines on), and how many there were.",
-  "The sentence under them says what EldenNet aims for where your Conversation model runs, and whether it does.",
+  "The sentence under them says what EldenNet aims for where your Dialogue model runs, and whether it does.",
   "Read Lines: each line's wait to be sent, its first token, its first page on screen, its total and its verdict.",
   "Quick is a first page within 1.6 s, acceptable within 3.0 s, slow beyond. AI › Payloads says how each call ended.",
 ]
@@ -2189,7 +1959,7 @@ description = "A few short steps: what EldenNet does, who runs the AI models, wh
 increment = "0.4"
 related = ["settings.interface", "graceui/graceui.menu", "graceui/graceui.browser", "docs"]
 help.purpose = "Get EldenNet ready to talk, a step at a time. Everything here can be changed later on its own page."
-help.steps = ["Read each step and do what it asks. Next goes on, Back goes back.", "Skip passes over a step that can wait: where models run, who does what and prepared lines.", "Come back at any time with Run setup again, on Settings › Interface."]
+help.steps = ["Read each step and do what it asks. Next goes on, Back goes back.", "Skip passes over a step that can wait: where models run, who does what and combat lines.", "Come back at any time with Run setup again, on Settings › Interface."]
 
 [page.flow]
 topic = "wizard"
@@ -2211,17 +1981,17 @@ sections = [{ id = "status", title = "How EldenNet stands", blocks = [{ kind = "
 [[page.tabs]]
 id = "provider"
 name = "Where models run"
-sections = [{ id = "where", title = "Where models run", description = "Characters speak through AI models. Choose who runs them: you can change it at any time.", blocks = [{ kind = "shortcuts", keys = ["ai.where"] }, { kind = "component", component = "computed_sentence", topic = "ai.status" }] }, { id = "cloud", title = "In the cloud", shown_with = { topic = "ai.where", field = "cloud" }, description = "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "services", empty = "No service yet: add one under Another service." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "another", title = "Another service", shown_with = { topic = "ai.where", field = "cloud" }, description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.", collapsed = true, blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }] }, { id = "own", title = "Your own servers", shown_with = { topic = "ai.where", field = "own" }, description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "http://127.0.0.1:1234" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }] }]
+sections = [{ id = "where", title = "Where models run", description = "Characters speak through AI models. Choose who runs them: you can change it at any time.", blocks = [{ kind = "shortcuts", keys = ["ai.where"] }, { kind = "component", component = "computed_sentence", topic = "ai.status" }] }, { id = "cloud", title = "In the cloud", shown_with = { topic = "ai.where", field = "cloud" }, description = "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "services", empty = "No service yet: add one under Another service." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "another", title = "Another service", shown_with = { topic = "ai.where", field = "cloud" }, description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.", collapsed = true, blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }] }, { id = "own", title = "Your own servers", shown_with = { topic = "ai.where", field = "own" }, description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "http://127.0.0.1:1234" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }] }]
 
 [[page.tabs]]
 id = "selftest"
 name = "Who does what"
-sections = [{ id = "jobs", title = "Who does what", description = "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.", blocks = [{ kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.dialogue.model", "slots.decisions.provider", "slots.decisions.model", "slots.bark_live.provider", "slots.bark_live.model", "slots.bark_pool.provider", "slots.bark_pool.model", "slots.memory.provider", "slots.memory.model", "slots.draft.provider", "slots.draft.model"] }] }, { id = "try", title = "Try it", description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each job has a line here once it has been tried." } }], actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }] }]
+sections = [{ id = "jobs", title = "Who does what", description = "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.", blocks = [{ kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.bark_pool.provider", "slots.decisions.provider", "slots.actions.provider", "slots.memory.provider"] }] }, { id = "try", title = "Try it", description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each job has a line here once it has been tried." } }], actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }] }]
 
 [[page.tabs]]
 id = "lines"
-name = "Prepared lines"
-sections = [{ id = "lines", title = "Prepare lines ahead", description = "Soldiers and passers-by say short lines, which your model writes ahead of time. EldenNet prepares them while you rest; you can also have them all prepared now.", blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.pools" }], actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. You pay for them as for any call, if a service runs that model. Go on?" }] }]
+name = "Combat lines"
+sections = [{ id = "lines", title = "Lines for a fight", description = "What fighters say in a fight is written ahead, since a model answers too slowly in the middle of one. EldenNet has new lines written while you rest; you can also have them all written now.", blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.pools" }], actions = [{ id = "prebake", label = "Write lines now", command = "pools.prebake", tone = "secondary", confirm = "This has lines written for every kind of character, about 200 model calls to Combat's provider, one at a time, at the title or while you rest. If it is a service, you pay for them as for any call. Go on?" }] }]
 
 [[page.tabs]]
 id = "ready"
@@ -2244,19 +2014,19 @@ title = "Developer"
 blocks = [{ kind = "settings", keys = ["debug.panel", "debug.record_sessions", "debug.log_level"] }]
 
 # ---- AI (PAGES §4.6.2). One page sets up who runs the models and which does each job (the owner's play of the first
-# package, 2026-12-24): where they run, the services with their keys, the player's own servers, the six jobs, a try-out
-# of each, and, folded, the prepared lines and the budgets. It leads with what the AI can do now and why (PAGES §4.4: L2,
+# package, 2026-12-24): where they run, the services with their keys, the player's own servers, the five jobs, a try-out
+# of each, and, folded, the combat lines and the budgets. It leads with what the AI can do now and why (PAGES §4.4: L2,
 # no healthy model, or the gate), from `ai.status`.
 
 [[page]]
 id = "ai.models"
 category = "ai"
 name = "Models and servers"
-description = "Who runs the AI models, and which one does each job."
+description = "Who runs the AI models, and who does each job."
 increment = "0.4"
 related = ["ai.payloads", "system.status"]
-help.purpose = "Choose who runs the models characters speak through, a service in the cloud or servers of your own, and which model does each job."
-help.steps = ["Choose who runs them: a service in the cloud, your own servers, or both.", "In the cloud, paste your key on the service's row. On your own servers, start the program that runs your models: EldenNet finds it on this PC, or give its address if it is on another one.", "Look at Who does what: every job has a server and a model already. Give a job another where you like; Default brings EldenNet's choice back.", "Press Try every job to hear how quickly each answers, and what is wrong where one does not.", "Open a row for its address, its jobs and when it last answered. Look again asks it for its models."]
+help.purpose = "Choose who runs the models characters speak through, a service in the cloud or servers of your own, and which of them does each job."
+help.steps = ["Choose who runs them: a service in the cloud, your own servers, or both.", "In the cloud, paste your key on the service's row. On your own servers, start the program that runs your models: EldenNet finds it on this PC, or give its address if it is on another one.", "Under Who does what, give a job to another provider where you like. A provider is all a job needs; a model's name, under Advanced, is optional.", "Press Try every job to hear how quickly each answers, and what is wrong where one does not.", "Open a row for its address, its jobs and when it last answered. Look again asks it for its models."]
 
 [[page.sections]]
 id = "where"
@@ -2275,7 +2045,7 @@ blocks = [{ kind = "component", component = "table", topic = "providers", props 
 id = "another"
 title = "Another service"
 shown_with = { topic = "ai.where", field = "cloud" }
-description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what."
+description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced."
 collapsed = true
 blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }]
 
@@ -2283,15 +2053,15 @@ blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url
 id = "own"
 title = "Your own servers"
 shown_with = { topic = "ai.where", field = "own" }
-description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own."
+description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name."
 blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "http://127.0.0.1:1234" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }]
 
 [[page.sections]]
 id = "jobs"
 title = "Who does what"
-description = "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is."
-blocks = [{ kind = "settings", keys = ["slots.dialogue.provider", "slots.dialogue.model", "slots.decisions.provider", "slots.decisions.model", "slots.bark_live.provider", "slots.bark_live.model", "slots.bark_pool.provider", "slots.bark_pool.model", "slots.memory.provider", "slots.memory.model", "slots.draft.provider", "slots.draft.model"] }]
-advanced = [{ kind = "settings", keys = ["slots.dialogue.fallback_provider", "slots.dialogue.fallback", "slots.decisions.fallback_provider", "slots.decisions.fallback", "slots.bark_live.fallback_provider", "slots.bark_live.fallback", "slots.bark_pool.fallback_provider", "slots.bark_pool.fallback", "slots.memory.fallback_provider", "slots.memory.fallback", "slots.draft.fallback_provider", "slots.draft.fallback"] }]
+description = "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is."
+blocks = [{ kind = "settings", keys = ["slots.dialogue.provider", "slots.bark_pool.provider", "slots.decisions.provider", "slots.actions.provider", "slots.memory.provider"] }]
+advanced = [{ kind = "settings", keys = ["slots.dialogue.model", "slots.bark_pool.model", "slots.decisions.model", "slots.actions.model", "slots.memory.model"] }]
 
 [[page.sections]]
 id = "try"
@@ -2302,11 +2072,11 @@ actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone
 
 [[page.sections]]
 id = "pools"
-title = "Prepared lines"
-description = "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow."
+title = "Combat lines"
+description = "Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow."
 collapsed = true
 blocks = [{ kind = "settings", keys = ["pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }]
-actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. You pay for them as for any call, if a service runs that model. Go on?" }]
+actions = [{ id = "prebake", label = "Write lines now", command = "pools.prebake", tone = "secondary", confirm = "This has lines written for every kind of character, about 200 model calls to Combat's provider, one at a time, at the title or while you rest. If it is a service, you pay for them as for any call. Go on?" }]
 
 [[page.sections]]
 id = "limits"
@@ -2473,7 +2243,7 @@ help.steps = [
   "Choose a kind, a type or a named character in the list.",
   "Under What they may do, set each row on or off, or leave it: a row left alone follows its type, then its kind, then EldenNet's own choice, and says which.",
   "Under What moves them, choose which moments they may react to.",
-  "Under Your notes, write how a type of fighter speaks, in your own words: a model reads it when it prepares their lines.",
+  "Under Your notes, write how a type of fighter speaks, in your own words: a model reads it when it writes their lines.",
   "Save keeps your choices; Reset clears yours for the row chosen.",
 ]
 master = { topic = "types.list", key = "id", detail = "types", label = "NPC types", group = "kind", empty = "No types are loaded yet.", none = "Choose a type to see what it may do." }

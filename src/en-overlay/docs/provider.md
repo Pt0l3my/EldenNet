@@ -12,8 +12,8 @@ exactly what leaves this PC, where it goes and when, and what never leaves it.
 | A cloud provider | Over the internet to the provider's address, encrypted | Your key for that provider |
 
 EldenNet sends requests only to the services and servers added on **AI › Models and servers**, which are the ones in
-your providers file. Under Who does what, each job names the one it uses. A cloud provider's address must start with
-`https://`, and EldenNet refuses a providers file that would send a key unencrypted to another computer.
+your providers file. Under Who does what, each job names the one that does it. A cloud provider's address must start
+with `https://`, and EldenNet refuses a providers file that would send a key unencrypted to another computer.
 
 If you have models run on your own servers, EldenNet also looks for one on this PC while that page is open: it asks
 the few ports such servers use, at this PC's own address, and nothing leaves the PC. It adds the one it finds.
@@ -22,27 +22,43 @@ the few ports such servers use, at this PC's own address, and nothing leaves the
 
 In this version, only for these:
 
-- **Conversation**: each line you send to a character, and the lines characters start themselves.
-- **Quick lines**: what a soldier or another common fighter answers when you call out to them. For a type you
-  allow it on Characters › NPC types, also a thought one of them speaks now and then at a quiet moment near you.
-- **Who is meant**: when two or more characters could answer or speak, who speaks next and to whom.
-- **Memories**: at a calm time in the world, what characters remember of what happened, and how it has changed them.
-- **Prepared lines**: batches of short lines for each kind of character, one request each, at a calm time in the
-  world: at most Prepared-line batches per session on AI › Models and servers (60 at first), and about 200 more, one
-  at a time, when you press Prepare lines now there.
-- **Profile drafts**: each time you press Draft with AI on Characters › Named NPCs or Characters › NPC types.
+- **Dialogue**: each line you send to a character, and the lines characters start themselves outside a fight. Also
+  what a soldier or another common fighter answers when you call out to them and, for a type you allow it on
+  Characters › NPC types, a thought one of them speaks now and then at a quiet moment near you.
+- **Combat**: what fighters say in a fight. A model answers too slowly in the middle of one, so these lines are
+  written ahead: batches of short lines for each kind of character, one request each, at a calm time in the world: at
+  most Combat-line batches per session on AI › Models and servers (60 at first), and about 200 more, one at a time,
+  when you press Write lines now there.
+- **Target selector**: when two or more characters could answer or speak, who speaks next and to whom.
+- **Memory**: at a calm time in the world, what characters remember of what happened, and how it has changed them.
+- **A profile's draft**, by Dialogue's provider: each time you press Draft with AI on Characters › Named NPCs or
+  Characters › NPC types.
 - **Try every job**: each time you press it on AI › Models and servers.
 - **Model lists**: when you add a service or a server, when you paste its key, when you open AI › Models and servers,
   when you press Look again on its row, and before Try every job.
 
 Every call waits until EldenNet has confirmed that this session is offline and solo; at the title screen only Try
-every job, the model lists and Prepare lines now may go, and while you play with others online, nothing does.
+every job, the model lists and Write lines now may go, and while you play with others online, nothing does.
+
+**Actions** has a row beside these jobs, but nothing uses it yet: in this version characters only talk.
+
+## The model's name
+
+A provider is all a job needs. Every request must name a model, so EldenNet sends the job's own title, such as
+`dialogue`, and your server answers with the model it has loaded. You can type another title for a job on AI › Models
+and servers, under Who does what, Advanced: its calls then stand in the logs and on AI › Payloads under that title.
+A job that you have not given a provider of its own follows Dialogue, and takes the title you type for Dialogue too.
+
+Some providers answer only to a real name: Ollama, a server that holds several models, and most cloud services. For
+Ollama EldenNet takes the first model it lists, and for OpenRouter it brings names of its own. For any other, type the
+model's name as the provider writes it. Try every job says when a provider asks for one.
 
 ## What a conversation sends
 
-Each line you send makes one request to Conversation's model. EldenNet may send it a second time, once, if the first
-reply breaks EldenNet's own rules for a reply. When a cloud provider has given no text a few seconds after a request,
-the same request goes to the job's stand-in as well, which may be at another provider. Each request holds:
+Each line you send makes one request to Dialogue's provider. EldenNet may send it a second time, once, if the first
+reply breaks EldenNet's own rules for a reply. While EldenNet's own choice of models does a job at a cloud provider,
+and it has given no text a few seconds after a request, the same request goes to a second model there as well. Each
+request holds:
 
 - EldenNet's own instructions, the same for every character: how people speak in the game's world, and how to answer.
 - The character's name, as their profile has it.
@@ -57,8 +73,8 @@ the same request goes to the job's stand-in as well, which may be at another pro
 - The time of day in the game, and how hurt the character is and whether you struck them in the last few seconds.
 - What the character has just seen you or others do near them, such as killing a foe, and what they just heard said.
   With **They know how they are** off, under Behaviour › Awareness, the character's wounds and the fight are left out.
-- The request's own settings: the model's name, a length limit for the reply and similar settings for the model,
-  and any extra headers or settings your providers file names for that provider.
+- The request's own settings: the model's name or its title, a length limit for the reply and similar settings for the
+  model, and any extra headers or settings your providers file names for that provider.
 
 A line a character starts themselves sends the same, with what moves them to speak in place of your line.
 
@@ -66,20 +82,20 @@ A request never holds your character's name, unless you type it yourself, nor yo
 user name, a path or a file of this PC, a save, any of the game's files, a picture or a sound, another provider's key,
 or EldenNet's logs.
 
-## What quick lines, prepared lines and Who is meant send
+## What a call-out, Combat and Target selector send
 
 - **A call-out** sends the line you typed (80 characters at most); EldenNet's instructions and its card for that kind
   of fighter, with your own notes on them, if you wrote some; whether you are their foe; how hurt they are; whether
   others of theirs are near; the time of day; and what they and one of their own said there in the last minute.
 - **A fighter's own thought** sends the same without a line of yours.
-- **Prepared lines** send EldenNet's instructions, the card of that kind, or a named fighter's profile, your notes on
-  them, the moment the lines are for and the lines already prepared for it: nothing you typed to anyone.
-- **Who is meant** sends the moment, with the line you typed if it is about one and the last line said to you, and a
+- **Combat** sends EldenNet's instructions, the card of that kind, or a named fighter's profile, your notes on
+  them, the moment the lines are for and the lines already written for it: nothing you typed to anyone.
+- **Target selector** sends the moment, with the line you typed if it is about one and the last line said to you, and a
   short description of each person who could answer or speak, without their names.
 
 ## What a memory sends
 
-After a conversation with at least two of your lines, EldenNet asks the Memories job's model to write what that person
+After a conversation with at least two of your lines, EldenNet asks Memory's provider to write what that person
 remembers. It asks the same for someone who overheard you, saw you do something they would remember, or talked with
 another character. It sends what they saw and heard since their last memory, that memory, and a short account of who
 they are. When enough has changed, one more request asks how it has changed them, and sends their memories and
@@ -96,8 +112,7 @@ the game's text, or a name you did not type yourself.
 
 Try every job sends one short request for each job, fixed words of EldenNet's own, and measures how quickly and in what
 form the model answers; it reads the answers and keeps nothing of them. A model list asks a provider which models it
-serves. The names it answers with stand on its row and in the pickers of AI › Models and servers, and the ones you
-choose go into your providers file.
+serves. The names it answers with stand on its row on AI › Models and servers.
 
 ## Your keys
 

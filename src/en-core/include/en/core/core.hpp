@@ -182,7 +182,7 @@ struct CoreInput {
     std::uint16_t journey = 1;
     std::string persona;
   };
-  // AI › Models and servers' "Prepare lines now" (PAGES §4.6.2; NPC §9.5's pre-bake; pool_path.hpp), through the
+  // AI › Models and servers' "Write lines now" (PAGES §4.6.2; NPC §9.5's pre-bake; pool_path.hpp), through the
   // space's one command path, which refused it unless the pools may run. Never stored: it lasts until done or the
   // session ends.
   struct Prebake {};
@@ -199,7 +199,7 @@ struct CoreInput {
   // C1's snapshot, C2's lifecycle message, T1's banner, the tick; then the surfaces' event (C7), the model client's
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
   // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
-  // forget the pages asked, a picture GraceUI took, and "Prepare lines now". Last, the two of the dashboard off game.
+  // forget the pages asked, a picture GraceUI took, and "Write lines now". Last, the two of the dashboard off game.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
                Forget, Picture, PortraitTaken, Prebake, OffGame, Browse>
@@ -385,7 +385,7 @@ class Core {
   // The store's side (store_path.hpp): its mode, the choice's summary while it waits, the journey's facts.
   [[nodiscard]] const StorePath& store() const noexcept { return store_; }
   [[nodiscard]] const PoolPath& pools() const noexcept { return pools_; }
-  // AI › Models and servers' Prepared lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts
+  // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts
   // per card that may speak; never a line.
   [[nodiscard]] proto::PoolsView pools_view() const;
   // Whether a forget may go now: the file open on the journey, and no conversation open (its rows would go under it).

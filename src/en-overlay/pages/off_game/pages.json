@@ -586,7 +586,7 @@
                 "topic": "ai.where",
                 "field": "cloud"
               },
-              "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.",
+              "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.",
               "collapsed": true,
               "blocks": [
                 {
@@ -616,7 +616,7 @@
                 "topic": "ai.where",
                 "field": "own"
               },
-              "description": "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.",
+              "description": "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.",
               "blocks": [
                 {
                   "kind": "component",
@@ -686,23 +686,16 @@
             {
               "id": "jobs",
               "title": "Who does what",
-              "description": "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.",
+              "description": "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.",
               "blocks": [
                 {
                   "kind": "shortcuts",
                   "keys": [
                     "slots.dialogue.provider",
-                    "slots.dialogue.model",
-                    "slots.decisions.provider",
-                    "slots.decisions.model",
-                    "slots.bark_live.provider",
-                    "slots.bark_live.model",
                     "slots.bark_pool.provider",
-                    "slots.bark_pool.model",
-                    "slots.memory.provider",
-                    "slots.memory.model",
-                    "slots.draft.provider",
-                    "slots.draft.model"
+                    "slots.decisions.provider",
+                    "slots.actions.provider",
+                    "slots.memory.provider"
                   ]
                 }
               ]
@@ -832,13 +825,13 @@
       "id": "ai.models",
       "category": "ai",
       "name": "Models and servers",
-      "description": "Who runs the AI models, and which one does each job.",
+      "description": "Who runs the AI models, and who does each job.",
       "help": {
-        "purpose": "Choose who runs the models characters speak through, a service in the cloud or servers of your own, and which model does each job.",
+        "purpose": "Choose who runs the models characters speak through, a service in the cloud or servers of your own, and which of them does each job.",
         "steps": [
           "Choose who runs them: a service in the cloud, your own servers, or both.",
           "In the cloud, paste your key on the service's row. On your own servers, start the program that runs your models: EldenNet finds it on this PC, or give its address if it is on another one.",
-          "Look at Who does what: every job has a server and a model already. Give a job another where you like; Default brings EldenNet's choice back.",
+          "Under Who does what, give a job to another provider where you like. A provider is all a job needs; a model's name, under Advanced, is optional.",
           "Press Try every job to hear how quickly each answers, and what is wrong where one does not.",
           "Open a row for its address, its jobs and when it last answered. Look again asks it for its models."
         ]
@@ -924,7 +917,7 @@
             "topic": "ai.where",
             "field": "cloud"
           },
-          "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.",
+          "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.",
           "collapsed": true,
           "blocks": [
             {
@@ -954,7 +947,7 @@
             "topic": "ai.where",
             "field": "own"
           },
-          "description": "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.",
+          "description": "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.",
           "blocks": [
             {
               "kind": "component",
@@ -1018,23 +1011,16 @@
         {
           "id": "jobs",
           "title": "Who does what",
-          "description": "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.",
+          "description": "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.",
           "blocks": [
             {
               "kind": "settings",
               "keys": [
                 "slots.dialogue.provider",
-                "slots.dialogue.model",
-                "slots.decisions.provider",
-                "slots.decisions.model",
-                "slots.bark_live.provider",
-                "slots.bark_live.model",
                 "slots.bark_pool.provider",
-                "slots.bark_pool.model",
-                "slots.memory.provider",
-                "slots.memory.model",
-                "slots.draft.provider",
-                "slots.draft.model"
+                "slots.decisions.provider",
+                "slots.actions.provider",
+                "slots.memory.provider"
               ]
             }
           ],
@@ -1042,18 +1028,11 @@
             {
               "kind": "settings",
               "keys": [
-                "slots.dialogue.fallback_provider",
-                "slots.dialogue.fallback",
-                "slots.decisions.fallback_provider",
-                "slots.decisions.fallback",
-                "slots.bark_live.fallback_provider",
-                "slots.bark_live.fallback",
-                "slots.bark_pool.fallback_provider",
-                "slots.bark_pool.fallback",
-                "slots.memory.fallback_provider",
-                "slots.memory.fallback",
-                "slots.draft.fallback_provider",
-                "slots.draft.fallback"
+                "slots.dialogue.model",
+                "slots.bark_pool.model",
+                "slots.decisions.model",
+                "slots.actions.model",
+                "slots.memory.model"
               ]
             }
           ]
@@ -1091,8 +1070,8 @@
         },
         {
           "id": "pools",
-          "title": "Prepared lines",
-          "description": "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.",
+          "title": "Combat lines",
+          "description": "Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.",
           "collapsed": true,
           "blocks": [
             {
@@ -1441,7 +1420,7 @@
           "Choose a kind, a type or a named character in the list.",
           "Under What they may do, set each row on or off, or leave it: a row left alone follows its type, then its kind, then EldenNet's own choice, and says which.",
           "Under What moves them, choose which moments they may react to.",
-          "Under Your notes, write how a type of fighter speaks, in your own words: a model reads it when it prepares their lines.",
+          "Under Your notes, write how a type of fighter speaks, in your own words: a model reads it when it writes their lines.",
           "Save keeps your choices; Reset clears yours for the row chosen."
         ]
       },
@@ -3395,55 +3374,7 @@
       "private": true
     },
     {
-      "id": "ai.choices.dialogue",
-      "shape": "state"
-    },
-    {
-      "id": "ai.choices.decisions",
-      "shape": "state"
-    },
-    {
-      "id": "ai.choices.bark_live",
-      "shape": "state"
-    },
-    {
-      "id": "ai.choices.bark_pool",
-      "shape": "state"
-    },
-    {
-      "id": "ai.choices.memory",
-      "shape": "state"
-    },
-    {
-      "id": "ai.choices.draft",
-      "shape": "state"
-    },
-    {
       "id": "ai.choices.providers",
-      "shape": "state"
-    },
-    {
-      "id": "ai.choices.dialogue.fallback",
-      "shape": "state"
-    },
-    {
-      "id": "ai.choices.decisions.fallback",
-      "shape": "state"
-    },
-    {
-      "id": "ai.choices.bark_live.fallback",
-      "shape": "state"
-    },
-    {
-      "id": "ai.choices.bark_pool.fallback",
-      "shape": "state"
-    },
-    {
-      "id": "ai.choices.memory.fallback",
-      "shape": "state"
-    },
-    {
-      "id": "ai.choices.draft.fallback",
       "shape": "state"
     },
     {

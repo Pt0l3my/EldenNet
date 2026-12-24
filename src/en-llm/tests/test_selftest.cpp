@@ -142,17 +142,15 @@ constexpr const char* kObject = R"({"place": "harbour", "count": 4})";
 TEST_CASE("try every job: the lists, then a request on each job's own slot, one at a time") {
   Run rig;
   rig.server->script("", models_of({"model-a", "model-b"}));
-  // Every job borrows dialogue's model-a: the talk, the pick, the call-out, then one JSON answer for the three that work
-  // in the background.
+  // Every job borrows dialogue's model-a: the talk, one JSON answer for the two that work in the background, the pick.
   rig.server->script("model-a", sse_reply({"A lantern ", "glows by ", "the road."}, "stop", Millis(300), Millis(100),
                                           json{{"prompt_tokens", 30}, {"completion_tokens", 9}}));
-  rig.server->script("model-a", sse_reply({kPick}, "stop", Millis(200)));
-  rig.server->script("model-a", sse_reply({"Good evening, traveller!"}, "stop", Millis(250)));
   rig.server->script("model-a", sse_reply({R"({"place": "harbour", )", R"("count": 4})"}));
+  rig.server->script("model-a", sse_reply({kPick}, "stop", Millis(200)));
   SelfTest run(*rig.service->client().config(), false, 1000);
   CHECK(run.job_of(1000) == kDialogue);
-  CHECK(run.job_of(1005) == kDraft);
-  CHECK(run.job_of(1006).empty());
+  CHECK(run.job_of(1003) == kMemory);
+  CHECK(run.job_of(1004).empty());
   CHECK(run.job_of(999).empty());
   rig.drive(run);
   const SelfTestReport& r = run.report();
@@ -180,20 +178,20 @@ TEST_CASE("try every job: the lists, then a request on each job's own slot, one 
   CHECK(talk->tokens_per_second == doctest::Approx(30.0));
   CHECK(talk->first_page == Millis(800));
   CHECK(talk->verdict == Verdict::Quick);
-  CHECK(r.job(kBarkLive)->first_token == Millis(250));
-  CHECK(r.job(kBarkLive)->verdict == Verdict::None);
-  CHECK(r.job(kDraft)->total == r.job(kMemory)->total);  // the one answer stands for all three
+  CHECK(r.job(kDecisions)->first_token == Millis(220));  // a pick's time is its whole answer's
+  CHECK(r.job(kDecisions)->verdict == Verdict::None);
+  CHECK(r.job(kBarkPool)->total == r.job(kMemory)->total);  // the one answer stands for both
+  CHECK(r.job(kBarkLive) == nullptr);  // Dialogue's: no job of its own on the pages
   CHECK(r.job(kVision) == nullptr);
   CHECK(r.done());
   CHECK(r.passed());
 
   const std::vector<Recorded> sent = rig.server->requests();
-  REQUIRE(sent.size() == 5);
+  REQUIRE(sent.size() == 4);
   CHECK(sent[1].body["max_tokens"] == 180);  // each slot's own budget
-  CHECK(sent[2].body["max_tokens"] == 100);
-  CHECK(sent[3].body["max_tokens"] == 32);
-  CHECK(sent[4].body["max_tokens"] == 600);  // the pool's
-  CHECK(sent[4].body.contains("response_format"));  // the schema, on a provider that takes one
+  CHECK(sent[2].body["max_tokens"] == 600);  // the pool's
+  CHECK(sent[2].body.contains("response_format"));  // the schema, on a provider that takes one
+  CHECK(sent[3].body["max_tokens"] == 100);
 }
 
 TEST_CASE("try every job: a background job on a model of its own is asked on its own; a fallback that stood in is named") {
@@ -201,9 +199,8 @@ TEST_CASE("try every job: a background job on a model of its own is asked on its
   rig.server->script("", models_of({"model-a", "model-b", "model-m"}));
   rig.server->script("model-a", http_error(500, "{}"));
   rig.server->script("model-b", sse_reply({"A lantern glows."}));
-  rig.server->script("model-a", sse_reply({kPick}));
-  rig.server->script("model-a", sse_reply({"Hail!"}));
   rig.server->script("model-a", sse_reply({kObject}));
+  rig.server->script("model-a", sse_reply({kPick}));
   rig.server->script("model-m", sse_reply({"I would rather talk."}));
   SelfTest run(*rig.service->client().config(), false, 10);
   rig.drive(run);
@@ -212,7 +209,7 @@ TEST_CASE("try every job: a background job on a model of its own is asked on its
   CHECK(r.job(kDialogue)->stood_in);
   CHECK(r.job(kDialogue)->model == "model-b");
   CHECK(r.job(kBarkPool)->state == CheckState::Passed);
-  CHECK(r.job(kDraft)->state == CheckState::Passed);
+  CHECK(r.job(kDecisions)->state == CheckState::Passed);
   // It answered, but not with the object asked for: failed, with no error class.
   CHECK(r.job(kMemory)->state == CheckState::Failed);
   CHECK(r.job(kMemory)->error == ErrorClass::None);
@@ -237,9 +234,8 @@ TEST_CASE("try every job: a provider that does not answer its list skips its job
     Run rig(kTwoClouds);
     rig.server->script("", http_error(403, "{}"));
     rig.server->script("", models_of({"model-b"}));
-    rig.server->script("model-b", sse_reply({"B"}));
-    rig.server->script("model-b", sse_reply({"Hail!"}));
     rig.server->script("model-b", sse_reply({kObject}));
+    rig.server->script("model-b", sse_reply({"B"}));
     rig.server->script("model-a", http_error(403, "{}"));
     SelfTest run(*rig.service->client().config(), false, 10);
     rig.drive(run);
@@ -247,7 +243,7 @@ TEST_CASE("try every job: a provider that does not answer its list skips its job
     CHECK(run.report().job(kDialogue)->state == CheckState::Failed);
     CHECK(run.report().job(kDialogue)->error == ErrorClass::Auth);
     CHECK(run.report().job(kDialogue)->status == 403);
-    for (const std::string_view slot : {kDecisions, kBarkLive, kBarkPool, kMemory, kDraft}) {
+    for (const std::string_view slot : {kBarkPool, kDecisions, kMemory}) {
       CAPTURE(slot);
       CHECK(run.report().job(slot)->state == CheckState::Passed);
       CHECK(run.report().job(slot)->provider == "other");
@@ -258,9 +254,8 @@ TEST_CASE("try every job: a provider that does not answer its list skips its job
     Run rig;
     rig.server->script("", models_of({"model-b"}));
     rig.server->script("model-a", sse_reply({"Fine."}));
-    rig.server->script("model-a", sse_reply({kPick}));
-    rig.server->script("model-a", sse_reply({"Hail!"}));
     rig.server->script("model-a", sse_reply({kObject}));
+    rig.server->script("model-a", sse_reply({kPick}));
     SelfTest run(*rig.service->client().config(), false, 10);
     rig.drive(run);
     const SelfTestReport& r = run.report();
@@ -278,19 +273,32 @@ TEST_CASE("try every job: a provider that does not answer its list skips its job
     for (const JobCheck& c : run.report().jobs) CHECK(c.state == CheckState::Skipped);
     CHECK(rig.server->requests().empty());
   }
-  SUBCASE("a refused form: the pick the rules made, and a late one") {
+  SUBCASE("a refused form: the pick the rules made") {
     Run rig;
     rig.server->script("", models_of({"model-a"}));
     rig.server->script("model-a", sse_reply({"A lantern glows."}));
-    rig.server->script("model-a", sse_reply({"Neither of them."}));
-    rig.server->script("model-a", sse_reply({"Hail!"}, "stop", Millis(1600)));
     rig.server->script("model-a", sse_reply({kObject}));
+    rig.server->script("model-a", sse_reply({"Neither of them."}));
     SelfTest run(*rig.service->client().config(), false, 10);
     rig.drive(run);
     CHECK(run.report().job(kDecisions)->state == CheckState::Failed);
     CHECK(run.report().job(kDecisions)->error == ErrorClass::None);
-    CHECK(run.report().job(kBarkLive)->state == CheckState::Failed);
-    CHECK(run.report().job(kBarkLive)->error == ErrorClass::FirstTokenTimeout);
+    CHECK(run.report().job(kMemory)->state == CheckState::Passed);
+  }
+  SUBCASE("jobs given a provider alone: each asks under its own title, and no list calls one missing") {
+    Run rig("schema = 1\n[[provider]]\nid = \"box\"\nkind = \"local\"\nbase_url = \"http://127.0.0.1:1234/v1\"\n"
+            "[slots.dialogue]\nprovider = \"box\"\n");
+    rig.server->script("", models_of({"talker-small"}));
+    rig.server->script("dialogue", sse_reply({"A lantern glows."}));
+    rig.server->script("combat", sse_reply({kObject}));
+    rig.server->script("target-selector", sse_reply({kPick}));
+    rig.server->script("memory", sse_reply({kObject}));
+    SelfTest run(*rig.service->client().config(), false, 10);
+    rig.drive(run);
+    CHECK(run.report().lists[0].state == CheckState::Passed);
+    CHECK(run.report().lists[0].missing.empty());
+    CHECK(run.report().passed());
+    CHECK(run.report().job(kMemory)->model == "memory");
   }
   SUBCASE("the lists alone") {
     Run rig(kTwoClouds);
@@ -810,6 +818,85 @@ TEST_CASE("edits: every job on one model, whatever the file gave them before") {
     CHECK(cfg.slot(slot).models.front().model == "talker-small");
   }
   CHECK(cfg.picked == std::set<std::string, std::less<>>{std::string(kDialogue)});
+}
+
+TEST_CASE("edits: a job is chosen by its provider alone; the name is its title until the player types one") {
+  const std::string box = "[[provider]]\nid = \"box\"\nbase_url = \"http://127.0.0.1:1234/v1\"\nkind = \"local\"\n";
+  const std::string nook = "[[provider]]\nid = \"nook\"\nbase_url = \"http://127.0.0.1:1235/v1\"\nkind = \"local\"\n";
+  const std::string file = "schema = 1\n" + box + "\n" + nook;
+  const auto after = [](const std::string& text, const ProvidersEdit& edit) {
+    const EditedText done = edit_providers(text, edit);
+    CAPTURE(done.why);
+    REQUIRE(done.ok);
+    return done.text;
+  };
+  const std::string all = after(file, all_jobs_on("box", ""));
+  CHECK(all.find("model") == std::string::npos);
+  Config cfg = make_config(all);
+  const std::pair<std::string_view, std::string_view> titles[] = {{kDialogue, "dialogue"},
+                                                                  {kBarkLive, "dialogue"},
+                                                                  {kBarkPool, "combat"},
+                                                                  {kDecisions, "target-selector"},
+                                                                  {kMemory, "memory"},
+                                                                  {kDraft, "dialogue"}};
+  for (const auto& [slot, title] : titles) {
+    CAPTURE(slot);
+    REQUIRE(cfg.slot(slot).models.size() == 1);
+    CHECK(cfg.slot(slot).models[0].provider == "box");
+    CHECK(cfg.slot(slot).models[0].model == title);
+    CHECK(cfg.slot(slot).models[0].titled);
+  }
+  // One job to the other server, with a title of the player's own; Actions too, which nothing uses yet.
+  ProvidersEdit pick;
+  pick.slots = {SlotEdit{std::string(kMemory), "nook", "My memory keeper", {}}, SlotEdit{std::string(kActions), "nook", {}, {}}};
+  const std::string picked = after(all, pick);
+  cfg = make_config(picked);
+  CHECK(cfg.slot(kMemory).models[0].provider == "nook");
+  CHECK(cfg.slot(kMemory).models[0].model == "My memory keeper");
+  CHECK_FALSE(cfg.slot(kMemory).models[0].titled);
+  REQUIRE(cfg.reserved.at(std::string(kActions)).size() == 1);
+  CHECK(cfg.reserved.at(std::string(kActions))[0].provider == "nook");
+  CHECK(cfg.reserved.at(std::string(kActions))[0].model == "actions");
+  // The name taken away again leaves the provider; the jobs come back as they were after a change of everything.
+  ProvidersEdit untitled;
+  untitled.slots = {SlotEdit{std::string(kMemory), "nook", {}, {}}};
+  CHECK(make_config(after(picked, untitled)).slot(kMemory).models[0].model == "memory");
+  const Config back = make_config(after(after(picked, all_jobs_on("nook", "")), jobs_as_they_are(cfg)));
+  CHECK(back.slot(kDialogue).models[0].provider == "box");
+  CHECK(back.slot(kDialogue).models[0].titled);
+  CHECK(back.slot(kMemory).models[0].model == "My memory keeper");
+  CHECK(back.picked == cfg.picked);
+  // Every job as a preset has it leaves none of them on Actions either.
+  CHECK(after(picked, all_jobs_as("custom")).find("slots") == std::string::npos);
+}
+
+TEST_CASE("edits: the player's own pick of Dialogue takes the talk off the preset, its fallback and short lines too") {
+  const std::string models = std::string(shipped_models());
+  ConfigTexts texts;
+  texts.models = models;
+  ProvidersEdit edit = all_jobs_as("cloud-budget");
+  edit.add = preset_providers(models, "cloud-budget", {});
+  edit.add.push_back(own_provider("box", "http://127.0.0.1:1234/v1", true));
+  edit.slots = {SlotEdit{std::string(kDialogue), "box", {}, {}}};
+  const EditedText made = edit_providers("", edit);
+  REQUIRE(made.ok);
+  texts.providers = made.text;
+  const Config cfg = parse_config(texts, no_env);
+  for (const std::string_view slot : {kDialogue, kBarkLive, kDraft, kSelftest}) {
+    CAPTURE(slot);
+    REQUIRE(cfg.slot(slot).models.size() == 1);
+    CHECK(cfg.slot(slot).models[0].provider == "box");
+    CHECK(cfg.slot(slot).models[0].model == "dialogue");
+  }
+  CHECK(cfg.slot(kMemory).models[0].provider == "openrouter");  // the preset's still
+  // OpenRouter picked again by its name alone: the preset's own model for the job, a real one.
+  edit.slots = {SlotEdit{std::string(kDialogue), "openrouter", {}, {}}};
+  texts.providers = edit_providers("", edit).text;
+  const Config again = parse_config(texts, no_env);
+  edit.slots.clear();
+  texts.providers = edit_providers("", edit).text;
+  CHECK_FALSE(again.slot(kDialogue).models[0].titled);
+  CHECK(again.slot(kDialogue).models[0].model == parse_config(texts, no_env).slot(kDialogue).models[0].model);
 }
 
 TEST_CASE("edits: a provider taken out with what depends on it, and the file still reads") {
