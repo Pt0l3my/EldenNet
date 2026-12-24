@@ -2390,6 +2390,10 @@ std::optional<std::string> Conversation::partner() const {
   if (!impl_->conv) return std::nullopt;
   return impl_->conv->persona_id;
 }
+std::optional<std::size_t> Conversation::bodiless() const noexcept {
+  if (!impl_->conv) return std::nullopt;
+  return companion_of(impl_->conv->handle);
+}
 std::optional<std::string> Conversation::queued() const {
   if (!impl_->conv) return std::nullopt;
   return impl_->conv->queued;

@@ -295,8 +295,7 @@ struct CharacterFields {
 // `[portrait]` (O243; S14.1.v): the character has a portrait beside the chat box, for talks held without its body near,
 // and EldenNet takes it from the player's own screen, once a journey, while the character is at one of `stages` and in
 // sight. `low_m` and `high_m` are the band above its feet the portrait shows: head and shoulders.
-inline constexpr std::string_view kPortraitTaken = "pic_";  // the playthrough's note that it was taken: pic_<persona>
-inline constexpr std::size_t kPortraitIdMax = 28;           // so that the note's key is a slug of 32 at most (MEM §6.1)
+inline constexpr std::size_t kPortraitIdMax = 28;  // so that its note (proto's kPortraitNote) is a slug of 32 at most
 struct Portrait {
   std::vector<std::string> stages;
   float low_m = 0.9f;

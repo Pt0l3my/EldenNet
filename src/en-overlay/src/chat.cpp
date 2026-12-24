@@ -1091,8 +1091,15 @@ void Surfaces::show_sheet(std::uint64_t now) {
 
 void Surfaces::show_portrait(const proto::UiModel& model, std::uint64_t now) {
   const proto::ChatBox& box = model.chat;
-  const bool here = portrait_texture_ != 0 && bounds_cap_ && box_.shown && !box.callout &&
-                    box.view != proto::BoxView::Closed;
+  const bool place = bounds_cap_ && box_.shown && !box.callout && box.view != proto::BoxView::Closed;
+  if (!place) {
+    portrait_px_ = 0;
+  } else if (drag_ == Drag::None || portrait_px_ == 0) {
+    const auto at = surfaces::portrait_panel(display_, box_.desc);
+    const float pad = std::round(surfaces::kPortraitPadPx * display_.content_scale);
+    portrait_px_ = at ? static_cast<std::uint32_t>(std::clamp(std::round(at->width - 2.0f * pad), 16.0f, 512.0f)) : 0;
+  }
+  const bool here = portrait_texture_ != 0 && place;
   portrait_fade_.update(here, here && model.page && model.page->speaker == box.partner, now);
   if (!portrait_fade_.on()) {
     hide(portrait_);

@@ -164,6 +164,8 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // The journey's pictures (D369, ABI 1.17): only where step polls, which alone takes a capture's end.
   o->caps_pictures_ = !o->notices_only_ && o->caps_hotkeys_ && api.has_cap(GRACEUI_CAP_PICTURES) &&
                       GRACEUI_API1_COVERS(api.table(), capture) && GRACEUI_API1_COVERS(api.table(), forget_pictures);
+  o->caps_portraits_ = o->caps_pictures_ && o->surfaces_ && api.has_cap(GRACEUI_CAP_PANEL_PICTURE) &&
+                       GRACEUI_API1_COVERS(api.table(), show_picture);  // the portrait beside the box (O243)
   o->log_connect(options, report);
   return o;
 }
@@ -468,6 +470,13 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
                                             event.picture_height});
       continue;
     }
+    if (event.kind == GRACEUI_EVENT_PICTURE) {  // the portrait's (D434): drawn once ready, and not without it
+      if (surfaces_ && !portrait_key_.empty()) {
+        surfaces_->portrait(event.picture_status == GRACEUI_PICTURE_READY ? portrait_id_ : 0);
+      }
+      out.portrait = event.picture_status;
+      continue;
+    }
     // Every other kind but a hotkey's is passed over, whatever it is: the display's (GRACEUI_EVENT_DISPLAY, after
     // warm-up and each change, D180), a holder's and any later kind alike. Polling goes on until nothing waits.
     if (event.kind != GRACEUI_EVENT_HOTKEY) continue;
@@ -534,7 +543,28 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
 std::vector<proto::UiEvent> Overlay::show(const proto::UiModel& model, std::uint64_t now_ms,
                                           const barks::Camera& camera) {
   if (lost_ || notices_only_ || !surfaces_) return {};
-  return surfaces_->show(model, now_ms, camera);
+  std::vector<proto::UiEvent> out = surfaces_->show(model, now_ms, camera);
+  follow_portrait(model.chat);
+  return out;
+}
+
+void Overlay::follow_portrait(const proto::ChatBox& box) noexcept {
+  if (!portraits()) return;
+  const std::uint32_t side = box.portrait.empty() ? 0 : surfaces_->portrait_px();  // 0: no place for one now
+  const std::string key = side == 0 ? std::string() : Portraits::key(box.portrait_journey, box.portrait);
+  if (key == portrait_key_ && side == portrait_side_) return;
+  portrait_key_ = key;
+  portrait_side_ = side;
+  surfaces_->portrait(0);  // the one before goes at once (D434); the new one is drawn once its event says so
+  GraceUiPictureRequest request{};
+  request.size = sizeof request;
+  request.longest_side = side;
+  request.key = key.data();
+  request.key_length = key.size();
+  std::uint64_t id = 0;
+  // Refused, or as many mods as GraceUI serves at once show one: the talk goes on without it, and it is asked again
+  // with the next box.
+  if (api_.table()->show_picture(me_, &request, &id) == GRACEUI_OK && id != 0) portrait_id_ = id;
 }
 
 std::uint32_t Overlay::answer_later(Space& space) {
@@ -558,7 +588,8 @@ void Overlay::fault() noexcept {
 
 bool Overlay::pictures() const noexcept { return caps_pictures_ && !lost_; }
 
-GraceUiStatus Overlay::capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket) noexcept {
+GraceUiStatus Overlay::capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket,
+                               bool panel) noexcept {
   ticket = 0;
   if (!pictures()) return GRACEUI_NOT_YET;
   GraceUiCaptureRequest request{};
@@ -571,6 +602,7 @@ GraceUiStatus Overlay::capture(std::string_view key, const std::optional<Crop>& 
     request.crop_w = crop->w;
     request.crop_h = crop->h;
   }
+  if (panel && portraits()) request.flags |= GRACEUI_CAPTURE_PANEL;
   request.key = key.data();
   request.key_length = key.size();
   return api_.table()->capture(me_, &request, &ticket);

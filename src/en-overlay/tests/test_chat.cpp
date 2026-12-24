@@ -651,6 +651,75 @@ TEST_CASE("chat: the portrait beside the box comes with the first words, moves w
   CHECK(n.o->surfaces()->portrait_panel() == 0);
 }
 
+TEST_CASE("chat: the portrait the model names is asked of GraceUI once for each box, at the box's size (O243; D434)") {
+  Session s(0, true, true);  // the pointer, for the drag
+  REQUIRE_FALSE(s.o->portraits());  // connected without the caps: as the case above, and nothing asked
+  proto::UiModel m = open_box();
+  m.chat.portrait = "lantern_keeper";
+  m.chat.portrait_journey = 2;
+  s.g.press("talk");
+  (void)s.poll();
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(s.g.shown.empty());
+
+  fake::Grace g;
+  g.caps.emplace_back("pictures");
+  g.caps.emplace_back("panel-picture");
+  Report r;
+  auto o = connect(g, options(), r);
+  g.warm_up();
+  std::uint64_t now = 10'000;
+  const auto show = [&](const proto::UiModel& model) {
+    now += 100;
+    (void)o->step(status(), nullptr, nullptr, now);
+    (void)o->show(model, now);
+  };
+  const auto drawn = [&] {
+    const auto it = g.panels.find(o->surfaces()->portrait_panel());
+    return it != g.panels.end() && it->second.shown;
+  };
+  REQUIRE(o->portraits());
+  g.press("talk");
+  show(m);
+  REQUIRE(g.holder() != nullptr);
+  // Asked once with the box, at the side the box gives it, and never each frame.
+  REQUIRE(g.shown.size() == 1);
+  CHECK(g.shown[0].first == "j2.p.lantern_keeper");
+  CHECK(g.shown[0].second == static_cast<std::uint32_t>(g.holder()->desc.height) - 8);
+  show(m);
+  show(m);
+  CHECK(g.shown.size() == 1);
+  // Not ready yet: their words bring no empty frame. Ready: there with the next show, and the step says so.
+  m.page = speech(0);
+  show(m);
+  CHECK_FALSE(drawn());
+  g.picture_told(GRACEUI_PICTURE_READY, g.shown[0].second);
+  now += 100;
+  CHECK(o->step(status(), nullptr, nullptr, now).portrait == GRACEUI_PICTURE_READY);
+  show(m);
+  CHECK(drawn());
+  CHECK(g.shown.size() == 1);
+  // The player switched pictures off: gone at once, and not asked again while this box stands.
+  g.picture_told(GRACEUI_PICTURE_GONE);
+  show(m);
+  CHECK_FALSE(drawn());
+  CHECK(g.shown.size() == 1);
+  // The box closed: let go. The next box asks again.
+  show(proto::UiModel{});
+  REQUIRE(g.shown.size() == 2);
+  CHECK(g.shown[1].first.empty());
+  show(m);
+  REQUIRE(g.shown.size() == 3);
+  CHECK(g.shown[2].first == "j2.p.lantern_keeper");
+  // No picture of that key: the talk goes on without one.
+  g.picture_told(GRACEUI_PICTURE_NOT_THERE);
+  show(m);
+  CHECK_FALSE(drawn());
+  CHECK(g.shown.size() == 3);
+  CHECK(g.refused_lists == 0);
+}
+
 TEST_CASE("chat: the line keeps NPC §8.5's limit, and the kept draft is typed on, never replaced") {
   Session s;
   s.g.press("talk");

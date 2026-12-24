@@ -809,7 +809,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                    if (p.persona.empty() || p.persona.size() > kPortraitIdMax || store_.journey() != p.journey) return;
                    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms)
                                                                : 0;
-                   store_.note_reached(p.journey, std::string(kPortraitTaken) + p.persona, pt);
+                   store_.note_reached(p.journey, std::string(proto::db::kPortraitNote) + p.persona, pt);
                  },
                  [&](CoreInput::OffGame&) {},  // a game was heard of: too late
                  [&](CoreInput::Browse&) {},   // off game alone
@@ -1381,6 +1381,11 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   }
   store_.pump(at, out.db);
   out.ui = std::move(co.ui);
+  if (const auto who = conversation_.bodiless(); who && *who < directory_.size() && directory_.persona(*who).portrait &&
+                                                 portrait_kept(directory_.persona(*who).id)) {
+    out.ui.chat.portrait = directory_.persona(*who).id;
+    out.ui.chat.portrait_journey = store_.journey();
+  }
   choice_model(at, out);
   // The conversation's requests after any the step made already (the memory job's, made on a store answer).
   out.requests.insert(out.requests.end(), std::make_move_iterator(co.requests.begin()),
@@ -1479,6 +1484,12 @@ std::optional<Core::Framing> Core::framing(std::string_view persona) const {
   return std::nullopt;
 }
 
+bool Core::portrait_kept(const std::string& persona) const {
+  const std::vector<std::string>& taken = store_.reached();
+  return store_.mode() == StorePath::Mode::Open &&
+         std::binary_search(taken.begin(), taken.end(), std::string(proto::db::kPortraitNote) + persona);
+}
+
 std::optional<Core::PortraitDue> Core::portrait_due() const {
   if (!last_ || !last_->player || !last_->camera || !content_loaded_ || state_.phase != Phase::InWorld ||
       store_.mode() != StorePath::Mode::Open || store_.reading() || !conversation_.calm()) {
@@ -1488,9 +1499,7 @@ std::optional<Core::PortraitDue> Core::portrait_due() const {
   if (store_.journey() != journey) return std::nullopt;
   for (std::size_t i = 0; i < directory_.size(); ++i) {
     const Persona& p = directory_.persona(i);
-    if (!p.portrait) continue;
-    const std::vector<std::string>& taken = store_.reached();
-    if (std::binary_search(taken.begin(), taken.end(), std::string(kPortraitTaken) + p.id)) continue;
+    if (!p.portrait || portrait_kept(p.id)) continue;
     const std::size_t stage = persona_stage(i);
     if (p.state_at(stage) != Conscious::Awake) continue;
     if (std::find(p.portrait->stages.begin(), p.portrait->stages.end(), p.stages[stage].id) == p.portrait->stages.end()) {

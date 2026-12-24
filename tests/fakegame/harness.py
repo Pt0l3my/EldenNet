@@ -3158,8 +3158,9 @@ def install_overrides(paths):
                     os.path.join(paths["appdata"], "EldenNet", "overrides"))
 
 
-def check_talk(r, rows=1):
-    """The first conversation. `rows`: the game rows its own persona is bound to (none for a companion with no body)."""
+def check_talk(r, rows=1, files=None, later=0):
+    """The first conversation. `rows`: the game rows its own persona is bound to (none for a companion with no body);
+    `files`: the overrides folder's; `later`: how many frames after the first case's its keys are pressed."""
     server = TALK_RUNS.pop(r.paths["case"], None)
     counts = server.snapshot() if server is not None else {}
     if server is not None:
@@ -3179,7 +3180,7 @@ def check_talk(r, rows=1):
                                                    "tarnished": "EBGaramond-Italic" if italic else
                                                    "EBGaramond-Regular"}),
                             ("ELDENNET", "realm", {"asked": "eval", "accepted": 1}),
-                            ("ELDENNET", "content", {"overrides": 1, "files": 1 if rows else 3, "realm": "eval"}),
+                            ("ELDENNET", "content", {"overrides": 1, "files": files or (1 if rows else 3), "realm": "eval"}),
                             ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(),
                                                           "bound": rows + shipped_rows()}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
@@ -3193,14 +3194,14 @@ def check_talk(r, rows=1):
         latency = int(opened[0]["submitted_ms"]) - int(keys[0]["qpc_ms"])
         print("talk key to the box's first submitted frame: %d ms (T6's part %s ms)" % (latency, opened[0].get("ms")))
         need(0 <= latency <= 50, "the box's first frame %d ms after the talk key (NPC 5.1: 50 ms)" % latency, failures)
-    failures += want_grace(r, 1440, holder=0)
-    failures += want_grace(r, 1530, holder=2, refused=0)
+    failures += want_grace(r, 1440 + later, holder=0)
+    failures += want_grace(r, 1530 + later, holder=2, refused=0)
     # The line typed and sent, the talk key's own character never in it; the request to the model and its reply.
     failures += want(r, "ELDENNET", "chat", which="first", what="submit", chars=str(len(TALK_TYPED)))
-    failures += want_grace(r, 1680, holder=2, probe=0)
+    failures += want_grace(r, 1680 + later, holder=2, probe=0)
     # The typed line in the box's input row, in place of the placeholder that stood there at 1530 (the line empty).
-    before = next((e for e in r.events("FAKEGAME", "grace") if e.get("frame") == "1530"), {})
-    failures += want_grace(r, 1680, probe2=lambda v: int(v) > 0 and v != before.get("probe2"))
+    before = next((e for e in r.events("FAKEGAME", "grace") if e.get("frame") == str(1530 + later)), {})
+    failures += want_grace(r, 1680 + later, probe2=lambda v: int(v) > 0 and v != before.get("probe2"))
     failures += any_line(r, "ELDENNET", "commit", kind="player_said", chars=len(TALK_TYPED))
     need(counts.get("open_chats", 0) >= 1 and counts.get("scripted", 0) == 1,
          "the model server answered %s" % counts, failures)
@@ -3209,13 +3210,13 @@ def check_talk(r, rows=1):
     failures += any_line(r, "ELDENNET", "chat", what="page_shown", index=0)
     failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
     page_frames = [e for e in r.events("FAKEGAME", "grace") if e.get("probe") not in (None, "0")
-                   and 1760 <= int(e.get("frame", "0")) <= 1920]
-    need(page_frames, "the lower third's text on no frame from 1760 to 1920: %s" %
+                   and 1760 + later <= int(e.get("frame", "0")) <= 1920 + later]
+    need(page_frames, "the lower third's text on no frame from %d to %d: %s" % (1760 + later, 1920 + later,
          [(e.get("frame"), e.get("panels"), e.get("shown"), e.get("submitted"), e.get("refused"), e.get("probe"),
-           e.get("probe2")) for e in r.events("FAKEGAME", "grace")], failures)
+           e.get("probe2")) for e in r.events("FAKEGAME", "grace")]), failures)
     # Esc: the box closed with its reason, input given back.
     failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
-    failures += want_grace(r, 2460, holder=0)
+    failures += want_grace(r, 2460 + later, holder=0)
     failures += en_log_is_clean(r)
     # No chat text in the log: neither the typed line nor the reply's words.
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
@@ -3943,6 +3944,69 @@ case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", 
      what="The first conversation with a companion who has no body (O242): the test persona bound to no character, there "
           "by its own rule once a flag is read, the talk key opening the box on it with nobody near, and the reply shown "
           "and committed as anyone's")
+
+
+# The portrait beside the box (O243; GraceUI's D434): the test persona in its own body first, going round the player before
+# a camera that follows them, its head and shoulders (here all of it: the fake game's screen is small) taken from the
+# frame once they lie whole and still in it; then the flag, 23 s on, by which its body is no one's (`until_stage`) and
+# it goes along unseen; and the talk of the first case, 300 frames later, with the picture beside the box while it
+# speaks.
+PORTRAIT_FLAG = 4000123  # of a group the fake game makes for it (--foe-flag)
+PORTRAIT_LATER = 300
+
+
+def later(keys):
+    """The first case's `frame:what` list, or its frames, PORTRAIT_LATER frames on."""
+    return ",".join(":".join([str(int(part.split(":")[0]) + PORTRAIT_LATER)] + part.split(":")[1:])
+                    for part in keys.split(","))
+
+
+# The ground around the picture, #0B0A08: right of the box (its right edge at 701 px on this frame) and level with it.
+PORTRAIT_PROBE = "704,392,853,540,11,10,8,8"
+
+
+def install_talk_portrait(paths):
+    """The companion's set-up, its row kept until its stage, and the portrait's table."""
+    install_talk_along(paths)
+    over = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    with open(os.path.join(over, "identity", "personas.toml"), "w", encoding="utf-8") as f:
+        f.write('schema = 1\n\n[[persona]]\nid = "lantern_keeper"\nfile = "personas/lantern_keeper.toml"\n'
+                'npc_params = [ { param = 81100, form = "default", expect_name_id = 0, verified = true, '
+                'until_stage = "along" } ]\ntest_only = true\n')
+    with open(os.path.join(over, "personas", "lantern_keeper.toml"), "a", encoding="utf-8") as f:
+        f.write('\n[portrait]\nstages = ["default"]\nlow_m = 0.0\nhigh_m = 3.6\n')
+    path = os.path.join(over, "flags", "catalog.toml")
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    assert text.count("id = 4321010") == 1
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text.replace("id = 4321010", "id = %d" % PORTRAIT_FLAG))
+
+
+def check_talk_portrait(r):
+    failures = check_talk(r, rows=1, files=3, later=PORTRAIT_LATER)
+    said = [(e.get("capture"), e.get("shown")) for e in r.events("ELDENNET", "portrait")]
+    need(said.count(("asked", None)) >= 1 and said.count(("taken", None)) == 1 and said.count((None, "ready")) == 1 and
+         not [x for x in said if x[1] not in (None, "ready")], "the portrait's lines: %s" % said, failures)
+    # Beside the box while it speaks, and on no frame before its first words or after the box closed.
+    probes = {int(e["frame"]): int(e.get("probe3") or 0) for e in r.events("FAKEGAME", "grace")}
+    words, end = 1760 + PORTRAIT_LATER, 1920 + PORTRAIT_LATER
+    need(any(n > 0 for f, n in probes.items() if words <= f <= end), "no portrait beside the box: %s" % probes, failures)
+    need(not any(n for f, n in probes.items() if f < 1700 + PORTRAIT_LATER or f > 2400 + PORTRAIT_LATER),
+         "a portrait with no words or no box: %s" % probes, failures)
+    return failures
+
+
+case("launcher-eldennet-graceui-talk-portrait", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--foe-flag", "%d,23" % PORTRAIT_FLAG,
+          "--press-keys", later(TALK_KEYS), "--type-at", later("1560:" + TALK_TYPED),
+          "--grace-report", later(TALK_REPORTS), "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          "--grace-probe", PORTRAIT_PROBE, frames=2700 + PORTRAIT_LATER),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_portrait), check=check_talk_portrait,
+     what="A companion with no body has their portrait beside the chat box (O243): taken from the player's own frame while "
+          "the character stood in it, kept by GraceUI, and shown while they speak")
 
 
 def check_talk_after_fight(r):

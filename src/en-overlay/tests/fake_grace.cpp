@@ -323,6 +323,7 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
           out = *it;
           if (g.captures_waiting > 0) --g.captures_waiting;
         }
+        if (it->kind == GRACEUI_EVENT_PICTURE) out = *it;
         g.events.erase(it);
         return give(event, size, out);
       }
@@ -929,7 +930,8 @@ GraceUiStatus capture(GraceUiConsumer me, const GraceUiCaptureRequest* request, 
   if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
   if (std::find(g.caps.begin(), g.caps.end(), "pictures") == g.caps.end()) return GRACEUI_NOT_YET;
   if (request == nullptr || ticket == nullptr || request->size < sizeof(GraceUiCaptureRequest) ||
-      (request->flags & ~GRACEUI_CAPTURE_CROP) != 0 || !picture_key(request->key, request->key_length)) {
+      (request->flags & ~(GRACEUI_CAPTURE_CROP | GRACEUI_CAPTURE_PANEL)) != 0 ||
+      !picture_key(request->key, request->key_length)) {
     return GRACEUI_REFUSED;
   }
   std::optional<std::array<float, 4>> crop;
@@ -950,6 +952,26 @@ GraceUiStatus capture(GraceUiConsumer me, const GraceUiCaptureRequest* request, 
   *ticket = g.next_ticket++;
   g.captures.emplace_back(std::string(request->key, request->key_length), *ticket);
   g.crops.push_back(crop);
+  if ((request->flags & GRACEUI_CAPTURE_PANEL) != 0) g.for_panels.push_back(g.captures.back().first);
+  return GRACEUI_OK;
+}
+
+// ABI 1.23's (D434): one of the mod's kept pictures for its own panels, the same texture whichever it shows; how it went
+// is told by Grace::picture_told. A key of no length shows none.
+GraceUiStatus show_picture(GraceUiConsumer me, const GraceUiPictureRequest* request, uint64_t* texture_id) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "panel-picture") == g.caps.end()) return GRACEUI_NOT_YET;
+  if (request == nullptr || texture_id == nullptr || request->size < sizeof(GraceUiPictureRequest)) return GRACEUI_REFUSED;
+  if (request->key_length > 0 && (!picture_key(request->key, request->key_length) ||
+                                  (request->longest_side != 0 && (request->longest_side < 16 || request->longest_side > 512)))) {
+    return GRACEUI_REFUSED;
+  }
+  std::erase_if(g.events, [](const GraceUiEvent& e) { return e.kind == GRACEUI_EVENT_PICTURE; });  // the newest ask's alone
+  g.shown.emplace_back(request->key_length > 0 ? std::string(request->key, request->key_length) : std::string(),
+                       request->longest_side);
+  if (g.picture_texture == 0) g.picture_texture = g.picture();
+  *texture_id = g.picture_texture;
   return GRACEUI_OK;
 }
 
@@ -1023,6 +1045,7 @@ Grace::Grace() {
   table.set_on_present = &set_on_present;
   table.capture = &capture;
   table.forget_pictures = &forget_pictures;
+  table.show_picture = &show_picture;
   table.set_input_wants = &set_input_wants;
   table.set_pointer_shape = &set_pointer_shape;
   table.open_page = &open_page;
@@ -1228,6 +1251,13 @@ void Grace::captured(std::uint64_t ticket, std::uint32_t status, std::uint32_t w
   e.capture_status = status;
   e.picture_width = status == GRACEUI_CAPTURE_OK ? width : 0u;
   e.picture_height = status == GRACEUI_CAPTURE_OK ? height : 0u;
+  queue(*this, e);
+}
+
+void Grace::picture_told(std::uint32_t status, std::uint32_t side) {
+  GraceUiEvent e = event_of(GRACEUI_EVENT_PICTURE);
+  e.picture_status = status;
+  e.picture_width = e.picture_height = status == GRACEUI_PICTURE_READY ? side : 0u;
   queue(*this, e);
 }
 

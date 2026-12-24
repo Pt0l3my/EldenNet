@@ -520,6 +520,7 @@ class Core {
   void follow_turns(const proto::WorldSnapshot& s);
   // Who travels with the Tarnished with no body (companions.hpp), put among the snapshot's characters where they are.
   void follow_companions(proto::WorldSnapshot& s);
+  [[nodiscard]] bool portrait_kept(const std::string& persona) const;  // this journey holds their portrait (O243)
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_met(const proto::WorldSnapshot& s, Mono now);
   void run_memory(Mono at, Outputs& out);

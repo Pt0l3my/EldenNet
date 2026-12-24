@@ -84,6 +84,16 @@ bool Portraits::ready(std::uint64_t now_ms) const noexcept {
   return !waiting_ && (!tried_ms_ || now_ms - *tried_ms_ >= kPortraitAgainMs);
 }
 
+bool Portraits::still(const Crop& crop, std::uint64_t at) noexcept {
+  if (last_ && at == last_at_) return false;
+  const auto level = [](float a, float b) { return std::fabs(a - b) <= kPortraitStill; };
+  const bool same = last_ && at > last_at_ && at - last_at_ <= kPortraitNextMs && level(crop.x, last_->x) &&
+                    level(crop.y, last_->y) && level(crop.w, last_->w) && level(crop.h, last_->h);
+  last_ = crop;
+  last_at_ = at;
+  return same;
+}
+
 void Portraits::asked(std::uint64_t ticket, std::uint16_t journey, std::string persona) {
   waiting_ = Waiting{ticket, Taken{journey, std::move(persona)}, false};
 }

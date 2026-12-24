@@ -345,3 +345,18 @@ TEST_CASE("pictures' portraits: one waiting at a time, a try every two seconds, 
   p.reset();
   CHECK(p.ready(60000));
 }
+
+TEST_CASE("pictures' portraits: a capture waits until the square lies still between two snapshots") {
+  using en::overlay::Crop;
+  using en::overlay::Portraits;
+  Portraits p;
+  const Crop at{0.30f, 0.20f, 0.25f, 0.44f};
+  CHECK_FALSE(p.still(at, 1000));  // the first tells nothing
+  CHECK_FALSE(p.still(at, 1000));  // nor the same snapshot again
+  CHECK(p.still(at, 1250));
+  CHECK(p.still({0.305f, 0.195f, 0.255f, 0.445f}, 1500));  // a breath of movement
+  CHECK_FALSE(p.still({0.34f, 0.20f, 0.25f, 0.44f}, 1750));  // the camera turned
+  CHECK(p.still({0.34f, 0.20f, 0.25f, 0.44f}, 2000));
+  CHECK_FALSE(p.still({0.34f, 0.20f, 0.20f, 0.35f}, 2250));  // nearer or farther
+  CHECK_FALSE(p.still({0.34f, 0.20f, 0.20f, 0.35f}, 3251));  // long after the last
+}

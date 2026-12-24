@@ -197,6 +197,10 @@ class Surfaces {
   // portrait before ABI 1.15, whose panels cannot move. The panel's id for the tests (0 before its first showing).
   void portrait(std::uint64_t texture) noexcept { portrait_texture_ = texture; }
   [[nodiscard]] std::uint64_t portrait_panel() const noexcept { return portrait_.id; }
+  // The side, in the display's pixels, of the picture as the box stood at the last `show`, for the texture's size: the
+  // panel's less its ground's edge, 16 to 512; kept while the player drags or resizes the box; 0 where no portrait has
+  // a place (no box, a call-out's, no room beside it).
+  [[nodiscard]] std::uint32_t portrait_px() const noexcept { return portrait_px_; }
   // The box's settings (proposal 0012 §3.6), taken within their bounds: a change moves and redraws the box at the next
   // show, while it is open too (set_panel_bounds, ABI 1.15); before 1.15, at the next display.
   // While the player drags the box, or before the DLL took where they left it, its place and size stay the box's own
@@ -409,6 +413,7 @@ class Surfaces {
   std::uint64_t portrait_texture_ = 0;
   std::uint64_t portrait_drawn_ = 0;
   float portrait_alpha_ = 0.0f;
+  std::uint32_t portrait_px_ = 0;
   surfaces::PortraitFade portrait_fade_;
   std::optional<surfaces::PortraitSide> portrait_side_;
   surfaces::Caret caret_{};

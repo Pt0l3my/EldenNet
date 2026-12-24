@@ -318,6 +318,9 @@ struct Shell {
   // took, for the core after overlay_tick, which records them.
   en::overlay::Pictures pictures;
   std::vector<en::core::CoreInput::Picture> pictures_taken;
+  // T6's: the portraits of those without a body near (O243): the one waiting, and those taken, for the core likewise.
+  en::overlay::Portraits portraits;
+  std::vector<en::core::CoreInput::PortraitTaken> portraits_taken;
   // T6's: the core's gate and dormancy after its last step, and the own-initiative lines' requests the DLL let through
   // or refused for them (C4, widened to bark_live and bark_pool at v0.4; c4.hpp).
   bool gate_open = false;

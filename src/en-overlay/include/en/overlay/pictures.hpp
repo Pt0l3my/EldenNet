@@ -79,6 +79,10 @@ class Portraits {
   [[nodiscard]] static std::string key(std::uint16_t journey, std::string_view persona);
   [[nodiscard]] bool ready(std::uint64_t now_ms) const noexcept;  // none waiting, and long enough since the last try
   void tried(std::uint64_t now_ms) noexcept { tried_ms_ = now_ms; }  // a crop was asked of the camera, or a capture made
+  // Whether `crop`, from the snapshot stamped `at`, lies where the snapshot before it had it, within kPortraitStill of
+  // the frame each way: the capture is of a later frame, and a camera or a character on the move would leave the square
+  // elsewhere. The first crop, one long after the last, and the same snapshot's again answer no.
+  [[nodiscard]] bool still(const Crop& crop, std::uint64_t at) noexcept;
   void asked(std::uint64_t ticket, std::uint16_t journey, std::string persona);
   // The capture `ticket` ended: the portrait taken, or none (another's ticket, an end other than ok, a journey
   // forgotten meanwhile).
@@ -94,8 +98,12 @@ class Portraits {
   };
   std::optional<Waiting> waiting_;
   std::optional<std::uint64_t> tried_ms_;
+  std::optional<Crop> last_;  // the newest snapshot's square, and its stamp
+  std::uint64_t last_at_ = 0;
 };
 inline constexpr std::uint64_t kPortraitAgainMs = 2000;
+inline constexpr std::uint64_t kPortraitNextMs = 1000;  // snapshots further apart than this tell nothing of stillness
+inline constexpr float kPortraitStill = 0.015f;         // of the frame: 29 pixels of 1920
 
 class Pictures {
  public:

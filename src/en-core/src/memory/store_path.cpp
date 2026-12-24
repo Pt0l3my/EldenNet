@@ -347,7 +347,10 @@ bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto:
   std::erase_if(jobs_, [&](const auto& kv) { return gone(kv.first); });
   std::erase_if(news_, [&](const auto& kv) { return gone(kv.first); });
   std::erase_if(merge_after_, [&](const auto& kv) { return gone(kv.first); });
-  if (persona.empty()) sightings_.clear();  // met again as they stand there again
+  if (persona.empty()) {
+    sightings_.clear();  // met again as they stand there again
+    std::erase_if(reached_, [](const std::string& k) { return k.starts_with(db::kPortraitNote); });
+  }
   return true;
 }
 
