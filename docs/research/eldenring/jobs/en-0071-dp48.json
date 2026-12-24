@@ -1,0 +1,18 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0071-dp48",
+ "title": "Where the game sets the flags of the quests' steps (DP44, DP48)",
+ "about": "Looks through your game's own event scripts for every place that sets one of 49 flags or takes it back. Each is a flag that EldenNet uses, or holds as a lead, for a step of a character's quest. The answer holds numbers only: the flag, the map, the event, which of the two, and the first and the last flag of the range that the step takes. It reads the game's files only and takes about a minute. The game may be open or closed, and Smithbox isn't needed.",
+ "needs": "0.2.63",
+ "ops": [
+  {"op": "read_flags", "as": "t_dp48", "flags": [
+    3369, 3371, 3386, 3391, 3393, 3449, 3450, 3451, 3586, 3587, 3669, 3670,
+    3671, 4127, 4128, 4167, 4186, 4206, 4207, 4209, 4210, 4211, 4228, 4229,
+    4680, 400032, 400072, 400075, 400077, 400090, 400100, 400107, 400140, 400143, 400148, 400181,
+    400290, 400291, 400310, 400323, 400331, 400333, 400391, 400393, 400394, 400440, 1034509410, 1034509416,
+    1042369411
+  ]},
+  {"op": "write_share", "name": "quest-flags", "tables": ["t_dp48"],
+   "columns": {"t_dp48": ["flag", "map", "event", "sets", "first", "last"]}, "notes": ["script_flags"]}
+ ]
+}

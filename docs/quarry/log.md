@@ -1063,3 +1063,133 @@ Ranni's nine steps of progress in their order (items received, bosses, stages): 
 - **What a run could add:** which item each of the 52 flags belongs to (the item lots' rows, numbers only), and where scripts set
   and take back those that the catalogue takes up. The second is within DP44 once a flag is in the catalogue. Asking for every
   number of a character's block isn't, and would be the owner's decision.
+
+### y1.61 Which item a flag belongs to, asked by the flag, and the range that a step is taken back with
+
+`2026-12-23` · METHOD · `#devkit` `#datapiler` `#quests` · refs: y1.60; DP38, DP44, DP47, DP48; 0013§15.9; B59; K538
+
+- **A question by the flag needs one run, by the item two.** The names check of DP38 asks about a number that the job knows. For an
+  item handed over only the flag is known. So `check_items` goes from the flag to the item lot, from there to the item and its
+  kind, and from there to its name, all on the owner's PC.
+- **Lore asked for every number against every set of words, and that is more than the owner allowed.** A number may be asked about
+  twice in a job (DP38, DP47). Spreading the rest over several jobs would keep to the words of that bound and not to its sense. Each
+  of the 38 flags gets the likeliest set and the next one. The item's kind and number come back too, and tell more.
+- **What DP47 lists is all that the table holds.** The first draft also gave an item's place within its lot. That was left out: the
+  owner had not been asked about it.
+- **Two asks of a peer went past DP44's bounds** (flags that EldenNet doesn't use yet, and a range's two ends). They were put to the
+  owner as DP48 instead of being read as covered.
+- **The lots' fields and the kinds' numbers are leads** (the paramdefs'). The job checks the fields first. A kind's names count only
+  once half of all the lots' items of that kind have one.
+
+### y1.62 The quest steps' items and stages: 9 of 21 item numbers hold and 12 don't, and every stage's number goes with the next one
+
+`2026-12-23` · FACT for the numbers and the answers (en-0071, en-0072; game 2.7.2.0); the readings say how sure they are · `#devkit`
+`#datapiler` `#quests` · refs: y1.60, y1.61; B59; DP47, DP48; O59; leads/npc-flags.json; 0013§15.9
+
+**The runs.** en-0071 took 47 seconds: the same 586 scripts, 4,641 events and 17,762 runs as before, none refused. en-0072 took
+46 seconds for 5,592 lots. All five kinds of item were borne out by their names (71 to 93 in a hundred). DP47's lead for the
+kinds holds.
+
+**The items.** "Holds" means that the item's name has the words that the step expects.
+
+| Step | Number | Answer |
+|---|---|---|
+| `ranni.blade_given`, `ranni.pledged` | 400391, 400393 | hold: the statue, the sword |
+| `varre.knighted` | 400032 | holds: the medal |
+| `seluvis.potion_given`, `seluvis.letter_given` | 400140, 400143 | hold |
+| `bernahl.hunt_offered`, `bernahl.hunt_done` | 400290, 400291 | hold: the letter, the reward |
+| `fia.dagger_given` | 400331 | holds |
+| `gowry.needle_in` | 400310 | holds: it is the needle and not the note |
+| `melina.token_given` | **400001** (new) | item 8107 is the medallion, and this is its flag |
+| `seluvis.draught_made` | 400148 | no: the draught is **400145**. 400148 has five items, four of them armour |
+| `sellen.stone_given` | 400440 | no: her stone is **400100**. 400440 has item 4200, LIKELY a sorcery |
+| `tanith.lord_told` | 400075 | no: the serpentbone blade is **400077** |
+| `tanith.audience_offered` | 400077 | no: the cameo is **400078** |
+| `tanith.first_letter` | 400072 | no. The first hunt's reward is LIKELY 400076 (item 4800, not asked) |
+| `tanith.joined` | 400090 | no: item 8137, neither the key nor a letter. LIKELY 400072 (item 8134, not asked) |
+| `sellen.first_master_told` | 400100 | no: that is the stone. The breaker of seals isn't found |
+| `sellen.took_academy` | 400107 | no: a piece of armour in three lots. The blade isn't found |
+| `ranni.shadow_dead` | 400394 | no: neither the key nor the statue (item 8146). The key isn't found |
+| `patches.contract` | 400181 | no: item 8168, in two lots. The letter isn't found |
+| `fia.clue` | 400333 | no: item 3361. The clue isn't found |
+| `millicent.sisters_beaten` | 400323 | no: it is the prosthesis, so LIKELY the other road. The insignia isn't found |
+
+- **`varre.last_trial`,** which had no number: both 400031 and 400033 hold the word for it. They are items 8154 and 8155, so LIKELY
+  the cloth as it is given and as it comes back.
+- **Tanith's road in order, LIKELY:** 400072 the key, 400073 and 400074 two letters (both hold the manor's name), 400075 the third
+  letter, then the three rewards 400076, 400077 and 400078. 400090 LIKELY belongs to the invitation before all that. 400293 is a
+  weapon and fits Bernahl's road, whose block has the numbers from 400290 on.
+- **Ranni's doll, SPECULATION:** 400394 isn't the key, so by its place in the order it may be the doll as it is found, which is
+  `ranni.doll_found`. y1.60 was wrong there. The shadow's own number, 12010715, stays the lead for its fall.
+- **Lots 10xxxx and 11xxxx.** A lot 10NNNx mostly carries the flag 400NNx. Eight flags also stand in lots 11xxxx, mostly with the same
+  item again (400037, 400107, 400181, 400189, 400293, 400294, 400312, 400323): LIKELY what someone drops when they are killed. If
+  so, such a flag can be set without the step.
+- **No script sets any of these 21, nor 4680 and 1034509410.** That was to be expected of items handed over in talk, and says
+  nothing against them.
+
+**The stages.** All 24 stage numbers of B59 are set by the one event of their block, and that event also takes the whole range
+of stages back, LIKELY just before. So each is on only while someone stands there, and none can prove a step that is past.
+
+| Block | Range taken back | Event |
+|---|---|---|
+| Jerren, Hyetta, Diallos | 3365 to 3377, 3385 to 3397, 3445 to 3457 | 3379, 3399, 3459 |
+| Kenneth, Alexander | 3585 to 3587, 3665 to 3671 | 3599, 3679 |
+| Fia | 4125 to 4137 | 4139 |
+| Gowry, Millicent, Corhyn, Nepheli | 4165 to 4177, 4185 to 4197, 4205 to 4217, 4225 to 4237 | 4179, 4199, 4219, 4239 |
+
+- **Fia's go in two more ways:** event 4079, that of D's block, takes 4125 to 4137 back, and event 12030709 on m12_03 takes back 4120
+  to 4137, her friendly and hostile numbers among them. Neither sets one of the two stages asked about.
+- **`ranni.bell_given`** (1042369411) is set by event 1042360711 on m60_42_36 and taken back by 3759, the event of Ranni's own
+  block. It can't tell later that the bell was given.
+- **`ranni.in_service`** (1034509416) is set by event 1034500733 on m60_34_50, and no script takes it back.
+
+### y1.63 An item without a number is found by its name's words, not by guessing numbers
+
+`2026-12-23` · METHOD · `#datapiler` `#quests` · refs: y1.62; DP47, DP49; 0013§15.10; B59
+
+Lore named 20 more steps that come with an item. With the nine left from en-0072 and two gestures that makes 31 items, and only
+eight flags to ask about. Within DP47 the others could only be guessed at, number by number. That would have shared rows that no
+step needs, and a miss would have meant nothing. The owner allowed a question of words alone instead (DP49). Not found then means
+that no lot has such an item, as far as the item's kind has names that DataPiler could check.
+
+### y1.64 28 of the 31 missing items are found, each with its flag
+
+`2026-12-23` · FACT for the numbers and the answers (en-0073, en-0074; game 2.7.2.0); which of several is a step's says how sure it is ·
+`#datapiler` `#quests` · refs: y1.62, y1.63; DP47, DP49; B59; tracks.md; leads/npc-flags.json
+
+Both jobs took under 50 seconds. en-0074 looked through 5,135 lots of what is dropped and found none of the 31 there: what an invader
+leaves stands in the same table as what is handed over (`ItemLotParam_map`).
+
+| Step | Flag | Item | Remark |
+|---|---|---|---|
+| `tanith.joined`, `tanith.first_letter` | 400072, 400076 | 8134, 4800 | both as y1.62 had them by order |
+| `tanith.draught_given` | 400070 | 8128 | two lots |
+| `ranni.shadow_dead` | 400159 | 8199 | the key. Its number is in Blaidd's row of ten, 40015x, not in hers |
+| `ranni.doll_found` | 400394 | 8146 | y1.62's guess holds |
+| `ranni.body_seen` | 34117500 | 8191 | picked up on m34_11. The same item is also handed over with 400392 |
+| `ranni.bell_given` | 60110 | 8158 | LIKELY. The words also fit item 3080, picked up on m60_37_42 (1037427900) |
+| `sellen.first_master_told`, `sellen.took_academy` | 400102, 400101 | 8169, 1070000 | |
+| `patches.contract` | 400180 | 8167 | |
+| `fia.clue` | 400334 | 8190 | |
+| `fia.asleep` | 9502 | 8183 | two lots |
+| `millicent.sisters_beaten` | 400480 | 2081 | LIKELY. Item 2080 fits too, with 520360, which looks like a boss's reward |
+| `rya.invited` | 400090 | 8137 | |
+| `prisoner.key_given`, `prisoner.finished` | 400380, 9504 | 8197, 8184 | 400308 is another item, 8193 |
+| `albus.token_given` | 400130 | 8176 | also in a lot 11xxxx |
+| `latenna.trusting` | 400410 | 204000 | |
+| `gurranq.fed`, `gurranq.fit` | 400238, 400235 | 34040000, 65200 | the first gift and the fourth |
+| `gurranq.calmed` | 400234 | 6820 | LIKELY: his flags run downwards, 238 the first and 235 the fourth, so the fifth is 234. 400231 (item 6830) would be the eighth |
+| `irina.letter_taken` | 400080 | 8131 | also in two lots 11xxxx |
+| `gostoc.key_taken` | 10007500 | 8010 | picked up on m10_00 |
+| `kenneth.fort_retaken` | 400221 | 1150000 | the same weapon is also picked up on m11_00 (11007590) |
+| `jar_bairn.setting_out` | 400460 | 2210 | |
+| `yura.after_gully` | 1042377700 | 1040000 | lot 1042370700 |
+| `yura.at_gate` | 1035467700 | 80200 | LIKELY: lot 1035460700 is built as the one above. The other two that fit are picked up in m31_19 |
+| `boggart.prawn_seller` | 400300 | 8136 | LIKELY: it is also in a lot 11xxxx, and 400308 is of the same row of ten. Item 8130 fits too, with 400081 |
+
+- **Not found:** the weapon for `yura.dying`, and the two gestures (`kale.howl_told`, `thops.key_given`).
+- **A weapon that is handed over already improved can be missed.** 97 of the 337 weapon numbers in these lots have no name of their own.
+  One of them, 16010007 in en-0072, looks like 16010000 improved seven times. So y1.63's "not found means no lot has it" doesn't
+  hold for weapons, and `yura.dying` stays open. Asking for the weapon's number with each level settles it.
+- **The next run,** when one is needed anyway: en-0075 asks for that weapon with each level, and for the places where scripts set or
+  take back the flags of this entry and of y1.62.
