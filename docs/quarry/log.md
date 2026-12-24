@@ -1273,3 +1273,42 @@ body at the manor asks 3448 or 3449, so the step is either of them.
 - **What a stage doesn't tell:** it is taken back at the next one (y1.62), so it says where someone stands now.
 - **What the answer can't say:** some events ask a stage, switch the body off without it, and then go on by a road where it is asked but
   either way. There the switching off tells it, and the table says no more than that.
+
+### y1.66 A step that asked for every map took 45 seconds, nearly all of it to open the same index blocks again
+
+`2026-12-24` · FACT for the times measured here and for the owner's; LIKELY for what the 45 seconds were made of · `#devkit`
+`#datapiler` `#performance` `#method` · refs: 0013§5, 0013§15.12; DP29, DP51; K348
+
+The owner asked for more of the processor's threads in DataPiler. Before that, where the time goes: a look-up keeps nothing it opened
+(K348), a map can have 32,217 numbers, there are seven archives, and each look opens about eight blocks. That comes to 1.3 ms for
+each number, 42 of a pass's 45 seconds.
+
+- **What it gained here:** 212 microseconds a number before, 1.1 with the rows' blocks kept open (one invented archive, one thread).
+- **Threads alone made it slower.** The helper is Python, and only one of its threads runs Python at a time. With a callback for each
+  record and a call for each number, four threads took twice as long as one. They help since the library answers for many numbers at
+  once and copies the records into a buffer by itself, so that a thread stays in C while it works.
+- **What stays open** is the table of buckets and the files' rows, in DataPiler's helper process alone, wiped at the end. A block
+  that is opened for a file's key is not kept, but a block may hold the last rows and the first digests together.
+- **Not measured:** the gain on the owner's PC. Their next log has the seconds and the number of threads.
+
+### y1.67 The talk scripts can be read for the flags a job names, and five bodies in one cave are LIKELY Ranni's doll
+
+`2026-12-24` · FACT for what was built and for the numbers of the bodies; LIKELY for the doll; SPECULATION for the scripts' form until the
+first run · `#devkit` `#datapiler` `#talk` `#flags` · refs: 0013§16; DP52; sheet B59; K572, K577, K583; y1.65
+
+The owner's "Allow talk scripts" (2026-12-24) was given in Lodestar's session and came here through peers; DP52 says so. 61 steps of
+26 characters have no number, and most LIKELY happen in a talk. The reader now follows a talk script to each step that sets or
+clears a named flag and tells which flags are asked on the way (0013§16).
+
+- **The ways had to become cheaper.** The first version compared ways need by need. On an invented talk of 300 machines it ran into its
+  own limit and lost most steps. One pass over two sorted lists tells the same, and the flags asked are kept only up to one more than
+  a caller wants to hear of. The same talk now comes to its end, with 2,000 steps. The event scripts use the same ways, and
+  their tests give what they gave.
+- **A limit has to say what it drops.** When places were joined past a number in the order they were met, the ones that ask least
+  were lost, and they are the only ones worth telling. Now those that ask most are joined.
+- **A sweep read through `tail` tells nothing by its exit code.** A commit was made here on two findings that way. It was not pushed,
+  and was put right before anything was.
+- **The doll.** The list of unnamed speakers holds five bodies on map 12010000: 12010710 to 12010713 (rows 501060062, 501060162,
+  501060262 and 501060362, talk 106101201) and 12010714 (row 501060462, talk 106111201). Their talks are in Ranni's block, 106, and so are
+  those of 1034500711, 14000750 and 19000710. LIKELY the first five are the doll at the grace: four that wait and one that answers, by
+  the two talks. en-0077 asks for `ranni.doll_answered`, and block 106 is where it would show.

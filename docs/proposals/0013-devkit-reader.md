@@ -119,6 +119,11 @@ dozen, in about a millisecond. Each of those still has to give the leading zero,
 its `.bdt`. No opened index then stays in memory, so `drop` goes from the interface (§3). `devkit keys` goes on opening
 and proving each index whole.
 
+*Later (2026-12-24, devkit.18):* one caller may keep some of it. DataPiler's library asks for 32,217 numbers of maps in seven
+archives, and each look opened a bucket's and its entries' blocks anew. With `keep_rows()` the blocks that hold the table of buckets
+and the files' rows stay open, from when a look first needs them until the install is closed, and are wiped then. A block opened
+only for a digest or a file's key is still not kept. Nothing else asks for it: not the dashboard's reader, and not the commands (§15.12).
+
 *Engine's conditions, all built and tested:* the header is checked once for each archive. A row, an entry and a digest
 that lie over a block's end are read, and so is a bucket that ends with the index. A block that doesn't open, or an
 entry outside its `.bdt`, is a fault of its own (`damaged`), never "no such file"; a path is `not_found` only when
@@ -927,3 +932,79 @@ What bears them out best is the flags themselves. 2,504 of the 3,607 told lie in
 1,575 in its first four, 929 among its stages. 156 bodies of 46 characters ask a stage of their own, and the places fit the quests.
 448 steps are laid out otherwise than expected and 1,689 have too few numbers handed over; both are passed over. The findings are in
 y1.65.
+
+### 15.12 Faster: the index kept open, and several threads (devkit.18, DataPiler 0.2.66, DP51)
+
+The owner asked for more of the processor's threads, with a slider (2026-12-24). A step that goes through every number a map can have
+took 44 to 47 seconds on their PC, and `read_switches`, which does it twice, 91. Worked out from the time one look-up takes, some 42
+of the 45 seconds were the same blocks of the seven indexes, opened again for each number (LIKELY).
+
+- **The index's rows stay open** while the library's game is (§5, *Later*). In a look-up on an invented game this took 1.1
+  microseconds instead of 212.
+- **`en_dk_open_again`** gives a further thread the open game: it shares the install with its keys and rows, and has an Oodle, tiles and
+  a shared script of its own. The two are closed in any order. The library itself still starts no thread. The checks: eight threads
+  on one archive under the thread sanitizer, and six games at once through the C interface, one of them closed first.
+- **`en_dk_there`** says for many numbers at once which of them have a placement file or a script, as 0 and 1. An archive that can't be
+  asked counts as 1, so that the call for that number says why. It names no path and tells nothing that the calls for a single
+  number didn't.
+- **`en_dk_keep`** is a callback of the library's own that copies the records into a buffer. DataPiler's helper is Python, where one
+  thread runs at a time: with a callback of its own for each record, four threads were slower than one.
+- **Interface 13.** What the calls hand over is as before.
+- **Not faster:** what waits for Smithbox (rows, loaded maps), and a sheet's heights, which are one long call.
+
+## 16. The talk scripts (DP52)
+
+The owner allowed them on 2026-12-24 ("Allow talk scripts"). DataPiler's DP52 holds the bounds: numbers only, of flags that a job
+names; no text, no number of a line, no script's name and no talk's number.
+
+### 16.1 What it takes, and what it leaves
+
+A call names a map and at most 1,024 flags. It gets the steps that set one of these flags or clear it, each with the flags that the
+script asks on the way there. The flags named are told, and eight others at most, else none (K583). Of each talk it also says that its
+script is there. Everything else in a script stays in the reader: what is said, what is asked that isn't a flag, and steps that set
+other flags.
+
+### 16.2 The form
+
+All of this is a lead until the first run. One binder a map (`talks_path`), with one file for each talk.
+
+- **The file:** a head of 27 numbers, among them six pairs of a record's length and count. The records are machines, their states,
+  the branches that lead from state to state, calls, and a call's numbers. A file that states other lengths is refused with its head
+  in the counts, and so is the 32-bit form.
+- **Words:** what a branch asks and what a call hands over are short programs for a pile of numbers. They are worked out with what
+  the machine was handed. What can't be known counts as "either way", never as a guess.
+- **Calls:** bank 1 kind 11 sets a flag, or clears it. Bank 6 calls another machine, and bank 7 says what it comes back with. How a
+  call's kind tells the machine isn't known, so four rules are tried and the one that finds the most machines counts.
+
+### 16.3 How a script is gone through
+
+- It begins at each machine that no other calls. A machine that is called is gone through with the numbers that it is handed, since a
+  flag to set is often one of them, and what it comes back with settles the branches after the call.
+- The way to a step is that of the first arrival. A talk goes round in circles, and going round once more isn't followed.
+- The ways are the event scripts' (§15.11): 16 at most and 48 flags a way. Past that only what all of them share is kept, with every
+  other flag told as asked either way.
+- One flag set in more than 32 places of one machine: the places that ask most are told as one.
+- A talk stops at 100 million steps of work, a few seconds, and is counted as cut short. An invented talk of 300 machines and 2,900
+  states took 3.3 seconds, and it is LIKELY worse than the game's.
+
+### 16.4 What tells whether it was read rightly
+
+The counts are there so that one run is enough even where a lead is wrong:
+
+- scripts that don't come to the counts their own head states, and the head of the first one in each map that couldn't be read;
+- states that nothing leads to, and calls of a machine that isn't there: next to none if the form is right;
+- words that don't come out, with the bytes at which they stop;
+- steps whose flag isn't settled, and which other calls and questions take one of the flags asked about, by bank and kind.
+
+### 16.5 The checks
+
+Invented talks alone. 400 random ones were compared with a run step by step for each of 16 settings of their flags: no step was missed,
+and with one machine none was told too many. A fuzz target of its own (`dk_talk`), both sanitizers, and the thread sanitizer.
+
+Interface 14: `en_dk_talks`, and `EN_DK_TALKS` for `en_dk_there`. The jobs `en-0077-dp52` and `en-0078-dp52` ask for 191 flags: the 148 of
+Lore's sheet B59, and 43 that EldenNet has already, to see what else sets them.
+
+### 16.6 Not seen
+
+A flag that is set as a bit of a counter, and what a script asks that isn't a flag. A time that passes in a talk may change a flag that
+was asked before it; the ways don't show where that is.
