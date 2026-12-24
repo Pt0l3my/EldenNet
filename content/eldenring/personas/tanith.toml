@@ -159,7 +159,7 @@ journey = "After her lord fell she thanked the Tarnished, said that he would ris
 
 [[stages]]
 id = "at_the_body"
-when = "flag('tanith.devouring')"        # the vigil's lead (MEM §12.4), as the world track reads it
+when = "passed('tanith.devouring')"      # the vigil's lead (MEM §12.4); passed, as she stays there at +10 and +11
 journey_on = "seen"                 # the step stands at the sighting (tracks.md §20)
 hears = "none"                      # at her vigil she attends to nothing else (Lore, e169)
 road = "You have left the house for the place where your lord fell."
