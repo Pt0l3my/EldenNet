@@ -4,7 +4,8 @@
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
 reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
-(§15.5), §16 (§16.7) and §17 (§17.6). Of §18, agreed by Engine (K655), the reader's side is built (§18.8).**
+(§15.5), §16 (§16.7) and §17 (§17.6). Of §18, agreed by Engine (K655), the reader's side is built (§18.8).
+§19 is a draft that waits for Engine; nothing of it is built.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -1215,3 +1216,77 @@ Built on 2026-12-24 (feat/quarry 77391cf1) and tested on an invented game. Agree
 - **Tests:** each message there and back and each rule broken in turn; the lists' order, the two qualities and the numbers beside one; every tile of every level against the
   whole picture made smaller; the program itself through its pipes, with a wide picture, a small one, a form it can't show, a broken pack and one that is too large. The fuzz targets
   `dk_messages`, `dk_pixels` and `dk_texture` cover what is new. There is no new parser and no new library, and DataPiler's interface stays 16.
+
+## 19. A viewer for the game's models: a draft (O78)
+
+*A draft, 2026-12-24. Nothing of it is built, and no layout named here is confirmed.*
+
+O78 has the dashboard's tools show models as well, and S7.12.k has them last. The owner would also like a step of the journey to have a picture
+of its character, place or thing drawn from the game's own model, after the alpha (O213; S17.3.i). Both need the same drawing.
+
+### 19.1 Who draws
+
+| | The reader draws, and the page gets a picture (**recommended**) | The page draws, and gets the shape |
+|---|---|---|
+| What leaves the reader | 512 by 512 pixels, as an icon's tiles do | Every corner and every triangle |
+| Against O75 and O78 ("never exporting") | Holds: a picture is not the model | Weak: whoever has the shape in the browser is one step from a file of it |
+| The page | An image, as on the icons' page, and buttons to turn it | Drawing in 3D of its own, new for the dashboard, and hard to test here |
+| Turning | A picture for each step | Smooth |
+| S17.3.i | The same code makes the picture for a step, with no browser and no graphics card | Nothing |
+
+What the first way costs was tried: a ball of invented triangles, drawn at 1024 by 1024 and halved for clean edges, one thread, on this container.
+
+| Triangles | One picture |
+|---|---|
+| 100,000 | 41 ms |
+| 2,000,000 | 89 to 97 ms |
+| 5,000,000 | 143 to 239 ms |
+
+So a step of a turn takes less time than the page's question and answer feel like, and the reader needs no new library for it.
+
+### 19.2 What can be asked
+
+As for the images (§18.1): a kind of ours and a number of the game's, no path, no list and no search.
+
+| To the child | Fields | The answer |
+|---|---|---|
+| `models` | `kind` | how many numbers have a model, and the first of them |
+| `model` | `kind`, `number` | whether it reads and why not, the numbers beside it, its size in metres, its pieces (meshes), its corners and triangles |
+| `view` | `kind`, `number`, `piece` or all, `turn` and `tilt` in steps of 15 degrees, `near` (one of four) | one picture of 512 by 512 pixels, which is just what an answer may hold (1 MiB, §13.4) |
+
+`characters` alone at first: their numbers have four digits, so the reader can find which there are by trying each, as it did for the count (§18.7).
+Weapons, armour and things come later if anyone wants them. Pieces of the map aren't for looking at one by one: the map's page shows the land.
+
+### 19.3 What is shown, and what isn't
+
+- **Clay.** One grey, lit from where the eye is, each triangle by how it faces. That needs the corners and the triangles, which the reader has (§12.1).
+- **No textures at first.** They need where each corner lies in its picture, the materials, and a table that says which picture belongs to which material: two more kinds
+  of file with a reader and a fuzz target each. Asked again once the clay has been looked at.
+- **One pose,** the one the file has. No movement.
+- **All pieces or one.** A character's file may hold pieces that the game never shows together, such as two heads. *A lead.* So the page can show one piece alone, by its turn.
+
+### 19.4 What isn't known yet
+
+1. Whether a character's model lies where the lead says, in a binder of its own under its number.
+2. Whether every piece's corners are in the model's own frame. *A lead:* some hang on a joint and count from there. Then the reader has to read the joints, of which it checks
+   only the size today; without them such a piece would lie at the feet.
+3. How large they are, and how many can't be read.
+
+One count on the owner's PC would tell, as DP55's did for the images: of up to 200 characters, spread evenly, how many read, how many pieces, corners and triangles, how many pieces hang on
+a joint, and the faults by kind. Counts alone, with no number of a character. It would be a new question to the owner's files (the next DP number), and go along with a job that is
+needed anyway.
+
+### 19.5 Bounds
+
+- `ModelLimits` as today (4 million corners, 16 million triangles' numbers), and 256 MiB for a character's binder. One model in memory, gone when another is asked for.
+- A corner's place that is no finite number refuses its piece, as today. A triangle that covers nothing is passed over; one that reaches over the picture's edge is cut to it before a pixel is
+  counted, so that no number in a file makes a loop longer than the picture is large.
+- The drawing gets a fuzz target of its own, and invented models with a known picture for its tests.
+- Never kept and never offered: as §18.4.
+
+### 19.6 For Engine to answer
+
+1. **Now or later?** Recommended: later, after the owner has seen the icons' page and once they have the playable version. Nothing planned for v1.0 needs it.
+2. **Does the reader draw?** Recommended: yes (§19.1).
+3. **Characters alone, in clay, at first?** Recommended: yes.
+4. **May the count (§19.4) go to the owner with the next job that is needed anyway?** Recommended: yes, as it costs them nothing more.

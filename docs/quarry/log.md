@@ -1690,3 +1690,23 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
 - **A level's side is rounded down,** as in the files themselves. When the reader makes a level, the last pixel of a row or a column stands for the odd ones left over, else a thin line at the right
   or the bottom edge would vanish.
 - **One tile at a time is enough, even for a large image:** the blocks under it are unpacked in strips, so memory stays small. Only the smallest level of a very large image with one level is slow (7 s at 16,384 a side, here).
+
+### y1.87 A picture of a model takes a tenth of a second without a graphics card, so the reader can draw it and keep the shape to itself
+
+`2026-12-24` · METHOD (tried on invented triangles) · `#devkit` · refs: O75; O78; O213; S7.12.k; S17.3.i; 0013 §19
+
+- **Tried here:** a bumpy ball of 2 million triangles as a picture of 512 pixels a side, drawn twice as large and halved, takes 89 to 97 ms on one thread; 100,000 triangles take 41 ms, most of
+  it for the empty picture.
+- **So the page needn't have the shape.** A page that draws for itself would get every corner and triangle, one step from a file of the model, which O78 rules out ("never exported"). It would also
+  need drawing in 3D that the dashboard doesn't have. A picture from the reader needs neither, and the same code can make a step's picture later (S17.3.i).
+- **Not known:** how large the owner's characters are, and whether some pieces of a model hang on a joint. 0013 §19.4 has the count that would tell.
+
+### y1.88 The comparison of EldenNet's live reading with the game's files (S7.11.i) has been overtaken, and is worth its cost only after a game update
+
+`2026-12-24` · LIKELY · `#devkit` `#datapiler` · refs: S7.11.f; S7.11.i; DP36; ARCH §7.5; gal/layouts/2.7.2.0-ww.toml
+
+- **It isn't blocked any more:** the recording's form as built (schema 1) is numbers only, and Workshop's switch writes one.
+- **But what it would check is confirmed already.** It was planned before Lodestar's rounds. Since then a character's row, model, entity and block, the tables of numbers and the tables of text are
+  marked confirmed in the layout, by surveys that share no code with the reader.
+- **After a game update it would earn its place:** a new layout has to be believed again, and the placement files say, for each character met, which row, model and map belong to its entity number.
+  So the two parts wait for the first update (put to Engine in QY114).
