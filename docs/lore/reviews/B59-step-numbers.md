@@ -213,8 +213,11 @@ catalogue since feat/lore 3fc505ec; the 13 of y1.62 went in with f7be26e9. The t
 - **Not found:** the weapon for yura.dying, and the gestures for kale.howl_told and thops.key_given. Quarry asks for
   the weapon by its number next.
 
-Whether the doll may answer from the moment she is found (`ranni.doll_found`, 400394) until doll_answered has a
-number is the owner's to decide.
+**The doll waits for her first dialogue (the owner, 2026-12-24, O244).** `ranni.doll_found` (400394) does not open
+her. Her first answer, `ranni.doll_answered`, still needs its number. No lead has one: none of her nine steps in the
+leads lies between the doll and the fight after it. Two ways to it: a watch on flags while a player hears that
+dialogue, or the number of the game's own line, if the engine can read which line is being spoken. The second would
+serve every step that is a talk.
 
 ## For the next run: more steps that hand something over (2026-12-23)
 
