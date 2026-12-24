@@ -580,7 +580,7 @@ evidence = ["ci:pilot"]
 spoiler = 2
 
 [[flag]]
-alias = "patches.last_contract"
+alias = "patches.begged_off"
 block = "patches"
 offset = 14
 kind = "state"

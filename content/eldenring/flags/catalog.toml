@@ -837,7 +837,7 @@ spoiler = 2
 note = "The thief's last shop, in his first cave."
 
 [[flag]]
-alias = "patches.last_contract"
+alias = "patches.begged_off"
 block = "patches"
 offset = 14                           # read in the scripts: the same body in the same cave as at +12 (Quarry, 59)
 kind = "state"
@@ -845,7 +845,7 @@ ng = "unknown"
 src = ["ER04 §4.4"]
 verified = false
 spoiler = 2
-note = "The thief in his first cave still, after his last shop."
+note = "The thief in his first cave, after his second fight there and before his last shop (LIKELY, from the scripts: Quarry, 64)."
 
 [[flag]]
 alias = "varre.stormveil"
