@@ -1,6 +1,7 @@
 # Review sheet: what stands at every stage (B76)
 
-2026-12-24, by Lore. **Waits for a second reader. Nothing of it is in the content.** The files are the Engine's.
+2026-12-24, by Lore. **Read by the Engine session with nothing against it, and put in the same day with B75**
+(feat/lore 3666d474). The files are the Engine's.
 
 A character's lasting lines (what they are, whom they serve, what they want, what they say of themselves) stand in the
 prompt at every stage, beside the lines of the stage itself. O43 asks that a bio be general and hold at any stage.

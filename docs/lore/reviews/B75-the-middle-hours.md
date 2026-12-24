@@ -5,7 +5,8 @@ the lake country to the capital: 32 characters at 41 stages, over three states (
 and the Hold in the lady's service; the plateau, the manor and the capital with two). Each was asked two questions of
 their own and twelve plain ones. Prompts came for 40 of the 41 (31 characters), since Gurranq refuses all talk until he
 has been fed, as he should. Read were the parts that a reply stands on: their own lines, the road, and what the question
-brings up. No model was asked. To be read by the Engine session first. **Nothing of it is in the content yet.**
+brings up. No model was asked. **Read by the Engine session on 2026-12-24 with nothing against it, and put in the same
+day with B76** (feat/lore 3666d474).
 
 **What reads well.** Nearly everybody has a line of their own on what is happening to them at that stage, and it is the
 one that the question asks for. Of the stages where a road and an own line differ, all were read side by side, and only
