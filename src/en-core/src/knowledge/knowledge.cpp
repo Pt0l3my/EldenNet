@@ -111,8 +111,9 @@ std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
 // points at what was just spoken of.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 6> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 16, 0, 32),
+constexpr std::array<Field, 8> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 16, 0, 32),
                                           list("kin", 0, 16, 0, 32), list("back", 0, 64, 0, 32),
+                                          list("names", 0, 255, 1, 24), list("ordinary", 0, 255, 0, 120),
                                           integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec)};
 constexpr Spec kAliasesSpec{kAliases};
 
@@ -1151,6 +1152,12 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           }
         }
         k.described_ = static_cast<std::size_t>((*t)["described"].value_or(std::int64_t{0}));
+        for (const std::string& name : strings_at(*t, "names")) {
+          for (const std::string& w : topic_words(name)) k.spelling_.add_name(w);
+        }
+        for (const std::string& some : strings_at(*t, "ordinary")) {
+          for (const std::string& w : topic_words(some)) k.spelling_.add_known(w);
+        }
         if (const auto* as = (*t)["alias"].as_array()) {
           for (std::size_t i = 0; i < as->size(); ++i) {
             const toml::table& at = *as->get(i)->as_table();
@@ -1972,6 +1979,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   if (!problems.empty()) return proto::Unexpected{std::move(problems)};
   k.list_book();
   k.index_texts();
+  k.index_names();
   return k;
 }
 
