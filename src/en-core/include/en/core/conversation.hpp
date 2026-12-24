@@ -335,8 +335,9 @@ struct CallNote {
 // observer's: hud, talk_rest (3 s after the game's own talk) or just_met (3 s since they came within reach).
 struct KeyNote {
   std::string_view what;
-  std::string who;          // the persona it would have opened on, by id; empty: no one
-  std::uint32_t row = 0;    // nobody, mute: the nearest living character, whom the content may not know
+  std::string who;          // the persona it would have opened on, by id; empty: no one; "own": one the player wrote,
+                            // whose id names the player's own file, which no log does
+  std::uint32_t row = 0;    // nobody, mute: the nearest living character, whom the content may not know; own: theirs
   std::uint32_t model = 0;
   float m = 0.0f;           // how far they stand
 };

@@ -23,6 +23,7 @@ ELDENNET key what=nobody who=none row=4100 model=41 dm=25 t=20000
 ELDENNET key what=nobody who=none row=4100 model=41 dm=25 t=21000
 ELDENNET key what=talk_rest who=wren t=22000
 ELDENNET key what=opened who=wren t=25000
+ELDENNET key what=again who=own row=70100 model=7 dm=20 t=26000
 ELDENNET commit kind=player_said conv=1 chars=12 t=29000
 ELDENNET llm what=failed error=Auth id=5 t=29500
 ELDENNET commit kind=player_said conv=1 chars=9 t=33000
@@ -39,7 +40,7 @@ def answer(text, i=-1):
 class PlayTest(unittest.TestCase):
     def test_a_run_begins_at_its_boot_line_and_another_form_is_passed_over(self):
         runs = play.runs(START + "a line of someone else's\nELDENNET broken line here\n" + PLAYED)
-        self.assertEqual([len(r) for r in runs], [2, 16])
+        self.assertEqual([len(r) for r in runs], [2, 17])
         self.assertEqual(runs[1][0], ("boot", {"pid": "7", "dll": "eldennet.dll", "version": "9.9.9-play.9"}, 0))
 
     def test_a_talk_that_worked_and_what_stood_in_its_way_before(self):
@@ -49,6 +50,8 @@ class PlayTest(unittest.TestCase):
         self.assertIn("The talk key, 2 times from 20.0 s: nobody we know was near (row 4100, model 41, 2.5 m).", a)
         self.assertIn("The talk key, 1 time from 22.0 s: less than 3 s after the game's own talk (wren).", a)
         self.assertIn("The talk key, 1 time from 25.0 s: the box opened (wren).", a)
+        self.assertIn("The talk key, 1 time from 26.0 s: the box opened again (one the player wrote, "
+                      "row 70100, model 7, 2.0 m).", a)
         self.assertIn("The player wrote 2 lines, and 1 answer came.", a)
         self.assertIn("Calls that failed: 1 Auth.", a)
         self.assertIn("Readings: 990 good of 1000 (99.0 %), 8 torn, 2 lost, 3 held.", a)
