@@ -493,7 +493,8 @@ npc_params = [
   { param = 523130130, form = "default", expect_name_id = 131300, verified = true },
   { param = 39509000, form = "default", expect_name_id = 131310, verified = true },
   { param = 39509038, form = "default", expect_name_id = 131310, verified = true, from_stage = "true_shape" },
-  { param = 39509138, form = "default", expect_name_id = 131310, verified = true, from_stage = "true_shape" },
+  # 39509138 is hers too and stays unbound: the scripts bring that body out only once her death was granted (Quarry's
+  # reading, 2026-12-24), and one that a quest leaves lies there with its health whole (WHY§1266), so it would talk.
   { param = 523130138, form = "default", expect_name_id = 131310, verified = true },
 ]
 enabled = true

@@ -367,6 +367,19 @@ TEST_CASE("the shipped rows of those who come when called: beside the Tarnished 
   CHECK_FALSE(id.resolve_now(npc(1, 533340000, kFriendly), {}, {}).combat_only);
 }
 
+TEST_CASE("a body the scripts bring out only at that person's death is bound to nobody, so nobody talks to it") {
+  const auto files = shipped_with();
+  const ContentPack pack = pack_of(files);
+  const auto bound = [&](std::uint32_t param) {
+    return std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& p) {
+      return std::any_of(p.npc_params.begin(), p.npc_params.end(), [&](const NpcParamRow& r) { return r.param == param; });
+    });
+  };
+  CHECK_FALSE(bound(39509138));
+  CHECK(bound(39509038));  // the living one, in the same room
+  CHECK_FALSE(loaded(files).resolve_now(npc(1, 39509138, kFriendly), {}, {}).may_speak);
+}
+
 TEST_CASE("the built-in rules over a character: summoned it fights beside; the mount is never one; speech.toml waits") {
   const std::string speech = "schema = 1\n[default]\nperceivable = false\nmay_speak = false\nmay_remember = false\n"
                              "hint = \"none\"\n\n[[entry]]\nmatch = { range = [99000200, 99000299] }\n"
