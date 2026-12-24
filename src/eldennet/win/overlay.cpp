@@ -64,6 +64,7 @@ struct OverlayLink {
   // The journey's pictures: each answer of capture's but ok and busy, and each end but ok, logged once a session.
   std::uint32_t capture_told = 0;  // a bit by GraceUiStatus
   std::uint32_t ended_told = 0;    // a bit by GRACEUI_CAPTURE_*
+  std::uint32_t portrait_told = 0;  // the portrait beside the box: each GRACEUI_PICTURE_* once a session, a bit by it
   // The browser view as last looked at (overlay_served): once a second, a change logged.
   std::uint64_t served_ms = 0;
   en::overlay::Overlay::Served served;
@@ -446,6 +447,40 @@ const char* capture_word(std::uint32_t status) noexcept {
     case GRACEUI_CAPTURE_OFF: return "off";
     default: return "other";
   }
+}
+
+// How the portrait beside the chat box went, likewise (GraceUI D434).
+const char* portrait_word(std::uint32_t status) noexcept {
+  switch (status) {
+    case GRACEUI_PICTURE_READY: return "ready";
+    case GRACEUI_PICTURE_NOT_THERE: return "not_there";
+    case GRACEUI_PICTURE_OFF: return "off";
+    case GRACEUI_PICTURE_GONE: return "gone";
+    default: return "other";
+  }
+}
+
+// O243: the portrait of one whom the Tarnished may later speak with where they have no body, taken once a journey from
+// the player's own screen while the character stands in it: the core says whose is due (Core::portrait_due), the square
+// is head and shoulders whole and near enough, nobody before them (portrait_of), and it lay in the same place in the
+// snapshot before (Portraits::still). A capture asked is tried again two seconds later at the soonest, whatever became
+// of it. Nothing where GraceUI cannot draw it.
+void portrait(Shell& s, const en::core::Core& core, en::overlay::Overlay& o, const en::proto::WorldSnapshot* latest,
+              std::uint64_t now) {
+  const en::overlay::Surfaces* sf = o.surfaces();
+  if (latest == nullptr || !o.portraits() || sf == nullptr || !sf->display().known() || !s.portraits.ready(now)) return;
+  const std::optional<en::core::Core::PortraitDue> due = core.portrait_due();
+  if (!due) return;
+  const std::optional<en::overlay::Crop> crop =
+      en::overlay::portrait_of(due->at.camera, due->at.feet, {due->low_m, due->high_m}, due->player,
+                               sf->display().width, sf->display().height);
+  if (!crop || !s.portraits.still(*crop, latest->mono_ms)) return;
+  s.portraits.tried(now);
+  std::uint64_t ticket = 0;
+  const GraceUiStatus st = o.capture(en::overlay::Portraits::key(due->journey, due->persona), crop, ticket, true);
+  if (st != GRACEUI_OK) return;
+  s.portraits.asked(ticket, due->journey, due->persona);
+  log(Line("portrait").word("capture", "asked"));
 }
 
 const char* note_word(en::overlay::SpaceNote::What w) noexcept {
@@ -1030,13 +1065,21 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     // The journey's pictures (S14.3.e): each capture's end; a picture taken goes to the core, which records it. An end
     // other than ok is logged once a session by its status (off: the player's switch on GraceUI's page).
     for (const en::overlay::Overlay::Step::Captured& c : step.captured) {
-      if (const auto t = s.pictures.ended(c.ticket, c.status, c.width, c.height)) {
+      if (auto p = s.portraits.ended(c.ticket, c.status)) {
+        s.portraits_taken.push_back(en::core::CoreInput::PortraitTaken{p->journey, std::move(p->persona)});
+        log(Line("portrait").word("capture", "taken"));
+      } else if (const auto t = s.pictures.ended(c.ticket, c.status, c.width, c.height)) {
         s.pictures_taken.push_back(en::core::CoreInput::Picture{t->journey, t->event, t->width, t->height});
       } else if (c.status < 32 && (link->ended_told & (1u << c.status)) == 0) {
         link->ended_told |= 1u << c.status;
         log(Line("pictures").word("ended", capture_word(c.status)));
       }
     }
+    if (step.portrait && *step.portrait < 32 && (link->portrait_told & (1u << *step.portrait)) == 0) {
+      link->portrait_told |= 1u << *step.portrait;
+      log(Line("portrait").word("shown", portrait_word(*step.portrait)));
+    }
+    portrait(s, core, o, latest, now);
     // GraceUI's Plain text changed in the session (D268): the faces stay the type chosen at connect until the next
     // launch (O134), so nothing is registered or uploaded for it (GraceUI's invariant 11).
     const en::overlay::Surfaces* sf = o.surfaces();
@@ -1049,6 +1092,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     }
     if (step.lost) {
       s.pictures.reset();
+      s.portraits.reset();
       link->lost = true;
       log(Line("overlay").flag("lost", true), LogLevel::Warn);
     }
@@ -1072,6 +1116,7 @@ void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en
       // leaves its pictures to the journey's (one key may be another's prefix, WHY§1129).
       if (const auto* f = std::get_if<en::proto::db::Forget>(&r.op); f != nullptr && f->persona.empty()) {
         s.pictures.forgotten(f->journey);
+        s.portraits.forgotten(f->journey);
         if (on) {
           const GraceUiStatus st = o->forget_pictures(en::overlay::Pictures::prefix(f->journey));
           log(Line("pictures").word("forgot", "journey").num("status", st),

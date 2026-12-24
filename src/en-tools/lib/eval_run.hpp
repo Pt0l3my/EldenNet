@@ -261,6 +261,9 @@ struct EvalOptions {
   // A scripted model's script given whole, in place of the scenario's `mock` file (the probe sets' runs, whose lines
   // the tool writes: eval_probes.hpp).
   std::optional<MockScript> script;
+  // The world with only the fields that EldenNet's own table of the game gives (as_table.hpp): what a talk is like in
+  // the game itself, where the scenarios fill every field.
+  bool as_table = false;
 };
 
 // Runs the scenario through a fresh core loaded with the built-in content, the scenario's overrides and the arm's, in

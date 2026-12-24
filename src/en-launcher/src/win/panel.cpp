@@ -45,6 +45,7 @@ LRESULT CALLBACK panel_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       if (self != nullptr) {
         const POINT p{static_cast<short>(LOWORD(lp)), static_cast<short>(HIWORD(lp))};
         if (self->in_button(p.x, p.y)) PostThreadMessageW(GetCurrentThreadId(), kPanelConfirm, 0, 0);
+        if (self->in_note(p.x, p.y)) PostThreadMessageW(GetCurrentThreadId(), kPanelNote, 0, 0);
       }
       return 0;
     case WM_ERASEBKGND:
@@ -59,12 +60,6 @@ LRESULT CALLBACK panel_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     default:
       return DefWindowProcW(hwnd, msg, wp, lp);
   }
-}
-
-HFONT make_font(int points, int dpi, bool bold) {
-  return CreateFontW(-MulDiv(points, dpi, 72), 0, 0, 0, bold ? FW_SEMIBOLD : FW_NORMAL, FALSE, FALSE, FALSE,
-                     DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
-                     DEFAULT_PITCH | FF_SWISS, L"Segoe UI");
 }
 
 int text_height(HDC dc, HFONT font, const std::wstring& text, int width) {
@@ -121,6 +116,12 @@ void draw_arrow(HDC dc, const RECT& box, COLORREF colour) {
 
 }  // namespace
 
+HFONT panel_font(int points, int dpi, bool bold) {
+  return CreateFontW(-MulDiv(points, dpi, 72), 0, 0, 0, bold ? FW_SEMIBOLD : FW_NORMAL, FALSE, FALSE, FALSE,
+                     DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
+                     DEFAULT_PITCH | FF_SWISS, L"Segoe UI");
+}
+
 TaskPanel::~TaskPanel() { close(); }
 
 bool TaskPanel::open(HWND beside) {
@@ -135,8 +136,8 @@ bool TaskPanel::open(HWND beside) {
   dpi_ = screen != nullptr ? GetDeviceCaps(screen, LOGPIXELSY) : 96;
   if (screen != nullptr) ReleaseDC(nullptr, screen);
   if (dpi_ <= 0) dpi_ = 96;
-  title_font_ = make_font(10, dpi_, true);
-  text_font_ = make_font(9, dpi_, false);
+  title_font_ = panel_font(10, dpi_, true);
+  text_font_ = panel_font(9, dpi_, false);
   // The top right corner of the work area of the monitor the game's window is on (the primary one before it shows).
   RECT area{0, 0, 1280, 720};
   MONITORINFO mi{};
@@ -171,11 +172,19 @@ bool TaskPanel::in_button(int x, int y) const noexcept {
          y < button_.bottom;
 }
 
-void TaskPanel::show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works) {
+bool TaskPanel::in_note(int x, int y) const noexcept {
+  return note_at_.right > note_at_.left && x >= note_at_.left && x < note_at_.right && y >= note_at_.top &&
+         y < note_at_.bottom;
+}
+
+void TaskPanel::show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works, std::string_view note,
+                     bool asks) {
   if (hwnd_ == nullptr) return;
   // What the panel says, as one text: it is painted again only when that changes (once a second while a timer runs).
   std::string said(footer);
   said += key_works ? "|k" : "|c";
+  said += asks ? "|?" : "|";
+  said += note;
   for (const TaskRow& r : rows) {
     said += '|';
     said += r.title;
@@ -188,6 +197,8 @@ void TaskPanel::show(const std::vector<TaskRow>& rows, std::string_view footer, 
   rows_ = rows;
   footer_ = widen(footer);
   key_works_ = key_works;
+  note_ = widen(note);
+  asks_ = asks;
   // Its height follows what it holds.
   const HDC dc = GetDC(hwnd_);
   const int height = layout(dc, nullptr);
@@ -287,6 +298,20 @@ int TaskPanel::layout(HDC measure, HDC draw) {
     const int height = text_height(measure, text_font_, footer_, right - margin);
     if (draw != nullptr) {
       draw_text(draw, text_font_, kDim, footer_, RECT{margin, y, right, y + height}, DT_WORDBREAK | DT_LEFT);
+    }
+    y += height;
+  }
+  // The line about notes: plain while it only tells the key, on the button's colour while it is a question.
+  note_at_ = RECT{0, 0, 0, 0};
+  if (!note_.empty()) {
+    y += gap;
+    const int pad = asks_ ? gap : 0;
+    const int height = text_height(measure, text_font_, note_, right - margin - 2 * pad) + 2 * pad;
+    note_at_ = RECT{margin, y, right, y + height};
+    if (draw != nullptr) {
+      if (asks_) fill(draw, note_at_, kButton);
+      draw_text(draw, text_font_, asks_ ? kText : kDim, note_,
+                RECT{margin + pad, y + pad, right - pad, y + height - pad}, DT_WORDBREAK | DT_LEFT);
     }
     y += height;
   }

@@ -88,6 +88,7 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
   update_world(s, t);
   update_player(s, t);
   update_trackers(s, t, ctx);
+  update_fight(t);
   // The engagement machine, for every present character; then the trackers absent too long go.
   for (Tracker& tr : trackers_) {
     tr.transition.reset();
@@ -178,6 +179,7 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
   const bool was_active = world_.has_snapshot && world_.boss.active;
   world_.has_snapshot = true;
   world_.t = t;
+  strikers_known_ = s.health.strikers_known;
   world_.line_speaker_before = world_.ui.talk_speaker;
   world_.ui = s.ui;
   world_.boss = s.boss;
@@ -188,7 +190,8 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
     world_.native_talk_started = t;
   }
   if (!talk) world_.native_talk_since.reset();
-  // A boss fight starts on the bars' rising edge; its Victory evidence is a victory banner seen since.
+  // A boss fight starts on the bars' rising edge; its Victory evidence is a victory banner seen since, or that everyone
+  // its bars have shown is dead (update_fight).
   if (s.boss.active && !was_active) {
     BossFight f;
     f.ordinal = ++fights_;
@@ -199,6 +202,23 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
   if (fight_ && s.ui.banner && !fight_->victory_at && contains(facts_.victory_banners, *s.ui.banner)) {
     fight_->victory_at = t;
   }
+}
+
+void WorldModel::update_fight(Mono t) {
+  if (!fight_) return;
+  BossFight& f = *fight_;
+  for (const proto::BossBar& bar : world_.boss.bars) {
+    const auto same = [&](const Barred& foe) { return foe.handle == bar.handle; };
+    if (std::any_of(f.foes.begin(), f.foes.end(), same)) continue;
+    if (!f.foes.try_push_back(Barred{bar.handle})) break;
+  }
+  bool all = !f.foes.empty();
+  for (Barred& foe : f.foes) {
+    if (const Tracker* tr = foe.fell ? nullptr : find(foe.handle); tr != nullptr && tr->present) foe.fell = tr->chr.dead;
+    all = all && foe.fell;
+  }
+  if (!all) f.fell_at.reset();
+  if (all && !f.fell_at) f.fell_at = t;
 }
 
 void WorldModel::note_player_died(Mono t) {
@@ -230,6 +250,7 @@ void WorldModel::update_trackers(const proto::WorldSnapshot& s, Mono t, const Au
   for (Tracker& tr : trackers_) tr.present = false;
   for (const proto::Chr& c : s.chars) {
     if (s.player && c.handle == s.player->handle) continue;  // the Tarnished is its own subject
+    if (c.off == true) continue;  // loaded, and not there
     Tracker* tr = find(c.handle);
     if (tr == nullptr) {
       if (trackers_.size() >= kMaxTrackers) {
@@ -294,13 +315,17 @@ void WorldModel::update_engagement(Tracker& tr, Mono t) {
     }
   }
   const bool near = dist <= kNearM;
+  // A build that can't say who struck (ReadHealth::strikers_known) still shows the blows: with a foe that is near, or
+  // that the Tarnished is locked on to, a fight begins and goes on as its health drops, whoever's blows they are.
+  const bool struck = !strikers_known_ && (near || lock) && tr.hp_delta_valid && tr.hp_delta > 0;
   // Start conditions, strongest first (DESIGN §5.3).
   std::optional<std::pair<EngageVia, float>> best;
   if (hit) {
     best = {EngageVia::Hit, 0.9f};
-  } else if (!e.rearm) {
+  } else if (!e.rearm || struck) {
     if (closing) best = {EngageVia::LockClosing, 0.6f};
     else if (near) best = {EngageVia::Near, 0.6f};
+    else if (struck) best = {EngageVia::Hit, 0.6f};
     else if (lock) best = {EngageVia::LockOnly, 0.3f};
   }
   if (e.rearm && !near && !lock) e.rearm = false;
@@ -317,7 +342,7 @@ void WorldModel::update_engagement(Tracker& tr, Mono t) {
     tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad};
     return;
   }
-  if (hit || lock) e.last_activity = t;
+  if (hit || lock || struck) e.last_activity = t;
   if (best && best->second > e.conf) {
     const float old = e.conf;
     e.conf = best->second;

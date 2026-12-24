@@ -331,6 +331,8 @@ class Conversation {
   [[nodiscard]] proto::ConvState state() const noexcept;
   [[nodiscard]] bool box_open() const noexcept;
   [[nodiscard]] std::optional<std::string> partner() const;     // the partner's persona id
+  // The partner's index in the cast, when they are a companion with no body (O242; companions.hpp).
+  [[nodiscard]] std::optional<std::size_t> bodiless() const noexcept;
   [[nodiscard]] std::optional<std::string> queued() const;      // the line waiting in the queued slot
   [[nodiscard]] std::optional<Mono> barks_quiet_until() const noexcept;
   [[nodiscard]] std::uint64_t epoch() const noexcept;           // the input epoch: a box opening, an end

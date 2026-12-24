@@ -1029,6 +1029,18 @@ TEST_CASE("overlay: pictures only where GraceUI offers them; a capture's end in 
   CHECK(o->capture("j1.s46", std::nullopt, t4) == GRACEUI_NOT_YET);
 }
 
+TEST_CASE("overlay: a picture is kept for the panels only where GraceUI can draw one there (O243; D434)") {
+  std::uint64_t ticket = 0;
+  Report r;
+  fake::Grace old;  // pictures, and none in a panel (0.2.160 and older)
+  old.caps.push_back("pictures");
+  auto a = connect(old, options(false, true), r);
+  REQUIRE(a != nullptr);
+  CHECK_FALSE(a->portraits());
+  CHECK(a->capture("j1.p.wren", en::overlay::Crop{0.25f, 0.25f, 0.3f, 0.5f}, ticket, true) == GRACEUI_OK);
+  CHECK(old.for_panels.empty());
+}
+
 TEST_CASE("overlay: the dashboard with the game closed: a space's events with no hotkey, its port and tabs, its end (O76)") {
   fake::Grace g;
   g.serve_only = true;

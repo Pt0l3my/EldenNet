@@ -19,6 +19,7 @@
 #include "en/store/playthrough.hpp"
 #include "en/store/store.hpp"
 #include "en/proto/toml_check.hpp"
+#include "as_table.hpp"
 #include "content_once.hpp"
 #include "golden_run.hpp"
 #include "prompt_fixture.hpp"  // find_flag_state
@@ -260,8 +261,12 @@ proto::Expected<std::vector<core::ContentFile>, std::string> read_content_folder
   for (const fs::path& f : files) {
     const fs::path rel = fs::relative(f, root, ec);
     if (ec || !inside(rel)) return proto::Unexpected{std::string("a content file lies outside its folder")};
-    auto text = read_file(f.string(), core::kContentFileMaxBytes);
-    if (!text) return proto::Unexpected{"a content file cannot be read, or is larger than 64 KB: " + rel.generic_string()};
+    const std::size_t cap = core::content_file_cap(rel.generic_string());
+    auto text = read_file(f.string(), cap);
+    if (!text) {
+      return proto::Unexpected{"a content file cannot be read, or is larger than " + std::to_string(cap / 1024) + " KB: " +
+                               rel.generic_string()};
+    }
     out.push_back(core::ContentFile{rel.generic_string(), std::move(*text), origin});
   }
   return out;
@@ -531,7 +536,7 @@ class Runner {
     s.life.screen = proto::Screen::Title;
     s.player.reset();
     s.chars.clear();
-    feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
+    see(std::move(s));
   }
 
   // Boot: T1 ready, a healthy model, a playthrough, and the world until the gate has held and the observer allows.
@@ -646,6 +651,11 @@ class Runner {
       (void)s.chars.try_push_back(x);
     }
     return s;
+  }
+
+  void see(proto::WorldSnapshot s) {
+    if (options_.as_table) as_table(s);
+    feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
   }
 
   void feed(core::CoreInput in) {
@@ -771,7 +781,7 @@ class Runner {
         ++seq_;
         proto::WorldSnapshot s = snapshot();
         s.place = walk_place();
-        feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
+        see(std::move(s));
       }
       std::vector<proto::LlmEvent> due;
       with_model([&](auto& m) { due = m.due(t_); });

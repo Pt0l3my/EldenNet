@@ -5,9 +5,15 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
 #include <set>
+#include <sstream>
 #include <string>
 
+#include "as_table.hpp"
+#include "en/gal/builds.hpp"
+#include "en/gal/ids.hpp"
+#include "en/gal/layout.hpp"
 #include "scn.hpp"
 #include "scn_core.hpp"
 
@@ -28,6 +34,36 @@ std::string one_fight(const std::string& extra = "") {
 }
 
 }  // namespace
+
+// as_table's list is what `lint --needs` says of the shipped table: a field confirmed since has to leave it, and be
+// given to the scenarios again.
+TEST_CASE("scn core mode: the fields `table shipped` leaves out are those the shipped table lacks") {
+  const std::filesystem::path gal = std::filesystem::path(EN_TOOLS_SCENARIOS).parent_path().parent_path() / "gal";
+  const auto read = [&](const std::string& name) {
+    std::ifstream in(gal / name, std::ios::binary);
+    std::stringstream all;
+    all << in.rdbuf();
+    return all.str();
+  };
+  const auto builds = gal::parse_builds(read("builds.toml"), "builds.toml");
+  REQUIRE(builds);
+  REQUIRE(!builds->entries.empty());
+  const auto ids = gal::parse_ids(read("ids.toml"), "ids.toml");
+  REQUIRE(ids);
+  gal::LayoutNeeds needs;
+  needs.task = false;
+  needs.ids = &*ids;
+  std::set<std::string> lacks;
+  for (const gal::BuildEntry& e : builds->entries) {
+    for (const gal::GroupNeeds& g : gal::group_needs(e, read(e.layout), needs, gal::LayoutMode::Dev, e.layout)) {
+      lacks.insert(g.without.begin(), g.without.end());
+    }
+  }
+  const std::set<std::string> left_out(kNotGiven.begin(), kNotGiven.end());
+  CHECK(lacks.size() == kNotGiven.size());
+  for (const std::string& f : lacks) CHECK_MESSAGE(left_out.count(f) == 1, f);
+  for (const std::string& f : left_out) CHECK_MESSAGE(lacks.count(f) == 1, f);
+}
 
 TEST_CASE("scn core mode: its words, and each refusal") {
   const auto bad = [](const std::string& text, const std::string& words) {
@@ -61,6 +97,8 @@ TEST_CASE("scn core mode: its words, and each refusal") {
   CHECK(bad("route r\nat 0 spawn a card=godrick_soldier pos=0,0,1\n", "without `mode core`"));
   CHECK(bad("route r\nmode core\ncard godrick_soldier shouts\n", "card takes"));
   CHECK(bad("route r\nmode core\nseeds 40\n", "seeds is 1 to 16"));
+  CHECK(bad("route r\nmode core\ntable mine\n", "table takes shipped"));
+  CHECK(bad("route r\ntable shipped\n", "without `mode core`"));
   CHECK(bad("route r\nmode core\ncontent /etc\n", "content takes one folder"));
   CHECK(bad("route r\nmode core\nexpect lines loud 3\n", "expect lines takes"));
   CHECK(bad("route r\nmode core\nexpect dropped why=late\n", "expect dropped takes a count"));

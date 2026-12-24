@@ -110,6 +110,9 @@ constexpr std::array<Field, 31> kStage = {
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kAwarenessSpec{kAwareness};
+// The portrait beside the chat box (O243; content.hpp's Portrait).
+constexpr std::array<Field, 3> kPortrait = {required(list("stages", 1, 16, 0, 32)), number("low_m"), number("high_m")};
+constexpr Spec kPortraitSpec{kPortrait};
 // `[presence]` (O242; companions.hpp): a persona who is there with no body, beside a lit grace or with the Tarnished.
 constexpr std::array<std::string_view, 2> kPresenceBy = {"grace", "tarnished"};
 constexpr std::array<Field, 3> kPresence = {
@@ -118,7 +121,7 @@ constexpr std::array<Field, 3> kPresence = {
     regions("not_in", 8),
 };
 constexpr Spec kPresenceSpec{kPresence};
-constexpr std::array<Field, 26> kPersona = {
+constexpr std::array<Field, 27> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),  // provenance, code only (PL12; NPC §4.5): how it was drafted
@@ -142,6 +145,7 @@ constexpr std::array<Field, 26> kPersona = {
     moved("knowledge", kMovedKnowledge),
     table("awareness", &kAwarenessSpec),
     table("companion", &kCompanionSpec),
+    table("portrait", &kPortraitSpec),
     table("presence", &kPresenceSpec),
     table("seed", &kPersonaSeedSpec),
     required(tables("stages", 1, 16, &kStageSpec)),  // NPC §3.2: 16 since WHY§1230 (the witch's track has 13)
@@ -473,6 +477,27 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       errors.add(file.path, s.line, at + ".beckon_src: a ci: record only on a test_only persona");
     }
     p.stages.push_back(std::move(s));
+  }
+  if (const auto* pt = t["portrait"].as_table()) {
+    const std::size_t line = line_of(*t.get("portrait"));
+    Portrait v;
+    for (const toml::node& n : *(*pt)["stages"].as_array()) {
+      v.stages.push_back(n.value_or(std::string()));
+      if (!stage_ids.contains(v.stages.back())) {
+        errors.add(file.path, line, "portrait.stages: " + shown(v.stages.back()) + " is no stage of the persona's");
+      }
+    }
+    v.low_m = (*pt)["low_m"].value_or(v.low_m);
+    v.high_m = (*pt)["high_m"].value_or(v.high_m);
+    // Half a metre at least: a crop of a face alone shows the frame's own grain; above any figure of a person's size,
+    // there is nothing to show.
+    if (!(v.low_m >= 0.0f) || !(v.high_m <= 4.0f) || !(v.high_m - v.low_m >= 0.5f)) {
+      errors.add(file.path, line, "portrait: low_m and high_m are metres above the feet, within 0 to 4 and 0.5 apart at least");
+    }
+    if (p.id.size() > kPortraitIdMax) {
+      errors.add(file.path, line, "portrait: the persona's id is at most " + std::to_string(kPortraitIdMax) + " characters");
+    }
+    p.portrait = std::move(v);
   }
   if (const auto* pr = t["presence"].as_table()) {
     Presence q;

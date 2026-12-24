@@ -72,6 +72,8 @@ ChatBox sample_box() {
   b.draft = "And after th";
   b.max_chars = 200;
   b.max_bytes = 600;
+  b.portrait = "wren";
+  b.portrait_journey = 2;
   return b;
 }
 

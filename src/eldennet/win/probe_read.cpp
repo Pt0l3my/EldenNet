@@ -4956,7 +4956,10 @@ class Round {
     auto text = lodestar::write_report(found_);
     for (int smaller = 0; !text && smaller < 400; ++smaller) {
       if (refusals_++ < 4) {
+        // The place it was refused at, by the report's own keys ("layout_reads.layout_stands"), its item left out.
+        const std::string_view where = text.error().where;
         log(Line("read").word("report", "refused").num("try", static_cast<std::uint64_t>(smaller))
+                .word("at", where.empty() ? "all" : where.substr(0, where.find('[')))
                 .flag("too_large", text.error().problem.find("larger") != std::string::npos),
             LogLevel::Error);
       }

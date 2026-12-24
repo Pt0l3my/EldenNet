@@ -33,6 +33,7 @@ constexpr std::array<std::string_view, 3> kReach = {"everywhere", "region", "lin
 constexpr std::array<std::string_view, 2> kNear = {"fact", "rumour"};
 constexpr std::array<std::string_view, 3> kCertaintyNames = {"fact", "rumour", "belief"};
 constexpr std::array<std::string_view, 6> kPathNames = {"own", "kept", "tie", "sky", "near", "word"};
+constexpr std::size_t kMadeAliasMax = 27;  // of a step made of others: "step_" and it make a latch key, 32 at most
 constexpr std::string_view kHere = "here";  // a stage's `at` for the ground of the meeting (NPC §3.1; K194)
 
 // ---- The files' schemas (MEM §6.1, §12.2; NPC §9.5) ----
@@ -41,7 +42,7 @@ constexpr std::array<Field, 5> kBlock = {required(text("alias", 0, 32)), require
                                          list("src", 0, 8, 0, 64), required(boolean("verified")),
                                          list("evidence", 0, 16, 0, 64)};
 constexpr Spec kBlockSpec{kBlock};
-constexpr std::array<Field, 15> kFlag = {
+constexpr std::array<Field, 17> kFlag = {
     required(text("alias", 0, 48)),
     integer("id", 0, 0xFFFFFFFF),
     text("block", 0, 32),
@@ -56,6 +57,8 @@ constexpr std::array<Field, 15> kFlag = {
     boolean("core"),
     list("match", 0, 8, 1, 32),
     list("proved_by", 1, 8, 1, 48),
+    list("when_set", 1, 4, 1, 48),
+    list("when_clear", 1, 4, 1, 48),
     text("note", 0, 200),
 };
 constexpr Spec kFlagSpec{kFlag};
@@ -886,8 +889,14 @@ bool Catalogue::verified(std::size_t flag, Realm realm) const noexcept {
 // O209: no step of verification stands between the research and the game. An id from research is read as it is;
 // `verified` records a check in game and gates nothing.
 bool Catalogue::read(std::size_t flag, Realm realm) const noexcept {
-  if (flag >= flags.size() || flags[flag].id == 0) return false;
-  return !flags[flag].ci || realm == Realm::Eval;
+  if (flag >= flags.size()) return false;
+  const CatalogueFlag& f = flags[flag];
+  if (f.made()) {  // of flags with an id each, never of made ones
+    const auto known = [&](std::size_t i) { return read(i, realm); };
+    return std::all_of(f.when_set.begin(), f.when_set.end(), known) &&
+           std::all_of(f.when_clear.begin(), f.when_clear.end(), known);
+  }
+  return f.id != 0 && (!f.ci || realm == Realm::Eval);
 }
 
 Tri FlagState::flag(std::size_t i) const noexcept {
@@ -937,7 +946,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   // flags/catalog.toml
   if (const ContentFile* f = other(pack, kCataloguePath)) {
     const std::size_t before = errors.count();
-    if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
+    if (auto t = parse(*f, kCatalogueMaxBytes, errors)) {
       Checker(f->path, errors).check(*t, kCatalogueSpec, "");
       if (errors.count() == before) {
         if (const auto* blocks = (*t)["block"].as_array()) {
@@ -976,7 +985,14 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             if (k.catalogue_.find(cf.alias)) errors.add(f->path, ln, at + ".alias: is not unique");
             const bool has_id = ft.contains("id");
             const bool has_block = ft.contains("block") || ft.contains("offset");
-            if (has_id == has_block) errors.add(f->path, ln, at + ": needs an id, or a block and its offset");
+            const bool has_when = ft.contains("when_set") || ft.contains("when_clear");
+            if (int{has_id} + int{has_block} + int{has_when} != 1) {
+              errors.add(f->path, ln, at + ": needs an id, or a block and its offset, or the flags it is made of");
+            }
+            if (has_when && (!ft.contains("when_set") || cf.outcome || cf.alias.size() > kMadeAliasMax)) {
+              errors.add(f->path, ln, at + ".when_set: a flag made of others is of the kind state, names at least one that "
+                                           "must be set, and has an alias of at most 27 characters");
+            }
             if (has_block && !(ft.contains("block") && ft.contains("offset"))) {
               errors.add(f->path, ln, at + ": a block flag needs both its block and its offset");
             }
@@ -988,11 +1004,26 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
               errors.add(f->path, ln, at + ".block: names no block of the catalogue");
             }
             if (cf.verified && evidence.empty()) errors.add(f->path, ln, at + ".verified: needs its evidence (MEM §6.3)");
-            if (cf.verified && cf.id == 0) errors.add(f->path, ln, at + ".verified: an unresolved alias is never verified");
+            if (cf.verified && cf.id == 0 && !has_when) {
+              errors.add(f->path, ln, at + ".verified: an unresolved alias is never verified");
+            }
             k.catalogue_.flags.push_back(std::move(cf));
           }
-          // The steps that prove an earlier one, once every row has its place.
+          // The flags a step is made of, and the steps that prove an earlier one, once every row has its place.
           for (std::size_t i = 0; i < k.catalogue_.flags.size(); ++i) {
+            for (const char* key : {"when_set", "when_clear"}) {
+              std::vector<std::size_t>& of = std::string_view(key) == "when_set" ? k.catalogue_.flags[i].when_set
+                                                                                 : k.catalogue_.flags[i].when_clear;
+              for (const std::string& name : strings_at(*flags->get(i)->as_table(), key)) {
+                const auto j = k.catalogue_.find(name);
+                if (!j || flags->get(*j)->as_table()->contains("when_set")) {
+                  errors.add(f->path, line_of(*flags->get(i)), at_index("flag", i) + "." + key +
+                                                                   ": each is a flag of the catalogue with a number of its own");
+                } else {
+                  of.push_back(*j);
+                }
+              }
+            }
             for (const std::string& name : strings_at(*flags->get(i)->as_table(), "proved_by")) {
               const auto j = k.catalogue_.find(name);
               if (!j || *j == i || k.catalogue_.flags[i].outcome || k.catalogue_.flags[*j].outcome) {
@@ -1918,7 +1949,12 @@ FlagState Knowledge::unread() const {
   return fs;
 }
 
-std::string passed_key(std::uint32_t id) { return "f" + std::to_string(id); }
+std::string passed_key(const CatalogueFlag& f) {
+  if (!f.made()) return "f" + std::to_string(f.id);
+  std::string key = "step_" + f.alias;
+  std::replace(key.begin(), key.end(), '.', '_');
+  return key;
+}
 
 void Knowledge::prove_steps(FlagState& fs) const {
   for (bool more = true; more;) {  // each round marks at least one more, so it ends
@@ -1933,12 +1969,47 @@ void Knowledge::prove_steps(FlagState& fs) const {
   }
 }
 
+void Knowledge::make_steps(FlagState& fs) const {
+  const std::vector<CatalogueFlag>& flags = catalogue_.flags;
+  const auto all = [&](const std::vector<std::size_t>& of, Tri want) {
+    return std::all_of(of.begin(), of.end(), [&](std::size_t j) { return fs.flag(j) == want; });
+  };
+  const auto any = [&](const std::vector<std::size_t>& of, Tri want) {
+    return std::any_of(of.begin(), of.end(), [&](std::size_t j) { return fs.flag(j) == want; });
+  };
+  const auto tell = [&](std::size_t i, Tri v) {
+    fs.bits[i] = v == Tri::T ? 1 : 0;
+    fs.valid[i] = v != Tri::U ? 1 : 0;
+    if (v == Tri::T) fs.passed[i] = 1;
+  };
+  std::vector<std::size_t> late;  // all of when_set set, and one of when_clear too: which came first is the question
+  for (std::size_t i = 0; i < flags.size(); ++i) {
+    if (!flags[i].made() || fs.verified[i] == 0) continue;
+    if (any(flags[i].when_set, Tri::F)) {
+      tell(i, Tri::F);
+    } else if (all(flags[i].when_set, Tri::T) && all(flags[i].when_clear, Tri::F)) {
+      tell(i, Tri::T);
+    } else {
+      tell(i, Tri::U);
+      if (all(flags[i].when_set, Tri::T) && any(flags[i].when_clear, Tri::T)) late.push_back(i);
+    }
+  }
+  for (const std::size_t i : late) {
+    const bool ruled_out = std::any_of(flags.begin(), flags.end(), [&](const CatalogueFlag& other) {
+      const auto j = static_cast<std::size_t>(&other - flags.data());
+      return j != i && fs.passed[j] != 0 && std::any_of(flags[i].when_set.begin(), flags[i].when_set.end(), [&](std::size_t s) {
+        return std::find(other.when_clear.begin(), other.when_clear.end(), s) != other.when_clear.end();
+      });
+    });
+    if (fs.passed[i] != 0 || ruled_out) tell(i, Tri::F);  // seen and since overlaid, or never come: not now, either way
+  }
+}
+
 std::vector<std::string> Knowledge::steps_set(const FlagState& fs) const {
   std::vector<std::string> out;
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
-    if (!catalogue_.flags[i].outcome && catalogue_.flags[i].id != 0 && fs.flag(i) == Tri::T) {
-      out.push_back(passed_key(catalogue_.flags[i].id));
-    }
+    const CatalogueFlag& f = catalogue_.flags[i];
+    if (!f.outcome && (f.id != 0 || f.made()) && fs.flag(i) == Tri::T) out.push_back(passed_key(f));
   }
   return out;
 }
@@ -2082,13 +2153,24 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
       named[*i] = 1;
     }
   }
-  // No frame reads a flag without a number: Unknown, as in the game, where the state says nothing of it (WHY§1697).
+  // No frame reads a flag without a number: Unknown, as in the game, where the state says nothing of it (WHY§1697). A
+  // step made of others has none, and is read by theirs.
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
-    if (catalogue_.flags[i].id == 0 && named[i] == 0) fs.valid[i] = fs.verified[i] = 0;
+    const CatalogueFlag& f = catalogue_.flags[i];
+    if (f.id == 0 && !f.made() && named[i] == 0) fs.valid[i] = fs.verified[i] = 0;
   }
+  // A step made of others follows them, unless the state says it outright.
+  std::vector<std::size_t> said;
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
-    if (!catalogue_.flags[i].outcome && fs.bits[i] != 0) fs.passed[i] = fs.verified[i];
+    const CatalogueFlag& f = catalogue_.flags[i];
+    if (!f.outcome && fs.bits[i] != 0) fs.passed[i] = fs.verified[i];
+    if (f.made() && fs.verified[i] != 0 && t["flags"].as_table() != nullptr && t["flags"].as_table()->contains(f.alias)) {
+      said.push_back(i);
+      fs.verified[i] = 0;
+    }
   }
+  make_steps(fs);
+  for (const std::size_t i : said) fs.verified[i] = 1;
   prove_steps(fs);
   return fs;
 }
@@ -2098,7 +2180,8 @@ WatchList Knowledge::watch(Realm realm, std::uint32_t version) const {
   w.version = version;
   std::vector<std::pair<std::uint32_t, std::size_t>> by_id;
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
-    if (catalogue_.read(i, realm)) by_id.emplace_back(catalogue_.flags[i].id, i);
+    // A step made of others is read by those, whose ids are here.
+    if (catalogue_.read(i, realm) && !catalogue_.flags[i].made()) by_id.emplace_back(catalogue_.flags[i].id, i);
   }
   std::sort(by_id.begin(), by_id.end());
   for (const auto& [id, i] : by_id) {
@@ -2145,6 +2228,9 @@ FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& 
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
     if (!catalogue_.read(i, realm)) continue;
     fs.verified[i] = 1;
+    const bool seen = !catalogue_.flags[i].outcome &&
+                      std::find(reached.begin(), reached.end(), passed_key(catalogue_.flags[i])) != reached.end();
+    if (seen) fs.passed[i] = 1;
     const std::uint32_t id = catalogue_.flags[i].id;
     const auto at = std::lower_bound(watch.ids.begin(), watch.ids.end(), id);
     if (at == watch.ids.end() || *at != id) continue;
@@ -2152,10 +2238,9 @@ FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& 
     if (b >= proto::kMaxWatchFlags) continue;
     fs.bits[i] = frame.bits[b] ? 1 : 0;
     fs.valid[i] = frame.valid[b] ? 1 : 0;
-    fs.passed[i] = !catalogue_.flags[i].outcome &&
-                   ((fs.bits[i] != 0 && fs.valid[i] != 0) ||
-                    std::find(reached.begin(), reached.end(), passed_key(id)) != reached.end());
+    if (!catalogue_.flags[i].outcome && fs.bits[i] != 0 && fs.valid[i] != 0) fs.passed[i] = 1;
   }
+  make_steps(fs);
   prove_steps(fs);
   return fs;
 }

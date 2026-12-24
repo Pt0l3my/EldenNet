@@ -26,6 +26,7 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tasks.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/job_run.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/shots.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/notes.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/record.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikes.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/s0.cpp
@@ -59,7 +60,8 @@ if(WIN32)
   # launcher of a tree with the probe option on, so that no release launcher can take a picture. The test below holds
   # either launcher to it by its imports.
   if(EN_PROBE)
-    target_sources(eldennet-launcher PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/win/probe/shots.cpp)
+    target_sources(eldennet-launcher PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/win/probe/shots.cpp
+      ${CMAKE_CURRENT_SOURCE_DIR}/src/win/probe/note.cpp)
     target_compile_definitions(eldennet-launcher PRIVATE EN_LAUNCHER_SHOTS=1)
     target_link_libraries(eldennet-launcher PRIVATE gdi32 dwmapi)
   endif()

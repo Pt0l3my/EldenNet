@@ -59,6 +59,7 @@
 #include "en/core/fates.hpp"
 #include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
+#include "en/core/there.hpp"
 #include "en/core/triggers.hpp"
 #include "en/core/who.hpp"
 #include "en/proto/command.hpp"
@@ -172,6 +173,12 @@ struct CoreInput {
     std::uint32_t width = 0;
     std::uint32_t height = 0;
   };
+  // A character's portrait GraceUI took, its capture ended ok (O243; Core::portrait_due): noted with the journey, so that
+  // no other is asked until the save is taken back past it.
+  struct PortraitTaken {
+    std::uint16_t journey = 1;
+    std::string persona;
+  };
   // AI › Models' "Prepare lines now" (PAGES §4.6.2; NPC §9.5's pre-bake; pool_path.hpp), through the space's one
   // command path, which refused it unless the pools may run. Never stored: it lasts until done or the session ends.
   struct Prebake {};
@@ -191,7 +198,7 @@ struct CoreInput {
   // forget the pages asked, a picture GraceUI took, and "Prepare lines now". Last, the two of the dashboard off game.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, Picture, Prebake, OffGame, Browse>
+               Forget, Picture, PortraitTaken, Prebake, OffGame, Browse>
       payload;
 };
 
@@ -389,6 +396,19 @@ class Core {
     proto::CameraView camera;
   };
   [[nodiscard]] std::optional<Framing> framing(std::string_view persona) const;
+  // The character whose portrait (content.hpp's Portrait) may be taken at this moment: in the newest snapshot with the
+  // camera, awake and at one of its portrait's stages, the journey holding none of it yet, its file open, and
+  // the moment calm (no danger, no menu over the picture). Whether the crop is a good one is the overlay's to say
+  // (pictures.hpp's portrait_of). None otherwise.
+  struct PortraitDue {
+    std::string persona;
+    std::uint16_t journey = 1;
+    Framing at;
+    std::array<float, 3> player{};  // the Tarnished's feet, who may stand before it
+    float low_m = 0;
+    float high_m = 0;
+  };
+  [[nodiscard]] std::optional<PortraitDue> portrait_due() const;
   // How many forgets the core has sent the store (the shell reads the pages' data again after each).
   [[nodiscard]] std::uint64_t forgets() const noexcept { return forgets_; }
   // Whether a memory job is in flight (its input asked for, or its request out).
@@ -501,6 +521,7 @@ class Core {
   void follow_turns(const proto::WorldSnapshot& s);
   // Who travels with the Tarnished with no body (companions.hpp), put among the snapshot's characters where they are.
   void follow_companions(proto::WorldSnapshot& s);
+  [[nodiscard]] bool portrait_kept(const std::string& persona) const;  // this journey holds their portrait (O243)
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_met(const proto::WorldSnapshot& s, Mono now);
   void watch_steps(const proto::WorldSnapshot& s, Mono now, Outputs& out);
@@ -631,6 +652,7 @@ class Core {
 
   // Quest and world awareness, and the behaviour settings.
   Knowledge knowledge_;
+  There there_;  // whom the game has loaded and switched off, as well as can be told
   Realm realm_ = Realm::Game;
   WatchList watch_;
   std::uint32_t watch_version_ = 0;

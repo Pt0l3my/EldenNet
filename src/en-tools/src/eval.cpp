@@ -74,7 +74,8 @@ namespace fs = std::filesystem;
 
 void eval_usage() {
   std::fputs(
-      "usage: eldennet-engine eval <scenario.toml> --llm mock|recorded [--arm FOLDER] [--report FILE]\n"
+      "usage: eldennet-engine eval <scenario.toml> --llm mock|recorded [--arm FOLDER] [--as-table]\n"
+      "                            [--report FILE]\n"
       "       eldennet-engine eval --set <x1.toml> --jobpack <folder>\n"
       "       eldennet-engine eval --set <x1.toml> --jobrunner-results <results.jsonl> [--jobrunner-results ...]\n"
       "                            [--report FILE] [--summary FILE] [--questions FILE]\n"
@@ -89,6 +90,7 @@ void eval_usage() {
       "  --llm mock      the scenario's scripted model (its `mock` script; mockllm)\n"
       "  --llm recorded  the scenario's recorded model events (its `recorded` file)\n"
       "  --arm FOLDER    an overrides folder after the scenario's (the positive-wording arm's former prompts)\n"
+      "  --as-table      the core sees only the fields EldenNet's own table of the game has, as in the game itself\n"
       "  --report FILE   write the report there: it holds the conversation's text, so keep it local (eval-reports/)\n"
       "  --set FILE      X1's set (tests/x1/x1.toml): its scenarios, arms, jobpacks and repeats\n"
       "  --jobpack DIR   write the set's jobpacks for LLM Jobrunner there, one <pack>.jobpack.json each\n"
@@ -379,7 +381,7 @@ int run_eval(int argc, char** argv) {
   std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions, sheet, score, taste, barks;
   std::optional<std::size_t> seeds;
   std::vector<std::string> results;
-  bool no_arms = false;
+  bool no_arms = false, as_table = false;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     const bool more = i + 1 < argc;
@@ -411,6 +413,8 @@ int run_eval(int argc, char** argv) {
       taste = argv[++i];
     } else if (a == "--no-arms" && !no_arms) {
       no_arms = true;
+    } else if (a == "--as-table" && !as_table) {
+      as_table = true;
     } else if (a == "--barks" && more && !barks) {
       barks = argv[++i];
     } else if (a == "--seeds" && more && !seeds) {
@@ -426,6 +430,10 @@ int run_eval(int argc, char** argv) {
     } else {
       scenario = a;
     }
+  }
+  if (as_table && (barks || seeds || set)) {  // a set's requests are the scenarios' own
+    eval_usage();
+    return 2;
   }
   if (barks || seeds) {
     if (!barks || scenario || llm || arm || set || report || jobpack || !results.empty() || summary || questions ||
@@ -493,6 +501,7 @@ int run_eval(int argc, char** argv) {
   }
   en::tools::EvalOptions options;
   if (arm) options.arm = fs::path(*arm);
+  options.as_table = as_table;
   auto run = en::tools::run_eval(*parsed, *llm == "mock" ? en::tools::EvalLlm::Mock : en::tools::EvalLlm::Recorded,
                                  options);
   if (!run) {

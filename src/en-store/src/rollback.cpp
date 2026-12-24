@@ -445,6 +445,11 @@ Result<std::uint64_t> forget(Playthrough& pt, std::uint16_t journey, const std::
     auto met = run_counting(pt.db, "DELETE FROM sightings WHERE journey = " + j);
     if (!met) return Unexpected{met.error()};
     rows += *met;
+    // The notes of its portraits (O243), whose pictures GraceUI forgets with the journey's.
+    auto pictured = run_counting(pt.db, "DELETE FROM meta WHERE k GLOB 'reached." + j + "." +
+                                            std::string(proto::db::kPortraitNote) + "*'");
+    if (!pictured) return Unexpected{pictured.error()};
+    rows += *pictured;
   } else {
     for (const char* table :
          {"npc_journal", "npc_lived", "npc_facts", "memory_progress", "memory_jobs", "conversations", "npc_intents"}) {

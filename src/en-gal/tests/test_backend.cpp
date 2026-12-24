@@ -90,7 +90,7 @@ TEST_CASE("backend: in the world, every group's fields come from the world as th
   CHECK(s.session.player_set_len == 1);
   CHECK(s.life.screen == en::proto::Screen::InGame);
   CHECK(s.ui.hud == en::proto::HudState::Default);
-  CHECK(s.ui.subtitles_on);
+  CHECK(s.ui.subtitles_on == std::optional<bool>(true));
   CHECK_FALSE(s.ui.talk_cam);
   CHECK_FALSE(s.ui.popup_talk_id.has_value());
   REQUIRE(s.boss.bars.size() == 1);
@@ -450,6 +450,32 @@ TEST_CASE("backend: a layout without the journey's number or the banner's reads 
     REQUIRE(io.last().player.has_value());
     CHECK(io.last().player->ng_lvl == (whole ? 2 : 0));
     CHECK(io.last().ui.banner == (whole ? std::optional<std::uint16_t>(5) : std::nullopt));
+  }
+}
+
+TEST_CASE("backend: a layout with no place for the subtitles' setting says that it was not read, never that it is off") {
+  for (const int kept : {0, 1, 2}) {  // the setting on, off, and no place for it, as in a layout that is not whole yet
+    CAPTURE(kept);
+    FakeWorld w;
+    if (kept == 2) {
+      const std::size_t link = w.layout.find("\nsettings = ");
+      REQUIRE(link != std::string::npos);
+      w.layout.erase(link, w.layout.find('\n', link + 1) - link);
+      const std::size_t from = w.layout.find("\n[class.settings]");
+      REQUIRE(from != std::string::npos);
+      w.layout.erase(from, w.layout.find("\n[", from + 1) - from);
+    }
+    const Discovery d = discovered(w);
+    REQUIRE(d.ready());
+    FakeIo io;
+    GalTask task(*w.sys, d, io);
+    REQUIRE(install_task(*w.sys, d, task).has_value());
+    w.world();
+    if (kept == 1) w.mem.put<std::uint8_t>(w.mem.get<std::uint64_t>(w.instance("save_data") + 0x28) + 0x3, 0);
+    for (int i = 0; i < 120; ++i) w.sys->tick(kFrame);
+    CHECK(task.backend().book().state(Group::Ui) == GroupState::Ok);
+    REQUIRE(io.last().player.has_value());
+    CHECK(io.last().ui.subtitles_on == (kept == 2 ? std::nullopt : std::optional<bool>(kept == 0)));
   }
 }
 
@@ -1791,6 +1817,26 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
   CHECK(two.summons->ones[1].handle == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
   CHECK(two.summons->ones[2].handle == w.mem.get<std::uint64_t>(w.npcs[2] + 0x8));
   CHECK(two.summons->ones[2].pos.has_value());
+  // One who leaves the list while the look reads its characters is not told by what they became.
+  const std::uint32_t kind = w.mem.get<std::uint32_t>(w.npcs[2] + 0x68);
+  bool left = false;
+  w.sys->fake_copier().before_copy = [&](std::uint64_t address) {
+    if (!left && address == w.npcs[2]) {
+      left = true;
+      w.mem.put<std::uint64_t>(list + 0x40, 0);
+      w.mem.put<std::uint32_t>(w.npcs[2] + 0x68, kind + 1);
+    }
+  };
+  const WA leaving = backend.world_alone(gt);
+  w.sys->fake_copier().before_copy = nullptr;
+  w.mem.put<std::uint64_t>(list + 0x40, w.npcs[2]);
+  w.mem.put<std::uint32_t>(w.npcs[2] + 0x68, kind);
+  CHECK(left);
+  REQUIRE(leaving.summons.has_value());
+  CHECK_FALSE(leaving.summons->failed);
+  REQUIRE(leaving.summons->n == 2);  // the one at the start and the first summoned
+  CHECK(leaving.summons->ones[0].head);
+  CHECK(leaving.summons->ones[1].handle == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
   // Something listed that is no character is counted, and the look goes on.
   const std::uint64_t other = w.mem.alloc(0x100);
   w.mem.put<std::uint64_t>(other, 0x1234);

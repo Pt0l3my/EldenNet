@@ -735,6 +735,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                      at = s->mono_ms;
                      snapshot = s.get();
                      place_in(*s);
+                     if (!s->life.main_player || state_.phase == Phase::Loading) there_.clear();
+                     there_.mark(*s);
                      on_snapshot(*s, out);
                      if (state_.phase == Phase::InWorld || state_.phase == Phase::Loading) on_flags(*s);
                      follow_companions(*s);
@@ -804,6 +806,12 @@ Outputs Core::step(CoreInput input, Mono now) {
                    }
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
+                 [&](CoreInput::PortraitTaken& p) {
+                   if (p.persona.empty() || p.persona.size() > kPortraitIdMax || store_.journey() != p.journey) return;
+                   const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms)
+                                                               : 0;
+                   store_.note_reached(p.journey, std::string(proto::db::kPortraitNote) + p.persona, pt);
+                 },
                  [&](CoreInput::OffGame&) {},  // a game was heard of: too late
                  [&](CoreInput::Browse&) {},   // off game alone
                  [&](CoreInput::Prebake&) {
@@ -896,7 +904,7 @@ void Core::note_moves(const proto::WorldSnapshot& s, const FlagState& next) {
     const Tri is = next.flag(i), was = same ? flags_.flag(i) : Tri::U;
     if (in_play && is != Tri::U && was != Tri::U && is != was) steps_.moved(whose(all[i].alias));
     if (is == Tri::T && in_play && was_clear_[i] != 0 &&
-        !std::binary_search(kept.begin(), kept.end(), passed_key(all[i].id))) {
+        !std::binary_search(kept.begin(), kept.end(), passed_key(all[i]))) {
       StepSeen rose;
       rose.what = StepSeen::What::Rose;
       rose.number = all[i].id;
@@ -917,7 +925,8 @@ void Core::watch_steps(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
   const auto read = [this](std::uint32_t number) { return knowledge_.number_set(number, flags_); };
   const std::size_t before = out.steps.size();
   for (const proto::Chr& c : s.chars) {
-    if (c.dead || companion_of(c.handle)) continue;
+    // Only who is known to be there (there.hpp): a body loaded and switched off stands where another step put it.
+    if (c.dead || c.off.value_or(true) || companion_of(c.handle)) continue;
     steps_.stands(knowledge_.step_bodies(), c.handle, c.entity, flags_.journey, now, read, out.steps);
   }
   steps_.swept(now);
@@ -1419,6 +1428,11 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   }
   store_.pump(at, out.db);
   out.ui = std::move(co.ui);
+  if (const auto who = conversation_.bodiless(); who && *who < directory_.size() && directory_.persona(*who).portrait &&
+                                                 portrait_kept(directory_.persona(*who).id)) {
+    out.ui.chat.portrait = directory_.persona(*who).id;
+    out.ui.chat.portrait_journey = store_.journey();
+  }
   choice_model(at, out);
   // The conversation's requests after any the step made already (the memory job's, made on a store answer).
   out.requests.insert(out.requests.end(), std::make_move_iterator(co.requests.begin()),
@@ -1513,6 +1527,34 @@ std::optional<Core::Framing> Core::framing(std::string_view persona) const {
     if (!bound || bound->persona >= directory_.size() || directory_.persona(bound->persona).id != persona) continue;
     if (!std::isfinite(c.pos[0]) || !std::isfinite(c.pos[1]) || !std::isfinite(c.pos[2])) return std::nullopt;
     return Framing{c.pos, *last_->camera};
+  }
+  return std::nullopt;
+}
+
+bool Core::portrait_kept(const std::string& persona) const {
+  const std::vector<std::string>& taken = store_.reached();
+  return store_.mode() == StorePath::Mode::Open &&
+         std::binary_search(taken.begin(), taken.end(), std::string(proto::db::kPortraitNote) + persona);
+}
+
+std::optional<Core::PortraitDue> Core::portrait_due() const {
+  if (!last_ || !last_->player || !last_->camera || !content_loaded_ || state_.phase != Phase::InWorld ||
+      store_.mode() != StorePath::Mode::Open || store_.reading() || !conversation_.calm()) {
+    return std::nullopt;
+  }
+  const auto journey = static_cast<std::uint16_t>(last_->player->ng_lvl + 1);
+  if (store_.journey() != journey) return std::nullopt;
+  for (std::size_t i = 0; i < directory_.size(); ++i) {
+    const Persona& p = directory_.persona(i);
+    if (!p.portrait || portrait_kept(p.id)) continue;
+    const std::size_t stage = persona_stage(i);
+    if (p.state_at(stage) != Conscious::Awake) continue;
+    if (std::find(p.portrait->stages.begin(), p.portrait->stages.end(), p.stages[stage].id) == p.portrait->stages.end()) {
+      continue;
+    }
+    std::optional<Framing> at = framing(p.id);
+    if (!at) continue;
+    return PortraitDue{p.id, journey, *at, last_->player->pos, p.portrait->low_m, p.portrait->high_m};
   }
   return std::nullopt;
 }

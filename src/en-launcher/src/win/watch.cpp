@@ -50,6 +50,9 @@ GameWindow game_window_flags(HWND game) noexcept {
 }
 
 constexpr int kMarkHotkey = 0x454E;  // the Mark's hotkey id ("EN")
+#if defined(EN_LAUNCHER_SHOTS)
+constexpr int kNoteHotkey = 0x454F;  // and the note box's
+#endif
 
 std::wstring object_name(std::wstring_view prefix, DWORD pid) { return std::wstring(prefix) + std::to_wstring(pid); }
 
@@ -148,6 +151,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     say("mark n=%u mono_ms=%llu", n, static_cast<unsigned long long>(at));
   };
   const std::uint64_t t0 = mono_ms();
+  // The counter that every program on the PC shares, beside this log's own time: whatever another of EldenNet's files
+  // times by it (a kept request, a reply) can be laid beside this run's marks, notes and pictures.
+  say("clock mono_ms=%llu", static_cast<unsigned long long>(t0));
   std::uint64_t modules_at = 0;
   std::uint64_t last_print = 0;
   std::uint64_t last_connections = 0;
@@ -303,6 +309,39 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     say("shot kept_back=1 said=1 blind=%d", blind ? 1 : 0);
     console_line(blind ? shot_blind_text() : shot_kept_back_text(), "EldenNet read: ");
   };
+  // One picture for a moment, the round's or the note box's own: taken where the plan, the cover and the round's last
+  // look allow it, counted by its reason where not.
+  const auto picture = [&](Shots& s, HWND game, std::uint32_t kind, std::uint64_t ms, std::uint64_t now,
+                           const w::Look& look) {
+    const bool system_page = (look.bits & w::kLookSystem) != 0;
+    const ShotVerdict verdict = s.plan.ask(kind, now, window_in_front(game), system_page);
+    if (verdict != ShotVerdict::Take) return verdict;
+    const ShotCover cover = window_cover(game, s.panel_out);
+    const fs::path file = s.dir / widen(shot_name(ms, kind));
+    if (cover == ShotCover::Covered) {
+      s.plan.covered();
+      if (!s.covered_said) {
+        s.covered_said = true;
+        say("shot covered=1");
+        console_line(shot_covered_text(), "EldenNet read: ");
+      }
+      return ShotVerdict::Covered;
+    }
+    const ShotTaken t = take_shot(game, file, s.plan.limits().side, false);
+    if (!t.ok) {
+      s.plan.failed();
+      return ShotVerdict::Failed;
+    }
+    s.plan.took(now, t.bytes);
+    if (kind != w::kMomentNote) w::add_shot_cost(b, ms, kind, t.copy_us, t.encode_us);  // the round's own rows
+    const std::uint32_t id = ++s.next_id;
+    if (s.hold.add(id, look.looks, t.bytes)) s.held_files.push_back({id, look.looks, file});
+    const std::string label(w::moment_label(kind));
+    say("shot n=%u kind=%s ms=%llu bytes=%llu blank=%d layered=%d copy_us=%u encode_us=%u", s.plan.counts().taken,
+        label.c_str(), static_cast<unsigned long long>(ms), static_cast<unsigned long long>(t.bytes), t.blank ? 1 : 0,
+        cover == ShotCover::Layered ? 1 : 0, t.copy_us, t.encode_us);
+    return ShotVerdict::Take;
+  };
   const auto shots_turn = [&](std::uint64_t now, bool window_shown) {
     Shots& s = *shots;
     const HWND game = main_window(pid);
@@ -387,33 +426,88 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     ShotVerdict verdict = ShotVerdict::Failed;
     if (s.state == w::kShotsFailed) {
       s.plan.failed();
-    } else if ((verdict = s.plan.ask(m.kind, now, window_in_front(game), system_page)) == ShotVerdict::Take) {
-      const ShotCover cover = window_cover(game, s.panel_out);
-      if (cover == ShotCover::Covered) {
-        s.plan.covered();
-        if (!s.covered_said) {
-          s.covered_said = true;
-          say("shot covered=1");
-          console_line(shot_covered_text(), "EldenNet read: ");
-        }
-      } else if (const ShotTaken t = take_shot(game, s.dir / widen(shot_name(m.ms, m.kind)), side, false); t.ok) {
-        s.plan.took(now, t.bytes);
-        w::add_shot_cost(b, m.ms, m.kind, t.copy_us, t.encode_us);
-        const std::uint32_t id = ++s.next_id;
-        if (s.hold.add(id, look.looks, t.bytes)) {
-          s.held_files.push_back({id, look.looks, s.dir / widen(shot_name(m.ms, m.kind))});
-        }
-        const std::string label(w::moment_label(m.kind));
-        say("shot n=%u kind=%s ms=%llu bytes=%llu blank=%d layered=%d copy_us=%u encode_us=%u",
-            s.plan.counts().taken, label.c_str(), static_cast<unsigned long long>(m.ms),
-            static_cast<unsigned long long>(t.bytes), t.blank ? 1 : 0, cover == ShotCover::Layered ? 1 : 0,
-            t.copy_us, t.encode_us);
-      } else {
-        s.plan.failed();
-      }
+    } else {
+      verdict = picture(s, game, m.kind, m.ms, now, look);
     }
     if (verdict == ShotVerdict::Private) kept_back_say(s, (look.bits & w::kLookBlind) != 0);
     shots_tell();
+  };
+#endif
+
+#if defined(EN_LAUNCHER_SHOTS)
+  // The tester's notes (notes.hpp; the owner's request, 2026-12-23), in a job's run alone: the book, its box, and the
+  // file beside the run's others. The words go into that file and nowhere else; the log has the counts.
+  struct Notes {
+    NoteBook book;
+    NoteBox box;
+    fs::path file;
+    bool key = false;
+    Note open;  // what the box was opened for
+    std::vector<NoteHook> hooks;
+  };
+  std::optional<Notes> notes;
+  if (plan.read && plan.job != nullptr && plan.shots_dir && tasks) {
+    notes.emplace();
+    notes->file = plan.shots_dir->parent_path() / kNotesFile;
+    notes->key = plan.console && RegisterHotKey(nullptr, kNoteHotkey, MOD_NOREPEAT, VK_SCROLL) != 0;
+    wchar_t hook[512] = {};
+    const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_NOTE", hook, 512);
+    if (n > 0 && n < 512) notes->hooks = parse_note_hook(narrow(std::wstring_view(hook, n)));
+    say("notes on=1 key=%d", notes->key ? 1 : 0);
+  }
+  const auto note_write = [&] {
+    std::ofstream out(notes->file, std::ios::binary | std::ios::trunc);
+    const std::string text = notes->book.text();
+    out.write(text.data(), static_cast<std::streamsize>(text.size()));
+    out.close();
+    return !out.fail();
+  };
+  const auto note_open = [&](std::uint64_t now) {
+    if (notes->box.is_open()) {
+      (void)notes->box.to_front();
+      return;
+    }
+    const HWND game = main_window(pid);
+    notes->open = Note{};
+    notes->open.ms = log_ms();
+    notes->open.during = tasks->finished() ? 0 : tasks->current() + 1;
+    notes->open.about = notes->book.asking();
+    // The picture first, while the game's window is still the one in front.
+    if (shots && shots->tested && shots->state == w::kShotsCopy && game != nullptr) {
+      (void)picture(*shots, game, w::kMomentNote, notes->open.ms, now, w::last_look(b));
+      shots_tell();
+    }
+    const bool made = notes->box.open(panel.window(), game, note_heading(notes->open.about));
+    const bool front = made && notes->box.to_front();
+    say("note open=%d front=%d step=%zu about=%zu", made ? 1 : 0, front ? 1 : 0, notes->open.during,
+        notes->open.about);
+  };
+  const auto note_close = [&](bool keep) {
+    Note note = std::move(notes->open);
+    note.words = keep ? notes->box.words() : std::string();
+    notes->box.close(main_window(pid));
+    std::error_code ec;
+    // A picture that the round's next look had deleted again is none (ShotHold).
+    note.pictured = shots && fs::exists(shots->dir / widen(shot_name(note.ms, w::kMomentNote)), ec);
+    const std::size_t during = note.during, about = note.about;
+    const bool pictured = note.pictured;
+    if (!keep || !notes->book.keep(std::move(note))) {
+      say("note kept=0 step=%zu", during);
+      return;
+    }
+    const bool wrote = note_write();
+    say("note kept=1 n=%zu step=%zu about=%zu picture=%d wrote=%d", notes->book.notes().size(), during, about,
+        pictured ? 1 : 0, wrote ? 1 : 0);
+    if (!wrote) console_line("Your note could not be written to the job's folder.", "EldenNet read: ");
+  };
+  // The tests' hand: a step under way, or the first question, opens the box and types.
+  const auto note_hooks = [&](std::uint64_t now) {
+    if (notes->hooks.empty() || notes->box.is_open()) return;
+    const NoteHook& h = notes->hooks.front();
+    if (h.step != 0 ? tasks->current() + 1 != h.step : notes->book.asking() == 0) return;
+    note_open(now);
+    notes->box.put(h.words, !h.words.empty());
+    notes->hooks.erase(notes->hooks.begin());
   };
 #endif
 
@@ -457,6 +551,18 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     }
     MSG msg;
     while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+#if defined(EN_LAUNCHER_SHOTS)
+      if (notes) {
+        if ((msg.message == WM_HOTKEY && msg.wParam == kNoteHotkey) ||
+            (msg.message == kPanelNote && msg.hwnd == nullptr)) {
+          note_open(now);
+          continue;
+        }
+        const NoteBox::Said said = notes->box.handle(msg);
+        if (said == NoteBox::Said::Keep || said == NoteBox::Said::Drop) note_close(said == NoteBox::Said::Keep);
+        if (said != NoteBox::Said::NotMine) continue;
+      }
+#endif
       const bool key = msg.message == WM_HOTKEY && msg.wParam == kMarkHotkey && hotkey;
       const bool click = msg.message == kPanelConfirm && msg.hwnd == nullptr;
       if (tasks && (key || click)) {
@@ -503,6 +609,12 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
           tasks->set_gathered(gathered);
           say("gathered word=%u", gathered);
         }
+#if defined(EN_LAUNCHER_SHOTS)
+        if (notes && notes->book.judged(tasks->rows(now))) {
+          say("note asks=%zu about=%zu", notes->book.waiting(), notes->book.asking());
+          console_line(note_line(notes->book, notes->key), "EldenNet read: ");
+        }
+#endif
         const bool failed = (gathered & w::kGatherReportFailed) != 0;
         std::string line = gathered_footer(tasks->rows(now), failed);
         if (line != gathered_line) {
@@ -514,7 +626,16 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
           }
         }
       }
-      panel.show(tasks->rows(now), panel_footer.empty() ? gathered_line : panel_footer, hotkey);
+      std::string note;
+      bool asks = false;
+#if defined(EN_LAUNCHER_SHOTS)
+      if (notes) {
+        note_hooks(now);
+        note = note_line(notes->book, notes->key);
+        asks = notes->book.asking() != 0;
+      }
+#endif
+      panel.show(tasks->rows(now), panel_footer.empty() ? gathered_line : panel_footer, hotkey, note, asks);
     }
     // EldenNet's own Mark, GraceUI's hotkey on Pause (part 12), asks for the ring: the key goes, the presses already
     // queued are the launcher's last, and the ring is handed over (watch.hpp's MarkSource). From then on EldenNet alone
@@ -662,6 +783,15 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   GetExitCodeProcess(process, &code);
   r.exit_code = code;
 #if defined(EN_LAUNCHER_SHOTS)
+  if (notes) {
+    // What was being typed when the game went is kept; the steps still asked about are named in the file, so that the
+    // tester can write beside them before sending it.
+    if (notes->box.is_open()) note_close(true);
+    const std::size_t kept = notes->book.notes().size(), waiting = notes->book.waiting();
+    const bool wrote = kept + waiting != 0 && note_write();
+    say("notes kept=%zu unanswered=%zu wrote=%d", kept, waiting, wrote ? 1 : 0);
+    if (notes->key) UnregisterHotKey(nullptr, kNoteHotkey);
+  }
   if (shots) {
     const ShotCounts& c = shots->plan.counts();
     say("shots taken=%u rate=%u cap=%u away=%u failed=%u covered=%u kept_back=%u kib=%llu state=%u moments=%u "

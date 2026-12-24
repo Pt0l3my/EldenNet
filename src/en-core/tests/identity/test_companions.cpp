@@ -5,9 +5,13 @@
 // reach her, the two switches. Invented rows and flags (tests/scenarios/talk/pilot-overrides).
 #include <doctest.h>
 
+#include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <map>
+#include <memory>
 #include <optional>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -15,6 +19,7 @@
 #include "../test_files.hpp"
 #include "en/core/companions.hpp"
 #include "en/core/core.hpp"
+#include "en/store/store.hpp"
 
 using namespace en;
 using namespace en::core;
@@ -156,8 +161,9 @@ struct Travel {
   bool body = false;     // the doll's own persona, there in the flesh
   std::vector<augur::Event> events;
   std::vector<proto::LlmRequest> requests;
+  std::unique_ptr<store::StoreCore> store;  // with one, the core's requests to it are answered at once
 
-  Travel() {
+  explicit Travel(const std::filesystem::path& saves = {}) {
     std::vector<ContentFile> files = builtin_content();
     for (ContentFile& f : files_under("tests/scenarios/talk/pilot-overrides/", ContentOrigin::Override)) {
       files.push_back(std::move(f));
@@ -165,6 +171,16 @@ struct Travel {
     const std::vector<ContentError> errors = core.load_content(files, Realm::Eval);
     for (const ContentError& e : errors) MESSAGE(describe(e));
     REQUIRE(errors.empty());
+    if (!saves.empty()) {
+      store::StoreCfg c;
+      c.saves = saves;
+      c.build = "test-build";
+      c.wall = [] { return std::int64_t{1764201600}; };
+      c.mono_ms = [] { return std::uint64_t{0}; };
+      c.free_bytes = [](const std::filesystem::path&) -> std::optional<std::uint64_t> { return 10ull << 30; };
+      store = std::make_unique<store::StoreCore>(std::move(c));
+      (void)feed(CoreInput{CoreInput::Account{76561190000000003ull, "newest"}});  // invented
+    }
     (void)feed(in(data_ready()));
     (void)feed(CoreInput{proto::NetHealth{true}});
     (void)feed(in(playthrough_ready()));
@@ -176,6 +192,10 @@ struct Travel {
     }
     for (const augur::Event& e : last.events) events.push_back(e);
     for (const proto::LlmRequest& r : last.requests) requests.push_back(r);
+    if (store) {
+      const std::vector<proto::DbRequest> asked = last.db;
+      for (const proto::DbRequest& r : asked) (void)feed(CoreInput{store->handle(r)});
+    }
     return last;
   }
   std::size_t of(const char* id) const { return core.directory().find(id).value(); }
@@ -402,4 +422,48 @@ TEST_CASE("companions through the core: she knows a place only when it was reach
   r.flags["ranni.pledged"] = true;
   r.world(30);
   CHECK(reach(6104) == true);
+}
+
+TEST_CASE("companions through the core: the box names the portrait this journey holds of one without a body (O243)") {
+  struct Folder {  // removed with everything in it
+    std::filesystem::path path =
+        std::filesystem::temp_directory_path() / ("en-core-portrait-" + std::to_string(std::random_device{}()));
+    ~Folder() {
+      std::error_code ec;
+      std::filesystem::remove_all(path, ec);
+    }
+  } folder;
+  Travel r(folder.path / "saves");
+  r.flags = kDollAnswered;
+  r.world(30);
+  REQUIRE(r.core.store().mode() == StorePath::Mode::Open);
+  const auto portrait = [&] {
+    (void)r.key();
+    REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+    const std::string named = r.last.ui.chat.portrait;
+    r.close();
+    r.world(20);
+    return named;
+  };
+  REQUIRE(r.partner().empty());
+  CHECK(portrait().empty());  // none was taken yet
+  (void)r.feed(CoreInput{CoreInput::PortraitTaken{1, kDoll}});
+  CHECK(portrait() == kDoll);
+  (void)r.key();
+  CHECK(r.last.ui.chat.portrait_journey == 1);
+  r.close();
+  r.world(20);
+  CHECK(r.last.ui.chat.portrait.empty());  // no box, no portrait
+  // One who stands there themselves needs none, and has no portrait of their own.
+  r.person = true;
+  r.world(30);
+  CHECK(portrait().empty());
+  r.person = false;
+  r.world(8);
+  // The journey forgotten: its pictures go, and the note with them, for good.
+  (void)r.feed(CoreInput{CoreInput::Forget{1, ""}});
+  r.world(8);
+  CHECK(portrait().empty());
+  const std::vector<std::string>& kept = r.core.store().reached();
+  CHECK(std::none_of(kept.begin(), kept.end(), [](const std::string& k) { return k.starts_with("pic_"); }));
 }

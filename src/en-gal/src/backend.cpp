@@ -866,7 +866,7 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
     const auto s = save->ptr(b_.field(Fld::SaveSettings));
     if (s && *s != 0 && b_.cls(Cls::Settings) != nullptr) {
       if (const auto set = object(gt, Group::Ui, Cls::Settings, *s, kSettings)) {
-        out.ui.subtitles_on = set->integer(b_.field(Fld::Subtitles)).value_or(0) != 0;
+        if (const auto on = set->integer(b_.field(Fld::Subtitles))) out.ui.subtitles_on = *on != 0;
       }
     }
   }
@@ -1510,12 +1510,13 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
     if (list) {
       read.list = true;
       // The addresses first (the list's copy is not kept past the first character's).
-      std::array<std::uint64_t, WorldAlone::SummonsRead::kOnes> at{};
+      std::array<std::uint64_t, WorldAlone::SummonsRead::kOnes> at{}, listed{};  // each one's, and its place's
       std::array<bool, WorldAlone::SummonsRead::kOnes> head{};
       std::size_t n = 0;
       if (const FieldLayout* h = b_.field(Fld::SummonHead)) {
         if (const std::uint64_t v = list->ptr(h).value_or(0); v != 0) {
           at[n] = v;
+          listed[n] = list_at + h->off;
           head[n++] = true;
         }
       }
@@ -1526,8 +1527,12 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
         const std::uint64_t v = slot.ptr(slot_chr).value_or(0);
         if (v == 0) continue;
         ++read.slots_set;
-        if (n < at.size()) at[n++] = v;
+        if (n < at.size()) {
+          at[n] = v;
+          listed[n++] = list_at + off + slot_chr->off;
+        }
       }
+      std::array<std::size_t, WorldAlone::SummonsRead::kOnes> which{};
       for (std::size_t k = 0; k < n && !reader_.spent(); ++k) {
         const auto first = first_word(at[k]);
         if (!first) {
@@ -1543,6 +1548,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
           read.failed = true;
           break;
         }
+        which[read.n] = k;
         WorldAlone::SummonOne& one = read.ones[read.n++];
         one.head = head[k];
         if (const auto h = c->u64(handle_field); h && *h != 0) one.handle = *h;
@@ -1561,6 +1567,15 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
           if (finite3(pos)) one.pos = pos;
         }
       }
+      // The list was copied before its characters: one who is no longer at their place in it has left since, and may
+      // be told here by what they have become. They are left out.
+      std::uint32_t kept = 0;
+      for (std::uint32_t i = 0; i < read.n; ++i) {
+        const auto now = first_word(listed[which[i]]);
+        if (now && *now == at[which[i]]) read.ones[kept++] = read.ones[i];
+      }
+      std::fill(read.ones.begin() + kept, read.ones.begin() + read.n, WorldAlone::SummonOne{});
+      read.n = kept;
     }
     done.summons = read;
   }

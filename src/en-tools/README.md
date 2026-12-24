@@ -443,7 +443,7 @@ as waiting for a number.
 ## scn and eval --barks: own-initiative lines, offline (v0.4 slice 2; NPC §9.6; DESIGN C6 to C8)
 
 ```text
-eldennet-engine scn <scenario.scn> [--seeds N] [--trace]
+eldennet-engine scn <scenario.scn> [--seeds N] [--as-table] [--trace]
 eldennet-engine eval --barks <folder> [--seeds N]
 ```
 
@@ -451,7 +451,9 @@ eldennet-engine eval --barks <folder> [--seeds N]
 loaded in the eval's realm, plus `content <folder>` (an overrides folder, relative to the scenario's) and its own
 records as overrides: `card <id> verified` (its `match` verified by a `ci:` record), `card <id> scripted=none`, `check
 <name>` (a check of the checks record verified: `s3.observer`, `s3.detector.<kind key>`, `s8.sleep.<kind key>`,
-`s7.*`, `conceal.*`), `off <reaction>` and `seeds <n>` (line choice's seed roots, 5 by default). `spawn` takes
+`s7.*`, `conceal.*`), `off <reaction>`, `table shipped` (each snapshot with only the fields
+EldenNet's own table of the game has; `--as-table`
+plays any scenario so) and `seeds <n>` (line choice's seed roots, 5 by default). `spawn` takes
 `card=<id>` (the card's first row), `model=<n>` and `asleep=true|false`. A stand-in surface draws each line on the next
 snapshot's frame (BarkShown), or drops it past its deadline (BarkDropped{Late}); `at <ms> stall <ms>` stops its frames.
 Line expectations: `expect line [trigger= speaker= class=] count <a>[..<b>]`, `... within <a>..<b>`, `... of <Kind>
@@ -479,7 +481,7 @@ the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the 
 ## eval and mockllm: the first conversation, offline (S11.3, part B; WHY§364)
 
 ```sh
-eldennet-engine eval <scenario.toml> --llm mock|recorded [--arm FOLDER] [--report FILE]
+eldennet-engine eval <scenario.toml> --llm mock|recorded [--arm FOLDER] [--as-table] [--report FILE]
 eldennet-engine mockllm --script <mock.toml> [--requests N]
 ```
 
@@ -491,6 +493,8 @@ tick every 100 ms, and a stand-in for the surfaces that acknowledges each page 1
 box the core closes with `Shut`. `--llm mock` answers the requests with the scenario's script (`lib/mockllm`), `--llm
 recorded` with its recorded events, each request's from its own start with the live id in place of the recorded one.
 `--llm live` and the judged sets wait for a key and the judge's check (DESIGN §14; WHY§364 (10)).
+`--as-table` shows the core only the fields that EldenNet's own table of the game has (`lib/as_table.hpp`), as `scn` has
+it: the talk as the game itself would let it go.
 The content is made once for each set of files in a process (`lib/content_once.hpp`), and each run's core takes a copy:
 reading and checking it was nearly all of a run's time, and the sets are made of hundreds of runs.
 

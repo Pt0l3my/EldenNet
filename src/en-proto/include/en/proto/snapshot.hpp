@@ -176,7 +176,9 @@ struct Ui {
   std::optional<std::uint16_t> banner;         // empty when 0 or -1
   std::optional<std::uint32_t> popup_talk_id;  // the popup's; empty when negative
   bool talk_cam = false;                       // the talk camera's id is not -1
-  bool subtitles_on = false;                   // the game's own setting
+  // The game's own setting, off only where the game was read and says so: a build may have no place for it, and a line is
+  // then shown as the game shows its own by default.
+  std::optional<bool> subtitles_on;
   // The game's own record of the talk under way, where the layout binds it (WHY§1309): who speaks, and the id of
   // the line being spoken (the game's own number for the line, none of its words). Each is empty where the record
   // holds none or was not read.
@@ -322,6 +324,8 @@ struct Chr {
   bool on_screen = false;
   StatusSet statuses = StatusSet::None;
   std::optional<bool> asleep;  // empty until S8
+  // Switched off by the game: loaded, and not there. Empty where not read; the core fills it then (en-core's There).
+  std::optional<bool> off;
   BlockId block;
   std::array<float, 3> pos{};
 

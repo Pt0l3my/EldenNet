@@ -6,6 +6,7 @@
 #include <charconv>
 #include <cmath>
 
+#include "as_table.hpp"
 #include "en/augur/golden.hpp"
 
 namespace en::tools {
@@ -171,6 +172,9 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
     } else if (w[0] == "flags") {
       if (w.size() != 2 || w[1] != "on") return fail("flags takes on");
       sc.flags = true;
+    } else if (w[0] == "table") {
+      if (w.size() != 2 || w[1] != "shipped") return fail("table takes shipped");
+      sc.as_table = true;
     } else if (w[0] == "model") {
       if (w.size() != 2 || (w[1] != "echo" && w[1] != "silence" && w[1] != "fail")) {
         return fail("model takes echo, silence or fail");
@@ -349,7 +353,7 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
              std::any_of(a.args.begin(), a.args.end(), [](const std::string& x) { return x.rfind("card=", 0) == 0; });
     };
     const bool records = !sc.verified_cards.empty() || !sc.scripted_none.empty() || !sc.checks.empty() || sc.flags ||
-                         !sc.model.empty();
+                         sc.as_table || !sc.model.empty();
     const bool core_only =
         sc.content || records || !sc.off.empty() || std::any_of(sc.actions.begin(), sc.actions.end(), core_action) ||
         std::any_of(sc.expects.begin(), sc.expects.end(), [](const Expect& x) { return x.what >= Expect::What::Line; });
@@ -786,6 +790,7 @@ std::optional<ScnError> simulate_each(const Scenario& sc, unsigned drop_percent,
       }
     }
     s->boss.active = !s->boss.bars.empty();
+    if (sc.as_table) as_table(*s);
     play(Step{t, core::CoreInput{std::move(s)}});
   }
   return std::nullopt;

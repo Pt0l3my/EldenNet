@@ -180,6 +180,26 @@ TEST_CASE("core: a fight is over once the last foe has fallen, or is gone from t
   }
 }
 
+TEST_CASE("core: a character never drawn since they came near is not there, until they are drawn") {
+  Field f;
+  f.start(camp_content());
+  f.chars = {soldier(kSoldier, {6, 0, 0}, 500), soldier(kOther, {3, 0, 0}, 500)};
+  f.chars[1].on_screen = false;
+  const auto near = [&](std::uint64_t h) {
+    const auto all = f.core.augur().world().trackers();
+    return std::any_of(all.begin(), all.end(), [&](const augur::Tracker& tr) { return tr.present && tr.handle.raw == h; });
+  };
+  f.snaps(4);
+  CHECK(near(kSoldier));
+  CHECK_FALSE(near(kOther));
+  f.chars[1].on_screen = true;
+  f.snaps(1);
+  CHECK(near(kOther));
+  f.chars[1].on_screen = false;  // turned away from
+  f.snaps(4);
+  CHECK(near(kOther));
+}
+
 TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and heard as a K NpcSaid") {
   Field f;
   f.start(camp_content());

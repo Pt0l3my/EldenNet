@@ -457,6 +457,23 @@ TEST_CASE("the target order: the lock-on, then the cone, then the nearest; a new
   CHECK(r.conv.partner() == "wren");
 }
 
+TEST_CASE("the target order: whoever the game has switched off is nobody's target and no foe near") {
+  Rig r;
+  r.keeper(2.0f);
+  r.add(character(kWren, 4100, 7.0f, 10.0f));
+  r.snap.chars[0].off = true;
+  r.wait(3500);
+  REQUIRE(r.last.ui.hint.has_value());
+  CHECK(r.last.ui.hint->target == kWren);  // the nearer one is loaded, and not there
+  r.snap.chars[1].off = true;
+  r.wait(750);
+  CHECK_FALSE(r.last.ui.hint.has_value());
+  r.snap.chars[0].off = false;
+  r.wait(3500);
+  REQUIRE(r.last.ui.hint.has_value());
+  CHECK(r.last.ui.hint->target == kKeeper);
+}
+
 TEST_CASE("C4: no request while gated, and none in a session whose gate never opens") {
   Rig r;
   r.open_box();

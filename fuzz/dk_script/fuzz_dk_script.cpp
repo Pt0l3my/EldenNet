@@ -1,7 +1,7 @@
-// The devkit's event scripts (en/dk/script.hpp), the great fights in them (en/dk/fights.hpp) and where they set a flag
-// (en/dk/flags.hpp) over arbitrary bytes: every event's steps are there, what is put into a step stays within it, only the
-// flags asked about are found, and the limits hold. The bytes are read twice, as a map's script and as the one with the
-// events that every map shares.
+// The devkit's event scripts (en/dk/script.hpp), the great fights in them (en/dk/fights.hpp), where they set a flag
+// (en/dk/flags.hpp) and what they ask before they switch a body on or off (en/dk/switches.hpp) over arbitrary bytes: every
+// event's steps are there, what is put into a step stays within it, only the flags and bodies asked about are found, and
+// the limits hold. The bytes are read twice, as a map's script and as the one with the events that every map shares.
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -12,6 +12,7 @@
 #include "en/dk/fights.hpp"
 #include "en/dk/flags.hpp"
 #include "en/dk/script.hpp"
+#include "en/dk/switches.hpp"
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
   const auto bytes = std::as_bytes(std::span(data, size));
@@ -49,6 +50,20 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
       if (p.flag == 0 || std::find(kWanted.begin(), kWanted.end(), p.flag) == kWanted.end()) std::abort();
       if (p.flag < p.first || p.flag > p.last) std::abort();
       if (script->find(p.event) == nullptr) std::abort();
+    }
+    constexpr en::dk::SwitchLimits kGo{.max_depth = 4, .max_work = 20'000, .max_switches = 16, .max_asks = 3};
+    const auto went = en::dk::find_switches(*script, shared, kWanted, kGo);
+    if (went.switches.size() > kGo.max_switches || went.unreached > went.steps) std::abort();
+    if (went.lost_jumps > went.jumps) std::abort();
+    for (const auto& w : went.switches) {
+      if (w.body == 0 || std::find(kWanted.begin(), kWanted.end(), w.body) == kWanted.end()) std::abort();
+      if (script->find(w.event) == nullptr) std::abort();
+      if (w.asks.size() > kGo.max_asks || (w.too_many && (w.ways != 0 || !w.asks.empty())) || w.ways > 16) std::abort();
+      for (std::size_t i = 0; i < w.asks.size(); ++i) {
+        const std::uint32_t set = w.asks[i].set, clear = w.asks[i].clear;
+        if (((set | clear) >> w.ways) != 0 || (set & clear) != 0) std::abort();
+        if (w.asks[i].flag == 0 || (i > 0 && w.asks[i - 1].flag >= w.asks[i].flag)) std::abort();
+      }
     }
   }
   return 0;

@@ -267,7 +267,67 @@ TEST_CASE("passed() holds once a step has shown this journey, for the game takes
   CHECK(listed.error() == "passed: names no flag of the kind state");
 }
 
-TEST_CASE("the tests' flag catalogue names the shipped one's proofs, row for row") {
+TEST_CASE("a step made of other flags: seen while they stand so, kept, and Unknown where nobody saw the order") {
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    replace_file(files, "knowledge/npcs/test_stake.toml",
+                 probe_file("test_stake", {"[\"flag('melina.burnt')\"]", "[\"passed('melina.burnt')\"]",
+                                           "[\"flag('melina.forsaken')\"]", "[\"passed('melina.forsaken')\"]"}));
+  });
+  const auto values = [&](const FlagState& fs) {
+    return std::vector<Tri>{value(w, "test_stake", 0, fs), value(w, "test_stake", 1, fs), value(w, "test_stake", 2, fs),
+                            value(w, "test_stake", 3, fs)};
+  };
+  const auto state = [&](const std::string& toml) {
+    auto fs = w.knowledge.fixture("schema = 1\nstate = \"x\"\n" + toml);
+    REQUIRE_MESSAGE(fs.has_value(), toml);
+    return *fs;
+  };
+  const std::string burned = "\"story.erdtree_burned\" = true\n", frenzy = "\"story.frenzy\" = true\n";
+  CHECK(values(w.knowledge.unread()) == std::vector<Tri>{U, U, U, U});
+  CHECK(values(state("")) == std::vector<Tri>{F, F, F, F});
+  CHECK(values(state("[flags]\n" + burned)) == std::vector<Tri>{T, T, F, F});
+  CHECK(values(state("[flags]\n" + frenzy)) == std::vector<Tri>{F, F, T, T});
+  CHECK(values(state("[flags]\n" + burned + frenzy)) == std::vector<Tri>{U, U, U, U});  // which came first?
+  CHECK(values(state("passed = [\"melina.burnt\"]\n[flags]\n" + burned + frenzy)) == std::vector<Tri>{F, T, F, F});
+  // A flag it is made of can't be read, or it can't be: Unknown, but for what the others rule out.
+  CHECK(values(state("unproved = [\"story.frenzy\"]\n[flags]\n" + burned)) == std::vector<Tri>{U, U, U, U});
+  CHECK(values(state("unproved = [\"story.frenzy\"]\n")) == std::vector<Tri>{F, F, U, U});
+  CHECK(values(state("unproved = [\"melina.burnt\"]\n[flags]\n" + burned)) == std::vector<Tri>{U, U, F, F});
+  // A state may say it outright.
+  CHECK(values(state("[flags]\n\"melina.burnt\" = true\n")) == std::vector<Tri>{T, T, F, F});
+
+  // In the game's frames it is watched by the flags it is made of, and kept by its alias.
+  const Catalogue& c = w.knowledge.catalogue();
+  const WatchList watch = w.knowledge.watch(Realm::Eval, 1);
+  CHECK(std::find(watch.ids.begin(), watch.ids.end(), 0u) == watch.ids.end());
+  const auto frame = [&](const std::vector<std::string>& set) {
+    proto::FlagFrame f;
+    f.watch_version = 1;
+    f.valid.set();
+    for (const std::string& alias : set) {
+      const auto id = std::lower_bound(watch.ids.begin(), watch.ids.end(), c.flags[*c.find(alias)].id);
+      REQUIRE(id != watch.ids.end());
+      f.bits[static_cast<std::size_t>(id - watch.ids.begin())] = true;
+    }
+    return f;
+  };
+  const auto read = [&](const std::vector<std::string>& set, const std::vector<std::string>& kept) {
+    return w.knowledge.from_frame(watch, frame(set), Realm::Eval, 1, {}, kept);
+  };
+  const FlagState fire = read({"story.erdtree_burned"}, {});
+  CHECK(values(fire) == std::vector<Tri>{T, T, F, F});
+  CHECK(w.knowledge.steps_set(fire) == std::vector<std::string>{"step_melina_burnt"});
+  CHECK(values(read({"story.erdtree_burned", "story.frenzy"}, w.knowledge.steps_set(fire))) == std::vector<Tri>{F, T, F, F});
+  const FlagState flame = read({"story.frenzy"}, {});
+  CHECK(w.knowledge.steps_set(flame) == std::vector<std::string>{"step_melina_forsaken"});
+  CHECK(values(read({"story.erdtree_burned", "story.frenzy"}, w.knowledge.steps_set(flame))) == std::vector<Tri>{F, F, F, T});
+  CHECK(values(read({"story.erdtree_burned", "story.frenzy"}, {})) == std::vector<Tri>{U, U, U, U});
+  // Test aliases are read in the eval's realm alone, and so is what is made of them.
+  CHECK_FALSE(c.read(*c.find("melina.burnt"), Realm::Game));
+  CHECK(c.read(*c.find("melina.burnt"), Realm::Eval));
+}
+
+TEST_CASE("the tests' flag catalogue names the shipped one's proofs and made steps, row for row") {
   const auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());
   const auto shipped = Knowledge::build(*pack);
@@ -277,6 +337,8 @@ TEST_CASE("the tests' flag catalogue names the shipped one's proofs, row for row
     std::vector<std::string> out;
     for (const CatalogueFlag& f : c.flags) {
       for (const std::size_t by : f.proved_by) out.push_back(f.alias + " < " + c.flags[by].alias);
+      for (const std::size_t of : f.when_set) out.push_back(f.alias + " = " + c.flags[of].alias);
+      for (const std::size_t of : f.when_clear) out.push_back(f.alias + " = not " + c.flags[of].alias);
     }
     return out;
   };

@@ -357,7 +357,8 @@ title   = "The assassin in the catacombs"
 faced   = "Behind a false wall in catacombs of the lake country a quick, dodging knife-fighter set on the Tarnished."
 felled  = "It fell, and left behind the mark of a blade."
 
-# The shadow under the earth (on the road by: quest (Ranni))
+# The shadow under the earth (on the road by: quest (Ranni)). No bar names it. LIKELY the character 12010715 on m12_01, row
+# 20108562, which is the one placement of the name 121610 (docs/quarry, y1.60); a rule by name would let it in.
 [[foe]]
 key     = "earth_shadow"
 bars    = []

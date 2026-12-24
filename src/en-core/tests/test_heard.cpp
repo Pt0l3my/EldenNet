@@ -40,10 +40,12 @@ HeardLine line(std::uint64_t step, augur::ActorRef speaker, std::optional<augur:
 
 }  // namespace
 
-TEST_CASE("heard_line: a fragment, whole when it fits; cut at a word with an ellipsis; bare when fewer than three fit") {
-  CHECK(heard_line("Keeper", "the Tarnished", "Mind the road.") == "Keeper just said to the Tarnished: \"Mind the road.\"");
+TEST_CASE("heard_line: a fragment, whole when it fits; its own full stop left out; cut at a word with an ellipsis; bare when fewer than three fit") {
+  CHECK(heard_line("Keeper", "the Tarnished", "Mind the road.") == "Keeper just said to the Tarnished: \"Mind the road\"");
   CHECK(heard_line("a castle soldier", "", "Stand fast!") == "a castle soldier just called out: \"Stand fast!\"");
-  CHECK(heard_line("Keeper", "", "He said \"no\".") == "Keeper just called out: \"He said 'no'.\"");
+  CHECK(heard_line("Keeper", "", "He said \"no\".") == "Keeper just called out: \"He said 'no'\"");
+  CHECK(heard_line("Keeper", "", "Who goes there?") == "Keeper just called out: \"Who goes there?\"");
+  CHECK(heard_line("Keeper", "", "If only...") == "Keeper just called out: \"If only...\"");
   const std::string cut =
       heard_line("Keeper", "Warden", "The oil runs low and the road grows longer every night I walk it alone.");
   CHECK(prompt::estimate_tokens(cut) <= kHeardLineTokens);
@@ -80,8 +82,8 @@ TEST_CASE("Heard::just_now: perceived lines only, never its own, one per speaker
   const auto j = just_now_lines(h.lately(augur::PersonaId{0}, 1700), {});
   REQUIRE(j.size() == 3);
   CHECK(j[0] == "a castle soldier just called out: \"Hold!\"");
-  CHECK(j[1] == "Smith just called out: \"Heard this time.\"");
-  CHECK(j[2] == "Ferryman just said to the Tarnished: \"To the Tarnished.\"");
+  CHECK(j[1] == "Smith just called out: \"Heard this time\"");
+  CHECK(j[2] == "Ferryman just said to the Tarnished: \"To the Tarnished\"");
   // A line to the keeper names it "you"; the keeper's own line is never its "just now"; one line per speaker.
   Heard two;
   two.add(line(1, w, std::nullopt, "First words.", {0}, "Warden", "", 1000));
@@ -89,10 +91,10 @@ TEST_CASE("Heard::just_now: perceived lines only, never its own, one per speaker
   two.add(line(3, k, w, "My own words.", {0, 1}, "Keeper", "Warden", 1200));
   const auto mine = just_now_lines(two.lately(augur::PersonaId{0}, 1300), {});
   REQUIRE(mine.size() == 1);
-  CHECK(mine[0] == "Warden just said to you: \"Second words, to the keeper.\"");
+  CHECK(mine[0] == "Warden just said to you: \"Second words, to the keeper\"");
   const auto theirs = just_now_lines(two.lately(augur::PersonaId{1}, 1300), {});
   REQUIRE(theirs.size() == 1);
-  CHECK(theirs[0] == "Keeper just said to you: \"My own words.\"");
+  CHECK(theirs[0] == "Keeper just said to you: \"My own words\"");
   // Expired lines go.
   h.expire(1000 + 6000);
   CHECK(h.lines().size() == 6);

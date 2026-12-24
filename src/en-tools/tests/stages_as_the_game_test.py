@@ -5,7 +5,8 @@ usage: stages_as_the_game_test.py --engine ELDENNET_ENGINE --root REPOSITORY
 
 For each character with stages, a state for every stage whose own steps have numbers, with the steps of the stages
 before it: early and late in a journey, with none, one or all of the other steps with numbers that the character's
-stages and lines name. Each state is read twice: saying "not yet" of every step without a number, and saying nothing of
+stages and lines name. A step made of others (`when_set`, `when_clear`) is never said in a state: the engine makes it of
+those, and a stage that asks for one has the steps it needs. Each state is read twice: saying "not yet" of every step without a number, and saying nothing of
 them, which is Unknown, as in the game. A line that opens in the first reading alone is one the game keeps shut there,
 and no fixture state need show it. Those known to wait for a number are in WAITING. It fails on any other, and on one
 of WAITING that waits no longer, so that the list stays true. (KN16 finds what can never open; this finds what doesn't
@@ -45,11 +46,12 @@ def words(when):
     return [when] if isinstance(when, str) else list(when or [])
 
 
-def states_of(npc, stages, segments, catalogue, numbered, late):
+def states_of(npc, stages, segments, catalogue, numbered, made, late):
     """(name, regions, the steps set) of every state for one character."""
     own = {a for s in segments for w in words(s.get("when")) for a in ASKS.findall(w)}
     own |= {a for a in catalogue if a.split(".")[0] == npc}
-    steps = [[a for w in words(s.get("when")) for a in HOLDS.findall(w) if a in numbered] for s in stages]
+    steps = [[n for w in words(s.get("when")) for a in HOLDS.findall(w) for n in made.get(a, [a]) if n in numbered]
+             for s in stages]
     staged = {a for s in steps for a in s}
     others = sorted(a for a in own & numbered if a not in staged and not a.startswith(WORLD))
     out, so_far = [], set()
@@ -112,8 +114,9 @@ def main():
     content = os.path.join(a.root, "content", "eldenring")
     rows = load(os.path.join(content, "flags", "catalog.toml"))["flag"]
     catalogue = [r["alias"] for r in rows]
-    unnumbered = sorted(r["alias"] for r in rows if not r.get("id") and "offset" not in r)
-    numbered = set(catalogue) - set(unnumbered)
+    made = {r["alias"]: r.get("when_set", []) for r in rows if "when_set" in r or "when_clear" in r}
+    unnumbered = sorted(r["alias"] for r in rows if not r.get("id") and "offset" not in r and r["alias"] not in made)
+    numbered = set(catalogue) - set(unnumbered) - set(made)
     burned = load(os.path.join(a.root, "tests", "fixtures", "flagstates", "erdtree_burned.toml"))
     late = (burned["reached"], [k for k, v in burned["flags"].items() if v and k in numbered])
 
@@ -128,7 +131,7 @@ def main():
                 continue
             known = os.path.join(content, "knowledge", "npcs", npc + ".toml")
             segments = load(known).get("segment", []) if os.path.exists(known) else []
-            states = states_of(npc, stages, segments, catalogue, numbered, late)
+            states = states_of(npc, stages, segments, catalogue, numbered, made, late)
             folders = [os.path.join(work, npc + "." + reading) for reading in ("not_yet", "unknown")]
             write_states(folders[0], states, unnumbered)
             write_states(folders[1], states, [])

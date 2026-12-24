@@ -58,6 +58,13 @@ struct ContentError {
 
 inline constexpr std::size_t kContentFileMaxBytes = 64 * 1024;  // DESIGN §11.4
 inline constexpr std::size_t kPersonaFileMaxBytes = 16 * 1024;
+// The flag catalogue is one table for the whole game and grows with every road written down (MEM §6.1), so it has a cap
+// of its own. Whoever reads a content file reads up to its cap, by its path in the pack.
+inline constexpr std::string_view kCataloguePath = "flags/catalog.toml";
+inline constexpr std::size_t kCatalogueMaxBytes = 256 * 1024;
+[[nodiscard]] constexpr std::size_t content_file_cap(std::string_view path) noexcept {
+  return path == kCataloguePath ? kCatalogueMaxBytes : kContentFileMaxBytes;
+}
 inline constexpr std::string_view kPersonaIndexPath = "identity/personas.toml";
 // The character profiles (NPC §4.5): one bio a file, bound by an index of their own.
 inline constexpr std::string_view kCharacterIndexPath = "identity/characters.toml";
@@ -285,6 +292,18 @@ struct CharacterFields {
   friend bool operator==(const CharacterFields&, const CharacterFields&) = default;
 };
 
+// `[portrait]` (O243; S14.1.v): the character has a portrait beside the chat box, for talks held without its body near,
+// and EldenNet takes it from the player's own screen, once a journey, while the character is at one of `stages` and in
+// sight. `low_m` and `high_m` are the band above its feet the portrait shows: head and shoulders.
+inline constexpr std::size_t kPortraitIdMax = 28;  // so that its note (proto's kPortraitNote) is a slug of 32 at most
+struct Portrait {
+  std::vector<std::string> stages;
+  float low_m = 0.9f;
+  float high_m = 2.1f;
+
+  friend bool operator==(const Portrait&, const Portrait&) = default;
+};
+
 // A profile's record: a persona's (NPC §3.1), or a character's bio, which is the same record with one stage and
 // `character` set (O45, O46), so that whatever serves a persona by its id serves a character too.
 // A persona who is there with no body, by a rule (O242; companions.hpp): beside a lit site of grace, or with the
@@ -327,6 +346,7 @@ struct Persona {
   // take its values, and resolved() renders its instructions and register. `record` stays as the file holds it.
   std::optional<PersonaLayer> layer;
   std::optional<CharacterFields> character;  // set for a character profile (NPC §4.5)
+  std::optional<Portrait> portrait;  // code only, never in resolved(): no prompt reads it
   std::uint32_t turn_bar = 0;  // the name id its bar shows once its fight has turned (kTurnStage, its last stage); 0: none
   std::optional<Presence> presence;  // `[presence]`: where it is there with no body (companions.hpp); none for the most
 

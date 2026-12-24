@@ -164,13 +164,19 @@ Bytes placement(const PlacementSpec& s) {
       r.u64(0);
       r.point(p.position), r.point(p.turn), r.point(p.scale);
       r.u32(0), r.u32(0), r.u32(0);
-      r.u64(0), r.u64(0), r.u64(p.block ? 0xc8 : 0), r.u64(p.character ? 0xd0 : 0);
+      const bool grouped = p.block && p.character && !p.character->cramped;
+      const std::uint32_t character = grouped ? 0x108 : 0xd0;
+      r.u64(0), r.u64(0), r.u64(p.block ? 0xc8 : 0), r.u64(p.character ? character : 0);
       r.zeros(0xb8 - r.here());
       r.text("part");
       r.zeros(0xc8 - r.here());
       if (p.block) r.u32(p.entity), r.u32(0);
+      if (grouped) {
+        r.zeros(0xe4 - r.here());
+        for (const std::uint32_t g : p.character->groups) r.u32(g);
+      }
       if (p.character) {
-        r.zeros(0xd0 - r.here());
+        r.zeros(character - r.here());
         r.u32(0), r.u32(p.character->odd ? 1 : 0), r.u32(77);
         r.u32(static_cast<std::uint32_t>(p.character->row));
         r.u32(static_cast<std::uint32_t>(p.character->talk)), r.u32(0);

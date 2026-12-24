@@ -1,6 +1,6 @@
 #pragma once
 // A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.23's table, as graceui.h declares it at
-// GraceUI 041773e (0.2.161's 1.23, a kept picture in a panel, D434, left empty: EldenNet makes none yet; 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
+// GraceUI 041773e (0.2.161's 1.23, a kept picture in a panel, D434, behind its cap "panel-picture"; 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
 // capture's bytes, D373, left empty: EldenNet calls none yet; 0.2.139's 1.19, a holder's pointer, D374, behind its cap
 // "pointer"; 0.2.140's 1.20, open_page, D375, behind its cap "open-page"), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
@@ -109,6 +109,11 @@ struct Grace {
   std::vector<std::pair<std::uint32_t, std::string>> notice_calls;
   std::vector<std::pair<std::uint32_t, std::string>> log_lines;  // the mod's lines in GraceUI's log: level, text
   std::vector<std::uint64_t> textures;
+  // A picture GraceUI gives the mod to draw after warm-up, without a registration of the mod's: its texture id.
+  std::uint64_t picture() {
+    textures.push_back(0x7F00 + textures.size());
+    return textures.back();
+  }
   bool window_closed = false;  // the first submit closed the registration window
   std::uint32_t texture_too_late = 0;
   std::map<std::uint64_t, Panel> panels;
@@ -200,6 +205,11 @@ struct Grace {
   GraceUiStatus capture_answer = GRACEUI_OK;
   std::uint32_t captures_waiting = 0;
   std::uint64_t next_ticket = 1;
+  // The keys captured for the mod's panels too, and each picture asked for them (ABI 1.23, D434; with the cap
+  // "panel-picture", not granted by default): its key, none for one let go, and its longest side; the texture's id.
+  std::vector<std::string> for_panels;
+  std::vector<std::pair<std::string, std::uint32_t>> shown;
+  std::uint64_t picture_texture = 0;
 
   GraceUiApi1 table{};
 
@@ -242,6 +252,8 @@ struct Grace {
   void set_plain_text(bool on);
   // A capture's end, as poll gives it (GRACEUI_EVENT_CAPTURED): its ticket, how it went and, taken, its size.
   void captured(std::uint64_t ticket, std::uint32_t status, std::uint32_t width = 512, std::uint32_t height = 288);
+  // How the newest show_picture went (GRACEUI_PICTURE_*), for the next poll; ready with its side.
+  void picture_told(std::uint32_t status, std::uint32_t side = 0);
   // A view's sub, unsub and cmd, as poll gives them to the space; command answers the reply handle it gave.
   void watch(const std::string& topic);
   void unwatch(const std::string& topic);

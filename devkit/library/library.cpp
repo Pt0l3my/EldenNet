@@ -3,15 +3,16 @@
 #else
 #define EN_DK_API __attribute__((visibility("default")))
 #endif
-#include "eldennet_devkit.h"
-
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <filesystem>
 #include <iterator>
+#include <map>
 #include <memory>
 #include <new>
 #include <optional>
+#include <set>
 #include <span>
 #include <string>
 #include <string_view>
@@ -19,6 +20,7 @@
 #include <utility>
 #include <vector>
 
+#include "eldennet_devkit.h"
 #include "en/dk/bnd4.hpp"
 #include "en/dk/caves.hpp"
 #include "en/dk/fights.hpp"
@@ -29,11 +31,15 @@
 #include "en/dk/land.hpp"
 #include "en/dk/map_area.hpp"
 #include "en/dk/map_tiles.hpp"
+#include "en/dk/oodle.hpp"
 #include "en/dk/paths.hpp"
 #include "en/dk/pixels.hpp"
 #include "en/dk/placement.hpp"
 #include "en/dk/player_game.hpp"
 #include "en/dk/script.hpp"
+#include "en/dk/switches.hpp"
+#include "en/dk/talk.hpp"
+#include "en/dk/talk_flags.hpp"
 #include "en/dk/text.hpp"
 #include "en/dk/tile_mask.hpp"
 
@@ -47,9 +53,10 @@ struct SharedScript {
 };
 
 struct en_dk_game {
-  Install install;
-  std::unique_ptr<Unpacker> oodle;  // none when the player's library can't be used
-  std::optional<MapTiles> tiles;    // once one was asked for
+  std::shared_ptr<const Install> install;  // shared with each game that was opened again from this one
+  std::filesystem::path folder;            // the executable's
+  std::unique_ptr<Unpacker> oodle;         // none when the player's library can't be used
+  std::optional<MapTiles> tiles;           // once one was asked for
   std::unique_ptr<const SharedScript> shared;  // likewise
 };
 
@@ -101,7 +108,20 @@ std::int32_t open(const char* executable, en_dk_game** game, en_dk_about& about)
   about.archives = static_cast<std::uint32_t>(opened->install.archives());
   about.usable = static_cast<std::uint32_t>(opened->usable());
   about.oodle = static_cast<std::uint32_t>(opened->oodle_fault ? number_of(opened->oodle_fault->kind) : EN_DK_OK);
-  *game = new en_dk_game{std::move(opened->install), std::move(opened->oodle), std::nullopt, nullptr};
+  opened->install.keep_rows();  // DataPiler asks for thousands of maps, most of which there are none of
+  *game = new en_dk_game{std::make_shared<const Install>(std::move(opened->install)), path.parent_path(),
+                         std::move(opened->oodle), std::nullopt, nullptr};
+  return EN_DK_OK;
+}
+
+std::int32_t open_again(const en_dk_game& game, en_dk_game** again) {
+  std::unique_ptr<Unpacker> oodle;
+  if (game.oodle != nullptr) {
+    auto loaded = load_oodle(game.folder);
+    if (!loaded) return number_of(loaded.error().kind);
+    oodle = std::move(*loaded);
+  }
+  *again = new en_dk_game{game.install, game.folder, std::move(oodle), std::nullopt, nullptr};
   return EN_DK_OK;
 }
 
@@ -112,7 +132,7 @@ bool is_language(const char* language) noexcept {
 
 std::int32_t texts(const en_dk_game& game, const char* language, TextBinder binder, TextLayer layer,
                    en_dk_take_text take, void* context, en_dk_text_count& count) {
-  const auto bytes = GameFiles(game.install, game.oodle.get()).read(text_path(language, binder, layer));
+  const auto bytes = GameFiles(*game.install, game.oodle.get()).read(text_path(language, binder, layer));
   if (!bytes) return number_of(bytes.error().kind);
   const auto opened = open_binder(*bytes);
   if (!opened) return number_of(opened.error().kind);
@@ -150,7 +170,7 @@ std::int32_t places(const en_dk_game& game, std::uint32_t map, std::uint32_t typ
                     void* context, en_dk_place_count& count) {
   const auto two = [map](std::uint32_t unit) { return static_cast<std::uint8_t>(map / unit % 100); };
   const MapId id{two(1'000'000), two(10'000), two(100), two(1)};
-  const auto bytes = GameFiles(game.install, game.oodle.get()).read(placement_path(id));
+  const auto bytes = GameFiles(*game.install, game.oodle.get()).read(placement_path(id));
   if (!bytes) return number_of(bytes.error().kind);
   count.version = placement_version(*bytes);
   auto placement = read_placement(*bytes);
@@ -190,7 +210,7 @@ std::int32_t places(const en_dk_game& game, std::uint32_t map, std::uint32_t typ
 }
 
 std::int32_t masks(const en_dk_game& game, en_dk_take_mask take, void* context, en_dk_mask_count& count) {
-  const auto bytes = GameFiles(game.install, game.oodle.get()).read(kTileMasksPath);
+  const auto bytes = GameFiles(*game.install, game.oodle.get()).read(kTileMasksPath);
   if (!bytes) return number_of(bytes.error().kind);
   const auto binder = open_binder(*bytes);
   if (!binder) return number_of(binder.error().kind);
@@ -214,7 +234,7 @@ std::int32_t masks(const en_dk_game& game, en_dk_take_mask take, void* context, 
 
 std::int32_t tile(en_dk_game& game, const TileName& name, bool whole, std::uint32_t shrink, std::uint8_t* pixels,
                   std::uint32_t room, en_dk_picture& picture) {
-  const GameFiles files(game.install, game.oodle.get());
+  const GameFiles files(*game.install, game.oodle.get());
   if (!game.tiles) {
     auto tiles = MapTiles::open(files);
     if (!tiles) return number_of(tiles.error().kind);
@@ -276,6 +296,23 @@ MapId map_of(std::uint32_t number) noexcept {
           static_cast<std::uint8_t>(number / 100 % 100), static_cast<std::uint8_t>(number % 100)};
 }
 
+std::string script_of(std::uint32_t map) {
+  return map == EN_DK_NO_MAP ? std::string(kCommonScriptPath) : script_path(map_of(map));
+}
+
+std::int32_t there(const en_dk_game& game, std::uint32_t what, std::span<const std::uint32_t> maps, std::uint8_t* out) {
+  for (const std::uint32_t map : maps) {
+    if (map >= 100'000'000 && !(map == EN_DK_NO_MAP && what == EN_DK_SCRIPTS)) return EN_DK_WRONG_CALL;
+  }
+  for (const std::uint32_t map : maps) {
+    const auto entry = game.install->find(what == EN_DK_SCRIPTS ? script_of(map)
+                                          : what == EN_DK_TALKS ? talks_path(map_of(map))
+                                                                : placement_path(map_of(map)));
+    *out++ = entry || entry.error().kind != FaultKind::NotFound ? 1 : 0;
+  }
+  return EN_DK_OK;
+}
+
 std::int32_t heights(const en_dk_game& game, std::uint32_t sheet, std::uint32_t level, std::span<const en_dk_put> puts,
                      std::int16_t* samples, std::uint32_t room, std::uint8_t* whose, en_dk_tile_ground* tiles,
                      en_dk_cave* floors, en_dk_land& out) {
@@ -287,7 +324,7 @@ std::int32_t heights(const en_dk_game& game, std::uint32_t sheet, std::uint32_t 
   out.west = static_cast<std::int32_t>(place->west);
   out.north = static_cast<std::int32_t>(place->north);
   if (room < out.bytes) return EN_DK_TOO_LARGE;
-  const GameFiles files(game.install, game.oodle.get());
+  const GameFiles files(*game.install, game.oodle.get());
   const bool under = sheet == 1 && !puts.empty();
   auto land = under ? en::proto::Expected<Land, Fault>(*bare_land(sheet)) : read_land(files, sheet);
   if (!land) return number_of(land.error().kind);
@@ -331,7 +368,7 @@ std::int32_t heights(const en_dk_game& game, std::uint32_t sheet, std::uint32_t 
 }
 
 std::int32_t cave_floor(const en_dk_game& game, MapId map, en_dk_cell* cells, std::uint32_t room, en_dk_cave& out) {
-  const GameFiles files(game.install, game.oodle.get());
+  const GameFiles files(*game.install, game.oodle.get());
   const auto cave = read_cave(files, map, {});
   if (!cave) return number_of(cave.error().kind);
   out = numbers_of(*cave, cave->found.floor.cells.size());
@@ -361,8 +398,8 @@ std::unique_ptr<const SharedScript> open_shared(const GameFiles& files) {
 // told of every script goes into `count`; `find` answers what it handed over, and what going through the events came to.
 template <class Count, class Find>
 std::int32_t with_script(en_dk_game& game, std::uint32_t map, Count& count, const Find& find) {
-  const GameFiles files(game.install, game.oodle.get());
-  const auto bytes = files.read(map == EN_DK_NO_MAP ? std::string(kCommonScriptPath) : script_path(map_of(map)));
+  const GameFiles files(*game.install, game.oodle.get());
+  const auto bytes = files.read(script_of(map));
   if (!bytes) return number_of(bytes.error().kind);
   const auto script = Script::open(*bytes);
   if (!script) {
@@ -420,6 +457,125 @@ std::int32_t flags(en_dk_game& game, std::uint32_t map, std::span<const std::uin
   });
 }
 
+// Hands over the characters of a map whose row is one of `rows`, with the groups they belong to.
+std::int32_t bodies(const en_dk_game& game, std::uint32_t map, std::span<const std::int32_t> rows, en_dk_take_body take,
+                    void* context, en_dk_body_count& count) {
+  const auto bytes = GameFiles(*game.install, game.oodle.get()).read(placement_path(map_of(map)));
+  if (!bytes) return number_of(bytes.error().kind);
+  count.version = placement_version(*bytes);
+  const auto placement = read_placement(*bytes);
+  if (!placement) return number_of(placement.error().kind);
+  const std::set<std::int32_t> wanted(rows.begin(), rows.end());
+  for (const Placement::Part& p : placement->parts) {
+    if (!p.character) continue;
+    ++count.characters;
+    count.cramped += p.character->cramped ? 1 : 0;
+    const auto& groups = p.character->groups;
+    count.grouped += std::any_of(groups.begin(), groups.end(), [](std::uint32_t g) { return g != 0; }) ? 1 : 0;
+    if (!wanted.contains(p.character->row)) continue;
+    en_dk_body out{p.entity, p.character->row, p.type, {}};
+    static_assert(sizeof out.groups == sizeof groups);
+    std::copy(groups.begin(), groups.end(), std::begin(out.groups));
+    ++count.given;
+    if (take(context, &out) != 0) return EN_DK_STOPPED;
+  }
+  return EN_DK_OK;
+}
+
+std::int32_t switches(en_dk_game& game, std::uint32_t map, std::span<const std::uint32_t> wanted,
+                      en_dk_take_switch take, void* context, en_dk_switch_count& count) {
+  return with_script(game, map, count, [&](const Script& script, const Script* shared, const auto& walked) {
+    const BodySwitches read = find_switches(script, shared, wanted, {.max_asks = EN_DK_ASKS_MOST});
+    walked(read);
+    count.switches = read.steps, count.unreached = read.unreached, count.jumps = read.jumps;
+    count.lost_jumps = read.lost_jumps, count.passed_over = read.passed_over;
+    for (const BodySwitch& s : read.switches) {
+      en_dk_switch out{s.body, s.event, s.on ? 1u : 0u, static_cast<std::uint32_t>(s.after), 0, s.ways, {}, {}, {}};
+      out.asks = s.too_many ? std::uint32_t{EN_DK_ASKS_MOST} + 1 : static_cast<std::uint32_t>(s.asks.size());
+      for (std::size_t i = 0; i < s.asks.size(); ++i) {
+        out.flags[i] = s.asks[i].flag, out.set[i] = s.asks[i].set, out.clear[i] = s.asks[i].clear;
+      }
+      ++count.given;
+      if (take(context, &out) != 0) return EN_DK_STOPPED;
+    }
+    return EN_DK_OK;
+  });
+}
+static_assert(static_cast<int>(BodySwitch::After::Something) == EN_DK_AFTER_SOMETHING);
+
+// What was counted of one map's talks by some name of it, the most often first; as many as there is room for.
+template <class Key, std::size_t N, class Say>
+void most_often(const std::map<Key, std::uint32_t>& of, std::uint32_t (&out)[N], std::size_t each, const Say& say) {
+  std::vector<std::pair<std::uint32_t, Key>> all;
+  for (const auto& [key, times] : of) all.emplace_back(times, key);
+  std::stable_sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+  for (std::size_t i = 0; i < all.size() && (i + 1) * each <= N; ++i) {
+    say(all[i].second, out + i * each);
+    out[i * each + each - 1] = all[i].first;
+  }
+}
+
+void count_talk(const Talk& talk, const TalkSteps& read, en_dk_talk_count& count) {
+  ++count.talks;
+  count.amiss += talk.amiss() != 0 ? 1 : 0;
+  count.begun += read.begun, count.states += read.states, count.unreached += read.unreached;
+  count.calls += read.calls, count.lost += read.lost, count.words += read.words, count.odd += read.odd;
+  count.sets += read.sets, count.unsettled += read.unsettled, count.elsewhere += read.elsewhere;
+  count.cut_short += read.cut_short ? 1 : 0;
+}
+
+std::int32_t talks(const en_dk_game& game, std::uint32_t map, std::span<const std::uint32_t> wanted, bool besides,
+                   en_dk_take_talk take, void* context, en_dk_talk_count& count) {
+  const GameFiles files(*game.install, game.oodle.get());
+  const auto bytes = files.read(talks_path(map_of(map)));
+  if (!bytes) return number_of(bytes.error().kind);
+  const auto binder = open_binder(*bytes);
+  if (!binder) return number_of(binder.error().kind);
+  const auto give = [&](const en_dk_talk& out) {
+    ++count.given;
+    return take(context, &out) == 0;
+  };
+  TalkSteps of_all;
+  for (const Binder::File& f : binder->files()) {
+    ++count.files;
+    const auto number = talk_number(binder->name(f));
+    if (!number) continue;
+    const auto differs = [&] {
+      if (count.head[0] != 0) return;
+      const auto head = talk_head(f.bytes);
+      std::copy_n(head.begin(), std::min(head.size(), std::size(count.head)), std::begin(count.head));
+    };
+    const auto talk = Talk::open(f.bytes);
+    if (!talk) {
+      if (count.unread++ == 0) count.why = static_cast<std::uint32_t>(number_of(talk.error().kind));
+      differs();
+      continue;
+    }
+    if (talk->amiss() != 0) differs();
+    const TalkSteps read = find_talk_steps(*talk, wanted, {.max_asks = EN_DK_ASKS_MOST, .wanted_besides = besides});
+    count_talk(*talk, read, count);
+    for (const auto& [what, times] : read.takers) of_all.takers[what] += times;
+    for (const auto& [byte, times] : read.odd_at) of_all.odd_at[byte] += times;
+    most_often(of_all.takers, count.takers, 3, [](const auto& what, std::uint32_t* to) {
+      to[0] = static_cast<std::uint32_t>(what.first), to[1] = static_cast<std::uint32_t>(what.second);
+    });
+    most_often(of_all.odd_at, count.odd_at, 2, [](std::uint8_t byte, std::uint32_t* to) { to[0] = byte; });
+    if (!give({*number, 0, 0, 0, 0, 0, 0, 0, 0})) return EN_DK_STOPPED;
+    std::uint32_t turn = 0;
+    for (const TalkStep& s : read.steps) {
+      en_dk_talk out{*number, ++turn, s.flag, s.on ? 1u : 0u, s.ways, static_cast<std::uint32_t>(s.asks.size()),
+                     0,       0,      0};
+      if (s.too_many) out.asks = EN_DK_ASKS_MORE;
+      if (s.asks.empty() && !give(out)) return EN_DK_STOPPED;
+      for (const TalkStep::Ask& a : s.asks) {
+        out.ask = a.flag, out.set = a.set, out.clear = a.clear;
+        if (!give(out)) return EN_DK_STOPPED;
+      }
+    }
+  }
+  return EN_DK_OK;
+}
+
 }  // namespace
 
 extern "C" {
@@ -436,6 +592,22 @@ std::int32_t en_dk_open(const char* executable, en_dk_game** game, en_dk_about* 
                                   : guarded([&] { return open(executable, game, seen); });
   if (about != nullptr) *about = seen;
   return answer;
+}
+
+std::int32_t en_dk_open_again(en_dk_game* game, en_dk_game** again) {
+  if (again != nullptr) *again = nullptr;
+  if (game == nullptr || again == nullptr) return EN_DK_WRONG_CALL;
+  return guarded([&] { return open_again(*game, again); });
+}
+
+std::int32_t en_dk_keep(void* room, const void* record) {
+  auto* const r = static_cast<en_dk_room*>(room);
+  if (r == nullptr || record == nullptr || r->record == 0) return 1;
+  if (r->at != nullptr && r->used <= r->bytes && r->bytes - r->used >= r->record) {
+    std::memcpy(static_cast<std::byte*>(r->at) + r->used, record, r->record);
+  }
+  r->used += r->record;
+  return 0;
 }
 
 void en_dk_close(en_dk_game* game) { delete game; }
@@ -521,6 +693,13 @@ std::int32_t en_dk_cave_floor(en_dk_game* game, std::uint32_t map, en_dk_cell* c
   return answer;
 }
 
+std::int32_t en_dk_there(en_dk_game* game, std::uint32_t what, const std::uint32_t* maps, std::uint32_t map_count,
+                         std::uint8_t* out) {
+  const bool right =
+      game != nullptr && what <= EN_DK_TALKS && maps != nullptr && out != nullptr && map_count <= EN_DK_MAPS_MOST;
+  return !right ? EN_DK_WRONG_CALL : guarded([&] { return there(*game, what, std::span(maps, map_count), out); });
+}
+
 std::int32_t en_dk_fights(en_dk_game* game, std::uint32_t map, en_dk_take_fight take, void* context,
                           en_dk_fight_count* count) {
   en_dk_fight_count seen{};
@@ -538,6 +717,43 @@ std::int32_t en_dk_flags(en_dk_game* game, std::uint32_t map, const std::uint32_
                      wanted != nullptr && wanted_count > 0 && wanted_count <= EN_DK_FLAGS_MOST;
   const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
     return flags(*game, map, std::span(wanted, wanted_count), take, context, seen);
+  });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_bodies(en_dk_game* game, std::uint32_t map, const std::int32_t* rows, std::uint32_t row_count,
+                          en_dk_take_body take, void* context, en_dk_body_count* count) {
+  en_dk_body_count seen{};
+  const bool right = game != nullptr && map < 100'000'000 && take != nullptr && rows != nullptr && row_count > 0 &&
+                     row_count <= EN_DK_ROWS_MOST;
+  const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return bodies(*game, map, std::span(rows, row_count), take, context, seen);
+  });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_switches(en_dk_game* game, std::uint32_t map, const std::uint32_t* wanted,
+                            std::uint32_t wanted_count, en_dk_take_switch take, void* context,
+                            en_dk_switch_count* count) {
+  en_dk_switch_count seen{};
+  const bool right = game != nullptr && (map < 100'000'000 || map == EN_DK_NO_MAP) && take != nullptr &&
+                     wanted != nullptr && wanted_count > 0 && wanted_count <= EN_DK_BODIES_MOST;
+  const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return switches(*game, map, std::span(wanted, wanted_count), take, context, seen);
+  });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_talks(en_dk_game* game, std::uint32_t map, const std::uint32_t* wanted, std::uint32_t wanted_count,
+                         std::uint32_t besides, en_dk_take_talk take, void* context, en_dk_talk_count* count) {
+  en_dk_talk_count seen{};
+  const bool right = game != nullptr && map < 100'000'000 && take != nullptr && wanted != nullptr && wanted_count > 0 &&
+                     wanted_count <= EN_DK_FLAGS_MOST && besides <= 1;
+  const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return talks(*game, map, std::span(wanted, wanted_count), besides == 1, take, context, seen);
   });
   if (count != nullptr) *count = seen;
   return answer;

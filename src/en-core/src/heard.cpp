@@ -37,8 +37,10 @@ std::string heard_line(std::string_view speaker, std::string_view to, std::strin
                                       : std::string(speaker) + " just said to " + std::string(to);
   const std::string bare =
       to.empty() ? head : std::string(speaker) + " just said something to " + std::string(to);
-  const std::vector<std::string> words = words_of(text);
+  std::vector<std::string> words = words_of(text);
   if (words.empty()) return bare;
+  // Its own full stop goes: the sentence it stands in has one after the closing quote. "?", "!" and "…" say something.
+  if (std::string& last = words.back(); last.size() > 1 && last.ends_with('.') && !last.ends_with("..")) last.pop_back();
   const std::string open = head + ": \"";
   // The whole line, if it fits; else the most words that fit with "…", if three or more do.
   std::string whole = open;

@@ -139,14 +139,14 @@ TEST_CASE("the shipped world: nine world stages, Tanith's track, the regions' sk
   CHECK_FALSE(sky("roundtable"));
   CHECK_FALSE(sky("underground"));
   // Nothing is verified in game yet; since O209 the game reads every alias with an id from research all the same, and
-  // one with no id never (MEM §6.2).
+  // one with no id never (MEM §6.2), save a step made of others, all of them read.
   std::vector<std::uint32_t> ids;
   for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
     const CatalogueFlag& f = w.knowledge.catalogue().flags[i];
     CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Game));
     CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Eval));
-    CHECK(w.knowledge.catalogue().read(i, Realm::Game) == (f.id != 0));
-    CHECK(w.knowledge.catalogue().read(i, Realm::Eval) == (f.id != 0));
+    CHECK(w.knowledge.catalogue().read(i, Realm::Game) == (f.id != 0 || f.made()));
+    CHECK(w.knowledge.catalogue().read(i, Realm::Eval) == (f.id != 0 || f.made()));
     if (f.id != 0) ids.push_back(f.id);
   }
   std::sort(ids.begin(), ids.end());
@@ -220,7 +220,8 @@ TEST_CASE("before a frame nothing holds: the pilot at his base stage, and block 
   frame.bits.reset();
   const FlagState none = w.knowledge.from_frame(list, frame, Realm::Game, 1);
   for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
-    CHECK(none.flag(i) == (w.knowledge.catalogue().flags[i].id != 0 ? Tri::F : Tri::U));
+    const CatalogueFlag& f = w.knowledge.catalogue().flags[i];
+    CHECK(none.flag(i) == (f.id != 0 || f.made() ? Tri::F : Tri::U));
   }
 }
 
@@ -366,6 +367,16 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
     CHECK(errors.size() == 1);
     CHECK(has_part(errors, ".proved_by: each is another flag, both of the kind state"));
   }
+  // A step made of others: of flags with numbers of their own, itself a state, and with no number beside them.
+  for (const char* of : {"no.such_flag", "melina.burnt", "melina.forsaken"}) {
+    CAPTURE(of);
+    CHECK(has_part(build_errors("flags/catalog.toml", "when_set = [\"story.erdtree_burned\"]", "when_set = [\"" + std::string(of) + "\"]"),
+                   ".when_set: each is a flag of the catalogue with a number of its own"));
+  }
+  CHECK(has_part(build_errors("flags/catalog.toml", "when_set = [\"story.erdtree_burned\"]", "id = 5\nwhen_set = [\"story.erdtree_burned\"]"),
+                 ": needs an id, or a block and its offset, or the flags it is made of"));
+  CHECK(has_part(build_errors("flags/catalog.toml", "when_set = [\"story.erdtree_burned\"]", "# none"),
+                 ".when_set: a flag made of others is of the kind state"));
   CHECK(has_part(build_errors("flags/catalog.toml", "verified = false\nspoiler = 1\nmatch = [\"godrick\", \"grafted\"]",
                               "verified = true\nspoiler = 1\nmatch = [\"godrick\", \"grafted\"]"),
                  "flag[0].verified: needs its evidence"));
@@ -425,11 +436,18 @@ TEST_CASE("Tanith's track at after_rykard: its last step whose flags are set hol
   for (const Known& k : w.knowledge.known(w.kale, fs, v)) CHECK(k.item.rfind("q:", 0) != 0);
 }
 
+// The catalogue's rows with a number of their own: a step made of others is told by those, never watched.
+std::size_t numbered(const Knowledge& k) {
+  const std::vector<CatalogueFlag>& flags = k.catalogue().flags;
+  return static_cast<std::size_t>(std::count_if(flags.begin(), flags.end(), [](const CatalogueFlag& f) { return !f.made(); }));
+}
+
 TEST_CASE("the watch list and a frame: a ci: record verifies in the eval's realm alone") {
   const World w = load(with_pilot_overrides());
   const WatchList eval = w.knowledge.watch(Realm::Eval, 3);
   CHECK(w.knowledge.watch(Realm::Game, 3).ids.empty());
-  REQUIRE(eval.ids.size() == w.knowledge.catalogue().flags.size());
+  REQUIRE(eval.ids.size() == numbered(w.knowledge));
+  REQUIRE(eval.ids.size() < w.knowledge.catalogue().flags.size());
   CHECK(std::is_sorted(eval.ids.begin(), eval.ids.end()));
   // A frame of the list's version sets what it reads: after_radahn's aliases (the general's fall, the star, and the
   // steps of the persona blocks it sets, S14.1.c), bit for bit.
@@ -506,6 +524,14 @@ TEST_CASE("T5: blocks 1 to 5 never change with the world; block 5b only with wha
   CHECK(by_state["after_mohg"] == by_state["after_morgott"]);
   CHECK(by_state["fresh"] != by_state["after_godrick"]);
   CHECK(by_state["after_radahn"] != by_state["after_godrick"]);
+}
+
+TEST_CASE("the flag catalogue is read past 64 KB, to its own cap; another file of the pack is not") {
+  const std::string more = "schema = 1\n# " + std::string(70 * 1024, 'x') + "\n";
+  CHECK(build_errors("flags/catalog.toml", "schema = 1\n", more).empty());
+  CHECK(has_part(build_errors("regions.toml", "schema = 1\n", more), "regions.toml:0: is larger than 64 KB"));
+  const std::string too_much = "schema = 1\n# " + std::string(256 * 1024, 'x') + "\n";
+  CHECK(has_part(build_errors("flags/catalog.toml", "schema = 1\n", too_much), "is larger than 256 KB"));
 }
 
 TEST_CASE("the developer-label firewall: no alias and no four-word run of a note in the pilot's prompts (MEM §7.6)") {
@@ -655,6 +681,7 @@ struct PilotSession {
   proto::BlockId block;               // the map the Tarnished is on; nothing until a test sets one
   std::optional<std::uint32_t> area;  // the area's number at the nearest site of grace; none until a test sets one
   std::uint32_t entity = 0;           // the body's own entity number
+  bool drawn = false;                 // whether the game draws the body
   proto::Screen screen = proto::Screen::InGame;
   std::vector<StepSeen> steps;        // what the step watch said, in order
 
@@ -677,6 +704,7 @@ struct PilotSession {
     c.handle = proto::ChrHandle{0x600};
     c.param = 81200;
     c.entity = entity;
+    c.on_screen = drawn;
     c.dist_m = 2.0f;
     c.bearing_deg = 3.0f;
     c.hp = hp;
@@ -759,7 +787,7 @@ TEST_CASE("through the core: the watch list goes out once, a frame of it grounds
   (void)s.feed(in(data_ready()));
   REQUIRE(s.watch.has_value());
   REQUIRE(s.watch->ids != nullptr);
-  CHECK(s.watch->ids->size() == s.core.knowledge().catalogue().flags.size());
+  CHECK(s.watch->ids->size() == numbered(s.core.knowledge()));
   s.watch.reset();
   (void)s.feed(CoreInput{proto::NetHealth{true}});
   CHECK_FALSE(s.watch.has_value());  // once per load
@@ -926,6 +954,9 @@ TEST_CASE("through the core: a step's number is told as it rises, and borne out 
   CHECK(s.steps.size() == 1);
   // Whom the number puts there stands near for two seconds: the step moved in play, so it proves nothing yet.
   s.entity = row->bodies.front();
+  s.world(20);
+  CHECK(s.steps.size() == 1);  // never drawn, so nobody can tell that they are there
+  s.drawn = true;
   s.world(8);
   CHECK(s.steps.size() == 1);
   s.world(2);
@@ -953,8 +984,13 @@ TEST_CASE("through the core: a step's number is told as it rises, and borne out 
   s.flags["blaidd.sworn"] = false;
   s.world(20);
   CHECK(s.steps.size() == 3);
-  // Still there after it, without the number: the reading of the files is wrong.
+  // After it the game has them loaded and switched off, as it keeps every body but one (there.hpp): that proves nothing.
+  s.drawn = false;
   load();
+  s.world(20);
+  CHECK(s.steps.size() == 3);
+  // Drawn there after all, without the number: the reading of the files is wrong.
+  s.drawn = true;
   s.world(20);
   REQUIRE(s.steps.size() == 4);
   CHECK(s.steps[3].reading == StepSeen::Reading::Wrong);

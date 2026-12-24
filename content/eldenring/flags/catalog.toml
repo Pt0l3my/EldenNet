@@ -12,10 +12,12 @@
 #
 # A flag of the kind state is a step of somebody's road, and the game takes it back at the next: flag() says that it
 # stands now, passed() that it has stood in this journey. EldenNet keeps the steps it sees; `proved_by` names the later
-# steps that can only come after this one, for a journey it did not see from the start. An id whose src names y1.62
-# or y1.64 is that of the item got at the step (B59): the game keeps it for good. One whose src names en-0076
-# was read in the game's own scripts, by the body that it switches on there. LIKELY beside an id says that the match is
-# not certain. No id is confirmed in play yet.
+# steps that can only come after this one, for a journey it did not see from the start. A step that the game marks by no
+# flag of its own is made of others, with no `id`: all of `when_set` set and none of `when_clear`, seen once and kept.
+# Where one of `when_clear` is set as well and nobody saw the order, it reads Unknown. An id whose src names y1.62 or
+# y1.64 is that of the item got at the step (B59): the game keeps it for good. One whose src names en-0076 was read in
+# the game's own scripts, by the body that it switches on there. LIKELY beside an id says that the match is not certain.
+# No id is confirmed in play yet.
 schema = 1
 
 [[block]]                              # Kalé's 20-flag block in the merchant states (ER07 §4.2)
@@ -2162,10 +2164,10 @@ note = "The witch, the ring put on her finger."
 
 [[flag]]
 alias = "melina.accord"
-id = 0
+id = 4680                              # LIKELY, by the gift that goes with the bargain (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §18"]
+src = ["tracks.md §18", "B59"]
 verified = false
 spoiler = 0
 note = "The guide, her bargain taken."
@@ -2232,20 +2234,22 @@ note = "The guide, at the giants' forge."
 
 [[flag]]
 alias = "melina.forsaken"
-id = 0
+when_set = ["story.frenzy"]            # no flag of its own: the flame taken while the tree is unburnt
+when_clear = ["story.erdtree_burned"]
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §18"]
+src = ["tracks.md §18", "B59"]
 verified = false
 spoiler = 3
 note = "The guide, the flame of frenzy taken before the forge."
 
 [[flag]]
 alias = "melina.burnt"
-id = 0
+when_set = ["story.erdtree_burned"]    # no flag of its own: the tree burnt while the flame of frenzy is not taken
+when_clear = ["story.frenzy"]
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §20"]
+src = ["tracks.md §20", "B59"]
 verified = false
 spoiler = 3
 note = "The guide, given to the giants' fire."

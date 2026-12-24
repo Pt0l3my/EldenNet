@@ -992,7 +992,7 @@ TEST_CASE("own lines: an answer with two legal pairs is the next-speaker decisio
   CHECK(call->options[2].key == "none");
   CHECK(call->rule == "1");
   REQUIRE(call->state.size() == 3);
-  CHECK(call->state[0].text == "B just called out: \"The road is quiet tonight.\"");
+  CHECK(call->state[0].text == "B just called out: \"The road is quiet tonight\"");
   CHECK(call->state[1].name == "A");
   CHECK(call->state[2].name == "B");
   CHECK(call->state[2].text == "A gate warden who trusts no one.");  // no stirs for one that may not speak

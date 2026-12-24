@@ -221,6 +221,50 @@ GraceUiPanelDesc page_clear_of(const Display& d, GraceUiPanelDesc page, const Gr
   return page;
 }
 
+PortraitSide portrait_side(const Display& d, const GraceUiPanelDesc& box) noexcept {
+  const float left = std::floor((d.width - box.width) * 0.5f) + box.x;
+  return left > d.width - left - box.width ? PortraitSide::Left : PortraitSide::Right;
+}
+
+std::optional<GraceUiPanelDesc> portrait_panel(const Display& d, const GraceUiPanelDesc& box,
+                                               std::optional<PortraitSide> side) noexcept {
+  if (!d.known() || box.anchor != GRACEUI_ANCHOR_BOTTOM) return std::nullopt;
+  const float s = d.content_scale;
+  const float gap = std::round(kPortraitGapPx * s);
+  const float left = std::floor((d.width - box.width) * 0.5f) + box.x;
+  const PortraitSide at = side.value_or(portrait_side(d, box));
+  const float beside = at == PortraitSide::Left ? left : d.width - left - box.width;
+  // As high as the box within its bounds, never wider than its side, nor higher than the screen over the box's foot.
+  const float want = std::clamp(box.height, std::round(kPortraitMinPx * s), std::round(kPortraitMaxPx * s));
+  const float room = std::min(beside - gap - std::round(kPortraitEdgePx * s), d.height - box.y);
+  const float side_px = std::floor(std::min(want, room));
+  if (side_px < std::round(kPortraitLeastPx * s)) return std::nullopt;
+  GraceUiPanelDesc p{};
+  p.size = sizeof p;
+  p.layer = GRACEUI_LAYER_PANEL;
+  p.anchor = GRACEUI_ANCHOR_BOTTOM;
+  p.width = side_px;
+  p.height = side_px;
+  const float x = at == PortraitSide::Left ? left - gap - side_px : left + box.width + gap;
+  p.x = x - std::floor((d.width - side_px) * 0.5f);
+  p.y = box.y;
+  return p;
+}
+
+void PortraitFade::update(bool here, bool speaking, std::uint64_t now) noexcept {
+  const float want = !here ? 0.0f : speaking ? 1.0f : on() ? kPortraitQuiet : 0.0f;
+  if (want == to_) return;
+  from_ = here ? alpha(now) : 0.0f;
+  to_ = want;
+  since_ = now;
+}
+
+float PortraitFade::alpha(std::uint64_t now) const noexcept {
+  if (now >= since_ + kPortraitInMs) return to_;
+  const float t = now <= since_ ? 0.0f : static_cast<float>(now - since_) / static_cast<float>(kPortraitInMs);
+  return from_ + (to_ - from_) * t;
+}
+
 GraceUiPanelDesc hint_panel(const Display& d) noexcept {
   const float s = d.content_scale;
   GraceUiPanelDesc p{};
@@ -702,6 +746,11 @@ void paint_page(Painter& p, const Faces& f, const Display& d, const proto::PageV
   }
 }
 
+void Painter::picture(std::uint64_t texture, float x0, float y0, float x1, float y1, std::uint32_t tint) {
+  if (x1 <= x0 || y1 <= y0) return;
+  quad(texture, x0, y0, x1, y1, 0.0f, 0.0f, 1.0f, 1.0f, tint);
+}
+
 void Painter::vgradient(float x0, float y0, float x1, float y1, std::uint32_t top, std::uint32_t bottom) {
   if (x1 <= x0 || y1 <= y0) return;
   const std::array<GraceUiDrawVert, 4> v = {{{x0, y0, u_, v_, top},
@@ -709,6 +758,19 @@ void Painter::vgradient(float x0, float y0, float x1, float y1, std::uint32_t to
                                               {x1, y1, u_, v_, bottom},
                                               {x0, y1, u_, v_, bottom}}};
   poly(white_, v.data(), v.size());
+}
+
+void paint_portrait(Painter& out, const Display& d, float width, float height, std::uint64_t texture, float alpha) {
+  const float s = d.content_scale;
+  const float radius = kCardRadius * s;
+  const float pad = std::round(kPortraitPadPx * s);
+  out.round_rect(0, 0, width, height, radius, faded(kBoxShade, alpha));
+  const float x1 = width - pad;
+  const float y1 = height - pad;
+  out.picture(texture, pad, pad, x1, y1, faded(rgba(0xFF, 0xFF, 0xFF, 0xFF), alpha));
+  const std::uint32_t dark = rgba(0x00, 0x00, 0x00, 0x73);  // #000 at 0.45
+  out.vgradient(pad, std::max(pad, y1 - std::round(kPortraitFootPx * s)), x1, y1, faded(dark, 0.0f), faded(dark, alpha));
+  out.round_edge(0, 0, width, height, radius, std::max(1.0f, std::round(s)), faded(kBoxRule, alpha));
 }
 
 void HistoryView::by(long rows) noexcept {

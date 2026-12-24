@@ -1,0 +1,129 @@
+// The tester's notes (notes.hpp).
+#include "en/launcher/notes.hpp"
+
+#include <algorithm>
+
+#include "en/proto/watch.hpp"
+
+namespace en::launcher {
+
+namespace {
+
+// The bytes of the UTF-8 letter that begins at `i`, or 0 where none does (a stray or cut sequence).
+std::size_t letter_at(std::string_view s, std::size_t i) {
+  const auto byte = [&](std::size_t k) { return static_cast<unsigned char>(s[k]); };
+  const unsigned char first = byte(i);
+  const std::size_t n = first < 0x80 ? 1 : first >= 0xC2 && first < 0xE0 ? 2 : (first & 0xF0) == 0xE0 ? 3
+                        : first >= 0xF0 && first < 0xF5 ? 4 : 0;
+  if (n == 0 || i + n > s.size()) return 0;
+  for (std::size_t k = 1; k < n; ++k) {
+    if ((byte(i + k) & 0xC0) != 0x80) return 0;
+  }
+  return n;
+}
+
+}  // namespace
+
+std::string note_words(std::string_view typed) {
+  std::string out;
+  bool blank = false;
+  for (std::size_t i = 0; i < typed.size();) {
+    const std::size_t n = letter_at(typed, i);
+    if (n == 0) {
+      ++i;
+      continue;
+    }
+    const auto c = static_cast<unsigned char>(typed[i]);
+    if (n == 1 && (c <= 0x20 || c == 0x7F)) {
+      blank = !out.empty();
+      ++i;
+      continue;
+    }
+    if (out.size() + (blank ? 1 : 0) + n > kNoteBytes) break;
+    if (blank) out += ' ';
+    blank = false;
+    out.append(typed.substr(i, n));
+    i += n;
+  }
+  return out;
+}
+
+bool NoteBook::judged(const std::vector<TaskRow>& rows) {
+  bool added = false;
+  for (std::size_t i = 0; i < rows.size(); ++i) {
+    const TaskRow& r = rows[i];
+    if (r.state != TaskState::Done || r.mark == 0) continue;
+    if (r.gathered == proto::watch::kGathered) std::erase(open_, i + 1);
+    if (r.gathered != proto::watch::kNotGathered) continue;
+    if (std::find(asked_.begin(), asked_.end(), i + 1) != asked_.end()) continue;
+    asked_.push_back(i + 1);
+    open_.push_back(i + 1);
+    added = true;
+  }
+  return added;
+}
+
+std::vector<NoteHook> parse_note_hook(std::string_view text) {
+  std::vector<NoteHook> out;
+  while (!text.empty()) {
+    const std::string_view part = text.substr(0, text.find('|'));
+    text.remove_prefix(std::min(text.size(), part.size() + 1));
+    const std::size_t eq = part.find('=');
+    if (eq == 0 || eq == std::string_view::npos || eq > 2) return {};
+    NoteHook h;
+    if (part.substr(0, eq) != "?") {
+      for (const char c : part.substr(0, eq)) {
+        if (c < '0' || c > '9') return {};
+        h.step = h.step * 10 + static_cast<std::size_t>(c - '0');
+      }
+      if (h.step == 0) return {};
+    }
+    h.words = std::string(part.substr(eq + 1));
+    out.push_back(std::move(h));
+  }
+  return out;
+}
+
+std::size_t NoteBook::asking() const noexcept { return open_.empty() ? 0 : open_.back(); }
+
+bool NoteBook::keep(Note note) {
+  note.words = note_words(note.words);
+  if (note.words.empty() || notes_.size() >= kMostNotes) return false;
+  if (note.about != 0) std::erase(open_, note.about);
+  notes_.push_back(std::move(note));
+  return true;
+}
+
+std::string NoteBook::text() const {
+  std::string out =
+      "Your notes of this run. Change or remove any line you do not want to send.\r\n"
+      "The time is the launcher's log's, in milliseconds.\r\n";
+  for (std::size_t i = 0; i < notes_.size(); ++i) {
+    const Note& n = notes_[i];
+    out += "\r\n" + std::to_string(i + 1) + ". ms=" + std::to_string(n.ms) + " step=" + std::to_string(n.during) +
+           " about=" + std::to_string(n.about) + " picture=" + (n.pictured ? "1" : "0") + "\r\n" + n.words + "\r\n";
+  }
+  if (!open_.empty()) {
+    out += "\r\nNot gathered, and no note about it: step";
+    for (std::size_t i = 0; i < open_.size(); ++i) out += (i == 0 ? " " : ", ") + std::to_string(open_[i]);
+    out += ".\r\n";
+  }
+  return out;
+}
+
+std::string note_line(const NoteBook& book, bool key_works) {
+  const std::string how = key_works ? "press Scroll Lock, or click here" : "click here";
+  if (const std::size_t step = book.asking()) {
+    return "Step " + std::to_string(step) + " was not gathered. What was on the screen, and what did you do? When it is "
+           "safe, " + how + " to answer.";
+  }
+  return "To write a note: " + how + ".";
+}
+
+std::string note_heading(std::size_t about) {
+  if (about == 0) return "A note. Enter keeps it, Escape drops it.";
+  return "Step " + std::to_string(about) + " was not gathered. What was on the screen, and what did you do? Enter keeps "
+         "it, Escape drops it.";
+}
+
+}  // namespace en::launcher

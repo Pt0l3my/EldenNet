@@ -55,11 +55,6 @@ namespace en::core {
 enum class Tri : std::uint8_t { F, U, T };
 [[nodiscard]] const char* to_string(Tri v) noexcept;  // "F", "U", "T"
 
-// The word a step's number is kept by, once it was seen set in a journey (FlagState::passed; StorePath::reached): it
-// stands beside the regions stood in, whose keys never look like it.
-[[nodiscard]] std::string passed_key(std::uint32_t id);
-
-inline constexpr std::string_view kCataloguePath = "flags/catalog.toml";
 inline constexpr std::string_view kBodiesPath = "flags/bodies.toml";  // the steps' bodies (step_watch.hpp)
 inline constexpr std::string_view kRegionsPath = "regions.toml";
 inline constexpr std::string_view kWorldStagesPath = "world/stages.toml";
@@ -89,7 +84,17 @@ struct CatalogueFlag {
   bool core = false;
   std::vector<std::string> match;  // boss aliases: the words that offer slew:<boss> (MEM §2.5)
   std::vector<std::size_t> proved_by;  // the later steps, by their place in `flags`, that this one came before
+  // A step the game marks by no flag of its own, made of others by their places in `flags`: it has come when all of
+  // `when_set` are set and none of `when_clear` is. It has no id; passed() remembers it as it does any step.
+  std::vector<std::size_t> when_set;
+  std::vector<std::size_t> when_clear;
+  [[nodiscard]] bool made() const noexcept { return !when_set.empty(); }
 };
+
+// The latch's key of a step, kept once it was seen set in a journey (FlagState::passed; StorePath::reached): it stands
+// beside the regions stood in, whose keys never look like it. A step made of others has no number, and goes by its alias
+// (a key is 32 characters at most: kMadeAliasMax).
+[[nodiscard]] std::string passed_key(const CatalogueFlag& f);
 
 struct Catalogue {
   std::vector<CatalogueBlock> blocks;
@@ -101,7 +106,8 @@ struct Catalogue {
   // O209 a record of a check in game, which gates nothing.
   [[nodiscard]] bool verified(std::size_t flag, Realm realm) const noexcept;
   // Whether the realm reads the alias (O209): any alias with an id from research, verified in game or not; one with no
-  // id never; a test alias (`ci:` evidence) in the eval's realm alone.
+  // id never, but one made of others when each of those is read; a test alias (`ci:` evidence) in the eval's realm
+  // alone.
   [[nodiscard]] bool read(std::size_t flag, Realm realm) const noexcept;
 };
 
@@ -813,6 +819,10 @@ class Knowledge {
  private:
   // Marks as passed the steps a later one proves (CatalogueFlag::proved_by).
   void prove_steps(FlagState& fs) const;
+  // Reads the steps made of other flags (CatalogueFlag::when_set) from those, before prove_steps. Where one of
+  // `when_clear` is set as well, the step came first or never: never when another made step, which this one's flags
+  // rule out, has been seen; else Unknown, as nobody saw the order.
+  void make_steps(FlagState& fs) const;
   friend struct KnowledgeBuilder;
   friend struct KnowledgeUnits;
   void list_book();  // build's last step: book_texts_

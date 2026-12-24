@@ -23,6 +23,7 @@ constexpr std::uint64_t kModelBytes = 0x10;  // of a record, as far as it is rea
 constexpr std::uint64_t kPartBytes = 0x68;
 constexpr std::uint32_t kCharacter = 2, kSetAside = 10;
 constexpr std::uint64_t kCharacterBytes = 0x14;  // of its block, as far as it is read
+constexpr std::uint64_t kGroups = 0x1c;          // where they lie in the block that begins with the entity number
 constexpr std::string_view kModels = "MODEL_PARAM_ST", kParts = "PARTS_PARAM_ST";
 
 Point point(Bytes b, std::uint64_t at) noexcept { return {f32(b, at), f32(b, at + 4), f32(b, at + 8)}; }
@@ -70,8 +71,15 @@ std::optional<Fault> read_part(Bytes b, std::uint64_t at, Turns& turns, Placemen
     const auto block = block_of(b, at, 0x68, kCharacterBytes);
     if (!block) return block.error();
     if (*block != 0) {
-      p.character = {static_cast<std::int32_t>(u32(b, *block + 0x0c)), static_cast<std::int32_t>(u32(b, *block + 0x10)),
-                     u64(b, *block) != 0};
+      Placement::Character c;
+      c.row = static_cast<std::int32_t>(u32(b, *block + 0x0c)), c.talk = static_cast<std::int32_t>(u32(b, *block + 0x10));
+      c.odd = u64(b, *block) != 0;
+      const std::uint64_t groups = *entity + kGroups, end = groups + c.groups.size() * 4;
+      c.cramped = *entity == 0 || (*block > *entity && *block < end) || !fits(b, groups, c.groups.size(), 4);
+      if (!c.cramped) {
+        for (std::size_t i = 0; i < c.groups.size(); ++i) c.groups[i] = u32(b, groups + i * 4);
+      }
+      p.character = c;
     }
   }
   out.parts.push_back(p);
