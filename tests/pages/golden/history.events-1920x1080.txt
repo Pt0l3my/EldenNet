@@ -188,37 +188,37 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.3      340, 201 1540x55   r3 clip1
 fill    ember         340, 201    4x55   clip1
 text    ink.hi        360, 215  272x28   clip1 glyphs 24 "Load a character to see this."
-fill    ground.2      340, 276 1540x155  r5 clip1
-stroke  rule          340, 276 1540x155  r5 w1 clip1
+fill    ground.2      340, 276 1540x143  r5 clip1
+stroke  rule          340, 276 1540x143  r5 w1 clip1
 text    gold          365, 296  125x20   clip1 glyphs 12 "What happened"
 segment ink.mute     1843, 304    4x4    w2 clip1 ^
 segment ink.mute     1847, 304    4x4    r1 w2 clip1 v
 text    ink.mute      365, 321  785x25   clip1 glyphs 78 "Newest first, the last 500 you saw or felt yourself. What people said is under Conversations."
-text    ink.mute      365, 371  135x25   clip1 glyphs 14 "Nothing to show."
-fill    ground.2      340, 451 1540x163  r5 clip1
-stroke  rule          340, 451 1540x163  r5 w1 clip1
-text    gold          365, 471   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 501  476x1    clip1
-text    ink.hi        380, 511  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute      380, 539  447x25   clip1 glyphs 44 "Every conversation you had with a named character on "
-text    ink.mute      380, 564  253x25   clip1 glyphs 25 "this journey, as it was shown."
-segment gold          809, 525   14x0    w2 clip1 v
-segment gold          818, 520    5x5    w2 clip1 v
-segment gold          818, 525    5x5    r1 w2 clip1 ^
-line    rule          871, 501  476x1    clip1
-text    ink.hi        886, 511  122x28   clip1 glyphs 12 "Event monitor"
-text    ink.mute      886, 539  447x25   clip1 glyphs 44 "What EldenNet decided about each line somebody had a "
-text    ink.mute      886, 564  338x25   clip1 glyphs 31 "mind to say: why it did or did not play."
-segment gold         1315, 525   14x0    w2 clip1 v
-segment gold         1324, 520    5x5    w2 clip1 v
-segment gold         1324, 525    5x5    r1 w2 clip1 ^
-line    rule         1377, 501  476x1    clip1
-text    ink.hi       1392, 511   84x28   clip1 glyphs 9 "Reactions"
-text    ink.mute     1392, 539  447x25   clip1 glyphs 43 "The moments people react to, and how long each waits "
-text    ink.mute     1392, 564  135x25   clip1 glyphs 14 "before the next."
-segment gold         1821, 525   14x0    w2 clip1 v
-segment gold         1830, 520    5x5    w2 clip1 v
-segment gold         1830, 525    5x5    r1 w2 clip1 ^
+text    ink.mute      365, 369  135x25   clip1 glyphs 14 "Nothing to show."
+fill    ground.2      340, 439 1540x163  r5 clip1
+stroke  rule          340, 439 1540x163  r5 w1 clip1
+text    gold          365, 459   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 489  476x1    clip1
+text    ink.hi        380, 499  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute      380, 527  447x25   clip1 glyphs 44 "Every conversation you had with a named character on "
+text    ink.mute      380, 552  253x25   clip1 glyphs 25 "this journey, as it was shown."
+segment gold          809, 513   14x0    w2 clip1 v
+segment gold          818, 508    5x5    w2 clip1 v
+segment gold          818, 513    5x5    r1 w2 clip1 ^
+line    rule          871, 489  476x1    clip1
+text    ink.hi        886, 499  122x28   clip1 glyphs 12 "Event monitor"
+text    ink.mute      886, 527  447x25   clip1 glyphs 44 "What EldenNet decided about each line somebody had a "
+text    ink.mute      886, 552  338x25   clip1 glyphs 31 "mind to say: why it did or did not play."
+segment gold         1315, 513   14x0    w2 clip1 v
+segment gold         1324, 508    5x5    w2 clip1 v
+segment gold         1324, 513    5x5    r1 w2 clip1 ^
+line    rule         1377, 489  476x1    clip1
+text    ink.hi       1392, 499   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute     1392, 527  447x25   clip1 glyphs 43 "The moments people react to, and how long each waits "
+text    ink.mute     1392, 552  135x25   clip1 glyphs 14 "before the next."
+segment gold         1821, 513   14x0    w2 clip1 v
+segment gold         1830, 508    5x5    w2 clip1 v
+segment gold         1830, 513    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

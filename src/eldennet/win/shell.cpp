@@ -451,6 +451,8 @@ DWORD WINAPI core_main(void* param) noexcept {
       // The pictures GraceUI took (S14.3.e), through the core alone, which writes their records.
       for (const en::core::CoreInput::Picture& p : s.pictures_taken) step(en::core::CoreInput{p}, now);
       s.pictures_taken.clear();
+      for (en::core::CoreInput::PortraitTaken& p : s.portraits_taken) step(en::core::CoreInput{std::move(p)}, now);
+      s.portraits_taken.clear();
       // A forget the store took (this NPC's, or the journey's) takes every payload kept with it: the record's rows
       // name speakers as shown, never a persona, so no payload can be told to be another's (AI › Payloads, PV4).
       if (core->forgets() != forgets) s.payloads.clear(s.calls);

@@ -194,6 +194,8 @@ class Overlay {
       std::uint32_t height = 0;
     };
     std::vector<Captured> captured;
+    // How the portrait asked for beside the box went (GRACEUI_PICTURE_*, D434), the newest, where one was told.
+    std::optional<std::uint32_t> portrait;
   };
   // Polls every event waiting, passing over any kind it does not use: hotkeys (an odd count of F11 presses toggles the
   // view; the Mark's are counted; a change of either on GraceUI's Hotkeys page, D210, read again, bound or not) and,
@@ -224,7 +226,13 @@ class Overlay {
   // crop_of), taken at a later frame: GRACEUI_OK with `ticket`, whose end a later step gives in Step::captured;
   // GRACEUI_BUSY (three wait: this moment's picture is dropped, never asked again, GR31a), _REFUSED, _INACTIVE;
   // GRACEUI_NOT_YET where GraceUI offers no pictures. Never from a present callback (T6 alone calls it).
-  GraceUiStatus capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket) noexcept;
+  // With `panel` (where portraits()), it is kept so that it can be drawn beside the box too (GRACEUI_CAPTURE_PANEL).
+  GraceUiStatus capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket,
+                        bool panel = false) noexcept;
+  // Whether GraceUI can draw a kept picture in EldenNet's own panels (D434, ABI 1.23, its cap "panel-picture"): the
+  // portrait beside the box (O243). `show` asks for the one the model names, at the size the box gives it, once each
+  // time either changes, and lets it go with the box; a step takes how it went.
+  [[nodiscard]] bool portraits() const noexcept { return caps_portraits_ && pictures(); }
   // The mod's pictures whose keys start with `prefix` (a journey's, `j<journey>.`) deleted at once, its captures
   // waiting under it ended `failed`; GRACEUI_NOT_YET where GraceUI offers no pictures.
   GraceUiStatus forget_pictures(std::string_view prefix) noexcept;
@@ -256,6 +264,11 @@ class Overlay {
   bool caps_menu_key_ = false;  // has_cap("notice-keys") (D393)
   bool caps_served_ = false;  // has_cap("browser-view") and the table covers browser_view and stop_serving (D408)
   void* wake_ = nullptr;      // GraceUI's wait handle without the surfaces (the game closed)
+  void follow_portrait(const proto::ChatBox& box) noexcept;
+  std::string portrait_key_;         // the portrait asked for, none when empty, at this side in pixels
+  std::uint32_t portrait_side_ = 0;
+  std::uint64_t portrait_id_ = 0;    // GraceUI's texture for it, the same at every ask
+  bool caps_portraits_ = false;      // has_cap("panel-picture") and the table covers show_picture (D434)
   bool caps_pictures_ = false;  // has_cap("pictures") and the table covers capture and forget_pictures (D369)
   bool lost_ = false;
   // GraceUI's refusals, as last written to its log.

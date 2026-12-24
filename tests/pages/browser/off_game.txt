@@ -1,11 +1,11 @@
 # eldennet: the browser view at increment 0.4, by GraceUI's space check (D265)
 == this PC's browser
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
 rail: Settings (icon gear): settings.interface, settings.developer
@@ -19,7 +19,7 @@ page home:
   PROBLEMS
   No problems.
   SAVED CHARACTERS
-  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Playthrough and the pages of History.
+  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
   SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
   Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
   Slot 4 Journey 1 21 min 20 November 2026, 21:40
@@ -29,7 +29,7 @@ page home:
   Status
   How EldenNet stands on this PC, and which versions are here.
   Payloads
-  What each model call sent and what came back, word for word.
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
   The dashboard's own log, with nothing personal in it.
 page ai.providers:
@@ -136,9 +136,9 @@ page ai.selftest:
   Which model does each job, and the preset that sets them all.
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
-page ai.requests:
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+page ai.payloads:
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   THIS SESSION
   CALLS
   5
@@ -148,43 +148,7 @@ page ai.requests:
   42
   FAILURES
   0
-  UNASKED LINES, THIS HOUR
-  0
   In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
-  CALLS
-  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
-  Job
-  All
-  Self-test
-  Purpose
-  All
-  model list
-  self-test
-  Outcome
-  All
-  answered
-  Sort
-  Time
-  First token
-  Total
-  Tokens
-  ↓
-  TIME JOB PURPOSE PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
-  0:11:45 model list lantern-box 0.14 s answered
-  0:11:45 model list openrouter 0.61 s answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.38 s 1.02 s 120 answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.42 s 0.59 s 106 answered
-  0:11:30 self-test openrouter 0.30 s answered
-  RELATED
-  Payloads
-  What each model call sent and what came back, word for word.
-  Models
-  Which model does each job, and the preset that sets them all.
-  Logs
-  The dashboard's own log, with nothing personal in it.
-page ai.payloads:
-  Payloads
-  What each model call sent and what came back, word for word.
   CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
@@ -197,14 +161,18 @@ page ai.payloads:
   Time
   In all
   First words
+  Tokens
   ↓
   DETAILS
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  model list lantern-box 0.14 s answered 0:11:45
+  model list openrouter 0.61 s answered 0:11:45
   self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
   self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+  Models
+  Which model does each job, and the preset that sets them all.
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -235,30 +203,30 @@ page characters.journey:
   to
   11 min to 12 min of play
   RELATED
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
   How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
-page characters.playthrough:
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
-  PEOPLE MET
-  Oswin the Lamplighter
-  Alive when last met
-  HOW THEY ARE
-  Alive when last met. Met once, after 12 min of play.
-  RELATED
+page characters.named:
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Memories
-  What each character remembered of this journey when you last played.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  NAMED NPCS
+  PEOPLE YOU HAVE MET
+  Oswin the Lamplighter
+  OTHERS WHO CAN TALK
+  Old Bram
+  A ferryman on the grey river
+  Ysolde
+  A weaver of fishing nets
+  RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
-page characters.named: present
+  Memories
+  What each character remembered of this journey when you last played.
+  Encyclopedia
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
 page history.events:
   Events
@@ -297,14 +265,17 @@ page history.conversations:
   11 min
   2 lines
   WHAT WAS SAID
-  WHO LINE WHEN
-  You Is the lamp yours? 11 min
-  Oswin the Lamplighter It keeps me as I keep it. 11 min
+  You
+  Is the lamp yours?
+  11 min
+  Oswin the Lamplighter
+  It keeps me as I keep it.
+  11 min
   RELATED
   Memories
   What each character remembered of this journey when you last played.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
 page history.memories:
   Memories
   What each character remembered of this journey when you last played.
@@ -328,9 +299,7 @@ page history.memories:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
 page encyclopedia:
@@ -381,12 +350,11 @@ page encyclopedia:
   The brass tally
   RELATED
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Events
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
-page behaviour.combat: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
@@ -443,7 +411,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 91
+  All 93
   As shipped
   Content
   Included
@@ -508,11 +476,11 @@ page docs: present
 page content: present
 == a paired device
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
 rail: Settings (icon gear): settings.interface, settings.developer
@@ -526,7 +494,7 @@ page home:
   PROBLEMS
   No problems.
   SAVED CHARACTERS
-  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Playthrough and the pages of History.
+  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
   SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
   Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
   Slot 4 Journey 1 21 min 20 November 2026, 21:40
@@ -536,7 +504,7 @@ page home:
   Status
   How EldenNet stands on this PC, and which versions are here.
   Payloads
-  What each model call sent and what came back, word for word.
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
   The dashboard's own log, with nothing personal in it.
 page ai.providers:
@@ -643,9 +611,9 @@ page ai.selftest:
   Which model does each job, and the preset that sets them all.
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
-page ai.requests:
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+page ai.payloads:
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   THIS SESSION
   CALLS
   5
@@ -655,43 +623,7 @@ page ai.requests:
   42
   FAILURES
   0
-  UNASKED LINES, THIS HOUR
-  0
   In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
-  CALLS
-  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
-  Job
-  All
-  Self-test
-  Purpose
-  All
-  model list
-  self-test
-  Outcome
-  All
-  answered
-  Sort
-  Time
-  First token
-  Total
-  Tokens
-  ↓
-  TIME JOB PURPOSE PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
-  0:11:45 model list lantern-box 0.14 s answered
-  0:11:45 model list openrouter 0.61 s answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.38 s 1.02 s 120 answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.42 s 0.59 s 106 answered
-  0:11:30 self-test openrouter 0.30 s answered
-  RELATED
-  Payloads
-  What each model call sent and what came back, word for word.
-  Models
-  Which model does each job, and the preset that sets them all.
-  Logs
-  The dashboard's own log, with nothing personal in it.
-page ai.payloads:
-  Payloads
-  What each model call sent and what came back, word for word.
   CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
@@ -704,14 +636,18 @@ page ai.payloads:
   Time
   In all
   First words
+  Tokens
   ↓
   DETAILS
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  model list lantern-box 0.14 s answered 0:11:45
+  model list openrouter 0.61 s answered 0:11:45
   self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
   self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+  Models
+  Which model does each job, and the preset that sets them all.
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -742,30 +678,30 @@ page characters.journey:
   to
   11 min to 12 min of play
   RELATED
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
   How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
-page characters.playthrough:
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
-  PEOPLE MET
-  Oswin the Lamplighter
-  Alive when last met
-  HOW THEY ARE
-  Alive when last met. Met once, after 12 min of play.
-  RELATED
+page characters.named:
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Memories
-  What each character remembered of this journey when you last played.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  NAMED NPCS
+  PEOPLE YOU HAVE MET
+  Oswin the Lamplighter
+  OTHERS WHO CAN TALK
+  Old Bram
+  A ferryman on the grey river
+  Ysolde
+  A weaver of fishing nets
+  RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
-page characters.named: present
+  Memories
+  What each character remembered of this journey when you last played.
+  Encyclopedia
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
 page history.events:
   Events
@@ -804,14 +740,17 @@ page history.conversations:
   11 min
   2 lines
   WHAT WAS SAID
-  WHO LINE WHEN
-  You Is the lamp yours? 11 min
-  Oswin the Lamplighter It keeps me as I keep it. 11 min
+  You
+  Is the lamp yours?
+  11 min
+  Oswin the Lamplighter
+  It keeps me as I keep it.
+  11 min
   RELATED
   Memories
   What each character remembered of this journey when you last played.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
 page history.memories:
   Memories
   What each character remembered of this journey when you last played.
@@ -835,9 +774,7 @@ page history.memories:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
 page encyclopedia:
@@ -888,12 +825,11 @@ page encyclopedia:
   The brass tally
   RELATED
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Events
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
-page behaviour.combat: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
@@ -950,7 +886,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 91
+  All 93
   As shipped
   Content
   Included
@@ -1017,11 +953,11 @@ page setup#selftest: present
 page setup#ready: present
 == this PC's browser, debug.panel on
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map
 rail: Settings (icon gear): settings.interface, settings.developer
@@ -1035,7 +971,7 @@ page home:
   PROBLEMS
   No problems.
   SAVED CHARACTERS
-  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Playthrough and the pages of History.
+  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
   SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
   Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
   Slot 4 Journey 1 21 min 20 November 2026, 21:40
@@ -1045,7 +981,7 @@ page home:
   Status
   How EldenNet stands on this PC, and which versions are here.
   Payloads
-  What each model call sent and what came back, word for word.
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
   The dashboard's own log, with nothing personal in it.
 page ai.providers:
@@ -1152,9 +1088,9 @@ page ai.selftest:
   Which model does each job, and the preset that sets them all.
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
-page ai.requests:
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+page ai.payloads:
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   THIS SESSION
   CALLS
   5
@@ -1164,43 +1100,7 @@ page ai.requests:
   42
   FAILURES
   0
-  UNASKED LINES, THIS HOUR
-  0
   In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
-  CALLS
-  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
-  Job
-  All
-  Self-test
-  Purpose
-  All
-  model list
-  self-test
-  Outcome
-  All
-  answered
-  Sort
-  Time
-  First token
-  Total
-  Tokens
-  ↓
-  TIME JOB PURPOSE PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
-  0:11:45 model list lantern-box 0.14 s answered
-  0:11:45 model list openrouter 0.61 s answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.38 s 1.02 s 120 answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.42 s 0.59 s 106 answered
-  0:11:30 self-test openrouter 0.30 s answered
-  RELATED
-  Payloads
-  What each model call sent and what came back, word for word.
-  Models
-  Which model does each job, and the preset that sets them all.
-  Logs
-  The dashboard's own log, with nothing personal in it.
-page ai.payloads:
-  Payloads
-  What each model call sent and what came back, word for word.
   CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
@@ -1213,14 +1113,18 @@ page ai.payloads:
   Time
   In all
   First words
+  Tokens
   ↓
   DETAILS
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  model list lantern-box 0.14 s answered 0:11:45
+  model list openrouter 0.61 s answered 0:11:45
   self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
   self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+  Models
+  Which model does each job, and the preset that sets them all.
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -1251,30 +1155,30 @@ page characters.journey:
   to
   11 min to 12 min of play
   RELATED
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
   How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
-page characters.playthrough:
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
-  PEOPLE MET
-  Oswin the Lamplighter
-  Alive when last met
-  HOW THEY ARE
-  Alive when last met. Met once, after 12 min of play.
-  RELATED
+page characters.named:
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Memories
-  What each character remembered of this journey when you last played.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  NAMED NPCS
+  PEOPLE YOU HAVE MET
+  Oswin the Lamplighter
+  OTHERS WHO CAN TALK
+  Old Bram
+  A ferryman on the grey river
+  Ysolde
+  A weaver of fishing nets
+  RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
-page characters.named: present
+  Memories
+  What each character remembered of this journey when you last played.
+  Encyclopedia
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
 page history.events:
   Events
@@ -1313,14 +1217,17 @@ page history.conversations:
   11 min
   2 lines
   WHAT WAS SAID
-  WHO LINE WHEN
-  You Is the lamp yours? 11 min
-  Oswin the Lamplighter It keeps me as I keep it. 11 min
+  You
+  Is the lamp yours?
+  11 min
+  Oswin the Lamplighter
+  It keeps me as I keep it.
+  11 min
   RELATED
   Memories
   What each character remembered of this journey when you last played.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
 page history.memories:
   Memories
   What each character remembered of this journey when you last played.
@@ -1344,9 +1251,7 @@ page history.memories:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
 page encyclopedia:
@@ -1397,12 +1302,11 @@ page encyclopedia:
   The brass tally
   RELATED
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Events
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
-page behaviour.combat: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
@@ -1459,7 +1363,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 91
+  All 93
   As shipped
   Content
   Included

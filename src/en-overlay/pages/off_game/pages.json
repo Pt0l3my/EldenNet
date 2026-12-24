@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 34,
+  "minor": 36,
   "categories": [
     {
       "id": "home",
@@ -19,7 +19,6 @@
         "ai.providers",
         "ai.models",
         "ai.selftest",
-        "ai.requests",
         "ai.payloads"
       ]
     },
@@ -29,7 +28,6 @@
       "icon": "people",
       "pages": [
         "characters.journey",
-        "characters.playthrough",
         "characters.named",
         "characters.types"
       ]
@@ -59,7 +57,6 @@
       "pages": [
         "behaviour.conversation",
         "behaviour.speaking",
-        "behaviour.combat",
         "behaviour.awareness",
         "behaviour.reactions",
         "behaviour.pacing"
@@ -125,7 +122,7 @@
         "steps": [
           "Read How it stands: Elden Ring is closed, so every page shows what EldenNet saved.",
           "Look at Problems: each says what went wrong and what to do about it.",
-          "Look down Saved characters: Journey, Playthrough and the pages of History show one of them, chosen in their header.",
+          "Look down Saved characters: Journey, Named NPCs and the pages of History show one of them, chosen in their header.",
           "Open System for the details: the versions and the log."
         ]
       },
@@ -164,7 +161,7 @@
         {
           "id": "saved",
           "title": "Saved characters",
-          "description": "The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Playthrough and the pages of History.",
+          "description": "The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.",
           "blocks": [
             {
               "kind": "component",
@@ -1131,37 +1128,25 @@
       ]
     },
     {
-      "id": "ai.requests",
+      "id": "ai.payloads",
       "category": "ai",
-      "name": "Requests",
-      "description": "The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.",
+      "name": "Payloads",
+      "description": "What the model calls made from here came to, and what each one sent and got back, word for word.",
       "help": {
-        "purpose": "See every call made to a model from here, the self-test's and a profile draft's: how long it took, how it ended. The calls made while you play are not kept once the game closes.",
+        "purpose": "Read exactly what was sent to a model from here, the self-test's and a profile draft's, and exactly what the model answered. The calls made while you play are not kept once the game closes.",
         "steps": [
-          "Read the tiles: this session's calls, the tokens they used, the failures, and the last hour's calls for lines people say unasked.",
-          "Narrow the table to one job, purpose or outcome, and sort it by time, first token, total or tokens.",
-          "Open a row for Why, what went wrong, and Text shown: a reply's text once it reached the screen, and nothing else.",
-          "With Developer views on (Settings › Developer), the next start keeps the last 200 calls rather than 20."
+          "Read the figures at the top: this session's calls, the tokens they used, and how many failed.",
+          "Under Calls, each call has a line: what it was for, its speed, its tokens and how it ended. Narrow or sort it as you like.",
+          "Open a call: Sent holds its settings and each message as the model read it, Received the whole answer as it came.",
+          "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
+          "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the dashboard closes."
         ]
       },
       "related": [
-        "ai.payloads",
-        "ai.models",
-        "system.logs"
+        "ai.models"
       ],
       "increment": "0.2",
       "sections": [
-        {
-          "id": "now",
-          "title": "Now",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "computed_sentence",
-              "topic": "ai.status"
-            }
-          ]
-        },
         {
           "id": "usage",
           "title": "This session",
@@ -1178,81 +1163,6 @@
             }
           ]
         },
-        {
-          "id": "calls",
-          "title": "Calls",
-          "description": "Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "table",
-              "topic": "calls",
-              "props": {
-                "field": "requests",
-                "empty": "No model call yet this session."
-              },
-              "filter_bar": {
-                "filters": [
-                  {
-                    "column": "slot",
-                    "label": "Job"
-                  },
-                  {
-                    "column": "purpose",
-                    "label": "Purpose"
-                  },
-                  {
-                    "column": "outcome",
-                    "label": "Outcome"
-                  }
-                ],
-                "sort": [
-                  {
-                    "key": "at_ms",
-                    "label": "Time",
-                    "direction": "descending"
-                  },
-                  {
-                    "key": "first_token_ms",
-                    "label": "First token"
-                  },
-                  {
-                    "key": "total_ms",
-                    "label": "Total"
-                  },
-                  {
-                    "key": "tokens",
-                    "label": "Tokens",
-                    "direction": "descending"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      ],
-      "live": true
-    },
-    {
-      "id": "ai.payloads",
-      "category": "ai",
-      "name": "Payloads",
-      "description": "What each model call sent and what came back, word for word.",
-      "help": {
-        "purpose": "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept.",
-        "steps": [
-          "Read the list, a line for each call, the newest first: what it was for, its speed, its tokens and how it ended.",
-          "Narrow it to one job or one ending, or sort it by time, by first words or by the time in all.",
-          "Open a call: Sent holds its settings and each message as the model read it, Received the whole answer as it came.",
-          "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
-          "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the dashboard closes."
-        ]
-      },
-      "related": [
-        "ai.requests"
-      ],
-      "increment": "0.2",
-      "sections": [
         {
           "id": "calls",
           "title": "Calls",
@@ -1295,6 +1205,11 @@
                     "key": "first_ms",
                     "label": "First words",
                     "direction": "descending"
+                  },
+                  {
+                    "key": "tokens_sum",
+                    "label": "Tokens",
+                    "direction": "descending"
                   }
                 ]
               }
@@ -1316,11 +1231,10 @@
           "Drag to turn the picture, scroll to zoom, and use the range beneath it to narrow the play time.",
           "Each person you met has a row beneath the picture, and so do the great foes you faced and the other foes you felled: choose a title to bring its chain to the screen, and choose it again to let it go.",
           "Choose a step to see its details below: who and when, the talks and what was said in them, and what the character kept of it.",
-          "Open Playthrough for the same people as a list."
+          "Open Named NPCs for the same people as a list, and how each of them is."
         ]
       },
       "related": [
-        "characters.playthrough",
         "characters.named",
         "history.conversations",
         "settings.interface"
@@ -1405,61 +1319,17 @@
       "scoped": true
     },
     {
-      "id": "characters.playthrough",
-      "category": "characters",
-      "name": "Playthrough",
-      "description": "The people you have met on this journey, and how they are as far as you have seen.",
-      "help": {
-        "purpose": "See who you had met on this journey when you last played, and how they were.",
-        "steps": [
-          "Choose a saved character, or another of its journeys, at the top: the one played last shows first.",
-          "Choose someone in the list.",
-          "Read how they were: when you met them and how often.",
-          "Open History › Memories to see what they remember of you."
-        ]
-      },
-      "related": [
-        "characters.named",
-        "history.memories",
-        "history.conversations"
-      ],
-      "increment": "0.3",
-      "master": {
-        "topic": "playthrough",
-        "key": "id",
-        "detail": "met",
-        "label": "People met",
-        "empty": "You have met nobody on this journey yet.",
-        "none": "Choose someone to see how they are."
-      },
-      "sections": [
-        {
-          "id": "status",
-          "title": "How they are",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "computed_sentence",
-              "topic": "met"
-            }
-          ]
-        }
-      ],
-      "live": true,
-      "scoped": true
-    },
-    {
       "id": "characters.named",
       "category": "characters",
       "name": "Named NPCs",
-      "description": "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.",
+      "description": "You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.",
       "help": {
-        "purpose": "See who each character appears to be at a first meeting, add notes of your own on how they speak, or write someone EldenNet has no profile for.",
+        "purpose": "See how the people you have met were when you last played, and who a character appears to be at a first meeting; add notes of your own on how they speak, or write someone EldenNet has no profile for.",
         "steps": [
-          "Choose a character in the list, or find one by name or by what they do, and read their general profile: what anyone would see on meeting them.",
-          "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.",
-          "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.",
-          "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them. Docs › Writing your own character goes through the fields.",
+          "Choose a saved character, or another of its journeys, at the top: the one played last shows first. Then choose a character in the list, or find one by name or by what they do.",
+          "Read how they were, for the people you met on that journey: when you met them and how often. Profile is what anyone would see on meeting them.",
+          "Under Your notes, write how they speak and what they like to talk about, or let Draft with AI turn rough notes into a draft to take from. Check shows any problem; Save keeps it in a file of your own.",
+          "Somebody you have met whom EldenNet has no profile for has Not written yet beside their name. Under Your notes, write who they are, and you can talk with them. Docs › Writing your own character goes through the fields.",
           "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."
         ]
       },
@@ -1470,7 +1340,8 @@
       ],
       "increment": "0.2",
       "master": {
-        "topic": "named.list",
+        "topic": "named.journey",
+        "unscoped": "named.list",
         "key": "id",
         "detail": "named",
         "label": "Named NPCs",
@@ -1489,13 +1360,38 @@
       },
       "tabs": [
         {
+          "id": "how",
+          "name": "How they are",
+          "shown_with": {
+            "topic": "met",
+            "field": "sentence"
+          },
+          "sections": [
+            {
+              "id": "status",
+              "title": "Now",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "computed_sentence",
+                  "topic": "met"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "profile",
           "name": "Profile",
+          "shown_with": {
+            "topic": "named",
+            "field": "items"
+          },
           "sections": [
             {
               "id": "general",
               "title": "General profile",
-              "description": "What anyone would see on meeting them.",
+              "description": "What anyone sees at a first meeting.",
               "blocks": [
                 {
                   "kind": "component",
@@ -1503,7 +1399,17 @@
                   "topic": "named"
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "id": "notes",
+          "name": "Your notes",
+          "shown_with": {
+            "topic": "profiles",
+            "field": "fields"
+          },
+          "sections": [
             {
               "id": "yours",
               "title": "Your notes",
@@ -1526,7 +1432,9 @@
             }
           ]
         }
-      ]
+      ],
+      "live": true,
+      "scoped": true
     },
     {
       "id": "characters.types",
@@ -1737,7 +1645,7 @@
           "blocks": [
             {
               "kind": "component",
-              "component": "table",
+              "component": "transcript",
               "topic": "conversation",
               "props": {
                 "empty": "Reading this conversation…"
@@ -1765,7 +1673,6 @@
       "related": [
         "history.conversations",
         "characters.named",
-        "characters.playthrough",
         "behaviour.awareness"
       ],
       "increment": "0.3",
@@ -2046,6 +1953,19 @@
           ]
         },
         {
+          "id": "companions",
+          "title": "Companions",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.at_graces",
+                "features.in_doll"
+              ]
+            }
+          ]
+        },
+        {
           "id": "replies",
           "title": "Their replies",
           "blocks": [
@@ -2068,7 +1988,7 @@
         "purpose": "Choose who may start talking on their own. Replies to you are never affected.",
         "steps": [
           "Turn named characters, everyone else, or talk among themselves on or off at the top of each part.",
-          "Under each kind of line, set whether they may start it and how long they wait before the next.",
+          "Under each kind of line, set whether they may start it. Reactions has the rest: the moments of a fight, and how long each waits before the next.",
           "Pacing sets how much may be said in all, whoever says it."
         ]
       },
@@ -2107,11 +2027,8 @@
               "kind": "shortcuts",
               "keys": [
                 "reactions.greet_player.on",
-                "reactions.greet_player.cooldown_s",
                 "reactions.stage_talk.on",
-                "reactions.stage_talk.cooldown_s",
-                "reactions.news.on",
-                "reactions.news.cooldown_s"
+                "reactions.news.on"
               ]
             }
           ]
@@ -2130,9 +2047,7 @@
               "kind": "shortcuts",
               "keys": [
                 "reactions.greet_npc.on",
-                "reactions.greet_npc.cooldown_s",
                 "reactions.answer.on",
-                "reactions.answer.cooldown_s",
                 "range.hear_m"
               ]
             }
@@ -2159,77 +2074,7 @@
               "kind": "shortcuts",
               "keys": [
                 "reactions.idle.on",
-                "reactions.idle.cooldown_s",
                 "pacing.idle_max"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "behaviour.combat",
-      "category": "behaviour",
-      "name": "Combat",
-      "description": "Lines in a fight, on either side, great foes included. Changes apply the next time you play.",
-      "help": {
-        "purpose": "Everything about lines in a fight, in one place. Each row is kept on another page, and changes there too.",
-        "steps": [
-          "Turn call-outs in a fight on or off for everyone but named characters.",
-          "Choose which moments of a fight make people speak.",
-          "Set how often they may, and how close you must be to see it."
-        ]
-      },
-      "related": [
-        "behaviour.reactions",
-        "behaviour.pacing",
-        "ai.models",
-        "characters.types"
-      ],
-      "increment": "0.4",
-      "sections": [
-        {
-          "id": "who",
-          "title": "Who speaks",
-          "blocks": [
-            {
-              "kind": "shortcuts",
-              "keys": [
-                "features.barks",
-                "pools.max_jobs_per_session"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "moments",
-          "title": "In a fight",
-          "blocks": [
-            {
-              "kind": "shortcuts",
-              "keys": [
-                "reactions.engaged.on",
-                "reactions.struck_hard.on",
-                "reactions.low_hp.on",
-                "reactions.ally_fell.on",
-                "reactions.foe_fell.on",
-                "reactions.player_fell.on",
-                "reactions.foe_fled.on",
-                "reactions.foe_healed.on"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "often",
-          "title": "How often, and how near",
-          "blocks": [
-            {
-              "kind": "shortcuts",
-              "keys": [
-                "pacing.group_gap_s",
-                "pacing.fight_max",
-                "range.fight_m"
               ]
             }
           ]
@@ -3359,10 +3204,6 @@
       "shape": "state"
     },
     {
-      "id": "calls",
-      "shape": "state"
-    },
-    {
       "id": "usage",
       "shape": "state"
     },
@@ -3431,12 +3272,14 @@
     {
       "id": "named",
       "shape": "state",
-      "family": true
+      "family": true,
+      "of": "row"
     },
     {
       "id": "profiles",
       "shape": "state",
-      "family": true
+      "family": true,
+      "of": "row"
     },
     {
       "id": "types.list",
@@ -3462,14 +3305,15 @@
       "shape": "state"
     },
     {
-      "id": "playthrough",
+      "id": "named.journey",
       "shape": "state",
       "family": true
     },
     {
       "id": "met",
       "shape": "state",
-      "family": true
+      "family": true,
+      "of": "both"
     },
     {
       "id": "journey.graph",

@@ -1,6 +1,7 @@
 // The core's side of a persona's own lines (own_lines.hpp, speak.hpp; MEM §12.14; NPC §5.9, §7.8; v0.4 slice 4): the
 // host that answers quest business, the spoken keys and the prompt; this session's record of what the motive reads
 // while the store is not open; and the NpcSaid (P, no conversation) a shown line becomes.
+#include <algorithm>
 #include <limits>
 
 #include <nlohmann/json.hpp>
@@ -52,8 +53,12 @@ StageHold Core::stage_hold(std::size_t persona) const {
   if (p.chat_at(stage) != ChatMode::Allowed) return StageHold::Chat;
   // O219: not its own lines either, nor where a later stage that can't be read may have it here: what it says unasked is
   // of the stage it is known to be at.
-  if (flags_.region && p.away_at(stage, *flags_.region, flags_.beside)) return StageHold::Away;
-  if (p.approach_at(stage) != Approach::None) return StageHold::Approach;  // native: until its line is verified
+  // A companion with no body stands where its own rule says, and only there.
+  const bool by_rule = std::any_of(with_.begin(), with_.end(), [&](augur::PersonaId w) { return w.index == persona; });
+  if (!by_rule && flags_.region && p.away_at(stage, *flags_.region, flags_.beside)) return StageHold::Away;
+  // Native: until its line is verified. One with no body has none of the game's own to be said over: what the game says
+  // for it is a talk, and a talk holds every line while it lasts.
+  if (!by_rule && p.approach_at(stage) != Approach::None) return StageHold::Approach;
   if (const auto a = p.record.find("awareness"); a != p.record.end() && a->is_object()) {
     if (const auto l = a->find("sleep_leads"); l != a->end() && l->is_array() && !l->empty()) {
       return StageHold::SleepLead;  // open until S6 settles it (W13)
@@ -388,6 +393,79 @@ std::vector<std::string> Core::just_now(std::size_t persona, Mono at, const augu
                         moment);
 }
 
+namespace {
+// The end of a line said, at most `words` words of it, on one line: what was said last is what a remark can be about.
+std::string end_of(std::string_view text, std::size_t words) {
+  std::vector<std::string_view> all;
+  for (std::size_t i = 0; i < text.size();) {
+    const std::size_t from = text.find_first_not_of(" \n\t", i);
+    if (from == std::string_view::npos) break;
+    const std::size_t to = std::min(text.find_first_of(" \n\t", from), text.size());
+    all.push_back(text.substr(from, to - from));
+    i = to;
+  }
+  const std::size_t first = all.size() > words ? all.size() - words : 0;
+  std::string out = first > 0 ? "... " : "";
+  for (std::size_t i = first; i < all.size(); ++i) out += (i > first ? " " : "") + std::string(all[i]);
+  return out;
+}
+constexpr std::size_t kLastWords = 40;  // of each of a talk's last two lines
+}  // namespace
+
+// The two moments of a companion who travels with the Tarnished with no body (O242): a land new to this journey, and a
+// talk of ours with someone else just over, with its last lines, so that a remark has something to be about (Lore's
+// condition: told of a talk it does not hold, a model makes one up; so the game's own talks, whose lines are not kept,
+// are no moment). Kept beside the deeds, for that companion alone, and never an event of their own: what happened is in
+// the record already.
+void Core::note_moments(Mono at, const Outputs& out) {
+  const std::string land = std::exchange(new_land_, {});
+  std::vector<augur::PersonaId> theirs;
+  for (const augur::PersonaId w : with_) {
+    if (w.index >= directory_.size() || !directory_.persona(w.index).presence) continue;
+    if (directory_.persona(w.index).presence->by != Presence::By::Tarnished) continue;
+    if (last_ && std::none_of(last_->chars.begin(), last_->chars.end(), [&](const proto::Chr& c) {
+          return c.handle == companion_handle(w.index);
+        })) {
+      continue;  // there with a body of her own
+    }
+    if (view_.persona_may_perceive(w)) theirs.push_back(w);
+  }
+  if (theirs.empty()) return;
+  const auto keep = [&](augur::Event ev, std::string line, std::string about) {
+    augur::tell_alone(ev, theirs);
+    ev.confidence = 1.0f;
+    deeds_.add(Deed{std::move(ev), std::move(line), at, std::move(about)});
+  };
+  if (!land.empty()) {
+    for (const Region& r : knowledge_.regions()) {
+      if (r.key != land || r.name.empty()) continue;
+      augur::Event ev;
+      ev.id = augur_.next_id();
+      ev.t_mono_ms = at;
+      ev.kind = augur::PlaceEntered{last_ && last_->place ? last_->place->place_id.value_or(0) : 0, {}};
+      ev.event_class = augur::Class::P;
+      ev.source = augur::SourceId::Subscriber;
+      keep(std::move(ev), "you just came with the Tarnished into " + r.name + ", a land new to this journey", r.name);
+    }
+  }
+  for (const augur::Event& ev : out.events) {
+    const auto* c = std::get_if<augur::ConversationEnded>(&ev.kind);
+    if (c == nullptr || c->player_lines == 0 || c->committed <= c->player_lines) continue;  // nobody answered
+    const augur::PersonaId who = c->persona;
+    if (who.index >= directory_.size()) continue;
+    if (std::any_of(with_.begin(), with_.end(), [&](augur::PersonaId w) { return w == who; })) continue;
+    const std::string name = shown_name(who.index);
+    std::string said;
+    for (const LoggedEvent& l : log_.last_lines(directory_.persona(who.index).id, c->conv + 1, 2)) {
+      if (l.conv != c->conv) continue;
+      said += (said.empty() ? " " : ", ") + std::string(l.kind == Commit::Kind::PlayerSaid ? "the Tarnished" : name) +
+              ": \"" + end_of(l.text, kLastWords) + "\"";
+    }
+    if (said.empty()) continue;
+    keep(ev, "the Tarnished's talk with " + name + " just ended; the last of it:" + said, name);
+  }
+}
+
 // The step's NpcSaid events (a bark's, an own line's, a reply's first page), each kept heard_ttl_s for the next steps:
 // block 9's "just now" lines and the `answer` motive read them (heard.hpp). Its deeds too, for `saw_kill` and
 // `saw_victory` (witnessed.hpp): a kill in a great foe's fight is part of that fight, whose end is the deed.
@@ -403,6 +481,7 @@ void Core::hear(Mono at, const Outputs& out) {
     if (!won && !kill) continue;
     deeds_.add(Deed{ev, seen_line(ev, [this](const augur::ActorRef& a) { return actor_named(a); }), at});
   }
+  note_moments(at, out);
   const Mono ttl = static_cast<Mono>(triggers_.limits().heard_ttl_s * 1000.0f + 0.5f);
   for (const augur::Event& ev : out.events) {
     const auto* s = std::get_if<augur::NpcSaid>(&ev.kind);

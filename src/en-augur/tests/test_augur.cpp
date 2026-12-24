@@ -52,6 +52,19 @@ TEST_CASE("Struck: the Tarnished's hit, merged per pair over 2.5 s, hard on 30% 
   REQUIRE(r.augur.kstore().entries().size() >= 1);
 }
 
+TEST_CASE("a character the game has switched off is in no tracker until it is there") {
+  Rig r;
+  proto::WorldSnapshot s = with_foe(0, 5);
+  s.chars[0].off = true;
+  r.step(s);
+  CHECK(r.augur.world().trackers().empty());
+  s = with_foe(250, 5);
+  s.chars[0].off = false;
+  r.step(s);
+  REQUIRE(r.augur.world().trackers().size() == 1);
+  CHECK(r.augur.world().trackers()[0].present);
+}
+
 TEST_CASE("Struck on the Tarnished: its attacker from its own last_hit_by; unseen beyond 20 m; unknown unread") {
   Rig r;
   proto::WorldSnapshot s = with_foe(0, 5);
@@ -204,6 +217,71 @@ TEST_CASE("BossFightEnded: Victory on its banner, Death on PlayerDied, Left once
     REQUIRE(ended.size() == 1);
     CHECK(std::get<BossFightEnded>(ended[0].kind).outcome == BossOutcome::Left);
     CHECK(ended[0].source == SourceId::Timer);
+  }
+}
+
+// The shipped table has no place for the banner's number: a won fight is seen by its fallen then.
+TEST_CASE("BossFightEnded: with no banner, Victory once everyone a bar has shown is dead") {
+  struct Shown {
+    std::uint64_t handle;
+    bool bar;
+    bool dead;
+  };
+  const auto at = [](Mono t, std::initializer_list<Shown> who) {
+    proto::WorldSnapshot s = snap(t);
+    for (const Shown& w : who) {
+      proto::Chr c = chr(w.handle, {10, 0, 0}, 6);
+      c.dead = w.dead;
+      if (w.dead) c.hp.cur = 0;
+      (void)s.chars.try_push_back(c);
+      if (w.bar) (void)s.boss.bars.try_push_back(proto::BossBar{proto::ChrHandle{w.handle}, 904, 0});
+    }
+    s.boss.active = !s.boss.bars.empty();
+    return s;
+  };
+  const auto outcome = [](Rig& r) {
+    const auto ended = r.of<BossFightEnded>();
+    REQUIRE(ended.size() == 1);
+    return std::get<BossFightEnded>(ended[0].kind).outcome;
+  };
+  Rig r;
+  r.step(at(0, {}));
+  SUBCASE("one foe, whose body goes with its bar") {
+    r.step(at(250, {{kFoe3, true, false}}));
+    r.step(at(4000, {{kFoe3, true, true}}));
+    for (Mono t = 4250; t <= 6000; t += 250) r.step(at(t, {}));
+    CHECK(outcome(r) == BossOutcome::Victory);
+  }
+  SUBCASE("two foes, the second one's bar shown later: both have to fall") {
+    r.step(at(250, {{kFoe3, true, false}}));
+    r.step(at(4000, {{kFoe3, true, true}}));
+    r.step(at(4250, {{kFoe2, true, false}}));
+    for (Mono t = 4500; t <= 9000; t += 250) r.step(at(t, {{kFoe2, true, false}}));
+    r.step(at(9250, {{kFoe2, false, true}}));
+    for (Mono t = 9500; t <= 11000; t += 250) r.step(at(t, {{kFoe2, false, true}}));
+    CHECK(outcome(r) == BossOutcome::Victory);
+  }
+  SUBCASE("two foes, one still standing when the bars go: Left") {
+    r.step(at(250, {{kFoe3, true, false}, {kFoe2, true, false}}));
+    r.step(at(4000, {{kFoe3, true, true}, {kFoe2, true, false}}));
+    for (Mono t = 4250; t <= 14000; t += 250) r.step(at(t, {{kFoe2, false, false}}));
+    r.tick(15100);
+    CHECK(outcome(r) == BossOutcome::Left);
+  }
+  SUBCASE("the Tarnished falls first, and the foe after: Death") {
+    r.step(at(250, {{kFoe3, true, false}}));
+    auto s = at(4000, {{kFoe3, true, false}});
+    s.player->dead = true;
+    r.step(s);
+    s = at(4250, {{kFoe3, true, true}});
+    s.player->dead = true;
+    r.step(s);
+    for (Mono t = 4500; t <= 6000; t += 250) {
+      s = at(t, {});
+      s.player->dead = true;
+      r.step(s);
+    }
+    CHECK(outcome(r) == BossOutcome::Death);
   }
 }
 
@@ -536,6 +614,95 @@ TEST_CASE("the audience: profiled NPCs in range and in the same area, how they p
   // just_now: at most three, the persona's own (its Engaged and its Struck).
   CHECK(d.augur.kstore().just_now(PersonaId{9}).size() == 2);
   CHECK(d.augur.kstore().just_now(PersonaId{8}).empty());
+}
+
+TEST_CASE("the audience of one with no body (O242): the Tarnished's deeds, near or not, and speech only where they are") {
+  Rig r;
+  r.ctx.persona(0x400, 1);                                           // a person, 9 m off
+  r.ctx.bodiless(0x700, 2, Subject::Body::AtGrace);                  // at a grace 3 m off
+  r.ctx.bodiless(0x701, 3, Subject::Body::WithTarnished);
+  r.ctx.along.push_back(PersonaId{4});                               // travels along, and no grace is near
+  r.ctx.perceivers.insert(4);
+  r.ctx.along.push_back(PersonaId{5});                               // may not perceive (muted)
+  const auto how = [](const Event& e, std::uint32_t id) -> std::optional<How> {
+    for (const AudienceEntry& a : e.audience) {
+      if (a.persona.index == id) return a.how;
+    }
+    return std::nullopt;
+  };
+  const auto scene = [&](Mono t, std::uint32_t hp) {
+    proto::WorldSnapshot s = with_foe(t, 5, hp);
+    (void)s.chars.try_push_back(chr(0x400, {9, 0, 0}, 2));
+    (void)s.chars.try_push_back(chr(0x700, {3, 0, 0}, 0, 1, 1));
+    (void)s.chars.try_push_back(chr(0x701, {0, 0, 0}, 0, 1, 1));
+    if (hp < 1000) s.chars[0].last_hit_by = proto::ChrHandle{kPlayer};
+    return s;
+  };
+  r.step(scene(0, 1000));
+  r.step(scene(250, 900));
+  const auto struck = r.of<Struck>();
+  REQUIRE(struck.size() == 1);
+  REQUIRE(struck[0].audience.size() == 4);
+  CHECK(struck[0].audience[0].persona.index == 1);  // those who were there first
+  for (const std::uint32_t id : {2u, 3u, 4u}) {
+    CHECK(how(struck[0], id) == std::optional(How::Witnessed));
+  }
+  CHECK_FALSE(visible_to(struck[0], PersonaId{5}));
+  // A place reached: theirs too, and nobody else's.
+  Mono t = 500;
+  for (int i = 0; i < 14; ++i) {
+    proto::WorldSnapshot s = scene(t += 250, 900);
+    s.place->place_id = 7003;
+    r.step(s);
+  }
+  const auto entered = r.of<PlaceEntered>();
+  REQUIRE(entered.size() == 1);
+  REQUIRE(entered[0].audience.size() == 3);
+  CHECK_FALSE(visible_to(entered[0], PersonaId{1}));
+  CHECK(visible_to(entered[0], PersonaId{4}));
+  // What one of them says, and what is said to one, is heard by that one and by the Tarnished alone; what a person near
+  // is told reaches those who are there.
+  const auto said = [&](EventKind kind, ActorRef from, std::optional<ActorRef> to) {
+    Event e;
+    e.kind = std::move(kind);
+    e.subject = from;
+    e.object = to;
+    e.radius = Radius::Speech;
+    r.augur.resolve_audience(e, r.ctx);
+    return e;
+  };
+  const ActorRef shade{ActorRef::Kind::Persona, proto::ChrHandle{0x700}, 2, 0};
+  const ActorRef person{ActorRef::Kind::Persona, proto::ChrHandle{0x400}, 1, 0};
+  const Event hers = said(NpcSaid{}, shade, ActorRef::player());
+  REQUIRE(hers.audience.size() == 1);
+  CHECK(hers.audience[0].persona.index == 2);
+  CHECK(hers.audience[0].how == How::Direct);
+  CHECK(hers.seen);
+  const Event to_her = said(PlayerSaid{}, ActorRef::player(), shade);
+  REQUIRE(to_her.audience.size() == 1);
+  CHECK(to_her.audience[0].persona.index == 2);
+  const Event to_him = said(PlayerSaid{}, ActorRef::player(), person);
+  CHECK(how(to_him, 1) == std::optional(How::Direct));
+  CHECK(how(to_him, 2) == std::optional(How::Overheard));
+  CHECK(visible_to(to_him, PersonaId{3}));
+  CHECK_FALSE(visible_to(to_him, PersonaId{4}));  // no grace near: she is not there to hear
+}
+
+TEST_CASE("one with no body is no sight, no comrade and no witness of a death near it") {
+  Rig r;
+  r.ctx.bodiless(0x701, 3, Subject::Body::WithTarnished);
+  r.ctx.bodiless(0x700, 2, Subject::Body::AtGrace);
+  Mono t = 0;
+  for (int i = 0; i < 40; ++i) {
+    proto::WorldSnapshot s = snap(t += 250);
+    (void)s.chars.try_push_back(chr(0x701, {0, 0, 0}, 0, 1, 1));
+    if (i > 10) (void)s.chars.try_push_back(chr(0x700, {3, 0, 0}, 0, 1, 1));
+    r.step(s);
+  }
+  CHECK(r.of<PersonaSeen>().empty());
+  const auto came = r.of<CameNear>();  // the Tarnished came to the grace; nobody came near the one who travels along
+  REQUIRE(came.size() == 1);
+  CHECK(came[0].subject->id == 2);
 }
 
 TEST_CASE("indoors the same full block counts; in the open world the area byte") {

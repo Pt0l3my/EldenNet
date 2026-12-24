@@ -25,6 +25,10 @@
 //   link and every link comes back, `opens` says what the record's texts do, and a locked text names the place or the
 //   event that opens it. A record's own notes keep KN8 as the library's texts do, and have for a lexicon the names of
 //   the library's texts: an open note those of the open ones alone.
+// - KN16 (warn): a unit that can never open in the game, or a stage that can never hold, though a fixture state shows
+//   it, since it asks "not yet" (`!flag()`, `!passed()`) of a step with no number: Unknown is never False (MEM §6.6),
+//   and at spoiler 2 or more a criterion with such a step in it opens nothing (MEM §7.4). It ends once the step has a
+//   number, or the condition has a criterion of its own that asks only what can be read.
 //
 // The library is read through the land's own view (Knowledge::kLand), a personal file through its own NPC. A finding
 // names its file, its line and its key in fixed words, never a value of the file.

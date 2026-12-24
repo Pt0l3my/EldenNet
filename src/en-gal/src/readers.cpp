@@ -691,7 +691,12 @@ PlaceSeen::State ErBackend::find_place(const GameThread& gt, std::uint64_t self)
     place_known_ = false;
     near_place_.reset();
     near_area_.reset();
+    near_lit_.reset();
     return why;
+  };
+  grace_way_.reset();  // measured at every read, from where the character stands now
+  const auto measured = [this](std::uint32_t map, const std::array<float, 3>& pos) {
+    if (near_lit_) grace_way_ = place_way(*near_lit_, map, pos);
   };
   if (places_.empty() || !book_.live(Group::Params) || !book_.live(Group::Flags)) return none(PlaceSeen::kUnplaced);
   const auto me = object(gt, Group::Player, Cls::PlayerCharacter, self, kPlayer, nullptr, false);
@@ -705,6 +710,7 @@ PlaceSeen::State ErBackend::find_place(const GameThread& gt, std::uint64_t self)
   const auto here = static_cast<std::uint32_t>(*map);
   const std::uint64_t now = now_ms();
   if (place_known_ && here == place_map_ && now - place_ms_ < kPlaceEveryMs) {
+    measured(here, {*x, *y, *z});
     return near_place_ ? PlaceSeen::kFound : PlaceSeen::kNone;
   }
   (void)none(PlaceSeen::kLater);
@@ -736,7 +742,9 @@ PlaceSeen::State ErBackend::find_place(const GameThread& gt, std::uint64_t self)
 
   near_place_ = nearest_place(places_[0].rows, places_[1].rows, here, {*x, *y, *z}, asked);
   near_area_ = nearest_area(places_[1].rows, here, {*x, *y, *z});
+  near_lit_ = nearest_lit(places_[1].rows, here, {*x, *y, *z}, asked);
   if (reader_.spent()) return none(PlaceSeen::kLater);
+  measured(here, {*x, *y, *z});
   place_known_ = true;
   place_map_ = here;
   place_ms_ = now;

@@ -30,6 +30,7 @@
 //                                mid-playthrough; under 60000 the journey's start, for speaking up's record)
 //   flags on                     the game task answers the core's watch list: every snapshot carries a flag frame,
 //                                every watched flag valid and false (the first frame: the speaking-up motive's)
+//   table shipped                each snapshot with only the fields EldenNet's table of the game has (as_table.hpp)
 //   model echo|silence|fail      a healthy dialogue model (L4) that answers each own line's call: with a line of its
 //                                own from the task's motive (echo), a lone full stop, or a provider failure; without
 //                                `model` the ladder stays at L2 and an own line is its seed
@@ -112,6 +113,7 @@ struct Scenario {
   std::size_t seeds = 5;
   std::uint64_t play_time = 600000;
   bool flags = false;
+  bool as_table = false;
   std::string model;  // "", "echo", "silence" or "fail"
 };
 

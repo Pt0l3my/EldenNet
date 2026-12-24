@@ -165,6 +165,7 @@ struct PartnerFacts {
   bool holds_boss_bar = false;
   bool muted = false;                   // the player's `dialogue` allowance refuses it (DESIGN §7.6)
   std::optional<Mono> attacked_at;      // the Tarnished last struck it
+  bool companion = false;               // there with no body, by its own rule (companions.hpp): O219's guard passes it by
 };
 
 [[nodiscard]] std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundings& w, Mono now) noexcept;
@@ -330,6 +331,8 @@ class Conversation {
   [[nodiscard]] proto::ConvState state() const noexcept;
   [[nodiscard]] bool box_open() const noexcept;
   [[nodiscard]] std::optional<std::string> partner() const;     // the partner's persona id
+  // The partner's index in the cast, when they are a companion with no body (O242; companions.hpp).
+  [[nodiscard]] std::optional<std::size_t> bodiless() const noexcept;
   [[nodiscard]] std::optional<std::string> queued() const;      // the line waiting in the queued slot
   [[nodiscard]] std::optional<Mono> barks_quiet_until() const noexcept;
   [[nodiscard]] std::uint64_t epoch() const noexcept;           // the input epoch: a box opening, an end

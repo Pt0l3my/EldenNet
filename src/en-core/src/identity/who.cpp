@@ -27,6 +27,7 @@ IdPath path_of(const Binding& b) noexcept {
     case Binding::Path::Param: return b.character ? IdPath::CharParam : IdPath::Param;
     case Binding::Path::Entity: return b.character ? IdPath::CharEntity : IdPath::Entity;
     case Binding::Path::Bar: return IdPath::CharBar;
+    case Binding::Path::Presence: return IdPath::Presence;
   }
   return IdPath::None;
 }
@@ -45,6 +46,7 @@ const char* to_string(IdPath p) noexcept {
     case IdPath::CharParam: return "char_param";
     case IdPath::CharEntity: return "char_entity";
     case IdPath::CharBar: return "char_bar";
+    case IdPath::Presence: return "presence";
   }
   return "none";
 }

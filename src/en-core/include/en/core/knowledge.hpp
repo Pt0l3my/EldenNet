@@ -33,11 +33,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
-#include <map>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "en/core/content.hpp"
@@ -54,7 +54,6 @@ namespace en::core {
 enum class Tri : std::uint8_t { F, U, T };
 [[nodiscard]] const char* to_string(Tri v) noexcept;  // "F", "U", "T"
 
-inline constexpr std::string_view kCataloguePath = "flags/catalog.toml";
 inline constexpr std::string_view kRegionsPath = "regions.toml";
 inline constexpr std::string_view kWorldStagesPath = "world/stages.toml";
 inline constexpr std::string_view kTracksPath = "world/tracks.toml";
@@ -83,6 +82,11 @@ struct CatalogueFlag {
   bool core = false;
   std::vector<std::string> match;  // boss aliases: the words that offer slew:<boss> (MEM §2.5)
   std::vector<std::size_t> proved_by;  // the later steps, by their place in `flags`, that this one came before
+  // A step the game marks by no flag of its own, made of others by their places in `flags`: it has come when all of
+  // `when_set` are set and none of `when_clear` is. It has no id; passed() remembers it as it does any step.
+  std::vector<std::size_t> when_set;
+  std::vector<std::size_t> when_clear;
+  [[nodiscard]] bool made() const noexcept { return !when_set.empty(); }
 };
 
 struct Catalogue {
@@ -95,7 +99,8 @@ struct Catalogue {
   // O209 a record of a check in game, which gates nothing.
   [[nodiscard]] bool verified(std::size_t flag, Realm realm) const noexcept;
   // Whether the realm reads the alias (O209): any alias with an id from research, verified in game or not; one with no
-  // id never; a test alias (`ci:` evidence) in the eval's realm alone.
+  // id never, but one made of others when each of those is read; a test alias (`ci:` evidence) in the eval's realm
+  // alone.
   [[nodiscard]] bool read(std::size_t flag, Realm realm) const noexcept;
 };
 
@@ -592,6 +597,7 @@ class Knowledge {
   struct StageFlags {
     std::string id;
     std::vector<std::size_t> flags;  // catalogue flags, sorted
+    std::size_t when = 0;            // its `when`, as a Criteria's program
   };
   [[nodiscard]] std::vector<StageFlags> stage_flags(std::size_t subject) const;
   // Whether one criterion reads region() itself (O198: the library's place entries may, for their own region).
@@ -606,6 +612,18 @@ class Knowledge {
     bool event = false;
   };
   [[nodiscard]] Asks asks(const Criteria& c, std::size_t i) const;
+  // The steps with no number that keep these criteria shut for good, where they could hold if those steps read "not
+  // yet" (KN16): nothing reads such a flag, so it is Unknown and never False. `not_yet`: a `!` asks it of them, as
+  // `!passed('step')`, though a fixture state may say it holds. `named`: from a spoiler of 2 on every flag of a
+  // criterion must be read (MEM §7.4), also on a branch it does not need, and so must those of the stage its during()
+  // or since() stands on. Both empty where a criterion can hold as things stand, and where none could even then: such
+  // a line waits for its own step (KN6), or for its stage, which is a finding of its own. `spoiler`: the highest on the
+  // unit's chain. Each term is taken by itself: what two of them can never be together is not seen.
+  struct Shut {
+    std::vector<std::size_t> not_yet, named;  // catalogue flags, sorted
+    [[nodiscard]] bool empty() const noexcept { return not_yet.empty() && named.empty(); }
+  };
+  [[nodiscard]] Shut shut_for_good(const Criteria& c, std::uint8_t spoiler, std::size_t subject = kLand) const;
   // The regions one criterion names in reached() whose gate knowledge/floors.toml does not set yet (O207).
   [[nodiscard]] std::vector<std::string> ungated(const Criteria& c, std::size_t i) const;
 
@@ -613,10 +631,11 @@ class Knowledge {
   [[nodiscard]] FlagState unread() const;
   // A fixture state (MEM §7.8; tests/fixtures/flagstates/): `[flags]` aliases set true, `[blocks]` offsets set and
   // cleared in a catalogue block (a block the catalogue lacks is a persona of a later version, and is left), `[tracks]`
-  // steps whose `when`'s aliases are set; every alias verified and valid, an alias not listed false. An alias the
+  // steps whose `when`'s aliases are set; every alias verified and valid, an alias not listed false, or Unknown where the
+  // catalogue has no number for it, as in the game: a state says true or false of such a step by naming it. An alias the
   // catalogue lacks is an error. `reached` lists the regions stood in this journey (O207), `region` among them;
   // `passed` the steps seen earlier in it whose flags are taken back (a flag set now has passed too);
-  // `unproved` the aliases that read Unknown, as a flag with no number does in the game.
+  // `unproved` the further aliases that read Unknown, whatever the state says of them.
   [[nodiscard]] proto::Expected<FlagState, std::string> fixture(std::string_view toml) const;
   // The watch list for a realm (WatchList), and the flag state a FlagFrame gives against it: an alias not watched is
   // Unknown; a frame of another version leaves nothing read. `region` is where the Tarnished stands, the snapshot's
@@ -787,6 +806,10 @@ class Knowledge {
  private:
   // Marks as passed the steps a later one proves (CatalogueFlag::proved_by).
   void prove_steps(FlagState& fs) const;
+  // Reads the steps made of other flags (CatalogueFlag::when_set) from those, before prove_steps. Where one of
+  // `when_clear` is set as well, the step came first or never: never when another made step, which this one's flags
+  // rule out, has been seen; else Unknown, as nobody saw the order.
+  void make_steps(FlagState& fs) const;
   friend struct KnowledgeBuilder;
   friend struct KnowledgeUnits;
   void list_book();  // build's last step: book_texts_
@@ -822,8 +845,9 @@ class Knowledge {
     bool inside = false;
   };
   std::vector<LibraryText> texts_;
-  std::map<std::string, std::vector<std::size_t>, std::less<>> texts_with_;  // by stem: into texts_, ascending
-  std::map<std::string, std::size_t, std::less<>> text_of_;                   // by unit id: its first text
+  // Sorted lists and no maps: Windows' library moves a map with an allocation, and an Expected's value may not throw.
+  std::vector<std::pair<std::string, std::vector<std::size_t>>> texts_with_;  // by stem: into texts_, ascending
+  std::vector<std::pair<std::string, std::size_t>> text_of_;                   // by unit id: its first text
   void index_texts();
   std::vector<std::string> public_lexicon_;
   std::vector<std::string> persona_names_;

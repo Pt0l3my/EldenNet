@@ -29,6 +29,7 @@ bool detector(const BarkContext& ctx, const BarkActor& a) {
 
 // A non-persona named, merchant, summoned-NPC or invader NPC: what the 15 m rule before S3 keeps generic lines from.
 bool suppressor(const BarkActor& a) {
+  if (a.bodiless()) return false;  // no one there to be talked over
   return a.is_persona() || a.voicer == Voicer::Named || a.voicer == Voicer::Merchant || a.voicer == Voicer::SummonNpc ||
          a.voicer == Voicer::Invader;
 }
@@ -269,7 +270,7 @@ std::optional<proto::ChrHandle> nearest(const std::vector<const BarkActor*>& can
 std::optional<proto::ChrHandle> pick_speaker(const Trigger& t, const augur::Event& ev, const BarkWorld& w,
                                              const Eligible& eligible) {
   using augur::ActorRef;
-  const auto ok = [&](const BarkActor& a) { return a.present && !a.dead && eligible(a); };
+  const auto ok = [&](const BarkActor& a) { return a.present && !a.dead && !a.bodiless() && eligible(a); };
   const auto recent = [&](const BarkActor& a) {
     return a.engaged || (a.engaged_last != 0 && w.now.mono - a.engaged_last <= kEngagedRecentMs);
   };

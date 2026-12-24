@@ -82,6 +82,20 @@ inline ProfileRow net_mender() {
   return r;
 }
 
+// Whom the memory pages' fixture has met on both its journeys (memory_fixture.hpp), by the name the game shows: so the
+// world has somebody with a profile of EldenNet's and a word on how they are. The ferry's warden there has no row here.
+inline ProfileRow lamplighter() {
+  ProfileRow r;
+  r.key = "persona.lantern_keeper";
+  r.name = "Oswin the Lamplighter";
+  r.role = "Lights the lamps along the causeway";
+  r.summary = "A thin man with oil on his sleeves, who looks at the light before he looks at you.";
+  r.subjects = {"the lamps and their oil"};
+  r.register_id = "plain";
+  r.reply_words_max = 35;
+  return r;
+}
+
 // The facts each fixture state points at: none before the content loads (starting); the two characters otherwise, the
 // weaver's layer saved over an older shipped profile in the world, where AI is paused, so a draft waits.
 // The Tarnished's own bio, the list's first row: in the world's states alone, so that the title's draw a profile of
@@ -111,6 +125,7 @@ inline const CharacterFacts* characters_fixture(std::string_view state) {
     f.revision = 2;
     f.rows[1].updated = true;
     f.rows = {the_tarnished(), f.rows[0], reed_cutter(), net_mender(), f.rows[1]};  // then by name
+    f.rows.push_back(lamplighter());  // last, so that the others keep their places
     f.cards[0].layer = true;
     f.cards[0].rev = 2;
     f.cards[0].fields = {{"instructions", "Speaks low, as though the river might carry it."}, {"bark_words_max", 7}};

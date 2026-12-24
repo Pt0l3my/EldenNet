@@ -47,6 +47,22 @@ TEST_CASE("the motive lines are ours and fixed; the task's addressee is code's, 
   CHECK(other.to_whom == " to Warden");
   CHECK_FALSE(seed_key(OwnMotive::GreetNpc).has_value());
   CHECK(std::string(to_string(OwnMotive::GreetNpc)) == "greet_npc");
+  // The two of a companion who travels with the Tarnished with no body (O242): to the Tarnished, and with no seed.
+  CHECK(motive_line(OwnMotive::NewLand, "", "", "Liurnia") ==
+        "You have come with the Tarnished into a land new to this journey: Liurnia. You may remark on it.");
+  CHECK(motive_line(OwnMotive::NewLand, "", "") ==
+        "You have come with the Tarnished into a land new to this journey, and you may remark on it.");
+  CHECK(motive_line(OwnMotive::TalkEnded, "", "", "Warden") ==
+        "The Tarnished's talk with Warden has just ended. You heard it, and you may remark on it.");
+  const UnaskedTask land = unasked_task(OwnMotive::NewLand, "", "", 30, "Liurnia", "the Tarnished");
+  CHECK(land.to_whom == " to the Tarnished");
+  CHECK(land.motive == "new_land");
+  CHECK(land.about == "Liurnia");
+  CHECK_FALSE(seed_key(OwnMotive::NewLand).has_value());
+  CHECK_FALSE(seed_key(OwnMotive::TalkEnded).has_value());
+  CHECK(std::string(to_string(OwnMotive::TalkEnded)) == "talk_ended");
+  // A thought is said to no one, unless the caller names somebody: a companion's go to the Tarnished.
+  CHECK(unasked_task(OwnMotive::Autonomy, "", "roads", 40, "", "the Tarnished").to_whom == " to the Tarnished");
 }
 
 TEST_CASE("the subjects' rotation: one a period, the whole list in n periods, the same for the same inputs") {

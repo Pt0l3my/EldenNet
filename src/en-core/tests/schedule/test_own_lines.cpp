@@ -49,6 +49,7 @@ struct Road {
   bool decisions = false;  // the `decisions` slot usable
   Mono decisions_bound = 1500;
   bool hostile = false;
+  augur::Subject::Body body = augur::Subject::Body::Own;  // whether the keeper is there with one (O242)
   bool engaged = false;
   bool live = false;  // a call may go (L3 or above)
   bool conversation_open = false;
@@ -135,7 +136,8 @@ struct Road {
     a.ref = augur::ActorRef{augur::ActorRef::Kind::Persona, a.handle, 0, 0};
     a.pos = {dist, 0, 0};
     a.dist_m = dist;
-    a.on_screen = true;
+    a.on_screen = body == augur::Subject::Body::Own;
+    a.body = body;
     a.hostile = hostile;
     a.voice = true;
     a.slots.profile = a.slots.type = "persona:keeper_test";
@@ -152,6 +154,8 @@ struct Road {
       b.ref = augur::ActorRef{augur::ActorRef::Kind::Persona, b.handle, 1, 0};
       b.pos = {0, dist2, 0};
       b.dist_m = dist2;
+      b.on_screen = true;
+      b.body = augur::Subject::Body::Own;
       b.slots.profile = b.slots.type = "persona:warden_test";
       b.kind_key = "persona:warden_test";
       b.persona = 1;
@@ -313,6 +317,15 @@ struct Road {
                                          : "the Tarnished just killed a foe nearby",
                    now});
     return id;
+  }
+  // The two moments kept for one who travels with the Tarnished with no body (O242), as the core keeps them.
+  void moment(augur::EventKind kind, std::string line, std::string about) {
+    augur::Event e;
+    e.id = augur::EventId{next_event++, 0};
+    e.kind = std::move(kind);
+    e.t_mono_ms = now;
+    e.audience.push_back(augur::AudienceEntry{augur::PersonaId{0}});
+    deeds.add(Deed{std::move(e), std::move(line), now, std::move(about)});
   }
   [[nodiscard]] std::size_t count(BarkNote::What w, std::string_view why = {}) const {
     return static_cast<std::size_t>(std::count_if(notes.begin(), notes.end(), [&](const BarkNote& n) {
@@ -979,7 +992,7 @@ TEST_CASE("own lines: an answer with two legal pairs is the next-speaker decisio
   CHECK(call->options[2].key == "none");
   CHECK(call->rule == "1");
   REQUIRE(call->state.size() == 3);
-  CHECK(call->state[0].text == "B just called out: \"The road is quiet tonight.\"");
+  CHECK(call->state[0].text == "B just called out: \"The road is quiet tonight\"");
   CHECK(call->state[1].name == "A");
   CHECK(call->state[2].name == "B");
   CHECK(call->state[2].text == "A gate warden who trusts no one.");  // no stirs for one that may not speak
@@ -1321,6 +1334,168 @@ TEST_CASE("own lines: who remarks on a deed: one that saw it, at rest, in earsho
     r.deed(false, {0, 1});
     r.at(1100);
     CHECK(r.requests.empty());
+  }
+}
+
+TEST_CASE("own lines: one with no body at a grace greets the Tarnished there, on a page, and a person goes first") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::AtGrace;
+  r.dist = 40.0f;
+  r.at(1000);
+  r.dist = 6.0f;  // the Tarnished comes to the grace
+  r.at(1200, {r.came_near()});
+  REQUIRE(r.requests.size() == 1);
+  CHECK(r.notes.back().trigger == "greet_player");
+  r.answer("So, you have stopped to rest.");
+  REQUIRE(r.page);
+  CHECK(r.views.empty());  // never a label: there is no head to put it over
+  r.ack_page();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].to_tarnished);
+  // With a person there who would greet too, she waits: theirs is the line.
+  Road two;
+  two.live = true;
+  two.second = true;
+  two.body = augur::Subject::Body::AtGrace;
+  two.at(1000);
+  two.dist = 6.0f;
+  two.dist2 = 6.0f;
+  augur::Event warden = two.came_near();
+  std::get<augur::CameNear>(warden.kind).subject =
+      augur::ActorRef{augur::ActorRef::Kind::Persona, proto::ChrHandle{kWarden}, 1, 0};
+  two.at(1200, {two.came_near(), warden});
+  REQUIRE(two.requests.size() == 1);
+  CHECK(two.count(BarkNote::What::Admitted) == 1);
+  two.answer("Halt.");
+  if (two.page) two.ack_page();
+  REQUIRE(two.said.size() == 1);
+  CHECK(two.said[0].persona == 1);
+}
+
+TEST_CASE("own lines: one with no body says its thoughts to the Tarnished, in the lower third") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::WithTarnished;
+  r.dist = 0.0f;
+  r.at(1000, {r.came_near()});  // always there: nobody has come near
+  CHECK(r.requests.empty());
+  r.at(2000, {r.tick()});
+  REQUIRE(r.requests.size() == 1);
+  CHECK(r.tasks.back().to_whom == " to the Tarnished");
+  r.answer("The roads are long, are they not?");
+  REQUIRE(r.page);
+  CHECK(r.views.empty());
+  r.ack_page();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].to_tarnished);
+  CHECK(r.said[0].motive == augur::Motive::Autonomy);
+}
+
+TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land and on a talk just over, and no other") {
+  const auto land = [](Road& r) {
+    r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
+  };
+  const auto talk = [](Road& r) {
+    r.moment(augur::ConversationEnded{}, "the Tarnished just finished speaking with Warden", "Warden");
+  };
+  SUBCASE("a new land") {
+    Road r;
+    r.live = true;
+    r.body = augur::Subject::Body::WithTarnished;
+    r.dist = 0.0f;
+    land(r);
+    r.at(1100);
+    REQUIRE(r.requests.size() == 1);
+    CHECK(r.notes.back().trigger == "new_land");
+    CHECK(r.tasks.back().motive_line == "You have come with the Tarnished into a land new to this journey: Liurnia. You may remark on it.");
+    CHECK(r.tasks.back().to_whom == " to the Tarnished");
+    r.answer("So much water, and so little of it still.");
+    REQUIRE(r.page);
+    r.ack_page();
+    CHECK(r.said.back().motive == augur::Motive::NewLand);
+    // Its own period holds the next, as autonomy's holds a thought.
+    r.now = 30000;
+    land(r);
+    r.at(30100);
+    CHECK(r.requests.size() == 1);
+  }
+  SUBCASE("a talk just over") {
+    Road r;
+    r.live = true;
+    r.body = augur::Subject::Body::WithTarnished;
+    r.dist = 0.0f;
+    talk(r);
+    r.at(1100);
+    REQUIRE(r.requests.size() == 1);
+    CHECK(r.notes.back().trigger == "talk_ended");
+    CHECK(r.tasks.back().motive_line.find("Warden") != std::string::npos);
+  }
+  SUBCASE("autonomy off: neither") {
+    Road r;
+    r.live = true;
+    r.body = augur::Subject::Body::WithTarnished;
+    r.dist = 0.0f;
+    r.behaviour.autonomy.enabled = false;
+    land(r);
+    talk(r);
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("a person, or one at a grace: neither") {
+    for (const auto body : {augur::Subject::Body::Own, augur::Subject::Body::AtGrace}) {
+      Road r;
+      r.live = true;
+      r.body = body;
+      r.dist = 3.0f;
+      r.at(900);
+      land(r);
+      talk(r);
+      r.at(1100);
+      for (const BarkNote& n : r.notes) {
+        CHECK(n.trigger != "new_land");
+        CHECK(n.trigger != "talk_ended");
+      }
+    }
+  }
+}
+
+TEST_CASE("own lines: no one answers one with no body, greets it or remarks to it, nor it them") {
+  Road r;
+  r.live = true;
+  r.second = true;
+  r.body = augur::Subject::Body::AtGrace;
+  r.dist = 4.0f;
+  r.dist2 = 5.0f;
+  r.spoke["greet_player"] = 900;  // greeted already: cooling
+  r.at(1000);
+  // Heard by it: no answer of its own.
+  r.hear(kWarden, 1, std::nullopt, "A cold night.", {0}, "Warden");
+  r.at(1100);
+  CHECK(r.requests.empty());
+  // A kill it saw is no matter for a remark; a great foe's fall is, to the Tarnished.
+  r.deed(false, {0});
+  r.at(1200);
+  CHECK(r.requests.empty());
+  r.deed(true, {0});
+  r.at(1300);
+  REQUIRE(r.requests.size() == 1);
+  CHECK(r.tasks.back().to_whom == " to the Tarnished");
+  // Seen by a person too, it is theirs: no pair and no decision holds the one with no body, however near.
+  Road two;
+  two.live = true;
+  two.second = true;
+  two.decisions = true;
+  two.body = augur::Subject::Body::AtGrace;
+  two.dist = 1.0f;
+  two.dist2 = 5.0f;
+  two.deed(true, {0, 1});
+  two.at(1100);
+  REQUIRE(two.requests.size() == 1);
+  if (const proto::DecisionCall* call = decision_of(two.requests[0]); call != nullptr) {
+    for (const auto& o : call->options) CHECK(o.text.find("B") == std::string::npos);  // one speaker's pairs alone
+  } else {
+    CHECK(two.count(BarkNote::What::Admitted) == 1);
   }
 }
 

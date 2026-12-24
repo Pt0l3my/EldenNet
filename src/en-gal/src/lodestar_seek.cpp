@@ -481,7 +481,7 @@ CameraReadFound CameraWatch::found() const {
 // The set of players.
 
 struct SetSeek::Impl {
-  enum class Phase : std::uint8_t { Idle, Words, Set, Entries };
+  enum class Phase : std::uint8_t { Idle, Words, Set, Entries, Again };
 
   Options o;
   std::vector<std::byte> set, one;
@@ -496,7 +496,7 @@ struct SetSeek::Impl {
   std::uint32_t found_now = 0, same_now = 0;
   bool self_now = false, others_now = false;
   struct Seen {
-    std::uint64_t first = 0;
+    std::uint64_t at = 0, first = 0;
     std::uint32_t type = 0, place = 0;
     bool self = false;
   };
@@ -634,9 +634,8 @@ void SetSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uint
       }
       case Phase::Entries: {
         if (m.entry_now >= m.entry_n) {
-          m.finish(true);
-          m.phase = Phase::Idle;
-          return;
+          m.phase = Phase::Again;
+          break;
         }
         bool spent = false;
         const std::uint32_t got = copy(gt, reader, m.entry[m.entry_now], m.one, kLookSpan, kLookSpan, spent);
@@ -649,6 +648,7 @@ void SetSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uint
         const bool in_image = first >= m.o.image_base && first < m.o.image_base + m.o.image_size;
         if (!in_image || handle == 0 || handle == ~std::uint64_t{0}) break;
         Impl::Seen& e = m.seen[m.seen_n++];
+        e.at = m.entry[now];
         e.first = first;
         std::uint32_t type = 0;
         std::memcpy(&type, bytes.data() + m.o.type_at, 4);
@@ -656,6 +656,21 @@ void SetSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uint
         e.place = m.entry_place[now];
         e.self = m.entry[now] == m.main_at;
         break;
+      }
+      case Phase::Again: {
+        // The list was copied a step or more before its characters. One who is no longer in it has left between the
+        // two, and what was read of them may be what they have become since: they are not told.
+        bool spent = false;
+        const std::uint32_t got = copy(gt, reader, m.set_at, m.set, kSetSpan, 0x20, spent);
+        if (spent) return;
+        const std::span<const std::byte> bytes(m.set.data(), got);
+        const auto end = std::remove_if(m.seen.begin(), m.seen.begin() + m.seen_n, [&](const Impl::Seen& e) {
+          return e.place + 8 > got || word_at(bytes, e.place) != e.at;
+        });
+        m.seen_n = static_cast<std::size_t>(end - m.seen.begin());
+        m.finish(true);
+        m.phase = Phase::Idle;
+        return;
       }
     }
   }

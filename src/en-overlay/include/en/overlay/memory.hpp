@@ -6,11 +6,7 @@
 //
 // - **The Journey** (the space's scope, GraceUI D254): `journeys`, {choices: [{id, label, read_only}], current}, every
 //   journey the file holds, an earlier one read only; empty before a playthrough is loaded.
-// - **Characters › Playthrough** (`characters.playthrough`): `playthrough/<journey>`, the people met on that journey
-//   (met at least once, SP4, SP5), each with its status word from perception alone (SP7: Here now, Fell, Away, Alive
-//   when last met, in that precedence), when last met and how often; `met/<journey>.<persona>`, the chosen one's Status card (times met, when
-//   first and last, the disposition word, the facts in words). Never a stage, a story line or a count of what is left
-//   (SP1, SP5): their story lines and World now come with S12.4 (0.5).
+// - **How somebody met is** (`how_they_are`): the words of Characters › Named NPCs' tab, whose topics are characters.hpp's.
 // - **History › Conversations** (`history.conversations`): `conversations/<journey>`, every conversation of the
 //   journey with a named NPC, newest first (the NPC as shown, when, how many lines, how it ended), its key the
 //   conversation's id as a string of digits; `conversation/<id>`, its lines as they were shown, the Tarnished's typed
@@ -65,8 +61,6 @@
 namespace en::overlay {
 
 inline constexpr std::string_view kJourneysTopic = "journeys";
-inline constexpr std::string_view kPlaythroughFamily = "playthrough";
-inline constexpr std::string_view kMetFamily = "met";
 // "events/<journey>": what the Tarnished perceived on it (History › Events), read while a view watches it.
 inline constexpr std::string_view kPastFamily = "events";
 // History › World (PAGES §4.6.5; S14.3.a): what has changed in the land, and who among the people met has heard.
@@ -332,6 +326,10 @@ struct MemoryRequest {
 // The words for the disposition (-2 to 2), as History › Memories and Nearby show it.
 [[nodiscard]] std::string_view disposition_word(int d) noexcept;
 [[nodiscard]] std::string_view disposition_line(int d) noexcept;  // the same as a sentence: "Warm towards you."
+// How somebody met on a journey is: {sentence, heard: {items}}, their state as last perceived (SP7: Here now, Fell, Away,
+// Alive when last met, in that precedence), the meetings, how they stand to the player and what they saw of them, and the
+// land's news come to them on the journey being played. Empty for somebody not met on it (SP4, SP5).
+[[nodiscard]] nlohmann::json how_they_are(const MemoryFacts& f, const JourneyFacts& journey, const MemberFacts& m);
 // Play time as the pages write it: "12 min", and from an hour on "41 h 05", which no clock's time can be taken for.
 [[nodiscard]] std::string play_clock(std::uint64_t ms);
 // An event's actor in the page's words, and who and what it was; an empty `who` is an event that is not told (S13.3.b;

@@ -56,7 +56,7 @@ std::optional<proto::ChrHandle> Callout::choose(const CalloutIn& in) const {
   std::optional<proto::ChrHandle> pick;
   float score = 0;
   for (const proto::Chr& c : s.chars) {
-    if (c.dead || !(c.dist_m <= T::kReachM)) continue;
+    if (c.dead || c.off == true || !(c.dist_m <= T::kReachM)) continue;
     if (s.player->locked_on && *s.player->locked_on == c.handle) {
       if (may(c.handle)) return c.handle;
       continue;

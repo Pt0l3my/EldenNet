@@ -174,6 +174,39 @@ struct Display {
 // offsets, §3.9); any other anchor, as given.
 [[nodiscard]] GraceUiPanelDesc page_clear_of(const Display& d, GraceUiPanelDesc page,
                                              const GraceUiPanelDesc& box) noexcept;
+// A portrait beside the box, for a persona without a body (O243): a square as high as the box within 240 to 360 px,
+// 8 px beside it with its foot level with the box's, on the side with more room (the right where they are equal), 16 px
+// free at the screen's edge. Narrower where that side has less room, down to 160 px; none under that, and none for a box
+// off the bottom anchor. `side`, when given, keeps the portrait where it is while the player drags the box. Sizes at
+// 1080, scaled with the content.
+enum class PortraitSide : std::uint8_t { Left, Right };
+inline constexpr float kPortraitMaxPx = 360.0f;
+inline constexpr float kPortraitMinPx = 240.0f;
+inline constexpr float kPortraitLeastPx = 160.0f;
+inline constexpr float kPortraitGapPx = 8.0f;
+inline constexpr float kPortraitEdgePx = 16.0f;
+inline constexpr float kPortraitPadPx = 4.0f;    // the ground around the picture
+inline constexpr float kPortraitFootPx = 48.0f;  // the picture's foot, darkened towards its edge
+inline constexpr float kPortraitQuiet = 0.6f;    // its strength while the one it shows does not speak
+inline constexpr std::uint64_t kPortraitInMs = 240;
+[[nodiscard]] PortraitSide portrait_side(const Display& d, const GraceUiPanelDesc& box) noexcept;
+[[nodiscard]] std::optional<GraceUiPanelDesc> portrait_panel(const Display& d, const GraceUiPanelDesc& box,
+                                                             std::optional<PortraitSide> side = {}) noexcept;
+// The portrait's strength over a talk: none until the one it shows first speaks, whole while their words are up, and
+// kPortraitQuiet between them, each change over kPortraitInMs; none at once when it has no place to be (the box closed,
+// no picture), so danger, which closes the box, takes it away with it.
+class PortraitFade {
+ public:
+  void update(bool here, bool speaking, std::uint64_t now) noexcept;
+  [[nodiscard]] float alpha(std::uint64_t now) const noexcept;
+  [[nodiscard]] bool on() const noexcept { return to_ > 0.0f; }
+
+ private:
+  float from_ = 0.0f;
+  float to_ = 0.0f;
+  std::uint64_t since_ = 0;
+};
+
 // Proposal 0012 §3.9: the box on the screen, in the display's pixels from its top-left corner. box_rect places
 // `style`'s size by its place: an attached edge flush, the centre line centred, a free axis by its centre's fraction,
 // never past an edge. place_of answers the place of a box at `r` (moved or resized by the player): an edge within
@@ -310,6 +343,8 @@ class Painter {
   // The clip rectangle for what follows (in the panel's pixels, within it); clip_all() for the whole panel.
   void clip(float x0, float y0, float x1, float y1);
   void clip_all();
+  // A whole texture in the rectangle, `tint` over it (white with an alpha: the picture as it is, that strong).
+  void picture(std::uint64_t texture, float x0, float y0, float x1, float y1, std::uint32_t tint);
   // A rectangle shaded from `top` at its top edge to `bottom` at its bottom edge, on the white texel.
   void vgradient(float x0, float y0, float x1, float y1, std::uint32_t top, std::uint32_t bottom);
 
@@ -485,6 +520,10 @@ struct BoxHover {
   return kind == HitKind::Speaker || kind == HitKind::Listener || kind == HitKind::Foot || kind == HitKind::Reset ||
          kind == HitKind::Gear;
 }
+
+// The portrait in a panel of `width` by `height`: the box's ground and edge, the texture inside them, its foot darkened
+// so that it stands on the screen's edge as the box does. No name on it: the box's header has it.
+void paint_portrait(Painter& out, const Display& d, float width, float height, std::uint64_t texture, float alpha);
 
 // ---- Proposal 0012 §3.6: the gear's sheet, the box's settings as shortcuts ----
 // Its rows, in order: Width, History rows, Text size, Ground opacity, Times, and Place and size (Reset); then a line

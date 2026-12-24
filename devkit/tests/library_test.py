@@ -52,7 +52,8 @@ TAKE_PLACE = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Pl
 
 
 def placement(models, parts, version=73):
-    """A placement file with two lists. A part is (type, model, entity, None or (row, talk), position, turn)."""
+    """A placement file with two lists. A part is (type, model, entity, None or (row, talk), position, turn) and, for a
+    character, the groups it belongs to; without them its record has no room for any."""
     def wide(text):
         return text.encode("utf-16-le") + b"\0\0"
 
@@ -67,11 +68,15 @@ def placement(models, parts, version=73):
         return struct.pack("<QIIQIIQ", 0x28, type_, turn_of("model", type_), 0, 1, 0, 0) + wide(name)
 
     def part(p):
-        type_, model, entity, character, position, turn = p
+        type_, model, entity, character, position, turn, *groups = p
+        character_at = 0x108 if groups else 0xD0
         out = struct.pack("<QIIIiQ", 0xB8, 7, type_, turn_of("part", type_), model, 0) + struct.pack("<9f", *position, *turn, 1, 1, 1)
-        out += bytes(0x60 - len(out)) + struct.pack("<QQ", 0xC8, 0xD0 if character else 0)
+        out += bytes(0x60 - len(out)) + struct.pack("<QQ", 0xC8, character_at if character else 0)
         out += bytes(0xB8 - len(out)) + wide("part")
         out += bytes(0xC8 - len(out)) + struct.pack("<II", entity, 0)
+        if groups:
+            out += bytes(0xE4 - len(out)) + struct.pack("<8I", *groups[0])
+            out += bytes(character_at - len(out))
         return out + (struct.pack("<IIIiiI", 0, 0, 55, *character, 0) if character else b"")
 
     out = bytearray(b"MSB " + struct.pack("<IIBBBB", 1, 0x10, 0, 0, 1, 0xFF))
@@ -102,7 +107,7 @@ class FightCount(ctypes.Structure):
 
 
 class Flag(ctypes.Structure):
-    _fields_ = [(n, ctypes.c_uint32) for n in ("flag", "event", "sets", "how", "kind")]
+    _fields_ = [(n, ctypes.c_uint32) for n in ("flag", "event", "sets", "how", "kind", "first", "last")]
 
 
 class FlagCount(ctypes.Structure):
@@ -114,6 +119,50 @@ class FlagCount(ctypes.Structure):
         return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-1])
 
 
+class Body(ctypes.Structure):
+    _fields_ = [("entity", ctypes.c_uint32), ("row", ctypes.c_int32), ("type", ctypes.c_uint32),
+                ("groups", ctypes.c_uint32 * 8)]
+
+
+class BodyCount(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("version", "characters", "given", "grouped", "cramped")]
+
+    def numbers(self):
+        return tuple(int(getattr(self, n)) for n, _ in self._fields_)
+
+
+class Switch(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("body", "event", "on", "after", "asks", "ways")] + [
+        (n, ctypes.c_uint32 * 8) for n in ("flags", "set", "clear")]
+
+
+class SwitchCount(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in (
+        "version", "events", "steps", "amiss", "shared", "shared_amiss", "given", "runs", "lost", "short_of", "odd",
+        "cut_short", "switches", "unreached", "jumps", "lost_jumps", "passed_over")] + [("header", ctypes.c_uint32 * 16)]
+
+    def numbers(self):
+        return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-1])
+
+
+class TalkStep(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("talk", "step", "flag", "on", "ways", "asks", "ask", "set", "clear")]
+
+
+class TalkCount(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in (
+        "files", "talks", "unread", "why", "amiss", "given", "begun", "states", "unreached", "calls", "lost", "words",
+        "odd", "sets", "unsettled", "elsewhere", "cut_short")] + [
+        ("takers", ctypes.c_uint32 * 24), ("odd_at", ctypes.c_uint32 * 16), ("head", ctypes.c_uint32 * 27)]
+
+    def numbers(self):
+        return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-3])
+
+
+TAKE_TALK = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(TalkStep))
+TAKE_BODY = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Body))
+TAKE_SWITCH = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Switch))
+SOMETHING = 2                                                # what an event waited for
 TAKE_FLAG = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Flag))
 ALONE, RANGE, ONE_OF_RANGE = 1, 2, 3
 TAKE_FIGHT = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Fight))
@@ -146,17 +195,95 @@ def script(events):
 
 
 # The map's first event starts one of its own, which shows a bar, and one that every map shares, which settles the death
-# of the character it is handed and sets a flag of the same number before it, and one of its own after it.
+# of the character it is handed and sets a flag of the same number before it, and one of its own after it, which it takes
+# back at last with every flag around it.
 SCRIPT = [(0, [(2000, 0, struct.pack("<3I", 0, 50, 800)), (2000, 6, struct.pack("<3I", 0, 90_000_100, 800)),
                (2000, 0, struct.pack("<2I", 0, 51))], []),
           (50, [(1001, 0, bytes(4)), (2003, 11, struct.pack("<IIII", 1, 9, 0, 904_000_001)),
                 (2003, 11, struct.pack("<IIII", 0, 9, 0, 904_000_001))], [(1, 4, 0, 4), (2, 4, 0, 4)])]
 SHARED = [(90_000_100, [(2003, 66, struct.pack("<III", 0, 1, 1)), (2003, 12, struct.pack("<II", 1, 0)),
-                        (2003, 69, struct.pack("<III", 0, 9_100, 1))], [(0, 4, 0, 4), (1, 0, 0, 4)])]
+                        (2003, 69, struct.pack("<III", 0, 9_100, 1)),
+                        (2003, 22, struct.pack("<III", 9_050, 9_200, 0))], [(0, 4, 0, 4), (1, 0, 0, 4)])]
 FOUGHT = [(BAR, 11, 50, 800, 904_000_001, 0), (FALL, 66, 90_000_100, 800, 800, 0), (FALL, 69, 90_000_100, 800, 9_100, 1)]
 FOUGHT_COUNTS = (0xCD, 2, 6, 0, OK, 0, 3, 3, 1, 0, 0, 0, 1, 1, 0)
-FLAGGED = [(800, 90_000_100, 1, ALONE, 66), (9_100, 90_000_100, 1, ALONE, 69)]
-FLAGGED_COUNTS = (0xCD, 2, 6, 0, OK, 0, 2, 3, 1, 0, 0, 0, 2, 0, 0, 1)
+FLAGGED = [(800, 90_000_100, 1, ALONE, 66, 800, 800), (9_100, 90_000_100, 1, ALONE, 69, 9_100, 9_100),
+           (9_100, 90_000_100, 0, RANGE, 22, 9_050, 9_200)]
+FLAGGED_COUNTS = (0xCD, 2, 6, 0, OK, 0, 3, 3, 1, 0, 0, 0, 2, 1, 0, 1)
+
+# A map's script that keeps a body away until a flag is set, and a group of bodies once ten are.
+SWITCH_MAP = 12080000
+def body_step(number, on):
+    return 2004, 5, struct.pack("<IB3x", number, on)
+GROUPS = (70_001, 0, 0, 0, 0, 0, 0, 70_002)
+SWITCHING = [(0, [(2000, 0, struct.pack("<2I", 0, 60)), (2000, 0, struct.pack("<2I", 0, 61))], []),
+             (60, [body_step(12_080_700, 0), (1003, 0, struct.pack("<BB2xI", 1, 0, 3_443)),
+                   (1003, 2, struct.pack("<BBBxI", 1, 1, 0, 3_463)), body_step(12_080_700, 1), body_step(1, 1)], []),
+             (61, [*[(1003, 2, struct.pack("<BBBxI", 1, 0, 0, 5_000 + i)) for i in range(9)], body_step(70_002, 0)], [])]
+NONE8 = (0,) * 8
+SWITCHED = [(12_080_700, 60, 0, 0, 0, 1, NONE8, NONE8, NONE8),
+            (12_080_700, 60, 1, SOMETHING, 2, 1, (3_443, 3_463, *NONE8[2:]), (1, *NONE8[1:]), (0, 1, *NONE8[2:])),
+            (70_002, 61, 0, 0, 9, 0, NONE8, NONE8, NONE8)]
+SWITCH_COUNTS = (0xCD, 3, 17, 0, OK, 0, 3, 3, 0, 0, 0, 0, 4, 0, 10, 0, 0)
+
+
+def plain(n):
+    return bytes([n + 64]) if -64 <= n < 64 else b"\x82" + struct.pack("<i", n)
+
+
+def is_set(n):
+    return plain(15) + plain(n) + b"\x85"
+
+
+def talk_script(states):
+    """A talk script of one machine. A state is (branches, calls as it begins), a branch (words, the state it goes to), a
+    call (bank, kind, its numbers' words)."""
+    branches = [b for bs, _ in states for b in bs]
+    calls = [c for _, cs in states for c in cs]
+    numbers = [n + b"\xa1" for _, _, ns in calls for n in ns]
+    sizes, counts = (0x48, 0x20, 0x48, 0x38, 0x18, 0x10), (1, 1, len(states), len(branches), len(calls), len(numbers))
+    at = [0]
+    for size, count in zip(sizes, counts):
+        at.append(at[-1] + size * count)
+    words_at = at[6] + 8 * len(branches)
+    words, spoken = b"", []
+    for w in numbers + [w + b"\xa1" for w, _ in branches]:
+        spoken.append((words_at + len(words), len(w)))
+        words += w
+    end = words_at + len(words)
+
+    def run(table, first, count):
+        return struct.pack("<qq", at[table] + sizes[table] * first if count else -1, count)
+
+    out = b"fsSL" + struct.pack("<6I", 1, 3, 3, 0x54, end, 6)
+    out += b"".join(struct.pack("<II", s, n) for s, n in zip(sizes, counts)) + struct.pack("<III", at[6], len(branches), end)
+    out += bytes(0x6C - len(out))
+    out += struct.pack("<6I", 1, 7, 8, 9, 10, 0) + run(1, 0, 1) + struct.pack("<QQQQ", end, 0, 0, 0)
+    out += struct.pack("<Q", 1) + run(2, 0, len(states)) + struct.pack("<Q", at[2])
+    branch = call = number = 0
+    for i, (bs, cs) in enumerate(states):
+        out += struct.pack("<Qqq", i, at[6] + 8 * branch if bs else -1, len(bs)) + run(4, call, len(cs)) + run(4, 0, 0) * 2
+        branch, call = branch + len(bs), call + len(cs)
+    for i, (_, to) in enumerate(branches):
+        out += struct.pack("<Q", at[2] + 0x48 * to) + run(4, 0, 0) * 2 + struct.pack("<QQ", *spoken[len(numbers) + i])
+    for bank, kind, ns in calls:
+        out += struct.pack("<ii", bank, kind) + run(5, number, len(ns))
+        number += len(ns)
+    out += b"".join(struct.pack("<QQ", *s) for s in spoken[:len(numbers)])
+    return out + struct.pack("<%dQ" % len(branches), *(at[3] + 0x38 * i for i in range(len(branches)))) + words
+
+
+# A talk that sets 3463 once 3443 is set and 3453 isn't, or once 3473 is, and clears 3483 with nothing asked; one that asks
+# nine before it sets it, or eight and 3463 itself; and files that hold none.
+def set_flag(n, on):
+    return 1, 11, (plain(n), plain(on))
+SEVERAL = [([(is_set(3_443), 1), (is_set(3_473), 2), (plain(1), 3)], []), ([(is_set(3_453), 3), (plain(1), 2)], []),
+           ([], [set_flag(3_463, 1), set_flag(5, 1)]), ([], [])]
+CLEARS = [([], [set_flag(3_483, 0), (1, 47, (plain(3_483),)), (9, 3, (b"\xff",))])]
+ASKS_NINE = [([(is_set(n), i + 1)], []) for i, n in enumerate((3_463, *range(6_001, 6_009)))] + [([], [set_flag(3_463, 0)])]
+TALKS = [(712_000_001, 0, 0, 0, 0, 0, 0, 0, 0), (712_000_001, 1, 3_463, 1, 2, 3, 3_443, 2, 1), (712_000_001, 1, 3_463, 1, 2, 3, 3_453, 0, 2),
+         (712_000_001, 1, 3_463, 1, 2, 3, 3_473, 1, 0), (712_000_003, 0, 0, 0, 0, 0, 0, 0, 0),
+         (712_000_003, 1, 3_483, 0, 1, 0, 0, 0, 0), (712_000_004, 0, 0, 0, 0, 0, 0, 0, 0),
+         (712_000_004, 1, 3_463, 0, 0, 0x7FFFFFFF, 0, 0, 0)]
 
 
 class Mask(ctypes.Structure):
@@ -275,6 +402,11 @@ class Count(ctypes.Structure):
     _fields_ = [(n, ctypes.c_uint32) for n in ("tables", "refused", "why", "numbers", "texts")]
 
 
+class Room(ctypes.Structure):
+    _fields_ = [("at", ctypes.c_void_p), ("bytes", ctypes.c_uint64), ("used", ctypes.c_uint64),
+                ("record", ctypes.c_uint32), ("zero", ctypes.c_uint32)]
+
+
 TAKE = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int32, ctypes.c_void_p,
                         ctypes.c_uint32)
 
@@ -284,6 +416,10 @@ def load(path):
     lib.en_dk_abi.restype = ctypes.c_uint32
     lib.en_dk_label.restype = ctypes.c_char_p
     lib.en_dk_open.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(About)]
+    lib.en_dk_keep.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    lib.en_dk_there.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_uint32), ctypes.c_uint32,
+                                ctypes.c_void_p]
+    lib.en_dk_open_again.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
     lib.en_dk_close.argtypes, lib.en_dk_close.restype = [ctypes.c_void_p], None
     lib.en_dk_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_uint32, ctypes.c_uint32, TAKE,
                                ctypes.c_void_p, ctypes.POINTER(Count)]
@@ -301,6 +437,12 @@ def load(path):
                                  ctypes.POINTER(FightCount)]
     lib.en_dk_flags.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_FLAG,
                                 ctypes.c_void_p, ctypes.POINTER(FlagCount)]
+    lib.en_dk_bodies.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_BODY,
+                                 ctypes.c_void_p, ctypes.POINTER(BodyCount)]
+    lib.en_dk_switches.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_SWITCH,
+                                   ctypes.c_void_p, ctypes.POINTER(SwitchCount)]
+    lib.en_dk_talks.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,
+                                TAKE_TALK, ctypes.c_void_p, ctypes.POINTER(TalkCount)]
     return lib
 
 
@@ -324,7 +466,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 10 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 14 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -369,6 +511,30 @@ def from_python(library, exe, wants, placed, masked, check):
         check("places %#x: %d" % (types, got), got == OK and rows == want)
         check("counts of places",
               count.numbers() == (73, len(placed), len(want), 0, 1, 3, 2, 0, 0, 1))
+    # The library's own callback, which keeps the records in a room of the caller's, and says how much it would have taken.
+    size = ctypes.sizeof(Place)
+    seen = []
+    lib.en_dk_places(game, MAP, 0xFFFFFFFF, TAKE_PLACE(lambda _c, p: seen.append(ctypes.string_at(p, size)) or 0), None, None)
+    for fits in (0, 1, len(placed), len(placed) + 2):
+        held = ctypes.create_string_buffer(b"\xAA" * (fits * size + 7), fits * size + 7)
+        room = Room(ctypes.addressof(held) if fits else None, fits * size + (7 if fits else 0), 0, size, 0)
+        got = lib.en_dk_places(game, MAP, 0xFFFFFFFF, ctypes.cast(lib.en_dk_keep, TAKE_PLACE), ctypes.byref(room), None)
+        many = min(fits, len(placed))
+        check("a room for %d: %d" % (fits, got), got == OK and room.used == len(placed) * size and
+              held.raw == b"".join(seen[:many]) + b"\xAA" * ((fits - many) * size + 7))
+    def there(what, *maps):
+        said = (ctypes.c_uint8 * len(maps))(*[7] * len(maps))
+        return lib.en_dk_there(game, what, (ctypes.c_uint32 * len(maps))(*maps), len(maps), said), list(said)
+
+    check("which maps there are", there(0, MAP, MAP + 1, BAD_MAP, OTHER_MAP) == (OK, [1, 0, 1, 1]))
+    check("which scripts there are", there(1, MAP, MAP + 1, NO_MAP, BAD_MAP) == (OK, [1, 0, 1, 1]))
+    check("which talks there are", there(2, MAP, SWITCH_MAP, BAD_MAP) == (OK, [0, 1, 1]))
+    check("there: calls that can't be", all(there(*x)[0] == WRONG_CALL for x in (
+        (3, MAP), (0, NO_MAP), (0, MAP, 100_000_000), (1, 100_000_000))) and there(0) == (OK, []) and
+          lib.en_dk_there(game, 0, None, 1, None) == WRONG_CALL)
+    room = Room(None, 0, 0, 0, 0)
+    check("a room without a record's size", lib.en_dk_places(game, MAP, 4, ctypes.cast(lib.en_dk_keep, TAKE_PLACE),
+                                                              ctypes.byref(room), None) == STOPPED)
     got, rows, count = places(MAP, 1 << 2, stop_after=1)
     check("stops at a place", got == STOPPED and len(rows) == 1 and count.given == 1)
     # A version nobody checked the reader against. One of its characters has no model, so the file doesn't bear the form
@@ -427,7 +593,7 @@ def from_python(library, exe, wants, placed, masked, check):
     check("stops at a flag", got == STOPPED and rows == FLAGGED[:1] and count.given == 1)
     got, rows, count = flags(NO_MAP, list(range(9_201, 9_201 + 1024)))
     check("the script of no map sets a range: %d %s" % (got, rows[:3]), got == OK and rows == [
-        (n, 0, 0, RANGE, 22) for n in range(9_201, 9_301)] and count.ranges == 1 and count.odd_ranges == 0)
+        (n, 0, 0, RANGE, 22, 9_200, 9_300) for n in range(9_201, 9_301)] and count.ranges == 1 and count.odd_ranges == 0)
     got, rows, count = flags(LATER_MAP, [800])
     check("flags of another script: %d" % got, got == UNSUPPORTED and not rows and count.numbers() == (0,) * 16 and
           list(count.header)[:3] == [2, 0x90, 6])
@@ -435,6 +601,83 @@ def from_python(library, exe, wants, placed, masked, check):
                                (MAP, [], WRONG_CALL), (MAP, [1] * 1025, WRONG_CALL)):
         got, rows, count = flags(map_, wanted)
         check("no flags %d %d: %d" % (map_, len(wanted), got), got == want and not rows and count.given == 0)
+
+    def bodies(map_, wanted, stop_after=0):
+        rows, count = [], BodyCount()
+
+        def take(_context, body):
+            b = body.contents
+            rows.append((b.entity, b.row, b.type, tuple(b.groups)))
+            return 1 if len(rows) == stop_after else 0
+
+        numbers = (ctypes.c_int32 * len(wanted))(*wanted)
+        return lib.en_dk_bodies(game, map_, numbers, len(wanted), TAKE_BODY(take), None, ctypes.byref(count)), rows, count
+
+    got, rows, count = bodies(SWITCH_MAP, [12_300_000, -1, 5])
+    check("bodies: %d %s" % (got, rows), got == OK and rows == [
+        (12_080_700, 12_300_000, 2, GROUPS), (0, -1, 10, NONE8), (12_080_702, 12_300_000, 2, NONE8)])
+    check("counts of bodies: %s" % (count.numbers(),), count.numbers() == (73, 4, 3, 2, 1))
+    got, rows, count = bodies(SWITCH_MAP, [12_300_000], stop_after=1)
+    check("stops at a body", got == STOPPED and len(rows) == 1 and count.given == 1)
+    got, rows, count = bodies(LATER_MAP, [12_300_000])
+    check("bodies of another version: %d" % got, got == UNSUPPORTED and not rows and count.numbers() == (75, 0, 0, 0, 0))
+    for map_, wanted, want in ((MAP + 1, [1], NOT_FOUND), (BAD_MAP, [1], MALFORMED), (100_000_000, [1], WRONG_CALL),
+                               (NO_MAP, [1], WRONG_CALL), (MAP, [], WRONG_CALL), (MAP, [1] * 1025, WRONG_CALL)):
+        got, rows, count = bodies(map_, wanted)
+        check("no bodies %d %d: %d" % (map_, len(wanted), got), got == want and not rows and count.given == 0)
+
+    def switches(map_, wanted, stop_after=0):
+        rows, count = [], SwitchCount()
+
+        def take(_context, change):
+            c = change.contents
+            rows.append((c.body, c.event, c.on, c.after, c.asks, c.ways, tuple(c.flags), tuple(c.set), tuple(c.clear)))
+            return 1 if len(rows) == stop_after else 0
+
+        numbers = (ctypes.c_uint32 * len(wanted))(*wanted)
+        return (lib.en_dk_switches(game, map_, numbers, len(wanted), TAKE_SWITCH(take), None, ctypes.byref(count)), rows,
+                count)
+
+    got, rows, count = switches(SWITCH_MAP, [12_080_700, 70_002, 5])
+    check("switches: %d %s" % (got, rows), got == OK and rows == SWITCHED)
+    check("counts of switches: %s" % (count.numbers(),), count.numbers() == SWITCH_COUNTS and not any(count.header))
+    got, rows, count = switches(SWITCH_MAP, [12_080_700], stop_after=1)
+    check("stops at a switch", got == STOPPED and rows == SWITCHED[:1] and count.given == 1)
+    got, rows, count = switches(NO_MAP, list(range(1, 8_193)))
+    check("the script of no map switches nobody: %d" % got, got == OK and not rows and count.steps == 2)
+    got, rows, count = switches(LATER_MAP, [1])
+    check("switches of another script: %d" % got, got == UNSUPPORTED and not rows and count.numbers() == (0,) * 17 and
+          list(count.header)[:3] == [2, 0x90, 6])
+    for map_, wanted, want in ((MAP + 1, [1], NOT_FOUND), (BAD_MAP, [1], MALFORMED), (100_000_000, [1], WRONG_CALL),
+                               (MAP, [], WRONG_CALL), (MAP, [1] * 8_193, WRONG_CALL)):
+        got, rows, count = switches(map_, wanted)
+        check("no switches %d %d: %d" % (map_, len(wanted), got), got == want and not rows and count.given == 0)
+    def talks(map_, wanted, stop_after=0, besides=0):
+        rows, count = [], TalkCount()
+
+        def take(_context, step):
+            rows.append(tuple(getattr(step.contents, n) for n, _ in TalkStep._fields_))
+            return 1 if len(rows) == stop_after else 0
+
+        numbers = (ctypes.c_uint32 * len(wanted))(*wanted)
+        return (lib.en_dk_talks(game, map_, numbers, len(wanted), besides, TAKE_TALK(take), None, ctypes.byref(count)),
+                rows, count)
+
+    got, rows, count = talks(SWITCH_MAP, [3_463, 3_483])
+    check("talks: %d %s" % (got, rows), got == OK and rows == TALKS)
+    check("counts of talks: %s" % (count.numbers(),), count.numbers() == (
+        5, 3, 1, UNSUPPORTED, 0, 8, 3, 15, 0, 0, 0, 24, 1, 4, 0, 1, 0) and
+          count.takers[:6] == [1, 47, 1, 0, 0, 0] and count.odd_at[:4] == [0xFF, 1, 0, 0] and count.head[7:9] == [0x48, 1])
+    got, rows, count = talks(SWITCH_MAP, [3_463], besides=1)
+    check("a named flag besides the eight: %d %s" % (got, rows), got == OK and count.given == 15 and
+          rows[-9] == (712_000_004, 1, 3_463, 0, 1, 9, 3_463, 1, 0))
+    got, rows, count = talks(SWITCH_MAP, [3_463], stop_after=2)
+    check("stops at a talk", got == STOPPED and rows == TALKS[:2] and count.given == 2)
+    for map_, wanted, besides, want in ((MAP, [1], 0, NOT_FOUND), (BAD_MAP, [1], 0, MALFORMED), (NO_MAP, [1], 0, WRONG_CALL),
+                                        (100_000_000, [1], 0, WRONG_CALL), (SWITCH_MAP, [], 0, WRONG_CALL),
+                                        (SWITCH_MAP, [1] * 1025, 0, WRONG_CALL), (SWITCH_MAP, [1], 2, WRONG_CALL)):
+        got, rows, count = talks(map_, wanted, besides=besides)
+        check("no talks %d %d: %d" % (map_, len(wanted), got), got == want and not rows and count.given == 0)
     check("no list of flags", lib.en_dk_flags(game, MAP, None, 1, TAKE_FLAG(lambda _c, _f: 0), None, None) == WRONG_CALL)
     check("fights for nobody", lib.en_dk_fights(None, MAP, TAKE_FIGHT(lambda _c, _f: 0), None, None) == WRONG_CALL)
 
@@ -687,6 +930,17 @@ def main():
                  "/map/mapstudio/m12_05_00_00.msb.dcx": placement(models, parts, 75),
                  "/map/mapstudio/m12_07_00_00.msb.dcx": placement(models, parts[:3], 51),
                  "/map/mapstudio/m12_06_00_00.msb.dcx": b"MSB \2" + placement(models, parts)[5:],
+                 "/map/mapstudio/m12_08_00_00.msb.dcx": placement(models, [
+                     (2, 0, 12_080_700, (12_300_000, 0), (0, 0, 0), (0, 0, 0), GROUPS),
+                     (2, 0, 12_080_701, (12_300_001, 0), (0, 0, 0), (0, 0, 0), GROUPS),
+                     (10, 2, 0, (-1, 0), (0, 0, 0), (0, 0, 0), NONE8),
+                     (2, 0, 12_080_702, (12_300_000, 0), (0, 0, 0), (0, 0, 0))]),
+                 "/event/m12_08_00_00.emevd.dcx": script(SWITCHING),
+                 "/script/talk/m12_08_00_00.talkesdbnd.dcx": h.binder([
+                     ("x\\y\\t712000001.esd", talk_script(SEVERAL)), ("t712000002.esd", b"fSSL" + talk_script(CLEARS)[4:]),
+                     ("t712000003.esd", talk_script(CLEARS)), ("other.txt", b"none"),
+                     ("t712000004.esd", talk_script(ASKS_NINE))]),
+                 "/script/talk/m11_00_00_00.talkesdbnd.dcx": b"no binder at all" * 9,
                  "/event/m60_43_39_00.emevd.dcx": script(SCRIPT),
                  "/event/common_func.emevd.dcx": script(SHARED),
                  "/event/common.emevd.dcx": script([(0, [(2003, 15, struct.pack("<I", 801)), (2003, 22, struct.pack(
@@ -729,7 +983,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 10 label 0."))
+            check("loads", lines[0].startswith("abi 14 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -749,8 +1003,16 @@ def main():
             (("fights", MAP, 0), "fights 0 version 205 events 2 steps 6 amiss 0 0 shared 0 given 3 runs 3 lost 1 short 0 "
              "odd 0 nameless 0 hidden 1 falls 1 cut 0 header 0 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *f) for f in FOUGHT))),
-            (("flags", MAP, 9_100), "flags 0 version 205 given 1 runs 3 lost 1 odd 0 alone 2 ranges 0 odd 0 own 0 calls 1 "
-             "sum " + digest_bytes(struct.pack("<5I", *FLAGGED[1]))),
+            (("flags", MAP, 9_100), "flags 0 version 205 given 2 runs 3 lost 1 odd 0 alone 2 ranges 1 odd 0 own 0 calls 2 "
+             "sum " + digest_bytes(b"".join(struct.pack("<7I", *r) for r in FLAGGED[1:]))),
+            (("bodies", SWITCH_MAP, 12_300_001), "bodies 0 version 73 characters 4 given 1 grouped 2 cramped 1 calls 1 "
+             "sum " + digest_bytes(struct.pack("<IiI8I", 12_080_701, 12_300_001, 2, *GROUPS))),
+            (("switches", SWITCH_MAP, 12_080_700), "switches 0 version 205 given 2 runs 3 odd 0 switches 4 unreached 0 "
+             "jumps 10 lost 0 passed 0 calls 2 sum " +
+             digest_bytes(b"".join(struct.pack("<30I", *s[:6], *s[6], *s[7], *s[8]) for s in SWITCHED[:2]))),
+            (("talks", SWITCH_MAP, 3_483), "talks 0 files 5 talks 3 unread 1 amiss 0 given 4 states 15 sets 4 calls 4 sum " +
+             digest_bytes(b"".join(struct.pack("<9I", *t) for t in TALKS if t[2] in (0, 3_483)))),
+            (("threads", MAP, 6), "threads 0 of 6 the same 6 calls %d" % (50 * (len(placed) + len(FOUGHT)))),
             (("masks", 0, 0), "masks 0 sheets 2 refused 1 why 4 given 3 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *m) for m in masked))),
             (("tile", 307, 5), "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(whole)),

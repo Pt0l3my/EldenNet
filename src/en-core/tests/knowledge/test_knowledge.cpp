@@ -139,14 +139,14 @@ TEST_CASE("the shipped world: nine world stages, Tanith's track, the regions' sk
   CHECK_FALSE(sky("roundtable"));
   CHECK_FALSE(sky("underground"));
   // Nothing is verified in game yet; since O209 the game reads every alias with an id from research all the same, and
-  // one with no id never (MEM §6.2).
+  // one with no id never (MEM §6.2), save a step made of others, all of them read.
   std::vector<std::uint32_t> ids;
   for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
     const CatalogueFlag& f = w.knowledge.catalogue().flags[i];
     CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Game));
     CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Eval));
-    CHECK(w.knowledge.catalogue().read(i, Realm::Game) == (f.id != 0));
-    CHECK(w.knowledge.catalogue().read(i, Realm::Eval) == (f.id != 0));
+    CHECK(w.knowledge.catalogue().read(i, Realm::Game) == (f.id != 0 || f.made()));
+    CHECK(w.knowledge.catalogue().read(i, Realm::Eval) == (f.id != 0 || f.made()));
     if (f.id != 0) ids.push_back(f.id);
   }
   std::sort(ids.begin(), ids.end());
@@ -220,7 +220,8 @@ TEST_CASE("before a frame nothing holds: the pilot at his base stage, and block 
   frame.bits.reset();
   const FlagState none = w.knowledge.from_frame(list, frame, Realm::Game, 1);
   for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
-    CHECK(none.flag(i) == (w.knowledge.catalogue().flags[i].id != 0 ? Tri::F : Tri::U));
+    const CatalogueFlag& f = w.knowledge.catalogue().flags[i];
+    CHECK(none.flag(i) == (f.id != 0 || f.made() ? Tri::F : Tri::U));
   }
 }
 
@@ -316,7 +317,7 @@ TEST_CASE("predicates in three values: Kleene's and, or and not; runes, journey,
   CHECK(w.knowledge.eval("journey >= 2", two, v2) == Tri::F);
   CHECK(w.knowledge.eval("world('castle_fallen')", two, v2) == Tri::T);
   CHECK(w.knowledge.eval("world('star_fallen')", two, v2) == Tri::F);
-  CHECK(w.knowledge.eval("stage('kale', 'howl_told')", two, v2) == Tri::F);
+  CHECK(w.knowledge.eval("stage('kale', 'howl_told')", two, v2) == Tri::U);  // its flag has no number yet
   CHECK(w.knowledge.eval("stage('kale', 'howl_told')", none, vn) == Tri::U);
   CHECK(w.knowledge.eval("region('limgrave')", two, v2) == Tri::U);  // the place group maps no region yet
   CHECK(w.knowledge.eval("flag('no.such_alias')", two, v2) == Tri::U);  // does not compile: Unknown
@@ -366,22 +367,49 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
     CHECK(errors.size() == 1);
     CHECK(has_part(errors, ".proved_by: each is another flag, both of the kind state"));
   }
+  // A step made of others: of flags with numbers of their own, itself a state, and with no number beside them.
+  for (const char* of : {"no.such_flag", "melina.burnt", "melina.forsaken"}) {
+    CAPTURE(of);
+    CHECK(has_part(build_errors("flags/catalog.toml", "when_set = [\"story.erdtree_burned\"]", "when_set = [\"" + std::string(of) + "\"]"),
+                   ".when_set: each is a flag of the catalogue with a number of its own"));
+  }
+  CHECK(has_part(build_errors("flags/catalog.toml", "when_set = [\"story.erdtree_burned\"]", "id = 5\nwhen_set = [\"story.erdtree_burned\"]"),
+                 ": needs an id, or a block and its offset, or the flags it is made of"));
+  CHECK(has_part(build_errors("flags/catalog.toml", "when_set = [\"story.erdtree_burned\"]", "# none"),
+                 ".when_set: a flag made of others is of the kind state"));
   CHECK(has_part(build_errors("flags/catalog.toml", "verified = false\nspoiler = 1\nmatch = [\"godrick\", \"grafted\"]",
                               "verified = true\nspoiler = 1\nmatch = [\"godrick\", \"grafted\"]"),
                  "flag[0].verified: needs its evidence"));
 }
 
-TEST_CASE("the howl stage: Unknown in game, false at every fixture state, and shown once its flag is set") {
+TEST_CASE("the howl stage: Unknown in game and at every fixture state that says nothing of it, and shown once its flag is set") {
   const World w = shipped();
   CHECK(w.knowledge.active_stage(w.kale, w.knowledge.unread()) == 0);
   CHECK(w.knowledge.active_stage(w.kale, state(w, "after_radahn")) == 0);
   auto told = w.knowledge.fixture("schema = 1\nstate = \"howl\"\n[flags]\n\"kale.howl_told\" = true\n");
   REQUIRE(told.has_value());
   CHECK(w.knowledge.active_stage(w.kale, *told) == 1);
+  // A state says "not yet" of a step with no number by naming it: in [flags] as false, or as passed and taken back.
+  auto not_yet = w.knowledge.fixture("schema = 1\nstate = \"howl\"\n[flags]\n\"kale.howl_told\" = false\n");
+  REQUIRE(not_yet.has_value());
+  CHECK(w.knowledge.eval("flag('kale.howl_told')", *not_yet, w.knowledge.derive(*not_yet)) == Tri::F);
+  const auto& flags = w.knowledge.catalogue().flags;
+  const auto step = std::find_if(flags.begin(), flags.end(), [](const CatalogueFlag& f) {
+    return !f.outcome && f.id == 0 && f.proved_by.empty();
+  });
+  if (step != flags.end()) {  // none once every step has its number
+    const auto kept = w.knowledge.fixture("schema = 1\nstate = \"kept\"\npassed = [\"" + step->alias + "\"]\n");
+    REQUIRE(kept.has_value());
+    const WorldView v = w.knowledge.derive(*kept);
+    CHECK(w.knowledge.eval("flag('" + step->alias + "')", *kept, v) == Tri::F);
+    CHECK(w.knowledge.eval("passed('" + step->alias + "')", *kept, v) == Tri::T);
+    CHECK(w.knowledge.eval("passed('" + step->alias + "')", state(w, "fresh"), w.knowledge.derive(state(w, "fresh"))) == Tri::U);
+  }
   // The grounding names the later stages that can't be read, for O219's guard: none once every flag is read.
   const auto unread = [&](const FlagState& fs) { return w.knowledge.view(fs).personas[w.kale].unread; };
   CHECK(unread(w.knowledge.unread()) == std::vector<std::size_t>{1});
-  CHECK(unread(state(w, "after_radahn")).empty());
+  CHECK(unread(state(w, "after_radahn")) == std::vector<std::size_t>{1});
+  CHECK(unread(*not_yet).empty());
   CHECK(unread(*told).empty());
   const nlohmann::json r = w.pack.personas[w.kale].resolved(1);
   CHECK(r["stage"]["mood"] == "easygoing, curious how that went");
@@ -390,7 +418,7 @@ TEST_CASE("the howl stage: Unknown in game, false at every fixture state, and sh
   CHECK_FALSE(w.knowledge.fixture("schema = 1\n[flags]\n\"kale.secret\" = true\n").has_value());
   CHECK_FALSE(w.knowledge.fixture("schema = 1\nunproved = [\"kale.secret\"]\n").has_value());
   CHECK_FALSE(w.knowledge.fixture("schema = 1\nunproved = \"boss.godrick\"\n").has_value());
-  // An `unproved` one reads Unknown whatever its bit, as a flag with no number does in the game.
+  // An `unproved` one reads Unknown whatever its bit, though it has a number.
   const auto unproved = w.knowledge.fixture("schema = 1\nunproved = [\"boss.godrick\"]\n[flags]\n\"boss.godrick\" = true\n");
   REQUIRE(unproved.has_value());
   const std::size_t castle = *w.knowledge.catalogue().find("boss.godrick");
@@ -408,11 +436,18 @@ TEST_CASE("Tanith's track at after_rykard: its last step whose flags are set hol
   for (const Known& k : w.knowledge.known(w.kale, fs, v)) CHECK(k.item.rfind("q:", 0) != 0);
 }
 
+// The catalogue's rows with a number of their own: a step made of others is told by those, never watched.
+std::size_t numbered(const Knowledge& k) {
+  const std::vector<CatalogueFlag>& flags = k.catalogue().flags;
+  return static_cast<std::size_t>(std::count_if(flags.begin(), flags.end(), [](const CatalogueFlag& f) { return !f.made(); }));
+}
+
 TEST_CASE("the watch list and a frame: a ci: record verifies in the eval's realm alone") {
   const World w = load(with_pilot_overrides());
   const WatchList eval = w.knowledge.watch(Realm::Eval, 3);
   CHECK(w.knowledge.watch(Realm::Game, 3).ids.empty());
-  REQUIRE(eval.ids.size() == w.knowledge.catalogue().flags.size());
+  REQUIRE(eval.ids.size() == numbered(w.knowledge));
+  REQUIRE(eval.ids.size() < w.knowledge.catalogue().flags.size());
   CHECK(std::is_sorted(eval.ids.begin(), eval.ids.end()));
   // A frame of the list's version sets what it reads: after_radahn's aliases (the general's fall, the star, and the
   // steps of the persona blocks it sets, S14.1.c), bit for bit.
@@ -489,6 +524,14 @@ TEST_CASE("T5: blocks 1 to 5 never change with the world; block 5b only with wha
   CHECK(by_state["after_mohg"] == by_state["after_morgott"]);
   CHECK(by_state["fresh"] != by_state["after_godrick"]);
   CHECK(by_state["after_radahn"] != by_state["after_godrick"]);
+}
+
+TEST_CASE("the flag catalogue is read past 64 KB, to its own cap; another file of the pack is not") {
+  const std::string more = "schema = 1\n# " + std::string(70 * 1024, 'x') + "\n";
+  CHECK(build_errors("flags/catalog.toml", "schema = 1\n", more).empty());
+  CHECK(has_part(build_errors("regions.toml", "schema = 1\n", more), "regions.toml:0: is larger than 64 KB"));
+  const std::string too_much = "schema = 1\n# " + std::string(256 * 1024, 'x') + "\n";
+  CHECK(has_part(build_errors("flags/catalog.toml", "schema = 1\n", too_much), "is larger than 256 KB"));
 }
 
 TEST_CASE("the developer-label firewall: no alias and no four-word run of a note in the pilot's prompts (MEM §7.6)") {
@@ -595,7 +638,14 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   CHECK(out([](Behaviour& b) { b.pacing.fight_max = 21; }) == "pacing.fight_max");
   CHECK(out([](Behaviour& b) { b.pacing.idle_max = 9; }) == "pacing.idle_max");
   CHECK(out([](Behaviour& b) { b.pacing.talk_max = 13; }) == "pacing.talk_max");
-  CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::Idle).cooldown_s = 21601; }) == "reactions.idle.cooldown_s");
+  CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::Idle).cooldown_s = 1801; }) == "reactions.idle.cooldown_s");
+  // What a fight or a status brings waits 300 s at most, the last of them status_foe; the others 1,800 s.
+  CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::LowHp).cooldown_s = 301; }) == "reactions.low_hp.cooldown_s");
+  CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::StatusFoe).cooldown_s = 301; }) ==
+        "reactions.status_foe.cooldown_s");
+  Behaviour most;
+  for (std::size_t i = 0; i < kReactionCount; ++i) most.reactions.by_id[i].cooldown_s = i < 12 ? 300 : 1800;
+  CHECK_FALSE(check_behaviour(most));
   CHECK(out([](Behaviour& b) { b.autonomy.period_s = 29; }) == "autonomy.period_s");
   CHECK(out([](Behaviour& b) { b.pools.max_jobs_per_session = 601; }) == "pools.max_jobs_per_session");
   CHECK(out([](Behaviour& b) { b.knowledge.lines = 3; }) == "knowledge.lines");
@@ -729,7 +779,7 @@ TEST_CASE("through the core: the watch list goes out once, a frame of it grounds
   (void)s.feed(in(data_ready()));
   REQUIRE(s.watch.has_value());
   REQUIRE(s.watch->ids != nullptr);
-  CHECK(s.watch->ids->size() == s.core.knowledge().catalogue().flags.size());
+  CHECK(s.watch->ids->size() == numbered(s.core.knowledge()));
   s.watch.reset();
   (void)s.feed(CoreInput{proto::NetHealth{true}});
   CHECK_FALSE(s.watch.has_value());  // once per load

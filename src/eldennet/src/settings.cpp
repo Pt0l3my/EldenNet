@@ -46,6 +46,8 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "self_awareness") return &f.self_awareness;
   if (key == "status_awareness") return &f.status_awareness;
   if (key == "light_check") return &f.light_check;
+  if (key == "at_graces") return &f.at_graces;
+  if (key == "in_doll") return &f.in_doll;
   return nullptr;
 }
 
@@ -109,7 +111,8 @@ std::optional<CountKey> count_key(core::Behaviour& b, std::string_view key) noex
   if (key == kPoolJobsKey) return CountKey{&b.pools.max_jobs_per_session, core::Pools::kMaxJobs};
   if (key == "knowledge.lines") return CountKey{&b.knowledge.lines, core::KnowledgeLimits::kLines};
   if (core::ReactionSetting* set = reaction_key(b, key, "cooldown_s")) {
-    return CountKey{&set->cooldown_s, core::Reactions::kCooldown};
+    const auto at = static_cast<core::Reaction>(set - b.reactions.by_id.data());
+    return CountKey{&set->cooldown_s, core::Reactions::cooldown(at)};
   }
   return std::nullopt;
 }
@@ -336,7 +339,7 @@ void read_reactions(Reader& r, const toml::table& t, Settings& s) {
         if (const auto b = r.boolean(rv, at)) set.on = *b;
       } else if (rk.str() == "cooldown_s") {
         if (const auto n = r.count(rv, at, core::WholeBounds{0, core::Reactions::kCooldownOnce})) {
-          set.cooldown_s = std::min(*n, core::Reactions::kCooldown.hi);
+          set.cooldown_s = std::min(*n, core::Reactions::cooldown(*id).hi);
         }
       } else {
         r.problem(at, "is not a key of settings.toml");
@@ -578,7 +581,7 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   core::Behaviour held = b;
   std::vector<std::string> keys;
   for (const char* k : {"chat", "barks", "speak_up", "callout", "memory", "labels", "npc_to_npc", "self_awareness",
-                        "status_awareness", "light_check"}) {
+                        "status_awareness", "light_check", "at_graces", "in_doll"}) {
     keys.push_back(std::string("features.") + k);
   }
   for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",

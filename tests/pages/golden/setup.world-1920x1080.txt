@@ -199,66 +199,66 @@ text    on.gold      1306, 200    8x25   clip1 glyphs 1 "6"
 text    gold.hi      1334, 201   48x22   clip1 glyphs 5 "Ready"
 fill    gold         1334, 232   47x3    clip1
 line    rule          340, 235 1540x1    clip1
-fill    ground.2      340, 260 1540x130  r5 clip1
-stroke  rule          340, 260 1540x130  r5 w1 clip1
+fill    ground.2      340, 260 1540x110  r5 clip1
+stroke  rule          340, 260 1540x110  r5 w1 clip1
 text    gold          365, 280  154x20   clip1 glyphs 14 "Talk to somebody"
-text    ink.body      365, 330  996x25   clip1 glyphs 96 "Walk up to somebody listed on Characters › Named NPCs. When the hint names them, press B, type a line and press Enter."
-fill    ground.2      340, 410 1540x240  r5 clip1
-stroke  rule          340, 410 1540x240  r5 w1 clip1
-text    gold          365, 430  125x20   clip1 glyphs 11 "What is ready"
-line    rule          365, 465 1490x1    clip1
-text    moss          365, 473   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503, 471  197x28   clip1 glyphs 18 "EldenNet on this game"
-text    ink.mute      720, 473  253x25   clip1 glyphs 25 "AI is paused for this session."
-line    rule          365, 505 1490x1    clip1
-text    moss          365, 513   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503, 511  122x28   clip1 glyphs 12 "Your provider"
-text    ink.mute      645, 513   84x25   clip1 glyphs 10 "openrouter"
-line    rule          365, 545 1490x1    clip1
-text    moss          365, 553   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503, 551  122x28   clip1 glyphs 12 "The self-test"
-text    ink.mute      645, 553   42x25   clip1 glyphs 5 "Quick"
-line    rule          365, 585 1490x1    clip1
-text    moss          365, 593   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503, 591  131x28   clip1 glyphs 13 "Prepared lines"
-text    ink.mute      654, 593  253x25   clip1 glyphs 25 "They are prepared as you play."
-fill    ground.2      340, 670 1540x130  r5 clip1
-stroke  rule          340, 670 1540x130  r5 w1 clip1
-text    gold          365, 690   96x20   clip1 glyphs 9 "Reading it"
-text    ink.body      365, 738 1453x28   clip1 glyphs 127 "Text too small, or its ground too dark? Settings › Interface sets the chat box, and GraceUI's pages set this menu and open it in your browser: see Related."
-stroke  edge          340, 820   78x45   r3 w1 clip1
-text    ink.hi        360, 829   38x28   clip1 glyphs 4 "Back"
-fill    gold         1784, 820   96x45   r3 clip1
-text    on.gold      1804, 829   56x28   clip1 glyphs 6 "Finish"
-fill    ground.2      340, 895 1540x213  r5 clip1
-stroke  rule          340, 895 1540x213  r5 w1 clip1
-text    gold          365, 915   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 945  350x1    clip1
-text    ink.hi        380, 955   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute      380, 983  312x25   clip1 glyphs 30 "How EldenNet looks in game: its chat "
-text    ink.mute      380,1008  295x25   clip1 glyphs 30 "box, and where people's lines show."
-segment gold          683, 969   14x0    w2 clip1 v
-segment gold          692, 964    5x5    w2 clip1 v
-segment gold          692, 969    5x5    r1 w2 clip1 ^
-line    rule          745, 945  350x1    clip1
-text    ink.hi        760, 955  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-segment gold         1063, 969   14x0    w2 clip1 v
-segment gold         1072, 964    5x5    w2 clip1 v
-segment gold         1072, 969    5x5    r1 w2 clip1 ^
-line    rule         1125, 945  350x1    clip1
-text    ink.hi       1140, 955  216x28   clip1 glyphs 23 "graceui/graceui.browser"
-segment gold         1443, 969   14x0    w2 clip1 v
-segment gold         1452, 964    5x5    w2 clip1 v
-segment gold         1452, 969    5x5    r1 w2 clip1 ^
-line    rule         1505, 945  350x1    clip1
-text    ink.hi       1520, 955   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute     1520, 983  304x25   clip1 glyphs 31 "EldenNet's own guides, bundled with "
-text    ink.mute     1520,1008  253x25   clip1 glyphs 26 "it: getting started, privacy, "
-text    ink.mute     1520,1033  304x25   clip1 glyphs 32 "spoilers, keys, troubleshooting and "
-text    ink.mute     1520,1058   42x25   clip1 glyphs 5 "more."
-segment gold         1823, 969   14x0    w2 clip1 v
-segment gold         1832, 964    5x5    w2 clip1 v
-segment gold         1832, 969    5x5    r1 w2 clip1 ^
+text    ink.body      365, 320  996x25   clip1 glyphs 96 "Walk up to somebody listed on Characters › Named NPCs. When the hint names them, press B, type a line and press Enter."
+fill    ground.2      340, 390 1540x240  r5 clip1
+stroke  rule          340, 390 1540x240  r5 w1 clip1
+text    gold          365, 410  125x20   clip1 glyphs 11 "What is ready"
+line    rule          365, 445 1490x1    clip1
+text    moss          365, 453   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 451  197x28   clip1 glyphs 18 "EldenNet on this game"
+text    ink.mute      720, 453  253x25   clip1 glyphs 25 "AI is paused for this session."
+line    rule          365, 485 1490x1    clip1
+text    moss          365, 493   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 491  122x28   clip1 glyphs 12 "Your provider"
+text    ink.mute      645, 493   84x25   clip1 glyphs 10 "openrouter"
+line    rule          365, 525 1490x1    clip1
+text    moss          365, 533   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 531  122x28   clip1 glyphs 12 "The self-test"
+text    ink.mute      645, 533   42x25   clip1 glyphs 5 "Quick"
+line    rule          365, 565 1490x1    clip1
+text    moss          365, 573   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 571  131x28   clip1 glyphs 13 "Prepared lines"
+text    ink.mute      654, 573  253x25   clip1 glyphs 25 "They are prepared as you play."
+fill    ground.2      340, 650 1540x113  r5 clip1
+stroke  rule          340, 650 1540x113  r5 w1 clip1
+text    gold          365, 670   96x20   clip1 glyphs 9 "Reading it"
+text    ink.body      365, 710 1453x28   clip1 glyphs 127 "Text too small, or its ground too dark? Settings › Interface sets the chat box, and GraceUI's pages set this menu and open it in your browser: see Related."
+stroke  edge          340, 783   78x45   r3 w1 clip1
+text    ink.hi        360, 792   38x28   clip1 glyphs 4 "Back"
+fill    gold         1784, 783   96x45   r3 clip1
+text    on.gold      1804, 792   56x28   clip1 glyphs 6 "Finish"
+fill    ground.2      340, 858 1540x213  r5 clip1
+stroke  rule          340, 858 1540x213  r5 w1 clip1
+text    gold          365, 878   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 908  350x1    clip1
+text    ink.hi        380, 918   84x28   clip1 glyphs 9 "Interface"
+text    ink.mute      380, 946  312x25   clip1 glyphs 30 "How EldenNet looks in game: its chat "
+text    ink.mute      380, 971  295x25   clip1 glyphs 30 "box, and where people's lines show."
+segment gold          683, 932   14x0    w2 clip1 v
+segment gold          692, 927    5x5    w2 clip1 v
+segment gold          692, 932    5x5    r1 w2 clip1 ^
+line    rule          745, 908  350x1    clip1
+text    ink.hi        760, 918  188x28   clip1 glyphs 20 "graceui/graceui.menu"
+segment gold         1063, 932   14x0    w2 clip1 v
+segment gold         1072, 927    5x5    w2 clip1 v
+segment gold         1072, 932    5x5    r1 w2 clip1 ^
+line    rule         1125, 908  350x1    clip1
+text    ink.hi       1140, 918  216x28   clip1 glyphs 23 "graceui/graceui.browser"
+segment gold         1443, 932   14x0    w2 clip1 v
+segment gold         1452, 927    5x5    w2 clip1 v
+segment gold         1452, 932    5x5    r1 w2 clip1 ^
+line    rule         1505, 908  350x1    clip1
+text    ink.hi       1520, 918   38x28   clip1 glyphs 4 "Docs"
+text    ink.mute     1520, 946  304x25   clip1 glyphs 31 "EldenNet's own guides, bundled with "
+text    ink.mute     1520, 971  253x25   clip1 glyphs 26 "it: getting started, privacy, "
+text    ink.mute     1520, 996  304x25   clip1 glyphs 32 "spoilers, keys, troubleshooting and "
+text    ink.mute     1520,1021   42x25   clip1 glyphs 5 "more."
+segment gold         1823, 932   14x0    w2 clip1 v
+segment gold         1832, 927    5x5    w2 clip1 v
+segment gold         1832, 932    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -268,5 +268,5 @@ fill    ground.well   474,1044   42x28   r3
 stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1781, 817  102x51   r5 w3 clip1
-# 269 items, 9924 vertices, 31110 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1781, 780  102x51   r5 w3 clip1
+# 270 items, 9944 vertices, 31140 indices, 4 commands; check_draw_list: passes

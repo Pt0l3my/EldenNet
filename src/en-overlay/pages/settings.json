@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "e4b24284c8757e2f"
+    "hash": "21e2be5b23b6c90e"
   },
   "settings": [
     {
@@ -553,6 +553,41 @@
       "locked": false
     },
     {
+      "key": "features.at_graces",
+      "type": "bool",
+      "default": true,
+      "label": "Melina speaks at graces",
+      "help": "Where your story allows it, she is there to talk to beside a lit site of grace, and may speak first. Off, she says nothing there; what she remembers is kept. Takes effect at once.",
+      "synonyms": [
+        "melina",
+        "grace",
+        "companion",
+        "maiden",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.in_doll",
+      "type": "bool",
+      "default": true,
+      "label": "Ranni speaks through the doll",
+      "help": "Where your story has come to it, she can be spoken to wherever you are, with nobody else near. Off, she says nothing that way; what she remembers is kept. Takes effect at once.",
+      "synonyms": [
+        "ranni",
+        "doll",
+        "companion",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
       "key": "knowledge.lines",
       "type": "integer",
       "default": 10,
@@ -750,7 +785,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: enters a fight",
@@ -765,7 +800,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.engaged.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.engaged.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.struck_hard.on",
@@ -788,7 +827,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: takes a heavy blow",
@@ -803,7 +842,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.struck_hard.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.struck_hard.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.low_hp.on",
@@ -826,7 +869,7 @@
       "type": "integer",
       "default": 60,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: badly hurt",
@@ -841,7 +884,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.low_hp.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.low_hp.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.ally_fell.on",
@@ -864,7 +911,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: sees one of their own fall",
@@ -879,7 +926,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.ally_fell.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.ally_fell.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.foe_fell.on",
@@ -902,7 +953,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: fells a foe",
@@ -917,7 +968,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.foe_fell.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_fell.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.player_fell.on",
@@ -940,7 +995,7 @@
       "type": "integer",
       "default": 0,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: sees you fall",
@@ -955,7 +1010,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.player_fell.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.player_fell.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.foe_fled.on",
@@ -978,7 +1037,7 @@
       "type": "integer",
       "default": 30,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: a foe breaks away",
@@ -993,7 +1052,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.foe_fled.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_fled.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.foe_healed.on",
@@ -1016,7 +1079,7 @@
       "type": "integer",
       "default": 30,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: a foe heals",
@@ -1031,7 +1094,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.foe_healed.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_healed.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_self.on",
@@ -1054,7 +1121,7 @@
       "type": "integer",
       "default": 30,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: suffers a status",
@@ -1069,7 +1136,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_self.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_plea.on",
@@ -1092,7 +1163,7 @@
       "type": "integer",
       "default": 45,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: asks for help with a status",
@@ -1107,7 +1178,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_plea.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_warn.on",
@@ -1130,7 +1205,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: warns of a status",
@@ -1145,7 +1220,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_warn.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_foe.on",
@@ -1168,7 +1247,7 @@
       "type": "integer",
       "default": 20,
       "min": 0,
-      "max": 1800,
+      "max": 300,
       "step": 5,
       "unit": "s",
       "label": "Wait: remarks on a foe's status",
@@ -1183,7 +1262,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_foe.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.greet_player.on",
@@ -1221,7 +1304,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.greet_player.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.greet_player.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.stage_talk.on",
@@ -1259,7 +1346,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.stage_talk.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.stage_talk.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.news.on",
@@ -1297,7 +1388,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.news.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.news.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.greet_npc.on",
@@ -1335,7 +1430,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.greet_npc.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.greet_npc.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.answer.on",
@@ -1373,7 +1472,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.answer.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.answer.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.idle.on",
@@ -1411,7 +1514,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:sleep",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.idle.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.saw_kill.on",
@@ -1449,7 +1556,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.saw_kill.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.saw_kill.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.saw_victory.on",
@@ -1487,7 +1598,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.saw_victory.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.saw_victory.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "pacing.gap_s",

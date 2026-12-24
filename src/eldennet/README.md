@@ -44,7 +44,7 @@ T1 then runs, each state logged and written to the watch block for the launcher'
 8. **Connect** (`overlay.cpp`, en-overlay): GraceUI found by graceui-sys's look (its module name, an export scan, then
    `GraceUI\graceui.dll` in the game's folder, which it loads), again every 250 ms for at most 30 s, but at once when no
    copy is installed there and none is loaded (graceui-sys's own rule, `GRACEUI_SYS_STOP_IF_ABSENT`, GraceUI D164); then
-   `connect` as `eldennet`, with its floor (GraceUI 0.2.154) and the caps it uses, and, connected, the F11 view, the
+   `connect` as `eldennet`, with its floor (GraceUI 0.2.159) and the caps it uses, and, connected, the F11 view, the
    Mark's hotkey and, on the main path, the conversation's surfaces with GraceUI's own fonts read from its folder
    (below; `surfaces state=… faces=… talk=… chord=… wake=…`). One log line, `connect ok=… outcome=… how=… looks=… installed=… graceui=… view=… mark=…
    mark_bound=… world=…` (`view=unbound` when F11 was taken first, with a line `view hotkey=unbound` beside it); a
@@ -280,7 +280,7 @@ After each wake, once T1 has published the connection:
   result=refused why=paused`), and a draft is blocked with en-proto's `kAiPausedDraft`. Never stored: every start has it
   off. The tests' switch, `ELDENNET_TEST_PAUSE=on` in the environment, pauses from T6's start in a probe build alone;
   the release DLL logs `ai_pause asked=test accepted=0` and refuses. The pages bind it (`overlay.cpp`): each wake
-  `SpaceFacts::calls` is `ai_calls` and `SpaceFacts::ai_paused` is `ai_paused` (AI › Requests, Home's Model calls card
+  `SpaceFacts::calls` is `ai_calls` and `SpaceFacts::ai_paused` is `ai_paused` (AI › Payloads, Home's line on the calls
   and the Status card's line); the space's `ai.pause`, GraceUI's quick switch, comes as an `AiRequest` of kind Pause,
   which `ai_request` hands to `ai_pause` whether or not the AI files are read (`page what=command name=ai.pause key=on
   result=ok`); and the space refuses `selftest.run` and `models.list` itself while paused, in en-proto's

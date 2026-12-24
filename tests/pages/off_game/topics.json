@@ -333,132 +333,6 @@
   "ai.status": {
     "sentence": ""
   },
-  "calls": {
-    "requests": {
-      "columns": [
-        {
-          "id": "time",
-          "label": "Time"
-        },
-        {
-          "id": "slot",
-          "label": "Job"
-        },
-        {
-          "id": "purpose",
-          "label": "Purpose"
-        },
-        {
-          "id": "speaker",
-          "label": "Speaker"
-        },
-        {
-          "id": "provider_model",
-          "label": "Provider and model"
-        },
-        {
-          "id": "first_token",
-          "label": "First token",
-          "numeric": true
-        },
-        {
-          "id": "total",
-          "label": "Total",
-          "numeric": true
-        },
-        {
-          "id": "tokens",
-          "label": "Tokens",
-          "numeric": true
-        },
-        {
-          "id": "outcome",
-          "label": "Outcome",
-          "tone": "outcome_tone"
-        },
-        {
-          "drawer": true,
-          "id": "why",
-          "label": "Why"
-        },
-        {
-          "drawer": true,
-          "id": "light",
-          "label": "Light check"
-        },
-        {
-          "drawer": true,
-          "id": "text",
-          "label": "Text shown"
-        }
-      ],
-      "rows": [
-        {
-          "at_ms": 705000,
-          "id": "5",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "lantern-box",
-          "purpose": "model list",
-          "time": "0:11:45",
-          "total": "0.14 s",
-          "total_ms": 140
-        },
-        {
-          "at_ms": 705000,
-          "id": "4",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "openrouter",
-          "purpose": "model list",
-          "time": "0:11:45",
-          "total": "0.61 s",
-          "total_ms": 610
-        },
-        {
-          "at_ms": 690900,
-          "first_token": "0.38 s",
-          "first_token_ms": 380,
-          "id": "3",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "self-test",
-          "slot": "Self-test",
-          "time": "0:11:30",
-          "tokens": 120,
-          "total": "1.02 s",
-          "total_ms": 1020
-        },
-        {
-          "at_ms": 690300,
-          "first_token": "0.42 s",
-          "first_token_ms": 420,
-          "id": "2",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "self-test",
-          "slot": "Self-test",
-          "time": "0:11:30",
-          "tokens": 106,
-          "total": "0.59 s",
-          "total_ms": 590
-        },
-        {
-          "at_ms": 690000,
-          "id": "1",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "openrouter",
-          "purpose": "self-test",
-          "time": "0:11:30",
-          "total": "0.30 s",
-          "total_ms": 300
-        }
-      ]
-    }
-  },
   "content": {
     "off": {
       "items": [
@@ -501,7 +375,7 @@
         {
           "file": "disable.toml",
           "line": "Line 3",
-          "problem": "cards[1]: names no shipped card, so nothing is turned off",
+          "problem": "cards[1] names no shipped card, so nothing is turned off.",
           "state": "Loaded"
         },
         {
@@ -540,30 +414,15 @@
     }
   },
   "conversation/12": {
-    "columns": [
+    "lines": [
       {
-        "id": "who",
-        "label": "Who"
-      },
-      {
-        "id": "line",
-        "label": "Line"
-      },
-      {
-        "id": "when",
-        "label": "When"
-      }
-    ],
-    "rows": [
-      {
-        "id": "1",
-        "line": "Is the lamp yours?",
+        "own": true,
+        "text": "Is the lamp yours?",
         "when": "11 min",
         "who": "You"
       },
       {
-        "id": "2",
-        "line": "It keeps me as I keep it.",
+        "text": "It keeps me as I keep it.",
         "when": "11 min",
         "who": "Oswin the Lamplighter"
       }
@@ -975,6 +834,18 @@
             },
             {
               "text": " answer when you speak to them."
+            }
+          ],
+          [
+            {
+              "text": "Two of them can be spoken to with nobody standing there, once your story has come to it: one at sites of grace, one wherever you go. Each has a switch under Companions on "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Conversation"
+            },
+            {
+              "text": "."
             }
           ],
           [
@@ -2175,7 +2046,7 @@
         },
         {
           "label": "Seen you pass by",
-          "value": "2 times"
+          "value": "twice"
         }
       ]
     },
@@ -2595,23 +2466,84 @@
     "can_forget": false,
     "sentence": "3 backups, the newest of 27 November 2026, 14:05."
   },
-  "met/1.ferry_warden": {
+  "met/1.met.ferry_warden": {
     "heard": {
       "items": []
     },
     "sentence": "Alive when last met. Met once, after 50 min of play."
   },
-  "met/1.lantern_keeper": {
-    "heard": {
-      "items": []
-    },
-    "sentence": "Alive when last met. Met 4 times, first after 10 min of play and last after 2 h 30. Warm towards you. They have seen you pass by 2 times."
+  "met/1.met.lantern_keeper": {},
+  "met/1.persona.ferryman": {},
+  "met/1.persona.weaver": {},
+  "met/2.met.lantern_keeper": {},
+  "met/2.persona.ferryman": {},
+  "met/2.persona.weaver": {},
+  "named.journey/1": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "role",
+        "label": "What they do"
+      }
+    ],
+    "rows": [
+      {
+        "group": "People you have met",
+        "id": "met.ferry_warden",
+        "name": "Merrit of the Ferry"
+      },
+      {
+        "group": "People you have met",
+        "id": "met.lantern_keeper",
+        "name": "Oswin the Lamplighter"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.ferryman",
+        "name": "Old Bram",
+        "role": "A ferryman on the grey river"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.weaver",
+        "name": "Ysolde",
+        "role": "A weaver of fishing nets"
+      }
+    ]
   },
-  "met/2.lantern_keeper": {
-    "heard": {
-      "items": []
-    },
-    "sentence": "Alive when last met. Met once, after 12 min of play."
+  "named.journey/2": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "role",
+        "label": "What they do"
+      }
+    ],
+    "rows": [
+      {
+        "group": "People you have met",
+        "id": "met.lantern_keeper",
+        "name": "Oswin the Lamplighter"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.ferryman",
+        "name": "Old Bram",
+        "role": "A ferryman on the grey river"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.weaver",
+        "name": "Ysolde",
+        "role": "A weaver of fishing nets"
+      }
+    ]
   },
   "named.list": {
     "columns": [
@@ -2626,16 +2558,21 @@
     ],
     "rows": [
       {
+        "group": "People you have met",
+        "id": "met.lantern_keeper",
+        "name": "Oswin the Lamplighter"
+      },
+      {
         "group": "Others who can talk",
         "id": "persona.ferryman",
         "name": "Old Bram",
-        "role": "a ferryman on the grey river"
+        "role": "A ferryman on the grey river"
       },
       {
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
-        "role": "a weaver of fishing nets"
+        "role": "A weaver of fishing nets"
       }
     ]
   },
@@ -2647,7 +2584,7 @@
       },
       {
         "label": "What they do",
-        "value": "a ferryman on the grey river"
+        "value": "A ferryman on the grey river"
       },
       {
         "label": "What they like to talk about",
@@ -2671,7 +2608,7 @@
       },
       {
         "label": "What they do",
-        "value": "a weaver of fishing nets"
+        "value": "A weaver of fishing nets"
       },
       {
         "label": "What they like to talk about",
@@ -2834,6 +2771,28 @@
     ],
     "rows": [
       {
+        "at_ms": 705000,
+        "call": "model list",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "id": "5",
+        "model": "lantern-box",
+        "time": "0:11:45",
+        "total": "0.14 s",
+        "total_ms": 140
+      },
+      {
+        "at_ms": 705000,
+        "call": "model list",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "id": "4",
+        "model": "openrouter",
+        "time": "0:11:45",
+        "total": "0.61 s",
+        "total_ms": 610
+      },
+      {
         "at_ms": 690900,
         "call": "self-test",
         "ended": "answered",
@@ -2845,6 +2804,7 @@
         "model": "talker-small",
         "time": "0:11:30",
         "tokens": "120",
+        "tokens_sum": 120,
         "total": "1.02 s",
         "total_ms": 1020
       },
@@ -2860,73 +2820,20 @@
         "model": "talker-small",
         "time": "0:11:30",
         "tokens": "106",
+        "tokens_sum": 106,
         "total": "0.59 s",
         "total_ms": 590
-      }
-    ]
-  },
-  "playthrough/1": {
-    "columns": [
-      {
-        "id": "name",
-        "label": "Name"
       },
       {
-        "id": "status",
-        "label": "Status"
-      },
-      {
-        "id": "last_met",
-        "label": "Last met"
-      },
-      {
-        "id": "met",
-        "label": "Times met"
-      }
-    ],
-    "rows": [
-      {
-        "id": "1.ferry_warden",
-        "last_met": "50 min",
-        "met": "1",
-        "name": "Merrit of the Ferry",
-        "status": "Alive when last met"
-      },
-      {
-        "id": "1.lantern_keeper",
-        "last_met": "2 h 30",
-        "met": "4",
-        "name": "Oswin the Lamplighter",
-        "status": "Alive when last met"
-      }
-    ]
-  },
-  "playthrough/2": {
-    "columns": [
-      {
-        "id": "name",
-        "label": "Name"
-      },
-      {
-        "id": "status",
-        "label": "Status"
-      },
-      {
-        "id": "last_met",
-        "label": "Last met"
-      },
-      {
-        "id": "met",
-        "label": "Times met"
-      }
-    ],
-    "rows": [
-      {
-        "id": "2.lantern_keeper",
-        "last_met": "12 min",
-        "met": "1",
-        "name": "Oswin the Lamplighter",
-        "status": "Alive when last met"
+        "at_ms": 690000,
+        "call": "self-test",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "id": "1",
+        "model": "openrouter",
+        "time": "0:11:30",
+        "total": "0.30 s",
+        "total_ms": 300
       }
     ]
   },
@@ -3006,6 +2913,7 @@
       }
     ],
     "rev": 0,
+    "saved": false,
     "state": {
       "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
       "tone": "glint",
@@ -3246,7 +3154,7 @@
             "value": "Read"
           },
           {
-            "label": "All 91",
+            "label": "All 93",
             "value": "As shipped"
           }
         ],
@@ -4501,6 +4409,7 @@
       }
     ],
     "rev": 0,
+    "saved": false,
     "state": {
       "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
       "tone": "glint",
@@ -6496,10 +6405,6 @@
       },
       {
         "label": "Failures",
-        "value": "0"
-      },
-      {
-        "label": "Unasked lines, this hour",
         "value": "0"
       }
     ]

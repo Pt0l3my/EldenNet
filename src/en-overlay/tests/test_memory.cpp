@@ -21,6 +21,16 @@ namespace {
 
 const MemoryFacts* world() { return test::memory_fixture("world"); }
 
+// How somebody of a journey is, by their id.
+json how(const MemoryFacts& f, std::uint16_t journey, std::string_view persona) {
+  const JourneyFacts* j = f.journey(journey);
+  if (j == nullptr) return json::object();
+  for (const MemberFacts& m : j->members) {
+    if (m.persona == persona) return how_they_are(f, *j, m);
+  }
+  return json::object();
+}
+
 }  // namespace
 
 TEST_CASE("memory pages: the Journey lists every journey, the earlier read only, the current one first in view") {
@@ -33,27 +43,22 @@ TEST_CASE("memory pages: the Journey lists every journey, the earlier read only,
   CHECK(MemoryPages::body(kJourneysTopic, nullptr) == json{{"choices", json::array()}});
 }
 
-TEST_CASE("memory pages: Playthrough lists the people met on the journey in view, and nobody met only on another") {
-  const json second = MemoryPages::body("playthrough/2", world());
-  REQUIRE(second["rows"].size() == 1);
-  CHECK(second["rows"][0]["id"] == "2.lantern_keeper");
-  CHECK(second["rows"][0]["status"] == "Here now");
-  CHECK(second["rows"][0]["last_met"] == "12 min");
-  const json first = MemoryPages::body("playthrough/1", world());
-  REQUIRE(first["rows"].size() == 2);
-  CHECK(first["rows"][0]["name"] == "Merrit of the Ferry");
-  CHECK(first["rows"][1]["status"] == "Alive when last met");  // never from a flag: perceived alone (SP7)
-  CHECK(MemoryPages::body("playthrough/3", world()).empty());  // no such journey: nothing
-  CHECK(MemoryPages::body("playthrough/2", nullptr).empty());
-  CHECK(MemoryPages::body("met/2.ferry_warden", world()).empty());  // not met on journey 2: absent (SP4)
-  // How they are, in words: their state as last perceived, the meetings, how they stand to you, what they saw of you.
-  const json met = MemoryPages::body("met/1.lantern_keeper", world());
+TEST_CASE("memory pages: how somebody met is, in words, on the journey in view") {
+  CHECK(how(*world(), 2, "lantern_keeper")["sentence"].get<std::string>().rfind("Here now. Met once, after 12 min", 0) == 0);
+  // Their state as last perceived (never from a flag: SP7), the meetings, how they stand to you, what they saw of you.
+  const json met = how(*world(), 1, "lantern_keeper");
   CHECK(met["sentence"] == "Alive when last met. Met 4 times, first after 10 min of play and last after 2 h 30. "
-                           "Warm towards you. They have seen you pass by 2 times.");
+                           "Warm towards you. They have seen you pass by twice.");
   CHECK_FALSE(met.contains("items"));
   // Met once: one time, said once; no journal, so nothing of how they stand to you.
-  CHECK(MemoryPages::body("met/1.ferry_warden", world())["sentence"].get<std::string>().find(
-            "Met once, after 50 min of play.") != std::string::npos);
+  CHECK(how(*world(), 1, "ferry_warden")["sentence"].get<std::string>().find("Met once, after 50 min of play.") !=
+        std::string::npos);
+  // Seen, never met: nothing of them (SP4, SP5).
+  MemoryFacts unmet = *world();
+  for (JourneyFacts& j : unmet.journeys) {
+    for (MemberFacts& m : j.members) m.met = 0;
+  }
+  CHECK(how(unmet, 1, "lantern_keeper").empty());
   // All of it within a minute: one time again; and the first minute of a journey has words, not "0 min".
   MemoryFacts close = *world();
   for (JourneyFacts& j : close.journeys) {
@@ -63,12 +68,12 @@ TEST_CASE("memory pages: Playthrough lists the people met on the journey in view
       m.last_met_pt = 601000;
     }
   }
-  CHECK(MemoryPages::body("met/1.lantern_keeper", &close)["sentence"].get<std::string>().find(
-            "Met 4 times, after 10 min of play. ") != std::string::npos);
+  CHECK(how(close, 1, "lantern_keeper")["sentence"].get<std::string>().find("Met 4 times, after 10 min of play. ") !=
+        std::string::npos);
   for (JourneyFacts& j : close.journeys) {
     for (MemberFacts& m : j.members) m.first_met_pt = 59999;
   }
-  CHECK(MemoryPages::body("met/1.lantern_keeper", &close)["sentence"].get<std::string>().find(
+  CHECK(how(close, 1, "lantern_keeper")["sentence"].get<std::string>().find(
             "Met 4 times, first after less than a minute of play and last after 10 min. ") != std::string::npos);
 }
 
@@ -108,17 +113,9 @@ TEST_CASE("memory pages: the status word's precedence: Here now, then Fell, then
     j.members.push_back(m);
   }
   f.journeys = {j};
-  const json rows = MemoryPages::body("playthrough/1", &f)["rows"];
-  REQUIRE(rows.size() == std::size(cases));
   for (const auto& c : cases) {
     CAPTURE(c.id);
-    const auto it = std::find_if(rows.begin(), rows.end(),
-                                 [&](const json& r) { return r["id"] == std::string("1.") + c.id; });
-    REQUIRE(it != rows.end());
-    CHECK((*it)["status"] == c.word);
-    // How they are opens with the same word.
-    const json card = MemoryPages::body(std::string("met/1.") + c.id, &f);
-    CHECK(card["sentence"].get<std::string>().rfind(std::string(c.word) + ".", 0) == 0);
+    CHECK(how(f, 1, c.id)["sentence"].get<std::string>().rfind(std::string(c.word) + ".", 0) == 0);
   }
 }
 
@@ -266,9 +263,24 @@ TEST_CASE("memory pages: Conversations by journey, keys as strings of digits, an
   for (const auto& [who, rows] : said) CHECK(rows.size() == 4);
   CHECK(twenty[0]["with"] == "Person 0");  // whom you last spoke with stands first
   const json t = MemoryPages::body("conversation/12", world());
-  REQUIRE(t["rows"].size() == 2);
-  CHECK(t["rows"][0]["who"] == "You");
-  CHECK(t["rows"][1]["line"] == "It keeps me as I keep it.");
+  REQUIRE(t["lines"].size() == 2);  // still open: no word of an end
+  CHECK(t["lines"][0]["who"] == "You");
+  CHECK(t["lines"][0]["own"] == true);
+  CHECK(t["lines"][1]["who"] == "Oswin the Lamplighter");
+  CHECK(t["lines"][1]["text"] == "It keeps me as I keep it.");
+  CHECK_FALSE(t["lines"][1].contains("own"));
+  // Once it is over, how it ended comes last, a line of nobody's.
+  MemoryFacts over = *world();
+  for (JourneyFacts& j : over.journeys) {
+    for (ConversationFacts& c : j.conversations) {
+      if (c.id != 12) continue;
+      c.end_reason = "travel";
+      c.ended_pt = 3'600'000;
+    }
+  }
+  const json ended = MemoryPages::body("conversation/12", &over)["lines"];
+  REQUIRE(ended.size() == 3);
+  CHECK(ended[2] == json{{"text", "You travelled."}, {"when", "1 h 00"}});
   CHECK(MemoryPages::body("conversation/7", world()).empty());  // not read yet: absence is silent
   CHECK(MemoryPages::body("conversation/x7", world()).empty());
   // A watched transcript the facts lack is asked of the DLL once.
@@ -464,10 +476,10 @@ TEST_CASE("memory pages: World tells the changes that hold, and who met on this 
   CHECK(b.dump().find("Merrit") == std::string::npos);
   CHECK(world()->heard_of() == std::vector<std::string>{"lantern_keeper"});
   // On their own card, of the journey being played alone: an earlier one's news is not today's.
-  const json now = MemoryPages::body("met/2.lantern_keeper", world());
+  const json now = how(*world(), 2, "lantern_keeper");
   REQUIRE(now["heard"]["items"].size() == 2);
   CHECK(now["heard"]["items"][1] == json{{"label", "The marsh road under water"}, {"value", "Has heard talk of it"}});  // one person's own
-  CHECK(MemoryPages::body("met/1.lantern_keeper", world())["heard"]["items"].empty());
+  CHECK(how(*world(), 1, "lantern_keeper")["heard"]["items"].empty());
   // Someone seen to fall hears nothing more, and nothing is told before a character is loaded.
   MemoryFacts f = *world();
   for (JourneyFacts& j : f.journeys) {
@@ -489,7 +501,7 @@ TEST_CASE("memory pages: through the space: greyed at the title, and the forget 
   CHECK(off["greyed"]["history.memories"] ==
         "They remember you is off, on Behaviour › Awareness. Turn it on, then load your character.");
   // Each page so greyed links to the setting's row, and no other does.
-  CHECK(off["settings"].size() == 6);
+  CHECK(off["settings"].size() == 5);
   for (const auto& [page, key] : off["settings"].items()) {
     CHECK(key == "features.memory");
     CHECK(off["greyed"][page] == off["greyed"]["history.memories"]);

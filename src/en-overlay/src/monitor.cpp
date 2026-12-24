@@ -12,7 +12,7 @@ using nlohmann::json;
 using proto::LineFate;
 using Words = std::pair<std::string_view, std::string_view>;
 
-constexpr std::array<Words, 17> kMoments{{
+constexpr std::array<Words, 19> kMoments{{
     {"player_fell", "You fell"},
     {"ally_fell", "One of theirs fell"},
     {"foe_fell", "A foe of theirs fell"},
@@ -29,6 +29,8 @@ constexpr std::array<Words, 17> kMoments{{
     {"answer", "Answering another"},
     {"saw_kill", "Saw a kill"},
     {"saw_victory", "Saw a victory"},
+    {"new_land", "A new land"},
+    {"talk_ended", "After your talk with another"},
     {"addressed", "Answering your call"},
 }};
 

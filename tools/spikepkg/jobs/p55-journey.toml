@@ -1,0 +1,56 @@
+# Package 55's job (JOB-FILES.md on docs/lodestar): the number of the journey, read by EldenNet's own reader through the
+# build's table, where round 42 found it (save_data.ng_level, a lead until this). The same three loads as package 54's
+# second job, and the watch of the same object beside the reader, as the second reading. It needs the owner's word
+# (--allow-sheet), given on 2026-12-22 for every job from then on. Beside it, once and where nothing can go wrong: the
+# note box, so that the tester sees whether the game reads the keys that are typed into it. A step that loads a save
+# asks for looks and nothing else (round 40).
+schema = 1
+id = "p55-journey"
+what = "the journey's number, by EldenNet's own reader"
+
+[seek]
+fields = ["save_data.ng_level", "save_data.death_count", "menus.screen_state", "menus.open_kinds"]
+
+[[watch]]
+object = "save_data"
+span = 0x4000
+
+[[step]]
+do = "Load a character in its first journey"
+detail = "One that has not begun New Game Plus. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 20
+title = "Stand still"
+
+[[step]]
+do = "Try the note box, at a grace"
+detail = "Travel to a grace with no enemy near. Press Scroll Lock, type the word wasde in the box and press Enter. Watch whether your character moves or a menu opens as you type or press Enter (keys you have changed may do something else). Then press Pause."
+button = "I have tried it"
+expect = ["looks"]
+
+[[step]]
+do = "Load a character in New Game Plus"
+detail = "Use the game's own menu to quit to the title screen, not out of the game. Choose Load Game there. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 20
+title = "Stand still"
+
+[[step]]
+do = "Load the first character again"
+detail = "The same way. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 20
+title = "Stand still"
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. That was the last job: send the files as the package's note says."

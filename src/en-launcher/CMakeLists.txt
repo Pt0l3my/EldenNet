@@ -26,6 +26,7 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tasks.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/job_run.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/shots.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/notes.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/record.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikes.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/s0.cpp
@@ -59,7 +60,8 @@ if(WIN32)
   # launcher of a tree with the probe option on, so that no release launcher can take a picture. The test below holds
   # either launcher to it by its imports.
   if(EN_PROBE)
-    target_sources(eldennet-launcher PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/win/probe/shots.cpp)
+    target_sources(eldennet-launcher PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/win/probe/shots.cpp
+      ${CMAKE_CURRENT_SOURCE_DIR}/src/win/probe/note.cpp)
     target_compile_definitions(eldennet-launcher PRIVATE EN_LAUNCHER_SHOTS=1)
     target_link_libraries(eldennet-launcher PRIVATE gdi32 dwmapi)
   endif()
@@ -114,7 +116,7 @@ if(EN_BUILD_TESTS)
     endif()
   endif()
   # tests/graceui-manifest.toml: the graceui.toml GraceUI's tools/release/manifest.py wrote (GraceUI D165; at 3d474fb,
-  # GraceUI 0.2.154) for an invented GraceUI folder of ours, compiled into the tests byte for byte, so that every build
+  # GraceUI 0.2.154, its version since moved with EldenNet's floor) for an invented GraceUI folder of ours, compiled into the tests byte for byte, so that every build
   # reads the committed file itself, under Wine too, with no path to it.
   set(_en_fixture ${CMAKE_CURRENT_SOURCE_DIR}/tests/graceui-manifest.toml)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_en_fixture})

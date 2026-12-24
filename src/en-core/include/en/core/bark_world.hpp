@@ -113,6 +113,9 @@ struct BarkActor {
   std::optional<bool> asleep;  // S8's reading; empty before it
   std::optional<float> hp;     // of its maximum, 0 to 1; empty when no maximum was read
   bool on_screen = false;
+  // Whether it is there with a body (O242; companions.hpp). One without is heard by the Tarnished alone and speaks to
+  // them alone, in the lower third; no one greets it, answers it or is held back by it, and no reaction is its own.
+  augur::Subject::Body body = augur::Subject::Body::Own;
   bool hostile = false;   // to the Tarnished (teams.toml)
   augur::SideId side;     // the Tarnished's (none but the Tarnished before S7), its card, or its live team
   bool engaged = false;   // in a fight: an engagement's subject or opponent at 0.6 or more
@@ -133,6 +136,7 @@ struct BarkActor {
 
   [[nodiscard]] bool is_persona() const noexcept { return ref.kind == augur::ActorRef::Kind::Persona; }
   [[nodiscard]] bool is_card() const noexcept { return ref.kind == augur::ActorRef::Kind::Card; }
+  [[nodiscard]] bool bodiless() const noexcept { return body != augur::Subject::Body::Own; }
 };
 
 // Two bodies of one persona (a profile binds many rows, and two of them may be loaded side by side): one person, who

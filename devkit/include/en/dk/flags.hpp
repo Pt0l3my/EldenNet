@@ -1,6 +1,6 @@
 #pragma once
-// Where an event script sets one of the flags that a caller names, or takes it back (0013 §15.6; DataPiler DP44).
-// Numbers alone, of the flags asked about, and of no other step.
+// Where an event script sets one of the flags that a caller names, or takes it back (0013 §15.6; DataPiler DP44, DP48).
+// Numbers alone, of the flags asked about and the two ends of a range that holds one, and of no other step.
 //
 // Not seen: a flag that the game's own program sets, one that a character's talk script sets, and one that is changed as
 // a bit of a counter.
@@ -24,6 +24,7 @@ struct FlagPlace {
   bool sets = false;        // or takes it back
   How how = How::Alone;
   std::uint32_t kind = 0;   // the game's number for what the step does; see flag_steps.hpp and `ranges`
+  std::uint32_t first = 0, last = 0;  // the range; the flag itself, twice, for a step that sets it alone
   friend constexpr auto operator<=>(const FlagPlace&, const FlagPlace&) = default;
 };
 

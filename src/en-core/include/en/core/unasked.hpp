@@ -17,9 +17,13 @@ namespace en::core {
 // The motives a persona speaks up for (NPC §9.1's rows): a greeting, quest business and autonomy (v0.4 slice 4), the
 // answer to a line it heard, a greeting to another persona of its side that has just come near (NPC §9.8), and a remark
 // on a kill or on a great foe's fall it has just seen (NPC §9.2).
-enum class OwnMotive : std::uint8_t { StageTalk, GreetPlayer, Autonomy, Answer, GreetNpc, SawKill, SawVictory };
-inline constexpr std::size_t kOwnMotiveCount = 7;
-// "stage_talk", "greet_player", "autonomy", "answer", "greet_npc", "saw_kill", "saw_victory"
+// The last two are a companion's who travels with the Tarnished with no body (O242): a land the Tarnished has not stood
+// in before, and a talk with someone else just over.
+enum class OwnMotive : std::uint8_t {
+  StageTalk, GreetPlayer, Autonomy, Answer, GreetNpc, SawKill, SawVictory, NewLand, TalkEnded
+};
+inline constexpr std::size_t kOwnMotiveCount = 9;
+// "stage_talk", "greet_player", "autonomy", "answer", "greet_npc", "saw_kill", "saw_victory", "new_land", "talk_ended"
 [[nodiscard]] const char* to_string(OwnMotive m) noexcept;
 
 inline constexpr std::uint32_t kUnaskedCap = 120;      // the task block's tokens (NPC §7.8; lint W5)
@@ -40,11 +44,12 @@ struct UnaskedTask {
 
 // The motive's line (NPC §7.8's table): `beckon` is the stage's (stage_talk), `subject` the rotation's (autonomy; empty
 // when the persona has no subjects), `speaker` the heard line's speaker as block 9 names it (answer), or the other
-// persona that came near (greet_npc: "{{ other }} is near you.").
+// persona that came near (greet_npc: "{{ other }} is near you."), the land's name (new_land) or the name of whom the
+// Tarnished spoke with (talk_ended).
 [[nodiscard]] std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view subject,
                                       std::string_view speaker = {});
-// The whole task for a motive: its line, its addressee (the Tarnished for a greeting and quest business, no one for
-// autonomy; for an answer `to`, the pair's addressee as block 9 names it, else the heard line's speaker; for a greeting
+// The whole task for a motive: its line, its addressee (the Tarnished for a greeting, quest business and a companion's
+// two; for autonomy `to`, or no one; for an answer `to`, the pair's addressee as block 9 names it, else the heard line's speaker; for a greeting
 // to another persona, that persona, `speaker` or `to`; for a remark on a deed `to`, or no one) and n.
 [[nodiscard]] UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view subject,
                                        std::uint32_t reply_words_max, std::string_view speaker = {},

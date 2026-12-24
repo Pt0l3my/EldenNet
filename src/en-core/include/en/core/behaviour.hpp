@@ -13,6 +13,9 @@
 // - `features.light_check` (default on until the owner settles it, O224): off, no reply is checked against the light
 //   check's keys (DESIGN §10.4).
 // - `features.callout` (default on): off, the talk key on a common character opens nothing and shows no hint (NPC §9.7).
+// - `features.at_graces` and `features.in_doll` (default on; O242): off, the companion who has no body at a lit grace, or
+//   the one who travels with the Tarnished, is not there: no talk opens, nothing is said and no call is made for them
+//   (companions.hpp). What they remember is kept.
 // The other switches (barks, speak_up, memory, labels, npc_to_npc) and the ranges belong to lines an NPC starts itself,
 // memory and the labels (v0.3 to v0.6): they are carried, checked and read where those are built. The
 // conversation's own reach is NPC §5.2's, fixed (a 25° cone within 8 m, else the nearest within 5 m), not `talk_m`,
@@ -46,6 +49,9 @@ struct Features {
   // The light check (O224; light_check.hpp): on, a persona's reply is checked against its keys. On until the owner
   // settles the default after the fair test (O224's note; L1 §6): it costs a few hashes where it does not fire.
   bool light_check = true;
+  // The companions with no body (O242; companions.hpp), by where they are: at a lit grace, and with the Tarnished.
+  bool at_graces = true;
+  bool in_doll = true;
 
   friend constexpr bool operator==(const Features&, const Features&) = default;
 };
@@ -128,7 +134,7 @@ inline constexpr std::array<std::string_view, kReactionCount> kReactionIds = {
 
 struct ReactionSetting {
   bool on = true;
-  std::uint32_t cooldown_s = 0;  // seconds of play, 0 to 1,800
+  std::uint32_t cooldown_s = 0;  // seconds of play, within Reactions::cooldown(id)
 
   friend constexpr bool operator==(const ReactionSetting&, const ReactionSetting&) = default;
 };
@@ -141,8 +147,12 @@ struct Reactions {
       {true, 300}, {true, 20}, {true, 300}, {true, 60}, {true, 60}, {true, 600},
   }};
 
-  static constexpr WholeBounds kCooldown{0, 1800};
-  static constexpr std::uint32_t kCooldownOnce = 21600;  // the most until 2026-12-23: a file's wait above 1,800 is that
+  // A wait is 1,800 s at most, and 300 s for what a fight or a status brings: whoever wants one of those rarer than that
+  // turns it off, and a slider to 1,800 keeps its 20 to 60 s at the very foot.
+  [[nodiscard]] static constexpr WholeBounds cooldown(Reaction r) noexcept {
+    return {0, r <= Reaction::StatusFoe ? 300u : 1800u};
+  }
+  static constexpr std::uint32_t kCooldownOnce = 21600;  // the most until 2026-12-23: a file's wait above its most is that
 
   [[nodiscard]] const ReactionSetting& at(Reaction r) const noexcept { return by_id[static_cast<std::size_t>(r)]; }
   [[nodiscard]] ReactionSetting& at(Reaction r) noexcept { return by_id[static_cast<std::size_t>(r)]; }

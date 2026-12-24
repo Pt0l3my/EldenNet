@@ -47,6 +47,7 @@ std::unique_ptr<proto::WorldSnapshot> full_snapshot() {
   s->ui.hud = proto::HudState::Default;
   s->ui.banner = 3;
   s->ui.popup_talk_id = 99;
+  s->ui.subtitles_on = false;  // read, and off: empty would be not read
   s->ui.talk_speaker = proto::ChrHandle{0xFFFFFFFF10400007ull};
   s->ui.talk_line = 41001;
   s->ui.offer_kind = 3;
@@ -175,7 +176,7 @@ TEST_CASE("a recording's line with keys this reader does not know reads as befor
   // And a line without the new keys, as the last release wrote it, reads with each of them empty.
   std::string older = line;
   for (const std::string_view key :
-       {"\"talk_speaker\":", "\"talk_line\":", "\"offer_kind\":", "\"offer_shown\":", "\"offer_at_hand\":"}) {
+       {"\"subtitles_on\":", "\"talk_speaker\":", "\"talk_line\":", "\"offer_kind\":", "\"offer_shown\":", "\"offer_at_hand\":"}) {
     const std::size_t at = older.find(key);
     REQUIRE(at != std::string::npos);
     const std::size_t stop = older.find_first_of(",}", at);
@@ -190,6 +191,7 @@ TEST_CASE("a recording's line with keys this reader does not know reads as befor
   CHECK_FALSE(old_read->snap->ui.talk_line.has_value());
   CHECK_FALSE(old_read->snap->ui.offer_kind.has_value());
   CHECK_FALSE(old_read->snap->ui.offer_shown.has_value());
+  CHECK_FALSE(old_read->snap->ui.subtitles_on.has_value());
   CHECK_FALSE(old_read->snap->ui.offer_at_hand.has_value());
   CHECK(old_read->snap->ui.popup_talk_id == plain->snap->ui.popup_talk_id);
 }
@@ -247,6 +249,7 @@ TEST_CASE("a recording's lines read back with the writer's words: what the core 
   CHECK(r.session == s->session);
   CHECK(r.life == s->life);
   CHECK(r.ui.hud == s->ui.hud);
+  CHECK(r.ui.subtitles_on == s->ui.subtitles_on);
   CHECK(r.ui.talk_speaker == s->ui.talk_speaker);
   CHECK(r.ui.talk_line == s->ui.talk_line);
   CHECK(r.ui.offer_kind == s->ui.offer_kind);

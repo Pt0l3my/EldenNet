@@ -14,8 +14,8 @@ ShotVerdict ShotPlan::ask(std::uint32_t kind, std::uint64_t now_ms, bool in_fron
     ++counts_.kept_back;
     return ShotVerdict::Private;
   }
-  const bool kept_for =
-      kind == w::kMomentFlag || kind == w::kMomentHealthZero || kind == w::kMomentTest || kind == w::kMomentPress;
+  const bool kept_for = kind == w::kMomentFlag || kind == w::kMomentHealthZero || kind == w::kMomentTest ||
+                        kind == w::kMomentPress || kind == w::kMomentNote;
   const std::uint32_t most =
       kept_for ? limits_.most : limits_.most - std::min(limits_.most, limits_.reserve);
   if (counts_.taken >= most || counts_.bytes >= limits_.bytes_most) {

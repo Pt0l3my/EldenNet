@@ -1,4 +1,4 @@
-// The model calls' record (calls.hpp; PAGES §4.6.2's AI › Requests, §4.6.1's Model calls card) and Pause AI (D15;
+// The model calls' record (calls.hpp; PAGES §4.6.2's AI › Payloads, §4.6.1's Model calls card) and Pause AI (D15;
 // core.hpp's CoreInput::Pause): the ring's bounds and order, each purpose and outcome in PAGES' words, a reply's
 // regeneration and fallback as one row, the usage, PV4 (no unshown text, prompt, key or address in any row), and the
 // pause's L2, its refusal of every request, and the ladder's return. All data is invented.
@@ -332,7 +332,7 @@ TEST_CASE("an NPC's own lines: one row each, an own-initiative line's, never joi
 }
 
 TEST_CASE("a decision call: a row of its own from the core's note, ended by its pick; one not noted is no row") {
-  // ARCH §11.8: the addressee decision (NPC §9.2) is a call like any other on AI › Requests, as "decision".
+  // ARCH §11.8: the addressee decision (NPC §9.2) is a call like any other on AI › Payloads, as "decision".
   CallRecord calls;
   const auto pick = [](proto::RequestId id, proto::DecidedBy by, ErrorClass error, std::string provider) {
     proto::DecisionPick p;
@@ -382,7 +382,7 @@ TEST_CASE("a decision call: a row of its own from the core's note, ended by its 
 }
 
 TEST_CASE("a prepared-line batch: a row of its own, pool filled when its lines went in, not shown when refused") {
-  // NPC §9.5 (pools part d): the job's call on AI › Requests, the card's label as its speaker, no text.
+  // NPC §9.5 (pools part d): the job's call on AI › Payloads, the card's label as its speaker, no text.
   CallRecord calls;
   Outputs out;
   out.calls.push_back(CallNote{CallNote::What::Batch, 31, 0, 0, "bark_pool", "Ragged watchman", {}});

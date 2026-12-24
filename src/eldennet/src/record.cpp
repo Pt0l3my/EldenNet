@@ -285,7 +285,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   if (s.ui.banner) w.number("banner", *s.ui.banner);
   if (s.ui.popup_talk_id) w.number("popup_talk_id", *s.ui.popup_talk_id);
   w.boolean("talk_cam", s.ui.talk_cam);
-  w.boolean("subtitles_on", s.ui.subtitles_on);
+  if (s.ui.subtitles_on) w.boolean("subtitles_on", *s.ui.subtitles_on);
   if (s.ui.talk_speaker) w.number("talk_speaker", s.ui.talk_speaker->raw);
   if (s.ui.talk_line) w.number("talk_line", *s.ui.talk_line);
   if (s.ui.offer_kind) w.number("offer_kind", *s.ui.offer_kind);
@@ -588,7 +588,7 @@ bool read_snap(const Json& j, RecordedLine& out) {
   if (const auto ui = j.find("ui"); ui != j.end() && ui->is_object()) {
     s->ui.hud = static_cast<proto::HudState>(index_of(*ui, "hud", kHuds).value_or(0));
     s->ui.talk_cam = bool_of(*ui, "talk_cam");
-    s->ui.subtitles_on = bool_of(*ui, "subtitles_on");
+    if (ui->contains("subtitles_on")) s->ui.subtitles_on = bool_of(*ui, "subtitles_on");
     if (ui->contains("banner")) s->ui.banner = narrow<std::uint16_t>(unsigned_of(*ui, "banner"));
     if (ui->contains("popup_talk_id")) s->ui.popup_talk_id = narrow<std::uint32_t>(unsigned_of(*ui, "popup_talk_id"));
     if (ui->contains("talk_speaker")) s->ui.talk_speaker = proto::ChrHandle{unsigned_of(*ui, "talk_speaker")};

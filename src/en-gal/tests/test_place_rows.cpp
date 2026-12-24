@@ -88,6 +88,24 @@ TEST_CASE("place rows: the nearest found point, else the nearest lit grace, else
   }
 }
 
+TEST_CASE("place rows: the nearest lit grace and the way to it, for whoever is there with no body (O242)") {
+  Flags flags;
+  const std::vector graces{row(kOpen, 4, 0, 501, 11), row(kOpen, 0, 30, 502, 12), row(0x3C2B2400, -120, 0, 503, 13)};
+  CHECK_FALSE(nearest_lit(graces, kOpen, {0, 0, 0}, flags));  // none is lit
+  flags.lit = {12};
+  const auto got = nearest_lit(graces, kOpen, {0, 0, 0}, flags);
+  REQUIRE(got);
+  CHECK(got->name == 502);
+  CHECK(place_way(*got, kOpen, {1, 0, 10}) == std::optional(std::array<float, 3>{-1, 0, 20}));
+  CHECK_FALSE(nearest_lit(graces, kOpen, {0, 0, -11}, flags));  // past its reach
+  // Over a border: the way is measured across it.
+  flags.lit = {13};
+  const auto far = nearest_lit(graces, kOpen, {120, 0, 0}, flags);
+  REQUIRE(far);
+  CHECK(place_way(*far, kOpen, {120, 0, 0}) == std::optional(std::array<float, 3>{16, 0, 0}));
+  CHECK_FALSE(place_way(*far, kCave, {0, 0, 0}));  // another map: no way at all
+}
+
 TEST_CASE("place rows: a row with no name or no flag is never told, and few flags are asked") {
   Flags flags;
   flags.lit = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};

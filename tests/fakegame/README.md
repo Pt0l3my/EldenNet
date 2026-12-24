@@ -257,6 +257,9 @@ active copy leads into its own detour in its own module, MinHook's two jumps for
 which takes none ("2,2,2,2,2,0" under Wine: the render half's five and the window procedure, the fake game loading no
 DirectInput or XInput in these runs), and that the idle copy answers no hook: one hook holder in the process (GraceUI's
 invariant 16). With the other mod's connection, they are also two mods connected each way round.
+`launcher-eldennet-graceui-talk-along`: the first conversation with a companion who has no body (O242): the test persona
+bound to no character of the fake game, there by its own `[presence]` rule once a flag of the fake game's is read (an
+alias of the tests' own, `ci:` evidence), so that the talk key opens the box with nobody near.
 `launcher-eldennet-graceui-talk-chord`: the talk hotkey's pad chord read through GraceUI's XInput filter
 (`--pad-chord-at`) opens the chat box with no key pressed, by the chord (`via=pad_chord`, GraceUI 0.2.38's
 `hotkey_by`), the game seeing the anchor and never View; a line typed and sent, none of it the game's; Esc closes the
@@ -301,14 +304,17 @@ browser reads the page data's one quick switch and the live pages, sends the swi
 as GraceUI's quick switches do, sees `status.ai_paused` and Home's How it stands flip, is refused the self-test and the
 model list in en-proto's words while the server is asked nothing and the calls' record gains no row; then `{"on":
 false}`, the state back, and a model list, once the gate allows network, reaching the server and the record as a model
-list's row; no frame of `calls` or `usage` holding the server's address. Then Home's header switch (GraceUI 0.2.49's
+list's row; no frame of `payloads` or `usage` holding the server's address. Then Home's header switch (GraceUI 0.2.49's
 D256), read from the page data as §82 gives it: its command sent as GraceUI sends it, `{"on": ...}` flipped from
 `status.ai_paused`, on and then off, `status.ai_paused` following each time. `launcher-eldennet-graceui-talk-calls`: the
-first conversation's run with a browser reading AI › Requests' topics once the reply is shown: the reply's row in
-PAGES' words (Conversation, reply, the persona as shown, the model on its provider, its first token and total, the 36
-tokens the server reported, shown) with the page shown as its text, Home's card's row the same, and no frame of
-`calls` or `usage` holding the line typed, the persona's prompt words or the server's address (PV4, PV2). The pages
-case and the editor case take one more Page Down past AI › Requests on their way to System › Status and Named NPCs.
+first conversation's run with a browser reading AI › Payloads' list and figures once the reply is shown: the reply's
+line in PAGES' words (Conversation, reply, the persona as shown, the model, its first words and its time in all, the 36
+tokens the server reported, shown), and no frame of `payloads` or `usage` holding the line typed, the persona's prompt
+words or the server's address (PV4, PV2); then the line opened, `payload/<row>`: the line typed and the persona's words
+in what was sent, the reply in what came back, the address nowhere (O183, O239).
+`launcher-eldennet-graceui-talk-as-table`: the first conversation again, with the fake game's table cut to the fields that
+the game's own table (`gal/layouts/2.7.2.0-ww.toml`) has, as a player meets it: what the reader has no place for must not
+read as an answer of the game's. `FAKEGAME_AS_TABLE=1` in the environment cuts the table of any launcher case so.
 `launcher-eldennet-graceui-talk-after-fight`: the first conversation again, 14 s after the player struck and killed a
 foe in sight of the persona: the death ends the fight, so the talk key opens the box as ever.
 `launcher-eldennet-graceui-talk-traces` (PAGES §4.6.7): the same run with a browser reading System › Traces' and

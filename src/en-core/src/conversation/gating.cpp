@@ -56,7 +56,7 @@ std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundi
   // game's own talk moves it; `here` stands wherever they are. Unless a later stage, whose flag can't be read yet, has
   // the persona on this ground: it may be at that one, and no talk of the game would ever move the stage EldenNet reads.
   // In the open world the region is the nearest site of grace's, so a stage in a neighbour's is not away either.
-  if (p.persona->away_at(p.stage, w.region, w.beside) && !p.persona->may_stand_in(w.region, p.unread, w.beside)) {
+  if (!p.companion && p.persona->away_at(p.stage, w.region, w.beside) && !p.persona->may_stand_in(w.region, p.unread, w.beside)) {
     return NotConversable::Away;
   }
   if (p.hostile) return NotConversable::Hostile;  // the +1/+2/+3 bits wait for the catalogue

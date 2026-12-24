@@ -790,6 +790,42 @@ TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its 
   CHECK(has(errors_of(kIndex, longer.c_str()), "stages[1].journey_fell: is longer than 48 words"));
 }
 
+TEST_CASE("O242: a presence with no body: its kind, its stages, each of which shows, and the regions it leaves out") {
+  const std::string there = "[presence]\nby = \"tarnished\"\nstages = [\"later\"]\nnot_in = [\"roundtable\"]\n[voice]";
+  const std::string text = with(kWren, "[voice]", there);
+  const auto files = pack_of(kIndex, text.c_str());
+  const auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  REQUIRE(p.presence.has_value());
+  CHECK(p.presence->by == Presence::By::Tarnished);
+  CHECK(p.presence->stages == std::vector<std::string>{"later"});
+  CHECK(p.presence->not_in == std::vector<std::string>{"roundtable"});
+  CHECK_FALSE(p.presence->at(p, 0));
+  CHECK(p.presence->at(p, 1));
+  CHECK_FALSE(p.presence->at(p, 2));
+  CHECK(p.stages[1].shows);  // it waits for its flags
+  // Code's alone: nothing of it is in the record a prompt is rendered from.
+  CHECK(p.resolved(1).dump().find("roundtable") == std::string::npos);
+  CHECK_FALSE(load_content(pack_of(kIndex, kWren))->personas.at(0).presence.has_value());
+  const std::string base = with(text, "stages = [\"later\"]", "stages = [\"base\"]");
+  CHECK(has(errors_of(kIndex, base.c_str()), "presence.stages: never the base stage"));
+  const std::string none = with(text, "stages = [\"later\"]", "stages = [\"after\"]");
+  CHECK(has(errors_of(kIndex, none.c_str()), "presence.stages: names no stage of this file"));
+  const std::string empty = with(text, "stages = [\"later\"]", "stages = []");
+  CHECK(has(errors_of(kIndex, empty.c_str()), "presence.stages"));
+  const std::string other = with(text, "by = \"tarnished\"", "by = \"air\"");
+  CHECK(has(errors_of(kIndex, other.c_str()), "presence.by"));
+  // The two who ship with one (proposal 0016): by their files alone.
+  const auto shipped = load_content(builtin_content());
+  REQUIRE(shipped.has_value());
+  std::map<std::string, Presence::By> who;
+  for (const Persona& q : shipped->personas) {
+    if (q.presence) who[q.id] = q.presence->by;
+  }
+  CHECK(who == std::map<std::string, Presence::By>{{"melina", Presence::By::Grace}, {"ranni", Presence::By::Tarnished}});
+}
+
 TEST_CASE("the overrides replace a shipped file whole and add their own") {
   auto files = content_with_overrides();
   auto pack = load_content(files);
@@ -902,4 +938,38 @@ TEST_CASE("errors name the file, the line and the key, and never quote a value")
     REQUIRE(pack.has_value());
     CHECK(pack->personas.empty());
   }
+}
+
+TEST_CASE("a persona's portrait: its stages and its band, code only, and what the loader refuses (O243)") {
+  const auto with_table = [](const std::string& table) { return std::string(kWren) + "[portrait]\n" + table; };
+  auto pack = load_content(pack_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = 1.6\n").c_str()));
+  REQUIRE(pack);
+  const Persona* p = pack->persona("wren");
+  REQUIRE(p != nullptr);
+  REQUIRE(p->portrait);
+  CHECK(p->portrait->stages == std::vector<std::string>{"base"});
+  CHECK(p->portrait->low_m == doctest::Approx(0.9f));
+  CHECK(p->portrait->high_m == doctest::Approx(1.6f));
+  CHECK_FALSE(p->resolved(0).contains("portrait"));  // no prompt reads it
+  auto none = load_content(pack_of(kIndex, kWren));
+  REQUIRE(none);
+  CHECK_FALSE(none->persona("wren")->portrait);
+
+  CHECK(has(errors_of(kIndex, with_table("high_m = 1.6\n").c_str()), "portrait.stages"));
+  CHECK(has(errors_of(kIndex, with_table("stages = []\n").c_str()), "portrait.stages"));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"nowhere\"]\n").c_str()),
+            "portrait.stages: \"nowhere\" is no stage of the persona's"));
+  const char* band = "portrait: low_m and high_m are metres above the feet";
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = 1.3\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nlow_m = -0.1\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = 4.5\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = nan\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nface = 1\n").c_str()),
+            "portrait: has an unknown key \"face\""));
+}
+
+TEST_CASE("a content file is read up to 64 KB, and the flag catalogue, one table for the whole game, up to 256 KB") {
+  CHECK(content_file_cap("personas/wren.toml") == 64 * 1024);
+  CHECK(content_file_cap("regions.toml") == 64 * 1024);
+  CHECK(content_file_cap(kCataloguePath) == 256 * 1024);
 }

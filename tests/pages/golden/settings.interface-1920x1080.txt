@@ -240,29 +240,29 @@ text    ink.body     1814, 889   26x25   clip1 glyphs 3 "300"
 fill    ground.well  1520, 899  240x5    r2 clip1
 fill    gold         1520, 899   35x5    r2 clip1
 circle  gold.hi      1546, 892   18x18   clip1
-fill    ground.2      340, 966 1540x148  r5 clip1
-stroke  rule          340, 966 1540x148  r5 w1 clip1
+fill    ground.2      340, 966 1540x131  r5 clip1
+stroke  rule          340, 966 1540x131  r5 w1 clip1
 text    gold          365, 995   48x20   clip1 glyphs 5 "Setup"
 segment ink.mute     1843,1003    4x4    w2 clip1 ^
 segment ink.mute     1847,1003    4x4    r1 w2 clip1 v
 stroke  edge         1663, 988  157x35   r3 w1 clip1
 text    ink.hi       1678, 993  127x25   clip1 glyphs 13 "Run setup again"
-text    ink.body      365,1052 1153x28   clip1 glyphs 101 "The steps EldenNet showed at the first start: your provider, a short test and how to talk. Nothing you have chosen is lost."
-fill    ground.2      340,1134 1540x163  r5 clip1
-stroke  rule          340,1134 1540x163  r5 w1 clip1
-text    gold          365,1154   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1184  730x1    clip1
-text    ink.hi        380,1194  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-segment gold         1063,1208   14x0    w2 clip1 v
-segment gold         1072,1203    5x5    w2 clip1 v
-segment gold         1072,1208    5x5    r1 w2 clip1 ^
-line    rule         1125,1184  730x1    clip1
-text    ink.hi       1140,1194   66x28   clip1 glyphs 7 "Journey"
-text    ink.mute     1140,1222  692x25   clip1 glyphs 66 "The people you have met on this journey and what happened with them, each a chain "
-text    ink.mute     1140,1247  177x25   clip1 glyphs 18 "along your play time."
-segment gold         1823,1208   14x0    w2 clip1 v
-segment gold         1832,1203    5x5    w2 clip1 v
-segment gold         1832,1208    5x5    r1 w2 clip1 ^
+text    ink.body      365,1044 1153x28   clip1 glyphs 101 "The steps EldenNet showed at the first start: your provider, a short test and how to talk. Nothing you have chosen is lost."
+fill    ground.2      340,1117 1540x163  r5 clip1
+stroke  rule          340,1117 1540x163  r5 w1 clip1
+text    gold          365,1137   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1167  730x1    clip1
+text    ink.hi        380,1177  188x28   clip1 glyphs 20 "graceui/graceui.menu"
+segment gold         1063,1191   14x0    w2 clip1 v
+segment gold         1072,1186    5x5    w2 clip1 v
+segment gold         1072,1191    5x5    r1 w2 clip1 ^
+line    rule         1125,1167  730x1    clip1
+text    ink.hi       1140,1177   66x28   clip1 glyphs 7 "Journey"
+text    ink.mute     1140,1205  692x25   clip1 glyphs 66 "The people you have met on this journey and what happened with them, each a chain "
+text    ink.mute     1140,1230  177x25   clip1 glyphs 18 "along your play time."
+segment gold         1823,1191   14x0    w2 clip1 v
+segment gold         1832,1186    5x5    w2 clip1 v
+segment gold         1832,1191    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1

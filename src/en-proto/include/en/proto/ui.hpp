@@ -141,6 +141,10 @@ struct ChatBox {
   // NPC §9.7: the call-out box in the chat box's place (`conv` its own number, above every conversation's): one line to
   // a common character some way off, whose label is `partner`. No history, no names in hearing, no `@`; Enter closes it.
   bool callout = false;
+  // O243: the partner has no body near and this journey holds their portrait: whose (a persona's id), and the journey
+  // it was taken on. Shown beside the box, where GraceUI can draw it. Empty: none.
+  std::string portrait;
+  std::uint16_t portrait_journey = 0;
 
   bool operator==(const ChatBox&) const = default;
 };

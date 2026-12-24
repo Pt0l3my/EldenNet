@@ -61,7 +61,7 @@ struct StoredEvent {
   std::string payload = "{}";
   std::vector<AudienceRow> audience;
   // The Tarnished perceived it (DESIGN §5.4; MEM §8.7's `seen`): Augur's audience rule for the Tarnished, which has no
-  // row of its own. The live views, History › Events and the Playthrough page's Fell read it.
+  // row of its own. The live views, History › Events and Fell on Named NPCs read it.
   bool seen = false;
   friend bool operator==(const StoredEvent&, const StoredEvent&) = default;
 };
@@ -278,7 +278,8 @@ struct PutFacts {
   std::uint16_t journey = 1;
   std::vector<PersonaFacts> personas;
 };
-// Forget one profiled NPC, or the whole journey when `persona` is empty (MEM §9.5).
+// Forget one profiled NPC, or the whole journey when `persona` is empty (MEM §9.5): with the journey, the notes of the
+// portraits taken on it (kPortraitNote), whose pictures go with its own, so that each may be taken again.
 struct Forget {
   std::uint16_t journey = 1;
   std::string persona;
@@ -291,11 +292,13 @@ struct PutFirstFrame {
   FirstFrame frame;
   bool replace = false;
 };
+// The latch's note that a character's portrait was taken on the journey (O243): "pic_<persona>".
+inline constexpr std::string_view kPortraitNote = "pic_";
 // A region the Tarnished stood in (O207's latch for spoiler levels 2 and 3): kept in `meta` as
 // `reached.<journey>.<region>` with the play time it was first stood in. The first one written stands.
 struct PutReached {
   std::uint16_t journey = 1;
-  std::string region;  // a key of regions.toml, or "f<number>": a step of a character's road, by its flag
+  std::string region;  // a key of regions.toml, "f<number>": a step of a character's road, by its flag, or kPortraitNote's
   Pt pt = 0;
 };
 // The encyclopedia's locked texts that are open on a journey, by id (O234; book.hpp), whole each time: kept in `meta` as

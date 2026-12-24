@@ -667,6 +667,34 @@ TEST_CASE("memory job: the others have a room of their own: two of any one, six 
   CHECK(count([](const Keepsake& k) { return k.id == "k14" || k.id == "k9"; }) == 0);  // k9: the seventh of all
 }
 
+TEST_CASE("memory job: a companion who travels along remembers the lands, one line each, and no place's number (O242)") {
+  const Shipped s;
+  proto::db::JobInputResult r = talks();
+  r.evidence.clear();
+  const auto place = [&](proto::EventId id, const char* region, proto::Pt at) {
+    proto::StoredEvent e;
+    e.id = id;
+    e.kind = "PlaceEntered";
+    e.region = region;
+    e.t_play_ms = at;
+    e.audience = {proto::AudienceRow{"kale", proto::How::Witnessed}};
+    r.evidence.push_back(e);
+  };
+  place(41, "limgrave", 10 * kMin);
+  place(42, "limgrave", 11 * kMin);  // another place of the same land
+  place(43, "liurnia", 12 * kMin);
+  place(44, "nowhere_known", 13 * kMin);
+  const JobInput in = talks_input(s, r);
+  REQUIRE(in.notes.size() == 2);
+  for (const auto& n : in.notes) {
+    CHECK(n.text.rfind("You travelled with the Tarnished in ", 0) == 0);
+    CHECK(n.seen);
+    CHECK(n.type == "talk");
+  }
+  CHECK(in.notes[0].text != in.notes[1].text);
+  CHECK_FALSE(starts_job(r.evidence[0], proto::How::Witnessed));  // a road alone wakes no job
+}
+
 TEST_CASE("memory job: a death it saw is about the one who died, and asks for the rules on others") {
   const Shipped s;
   proto::db::JobInputResult r = talks();

@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <iterator>
 
+#include "en/core/companions.hpp"
+
 namespace en::core {
 
 namespace {
@@ -97,6 +99,8 @@ const Binding* IdentityIndex::own_of(const proto::Chr& chr, std::uint32_t bar) c
 }
 
 std::optional<Binding> IdentityIndex::resolve(const proto::Chr& chr) const {
+  // One with no body, placed there by its own rule and never read from the game (companions.hpp).
+  if (const auto who = companion_of(chr.handle)) return Binding{*who, "presence", true, Binding::Path::Presence, false};
   if (silenced(chr)) return std::nullopt;
   const bool row_ok = chr.param != 0 && !has(refused_, chr.param);
   std::optional<Binding> b;

@@ -73,7 +73,9 @@
 //                                            # runs of kind "unasked": eval_x1.hpp). `motive`: greet_player |
 //                                            # stage_talk (the active stage's beckon) | autonomy (`subject` = the
 //                                            # n-th of its subjects, 1 by default) | answer, greet_npc (`other`: the
-//                                            # other's name as the game shows it) | saw_kill, saw_victory; `to` = to
+//                                            # other's name as the game shows it) | saw_kill, saw_victory |
+//                                            # new_land, talk_ended (one who travels along with no body; `other`: the
+//                                            # land's name, or the name of whom the Tarnished spoke with); `to` = to
 //                                            # whom an answer or a remark goes ("the Tarnished"), when to anyone
 //   do = "expect"                            # and: mode (the store's: off, opening, choice, open, down),
 //   fact = { persona = "kale", key = "met_count", value = "1" }      # "<none>" when unset
@@ -259,6 +261,9 @@ struct EvalOptions {
   // A scripted model's script given whole, in place of the scenario's `mock` file (the probe sets' runs, whose lines
   // the tool writes: eval_probes.hpp).
   std::optional<MockScript> script;
+  // The world with only the fields that EldenNet's own table of the game gives (as_table.hpp): what a talk is like in
+  // the game itself, where the scenarios fill every field.
+  bool as_table = false;
 };
 
 // Runs the scenario through a fresh core loaded with the built-in content, the scenario's overrides and the arm's, in
