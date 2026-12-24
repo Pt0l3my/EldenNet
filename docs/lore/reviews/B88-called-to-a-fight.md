@@ -5,14 +5,15 @@ go into the personas' files.
 
 ## Who can be called
 
-By the wiki's list of helpers, with the fights it names. None was seen in play.
+By the wiki's list of helpers, checked by Quarry against the game's maps and scripts (its message 61). None was seen in
+play.
 
 | Who | Called against | Has fight lines |
 |---|---|---|
 | Rogier | Margit | new here |
 | Nepheli | Godrick; the hunter at the Albinaurics' village; Godfrey, at the end | new here |
 | D | the boatman of the dead in Liurnia; the assassin in the Black Knife Catacombs | new here |
-| Sellen | Jerren, in the academy's library; the wolf in Leyndell's last fight but one | new here |
+| Sellen | the academy's wolf; Jerren, in its library (see below) | new here |
 | Blaidd | the knight in the hound's evergaol; Radahn | yes, S1 |
 | Alexander | Radahn; the Fire Giant | yes, S1 |
 | Patches | Radahn | yes, S1 |
@@ -20,13 +21,20 @@ By the wiki's list of helpers, with the fights it names. None was seen in play.
 | Yura | the dragon on the lake | no |
 | Edgar | the beast at Castle Morne | no |
 | Boggart | the wyrm in the ravine | no |
-| Millicent | the wyrm; the godskin at the windmills; the sentinel at the capital's gate | no |
+| Millicent | the wyrm; the godskin at the windmills; the sentinel at the capital's gate; one more, on the mountaintops | no |
 | Jerren | Radahn; Sellen | no |
 | Bernahl | the godskin pair in Farum Azula | no |
 | The Dung Eater | the omen in the sewers; Morgott | no |
+| Devin, D's brother | the gargoyles by the falls | yes |
+| Shabriri | Godfrey, at the end | no |
 
 The four new ones are Nepheli and Sellen, whose helpers' rows Quarry found (533160124, 533340020, 533340070), and Rogier
-and D, who are called early. The eight below can follow in the same way when these four have proved themselves.
+and D, who are called early. The eight below them, and Shabriri, can follow in the same way when these four have proved
+themselves. Of the characters with a profile, Tragoth, Istvan, Okina and Polyanna answer a call too, and have their
+lines; Therolina does as well, and is silent.
+
+The fight in the library is unlike the others: the two stand there with a talk of their own, and whether the Tarnished
+calls one or joins one is open.
 
 ## What is written
 
@@ -111,4 +119,6 @@ on `feat/lore`.
 - Whether a helper's row is bound to the persona, as Blaidd's and Alexander's are to be, or stays apart: the stage is
   then the person's own, and Nepheli has one for each of her three fights.
 - Rogier can be called against Margit before anybody has met him. His first stage has him in the castle's chapel, which
-  a fight at the gate contradicts; in a fight only the stage's `road` is read.
+  a fight at the gate contradicts. His lines and his table hold for a stranger: no place, no earlier meeting. The Engine
+  looks at what a prepared batch tells of his stage (K734).
+- At two of Sellen's stages, `stone_given` and `ruined`, `chat = "mute"` keeps her silent in a fight too.

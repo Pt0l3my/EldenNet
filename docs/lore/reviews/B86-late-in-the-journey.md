@@ -1,6 +1,7 @@
 # B86: late in the journey
 
-Drafted by Lore, 2026-12-24, on `feat/lore`. For the Engine to read: two reworded lines and two criteria.
+Drafted by Lore, 2026-12-24, on `feat/lore`. Read by the Engine (K733): the two reworded
+lines and the two criteria stand.
 
 ## What was asked
 
@@ -34,8 +35,9 @@ scenarios, and four more in which those who move on have done so. Of 548 units t
 Three more are held only at states that no fixture has (Hyetta met, Rogier asleep, a first rune that is not Godrick's);
 each was set by hand, and each reaches its people.
 
-A test of this kind can stand beside KN4, which asks whether a text's criteria hold at some state, and not whether
-anybody then holds it. That is the Engine's to decide; `golden --unlock` over the states gives all it needs.
+The Engine has made a lint of it, KN18, beside KN4, which asks whether a text's criteria hold at some state and not
+whether anybody then holds it. Two new fixture states, `midway` and `late_on`, set the characters' steps; with them its
+list is empty.
 
 ## Questions of the late game
 
