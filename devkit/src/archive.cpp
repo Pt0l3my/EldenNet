@@ -1,6 +1,7 @@
 #include "en/dk/archive.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <utility>
 
 #include "bignum.hpp"
@@ -8,18 +9,57 @@
 #include "index_format.hpp"
 
 namespace en::dk {
+
+// The blocks of one index that look-ups opened, in the clear, each from when it is first needed. Several threads may ask
+// and put at once: a block is there for all of them, or for none. Wiped when it goes.
+class OpenRows {
+ public:
+  // `blocks` blocks of `clear` bytes.
+  OpenRows(std::size_t blocks, std::size_t clear)
+      : clear_(clear), bytes_(blocks * clear), state_(std::make_unique<std::atomic<std::uint8_t>[]>(blocks)) {}
+  OpenRows(const OpenRows&) = delete;
+  OpenRows& operator=(const OpenRows&) = delete;
+  ~OpenRows() { big::wipe(bytes_.data(), bytes_.size()); }
+
+  [[nodiscard]] bool take(std::uint64_t block, std::size_t from, std::span<std::byte> out) const noexcept {
+    if (state_[block].load(std::memory_order_acquire) != kThere) return false;
+    std::copy_n(place(block) + static_cast<std::ptrdiff_t>(from), out.size(), out.begin());
+    return true;
+  }
+  void put(std::uint64_t block, std::span<const std::byte> clear) noexcept {
+    std::uint8_t none = kNone;
+    if (!state_[block].compare_exchange_strong(none, kComing, std::memory_order_relaxed)) return;
+    std::copy(clear.begin(), clear.end(), bytes_.begin() + static_cast<std::ptrdiff_t>(block * clear_));
+    state_[block].store(kThere, std::memory_order_release);
+  }
+
+ private:
+  static constexpr std::uint8_t kNone = 0, kComing = 1, kThere = 2;
+  [[nodiscard]] std::vector<std::byte>::const_iterator place(std::uint64_t block) const noexcept {
+    return bytes_.begin() + static_cast<std::ptrdiff_t>(block * clear_);
+  }
+
+  std::size_t clear_;
+  std::vector<std::byte> bytes_;
+  std::unique_ptr<std::atomic<std::uint8_t>[]> state_;
+};
+
 namespace {
 
 constexpr std::size_t kPiece = 1u << 20;     // between two looks at the stop token
 constexpr std::uint64_t kClearBlock = 256;   // read at a time from an index that was never encrypted
 constexpr std::uint32_t kMaxSalt = 256;
 
-// An index's bytes in the clear, opened a block at a time. Only the last block is kept, and it is wiped at the end: it
-// may hold files' keys.
+// What becomes of a block that was opened: Row for the table of buckets and the files' rows, which look-ups need again
+// and again, Part for a digest's or a key's place.
+enum class Of : std::uint8_t { Row, Part };
+
+// An index's bytes in the clear, opened a block at a time. Only the last block is kept here, and it is wiped at the end:
+// it may hold files' keys. `rows`, when there is one, keeps the blocks of the rows.
 class Blocks {
  public:
-  Blocks(const gal::ByteSource& index, const PublicKey* key) noexcept
-      : index_(index), key_(key), closed_(key == nullptr ? kClearBlock : key->block_bytes()),
+  Blocks(const gal::ByteSource& index, const PublicKey* key, OpenRows* rows = nullptr) noexcept
+      : index_(index), key_(key), rows_(rows), closed_(key == nullptr ? kClearBlock : key->block_bytes()),
         clear_(key == nullptr ? kClearBlock : key->block_bytes() - 1) {}
   Blocks(const Blocks&) = delete;
   Blocks& operator=(const Blocks&) = delete;
@@ -31,16 +71,23 @@ class Blocks {
   }
 
   // Fills `out` from `at`, over as many blocks as it takes. Damaged past the end; NoKey for a block that doesn't open.
-  [[nodiscard]] proto::Expected<void, Fault> read(std::uint64_t at, std::span<std::byte> out) {
+  [[nodiscard]] proto::Expected<void, Fault> read(std::uint64_t at, std::span<std::byte> out, Of of = Of::Part) {
     if (at > bytes() || out.size() > bytes() - at) {
       return proto::Unexpected{Fault{FaultKind::Damaged, at, out.size(), bytes()}};
     }
+    const std::size_t skipped = key_ == nullptr ? 0 : 1;  // the zero that every opened block begins with
     while (!out.empty()) {
-      if (const auto opened = open(at / clear_); !opened) return opened;
+      const std::uint64_t block = at / clear_;
       const std::size_t from = static_cast<std::size_t>(at % clear_);
       const std::size_t take = std::min(out.size(), static_cast<std::size_t>(clear_) - from);
-      const std::size_t first = key_ == nullptr ? from : from + 1;  // past the zero that every opened block begins with
-      std::copy_n(plain_.begin() + static_cast<std::ptrdiff_t>(first), take, out.begin());
+      if (rows_ == nullptr || !rows_->take(block, from, out.first(take))) {
+        if (const auto opened = open(block); !opened) return opened;
+        std::copy_n(plain_.begin() + static_cast<std::ptrdiff_t>(skipped + from), take, out.begin());
+        if (rows_ != nullptr && of == Of::Row) {
+          const auto length = static_cast<std::size_t>(std::min(clear_, bytes() - block * clear_));
+          rows_->put(block, std::span<const std::byte>(plain_).subspan(skipped, length));
+        }
+      }
       out = out.subspan(take);
       at += take;
     }
@@ -65,6 +112,7 @@ class Blocks {
 
   const gal::ByteSource& index_;
   const PublicKey* key_;
+  OpenRows* rows_;
   std::uint64_t closed_;  // bytes of a block in the file
   std::uint64_t clear_;   // bytes that it holds
   std::uint64_t open_ = format::kNone;
@@ -191,13 +239,21 @@ proto::Expected<Archive, Fault> Archive::open(unsigned number_of, const gal::Byt
   return a;
 }
 
+void Archive::keep_rows() {
+  if (rows_ != nullptr) return;
+  const std::uint64_t closed = key_ == nullptr ? kClearBlock : key_->block_bytes();
+  const std::uint64_t clear = key_ == nullptr ? kClearBlock : closed - 1;
+  rows_ = std::make_shared<OpenRows>(static_cast<std::size_t>((index_->size() + closed - 1) / closed),
+                                     static_cast<std::size_t>(clear));
+}
+
 proto::Expected<Entry, Fault> Archive::find(std::uint64_t hash, StopToken stop) const {
   using namespace format;
-  Blocks blocks(*index_, key_);
+  Blocks blocks(*index_, key_, rows_.get());
   const auto fail = [](const Fault& fault) { return proto::Unexpected{damaged(fault)}; };
   std::array<std::byte, kBucketBytes> row;
   const std::uint64_t row_at = buckets_at_ + hash % buckets_ * kBucketBytes;
-  if (const auto r = blocks.read(row_at, row); !r) return fail(r.error());
+  if (const auto r = blocks.read(row_at, row, Of::Row); !r) return fail(r.error());
   const std::uint64_t count = read_number(std::span(row).first<4>(), big_);
   const std::uint64_t first = read_number(std::span(row).last<4>(), big_);
   if (first > size_ || count * kEntryBytes > size_ - first) return fail({FaultKind::Damaged, row_at, first, size_});
@@ -209,7 +265,7 @@ proto::Expected<Entry, Fault> Archive::find(std::uint64_t hash, StopToken stop) 
   for (std::uint64_t i = 0; i < count; ++i) {
     if (stop.stop()) return fail({FaultKind::Stopped, i, 0, 0});
     const std::uint64_t at = first + i * kEntryBytes;
-    if (const auto r = blocks.read(at, raw); !r) return fail(r.error());
+    if (const auto r = blocks.read(at, raw, Of::Row); !r) return fail(r.error());
     const std::uint64_t found = field(0, 8);
     if (found % buckets_ != hash % buckets_) return fail({FaultKind::Damaged, at, found % buckets_, buckets_});
     if (found != hash) continue;

@@ -1,5 +1,5 @@
-// Loads the devkit's library as another program does, reads one text binder, one map's places, every sheet's masks or one
-// tile twice, lets go of it, and says what it met in numbers. A line a call:
+// Loads the devkit's library as another program does, reads one text binder, one map's places, every sheet's masks or
+// one tile twice, lets go of it, and says what it met in numbers. A line a call:
 //   library_check <library> <executable> <language> <binder> <layer> [stop after so many]
 //   library_check <library> <executable> places <map> <types> [stop after so many]
 //   library_check <library> <executable> masks 0 0 [stop after so many]
@@ -10,11 +10,14 @@
 //   library_check <library> <executable> flags <map> <a flag> [stop after so many]
 //   library_check <library> <executable> bodies <map> <a character's row> [stop after so many]
 //   library_check <library> <executable> switches <map> <a body's number> [stop after so many]
+//   library_check <library> <executable> talks <map> <a flag> [stop after so many]
+//   library_check <library> <executable> threads <map> <so many>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <vector>
 
 #include "eldennet_devkit.h"
@@ -88,6 +91,13 @@ std::int32_t take_switch(void* context, const en_dk_switch* change) {
 }
 static_assert(sizeof(en_dk_switch) == 120);
 
+std::int32_t take_talk(void* context, const en_dk_talk* step) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(step, sizeof *step);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_talk) == 36 && sizeof(en_dk_talk_count) == 336);
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -114,6 +124,9 @@ int main(int argc, char** argv) {
   const auto abi = reinterpret_cast<decltype(&en_dk_abi)>(call("en_dk_abi"));
   const auto label = reinterpret_cast<decltype(&en_dk_label)>(call("en_dk_label"));
   const auto open = reinterpret_cast<decltype(&en_dk_open)>(call("en_dk_open"));
+  const auto open_again = reinterpret_cast<decltype(&en_dk_open_again)>(call("en_dk_open_again"));
+  const auto keep = reinterpret_cast<decltype(&en_dk_keep)>(call("en_dk_keep"));
+  const auto there = reinterpret_cast<decltype(&en_dk_there)>(call("en_dk_there"));
   const auto close = reinterpret_cast<decltype(&en_dk_close)>(call("en_dk_close"));
   const auto text = reinterpret_cast<decltype(&en_dk_text)>(call("en_dk_text"));
   const auto places = reinterpret_cast<decltype(&en_dk_places)>(call("en_dk_places"));
@@ -125,9 +138,11 @@ int main(int argc, char** argv) {
   const auto flags = reinterpret_cast<decltype(&en_dk_flags)>(call("en_dk_flags"));
   const auto bodies = reinterpret_cast<decltype(&en_dk_bodies)>(call("en_dk_bodies"));
   const auto switches = reinterpret_cast<decltype(&en_dk_switches)>(call("en_dk_switches"));
+  const auto talks = reinterpret_cast<decltype(&en_dk_talks)>(call("en_dk_talks"));
   if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
-      places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr ||
-      cave == nullptr || fights == nullptr || flags == nullptr || bodies == nullptr || switches == nullptr) {
+      places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr || cave == nullptr ||
+      fights == nullptr || flags == nullptr || bodies == nullptr || switches == nullptr || talks == nullptr ||
+      open_again == nullptr || keep == nullptr || there == nullptr) {
     return 4;
   }
   std::printf("abi %u label %s\n", abi(), label());
@@ -228,6 +243,41 @@ int main(int argc, char** argv) {
                   static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
       continue;
     }
+    if (std::string_view(argv[3]) == "threads") {
+      // Each thread on a game of its own, all at once: the same map, and numbers that no map has, again and again.
+      const auto map = static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10));
+      const auto many = static_cast<std::size_t>(std::atoi(argv[5]));
+      std::vector<en_dk_game*> games(many);
+      std::vector<Seen> each(many);
+      std::vector<std::int32_t> answers(many, EN_DK_FAILED);
+      std::vector<std::thread> threads;
+      std::int32_t again = EN_DK_OK;
+      for (en_dk_game*& g : games) again = again == EN_DK_OK ? open_again(game, &g) : again;
+      if (i == 1) {  // the one that they came from may go first
+        close(game);
+        game = nullptr;
+      }
+      for (std::size_t t = 0; t < many && again == EN_DK_OK; ++t) {
+        threads.emplace_back([&, t] {
+          std::int32_t answer = EN_DK_OK;
+          for (std::uint32_t n = 0; n < 50 && answer == EN_DK_OK; ++n) {
+            answer = places(games[t], map, 0xFFFFFFFF, take_place, &each[t], nullptr);
+            if (answer == EN_DK_OK) answer = fights(games[t], map, take_fight, &each[t], nullptr);
+            if (places(games[t], 98'000'000 + n * 100, 4, take_place, &each[t], nullptr) != EN_DK_NOT_FOUND) break;
+          }
+          answers[t] = answer;
+        });
+      }
+      for (std::thread& t : threads) t.join();
+      unsigned same = 0;
+      for (std::size_t t = 0; t < many; ++t) {
+        same += answers[t] == EN_DK_OK && each[t].calls == each[0].calls && each[t].sum == each[0].sum ? 1u : 0u;
+        close(games[t]);
+      }
+      std::printf("threads %d of %zu the same %u calls %llu\n", again, many, same,
+                  static_cast<unsigned long long>(each[0].calls));
+      continue;
+    }
     if (std::string_view(argv[3]) == "bodies") {
       en_dk_body_count n{};
       const auto row = static_cast<std::int32_t>(std::strtol(argv[5], nullptr, 10));
@@ -247,6 +297,16 @@ int main(int argc, char** argv) {
                   "calls %llu sum %016llx\n",
                   answer, n.version, n.given, n.runs, n.odd, n.switches, n.unreached, n.jumps, n.lost_jumps,
                   n.passed_over, static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "talks") {
+      en_dk_talk_count n{};
+      const auto flag = static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10));
+      const std::int32_t answer = talks(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)), &flag, 1,
+                                        0, take_talk, &seen, &n);
+      std::printf("talks %d files %u talks %u unread %u amiss %u given %u states %u sets %u calls %llu sum %016llx\n",
+                  answer, n.files, n.talks, n.unread, n.amiss, n.given, n.states, n.sets,
+                  static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
       continue;
     }
     en_dk_text_count n{};

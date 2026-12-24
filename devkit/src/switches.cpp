@@ -81,7 +81,9 @@ class SwitchReader {
       out.too_many = flow_.asked().size() > to_.limits_.max_asks;
       if (!out.too_many) {
         out.ways = flow_.ways().vague() ? 0 : static_cast<std::uint32_t>(flow_.ways().each().size());
-        for (const std::uint32_t flag : flow_.asked()) out.asks.push_back(ask_of(flow_.ways(), flag));
+        for (const std::uint32_t flag : flow_.asked()) {
+          out.asks.push_back(out.ways == 0 ? BodySwitch::Ask{flag, 0, 0} : ask_of(flow_.ways(), flag));
+        }
       }
       to_.add(std::move(out));
     }
