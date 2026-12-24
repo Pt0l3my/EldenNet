@@ -552,7 +552,37 @@ std::optional<std::string> preset_default(const PresetResult& preset, std::strin
   return preset.sole;
 }
 
-void apply_slot_overrides(Config& cfg, const toml::table& slots, const PresetResult& preset, const Ctx& file_ctx) {
+// The model a shipped preset gives a job at a provider: its own entry's, or that of the slot it would borrow one from
+// (preset_default's order). A service of the cloud answers to its models' names alone, so a job given to one with no
+// name typed takes the one EldenNet ships for it, whatever preset the others are on. Empty where none is shipped.
+std::string shipped_model(const Config& cfg, const std::optional<std::string>& models_text, std::string_view slot,
+                          const std::string& provider) {
+  if (!models_text) return {};
+  const Ctx ctx{"models.toml", ""};
+  const toml::table root = parse_toml(ctx.file, *models_text, false);
+  const toml::table* presets = get_table(root, "preset", ctx);
+  if (presets == nullptr) return {};
+  for (auto&& [key, value] : *presets) {
+    Config one;
+    one.providers = cfg.providers;
+    try {
+      (void)apply_preset(one, *models_text, std::string(key.str()));
+    } catch (const ConfigError&) {
+      continue;  // a preset of a service the player has not added
+    }
+    for (const std::string_view from : {slot, slot == kDecisions ? kBarkLive : kDialogue, kDialogue}) {
+      const auto it = one.slots.find(from);
+      if (it == one.slots.end() || it->second.models.empty()) continue;
+      const ModelRef& m = it->second.models.front();
+      if (m.provider == provider) return m.model;
+      break;  // the preset has this job elsewhere
+    }
+  }
+  return {};
+}
+
+void apply_slot_overrides(Config& cfg, const toml::table& slots, const PresetResult& preset,
+                          const std::optional<std::string>& models_text, const Ctx& file_ctx) {
   for (auto&& [name, value] : slots) {
     const std::string slot(name.str());
     const Ctx ctx = file_ctx.sub("slots." + slot);
@@ -584,9 +614,12 @@ void apply_slot_overrides(Config& cfg, const toml::table& slots, const PresetRes
     if (model && !model->empty()) {
       primary = ModelRef{provider_for("provider", preset_provider), *model};
     } else if (model || table.get("provider") != nullptr) {
-      // A provider alone: the model the preset gives the job there, else the job's title.
+      // A provider alone: the model the preset gives the job there, or another shipped preset does; else the job's title.
       const std::string id = provider_for("provider", preset_provider);
-      if (!primary || primary->provider != id) primary = ModelRef{id, std::string(job_title(slot)), /*titled=*/true};
+      if (!primary || primary->provider != id) {
+        const std::string shipped = shipped_model(cfg, models_text, slot, id);
+        primary = shipped.empty() ? ModelRef{id, std::string(job_title(slot)), /*titled=*/true} : ModelRef{id, shipped};
+      }
     }
     // The player's own pick stands alone: the preset's fallback would send their talk to a service they turned from.
     if (cfg.picked.count(slot) != 0) fallback.reset();
@@ -776,7 +809,9 @@ Config parse_config(const ConfigTexts& texts, const EnvLookup& env) {
     if (!texts.models) throw ConfigError("models.toml", "is needed for preset \"" + cfg.preset + "\"");
     preset = apply_preset(cfg, *texts.models, cfg.preset);
   }
-  if (const toml::table* slots = get_table(root, "slots", ctx)) apply_slot_overrides(cfg, *slots, preset, ctx);
+  if (const toml::table* slots = get_table(root, "slots", ctx)) {
+    apply_slot_overrides(cfg, *slots, preset, texts.models, ctx);
+  }
   fill_empty_slots(cfg);
   if (cfg.slots[std::string(kDialogue)].models.empty()) {
     cfg.warnings.push_back("no slot has a model: name one in providers.toml [slots.dialogue] or choose a preset");

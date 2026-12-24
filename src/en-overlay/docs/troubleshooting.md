@@ -159,6 +159,8 @@ setup shows the same line.
 - **"‹server› does not answer: is it switched on?"** Start it, check its address, and press Look again on its row.
 - **"‹service› cannot be reached: is this PC online?"**
 - **"‹service› takes too long to answer."** Press Look again on its row, or give its jobs to another one.
+- **"‹service› wants a model's name: type one for ‹job› on AI › Models and servers, under Advanced."** That service
+  answers only to a model's name: type it as the service writes it, under Who does what, Advanced.
 - **"Nobody answers for Dialogue now: its provider rests after failures, and is tried again within a minute."**
   EldenNet rests a model for a minute after three failures in a row. If it keeps happening, look at How it stands on
   its server's row.
@@ -179,6 +181,7 @@ On each row, How it stands says what went wrong with that service or server:
 - "Does not answer: is it switched on?" or "Cannot be reached: is this PC online?": check its address, and that the
   server runs.
 - "Refused its key": paste the key again on its row. "Asks for a key": paste one there.
+- "Wants a model's name": type one under Who does what, Advanced.
 - "Cooling down" or "Asked EldenNet to wait: too many requests.": wait a little; the service limits how often it may be
   asked.
 - "Answers, but it has no model yet": download or load a model in your server's own program, then press Look again.
@@ -222,6 +225,9 @@ On each row, How it stands says what went wrong with that service or server:
 - **"No answer: provider timed out"**, **"No answer: the provider failed"** or **"Provider rate limit, try again
   shortly"**. Your provider did not answer in time, failed, or asked EldenNet to wait. Try again; its row on AI ›
   Models and servers says more.
+- **"No answer: request refused, see AI › Models and servers"**. Your provider refused the request, most often because
+  it does not know the model it was asked for. The first card of that page says what to do. On a server of your own,
+  EldenNet by itself takes a model the server lists: speak again.
 - **"API key rejected: paste it again on AI › Models and servers"**. Your provider refused the key. Open the menu with
   F5, then AI › Models and servers, and paste the key again on its row.
 - **"No answer: no model is ready"**. Nobody answers for Dialogue: see

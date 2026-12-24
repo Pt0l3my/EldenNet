@@ -390,6 +390,8 @@ TEST_CASE("a failed request gives the ... page with its class's toast") {
   CHECK(run(proto::ErrorClass::RateLimited) == std::vector<std::string>{"Provider rate limit, try again shortly"});
   CHECK(run(proto::ErrorClass::TotalTimeout) == std::vector<std::string>{"No answer: provider timed out"});
   CHECK(run(proto::ErrorClass::Server) == std::vector<std::string>{"No answer: the provider failed"});
+  CHECK(run(proto::ErrorClass::BadRequest) ==
+        std::vector<std::string>{"No answer: request refused, see AI › Models and servers"});
 }
 
 TEST_CASE("a failed render sends nothing and takes the failed request's path") {

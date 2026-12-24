@@ -819,7 +819,7 @@
                 "topic": "ai.where",
                 "field": "cloud"
               },
-              "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.",
+              "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.",
               "collapsed": true,
               "blocks": [
                 {
@@ -1179,7 +1179,7 @@
             "topic": "ai.where",
             "field": "cloud"
           },
-          "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.",
+          "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.",
           "collapsed": true,
           "blocks": [
             {

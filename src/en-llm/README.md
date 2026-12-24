@@ -164,10 +164,12 @@ A slot without a model borrows one: `decisions` takes `bark_live`'s, every other
 names in a request fall through to `dialogue`. `settings.toml` is read for `budget.requests_per_hour` (60 to 3600)
 only; its other tables belong to other modules.
 
-A slot of `providers.toml` that names a `provider` but no model is whole (the owner, 2026-12-24): its model is the
-preset's where the preset has that job on that same provider, and otherwise the job's own title (`job_title`: "dialogue",
-"combat", "target-selector", "actions", "memory"), which is what its requests ask by and what the logs and the payloads
-show. A server that runs one model answers whatever it is asked for by; one that wants a name is given it as `model`.
+A slot of `providers.toml` that names a `provider` but no model is whole (the owner, 2026-12-24): its model is the one a
+preset of `models.toml` gives that job at that provider, the preset in use first and then the others, since a cloud
+service answers to its models' names alone; and otherwise the job's own title (`job_title`: "dialogue", "combat",
+"target-selector", "actions", "memory"), which is what its requests ask by and what the logs and the payloads show. A
+server that runs one model answers whatever it is asked for by; one that wants a name is given it as `model`
+(`titles_named`: every job that has only its title there, at once).
 With `[slots.dialogue]` written, the other uses with no table of their own follow it, not the preset.
 
 A slot of `providers.toml` that names a model but no `provider` takes the provider its preset gives that slot, or

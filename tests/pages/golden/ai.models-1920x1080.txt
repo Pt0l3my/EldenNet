@@ -226,8 +226,8 @@ stroke  rule          340, 697 1540x120  r5 w1 clip1
 text    gold          365, 717  144x20   clip1 glyphs 14 "Another service"
 segment ink.mute     1843, 725    4x4    w2 clip1 v
 segment ink.mute     1847, 725    4x4    r1 w2 clip1 ^
-text    ink.mute      365, 742 1468x25   clip1 glyphs 138 "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does "
-text    ink.mute      365, 767  127x25   clip1 glyphs 14 "what, Advanced."
+text    ink.mute      365, 742 1468x25   clip1 glyphs 137 "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models "
+text    ink.mute      365, 767  236x25   clip1 glyphs 25 "and servers, under Advanced."
 fill    ground.2      340, 837 1540x413  r5 clip1
 stroke  rule          340, 837 1540x413  r5 w1 clip1
 text    gold          365, 857  154x20   clip1 glyphs 14 "Your own servers"
@@ -390,4 +390,4 @@ stroke  edge          576,1044   42x28   r3 w1
 text    ink.body      584,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     626,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1423, 289  435x44   r5 w3 clip1
-# 271 items, 11692 vertices, 32598 indices, 4 commands; check_draw_list: passes
+# 271 items, 11732 vertices, 32658 indices, 4 commands; check_draw_list: passes

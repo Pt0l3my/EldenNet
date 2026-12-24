@@ -110,6 +110,7 @@ struct AiState {
   std::uint64_t revision = 1;  // the configuration's, each time one is taken (the space's model rows follow it)
   // What each provider listed at its newest answered list (the model list or a self-test): the pickers' choices.
   std::map<std::string, std::vector<std::string>, std::less<>> listed;
+  std::set<std::string, std::less<>> refused_title;  // providers that refused a job asked for by its title alone
   std::set<llm::RequestId> live;  // the conversation's requests submitted and not yet ended
   // What only the files decide, worked out again when they change (toml++ reads them): not on every wake.
   bool dirty = true;
@@ -382,6 +383,11 @@ void fill_facts(AiState& st) {
         a.key = p.key ? ov::AiKey::Set : ov::AiKey::Missing;
       }
       if (const auto it = st.answered.find(p.id); it != st.answered.end()) a.answered_ms = it->second;
+      a.wants_name = st.refused_title.count(p.id) != 0 &&
+                     std::any_of(kShownSlots.begin(), kShownSlots.end(), [&](std::string_view slot) {
+                       const std::vector<llm::ModelRef>& on = models_of(cfg, slot);
+                       return !on.empty() && on.front().titled && on.front().provider == p.id;
+                     });
       for (const std::string_view slot : kShownSlots) {
         const std::vector<llm::ModelRef>& on = models_of(cfg, slot);
         if (std::any_of(on.begin(), on.end(), [&](const llm::ModelRef& m) { return m.provider == p.id; })) {
@@ -637,15 +643,17 @@ bool still_there(const AiState& st, const llm::ProvidersEdit& edit) {
   }
 }
 
-// The model's name a job is given with a server of the player's own: none, since such a server answers with what it has
-// loaded, whatever it is asked for by. Ollama alone answers to a name: the first it holds, once it has listed them.
-bool needs_a_name(const llm::ProviderConfig& p) {
-  return p.flavor == llm::Flavor::Ollama || p.base_url.find(":11434/") != std::string::npos;
+// The model's name a job is given with a server of the player's own: none, since most answer with what they have
+// loaded, whatever they are asked for by. Ollama answers to a name alone, and so does a server that has refused a title:
+// theirs is the model they hold loaded, or the first they list.
+bool needs_a_name(const AiState& st, const llm::ProviderConfig& p) {
+  return p.flavor == llm::Flavor::Ollama || p.base_url.find(":11434/") != std::string::npos ||
+         (p.kind == llm::ProviderKind::Local && st.refused_title.count(p.id) != 0);
 }
 
 std::string name_to_give(const AiState& st, const llm::ProviderConfig& p) {
   const auto ids = st.listed.find(p.id);
-  if (!needs_a_name(p) || ids == st.listed.end()) return {};
+  if (!needs_a_name(st, p) || ids == st.listed.end()) return {};
   const auto l = st.lists.find(p.id);
   return en::proto::model_to_start(ids->second, l != st.lists.end() ? l->second.loaded : std::vector<std::string>{});
 }
@@ -693,11 +701,48 @@ bool settle_jobs(AiState& st) {
       if (local ? where == llm::Where::Cloud : where == llm::Where::Own) continue;
       if (!may_answer(st, p) || (answered && st.listed.count(p.id) == 0)) continue;
       const std::string name = name_to_give(st, p);
-      if (needs_a_name(p) && name.empty()) continue;  // once it has listed one
+      if (needs_a_name(st, p) && name.empty()) continue;  // once it has listed one
       return change_providers(st, llm::all_jobs_on(p.id, name), local ? "jobs_server" : "jobs_service");
     }
   }
   return false;
+}
+
+// A call that asked for a job by its title alone, as it ended. Refused by a server of the player's own, that server's
+// jobs are named from what it lists (give_names). A service's models cost money, so which one it is stays the player's
+// choice: the pages say that it wants a name.
+void note_title(AiState& st, const std::string& provider, const std::string& model, llm::ErrorClass error) {
+  const llm::ProviderConfig* p = st.config ? st.config->provider(provider) : nullptr;
+  if (p == nullptr || (error != llm::ErrorClass::BadRequest && error != llm::ErrorClass::None)) return;
+  const auto asked = [&](const std::vector<llm::ModelRef>& on) {
+    return !on.empty() && on.front().titled && on.front().provider == provider && on.front().model == model;
+  };
+  if (!std::any_of(st.config->slots.begin(), st.config->slots.end(), [&](const auto& s) { return asked(s.second.models); })) {
+    return;
+  }
+  if (error == llm::ErrorClass::None) {
+    st.refused_title.erase(provider);  // it answers to a title after all
+    return;
+  }
+  if (st.refused_title.insert(provider).second && p->kind == llm::ProviderKind::Local && st.listed.count(provider) == 0) {
+    st.to_list.insert(provider);
+  }
+}
+
+// The names the servers that refused a title need, each once its models are listed. True when a job got one.
+bool give_names(AiState& st) {
+  if (!st.config || st.refused || st.refused_title.empty()) return false;
+  std::vector<llm::ProvidersEdit> edits;
+  for (const std::string& id : st.refused_title) {
+    const llm::ProviderConfig* p = st.config->provider(id);
+    if (p == nullptr) continue;
+    if (std::optional<llm::ProvidersEdit> edit = llm::titles_named(*st.config, id, name_to_give(st, *p))) {
+      edits.push_back(std::move(*edit));
+    }
+  }
+  bool any = false;
+  for (const llm::ProvidersEdit& e : edits) any = change_providers(st, e, "named") || any;
+  return any;
 }
 
 // `where` as the player chose it. The jobs' picks on the side they leave are kept for this session, and come back with
@@ -809,6 +854,18 @@ void start_waiting(Shell& s, AiState& st) {
     st.next_id += llm::kSelfTestIds;
     at->second.step(*st.service);
   }
+}
+
+// "Try every job", from its first step. The lists that run are the try-out's own.
+void start_selftest(AiState& st) {
+  for (auto& [id, list] : st.listing) list.cancel(*st.service);
+  st.listing.clear();
+  st.selftest.emplace(*st.config, false, st.next_id);
+  st.next_id += llm::kSelfTestIds;
+  st.selftest_at = since_ms();
+  st.selftest_logged = false;
+  st.selftest->step(*st.service);
+  log(Line("selftest").word("result", "started").num("lists", st.selftest->report().lists.size()));
 }
 
 // The runs of lists that have ended: noted, logged, and the jobs moved where they waited for this answer.
@@ -989,6 +1046,8 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
     for (llm::LlmEvent& e : events) {
       if (e.kind != en::proto::EventKind::ProbeEnded) s.payloads.event(e);  // AI › Payloads: what streams and what came, every call's (O183)
       if (e.kind == en::proto::EventKind::Ended) ends.push_back(e);  // replies.log's, once its row has taken it
+      if (e.kind == en::proto::EventKind::Ended && e.chat) note_title(*st, e.chat->provider, e.chat->model, e.error());
+      if (e.kind == en::proto::EventKind::Ended && e.pick) note_title(*st, e.pick->provider, e.pick->model, e.error());
       // Each event into the calls' record first (it keeps no text but the pages shown, PV4): the runs' requests and
       // lists are made rows at their first event, the rest were made when sent.
       if (st->selftest && st->selftest->take(e)) {
@@ -1043,9 +1102,13 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
       st->selftest_logged = true;
       log_selftest(st->selftest->report());
       note_answers(*st, st->selftest->report());
+      const bool named = give_names(*st);
       (void)settle_jobs(*st);
+      // A server that wanted a name has one now: tried again at once, so that the page tells how the jobs stand.
+      if (named && !s.ai_paused && ensure_service(s, *st)) start_selftest(*st);
     }
     end_lists(*st);
+    if (!st->selftest || st->selftest->done()) (void)give_names(*st);  // a refusal in play, or a list that came since
     start_waiting(s, *st);
   });
 }
@@ -1302,15 +1365,7 @@ void ai_request(Shell& s, en::overlay::AiRequest& r) noexcept {
           return;
         }
         if (!st->config || !ensure_service(s, *st)) return;
-        // The lists that run are the try-out's own first step.
-        for (auto& [id, list] : st->listing) list.cancel(*st->service);
-        st->listing.clear();
-        st->selftest.emplace(*st->config, false, st->next_id);
-        st->next_id += llm::kSelfTestIds;
-        st->selftest_at = since_ms();
-        st->selftest_logged = false;
-        st->selftest->step(*st->service);
-        log(Line("selftest").word("result", "started").num("lists", st->selftest->report().lists.size()));
+        start_selftest(*st);
         return;
       case ov::AiRequest::Kind::ListModels:
         if (s.ai_paused) {  // Pause AI (D15): no provider is asked (the space says kAiPausedModelList)
@@ -1363,6 +1418,7 @@ void ai_request(Shell& s, en::overlay::AiRequest& r) noexcept {
         st->lists.erase(r.id);
         st->to_list.erase(r.id);
         st->rejected.erase(r.id);
+        st->refused_title.erase(r.id);
         if (const auto list = st->listing.find(r.id); list != st->listing.end()) {
           list->second.cancel(*st->service);
           st->listing.erase(list);

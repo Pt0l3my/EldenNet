@@ -6332,6 +6332,19 @@ def install_ai_own(paths):
     AI_RUNS[paths["case"]] = {"server": server}
 
 
+def try_every_job(view, out, name):
+    """Presses "Try every job" and keeps what the page says once each of the four has ended."""
+    give_up = time.monotonic() + 40
+    while time.monotonic() < give_up:
+        out[name + "_run"] = view.command("eldennet", "selftest.run", {})
+        if out[name + "_run"].get("error") != "not_now":
+            break
+        time.sleep(0.5)
+    view.wait("eldennet", "selftest", lambda b: any(c.get("state") == "wait" for c in b.get("checks", [])), timeout=15)
+    out[name] = view.wait("eldennet", "selftest", lambda b: len(b.get("checks", [])) == 4 and
+                          all(c.get("state") != "wait" for c in b["checks"]), timeout=60)
+
+
 def browse_ai_own(paths, out):
     port = grace_port(paths, time.monotonic() + 120)
     if port is None:
@@ -6343,17 +6356,6 @@ def browse_ai_own(paths, out):
     provider = lambda b, job: b.get("values", {}).get("slots.%s.provider" % job)
     pick = lambda key, value: view.command(E, "settings.set", {"key": key, "value": value})
     url = "http://127.0.0.1:%d/own/v1" % AI_RUNS[paths["case"]]["server"].port
-
-    def try_out(name):
-        give_up = time.monotonic() + 40
-        while time.monotonic() < give_up:
-            out[name + "_run"] = view.command(E, "selftest.run", {})
-            if out[name + "_run"].get("error") != "not_now":
-                break
-            time.sleep(0.5)
-        view.wait(E, "selftest", lambda b: any(c.get("state") == "wait" for c in b.get("checks", [])), timeout=15)
-        out[name] = view.wait(E, "selftest", lambda b: len(b.get("checks", [])) == 4 and
-                              all(c.get("state") != "wait" for c in b["checks"]), timeout=60)
 
     try:
         view = browser.Browser(port, timeout=10)
@@ -6371,11 +6373,11 @@ def browse_ai_own(paths, out):
         view.wait(E, "providers", lambda b: len(b.get("own", {}).get("rows", [])) == 2, timeout=15)
         out["memory"] = pick("slots.memory.provider", "memory-provider")
         out["shared"] = values(view.wait(E, "settings", lambda b: provider(b, "memory") == "memory-provider", timeout=15))
-        try_out("first")
+        try_every_job(view, out, "first")
         out["name"] = pick("slots.dialogue.model", OWN_TITLE)
         view.wait(E, "settings", lambda b: b.get("values", {}).get("slots.dialogue.model") == OWN_TITLE, timeout=15)
         time.sleep(0.5)
-        try_out("second")
+        try_every_job(view, out, "second")
         time.sleep(1.5)  # T11's last write
         with open(os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml"), "rb") as f:
             out["file"] = tomllib.load(f)
@@ -6423,6 +6425,89 @@ case("launcher-eldennet-graceui-ai-own", LGAME + ["--dll", "{eldennetdll}", "--c
      what="AI › Models and servers with providers alone, as the owner sets it up: a server that lists no model does every "
           "job as soon as it is added, a second one at the same address takes Memory, Try every job passes with each "
           "job asked for by its own title, then Dialogue by a name the player typed; providers.toml names no other model")
+
+# A server of the player's own that answers to its models' names alone, as some do. The jobs are given to it as to any
+# other, no name typed; Try every job is refused, so EldenNet names the model the server holds loaded, asks again by
+# itself, and the page shows the answers alone. A second provider there, taken for Memory, is named the same way.
+NAMED_MODELS = ["invented-embed-small", "invented-lantern-a", "invented-lantern-b"]
+
+
+def install_ai_named(paths):
+    install_graceui(paths)
+    server = fake_models.FakeModels("fk-unused", [], open_prefix="/own/", open_models=NAMED_MODELS,
+                                    loaded=NAMED_MODELS[2:], strict=True, decided=[(0.1, "B")] * 3)
+    AI_RUNS[paths["case"]] = {"server": server}
+
+
+def browse_ai_named(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E = "eldennet"
+    value = lambda b, key: b.get("values", {}).get("slots." + key)
+    pick = lambda key, chosen: view.command(E, "settings.set", {"key": key, "value": chosen})
+    url = "http://127.0.0.1:%d/own/v1" % AI_RUNS[paths["case"]]["server"].port
+    try:
+        view = browser.Browser(port, timeout=10)
+        for topic in ("settings", "ai.status", "providers", "selftest"):
+            view.sub(E, topic)
+        out["to_own"] = pick("ai.where", "own")
+        out["add"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_FIRST})
+        out["untold"] = value(view.wait(E, "settings", lambda b: value(b, "dialogue.provider") == "dialogue-provider",
+                                        timeout=15), "dialogue.model")
+        try_every_job(view, out, "first")
+        out["told"] = value(view.wait(E, "settings", lambda b: value(b, "dialogue.model"), timeout=15), "dialogue.model")
+        out["add_second"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_SECOND})
+        view.wait(E, "providers", lambda b: len(b.get("own", {}).get("rows", [])) == 2, timeout=15)
+        out["memory"] = pick("slots.memory.provider", "memory-provider")
+        view.wait(E, "settings", lambda b: value(b, "memory.provider") == "memory-provider", timeout=15)
+        try_every_job(view, out, "second")
+        time.sleep(1.5)  # T11's last write
+        with open(os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml"), "rb") as f:
+            out["file"] = tomllib.load(f)
+    except (browser.BrowserError, OSError, ValueError, KeyError, IndexError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_graceui_ai_named(r):
+    run = AI_RUNS.pop(r.paths["case"], None)
+    if run is None:
+        return ["the case's fake server was never made"]
+    names, counts = run["server"].names_seen(), run["server"].snapshot()
+    run["server"].close()
+    d = r.during
+    failures = ["the browser: %s" % d["error"]] if "error" in d else []
+    for name in ("to_own", "add", "add_second", "memory", "first_run", "second_run"):
+        need((d.get(name) or {}).get("ok") is True, "%s: %s" % (name, d.get(name)), failures)
+    need(d.get("untold") == "" and d.get("told") == NAMED_MODELS[2],
+         "Dialogue's name before and after: %r, %r" % (d.get("untold"), d.get("told")), failures)
+    for name in ("first", "second"):
+        st = d.get(name) or {}
+        need([(c.get("label"), c.get("state")) for c in st.get("checks", [])] == [(n, "pass") for n in AI_JOB_NAMES] and
+             st.get("sentence") == "Every job gets an answer.", "Try every job, %s: %s" % (name, st), failures)
+    need(counts["misnamed"] > 0 and names and set(names) == {NAMED_MODELS[2]},
+         "%d requests refused for their name, then: %s" % (counts["misnamed"], names), failures)
+    slots = (d.get("file") or {}).get("slots")
+    need(slots == {"dialogue": {"provider": "dialogue-provider", "model": NAMED_MODELS[2]},
+                   "memory": {"provider": "memory-provider", "model": NAMED_MODELS[2]}},
+         "providers.toml's jobs: %s" % slots, failures)
+    need(len([e for e in r.events("ELDENNET", "selftest") if e.get("result") == "started"]) == 4,
+         "the try-outs: two pressed, and one more after each naming", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-ai-named", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--grace-report", "600,900,1200,1500,1800,2460,3060", frames=3300),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
+     prepare=install_eldennet(AI_SETTINGS, then=install_ai_named), during=browse_ai_named, check=check_graceui_ai_named,
+     what="AI › Models and servers with a server that answers to its models' names alone: no name is typed, the title is "
+          "refused, EldenNet takes the model the server holds loaded and tries every job again by itself; a second "
+          "provider there, taken for Memory, likewise")
 # The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.126 with its listener at home on
 # 127.0.0.2 alone (the fake game's --grace-lan, GraceUI loaded first with the launcher's --also, Other devices on in its
 # own settings), with every shipped persona but the pilot turned off by a disable.toml of the case's own (Named NPCs

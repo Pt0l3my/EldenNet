@@ -899,6 +899,75 @@ TEST_CASE("edits: the player's own pick of Dialogue takes the talk off the prese
   CHECK(again.slot(kDialogue).models[0].model == parse_config(texts, no_env).slot(kDialogue).models[0].model);
 }
 
+TEST_CASE("edits: a server that refuses a title has its jobs named, and no other") {
+  const std::string box = "[[provider]]\nid = \"box\"\nbase_url = \"http://127.0.0.1:1234/v1\"\nkind = \"local\"\n";
+  const std::string nook = "[[provider]]\nid = \"nook\"\nbase_url = \"http://127.0.0.1:1235/v1\"\nkind = \"local\"\n";
+  ProvidersEdit jobs = all_jobs_on("box", "");
+  jobs.slots.push_back(SlotEdit{std::string(kBarkPool), "nook", {}, {}});
+  jobs.slots.push_back(SlotEdit{std::string(kMemory), "box", "keeper", {}});
+  jobs.slots.push_back(SlotEdit{std::string(kActions), "box", {}, {}});
+  const EditedText made = edit_providers("schema = 1\n" + box + "\n" + nook, jobs);
+  REQUIRE(made.ok);
+  const Config before = make_config(made.text);
+  const std::optional<ProvidersEdit> edit = titles_named(before, "box", "lantern-small");
+  REQUIRE(edit);
+  const EditedText done = edit_providers(made.text, *edit);
+  REQUIRE(done.ok);
+  const Config after = make_config(done.text);
+  CHECK(after.slot(kDialogue).models[0].model == "lantern-small");
+  CHECK_FALSE(after.slot(kDialogue).models[0].titled);
+  CHECK(after.slot(kDecisions).models[0].model == "lantern-small");  // it follows Dialogue still
+  CHECK(after.picked == before.picked);
+  CHECK(after.reserved.at(std::string(kActions))[0].model == "lantern-small");
+  CHECK(after.slot(kMemory).models[0].model == "keeper");  // the player's own name stays
+  CHECK(after.slot(kBarkPool).models[0].titled);           // the other server never refused one
+  CHECK_FALSE(titles_named(after, "box", "lantern-small"));
+  CHECK_FALSE(titles_named(before, "box", ""));
+}
+
+TEST_CASE("edits: a job alone on a service EldenNet ships models for takes the one it ships, on any preset") {
+  // Everything on a server of the player's own, then one job at a time given to OpenRouter by its name alone: such a
+  // service answers to its models' names and to nothing else, so a title would leave the job without an answer.
+  const std::string models = std::string(shipped_models());
+  ConfigTexts texts;
+  texts.models = models;
+  ProvidersEdit preset = all_jobs_as("cloud-budget");
+  preset.add = preset_providers(models, "cloud-budget", {});
+  texts.providers = edit_providers("", preset).text;
+  const Config shipped = parse_config(texts, no_env);
+  ProvidersEdit edit = all_jobs_on("box", "");
+  edit.add = preset.add;
+  edit.add.push_back(own_provider("box", "http://127.0.0.1:1234/v1", true));
+  const EditedText made = edit_providers("", edit);
+  REQUIRE(made.ok);
+  for (const std::string_view slot : {kDialogue, kBarkPool, kDecisions, kMemory, kActions}) {
+    CAPTURE(slot);
+    ProvidersEdit pick;
+    pick.slots = {SlotEdit{std::string(slot), "openrouter", {}, {}}};
+    texts.providers = edit_providers(made.text, pick).text;
+    const Config cfg = parse_config(texts, no_env);
+    CHECK(cfg.preset == "custom");
+    const std::vector<ModelRef>& on = slot == kActions ? cfg.reserved.at(std::string(slot)) : cfg.slot(slot).models;
+    REQUIRE(on.size() == 1);
+    CHECK(on[0].provider == "openrouter");
+    CHECK_FALSE(on[0].titled);
+    CHECK(on[0].model == shipped.slot(slot == kActions ? kDialogue : slot).models[0].model);
+    if (slot != kMemory) continue;
+    CHECK(cfg.slot(kDialogue).models[0].provider == "box");  // the others stay, under their titles
+    CHECK(cfg.slot(kBarkPool).models[0].model == "combat");
+  }
+  // A name of the player's own goes out as typed, and a service nothing is shipped for has the job's title.
+  ProvidersEdit named;
+  named.slots = {SlotEdit{std::string(kMemory), "openrouter", "keeper-large", {}}};
+  named.add = {own_provider("hall", "https://models.example.invalid/v1", false)};
+  named.slots.push_back(SlotEdit{std::string(kBarkPool), "hall", {}, {}});
+  texts.providers = edit_providers(made.text, named).text;
+  const Config other = parse_config(texts, no_env);
+  CHECK(other.slot(kMemory).models[0].model == "keeper-large");
+  CHECK(other.slot(kBarkPool).models[0].model == "combat");
+  CHECK(other.slot(kBarkPool).models[0].titled);
+}
+
 TEST_CASE("edits: a provider taken out with what depends on it, and the file still reads") {
   const std::string models = std::string(shipped_models());
   ConfigTexts texts;
