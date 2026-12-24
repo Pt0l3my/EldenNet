@@ -909,3 +909,21 @@ characters that EldenNet binds to one of its own, 500 at most, one row for each 
 What EldenNet takes from it into the catalogue is marked as read in the script, until play confirms it.
 
 en-0076 asks for the 417 rows that EldenNet binds today, 117 of the catalogue's characters and 300 of the personas.
+
+**The owner's run (2026-12-24, game 2.7.2.0): the leads bear out.**
+
+| | en-0076 |
+|---|---|
+| Time | 91 s, two passes over the maps' numbers of about 45 s each |
+| Maps | 1,315 read, none refused; 34,852 characters, 5,238 of them in a group |
+| Rows asked about | 417; 247 stand somewhere, with 300 bodies, 277 of them with a number of their own |
+| A body's number begins as its map's | 266 of 277; a group's 28 of 29 |
+| Steps found | 1,003, in 1,017 rows; 231 bodies of 220 rows |
+| Switched off as the map starts | 230 of the 231, and 216 of those are switched on somewhere |
+| Flags asked | none by 68 rows, one to eight by 912, more by 37; 610 different ones |
+| Ways to a step | one for 710 rows, 12 at most; none past what the reader follows |
+
+What bears them out best is the flags themselves. 2,504 of the 3,607 told lie in a character's own block of the lead file (O59):
+1,575 in its first four, 929 among its stages. 156 bodies of 46 characters ask a stage of their own, and the places fit the quests.
+448 steps are laid out otherwise than expected and 1,689 have too few numbers handed over; both are passed over. The findings are in
+y1.65.

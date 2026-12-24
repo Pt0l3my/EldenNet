@@ -1196,3 +1196,80 @@ leaves stands in the same table as what is handed over (`ItemLotParam_map`).
   *Later (2026-12-24):* it also asks for the items of ten further steps of Lore's (sheet B59, last section), for 400230, which is
   LIKELY the ninth gift of Gurranq's row, and for the scripts that set the death flags 3443, 3463 and 4183: three more steps may
   go by them.
+
+### y1.65 What switches a character on: 156 bodies ask a stage of their own quest, and ten numbers of the catalogue stand at the wrong step
+
+`2026-12-24` · FACT for what the scripts ask (en-0075, en-0076; game 2.7.2.0); LIKELY for which step a stage is, by where the body
+stands · `#devkit` `#datapiler` `#quests` · refs: y1.60, y1.62, y1.64; 0013§15.11; DP47, DP48, DP50; B59; tracks.md §4, §37; ER07§4.5
+
+en-0076 took 91 seconds: 1,017 steps for 231 bodies of 220 rows. **The leads bear out** (0013§15.11 has the counts). A character's
+block holds the four numbers of how they stand to the player, then one for each stage. Nearly every body asks both: it is switched
+off while its stage isn't set, and on when it is. 156 bodies of 46 characters ask a stage, 100 of them one stage only.
+
+**Wrong today.** ER07§4.5's labels come from an older state of the game, and the shipped one counts otherwise. The bodies say:
+
+| Step | Has now | Should be | Body, and where |
+|---|---|---|---|
+| `blaidd.darriwil` | 3606 | 3607, LIKELY | 1044340710, by the gaol (`m60_44_34`). 3606 switches no body |
+| `blaidd.sworn` | 3607 | 3609 | 1034500740, the tower's tile `m60_34_50` |
+| `blaidd.searching` | 3608 | 3610 | 12020720, `m12_02`. 3608 switches no body |
+| `blaidd.festival_wait` | 3609 | 3611 or 3612 | 1051360720, the red castle `m60_51_36` |
+| `blaidd.after_star` | 3610 | 3613 | 1052380726, the field of the festival's fight `m60_52_38` |
+| `blaidd.imprisoned` | 3611 | 3615 | 1044350700, the gaol's own tile `m60_44_35`; it asks 1044350715 too |
+| `blaidd.mad` | 3612 | 3617 | 1034500741, `m60_34_50` |
+| `alexander.festival` | 3668 | 3667 | 1051360705, the red castle. 3668 is his body on the field, 1052380706 |
+| `corhyn.in_snow` | 4210 | 4209, while 11009554 is clear | 1051560720, `m60_51_56` |
+| `corhyn.in_ash` | 4211 | 4210 | 11050710, `m11_05` |
+
+4211 is asked by the body in the snow and by no body of his in the ash, so it is LIKELY `corhyn.lost`. `diallos.joined` has 3449; the
+body at the manor asks 3448 or 3449, so the step is either of them.
+
+**New numbers for steps that have none:**
+
+| Step | Stage | Body | Remark |
+|---|---|---|---|
+| `corhyn.in_capital` | 4208, or 4209 while 11009554 is set | 11000725 | 4209 with 11009554 is then LIKELY `corhyn.riddle_answered` |
+| `diallos.at_body`, `diallos.learned` | 3446, 3447 | 1037440700, 11100726 | |
+| `bernahl.at_manor` | 3886 | 16000750 | |
+| `rya.on_plateau` | 3426 | 1038500700, 1038510700 | |
+| `rya.at_home` | 3427, 3428 or 3430 | 16000720 | which is which isn't told. 16000721 stands there instead by a rule of more than eight flags |
+| `rya.asks_death` | 3429 | 16000722 | 16000723 takes its place once 3423 is set too, so it is her body after death, not `rya.woken` |
+| `boggart.at_moat`, `boggart.dying` | 4146, 4147 | 1044520700, 1044520701 | 4147's stays when he is dead. His item agrees (400308) |
+| `roderika.in_hold` | 3707 | 11100710 | |
+| `roderika.tuner` | 3708, or 3709 while 11109279 is set | 11100711 | 3709 alone is a third place, 11100712 |
+| `nepheli.at_village`, `nepheli.heartsick` | 4227, 4228 | 1034420700, 11100781 | the first only while 1035422160 is clear |
+| `edgar.at_body` | 3408 | 1045340705 | 3405 and 3407 are his castle's |
+| `hyetta.at_bellum`, `hyetta.at_door` | 3391, 3392 | 1036490700, 35000700 | 3393, `hyetta.maiden`, switches the second off |
+| `devin.avenged` | 4066 | 12030710 | 4065 is the body by the falls, 12020710 |
+| `yura.dying` | 3630 | 1039520701 | no map lot has the weapon at any level (en-0075), and none is needed now |
+| `latenna.errand_done` | 4106 | 1047580705 | also 400411, LIKELY, the next of her row |
+| `jerren.hunt_done` | 3371 | 14000717 | |
+| `millicent.at_shack` | 4187 while 1050389266 is clear | 1050380706 | |
+| `millicent.on_plateau` | 4187 while 1050389266 is set, or 4197 | 1038510705 | how 4197 and 1050389266 go together isn't clear yet |
+| `millicent.at_windmill`, `in_snows`, `at_tree` | 4188, 4189, 4190 | 1042550700, 1051560705, 15000700 | 4191 and 4192 are the fight at the tree |
+| `sellen.changed` | 3469 | 14000711 | 3468 is the academy won, 14000710 |
+| `prisoner.freed` | 4246 while 35009315 is set | 35000715 | with 35009315 clear he is still in the Hold |
+
+**The items of en-0075,** each FACT for the item and its flag:
+
+| Step | Flag | Item | Remark |
+|---|---|---|---|
+| `gurranq.leaving` | 400230 | 10140 | LIKELY the step; he drops it when killed too, by the same flag |
+| `rogier.named` | 400357 | 8172 | |
+| `seluvis.scheme`, as its proof | 400141 | 2000 | |
+| `jar_bairn.after_raid` | 400451, 400452 | 651000, 2913 | the mask falls when he is killed as well |
+| `sellen.changed` | 400107 | 834000 | |
+| `boggart.dying` | 400308 | 8193 | |
+| `devin.gone` | 400348 | 2090000 | |
+
+- **Not settled:** `sellen.at_body` and `sellen.in_puppet`. Her own body in the south (1041330700) stands on any of 3465 to 3469 until
+  1041339259 is set, and then a second one takes its place. The body behind the manor (1034500705) stands on 3465 or 3466 and asks
+  1034509256. So those two numbers tell more than the stage does.
+- **Not found:** the two puppets of `seluvis.cellar_owned`. No map lot holds them.
+- **The death flags:** 3443, Diallos's, is set by an event of the jars' village itself (1039443712) beside the game's shared one, so
+  a death in the quest LIKELY sets it. 3463 and 4183 are set by the shared event and their blocks' own only.
+- **The castle's beast** sets 9180 and 1043300800 in one event, so either tells `edgar.released` as well as the other. The lake's dragon
+  sets 1043360800 by the shared event for such foes.
+- **What a stage doesn't tell:** it is taken back at the next one (y1.62), so it says where someone stands now.
+- **What the answer can't say:** some events ask a stage, switch the body off without it, and then go on by a road where it is asked but
+  either way. There the switching off tells it, and the table says no more than that.
