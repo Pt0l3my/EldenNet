@@ -299,3 +299,20 @@ the hidden city's treasure brought to Ranni in her tower; she is gone, and the t
 a portal leads under the earth, where the doll lies in an open stone coffin close by; at the grace of Ainsel River
 Main the list has an entry for speaking to the doll; the third time it is chosen, she answers. A save made at that
 grace, with the doll taken and the entry not yet chosen, serves a round.
+
+**The same for everyone (2026-12-24, on feat/lore 4d5439a9).** Two sweeps, each state read both ways. The first: the
+95 test states that differ once the steps without a number are taken out, for all 128 characters. On the content
+before the change it finds eight lines, on the content after it none. The second: for each of the 44 characters with
+stages, every stage that can be read, early in a journey and late in it, with and without the character's other
+steps, 632 states. It finds three lines that the tests show and the game keeps shut:
+
+| Line | Shut in the game | Waits for |
+|---|---|---|
+| Tanith, `draught_given` | always | `tanith.daughter_forgot`, `tanith.daughter_dead` |
+| Melina, `story` | from the capital to the forge; she is met only from the refused door on | `melina.plateau_told` |
+| Ranni, `body` | from the shadow's fall, so for the doll after the ring too | `ranni.past_told` |
+
+None of them can simply stand beside the line that follows it: together they pass the 80 words (Ranni's come to
+104). The last two wait for a talk of the game's own, and mend themselves once such a talk can be told by itself
+(O244). For Ranni that means her second talk below as well as her first: at Nokstella's grace she tells her past,
+and at the basin by the waterfall there is one more.
