@@ -237,13 +237,13 @@ page characters.named:
   Reed Cutter
   OTHERS WHO CAN TALK
   Old Bram
-  a ferryman on the grey river
+  A ferryman on the grey river
   Ysolde
-  a weaver of fishing nets
+  A weaver of fishing nets
   PROFILE
   YOUR NOTES
   GENERAL PROFILE
-  What anyone would see on meeting them.
+  What anyone sees at a first meeting.
   Who you appear to be
   A wanderer who talks little and pays in full.
   RELATED
@@ -675,13 +675,13 @@ page characters.named:
   Reed Cutter
   OTHERS WHO CAN TALK
   Old Bram
-  a ferryman on the grey river
+  A ferryman on the grey river
   Ysolde
-  a weaver of fishing nets
+  A weaver of fishing nets
   PROFILE
   YOUR NOTES
   GENERAL PROFILE
-  What anyone would see on meeting them.
+  What anyone sees at a first meeting.
   Who you appear to be
   A wanderer who talks little and pays in full.
   RELATED
@@ -1122,13 +1122,13 @@ page characters.named:
   Reed Cutter
   OTHERS WHO CAN TALK
   Old Bram
-  a ferryman on the grey river
+  A ferryman on the grey river
   Ysolde
-  a weaver of fishing nets
+  A weaver of fishing nets
   PROFILE
   YOUR NOTES
   GENERAL PROFILE
-  What anyone would see on meeting them.
+  What anyone sees at a first meeting.
   Who you appear to be
   A wanderer who talks little and pays in full.
   RELATED

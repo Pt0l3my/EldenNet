@@ -48,7 +48,7 @@ TEST_CASE("memory pages: how somebody met is, in words, on the journey in view")
   // Their state as last perceived (never from a flag: SP7), the meetings, how they stand to you, what they saw of you.
   const json met = how(*world(), 1, "lantern_keeper");
   CHECK(met["sentence"] == "Alive when last met. Met 4 times, first after 10 min of play and last after 2 h 30. "
-                           "Warm towards you. They have seen you pass by 2 times.");
+                           "Warm towards you. They have seen you pass by twice.");
   CHECK_FALSE(met.contains("items"));
   // Met once: one time, said once; no journal, so nothing of how they stand to you.
   CHECK(how(*world(), 1, "ferry_warden")["sentence"].get<std::string>().find("Met once, after 50 min of play.") !=

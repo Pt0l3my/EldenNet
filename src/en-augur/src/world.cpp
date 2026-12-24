@@ -101,14 +101,16 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
   trackers_.erase(std::remove_if(trackers_.begin(), trackers_.end(),
                                  [&](const Tracker& tr) { return !tr.present && t - tr.last_seen >= kTrackerDropMs; }),
                   trackers_.end());
-  // The persona a native talk is with: the nearest present, living persona within 3 m while a talk signal is up.
+  // The persona a native talk is with: the nearest present, living persona within 3 m while a talk signal is up; never
+  // one with no body.
   talk_with_.reset();
   const bool talk = s.ui.popup_talk_id.has_value() || s.ui.talk_cam || s.ui.talk_speaker.has_value() ||
                     s.ui.hud == proto::HudState::PopupMenu;
   if (talk) {
     float best = kTalkWithM;
     for (const Tracker& tr : trackers_) {
-      if (!tr.present || tr.chr.dead || tr.subject.kind != Subject::Kind::Persona || !std::isfinite(tr.chr.dist_m)) {
+      if (!tr.present || tr.chr.dead || tr.subject.kind != Subject::Kind::Persona || !std::isfinite(tr.chr.dist_m) ||
+          tr.subject.bodiless()) {
         continue;
       }
       if (tr.chr.dist_m <= best) {
@@ -148,7 +150,8 @@ void WorldModel::update_away(Mono t, const AugurCtx& ctx) {
   for (AwayWatch& w : away_) {
     if (w.due || w.fired) continue;
     const bool perceived = std::any_of(trackers_.begin(), trackers_.end(), [&](const Tracker& tr) {
-      return tr.present && tr.subject.kind == Subject::Kind::Persona && tr.subject.persona == w.point.persona;
+      return tr.present && tr.subject.kind == Subject::Kind::Persona && tr.subject.persona == w.point.persona &&
+             !tr.subject.bodiless();
     });
     const bool near = player_.present && player_.p.block == w.point.at.block &&
                       distance(player_.p.pos, w.point.at.pos) <= tuning_.talk_m;

@@ -71,8 +71,10 @@ enum class Motive : std::uint8_t {
   SawKill,
   SawVictory,
   Autonomy,
+  NewLand,    // a companion with no body (O242): a land the Tarnished has not stood in before, or a talk just over
+  TalkEnded,
 };
-inline constexpr std::size_t kMotiveCount = static_cast<std::size_t>(Motive::Autonomy) + 1;
+inline constexpr std::size_t kMotiveCount = static_cast<std::size_t>(Motive::TalkEnded) + 1;
 struct Opener {
   enum class Kind : std::uint8_t { Player, Npc };
   Kind kind = Kind::Player;

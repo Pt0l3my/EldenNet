@@ -67,7 +67,7 @@ struct Target {
 };
 
 enum class IdPath : std::uint8_t {
-  None, Param, Entity, CardParam, CardRange, CardModel, Fallback, CharParam, CharEntity, CharBar
+  None, Param, Entity, CardParam, CardRange, CardModel, Fallback, CharParam, CharEntity, CharBar, Presence
 };
 enum class Rule : std::uint8_t { None, BossBar, Invader, Summon, SpiritOrMount, NothingToSay };
 [[nodiscard]] const char* to_string(IdPath p) noexcept;  // "none", "param", "entity", "card_param", ...

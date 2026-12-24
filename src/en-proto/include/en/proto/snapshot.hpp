@@ -239,6 +239,16 @@ struct Player {
 // What a place's name is of: a point of the map, or a grace.
 enum class PlaceKind : std::uint8_t { Point, Grace };
 
+// Where the nearest lit grace stands (O242), whatever else is nearer: as a character's place is told, from the player
+// and in the snapshot's own metres.
+struct NearGrace {
+  float m = 0;            // how far off it is
+  float bearing_deg = 0;  // against the camera's forward; NaN without the camera
+  std::array<float, 3> pos{};
+
+  friend constexpr bool operator==(const NearGrace&, const NearGrace&) = default;
+};
+
 struct Place {
   // The number of the place's name: of the nearest point of the map within reach that the character has found, else of
   // the nearest lit grace within reach (Engine's K439 and K478). Empty: neither is near; never a guess.
@@ -252,6 +262,7 @@ struct Place {
   // whatever the distance. A key for the core from the game's numbers to regions.toml's: never shown, never a place found.
   std::optional<std::uint32_t> area_id{};
   std::optional<float> area_m{};
+  std::optional<NearGrace> grace{};  // the nearest lit grace, where one is near and the player's own place is known
 
   friend constexpr bool operator==(const Place&, const Place&) = default;
 };

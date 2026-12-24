@@ -827,9 +827,12 @@ TEST_CASE("backend: the place is the nearest found point's, else the nearest lit
   CHECK(r.io.last().place->area_m == std::optional(5.0f));
   CHECK_FALSE(r.io.last().place->place_kind);
   CHECK_FALSE(r.io.last().place->place_m);
+  CHECK_FALSE(r.io.last().place->grace);
   // A lit grace; then a found point, which comes first though it lies farther off.
   r.w.set_flag(5000020, true);
   CHECK(place() == std::optional(602u));
+  REQUIRE(r.io.last().place->grace.has_value());
+  CHECK(r.io.last().place->grace->m == 8.0f);
   CHECK(r.task.backend().near_place()->kind == PlaceKind::Grace);
   CHECK(r.task.backend().near_place()->metres == 8.0f);
   CHECK(r.io.last().place->place_kind == std::optional(PlaceKind::Grace));
@@ -837,12 +840,19 @@ TEST_CASE("backend: the place is the nearest found point's, else the nearest lit
   r.w.set_flag(1234010, true);
   CHECK(place() == std::optional(501u));
   CHECK(r.task.backend().near_place()->kind == PlaceKind::Point);
+  // The lit grace is told beside it, and in the snapshot's own metres: from where the player reads as standing.
+  REQUIRE(r.io.last().place->grace.has_value());
+  REQUIRE(r.io.last().player.has_value());
+  CHECK(r.io.last().place->grace->m == 8.0f);
+  CHECK(r.io.last().place->grace->pos[0] == doctest::Approx(r.io.last().player->pos[0] + 8.0f));
+  CHECK(r.io.last().place->grace->pos[2] == doctest::Approx(r.io.last().player->pos[2]));
   // Over the border's other side: the point of the next square is the nearest there, once found.
   r.w.stand(kSquareHere, {120, 0, 0});
   CHECK(place() == std::optional(501u));
   r.w.set_flag(1234011, true);
   CHECK(place() == std::optional(502u));
   CHECK(r.task.backend().near_place()->metres == 10.0f);
+  CHECK_FALSE(r.io.last().place->grace);  // 112 m off: past a companion's reach
   // Out of reach of all, and on a map of its own.
   r.w.stand(kSquareHere, {0, 0, -110});
   CHECK_FALSE(place().has_value());

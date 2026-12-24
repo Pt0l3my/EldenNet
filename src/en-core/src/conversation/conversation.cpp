@@ -11,6 +11,7 @@
 #include <unordered_map>
 #include <variant>
 
+#include "en/core/companions.hpp"
 #include "en/core/facts.hpp"
 #include "en/core/lived.hpp"
 #include "en/core/speech_lint.hpp"  // DeflectionRing
@@ -441,10 +442,27 @@ struct Conversation::Impl {
     return nullptr;
   }
 
-  // NPC §5.2, rules 3 to 5 with the game's offer between 3 and 4 (rule 0 is `answerable`, v0.4 slice 4; 1 and 2 wait
-  // for S3's observer; 6, the call-out, for v0.6).
+  // Where a companion with no body is (O242; companions.hpp); none for a candidate the game has a character for.
+  [[nodiscard]] std::optional<Presence::By> presence_of(const Candidate& c) const {
+    if (!companion_of(snap()->chars[c.chr].handle)) return std::nullopt;
+    const std::optional<Presence>& p = cast()->persona(c.binding.persona).presence;
+    return p ? std::optional<Presence::By>(p->by) : std::nullopt;
+  }
+
+  // Whom the Tarnished would speak to where they stand: a person first, then a companion at a lit grace by the same reach
+  // (O242). One who travels with them is never here: the talk key comes to them last (key_target).
   [[nodiscard]] std::optional<proto::ChrHandle> choose(const proto::WorldSnapshot& s) const {
-    const auto eligible = [&](const Candidate& c) { return c.binding.form != "summon" && !s.chars[c.chr].dead; };
+    if (const auto person = choose(s, std::nullopt)) return person;
+    return choose(s, Presence::By::Grace);
+  }
+
+  // NPC §5.2, rules 3 to 5 with the game's offer between 3 and 4 (rule 0 is `answerable`, v0.4 slice 4; 1 and 2 wait
+  // for S3's observer; 6, the call-out, for v0.6), among those there by `by` (none: those with a body).
+  [[nodiscard]] std::optional<proto::ChrHandle> choose(const proto::WorldSnapshot& s,
+                                                       std::optional<Presence::By> by) const {
+    const auto eligible = [&](const Candidate& c) {
+      return c.binding.form != "summon" && !s.chars[c.chr].dead && presence_of(c) == by;
+    };
     const auto among = [&](proto::ChrHandle h) -> std::optional<proto::ChrHandle> {
       for (const Candidate& c : candidates) {
         if (eligible(c) && s.chars[c.chr].handle == h) return h;
@@ -511,6 +529,7 @@ struct Conversation::Impl {
     f.chr = &snap()->chars[c.chr];
     f.summon = c.binding.form == "summon";
     f.hostile = hostile(*f.chr);
+    f.companion = companion_of(f.chr->handle).has_value();
     f.muted = !allows(c.binding.persona, Allow::Dialogue);
     for (const proto::BossBar& bar : snap()->boss.bars) f.holds_boss_bar = f.holds_boss_bar || bar.handle == f.chr->handle;
     if (const auto it = attacked_at.find(f.chr->handle.raw); it != attacked_at.end()) f.attacked_at = it->second;
@@ -779,10 +798,21 @@ struct Conversation::Impl {
   // ---- Opening ----
 
   // Whom the talk key would speak to (NPC §5.2): rule 0's speaker, else the hint's target; none with features.chat off.
-  [[nodiscard]] std::optional<proto::ChrHandle> key_target() const {
+  [[nodiscard]] std::optional<proto::ChrHandle> near_target() const {
     if (snap() == nullptr || cast() == nullptr || !in->world.chat) return std::nullopt;
     if (const ConversationWorld::Answer* a = answerable(); a != nullptr) return a->speaker;
     return stable && candidate_of(*stable) ? stable : best;
+  }
+
+  // The same, and with nobody near and no one to call out to, the companion who travels with the Tarnished (O242): last,
+  // since they are always there, and with no hint, which would stand on the screen for good.
+  [[nodiscard]] std::optional<proto::ChrHandle> key_target() const {
+    if (const auto near = near_target()) return near;
+    if (snap() == nullptr || cast() == nullptr || !in->world.chat || in->world.callout) return std::nullopt;
+    for (const Candidate& c : candidates) {
+      if (c.chr < snap()->chars.size() && presence_of(c) == Presence::By::Tarnished) return snap()->chars[c.chr].handle;
+    }
+    return std::nullopt;
   }
 
   void on_open_chat() {
@@ -795,7 +825,7 @@ struct Conversation::Impl {
       toast(ToastClass::Status, proto::ToastLevel::Info, in->world.chat_held);
       return;
     }
-    const std::optional<proto::ChrHandle> target = key_target();
+    const std::optional<proto::ChrHandle> target = conv ? near_target() : key_target();
     const ConversationWorld::Answer* answering = answerable();  // rule 0: the line just addressed to the Tarnished
     if (conv) {
       if (conv->box_open || conv->ending) return;
@@ -2325,7 +2355,7 @@ struct Conversation::Impl {
                 (!w.sheltered && w.engaged_hostile_m <= 25.0f));
     }
     listen();
-    o.nobody = !conv && input.world.chat_held.empty() && !key_target();
+    o.nobody = !conv && input.world.chat_held.empty() && !near_target();  // the call-out goes before one who travels along
     o.ui = model();
     in = nullptr;
     out = nullptr;

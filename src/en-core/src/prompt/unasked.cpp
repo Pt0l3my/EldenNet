@@ -23,6 +23,10 @@ const char* to_string(OwnMotive m) noexcept {
       return "saw_kill";
     case OwnMotive::SawVictory:
       return "saw_victory";
+    case OwnMotive::NewLand:
+      return "new_land";
+    case OwnMotive::TalkEnded:
+      return "talk_ended";
   }
   return "stage_talk";
 }
@@ -45,6 +49,13 @@ std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view s
     case OwnMotive::SawKill:
     case OwnMotive::SawVictory:
       return "Something has just happened near you, and you may remark on it.";
+    case OwnMotive::NewLand:
+      return speaker.empty() ? "You have come with the Tarnished into a land new to this journey, and you may remark on it."
+                             : "You have come with the Tarnished into a land new to this journey: " + std::string(speaker) +
+                                   ". You may remark on it.";
+    case OwnMotive::TalkEnded:  // its last lines stand in block 9 (core_own.cpp), or the moment is none
+      return "The Tarnished's talk with " + std::string(speaker.empty() ? std::string_view("someone") : speaker) +
+             " has just ended. You heard it, and you may remark on it.";
   }
   return {};
 }
@@ -59,7 +70,9 @@ UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view 
     const std::string_view whom = to.empty() ? speaker : to;
     t.to_whom = whom.empty() ? std::string() : " to " + std::string(whom);
   } else {
-    t.to_whom = m == OwnMotive::Autonomy ? std::string() : std::string(" to the Tarnished");
+    t.to_whom = m != OwnMotive::Autonomy ? std::string(" to the Tarnished")
+                : to.empty()             ? std::string()
+                                         : " to " + std::string(to);
   }
   t.words = std::min(kUnaskedWordsMax, reply_words_max);
   return t;
@@ -76,6 +89,8 @@ std::optional<std::string_view> seed_key(OwnMotive m) noexcept {
     case OwnMotive::GreetNpc:
     case OwnMotive::SawKill:
     case OwnMotive::SawVictory:
+    case OwnMotive::NewLand:
+    case OwnMotive::TalkEnded:
       return std::nullopt;
   }
   return std::nullopt;

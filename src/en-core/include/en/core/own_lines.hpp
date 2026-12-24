@@ -280,13 +280,13 @@ class OwnLines {
     std::string key, stage, beckon, pace_key;
     PaceRequest pace;
   };
-  // A greeting and quest business go to the Tarnished; autonomy to no one; an answer and a remark on a deed by their
+  // A greeting and quest business go to the Tarnished, and so does all that one with no body says (O242); autonomy to no one; an answer and a remark on a deed by their
   // aim; greet_npc to its NPC.
   [[nodiscard]] static bool to_tarnished(OwnMotive m) noexcept {
     return m == OwnMotive::StageTalk || m == OwnMotive::GreetPlayer;
   }
   [[nodiscard]] static bool on_deed(OwnMotive m) noexcept {
-    return m == OwnMotive::SawKill || m == OwnMotive::SawVictory;
+    return m == OwnMotive::SawKill || m == OwnMotive::SawVictory || m == OwnMotive::NewLand || m == OwnMotive::TalkEnded;
   }
   [[nodiscard]] std::optional<Prepared> prepare(const BarkActor& a, OwnMotive m, const BarkWorld& w,
                                                const BarkContext& ctx, const OwnIn& in, const Triggers& triggers,

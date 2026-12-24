@@ -426,6 +426,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       std::vector<std::pair<float, ChrHandle>> near;
       for (const Tracker& w : world_.trackers()) {
         if (!w.present || w.handle == tr->handle || w.chr.dead || WorldModel::side_of(w) != side) continue;
+        if (w.subject.bodiless()) continue;
         const float d = dist3(w.chr.pos, tr->chr.pos);
         if (d <= kWitnessM) near.emplace_back(d, w.handle);
       }
@@ -483,7 +484,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
     }
     // personas (MEM §1.1): each needs its subject to be a persona, or names it from the world.
     case PayloadId::PersonaSeen:
-      if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
+      if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona || tr->subject.bodiless()) return false;
       ev.kind = PersonaSeen{tr->subject.persona};
       break;
     case PayloadId::PersonaApproached:
@@ -549,6 +550,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       // The persona and the Tarnished within range.talk_m for 1 s (DESIGN §6.5); the Tarnished is never concealed
       // until S7 and S8 verify crouching and invisibility (world.hpp's concealed_from), so it never waits yet.
       if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
+      if (tr->subject.body == Subject::Body::WithTarnished) return false;  // always there: nobody comes near them
       if (world_.concealed_from(ActorRef::of(tr->subject, tr->handle))) return false;
       ev.kind = CameNear{ActorRef::of(tr->subject, tr->handle), ActorRef::player()};
       break;
@@ -570,7 +572,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       if (tr->subject.kind == Subject::Kind::Card) e.victim_card = tr->subject.card;
       std::vector<std::pair<float, std::uint32_t>> near;
       for (const Tracker& w : world_.trackers()) {
-        if (!w.present || w.chr.dead || w.subject.kind != Subject::Kind::Persona) continue;
+        if (!w.present || w.chr.dead || w.subject.kind != Subject::Kind::Persona || w.subject.bodiless()) continue;
         if (!ctx.persona_may_perceive(w.subject.persona)) continue;
         const float d = dist3(w.chr.pos, tr->chr.pos);
         if (d <= kWitnessM && world_.same_area(w.chr.block, tr->chr.block)) {
@@ -607,6 +609,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       bool any = false;
       for (const Tracker& w : world_.trackers()) {
         if (!w.present || w.chr.dead || w.subject.kind != Subject::Kind::Persona || world_.hostile(w.chr)) continue;
+        if (w.subject.bodiless()) continue;  // there, and no part of the fight
         if (dist3(w.chr.pos, pl.p.pos) > kFoughtBesideM) continue;
         Event one = ev;
         one.subject = ActorRef::of(w.subject, w.handle);
@@ -703,11 +706,11 @@ std::vector<PersonaId> Augur::in_hearing(const ActorRef& partner, const AugurCtx
 void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   ev.audience.clear();
   // Where the persona it names stands, if present (MEM §2.2's last-seen point): its subject's. Not where a phantom of
-  // it was called to: nobody would look for it there.
+  // it was called to: nobody would look for it there. Nor where one with no body is: nobody would find it there.
   ev.spot.reset();
   const Tracker* named = ev.subject ? world_.find(ev.subject->handle) : nullptr;
   if (ev.subject && ev.subject->kind == ActorRef::Kind::Persona &&
-      (named == nullptr || named->chr.kind != proto::kChrTypeWhiteSummonNpc)) {
+      (named == nullptr || (named->chr.kind != proto::kChrTypeWhiteSummonNpc && !named->subject.bodiless()))) {
     const auto pos = world_.position(*ev.subject);
     const auto block = world_.block(*ev.subject);
     if (pos && block) ev.spot = Spot{*pos, *block};
@@ -717,6 +720,11 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   const bool party = (ev.subject && ev.subject->kind == ActorRef::Kind::Player) ||
                      (ev.object && ev.object->kind == ActorRef::Kind::Player);
   ev.seen = false;
+  if (std::holds_alternative<PlaceEntered>(ev.kind)) {  // a place reached: those who travel along with no body (O242)
+    for (const PersonaId id : ctx.travelling()) {
+      if (ctx.persona_may_perceive(id)) ev.audience.push_back(AudienceEntry{id, How::Witnessed});
+    }
+  }
   if (ev.radius == Radius::None) return;
   if (ev.radius == Radius::Subject) {
     // "The persona only" (MEM §1.1): the subject, direct, when it is a persona that may perceive.
@@ -741,6 +749,16 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
     const auto my_block = world_.block(ActorRef::player());
     ev.seen = me && my_block && dist3(*me, *origin) <= radius_m(ev.radius) && world_.same_area(*my_block, *origin_block);
   }
+  // Those with no body (O242). What one says, and what is said to one, reaches it and the Tarnished, and no one else.
+  const auto without_body = [this](const std::optional<ActorRef>& who) -> const Tracker* {
+    if (!who || who->kind != ActorRef::Kind::Persona) return nullptr;
+    const Tracker* t = world_.find(who->handle);
+    return t != nullptr && t->present && t->subject.bodiless() ? t : nullptr;
+  };
+  if (const Tracker* t = without_body(ev.subject) != nullptr ? without_body(ev.subject) : without_body(ev.object)) {
+    if (ctx.persona_may_perceive(t->subject.persona)) ev.audience.push_back(AudienceEntry{t->subject.persona, How::Direct});
+    return;
+  }
   // The addressee of speech hears it directly, wherever the Tarnished's place reads (MEM §1.1: "direct for the
   // addressee"): a conversation's partner is spoken to, whatever block the snapshot gives the Tarnished.
   if (ev.radius == Radius::Speech && ev.object && ev.object->kind == ActorRef::Kind::Persona) {
@@ -762,6 +780,7 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   for (const Tracker& t : world_.trackers()) {
     if (!t.present || t.chr.dead || t.subject.kind != Subject::Kind::Persona) continue;  // alive (MEM §1.2)
     if (!ctx.persona_may_perceive(t.subject.persona)) continue;
+    if (t.subject.bodiless() && ev.radius != Radius::Speech) continue;  // a deed is travelled with, below
     const float d = dist3(t.chr.pos, *origin);
     if (d > radius || !world_.same_area(t.chr.block, *origin_block)) continue;
     const ActorRef me = ActorRef::of(t.subject, t.handle);
@@ -783,6 +802,15 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
       continue;
     }
     ev.audience.push_back(c.entry);
+  }
+  // A deed, and a place reached: whoever travels with the Tarnished without a body took it in if the Tarnished did,
+  // near a grace or not (O242). It stands after everyone who was there.
+  if (ev.radius == Radius::Speech || !ev.seen) return;
+  for (const PersonaId id : ctx.travelling()) {
+    if (ev.audience.size() >= kMaxAudience) break;
+    if (!ctx.persona_may_perceive(id)) continue;
+    if (std::any_of(ev.audience.begin(), ev.audience.end(), [&](const AudienceEntry& a) { return a.persona == id; })) continue;
+    ev.audience.push_back(AudienceEntry{id, How::Witnessed});
   }
 }
 

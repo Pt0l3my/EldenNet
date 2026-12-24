@@ -54,6 +54,7 @@ class TestCtx final : public AugurCtx {
   bool persona_may_perceive(PersonaId id) const override { return perceivers.count(id.index) != 0; }
   std::uint64_t rng(EventId ev, std::uint32_t salt) const override { return ev.step * 31 + ev.index * 7 + salt; }
   std::span<const AwayPoint> away_points() const override { return away; }
+  std::span<const PersonaId> travelling() const override { return along; }
 
   void persona(std::uint64_t handle, std::uint32_t id, bool perceives = true) {
     Subject s;
@@ -62,10 +63,17 @@ class TestCtx final : public AugurCtx {
     classes[handle] = s;
     if (perceives) perceivers.insert(id);
   }
+  // One with no body (O242): at a lit grace, or with the Tarnished; `along` holds who travels with them.
+  void bodiless(std::uint64_t handle, std::uint32_t id, Subject::Body body) {
+    persona(handle, id);
+    classes[handle].body = body;
+    along.push_back(PersonaId{id});
+  }
 
   std::map<std::uint64_t, Subject> classes;
   std::set<std::uint32_t> perceivers;
   std::vector<AwayPoint> away;  // the last-seen points en-core would give (none by default)
+  std::vector<PersonaId> along;  // who travels with the Tarnished with no body
 };
 
 inline WorldFacts facts() {

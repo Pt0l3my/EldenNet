@@ -435,6 +435,10 @@ CTest's `en_tools_knowledge` (`tests/knowledge_cli_test.py`) runs both on the kn
 (`tests/fixtures/knowledge/`, invented) and on the shipped content, and on copies of the fixtures a slip
 (an error named by rule, file and key), a file that cannot be read, and a changed criterion (a diff; `update`, then
 agreement); en-core's `test_units_lint.cpp` trips each lint by one change and compares the committed golden.
+`en_tools_stages_as_the_game` (`tests/stages_as_the_game_test.py`) makes a state for every stage of every character
+that has some, early and late in a journey, and reads each twice: with "not yet" said of every step without a number,
+and with nothing said of them, as in the game. A line that opens in the first alone fails it, but for the few it names
+as waiting for a number.
 
 ## scn and eval --barks: own-initiative lines, offline (v0.4 slice 2; NPC §9.6; DESIGN C6 to C8)
 
@@ -511,8 +515,9 @@ order once the core is in the world, and end in the state's own region if it nam
 `[world] meet = true` as well, the walk then ends where the persona's active stage stands (its `at`, unless empty or
 `here`), as the game would have the Tarnished when they meet: O219's guard reads the region stood in, and a walk that
 ended elsewhere would leave a character of another region with no talk. That region is noted as reached as any other
-stood in. A state's `unproved` lists aliases the runner's FlagFrame marks as not read, as a flag with no number is in
-the game today: `roderika_in_the_hold` meets a character so, moved by a step nothing can read yet (O236), and
+stood in. An alias without a number is not read in a state, as in the game, unless the state says something of it
+(`true` or `false` in `[flags]`, `passed`, a block's offset, a track's step). A state's `unproved` lists further ones
+that the runner's FlagFrame marks as not read: `roderika_in_the_hold` meets a character so, moved by a step nothing can read yet (O236), and
 `d_in_two_places` one whose stage says where he is by region (`where_in`). A failed
 `prompt_has` names its line and index.
 `tests/scenarios/talk/` holds five: `pilot-two-states` (the pilot asked for news on a fresh journey and again after the

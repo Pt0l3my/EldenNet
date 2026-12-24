@@ -597,6 +597,7 @@ class Knowledge {
   struct StageFlags {
     std::string id;
     std::vector<std::size_t> flags;  // catalogue flags, sorted
+    std::size_t when = 0;            // its `when`, as a Criteria's program
   };
   [[nodiscard]] std::vector<StageFlags> stage_flags(std::size_t subject) const;
   // Whether one criterion reads region() itself (O198: the library's place entries may, for their own region).
@@ -611,6 +612,18 @@ class Knowledge {
     bool event = false;
   };
   [[nodiscard]] Asks asks(const Criteria& c, std::size_t i) const;
+  // The steps with no number that keep these criteria shut for good, where they could hold if those steps read "not
+  // yet" (KN16): nothing reads such a flag, so it is Unknown and never False. `not_yet`: a `!` asks it of them, as
+  // `!passed('step')`, though a fixture state may say it holds. `named`: from a spoiler of 2 on every flag of a
+  // criterion must be read (MEM §7.4), also on a branch it does not need, and so must those of the stage its during()
+  // or since() stands on. Both empty where a criterion can hold as things stand, and where none could even then: such
+  // a line waits for its own step (KN6), or for its stage, which is a finding of its own. `spoiler`: the highest on the
+  // unit's chain. Each term is taken by itself: what two of them can never be together is not seen.
+  struct Shut {
+    std::vector<std::size_t> not_yet, named;  // catalogue flags, sorted
+    [[nodiscard]] bool empty() const noexcept { return not_yet.empty() && named.empty(); }
+  };
+  [[nodiscard]] Shut shut_for_good(const Criteria& c, std::uint8_t spoiler, std::size_t subject = kLand) const;
   // The regions one criterion names in reached() whose gate knowledge/floors.toml does not set yet (O207).
   [[nodiscard]] std::vector<std::string> ungated(const Criteria& c, std::size_t i) const;
 
@@ -618,10 +631,11 @@ class Knowledge {
   [[nodiscard]] FlagState unread() const;
   // A fixture state (MEM §7.8; tests/fixtures/flagstates/): `[flags]` aliases set true, `[blocks]` offsets set and
   // cleared in a catalogue block (a block the catalogue lacks is a persona of a later version, and is left), `[tracks]`
-  // steps whose `when`'s aliases are set; every alias verified and valid, an alias not listed false. An alias the
+  // steps whose `when`'s aliases are set; every alias verified and valid, an alias not listed false, or Unknown where the
+  // catalogue has no number for it, as in the game: a state says true or false of such a step by naming it. An alias the
   // catalogue lacks is an error. `reached` lists the regions stood in this journey (O207), `region` among them;
   // `passed` the steps seen earlier in it whose flags are taken back (a flag set now has passed too);
-  // `unproved` the aliases that read Unknown, as a flag with no number does in the game.
+  // `unproved` the further aliases that read Unknown, whatever the state says of them.
   [[nodiscard]] proto::Expected<FlagState, std::string> fixture(std::string_view toml) const;
   // The watch list for a realm (WatchList), and the flag state a FlagFrame gives against it: an alias not watched is
   // Unknown; a frame of another version leaves nothing read. `region` is where the Tarnished stands, the snapshot's

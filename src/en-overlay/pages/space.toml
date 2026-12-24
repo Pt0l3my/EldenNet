@@ -915,6 +915,30 @@ home = "behaviour.conversation"
 effect = "next_moment"
 availability = "live"
 
+# The two companions with no body (O242; companions.hpp), whose switches stand together. Lore's words (proposal 0016),
+# drafts for the owner's review: the help says no more of either's story than its label does.
+[[setting]]
+key = "features.at_graces"
+type = "bool"
+default = true
+label = "Melina speaks at graces"
+help = "Where your story allows it, she is there to talk to beside a lit site of grace, and may speak first. Off, she says nothing there; what she remembers is kept. Takes effect at once."
+synonyms = ["melina", "grace", "companion", "maiden", "features"]
+home = "behaviour.conversation"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "features.in_doll"
+type = "bool"
+default = true
+label = "Ranni speaks through the doll"
+help = "Where your story has come to it, she can be spoken to wherever you are, with nobody else near. Off, she says nothing that way; what she remembers is kept. Takes effect at once."
+synonyms = ["ranni", "doll", "companion", "features"]
+home = "behaviour.conversation"
+effect = "next_moment"
+availability = "live"
+
 [[setting]]
 key = "knowledge.lines"
 type = "integer"
@@ -2422,13 +2446,13 @@ master = { topic = "named.journey", unscoped = "named.list", key = "id", detail 
 id = "how"
 name = "How they are"
 shown_with = { topic = "met", field = "sentence" }
-sections = [{ id = "status", title = "How they are", blocks = [{ kind = "component", component = "computed_sentence", topic = "met" }] }, { id = "heard", title = "Has heard of", description = "What has changed in the land, as far as word of it has come to them. History › World tells each change.", blocks = [{ kind = "component", component = "key_value_list", topic = "met", props = { field = "heard", empty = "None of the land's news." } }] }]
+sections = [{ id = "status", title = "Now", blocks = [{ kind = "component", component = "computed_sentence", topic = "met" }] }, { id = "heard", title = "Has heard of", description = "What has changed in the land, as far as word of it has come to them. History › World tells each change.", blocks = [{ kind = "component", component = "key_value_list", topic = "met", props = { field = "heard", empty = "None of the land's news." } }] }]
 
 [[page.tabs]]
 id = "profile"
 name = "Profile"
 shown_with = { topic = "named", field = "items" }
-sections = [{ id = "general", title = "General profile", description = "What anyone would see on meeting them.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }]
+sections = [{ id = "general", title = "General profile", description = "What anyone sees at a first meeting.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }]
 
 [[page.tabs]]
 id = "notes"
@@ -2794,6 +2818,11 @@ blocks = [{ kind = "settings", keys = ["features.chat"] }, { kind = "shortcuts",
 id = "callout"
 title = "Call-out"
 blocks = [{ kind = "settings", keys = ["features.callout"] }]
+
+[[page.sections]]
+id = "companions"
+title = "Companions"
+blocks = [{ kind = "settings", keys = ["features.at_graces", "features.in_doll"] }]
 
 [[page.sections]]
 id = "replies"

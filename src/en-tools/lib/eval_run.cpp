@@ -188,7 +188,7 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
       while (m < core::kOwnMotiveCount && motive != core::to_string(static_cast<core::OwnMotive>(m))) ++m;
       if (m == core::kOwnMotiveCount) {
         return proto::Unexpected{at(t, where + ".motive: must be one of greet_player, stage_talk, autonomy, answer, "
-                                               "greet_npc, saw_kill, saw_victory")};
+                                               "greet_npc, saw_kill, saw_victory, new_land, talk_ended")};
       }
       st.motive = static_cast<core::OwnMotive>(m);
       st.subject = static_cast<std::size_t>(std::max<std::int64_t>(0, t["subject"].value_or(std::int64_t{1})));
@@ -205,10 +205,11 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
         return proto::Unexpected{at(t, where + ".heard_to: a heard line's alone, the Tarnished or you")};
       }
       const bool names = st.heard.empty() &&
-                         (st.motive == core::OwnMotive::Answer || st.motive == core::OwnMotive::GreetNpc);
+                         (st.motive == core::OwnMotive::Answer || st.motive == core::OwnMotive::GreetNpc ||
+                          st.motive == core::OwnMotive::NewLand || st.motive == core::OwnMotive::TalkEnded);
       if (st.heard.empty() && names == st.other.empty()) {
-        return proto::Unexpected{at(t, where + ".other: an answer and greet_npc need the other's name, and no other "
-                                               "motive takes one")};
+        return proto::Unexpected{at(t, where + ".other: an answer, greet_npc and talk_ended need the other's name, and "
+                                               "new_land the land's; no other motive takes one")};
       }
     }
     if (const auto m = t["mode"].value<std::string>()) st.mode = *m;

@@ -257,6 +257,9 @@ active copy leads into its own detour in its own module, MinHook's two jumps for
 which takes none ("2,2,2,2,2,0" under Wine: the render half's five and the window procedure, the fake game loading no
 DirectInput or XInput in these runs), and that the idle copy answers no hook: one hook holder in the process (GraceUI's
 invariant 16). With the other mod's connection, they are also two mods connected each way round.
+`launcher-eldennet-graceui-talk-along`: the first conversation with a companion who has no body (O242): the test persona
+bound to no character of the fake game, there by its own `[presence]` rule once a flag of the fake game's is read (an
+alias of the tests' own, `ci:` evidence), so that the talk key opens the box with nobody near.
 `launcher-eldennet-graceui-talk-chord`: the talk hotkey's pad chord read through GraceUI's XInput filter
 (`--pad-chord-at`) opens the chat box with no key pressed, by the chord (`via=pad_chord`, GraceUI 0.2.38's
 `hotkey_by`), the game seeing the anchor and never View; a line typed and sent, none of it the game's; Esc closes the

@@ -76,8 +76,25 @@ struct UnitLint {
     return m;
   }
 
-  // KN5 (its own criteria) and KN6, for one level.
-  void level(const Criteria& c, std::uint8_t spoiler, const std::string& file, std::size_t line, const std::string& at) {
+  // KN16: shut in the game for good, whatever the fixture states show, by a step nothing reads.
+  void shut(const Knowledge::Shut& by, const std::string& file, std::size_t line, const std::string& what) {
+    const auto list = [&](const std::vector<std::size_t>& steps) {
+      std::string words;
+      for (const std::size_t f : steps) words += (words.empty() ? "" : ", ") + k.catalogue().flags[f].alias;
+      return words;
+    };
+    if (!by.not_yet.empty()) {
+      add("KN16", LintLevel::Warn, file, line, what + " in the game: it asks \"not yet\" of a step with no number: " + list(by.not_yet));
+    }
+    if (!by.named.empty()) {
+      add("KN16", LintLevel::Warn, file, line,
+          what + " in the game: at spoiler 2 or more its condition and its stage's may name no step without a number: " + list(by.named));
+    }
+  }
+
+  // KN5 (its own criteria), KN6 and KN16, for one level. `above`: the highest spoiler of the levels it stands in.
+  void level(const Criteria& c, std::uint8_t spoiler, const std::string& file, std::size_t line, const std::string& at,
+             std::size_t reader, std::uint8_t above = 0) {
     if (spoiler < most(c)) add("KN5", LintLevel::Error, file, line, at + ".spoiler: lower than the flags and world stages its criteria read");
     // KN12 (O207): a place reached asks the event that opens its part of the game, from knowledge/floors.toml.
     for (std::size_t i = 0; i < c.programs.size(); ++i) {
@@ -86,6 +103,7 @@ struct UnitLint {
             at + ".when[" + std::to_string(i) + "]: reached('" + region + "') waits for its gate in knowledge/floors.toml (O207)");
       }
     }
+    shut(k.shut_for_good(c, std::max(spoiler, above), reader), file, line, at + ".when: never opens");
     if (!options.release || spoiler < 2) return;
     for (std::size_t i = 0; i < c.programs.size(); ++i) {
       for (const std::size_t f : k.flags_read(c, i)) {
@@ -213,13 +231,13 @@ struct UnitLint {
   void parts(const std::vector<KnPart>& ps, const Criteria& parent, std::uint8_t parent_spoiler, std::size_t reader, char kind,
              const std::vector<std::string>& lexicon, const std::string& file) {
     for (const KnPart& p : ps) {
-      if (p.when.given) level(p.when, p.spoiler, file, p.line, p.at);
+      if (p.when.given) level(p.when, p.spoiler, file, p.line, p.at, reader, parent_spoiler);
       if (kind != 'n') floors(parent, p, file);
       if (kind == 'l') own_region(p.when, std::max(parent_spoiler, p.spoiler), file, p.line, p.at);
       std::vector<std::string> part_lexicon = lexicon;
       part_lexicon.insert(part_lexicon.end(), p.lexicon.begin(), p.lexicon.end());
       for (const KnVersion& v : p.versions) {
-        if (v.when.given) level(v.when, v.spoiler, file, v.line, v.at);
+        if (v.when.given) level(v.when, v.spoiler, file, v.line, v.at, reader, std::max(parent_spoiler, p.spoiler));
         if (kind == 'l') own_region(v.when, std::max({parent_spoiler, p.spoiler, v.spoiler}), file, v.line, v.at);
         std::vector<std::string> lx = part_lexicon;
         lx.insert(lx.end(), v.lexicon.begin(), v.lexicon.end());
@@ -289,9 +307,15 @@ struct UnitLint {
   void library() {
     const KnowledgeFiles& files = k.knowledge_files();
     for (const LoreEntry& e : files.entries) {
-      level(e.when, e.spoiler, e.file, e.line, e.at);
+      level(e.when, e.spoiler, e.file, e.line, e.at, Knowledge::kLand);
       own_region(e.when, e.spoiler, e.file, e.line, e.at);
       parts(e.parts, e.when, e.spoiler, Knowledge::kLand, 'l', e.lexicon, e.file);
+      for (const KnPart& p : e.parts) {
+        for (const KnVersion& v : p.versions) {
+          chain_shut({{&e.when, e.spoiler}, {&p.when, std::max(e.spoiler, p.spoiler)}}, std::max({e.spoiler, p.spoiler, v.spoiler}),
+                     Knowledge::kLand, e.file, v.line, v.at);
+        }
+      }
     }
     // KN9: the census's ids no entry holds.
     std::size_t missing = 0;
@@ -302,6 +326,18 @@ struct UnitLint {
       if (!held) ++missing;
     }
     if (missing > 0) add("KN9", LintLevel::Report, std::string(kLoreDir), 0, std::to_string(missing) + " census ids have no entry");
+  }
+
+  // KN16 for a whole chain: a level that can open for its own spoiler may be shut for a deeper unit below it, since each
+  // level of a chain is read at the unit's spoiler (MEM §7.4). Each level comes with the highest spoiler it has been
+  // looked at for already.
+  void chain_shut(const std::vector<std::pair<const Criteria*, std::uint8_t>>& levels, std::uint8_t spoiler, std::size_t reader,
+                  const std::string& file, std::size_t line, const std::string& at) {
+    if (spoiler < 2) return;
+    for (const auto& [c, seen] : levels) {
+      if (seen >= 2 || !k.shut_for_good(*c, seen, reader).empty()) continue;  // named already, at its own table
+      shut(k.shut_for_good(*c, spoiler, reader), file, line, at + ": never opens");
+    }
   }
 
   // KN5's chain rule: a unit of an effective spoiler of 1 or more has, somewhere on its chain, no `true` criterion.
@@ -320,13 +356,15 @@ struct UnitLint {
     // A derived segment stands at its membership's line, in the file that gives the [belongs] (a persona's own).
     const auto file_of = [&](const Segment& seg) -> const std::string& { return n.file_of(seg); };
     for (const Segment& seg : n.segments) {
-      level(seg.when, seg.spoiler, file_of(seg), seg.line, seg.at);
+      level(seg.when, seg.spoiler, file_of(seg), seg.line, seg.at, *subject);
       const char kind = seg.bio ? 'b' : seg.block == UnitBlock::Known ? 'k' : seg.block == UnitBlock::Self ? 's' : 'n';
       parts(seg.parts, seg.when, seg.spoiler, *subject, kind, seg.lexicon, n.file);
       if (seg.block == UnitBlock::News) continue;
       for (const KnPart& p : seg.parts) {
         for (const KnVersion& v : p.versions) {
-          chain({&seg.when, &p.when, &v.when}, std::max({seg.spoiler, p.spoiler, v.spoiler}), n.file, v.line, v.at);
+          const std::uint8_t deepest = std::max({seg.spoiler, p.spoiler, v.spoiler});
+          chain({&seg.when, &p.when, &v.when}, deepest, n.file, v.line, v.at);
+          chain_shut({{&seg.when, seg.spoiler}, {&p.when, std::max(seg.spoiler, p.spoiler)}}, deepest, *subject, n.file, v.line, v.at);
         }
       }
       for (const auto& hide : seg.hides) {
@@ -351,6 +389,9 @@ struct UnitLint {
           spoiler = std::max(spoiler, seg.parts[l.part].spoiler);
         }
         chain(levels, spoiler, file_of(seg), seg.line, seg.at + ".link");
+        const std::uint8_t of_entry = std::max({e.spoiler, p.spoiler, v.spoiler});
+        chain_shut({{&seg.when, seg.spoiler}, {&e.when, of_entry}, {&p.when, of_entry}, {&v.when, of_entry}}, spoiler, *subject,
+                   file_of(seg), seg.line, seg.at + ".link");
       }
     }
     // KN7: what is open together. Words are counted by spaces, as the schema's caps and block 3's cut in play count
@@ -383,6 +424,13 @@ struct UnitLint {
       }
     }
     walk_stages(n, *subject);
+    const std::vector<Knowledge::StageFlags> stages = k.stage_flags(*subject);
+    for (std::size_t i = 0; i < stages.size(); ++i) {
+      Criteria c;
+      c.programs = {stages[i].when};
+      c.reads = {0};  // a stage shows by its condition alone
+      shut(k.shut_for_good(c, 0), "personas/" + n.npc + ".toml", 0, "stages[" + std::to_string(i) + "].when: never holds");
+    }
   }
 
   // KN7 by stage (WHY§1242): a fixture state reaches only the stages its flags set, and a stage on a step of no id

@@ -200,6 +200,30 @@ expiry_s = 8.0
 class = "autonomous"
 lines = "live_then_seed"
 
+# A remark of a companion who travels with the Tarnished with no body (O242): on a land the Tarnished has not stood in
+# before in this journey, and on a talk with someone else that has just ended. To the Tarnished alone. They go by
+# autonomy's switch and its period, each for itself, and have no seed. The place's name on screen holds every line while
+# it shows, and a talk's own quiet follows it, so each lives 25 s.
+[[trigger]]
+id = "new_land"
+on = "PlaceEntered"
+speaker = "nearest_witness"
+scope = "speaker"
+priority = 4
+expiry_s = 25.0
+class = "autonomous"
+lines = "live_then_seed"
+
+[[trigger]]
+id = "talk_ended"
+on = "ConversationEnded"
+speaker = "nearest_witness"
+scope = "speaker"
+priority = 6
+expiry_s = 25.0
+class = "autonomous"
+lines = "live_then_seed"
+
 # A greeting between two personas, or two cards, of one side that have just come near each other (NPC §9.8; the pair
 # detector, pair_near.hpp): the one nearer the Tarnished greets the other, addressed to it, or the other way round where
 # it may not speak; the Tarnished within range.hear_m of the speaker. The pair's cooldown (`reactions.greet_npc`,

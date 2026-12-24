@@ -886,7 +886,7 @@ def install_eldennet(settings="", probe=False, gal_change=None, copies=(), then=
         dll = os.path.join(folder, "eldennet.dll")
         shutil.copy2(paths["eldennet_probe" if probe else "eldennet"], dll)
         shutil.copytree(paths["galdir"], os.path.join(folder, "gal"))
-        with open(os.path.join(paths["work"], "gal-leads.toml")) as f:
+        with open(paths["galleads"]) as f:
             leads = f.read()
         with open(os.path.join(folder, "gal", "leads.toml"), "w") as f:
             f.write(leads)
@@ -3158,7 +3158,8 @@ def install_overrides(paths):
                     os.path.join(paths["appdata"], "EldenNet", "overrides"))
 
 
-def check_talk(r):
+def check_talk(r, rows=1):
+    """The first conversation. `rows`: the game rows its own persona is bound to (none for a companion with no body)."""
     server = TALK_RUNS.pop(r.paths["case"], None)
     counts = server.snapshot() if server is not None else {}
     if server is not None:
@@ -3178,9 +3179,9 @@ def check_talk(r):
                                                    "tarnished": "EBGaramond-Italic" if italic else
                                                    "EBGaramond-Regular"}),
                             ("ELDENNET", "realm", {"asked": "eval", "accepted": 1}),
-                            ("ELDENNET", "content", {"overrides": 1, "files": 1, "realm": "eval"}),
+                            ("ELDENNET", "content", {"overrides": 1, "files": 1 if rows else 3, "realm": "eval"}),
                             ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(),
-                                                          "bound": 1 + shipped_rows()}),
+                                                          "bound": rows + shipped_rows()}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "net", dialogue=1)
     # B: GraceUI's hotkey, the box opened by the core, its first frame submitted, input held with the holder's events.
@@ -3880,6 +3881,68 @@ case("launcher-eldennet-graceui-talk-as-table", LGAME + ["--dll", "{eldennetdll}
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk,
      what="The first conversation on the fake game with only the fields that the game's own table has: the same talk, "
           "its reply in the lower third too")
+
+
+# A companion with no body (O242; en-core's companions.hpp): the test persona bound to no character at all, there by its
+# own rule wherever the player goes, once a flag of the fake game's (4321010, which stands from the start) puts it at the
+# stage its rule names. The flag's alias is a test's own: its evidence is a `ci:` record, read in the tests' realm alone.
+ALONG_FLAG = """
+[[flag]]
+alias = "ci.along"
+id = 4321010
+kind = "outcome"
+ng = "unknown"
+spoiler = 0
+src = ["ci:talk_along"]
+verified = true
+evidence = ["ci:talk_along"]
+note = "The fake game's own flag, for the test persona's stage with no body."
+"""
+ALONG_STAGE = """
+[[stages]]
+id = "along"
+when = "flag('ci.along')"
+gist = "You go with the Tarnished, and nobody sees you."
+where = "wherever the Tarnished goes"
+at = "here"
+
+[presence]
+by = "tarnished"
+stages = ["along"]
+"""
+
+
+def install_talk_along(paths):
+    """The first conversation's set-up, with the persona's row taken away, its stage and rule added, and the flag."""
+    install_talk(paths)
+    over = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    for folder in ("identity", "personas", "flags"):
+        os.makedirs(os.path.join(over, folder), exist_ok=True)
+    with open(os.path.join(over, "identity", "personas.toml"), "w", encoding="utf-8") as f:
+        f.write('schema = 1\n\n[[persona]]\nid = "lantern_keeper"\nfile = "personas/lantern_keeper.toml"\n'
+                'test_only = true\n')
+    for name, more in (("personas/lantern_keeper.toml", ALONG_STAGE), ("flags/catalog.toml", ALONG_FLAG)):
+        with open(source_path("content", "eldenring", *name.split("/")), encoding="utf-8") as f:
+            text = f.read()
+        with open(os.path.join(over, *name.split("/")), "w", encoding="utf-8") as f:
+            f.write(text + more)
+
+
+def check_talk_along(r):
+    """The talk key with nobody bound near opens the box on the one who travels along; the talk is anyone's."""
+    return check_talk(r, rows=0)
+
+
+case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_along), check=check_talk_along,
+     what="The first conversation with a companion who has no body (O242): the test persona bound to no character, there "
+          "by its own rule once a flag is read, the talk key opening the box on it with nobody near, and the reply shown "
+          "and committed as anyone's")
 
 
 def check_talk_after_fight(r):
@@ -6641,7 +6704,7 @@ def install_package(paths):
     shutil.copytree(paths["pkg"], pkg)
     shutil.rmtree(os.path.join(pkg, "gal"))
     shutil.copytree(paths["galdir"], os.path.join(pkg, "gal"))
-    shutil.copy2(os.path.join(paths["work"], "gal-leads.toml"), os.path.join(pkg, "gal", "leads.toml"))
+    shutil.copy2(paths["galleads"], os.path.join(pkg, "gal", "leads.toml"))
     shutil.copytree(os.path.join(pkg, "GraceUI"), os.path.join(paths["gamedir"], "GraceUI"))
     cfg = os.path.join(paths["appdata"], "EldenNet", "config")
     os.makedirs(cfg)
@@ -6836,7 +6899,7 @@ def install_s0_package(drop):
         shutil.copytree(paths["pkg"], pkg)
         shutil.rmtree(os.path.join(pkg, "gal"))
         shutil.copytree(paths["galdir"], os.path.join(pkg, "gal"))
-        shutil.copy2(os.path.join(paths["work"], "gal-leads.toml"), os.path.join(pkg, "gal", "leads.toml"))
+        shutil.copy2(paths["galleads"], os.path.join(pkg, "gal", "leads.toml"))
         paths["endir"] = pkg
         s0_table(drop)(paths)
         with_saves(paths)
@@ -12024,16 +12087,21 @@ def as_table(text, table):
 def make_gal(args, env, real=False):
     """gal/ for fakegame.exe as the derivation round gives it: probe-exe --derive with the leads (decoys left out) and
     the AOB statics' slots (from --describe, standing in for the in-game round), then builds.toml, patterns.toml,
-    recipes.toml (the accessor as a shape) and layouts/fakegame.toml from derive.json and the template. Answers the folder and --describe's truth."""
+    recipes.toml (the accessor as a shape) and layouts/fakegame.toml from derive.json and the template. All of it goes in
+    a folder of the case's own, so that cases run side by side never read each other's half-written files. Answers gal/
+    and --describe's truth; set_paths' `galleads` is the leads without the decoys."""
     truth = describe_truth(args, env)
+    own = os.path.join(args.work, "gal", "%s-%s" % (args.toolchain, args.case))
+    shutil.rmtree(own, ignore_errors=True)
+    os.makedirs(own)
     leads = read_leads(args.set_paths["leads"])
     as_win = lambda p: windows_path(p, args.native)
-    clean = os.path.join(args.work, "gal-leads.toml")
+    clean = args.set_paths["galleads"] = os.path.join(own, "leads.toml")
     with open(args.set_paths["leads"]) as f:
         text = "".join(l for l in f if not re.match(r"^(duplicata|strayling|rockbound) ", l))
     with open(clean, "w") as f:
         f.write(text)
-    out = os.path.join(args.work, "gal-derive-%s.json" % args.toolchain)
+    out = os.path.join(own, "derive.json")
     statics = [a for a in truth["aob"] if a["kind"] == "static"]
     argv = ["probe-exe", as_win(args.exe), "--derive", "--out", as_win(out), "--leads", as_win(clean)]
     for (label, _), a in zip(STATIC_ITEMS, statics):
@@ -12043,7 +12111,7 @@ def make_gal(args, env, real=False):
         raise ValueError("probe-exe --derive: exit %s" % code)
     with open(out) as f:
         d = json.load(f)
-    gal = os.path.join(args.work, "gal-%s" % args.toolchain)
+    gal = os.path.join(own, "gal")
     os.makedirs(os.path.join(gal, "layouts"), exist_ok=True)
     img = d["image"]
     version = ".".join(str(v) for v in img["file_version"])

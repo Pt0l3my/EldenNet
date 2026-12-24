@@ -717,6 +717,28 @@ behind its in-game check, as the shipped checks record holds nothing.
   engaged now, nor for a kill one that fought in the last 30 s. A deed is put once, for 8 s (a victory for 20 s, past
   its banner), and has no seed. In game no shipped character says one yet: S3 records nobody's approach.
 
+## The companions with no body (O242; docs/proposals/0016-companions-without-a-body.md; `companions.hpp`)
+
+A persona's file may hold a `[presence]`: `by` (`grace`, beside a lit site of grace, or `tarnished`, wherever the
+Tarnished goes), the `stages` it is there at (each of its own, never the base one; each counts as showing, so that it
+waits for its flags) and the regions it is `not_in`. No id stands in the code.
+
+- **Where they are.** At each snapshot, once the flags are read, `Core::follow_companions` lists who travels along and
+  puts them among the snapshot's characters under a handle no game object can have (`companion_handle`): at the nearest
+  lit grace (`Place::grace`, within 40 m) or where the Tarnished stands. Range, talk, hearing and memory read them as
+  they read anyone. None is there with its switch off (`features.at_graces`, `features.in_doll`), nor beside a body of
+  its own. Nothing of the game's is read as theirs: no sighting, no name by a row, no fight, no picture, no head to
+  follow.
+- **Who hears whom.** What a companion says, and what is said to it, reaches it and the Tarnished alone. It hears those
+  near it. A deed the Tarnished sees and a place they reach are witnessed by whoever travels along, near a grace or not;
+  the memory keeper is told of a place by its region, one line each.
+- **The talk key.** A person first; then the one at a grace, by the same cone and ring; then the call-out; and last, with
+  nobody near, the one who travels along, who has no hint.
+- **Their own lines** go to the Tarnished on a page of the lower third, never to a label, and only when no person has a
+  line of their own in the same step. They greet and answer nobody, and nobody greets or answers them. The one who travels
+  along has two motives more, by the Autonomy switch and its period: `new_land` (a region new to the journey, but for the
+  first one read in it) and `talk_ended` (a talk of ours with someone else, whose last two lines stand in block 9).
+
 ## Tests
 
 `en_core_tests` (doctest), on Linux with GCC and Clang and under Wine: the predicate's every clause alone, values not

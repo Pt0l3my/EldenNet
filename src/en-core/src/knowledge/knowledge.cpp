@@ -1324,6 +1324,11 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (!k.regions_.empty() && !b.region_index(h)) errors.add(p.file, 0, "awareness.home: names no region of regions.toml");
       }
     }
+    if (p.presence && !k.regions_.empty()) {
+      for (const std::string& r : p.presence->not_in) {
+        if (!b.region_index(r)) errors.add(p.file, p.presence->line, "presence.not_in: names no region of regions.toml");
+      }
+    }
     k.personas_.push_back(std::move(info));
   }
   // The knowledge files (units.hpp): the library and each NPC's own file.
@@ -1982,6 +1987,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   fs.have_frame = true;
   std::fill(fs.valid.begin(), fs.valid.end(), std::uint8_t{1});
   std::fill(fs.verified.begin(), fs.verified.end(), std::uint8_t{1});
+  std::vector<std::uint8_t> named(catalogue_.flags.size(), 0);  // the aliases the state itself says something of
   fs.journey = static_cast<std::uint8_t>(std::clamp<std::int64_t>(t["journey"].value_or(std::int64_t{1}), 1, 8));
   // Where the Tarnished stands (O198): a region key of regions.toml. A state without one reads region() as Unknown.
   if (t.contains("region")) {
@@ -2016,6 +2022,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
       if (!i) return proto::Unexpected{"flags: an alias the catalogue lacks: " + std::string(alias.str())};
       if (!v.is_boolean()) return proto::Unexpected{"flags: a value that is not true or false"};
       fs.bits[*i] = v.value_or(false) ? 1 : 0;
+      named[*i] = 1;
     }
   }
   // Aliases no frame reads, as in the game where a flag has no number or no proof yet: Unknown, whatever its bit.
@@ -2040,6 +2047,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
             for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
               if (catalogue_.flags[i].block == name.str() && catalogue_.flags[i].offset == off) {
                 fs.bits[i] = std::string_view(which) == "set" ? 1 : 0;
+                named[i] = 1;
               }
             }
           }
@@ -2059,7 +2067,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
           if (st == tr->steps.end()) return proto::Unexpected{"tracks: a step its track lacks: " + sid};
           // The step's flags are set: every alias its `when` names.
           for (const KnowledgeOp& op : programs_[step_when_[ti][static_cast<std::size_t>(st - tr->steps.begin())]]) {
-            if (op.code == KnowledgeOp::Code::Flag) fs.bits[op.a] = 1;
+            if (op.code == KnowledgeOp::Code::Flag) fs.bits[op.a] = named[op.a] = 1;
           }
         }
       }
@@ -2075,7 +2083,14 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
         return proto::Unexpected{std::string("passed: names no flag of the kind state")};
       }
       fs.passed[*i] = fs.verified[*i];
+      named[*i] = 1;
     }
+  }
+  // No frame reads a flag without a number: Unknown, as in the game, where the state says nothing of it (WHY§1697). A
+  // step made of others has none, and is read by theirs.
+  for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
+    const CatalogueFlag& f = catalogue_.flags[i];
+    if (f.id == 0 && !f.made() && named[i] == 0) fs.valid[i] = fs.verified[i] = 0;
   }
   // A step made of others follows them, unless the state says it outright.
   std::vector<std::size_t> said;
@@ -2618,7 +2633,8 @@ std::vector<Knowledge::StageFlags> Knowledge::stage_flags(std::size_t subject) c
   std::vector<StageFlags> out;
   if (subject >= personas_.size()) return out;
   for (const KnowledgePersona::StageInfo& s : personas_[subject].stages) {
-    out.push_back(StageFlags{s.id, s.when < programs_.size() ? named_in(programs_[s.when]) : std::vector<std::size_t>{}});
+    out.push_back(StageFlags{s.id, s.when < programs_.size() ? named_in(programs_[s.when]) : std::vector<std::size_t>{},
+                             s.when});
   }
   return out;
 }
@@ -2717,6 +2733,115 @@ Knowledge::Asks Knowledge::asks(const Criteria& c, std::size_t i) const {
   };
   if (i >= c.programs.size()) return {};
   return walk(c.programs[i], 0);
+}
+
+Knowledge::Shut Knowledge::shut_for_good(const Criteria& c, std::uint8_t spoiler, std::size_t subject) const {
+  // What a term can come to be in some playthrough. A step with no number is neither True nor False, or False where the
+  // question is what would hold if it were read as not yet come; passed() can still be True where a later step proves it.
+  struct Term {
+    bool t = true, f = true;
+    bool staged = false;                       // it asks during() or since()
+    std::vector<std::size_t> plain, negated;   // the steps with no number, and those under an odd number of `!`
+    std::vector<std::size_t> unread;           // those of them that nothing proves either
+  };
+  constexpr std::size_t kNoStage = static_cast<std::size_t>(-1);
+  const auto unread = [&](std::size_t i) { return catalogue_.flags[i].id == 0; };
+  // `stage`: the content stage the during() and since() terms are read at.
+  std::function<Term(std::size_t, bool, std::size_t, int)> walk = [&](std::size_t slot, bool as_not_yet, std::size_t stage,
+                                                                       int depth) -> Term {
+    if (slot >= programs_.size() || depth > 8) return {};
+    std::vector<Term> st;
+    for (const KnowledgeOp& op : programs_[slot]) {
+      Term x;  // a place, the runes, the journey and a memory: either
+      switch (op.code) {
+        case KnowledgeOp::Code::Const:
+          x.t = op.a != 0;
+          x.f = !x.t;
+          break;
+        case KnowledgeOp::Code::Flag:
+        case KnowledgeOp::Code::Passed: {
+          if (!unread(op.a)) break;
+          const auto& by = catalogue_.flags[op.a].proved_by;
+          x.t = op.code == KnowledgeOp::Code::Passed && !std::all_of(by.begin(), by.end(), unread);
+          x.f = as_not_yet;
+          x.plain.push_back(op.a);
+          if (!x.t) x.unread.push_back(op.a);
+          break;
+        }
+        case KnowledgeOp::Code::During:
+        case KnowledgeOp::Code::Since:
+          x.t = stage != kNoStage && (op.code == KnowledgeOp::Code::During ? stage == op.a : stage >= op.a);
+          x.f = !x.t;
+          x.staged = true;
+          break;
+        case KnowledgeOp::Code::Stage:
+          x = walk(op.a, as_not_yet, stage, depth + 1);
+          break;
+        case KnowledgeOp::Code::World:
+        case KnowledgeOp::Code::Knows:
+          x = walk(stage_when_[op.a], as_not_yet, stage, depth + 1);
+          if (stages_[op.a].spoiler >= 2 && !as_not_yet && !x.unread.empty()) x.t = false;  // MEM §7.4
+          break;
+        case KnowledgeOp::Code::Not:
+          if (st.empty()) return {};
+          std::swap(st.back().t, st.back().f);
+          std::swap(st.back().plain, st.back().negated);
+          continue;
+        case KnowledgeOp::Code::And:
+        case KnowledgeOp::Code::Or: {
+          if (st.size() < 2) return {};
+          const Term b = std::move(st.back());
+          st.pop_back();
+          Term& a = st.back();
+          const bool both = op.code == KnowledgeOp::Code::And;
+          a.t = both ? a.t && b.t : a.t || b.t;
+          a.f = both ? a.f || b.f : a.f && b.f;
+          a.staged = a.staged || b.staged;
+          a.plain.insert(a.plain.end(), b.plain.begin(), b.plain.end());
+          a.negated.insert(a.negated.end(), b.negated.begin(), b.negated.end());
+          a.unread.insert(a.unread.end(), b.unread.begin(), b.unread.end());
+          continue;
+        }
+        default:
+          break;
+      }
+      st.push_back(std::move(x));
+    }
+    return st.size() == 1 ? std::move(st.back()) : Term{};
+  };
+  // The stages its content can stand on, each with the steps its own `when` names and nothing reads, where it can hold
+  // for all that. One that waits for its own step stands with none: a line that opens there waits with it.
+  std::vector<std::pair<std::size_t, std::vector<std::size_t>>> stands;
+  if (subject < personas_.size()) {
+    const auto& stages = personas_[subject].stages;
+    for (std::size_t i = 0; i < stages.size(); ++i) {
+      Term when = walk(stages[i].when, false, kNoStage, 0);
+      if (stages[i].shows || i == 0) stands.emplace_back(i, when.t ? std::move(when.unread) : std::vector<std::size_t>{});
+    }
+  }
+  if (stands.empty()) stands.emplace_back(kNoStage, std::vector<std::size_t>{});
+  Shut out;
+  for (std::size_t i = 0; i < c.programs.size(); ++i) {
+    const bool all_read = std::max(spoiler, i < c.reads.size() ? c.reads[i] : std::uint8_t{3}) >= 2;
+    for (const auto& [stage, of_stage] : stands) {
+      const Term now = walk(c.programs[i], false, stage, 0);
+      const bool stage_lacks = now.staged && !of_stage.empty();
+      if (now.t && (!all_read || (now.unread.empty() && !stage_lacks))) return {};
+      const Term then = walk(c.programs[i], true, stage, 0);
+      if (!then.t) continue;
+      if (!now.t) {
+        out.not_yet.insert(out.not_yet.end(), then.negated.begin(), then.negated.end());
+      } else {
+        out.named.insert(out.named.end(), now.unread.begin(), now.unread.end());
+        if (stage_lacks) out.named.insert(out.named.end(), of_stage.begin(), of_stage.end());
+      }
+    }
+  }
+  for (std::vector<std::size_t>* v : {&out.not_yet, &out.named}) {
+    std::sort(v->begin(), v->end());
+    v->erase(std::unique(v->begin(), v->end()), v->end());
+  }
+  return out;
 }
 
 bool Knowledge::reads_region(const Criteria& c, std::size_t i) const {

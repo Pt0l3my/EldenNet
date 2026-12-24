@@ -317,7 +317,7 @@ TEST_CASE("predicates in three values: Kleene's and, or and not; runes, journey,
   CHECK(w.knowledge.eval("journey >= 2", two, v2) == Tri::F);
   CHECK(w.knowledge.eval("world('castle_fallen')", two, v2) == Tri::T);
   CHECK(w.knowledge.eval("world('star_fallen')", two, v2) == Tri::F);
-  CHECK(w.knowledge.eval("stage('kale', 'howl_told')", two, v2) == Tri::F);
+  CHECK(w.knowledge.eval("stage('kale', 'howl_told')", two, v2) == Tri::U);  // its flag has no number yet
   CHECK(w.knowledge.eval("stage('kale', 'howl_told')", none, vn) == Tri::U);
   CHECK(w.knowledge.eval("region('limgrave')", two, v2) == Tri::U);  // the place group maps no region yet
   CHECK(w.knowledge.eval("flag('no.such_alias')", two, v2) == Tri::U);  // does not compile: Unknown
@@ -382,17 +382,34 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
                  "flag[0].verified: needs its evidence"));
 }
 
-TEST_CASE("the howl stage: Unknown in game, false at every fixture state, and shown once its flag is set") {
+TEST_CASE("the howl stage: Unknown in game and at every fixture state that says nothing of it, and shown once its flag is set") {
   const World w = shipped();
   CHECK(w.knowledge.active_stage(w.kale, w.knowledge.unread()) == 0);
   CHECK(w.knowledge.active_stage(w.kale, state(w, "after_radahn")) == 0);
   auto told = w.knowledge.fixture("schema = 1\nstate = \"howl\"\n[flags]\n\"kale.howl_told\" = true\n");
   REQUIRE(told.has_value());
   CHECK(w.knowledge.active_stage(w.kale, *told) == 1);
+  // A state says "not yet" of a step with no number by naming it: in [flags] as false, or as passed and taken back.
+  auto not_yet = w.knowledge.fixture("schema = 1\nstate = \"howl\"\n[flags]\n\"kale.howl_told\" = false\n");
+  REQUIRE(not_yet.has_value());
+  CHECK(w.knowledge.eval("flag('kale.howl_told')", *not_yet, w.knowledge.derive(*not_yet)) == Tri::F);
+  const auto& flags = w.knowledge.catalogue().flags;
+  const auto step = std::find_if(flags.begin(), flags.end(), [](const CatalogueFlag& f) {
+    return !f.outcome && f.id == 0 && f.proved_by.empty();
+  });
+  if (step != flags.end()) {  // none once every step has its number
+    const auto kept = w.knowledge.fixture("schema = 1\nstate = \"kept\"\npassed = [\"" + step->alias + "\"]\n");
+    REQUIRE(kept.has_value());
+    const WorldView v = w.knowledge.derive(*kept);
+    CHECK(w.knowledge.eval("flag('" + step->alias + "')", *kept, v) == Tri::F);
+    CHECK(w.knowledge.eval("passed('" + step->alias + "')", *kept, v) == Tri::T);
+    CHECK(w.knowledge.eval("passed('" + step->alias + "')", state(w, "fresh"), w.knowledge.derive(state(w, "fresh"))) == Tri::U);
+  }
   // The grounding names the later stages that can't be read, for O219's guard: none once every flag is read.
   const auto unread = [&](const FlagState& fs) { return w.knowledge.view(fs).personas[w.kale].unread; };
   CHECK(unread(w.knowledge.unread()) == std::vector<std::size_t>{1});
-  CHECK(unread(state(w, "after_radahn")).empty());
+  CHECK(unread(state(w, "after_radahn")) == std::vector<std::size_t>{1});
+  CHECK(unread(*not_yet).empty());
   CHECK(unread(*told).empty());
   const nlohmann::json r = w.pack.personas[w.kale].resolved(1);
   CHECK(r["stage"]["mood"] == "easygoing, curious how that went");
@@ -401,7 +418,7 @@ TEST_CASE("the howl stage: Unknown in game, false at every fixture state, and sh
   CHECK_FALSE(w.knowledge.fixture("schema = 1\n[flags]\n\"kale.secret\" = true\n").has_value());
   CHECK_FALSE(w.knowledge.fixture("schema = 1\nunproved = [\"kale.secret\"]\n").has_value());
   CHECK_FALSE(w.knowledge.fixture("schema = 1\nunproved = \"boss.godrick\"\n").has_value());
-  // An `unproved` one reads Unknown whatever its bit, as a flag with no number does in the game.
+  // An `unproved` one reads Unknown whatever its bit, though it has a number.
   const auto unproved = w.knowledge.fixture("schema = 1\nunproved = [\"boss.godrick\"]\n[flags]\n\"boss.godrick\" = true\n");
   REQUIRE(unproved.has_value());
   const std::size_t castle = *w.knowledge.catalogue().find("boss.godrick");

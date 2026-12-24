@@ -54,6 +54,11 @@ std::vector<std::pair<std::string, How>> perceivers(const proto::StoredEvent& ev
   return out;
 }
 
+void tell_alone(Event& ev, std::span<const PersonaId> who) {
+  ev.audience.clear();
+  for (const PersonaId p : who) (void)ev.audience.push_back(AudienceEntry{p, How::Witnessed});
+}
+
 std::size_t audience_size(const Event& ev) noexcept { return ev.audience.size(); }
 
 }  // namespace en::augur
