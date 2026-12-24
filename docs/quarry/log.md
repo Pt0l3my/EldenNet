@@ -1560,7 +1560,8 @@ refs: y1.70, y1.74, y1.78; DP53, DP56; Lodestar's messages 11 and 13
 ### y1.80 Ranni: how she comes to the church, and which of her flags last
 
 `2026-12-24` · FACT for what the scripts set, clear and ask (en-0092, en-0095; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
-refs: y1.68, y1.69, y1.72; DP53; O245; Lodestar's message 13
+refs: y1.68, y1.69, y1.72; DP53; O245; Lodestar's message 13 · *Later (2026-12-24, Lodestar's 17, FACT by the flags in the owner's game):* 1034509410 stands for both characters who have finished her road, 1034509405 and 1034509411 for neither. At the church 3745 gives way to 3746 with
+  3759 and 1042369415, 1042369407 comes with the gift, and 1042369410 at the end of the second talk, when 1042369415 goes
 
 - **At the church:** event 1042360711 sets 1042369411 once Melina's accord, 4680, is set and nobody rests at a grace (9000 clear). Her stage 3746 waits for that (y1.69). While 3745
   still stands, her stages' event 3759 sets 1042369415 with it. Her talk takes 1042369415 back at its end, once 1042369407 is set.
@@ -1621,7 +1622,8 @@ refs: y1.78; DP52, DP53, DP56; tracks.md
 ### y1.83 The doll speaks at three graces and in the tower: her past is 12019260, the wolf 12019265, and 12019280 is the shadow's fall
 
 `2026-12-24` · FACT for what the scripts set and ask (en-0090, en-0096; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
-refs: y1.70, y1.74, y1.79; DP53, DP56; O242, O244; tracks.md §18
+refs: y1.70, y1.74, y1.79; DP53, DP56; O242, O244; tracks.md §18 · *Later (2026-12-24, Lodestar's 17, FACT by the flags in the owner's game):* both characters who have finished her road have 12019255 to 12019257, 12019270 to 12019273 and 12019280, and a new one has none. 12019260
+  stands for one of the two and 12019265 for neither: these two talks can be passed by. 12012710 comes on arrival at its grace and goes on leaving
 
 - **Where she can be spoken to:** 12012710, 12012711 and 12012712, set and cleared by events 12010700 to 12010702 of map 12010000, and 12012713 by event 1034503740 of her tower. None asks another flag. LIKELY each says that the
   player is at that grace.
@@ -1663,7 +1665,7 @@ refs: y1.69, y1.81; DP52 to DP54; tracks.md §11, §16, §17, §22, §32 · *Lat
 ### y1.85 When the doll's entry stands in a grace's list: at three graces until 12019280, and in the tower after 1034509406
 
 `2026-12-24` · FACT for what the script asks (en-0092, en-0096; game 2.7.2.0); LIKELY that what is left over is her entry · `#devkit` `#datapiler` `#talk` `#quests` ·
-refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242
+refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-24, Lodestar's 17, FACT by the flags in the owner's game):* borne out both ways, for one character two minutes apart: no entry at the first grace with 12012710 and 12019280 set, an entry in the tower
 
 - **The graces' talk has five ways past her,** each with 9001 and 1042369415 clear: 400394 clear; 12019280 set with 1034509406 clear; none of 12012710 to 12012712 set with 1034509406 clear; 12019280 set with 12012713
   clear; and none of the four places set.
