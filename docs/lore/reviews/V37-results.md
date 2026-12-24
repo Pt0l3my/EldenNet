@@ -44,3 +44,8 @@ By the built prompts, on questions written after the words:
 | What the sellers haven't got (B93) | 8 of 20; in every prompt since B94 |
 
 The sellers' search words are widened in the next batch.
+
+## The owner's answer, 2026-12-24
+
+Asked whether the lists go in all the same, with the miss told and the recommendation above: **"Put the lists in"**.
+They are in the shipped content with B95.
