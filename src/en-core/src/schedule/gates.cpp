@@ -52,6 +52,12 @@ bool own_allowed(const BarkActor& sp, const Trigger& t, const Behaviour& b, cons
   return t.reaction ? speaker_allowed(sp, *t.reaction, ctx) : autonomy_allowed(sp, b, ctx);
 }
 
+// Somebody named, or a merchant, at peace: whatever the game says for them is a talk, and S3's observer tells every talk
+// (`native_talk`). A foe's shouts it may not, which is what a kind's own detector is for (WHY§1748).
+bool told_by_the_observer(const BarkActor& a) {
+  return (a.voicer == Voicer::Named || a.voicer == Voicer::Merchant) && !a.hostile && !a.engaged;
+}
+
 // The scripted-line rule (DESIGN §8.7): no line of ours over the game's own talk, nor, before S3 can tell, near anyone
 // who may be voicing it.
 Held beside_scripted(const BarkActor& sp, const BarkWorld& w, const BarkContext& ctx) {
@@ -71,7 +77,8 @@ Held beside_scripted(const BarkActor& sp, const BarkWorld& w, const BarkContext&
     if (!observer && a.handle != sp.handle && suppressor(a) && d <= ctx.limits.persona_suppress_m) {
       return Held::PersonaNear;
     }
-    if (a.voicer != Voicer::None && d <= kScriptedNearM && !scripted_ok(a, ctx)) return Held::ScriptedNear;
+    if (a.voicer == Voicer::None || (observer && told_by_the_observer(a))) continue;
+    if (d <= kScriptedNearM && !scripted_ok(a, ctx)) return Held::ScriptedNear;
   }
   return Held::None;
 }
