@@ -46,3 +46,26 @@ checked at its source.
 
 Later (2026-12-22, B34): four of these entries have a part more, for Rogier hurt, and for Diallos, Nepheli and
 Tanith gone. The sheet is [B34](B34-who-is-gone.md).
+
+## After the numbers (2026-12-24)
+
+With the steps read in the scripts (sheet B59), every library line that names a character who moves was read against
+that character's later life. Three parts are new, all level 2, and one part closes. Second reading: asked of the
+Engine session (e447).
+
+| Line | Text | Opens |
+|---|---|---|
+| Patches, `left` | "Patches has gone from Volcano Manor since its lord fell." | `patches.manor` passed, the manor's lord fallen |
+| Rya, `away` | "Rya has not been in her room at Volcano Manor of late." | `rya.asks_death` passed; closes with `rya.woken` |
+| Rogier, `died` | "Rogier has died at the Roundtable Hold, on the balcony he kept to." | `rogier.died` (3903, LIKELY) |
+
+Rogier's `balcony` closes with his death. Patches's own line asks `passed()`, and his contract proves the manor:
+without it a Tarnished who moved him on would hear nothing of him there.
+
+**In the castle's line** (sheet B4) "have risen against their masters, and hold it" is now "rose against their
+masters and took it": Edgar heard the first beside his own word that their leader is dead.
+
+**Left as they are.** Blaidd's entry says "is" to Iji even once Iji has word of the death; it waits for the number
+of `iji.told_of_death`. Alexander's says "is" to the jars' child at the end, and to travellers who can't know
+better; that would need a line that closes for one hearer alone. Seluvis's says "is" after his death, since nothing
+found shows that the others know of it.
