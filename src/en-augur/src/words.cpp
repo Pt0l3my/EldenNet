@@ -97,7 +97,8 @@ Reason reason(const Event& ev) noexcept {
             if (e.signals.popup) return said("popup");
             if (e.signals.talk_cam) return said("talk_cam");
             if (e.signals.popup_menu) return said("popup_menu");
-            return said(e.signals.record ? "record" : nullptr);
+            if (e.signals.record) return said("record");
+            return said(e.signals.subtitle ? "subtitle" : nullptr);
           },
           [](const NativeLineHeard& e) { return said(to_string(e.phase)); },
           [](const NativeTalkEnded& e) { return counted("held_ms", e.held_ms); },

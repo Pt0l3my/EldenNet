@@ -271,6 +271,8 @@ struct Conversation::Impl {
   std::optional<Mono> native_free_since;
   std::optional<Mono> native_ended_at;  // the first step free of native talk while the offer is awaited
   bool awaiting_offer = false;          // a native talk was seen where the build reads the offer
+  std::optional<proto::ChrHandle> native_by;  // Surroundings::native_by, kept while the talk lasts
+  std::optional<Mono> offered_at;             // the last step the game offered an act with somebody
   bool offer_gone = false;              // the offer was absent at some step since that talk began
   std::unordered_map<std::uint64_t, Mono> approached_at;
   std::unordered_map<std::uint64_t, Mono> attacked_at;
@@ -339,7 +341,13 @@ struct Conversation::Impl {
     w.menu = s.ui.hud != proto::HudState::Default;
     w.banner = s.ui.banner.has_value();
     w.native = s.ui.hud == proto::HudState::PopupMenu || s.ui.talk_cam || s.ui.popup_talk_id.has_value() ||
-               s.ui.talk_speaker.has_value();  // the game's talk record, as Augur's world reads it
+               s.ui.talk_speaker.has_value() || s.ui.subtitle;  // the game's talk record, as Augur's world reads it
+    if (!w.native) {
+      native_by.reset();
+    } else if (in->world.observer && s.ui.talk_speaker) {
+      native_by = s.ui.talk_speaker;
+    }
+    w.native_by = native_by;
     w.hud_off = s.ui.hud == proto::HudState::HideAll;
     w.hidden = s.ui.hud == proto::HudState::HideAll || s.ui.hud == proto::HudState::Unknown || s.ui.banner.has_value();
     w.caps_conversation = true;
@@ -367,20 +375,25 @@ struct Conversation::Impl {
     // follows, and the offer returns once the player may act again (1.3 to 2.2 s after the rest in round 34). The
     // offer must have been gone at some step since the talk began; if it has not come back within kOfferWaitMs (the
     // Tarnished walked off, or no one is at hand), the talk counts as over then.
+    // Once S3's observer has passed, a line nobody asked for, called out with no offer at hand or with the offer up
+    // all through it, has no such rest: only a talk that took an offer away waits for it.
     const bool offer_read = s.ui.offer_shown.has_value();
     const bool offered = s.ui.offer_kind.has_value();
+    const bool asked = !in->world.observer || (offered_at && now - *offered_at <= T::kOfferBeforeMs);
+    if (offered) offered_at = now;
     if (w.native) {
       native_free_since.reset();
       native_ended_at.reset();
       if (!awaiting_offer) {
-        awaiting_offer = offer_read;
+        awaiting_offer = offer_read && asked;
         offer_gone = false;
       }
       offer_gone = offer_gone || !offered;
     } else if (awaiting_offer) {
       if (!native_ended_at) native_ended_at = now;
       offer_gone = offer_gone || !offered;
-      if (!offer_read || (offer_gone && offered) || now - *native_ended_at >= T::kOfferWaitMs) {
+      const bool stayed = in->world.observer && !offer_gone;
+      if (!offer_read || stayed || (offer_gone && offered) || now - *native_ended_at >= T::kOfferWaitMs) {
         awaiting_offer = false;
         native_free_since = now;
       }
@@ -530,13 +543,16 @@ struct Conversation::Impl {
     return f;
   }
 
-  // The fail-closed observer (DESIGN §8.7, NPC §5.8): the HUD at Default, 3 s free of the pop-up and the talk camera,
-  // and 3 s since the persona came within reach (time for a greeting without a menu to play).
+  // The observer (DESIGN §8.7, NPC §5.8): the HUD at Default and no talk of the game's own. Before S3 it fails closed:
+  // 3 s free of the pop-up and the talk camera, and 3 s since the persona came within reach (time for a greeting without
+  // a menu to play). After it, the record tells of every line, so the talk need only have been over for a moment.
   [[nodiscard]] bool observer_allows(proto::ChrHandle h) const { return observer_holds(h).empty(); }
   // What holds it, as KeyNote names it; empty: nothing does.
   [[nodiscard]] std::string_view observer_holds(proto::ChrHandle h) const {
     if (snap() == nullptr || snap()->ui.hud != proto::HudState::Default) return "hud";
-    if (!native_free_since || now - *native_free_since < T::kObserverMs) return "talk_rest";
+    const bool told = in->world.observer;
+    if (!native_free_since || now - *native_free_since < (told ? T::kTalkRestMs : T::kObserverMs)) return "talk_rest";
+    if (told) return {};
     const auto it = approached_at.find(h.raw);
     return it != approached_at.end() && now - it->second >= T::kObserverMs ? std::string_view() : "just_met";
   }
@@ -1939,8 +1955,11 @@ struct Conversation::Impl {
           st == Conscious::Asleep || st == Conscious::Senseless) {
         return end(EndReason::NpcState, true);
       }
-      // Native talk with the partner (before S3: any native talk while the partner is within 3 m).
-      if (around.native && f.chr->dist_m <= T::kNativePartnerM) return end(EndReason::NativeTalk, true);
+      // Native talk with the partner: the one the game's record names, or, while it names nobody (and before S3), any
+      // native talk while the partner is within 3 m. Another's holds the pages (hold()).
+      if (around.native && (around.native_by ? *around.native_by == conv->handle : f.chr->dist_m <= T::kNativePartnerM)) {
+        return end(EndReason::NativeTalk, true);
+      }
       if (f.chr->dist_m > T::kWalkAwayM) {
         if (!conv->far_since) conv->far_since = now;
         if (now - *conv->far_since >= T::kWalkAwayMs) return end(EndReason::WalkedAway, true);

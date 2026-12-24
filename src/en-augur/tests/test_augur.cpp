@@ -359,6 +359,28 @@ TEST_CASE("the talk record is a talk signal beside the popup and the talk camera
   CHECK(r.of<NativeLineHeard>().empty());
 }
 
+TEST_CASE("a subtitle of the game's own is a talk signal, and the talk lasts until the later of the two is gone") {
+  Rig r;
+  r.step(snap(0));
+  proto::WorldSnapshot s = snap(250);
+  s.ui.talk_speaker = ChrHandle{0x777};
+  s.ui.subtitle = true;
+  r.step(s);
+  s = snap(500);
+  s.ui.subtitle = true;  // the speaker is gone from the record, the words still stand on the screen
+  r.step(s);
+  s = snap(500 + kTalkHoldMs);
+  s.ui.subtitle = true;
+  r.step(s);
+  CHECK(r.of<NativeTalkEnded>().empty());
+  r.step(snap(750 + kTalkHoldMs));
+  r.step(snap(750 + 2 * kTalkHoldMs));
+  REQUIRE(r.of<NativeTalkStarted>().size() == 1);
+  CHECK(std::get<NativeTalkStarted>(r.of<NativeTalkStarted>()[0].kind).signals.subtitle);
+  REQUIRE(r.of<NativeTalkEnded>().size() == 1);
+  CHECK(std::get<NativeTalkEnded>(r.of<NativeTalkEnded>()[0].kind).held_ms == 500 + kTalkHoldMs);
+}
+
 TEST_CASE("NativeLineHeard: a change of the talk record's line ends the line before and starts the new one") {
   const RuleFile probe{std::string(kProbeRuleFile), std::string(kProbeRules), false};
   std::vector<RuleFile> files = test::shipped_files();

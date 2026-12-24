@@ -1540,6 +1540,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   if (store_.mode() == StorePath::Mode::Choice) w.chat_held = kChoicePending;
   w.mute_near = w.in_world && mute_near_;
   w.pages_held = backlog_.pages_held;
+  w.observer = identity_.loaded() && identity_.checks().passed(view_.build, "s3.observer", realm_);
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
   w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (content_loaded_) {

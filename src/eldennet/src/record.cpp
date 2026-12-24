@@ -49,7 +49,7 @@ constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "g
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 100> kKeys = {{
+constexpr std::array<Key, 101> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -97,6 +97,7 @@ constexpr std::array<Key, 100> kKeys = {{
     {"subtitles_on", Type::Boolean},
     {"talk_speaker", Type::Unsigned},
     {"talk_line", Type::Unsigned},
+    {"subtitle", Type::Boolean},
     {"offer_kind", Type::Unsigned},
     {"offer_shown", Type::Boolean},
     {"offer_at_hand", Type::Unsigned},
@@ -302,6 +303,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   if (s.ui.subtitles_on) w.boolean("subtitles_on", *s.ui.subtitles_on);
   if (s.ui.talk_speaker) w.number("talk_speaker", s.ui.talk_speaker->raw);
   if (s.ui.talk_line) w.number("talk_line", *s.ui.talk_line);
+  if (s.ui.subtitle) w.boolean("subtitle", true);
   if (s.ui.offer_kind) w.number("offer_kind", *s.ui.offer_kind);
   if (s.ui.offer_shown) w.boolean("offer_shown", *s.ui.offer_shown);
   if (s.ui.offer_at_hand) w.number("offer_at_hand", s.ui.offer_at_hand->raw);
@@ -663,6 +665,7 @@ bool read_snap(const Json& j, RecordedLine& out) {
     if (ui->contains("popup_talk_id")) s->ui.popup_talk_id = narrow<std::uint32_t>(unsigned_of(*ui, "popup_talk_id"));
     if (ui->contains("talk_speaker")) s->ui.talk_speaker = proto::ChrHandle{unsigned_of(*ui, "talk_speaker")};
     if (ui->contains("talk_line")) s->ui.talk_line = narrow<std::uint32_t>(unsigned_of(*ui, "talk_line"));
+    if (ui->contains("subtitle")) s->ui.subtitle = bool_of(*ui, "subtitle");
     if (ui->contains("offer_kind")) s->ui.offer_kind = narrow<std::uint32_t>(unsigned_of(*ui, "offer_kind"));
     if (ui->contains("offer_shown")) s->ui.offer_shown = bool_of(*ui, "offer_shown");
     if (ui->contains("offer_at_hand")) s->ui.offer_at_hand = proto::ChrHandle{unsigned_of(*ui, "offer_at_hand")};

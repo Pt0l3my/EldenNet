@@ -499,6 +499,34 @@ TEST_CASE("Held: native talk nearby holds what is not shown, resumes 1.5 s after
   for (const Commit& c : r.commits) CHECK(c.text.find("Three") == std::string::npos);
 }
 
+TEST_CASE("the observer passed: the game's line of another holds the pages at any distance, the partner's own ends the talk") {
+  Rig r;
+  r.observer = true;
+  r.open_box();
+  r.add(character(kWren, 4100, 6.0f, 40.0f));
+  r.say("Go on.");
+  r.delta("One. Two. ");
+  REQUIRE(r.page().has_value());
+  r.snap.ui.talk_speaker = kWren;  // the partner stands at the Tarnished's side, and is not the one who speaks
+  r.snap.ui.subtitle = true;
+  r.wait(250);
+  CHECK(r.conv.state() == ConvState::Held);
+  CHECK_FALSE(r.page().has_value());
+  r.snap.ui.talk_speaker.reset();  // the subtitle outlasts the record: it is still the other's line
+  r.wait(500);
+  CHECK(r.conv.state() == ConvState::Held);
+  r.snap.ui.subtitle = false;
+  r.wait(1750);
+  CHECK(r.conv.state() != ConvState::Held);
+  CHECK(r.page()->text == "One.");
+  r.keeper(5.0f);  // farther than 3 m: before S3 this would have been another's
+  r.snap.ui.talk_speaker = kKeeper;
+  r.wait(250);
+  CHECK(r.conv.state() == ConvState::Closed);
+  REQUIRE(r.ended.size() == 1);
+  CHECK(r.ended[0] == EndReason::NativeTalk);
+}
+
 TEST_CASE("Held: a gate closed on a gap alone holds the talk, asks again when it reopens, and ends at 10 s (S14.1.q)") {
   const auto gap = [](Rig& r, bool on) {
     r.dormant = on;

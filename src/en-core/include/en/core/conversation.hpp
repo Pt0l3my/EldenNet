@@ -90,7 +90,9 @@ struct ConversationTimes {
   static constexpr Mono kQuietBarksMs = 3000;
   static constexpr Mono kHintLeadMs = 500;
   static constexpr Mono kObserverMs = 3000;        // free of native talk, and since the persona came within reach
+  static constexpr Mono kTalkRestMs = 1000;        // free of native talk, once S3's observer has passed: the gap of two lines
   static constexpr Mono kOfferWaitMs = 5000;       // after native talk, the longest wait for the game's offer to return
+  static constexpr Mono kOfferBeforeMs = 2000;     // a talk begun this soon after an offer was taken up, or may have been
   static constexpr Mono kUnresolvedMs = 2000;
   static constexpr Mono kAttackedMs = 30000;
   static constexpr Mono kUnackedTailMs = 500;      // a page up when cut off, not yet acknowledged, waits this long
@@ -98,7 +100,7 @@ struct ConversationTimes {
   static constexpr float kNearestM = 5.0f;         // rule 5 (8 m sheltered)
   static constexpr float kConeDeg = 25.0f;
   static constexpr float kWalkAwayM = 12.0f;
-  static constexpr float kNativePartnerM = 3.0f;   // native talk this near the partner is with the partner (before S3)
+  static constexpr float kNativePartnerM = 3.0f;   // native talk of nobody named, this near the partner, is the partner's
 };
 
 // Why a persona may not talk now (NPC §5.3), the first check that fails, in this order.
@@ -125,7 +127,11 @@ struct Surroundings {
   bool caps_combat = true;   // the combat group reads; without it no hostile within 25 m at all
   bool menu = false;         // the HUD not at Default
   bool banner = false;       // a game banner: it stops the box opening, never closes an open one (O108)
-  bool native = false;       // the pop-up's talk id, the talk camera, the HUD at PopupMenu, or the talk record's speaker
+  bool native = false;       // the pop-up's talk id, the talk camera, the HUD at PopupMenu, the talk record's speaker, or
+                             // a subtitle of the game's own
+  // Who has the game's own talk, once S3's observer has passed: the last its record named since the talk began. Empty
+  // while nobody has been, and before S3.
+  std::optional<proto::ChrHandle> native_by;
   bool hidden = false;       // the HUD hidden, or a banner: the overlay's pages are held
   bool hud_off = false;      // the game shows no HUD at all, as in a filmed scene (scene.hpp): the toasts wait too
   bool caps_conversation = false;  // session, world, player, flags, ui, place and params all read
@@ -214,6 +220,9 @@ struct ConversationWorld {
   // A common character the key may call out to stands at hand (callout.hpp; NPC §5.2, rule 6): with no one to talk with,
   // the key is the call-out's (ConversationOutput::call), before the words for the mute.
   bool callout = false;
+  // S3's talk observer has passed for this build (checks.hpp; NPC §5.8's second column): the game's own record says who
+  // speaks, so its talk is told from the partner's by name, and nothing waits out a greeting that may never come.
+  bool observer = false;
   // The store's spill ring is full (MEM §8.6): no new page shows; what waits is held as for a hidden overlay (§5.8).
   bool pages_held = false;
   // Memory (v0.3; MEM §4): the store path while its file is open, whose facts and bundles give block 8 and block 6 (a);
