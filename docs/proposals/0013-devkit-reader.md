@@ -952,3 +952,59 @@ of the 45 seconds were the same blocks of the seven indexes, opened again for ea
 - **Interface 13.** What the calls hand over is as before.
 - **Not faster:** what waits for Smithbox (rows, loaded maps), and a sheet's heights, which are one long call.
 
+## 16. The talk scripts (DP52)
+
+The owner allowed them on 2026-12-24 ("Allow talk scripts"). DataPiler's DP52 holds the bounds: numbers only, of flags that a job
+names; no text, no number of a line, no script's name and no talk's number.
+
+### 16.1 What it takes, and what it leaves
+
+A call names a map and at most 1,024 flags. It gets the steps that set one of these flags or clear it, each with the flags that the
+script asks on the way there. The flags named are told, and eight others at most, else none (K583). Of each talk it also says that its
+script is there. Everything else in a script stays in the reader: what is said, what is asked that isn't a flag, and steps that set
+other flags.
+
+### 16.2 The form
+
+All of this is a lead until the first run. One binder a map (`talks_path`), with one file for each talk.
+
+- **The file:** a head of 27 numbers, among them six pairs of a record's length and count. The records are machines, their states,
+  the branches that lead from state to state, calls, and a call's numbers. A file that states other lengths is refused with its head
+  in the counts, and so is the 32-bit form.
+- **Words:** what a branch asks and what a call hands over are short programs for a pile of numbers. They are worked out with what
+  the machine was handed. What can't be known counts as "either way", never as a guess.
+- **Calls:** bank 1 kind 11 sets a flag, or clears it. Bank 6 calls another machine, and bank 7 says what it comes back with. How a
+  call's kind tells the machine isn't known, so four rules are tried and the one that finds the most machines counts.
+
+### 16.3 How a script is gone through
+
+- It begins at each machine that no other calls. A machine that is called is gone through with the numbers that it is handed, since a
+  flag to set is often one of them, and what it comes back with settles the branches after the call.
+- The way to a step is that of the first arrival. A talk goes round in circles, and going round once more isn't followed.
+- The ways are the event scripts' (§15.11): 16 at most and 48 flags a way. Past that only what all of them share is kept, with every
+  other flag told as asked either way.
+- One flag set in more than 32 places of one machine: the places that ask most are told as one.
+- A talk stops at 100 million steps of work, a few seconds, and is counted as cut short. An invented talk of 300 machines and 2,900
+  states took 3.3 seconds, and it is LIKELY worse than the game's.
+
+### 16.4 What tells whether it was read rightly
+
+The counts are there so that one run is enough even where a lead is wrong:
+
+- scripts that don't come to the counts their own head states, and the head of the first one in each map that couldn't be read;
+- states that nothing leads to, and calls of a machine that isn't there: next to none if the form is right;
+- words that don't come out, with the bytes at which they stop;
+- steps whose flag isn't settled, and which other calls and questions take one of the flags asked about, by bank and kind.
+
+### 16.5 The checks
+
+Invented talks alone. 400 random ones were compared with a run step by step for each of 16 settings of their flags: no step was missed,
+and with one machine none was told too many. A fuzz target of its own (`dk_talk`), both sanitizers, and the thread sanitizer.
+
+Interface 14: `en_dk_talks`, and `EN_DK_TALKS` for `en_dk_there`. The jobs `en-0077-dp52` and `en-0078-dp52` ask for 191 flags: the 148 of
+Lore's sheet B59, and 43 that EldenNet has already, to see what else sets them.
+
+### 16.6 Not seen
+
+A flag that is set as a bit of a counter, and what a script asks that isn't a flag. A time that passes in a talk may change a flag that
+was asked before it; the ways don't show where that is.

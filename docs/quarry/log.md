@@ -1290,3 +1290,25 @@ each number, 42 of a pass's 45 seconds.
 - **What stays open** is the table of buckets and the files' rows, in DataPiler's helper process alone, wiped at the end. A block
   that is opened for a file's key is not kept, but a block may hold the last rows and the first digests together.
 - **Not measured:** the gain on the owner's PC. Their next log has the seconds and the number of threads.
+
+### y1.67 The talk scripts can be read for the flags a job names, and five bodies in one cave are LIKELY Ranni's doll
+
+`2026-12-24` · FACT for what was built and for the numbers of the bodies; LIKELY for the doll; SPECULATION for the scripts' form until the
+first run · `#devkit` `#datapiler` `#talk` `#flags` · refs: 0013§16; DP52; sheet B59; K572, K577, K583; y1.65
+
+The owner's "Allow talk scripts" (2026-12-24) was given in Lodestar's session and came here through peers; DP52 says so. 61 steps of
+26 characters have no number, and most LIKELY happen in a talk. The reader now follows a talk script to each step that sets or
+clears a named flag and tells which flags are asked on the way (0013§16).
+
+- **The ways had to become cheaper.** The first version compared ways need by need. On an invented talk of 300 machines it ran into its
+  own limit and lost most steps. One pass over two sorted lists tells the same, and the flags asked are kept only up to one more than
+  a caller wants to hear of. The same talk now comes to its end, with 2,000 steps. The event scripts use the same ways, and
+  their tests give what they gave.
+- **A limit has to say what it drops.** When places were joined past a number in the order they were met, the ones that ask least
+  were lost, and they are the only ones worth telling. Now those that ask most are joined.
+- **A sweep read through `tail` tells nothing by its exit code.** A commit was made here on two findings that way. It was not pushed,
+  and was put right before anything was.
+- **The doll.** The list of unnamed speakers holds five bodies on map 12010000: 12010710 to 12010713 (rows 501060062, 501060162,
+  501060262 and 501060362, talk 106101201) and 12010714 (row 501060462, talk 106111201). Their talks are in Ranni's block, 106, and so are
+  those of 1034500711, 14000750 and 19000710. LIKELY the first five are the doll at the grace: four that wait and one that answers, by
+  the two talks. en-0077 asks for `ranni.doll_answered`, and block 106 is where it would show.
