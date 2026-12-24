@@ -1722,3 +1722,15 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
   one. Asking that the one entry be the main player brought the 50 to none, in a copy.
 - **What a start-up test should hold besides:** an object that empties for half a second in a good world, a body without a name, a number of the screen's that no round has met. Each switched something
   off for the session.
+
+### y1.90 The reader and the core tested together: a corrected identity is lost in the core, and "told once" has to be forgotten at the title
+
+`2026-12-24` · FACT (on the fake game) · `#devkit` `#gate` · refs: y1.89; ARCH§9; QY117; QY120
+
+- **Method:** the fake game's reader feeds its messages and snapshots straight into the core's step, with no store. Each side has a suite of its own, and neither sees what the other does with its answer. 250 random
+  starts take seconds.
+- **A second character told by the first one's name:** when the reader corrects itself in the world, the core takes the new identity only at the next loading screen. Until then everything is kept under the
+  wrong key. A test of the reader alone passes. In a copy, letting the core leave the world when the identity told is another one mends it.
+- **The same character again:** the core forgets who it was at the title. A reader that remembers what it told so as not to repeat it, and tells nothing for the next world, leaves the core at the title for good, with
+  every group read and no banner. What was told is therefore told anew for each world.
+- **A screen's number that no round has met** takes the core out of the world for as long as it lasts, which ends a talk (the talk's end by reading, the phase seen).
