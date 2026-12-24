@@ -403,7 +403,7 @@ player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in th
 and `home`) until the content has its index of characters.
 
 - **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as `KN4 warn
-  <file>:<line>: <key>: <fixed words>` (KN1 to KN17; errors, warnings and reports), then a line of counts. No
+  <file>:<line>: <key>: <fixed words>` (KN1 to KN18; errors, warnings and reports), then a line of counts. No
   finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry, an NPC's
   knowledge file or a profile whose `review` is empty or `pending`, or a card whose lines the owner has not read
   (`reviewed`, O166), is refused for a release (PL12), so text nobody has reviewed never ships. `tools/release` asks
@@ -414,7 +414,7 @@ and `home`) until the content has its index of characters.
   shipped library stands in one record, a link has its way back, `opens` says what the texts do, a region has a name
   for the page, a profile has a public summary, and a locked text has a place or an event that can open it. KN17 holds
   a library entry's `called` to the text it is the name in, and whoever a profile calls by a name (`calls`) to the
-  characters of the indexes. Exit codes:
+  characters of the indexes. KN18 reports a library text that no character is given at any of the states. Exit codes:
   0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,

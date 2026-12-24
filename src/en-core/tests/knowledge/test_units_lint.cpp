@@ -95,7 +95,8 @@ std::string repeated(std::string_view word, std::size_t n) {
 TEST_CASE("KN: the fixtures lint with no error and no warning, and the profiles with no file are reported") {
   const std::vector<std::string>& found = lint_unchanged();
   for (const std::string& f : found) {
-    CHECK_MESSAGE(f.rfind("KN9 report ", 0) == 0, f);  // every region has its gate since Lore's e76 (O207)
+    // Every region has its gate since Lore's e76 (O207); what nobody is given (KN18) has a case of its own.
+    CHECK_MESSAGE((f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 report ", 0) == 0), f);
   }
   CHECK_FALSE(finds(found, {"lantern_keeper"}));  // his file ships since M2
   CHECK_FALSE(finds(found, {"kale"}));  // the pilot's file ships, and lints clean
@@ -636,6 +637,14 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
     const std::vector<std::string> found = lint_with({{kWarden, "fewer carts pay the toll", "fewer carts on a quest pay the toll"}});
     CHECK_MESSAGE(finds(found, {"KN8 error", "segment[0].part[0].text: holds a banned word"}), joined(found));
   }
+}
+
+TEST_CASE("KN18: a library text that no character is given at any state is reported, by its part or its version") {
+  const std::vector<std::string>& found = lint_unchanged();
+  // The tollwarden is told of the bridge, its watch and its masons, whatever version of them holds.
+  CHECK_FALSE(finds(found, {"KN18", "test_bridge.toml", "entry[0]"}));
+  // With one character's file read, nobody can say what the others are given: the rule is left out.
+  CHECK_FALSE(finds(lint_with({{kAge, "spoiler = 2", "spoiler = 1"}}), {"KN18"}));
 }
 
 TEST_CASE("KN9: the census's ids no entry holds are counted, never listed") {
