@@ -196,8 +196,18 @@ TEST_CASE("the step watch: the shipped table names steps of the catalogue that h
 }
 
 TEST_CASE("the step watch: a row that names no step, or one with no number, is refused at load") {
-  const auto errors = [](const std::string& rows) {
+  std::string unnumbered;
+  const auto errors = [&unnumbered](const std::string& rows) {
     std::vector<ContentFile> files = builtin_content();
+    if (!unnumbered.empty()) {
+      const auto catalogue =
+          std::ranges::find_if(files, [](const ContentFile& f) { return f.path == "flags/catalog.toml"; });
+      REQUIRE(catalogue != files.end());
+      const std::size_t row = catalogue->text.find("alias = \"" + unnumbered + "\"\nid = ");
+      REQUIRE(row != std::string::npos);
+      const std::size_t id = catalogue->text.find("id = ", row);
+      catalogue->text.replace(id, catalogue->text.find('\n', id) - id, "id = 0");
+    }
     std::erase_if(files, [](const ContentFile& f) { return f.path == kBodiesPath; });
     files.push_back({std::string(kBodiesPath), "schema = 1\n" + rows, ContentOrigin::Shipped});
     const auto pack = load_content(files);
@@ -215,5 +225,7 @@ TEST_CASE("the step watch: a row that names no step, or one with no number, is r
   const std::string once = "[[step]]\nalias = \"blaidd.sworn\"\nbodies = [900]\n";
   CHECK(errors(once + once).find("has a row already") != std::string::npos);
   CHECK(errors("[[step]]\nalias = \"blaidd.sworn\"\n").find("bodies") != std::string::npos);
+  // Whichever step has its number still to come: the test takes one away, so that no research fills it in.
+  unnumbered = "sellen.at_body";
   CHECK(errors("[[step]]\nalias = \"sellen.at_body\"\nbodies = [900]\n").find("has no number") != std::string::npos);
 }

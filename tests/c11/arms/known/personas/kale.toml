@@ -12,6 +12,7 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from NPC §3.4, then edited
 review = "P19-the-lines-shown-directly"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Kalé"
+seen_as = "a road trader beside a pack beast"
 tags = { race = "human", faction = "merchants" }    # O193, F1
 register = "colloquial"
 reply_words_max = 35
@@ -32,6 +33,10 @@ stirs = ["a traveller coming in out of the wind",
          "talk of prices, trade or a fair bargain",
          "news or rumour from the roads further on",
          "soldiers from the castle, or word of them"]
+
+calls = [
+  { who = "blaidd", name = "Blaidd" },
+]
 
 [public]
 summary = "A travelling merchant who keeps shop inside a ruined roadside church, selling plain goods to whoever wanders in from the grassland."

@@ -630,7 +630,8 @@ TEST_CASE("O246: each who holds a library text holds one of its tales, always th
   CHECK(w.knowledge.unit_text("test_tollwarden", bridge + "#watch", 0) == watch->text);
   CHECK(w.knowledge.unit_text("test_tollwarden", bridge + "#watch", 1) == "No one of the castle keeps the bridge's watch any longer.");
 
-  // Over many characters and lines both tales are told, about as often, and no two characters agree on every line.
+  // Over many characters and lines both tales are told, about as often, and characters don't fall into camps of one
+  // mind on every line (two of the forty may agree by chance; FNV-1a alone made two to four camps of them all).
   KnVersion v;
   v.text = text;
   v.tales = tales;
@@ -648,7 +649,7 @@ TEST_CASE("O246: each who holds a library text holds one of its tales, always th
   }
   CHECK(firsts > 40 * 16 * 2 / 5);
   CHECK(firsts < 40 * 16 * 3 / 5);
-  CHECK(camps.size() == 40);
+  CHECK(camps.size() >= 38);
   v.tales.clear();
   CHECK(told_to(v, "npc_1", bridge) == text);
 
