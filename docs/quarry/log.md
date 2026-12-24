@@ -1773,3 +1773,18 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
   passed at first without the mend.
 - **The rest of the way from start to awake** was held against the rounds' records and agrees: the known flag, the screen's numbers, the players' list, the journey, the clock, the camera, the classes, the texts' and
   the number tables' forms.
+
+### y1.93 A flag's node in the game's tree is remembered, and a tree made anew is noticed within a frame or a round of frames
+
+`2026-12-24` · FACT (on the fake game, at the game's sizes), METHOD · `#devkit` `#lodestar` · refs: y1.92; ARCH§6.9; K686; QY128; test/start-read
+
+- **What it saves:** a watched group cost the way from the tree's root, some fourteen copies; now its own node and its block. A flag frame of 34 groups goes from about 500 copies to about 80, and a place look-up of
+  18 flags from up to 259 to 37. The dearest reading, everything at the game's size, goes from 1,358 to 862 copies: the first one after a load, when nothing is remembered yet.
+- **Why a remembered node may be believed:** it is read each time, and has to hold its group's number still. All is forgotten when the flags' object, the tree's head, root or number of groups changes, and in each
+  new world until the known flag has read right. What no such sign shows (a node replaced deep in the tree while the old one still stands in memory, unchanged) is found by looking for one group a frame from the
+  root, each in its turn: with 34 groups that takes at most some 14 seconds at ten readings a second. The frame that finds it is not told, so no frame mixes old and new.
+- **Not known:** whether the game ever does the last. In the rounds the tree's records stood still while a world was loaded; the turns are there because nothing would say so if it did.
+- **What can wait looks at what is left:** the place look-up before each flag, each text and each row asked for. With too little left it waits for the next reading, and a place that was found stands meanwhile. With
+  any budget from 420 copies up, in a crowd, no reading is lost to them.
+- **Two faults that the tests let through at first,** of eleven put in on purpose: a tree as flat as the rig's makes the first look for a place cheaper than what is kept back, and with it the check before each flag
+  looked needless. The game's tree may be twice as deep. So the rig's tree can lean now, and a budget is tried in steps finer than what the fault would cost.

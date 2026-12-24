@@ -5,7 +5,7 @@ The key check and the match are built, and both passed whole on the owner's PC t
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
 reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
 (§15.5), §16 (§16.7) and §17 (§17.6). Of §18, agreed by Engine (K655), the reader's side is built (§18.8).
-§19 is a draft that waits for Engine; nothing of it is built.**
+§19, answered by Engine (K688), is built later; nothing of it is built yet.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -1219,7 +1219,8 @@ Built on 2026-12-24 (feat/quarry 77391cf1) and tested on an invented game. Agree
 
 ## 19. A viewer for the game's models: a draft (O78)
 
-*A draft, 2026-12-24. Nothing of it is built, and no layout named here is confirmed.*
+*A draft, 2026-12-24, answered by Engine the same day (§19.6): the design stands, and it is built later. Nothing of it is built, and no layout named here is
+confirmed.*
 
 O78 has the dashboard's tools show models as well, and S7.12.k has them last. The owner would also like a step of the journey to have a picture
 of its character, place or thing drawn from the game's own model, after the alpha (O213; S17.3.i). Both need the same drawing.
@@ -1250,7 +1251,7 @@ As for the images (§18.1): a kind of ours and a number of the game's, no path, 
 
 | To the child | Fields | The answer |
 |---|---|---|
-| `models` | `kind` | how many numbers have a model, and the first of them |
+| `models` | `kind`, and `after` (a number, or none) | how many numbers have a model, and the first of them after that one: the page steps through without a question for each number that has none (Engine) |
 | `model` | `kind`, `number` | whether it reads and why not, the numbers beside it, its size in metres, its pieces (meshes), its corners and triangles |
 | `view` | `kind`, `number`, `piece` or all, `turn` and `tilt` in steps of 15 degrees, `near` (one of four) | one picture of 512 by 512 pixels, which is just what an answer may hold (1 MiB, §13.4) |
 
@@ -1284,9 +1285,9 @@ needed anyway.
 - The drawing gets a fuzz target of its own, and invented models with a known picture for its tests.
 - Never kept and never offered: as §18.4.
 
-### 19.6 For Engine to answer
+### 19.6 Engine's answers (K688, 2026-12-24)
 
-1. **Now or later?** Recommended: later, after the owner has seen the icons' page and once they have the playable version. Nothing planned for v1.0 needs it.
-2. **Does the reader draw?** Recommended: yes (§19.1).
-3. **Characters alone, in clay, at first?** Recommended: yes.
-4. **May the count (§19.4) go to the owner with the next job that is needed anyway?** Recommended: yes, as it costs them nothing more.
+1. **Now or later?** Later, as recommended: after the owner has seen the icons' page and has the playable version working. Nothing planned for v1.0 needs it.
+2. **Does the reader draw?** Yes (§19.1): a picture is not the model, which is what O78 asks, and the same code serves S17.3.i.
+3. **Characters alone, in clay, in one pose, whole or by piece, at first?** Yes.
+4. **May the count (§19.4) go to the owner with the next job that is needed anyway?** Yes, with a DP entry of its own and the owner's Allow, asked together with that job and never alone.
