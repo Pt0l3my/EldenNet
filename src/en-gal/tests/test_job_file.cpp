@@ -320,9 +320,9 @@ TEST_CASE("job file: event flags of its own, by ranges") {
   CHECK(told("[[3759, 3745]]").find("seek.flags[0]") != std::string::npos);
   CHECK(told("[[0, 3]]").find("seek.flags[0]") != std::string::npos);
   CHECK(told("[[1, 5], [5, 6]]").find("seek.flags[1]: holds a flag that is named twice") != std::string::npos);
-  CHECK(read_job(with("[[watch]]", "[seek]\nflags = [[1, 40]]\n[[watch]]")));
-  CHECK(told("[[1, 41]]").find("seek.flags: must be 40 flags at most") != std::string::npos);
-  CHECK(told("[[1, 30], [50, 60]]").find("seek.flags: must be 40 flags at most") != std::string::npos);
+  CHECK(read_job(with("[[watch]]", "[seek]\nflags = [[1, 46]]\n[[watch]]")));
+  CHECK(told("[[1, 47]]").find("seek.flags: must be 46 flags at most") != std::string::npos);
+  CHECK(told("[[1, 36], [50, 60]]").find("seek.flags: must be 46 flags at most") != std::string::npos);
 }
 
 TEST_CASE("job file: fields read through the table, ids by range, and what stands behind a part") {

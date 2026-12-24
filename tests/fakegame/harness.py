@@ -12245,8 +12245,9 @@ def job_doll(result, d, foes, pictured, folder):
     failures, stands = job_fields(d, PACKAGE.read_job("p57-doll")[0].decode())
     rows = foes.get("flag_rows") or []
     own = [r for r in rows if r.get("flag_kind") == "job"]
-    asked = list(range(3745, 3760)) + list(range(1034509400, 1034509420)) + list(range(400391, 400395)) + [400159]
-    need([r["flag"] for r in own] == asked and own == rows[-40:] and foes.get("flags_asked") == len(rows) == 208 + 40,
+    asked = list(range(3745, 3760)) + list(range(1034509400, 1034509420)) + list(range(400391, 400395)) + [
+        400159, 1034509429, 1051369358, 9410, 9412]
+    need([r["flag"] for r in own] == asked and own == rows[-44:] and foes.get("flags_asked") == len(rows) == 208 + 44,
          "the job's flags: %d of %d" % (len(own), len(rows)), failures)
     need([r["flag"] for r in own if r.get("answered")] == list(range(3745, 3760)), "answered: %s" % [
         r["flag"] for r in own if r.get("answered")], failures)
