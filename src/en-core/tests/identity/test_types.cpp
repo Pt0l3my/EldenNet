@@ -226,6 +226,28 @@ TEST_CASE("shipped types: a great foe is recorded as silent only where fights ha
   CHECK(id->types().boss_scripted(47500014) == Scripted::Unknown);  // one that speaks
 }
 
+TEST_CASE("types.toml: a row's own record goes before its card's word, either way") {
+  const auto id = identity_of(shipped_with({over(
+      "identity/types.toml", shipped_text("identity/types.toml") +
+                                 "[[named]]\nmatch = { params = [10000050] }\nscripted = \"unknown\"\n"
+                                 "[[named]]\nmatch = { params = [10000060] }\nscripted = \"none\"\n")}));
+  REQUIRE(id.has_value());
+  const TypeTable& t = id->types();
+  CHECK(t.card_scripted(10000050, Scripted::None) == Scripted::Unknown);
+  CHECK(t.card_scripted(10000060, Scripted::Unknown) == Scripted::None);
+  CHECK(t.card_scripted(10000070, Scripted::None) == Scripted::None);
+  CHECK(t.card_scripted(10000070, Scripted::Unknown) == Scripted::Unknown);
+}
+
+TEST_CASE("shipped cards: no common fighter has a line of the game's own, and a row with a voice is still held") {
+  const auto id = identity_of(shipped_with({}));
+  REQUIRE(id.has_value());
+  for (const Card& c : id->cards().cards) CHECK_MESSAGE(c.scripted == Scripted::None, c.id);  // O250
+  const TypeTable& t = id->types();
+  CHECK(t.card_scripted(500000010, Scripted::None) == Scripted::Unknown);  // a voice of one land, with no name
+  CHECK(t.card_scripted(524180068, Scripted::None) == Scripted::Unknown);  // somebody with a name, and none of ours
+}
+
 TEST_CASE("types.toml: whether a type's own live, or live in death; a type that doesn't say is unsaid") {
   const std::string shipped = shipped_text("identity/types.toml");
   const auto with = [&](std::string_view life) {

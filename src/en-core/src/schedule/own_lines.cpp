@@ -443,7 +443,9 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
                                  : unasked_task(m, beckon, subject, p.reply_words_max);
   if (m == OwnMotive::Answer) task.moment = aim->heard->ev.id;
   if (on_deed(m)) task.moment = aim->deed->ev.id;
-  if (m == OwnMotive::SawVictory && aim->deed->late) task.motive_line = late_fall_line(aim->deed->about);
+  if (on_deed(m) && aim->deed->late) {
+    task.motive_line = m == OwnMotive::NewLand ? late_land_line(aim->deed->about) : late_fall_line(aim->deed->about);
+  }
   std::optional<RenderedPrompt> prompt;
   if (in.speech && in.parts != nullptr && in.host.prompt) prompt = in.host.prompt(a.persona, a.handle, task);
   if (!prompt) {

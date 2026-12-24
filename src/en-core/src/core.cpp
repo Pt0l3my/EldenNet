@@ -531,7 +531,7 @@ void Core::silence_in(const proto::WorldSnapshot& s, Outputs& out) {
     const Resolved r = identity_.resolve_now(*by, {}, view_.build);
     const auto* c = std::get_if<Target::Card>(&r.target.v);
     silent = c != nullptr && c->index < identity_.cards().cards.size() &&
-             identity_.cards().cards[c->index].scripted == Scripted::None;
+             types.card_scripted(by->param, identity_.cards().cards[c->index].scripted) == Scripted::None;
   }
   if (!silent) return;
   spoke_.insert(by->param);
@@ -1330,8 +1330,8 @@ BarkWorld Core::bark_world(Mono at) const {
       // reaches the core (S2's text in game).
       a.name = a.card->label_fallback;
       a.kind_key = "card:" + a.card->id;
-      a.scripted = a.card->scripted;
-      a.voicer = a.card->scripted == Scripted::None ? Voicer::None : Voicer::Card;
+      a.scripted = types.card_scripted(tr.chr.param, a.card->scripted);
+      a.voicer = a.scripted == Scripted::None ? Voicer::None : Voicer::Card;
     } else if (r.slots.live == NpcKind::Invader || r.slots.kind == NpcKind::Invader) {
       a.kind_key = "invader";
       a.voicer = Voicer::Invader;

@@ -50,6 +50,7 @@ struct UnaskedTask {
 // saw_victory's line for a companion who comes at the graces, told of it at the next one: `foe`, the name on the great
 // foe's bar, or none.
 [[nodiscard]] std::string late_fall_line(std::string_view foe);
+[[nodiscard]] std::string late_land_line(std::string_view land);  // new_land's for her, by the land's name
 [[nodiscard]] std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view subject,
                                       std::string_view speaker = {});
 // The whole task for a motive: its line, its addressee (the Tarnished for a greeting, quest business and a companion's

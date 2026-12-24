@@ -341,7 +341,7 @@ TEST_CASE("core barks: floating labels off: the feed's line alone, and no head a
                      [](const proto::GameCommand::SetTracked& t) { return t.handles.size() != 0; }));
 }
 
-TEST_CASE("core barks: a castle soldier as shipped speaks in the game's own realm, on a row the rounds met alone") {
+TEST_CASE("core barks: a castle soldier as shipped speaks as one on a row the rounds met, and as a stranger else") {
   for (const std::uint32_t row : {43112010u, 43119999u}) {
     CAPTURE(row);
     Field f;
@@ -353,7 +353,25 @@ TEST_CASE("core barks: a castle soldier as shipped speaks in the game's own real
     f.snaps(2);
     f.strike(kSoldier, 40);
     f.snaps(4);
-    CHECK(f.notes.empty() == (row == 43119999u));
+    REQUIRE_FALSE(f.notes.empty());
+    CHECK(f.notes[0].kind_key == (row == 43119999u ? "card:nameless_soldier" : "card:godrick_soldier"));
+  }
+}
+
+TEST_CASE("core barks: someone the game gives a voice, and we don't know, is held as a foe, and holds those around") {
+  // The first row is on types.toml's list of people with a talk of their own (O250), the second is nobody's.
+  for (const std::uint32_t row : {500000010u, 500999990u}) {
+    CAPTURE(row);
+    Field f;
+    f.start(builtin_content(), Realm::Game);
+    proto::Chr c = soldier(kSoldier, {6, 0, 0}, 500);
+    c.param = row;
+    c.model = 0;
+    f.chars.push_back(c);
+    f.snaps(2);
+    f.strike(kSoldier, 40);
+    f.snaps(4);
+    CHECK(f.notes.empty() == (row == 500000010u));
   }
 }
 
@@ -369,7 +387,12 @@ TEST_CASE("core barks: unknown means held: a card not yet recorded, and a ci: re
   }
   {
     Field f;
-    f.start(camp_content(), Realm::Game);  // a ci: record never holds in the game's realm: the fallback card
+    std::vector<ContentFile> files = camp_content();
+    std::string stranger = shipped_text("archetypes/nameless_soldier.toml");
+    const std::size_t at = stranger.find("scripted = \"none\"");
+    REQUIRE(at != std::string::npos);
+    files.push_back(over("archetypes/nameless_soldier.toml", stranger.replace(at, 17, "scripted = \"unknown\"")));
+    f.start(files, Realm::Game);  // a ci: record never holds in the game's realm: the fallback card
     f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
     f.snaps(2);
     f.strike(kSoldier, 40);

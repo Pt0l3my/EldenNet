@@ -59,6 +59,18 @@ class Check(unittest.TestCase):
                       c.unexplained({5}, nobody)[0])
         self.assertEqual(c.unexplained({5, 6, 7}, nobody), ["row 7 is said to be nobody's, and is not left over"])
 
+    def test_a_row_with_a_voice_is_on_the_list_of_those_whom_no_card_silences(self):
+        unnamed = {"rows": [{"npcParamId": 8, "talkId": 700026000, "model": 0},
+                            {"npcParamId": 9, "talkId": 700026000, "model": 1000}]}
+        voices = c.human_voices(self.CENSUS, unnamed)
+        self.assertEqual(voices, {1, 4, 5, 6, 8})  # the second row has no talk, the third no place, 9 no human body
+        self.assertEqual(c.unheld({1: "ann", 4: "ann"}, {5, 6, 8}, voices), [])
+        faults = c.unheld({1: "ann", 4: "ann"}, {2, 4, 5, 6}, voices)
+        self.assertEqual(len(faults), 3)
+        self.assertIn("row 8 has a talk of the game's own and is bound to nobody", faults[0])
+        self.assertIn("row 2 is in types.toml's list of those with a voice, and has none or is bound", faults[1])
+        self.assertIn("row 4 is in types.toml's list", faults[2])
+
     def test_the_shipped_files(self):
         self.assertEqual(c.main([]), 0)
 
