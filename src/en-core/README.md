@@ -13,7 +13,9 @@ memory and the store come later.
 
 - **The gate** (`gate.hpp`, ARCH §5.1, DESIGN §3.4). `judge(snapshot, session_failed)` is the predicate: `session` Ok,
   no anti-cheat, no co-op mod, and a solo world of one's own (Host, one's own world, no lobby, one entry in the player
-  set) when the main player is there, else a quiet title (the title screen, no lobby). The first clause that fails is
+  set) when the main player is there, else a quiet title (the title screen, no lobby). At the title an untested
+  `session` is no failure where the table lacks the lobby's state: what tests it is made when a save is loaded, and a
+  world is never clean before it has passed. The first clause that fails is
   the verdict's reason (`Unclean`: `gap`, `session_failed`, `anticheat`, `coop_mod`, `not_solo`, `lobby`, `loading`).
   The role, one's own world and the lobby are asked for only where the game's table carries them
   (`Session::carries_…`); a co-op mod's module is never clean (DECISIONS O230). A value the table carries and that was
@@ -715,7 +717,14 @@ behind its in-game check, as the shipped checks record holds nothing.
 - **Remarks on a deed** (`saw_kill`, `saw_victory`): a kill, or a great foe's fall, may move the personas that saw it
   to a line of their own, to nobody: the nearest, or the next speaker's call where two or more may speak. Never one
   engaged now, nor for a kill one that fought in the last 30 s. A deed is put once, for 8 s (a victory for 20 s, past
-  its banner), and has no seed. In game no shipped character says one yet: S3 records nobody's approach.
+  its banner), and has no seed.
+- **The game speaks first** (S13.2.q; DESIGN §8.9 rule 2, `approach.hpp`). A calm line of a persona's own is asked for
+  as before, but shown only once the game has had its chance at this visit: the Tarnished has been with them (within
+  `range.talk_m`, until 4 m beyond it) for 5 s with nothing of the game's own said, or the game's own line for them has
+  ended, and the 3 s after it have passed. A new stage or a loading screen begins the visit anew. A stage's `approach`
+  shortens that where it is written: `none` waits for nothing, `native` for the game's line alone. Until then the line
+  waits, `Held::GameFirst`, and goes stale as any prepared line does; a line of the game's that begins over ours takes
+  ours down at once.
 
 ## The companions with no body (O242; docs/proposals/0016-companions-without-a-body.md; `companions.hpp`)
 

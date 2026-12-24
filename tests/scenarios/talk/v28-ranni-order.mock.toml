@@ -1,0 +1,9 @@
+# Our own replies for V28's two talks with the doll.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I keep to my road, as thou dost to thine."
+
+[[reply]]
+text = "Of that we shall speak in its own hour."

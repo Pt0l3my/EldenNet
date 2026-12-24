@@ -7,7 +7,8 @@ npc    = "enia"
 drafted = "assisted"
 # Then B54-what-no-one-knows (who broke the Ring), after P25-batches-sixteen-and-seventeen.
 # Then B65-the-late-game, after B54-what-no-one-knows.
-review  = "B65-the-late-game"
+# Then B73-the-first-hours, after B65-the-late-game.
+review  = "B73-the-first-hours"
 
 # ---- Block 3, her own road (tracks.md §16): each opened by a stage of her persona's track ----
 
@@ -76,3 +77,12 @@ when    = ["during('waiting')"]
 spoiler = 3
 lexicon = ["Rune", "Death", "Destined", "Golden", "Order", "Fingers"]
 text    = "The Rune of Death has a second name, Destined Death. The Golden Order was made by leaving it out, and the Fingers would never have it loosed. But they are silent now and the tree burns already, and you no longer stand in this Tarnished's way."
+
+# The first rune (level 1; sheet B73): her reading for a Tarnished who bears one.
+[[segment]]
+id      = "first_rune"
+block   = "self"
+when    = ["during('at_the_hold') && runes >= 1"]
+spoiler = 1
+lexicon = ["Great", "Rune", "Fingers", "Elden", "Lord", "Golden", "Order"]
+text    = "This Tarnished bears a Great Rune, so the Fingers receive them. As you read the Fingers, this Tarnished should win a second one, and so become Elden Lord and set the Golden Order right."

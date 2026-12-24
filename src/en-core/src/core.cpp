@@ -1202,6 +1202,7 @@ BarkWorld Core::bark_world(Mono at) const {
   for (const proto::BossBar& b : s->boss.bars) w.bar_holders.push_back(b.handle);
   const augur::WorldModel& wm = augur_.world();
   w.native_talk = wm.world().native_talk_since.has_value();
+  w.native_speaker = s->ui.talk_speaker;
   w.journey = s->player->ng_lvl;
   w.player_engaged = fighting();
   if (s->place) w.region = s->place->region;
@@ -1247,6 +1248,10 @@ BarkWorld Core::bark_world(Mono at) const {
       a.name = shown_name(p->index);
       a.kind_key = r.slots.profile;
       a.stage_hold = stage_hold(p->index);
+      a.stage = persona_stage(p->index);
+      // One with no body has no line of the game's own to be said over: what the game says for it is a talk, and a talk
+      // holds every line while it lasts.
+      a.approach = a.bodiless() ? Approach::None : directory_.persona(p->index).approach_at(a.stage);
       a.visiting = a.bodiless() && visits_.visiting(p->index);
       a.character = p->character;
       if (a.character) {
@@ -2425,6 +2430,7 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
   }
   prev_counter_ = s.life.load_counter;
   prev_in_world_ = in_world_now;
+  caps_ = caps_of(s.health);  // a group passes its test when the game has made its objects, some only for a loaded save
 
   const bool at_title = !s.life.main_player && s.life.screen == proto::Screen::Title;
   switch (state_.phase) {
@@ -2433,7 +2439,6 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
     case Phase::Gate:
       // DataReady lost (C2 overflowed): the task ticks and phase A passed if the structural groups are Ok.
       if (!structural_ok(s.health)) return;
-      if (caps_.groups == proto::GroupSet::None) caps_ = caps_of(s.health);
       enter(Phase::Ready, at, out);
       if (state_.level == Level::Starting) set_level(Level::L2, at, out);
       [[fallthrough]];

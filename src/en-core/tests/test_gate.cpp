@@ -19,6 +19,26 @@ TEST_CASE("judge: a solo world of one's own and a quiet title are clean; each cl
   s = world(0);
   s.health.of(proto::Group::Session).state = proto::GroupState::Untested;
   CHECK(judge(s, false).why == Unclean::SessionFailed);
+  // The title, untested (the owner's first start, 2026-12-24): what tests the group is made when a save is loaded, so a
+  // table without the lobby's state lets the title pass by its screen, and nothing else; one with it does not.
+  proto::WorldSnapshot t = title(0);
+  t.health.of(proto::Group::Session).state = proto::GroupState::Untested;
+  t.session.carries_lobby = false;
+  t.session.lobby = proto::LobbyState::Unknown;
+  CHECK(judge(t, false) == Verdict{true, Unclean::None});
+  CHECK(judge(t, true).why == Unclean::SessionFailed);
+  t.life.screen = proto::Screen::Loading;
+  CHECK(judge(t, false).why == Unclean::Loading);
+  t.life.screen = proto::Screen::Title;
+  t.session.ersc_loaded = true;
+  CHECK(judge(t, false).why == Unclean::CoopMod);
+  t.session.ersc_loaded = false;
+  t.health.of(proto::Group::Session).state = proto::GroupState::Tripped;
+  CHECK(judge(t, false).why == Unclean::SessionFailed);
+  t.health.of(proto::Group::Session).state = proto::GroupState::Untested;
+  t.session.carries_lobby = true;
+  t.session.lobby = proto::LobbyState::None;
+  CHECK(judge(t, false).why == Unclean::SessionFailed);
   s = world(0);
   s.session.anticheat = true;
   CHECK(judge(s, false).why == Unclean::AntiCheat);

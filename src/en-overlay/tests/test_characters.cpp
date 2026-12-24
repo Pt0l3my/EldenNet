@@ -111,7 +111,7 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   // disk, as debug.record_sessions does (D221), and so does a bug report saved in game (D263).
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
-                                            "memory.forget_journey", "report.save"});
+                                            "memory.forget_journey", "report.save", "logs.open"});
   CHECK(pages["minor"] == 36);  // the floor's (GraceUI 0.2.159, D429), on 1.33's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());

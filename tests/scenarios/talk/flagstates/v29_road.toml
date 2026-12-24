@@ -1,0 +1,9 @@
+# V29 (the same thing told once and once more): a first journey, by the roads of the grassland.
+schema = 1
+state = "v29_road"
+journey = 1
+region = "limgrave"
+reached = ["limgrave", "weeping_peninsula", "stormhill"]
+
+[flags]
+"melina.accord" = true

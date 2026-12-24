@@ -138,13 +138,16 @@ TEST_CASE("the shipped world: nine world stages, Tanith's track, the regions' sk
   CHECK(sky("limgrave"));
   CHECK_FALSE(sky("roundtable"));
   CHECK_FALSE(sky("underground"));
-  // Nothing is verified in game yet; since O209 the game reads every alias with an id from research all the same, and
-  // one with no id never (MEM §6.2), save a step made of others, all of them read.
+  // Verified are the aliases whose ids were seen in play to come at their moment, and no other (Lore's B72). Since O209
+  // the game reads every alias with an id from research all the same, and one with no id never (MEM §6.2), save a step
+  // made of others, all of them read.
+  const std::vector<std::string> seen = {"iji.told_of_death", "melina.accord", "ranni.bell_given", "ranni.order_told"};
   std::vector<std::uint32_t> ids;
   for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
     const CatalogueFlag& f = w.knowledge.catalogue().flags[i];
-    CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Game));
-    CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Eval));
+    const bool in_play = std::find(seen.begin(), seen.end(), f.alias) != seen.end();
+    CHECK_MESSAGE(w.knowledge.catalogue().verified(i, Realm::Game) == in_play, f.alias);
+    CHECK_MESSAGE(w.knowledge.catalogue().verified(i, Realm::Eval) == in_play, f.alias);
     CHECK(w.knowledge.catalogue().read(i, Realm::Game) == (f.id != 0 || f.made()));
     CHECK(w.knowledge.catalogue().read(i, Realm::Eval) == (f.id != 0 || f.made()));
     if (f.id != 0) ids.push_back(f.id);

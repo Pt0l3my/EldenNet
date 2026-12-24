@@ -1,0 +1,66 @@
+# ranni: the doll asked for her order, once she has told it (V28, docs/lore/reviews on docs/lore; sheet B72).
+# Our own scenario, invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v28-ranni-order-after"
+persona = "ranni"
+overrides = "pilot-overrides"
+mock = "v28-ranni-order.mock.toml"
+
+[world]
+param = 81420
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [9, 10]
+subtitles = true
+flags = "v28_ring_told"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What will you do now?"
+
+[[step]]
+do = "expect"
+prompt_has = ["moon, stars and a cold dark"]
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What order will you bring?"
+
+[[step]]
+do = "expect"
+prompt_has = ["moon, stars and a cold dark"]
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000

@@ -76,6 +76,10 @@ news = "plain"                      # O30: code only, never rendered
 been   = ["liurnia", "raya_lucaria"]
 kinds  = ["folk", "sorcery", "teacher"]
 
+[[belongs.tie]]                     # what her own school holds, known and not hearsay (B73)
+to      = "lore.powers.moon_and_stars.stars#moon"
+when    = ["true"]
+
 [[belongs.tie]]                     # the one whose place she later takes: with her stage
 to     = "lore.figures.carian.rennala#queen"
 when   = ["since('took_academy')"]

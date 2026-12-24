@@ -28,7 +28,7 @@ offset, enum value and number is invented here, shaped only by what the design d
 | R0c's variants: five more sites of five of those names, with the same head but the static in rdi, r12, rsi or rbx, and the path loaded after a format string, into rdx right after the getter's call, through a pointer to it, by its absolute address, or into rsi before the head; and `Mimicry`, a decoy whose "static" is read through rsi, which only the idiom's wildcards match | The ways a game's compiler may load the path (R0's review), so that the idiom cut from them has the registers' bytes wildcarded (as the game's was) and no path capture, and the finder must find each path by its text; `--describe` gives each site's path load |
 | Four AOB functions, each with a distinct shape referring to a static at entry + 5 or later | `global_hinstance`, `GameDataMan`, `GameMan` and `FieldArea` (ARCH §6.1) |
 | C++ classes in the invented namespace `FG` (`FG::Actor`, `FG::PlayerActor`, `FG::NpcActor`, `FG::BeastActor`, `FG::MountActor` with a second base `FG::Saddle`, `FG::Prop`, `FG::Tombstone`, the singletons' `FG::…Imp`) and `Decoy::Actor` | MSVC RTTI for the walk (ARCH §6.2): type descriptors in `.data`, locators in `.rdata`, an actor set with a second vtable and a same-named class elsewhere. The clang-cl build only: MinGW's GCC writes its own RTTI |
-| Title, loading and world phases (`--title-frames`, `--load-frames`, `--stay-title`, `--reload-every`), a main player and `--actors` actors with health, positions and a distance-sorted list | The lifecycle and the structural groups' self-tests (ARCH §6.7, §9) |
+| Title, loading and world phases (`--title-frames`, `--load-frames`, `--stay-title`, `--reload-every`), the statics as the real game has them at its start and at the title (`--late-statics N`: all but the task hub empty for N frames, then the roster, the gauges, the run warden and the clock until a world loads and after a quit), a main player and `--actors` actors with health, positions and a distance-sorted list | The lifecycle and the structural groups' self-tests (ARCH §6.7, §9) |
 | `--move-every` with `--move-mode poison\|free\|keep`: every singleton, the ledger's sheet and the main player move; the old place becomes an `FG::Tombstone`, is released, or stays | Statics that move and torn-down objects (ARCH §6.6, R5) |
 | `--online`, `--online-at` | The session turning online (the gate) |
 | `MarkLedger`'s flag store: a binary tree of three groups (0, 7, 4321) under a sentinel head, blocks of 125 bytes by an offset from a holder (mode 1) or by address (mode 2); flags 100 and 4321010 always set, 7005 while in the world | The flag tree and its blocks (ARCH §6.9) |
@@ -315,6 +315,11 @@ in what was sent, the reply in what came back, the address nowhere (O183, O239).
 `launcher-eldennet-graceui-talk-as-table`: the first conversation again, with the fake game's table cut to the fields that
 the game's own table (`gal/layouts/2.7.2.0-ww.toml`) has, as a player meets it: what the reader has no place for must not
 read as an answer of the game's. `FAKEGAME_AS_TABLE=1` in the environment cuts the table of any launcher case so.
+`launcher-eldennet-graceui-talk-real-start`: the first conversation from the real game's start, with the same cut table:
+nothing of the game's objects there for four seconds but the task hub, the characters, the HUD, the save's slot and the
+clock missing for the whole title, twenty seconds of it, and all there in the world (`--late-statics 240`). No group is
+turned off, no banner shown, the gate opens at the title, the log says when each group passed and each object came, and
+the talk goes as the first case's (the owner's first test, 2026-12-24: EldenNet gave up 0.6 s after the process began).
 `launcher-eldennet-graceui-barks-as-table`: the same cut for a foe's line: nothing says who struck whom, so the player
 locks on to the foe and strikes it, and it speaks, with its label over it.
 `launcher-eldennet-graceui-talk-after-fight`: the first conversation again, 14 s after the player struck and killed a

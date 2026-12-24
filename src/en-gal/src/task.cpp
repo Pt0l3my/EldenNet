@@ -188,6 +188,7 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   status_.throttled.store(throttled_, std::memory_order_relaxed);
   status_.mode.store(backend_.last_mode(), std::memory_order_relaxed);
   status_.vtable_skips.store(backend_.vtable_skips(), std::memory_order_relaxed);
+  status_.objects.store(backend_.objects(), std::memory_order_relaxed);
   status_.torn.store(backend_.steady().torn, std::memory_order_relaxed);
   status_.held.store(backend_.steady().held, std::memory_order_relaxed);
   status_.unconfirmed_faults.store(backend_.steady().unconfirmed, std::memory_order_relaxed);
@@ -215,7 +216,12 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
 
 void GalTask::flush(const GameThread&) {
   proto::Lifecycle l;
-  while (backend_.pop_lifecycle(l)) (void)io_.push_lifecycle(l);
+  while (backend_.pop_lifecycle(l)) {
+    if (const auto* t = std::get_if<proto::Lifecycle::GroupTripped>(&l.payload)) {
+      status_.whys[static_cast<std::size_t>(t->group)].store(backend_.book().why(t->group), std::memory_order_release);
+    }
+    (void)io_.push_lifecycle(l);
+  }
   for (auto& h : holdback_) {
     if (h && !io_.retire(h)) return;
   }

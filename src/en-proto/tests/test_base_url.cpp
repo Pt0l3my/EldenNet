@@ -80,6 +80,22 @@ TEST_CASE("base url: an address is taken as the player has it") {
   CHECK(base_of_pasted("/models") == "/models");  // nothing before it
 }
 
+TEST_CASE("base url: the whole address of a call is taken for its server's, and a bare address of one's own gets /v1") {
+  // As the owner typed it in the first test of the page (2026-12-24): what the server's own page shows.
+  const std::string home = "http://" + v4(192, 168, 7, 9) + ":5000";
+  for (const char* end : {"/v1", "/v1/", "/v1/chat/completions", "/v1/chat/completions/", "/v1/Chat/Completions",
+                          "/v1/completions", "/v1/models", "/v1/responses", "/v1/embeddings", "", "/", "/chat/completions"}) {
+    CAPTURE(end);
+    CHECK(check_base_url(home + end).problem == UrlProblem::None);
+    CHECK(check_base_url(home + end).url == home + "/v1");
+  }
+  CHECK(check_base_url("http://localhost:11434").url == "http://localhost:11434/v1");
+  CHECK(check_base_url("http://localhost:11434/api/v3/chat/completions").url == "http://localhost:11434/api/v3");
+  CHECK(check_base_url("https://api.example.invalid/api/v1/chat/completions").url == "https://api.example.invalid/api/v1");
+  CHECK(check_base_url("https://api.example.invalid/chat/completions").url == "https://api.example.invalid");
+  CHECK(check_base_url("https://api.example.invalid/my-models").url == "https://api.example.invalid/my-models");
+}
+
 TEST_CASE("base url: each refusal named") {
   CHECK(problem("") == UrlProblem::Empty);
   CHECK(problem("   /") == UrlProblem::Empty);

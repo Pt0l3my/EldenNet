@@ -237,9 +237,11 @@ BaseUrl check_base_url(std::string_view typed) {
   if (!out.https && !out.loopback && !out.home) return fail(UrlProblem::PlainRemote);
   out.url = std::string(out.https ? "https://" : "http://") + lowered(host);
   if (has_port) out.url += ":" + std::string(port);
-  // No path given: /v1, where the OpenAI API is. Ollama's own API on such a server is not it: the OpenAI one is beside it.
+  // No path: /v1, where the OpenAI API is, but for a service of whose address only a request's path was taken off. Ollama's
+  // own API on a server of the player's is not it: the OpenAI one is beside it.
+  const bool own = out.loopback || out.home;
   const bool ollama = !out.https && (path == "/api" || path == "/api/chat" || path == "/api/generate" || path == "/api/tags");
-  if ((path.empty() && !request) || ollama) path = "/v1";
+  if ((path.empty() && (own || !request)) || ollama) path = "/v1";
   out.url += path;
   out.problem = UrlProblem::None;
   return out;

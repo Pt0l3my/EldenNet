@@ -315,6 +315,11 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.grace.tarnished#why
     Why grace was taken from the Tarnished's forebears, folk do not know.
+known topic fact s0 text lore.powers.grace.road
+    The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
+    meant to go.
+known topic rumour s1 v1 lore.powers.grace.road#on
+    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -533,6 +538,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - self - - s1 text before_festival
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -542,6 +548,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s3 text lore.places.underground.blood_palace
@@ -555,6 +563,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - self - - s1 text before_festival
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -564,6 +573,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s2 v2 lore.places.caelid.redmane_castle#festival
@@ -573,6 +584,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ after_godrick
 - self - - s1 text before_festival
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
 + known topic fact s1 v2 lore.figures.redmane.radahn#general
@@ -580,6 +592,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s2 v2 lore.places.caelid.redmane_castle#festival
@@ -588,8 +603,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == jerren @ after_rykard
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == jerren @ ashen
 = as @ after_godrick
@@ -597,6 +616,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -610,6 +630,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s3 text lore.places.underground.blood_palace
@@ -621,8 +643,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == jerren @ capital_reached
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == jerren @ erdtree_burned
 = as @ after_godrick
@@ -630,6 +656,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -643,6 +670,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s3 text lore.places.underground.blood_palace
@@ -655,12 +684,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ after_godrick
 - self - - s1 text before_festival
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + self - - s2 text herald
     The festival is on, and you are its herald. You tell the fighters who have gathered what has become of your general:
     Malenia's rot ate his mind, and he wanders the shore, feeding on the dead. The festival is a festival of war, held
     to give him his last battle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic fact s2 text lore.figures.road.tragoth
     Tragoth is a great man in horned armour with a heavy hammer, glad to answer anyone who calls for help in a fight.
 + known topic fact s2 text lore.figures.road.therolina
@@ -673,17 +706,27 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == jerren @ fresh
 = as @ after_godrick
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 
 == jerren @ lake_no_rune
 = as @ after_godrick
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 
 == jerren @ two_runes
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.

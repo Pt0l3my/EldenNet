@@ -364,7 +364,7 @@ TEST_CASE("companions through the core: a talk with somebody else, just over, is
     const Deed& d = r.core.deeds().deeds()[0];
     CHECK(std::holds_alternative<augur::ConversationEnded>(d.ev.kind));
     CHECK(d.line.find("the Tarnished: \"Is the bridge still down?\"") != std::string::npos);
-    CHECK(d.line.find("It is, and it will stay so.") != std::string::npos);
+    CHECK(d.line.find("It is, and it will stay so") != std::string::npos);
     REQUIRE(d.ev.audience.size() == 1);
     CHECK(d.ev.audience[0].persona.index == r.of(kDoll));
   }

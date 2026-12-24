@@ -318,11 +318,11 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
     CHECK(pack->persona(id)->title.empty());
   }
   // Part 38's nine: the same rule. The witch's title is the one her first meeting's name carries (ER04 §7), and her
-  // display name is the name she gives there (ER04 §1); the scribe's name waits for S6's check (Lore's note; O196).
+  // display name is the name she gives there (ER04 §1); the teacher of prayers gives his own there too (B73).
   CHECK(pack->persona("ranni")->title == "Witch");
   CHECK(pack->persona("ranni")->display_name_fallback == "Renna");
   CHECK(pack->persona("gideon_ofnir")->title == "the All-Knowing");
-  CHECK(pack->persona("corhyn")->display_name_fallback == "the scribe");
+  CHECK(pack->persona("corhyn")->display_name_fallback == "Corhyn");
   for (const char* id : {"melina", "d", "sellen", "fia", "hewg", "enia", "corhyn"}) {
     CAPTURE(id);
     CHECK(pack->persona(id)->title.empty());

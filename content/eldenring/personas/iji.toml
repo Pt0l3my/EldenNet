@@ -15,7 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # against this track ahead of it, P22-the-first-stage-and-the-first-meeting the first stage against the first meeting,
 # and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
 review = "P32-the-sweep-of-places"
-display_name_fallback = "the smith"  # first known only as a smith (ER04 §7), as Corhyn (WHY§945): his name waits for S6's check (O196)
+display_name_fallback = "Iji"  # he gives his name in his first words, as Corhyn does (sheet B73; O196)
 seen_as = "a troll smith in a helm of mirror-bright crystal"
 tags = { race = "troll", faction = "carian" }  # O193
 register = "formal"

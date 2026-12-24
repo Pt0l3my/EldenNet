@@ -11,6 +11,9 @@
 #include <string>
 
 #include "as_table.hpp"
+#include "en/core/checks.hpp"
+#include "en/core/content.hpp"
+#include "en/core/core.hpp"
 #include "en/gal/builds.hpp"
 #include "en/gal/ids.hpp"
 #include "en/gal/layout.hpp"
@@ -63,6 +66,27 @@ TEST_CASE("scn core mode: the fields `table shipped` leaves out are those the sh
   CHECK(lacks.size() == kNotGiven.size());
   for (const std::string& f : lacks) CHECK_MESSAGE(left_out.count(f) == 1, f);
   for (const std::string& f : left_out) CHECK_MESSAGE(lacks.count(f) == 1, f);
+}
+
+// A build without a checks record has every check unknown: the named characters would never speak unasked there, and
+// only the log's `content_load … checks=0` would say why.
+TEST_CASE("the shipped content holds a checks record for every build the shipped table supports") {
+  const std::filesystem::path gal = std::filesystem::path(EN_TOOLS_SCENARIOS).parent_path().parent_path() / "gal";
+  std::ifstream in(gal / "builds.toml", std::ios::binary);
+  std::stringstream all;
+  all << in.rdbuf();
+  const auto builds = gal::parse_builds(all.str(), "builds.toml");
+  REQUIRE(builds);
+  const std::vector<core::ContentFile> files = core::builtin_content();
+  const auto checks = core::Checks::parse(files);
+  REQUIRE(checks);
+  std::size_t supported = 0;
+  for (const gal::BuildEntry& e : builds->entries) {
+    if (e.status != gal::BuildStatus::Supported) continue;
+    ++supported;
+    CHECK_MESSAGE(checks->record(e.key).build == e.key, e.key);
+  }
+  CHECK(supported > 0);
 }
 
 TEST_CASE("scn core mode: its words, and each refusal") {

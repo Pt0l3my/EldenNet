@@ -160,6 +160,35 @@ const char* change_word(const en::core::Change& c) {
   return "none";
 }
 
+// What the log says of the reader's start: each group as it passes its test, and each of the game's objects as it comes
+// and goes, by our own labels. Several are not there until a save is loaded, and a start that waits for one must be
+// readable from the log alone (the owner's first start, 2026-12-24). At most kObjectLines of the second kind.
+constexpr std::uint32_t kObjectLines = 80;
+struct ReaderTold {
+  std::array<bool, en::proto::kGroupCount> ok{};
+  std::uint64_t objects = 0;
+  std::uint32_t lines = 0;
+};
+
+void tell_reader(const en::gal::TaskStatus& st, ReaderTold& told) {
+  for (std::size_t g = 0; g < en::proto::kGroupCount; ++g) {
+    if (told.ok[g] || st.groups[g].load(std::memory_order_relaxed) != en::proto::GroupState::Ok) continue;
+    told.ok[g] = true;
+    log(Line("group").word("name", en::proto::to_string(static_cast<en::proto::Group>(g))).word("state", "ok"));
+  }
+  const std::uint64_t now = st.objects.load(std::memory_order_relaxed);
+  if (now == told.objects) return;
+  const std::uint64_t before = told.objects;
+  told.objects = now;
+  for (std::size_t i = 0; i < en::gal::roles::kItemCount; ++i) {
+    const bool there = (now >> i & 1u) != 0;
+    if ((now >> (32 + i) & 1u) == 0 || (before != 0 && there == ((before >> i & 1u) != 0))) continue;
+    if (told.lines >= kObjectLines) return;
+    ++told.lines;
+    log(Line("object").word("name", en::gal::roles::info(static_cast<en::gal::roles::Item>(i)).label).flag("there", there));
+  }
+}
+
 DWORD WINAPI core_main(void* param) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, DWORD{1}, [&]() -> DWORD {
     Shell& s = *static_cast<Shell*>(param);
@@ -225,6 +254,7 @@ DWORD WINAPI core_main(void* param) noexcept {
     en::core::PackCheck pack_told;  // the identity pack's check, as last logged
     bool crashed = false;
     std::uint64_t tripped = 0;  // the groups whose breaker tripped (GroupTripped on C2), bit per group
+    ReaderTold reader_told;
     // The first conversation (WHY§364, part C): the newest model for the surfaces (C6), the model client's health as
     // last told to the core, and the events of the surfaces (C7) and of the model client (C10) waiting for the core.
     en::proto::UiModel ui_model;
@@ -337,7 +367,13 @@ DWORD WINAPI core_main(void* param) noexcept {
         if (rec.on()) rec.put(en::shell::lifecycle_line(life, now));
         if (const auto* g = std::get_if<en::proto::Lifecycle::GroupTripped>(&life.payload)) {
           tripped |= 1ull << static_cast<unsigned>(g->group);
-          log(Line("tripped").word("group", en::proto::to_string(g->group)), LogLevel::Warn);
+          Line t("tripped");
+          t.word("group", en::proto::to_string(g->group));
+          if (const en::gal::GalTask* task = s.task_set.load(std::memory_order_acquire) ? s.task : nullptr) {
+            const auto& why = task->status().whys[static_cast<std::size_t>(g->group)];
+            t.word("why", en::gal::to_string(why.load(std::memory_order_acquire)));
+          }
+          log(t, LogLevel::Warn);
         }
         if (std::holds_alternative<en::proto::Lifecycle::PlaythroughReady>(life.payload)) {
           store_in.clear();
@@ -410,6 +446,7 @@ DWORD WINAPI core_main(void* param) noexcept {
         const en::gal::TaskStatus& st = task->status();
         const en::gal::GuardedReader& reader = task->backend().reader();
         snapshots = st.snapshots.load(std::memory_order_relaxed);
+        tell_reader(st, reader_told);
         block::counts(snapshots,
                       reader.faults(en::gal::FaultKind::Copy) + reader.faults(en::gal::FaultKind::Injected),
                       tripped, static_cast<std::uint32_t>(st.task_us.percentile_us(990)));

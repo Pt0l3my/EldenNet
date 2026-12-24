@@ -21,7 +21,8 @@ inline constexpr Mono kGateMaxGapMs = 1000;  // a longer wait between two snapsh
 enum class Unclean : std::uint8_t {
   None,           // clean
   Gap,            // the snapshot is marked `gap` (an unread one was overwritten, or the budget ran out)
-  SessionFailed,  // the `session` group is not Ok: untested yet, failed its self-test or tripped
+  SessionFailed,  // the `session` group failed its self-test or tripped, or is untested still where it must not be:
+                  // in a world, or where the table carries the lobby's state
   AntiCheat,      // an anti-cheat module (C14)
   CoopMod,        // a co-op mod's module (C14; O230)
   NotSolo,        // in a world, but not one's own solo world: the role, the world, the lobby or the player set

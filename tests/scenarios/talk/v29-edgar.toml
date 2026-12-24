@@ -1,0 +1,83 @@
+# V29 (docs/lore/reviews/V29 on docs/lore): six plain questions, asked of the same person with long and with short notes.
+schema = 1
+name = "v29-edgar"
+persona = "edgar"
+overrides = "pilot-overrides"
+mock = "v29-told-once.mock.toml"
+
+[world]
+param = 81418
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [12, 20]
+subtitles = true
+flags = "v29_road"
+walk = true
+meet = true
+
+[world.look]
+body = "A"
+worn = "Weathered Coat"
+held = "Plain Sword"
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Hello there."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "How do you fare?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Who are you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Whom do you serve?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "What do you want most?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Where should I go?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000

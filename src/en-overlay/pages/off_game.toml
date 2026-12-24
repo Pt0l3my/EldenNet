@@ -513,12 +513,12 @@ from = "Versions and start"
 to = "Versions"
 
 [[say]]
-from = "EldenNet's own log of this session, with nothing personal in it."
-to = "The dashboard's own log, with nothing personal in it."
+from = "EldenNet's own log of this session, with nothing personal in it, and the folder to send it from."
+to = "The dashboard's own log, with nothing personal in it, and the folder the last game's log is in."
 
 [[say]]
-from = "Read what EldenNet has written to its log this session. It holds EldenNet's own words and numbers only."
-to = "Read what EldenNet has written to its log since the dashboard opened. It holds EldenNet's own words and numbers only; the last game's log is in Tools › Bug report."
+from = "Read what EldenNet has written to its log this session, or open the folder it is in to send it. It holds EldenNet's own words and numbers only."
+to = "Read what EldenNet has written to its log since the dashboard opened, or open the folder that holds the last game's log to send it. It holds EldenNet's own words and numbers only."
 
 [[say]]
 from = "Keep the page open while you play: new lines join the log as they are written."

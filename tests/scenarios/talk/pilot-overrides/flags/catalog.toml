@@ -1748,6 +1748,16 @@ evidence = ["ci:pilot"]
 spoiler = 3
 
 [[flag]]
+alias = "ranni.order_told"
+id = 990993
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+note = "The witch, the order she means to bring, told in her chamber at the top of the tower."
+
+[[flag]]
 alias = "melina.accord"
 id = 990158
 kind = "state"

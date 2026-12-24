@@ -2672,6 +2672,16 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         name == "providers.key" || name == "providers.use" || name == kPrebakeCommand) {
       return ai_command(id, name, args, facts);
     }
+    if (name == kLogsOpen) {
+      if (logs_opening_) {
+        notes_.back().result = "busy";
+        return answer(id, "busy", "The folder is still being opened.");
+      }
+      logs_open_ = true;
+      logs_opening_.emplace(reply, id.is_number_unsigned() ? id : json(0));
+      notes_.back().result = "ok";
+      return {};
+    }
     if (name == kReportBuild || name == kReportPart || name == kReportSave) {
       return report_command(id, name, args, facts, reply);
     }
@@ -3303,6 +3313,20 @@ void Space::forgotten(std::uint64_t ask, Forgot end) {
   }
   answers_.emplace_back(it->second.first, text_of(r));
   forgetting_.erase(it);
+}
+
+void Space::logs_opened(bool ok) {
+  if (!logs_opening_) return;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", logs_opening_->second}};
+  if (ok) {
+    r["ok"] = true;
+    r["detail"] = "Opened on this PC. Send eldennet.log and launcher.log.";
+  } else {
+    r["error"] = "internal";
+    r["detail"] = "The folder didn't open. It is " + std::string(kLogsFolder) + ".";
+  }
+  answers_.emplace_back(logs_opening_->first, text_of(r));
+  logs_opening_.reset();
 }
 
 void Space::report_saved(std::string_view file) {

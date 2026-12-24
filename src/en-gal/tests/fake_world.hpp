@@ -6,6 +6,7 @@
 // character, and a tombstone); its heap holds every object those statics reach, laid out by an invented layout (its
 // gal/ texts are below). Nothing in it is any game's: every name, offset and value is made up here.
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -51,7 +52,14 @@ class FakeWorld {
   [[nodiscard]] std::uint64_t at(const std::string& label) const { return base + program.rva(label); }
   [[nodiscard]] std::uint64_t vtable(const std::string& cls) const { return at("vt_" + cls + "_0"); }
   // The live instance behind an item's static ("characters", "save_data", ...).
-  [[nodiscard]] std::uint64_t instance(const std::string& item) const { return mem.get<std::uint64_t>(at("st_" + item)); }
+  [[nodiscard]] std::uint64_t instance(const std::string& item) const {
+    const auto kept = hidden_.find(item);
+    return kept != hidden_.end() ? kept->second : mem.get<std::uint64_t>(at("st_" + item));
+  }
+  // Statics that hold nothing yet, as the game's do in its first seconds and, for some, at the title: the objects
+  // stay, and show() puts them back (all of them without a name).
+  void hide(std::initializer_list<const char*> items);
+  void show(std::initializer_list<const char*> items = {});
 
   // ---- The world's state ----
   void title();
@@ -99,6 +107,7 @@ class FakeWorld {
                                float x, float z);
   void rebuild_near();
   std::uint64_t relocate(std::uint64_t old, std::size_t size, Move mode);
+  std::map<std::string, std::uint64_t> hidden_;  // hide(): each hidden static's object
   std::uint32_t generation_ = 1;
   bool clock_bits_ = false;
   std::uint64_t rf_ = 0;  // where the roster's fields begin in its object

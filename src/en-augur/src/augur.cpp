@@ -340,7 +340,8 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       NativeTalkEnded e;
       if (tr != nullptr && tr->subject.kind == Subject::Kind::Persona) e.persona = tr->subject.persona;
       const auto& started = world_.world().native_talk_started;
-      e.held_ms = started && p.fire.t >= *started ? static_cast<std::uint32_t>(p.fire.t - *started) : 0;
+      const Mono end = world_.world().native_talk_off.value_or(p.fire.t);
+      e.held_ms = started && end >= *started ? static_cast<std::uint32_t>(end - *started) : 0;
       ev.kind = e;
       break;
     }

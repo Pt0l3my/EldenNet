@@ -552,7 +552,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
-                                          "encyclopedia.whole"}));
+                                          "encyclopedia.whole", "logs.open"}));
   // The floor's minor, GraceUI 0.2.153's (D264: register_pages refuses a newer one): 1.34's list under headings and
   // switch that asks (D409, D410), on 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's
   // node image (D370), 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's
@@ -1525,6 +1525,7 @@ TEST_CASE("space: the AI page's commands, each answered at once; the long ones h
   // Inactive, no call goes out, in the banner's own words; what only changes the player's own files is taken, and while
   // EldenNet starts too, once it has read them (the owner's first evening: Add did nothing).
   f.level = Level::Inactive;
+  f.gate_open = false;
   f.stop_text = "EldenNet inactive: an invented reason";
   CHECK(answer_of("selftest.run")["detail"] == "EldenNet inactive: an invented reason");
   CHECK(answer_of("models.list")["detail"] == "EldenNet inactive: an invented reason");
@@ -1534,7 +1535,7 @@ TEST_CASE("space: the AI page's commands, each answered at once; the long ones h
   for (const Level level : {Level::Inactive, Level::Starting}) {
     CAPTURE(static_cast<int>(level));
     f.level = level;
-    CHECK(answer_of("providers.add", {{"base_url", "http://127.0.0.1:8080"}})["ok"] == true);
+    CHECK(answer_of("providers.add", {{"base_url", "http://127.0.0.1:8080/v1/chat/completions"}})["ok"] == true);
     CHECK(answer_of("providers.use", {{"id", "lantern-box"}})["ok"] == true);
     CHECK(answer_of("providers.remove", {{"id", "lantern-box"}, {"confirm", true}})["ok"] == true);
     CHECK(answer_of("providers.key", {{"id", "openrouter"}, {"value", "invented"}})["ok"] == true);
@@ -2842,6 +2843,37 @@ TEST_CASE("space: Bug report: Save in game goes to the DLL, one at a time, and i
   CHECK(frame(answers[0].second)["error"] == "internal");
   CHECK(frame(answers[0].second)["detail"] ==
         "It could not be saved: EldenNet cannot write to its folder. Copy the report instead.");
+}
+
+TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a time, and says what to send") {
+  Space s;
+  const SpaceFacts f = facts_of("title");
+  CHECK_FALSE(s.take_logs_open());
+  CHECK(s.command(cmd(json::object(), "logs.open"), f, 7).empty());  // answered later
+  const auto notes = s.take_notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].topic == "logs.open");
+  CHECK(notes[0].result == "ok");
+  CHECK(frame(s.command(cmd(json::object(), "logs.open"), f, 8))["error"] == "busy");
+  CHECK(s.take_logs_open());
+  CHECK_FALSE(s.take_logs_open());
+  CHECK(s.take_answers().empty());
+  s.logs_opened(true);
+  auto answers = s.take_answers();
+  REQUIRE(answers.size() == 1);
+  CHECK(answers[0].first == 7);
+  CHECK(frame(answers[0].second)["ok"] == true);
+  CHECK(frame(answers[0].second)["detail"] == "Opened on this PC. Send eldennet.log and launcher.log.");
+  s.logs_opened(true);  // nothing waits: nothing said
+  CHECK(s.take_answers().empty());
+  // One that did not open says where the folder is.
+  CHECK(s.command(cmd(json::object(), "logs.open"), f, 9).empty());
+  CHECK(s.take_logs_open());
+  s.logs_opened(false);
+  answers = s.take_answers();
+  REQUIRE(answers.size() == 1);
+  CHECK(frame(answers[0].second)["error"] == "internal");
+  CHECK(frame(answers[0].second)["detail"] == "The folder didn't open. It is %APPDATA%\\EldenNet\\logs.");
 }
 
 TEST_CASE("space: Bug report: what the DLL knows is masked wherever a foreign text comes in; the last look refuses") {

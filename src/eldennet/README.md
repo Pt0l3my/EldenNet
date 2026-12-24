@@ -248,7 +248,8 @@ After each wake, once T1 has published the connection:
   the realm, the game's; `ELDENNET_TEST_REALM=eval` in the environment is the tests' switch, which a probe build alone
   takes and the release DLL refuses (`realm asked=eval accepted=0`), so a test persona never resolves in a player's
   game (NPC §2.1). T6 loads them into the core after the shipped content (`content_load ok=… personas=… bound=…
-  warnings=… disabled=…`, the last the personas the overrides' `disable.toml` turned off, ARCH §11.6); the first error
+  warnings=… disabled=… checks=…`: the personas the overrides' `disable.toml` turned off, ARCH §11.6, and whether the
+  content holds a checks record for the running build, without which every check is unknown); the first error
   or warning is shown once as a GraceUI notice (key 5, 15 s) naming its file, key and line in fixed words, never the
   text (NPC §4.7). Each load, at the start, after a change in the folder and after a write of the profile editor's, is
   recorded for Content packs (en-core's `record_load`, PAGES §4.6.9) in T6's `ContentView`, with the files the read left

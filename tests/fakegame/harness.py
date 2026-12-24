@@ -27,6 +27,7 @@ import socket
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import tomllib
 import time
@@ -4037,6 +4038,7 @@ def check_talk_visit(r):
     need(probes.get(840, (1, 1, ""))[1] == 0, "words in the strip before the visit: %s" % probes, failures)
     need(any(n[1] > 0 for f, n in probes.items() if 960 <= f <= 1200), "no line in the strip: %s" % probes, failures)
     need(probes.get(1700, (0, 0, ""))[1] > 0, "the line gone from the strip while the visit lasts: %s" % probes, failures)
+    failures += check_lines(("ELDENNET", "content_load", {"ok": 1, "checks": 1}))(r)  # the record of this build is read
     # The hint that she can be answered stands above the strip, and its key counts a few pixels there; a page of words,
     # far more.
     need(not any(n[0] > VISIT_HINT_PIXELS for f, n in probes.items() if f <= 1700),
@@ -4056,10 +4058,53 @@ PORTRAIT_FLAG = 4000123  # of a group the fake game makes for it (--foe-flag)
 PORTRAIT_LATER = 300
 
 
-def later(keys):
-    """The first case's `frame:what` list, or its frames, PORTRAIT_LATER frames on."""
-    return ",".join(":".join([str(int(part.split(":")[0]) + PORTRAIT_LATER)] + part.split(":")[1:])
-                    for part in keys.split(","))
+def later(keys, by=PORTRAIT_LATER):
+    """The first case's `frame:what` list, or its frames, `by` frames on."""
+    return ",".join(":".join([str(int(part.split(":")[0]) + by)] + part.split(":")[1:]) for part in keys.split(","))
+
+
+# The first conversation from the real game's start (the owner's first test, 2026-12-24: EldenNet gave up 0.6 s after the
+# process began, for none of the game's objects was there yet): for four seconds nothing is there but the task hub, the
+# title stands for twenty with the characters, the HUD, the save's slot and the clock still missing, and all of it is
+# there once the world loads. The table is the game's own rows (as_table), as a player has it.
+START_LATER = 1200
+
+
+def check_talk_real_start(r):
+    failures = check_talk(r, later=START_LATER)
+    need(not r.events("ELDENNET", "tripped"), "groups off: %s" % [e.get("group") for e in r.events("ELDENNET", "tripped")],
+         failures)
+    need(not r.events("ELDENNET", "banner"), "a banner: %s" % r.events("ELDENNET", "banner"), failures)
+    # The log says when each group passed and when each object came, which the owner's next log is read by.
+    passed = {e.get("name"): int(e["t"]) for e in r.events("ELDENNET", "group") if e.get("state") == "ok"}
+    need(set(passed) == {"session", "world", "player", "combat", "flags", "ui", "place", "camera", "text", "params"},
+         "the groups that passed: %s" % sorted(passed), failures)
+    seen = {}
+    for e in r.events("ELDENNET", "object"):
+        seen.setdefault(e.get("name"), []).append((e.get("there"), int(e["t"])))
+    came = {name: next((t for there, t in rows if there == "1"), None) for name, rows in seen.items()}
+    need([there for there, _ in seen.get("characters", [])][:2] == ["0", "1"], "the characters' object: %s" %
+         seen.get("characters"), failures)
+    if passed.get("session") and passed.get("camera") and came.get("characters") and came.get("camera"):
+        need(passed["session"] - passed["camera"] > 10000 and came["characters"] - came["camera"] > 10000,
+             "the title's groups and the world's: %s, %s" % (passed, came), failures)
+    # At the title the gate is open (nothing is online there and nothing says so): models can be set up and tried.
+    need(any(e.get("what") == "gate_opened" and int(e["t"]) < (passed.get("session") or 0)
+             for e in r.events("ELDENNET", "change")), "no open gate at the title", failures)
+    return failures
+
+
+case("launcher-eldennet-graceui-talk-real-start", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--late-statics", "240", "--title-frames", str(30 + START_LATER),
+          "--press-keys", later(TALK_KEYS, START_LATER), "--type-at", "%d:" % (1560 + START_LATER) + TALK_TYPED,
+          "--grace-report", later(TALK_REPORTS, START_LATER), "--grace-probe", TALK_PAGE_PROBE,
+          "--grace-probe", TALK_BOX_PROBE, frames=2700 + START_LATER),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=300,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk_real_start,
+     what="The first conversation from the real game's start: nothing of the game's objects there for four seconds, "
+          "some of them missing for the whole title, twenty seconds of it, and all there in the world; no group is "
+          "turned off, no banner is shown, and the talk goes as the first case's")
 
 
 # The ground around the picture, #0B0A08: right of the box (its right edge at 701 px on this frame) and level with it.
@@ -4998,8 +5043,12 @@ def free_port():
 def beside(r, argv, timeout=100):
     """A second program in the prefix a first one runs in (launch() ends the prefix's programs before its own)."""
     cmd = argv if r.args.native else [r.args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24", r.args.wine] + argv
-    done = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=r.env, timeout=timeout, check=False)
-    return done.returncode, done.stdout.decode("utf-8", "replace")
+    # Into a file, not a pipe: the dashboard's program that the launcher starts after a session holds the launcher's
+    # output, and a pipe would only end with it.
+    with tempfile.TemporaryFile() as out:
+        done = subprocess.run(cmd, stdout=out, stderr=subprocess.DEVNULL, env=r.env, timeout=timeout, check=False)
+        out.seek(0)
+        return done.returncode, out.read().decode("utf-8", "replace")
 
 
 # A second character of the same account, played an hour before the first: its file is the first's, told apart by the
@@ -12590,7 +12639,7 @@ def launcher_setup(args, env, c, paths):
     truth = None
     if "gallayout" in c.needs:
         # FAKEGAME_AS_TABLE=1 cuts the table of any case so, for a look at what the game's own table still lacks.
-        real = c.name.endswith("-as-table") or os.environ.get("FAKEGAME_AS_TABLE") == "1"
+        real = c.name.endswith(("-as-table", "-real-start")) or os.environ.get("FAKEGAME_AS_TABLE") == "1"
         paths["galdir"], truth = make_gal(args, env, case_dir, real)
         paths["truth"] = truth  # for a prepare that writes the build's table (s0_table)
     else:

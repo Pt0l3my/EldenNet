@@ -19,8 +19,8 @@
 //   concealed from the speaker, which it never is until crouching and invisibility are verified (`concealed()`).
 // A persona's own lines (own_lines.hpp; v0.4 slice 4) have gates of their own besides: `features.speak_up` and the
 // motive's allowance (`greet_player`, `stage_talk`; autonomy's `autonomy.enabled` and `autonomy`), the persona's stage
-// holds (`StageHold`: not awake, `chat` not allowed, `approach` not `none`, an open sleep lead), not hostile, and not
-// in a fight (the Tarnished engaged, or an engaged hostile within 25 m of the speaker).
+// holds (`StageHold`: not awake, `chat` not allowed, an open sleep lead), the game first (approach.hpp), not hostile,
+// not in a fight (the Tarnished engaged, or an engaged hostile within 25 m of the speaker).
 // The rest are not counts: the speaker present, alive and conscious, with a voice and allowed (the feature switch,
 // `reactions.<id>.on`, its allowance); not loading or dormant, the HUD as in play, no banner (but the death gloat's
 // before banner 5), the input epoch; no conversation open, none ended in the last 3 s; a boss fight's own rule (only
@@ -58,9 +58,9 @@ inline constexpr float kTieM = 2.0f;               // ties within 2 m prefer on 
 inline constexpr Mono kPersonaTalkAfterMs = 3000;  // persona lines: no native talk now or in the last 3 s
 
 // Why a persona's stage holds its own lines (NPC §5.8, §9.4; DESIGN §8.9): its state not `awake` (unknown included),
-// its `chat` not `allowed`, its `approach` not `none` (`native` fails closed until the approach line is verified,
-// `unknown` lets no calm own line), or an open sleep lead in its awareness.
-enum class StageHold : std::uint8_t { None, State, Chat, Approach, SleepLead, Away };  // Away: O219's guard
+// its `chat` not `allowed`, or an open sleep lead in its awareness. Its `approach` holds for a while alone
+// (BarkActor::game_first).
+enum class StageHold : std::uint8_t { None, State, Chat, SleepLead, Away };  // Away: O219's guard
 
 // The scheduler's record of one line, for the scenarios, the eval and the debug view. It holds the line's text (our
 // seeds now, model text with the pools): never for a log file, a recording or a numbers-only report (PV rules).
@@ -134,6 +134,10 @@ struct BarkActor {
   std::string name;            // the feed's and the chevron's name: a persona's, or a card's label_fallback (an
                                // on-screen label carries none, ER03 §3.2)
   StageHold stage_hold = StageHold::None;  // a persona's: what holds its own lines at its active stage
+  std::size_t stage = 0;                   // a persona's active stage, and whether the game has a line of its own there
+  Approach approach = Approach::None;
+  bool game_first = false;  // the game may be about to speak for it: its calm lines wait (approach.hpp), set by the
+                            // scheduler
 
   [[nodiscard]] bool is_persona() const noexcept { return ref.kind == augur::ActorRef::Kind::Persona; }
   [[nodiscard]] bool is_card() const noexcept { return ref.kind == augur::ActorRef::Kind::Card; }
@@ -159,6 +163,7 @@ struct BarkWorld {
   std::optional<Mono> quiet_until;  // the conversation's quiet after it ended (3 s)
   bool native_talk = false;
   std::optional<Mono> native_talk_ended;
+  std::optional<proto::ChrHandle> native_speaker;  // whom the game's talk record names as speaking now
   std::uint64_t epoch = 0;  // the input epoch now
   bool player_engaged = false;  // the Tarnished in a fight (an own line's gate)
   std::uint16_t journey = 0;
@@ -205,8 +210,9 @@ enum class Held : std::uint8_t {
   Stage,         // an own line: the persona's stage holds it (StageHold)
   Hostile,       // an own line: the persona is hostile to the Tarnished
   Fight,         // an own line: the Tarnished engaged, or an engaged hostile within 25 m of the speaker
+  GameFirst,     // an own line about to show: the game may be about to speak for the speaker (it waits)
 };
-inline constexpr std::size_t kHeldCount = 23;
+inline constexpr std::size_t kHeldCount = 24;
 [[nodiscard]] const char* to_string(Held h) noexcept;  // "none", "inactive", ...
 
 enum class GateAt : std::uint8_t { Request, Display };

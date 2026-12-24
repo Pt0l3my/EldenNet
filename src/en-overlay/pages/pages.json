@@ -475,10 +475,11 @@
       "id": "system.logs",
       "category": "system",
       "name": "Logs",
-      "description": "EldenNet's own log of this session, with nothing personal in it.",
+      "description": "EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.",
       "help": {
-        "purpose": "Read what EldenNet has written to its log this session. It holds EldenNet's own words and numbers only.",
+        "purpose": "Read what EldenNet has written to its log this session, or open the folder it is in to send it. It holds EldenNet's own words and numbers only.",
         "steps": [
+          "Press Open the logs folder to send the log to somebody: eldennet.log and launcher.log are the files to send.",
           "Read the newest lines at the top of the log.",
           "Narrow it to one level, or find a word in it.",
           "Change how much it writes with Log detail; the change applies at once.",
@@ -490,7 +491,21 @@
         "settings.developer"
       ],
       "increment": "0.1",
+      "actions": [
+        {
+          "id": "open",
+          "label": "Open the logs folder",
+          "command": "logs.open",
+          "tone": "primary"
+        }
+      ],
       "sections": [
+        {
+          "id": "share",
+          "title": "To send your logs",
+          "description": "Send eldennet.log and launcher.log from %APPDATA%\\EldenNet\\logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type that folder and press Enter. The files of the run before end in .1.log.",
+          "blocks": []
+        },
         {
           "id": "log",
           "title": "Log",
@@ -3527,7 +3542,8 @@
     "allow.reset",
     "wizard.step",
     "wizard.restart",
-    "encyclopedia.whole"
+    "encyclopedia.whole",
+    "logs.open"
   ],
   "slow_commands": [
     "profile.draft"
@@ -3542,7 +3558,8 @@
     "recording.set",
     "memory.forget_npc",
     "memory.forget_journey",
-    "report.save"
+    "report.save",
+    "logs.open"
   ],
   "quick": [
     {

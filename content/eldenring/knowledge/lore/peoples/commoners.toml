@@ -20,3 +20,9 @@ text    = "Most ordinary folk lost their wits in the years since the Shattering:
   id      = "wary"
   topics  = ["wits", "sane", "witless"]
   text    = "The few common folk who kept their wits live apart, and trust no one who walks the roads armed."
+
+  # Asked of every newcomer to the empty roads (B73).
+  [[entry.part]]
+  id      = "few"
+  topics  = ["so few people", "few people here", "where is everyone", "where are all the people", "so empty"]
+  text    = "Few folk are left along the roads since the war, and most of those no longer know themselves."

@@ -6,7 +6,8 @@ npc    = "roderika"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P13-the-holds-four, and
 # B60-the-first-hours (her companions).
-review  = "B60-the-first-hours"
+# Then B73-the-first-hours, after B60-the-first-hours.
+review  = "B73-the-first-hours"
 
 # ---- Block 3, her own road (tracks.md §11): each opened by a stage of her persona's track ----
 
@@ -24,7 +25,7 @@ id      = "companions"
 block   = "self"
 when    = ["during('in_the_shack')"]
 spoiler = 1
-text    = "Your companions came over the sea for your sake, and up at the castle a many-limbed thing took them. You call it the spider, and the folk grafted into it its chrysalids."
+text    = "Your companions came over the sea for your sake, and up at the castle a many-limbed thing took them. You call it the spider, and those it has taken into its body you call chrysalids."
 
 # By the hold's fire, before she has a trade (level 1).
 [[segment]]

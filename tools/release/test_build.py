@@ -72,11 +72,13 @@ class Package(unittest.TestCase):
         for lib in ("nlohmann/LICENSE.MIT", "tomlplusplus/LICENSE", "imgui-1.93.0/LICENSE.txt"):
             write(os.path.join(self.tree, "_deps", *lib.split("/")), "A licence.\n")
 
-    def graceui(self, version=VERSION, dll=b"MZ grace", listed=None, **options):
+    def graceui(self, version=VERSION, dll=b"MZ grace", listed=None, more=None, **options):
         cache(self.grace, **options)
         folder = os.path.join(self.grace, "GraceUI")
         shutil.rmtree(folder, ignore_errors=True)
-        files = {"graceui.dll": dll, "LICENSE.txt": b"A licence.\n", "web/index.html": b"<!doctype html>\n"}
+        files = {"graceui.dll": dll, "LICENSE.txt": b"A licence.\n",
+                 "web/index.html": b'<!doctype html><script src="/assets/index-Ab1.js"></script>\n',
+                 "web/assets/index-Ab1.js": b'import("./map-Cd2.js")\n', "web/assets/map-Cd2.js": b"0\n", **(more or {})}
         for name, data in files.items():
             write(os.path.join(folder, *name.split("/")), data)
         toml = 'graceui = "%s"\nabi = [1, 20]\n' % version
@@ -194,6 +196,8 @@ class Package(unittest.TestCase):
         self.graceui()
         write(os.path.join(self.grace, "GraceUI", "web", "index.html"), b"changed")
         self.refused("is not the file")
+        self.graceui(more={"web/assets/index-Zz9.js": b"an older page\n"})
+        self.refused("earlier build, which its page never asks for: ['GraceUI/web/assets/index-Zz9.js']")
         self.graceui()
         write(os.path.join(self.grace, "GraceUI", "user", "graceui.toml"), b"mine")
         code, said = self.run_build()

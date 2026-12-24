@@ -666,7 +666,12 @@ TEST_CASE("backend: the text tables are proved to be the layout's before the fir
   off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) {
     w.mem.put<std::uint64_t>(t + entries, t + entries + 16 * kMany);
   });
-  off(TextMiss::Count, [](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 3); }, 0);
+  off(TextMiss::Count, [](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 5000); }, 0);
+  {  // Fewer tables than any game has: the store is still being filled, and the text waits for it.
+    const auto r = started([](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 3); });
+    CHECK(state_of(*r, Group::Text) == GroupState::Untested);
+    CHECK(r->task.backend().text_miss() == TextMiss::None);
+  }
   // A table that is not there is passed over: the names' other tables hold. None there at all is not another form.
   {
     const auto r = started([](FakeWorld& w, std::uint64_t) {
@@ -701,7 +706,7 @@ TEST_CASE("backend: the text tables are proved to be the layout's before the fir
   without(TextMiss::Order, put32(kGroups + 8, 7000));
   {
     const auto r = started([](FakeWorld& w, std::uint64_t) { w.mem.put<std::uint64_t>(w.text_list + 0x8, 0); });
-    CHECK(r->task.backend().book().why(Group::Text) == GroupWhy::PhaseA);
+    CHECK(state_of(*r, Group::Text) == GroupState::Untested);  // it waits: a game loads its text when it will
     CHECK(r->task.backend().text_miss() == TextMiss::None);
   }
 }
@@ -741,10 +746,10 @@ TEST_CASE("backend: a param table is proved the layout's before its first look-u
     for (std::uint64_t i = 0; i < 64; ++i) w.mem.put<std::uint8_t>(w.param_block + kNameAt + i, 'A');
   });
   off(ParamMiss::Known, put32(kSecond, 4101));  // every row in order, and not the one the self-test knows
-  // Nothing there at all is not another table: the first tests run out, as for any group.
+  // Nothing there at all is not another table: the params wait for it, as any group for its objects.
   Running none(WorldOptions{true, 6, false});
   none.start();
-  CHECK(none.task.backend().book().why(Group::Params) == GroupWhy::PhaseA);
+  CHECK(state_of(none, Group::Params) == GroupState::Untested);
   CHECK(none.task.backend().param_miss() == ParamMiss::None);
 }
 
@@ -1138,13 +1143,12 @@ TEST_CASE("backend: the first tick checks the group by name, and phase A's struc
     CHECK(io.count_life<Lifecycle::DataReady>() == 0);
   }
   {
-    // No text tables: the text group fails phase A alone, and the task runs on without it (L3).
+    // No text tables: the text group waits alone, and the task runs on without it (L3).
     Running r(WorldOptions{true, 6, true, false});
     r.start();
     CHECK(r.task.status().state.load() == TaskState::Running);
-    CHECK(state_of(r, Group::Text) == GroupState::Tripped);
-    CHECK(r.task.backend().book().why(Group::Text) == GroupWhy::Proof);
-    CHECK(r.task.backend().text_miss() == TextMiss::Count);
+    CHECK(state_of(r, Group::Text) == GroupState::Untested);
+    CHECK(state_of(r, Group::Session) == GroupState::Ok);
   }
 }
 

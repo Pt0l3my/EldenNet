@@ -14,7 +14,7 @@ review  = "B33-what-they-offer-to-tell"
 [[segment]]
 id      = "offer"
 block   = "self"
-when    = ["during('hold')"]
+when    = ["during('hold') && !passed('d.way_marked')"]
 spoiler = 1
 lexicon = ["Deathroot", "Gurranq"]
 text    = "You offer to send this Tarnished to Gurranq, who takes the Deathroot and lends some of his own might for it. He wants another to bring it in your place. You can mark the hidden gateway that leads to him, at a far sanctum. He is more beast than man."

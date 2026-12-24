@@ -425,7 +425,7 @@ TEST_CASE("personas: a native talk with a persona within 3 m is P and the person
     s.ui.popup_talk_id = 12;
     rig.step(s);
   }
-  for (; t <= 5000; t += 250) rig.step(with(t, {kale, keeper}));
+  for (; t <= 5500; t += 250) rig.step(with(t, {kale, keeper}));  // its end is held for a second
   const auto started = rig.of<NativeTalkStarted>();
   const auto ended = rig.of<NativeTalkEnded>();
   REQUIRE(started.size() == 2);

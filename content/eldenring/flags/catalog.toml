@@ -17,7 +17,8 @@
 # Where one of `when_clear` is set as well and nobody saw the order, it reads Unknown. An id whose src names y1.62 or
 # y1.64 is that of the item got at the step (B59): the game keeps it for good. One whose src names en-0076 was read in
 # the game's own scripts, by the body that it switches on there. LIKELY beside an id says that the match is not certain.
-# No id is confirmed in play yet.
+# Where verified = true, an id was seen in play to come at its moment, and its evidence names the round; every other id
+# is a lead.
 schema = 1
 
 [[block]]                              # Kalé's 20-flag block in the merchant states (ER07 §4.2)
@@ -1961,11 +1962,12 @@ note = "The royal house's smith, the half-wolf in his gaol spoken with."
 
 [[flag]]
 alias = "iji.told_of_death"
-id = 1034499242  # LIKELY
+id = 1034499242
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §17", "B59"]
-verified = false
+verified = true
+evidence = ["l5 round 46"]
 spoiler = 3
 note = "The royal house's smith, told that the half-wolf is dead."
 
@@ -2011,11 +2013,12 @@ note = "The hunter, dying in the church on the plateau."
 
 [[flag]]
 alias = "ranni.bell_given"
-id = 1042369407  # LIKELY: set with her gift. Not 60110, the bell's own, for the husks at the Hold sell it too
+id = 1042369407  # set with her gift. Not 60110, the bell's own, for the husks at the Hold sell it too
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §18", "B59", "y1.64"]
-verified = false
+src = ["tracks.md §18", "B59"]
+verified = true
+evidence = ["l5 round 45"]
 spoiler = 1
 note = "The witch, the bell taken from her at the church."
 
@@ -2158,12 +2161,24 @@ spoiler = 3
 note = "The witch, the ring put on her finger."
 
 [[flag]]
+alias = "ranni.order_told"
+id = 12019275
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18", "B72"]
+verified = true
+evidence = ["l5 round 46"]
+spoiler = 3
+note = "The witch, the order she means to bring, told in her chamber at the top of the tower."
+
+[[flag]]
 alias = "melina.accord"
-id = 4680                              # LIKELY, by the gift that goes with the bargain (B59)
+id = 4680                              # by the gift that goes with the bargain (B59)
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §18", "B59"]
-verified = false
+verified = true
+evidence = ["l5 round 45"]
 spoiler = 0
 note = "The guide, her bargain taken."
 

@@ -41,7 +41,7 @@ what_they_are = "A veteran knight who teaches the arts of battle for runes; plai
 [private]
 personality = "Plain-spoken, principled and weary of war, though he knows it better than most. Gives straight answers and expects the same; has no patience for flattery."
 honesty = "guarded: says nothing false, and nothing of his own past"
-claims = "Says he is a knight who has seen enough of war, and will teach its arts to anyone who can pay in runes."
+claims = "Says he is a Tarnished and a knight, who has seen enough of war, and will teach its arts to anyone who can pay in runes."
 seeks = ["Pass on the arts of battle, for a fair price"]
 ties = []
 allegiance = "none he names to a stranger"

@@ -44,6 +44,9 @@ constinit std::atomic<ProfileDoneRing*> g_profile_done{nullptr};
 // The bug report to save (report.cpp), one at a time, and what T11 made of it.
 constinit std::atomic<ReportWrite*> g_report_write{nullptr};
 constinit std::atomic<ReportWritten*> g_report_done{nullptr};
+// The logs folder to open (System › Logs), and how that went.
+enum class LogsOpen : std::uint8_t { None, Asked, Opened, Failed };
+constinit std::atomic<LogsOpen> g_logs_open{LogsOpen::None};
 // The calls' entries for requests.log and replies.log (callfiles.hpp), posted by T6 like the AI pages' changes and
 // written here in the order posted; a node with no text is a forget: both files go. Bytes waiting are counted.
 struct CallEntryNode {
@@ -375,6 +378,13 @@ DWORD WINAPI writer_main(void*) noexcept {
         delete g_report_done.exchange(new ReportWritten(write_report(*w)), std::memory_order_acq_rel);
         if (Shell* sh = shell(); sh != nullptr && sh->wake != nullptr) SetEvent(sh->wake);  // T6 answers at once
       }
+      if (g_logs_open.load(std::memory_order_acquire) == LogsOpen::Asked) {
+        const Shell* sh = shell();
+        const bool ok = sh != nullptr && open_folder(sh->paths.data + L"\\logs");
+        log(en::shell::Line("logs_folder").flag("opened", ok), en::shell::LogLevel::Info);
+        g_logs_open.store(ok ? LogsOpen::Opened : LogsOpen::Failed, std::memory_order_release);
+        if (sh != nullptr && sh->wake != nullptr) SetEvent(sh->wake);  // T6 answers at once
+      }
       g_working.store(false);
       Sleep(50);
     }
@@ -500,6 +510,21 @@ bool take_report_written(ReportWritten& out) noexcept {
   const std::unique_ptr<ReportWritten> done{g_report_done.exchange(nullptr, std::memory_order_acq_rel)};
   if (done) out = std::move(*done);
   return done != nullptr;
+}
+
+bool post_logs_open() noexcept {
+  LogsOpen none = LogsOpen::None;
+  return g_logs_open.compare_exchange_strong(none, LogsOpen::Asked, std::memory_order_acq_rel);
+}
+
+std::optional<bool> take_logs_opened() noexcept {
+  for (const LogsOpen end : {LogsOpen::Opened, LogsOpen::Failed}) {
+    LogsOpen seen = end;
+    if (g_logs_open.compare_exchange_strong(seen, LogsOpen::None, std::memory_order_acq_rel)) {
+      return end == LogsOpen::Opened;
+    }
+  }
+  return std::nullopt;
 }
 
 std::uint64_t log_dropped() noexcept {
