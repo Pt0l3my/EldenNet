@@ -37,7 +37,10 @@ std::vector<std::string> fact_words(const proto::PersonaFacts* f, const Journal*
   }
   const std::int64_t met = num(f, fact::kMetCount).value_or(0);
   if (met == 0) {
-    out.emplace_back("You have never spoken with this Tarnished.");
+    out.emplace_back(now.past_first_stage
+                         ? "What has passed between you and this Tarnished is told above, and you remember no talk with "
+                           "them beyond it."
+                         : "You have never spoken with this Tarnished.");
   } else if (met == 1) {
     out.emplace_back("You have spoken with the Tarnished once before.");
   } else if (met <= 4) {
@@ -62,7 +65,8 @@ std::vector<std::string> fact_words(const proto::PersonaFacts* f, const Journal*
       out.emplace_back("Some time has passed since you two last talked.");
     }
   }
-  if (const auto seen = num(f, fact::kSeenCount); met == 0 && seen && *seen >= 2) {
+  if (const auto seen = num(f, fact::kSeenCount);
+      met == 0 && !now.past_first_stage && seen && *seen >= 2) {
     out.emplace_back("You have seen this Tarnished pass by, but you have never spoken.");
   }
   if (const auto fought = num(f, fact::kFoughtBeside); fought && *fought > 0) {

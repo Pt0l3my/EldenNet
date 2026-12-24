@@ -196,6 +196,13 @@ TEST_CASE("block 8: the facts' words, the first meeting's line and the sightings
   CHECK(tarnished_block(&seen, nullptr, now).facts ==
         std::vector<std::string>{"You have never spoken with this Tarnished.",
                                  "You have seen this Tarnished pass by, but you have never spoken."});
+  // Past the road's first stage the stage tells what passed, and nothing here says otherwise (Lore's e457).
+  BlockNow later = now;
+  later.past_first_stage = true;
+  const std::vector<std::string> told = {
+      "What has passed between you and this Tarnished is told above, and you remember no talk with them beyond it."};
+  CHECK(tarnished_block(nullptr, nullptr, later).facts == told);
+  CHECK(tarnished_block(&seen, nullptr, later).facts == told);
   const proto::PersonaFacts some = facts({{"met_count", "1"},
                                           {"last_met_pt", std::to_string(now.pt - 2 * 3600000)},
                                           {"times_attacked", "2"},

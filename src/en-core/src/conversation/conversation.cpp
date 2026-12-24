@@ -1161,6 +1161,7 @@ struct Conversation::Impl {
       BlockNow at;
       at.pt = snap() != nullptr && snap()->player ? static_cast<proto::Pt>(snap()->player->play_time_ms) : 0;
       at.looks = looks;
+      at.past_first_stage = stage_of(conv->persona) != 0;
       // MEM §2.5 at render: slew:<boss> holds when the boss's flag holds and the persona knows that boss's world stage.
       const Knowledge* model = in->world.world_model;
       const FlagState* fs = in->world.flags;
@@ -1204,6 +1205,7 @@ struct Conversation::Impl {
         in->world.log->last_lines(conv->persona_id, conv->id, 1).empty()) {
       BlockNow first;
       first.looks = looks;
+      first.past_first_stage = stage_of(conv->persona) != 0;
       tarnished = tarnished_block(nullptr, nullptr, first, {});  // a first meeting, said outright (Lore's e398)
     }
     if (!tarnished && !looks.empty()) tarnished.emplace().looks = looks;
