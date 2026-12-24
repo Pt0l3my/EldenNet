@@ -554,6 +554,12 @@ Work beside the engine and the increments, and the owner's housekeeping.
   - gives: asked by the owner on 2026-12-20: version 1.9's files in one commit, without the private branch's history,
     which the owner deletes on GitHub (a session may not delete a branch, WHY§1430); the launcher stays a build product
     (no binaries here); swept, its screenshots looked at, and 225 tests passing from the new place (WHY§1429).
+- k Version 1.9.2: one job runs at a time, and the others wait in a queue [done]
+  - needs: j
+  - refs: WHY§1687
+  - gives: asked by the owner and sent the same day, 2026-12-23. A job started while another runs starts by itself as
+    soon as that one has finished or is stopped, in the order pressed. 233 unit tests, the page driven in a browser,
+    and the update rehearsed from 1.9 and 1.9.1.
 
 ### S7.5 GitHub [waiting]
 
@@ -3434,6 +3440,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: docs/ops/first-hours.md, DESIGN§16.3
   - gives: written 2026-12-23 from every point the roadmap and the log had kept for play, for the first build that
     talks. Lore adds what to listen for; it goes to the owner with that build.
+    Later (2026-12-24): a first package was built from 2d69cc0e, GraceUI with it, and eight cases of the fake game
+    passed with the packed programs themselves (WHY§1684). It was not sent: with the fields that the game's own table
+    has, no reply would have shown in the lower third (WHY§1689). The second is built from the head that mends it and
+    checked with that table. It waits for one word of the owner's on the sweep's list, for an address in a licence file.
 
 ## S12 v0.3 Remembrance
 
@@ -4671,11 +4681,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     grace, which the reader works out for the place's name already and doesn't hand over; the speaker in the talk key's
     order, in the decision of who answers, in own lines and in the audience; the two switches. Waits for the numbers of
     their steps (Quarry), without which they stay silent.
-- v A portrait beside the chat box while a companion without a body talks [next]
+- v A portrait beside the chat box while a companion without a body talks [done]
   - refs: O243, O242, O210, O218, docs/proposals/0016-companions-without-a-body.md
   - gives: the one in the doll as the player saw her when they met, in a picture EldenNet takes from the player's own
     screen (O243). To build: the capture of her head and shoulders at that meeting, kept with the journey, and its place
     beside the box. Waits for GraceUI, whose panels can draw only textures registered at load.
+    Later (2026-12-23, engine 5d019e01, WHY§1686): whose portrait is due, the square and when a moment is good enough
+    are built, and the character's file says at which stages. GraceUI's 0022 gives a panel one kept picture of its mod's
+    (0.2.161). Done on 2026-12-24 (engine 5d019e01): the picture is taken once she stands still in view, and stands
+    beside the box while a talk with no body of hers is open. A case of the fake game plays it whole, from the meeting
+    to the talk. Her band and her stages are Lore's, LIKELY until the first picture taken in the real game.
 
 ### S14.2 The roster's first batch
 

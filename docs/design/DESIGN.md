@@ -585,6 +585,7 @@ struct Meter { std::uint32_t cur, max; };
 struct Chr { ChrHandle handle; std::uint32_t param, model, entity; std::uint8_t kind, team;
   Meter hp; bool dead; std::optional<ChrHandle> last_hit_by; std::int32_t recv_dmg_type; std::uint8_t throw_state;
   float dist_m, bearing_deg; bool on_screen; StatusSet statuses; std::optional<bool> asleep;
+  std::optional<bool> off;  // loaded and switched off by the game; told by the core until it is read (WHY§1688)
   BlockId block; std::array<float, 3> pos; };
 struct WorldSnapshot {
   std::uint64_t seq, mono_ms; bool gap; BuildKey build; ReadHealth health;
@@ -592,7 +593,8 @@ struct WorldSnapshot {
                    bool anticheat, ersc_loaded; } session;
   struct Life { bool main_player; Screen screen /* InGame|Loading|Title */; std::uint32_t load_counter; } life;
   struct Ui { HudState hud /* 0 HideAll 1 ShowAll 2 PopupMenu 3 Default */; std::optional<std::uint16_t> banner;
-              std::optional<std::uint32_t> popup_talk_id; bool talk_cam, subtitles_on; } ui;
+              std::optional<std::uint32_t> popup_talk_id; bool talk_cam;
+              std::optional<bool> subtitles_on /* empty where not read, and lines then show (WHY§1689) */; } ui;
   struct Player { ChrHandle handle; std::uint16_t level; std::uint8_t archetype; BodyType body;
     Meter hp, fp, stamina; std::uint32_t runes_held, deaths; std::uint64_t play_time_ms;
     std::uint8_t ng_lvl, save_slot; bool dead, riding /* ride_state 5 */;
@@ -628,6 +630,9 @@ struct WorldSnapshot {
   - **0.3:** lock-on alone.
 
   For two NPCs only `Hit` (0.9, a hit exchange between them, once S7 verifies `last_hit_by` for NPC attackers) and, once S7 verifies the team-pair table, `Near` (0.6) apply; lock-on is the Tarnished's only (§9.10).
+
+  While the game's own word on who struck whom can't be read for the Tarnished's foes (WHY§1690), a foe that loses
+  health within 8 m, or locked on to, counts as in a fight (0.6), and each such blow keeps the fight going.
 
   It ends after 12 s with no exchange and no lock-on, beyond 30 m, or on death, rest or load. `fled` means the player's distance grew ≥ 15 m in 5 s and now exceeds 25 m.
 - *(Since 2026-12-23, WHY§1614: the core asks whether an engagement stands, and counts no events; one ends silently when
@@ -755,7 +760,7 @@ struct Event {
 | `PlaceEntered` | `place_id` changed and stable 2 s | P, dedup per place 10 min | 1.0 | — (later: an arrival remark) |
 | `GraceRested` / `RestEnded` | Flag 9000 rising / falling | P (dedup 10 min) / T | 1.0 verified, 0.8 not | — (later: a grace remark) |
 | `GraceLit`, `FlagChanged{alias}` | Grace `eventflagId` or catalogue flag edge | P | as above | — (`GraceLit` later: a grace remark) |
-| `BossFightStarted` / `Ended{outcome}` | `boss.active` edge (falling debounced 1 s). Victory: banner 1–4 or 22, or a boss flag rising within 10 s. Death: `PlayerDied`. Victory and Death are emitted as soon as their evidence shows; "left" is emitted only when the 10 s window closes without either (ARCH §8.5) | P | 1.0 | `saw_victory` (Ended, Victory, a persona present); Started gates boss-fight lines (§9.10) |
+| `BossFightStarted` / `Ended{outcome}` | `boss.active` edge (falling debounced 1 s). Victory: banner 1–4 or 22, everyone a bar has shown dead (WHY§1690), or a boss flag rising within 10 s. Death: `PlayerDied`. Victory and Death are emitted as soon as their evidence shows; "left" is emitted only when the 10 s window closes without either (ARCH §8.5) | P | 1.0 | `saw_victory` (Ended, Victory, a persona present); Started gates boss-fight lines (§9.10) |
 | `PersonaSeen` | ≤ 10 m for 2 s; re-armed beyond 30 m or after loading | P → `seen_count` | 1.0 | — (later: a glance remark) |
 | `PersonaApproached` | ≤ 6 m for 1 s; re-armed beyond 10 m | T (hint, warm-up) | 1.0 | — (warm-up; the pre-S3 rule) |
 | `PersonaAttacked` | HP drop by the player, or a +1/+2 bit rising | P | 0.95 | — (later, after S3 shows how they sit beside the game's own attacked lines) |
@@ -2067,8 +2072,9 @@ into the DLL: the 31B for conversation, `bark_pool` and `memory`, with the 26B a
 
 `settings.toml` (schema 2) also holds pacing, ranges, autonomy, reactions and allowances (ARCH §11.5). A watcher
 (`ReadDirectoryChangesW`) with a 500 ms debounce parses (toml++, unknown fields refused), validates and swaps
-atomically. On error the old version stays and a toast names the file and line. Caps: 64 KB per file, 16 KB per
-persona, card or character profile, 8 KB per player profile file; 4 MB per content plugin (EST).
+atomically. On error the old version stays and a toast names the file and line. Caps: 64 KB per file (the flag
+catalogue 256 KB, WHY§1685), 16 KB per persona, card or character profile, 8 KB per player profile file; 4 MB per
+content plugin (EST).
 
 ### 11.5 First run and self-test
 
@@ -2927,4 +2933,5 @@ table.
 | [O241](../DECISIONS.md#o241) | May a character be told that part of a subject still lies ahead of the player? | No: the tag is dropped, unmeasured | Decided 2026-12-23 |
 | [O242](../DECISIONS.md#o242) | Two companions who talk without a body near: where and when? | The guide at every site of grace from her accord on; the one in the doll wherever the Tarnished goes, from her first answer until the shadow falls and again after the ring; each may speak first and has a switch (amends O63; proposal 0016) | Decided 2026-12-23 |
 | [O243](../DECISIONS.md#o243) | The full form of the one in the doll while she talks: how? | A portrait beside the chat box, taken by EldenNet from the player's own screen when they meet her; a drawn figure may follow after v1.0, not decided | Decided 2026-12-23 |
+| [O244](../DECISIONS.md#o244) | May the one in the doll talk from the moment she is found? | No: once her own first talk with the player is over, as the owner asks; until that step can be told, she keeps silent | Decided 2026-12-24 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

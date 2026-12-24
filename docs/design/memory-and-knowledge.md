@@ -1092,6 +1092,17 @@ verified = false
 spoiler = 2
 note = "Boc gone from the world, by death or by quest end."
 
+[[flag]]                               # made of others, with no number of its own (engine 5d019e01; WHY§1682)
+alias = "melina.forsaken"
+when_set = ["story.frenzy"]            # each a flag with a number: all set
+when_clear = ["story.erdtree_burned"]  # none set
+kind = "state"
+ng = "unknown"
+src = []
+verified = false
+spoiler = 3
+note = "The one flame taken before the other was lit."
+
 [[flag]]
 alias = "kale.howl_told"
 id = 0                                 # unresolved: S6 searches the m60_42_36 conversation bands (ER01 §9); best candidates 1042369328 / 1042369329 (ER07 §4.2, LIKELY; ER07 §6 item 15)
@@ -1107,6 +1118,10 @@ note = "Kalé's vanilla talk about the howling has happened."
   *Note (2026-12-06, O206):* a further family, `reached.<place>`, holds a place's first-visit flag (ER07 §2.2's 130
   to 140); the festival's four flags (9410 to 9413) are `story.festival_<state>`. Both came with the leads that levels
   2 and 3 will read, catalogued on the Lore session's request with sheet B18.
+- **A step made of others** (`when_set`, `when_clear`) is `F` when one it needs is `F`, `T` when all it needs are `T`
+  and all it bars are `F`, and `U` while any is unknown. With one it bars set as well, the order is not known: `F` where
+  it or the other way out was seen this journey, else `U`. It is never watched itself, and passed() keeps it by its name
+  (`step_<alias>`), at most 27 characters.
 - **`id = 0`** means unresolved: the alias is never watched, always evaluates `U`, and release lint rejects any shipped use of it (NPC §0).
 - **Derived grace flags** come from `BonfireWarpParam.eventflagId` at Ready (ER05 §7; DESIGN §2.5), as `grace.<row>`. They feed `GraceLit` only. Predicates may not use them in v1 (lint), so they never gate content.
 - **No developer labels in the file.** `note` is our own paraphrase; `src` is a pointer, never the label text (§7.6, §11).
@@ -1224,8 +1239,9 @@ ws        = { " " | "\t" } ;
   else as `flag()`. It takes a flag of the kind `state` alone, since an outcome stays set. The steps seen are kept
   beside the regions stood in, by flag number (`meta.reached.<journey>.f<number>`), and a rollback takes them back with
   those. The game holds a character's steps one at a time (LIKELY; §12.12 item 6), so **`flag()` says "now" and
-  `passed()` says "by now"**: a stage's `when` asks flag(), and whatever has happened asks passed(). A fixture state
-  names the steps gone by in `passed = ["x.step"]`.
+  `passed()` says "by now"**: a stage's `when` asks flag(), and whatever has happened asks passed(). A stage whose next
+  step has no number yet asks passed() too, or it would lapse when the game takes its own back (WHY§1683). A fixture
+  state names the steps gone by in `passed = ["x.step"]`.
 - **`during('s')` and `since('s')`** read a persona's own track: `during` while s is the stage whose content the prompt shows (the active stage, or the one a stage that only restricts inherits from), `since` while that stage is s or one after it in file order. Both read what NPC §3.2's strict rule has settled, so an unverified stage is never during or since. Naming a stage here makes it a stage that shows something of its own (§6.4), so a stage may exist only to open knowledge.
 - **Memory terms** (proposal 0008; O188 to O190): `met >= n`, `attacked >= n`, `beside >= n` and `saw_fall >= n` read four facts the engine folds from what the NPC perceived (§2.2: `met_count`, `times_attacked`, `fought_beside`, `seen_player_die`), never anything a model wrote. They stand only in a `known` or `self` segment of an NPC's own file. They are read once, when a conversation opens, and held to its last line; an own line reads them as they stand. With no memory to read (memory off, the save's choice unanswered, after Forget, a new journey) every count is 0: the NPC meets a stranger. **A memory term only narrows and never answers for a spoiler:** every lint reads it in the unit's favour (plainly it holds; under `!` it fails), so KN5 takes a chain of memory terms alone for no criterion, and the unlock golden lists a stranger's reading and then, under `~`, what only a memory opens. The set is closed: a new term needs a decision and a fact already in §2.2.
 

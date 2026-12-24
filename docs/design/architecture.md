@@ -1688,7 +1688,8 @@ struct Life { bool main_player; /* WorldChrMan */ Screen screen; /* CSMenuMan: I
   std::optional<std::uint32_t> load_counter; /* CSNowLoadingHelper */ };
 struct Ui { HudState hud; /* CSFeMan 0–3 */ std::optional<std::uint16_t> banner; /* CSFeMan, empty if 0 or -1 */
   std::optional<std::uint32_t> popup_talk_id; /* CSMenuMan popup, empty if < 0 */
-  bool talk_cam; /* GameMan id != -1 */ bool subtitles_on; /* GameDataMan settings */ };
+  bool talk_cam; /* GameMan id != -1 */
+  std::optional<bool> subtitles_on; /* GameDataMan settings; empty where not read (WHY§1689) */ };
 struct Player {
   ChrHandle handle; std::uint16_t level; std::uint8_t archetype; BodyType body;                 // PGD
   Meter hp, fp, stamina;                                                                         // data module
@@ -1709,6 +1710,7 @@ struct Chr { ChrHandle handle; std::uint32_t param, model, entity; std::uint8_t 
   std::int32_t recv_dmg_type; std::uint8_t throw_state; float dist_m; /* |pos - player.pos|, computed by us */
   float bearing_deg; /* vs camera forward; NaN without camera */ bool on_screen;
   StatusSet statuses; /* bitset of DESIGN §9.9 */ std::optional<bool> asleep; /* empty until S8 */
+  std::optional<bool> off; /* loaded and switched off by the game; empty where not read: the core fills it (WHY§1688) */
   BlockId block; std::array<float, 3> pos; };
 struct CameraView { std::array<float, 16> view; /* the camera's transform: rows 0-2 right, up, forward; row 3 its
   place */ float fov_rad; /* the picture's whole vertical angle (WHY§1159) */ float aspect; /* the view's own */ };
@@ -2059,7 +2061,8 @@ priority = 5
   once.
 - **The boss outcome**: `fight_id` is the session's ordinal of the fight, not the start's EventId (which is not given
   yet when its key is made). Victory's evidence is a victory banner at any snapshot since the fight began (it may show
-  before the bars go), Death's a PlayerDied emitted since; the earlier wins; Left when 10 s pass from the falling edge
+  before the bars go), or that everyone its bars have shown is dead (engine 5d019e01, WHY§1690), Death's a PlayerDied
+  emitted since; the earlier wins; Left when 10 s pass from the falling edge
   without either. A boss flag's evidence waits for the flag catalogue (v0.2).
 - **Errors** are `RuleError`s (file, line, problem; a toast's text); any error refuses the whole set, so a reload keeps
   the old one (`Core::load_rules`). The build's own bounds beside the ones above: a window ≤ 10 s, `stable_ms` and
@@ -2160,6 +2163,9 @@ stateDiagram-v2
   - `Hit`, conf 0.9: `hit_player ∨ hit_by_player`;
   - `LockClosing`, conf 0.6: `locked_by_player`, `dist ≤ 20 m`, and the distance shrank ≥ 3 m over 2 s;
   - `Near`, conf 0.6: `dist ≤ 8 m`;
+  - a loss of health of its own while it is near or locked on to, conf 0.6, only where the build can't say who struck
+    (`ReadHealth::strikers_known` is false; engine 5d019e01, WHY§1690): it is no word on whose blow it was, and it keeps
+    the 12 s from running out;
   - `LockOnly`, conf 0.3: `locked_by_player`.
 - **NPC pairs:** `Hit` (0.9) from a hit exchange either way, read from HP deltas and `last_hit_by`, once S7 verifies `last_hit_by` for NPC attackers (until then NPC pairs never engage, and a `Struck` on an NPC victim whose `last_hit_by` names another NPC carries `att: None`); `Near` (0.6, ≤ 8 m) once S7 verifies the team-pair table. Lock-on conditions are the Tarnished's only.
 - **`fled`** is computed when the engagement ends: the player's distance grew ≥ 15 m within the last 5 s, and it is now > 25 m.
@@ -2471,7 +2477,7 @@ running out of memory. The caps keep each of these out of reach.
 | Sanitizer and splitter | Input per reply ≤ 16 KB; iterative, never recursive; output 600 bytes per reply and 180 per page (DESIGN §8.4) |
 | Predicate DSL | Expression ≤ 1 KB; parse depth ≤ 32 |
 | Regex | RE2 (linear time), where a pattern comes from content, with `max_mem` at 2 MB for its compiled program and its DFA together; patterns ≤ 1,024 bytes; `std::regex` never on content or player text |
-| Content files | 64 KB per file, 16 KB per persona, card or character profile (DESIGN §11.4); the override tree and the player's `profiles\` together ≤ 8 MB and ≤ 2,000 files; `profiles\` ≤ 256 files of ≤ 8 KB |
+| Content files | 64 KB per file, 256 KB for `flags/catalog.toml` alone (WHY§1685), 16 KB per persona, card or character profile (DESIGN §11.4); the override tree and the player's `profiles\` together ≤ 8 MB and ≤ 2,000 files; `profiles\` ≤ 256 files of ≤ 8 KB |
 | Core memory | Event FIFO 256; RAM ring 4,096; trackers 256; K store 512; text cache 4,096; param cache 2,048; target ≤ 64 MB resident for all of EldenNet |
 | Threads | Core stack 8 MB; the net's workers 2 MB each (built: en-llm's `StackThread` for the handle's workers and dispatcher and WinHTTP's drivers); no recursion on T2–T5 |
 | SQLite | `PRAGMA max_page_count` sized to a 512 MB file cap; `diag.sqlite` rotated at 50 MB (DESIGN §10.5) |
@@ -2932,7 +2938,8 @@ while throttled); and a cached prefix is keyed by every input it renders and reb
 cached by time alone. A request that waits is bounded by its class's expiry, and its gates are checked again at
 display (DESIGN §9.4).
 
-**Caps:** 64 KB per file, 16 KB per persona, card or character profile, 8 KB per player profile file, and the override tree and `profiles\` as in §10.2.
+**Caps:** 64 KB per file (`flags/catalog.toml` 256 KB), 16 KB per persona, card or character profile, 8 KB per player
+profile file, and the override tree and `profiles\` as in §10.2.
 
 ### 11.7 Wizard and self-test
 

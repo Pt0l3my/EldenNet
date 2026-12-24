@@ -5728,3 +5728,22 @@ sized form appears while she talks, let's ask engine and lodestar if that can be
 (GraceUI's invariant 11). The Grace session designs that and the look beside the box.
 
 **Follows from.** O242, O210, O218; R2; [proposal 0016](proposals/0016-companions-without-a-body.md) §11.
+
+## O244
+
+**The one in the doll talks once her own first talk is over** · *2026-12-24 · Decided by the owner*
+
+**Question.** The step at which she has first answered has no number in our catalogue, while the finding of the doll has
+one. May she talk with the player from the moment she is found, until that step can be told? (a) Yes (recommended by the
+Lore session); (b) no, she waits for her own first talk.
+
+**Decision.** (b). Nothing changes in the content: her stage asks for the step alone, and it reads Unknown until the
+engine can tell it, so she keeps silent till then.
+
+**Owner's words.** "I would wait for her first miniature dialogue to finish (the one where the player has to interact
+with the doll 3 times before the doll begins dialogue)." (To Lore, 2026-12-24; relayed in its message e438.)
+
+**What it asks.** A way to tell that such a talk is over, with no number of a spoken line (WHY§1571): Engine and
+Lodestar look for it.
+
+**Follows from.** O242, O243; R2.

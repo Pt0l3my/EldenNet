@@ -1704,6 +1704,15 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1679 | 2026-12-23 | For a moment two programs answer at the dashboard's address, and a test must ask which one it has | FACT | `#dashboard` `#build` |
 | 1680 | 2026-12-23 | A row that stays keeps what another save said of it, unless it is taken back | FACT | `#pages` `#graceui` |
 | 1681 | 2026-12-23 | One person met under two names has two lines | DECIDED | `#pages` `#spoilers` |
+| 1682 | 2026-12-23 | A step with no number of its own can be made of the numbers around it | DECIDED, METHOD | `#engine` `#flags` `#knowledge` |
+| 1683 | 2026-12-23 | A list of leads already held the numbers of 49 steps | LIKELY | `#engine` `#flags` `#quests` |
+| 1684 | 2026-12-23 | A program that refused its neighbour was right: the test had paired two versions | METHOD | `#engine` `#release` `#testing` |
+| 1685 | 2026-12-23 | The flag catalogue passed the size a content file may have, in a merge where both sides were within it | FACT, DECIDED | `#engine` `#content` `#flags` |
+| 1686 | 2026-12-23 | One portrait a journey: what makes a moment good enough | DECIDED, LIKELY | `#engine` `#overlay` `#vision` |
+| 1687 | 2026-12-23 | Jobrunner runs one job at a time, by the order pressed | DECIDED, METHOD | `#jobrunner` |
+| 1688 | 2026-12-23 | A person of a long road may have a body in each of its places, and only the one that is there is in the list | LIKELY, METHOD | `#engine` `#gal` `#quests` `#flags` |
+| 1689 | 2026-12-24 | "The table has no place for it" was read as the game's own no | FACT, METHOD | `#engine` `#gal` `#overlay` `#playable` |
+| 1690 | 2026-12-24 | Every won fight with a great foe would have been told as one the Tarnished had left | FACT, METHOD | `#engine` `#augur` `#gal` `#playable` |
 
 ## Entries
 
@@ -23623,6 +23632,8 @@ S14.1.m
   the character files. A search by the wrong mark comes back short and looks like a clean result.
 - (METHOD) The tests' world has a flag catalogue of its own, whole, so a new key of the shipped one is absent there
   without a word. A test now holds the two together for the proofs.
+- Later (2026-12-23, WHY§1683; engine 5d019e01): a character's own stage asks passed() where the step after it has no
+  number yet.
 
 ### 1672. Every blow makes the player reel, so reeling can't tell a hard one
 
@@ -23716,3 +23727,185 @@ S14.1.m
   line stays with those not met.
 - **Rejected:** the profile's line with the journey's name on it; and leaving the one met out, which Playthrough did
   not do.
+
+### 1682. A step with no number of its own can be made of the numbers around it
+
+`2026-12-23` · DECIDED, METHOD · `#engine` `#flags` `#knowledge` · refs: WHY§1671; Lore e429, B59; K537, K542
+
+- (FACT) Some of a quest's ways out have no number in the game: what tells them is which of two others was set and which
+  was not. Waiting for a lead of their own would be waiting for something that isn't there.
+- (DECIDED, Engine) So a row of the catalogue may name others in place of a number: `when_set`, those that must be set,
+  and `when_clear`, those that must not. The step is unknown while any of them is, and where both sides are set the
+  order nobody saw is not guessed: the step is unknown, unless it or the other way out was seen earlier this journey.
+  passed() keeps it as it keeps the rest, under its name, for it has no number.
+- (METHOD) Its sources are flags with numbers, never another made step, so that nothing goes round in a circle.
+- (METHOD) The loader refused the tests' own rows at the first run, by an older rule (no number, never verified), and
+  the watch list would have asked the game for the number 0. A new kind of row meets each rule that was written when
+  there was one kind: look for the places that read the number before the first build.
+- (METHOD) A new kind of row must be told to whoever reads the catalogue without the engine. The check that reads each
+  stage as the game does takes a row without a number for one that waits for it, so the first made step gave it four
+  faults that were none. It now takes a made step for the steps it is made of.
+
+### 1683. A list of leads already held the numbers of 49 steps
+
+`2026-12-23` · LIKELY · `#engine` `#flags` `#quests` · refs: Lore e428, B59; y1.60; O59, O209
+
+- (LIKELY, Lore) Our own lead file already held numbers for many quest steps, in order. Set beside our steps by hand, 49
+  get one. An item's number comes at the step or just after it, never before; a stage's number is taken back when the
+  next is set. Since a number is read as soon as it is in the catalogue, only the likely ones go in.
+- (DECIDED, Lore and Engine) Where the step after a stage has no number yet, the stage asks passed() and not flag(), or
+  the character would fall back to the stage before as soon as the game takes the number back. This narrows WHY§1671's
+  rule for a character's own stages.
+- (FACT, Lore) Of 3,029 pairs of a character and a test state, one changed its stage by it, a test state that had the
+  later step's place among the regions stood in.
+- (FACT, Lore) A stage's number between two steps can switch no body that our list knows, and a stage that asks flag()
+  falls back to the first one there too. So every stage that tells what has happened asks passed(). Each number held
+  alone against the shipped catalogue shows such a fall at once (0390588e, 9107c873; B59, "Read in the scripts").
+- (FACT, Lore and Quarry) The game's own scripts, read by where each body stands, put ten numbers of the catalogue
+  right, which had come from labels of an older state of the game (ER07 §4.5), and gave 36 more steps their number
+  (y1.65).
+- (METHOD, Lore) When a batch of steps gets its numbers, every line of the library that names a character who moves is
+  read against that character's later life: of 37 such lines three needed a part or a close, and one a past tense (B29).
+
+### 1684. A program that refused its neighbour was right: the test had paired two versions
+
+`2026-12-23` · METHOD · `#engine` `#release` `#testing` · refs: S11.5.c; WHY§1483
+
+- (FACT) The first playable package's own programs were run in the fake game in place of the tests'. Two of the cases
+  failed. One steers the menu by hooks that only a test copy of GraceUI has, and a release must not have them. In the
+  other, the devkit's program would not answer a helper of another version, which is what it is for.
+- (METHOD) So the run keeps the tests' GraceUI, checks the shipped one by its sums, and takes the devkit's program
+  through the DLL packed beside it. Eight cases passed so: the pages, the setup, the chat box, a talk, the dashboard,
+  the devkit's page, a reading and a start without EldenNet.
+
+### 1685. The flag catalogue passed the size a content file may have, in a merge where both sides were within it
+
+`2026-12-23` · FACT, DECIDED · `#engine` `#content` `#flags` · refs: DESIGN§11.4; Lore e432, K551; WHY§1682
+
+- (FACT) Lore's catalogue was 228 bytes under 64 KB and passed every check. Mine was well under. Merged without a
+  conflict, the two were 214 bytes over, and nothing loaded. The goldens said it at the first run after the merge.
+- (DECIDED, Engine) A catalogue of flags is one table for the whole game and grows with each road written down; cut in
+  two it would only be harder to keep in order. So it has a cap of its own, 256 KB, and whoever reads a content file
+  asks the cap for its path. Every other file keeps 64 KB, for a file past it is a file that should be two.
+- (METHOD) A merge is a change of its own: run the lint on it before anything is built on it.
+- (METHOD) The next day's merge set two new tables of a persona's file side by side, mended by hand, and lost a closing
+  brace between them. The first compiler to reach the file said so, an hour later. A file mended by hand in a merge gets
+  its syntax check before the merge is committed.
+
+### 1686. One portrait a journey: what makes a moment good enough
+
+`2026-12-23` · DECIDED, LIKELY · `#engine` `#overlay` `#vision` · refs: O243, S14.1.v; GR90, GR91; Lore e433; K550
+
+- (DECIDED, Engine) The journey's pictures move their crop back on to the screen, because a moment comes once. A
+  portrait is looked at for the whole journey and its character is met for minutes, so a moment that would make a poor
+  one is let go and the next is tried, two seconds later at the soonest: any of the square off the screen, fewer than
+  256 pixels, or the Tarnished standing before the face, as the game's camera has them in most talks.
+- (DECIDED, Engine) Which stages it is taken at is the character's file's to say, and so is the band above the feet. A
+  disguise, a sleep or a body that is another's is a stage that isn't named.
+- (LIKELY, Lore) The first to have one is met seated, so her band starts at 0.5 m and not at the chest of one who
+  stands. The first picture taken in the game decides.
+- (FACT, Grace, its proposal 0022) A kept picture is a JPEG, and a decoder in the game's process for a file anyone can
+  put in a folder is worth avoiding. So the capture is told that a panel will want it, and keeps it as plain pixels
+  beside.
+- (DECIDED, Engine) Shown beside the box and not without one: the owner's words are "beside chat".
+- (DECIDED, Engine) One more ask of the moment: the square lay in the same place in the snapshot before, within 1.5 % of
+  the frame. The place comes of a snapshot and the frame is a later one, so a character who walks, or a camera that
+  swings, would be cut off at an edge.
+- (DECIDED, Engine) The core names the portrait in the box it opens, and only where the journey's own note says that it
+  was taken: the overlay asks GraceUI once for each box and lets it go with the box. A journey forgotten takes the note
+  with it, or the next meeting would never be pictured; an NPC's own forgetting does not, for the picture is the
+  player's.
+
+### 1687. Jobrunner runs one job at a time, by the order pressed
+
+`2026-12-23` · DECIDED, METHOD · `#jobrunner` · refs: S7.4.k; owner, 2026-12-23
+
+- (DECIDED, owner) "when a job is already running and the user clicks on another job to start, make that other job to
+  queue, and start it right away when current job is finished."
+- (DECIDED, Engine) Whatever starts a job goes by the same door: Start, Resume, Retry, Run again, a file dropped again.
+  Only Check servers goes beside. The order is the order pressed. A paused job holds the queue, with a button on the
+  others to go ahead of it, since the owner paused it to have the servers to themselves, not to let the next one take
+  them.
+- (DECIDED, Engine) Requests to a cloud model are agreed to as Start is pressed. If more would go when the turn comes,
+  the job leaves the queue and waits: nobody has agreed to those.
+- (METHOD) Two of the old tests had run two jobs at once to reach their point, and one of them hung without a word. A
+  change of what may run together breaks the tests' own scenes first.
+
+### 1688. A person of a long road may have a body in each of its places, and only the one that is there is in the list
+
+`2026-12-23` · LIKELY, METHOD · `#engine` `#gal` `#quests` `#flags` · refs: ER03; Lore e434; K552 to K563; O219
+
+- (FACT) The game's own talk asks whether the character is disabled before it offers a word (ER03). Our snapshot has no
+  such mark, and nothing we have written down says whether a character the game has switched off is in the list we read.
+- (LIKELY, Engine) People who move have a body in each place, and a script switches one on. If the others are in the
+  list, EldenNet could offer a talk with an empty spot, note a person as met, or greet from nowhere.
+- (DECIDED, Engine) Lore's rule for 18 steps without a number, that to meet a person in a place is to know the step, is
+  right and waits for this: such a step is kept for the whole journey, so one empty spot in the wrong place would be
+  believed for good. Asked: Lodestar, whether the list holds them and where the mark is; Quarry, whether the scripts'
+  own question before they switch a body on is the step's number, once the owner allows that search.
+- (FACT, Lodestar 280) In seven kept tapes the drawn bit was set in 2,714 of 2,744 looks at somebody near and in view,
+  so a person who is there is drawn. Once a third character of a map stood within a metre of the player and never was.
+- (LIKELY, Lodestar 281) In the hall most people gather in, the switched-off ones are not in the list: of
+  26 bodies the census gives it, 13 were there with one character and 6 of the 13 with another, and where one person has
+  two bodies in a row exactly one of them was. Two more were in it for 0.2 s after an arrival, drawn, and left for good.
+- (LIKELY, Lodestar 282) The open field says the same: of four bodies the census gives one place, the one who is there
+  by night alone was never in the list in two rounds by day. So a switched-off body leaves the list, no mark is needed,
+  and no round for it. One of the other three was never drawn either, at 25 m: a body without a picture, or behind the
+  camera.
+- (DECIDED, Engine) Against a body without a picture the core goes by what it sees: whom the game has not drawn once
+  since they came into the list is not there, unless its own offer, a blow, the lock or a boss's bar shows them. Such a
+  character is no target of the talk key, no foe near, and in none of the event engine's trackers, so in no greeting,
+  shout or record. Where nothing was ever drawn the bit is not read, and nobody is marked.
+- (DECIDED, Engine) A step told by a body, for the catalogue's rows without a number: it has passed once one of the
+  bodies named has been in the list for two seconds without a gap, drawn since it came. Engine Support builds it. Where
+  the owner allows Quarry's search (DataPiler's DP50), the scripts' own number is the better proof.
+
+### 1689. "The table has no place for it" was read as the game's own no
+
+`2026-12-24` · FACT, METHOD · `#engine` `#gal` `#overlay` `#playable` · refs: NPC§8.6; WHY§1682; Lodestar 283, K564;
+S11.5.c
+
+- (FACT) The snapshot's `subtitles_on` was a plain yes or no, `false` until read. The shipped layout has no place for
+  the setting. So on the real game every reply of a talk would have gone to the chat box's own list, as for a player who
+  has the game's subtitles off, and the lower third would have stayed empty. The first playable package has it, and it
+  was not sent. Found because Lodestar asked whether anything has a use for the setting.
+- (DECIDED, Engine) The field is empty where it was not read, and a line then shows, as the game shows its own by
+  default.
+- (METHOD) Every check had passed, because the fake game's table is whole and the game's own is not. The harness could
+  already cut its table down to the fields that the shipped one has, for the reader's test alone. A talk now runs so as
+  well (`launcher-eldennet-graceui-talk-as-table`): it failed on the last build with "the lower third's text on no
+  frame" and with nothing else. `FAKEGAME_AS_TABLE=1` cuts any case so.
+- (FACT) Twelve of the overlay's cases were run that way on the last build. Ten passed. One failed for the lower third;
+  the other counts the world's events, which in the fake game come of the place and the pop-up, and its table then has
+  neither. Its recording, replayed, raises nothing else, and shows no second fault. On the real game the talk's own
+  record stands in for the pop-up, and the game's tables of places tell the place.
+- (METHOD) A package for a person is checked by the table that person has. What a layout lacks is told by `lint --gal
+  gal --needs`, under "runs without"; each of those is worth the question what the core makes of its absence.
+
+### 1690. Every won fight with a great foe would have been told as one the Tarnished had left
+
+`2026-12-24` · FACT, METHOD · `#engine` `#augur` `#gal` `#playable` · refs: ARCH§8.5; WHY§1614; WHY§1689; S11.5.c;
+S13.2.c
+
+- (FACT) A fight's outcome rested on the number of the victory banner, or on the Tarnished's death; with neither in ten
+  seconds it counted as left. The shipped layout has no place for the banner's number. On the real game each won fight
+  would so have gone into the memories, Recent events and the words of those who stood by as one the Tarnished had
+  walked away from. Found by asking WHY§1689's question of each field that the table lacks.
+- (DECIDED, Engine) A fight is won when everyone its bars have shown is dead, with a banner or without one, as soon as
+  it is seen. A second foe whose bar comes later has to fall as well; the Tarnished's own death first is a loss.
+- (SPECULATION) A foe of two bodies, the second one rising when the first has fallen, would be told as felled twice. The
+  first record of a real fight says how the bars go (S13.2.c).
+- (FACT) Of the other fields it lacks, who struck another character is the one that shows most: a persona struck by the
+  Tarnished is not told so yet, and a fight without a blow from the foe or the lock-on counted as over after 12 seconds.
+  The first waits for Lodestar's package 57. For the second, a foe near the Tarnished, or locked on to, that loses
+  health is in a fight and stays in it.
+- (METHOD) The scenes of the test tool can be played with only the shipped table's fields (`table shipped` in the file,
+  or `scn --as-table`); a test holds that list to the layouts themselves. Of the 21 scenes of short lines, 16 play the
+  same. The five others differ where who struck, or the death's banner, is what they are about.
+- (FACT, Lodestar 291) From its recordings: in a won fight the bar went 0.2 s after the health reached nothing, or about
+  a second after the mark of death; in three lost ones it stood on for 3.6 to 12 s after the Tarnished's death; once it
+  went with both alive. A bar's handle is the body's near the player, with gaps of about 0.15 s. The rule above holds in
+  each. Two foes at once, and a second form, are still unseen.
+- (FACT) The scripted talks were played so too: of 449, 438 pass with the shipped table's fields and 11 differ, each
+  because it turns on who struck whom. The first run had most of them fail: the tool had cut the game's record of the
+  talk with the rest, which the shipped table does have.

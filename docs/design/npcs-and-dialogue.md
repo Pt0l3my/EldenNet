@@ -531,6 +531,7 @@ are shown directly, never prompted.
 | `stages.state` | `awake \| asleep \| senseless \| unknown` | inherits; the base stage must set it | gate | Authored consciousness (§3.2); `unknown` until S6 records it (§3.6) |
 | `stages.approach`, `approach_m`, `approach_played` | `none \| native \| unknown`, metres, alias | inherits; unset reads `unknown` | gate | From S3's recording (§5.8); `unknown` until S3 records it (§3.6) |
 | `[seed]` | `greet`, `beckon` = [3 lines]; combat keys for personas who fight | exactly 3 per key | fallback lines | §9.5 |
+| `[portrait]` | `stages` = [ids], `low_m`, `high_m` | 1–16 stages; 0 to 4 m, 0.5 apart at least, default 0.9 and 2.1; an id of ≤ 28 chars | code only | 2026-12-23 (O243; WHY§1686): a character with a portrait beside the chat box. The stages it is taken at, from the player's own screen, once a journey, and the band above the feet it shows |
 
 **The bio's layers** (O46; proposal 0004). A persona file is the bio of DESIGN §7.8, under the same field names, with a
 stage track added:
@@ -2510,7 +2511,9 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
   - hold = `clamp(1200 + 55 × chars, 2000, 6500)` ms, plus 400 ms if the page ends in "..." (DESIGN §8.5);
   - a 120 ms fade-in (inside the hold); the next page cross-fades in 120 ms; the last page fades out over 350 ms;
   - Tab ends the current hold (at least 300 ms after it showed).
-- **Subtitles off** (`subtitles_on == false` with "follow game subtitles" on): pages render into the chat box's history strip. The strip stays drawn, unfocused, while the conversation is not `Closed`, even when the box is hidden by danger.
+- **Subtitles off** (`subtitles_on` read, and `false`, with "follow game subtitles" on; not read counts as on,
+  WHY§1689): pages render into the chat box's history strip. The strip stays drawn, unfocused, while the conversation is
+  not `Closed`, even when the box is hidden by danger.
 
 ### 8.7 Commit on display (DESIGN §8.5, #548)
 
@@ -3263,6 +3266,13 @@ top 44 px while older lines lie above. The lower third keeps its place unless th
 above the box (or below it when there is no room above). Width, rows, text size, the ground's opacity and the times are
 settings with one home (Settings > Interface > Chat box, PAGES), applied while the box is open. Every text colour reads
 4.5:1 or better at the default opacity, even over a white frame.
+
+*2026-12-24, O243 (GraceUI's proposal 0022; WHY§1686):* beside the box, while the talk is with a companion who has no
+body there, stands the portrait the journey holds of them. A square, as tall as the box within 240 to 360 px, 8 px from
+it, their feet level, on the side with more room (the right if equal) and 16 px from the screen's edge; it shrinks to
+160 px where there is less room, and is not shown below that. The ground is `#0B0A08` with the edge `#C8B27A` α 0.35,
+the picture 4 px inside, its foot darkened over 48 px. It comes with their first words over 240 ms, stands at 0.6 while
+they are silent, moves with the box, and goes with it, at once in danger. No name on it: the box has it.
 
 ### 10.2 Visibility rules
 
