@@ -6,6 +6,8 @@
 #include <doctest.h>
 
 #include <cstdint>
+#include <initializer_list>
+#include <memory>
 #include <string>
 
 #include "en/gal/backend.hpp"
@@ -30,8 +32,9 @@ DiscoveryOptions own_thread_discovery() {
 // A FakeWorld read from "a thread of our own": discovered for it, never registered with the fake game, stepped by the
 // test with the clock moved between steps.
 struct Reading {
-  explicit Reading(bool steady = true, std::uint64_t tick_us = 33'333)
-      : d(discovered(w, own_thread_discovery())),
+  explicit Reading(bool steady = true, std::uint64_t tick_us = 33'333, const WorldOptions& o = {})
+      : w(o),
+        d(discovered(w, own_thread_discovery())),
         task(*w.sys, d, io, own_thread_options(), steady ? own_thread_backend() : BackendOptions{}),
         loop(*w.sys, task, tick_us),
         tick(tick_us) {
@@ -94,6 +97,207 @@ TEST_CASE("frame: a reader on a thread of our own reads about ten times a second
   for (std::size_t g = 0; g < en::proto::kGroupCount; ++g) {
     CHECK(r.task.backend().book().breaker_total(static_cast<Group>(g)) == 0);
   }
+}
+
+namespace {
+
+// The game's own start, as Lodestar's rounds and the owner's first start of EldenNet found it (2026-12-24): in its first
+// seconds no manager is there but the task hub; at the title some still are not, before a save is loaded and after a
+// quit.
+void nothing_yet(FakeWorld& w) {
+  w.hide({"characters", "session", "event_flags", "hud", "menus", "loading", "world_clock", "camera", "param_store",
+          "messages", "save_data", "game_state", "field_area"});
+}
+constexpr std::initializer_list<const char*> kAtTitleGone = {"characters", "hud", "game_state", "world_clock"};
+void title_of_the_game(FakeWorld& w) {
+  w.title();
+  w.show();
+  w.hide(kAtTitleGone);
+}
+
+// As the shipped layout: without the lobby, the role and one's own world.
+WorldOptions as_shipped() {
+  WorldOptions o;
+  o.role = o.my_world = o.lobby = false;
+  return o;
+}
+
+en::proto::GroupState group_of(const Reading& r, Group g) { return r.task.backend().book().state(g); }
+// How many of the groups that the layout has rows for are in a state; the others are off before the first reading.
+std::size_t groups_in(const Reading& r, en::proto::GroupState s) {
+  std::size_t n = 0;
+  for (std::size_t g = 0; g < en::proto::kGroupCount; ++g) {
+    const bool has = r.d.report().groups[g] == GroupWhy::None;
+    n += has && group_of(r, static_cast<Group>(g)) == s ? 1 : 0;
+  }
+  return n;
+}
+std::size_t groups_of_the_layout(const Reading& r) {
+  std::size_t n = 0;
+  for (const GroupWhy why : r.d.report().groups) n += why == GroupWhy::None ? 1 : 0;
+  return n;
+}
+
+}  // namespace
+
+TEST_CASE("frame: the start waits for the game: nothing there at first, some of it only once a save is loaded") {
+  using en::proto::GroupState;
+  using L = en::proto::Lifecycle;
+  Reading r(true, 33'333, as_shipped());
+  nothing_yet(r.w);
+  r.steps(300);  // ten seconds of the game's own start, far past phase A's ticks
+  REQUIRE(r.task.status().state.load() == TaskState::Running);
+  CHECK(groups_in(r, GroupState::Untested) == groups_of_the_layout(r));
+  CHECK(r.io.published > 50);
+  CHECK_FALSE(r.io.last().life.main_player);
+  const auto there = [&](roles::Item i) { return (r.task.status().objects.load() >> roles::index(i) & 1u) != 0; };
+  const auto placed = [&](roles::Item i) { return (r.task.status().objects.load() >> (32 + roles::index(i)) & 1u) != 0; };
+  CHECK(there(roles::Item::TaskHub));
+  CHECK(placed(roles::Item::Menus));
+  CHECK_FALSE(there(roles::Item::Menus));
+  CHECK_FALSE(placed(roles::Item::RegisterTask));
+
+  // The title, for a minute: what is there passes, and what is not waits. Nothing is off.
+  title_of_the_game(r.w);
+  r.steps(1800);
+  CHECK(r.io.last().life.screen == en::proto::Screen::Title);
+  CHECK(group_of(r, Group::Camera) == GroupState::Ok);
+  CHECK(group_of(r, Group::Text) == GroupState::Ok);
+  CHECK(group_of(r, Group::Params) == GroupState::Ok);
+  CHECK(group_of(r, Group::Session) == GroupState::Untested);
+  CHECK(groups_in(r, GroupState::Tripped) == 0);
+  CHECK(there(roles::Item::Menus));
+  CHECK_FALSE(there(roles::Item::Characters));
+  CHECK(r.io.count_life<L::PlaythroughReady>() == 0);
+
+  // A save is loaded: every group passes, the playthrough starts once, and the world is read.
+  r.w.loading();
+  r.steps(30);
+  r.w.show();
+  r.w.world();
+  r.steps(60);
+  CHECK(groups_in(r, GroupState::Ok) == groups_of_the_layout(r));
+  CHECK(r.io.count_life<L::PlaythroughReady>() == 1);
+  CHECK(r.io.last().chars.size() == 6);
+  CHECK(r.io.last().player.has_value());
+  CHECK(there(roles::Item::Characters));
+
+  // In the world the HUD's object goes for half a second at a time: no fault of its group's.
+  for (int i = 0; i < 5; ++i) {
+    r.w.hide({"hud"});
+    r.steps(18);
+    r.w.show();
+    r.steps(18);
+  }
+  CHECK(groups_in(r, GroupState::Ok) == groups_of_the_layout(r));
+
+  // A quit to the title, and another load: the second playthrough starts as the first did.
+  title_of_the_game(r.w);
+  r.steps(300);
+  CHECK(groups_in(r, GroupState::Tripped) == 0);
+  r.w.loading();
+  r.steps(30);
+  r.w.show();
+  r.w.world();
+  r.steps(60);
+  CHECK(r.io.count_life<L::PlaythroughReady>() == 2);
+  CHECK(groups_in(r, GroupState::Ok) == groups_of_the_layout(r));
+  CHECK(r.io.count_life<L::GroupTripped>() == 0);
+}
+
+TEST_CASE("frame: a world whose first readings are not whole starts its playthrough when they are") {
+  using en::proto::GroupState;
+  using L = en::proto::Lifecycle;
+  Reading r(true, 33'333, as_shipped());
+  title_of_the_game(r.w);
+  r.steps(60);
+  // The player's body is there before their name, the clock and the event flags' known one.
+  const std::uint64_t sheet = r.w.mem.get<std::uint64_t>(r.w.instance("save_data") + 0x20);
+  r.w.mem.put_utf16(sheet + 0x20, u"");
+  r.w.set_flag(100, false);
+  r.w.show();
+  r.w.hide({"world_clock"});
+  r.w.world();
+  r.steps(45);
+  CHECK(r.io.last().life.main_player);
+  CHECK(r.io.count_life<L::PlaythroughReady>() == 0);
+  CHECK_FALSE(r.io.last().flags);  // no flag is told before the known one reads as it must
+  CHECK(groups_in(r, GroupState::Tripped) == 0);
+  r.w.mem.put_utf16(sheet + 0x20, u"Tess Wayfarer");
+  r.w.set_flag(100, true);
+  r.w.show();
+  r.steps(45);
+  CHECK(r.io.count_life<L::PlaythroughReady>() == 1);
+  CHECK(groups_in(r, GroupState::Ok) == groups_of_the_layout(r));
+}
+
+TEST_CASE("frame: what never comes in a world is off at last, alone; a wrong object is off at the third look") {
+  using en::proto::GroupState;
+  using L = en::proto::Lifecycle;
+  {
+    Reading r(true, 33'333, as_shipped());
+    title_of_the_game(r.w);
+    r.steps(60);
+    r.w.show();
+    r.w.hide({"world_clock"});
+    r.w.world();
+    r.steps(30);
+    CHECK(r.io.count_life<L::PlaythroughReady>() == 1);  // the place is no part of a playthrough's start
+    CHECK(group_of(r, Group::Place) == GroupState::Untested);
+    r.steps(200);  // past kWorldReadings
+    CHECK(group_of(r, Group::Place) == GroupState::Tripped);
+    CHECK(r.task.status().whys[static_cast<std::size_t>(Group::Place)].load() == GroupWhy::PhaseA);
+    CHECK(groups_in(r, GroupState::Tripped) == 1);
+    CHECK(r.task.status().state.load() == TaskState::Running);
+  }
+  {
+    // Another class behind the camera's static for two looks, then its own: it passes. For good: it is off, alone.
+    Reading r(true, 33'333, as_shipped());
+    nothing_yet(r.w);
+    r.steps(60);
+    title_of_the_game(r.w);
+    const std::uint64_t camera = r.w.instance("camera");
+    const std::uint64_t own = r.w.mem.get<std::uint64_t>(camera);
+    r.w.set_vtable(camera, "tomb");
+    r.readings(3);  // the title's first sighting is dropped (steady reading), then two looks
+    CHECK(group_of(r, Group::Camera) == GroupState::Untested);
+    r.w.mem.put<std::uint64_t>(camera, own);
+    r.steps(60);
+    CHECK(group_of(r, Group::Camera) == GroupState::Ok);
+  }
+  {
+    Reading r(true, 33'333, as_shipped());
+    title_of_the_game(r.w);
+    r.w.set_vtable(r.w.instance("camera"), "tomb");
+    r.steps(90);
+    CHECK(group_of(r, Group::Camera) == GroupState::Tripped);
+    CHECK(groups_in(r, GroupState::Tripped) == 1);
+    CHECK(r.task.status().state.load() == TaskState::Running);
+  }
+}
+
+TEST_CASE("frame: a text table that comes after the title is proved before it is used") {
+  using en::proto::GroupState;
+  const auto run = [](bool whole) {
+    auto r = std::make_unique<Reading>(true, 33'333, as_shipped());
+    const std::uint64_t list = r->w.mem.get<std::uint64_t>(r->w.text_list + 0x8);
+    const std::uint64_t five = r->w.mem.get<std::uint64_t>(list + 8 * 5);
+    r->w.mem.put<std::uint64_t>(list + 8 * 5, 0);
+    title_of_the_game(r->w);
+    r->steps(60);
+    CHECK(group_of(*r, Group::Text) == GroupState::Ok);  // by the others
+    r->w.mem.put<std::uint64_t>(list + 8 * 5, five);
+    if (!whole) r->w.mem.put<std::uint32_t>(five + 0xC, 0x7FFF'FFFF);
+    r->w.show();
+    r->w.world();
+    r->steps(60);
+    return r;
+  };
+  CHECK(group_of(*run(true), Group::Text) == GroupState::Ok);
+  const auto off = run(false);
+  CHECK(group_of(*off, Group::Text) == GroupState::Tripped);
+  CHECK(off->task.backend().book().why(Group::Text) == GroupWhy::Proof);
+  CHECK(groups_in(*off, GroupState::Tripped) == 1);
 }
 
 TEST_CASE("frame: discovery for a thread of our own needs no registration, no task hub and no [task] in the layout") {

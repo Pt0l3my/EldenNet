@@ -898,6 +898,29 @@ void FakeWorld::rebuild_near() {
   mem.put<std::uint64_t>(roster + rf_ + 0x28, near + 0x10 * npcs.size());
 }
 
+void FakeWorld::hide(std::initializer_list<const char*> items) {
+  for (const char* item : items) {
+    const std::uint64_t slot = at(std::string("st_") + item);
+    if (hidden_.try_emplace(item, mem.get<std::uint64_t>(slot)).second) mem.put<std::uint64_t>(slot, 0);
+  }
+}
+
+void FakeWorld::show(std::initializer_list<const char*> items) {
+  const auto put = [&](const std::pair<const std::string, std::uint64_t>& kept) {
+    mem.put<std::uint64_t>(at("st_" + kept.first), kept.second);
+  };
+  if (items.size() == 0) {
+    for (const auto& kept : hidden_) put(kept);
+    hidden_.clear();
+  }
+  for (const char* item : items) {
+    if (const auto kept = hidden_.find(item); kept != hidden_.end()) {
+      put(*kept);
+      hidden_.erase(kept);
+    }
+  }
+}
+
 void FakeWorld::title() {
   const std::uint64_t roster = instance("characters");
   mem.put<std::uint64_t>(roster + rf_ + 0x10, 0);

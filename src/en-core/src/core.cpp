@@ -2430,6 +2430,7 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
   }
   prev_counter_ = s.life.load_counter;
   prev_in_world_ = in_world_now;
+  caps_ = caps_of(s.health);  // a group passes its test when the game has made its objects, some only for a loaded save
 
   const bool at_title = !s.life.main_player && s.life.screen == proto::Screen::Title;
   switch (state_.phase) {
@@ -2438,7 +2439,6 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
     case Phase::Gate:
       // DataReady lost (C2 overflowed): the task ticks and phase A passed if the structural groups are Ok.
       if (!structural_ok(s.health)) return;
-      if (caps_.groups == proto::GroupSet::None) caps_ = caps_of(s.health);
       enter(Phase::Ready, at, out);
       if (state_.level == Level::Starting) set_level(Level::L2, at, out);
       [[fallthrough]];

@@ -329,7 +329,8 @@ PhaseA ErBackend::text_phase_a(const GameThread& gt) {
   const auto msgs = item_object(gt, Group::Text, Item::Messages);
   if (!msgs) return tick_[roles::index(Item::Messages)] == kNull ? PhaseA::Running : PhaseA::Failed;
   const auto count = msgs->integer(b_.field(Fld::MsgCount));
-  if (!count || *count < kMinTextTables || *count > 4096) return miss_text(0, TextMiss::Count);
+  if (!count || *count < 0 || *count > 4096) return miss_text(0, TextMiss::Count);
+  if (*count < kMinTextTables) return PhaseA::Running;  // fewer than any game has: the store is still being filled
   return prove_text(gt);
 }
 
@@ -756,7 +757,9 @@ PlaceSeen::State ErBackend::find_place(const GameThread& gt, std::uint64_t self)
 void ErBackend::read_requests(const GameThread& gt, proto::WorldSnapshot& out) {
   std::size_t done = 0;
   if (book_.live(Group::Text)) {
-    const std::size_t take = std::min<std::size_t>({text_count_, opts_.text_per_tick, proto::kMaxNewText});
+    // The asks wait until the texts have passed both tests: before, a table may be there that is not proved yet.
+    const bool ready = ok(Group::Text) && book_.phase_b(Group::Text);
+    const std::size_t take = std::min<std::size_t>({ready ? text_count_ : 0, opts_.text_per_tick, proto::kMaxNewText});
     for (; done < take; ++done) {
       proto::TextEntry e;
       e.fmg = text_asks_[done].fmg;
@@ -772,7 +775,7 @@ void ErBackend::read_requests(const GameThread& gt, proto::WorldSnapshot& out) {
   text_count_ -= done;
 
   done = 0;
-  const PhaseA proved = param_count_ != 0 && book_.live(Group::Params) ? prove_params(gt) : PhaseA::Running;
+  const PhaseA proved = param_count_ != 0 && ok(Group::Params) ? prove_params(gt) : PhaseA::Running;
   if (proved == PhaseA::Failed) trip(Group::Params, GroupWhy::Proof);
   if (book_.live(Group::Params)) {
     if (proved != PhaseA::Passed) return;  // the asks wait for the proof

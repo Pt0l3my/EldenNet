@@ -31,8 +31,12 @@ namespace {
 Verdict judge_rest(const proto::WorldSnapshot& s, bool session_failed) noexcept {
   using proto::LobbyState;
   using proto::MultiplayRole;
-  const bool session_ok = !session_failed && s.health.of(proto::Group::Session).state == proto::GroupState::Ok;
-  if (!session_ok) return {false, Unclean::SessionFailed};
+  const proto::GroupState session = s.health.of(proto::Group::Session).state;
+  // At the title a table without the lobby's state has nothing yet to test the group by: what would tell it is made
+  // when a save is loaded. The title is then judged by the screen, as such a table's title always is (O230); a world is
+  // never clean before the group has passed.
+  const bool waits = session == proto::GroupState::Untested && !s.life.main_player && !s.session.carries_lobby;
+  if (session_failed || (session != proto::GroupState::Ok && !waits)) return {false, Unclean::SessionFailed};
   if (s.session.anticheat) return {false, Unclean::AntiCheat};
   if (s.session.ersc_loaded) return {false, Unclean::CoopMod};
   // Each of the three counts where the game's table carries it, and must then read as solo (O230).

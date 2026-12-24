@@ -89,6 +89,8 @@ struct TaskStatus {
   std::atomic<std::uint64_t> throttle_entries{0};
   std::atomic<bool> throttled{false};
   std::array<std::atomic<proto::GroupState>, proto::kGroupCount> groups{};  // each group's state, after every tick
+  std::array<std::atomic<GroupWhy>, proto::kGroupCount> whys{};  // why it is off, before its GroupTripped goes out
+  std::atomic<std::uint64_t> objects{0};                         // ErBackend::objects, after every snapshot
   std::atomic<ReadMode> mode{ReadMode::Dormant};  // the last snapshot's
   std::atomic<std::uint64_t> vtable_skips{0};
   // Steady reading (a reader on a thread of our own): readings dropped because the structure changed while they were

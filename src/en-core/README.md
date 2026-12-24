@@ -13,7 +13,9 @@ memory and the store come later.
 
 - **The gate** (`gate.hpp`, ARCH §5.1, DESIGN §3.4). `judge(snapshot, session_failed)` is the predicate: `session` Ok,
   no anti-cheat, no co-op mod, and a solo world of one's own (Host, one's own world, no lobby, one entry in the player
-  set) when the main player is there, else a quiet title (the title screen, no lobby). The first clause that fails is
+  set) when the main player is there, else a quiet title (the title screen, no lobby). At the title an untested
+  `session` is no failure where the table lacks the lobby's state: what tests it is made when a save is loaded, and a
+  world is never clean before it has passed. The first clause that fails is
   the verdict's reason (`Unclean`: `gap`, `session_failed`, `anticheat`, `coop_mod`, `not_solo`, `lobby`, `loading`).
   The role, one's own world and the lobby are asked for only where the game's table carries them
   (`Session::carries_…`); a co-op mod's module is never clean (DECISIONS O230). A value the table carries and that was

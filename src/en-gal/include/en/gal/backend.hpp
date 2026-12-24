@@ -42,7 +42,15 @@ inline constexpr std::uint32_t kWalkEntries = 48;
 inline constexpr std::uint32_t kWalkMost = 128;
 // The near list's bounds that make sense: no more than a megabyte of elements (ARCH §6.6 #4; WHY§572).
 inline constexpr std::uint64_t kMaxNearListBytes = 0x10'0000;
+// Phase A's own ticks, the reader's first: what they leave untested (an object the game hasn't made yet) every
+// snapshot after them tests again. Nothing is tested before the game shows its title or a character of the player's:
+// in its first seconds every manager may be missing or half made. At the title several aren't there until a save is
+// loaded (WHY§326, §342). Neither is a fault, however long it lasts.
 inline constexpr std::uint32_t kPhaseATicks = 8;
+inline constexpr std::uint32_t kObjectsEvery = 5;     // the snapshots between two looks at which objects are there
+inline constexpr std::uint32_t kTestMisses = 3;       // a group's test failed this many times running: it is off
+inline constexpr std::uint32_t kWorldReadings = 50;   // the full snapshots of a world that phase B may take
+inline constexpr std::uint32_t kProofReadings = 600;  // and a world's for the texts and the tables, proved in parts
 
 struct BackendOptions {
   ReadBudget budget;
@@ -129,7 +137,14 @@ class ErBackend final : public proto::GameBackend {
   // thread of our own is in no group: its first tick checks none and answers ok.
   GroupCheck first_tick(const proto::GameThread& gt, bool check_group = true);
   [[nodiscard]] const SteadyCounts& steady() const noexcept { return steady_; }
+  // The game's objects at the last look, by their items' places (roles::Item), a bit each: in the low half the ones
+  // that were there, in the high half the ones this build has a place for. 0 before the first look.
+  [[nodiscard]] std::uint64_t objects() const noexcept {
+    return (std::uint64_t{objects_known_} << 32) | objects_there_;
+  }
   // One tick of phase A (at most kPhaseATicks): each untested group's test. Failed means a structural group failed.
+  // Passed means that the snapshots may begin: a group whose objects are not there yet stays untested, is not read,
+  // and is tested by every snapshot outside a loading screen until they are (test_groups).
   PhaseA phase_a(const proto::GameThread& gt);
   // The flags group alone, in a tick of its own (the eleventh read-only round; WHY§457): for a build whose layout
   // places the event flags and nothing else yet, so that snapshot() never reaches them (its mode asks the lifecycle
@@ -477,7 +492,7 @@ class ErBackend final : public proto::GameBackend {
   // compare, with its three-tick rule).
   std::optional<ObjView> item_object(const proto::GameThread& gt, proto::Group g, roles::Item item, bool hard = true);
 
-  void read_lifecycle(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  void read_lifecycle(const proto::GameThread& gt, proto::Life& life);
   void read_session(const proto::GameThread& gt, proto::WorldSnapshot& out);
   bool read_player(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // The number at a place of the gear, 0 for none; and which of a hand's slots is the one in use.
@@ -489,7 +504,23 @@ class ErBackend final : public proto::GameBackend {
   void read_camera(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_flags(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_requests(const proto::GameThread& gt, proto::WorldSnapshot& out);
-  void phase_b(const proto::GameThread& gt, const proto::WorldSnapshot& out);
+  // Which of the game's objects are there, for the log (objects()): each static the build has a place for, looked at
+  // once in kObjectsEvery snapshots, with nothing concluded from it and no group charged.
+  void look_at_objects(const proto::GameThread& gt);
+  // Phase A's tests, of the groups still untested: the cheap ones (`proofs` off), or the texts' and the tables', which
+  // take what the tick's budget leaves. Answers whether one still waits.
+  bool test_groups(const proto::GameThread& gt, bool proofs);
+  // Phase B's tests, of the groups that have not passed them in this world. One that fails is tried again on the next
+  // full snapshot, and is off at the last (`last`). Answers whether the structural groups have all passed.
+  bool phase_b(const proto::GameThread& gt, const proto::WorldSnapshot& out, bool last);
+  bool flags_phase_b(const proto::GameThread& gt);
+  // Whether a group is read: it passed phase A's test and is not off. And whether it has been tested at all.
+  [[nodiscard]] bool ok(proto::Group g) const noexcept { return book_.state(g) == proto::GroupState::Ok; }
+  // Whether the game is far enough on for a test: its title stands, or the player's character does.
+  [[nodiscard]] static bool game_up(const proto::Life& life) noexcept {
+    return life.screen == proto::Screen::Title || (life.main_player && life.screen != proto::Screen::Loading);
+  }
+  [[nodiscard]] bool tested(proto::Group g) const noexcept { return book_.state(g) != proto::GroupState::Untested; }
   void playthrough_ready(const proto::GameThread& gt, const proto::WorldSnapshot& out);
 
   // A character's parts: vitals and motion (world), reaction and grip (combat). Fills `chr`; false on a world fault.
@@ -595,7 +626,15 @@ class ErBackend final : public proto::GameBackend {
   std::uint32_t phase_a_ticks_ = 0;
   bool phase_a_done_ = false;
   bool in_world_ = false;        // the last snapshot was in the world
-  bool phase_b_pending_ = false; // the next full snapshot starts a playthrough
+  bool phase_b_pending_ = false; // a playthrough has begun, and not every group has passed phase B in it
+  bool ready_told_ = false;      // PlaythroughReady went out for it
+  std::uint32_t world_readings_ = 0;  // the full snapshots since it began
+  std::uint32_t untested_readings_ = 0;  // the full snapshots, of any world, with a group still untested
+  std::array<std::uint8_t, proto::kGroupCount> misses_{};  // each group's failed tests running (kTestMisses)
+  std::uint16_t faulted_tick_ = 0;    // the groups that faulted while this snapshot was read, a bit each
+  std::uint32_t objects_known_ = 0;   // look_at_objects: the items with a place in this build, a bit each
+  std::uint32_t objects_there_ = 0;   // and those that were not empty at the last look
+  std::uint32_t objects_wait_ = 0;    // the snapshots until the next look
   std::uint64_t main_player_ = 0;
   std::optional<std::uint64_t> last_play_time_;
   std::uint64_t pending_gap_ = 0;

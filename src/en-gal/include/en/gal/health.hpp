@@ -81,6 +81,7 @@ class GroupBook {
   // Takes the group off for the session; answers whether it was live before.
   bool trip(proto::Group g, GroupWhy why) noexcept;
   void set_phase_b(proto::Group g, bool passed) noexcept { at(g).phase_b = passed; }
+  [[nodiscard]] bool phase_b(proto::Group g) const noexcept { return at(g).phase_b; }
   // A hard fault; answers whether it tripped the group's breaker now.
   bool hard_fault(proto::Group g, std::uint64_t now_ms) noexcept;
   void begin_tick() noexcept;

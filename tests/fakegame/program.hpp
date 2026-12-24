@@ -240,6 +240,10 @@ struct Options {
   std::uint64_t title_frames = 30;
   std::uint64_t load_frames = 10;
   bool stay_title = false;
+  // late_statics: the statics as the real game has them (Lodestar's nineteen runs, 2026-12-24): for the title's first
+  // N frames all but the task hub are empty; after them the roster, the gauges, the run warden and the clock stay
+  // empty until a world loads, and are empty again at the second title. 0: every static from the start.
+  std::uint64_t late_statics = 0;
   std::uint64_t reload_every = 0;  // world frames between loading screens; 0 never
   std::uint32_t actors = 6;        // besides the main player; at most kMaxNear - 1
   bool online = false;
