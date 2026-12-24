@@ -9,13 +9,15 @@
 //   a part     where its name lies, its number, its type, its number within the type, its model's place in the list of
 //              models, then position, turn and scale, and where its other blocks lie: the third begins with the entity
 //              number, and of a character the fourth holds two zeros, a number that is passed over, the character's row
-//              and its talk's number
+//              and its talk's number. From 0x1c on the third is said to hold the numbers of up to eight groups that the part
+//              belongs to: a lead, borne out when scripts name such numbers (0013 §15.11)
 //
 // The fourth block gave the same numbers as a reading of the same maps in another way: 543 characters of 543.
 //
 // The game still holds files of older versions. One this reader was never checked against is read only when the file
 // itself bears the form out (`Placement::borne_out`), whatever its version.
 // The events, the points and the routes are passed over. A part's own name is not read.
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -48,6 +50,9 @@ struct Placement {
     std::int32_t row = 0;   // in the table of characters
     std::int32_t talk = 0;  // its conversation
     bool odd = false;       // the block doesn't begin with two zeros, so it may be no such block
+    // The groups that it belongs to, 0 for none; `cramped` when its block has no room for them.
+    std::array<std::uint32_t, 8> groups = {};
+    bool cramped = false;
     friend constexpr bool operator==(const Character&, const Character&) = default;
   };
   struct Part {

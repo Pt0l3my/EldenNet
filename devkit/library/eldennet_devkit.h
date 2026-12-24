@@ -2,8 +2,8 @@
  * player's PC and for nothing else (EldenNet O75 and O79; DataPiler DP39 and its design 0003).
  *
  *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
- *   map, a map tile's pixels, how high the ground lies, a great fight's numbers, or where a script sets a flag that the
- *   caller names. It never hands over a file, takes no path within the archives and lists none. What it hands over is
+ *   map, a map tile's pixels, how high the ground lies, a great fight's numbers, where a script sets a flag that the
+ *   caller names, or what it asks before it switches a character that the caller names on or off. It never hands over a file, takes no path within the archives and lists none. What it hands over is
  *   the game's: it is for the player's own PC, and the caller's own rules keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
  *   executable at each en_dk_open, stay in memory and are never handed over. The Oodle library is the one in the
@@ -20,7 +20,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 11u
+#define EN_DK_ABI 12u
 
 #ifdef __cplusplus
 extern "C" {
@@ -275,6 +275,70 @@ typedef int32_t (*en_dk_take_flag)(void* context, const en_dk_flag* flag);
 
 enum { EN_DK_FLAGS_MOST = 1024 };
 
+/* A body that a map holds for one of the characters whose rows a caller named (DataPiler DP50). */
+typedef struct en_dk_body {
+  uint32_t entity;    /* 0 for none: no script can name it by itself */
+  int32_t row;        /* in the table of characters */
+  uint32_t type;      /* 2 a character, 10 one set aside */
+  uint32_t groups[8]; /* whose numbers a script may name in its place; 0 for none */
+} en_dk_body;
+
+typedef struct en_dk_body_count {
+  uint32_t version;
+  uint32_t characters; /* in the map, of both types, whoever they are */
+  uint32_t given;      /* handed over */
+  uint32_t grouped;    /* characters that belong to a group, whoever they are */
+  uint32_t cramped;    /* characters whose record has no room for groups: with any of them the groups are in doubt */
+} en_dk_body_count;
+
+/* `body` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_body)(void* context, const en_dk_body* body);
+
+/* A step in a map's event script that switches a body on or off that a caller named, and the flags that the same event
+ * asks before it (DataPiler DP50). */
+enum { EN_DK_ASKS_MOST = 8 };
+enum { /* what the event has waited for before the step, on the way there that waits least */
+  EN_DK_AFTER_NOTHING = 0,
+  EN_DK_AFTER_TIME = 1, /* some time alone */
+  EN_DK_AFTER_SOMETHING = 2
+};
+typedef struct en_dk_switch {
+  uint32_t body;  /* a body's own number, or that of a group, as the step names it */
+  uint32_t event; /* the event it stands in: one of the map's, or one that every map shares */
+  uint32_t on;    /* 1 when it switches the body on, 0 when it switches it off */
+  uint32_t after; /* EN_DK_AFTER_ */
+  uint32_t asks;  /* how many flags follow; EN_DK_ASKS_MOST + 1 when the event asks more, and then none does */
+  uint32_t ways;  /* that lead to the step through the event; 0 when there are more than are followed, or no flag is told */
+  uint32_t flags[EN_DK_ASKS_MOST]; /* the lowest number first */
+  uint32_t set[EN_DK_ASKS_MOST];   /* for each of them, on which of the ways it has to be set: bit n for the way n */
+  uint32_t clear[EN_DK_ASKS_MOST]; /* and on which clear; 0 in both: it is asked, and the step can be reached either way */
+} en_dk_switch;
+
+typedef struct en_dk_switch_count {
+  uint32_t version;
+  uint32_t events, steps;
+  uint32_t amiss;
+  uint32_t shared;
+  uint32_t shared_amiss;
+  uint32_t given;
+  uint32_t runs;
+  uint32_t lost;
+  uint32_t short_of;
+  uint32_t odd;
+  uint32_t cut_short;   /* these twelve as in en_dk_fight_count */
+  uint32_t switches;    /* steps gone through that switch a body, whoever it is */
+  uint32_t unreached;   /* of them, those that no way through their event leads to */
+  uint32_t jumps;       /* steps that may leave out what follows them, or end the event */
+  uint32_t lost_jumps;  /* of them, those that lead nowhere */
+  uint32_t passed_over; /* steps that may be jumps or waits, of a kind that isn't known here */
+  uint32_t header[16];
+} en_dk_switch_count;
+
+/* `change` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_switch)(void* context, const en_dk_switch* change);
+
+enum { EN_DK_ROWS_MOST = 1024, EN_DK_BODIES_MOST = 8192 };
+
 #ifndef EN_DK_API
 #define EN_DK_API
 #endif
@@ -356,6 +420,21 @@ EN_DK_API int32_t en_dk_fights(en_dk_game* game, uint32_t map, en_dk_take_fight 
  * program itself sets, one that a character's talk script sets, and one that is changed as a bit of a counter. */
 EN_DK_API int32_t en_dk_flags(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
                               en_dk_take_flag take, void* context, en_dk_flag_count* count);
+
+/* Hands over the bodies that one map holds for the characters whose rows are in `rows`, in the file's order, and nothing
+ * of any other body. `row_count` is 1 to EN_DK_ROWS_MOST. `map`, the answers and `count` as in en_dk_places, but nothing
+ * is handed over of a file whose form this reader doesn't know. That a body's groups stand where they are read is a lead:
+ * it is borne out when scripts name such numbers, and cramped is 0. */
+EN_DK_API int32_t en_dk_bodies(en_dk_game* game, uint32_t map, const int32_t* rows, uint32_t row_count,
+                               en_dk_take_body take, void* context, en_dk_body_count* count);
+
+/* Hands over every step in one map's event script that switches one of the bodies or groups `wanted` on or off, each once,
+ * with the flags that the event asks before it, and nothing of any other body and nothing else that it asks.
+ * `wanted_count` is 1 to EN_DK_BODIES_MOST. `map`, the answers and `count` as in en_dk_fights. How such steps, and those
+ * that ask, wait and jump, are laid out is a lead: it is borne out when lost_jumps, unreached and passed_over are next to
+ * nothing over all the scripts. Not seen: a body that the game's program itself or a character's talk script switches. */
+EN_DK_API int32_t en_dk_switches(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
+                                 en_dk_take_switch take, void* context, en_dk_switch_count* count);
 
 #ifdef __cplusplus
 }
