@@ -1904,6 +1904,7 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
 - **What follows.** 41000000 to 41009999 is the range of the one model. en-0103 counts the pairs in it, how many of those have another model, and what stands in the rest. This doesn't touch 4311's four pairs: they stand within the narrow range.
 - **The six rows' numbers can't be given.** A share file may hold rows that a job picks by name or by an explicit list of ids (DP8), and a list of every number that a range could use isn't one (DP40's option (b)). It would take the owner's yes and a new step in DataPiler, and with a clean count nobody needs it.
 - **Settled for 4311** (ESQ18): its card is matched by the eight rows met in play, and grows with each round.
+  *Later (2026-12-24):* counted: 29 pairs, all of model 4100, and the six others all of 4101 (y1.112).
 
 ### y1.100 Iji is silent in the shipped content, taken for a troll; and 4717 is a step of Kalé's at which he is there
 
@@ -1923,6 +1924,7 @@ read by their number instead: none lies in a silent range. What came out:
 - **What hangs on it:** his body at the church is out while 4705 or 4717 stands, and put away while neither does. And event 4719 sets 4705 once 4700 and 4717 both stand.
 - **What it LIKELY is:** a step before his usual one, at which he is there, and which ends by itself. The label that others give it, asleep in the church, fits that. "Away" doesn't: he is away when neither stands.
 - **Open:** what event 4719 checks before it sets 4717. en-0103 asks that now, and whether another talk sets it.
+  *Later (2026-12-24):* 4717 comes from 4705 once 1042369414 is set, and no talk sets it (y1.112).
 
 ### y1.101 Two people fall back to an earlier stage at a step that nothing names: Patches would be silent, and Tanith in the wrong room
 
@@ -1938,6 +1940,7 @@ read by their number instead: none lies in a silent range. What came out:
 - **`tanith.hosting` can have its numbers.** ER04 §4.4 left open which of two label sets the game reads. The scripts settle it: her body in the hall, 523000038, is out at 3105 to 3108 and at no other step, and the one far below, at
   her lord's side, at 3109 to 3111. So she hosts while any of 3105 to 3108 stands: 3105 first, 3106 from the first letter (400073), 3108 from her talk after her lord's fall (16009208 with 16000800).
 - **Open:** what 3107 and 3694 wait for, and what sets 16009265, which 3110 waits for. en-0103 asks it, beside Kalé's whole block.
+  *Later (2026-12-24):* 3694 comes right after the second fight in the cave, before 3692; what 3107 waits for isn't a flag; 16009265 is read (y1.112).
 
 ### y1.102 The steps are held to their grounds by a test, for every quest person
 
@@ -2040,6 +2043,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Character index:** 28 placed "default" rows start on 6 or 27, and none of them has a talk of the game's. Those with a talk are on 0 or 26. Nothing to mend.
 - **The other way round is open:** whether a soldier stands on a team that EldenNet does not take for hostile. He would then stay out of the fights' lines. WHY§11 has the unnamed rows on 35 teams, and the set names four. en-0103, not yet sent,
   now also counts the unnamed rows by team, the rows of the six cards by team, and for five cards the kinds of bodies placed and how many of them have another model than the card's. Counts alone, under DP8.
+  *Later (2026-12-24):* 60 of the six cards' 205 rows are on team 48, which isn't in the hostile set (y1.112).
 
 ### y1.107 A great foe that speaks has a talk number of its own, and those that don't speak have none
 
@@ -2075,6 +2079,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Holders of a bar without a talk number,** 66 rows and two bodies whose row no job told, by our own ids: `foe:gold_warrior` 47200134 · `foe:falls_gargoyles` 47701165, 47700165 · `foe:silver_double` 526100965 · `siluria` no row known, body 12030390 · `lionel` 523610066, 523250066, 523290066 · `fortissax` 45110066 · `astel` 46200062 · `regal_ancestor` 46700065 · `placidusax` 45200072 · `foe:hooded_pair` 35600972 · `foe:academy_wolf` 31811024 · `loretta` 32520054, 32520921 · `foe:temple_one` 35700038 · `elden_beast` 21900078, 22000078 · `foe:catacomb_assassin` 21000820, 21001010, 21000930, 21000830 · `ordovis` 25000933, 25001933 · `tricia` 34600930, 37011930 · `foe:crystal_knight` 42900920 · `margot` 41301932 · `foe:sea_cave_chiefs` 41200910 · `astel_dark` 46200952 · `foe:sewer_omen` 48001935 · `esgar` 523860000 · `makar` 49100026 · `alecto` 21002922 · `bols` 46010920 · `adula` 45021922, 45021920 · `smarag` 45020920 · `foe:cleaver_one` 48200920 · `lansseax` 45102030 · `maggie` 41300032 · `adan` 523560020 · `gilika` 41301030 · `foe:drowned_mariner` no row known, body 1038520340, 49500020, 49500010 · `godefroy` 47500030 · `elemer` 31000931 · `boss:road_sentinel` 32510010 · `foe:windmill_one` 35600030 · `foe:headland_beast` 34600913 · `agheel` 45000010 · `darriwil` 42900010 · `foe:cellar_keeper` 43400910, 43401940, 43400940 · `foe:gate_sentinel` 32500033 · `ekzykes` 45010040 · `oneil` 30500140 · `hugues` 37040940 · `theodorix` 49110052 · `niall` 30500051 · `radahn` 47300040 · `greyll` 45000042 · `fire_giant` 47601050 · `vyke` 523040050 · `borealis` 45030050.
 - **What would settle the rest:** the flags of ten of these talks (DP54, allowed), which could go into en-0103; and a count of the event scripts' voice sounds by body, which needs the reader to learn the instruction, a new question to the owner and an update of DataPiler.
   *Later (2026-12-24, K753):* Engine took the first. The ten talks are in en-0103, which goes to the owner with package 60 (`docs/research/eldenring/jobs/en-0103-dp53.json`). The voice sounds wait until play shows a voice without a talk number.
+  *Later (2026-12-24):* the ten talks are read (y1.111).
 
 ### y1.108 The lines characters say unasked, read and tried on wip/b24: nearly all speak at the right stages, and three things go wrong
 
@@ -2115,3 +2120,37 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   It met every hold, so a line sent under a banner ended the talk too (conversation.cpp, `hold()`; the same sum stood in `gap_reopen()`).
 - **The mend** (ac2b7aad on test/unasked): each timer moves by its own share of the hold. The same replay then ends no talk, and all ten lines of the player's are answered. Two cases stand for it, one by the game's talk and a banner, one with a caller and eight lines sent during his calls.
 - **What it teaches:** a mend tried on one call alone passed. The fault showed when the real times were played through, with the player speaking meanwhile.
+
+### y1.111 What ten great foes' talk scripts ask: LIKELY that the fight is on and that it has turned, by two flags with one pattern
+
+`2026-12-24` · FACT for the flags each script holds (en-0103, DP54; game 2.7.2.0), LIKELY for what they mean; nothing here was seen in play · `#devkit` `#datapiler` `#bosses` `#talk` · refs: y1.56, y1.107, ER07 §4.4, K753, Lodestar 24 and 25
+
+- **Asked:** what starts a great foe's shout in mid-fight (y1.107). Ten of the talks with a number of their own were read, step by step.
+- **All ten ask the same four flags,** 6000, 6001, 9000 and 3000. So did 20 of the 21 talks read before. They tell nothing of the fight; 9000 is the rest at a grace.
+- **All ten ask whether the foe has fallen,** seven by the number of the fight's holder, and `godrick`, `mohg` and `rykard` by the fall's other flag, 9101, 9112 and 9122.
+- **"The fight is on" is LIKELY the holder's own number plus 2005.** For `margit`, 10000850, that is 10002855. Nine of the ten ask it. The tenth is the second body of `maliketh` (202101300), which is there only once the fight has turned.
+- **"The fight has turned" is LIKELY the holder's number plus 2002,** 10002852 for `margit`. Nine ask it, and that second body asks it in place of the first. `mohg`'s talk doesn't; it has six marks of its own instead, 12052700 to 12052705.
+- **Seven have marks of their own, LIKELY so that no speech comes twice.** `margit` asks 10002703 and then sets it, and sets 10002705, which he never asks. ER07 §4.4 has the 27xx numbers of a cave as volatile, so LIKELY they don't outlast a loading screen and have to be watched while the fight runs.
+  `maliketh`'s two bodies share one that LIKELY lasts, 13009205, and `mohg` sets such a one too, 12059205. `rennala`'s second body only asks and clears hers, so something else sets them.
+- **What no flag tells:** the foe's health, and the Tarnished's death by them. `margit`'s line at that death hangs on something this list doesn't show, LIKELY the script's own look at the player. If 10002852 comes at six tenths of his health, the map's event script sets it.
+- **What it may give:** two flags for each great fight, its beginning and its turn, for less than any reading of health. Lodestar watches `margit`'s four in the next fight with him that is needed anyway.
+- **What sets them** wasn't asked. That is DP53's question, allowed, and can go with the next job that is needed.
+
+### y1.112 The rest of en-0103: many soldiers' rows are on team 48, which EldenNet doesn't take for hostile; and Kalé is put away for Ranni
+
+`2026-12-24` · FACT for the counts and for what the scripts ask (en-0103; game 2.7.2.0), LIKELY where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#quests` `#roster` · refs: y1.96, y1.98, y1.99, y1.100, y1.101, y1.106, DESIGN §5.3, DP8, DP38, DP53
+
+- **The soldiers' sides (y1.106).** Of the 205 rows of the six cards, 135 are on a team that EldenNet takes for hostile and 60 are on **48**: 27 of 46 for `godrick_soldier`, 13 of 27 for `raya_lucaria_soldier`, 17 of 52 for `leyndell_soldier`, 3 of 40 for `demi_human`, none for the two others.
+  Of all 6,325 unnamed rows, 366 are on 48.
+  - *Why it matters:* if such a soldier keeps his row's team in play, he isn't hostile to EldenNet, and stays out of the fights' lines.
+  - *Not known:* what 48 stands for, how many of these rows are placed, and the live team, which alone counts (DESIGN §5.3). A look at the live teams of a camp's soldiers settles it; S7 is to do that anyway.
+- **The demi-humans' card (y1.99):** in 41000000 to 41009999 stand 29 pairs of a row and a model, all of model 4100. The six others are all of model 4101. So the narrower range, which Lore has taken over, is right.
+- **`boggart` has a helper's row, 533310026.** His own number, 133100, and this row's, 133101, both hold `blackguard`. The other word asked, for `tragoth`, doesn't fit.
+- **`patches`, 3694:** set once 31000850 is, while 31009256 isn't. 31000850 is his second body with a fight in the cave. So 3694 LIKELY comes right after the second fight, when he has begged off, and goes when 31009256 is set, LIKELY by his talk, for the last shop, 3692.
+  y1.101's mend holds: 3694 belongs to `last_shop`. It comes before 3692, though, not after it.
+- **`tanith`, 3107:** its step asks no flag but 3100, that she is friendly. So what it waits for isn't a flag, and the scripts' flags can't tell it. **3110** waits for 16009265, which event 16003705 sets at 3109 once nobody rests at a grace. So she LIKELY goes on from 3109 by herself, and `passed(…)` for her vigil is right.
+- **`kale`:**
+  - *4717* comes from 4705 once 1042369414 is set, and goes back to 4705. No talk script sets or clears it.
+  - *4718 is set by Ranni's own event 3759,* on the two flags that her stage 3746 waits for, and by two more events at the church while she is there. LIKELY it puts him away for her, as 3758 does with her (y1.80). So he LIKELY isn't at the church while she is.
+  - *4706 to 4716 and 4719* are set by no event script. Two events under the capital put him away too, one while 4705, 4708, 4709 and 4710 are clear, the other while 4705 and 4710 are. SPECULATION: they are left from a longer road that the game doesn't walk.
+- **3061 to 3065** each ask more than eight flags that the job didn't name, so by DP53's bounds none is told. What the five marks stand for stays LIKELY, as y1.96 has it. None of the 176 flags asked for graces in the open lands is set by an event script, so they LIKELY come from the graces themselves.
