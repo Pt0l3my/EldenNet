@@ -492,3 +492,34 @@ TEST_CASE("B57: a thing described and not named, by the question's own words") {
   CHECK(asked(world("described = 3\n", 10), {"What is that brindled thing like a quern?"}) == bridge);
   CHECK(asked(world("described = 3\n", 11), {"What is that brindled thing like a quern?"}) == kPost);
 }
+
+TEST_CASE("B79: a question that points back keeps the lines of the turn before") {
+  const auto world = [](const std::string& back) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + back;
+      }
+    });
+  };
+  const UnitsWorld w = world("back = [\"it\", \"they\", \"tell me more\"]\n");
+  const auto asked = [](const UnitsWorld& of, std::vector<std::string> player, std::vector<std::string> shown) {
+    Moment m;
+    m.player = std::move(player);
+    m.shown = std::move(shown);
+    return pick(of, m);
+  };
+  // Shown last turn and named by nobody since: they stay, 2 as if named before and 1 for being shown.
+  const std::string kept = kPost + " " + kStranger + "=3";
+  CHECK(asked(w, {"Do they mean harm?"}, {kStranger}) == kept);
+  CHECK(asked(w, {"Tell me more."}, {kStranger}) == kept);
+  // It points at nothing: nothing stays. Nor does it where nothing was shown, or the content has no such list.
+  CHECK(asked(w, {"Good night then."}, {kStranger}) == kPost);
+  CHECK(asked(w, {"Do they mean harm?"}, {}) == kPost);
+  CHECK(asked(world(""), {"Do they mean harm?"}, {kStranger}) == kPost);
+  // What it names besides goes first, and what it names before it points is what it points at.
+  const std::string watch = asked(w, {"What of the watch?"}, {});
+  CHECK(asked(w, {"Do they know of the watch?"}, {kStranger}).find(kStranger) != std::string::npos);
+  CHECK(asked(w, {"What of the watch, do they mean harm?"}, {kStranger}) == watch);
+  // It opens nothing: a line that is closed by now does not come back.
+  CHECK(asked(w, {"Do they mean harm?"}, {"lore.things.none"}) == kPost);
+}

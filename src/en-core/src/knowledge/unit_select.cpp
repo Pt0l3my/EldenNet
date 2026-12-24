@@ -598,6 +598,31 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     strong.push_back(entry_of(u.id));
     for (const std::string& r : u.related) beside.push_back(entry_of(r));
   }
+  // "Does it hurt?" points back at what was spoken of (Lore's B79). The lines before say what is meant, for two turns;
+  // after that nothing does, and the talk lost its subject. So once the talk gives nothing to any line of the turn
+  // before, those lines stay chosen: they make no line strong and bring nothing beside them. A line that names a thing
+  // and then points means that thing ("Who is the king, is he old?"), and keeps nothing.
+  std::size_t at = newest.words.size();
+  for (const auto& p : back_) {
+    for (std::size_t k = 0; k + p.size() <= newest.words.size() && k < at; ++k) {
+      if (same_phrase(p, std::span(newest.words).subspan(k, p.size()))) at = k;
+    }
+  }
+  if (at < newest.words.size() && !of_kin && !where) {
+    std::string head;
+    for (std::size_t k = 0; k < at; ++k) head += newest.words[k] + " ";
+    const Spoken before(head, aliases_);
+    const bool held = std::any_of(scored.begin(), scored.end(), [&](const Scored& s) {
+      return (s.talk > 0 && shown(s.unit->id)) ||
+             std::any_of(s.unit->topics.begin(), s.unit->topics.end(), [&](const std::string& topic) {
+               const Term& term = term_of(topic);
+               return term.score == kPickNewest && before.holds(term.words);
+             });
+    });
+    for (Scored& s : scored) {
+      if (!held && s.talk == 0 && shown(s.unit->id)) s.talk = kPickOlder;
+    }
+  }
   const auto among = [](const std::vector<std::string_view>& set, std::string_view id) {
     return std::find(set.begin(), set.end(), id) != set.end();
   };

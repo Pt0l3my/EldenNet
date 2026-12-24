@@ -854,6 +854,7 @@ class Knowledge {
   std::vector<TopicAlias> aliases_;
   std::vector<std::vector<std::string>> here_;
   std::vector<std::vector<std::string>> kin_;
+  std::vector<std::vector<std::string>> back_;
   std::size_t described_ = 0;
   // For `described`, built at load: the library's texts by word, each word by its stems, and each text's unit. A text is
   // one version of a part, its `inside` apart; they stand by entry, part and version.
