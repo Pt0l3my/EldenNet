@@ -10,7 +10,7 @@ audience = ["all"]
 subjects = ["npc:corhyn"]
 when    = ["true"]
 spoiler = 0
-topics  = ["golden order", "the order", "faith", "law"]
+topics  = ["golden order", "the order", "the faith", "your faith", "what faith", "whose law", "law here", "what law", "law of the land", "laws"]
 see     = ["lore.powers.erdtree.tree", "lore.peoples.misbegotten.servants"]
 src     = ["lore-note:powers.golden_order.order"]
 content = "base"
@@ -21,14 +21,14 @@ text    = "The Golden Order is the faith and law of the Erdtree, and ruled the w
   [[entry.part]]
   id      = "scorn"
   audience = ["kind:folk", "kind:learned", "kind:faithful"]
-  topics  = ["horned", "horns", "misshapen", "outcast", "forbidden", "heretic", "heresy"]
+  topics  = ["horned", "horns", "misshapen", "outcast", "heretic", "heresy", "what is forbidden", "it forbidden", "why forbidden", "forbidden here"]
   text    = "The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out."
 
   # Names the hunt and its quarry, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "hunters"
   audience = ["kind:death_wise", "kind:learned~rumour", "kind:faithful~rumour"]
-  topics  = ["hunter of the dead", "order's hunters", "stain", "heretic", "heresy"]
+  topics  = ["hunter of the dead", "order's hunters", "heretic", "heresy", "a stain on the"]
   text    = "Hunters of the Golden Order go after those who live in death, whom it holds to be a stain."
 
   # B21: the strict school, as the learned and the faithful have heard of it; the Order's own scholar and its hunter

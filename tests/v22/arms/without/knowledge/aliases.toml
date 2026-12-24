@@ -8,12 +8,13 @@ schema = 1
 # (their profile's active stage) choose among what they know of its region.
 here = [
   "this place", "these parts", "around here", "round here", "hereabouts", "happened here", "what is here",
-  "where are we", "where am I", "this village", "this castle", "this town",
+  "where are we", "where am I", "this village", "this castle", "this town", "wrong with this land", "safe ahead",
+  "lies ahead", "what is ahead",
 ]
 
 # Asked after the speaker's own people, which names nobody: it chooses the lines the speaker is told from inside (`inside`
 # in the library), and no line that others hold of the same people (Lore's sheet B56).
-kin = ["your people", "your kind", "your folk", "your kin", "those like you", "others like you"]
+kin = ["your people", "your kind", "your folk", "your kin", "your own kin", "your own people", "those like you", "others like you"]
 
 [[alias]]
 says  = ["forest", "trees"]
@@ -28,19 +29,19 @@ says  = ["wolves"]
 topic = "wolf"
 
 [[alias]]
-says  = ["fortress", "keep", "stronghold"]
+says  = ["fortress", "the keep", "old keep", "stronghold"]
 topic = "castle"
 
 [[alias]]
-says  = ["highway", "path", "way north"]
-topic = "road"
+says  = ["highway", "the path", "this path", "that path", "which path", "a path", "way north"]
+topic = "the road"
 
 [[alias]]
-says  = ["money", "cost"]
+says  = ["money", "does it cost", "does that cost", "cost me", "how much for", "how much is"]
 topic = "runes"
 
 [[alias]]
-says  = ["sell", "selling", "buy", "buying", "shop"]
+says  = ["who sells", "someone who sells", "where can I buy", "place to buy", "where to buy", "a shop", "any shops"]
 topic = "trade"
 
 [[alias]]
@@ -52,10 +53,6 @@ says  = ["wyrm", "drake"]
 topic = "dragon"
 
 # ---- B3 ----
-
-[[alias]]
-says  = ["troll", "ogre"]
-topic = "giant"
 
 [[alias]]
 says  = ["ravine", "gully", "canyon"]
@@ -157,7 +154,7 @@ says  = ["shortcut", "side path", "way around"]
 topic = "cliff path"
 
 [[alias]]
-says  = ["spell", "magic", "wizard"]
+says  = ["a spell", "the spell", "that spell", "your spells", "any spells", "learn spells", "magic", "wizard"]
 topic = "sorcery"
 
 [[alias]]
@@ -166,7 +163,7 @@ topic = "shardbearer"
 
 [[alias]]
 says  = ["religion", "creed"]
-topic = "faith"
+topic = "the faith"
 
 [[alias]]
 says  = ["cemetery", "burying", "bury"]
@@ -258,7 +255,7 @@ says  = ["frog", "toad"]
 topic = "basilisk"
 
 [[alias]]
-says  = ["insect", "bug"]
+says  = ["insect", "a bug", "that bug", "those bugs", "big bug", "giant bug"]
 topic = "beetle"
 
 [[alias]]
@@ -270,7 +267,7 @@ says  = ["treasure chest", "a chest", "the chest", "that chest"]
 topic = "trapped chest"
 
 [[alias]]
-says  = ["charm", "pendant", "necklace"]
+says  = ["a charm", "this charm", "that charm", "these charms", "pendant", "necklace"]
 topic = "talisman"
 
 [[alias]]
@@ -278,7 +275,7 @@ says  = ["plants", "green leaves", "these leaves", "forage", "can I gather", "wo
 topic = "herb"
 
 [[alias]]
-says  = ["am hurt", "badly hurt", "got hurt", "injured", "wounded"]
+says  = ["am hurt", "badly hurt", "got hurt", "am injured", "am wounded", "been wounded", "was wounded"]
 topic = "heal"
 
 [[alias]]
@@ -302,7 +299,7 @@ says  = ["red ghost", "red man", "red spirit", "broke into my world"]
 topic = "invader"
 
 [[alias]]
-says  = ["outsider"]
+says  = ["an outsider", "outsiders like"]
 topic = "outlander"
 
 [[alias]]

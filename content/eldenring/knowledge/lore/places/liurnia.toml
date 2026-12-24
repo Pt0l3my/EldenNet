@@ -188,7 +188,7 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
 id      = "lore.places.liurnia.church_of_vows"
 when    = ["true"]
 spoiler = 0
-topics  = ["church of vows", "absolution", "atonement", "pastor", "forgiven", "forgiveness", "done something bad", "make amends"]
+topics  = ["church of vows", "absolution", "atonement", "pastor", "forgiveness", "done something bad", "make amends", "be forgiven", "forgiven for", "get forgiven"]
 see     = ["lore.places.liurnia.highways", "lore.history.age_of_the_tree.lake_wars"]
 src     = ["lore-note:places.liurnia.church_of_vows"]
 lexicon = ["Church", "Vows"]
@@ -205,7 +205,7 @@ text    = "The Church of Vows stands on the heights east of Liurnia's lake, and 
   [[entry.part]]
   id      = "dew"
   audience = ["tie:lore.places.liurnia.church_of_vows", "home:liurnia~rumour", "kind:faithful~rumour"]
-  topics  = ["celestial dew", "dew", "forgiven", "forgiveness", "absolution", "basin", "make amends", "atone", "water at the back"]
+  topics  = ["celestial dew", "dew", "forgiveness", "absolution", "basin", "make amends", "atone", "water at the back", "be forgiven", "forgiven for", "get forgiven"]
   text    = "Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion who wed the queen did so once, and those who were wronged let their grudge go."
 
 [[entry]]

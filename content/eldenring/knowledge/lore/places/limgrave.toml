@@ -10,7 +10,7 @@ schema = 1
 id      = "lore.places.limgrave.roads"
 when    = ["true"]
 spoiler = 0
-topics  = ["road", "grassland", "gate", "coast"]
+topics  = ["grassland", "gate", "coast", "the road", "this road", "that road", "which road", "old road", "a road", "any road"]
 see     = ["lore.places.limgrave.castle", "lore.places.limgrave.church", "lore.places.limgrave.east_woods"]
 src     = ["lore-note:places.limgrave.roads"]
 lexicon = ["Stormgate", "Castle", "Agheel", "Lake", "Mistwood", "Bridge", "Sacrifice"]
@@ -40,7 +40,7 @@ id      = "lore.places.limgrave.east_woods"
 subjects = ["npc:blaidd"]
 when    = ["true"]
 spoiler = 0
-topics  = ["woods", "mist", "howl", "howling", "wolf"]
+topics  = ["woods", "howl", "howling", "wolf", "misty woods", "mist in the woods", "mist in the trees"]
 src     = ["lore-note:places.limgrave.east_woods"]
 lexicon = ["Mistwood"]
 content = "base"
@@ -50,7 +50,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
 
   [[entry.part]]
   id      = "beasts"
-  topics  = ["bear", "beast", "beasts"]
+  topics  = ["beast", "beasts", "a bear", "the bear", "any bears", "big bear", "huge bear", "those bears"]
   text    = "Bears live in the Mistwood, and worse."
 
   # Hints at what lies under the woods, so it waits until the journey is under way: one Great Rune held.
@@ -166,7 +166,7 @@ text    = "West of the road the land ends in cliffs, with a wet shore below them
 
   [[entry.part]]
   id      = "dens"
-  topics  = ["shore cave", "coastal cave", "demi-human", "dusk"]
+  topics  = ["shore cave", "coastal cave", "demi-human", "at dusk", "after dusk"]
   lexicon = ["Coastal", "Cave"]
   text    = "Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk."
 
@@ -188,7 +188,7 @@ text    = "Summonwater Village, in the north-east of Limgrave, lies in ruins und
 
   [[entry.part]]
   id      = "boatman"
-  topics  = ["boatman", "boat", "horn", "tibia mariner", "mariner"]
+  topics  = ["boatman", "boat", "tibia mariner", "mariner", "a horn", "that horn", "the horn"]
   text    = "A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead."
 
 # B27: a lord's fort, and from inside for the lord whose it is. Who holds it, and what he asks, are his own road's.

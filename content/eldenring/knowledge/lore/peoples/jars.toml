@@ -26,7 +26,7 @@ inside  = "You are a living jar: one of the clay vessels that walk and fight."
 
   [[entry.part]]
   id      = "filled"
-  topics  = ["filled", "whose remains", "what remains", "inside a jar", "inside the jar", "what a jar holds", "inside you", "carry inside", "in your jar", "what is in you", "hollow", "your lid"]
+  topics  = ["whose remains", "what remains", "inside a jar", "inside the jar", "what a jar holds", "inside you", "carry inside", "in your jar", "what is in you", "hollow", "your lid", "filled with"]
   text    = "A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each."
   inside  = "A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each."
 

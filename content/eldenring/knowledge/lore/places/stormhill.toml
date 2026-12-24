@@ -10,7 +10,7 @@ schema = 1
 id      = "lore.places.stormhill.hill"
 when    = ["true"]
 spoiler = 0
-topics  = ["hill", "hill road", "gale", "wind"]
+topics  = ["hill", "hill road", "gale", "windy", "this wind", "wind here", "so much wind", "all this wind"]
 see     = ["lore.places.limgrave.roads", "lore.places.limgrave.castle"]
 src     = ["lore-note:places.stormhill.hill"]
 lexicon = ["Stormgate", "Castle"]
@@ -33,7 +33,7 @@ text    = "North of the Stormgate the road climbs through Stormhill, bare and wi
 
   [[entry.part]]
   id      = "giant"
-  topics  = ["giant", "gate"]
+  topics  = ["gate", "troll", "ogre", "a giant", "the giant", "any giants", "there giants"]
   text    = "A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it."
 
   [[entry.part]]
