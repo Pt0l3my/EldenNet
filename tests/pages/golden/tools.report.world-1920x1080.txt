@@ -291,7 +291,8 @@ stroke  rule          340,2271 1540x163  r5 w1 clip1
 text    gold          365,2291   67x20   clip1 glyphs 7 "Related"
 line    rule          365,2321  730x1    clip1
 text    ink.hi        380,2331   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      380,2359  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+text    ink.mute      380,2359  700x25   clip1 glyphs 68 "EldenNet's own log of this session, with nothing personal in it, and the folder to "
+text    ink.mute      380,2384  110x25   clip1 glyphs 11 "send it from."
 segment gold         1063,2345   14x0    w2 clip1 v
 segment gold         1072,2340    5x5    w2 clip1 v
 segment gold         1072,2345    5x5    r1 w2 clip1 ^

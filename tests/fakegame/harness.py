@@ -2437,8 +2437,11 @@ def check_workshop(r):
          rec.get("Where") == "The recordings folder, in EldenNet's data folder", "the recorder's state: %s" % rec,
          failures)
     flags = (d.get("world") or {}).get("flags", {}).get("rows", [])
-    need(flags and all(f.get("reads") == "U" and f.get("verified_here") == "no" for f in flags) and
-         any(f.get("alias") == "boss.godrick" for f in flags), "the world view's flags: %s" % flags[:3], failures)
+    with open(source_path("content", "eldenring", "flags", "catalog.toml"), encoding="utf-8") as f:
+        seen = {x["alias"] for x in tomllib.loads(f.read())["flag"] if x.get("verified")}
+    wrong = [f for f in flags if f.get("reads") != "U" or f.get("verified_here") != ("yes" if f.get("alias") in seen else "no")]
+    need(flags and not wrong and any(f.get("alias") == "boss.godrick" for f in flags),
+         "the world view's flags: %s of %d" % (wrong[:3], len(flags)), failures)
     kinds = (d.get("kinds") or {}).get("kinds", {}).get("rows", [])
     rules = (d.get("kinds") or {}).get("rules", {}).get("rows", [])
     need([k.get("name") for k in kinds] == kind_names() and rules and
