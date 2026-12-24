@@ -345,6 +345,28 @@ TEST_CASE("a character bound by a boss bar: its holder alone, while the bar show
   CHECK(id.resolve(c, {}, {}, cache).path != IdPath::CharBar);
 }
 
+TEST_CASE("the shipped rows of those who come when called: beside the Tarnished in a fight, whatever the live type says") {
+  const auto files = shipped_with();
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);
+  std::size_t called = 0;
+  for (const PersonaRow& p : pack.rows) {
+    for (const NpcParamRow& row : p.npc_params) {
+      if (row.form != "summon") continue;
+      CAPTURE(row.param);
+      ++called;
+      const Resolved r = id.resolve_now(npc(1, row.param, kFriendly), {}, {});
+      CHECK(r.combat_only);  // no talk and no calm line: they are on their way into a fight
+      CHECK(r.rule == Rule::Summon);
+      CHECK(r.may_speak);
+      CHECK(r.may_remember);
+    }
+  }
+  CHECK(called == 20);
+  // The same person where they live is free to talk.
+  CHECK_FALSE(id.resolve_now(npc(1, 533340000, kFriendly), {}, {}).combat_only);
+}
+
 TEST_CASE("the built-in rules over a character: summoned it fights beside; the mount is never one; speech.toml waits") {
   const std::string speech = "schema = 1\n[default]\nperceivable = false\nmay_speak = false\nmay_remember = false\n"
                              "hint = \"none\"\n\n[[entry]]\nmatch = { range = [99000200, 99000299] }\n"

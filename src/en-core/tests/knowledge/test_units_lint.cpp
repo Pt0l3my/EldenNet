@@ -231,7 +231,8 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on a flag with no id 
     // KN10: only a shipped entry or file may still wait for the owner's review; a fixture's review is "fixture".
     const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
                        f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
-    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits), f);
+    const bool counted = f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 report ", 0) == 0;  // each has a case of its own
+    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || counted || waits), f);
   }
   CHECK_FALSE(finds(lint_unchanged(), {"KN6"}));
   CHECK_FALSE(finds(lint_unchanged(), {"KN10"}));
