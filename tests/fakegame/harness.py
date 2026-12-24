@@ -8019,15 +8019,16 @@ def check_read_tour(result):
                      "the verdict on mark %d changed from %d to %d" % (mark, said.get(mark), verdict), failures)
     need(not [e for e in result.events("ELDENNET", "read") if e.get("stage") == "stay_slowed"],
          "the tour's plan slowed the survey", failures)
-    # The flags' tree is long here (--big-tree), as the game's is: its walk takes twenty seconds or more, and the
-    # watch goes on making its passes through it. In the twenty-first round the walk took every step the scans left
-    # for five minutes, the watch made none, and the stay's verdict came late.
+    # The flags' tree is long here (--big-tree), as the game's is: its walk takes some twenty seconds, and never under
+    # ten (18.6 on a quick machine, 2026-12-24), and the watch goes on making its passes through it. In the
+    # twenty-first round the walk took every step the scans left for five minutes, the watch made none, and the stay's
+    # verdict came late.
     reads = result.events("ELDENNET", "read")
     began = [int(e.get("t", "0")) for e in reads if e.get("stage") == "tree"]
     ended = [int(e.get("t", "0")) for e in reads if e.get("stage") == "tree_done" and e.get("records") == "30004"]
     during = [int(e.get("watch_passes", "0")) for e in reads
               if e.get("stage") == "held" and began and ended and began[0] <= int(e.get("t", "0")) <= ended[0]]
-    need(began and ended and ended[0] - began[0] >= 20000 and len(during) >= 2 and during[-1] - during[0] >= 8,
+    need(began and ended and ended[0] - began[0] >= 10000 and len(during) >= 2 and during[-1] - during[0] >= 8,
          "the watch through the tree's walk: began %s ended %s watch passes %s" % (began, ended, during), failures)
     folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
     report = os.path.join(folder, "lodestar-found.json")
