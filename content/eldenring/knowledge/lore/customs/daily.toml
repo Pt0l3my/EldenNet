@@ -36,7 +36,7 @@ text    = "It rains on the Weeping Peninsula more days than not, the wind hardly
 
   [[entry.part]]
   id      = "healing"
-  topics  = ["healers", "heals the sick", "gets sick", "medicine", "tend my wounds", "fell sick"]
+  topics  = ["healers", "heals the sick", "gets sick", "medicine", "tend my wounds", "fell sick", "bleeding badly", "bleeding to death", "a physician", "stitch me up"]
   text    = "A healer is hard to find since the war. The hurt and the sick make do with moss from the caves, herbs and prayer."
 
 # B50: the pictures alone; what one finds by them is left to the finder.

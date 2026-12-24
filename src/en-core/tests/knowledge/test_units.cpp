@@ -657,10 +657,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
       }
       ++own;
       const std::string at = n.npc + "." + s.id;
-      // A seller's stock (B92) is block 7's, by topic, and no step of a road: the lists of the three and no others.
+      // A seller's stock (B92) is block 7's and no step of a road: the lists by topic, what the shop has not got always (V34).
       if (sells && s.id.rfind("stock", 0) == 0) {
         CHECK_MESSAGE(s.block == UnitBlock::Known, at);
-        CHECK_MESSAGE(s.mode == UnitMode::Topic, at);
+        CHECK_MESSAGE(s.mode == (s.id == "stock_lacks" ? UnitMode::Always : UnitMode::Topic), at);
         continue;
       }
       CHECK_MESSAGE(s.block != UnitBlock::Known, at);

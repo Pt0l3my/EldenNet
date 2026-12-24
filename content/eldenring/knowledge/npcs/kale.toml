@@ -75,7 +75,9 @@ text      = "At this fire are sold arrows and bolts, throwing knives, a torch, a
 
 # What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
 [[segment]]
+# V34: always there, for a buyer's wants are worded in endless ways.
 id        = "stock_lacks"
+mode      = "always"
 when      = ["true"]
 certainty = "fact"
 priority  = 60

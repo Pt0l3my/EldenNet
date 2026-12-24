@@ -67,7 +67,9 @@ text      = "For sale here are pickled fowl's feet, storm hawks' feathers, bits 
 
 # What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
 [[segment]]
+# V34: always there, for a buyer's wants are worded in endless ways.
 id        = "stock_lacks"
+mode      = "always"
 when      = ["since('caught') && !during('lord_dead')"]
 spoiler   = 1
 certainty = "fact"
