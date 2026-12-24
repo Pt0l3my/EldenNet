@@ -5118,10 +5118,31 @@ case("launcher-eldennet-graceui-store-rollback", LGAME + ["--dll", "{eldennetdll
           "later, and Forget answered with Enter: the conversation forgotten")
 
 
-# Forget from the pages (MEM §9.5; S12.3.b), through GraceUI, the space, the core and the store's thread, after the
-# first conversation: refused while it is open, asked to be confirmed, then answered once the store has done it. The
-# backup taken first holds the conversation; the file and every page the browser watches no longer do. Then the journey.
+# A memory written, and Forget from the pages (MEM §3, §9.5; S12.3.b), through GraceUI, the space, the core and the
+# store's thread. A conversation of two lines each way makes a memory job (§3.1); a local model writes it once the game
+# has been calm for 45 s (§3.2), and it shows on the character's page. Forget is refused while they talk and while it is
+# not confirmed, then answered once the store has done it: the backup taken first holds the conversation and the journal,
+# the file and every page the browser watches no longer do. Then the journey's.
 FORGET_KEEPER = "1.lantern_keeper"
+FORGET_KEYS = "1500:b,1700:return,2300:return,2900:escape"
+FORGET_TYPED = "Does the lamp ever go out"
+FORGET_REPLY = ["Not while I sit by it. ", "Ask me again in winter."]
+FORGET_MEMORY = {"summary": "A traveller asked after the lamp, and stayed to hear the answer.", "keep": [],
+                 "keepsakes": [{"id": None, "text": "They asked whether the lamp ever goes out.", "basis": "said",
+                                "weight": 0.5, "about": "tarnished", "emotion": "calm", "tags": [],
+                                "refs": ["L3"], "check_key": None}],
+                 "told_name": None, "disposition_delta": 1}
+
+
+def install_forget(paths):
+    install_store([TALK_REPLY, FORGET_REPLY])(paths)
+    TALK_RUNS[paths["case"]].memories = [json.dumps(FORGET_MEMORY)]
+    path = os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml")
+    with open(path) as f:
+        text = f.read()
+    with open(path, "w") as f:  # by its schema the fake server knows a memory's call from a talk's
+        f.write(text.replace('kind = "local"\n', 'kind = "local"\njson_mode = "json_schema"\n') +
+                '\n[slots.memory]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n')
 
 
 def browse_forget(paths, out):
@@ -5134,7 +5155,7 @@ def browse_forget(paths, out):
     rows = lambda b: b.get("rows", [])
     try:
         view = browser.Browser(port, timeout=15)
-        for topic in ("payloads", "memories/1", "conversations/1"):
+        for topic in ("payloads", "memories/1", "conversations/1", "journal/" + FORGET_KEEPER):
             view.sub(E, topic)
         view.wait(E, "payloads", lambda b: any(x.get("ended") == "shown" for x in rows(b)), timeout=150)
         ask = lambda name, **args: view.command(E, name, args)
@@ -5143,12 +5164,15 @@ def browse_forget(paths, out):
         listed = view.wait(E, "conversations/1", lambda b: len(rows(b)) == 1, timeout=15)
         talk = "conversation/" + rows(listed)[0]["id"]
         view.sub(E, talk)
-        out["said"] = view.wait(E, talk, lambda b: len(b.get("lines", [])) >= 2, timeout=15)
+        out["said"] = view.wait(E, talk, lambda b: len(b.get("lines", [])) >= 4, timeout=60)
+        out["journal"] = view.wait(E, "journal/" + FORGET_KEEPER,
+                                   lambda b: b.get("sentence") == FORGET_MEMORY["summary"], timeout=60)
         out["unconfirmed"] = ask("memory.forget_npc", key=FORGET_KEEPER)
         out["npc"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
         out["memories"] = view.wait(E, "memories/1", lambda b: not rows(b), timeout=15)
         out["conversations"] = view.wait(E, "conversations/1", lambda b: not rows(b), timeout=15)
-        out["said_after"] = view.wait(E, talk, lambda b: not b.get("lines"), timeout=15)
+        for topic in (talk, "journal/" + FORGET_KEEPER):  # the pages open on them emptied, not left as they were
+            view.wait(E, topic, lambda b: b == {}, timeout=15)
         out["journey"] = ask("memory.forget_journey", confirm=True)
     except (browser.BrowserError, OSError, ValueError, KeyError) as e:
         out["error"] = repr(e)
@@ -5159,6 +5183,7 @@ def browse_forget(paths, out):
 
 def check_forget(r):
     server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
     if server is not None:
         server.close()
     d = r.during
@@ -5173,6 +5198,9 @@ def check_forget(r):
         failures += any_line(r, "ELDENNET", "memory_forget", what=which, end="done")
     need(any(TALK_TYPED in line.get("text", "") for line in d["said"].get("lines", [])),
          "the conversation as read before: %s" % d["said"], failures)
+    need(counts.get("memories") == 1, "the model server answered %s" % counts, failures)
+    need([k.get("keepsake") for k in (d["journal"].get("keepsakes") or {}).get("rows", [])] ==
+         [FORGET_MEMORY["keepsakes"][0]["text"]], "the memory on its page: %s" % d["journal"], failures)
     files = store_files(r)
     need(len(files) == 1, "playthrough files: %s" % files, failures)
     if len(files) == 1:
@@ -5186,19 +5214,23 @@ def check_forget(r):
              (os.listdir(os.path.join(folder, "backups")) if os.path.isdir(os.path.join(folder, "backups")) else None),
              failures)
         if os.path.exists(nth(2)):  # the first Forget's, moved along by the second's
-            need(count(nth(2), "conversations") == 1, "the first Forget's backup lacks the conversation", failures)
+            for table in ("conversations", "npc_journal"):
+                need(count(nth(2), table) == 1, "the first Forget's backup holds %d of %s" %
+                     (count(nth(2), table), table), failures)
     return failures + store_log_is_clean(r)
 
 
 case("launcher-eldennet-graceui-forget", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", TALK_KEYS,
-          "--type-at", "1560:" + TALK_TYPED, "--grace-report", TALK_CALLS_REPORTS, frames=4200),
+     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", FORGET_KEYS,
+          "--type-at", "1560:" + TALK_TYPED + ",2160:" + FORGET_TYPED, "--grace-report", TALK_CALLS_REPORTS,
+          frames=5400),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
-     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_store([TALK_REPLY])),
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_forget),
      during=browse_forget, check=check_forget,
-     what="Forget this character and Forget this journey from the pages after a conversation: refused while they talk, "
-          "asked to be confirmed, answered once the store has done it, the conversation gone from the file and from "
-          "every page watched, and still in the backup taken first")
+     what="A memory written after a conversation, on the character's page; then Forget this character and Forget this "
+          "journey from the pages: refused while they talk, asked to be confirmed, answered once the store has done "
+          "it, the conversation and the journal gone from the file and from every page open on them, and still in the "
+          "backup taken first")
 
 
 # No input leaks across the box, GraceUI's menu and F11's view (GraceUI's invariants 7, 8 and 17): the box takes the
