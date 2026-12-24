@@ -111,7 +111,7 @@ journey = "When the Tarnished held two Great Runes, she read that they had earne
 
 [[stages]]
 id = "refused"
-when = "flag('enia.refused')"        # no lead yet (id 0; tracks.md §16): the thorns have turned the Tarnished away
+when = "flag('enia.refused')"        # B59 (tracks.md §16): the thorns have turned the Tarnished away
 road = "The Erdtree has refused this Tarnished. The Fingers are still: they consult the Greater Will, and as you read them no guidance will come again for a very long time."
 where = "in the Roundtable Hold"
 mood = "grave, troubled"

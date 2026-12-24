@@ -124,7 +124,7 @@ journey = "Shown the mark, he named Ranni, the witch of the lake country's royal
 
 [[stages]]
 id = "counsel"
-when = "passed('rogier.counsel')"     # no lead yet (id 0): told that the witch sent the Tarnished away (tracks.md §21)
+when = "passed('rogier.counsel')"     # B59: told that the witch sent the Tarnished away (tracks.md §21)
 road = "You keep to your balcony in the Hold, and have given this Tarnished your counsel on the witch."
 where = "on a balcony of the Roundtable Hold"
 mood = "thoughtful, concerned"
@@ -133,10 +133,22 @@ journey = "Told that the witch had sent the Tarnished away, he counselled them t
 
 [[stages]]
 id = "sleeping"
-when = "passed('rogier.sleeping')"    # no lead yet (id 0): the Tarnished serves the witch (tracks.md §10)
+when = "passed('rogier.sleeping')"    # B59: the Tarnished serves the witch (tracks.md §10)
 hears = "none"                      # a sleep is coming over him (W1 §1)
 road = "You keep to your balcony in the Hold, too weary now for more than talk."
 where = "on a balcony of the Roundtable Hold"
 mood = "drowsy, grateful"
 journey_title = "The sleep"
 journey = "He said a sleep was coming over him that he did not expect to wake from."
+
+[[stages]]
+id = "asleep"
+when = "passed('rogier.asleep')"      # B59: the next visit, or once the witch has slept and woken (tracks.md §10)
+state = "asleep"                    # no line, and no talk: nothing wakes him
+hears = "none"
+chat = "refuse"
+road = "You have sunk into a deep sleep on your balcony in the Hold."
+where = "asleep on a balcony of the Roundtable Hold"
+journey_on = "seen"
+journey_title = "Asleep"
+journey = "He had sunk into a deep sleep on his balcony, and did not wake."

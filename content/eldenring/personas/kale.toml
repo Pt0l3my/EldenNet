@@ -111,7 +111,7 @@ journey = "He kept shop by a fire in a ruined church beside the road in Limgrave
 
 [[stages]]
 id = "howl_told"
-when = "flag('kale.howl_told')"     # placeholder alias, unresolved and unverified until S6: the talk about the howl
+when = "flag('kale.howl_told')"     # B59: the talk about the howl
 where = "inside the ruined Church of Elleh by the road in Limgrave, beside your fire"
 mood = "easygoing, curious how that went"
 gist = "In an earlier talk the Tarnished asked about a howling in the misty woods to the east, and you passed on what is said of the wolf-headed swordsman there."

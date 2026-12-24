@@ -14,7 +14,7 @@
 @ fresh: 295 records, 0 locked texts open
 @ lake_no_rune: 295 records, 0 locked texts open
 @ two_runes: 295 records, 9 locked texts open
-= 601 texts open from the start, 109 locked
+= 601 texts open from the start, 110 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
@@ -84,6 +84,7 @@ lore.figures.the_hold.fia#left event: -
 lore.figures.the_hold.d#killed event: -
 lore.figures.the_hold.rogier#balcony event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard, ashen,
     capital_reached, erdtree_burned, festival, two_runes
+lore.figures.the_hold.rogier#asleep event: -
 lore.figures.the_hold.rogier#died event: -
 lore.figures.the_hold.roderika#newcomer event: -
 lore.figures.the_hold.roderika#tuner event: -

@@ -90,7 +90,7 @@ journey = "He held the walls of a castle overrun by the misbegotten, and would n
 
 [[stages]]
 id = "letter_read"
-when = "passed('edgar.letter_read')"  # no lead yet (id 0; tracks.md §12)
+when = "passed('edgar.letter_read')"  # B59 (tracks.md §12)
 road = "Your daughter's letter has reached you, but you will not leave your post while the castle's sword is unsafe."
 where = "at your post at Castle Morne"
 mood = "torn, dutiful"

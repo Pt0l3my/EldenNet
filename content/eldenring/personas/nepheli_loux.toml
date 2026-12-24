@@ -134,7 +134,7 @@ beckon = ["Tarnished. A word.", "Tarnished.", "A moment, Tarnished."]
 
 [[stages]]
 id = "restored"
-when = "passed('nepheli.restored')"   # no lead yet (id 0; tracks.md §11)
+when = "passed('nepheli.restored')"   # B59 (tracks.md §11)
 at = "roundtable"                   # given them in the lower hall, the one place she is met (§32)
 road = "This Tarnished gave you the ashes of a king of the storm's hawks, which brought your first hawk back to mind. You thanked them for it."
 where = "in the lower hall of the Roundtable Hold"

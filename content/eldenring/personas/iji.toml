@@ -156,7 +156,7 @@ journey = "Told that the Tarnished had let Blaidd out of the gaol, he was shaken
 
 [[stages]]
 id = "told_of_death"
-when = "flag('iji.told_of_death')"  # no lead yet (id 0; tracks.md §17): told that the half-wolf is dead
+when = "flag('iji.told_of_death')"  # B59 (tracks.md §17): told that the half-wolf is dead
 road = "This Tarnished has brought you word that Blaidd is dead."
 where = "at the anvil by the road to Caria Manor"
 mood = "grieving, quiet"

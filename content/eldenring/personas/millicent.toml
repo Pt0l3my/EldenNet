@@ -182,7 +182,7 @@ journey = "She was met on the Altus Plateau, come that far north."
 
 [[stages]]
 id = "armed"
-when = "passed('millicent.armed')"     # no lead yet (id 0; tracks.md §15): the made limb given to her
+when = "passed('millicent.armed')"     # B59 (tracks.md §15): the made limb given to her
 at = "altus"
 road = "This Tarnished brought you a made limb in place of the one you lack, and you can fight again."
 where = "on the Altus Plateau"

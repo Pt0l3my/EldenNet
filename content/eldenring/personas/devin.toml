@@ -105,7 +105,7 @@ journey = "On a ledge by a great waterfall, deep under the earth, a man sat asle
 
 [[stages]]
 id = "armed"
-when = "passed('devin.armed')"        # no lead yet (id 0): his brother's armour given to him
+when = "passed('devin.armed')"        # B59: his brother's armour given to him
 state = "awake"
 chat = "refuse"                     # a few broken sounds, and no talk
 road = "You have been given your twin brother's armour, and know by it that he is dead. You mean to find who killed him. You will fight beside this Tarnished meanwhile."

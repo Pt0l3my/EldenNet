@@ -136,7 +136,7 @@ journey = "She said the teacher in the cellar was a sending of hers, that her bo
 # speak. It stands when it becomes hers in play, at her chained body (P13's list of steps no meeting can reach).
 [[stages]]
 id = "stone_given"
-when = "flag('sellen.stone_given')" # no lead yet (id 0; tracks.md §21): the glintstone handed over at the body
+when = "flag('sellen.stone_given')" # B59 (tracks.md §21): the glintstone handed over at the body
 at = "weeping_peninsula"
 chat = "mute"
 road = "Your glintstone, which holds what you are, is in this Tarnished's keeping until it is set in a new body."
@@ -148,7 +148,7 @@ journey_on = "event"
 
 [[stages]]
 id = "new_body"
-when = "passed('sellen.in_puppet')"   # no lead yet (id 0; tracks.md §13): the stone set in the puppet
+when = "passed('sellen.in_puppet')"   # B59 (tracks.md §13): the stone set in the puppet
 at = "liurnia"
 chat = "allowed"
 road = "You live again in a puppet's body, in a hidden cellar behind the royal manor of the lake country."

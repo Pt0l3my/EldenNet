@@ -144,7 +144,7 @@ journey = "Given a golden needle, he could alter the dress of demigods, and afte
 
 [[stages]]
 id = "told_beautiful"
-when = "passed('boc.told_beautiful')" # no lead yet (id 0; tracks.md §9): one of his three ends
+when = "passed('boc.told_beautiful')" # B59 (tracks.md §9): one of his three ends
 road = "You serve on as the Tarnished's seamster, content in your own skin."
 where = "beside a place of grace where the Tarnished rests"
 mood = "content, glad of the work"
