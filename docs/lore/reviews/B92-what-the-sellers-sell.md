@@ -42,4 +42,7 @@ search words are not the way (B91). Whether the list should stand in every promp
 **Levels:** Gostoc's list is of level 1 and his list at court of level 3, as his other lines of those stages. The core
 test that allows a tracked person's file only the lines of their own road names these lists as the one exception.
 
-**Second reader:** for the Engine: the six texts and their conditions.
+**Second reader:** the Engine has read the six texts, and all are good (K760).
+
+**Later, the same day:** V33 showed that "a finger remedy" is taken for a medicine and sold for wounds. Sheet B93 says
+what it does instead, and shortens Patches's list to make room.
