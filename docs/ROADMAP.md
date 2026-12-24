@@ -4691,6 +4691,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (0.2.161). Done on 2026-12-24 (engine 5d019e01): the picture is taken once she stands still in view, and stands
     beside the box while a talk with no body of hers is open. A case of the fake game plays it whole, from the meeting
     to the talk. Her band and her stages are Lore's, LIKELY until the first picture taken in the real game.
+- w She comes when she chooses: visits of the one whose doll comes later, begun by her alone [planned]
+  - needs: u, v
+  - refs: O245, O242, O243, docs/proposals/0016-companions-without-a-body.md
+  - gives: from the meeting in her tower until she takes her leave or is angry, she may show herself: her portrait
+    beside the chat box with her first line, and a talk that stays open until she goes. The talk key doesn't call her.
+    To build: a presence that is open only while a visit lasts, what brings her (a moment that concerns her, a new land,
+    a long quiet stretch) with an allowance of its own in the pacing settings, the end of a visit, and the one switch
+    for the visits and the doll. Lore writes her lines for it. Waits for the numbers of her steps, which Lodestar's
+    package 57 reads (all LIKELY).
 
 ### S14.2 The roster's first batch
 

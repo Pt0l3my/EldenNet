@@ -5747,3 +5747,29 @@ with the doll 3 times before the doll begins dialogue)." (To Lore, 2026-12-24; r
 Lodestar look for it.
 
 **Follows from.** O242, O243; R2.
+
+## O245
+
+**The witch comes to the player when she chooses, before the doll** · *2026-12-24 · Decided by the owner*
+
+**Question.** The owner's idea: she shows herself from time to time, always by her own choice, and the player can't talk
+to her unless she appears first. Do these visits begin (a) with her service (recommended by the Lore session), or (b)
+already after the meeting at the church?
+
+**Decision.** Neither from the church nor only with her service: they begin once she has been met in her tower, in her
+service or not. They stop when she takes her leave or is angry. Once the doll has given its first answer, the player can
+talk with her at any time (O242, O244), and the visits are over.
+
+**Owner's words.** "ultimately we only want ranni's doll to talk from that point we talk to it. but evidently Ranni can
+appear when she wishes (early encounter at the church where Varre is). so I was thinking we could actually make her
+appear time to time, however that will be her call and the player won't be able to talk to her unless she appears first.
+only once miniature ranni is unlocked is when the player can have conversations any time with her." Then: "go with
+Lore's recommendation, but I think entering her service is not important, she could still appear after the reunion in
+her tower, unless she says goodbye or gets angry (I never chose that option yet)." (To Lodestar, 2026-12-24; relayed in
+its messages 297 and 298.)
+
+**What it means in version 1.** Nothing is put into the game's world: she speaks first, with her portrait beside the
+chat box (O243). What brings her, how long she stays and where she never comes are the Lore session's rules, in
+[proposal 0016](proposals/0016-companions-without-a-body.md) §12, and not the owner's words.
+
+**Follows from.** O242, O243, O244; O237.
