@@ -24,121 +24,176 @@ fill    tint.select     0, 185  300x40
 fill    gold            0, 185    3x40  
 text    gold.hi        68, 193  152x25   glyphs 16 "Models and servers"
 text    ink.mute       68, 233   68x25   glyphs 8 "Payloads"
-line    rule           30, 265  240x1   
-segment ink.faint      33, 297    0x1    w2 ^
-segment ink.faint      33, 296    1x1    r1 w2 ^
-segment ink.faint      33, 295    1x1    r1 w2 ^
-segment ink.faint      34, 294    1x1    r1 w2 ^
-segment ink.faint      35, 293    1x1    r1 w2 ^
-segment ink.faint      37, 293    1x0    r1 w2 ^
-segment ink.faint      38, 293    1x0    r1 w2 v
-segment ink.faint      40, 293    1x1    r1 w2 v
-segment ink.faint      41, 294    1x1    r1 w2 v
-segment ink.faint      42, 295    1x1    r1 w2 v
-segment ink.faint      43, 296    1x1    r1 w2 v
-segment ink.faint      44, 297    0x1    r1 w2 v
-segment ink.faint      44, 295    1x1    w2 ^
-segment ink.faint      45, 294    1x0    r1 w2 ^
-segment ink.faint      46, 294    1x0    r1 w2 ^
-segment ink.faint      47, 294    1x0    r1 w2 v
-segment ink.faint      48, 295    1x0    r1 w2 v
-segment ink.faint      49, 295    1x1    r1 w2 v
-segment ink.faint      50, 296    1x1    r1 w2 v
-segment ink.faint      51, 297    0x1    r1 w2 v
-stroke  ink.faint      34, 283    8x8    r4 w2
-stroke  ink.faint      43, 284    7x7    r4 w2
-text    ink.mute       68, 275  106x30   glyphs 10 "Characters"
-line    rule           30, 315  240x1   
-segment ink.faint      42, 336    0x4    w2 v
-segment ink.faint      42, 340    3x2    r1 w2 v
-segment ink.faint      33, 333    1x4    w2 v
-segment ink.faint      34, 336    4x1    r1 w2 ^
-segment ink.faint      34, 335    1x2    w2 ^
-segment ink.faint      36, 333    2x1    r1 w2 ^
-segment ink.faint      37, 332    2x1    r1 w2 ^
-segment ink.faint      39, 332    2x0    r1 w2 ^
-segment ink.faint      42, 332    2x0    r1 w2 v
-segment ink.faint      44, 332    2x1    r1 w2 v
-segment ink.faint      46, 333    2x1    r1 w2 v
-segment ink.faint      47, 335    1x2    r1 w2 v
-segment ink.faint      49, 336    1x2    r1 w2 v
-segment ink.faint      50, 338    0x2    r1 w2 v
-segment ink.faint      50, 340    0x2    r1 w2 ^
-segment ink.faint      49, 343    1x2    r1 w2 ^
-segment ink.faint      47, 345    1x2    r1 w2 ^
-segment ink.faint      46, 346    2x1    r1 w2 ^
-segment ink.faint      44, 348    2x1    r1 w2 ^
-segment ink.faint      42, 349    2x0    r1 w2 ^
-segment ink.faint      39, 349    2x0    r1 w2 v
-segment ink.faint      37, 348    2x1    r1 w2 v
-segment ink.faint      36, 346    2x1    r1 w2 v
-segment ink.faint      34, 345    1x2    r1 w2 v
-text    ink.mute       68, 325   74x30   glyphs 7 "History"
-line    rule           30, 365  240x1   
-segment ink.faint      38, 385    8x0    w2 v
-segment ink.faint      37, 385    1x12   w2 ^
-segment ink.faint      45, 385    1x12   w2 v
-segment ink.faint      36, 397   10x0    w2 v
-segment ink.faint      38, 399    6x0    w2 v
-segment ink.faint      42, 389    1x3    w2 v
-segment ink.faint      42, 392    1x3    r1 w2 ^
-segment ink.faint      40, 392    1x3    r1 w2 v
-segment ink.faint      40, 389    1x3    r1 w2 ^
-segment ink.faint      39, 383    0x1    w2 ^
-segment ink.faint      39, 383    0x1    r1 w2 ^
-segment ink.faint      39, 382    0x1    r1 w2 ^
-segment ink.faint      40, 382    1x0    r1 w2 ^
-segment ink.faint      40, 382    1x0    r1 w2 ^
-segment ink.faint      41, 382    1x0    r1 w2 ^
-segment ink.faint      42, 382    1x0    r1 w2 v
-segment ink.faint      42, 382    1x0    r1 w2 v
-segment ink.faint      43, 382    1x0    r1 w2 v
-segment ink.faint      43, 382    0x1    r1 w2 v
-segment ink.faint      44, 383    0x1    r1 w2 v
-segment ink.faint      44, 383    0x1    r1 w2 v
-text    ink.mute       68, 375  128x30   glyphs 12 "Encyclopedia"
-line    rule           30, 415  240x1   
-segment ink.faint      33, 435    3x0    w2 v
-segment ink.faint      40, 435   10x0    w2 v
-segment ink.faint      33, 440   10x0    w2 v
-segment ink.faint      48, 440    3x0    w2 v
-segment ink.faint      33, 446    5x0    w2 v
-segment ink.faint      43, 446    8x0    w2 v
-stroke  ink.faint      34, 432    7x7    r3 w2
-stroke  ink.faint      42, 437    7x7    r3 w2
-stroke  ink.faint      37, 442    7x7    r3 w2
-text    ink.mute       68, 425   96x30   glyphs 9 "Behaviour"
-line    rule           30, 465  240x1   
-segment ink.faint      33, 490    4x0    w2 v
-segment ink.faint      37, 484    3x6    r1 w2 ^
-segment ink.faint      40, 484    4x13   r1 w2 v
-segment ink.faint      43, 490    3x6    r1 w2 ^
-segment ink.faint      46, 490    4x0    r1 w2 v
-text    ink.mute       68, 475   64x30   glyphs 6 "System"
-line    rule           30, 515  240x1   
-segment ink.faint      34, 540    8x8    w2 ^
-segment ink.faint      47, 537    3x0    w2 v
-segment ink.faint      45, 535    1x1    r1 w2 v
-segment ink.faint      45, 532    0x3    r1 w2 ^
-segment ink.faint      50, 537    0x1    w2 ^
-segment ink.faint      49, 538    0x1    r1 w2 ^
-segment ink.faint      48, 539    1x1    r1 w2 ^
-segment ink.faint      48, 540    1x1    r1 w2 ^
-segment ink.faint      46, 541    1x0    r1 w2 ^
-segment ink.faint      45, 541    1x0    r1 w2 ^
-segment ink.faint      44, 541    1x0    r1 w2 v
-segment ink.faint      43, 541    1x0    r1 w2 v
-segment ink.faint      42, 540    1x1    r1 w2 v
-segment ink.faint      41, 539    1x1    r1 w2 v
-segment ink.faint      41, 538    0x1    r1 w2 v
-segment ink.faint      41, 537    0x1    r1 w2 v
-segment ink.faint      41, 536    0x1    r1 w2 ^
-segment ink.faint      41, 534    0x1    r1 w2 ^
-segment ink.faint      41, 534    1x1    r1 w2 ^
-segment ink.faint      42, 533    1x1    r1 w2 ^
-segment ink.faint      43, 532    1x0    r1 w2 ^
-segment ink.faint      44, 532    1x0    r1 w2 ^
-text    ink.mute       68, 525   53x30   glyphs 5 "Tools"
+text    ink.mute       68, 273   68x25   glyphs 8 "Director"
+line    rule           30, 305  240x1   
+segment ink.faint      38, 325    0x5    w2 v
+segment ink.faint      45, 325    0x5    w2 v
+segment ink.faint      42, 336    0x3    w2 v
+segment ink.faint      38, 339    8x0    w2 v
+segment ink.faint      38, 324    0x1    w2 ^
+segment ink.faint      38, 323    0x1    r1 w2 ^
+segment ink.faint      39, 322    1x1    r1 w2 ^
+segment ink.faint      39, 322    1x1    r1 w2 ^
+segment ink.faint      40, 322    1x0    r1 w2 ^
+segment ink.faint      41, 322    1x0    r1 w2 ^
+segment ink.faint      42, 322    1x0    r1 w2 v
+segment ink.faint      42, 322    1x0    r1 w2 v
+segment ink.faint      43, 322    1x1    r1 w2 v
+segment ink.faint      44, 322    1x1    r1 w2 v
+segment ink.faint      44, 323    0x1    r1 w2 v
+segment ink.faint      45, 324    0x1    r1 w2 v
+segment ink.faint      45, 330    0x1    w2 ^
+segment ink.faint      44, 331    0x1    r1 w2 ^
+segment ink.faint      44, 331    1x1    r1 w2 ^
+segment ink.faint      43, 332    1x1    r1 w2 ^
+segment ink.faint      42, 333    1x0    r1 w2 ^
+segment ink.faint      42, 333    1x0    r1 w2 ^
+segment ink.faint      41, 333    1x0    r1 w2 v
+segment ink.faint      40, 333    1x0    r1 w2 v
+segment ink.faint      39, 332    1x1    r1 w2 v
+segment ink.faint      39, 331    1x1    r1 w2 v
+segment ink.faint      38, 331    0x1    r1 w2 v
+segment ink.faint      38, 330    0x1    r1 w2 v
+segment ink.faint      48, 330    0x2    w2 ^
+segment ink.faint      47, 332    1x2    r1 w2 ^
+segment ink.faint      46, 333    1x1    r1 w2 ^
+segment ink.faint      45, 334    1x1    r1 w2 ^
+segment ink.faint      43, 335    2x1    r1 w2 ^
+segment ink.faint      42, 336    2x0    r1 w2 ^
+segment ink.faint      40, 336    2x0    r1 w2 v
+segment ink.faint      38, 335    2x1    r1 w2 v
+segment ink.faint      37, 334    1x1    r1 w2 v
+segment ink.faint      36, 333    1x1    r1 w2 v
+segment ink.faint      35, 332    1x2    r1 w2 v
+segment ink.faint      35, 330    0x2    r1 w2 v
+text    ink.mute       68, 315   53x30   glyphs 5 "Voice"
+line    rule           30, 355  240x1   
+segment ink.faint      33, 387    0x1    w2 ^
+segment ink.faint      33, 386    1x1    r1 w2 ^
+segment ink.faint      33, 385    1x1    r1 w2 ^
+segment ink.faint      34, 384    1x1    r1 w2 ^
+segment ink.faint      35, 383    1x1    r1 w2 ^
+segment ink.faint      37, 383    1x0    r1 w2 ^
+segment ink.faint      38, 383    1x0    r1 w2 v
+segment ink.faint      40, 383    1x1    r1 w2 v
+segment ink.faint      41, 384    1x1    r1 w2 v
+segment ink.faint      42, 385    1x1    r1 w2 v
+segment ink.faint      43, 386    1x1    r1 w2 v
+segment ink.faint      44, 387    0x1    r1 w2 v
+segment ink.faint      44, 385    1x1    w2 ^
+segment ink.faint      45, 384    1x0    r1 w2 ^
+segment ink.faint      46, 384    1x0    r1 w2 ^
+segment ink.faint      47, 384    1x0    r1 w2 v
+segment ink.faint      48, 385    1x0    r1 w2 v
+segment ink.faint      49, 385    1x1    r1 w2 v
+segment ink.faint      50, 386    1x1    r1 w2 v
+segment ink.faint      51, 387    0x1    r1 w2 v
+stroke  ink.faint      34, 373    8x8    r4 w2
+stroke  ink.faint      43, 374    7x7    r4 w2
+text    ink.mute       68, 365  106x30   glyphs 10 "Characters"
+line    rule           30, 405  240x1   
+segment ink.faint      33, 422    6x3    w2 ^
+segment ink.faint      38, 422    6x3    r1 w2 v
+segment ink.faint      45, 422    6x3    r1 w2 ^
+segment ink.faint      50, 422    0x14   r1 w2 v
+segment ink.faint      45, 436    6x3    r1 w2 ^
+segment ink.faint      38, 436    6x3    r1 w2 v
+segment ink.faint      33, 436    6x3    r1 w2 ^
+segment ink.faint      33, 425    0x14   r1 w2 ^
+segment ink.faint      38, 422    0x14   w2 v
+segment ink.faint      45, 425    0x14   w2 v
+text    ink.mute       68, 415   32x30   glyphs 3 "Map"
+line    rule           30, 455  240x1   
+segment ink.faint      42, 476    0x4    w2 v
+segment ink.faint      42, 480    3x2    r1 w2 v
+segment ink.faint      33, 473    1x4    w2 v
+segment ink.faint      34, 476    4x1    r1 w2 ^
+segment ink.faint      34, 475    1x2    w2 ^
+segment ink.faint      36, 473    2x1    r1 w2 ^
+segment ink.faint      37, 472    2x1    r1 w2 ^
+segment ink.faint      39, 472    2x0    r1 w2 ^
+segment ink.faint      42, 472    2x0    r1 w2 v
+segment ink.faint      44, 472    2x1    r1 w2 v
+segment ink.faint      46, 473    2x1    r1 w2 v
+segment ink.faint      47, 475    1x2    r1 w2 v
+segment ink.faint      49, 476    1x2    r1 w2 v
+segment ink.faint      50, 478    0x2    r1 w2 v
+segment ink.faint      50, 480    0x2    r1 w2 ^
+segment ink.faint      49, 483    1x2    r1 w2 ^
+segment ink.faint      47, 485    1x2    r1 w2 ^
+segment ink.faint      46, 486    2x1    r1 w2 ^
+segment ink.faint      44, 488    2x1    r1 w2 ^
+segment ink.faint      42, 489    2x0    r1 w2 ^
+segment ink.faint      39, 489    2x0    r1 w2 v
+segment ink.faint      37, 488    2x1    r1 w2 v
+segment ink.faint      36, 486    2x1    r1 w2 v
+segment ink.faint      34, 485    1x2    r1 w2 v
+text    ink.mute       68, 465   74x30   glyphs 7 "History"
+line    rule           30, 505  240x1   
+segment ink.faint      38, 525    8x0    w2 v
+segment ink.faint      37, 525    1x12   w2 ^
+segment ink.faint      45, 525    1x12   w2 v
+segment ink.faint      36, 537   10x0    w2 v
+segment ink.faint      38, 539    6x0    w2 v
+segment ink.faint      42, 529    1x3    w2 v
+segment ink.faint      42, 532    1x3    r1 w2 ^
+segment ink.faint      40, 532    1x3    r1 w2 v
+segment ink.faint      40, 529    1x3    r1 w2 ^
+segment ink.faint      39, 523    0x1    w2 ^
+segment ink.faint      39, 523    0x1    r1 w2 ^
+segment ink.faint      39, 522    0x1    r1 w2 ^
+segment ink.faint      40, 522    1x0    r1 w2 ^
+segment ink.faint      40, 522    1x0    r1 w2 ^
+segment ink.faint      41, 522    1x0    r1 w2 ^
+segment ink.faint      42, 522    1x0    r1 w2 v
+segment ink.faint      42, 522    1x0    r1 w2 v
+segment ink.faint      43, 522    1x0    r1 w2 v
+segment ink.faint      43, 522    0x1    r1 w2 v
+segment ink.faint      44, 523    0x1    r1 w2 v
+segment ink.faint      44, 523    0x1    r1 w2 v
+text    ink.mute       68, 515  128x30   glyphs 12 "Encyclopedia"
+line    rule           30, 555  240x1   
+segment ink.faint      33, 575    3x0    w2 v
+segment ink.faint      40, 575   10x0    w2 v
+segment ink.faint      33, 580   10x0    w2 v
+segment ink.faint      48, 580    3x0    w2 v
+segment ink.faint      33, 586    5x0    w2 v
+segment ink.faint      43, 586    8x0    w2 v
+stroke  ink.faint      34, 572    7x7    r3 w2
+stroke  ink.faint      42, 577    7x7    r3 w2
+stroke  ink.faint      37, 582    7x7    r3 w2
+text    ink.mute       68, 565   96x30   glyphs 9 "Behaviour"
+line    rule           30, 605  240x1   
+segment ink.faint      33, 630    4x0    w2 v
+segment ink.faint      37, 624    3x6    r1 w2 ^
+segment ink.faint      40, 624    4x13   r1 w2 v
+segment ink.faint      43, 630    3x6    r1 w2 ^
+segment ink.faint      46, 630    4x0    r1 w2 v
+text    ink.mute       68, 615   64x30   glyphs 6 "System"
+line    rule           30, 655  240x1   
+segment ink.faint      34, 680    8x8    w2 ^
+segment ink.faint      47, 677    3x0    w2 v
+segment ink.faint      45, 675    1x1    r1 w2 v
+segment ink.faint      45, 672    0x3    r1 w2 ^
+segment ink.faint      50, 677    0x1    w2 ^
+segment ink.faint      49, 678    0x1    r1 w2 ^
+segment ink.faint      48, 679    1x1    r1 w2 ^
+segment ink.faint      48, 680    1x1    r1 w2 ^
+segment ink.faint      46, 681    1x0    r1 w2 ^
+segment ink.faint      45, 681    1x0    r1 w2 ^
+segment ink.faint      44, 681    1x0    r1 w2 v
+segment ink.faint      43, 681    1x0    r1 w2 v
+segment ink.faint      42, 680    1x1    r1 w2 v
+segment ink.faint      41, 679    1x1    r1 w2 v
+segment ink.faint      41, 678    0x1    r1 w2 v
+segment ink.faint      41, 677    0x1    r1 w2 v
+segment ink.faint      41, 676    0x1    r1 w2 ^
+segment ink.faint      41, 674    0x1    r1 w2 ^
+segment ink.faint      41, 674    1x1    r1 w2 ^
+segment ink.faint      42, 673    1x1    r1 w2 ^
+segment ink.faint      43, 672    1x0    r1 w2 ^
+segment ink.faint      44, 672    1x0    r1 w2 ^
+text    ink.mute       68, 665   53x30   glyphs 5 "Tools"
 line    rule           30, 900  240x1   
 segment ink.faint      49, 926    3x0    w2 v
 segment ink.faint      46, 930    2x2    w2 v
@@ -312,4 +367,4 @@ stroke  edge          508,1044   42x28   r3 w1
 text    ink.body      516,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     558,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1423, 364  435x44   r5 w3 clip1
-# 250 items, 10836 vertices, 30630 indices, 4 commands; check_draw_list: passes
+# 305 items, 12268 vertices, 36198 indices, 4 commands; check_draw_list: passes

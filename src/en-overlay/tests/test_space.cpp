@@ -487,8 +487,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   for (const json& p : pages["pages"]) {
     ids.push_back(p["id"].get<std::string>());
     // Every page ships in the increment registered or an earlier one (D173): Home and System in 0.1, AI in 0.2, the
-    // memory pages in 0.3.
-    CHECK(p["increment"].get<std::string>() <= std::string(kIncrement));
+    // memory pages in 0.3. A page for a later version is tagged instead, and there from the start.
+    if (!p.contains("tag")) CHECK(p["increment"].get<std::string>() <= std::string(kIncrement));
   }
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
                                         "settings.interface", "setup", "settings.developer", "ai.models",
@@ -498,7 +498,23 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                         "encyclopedia",
                                         "content", "behaviour.conversation", "behaviour.speaking",
                                         "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
-                                        "tools.monitor", "tools.report", "tools.workshop", "docs"});
+                                        "tools.monitor", "tools.report", "tools.workshop", "docs", "ai.director",
+                                        "voice.tts", "voice.stt", "map", "behaviour.acts"});
+  // The pages for later versions (the owner's G7): tagged, and with no control of any kind, only words and links.
+  std::vector<std::string> later;
+  for (const json& p : pages["pages"]) {
+    if (!p.contains("tag")) continue;
+    later.push_back(p["id"].get<std::string>());
+    CHECK(p["tag"] == "wip");
+    CHECK_FALSE(p.contains("increment"));  // GraceUI: one or the other
+    CHECK(p.value("actions", json::array()).empty());
+    CHECK_FALSE(p.contains("tabs"));
+    CHECK(p["description"].get<std::string>().find("version") != std::string::npos);  // says when
+    for (const json& sec : p["sections"]) {
+      for (const json& b : sec["blocks"]) CHECK(b.value("component", std::string()) == "statement");
+    }
+  }
+  CHECK(later == std::vector<std::string>{"ai.director", "voice.tts", "voice.stt", "map", "behaviour.acts"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
   std::vector<std::string> rail;
   for (const json& c : pages["categories"]) rail.push_back(c["id"].get<std::string>());

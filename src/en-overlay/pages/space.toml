@@ -445,13 +445,13 @@ pages = ["home"]
 id = "ai"
 name = "AI"
 icon = "spark"
-pages = ["ai.models", "ai.payloads"]
+pages = ["ai.models", "ai.payloads", "ai.director"]
 
 [[category]]
 id = "voice"
 name = "Voice"
 icon = "voice"
-pages = []
+pages = ["voice.tts", "voice.stt"]
 
 [[category]]
 id = "characters"
@@ -463,7 +463,7 @@ pages = ["characters.journey", "characters.named", "characters.types"]
 id = "map"
 name = "Map"
 icon = "map"
-pages = []
+pages = ["map"]
 
 [[category]]
 id = "history"
@@ -481,7 +481,7 @@ pages = ["encyclopedia"]
 id = "behaviour"
 name = "Behaviour"
 icon = "sliders"
-pages = ["behaviour.conversation", "behaviour.speaking", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
+pages = ["behaviour.conversation", "behaviour.speaking", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing", "behaviour.acts"]
 
 [[category]]
 id = "system"
@@ -2605,7 +2605,7 @@ category = "behaviour"
 name = "Speaking up"
 description = "Who speaks without being spoken to, and about what."
 increment = "0.4"
-related = ["behaviour.conversation", "behaviour.reactions", "behaviour.pacing", "characters.types"]
+related = ["behaviour.conversation", "behaviour.reactions", "behaviour.pacing", "characters.types", "ai.director"]
 help.purpose = "Choose who may start talking on their own. Replies to you are never affected."
 help.steps = [
   "Turn named characters, everyone else, or talk among themselves on or off at the top of each part.",
@@ -2646,7 +2646,7 @@ category = "behaviour"
 name = "Awareness"
 description = "What people know of their own state, of you, and of the statuses they and others suffer."
 increment = "0.4"
-related = ["behaviour.reactions", "behaviour.conversation", "characters.types"]
+related = ["behaviour.reactions", "behaviour.conversation", "characters.types", "behaviour.acts"]
 help.purpose = "Choose whether people take notice of wounds and statuses, and whether named characters remember you."
 help.steps = [
   "They know how they are lets a character you talk with speak of their wounds.",
@@ -3067,3 +3067,128 @@ filter_bar = { search = { columns = ["title", "headings"], label = "Find a docum
 id = "document"
 title = "Document"
 blocks = [{ kind = "document", topic = "docs" }]
+
+# ---- The pages for later versions (PAGES §4.1 item 8, §4.6; the owner's G7, G24; roadmap S15.2.b): five statements
+# with no control, each tagged "WIP" (a tagged page has no increment: it is there from the start), which say what is to
+# come, in which version where one is named, and what holds until then. A page leaves this list for one of its own when
+# its version is built. Never one for what is not planned (PAGES §4.11). Their words are drafts for the owner's review.
+
+[[page]]
+id = "ai.director"
+category = "ai"
+name = "Director"
+description = "Small scenes that begin by themselves, in a later version."
+tag = "wip"
+related = ["behaviour.speaking", "behaviour.pacing"]
+help.purpose = "Read what a director will add."
+help.steps = [
+  "Read what the later version adds, and what holds until then.",
+  "Until then, Behaviour › Speaking up holds what people say of their own accord.",
+  "Behaviour › Pacing sets how often they do.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In a later version"
+blocks = [{ kind = "component", component = "statement", props = { text = "When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them." } }]
+
+[[page]]
+id = "voice.tts"
+category = "voice"
+name = "Text-to-speech"
+description = "Characters who speak their lines aloud, in version 1.5."
+tag = "wip"
+related = ["behaviour.conversation", "settings.interface"]
+help.purpose = "Read what spoken voices will add."
+help.steps = [
+  "Read what version 1.5 adds, and what holds until then.",
+  "Until then, Settings › Interface holds how a line is shown.",
+  "A line you missed is on History › Conversations.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In version 1.5"
+blocks = [{ kind = "component", component = "statement", props = { text = "Characters will say their lines aloud, each in the voice the game gives them where it has one. The voices will be made on your PC from your own copy of the game, and stay there." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "Every line is text: in the chat box when you talk with somebody, and over the speaker's head or at the side of the screen when they speak up." } }]
+
+[[page]]
+id = "voice.stt"
+category = "voice"
+name = "Speech-to-text"
+description = "Talking to characters aloud, in version 1.5."
+tag = "wip"
+related = ["behaviour.conversation"]
+help.purpose = "Read what talking aloud will add."
+help.steps = [
+  "Read what version 1.5 adds, and what holds until then.",
+  "Until then, type what you want to say in the chat box.",
+  "GraceUI › Hotkeys names the talk key, and lets you change it.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In version 1.5"
+blocks = [{ kind = "component", component = "statement", props = { text = "You will hold a key and talk, and your words will reach the character as if you had typed them. Typing stays, for whoever prefers it." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "Press the talk key beside somebody and type. EldenNet never listens to a microphone." } }]
+
+[[page]]
+id = "map"
+category = "map"
+name = "Map"
+description = "The map of your journey, in version 1.1."
+tag = "wip"
+related = ["characters.journey", "characters.named"]
+help.purpose = "Read what the map will add."
+help.steps = [
+  "Read what version 1.1 adds, and what holds until then.",
+  "Until then, Characters › Journey shows whom you have met and how they stand to one another.",
+  "Choose somebody there to read how they are now and what you spoke of.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In version 1.1"
+blocks = [{ kind = "component", component = "statement", props = { text = "A map of the lands you have uncovered, drawn from your own copy of the game, with the people you have met and the places where you talked. It will show nothing that your journey has not shown you." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "The people of your journey stand on Characters › Journey, joined by what they are to one another." } }]
+
+[[page]]
+id = "behaviour.acts"
+category = "behaviour"
+name = "Acts"
+description = "Characters who act as well as speak, in a later version."
+tag = "wip"
+related = ["characters.types", "behaviour.speaking"]
+help.purpose = "Read what acts and gestures will add."
+help.steps = [
+  "Read what the later version adds, and what holds until then.",
+  "Until then, Acts and Gestures stay locked on Characters › NPC types.",
+  "What people say of their own accord is on Behaviour › Speaking up.",
+]
+
+[[page.sections]]
+id = "later"
+title = "In a later version"
+blocks = [{ kind = "component", component = "statement", props = { text = "Characters will be able to do something about what is said: flee, heal, hand something over, or make a gesture as they talk." } }]
+
+[[page.sections]]
+id = "now"
+title = "Until then"
+blocks = [{ kind = "component", component = "statement", props = { text = "People only talk. EldenNet reads the game and changes nothing in it, so nothing you say can cost you an item, a quest or a character." } }]
