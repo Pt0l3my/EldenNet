@@ -1751,3 +1751,25 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
   looked wrong when it was right. What is changed under a reading has to be put back before the rig writes again.
 - **Kept as a test:** `tests/seam` (`en_seam_tests`) runs the reader and the core together in under a second. Each of three deliberate faults (no second reading, an identity never corrected, a gate that takes two
   players for one) fails exactly one of its cases.
+
+### y1.92 A made world smaller than the game's hid a fault that would have kept EldenNet asleep for good: the reader ran out of copies at every fourth reading
+
+`2026-12-24` · FACT (on the fake game, at the game's sizes) · `#devkit` `#gate` `#lodestar` · refs: y1.91; O209; WHY§458; ARCH§5.1; QY124; QY125; QY126; K684; test/start-read b801f754
+
+- **The fault:** a reading may make 512 copies, and one that needs more is dropped whole. Every fourth reading looks up the watched flags: 192 of them in 34 groups, each group looked for from the root of the
+  game's tree of 11,928, some fourteen copies a group. That is about 500 copies beside the 98 to 306 of the rest. So one reading in four was dropped, the next had a gap, and the gate never opened: awake 0.0% of
+  the time, with every group well and no reason told.
+- **Why nobody saw it:** the fake game's tree had three groups; the list of flags had grown from 145 to 192; and the rounds in the real game read with 8,192 copies, through the probe and not through the shell. Each
+  part had passed.
+- **The mend (Engine's, on wip/start):** 4,096 copies and 1 MiB for the reader on its own thread, and a flag frame that gives itself up when little is left. In the rig, 1,024, 2,048 and 4,096 copies all end awake
+  as they should.
+- **The most a reading takes, everything at the game's size:** 1,358 copies and 101 KiB, measured with the tree, 48 characters, every known place within reach and 16 texts asked. With what the rig leaves out about
+  1,550, and with the deepest tree there can be about 2,300 (both reckoned). By the fifth round's times, 0.2 to 0.3 ms.
+- **A second way into it:** the place look-up asks up to 18 flags. With 512 copies and many known places near, it ran out, had no answer, and asked again at once: every reading was dropped. It should look at what is
+  left before each flag, as the flag frame does now.
+- **What a rig needs, besides being right:** the game's sizes. The ones known: 11,928 flag groups; 125 characters in the near list, of which 48 are walked; 7,045 rows of characters; 472 and 422 rows of places; six
+  places for players. The seam test now runs with the shipped content and a tree of that size, and asks that the most a reading takes is no more than half of what it may.
+- **A trap in the rig:** the core gives out its list of flags in its first step, which is a lifecycle message. The rig passed on what the core wants only from snapshots, so the reader had no list, and the case
+  passed at first without the mend.
+- **The rest of the way from start to awake** was held against the rounds' records and agrees: the known flag, the screen's numbers, the players' list, the journey, the clock, the camera, the classes, the texts' and
+  the number tables' forms.
