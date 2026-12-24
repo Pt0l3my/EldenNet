@@ -10,11 +10,11 @@ always  fact    trade
 =9      fact    lore.places.limgrave.castle#lord
 =9      fact    lore.places.limgrave.castle#warden
 =4      rumour  lore.places.weeping_peninsula.headland#castle
-=3      fact    lore.places.limgrave.roads
-=3      rumour  lore.places.limgrave.roads#dragon
-=3      fact    lore.places.limgrave.roads#lie
-=3      fact    lore.places.limgrave.roads#soldiers
+=2      fact    lore.places.limgrave.roads
 =2      fact    lore.places.stormhill.hill
+=2      rumour  lore.places.stormveil.within
+=2      rumour  lore.places.stormveil.within#gate
+=2      rumour  lore.figures.golden_lineage.godrick#blood
 
 == kale_asked_of_this_place: kale at fresh
 always  fact    trade
@@ -40,15 +40,15 @@ always  fact    trade
 
 == boggart_asked_of_the_academy_and_these_parts: boggart at lake_no_rune
 =7      fact    lore.places.liurnia.lake_country#academy
-=6      fact    lore.places.liurnia.shallows
-=6      fact    lore.places.liurnia.shallows#gate_town
-=6      fact    lore.places.liurnia.shallows#boilprawn
-=6      fact    lore.places.liurnia.shallows#descent
-=6      fact    lore.places.liurnia.shallows#irith
-=6      fact    lore.places.liurnia.shallows#lobsters
-=6      fact    lore.places.liurnia.shallows#rose
-=5      fact    lore.places.liurnia.lake_country
-=5      fact    lore.places.liurnia.lake_country#cliff_path
+=5      fact    lore.places.liurnia.shallows
+=5      fact    lore.places.liurnia.shallows#gate_town
+=5      fact    lore.places.liurnia.shallows#boilprawn
+=5      fact    lore.places.liurnia.shallows#descent
+=5      fact    lore.places.liurnia.shallows#irith
+=5      fact    lore.places.liurnia.shallows#lobsters
+=5      fact    lore.places.liurnia.shallows#rose
+=4      fact    lore.places.liurnia.lake_country
+=4      fact    lore.places.liurnia.lake_country#cliff_path
 
 == kale_asked_of_his_people: kale at fresh
 always  fact    trade
@@ -121,10 +121,10 @@ always  fact    trade
 =6      fact    lore.figures.the_hold.hewg
 =6      fact    lore.things.crafts.smithing#making
 =6      fact    lore.things.crafts.smithing#miners
-=5      fact    lore.places.roundtable.hold
-=5      fact    lore.places.roundtable.hold#errand
-=5      fact    lore.places.roundtable.hold#peace
 =4      rumour  lore.places.stormhill.hill#carriages
+=4      fact    lore.places.roundtable.hold
+=4      fact    lore.places.roundtable.hold#errand
+=4      fact    lore.places.roundtable.hold#peace
 
 == irina_after_a_fight_near: irina at fresh
 =3      fact    lore.places.weeping_peninsula.headland#castle
@@ -160,19 +160,19 @@ always  fact    trade
 always  fact    trade
 =4      rumour  lore.customs.roads.night_roads#captain
 =4      fact    lore.customs.roads.night_roads#riders
-=3      fact    lore.places.limgrave.roads
-=3      rumour  lore.places.limgrave.roads#dragon
-=3      fact    lore.places.limgrave.roads#lie
-=3      fact    lore.places.limgrave.roads#soldiers
 =2      fact    lore.beasts.vermin.vermin#bats
 =2      fact    lore.customs.roads.night_roads
 =2      fact    lore.customs.roads.night_roads#cellars
+=2      fact    lore.places.limgrave.roads
+=2      rumour  lore.places.limgrave.roads#dragon
+=2      fact    lore.places.limgrave.roads#lie
+=2      fact    lore.places.limgrave.roads#soldiers
 
 == kale_asked_of_the_boatman_by_his_name: kale at fresh
 always  fact    trade
 =9      fact    lore.places.limgrave.summonwater#boatman
 =8      rumour  lore.beasts.the_dead.risen#boatmen
-=3      fact    lore.places.limgrave.summonwater
+=2      fact    lore.places.limgrave.summonwater
 =2      rumour  lore.beasts.spirit_beasts.spirits
 =2      rumour  lore.beasts.spirit_beasts.spirits#steed
 =2      fact    lore.beasts.the_dead.risen
@@ -195,9 +195,9 @@ always  fact    trade
 =4      rumour  lore.figures.golden_lineage.radagon#statue
 =4      fact    lore.figures.golden_lineage.radagon#why
 =4      fact    lore.figures.golden_lineage.radagon_champion
-=3      fact    lore.figures.carian.rennala#children
-=3      fact    lore.figures.carian.rennala#left
-=3      fact    lore.figures.carian.rennala#queen
+=2      fact    lore.figures.carian.rennala#children
+=2      fact    lore.figures.carian.rennala#left
+=2      fact    lore.figures.carian.rennala#queen
 
 == gideon_asked_of_the_second_lift: gideon_ofnir at after_morgott
 =4      rumour  lore.places.mountaintops.snows#way
@@ -225,7 +225,7 @@ always  fact    craft
 =4      fact    lore.peoples.demi_humans.packs#chiefs
 =4      fact    lore.peoples.demi_humans.packs#dark
 =4      fact    lore.peoples.demi_humans.packs#speakers
-=3      fact    lore.places.limgrave.shore
-=3      fact    lore.places.limgrave.shore#dens
+=2      fact    lore.places.limgrave.shore
+=2      fact    lore.places.limgrave.shore#dens
 
 == miriel_asked_after_his_people: miriel at lake_no_rune
