@@ -124,3 +124,9 @@ content = "base"
 drafted = "assisted"
 review  = "B49-the-later-regions"
 text    = "Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing prayer does them more harm than a sword."
+
+  # B85: those with a bell.
+  [[entry.part]]
+  id      = "bells"
+  topics  = ["rang a bell at me", "ringing a bell at me", "pale wraith", "wraith", "hunched man with a bell"]
+  text    = "Hunched figures with a bell are met in ruins, often near revenants. When one rings it, pale wraiths go after whoever is in sight."

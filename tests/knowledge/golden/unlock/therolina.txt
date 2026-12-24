@@ -55,9 +55,13 @@ known topic fact s0 v1 lore.figures.redmane.radahn#general
 known topic fact s0 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
+known topic fact s0 text lore.figures.redmane.radahn#stars
+    The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
+known topic fact s0 text lore.history.age_of_the_tree.lake_wars#twice
+    The Golden Order made war on the lake country twice. Nobody won the second war, and a wedding ended it.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -288,8 +292,14 @@ known topic rumour s0 text lore.places.limgrave.waypoint_ruins
     The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
 known topic rumour s0 text lore.places.limgrave.south_gaol
     The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
+known topic rumour s0 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
 known topic rumour s0 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
+known topic rumour s0 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
+known topic rumour s0 text lore.places.liurnia.manor#siege
+    The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
     them.

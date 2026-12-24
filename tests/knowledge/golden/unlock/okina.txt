@@ -88,6 +88,8 @@ known topic fact s0 v1 lore.figures.redmane.radahn#general
 known topic fact s0 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
+known topic fact s0 text lore.figures.redmane.radahn#stars
+    The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -278,6 +280,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 known topic fact s0 text lore.things.wayside.sky_stones
     In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
     They are believed to come from a temple up there.
+known topic fact s0 text lore.things.wayside.sword_mounds
+    Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
+    say who fought there.
 known topic rumour s0 text lore.beasts.horrors.basilisks
     Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
     in it.
@@ -290,9 +295,14 @@ known topic rumour s0 text lore.beasts.horrors.creeping_hands
 known topic rumour s0 text lore.beasts.horrors.revenants
     Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing
     prayer does them more harm than a sword.
+known topic rumour s0 text lore.beasts.horrors.revenants#bells
+    Hunched figures with a bell are met in ruins, often near revenants. When one rings it, pale wraiths go after whoever
+    is in sight.
 known topic rumour s0 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
+known topic rumour s0 text lore.beasts.vermin.vermin#ants
+    Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin.
 known topic rumour s0 text lore.customs.burial.rites#heroes
     Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
     comes in.
@@ -331,6 +341,17 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#where
     Where her knight carried Malenia, no one who tells the tale can say.
 known topic rumour s0 text lore.figures.road.alexander_jarburg
     Alexander is a great living jar and a warrior, who went out into the world to test himself.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
+    Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his grace began
+    to fade.
+known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars#morne
+    Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
+    for revenge, until Godfrey killed him.
+known topic rumour s0 text lore.history.shattering.malenias_march
+    Late in the Shattering Malenia led her knights all the way south to Caelid. They passed through Liurnia, and no host
+    there could hold them.
+known topic rumour s0 text lore.history.shattering.malenias_march#godrick
+    Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
 known topic rumour s0 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds#fighters

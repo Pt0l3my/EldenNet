@@ -104,3 +104,9 @@ inside = true
 to     = "lore.powers.erdtree.tree#barred"
 when   = ["false"]
 inside = true
+
+# What the land tells of the one who held the city is not told to him (B85).
+[[belongs.tie]]
+to     = "lore.history.shattering.sieges#second"
+when   = ["false"]
+inside = true

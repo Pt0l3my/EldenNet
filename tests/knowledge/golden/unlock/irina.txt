@@ -82,6 +82,9 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
     The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
+known topic fact s0 text lore.history.age_of_the_tree.godfreys_wars#morne
+    Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
+    for revenge, until Godfrey killed him.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -253,6 +256,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 known topic fact s0 text lore.things.wayside.sky_stones
     In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
     They are believed to come from a temple up there.
+known topic fact s0 text lore.things.wayside.sword_mounds
+    Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
+    say who fought there.
 known topic rumour s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic rumour s0 text lore.beasts.dragons.dragons
@@ -271,13 +277,20 @@ known topic rumour s0 text lore.beasts.horrors.creeping_hands
 known topic rumour s0 text lore.beasts.horrors.revenants
     Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing
     prayer does them more harm than a sword.
+known topic rumour s0 text lore.beasts.horrors.revenants#bells
+    Hunched figures with a bell are met in ruins, often near revenants. When one rings it, pale wraiths go after whoever
+    is in sight.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#tubes
+    Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
 known topic rumour s0 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
+known topic rumour s0 text lore.beasts.vermin.vermin#ants
+    Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin.
 known topic rumour s0 text lore.customs.burial.rites#heroes
     Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
     comes in.
@@ -457,6 +470,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic rumour s0 text lore.places.liurnia.church_of_vows#wedding
+    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
     Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
     who wed the queen did so once, and those who were wronged let their grudge go.

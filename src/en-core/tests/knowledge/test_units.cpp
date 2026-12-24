@@ -220,6 +220,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                     in(".customs.faith.") || in(".grazers.");
     const bool b9 = in(".sorcerers.") || in(".omens.") || in(".albinaurics.") || in(".customs.war.") ||
                     in(".spirit_beasts.") || in(".moon_and_stars.");
+    const bool b85 = e.id == "lore.history.age_of_the_tree.godfreys_wars" || e.id == "lore.history.shattering.malenias_march" ||
+                     e.id == "lore.history.shattering.sieges" || e.id == "lore.things.wayside.sword_mounds";
     const bool b10 = in(".figures.") || e.id == "lore.history.shattering.caelid_battle";
     const bool b11 = in(".raya_lucaria.") || in(".altus.") || in(".leyndell.") || in(".gelmir.") ||
                      in(".dragonbarrow.") || in(".underground.") || e.id == "lore.places.liurnia.manor" ||
@@ -363,6 +365,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b43 ? "B43-what-the-land-gives"
                         : e.id == "lore.powers.grace.road" ? "B73-the-first-hours"
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
+                        : b85 ? "B85-the-old-battles"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
                         : b50 ? "B50-the-wider-world"
                         : b49 ? "B49-the-later-regions"
@@ -461,8 +464,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",
                    "lore.figures.the_hold.roderika", "lore.figures.the_hold.twin_maidens",
                    "lore.figures.the_hold.ensha",
-                   "lore.history.age_of_the_tree.lake_wars",
+                   "lore.history.age_of_the_tree.lake_wars", "lore.history.age_of_the_tree.godfreys_wars",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
+                   "lore.history.shattering.malenias_march", "lore.history.shattering.sieges",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk", "lore.peoples.ancients.night_tale",
                    "lore.peoples.ancients.clay_priests",
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins", "lore.peoples.clergy.pale_skins",
@@ -536,7 +540,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts",
-                   "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones"});
+                   "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones",
+                   "lore.things.wayside.sword_mounds"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch

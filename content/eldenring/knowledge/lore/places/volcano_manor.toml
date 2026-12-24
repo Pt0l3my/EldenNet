@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.volcano_manor.house"
+audience = ["home:volcano_manor", "home:gelmir", "home:altus~rumour", "home:leyndell~rumour", "kind:learned~rumour", "kind:noble~rumour", "kind:tarnished~rumour"]
 subjects = ["boss:rykard", "w:manor_lord_fallen", "region:gelmir"]
 when    = ["true"]
 spoiler = 0
@@ -21,6 +22,7 @@ text    = "Volcano Manor stands high on Mount Gelmir, a house long known for tak
   # Its lord by name; the later version on the news of his fall, which opens it alone. What he became is not here.
   [[entry.part]]
   id      = "lord"
+  audience = ["tie:lore.places.volcano_manor.house", "home:volcano_manor", "home:gelmir"]
   topics  = ["lord of the manor", "rykard", "who rules the manor", "lord of the volcano"]
   lexicon = ["Rykard"]
     [[entry.part.version]]
@@ -30,3 +32,19 @@ text    = "Volcano Manor stands high on Mount Gelmir, a house long known for tak
     when    = ["world('manor_lord_fallen')"]
     spoiler = 2
     text    = "Rykard, the demigod who was lord of Volcano Manor, is dead."
+
+  # B85: its lord, as the wider land names him once a Great Rune is won, when the Hold does so too.
+  [[entry.part]]
+  id      = "lord_abroad"
+  audience = ["home:altus~rumour", "home:leyndell~rumour", "kind:learned~rumour", "kind:noble~rumour"]
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["lord of the manor", "rykard", "who rules the manor", "lord of the volcano"]
+  lexicon = ["Rykard"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree."
+    [[entry.part.version]]
+    when    = ["world('manor_lord_fallen')"]
+    spoiler = 2
+    text    = "Rykard, the demigod who was lord of Volcano Manor, is said to be dead."

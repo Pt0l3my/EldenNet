@@ -30,3 +30,10 @@ text    = "Bloody fingers are Tarnished who cross into another's path as red pha
   audience = ["kind:hunter~rumour", "kind:tarnished~rumour"]
   topics  = ["lord of blood", "whom the bloody fingers serve", "dynasty of blood"]
   text    = "The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood in it."
+
+  # B85: his other servants.
+  [[entry.part]]
+  id      = "nobles"
+  audience = ["kind:hunter~rumour", "kind:tarnished~rumour"]
+  topics  = ["bloody robes", "red robes", "hooded nobles", "pool of blood", "out of the blood"]
+  text    = "Hooded nobles serve the lord of blood as well. They spring up out of a stain of blood on the ground."

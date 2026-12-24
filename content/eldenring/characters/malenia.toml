@@ -58,3 +58,19 @@ news = "close"
 [belongs]
 ground = ["haligtree"]
 kinds = ["warrior"]
+
+# What the land tells of her is not told to her (B85).
+[[belongs.tie]]
+to     = "lore.history.shattering.caelid_battle"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.history.shattering.malenias_march"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.history.shattering.malenias_march#godrick"
+when   = ["false"]
+inside = true

@@ -21,3 +21,9 @@ text    = "Great crabs keep to the shallows of lakes and shores, and go for whoe
   id      = "octopus"
   topics  = ["octopus", "beach", "sea cave"]
   text    = "Fat land octopuses lie on the beaches and in sea caves, slow until something comes near."
+
+  # B85: the rooted things.
+  [[entry.part]]
+  id      = "tubes"
+  topics  = ["fleshy tube", "spits poison", "spit poison", "sprayed poison", "poison cloud", "rooted in the mud"]
+  text    = "Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow."

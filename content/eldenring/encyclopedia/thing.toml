@@ -173,3 +173,12 @@ themes = ["war", "craft"]
 entries = ["lore.things.arms.storied"]
 see = ["thing.arts_of_battle", "thing.stones_from_the_sky", "place.shaded_castle"]
 opens = "start"
+
+[[record]]
+id = "thing.sword_mounds"
+kind = "thing"
+title = "The mounds of swords"
+themes = ["war", "travel"]
+entries = ["lore.things.wayside.sword_mounds"]
+see = ["custom.hosts_and_their_camps", "event.shattering", "event.wars_of_the_lake_country", "event.godfreys_wars"]
+opens = "start"

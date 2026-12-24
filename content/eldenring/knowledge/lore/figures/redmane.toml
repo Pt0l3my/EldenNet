@@ -49,3 +49,11 @@ review  = "B10-the-queens-house"
   spoiler = 2
   topics  = ["radahn's mind", "what became of radahn", "dunes", "mad general"]
   text    = "The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that ended him."
+
+  # B85: where he faced the stars.
+  [[entry.part]]
+  id      = "stars"
+  audience = ["home:caelid", "kind:warrior~rumour", "kind:learned~rumour", "kind:sorcery~rumour"]
+  topics  = ["radahn and the stars", "fought the stars", "stood against the stars", "stop the stars", "sellia's defender", "protected sellia", "kept sellia safe"]
+  lexicon = ["Radahn", "Sellia"]
+  text    = "The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them."

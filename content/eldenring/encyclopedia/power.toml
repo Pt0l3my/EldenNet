@@ -150,6 +150,7 @@ see = [
   "power.two_fingers", "power.grace", "power.elden_ring", "power.spirit_ashes", "thing.flasks_of_tears",
   "person.alberich", "person.anastasia", "person.henricus", "person.istvan", "person.juno_hoslow",
   "person.magnus", "person.rileigh", "person.vargram", "person.wilhelm", "place.limgrave",
+  "event.godfreys_wars",
 ]
 opens = "start"
 

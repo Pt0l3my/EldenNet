@@ -296,7 +296,7 @@ says  = ["iron lady", "metal woman", "metal women", "iron women"]
 topic = "iron maiden"
 
 [[alias]]
-says  = ["huge hand", "big hand", "hand that grabbed", "made of fingers"]
+says  = ["huge hand", "big hand", "hand that grabbed", "made of fingers", "hand that chased", "what is that hand", "hand after me"]
 topic = "giant hand"
 
 [[alias]]
@@ -518,3 +518,75 @@ topic = "golden tree"
 [[alias]]
 says  = ["in this flask", "more flasks", "my flask empty"]
 topic = "flask of tears"
+
+[[alias]]
+says  = ["land under water", "country under water", "land flooded", "been flooded", "drowned land"]
+topic = "lake country"
+
+[[alias]]
+says  = ["royal family", "the royals"]
+topic = "royal house"
+
+[[alias]]
+says  = ["burned the village", "burnt the village", "attacked the village", "destroyed the village", "killed the villagers"]
+topic = "what happened to the village"
+
+[[alias]]
+says  = ["up to the capital", "reach the capital", "into the capital", "road to the capital"]
+topic = "way to the capital"
+
+[[alias]]
+says  = ["a lift", "any lift", "the lift"]
+topic = "grand lift"
+
+[[alias]]
+says  = ["two halves", "both halves", "other half", "the halves"]
+topic = "medallion"
+
+[[alias]]
+says  = ["lives under the city", "beneath the city", "lies under the city"]
+topic = "sewers"
+
+[[alias]]
+says  = ["prince was killed", "prince was murdered", "killed the prince", "murdered the prince", "prince died"]
+topic = "black knives"
+
+[[alias]]
+says  = ["headless soldiers", "without heads", "have no heads", "headless men"]
+topic = "headless knights"
+
+[[alias]]
+says  = ["stars down there", "stars below", "stars under the ground"]
+topic = "stars underground"
+
+[[alias]]
+says  = ["frog people", "frog men", "frog heads", "like frogs"]
+topic = "frog-headed"
+
+[[alias]]
+says  = ["flower bloomed", "great flower bloomed"]
+topic = "battle of caelid"
+
+[[alias]]
+says  = ["burning in the mountain", "inside the volcano", "fire in the mountain"]
+topic = "molten rock"
+
+[[alias]]
+says  = ["another great tree", "second great tree", "are there two trees"]
+topic = "haligtree"
+
+[[alias]]
+says  = ["leave his wife", "left his wife", "leave the queen of the lake"]
+topic = "left her"
+
+[[alias]]
+says  = ["guards death", "keeps death", "who has death"]
+topic = "destined death"
+
+[[alias]]
+says  = ["city below", "cities below", "city down there"]
+topic = "cities under the earth"
+
+[[alias]]
+says  = ["rennala get married", "rennala marry", "rennala married"]
+topic = "queen's marriage"

@@ -111,3 +111,14 @@ inside = true
 
 [[belongs.tie]]
 to = "lore.powers.moon_and_stars.stars#moon"
+
+# Her own house's seat, and the siege of it, are no hearsay to her (B85).
+[[belongs.tie]]
+to     = "lore.places.liurnia.manor#seat"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.places.liurnia.manor#siege"
+when   = ["false"]
+inside = true
