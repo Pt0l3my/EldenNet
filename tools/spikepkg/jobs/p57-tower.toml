@@ -1,0 +1,110 @@
+# Package 57's fifth job (JOB-FILES.md on docs/lodestar), at the owner's find (2026-12-24): a character at the end of
+# the witch's road, whom the doll offers a talk at the grace in her chamber, with the half-wolf still alive below. By
+# the wiki (a lead) that grace is there only once her road is done, and the talk changes how she names the Tarnished
+# at the end. By the game's scripts (Quarry's y1.83, leads) the graces' talk takes the doll as gone after the shadow's
+# fall (12019280) and as back after the talk that follows the ring (1034509406), and has two talks in the tower,
+# 12019275 and then 12019276, where 12012713 says that the player stands at that grace. Whether this character ever
+# heard her first answer (12019257, 12019271) is told beside it.
+# Then the half-wolf: 3600 to 3603 are how he stands to the player, 3603 his death, and 3612 to 3619 his last stages,
+# 3617 the one below the tower. He speaks to himself before he sees the player: does the talk's record name him,
+# though nobody speaks with him? And the war counsellor, who by the wiki and by Quarry's y1.81 has one talk on that
+# death (1034499242, stage 3768) and is found dead after it; 3760 to 3763 are how he stands. Each of the three happens
+# once in a journey.
+schema = 1
+id = "p57-tower"
+what = "the doll in the tower, the half-wolf and his friend"
+
+[seek]
+flags = [[12019255, 12019258], [12019260, 12019261], [12019265, 12019266], [12019270, 12019273],
+         [12019275, 12019276], [12019280, 12019280], [12012713, 12012713], [12012715, 12012716],
+         [1034509406, 1034509406], [3750, 3751], [400393, 400393], [1045379208, 1045379208], [1034509433, 1034509433],
+         [3600, 3603], [3612, 3619], [1044359255, 1044359255],
+         [3760, 3763], [3766, 3768], [1034499241, 1034499242]]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "talk_record.line", "menus.screen_state",
+          "menus.open_kinds"]
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load the one who can speak with the doll in the tower"
+detail = "The character whose road with the witch is done, and who has not chosen that talk yet. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Rest at the grace in the witch's chamber"
+detail = "The entry to speak with the doll should be in the list. Do not choose it yet: press Pause with the list open."
+button = "I see the list"
+expect = ["looks"]
+
+[[step]]
+do = "Choose to speak with the doll"
+detail = "Hear her out. When she has finished, press Pause. If she lets you choose an answer, take the one you like and tell me which."
+button = "She has finished"
+expect = ["looks"]
+
+[[step]]
+do = "Choose it once more"
+detail = "Hear her out again, whatever she says, then press Pause. If the entry is gone, just press."
+button = "She has finished, or no entry"
+expect = ["looks"]
+
+[[step]]
+do = "Again, until she has nothing new to say"
+detail = "When she is silent, or says the same as before, press Pause. If the entry is gone, just press."
+button = "Nothing new, or no entry"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+detail = "Leave the grace and stand still."
+
+[[step]]
+do = "Go down and listen for the half-wolf"
+detail = "Take the lift down and stop where you can hear him and he does not see you yet. When he has spoken a line or two, press Pause. If he is not there, or silent, just press."
+button = "I heard him, or he is not there"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand still and listen"
+detail = "If he sees you, go back to the lift, or fight him at once."
+
+[[step]]
+do = "Fight him"
+detail = "When he has fallen, press Pause. If he fells you, come back and try again: the row waits for you. If you would rather leave him alive, just press and tell me."
+button = "He has fallen"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stay where he fell"
+
+[[step]]
+do = "Rest at the grace in the chamber again"
+detail = "Look whether the doll's entry is there, and choose it if it is. When she has nothing more to say, press Pause."
+button = "I have looked"
+expect = ["looks"]
+
+[[step]]
+do = "Speak with the war counsellor by the road"
+detail = "The great smith on the road below the manor. If he has an entry about the half-wolf's death, choose it and hear him out. Then press Pause. If he is dead or not there, just press."
+button = "He has finished, or not there"
+expect = ["looks"]
+
+[[step]]
+do = "Travel away, rest, and go back to him"
+detail = "Any other grace will do. When you see him, or what is left there, press Pause."
+button = "I am back with him"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"

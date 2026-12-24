@@ -446,6 +446,7 @@ READ_JOBS = [
     ("2-doll.cmd", "p57-doll", False),
     ("3-bag.cmd", "p57-bag", True),
     ("4-church.cmd", "p57-church", False),
+    ("5-tower.cmd", "p57-tower", False),
 ]
 # The jobs of packages 56 to 50, in no package now: the harness still runs them, package 50's four as the proof that a
 # job file does what the compiled job did (JOB-FILES.md, section 7).

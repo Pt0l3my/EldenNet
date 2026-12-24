@@ -3,8 +3,9 @@ EldenNet, the read-only round (package @LABEL@)
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-FOUR JOBS, about 48 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
-ends when you quit the game. EldenNet only reads. You need:
+FIVE JOBS, about 68 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
+ends when you quit the game. EldenNet only reads. The first four are those of package 57b: a job that you have done
+there needs no second run. You need:
 
   - for the first, your usual character for tests, with one spirit that comes alone (not a group), and a weapon that
     does little harm, or bare hands;
@@ -14,7 +15,9 @@ ends when you quit the game. EldenNet only reads. You need:
   - for the third, your usual character for tests again, with two kinds of items that you have several of. You will use
     up one of each;
   - for the fourth, a NEW character, made before you start the job: any class. Play its opening until it comes out under
-    the open sky, and quit there, before you rest at any other grace.
+    the open sky, and quit there, before you rest at any other grace;
+  - for the fifth, the character whom the doll offers a talk at the grace in the witch's chamber, with the half-wolf
+    still alive below the tower. Neither has been done yet: please keep both for this job.
 
 
 The jobs
@@ -26,6 +29,8 @@ The jobs
                and a weapon held in both hands
   4-church.cmd the guide's offer, and the witch    about 20 minutes, little or no fight
                at the ruined church
+  5-tower.cmd  the doll in the tower, the          about 20 minutes, one hard fight
+               half-wolf and his friend
 
 
 Before you start
@@ -95,8 +100,8 @@ The steps
      still for 10 seconds again. If you have none, just press.
 
    If you have more than one character who has spoken with her, take the one who has gone the least far since. If you
-   have only one whose whole road with her is done, she speaks at the grace in her chamber: rest there instead, choose
-   the entry at the city's row, and press at the waterfall's.
+   have only one whose whole road with her is done, she speaks at the grace in her chamber: rest there instead, press at
+   each of the four rows with the list open, and DON'T choose the entry: that talk is the fifth job's.
    PLEASE TELL ME in a few words how far on her road each of the characters is: that is what the flags are read against.
 
    3-bag.cmd:
@@ -120,6 +125,26 @@ The steps
      Speak with her: say that you can call the steed, take her gift, and press. Speak with her once more, and press.
      Rest at the church's grace, look whether she is still there, and press.
      If you spoke with her too soon, go on all the same and tell me.
+
+   5-tower.cmd (if you know already that you will want this character back as it is, copy the game's save folder,
+   %APPDATA%\EldenRing, to another place before you start):
+
+     Load the character in the witch's chamber, or travel there, and stand still for 10 seconds.
+     Rest at the grace, and press with the list open. Then choose to speak with the doll, hear her out, and press.
+     Choose it once more, and press. Then again, until she has nothing new to say, and press.
+     Leave the grace and stand still for 10 seconds.
+     Take the lift down, and stop where you hear the half-wolf and he does not see you yet. Press when he has spoken,
+     and listen for 15 seconds more.
+     Fight him, and press when he has fallen. If he fells you, come back and try again. Stay there for 10 seconds.
+     Rest at the grace in the chamber again, and see whether the doll has something to say. Press.
+     Go to the war counsellor, the great smith on the road below the manor. If he has an entry about the half-wolf's
+     death, choose it, hear him out, and press.
+     Travel to any other grace, rest, and go back to him. Press when you see him, or what is left there.
+
+   EACH OF THESE THREE HAPPENS ONCE IN A JOURNEY, and the game saves it. By the wiki, the doll's talk there changes a
+   word of the witch's at the end of the game, and the smith doesn't live long after his. Nothing of it needs to be done
+   for EldenNet's sake: leave out what you would rather keep, and press. The launcher's backup from before the job has
+   the character as it was as well; it keeps the last ten.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -147,7 +172,7 @@ The steps
      %APPDATA%\EldenNet\probe
 
    (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it, job-p57-blows,
-   job-p57-doll, job-p57-bag and job-p57-church. After all four jobs or after each, as you like.
+   job-p57-doll, job-p57-bag, job-p57-church and job-p57-tower. After all five jobs or after each, as you like.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
@@ -187,6 +212,12 @@ What the jobs are after
   show herself from time to time once you have met. EldenNet must know both moments, and neither has been seen in the
   game. The fourth job watches them as they happen: which flag goes with the offer, which with the witch's coming, her
   gift and her going, and who the game says is speaking.
+  WHAT THE END OF HER ROAD LOOKS LIKE. You found the doll ready to speak in the tower, long after she had fallen
+  silent. The scripts say that two talks wait there, and that the one after the ring brings her back. EldenNet's doll
+  must fall silent and come back at the same moments, and must know what she has said. The half-wolf speaks to himself
+  before he fights: the job sees whether the game names him as the speaker then, so that no line of ours falls into his.
+  His death and the smith's word on it are two steps of their roads that the scripts give a number for, and the game
+  has not shown yet.
   THE NAMES OF THE ITEMS YOU USE UP. Package 56 read the names of what you wear, all of them right, and of what lies in
   your bag for good. The two items that you used up were not on the list it read: they are on another, and that was my
   mistake, not yours. The third job reads that other list.
@@ -268,7 +299,7 @@ alone, labelled @LABEL@.
 What is in it
 -------------
 
-  the four .cmd files     The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
+  the five .cmd files     The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
   jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
