@@ -14,7 +14,7 @@ actions = ["home/pause", "ai.models/prebake", "history.memories/forget_journey"]
 tabs = ["setup/status", "setup/lines"]
 sections = ["home/calls", "home/nearby", "home/now", "home/events", "characters.named/heard", "history.memories/forget"]
 # "<page>/<section>/<topic>": the prepared lines' state and counts, which the game's core holds.
-blocks = ["ai.models/bark_pool/ai.pools"]
+blocks = ["ai.models/pools/ai.pools"]
 
 # Said after the description of each page whose changes the game reads at its start.
 [note]
@@ -431,16 +431,16 @@ from = "Each change takes effect at once, also while the box is open."
 to = ""
 
 [[say]]
-from = "Skip passes over a step that can wait: your provider, the self-test and prepared lines."
-to = "Skip passes over a step that can wait: your provider and the self-test."
+from = "Skip passes over a step that can wait: where models run, who does what and prepared lines."
+to = "Skip passes over a step that can wait: where models run, and who does what."
 
 [[say]]
 from = "Turn on Developer views for the F11 debug view, from the next start of the game, and for Tools › Workshop in the browser, at once."
 to = "Turn on Developer views for the F11 debug view and Workshop in the game, and for Tools › Devkit here, at once."
 
 [[say]]
-from = "Press Run self-test. It takes a few seconds, and works at the title screen too."
-to = "Press Run self-test. It takes a few seconds."
+from = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
+to = "Sends one short question for each job, and says how quickly its answer comes."
 
 [[say]]
 from = "What this session's model calls came to, and what each one sent and got back, word for word."

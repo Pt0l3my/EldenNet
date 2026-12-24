@@ -32,10 +32,19 @@
         "first": "6 s, 10 s on a local server",
         "id": "dialogue",
         "job": "Conversation",
-        "longest": "140 tokens",
+        "longest": "180 tokens",
         "retries": "None",
         "temperature": "0.8",
         "whole": "20 s"
+      },
+      {
+        "first": "1.5 s, 3 s on a local server",
+        "id": "decisions",
+        "job": "Who is meant",
+        "longest": "100 tokens",
+        "retries": "None",
+        "temperature": "0",
+        "whole": "5 s"
       },
       {
         "first": "1.5 s",
@@ -58,57 +67,75 @@
       {
         "first": "20 s",
         "id": "memory",
-        "job": "Memory",
+        "job": "Memories",
         "longest": "500 tokens",
         "retries": "2",
         "temperature": "0.3",
         "whole": "60 s"
       },
       {
-        "first": "10 s",
-        "id": "selftest",
-        "job": "Self-test",
-        "longest": "32 tokens",
+        "first": "20 s",
+        "id": "draft",
+        "job": "Profile drafts",
+        "longest": "500 tokens",
         "retries": "None",
-        "temperature": "0",
-        "whole": "20 s"
+        "temperature": "0.7",
+        "whole": "60 s"
       }
     ]
   },
   "ai.choices.bark_live": {
-    "choices": []
+    "choices": [],
+    "empty": "Choose a server first"
   },
   "ai.choices.bark_live.fallback": {
-    "choices": []
+    "choices": [],
+    "empty": "Choose a server first"
   },
   "ai.choices.bark_pool": {
-    "choices": []
+    "choices": [],
+    "empty": "Choose a server first"
   },
   "ai.choices.bark_pool.fallback": {
-    "choices": []
+    "choices": [],
+    "empty": "Choose a server first"
+  },
+  "ai.choices.decisions": {
+    "choices": [],
+    "empty": "Choose a server first"
+  },
+  "ai.choices.decisions.fallback": {
+    "choices": [],
+    "empty": "Choose a server first"
   },
   "ai.choices.dialogue": {
-    "choices": []
+    "choices": [],
+    "empty": "Choose a server first"
   },
   "ai.choices.dialogue.fallback": {
-    "choices": []
+    "choices": [],
+    "empty": "Choose a server first"
+  },
+  "ai.choices.draft": {
+    "choices": [],
+    "empty": "Choose a server first"
+  },
+  "ai.choices.draft.fallback": {
+    "choices": [],
+    "empty": "Choose a server first"
   },
   "ai.choices.memory": {
-    "choices": []
+    "choices": [],
+    "empty": "Choose a server first"
   },
   "ai.choices.memory.fallback": {
-    "choices": []
+    "choices": [],
+    "empty": "Choose a server first"
   },
   "ai.choices.providers": {
-    "choices": []
+    "choices": [],
+    "empty": "Paste a service's key first"
   },
-  "ai.choices.selftest": {
-    "choices": []
-  },
-  "ai.choices.selftest.fallback": {
-    "choices": []
-  },
-  "ai.jobs": {},
   "ai.pools": {
     "columns": [
       {
@@ -130,7 +157,11 @@
     "sentence": "Prepared lines start once EldenNet has found your saves."
   },
   "ai.status": {
-    "sentence": "No provider yet: on Providers, add the preset's provider or one of your own."
+    "sentence": "Nobody can answer you yet: paste the key of a service below."
+  },
+  "ai.where": {
+    "cloud": true,
+    "own": false
   },
   "content": {},
   "docs.list": {
@@ -893,57 +924,87 @@
     "rows": []
   },
   "providers": {
-    "checks": [],
-    "columns": [
-      {
-        "id": "id",
-        "label": "Provider"
-      },
-      {
-        "id": "key",
-        "label": "Key"
-      },
-      {
-        "id": "state",
-        "label": "How it stands",
-        "tone": "state_tone"
-      },
-      {
-        "id": "jobs",
-        "label": "Jobs"
-      },
-      {
-        "drawer": true,
-        "id": "kind",
-        "label": "Kind"
-      },
-      {
-        "drawer": true,
-        "id": "type",
-        "label": "Server type"
-      },
-      {
-        "drawer": true,
-        "id": "address",
-        "label": "Address"
-      },
-      {
-        "drawer": true,
-        "id": "answered",
-        "label": "Last answered"
-      },
-      {
-        "drawer": true,
-        "id": "requests",
-        "label": "Requests at once"
-      },
-      {
-        "drawer": true,
-        "id": "json",
-        "label": "JSON answers"
-      }
-    ],
-    "rows": []
+    "own": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Server"
+        },
+        {
+          "id": "address",
+          "label": "Address"
+        },
+        {
+          "id": "state",
+          "label": "How it stands",
+          "tone": "state_tone"
+        },
+        {
+          "id": "models",
+          "label": "Models"
+        },
+        {
+          "drawer": true,
+          "id": "jobs",
+          "label": "Jobs"
+        },
+        {
+          "drawer": true,
+          "id": "answered",
+          "label": "Last answered"
+        }
+      ],
+      "rows": []
+    },
+    "services": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Service"
+        },
+        {
+          "id": "key",
+          "label": "Key"
+        },
+        {
+          "id": "state",
+          "label": "How it stands",
+          "tone": "state_tone"
+        },
+        {
+          "id": "models",
+          "label": "Models"
+        },
+        {
+          "drawer": true,
+          "id": "address",
+          "label": "Address"
+        },
+        {
+          "drawer": true,
+          "id": "jobs",
+          "label": "Jobs"
+        },
+        {
+          "drawer": true,
+          "id": "answered",
+          "label": "Last answered"
+        }
+      ],
+      "rows": [
+        {
+          "address": "https://router.example.invalid/api/v1",
+          "answered": "Not this session",
+          "id": "openrouter",
+          "jobs": "None",
+          "key": "",
+          "models": "",
+          "name": "OpenRouter",
+          "state": "Waits for its key",
+          "state_tone": "ember"
+        }
+      ]
+    }
   },
   "report": {
     "parts": [
@@ -995,7 +1056,7 @@
           },
           {
             "label": "AI",
-            "value": "No provider yet: on Providers, add the preset's provider or one of your own."
+            "value": "Nobody can answer you yet: paste the key of a service below."
           },
           {
             "label": "The log",
@@ -1022,7 +1083,7 @@
             "value": "Read"
           },
           {
-            "label": "All 93",
+            "label": "All 97",
             "value": "As shipped"
           }
         ],
@@ -1330,13 +1391,13 @@
         "state": "warn"
       },
       {
-        "detail": "Not ready yet: add it and paste its key on AI › Providers.",
-        "label": "Your provider",
+        "detail": "No service has its key yet: AI › Models and servers.",
+        "label": "Where models run",
         "state": "warn"
       },
       {
-        "detail": "Not run this session: AI › Self-test.",
-        "label": "The self-test",
+        "detail": "Not tried this session: AI › Models and servers, Try every job.",
+        "label": "Who does what",
         "state": "warn"
       },
       {
@@ -1355,7 +1416,7 @@
         }
       ]
     },
-    "sentence": "Without a provider nobody can hold a conversation yet. Soldiers and passers-by still say the short lines EldenNet ships with.",
+    "sentence": "Without a model that answers, nobody can hold a conversation yet. Soldiers and passers-by still say the short lines EldenNet ships with.",
     "start": false,
     "step": "notices"
   },

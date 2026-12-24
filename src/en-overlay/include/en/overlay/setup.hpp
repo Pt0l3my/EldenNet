@@ -51,7 +51,8 @@ struct SetupFacts {
   bool runs = false;        // the start is done and nothing stopped it
   bool closed = false;      // the game is closed (O76): no step about this game, none for its lines (off_game.toml)
   bool unkept = false;      // settings.toml is refused: Done could not be written
-  bool own = false;         // the player runs models on servers of their own alone
+  bool cloud = true;        // the player has services in the cloud run models, servers of their own, or both
+  bool own = false;
   bool ready = false;       // Conversation's provider may answer: its key is kept, or it needs none
   bool paused = false;      // Pause AI
   std::string stands;       // how EldenNet stands and why, in the status card's words

@@ -473,7 +473,7 @@ DWORD WINAPI core_main(void* param) noexcept {
       }
       s.behaviour_edits.clear();
       take_pause(now);    // asked by a command of this wake's
-      take_prebake(now);  // likewise AI › Models' Prepare lines now
+      take_prebake(now);  // likewise AI › Models and servers' Prepare lines now
       take_record();      // and Workshop's Record this session
       profiles_tick(s, *core);  // the profile editor's writes answered, and the content loaded again after one
       // What the player did goes to the core in the same wake, and the newest model to the surfaces; what they raise

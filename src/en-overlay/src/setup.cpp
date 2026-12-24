@@ -32,7 +32,9 @@ bool Setup::judge(const SetupFacts& f) noexcept {
 
 std::string_view setup_blocked(std::string_view step, const SetupFacts& f) noexcept {
   if (step == "provider" && !f.ready && !f.unplaced) {
-    return f.own ? "Add a server that answers first, or skip this step." : "Paste your key first, or skip this step.";
+    return f.cloud && f.own ? "Paste a key, or add a server that answers, first; or skip this step."
+           : f.own          ? "Add a server that answers first, or skip this step."
+                            : "Paste your key first, or skip this step.";
   }
   if (step == "selftest") {
     if (f.unplaced) return "Choose Conversation's server and its model first, or skip this step.";
@@ -98,7 +100,7 @@ json Setup::body(const SetupFacts& f) const {
   checks.push_back(f.ready ? row("Where models run", true, f.provider)
                            : row("Where models run", false,
                                  f.unplaced ? "Conversation has no model yet: AI › Models and servers."
-                                 : f.own    ? "No server answers yet: AI › Models and servers."
+                                 : !f.cloud ? "No server answers yet: AI › Models and servers."
                                             : "No service has its key yet: AI › Models and servers."));
   const std::string count = std::to_string(f.passed) + " of " + std::to_string(f.of) + " jobs have a model that answers.";
   switch (f.test) {

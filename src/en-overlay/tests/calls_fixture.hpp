@@ -44,9 +44,9 @@ inline pr::CallRow ended(pr::CallRow r, pr::CallOutcome outcome, std::int64_t fi
 
 // While starting and at L1 the record with no row yet (the DLL hands it over from the start); at the title the
 // self-test's run (its model list and its two
-// requests) and AI › Providers' List models; in the world the replies of a conversation before AI was paused, shown, by
-// the fallback, not shown, timed out, failed on the provider's side and one still waiting, and a profile draft, some of
-// them with a cost reported. Newest first, as the record keeps them.
+// requests) and AI › Models and servers' Look again; in the world the replies of a conversation before AI was paused,
+// shown, by the fallback, not shown, timed out, failed on the provider's side and one still waiting, and a profile
+// draft, some of them with a cost reported. Newest first, as the record keeps them.
 inline const pr::CallsView* calls_fixture(std::string_view state) {
   static const pr::CallsView title = [] {
     pr::CallsView v;

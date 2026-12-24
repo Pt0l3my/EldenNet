@@ -6,7 +6,8 @@
 //
 // Every table the client owns is read strictly: an unknown key is an error, as `deny_unknown_fields` is in the design,
 // and a newer schema is refused. settings.toml belongs mostly to other modules, so only its `budget` table is read
-// here (strictly); the rest of that file is theirs to check. Errors name the file and the line, and never a key's value.
+// here (strictly); the rest of that file is theirs to check. Errors name the file and the line, and never a key's
+// value.
 #include "en/llm/config.hpp"
 
 #include <algorithm>
@@ -252,8 +253,8 @@ ProviderConfig parse_provider(const toml::table& table, std::size_t index, const
   if (p.base_url.rfind("https://", 0) != 0 && p.base_url.rfind("http://", 0) != 0) {
     pctx.fail(ConfigRefusal::Scheme, "base_url must start with https:// or http://", url_node);
   }
-  // en-proto's check, which AI › Providers' form makes too: a key is never written inline, and the client appends its
-  // own paths. Neither message quotes the address.
+  // en-proto's check, which AI › Models and servers' form makes too: a key is never written inline, and the client
+  // appends its own paths. Neither message quotes the address.
   switch (proto::url_extras(p.base_url)) {
     case proto::UrlProblem::Credentials:
       pctx.fail(ConfigRefusal::Credentials,

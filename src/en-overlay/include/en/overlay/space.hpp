@@ -1,16 +1,18 @@
 #pragma once
-// EldenNet's space (PAGES §2 and §3; GraceUI's G20, D160, D169 and eldennet-changes §19, §23, §24, §27 to §29): its page
-// data and settings description (generated from pages/space.toml into space_data.cpp), the topics its pages read, built
-// from what EldenNet knows, and its one validating command path (GraceUI's invariant 3). Portable, on en-proto and
-// nlohmann/json: no Win32 and no call to GraceUI. The Overlay (overlay.hpp) hands it the frames poll gave and publishes
-// and answers what it returns; the DLL fills its facts on T6 and applies what a command changed. T6 alone uses it.
+// EldenNet's space (PAGES §2 and §3; GraceUI's G20, D160, D169 and eldennet-changes §19, §23, §24, §27 to §29): its
+// page data and settings description (generated from pages/space.toml into space_data.cpp), the topics its pages read,
+// built from what EldenNet knows, and its one validating command path (GraceUI's invariant 3). Portable, on en-proto
+// and nlohmann/json: no Win32 and no call to GraceUI. The Overlay (overlay.hpp) hands it the frames poll gave and
+// publishes and answers what it returns; the DLL fills its facts on T6 and applies what a command changed. T6 alone
+// uses it.
 //
 // Projections only (PAGES §3 item 1, SP1): every body holds EldenNet's own words and numbers, from the facts below,
 // which carry no game text, flag, stage, prompt or model text, no path and no name; Tools › Workshop's are SP1's one
-// exception, in the browser alone behind SP8's gate (workshop.hpp), and still hold no key, path or name. Absence is silent (item 2): a fact
-// EldenNet does not have is left out, never shown as a placeholder. The logs stream holds the log's own lines, which
-// are EldenNet's words and numbers only (en_shell's Line), scrubbed again here of anything shaped like a SteamID64
-// (PV5). Every word a player reads is a draft for the owner's review (the slice's notes list them).
+// exception, in the browser alone behind SP8's gate (workshop.hpp), and still hold no key, path or name. Absence is
+// silent (item 2): a fact EldenNet does not have is left out, never shown as a placeholder. The logs stream holds the
+// log's own lines, which are EldenNet's words and numbers only (en_shell's Line), scrubbed again here of anything
+// shaped like a SteamID64 (PV5). Every word a player reads is a draft for the owner's review (the slice's notes list
+// them).
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -53,8 +55,8 @@ inline constexpr std::string_view kSpaceId = "eldennet";
 [[nodiscard]] std::string_view off_game_pages() noexcept;  // the dashboard's with the game closed (pages/off_game.toml)
 [[nodiscard]] std::string_view settings_description() noexcept;
 
-// What EldenNet knows, mirrored in en-overlay's own enums (it links neither en-core nor en-gal, ARCH §2.3): the DLL maps
-// en-core's and en-gal's into these, a switch per enum, on T6.
+// What EldenNet knows, mirrored in en-overlay's own enums (it links neither en-core nor en-gal, ARCH §2.3): the DLL
+// maps en-core's and en-gal's into these, a switch per enum, on T6.
 // en-core's Starting, L1, L2, L3 and L4 (ARCH §6.8); the values only grow, as en-core's do.
 enum class Level : std::uint8_t {
   Starting,
@@ -86,7 +88,8 @@ enum class LogLevel : std::uint8_t { Error, Warning, Info, Debug, Trace };
 // ---- AI (PAGES §4.6.2): en-llm's configuration, health and runs as the DLL knows them, in en-overlay's own types (it
 // links no en-llm, ARCH §2.3; the DLL maps them). Ids are the configuration's (providers.toml's provider ids, its model
 // ids); a base URL is shown on AI › Models and servers, and in First light, alone (PV2). Never a key: a key's status
-// alone. A server's listed ids reach those pages alone, any that looks like a path left out (PV5); never the model's text.
+// alone. A server's listed ids reach those pages alone, any that looks like a path left out (PV5); never the model's
+// text.
 enum class AiFiles : std::uint8_t { Missing, Refused, Ready };  // providers.toml: none, refused (its checks), read
 // Why providers.toml was refused, as en-llm names it (its ConfigRefusal, mapped by the DLL): a provider's base URL's
 // scheme, a name or password in it, a query or fragment, http:// to a public host, http:// for a cloud provider, a key
@@ -128,7 +131,8 @@ struct AiProvider {
   int listed = 0;
   std::int64_t list_ms = -1;        // Passed: how long the list took to come
   std::vector<std::string> loaded;  // the models a server on this PC or at home says it holds loaded
-  // A service EldenNet's presets know that providers.toml has not: shown with its key's field, and written with the key.
+  // A service EldenNet's presets know that providers.toml has not: shown with its key's field, and written with the
+  // key.
   bool offered = false;
   bool suggests = false;  // a preset of EldenNet's chooses this service's models for every job
 };
@@ -145,7 +149,8 @@ struct AiSlot {
   bool fallback_picked = false;  // and that table gives a fallback: not the preset's either
 };
 
-// A job's fixed budgets (ARCH §11.4: en-llm's slot table, the same in every preset), which AI › Models shows read-only.
+// A job's fixed budgets (ARCH §11.4: en-llm's slot table, the same in every preset), which AI › Models and servers
+// shows read-only.
 struct AiBudget {
   std::string_view slot;  // en-proto's slot names
   int max_tokens = 0;
@@ -278,26 +283,26 @@ struct SpaceFacts {
   // while they are off (Workshop's topics publish nothing). The space publishes none of it while its own `debug.panel`
   // is off, whatever the facts hold.
   const proto::WorkshopView* workshop = nullptr;
-  // AI › Models' Prepared lines card (en-proto's pools.hpp, PAGES §4.6.2): the pools' state and counts, filled by the
-  // DLL from the core each wake; null before it does (the topic publishes nothing).
+  // AI › Models and servers' Prepared lines card (en-proto's pools.hpp, PAGES §4.6.2): the pools' state and counts,
+  // filled by the DLL from the core each wake; null before it does (the topic publishes nothing).
   const proto::PoolsView* pools = nullptr;
   // Tools › Bug report's: today as the PC has it, "2026-11-25", for its file's name; empty, nothing can be shared. And
   // what the DLL keeps out of it; null, the shapes alone are looked for.
   std::string_view today;
   const ReportGuard* report = nullptr;
-  // The dashboard with the game closed (saved.hpp): the account's saved characters. Null in the game; not null, the game
-  // is closed, and the bodies say so and nothing of a start, a reading or a session.
+  // The dashboard with the game closed (saved.hpp): the account's saved characters. Null in the game; not null, the
+  // game is closed, and the bodies say so and nothing of a start, a reading or a session.
   const SavedFacts* saved = nullptr;
   // Tools › Devkit's (devkit.hpp): the reader of the game's files, as the DLL has it; null in the game, where there is
   // none (the page is off game's alone, the topic publishes nothing and its commands are refused).
   const DevkitFacts* devkit = nullptr;
 };
 
-// ---- AI › Models' Prepared lines card (PAGES §4.6.2; NPC §9.5): the topic `ai.pools`, {sentence, columns, rows}: the
-// pools' state in words and a row per kind of character that may speak, met this session or not (G5: every kind
-// listed), with its moments ready and their lines, counted; never a line, a key or a prompt (PAGES §4.6.2's rule: pool
-// lines are never listed before they play). And "Prepare lines now", `pools.prebake` (no args): answered at once, at
-// the title or at rest only, for the DLL to hand to the core; its progress follows on `ai.pools`. Not sensitive: a
+// ---- AI › Models and servers' Prepared lines card (PAGES §4.6.2; NPC §9.5): the topic `ai.pools`, {sentence, columns,
+// rows}: the pools' state in words and a row per kind of character that may speak, met this session or not (G5: every
+// kind listed), with its moments ready and their lines, counted; never a line, a key or a prompt (PAGES §4.6.2's rule:
+// pool lines are never listed before they play). And "Prepare lines now", `pools.prebake` (no args): answered at once,
+// at the title or at rest only, for the DLL to hand to the core; its progress follows on `ai.pools`. Not sensitive: a
 // paired device may start it as it may run the self-test, and it writes nothing of the player's.
 inline constexpr std::string_view kPoolsTopic = "ai.pools";
 inline constexpr std::string_view kPrebakeCommand = "pools.prebake";
@@ -353,8 +358,8 @@ inline constexpr std::string_view kChatReset = "chat.reset";
 inline constexpr std::array<std::string_view, 2> kChatResetKeys = {"chat.width", "chat.rows"};
 inline constexpr std::string_view kChatPlace = "chat.place";
 
-// ---- Tools › Bug report (PAGES §4.6.8; GraceUI D251, D263): the bundle's preview, the topic `report`, a part a member of
-// its `parts`, each {id, label, optional, included, fields: [{label, value, code}]}. What it holds is what EldenNet
+// ---- Tools › Bug report (PAGES §4.6.8; GraceUI D251, D263): the bundle's preview, the topic `report`, a part a member
+// of its `parts`, each {id, label, optional, included, fields: [{label, value, code}]}. What it holds is what EldenNet
 // already has in plain data, in our words and numbers: its versions and the build's label, GraceUI's, the game's build;
 // the state and the start; the settings with no secret, their values as settings.toml would hold them (a value shaped
 // like a path left out, PV5); the content's counts, the player's own notes counted and never shown (NPC §4.7's
@@ -385,7 +390,8 @@ class ReportGuard {
   ReportGuard() = default;
   ReportGuard(const ReportGuard&) = delete;
   ReportGuard& operator=(const ReportGuard&) = delete;
-  // The text with each of those replaced; `typed` for the player's own words, where anything shaped like a key goes too.
+  // The text with each of those replaced; `typed` for the player's own words, where anything shaped like a key goes
+  // too.
   [[nodiscard]] virtual std::string masked(std::string_view text, bool typed) const = 0;
   // Whether a key's value stands in the text.
   [[nodiscard]] virtual bool holds_key(std::string_view text) const = 0;
@@ -450,8 +456,9 @@ class Space {
   // ---- The settings it describes, by key, as JSON values. The DLL sets them from settings.toml as read at the start.
   // A secret's is held and published as its status alone, "set" or "" (the AI pages' keys).
   void set_value(std::string_view key, const nlohmann::json& value);
-  // One the player wrote into the file by hand while the game runs (ARCH §11.6): shown from now on, and no change of the
-  // pages' to write. False, and nothing changed, for a key it has none of, a secret, or a value outside its description.
+  // One the player wrote into the file by hand while the game runs (ARCH §11.6): shown from now on, and no change of
+  // the pages' to write. False, and nothing changed, for a key it has none of, a secret, or a value outside its
+  // description.
   bool set_by_hand(std::string_view key, const nlohmann::json& value);
   [[nodiscard]] const nlohmann::json& values() const noexcept { return values_; }
   [[nodiscard]] bool has_setting(std::string_view key) const;
@@ -469,18 +476,18 @@ class Space {
   // The same with GraceUI's reply handle, for the commands answered later (the profile editor's, characters.hpp): an
   // empty result means the command went to the DLL, which answers it through answer_profile, once.
   [[nodiscard]] std::string command(std::string_view cmd_frame, const SpaceFacts& facts, std::uint64_t reply);
-  // AI › Models' rows of each job (`slots.<slot>.provider`, `.model`, `.fallback_provider` and `.fallback`) as the facts
-  // have them: the job's provider, model and fallback now, the preset's or the ones chosen, a provider chosen and waiting
-  // for a model of its list kept; and which jobs providers.toml holds a pick of a model or a fallback for, the rows its
-  // `changed` list names (GraceUI D198). collect calls it when the facts' revision changes; the tests and the fixtures
-  // call it too.
+  // AI › Models and servers' rows of each job (`slots.<slot>.provider`, `.model`, `.fallback_provider` and `.fallback`)
+  // as the facts have them: the job's provider, model and fallback now, the preset's or the ones chosen, a provider
+  // chosen and waiting for a model of its list kept; and which jobs providers.toml holds a pick of a model or a
+  // fallback for, the rows its `changed` list names (GraceUI D198). collect calls it when the facts' revision changes;
+  // the tests and the fixtures call it too.
   void sync(const SpaceFacts& facts);
 
   // A setting a command changed, for the DLL to apply (its effect) and to write to settings.toml. A job's pick is one
   // change of its model row (`slots.<slot>.model`): the model and the provider to write it with, or an empty model, the
-  // job's [slots.<slot>] removed, its fallback with it (a reset of the job's provider or model row). A job's fallback is
-  // one change of its fallback row (`slots.<slot>.fallback`): the model and its provider, or an empty model, the table's
-  // fallback removed (a reset of either fallback row).
+  // job's [slots.<slot>] removed, its fallback with it (a reset of the job's provider or model row). A job's fallback
+  // is one change of its fallback row (`slots.<slot>.fallback`): the model and its provider, or an empty model, the
+  // table's fallback removed (a reset of either fallback row).
   struct Change {
     std::string key;
     nlohmann::json value;
@@ -503,8 +510,8 @@ class Space {
   // How a forget ended, by its request's `ask` (MEM §9.5): its answer waits for the store, so that "ok" means done.
   enum class Forgot : std::uint8_t { Done, Refused, Failed };
   void forgotten(std::uint64_t ask, Forgot end);
-  // The saved character the player chose in a page's header (saved.hpp), by its place in the facts' rows, for the DLL to
-  // open.
+  // The saved character the player chose in a page's header (saved.hpp), by its place in the facts' rows, for the DLL
+  // to open.
   [[nodiscard]] std::optional<std::size_t> take_pick() noexcept { return std::exchange(pick_, std::nullopt); }
 
   // ---- First light, the first-run setup (setup.hpp): whether settings.toml says it was done (set at the start), and
@@ -515,9 +522,9 @@ class Space {
   [[nodiscard]] bool book_whole() const noexcept { return book_whole_; }
   [[nodiscard]] bool take_setup_invite() noexcept { return std::exchange(setup_invite_, false); }
 
-  // ---- Tools › Workshop (workshop.hpp): whether Developer views are on, as the space publishes `debug.panel` (the page
-  // follows it at once, GraceUI D258's shown_with); one of Augur's events for its stream, taken only while they are on;
-  // and recording.set's requests, for the DLL.
+  // ---- Tools › Workshop (workshop.hpp): whether Developer views are on, as the space publishes `debug.panel` (the
+  // page follows it at once, GraceUI D258's shown_with); one of Augur's events for its stream, taken only while they
+  // are on; and recording.set's requests, for the DLL.
   [[nodiscard]] bool workshop_on() const;
   void workshop_event(const proto::WorkshopEvent& e);
   [[nodiscard]] std::vector<RecordingRequest> take_recording_requests();
@@ -627,8 +634,8 @@ class Space {
   std::vector<SpaceNote> notes_;
   bool synced_once_ = false;  // collect has set the model rows from the facts
   std::uint64_t synced_ = 0;   // from the facts of this revision
-  // The provider a job's fallback model is chosen from: one chosen for it and waiting, else its fallback's now, else the
-  // job's own.
+  // The provider a job's fallback model is chosen from: one chosen for it and waiting, else its fallback's now, else
+  // the job's own.
   std::string fallback_source(std::string_view slot, const AiFacts& ai) const;
   // A job's provider chosen whose list lacks the job's model: held here, by slot, until a model of its list is chosen
   // (nothing is written before), and dropped by a reset, by choosing the job's provider again, or when it is gone.

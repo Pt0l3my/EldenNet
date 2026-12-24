@@ -113,9 +113,9 @@ constexpr bool is_reserved_slot(std::string_view slot) {
   return false;
 }
 
-// Where the player has models run (providers.toml's `where`, chosen on AI › Models and servers and in First light): with
-// a service in the cloud, on servers of their own, or both, each job on the one chosen for it. What the pages show, and
-// which provider the jobs move to by themselves, follow it; no call does.
+// Where the player has models run (providers.toml's `where`, chosen on AI › Models and servers and in First light):
+// with a service in the cloud, on servers of their own, or both, each job on the one chosen for it. What the pages
+// show, and which provider the jobs move to by themselves, follow it; no call does.
 enum class Where : std::uint8_t { Cloud, Own, Both };
 [[nodiscard]] const char* to_string(Where w) noexcept;
 
@@ -130,10 +130,11 @@ struct Config {
   // (ARCH §11.4: decisions bark_live's, every other dialogue's): what the AI pages call "Same as Conversation".
   std::map<std::string, std::string, std::less<>> borrowed;
   // The slots whose table of their own under [slots.*] (a job's pick from the pages, or the player's own entry) gives a
-  // `model`: what AI › Models counts as the job's own provider and model, changed from the preset's (GraceUI D198), and
-  // what a reset of the job's rows removes (the whole table).
+  // `model`: what AI › Models and servers counts as the job's own provider and model, changed from the preset's
+  // (GraceUI D198), and what a reset of the job's rows removes (the whole table).
   std::set<std::string, std::less<>> picked;
-  // The slots whose table gives a `fallback`: AI › Models' fallback rows count as changed, and their reset removes it.
+  // The slots whose table gives a `fallback`: AI › Models and servers' fallback rows count as changed, and their reset
+  // removes it.
   std::set<std::string, std::less<>> picked_fallback;
   int requests_per_hour = 600;  // budget.requests_per_hour, 60 to 3600 (ARCH §11.4, §11.5)
   Millis backup_after{2500};    // a cloud reply's backup request (ARCH §11.2; EST)

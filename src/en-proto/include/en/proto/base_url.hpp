@@ -1,17 +1,18 @@
 #pragma once
-// A provider's base URL as a player types it on AI › Providers' form (PAGES §4.6.2; ARCH §11.1), checked before
-// EldenNet writes it to providers.toml: portable, shared by EldenNet's space (its one entry point) and the DLL.
+// A provider's base URL as a player types it on AI › Models and servers' form (PAGES §4.6.2; ARCH §11.1), checked
+// before EldenNet writes it to providers.toml: portable, shared by EldenNet's space (its one entry point) and the DLL.
 //
 // The rules, each from ARCH §11 and the client as built (en-llm's parse_config):
 // - the scheme is `https://`, or `http://` for a server on this PC (a loopback host: `localhost`, a dotted 127.0.0.0/8
 //   address, `[::1]`) or on another PC of the home network, by a literal private address (O98 (a): RFC 1918's IPv4
 //   ranges or fc00::/7, never a name), so that a key never crosses a network in clear text: a home server takes no key;
 // - the address holds no name or password (`user:pass@host`): a key is never written inline (ARCH §11.1's key_ref),
-//   and the base URL is shown on AI › Providers (PV2);
+//   and the base URL is shown on AI › Models and servers (PV2);
 // - a host of letters, digits, '-' and '.', or a bracketed IPv6 address, with an optional port of 1 to 65535;
 // - a path of plain characters (letters, digits and `-._~/%`), with no query or fragment, since the client appends
 //   its own paths (`/chat/completions`, `/models`);
-// - it is taken as the player has it (the owner's first evening, WHY): a whole request address loses the path the client
+// - it is taken as the player has it (the owner's first evening, WHY): a whole request address loses the path the
+// client
 //   appends (`base_of_pasted`), one with no path gets `/v1`, where every server that speaks the OpenAI API has it, an
 //   Ollama address of its own API becomes the OpenAI one, and one with no scheme gets http:// for this PC or a private
 //   address and https:// for any other;

@@ -33,8 +33,8 @@ struct ProviderEntry {
 };
 
 // A job's provider and model as the pages choose them (PAGES §4.5's `[slots.<slot>]` rows): the slot's `provider` and
-// `model` written, any fallback the player's file gives it kept where it is; an empty model removes the slot's table, so
-// the preset's models hold again ("Reset to preset").
+// `model` written, any fallback the player's file gives it kept where it is; an empty model removes the slot's table,
+// so the preset's models hold again ("Reset to preset").
 struct SlotEdit {
   std::string slot;      // a slot in use (known_slots())
   std::string provider;  // with a model: the provider's id, which providers.toml has
@@ -50,7 +50,8 @@ struct SlotEdit {
 // A job's fallback as the pages choose it (PAGES §4.5's `[slots.<slot>]` `fallback` and `fallback_provider`): both
 // written, the provider always named so that the fallback stays where it is when the job moves; the rest of the table
 // kept, and the table made when there is none (its model then the preset's, which the caller checks the job has). An
-// empty model removes both keys, and the table with them when nothing else is left, so the preset's fallback holds again.
+// empty model removes both keys, and the table with them when nothing else is left, so the preset's fallback holds
+// again.
 struct FallbackEdit {
   std::string slot;      // a slot in use (known_slots())
   std::string provider;  // with a model: the fallback's provider's id, which providers.toml has
@@ -87,10 +88,10 @@ struct EditedText {
   std::string why;
 };
 
-// A provider of the player's own, from AI › Providers' form: an OpenAI-compatible endpoint (ARCH §11.1's default
-// flavour), local when it is reached by http:// on this PC or the home network (one request at once, no key's place:
-// this PC's may take one on its row, the home network's never), and cloud otherwise, its key then in secrets:<id>.
-// `base_url` is as en-proto's check_base_url wrote it.
+// A provider of the player's own, from AI › Models and servers' form: an OpenAI-compatible endpoint (ARCH §11.1's
+// default flavour), local when it is reached by http:// on this PC or the home network (one request at once, no key's
+// place: this PC's may take one on its row, the home network's never), and cloud otherwise, its key then in
+// secrets:<id>. `base_url` is as en-proto's check_base_url wrote it.
 [[nodiscard]] ProviderEntry own_provider(std::string id, std::string base_url, bool local, std::string name = {});
 
 // The id of a provider the pages add, made from what the player calls it: small letters, digits and single dashes, at
@@ -103,8 +104,8 @@ struct EditedText {
 // service to a server of their own.
 [[nodiscard]] ProvidersEdit all_jobs_on(std::string_view provider, std::string_view model);
 
-// Every job as the preset has it: the preset written, every [slots.*] in use gone. Its providers are the caller's to add
-// (preset_providers).
+// Every job as the preset has it: the preset written, every [slots.*] in use gone. Its providers are the caller's to
+// add (preset_providers).
 [[nodiscard]] ProvidersEdit all_jobs_as(std::string_view preset);
 
 // The jobs as they are, preset, picks and fallbacks, as the edit that brings them back once they have changed: for the
