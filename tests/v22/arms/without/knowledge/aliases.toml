@@ -742,3 +742,20 @@ topic = "royal capital"
 [[alias]]
 says  = ["take the royal city", "take the capital", "took the capital", "attacked the city", "attack the capital"]
 topic = "attacked the capital"
+
+# B93: what a buyer asks a seller for. The topic stands in the sellers' own files alone, so nobody else hears of it.
+[[alias]]
+says  = ["a map", "new boots", "some rope", "a potion", "any potions", "a lantern", "a warm cloak", "better armour"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["in your pack", "do you carry", "runes to spend", "on offer", "your prices", "are you selling", "to trade with me", "goods have you"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["arm is cut", "leg is cut", "patch me up", "stop the blood", "I'm hurt", "a salve", "something for the pain", "a bedroll"]
+topic = "not in the shop"
+
+[[alias]]
+says  = ["against the cold", "anything warm", "something warm", "to sleep on", "a drink", "some bread", "some wine", "some ale"]
+topic = "not in the shop"

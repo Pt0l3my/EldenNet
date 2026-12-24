@@ -621,7 +621,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool name = v == "roderika";
     // B92 (what the sellers sell) gave three of them their stock, by topic.
     const bool sells = v == "patches" || v == "gostoc" || v == "iji";
-    CHECK_MESSAGE(n.review == (sells     ? "B92-what-the-sellers-sell"
+    // B93 gave two of them what a buyer asks for in vain.
+    const bool lacks = v == "patches" || v == "gostoc";
+    CHECK_MESSAGE(n.review == (lacks     ? "B93-what-they-have-not-got"
+                               : sells   ? "B92-what-the-sellers-sell"
                                : name    ? "B83-the-girl-in-the-shack"
                                : ash     ? "B75-the-middle-hours"
                                : again   ? "B73-the-first-hours"

@@ -1,0 +1,99 @@
+# patches's questions of V34 (docs/lore/reviews/V34 on docs/lore), each at a first meeting. Our own scenario,
+# invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v34-patches-fresh"
+persona = "patches"
+overrides = "pilot-overrides"
+mock = "v34-patches-fresh.mock.toml"
+
+[world]
+param = 81408
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [12, 30]
+subtitles = true
+flags = "v13_patches_start1"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Got anything to keep me warm tonight?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "There's a gash in my side."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "My belly's empty."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "It's quiet today."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"

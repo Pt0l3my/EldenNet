@@ -26,8 +26,9 @@
 schema = 1
 npc    = "kale"
 drafted = "assisted"
-# Then B73-the-first-hours, after B14-arts-and-signs, and B92-what-the-sellers-sell (his stock made whole).
-review  = "B92-what-the-sellers-sell"
+# Then B73-the-first-hours, after B14-arts-and-signs, and B92-what-the-sellers-sell (his stock made whole) and
+# B93-what-they-have-not-got.
+review  = "B93-what-they-have-not-got"
 
 # His own line for the falling star; the certainty comes from the sky.
 [[segment]]
@@ -69,8 +70,17 @@ id        = "road_trade"
 when      = ["true"]
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "arrows", "torch", "crafting kit", "sell", "selling", "buy", "buying", "your goods", "for sale"]
-text      = "At this fire are sold arrows and bolts, throwing knives, a torch, a few clay pots, a telescope, a coat of mail, a leather shield, a finger remedy, books of recipes and some old notes. That is the whole stock. A newcomer does best to buy the crafting kit first."
+topics    = ["trade", "wares", "stock", "arrows", "torch", "crafting kit", "sell", "goods in stock", "buy", "buying", "your goods", "for sale"]
+text      = "At this fire are sold arrows and bolts, throwing knives, a torch, a few clay pots, a telescope, a coat of mail, a leather shield, a herb that shows others' signs, books of recipes and some old notes. That is the whole stock. A newcomer does best to buy the crafting kit first."
+
+# What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
+[[segment]]
+id        = "stock_lacks"
+when      = ["true"]
+certainty = "fact"
+priority  = 60
+topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
+text      = "There is no food or drink for sale at this fire, no blanket or bedding, and nothing that heals a wound."
 
 # The howl (level 0; B31): by topic alone, until the two have met. In the game he names no one here.
 [[segment]]

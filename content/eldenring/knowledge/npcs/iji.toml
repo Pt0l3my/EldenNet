@@ -72,7 +72,7 @@ id        = "stock"
 when      = ["true"]
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "smithing stone", "somber stone"]
+topics    = ["trade", "wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "smithing stone", "somber stone"]
 text      = "For sale at this anvil are smithing stones of the somber kind, for arms unlike any other. That is the whole stock."
 
 [[segment]]
@@ -81,5 +81,5 @@ when      = ["since('sent_by_wolf') && passed('iji.sent_by_wolf')"]
 spoiler   = 1
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "crest", "charm"]
+topics    = ["trade", "wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "crest", "charm"]
 text      = "One thing more is for sale at this anvil to whoever the half-wolf sends: a fine crest of the royal house, worn as a charm."

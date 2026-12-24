@@ -4,8 +4,8 @@
 schema = 1
 npc    = "gostoc"
 drafted = "assisted"
-# Then B92-what-the-sellers-sell (his stock), after P15-the-castle-and-the-headland.
-review  = "B92-what-the-sellers-sell"
+# Then B92-what-the-sellers-sell (his stock) and B93-what-they-have-not-got, after P15-the-castle-and-the-headland.
+review  = "B93-what-they-have-not-got"
 
 # ---- Block 3, his own road (tracks.md §12): each opened by a stage of his persona's track ----
 
@@ -53,8 +53,8 @@ when      = ["since('caught') && !during('lord_dead') && !since('new_court')"]
 spoiler   = 1
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
-text      = "For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler, a studded fist wrap, a bandit's clothes, a finger remedy and a few rotting fingers. That is the whole stock."
+topics    = ["trade", "wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
+text      = "For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler, a studded fist wrap, a bandit's clothes, a herb that shows others' signs and a few rotting fingers. That is the whole stock."
 
 [[segment]]
 id        = "stock_at_court"
@@ -62,5 +62,15 @@ when      = ["since('new_court')"]
 spoiler   = 3
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
-text      = "For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler, a studded fist wrap, a bandit's clothes, a finger remedy, one ancient dragon's smithing stone and a few rotting fingers. That is the whole stock."
+topics    = ["trade", "wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
+text      = "For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler, a studded fist wrap, a bandit's clothes, a herb that shows others' signs, one ancient dragon's smithing stone and a few rotting fingers. That is the whole stock."
+
+# What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
+[[segment]]
+id        = "stock_lacks"
+when      = ["since('caught') && !during('lord_dead')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
+text      = "Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that heals a wound."
