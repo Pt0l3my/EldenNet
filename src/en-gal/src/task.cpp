@@ -32,6 +32,10 @@ TaskOptions own_thread_options() noexcept {
 BackendOptions own_thread_backend(const BackendOptions& base) noexcept {
   BackendOptions o = base;
   o.steady = true;
+  // Ten readings a second: three seconds of what can't be, half a minute of a world, half a second of the same name.
+  o.test_misses = 30;
+  o.world_readings = 300;
+  o.same_identity = 5;
   return o;
 }
 
@@ -189,6 +193,14 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   status_.mode.store(backend_.last_mode(), std::memory_order_relaxed);
   status_.vtable_skips.store(backend_.vtable_skips(), std::memory_order_relaxed);
   status_.objects.store(backend_.objects(), std::memory_order_relaxed);
+  const auto odd = [](std::optional<std::uint32_t> n) { return n ? 1ull << 32 | *n : 0ull; };
+  status_.odd_screen.store(odd(backend_.odd_screen()), std::memory_order_relaxed);
+  status_.odd_hud.store(odd(backend_.odd_hud()), std::memory_order_relaxed);
+  std::uint32_t in_world = 0;
+  for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
+    in_world |= backend_.passed_in_world(static_cast<proto::Group>(g)) ? 1u << g : 0u;
+  }
+  status_.in_world.store(in_world, std::memory_order_relaxed);
   status_.torn.store(backend_.steady().torn, std::memory_order_relaxed);
   status_.held.store(backend_.steady().held, std::memory_order_relaxed);
   status_.unconfirmed_faults.store(backend_.steady().unconfirmed, std::memory_order_relaxed);

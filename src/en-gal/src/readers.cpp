@@ -329,7 +329,10 @@ PhaseA ErBackend::text_phase_a(const GameThread& gt) {
   const auto msgs = item_object(gt, Group::Text, Item::Messages);
   if (!msgs) return tick_[roles::index(Item::Messages)] == kNull ? PhaseA::Running : PhaseA::Failed;
   const auto count = msgs->integer(b_.field(Fld::MsgCount));
-  if (!count || *count < 0 || *count > 4096) return miss_text(0, TextMiss::Count);
+  if (!count || *count < 0 || *count > 4096) {
+    return ++text_count_misses_ < opts_.test_misses ? PhaseA::Running : miss_text(0, TextMiss::Count);
+  }
+  text_count_misses_ = 0;
   if (*count < kMinTextTables) return PhaseA::Running;  // fewer than any game has: the store is still being filled
   return prove_text(gt);
 }
@@ -338,12 +341,15 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
   const std::uint32_t stride = b_.stride_of(Cls::FmgGroup);
   std::uint32_t read = 0;
   bool any = texts_.empty();
-  // A table that is not in the form turns the text off where it is the game's own. An expansion's is left out alone, and
-  // told.
+  // A table that is not in the form turns the text off where it is the game's own, once it has not been for test_misses
+  // proofs running: the game may be filling it. An expansion's is left out alone, and told.
   const auto miss = [&](TextProof& p, TextMiss why) {
+    p.done = p.entries = 0;
+    p.last = 0;
+    if (++p.misses < opts_.test_misses) return PhaseA::Running;
     (void)miss_text(p.table, why);
     p.refused = !p.base;
-    return p.refused;
+    return p.refused ? PhaseA::Passed : PhaseA::Failed;
   };
   for (TextProof& p : texts_) {
     if (p.refused) continue;
@@ -358,8 +364,8 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
     const auto head = text_head(gt, *block, head_read);
     if (!head) {
       if (!head_read) return PhaseA::Running;
-      if (miss(p, TextMiss::Head)) continue;
-      return PhaseA::Failed;
+      if (const PhaseA end = miss(p, TextMiss::Head); end != PhaseA::Passed) return end;
+      continue;
     }
     // The groups, a stretch a copy: each one's ids above the last one's, its first entry the one after the last one's.
     bool order = true;
@@ -392,8 +398,8 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
       }
     }
     if (!order || static_cast<std::uint64_t>(p.entries) > (head->end - head->entries_at) / 8) {
-      if (miss(p, order ? TextMiss::Head : TextMiss::Order)) continue;
-      return PhaseA::Failed;
+      if (const PhaseA end = miss(p, order ? TextMiss::Head : TextMiss::Order); end != PhaseA::Passed) return end;
+      continue;
     }
     // The first of its entries that is there, among the first 64: the place of a string behind them all.
     if (reader_.bytes() + kProofSpare > opts_.budget.bytes || reader_.copies() + kProofCopies > opts_.budget.copies) {
@@ -409,8 +415,8 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
     std::uint64_t entry = 0;
     for (std::size_t i = 0; entry == 0 && i < n; ++i) std::memcpy(&entry, firsts.data() + i * 8, 8);
     if (entry != 0 && string_at(head->at, behind, head->end, entry) == 0) {
-      if (miss(p, TextMiss::Strings)) continue;
-      return PhaseA::Failed;
+      if (const PhaseA end = miss(p, TextMiss::Strings); end != PhaseA::Passed) return end;
+      continue;
     }
     p.passed = true;
     any = true;
@@ -496,7 +502,10 @@ PhaseA ErBackend::prove_rows(const GameThread& gt, ParamProof& p, std::uint32_t&
   const std::uint32_t stride = b_.stride_of(Cls::ParamRow);
   const std::uint32_t refs_off = d_.layout().param_list()->refs_off;
   const ParamLayout& pl = *p.layout;
-  const auto missed = [&miss](ParamMiss why) {
+  const auto missed = [&](ParamMiss why) {  // for good once it has missed test_misses proofs running
+    p.block = 0;
+    p.done = 0;
+    if (++p.misses < opts_.test_misses) return PhaseA::Running;
     miss = why;
     return PhaseA::Failed;
   };
@@ -566,6 +575,7 @@ PhaseA ErBackend::prove_rows(const GameThread& gt, ParamProof& p, std::uint32_t&
       p.ids[p.done] = static_cast<std::uint32_t>(*id);
     }
   }
+  p.misses = 0;
   return PhaseA::Passed;
 }
 

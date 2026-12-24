@@ -126,6 +126,76 @@ TEST_CASE("a slot outside 0–9 or an empty name never starts a playthrough") {
   CHECK(e.snap(world(e.t + 250)).state.phase == Phase::Title);
 }
 
+TEST_CASE("another character named in a world under way: a playthrough of its own, never the first one's (Quarry's read)") {
+  Session s;
+  s.to_title();
+  CHECK(s.to_world("Vessel").state.phase == Phase::InWorld);
+  // The same one told again, as at each world's start: nothing changes, now or at a later load.
+  s.life(playthrough_ready(3, "Vessel"));
+  CHECK(s.snap(world(s.t + 250)).state.phase == Phase::InWorld);
+  CHECK(s.core.state().playthroughs == 1);
+  // The sheet lagged behind the body: the reader names whom it holds now.
+  s.life(playthrough_ready(3, "Wanderer"));
+  auto o = s.snap(world(s.t + 250));
+  CHECK(o.state.phase == Phase::Loading);
+  for (int i = 0; i < 3; ++i) o = s.snap(world(s.t + 250));
+  CHECK(o.state.phase == Phase::InWorld);
+  CHECK(o.state.playthroughs == 2);
+  REQUIRE(s.core.playthrough().has_value());
+  CHECK(s.core.playthrough()->name == std::string_view("Wanderer"));
+}
+
+TEST_CASE("a screen that can't be read, or has no word yet, ends no world while the body stays; a loading screen does") {
+  Session s;
+  s.to_title();
+  CHECK(s.to_world().state.phase == Phase::InWorld);
+  for (int i = 0; i < 8; ++i) {
+    auto w = world(s.t + 250);
+    w.life.screen = proto::Screen::Unknown;
+    CHECK(s.snap(w).state.phase == Phase::InWorld);
+  }
+  CHECK(s.snap(world(s.t + 250)).state.phase == Phase::InWorld);
+  CHECK(s.core.state().playthroughs == 1);
+  auto w = world(s.t + 250);
+  w.life.screen = proto::Screen::Unknown;
+  w.life.load_counter = w.life.load_counter.value_or(0) + 1;
+  CHECK(s.snap(w).state.phase == Phase::Loading);
+  for (int i = 0; i < 3; ++i) s.snap(world(s.t + 250));
+  CHECK(s.core.state().phase == Phase::InWorld);
+  w = world(s.t + 250);
+  w.life.screen = proto::Screen::Loading;
+  CHECK(s.snap(w).state.phase == Phase::Loading);
+}
+
+TEST_CASE("a world shown for half a minute and not read: the state says that it still waits, until it is read") {
+  // The screen shows the world, and no player's body can be read in it.
+  Session s;
+  s.to_title();
+  const auto bare = [](Mono t) {
+    auto w = world(t);
+    w.life.main_player = false;
+    w.player.reset();
+    return w;
+  };
+  const Mono from = s.t + 250;
+  while (s.t + 250 < from + kWaitsLongMs) CHECK_FALSE(s.snap(bare(s.t + 250)).state.waits_long);
+  CHECK(s.snap(bare(s.t + 250)).state.waits_long);
+  // A loading screen is no world, however long.
+  CHECK_FALSE(s.snap(loading(s.t + 250)).state.waits_long);
+  for (int i = 0; i < 200; ++i) CHECK_FALSE(s.snap(loading(s.t + 250)).state.waits_long);
+  CHECK_FALSE(s.to_world().state.waits_long);
+  for (int i = 0; i < 200; ++i) CHECK_FALSE(s.snap(world(s.t + 250)).state.waits_long);
+  // In the world, a group that a conversation needs is still untested: the same.
+  Outputs o;
+  for (int i = 0; i < 125; ++i) {
+    auto w = world(s.t + 250);
+    w.health.groups[static_cast<std::size_t>(proto::Group::Place)].state = proto::GroupState::Untested;
+    o = s.snap(w);
+  }
+  CHECK(o.state.waits_long);
+  CHECK_FALSE(s.snap(world(s.t + 250)).state.waits_long);
+}
+
 TEST_CASE("in the world: Dormant until the gate has held 5 s; then speech; co-op closes it at once with the badge") {
   Session s;
   s.to_title();

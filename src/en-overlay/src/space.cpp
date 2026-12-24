@@ -71,6 +71,16 @@ const char* fix_words(Stop s) noexcept {
   return "";
 }
 
+// A world has stood for half a minute, and a part of it that EldenNet needs is still not there: what the pages say until
+// it is, unless they have something surer to say (other players, a co-op mod).
+bool waits_long(const SpaceFacts& f) noexcept {
+  return f.waits_long && !f.badge && f.gate_why != Unclean::NotSolo && f.gate_why != Unclean::Lobby &&
+         f.gate_why != Unclean::AntiCheat && f.gate_why != Unclean::CoopMod && f.gate_why != Unclean::SessionFailed;
+}
+constexpr const char* kWaitsLong =
+    "EldenNet is still waiting for a part of the game, and goes on trying: System › Status says which. If this stays, "
+    "send your logs: System › Logs opens their folder.";
+
 // Why EldenNet is dormant, in the player's words.
 const char* dormant_words(const SpaceFacts& f) noexcept {
   if (f.badge || f.gate_why == Unclean::NotSolo || f.gate_why == Unclean::Lobby) {
@@ -79,6 +89,7 @@ const char* dormant_words(const SpaceFacts& f) noexcept {
   if (f.gate_why == Unclean::AntiCheat) return "EldenNet stays off while Easy Anti-Cheat runs.";
   if (f.gate_why == Unclean::CoopMod) return "EldenNet stays off while a co-op mod is loaded.";
   if (f.gate_why == Unclean::SessionFailed) return "EldenNet could not confirm that this session is offline and solo.";
+  if (waits_long(f)) return kWaitsLong;
   if (f.where == Where::Title) return "At the title screen: EldenNet waits until a character is loaded.";
   if (f.where == Where::Loading || f.gate_why == Unclean::Loading) return "Loading: EldenNet waits for the world.";
   if (f.gate_why == Unclean::Gap) return "EldenNet missed a reading of the game and waits for the next.";
@@ -91,6 +102,7 @@ Lamp dormant_lamp(const SpaceFacts& f) noexcept {
   if (f.gate_why == Unclean::AntiCheat || f.gate_why == Unclean::CoopMod || f.gate_why == Unclean::SessionFailed) {
     return {"Off for now", "glint"};
   }
+  if (waits_long(f)) return {"Still waiting", "glint"};
   if (f.where == Where::Title) return {"Waiting for a character", "glint"};
   if (f.where == Where::Loading || f.gate_why == Unclean::Loading) return {"Loading", "glint"};
   return {"Checking", "glint"};
@@ -102,6 +114,12 @@ Lamp lamp_of(const SpaceFacts& f) noexcept {
   switch (f.level) {
     case Level::Starting: return {nullptr, "glint"};
     case Level::Inactive: return {"Inactive", "rot"};
+    default: break;
+  }
+  if (waits_long(f)) return {"Still waiting", "glint"};
+  switch (f.level) {
+    case Level::Starting:
+    case Level::Inactive: break;
     case Level::Observing:
       if (f.dormant) return dormant_lamp(f);
       return f.ai_paused ? Lamp{"AI paused", "glint"} : Lamp{"Waiting for a model", "ember"};
@@ -124,6 +142,12 @@ std::string reason_of(const SpaceFacts& f) {
   switch (f.level) {
     case Level::Starting: return starting_words(f.init);
     case Level::Inactive: return std::string(f.stop_text);
+    default: break;
+  }
+  if (waits_long(f)) return kWaitsLong;
+  switch (f.level) {
+    case Level::Starting:
+    case Level::Inactive: break;
     case Level::Observing:
       if (f.dormant) return dormant_words(f);
       if (f.ai_paused) return std::string(proto::kAiPausedStatus);  // the ladder's reason (D15)
@@ -216,6 +240,20 @@ json check(std::string_view label, std::string_view state, std::string detail) {
 
 std::string text_of(const json& j) { return j.dump(-1, ' ', false, json::error_handler_t::replace); }
 
+// The groups that a conversation needs (en-core's caps_conversation).
+bool needed_to_talk(proto::Group g) noexcept {
+  switch (g) {
+    case proto::Group::Session:
+    case proto::Group::World:
+    case proto::Group::Player:
+    case proto::Group::Flags:
+    case proto::Group::Ui:
+    case proto::Group::Place:
+    case proto::Group::Params: return true;
+    default: return false;
+  }
+}
+
 // ---- Bodies.
 
 // Home's How it stands: the lamp's reason in full, and what the player may do or know beside it. The versions, the build
@@ -260,7 +298,10 @@ json errors_body(const SpaceFacts& f) {
     if ((f.tripped & (1ull << g)) == 0 || f.stop == Stop::TaskTripped) continue;
     checks.push_back(check(std::string(group_words(static_cast<proto::Group>(g))) +
                                ": EldenNet stopped reading it after faults.",
-                           "warn", "Everything else goes on. Restarting the game tries it again."));
+                           "warn",
+                           needed_to_talk(static_cast<proto::Group>(g))
+                               ? "No character can answer without it. Restarting the game tries it again."
+                               : "Everything else goes on. Restarting the game tries it again."));
   }
   if (f.settings_refused) {
     checks.push_back(check(f.settings_kept ? "Your settings file has a problem, so EldenNet keeps the settings it had."

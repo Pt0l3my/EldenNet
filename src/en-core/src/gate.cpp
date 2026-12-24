@@ -21,6 +21,8 @@ const char* to_string(Unclean why) noexcept {
       return "lobby";
     case Unclean::Loading:
       return "loading";
+    case Unclean::Unread:
+      return "unread";
   }
   return "unknown";
 }
@@ -36,15 +38,17 @@ Verdict judge_rest(const proto::WorldSnapshot& s, bool session_failed) noexcept 
   // when a save is loaded. The title is then judged by the screen, as such a table's title always is (O230); a world is
   // never clean before the group has passed.
   const bool waits = session == proto::GroupState::Untested && !s.life.main_player && !s.session.carries_lobby;
-  if (session_failed || (session != proto::GroupState::Ok && !waits)) return {false, Unclean::SessionFailed};
+  if (session_failed || session == proto::GroupState::Tripped) return {false, Unclean::SessionFailed};
   if (s.session.anticheat) return {false, Unclean::AntiCheat};
   if (s.session.ersc_loaded) return {false, Unclean::CoopMod};
+  if (session != proto::GroupState::Ok && !waits) return {false, Unclean::Unread};
   // Each of the three counts where the game's table carries it, and must then read as solo (O230).
   const bool lobby_ok = !s.session.carries_lobby || s.session.lobby == LobbyState::None;
   const bool in_world = s.life.main_player;
   if (in_world) {
     const bool role_ok = !s.session.carries_role || s.session.role == MultiplayRole::Host;
     const bool world_ok = !s.session.carries_my_world || s.session.is_my_world;
+    if (role_ok && world_ok && lobby_ok && s.session.player_set_len == 0) return {false, Unclean::Unread};
     const bool solo_world = role_ok && world_ok && lobby_ok && s.session.player_set_len == 1;
     return solo_world ? Verdict{true, Unclean::None} : Verdict{false, Unclean::NotSolo};
   }
