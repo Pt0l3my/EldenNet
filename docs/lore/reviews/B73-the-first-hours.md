@@ -46,9 +46,9 @@ was moved. None is in the content yet. To be read by the Engine session first.
 | `claims` of six | Bernahl: "a Tarnished and a knight, who has seen …"; Rogier: "a Tarnished and a sorcerer, from the hold …"; Gideon: "a Tarnished himself, leads …"; D: "a Tarnished and a hunter of the dead …"; Diallos: "a Tarnished of House Hoslow …"; Roderika: "a Tarnished, whose companions …" |
 
 **Where it is from.** The wiki's pages of each, read on this day. Bernahl, Rogier and Gideon say themselves that they
-are Tarnished. For D, Diallos and Roderika it is the wiki's own label. It has the same label for Corhyn, who says nothing of
-it in the lines read, so he is left as he is. For Yura, Patches and Varré it says nothing, and they keep their own way
-of turning the question aside.
+are Tarnished. For D, Diallos and Roderika it is the wiki's own label. It has the same label for Corhyn, who says nothing
+of it in the lines read, so he is left as he is. For Yura, Patches and Varré it says nothing, and they keep their own
+way of turning the question aside.
 
 ## Seen, and left for after V22
 
