@@ -22,7 +22,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 13u
+#define EN_DK_ABI 14u
 
 #ifdef __cplusplus
 extern "C" {
@@ -237,7 +237,7 @@ typedef struct en_dk_fight_count {
 typedef int32_t (*en_dk_take_fight)(void* context, const en_dk_fight* fight);
 
 enum { EN_DK_NO_MAP = 0x7fffffff };
-enum { EN_DK_PLACEMENTS = 0, EN_DK_SCRIPTS = 1 };
+enum { EN_DK_PLACEMENTS = 0, EN_DK_SCRIPTS = 1, EN_DK_TALKS = 2 };
 enum { EN_DK_MAPS_MOST = 65536 };
 
 /* A place in a map's event script that sets one of the flags a caller named, or takes it back (DataPiler DP44). */
@@ -341,6 +341,48 @@ typedef struct en_dk_switch_count {
 /* `change` is valid for this call alone. Answer 0 to go on, anything else to stop. */
 typedef int32_t (*en_dk_take_switch)(void* context, const en_dk_switch* change);
 
+/* A step of a talk script that sets one of the flags a caller named, or clears it, with one of the flags that are asked on
+ * the way there (DataPiler DP52). A step has a record for each flag asked, or one alone. */
+enum { EN_DK_ASKS_MORE = 0x7fffffff };
+typedef struct en_dk_talk {
+  uint32_t talk;  /* the talk's number. A record with nothing else says that its script is there and could be read */
+  uint32_t step;  /* the script's steps by turn, from 1 */
+  uint32_t flag;
+  uint32_t on;    /* 1 when it is set, 0 when it is cleared */
+  uint32_t ways;  /* that lead to the step; 0 when there are more than are followed, or no flag is told */
+  uint32_t asks;  /* how many flags are asked, each in a record of its own; EN_DK_ASKS_MORE: too many, and none is told */
+  uint32_t ask;   /* one of them, the lowest number first; 0 when none is asked or told */
+  uint32_t set;   /* on which of the ways it has to be set: bit n for the way n; with `ways` at 0, 1 when on every way */
+  uint32_t clear; /* and on which clear; 0 in both: it is asked, and the step can be reached either way */
+} en_dk_talk;
+
+typedef struct en_dk_talk_count {
+  uint32_t files;     /* in the map's binder */
+  uint32_t talks;     /* talk scripts among them that could be read */
+  uint32_t unread;    /* those that couldn't be */
+  uint32_t why;       /* the first one's answer */
+  uint32_t amiss;     /* talks that don't come to the counts they state: 0 speaks for the reading */
+  uint32_t given;     /* records */
+  uint32_t begun;     /* parts of a script that nothing in it calls */
+  uint32_t states;    /* of all parts */
+  uint32_t unreached; /* of them, those that nothing leads to */
+  uint32_t calls;     /* of one part by another */
+  uint32_t lost;      /* of them, those of a part that isn't there */
+  uint32_t words;     /* what a call or a branch works out */
+  uint32_t odd;       /* of them, those that don't come out */
+  uint32_t sets;      /* steps that set or clear a flag, whichever, each time a part is gone through */
+  uint32_t unsettled; /* of them, those whose flag isn't known */
+  uint32_t elsewhere; /* steps of another kind that name one of the flags */
+  uint32_t cut_short; /* talks that weren't gone through whole */
+  uint32_t takers[24]; /* what they are: a bank, a kind and how often, eight times, the most often first. Bank 0 is what
+                          asks the game something */
+  uint32_t odd_at[16]; /* the bytes at which words that don't come out stop: a byte and how often, eight times */
+  uint32_t head[27];  /* the first one's head that couldn't be read or came to other counts: sizes and counts alone */
+} en_dk_talk_count;
+
+/* `step` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_talk)(void* context, const en_dk_talk* step);
+
 enum { EN_DK_ROWS_MOST = 1024, EN_DK_BODIES_MOST = 8192 };
 
 /* Room for the records of one call, for a caller whose own callback would be slow or would hold up its other threads. */
@@ -381,10 +423,11 @@ EN_DK_API void en_dk_close(en_dk_game* game);
 EN_DK_API int32_t en_dk_text(en_dk_game* game, const char* language, uint32_t binder, uint32_t layer,
                              en_dk_take_text take, void* context, en_dk_text_count* count);
 
-/* Which of the maps `maps` have a placement file (EN_DK_PLACEMENTS) or an event script (EN_DK_SCRIPTS): `there[i]` is 1
+/* Which of the maps `maps` have a placement file (EN_DK_PLACEMENTS), an event script (EN_DK_SCRIPTS) or talk scripts
+ * (EN_DK_TALKS): `there[i]` is 1
  * when maps[i] has one, or when an archive could not be asked, and 0 when there is none. For a caller that tries thousands
  * of numbers: those with a 1 are then read by a call of their own, which says what is wrong with one that can't be.
- * `map_count` is at most EN_DK_MAPS_MOST, and a map is as in en_dk_places, or en_dk_fights. */
+ * `map_count` is at most EN_DK_MAPS_MOST, and a map is as in en_dk_places, or for event scripts as in en_dk_fights. */
 EN_DK_API int32_t en_dk_there(en_dk_game* game, uint32_t what, const uint32_t* maps, uint32_t map_count, uint8_t* there);
 
 /* Hands over what stands in one map, in the file's order. `map` is the map's four numbers written as one, 60433900 for
@@ -462,6 +505,16 @@ EN_DK_API int32_t en_dk_bodies(en_dk_game* game, uint32_t map, const int32_t* ro
  * nothing over all the scripts. Not seen: a body that the game's program itself or a character's talk script switches. */
 EN_DK_API int32_t en_dk_switches(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
                                  en_dk_take_switch take, void* context, en_dk_switch_count* count);
+
+/* Hands over every step in one map's talk scripts that sets one of the flags `wanted` or clears it, each once, with the
+ * flags that are asked on the way there, and nothing else of a talk. Every talk that could be read is told by its number
+ * first. `wanted_count` is 1 to EN_DK_FLAGS_MOST. More than EN_DK_ASKS_MOST flags asked are none told; with `besides` at 1
+ * those of `wanted` don't count. `map`, the answers and `count` as in en_dk_places; most maps have no talks. How a talk is
+ * laid out, and what its words and calls mean, is a lead: it is borne out when amiss, unreached, lost and odd are next to
+ * nothing over all the talks. The way to a step is that of the first arrival, as a talk goes round in circles. Not seen: a
+ * flag that is changed as a bit of a counter, and what a talk asks that isn't a flag. */
+EN_DK_API int32_t en_dk_talks(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
+                              uint32_t besides, en_dk_take_talk take, void* context, en_dk_talk_count* count);
 
 #ifdef __cplusplus
 }

@@ -1,5 +1,5 @@
-// Loads the devkit's library as another program does, reads one text binder, one map's places, every sheet's masks or one
-// tile twice, lets go of it, and says what it met in numbers. A line a call:
+// Loads the devkit's library as another program does, reads one text binder, one map's places, every sheet's masks or
+// one tile twice, lets go of it, and says what it met in numbers. A line a call:
 //   library_check <library> <executable> <language> <binder> <layer> [stop after so many]
 //   library_check <library> <executable> places <map> <types> [stop after so many]
 //   library_check <library> <executable> masks 0 0 [stop after so many]
@@ -10,6 +10,7 @@
 //   library_check <library> <executable> flags <map> <a flag> [stop after so many]
 //   library_check <library> <executable> bodies <map> <a character's row> [stop after so many]
 //   library_check <library> <executable> switches <map> <a body's number> [stop after so many]
+//   library_check <library> <executable> talks <map> <a flag> [stop after so many]
 //   library_check <library> <executable> threads <map> <so many>
 #include <cstdint>
 #include <cstdio>
@@ -90,6 +91,13 @@ std::int32_t take_switch(void* context, const en_dk_switch* change) {
 }
 static_assert(sizeof(en_dk_switch) == 120);
 
+std::int32_t take_talk(void* context, const en_dk_talk* step) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(step, sizeof *step);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_talk) == 36 && sizeof(en_dk_talk_count) == 336);
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -130,9 +138,10 @@ int main(int argc, char** argv) {
   const auto flags = reinterpret_cast<decltype(&en_dk_flags)>(call("en_dk_flags"));
   const auto bodies = reinterpret_cast<decltype(&en_dk_bodies)>(call("en_dk_bodies"));
   const auto switches = reinterpret_cast<decltype(&en_dk_switches)>(call("en_dk_switches"));
+  const auto talks = reinterpret_cast<decltype(&en_dk_talks)>(call("en_dk_talks"));
   if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
-      places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr ||
-      cave == nullptr || fights == nullptr || flags == nullptr || bodies == nullptr || switches == nullptr ||
+      places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr || cave == nullptr ||
+      fights == nullptr || flags == nullptr || bodies == nullptr || switches == nullptr || talks == nullptr ||
       open_again == nullptr || keep == nullptr || there == nullptr) {
     return 4;
   }
@@ -288,6 +297,16 @@ int main(int argc, char** argv) {
                   "calls %llu sum %016llx\n",
                   answer, n.version, n.given, n.runs, n.odd, n.switches, n.unreached, n.jumps, n.lost_jumps,
                   n.passed_over, static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "talks") {
+      en_dk_talk_count n{};
+      const auto flag = static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10));
+      const std::int32_t answer = talks(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)), &flag, 1,
+                                        0, take_talk, &seen, &n);
+      std::printf("talks %d files %u talks %u unread %u amiss %u given %u states %u sets %u calls %llu sum %016llx\n",
+                  answer, n.files, n.talks, n.unread, n.amiss, n.given, n.states, n.sets,
+                  static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
       continue;
     }
     en_dk_text_count n{};

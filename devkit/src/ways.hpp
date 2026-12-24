@@ -1,6 +1,7 @@
 #pragma once
 // What has to be so for a step of an event to be reached: the ways that lead there, each with the flags it needs set or
-// clear. Kept small: ways that ask for more than another one does fall away, and past a limit nothing is claimed.
+// clear. Kept small: ways that ask for more than another one does fall away, and past a limit only what every way needs
+// is kept.
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -18,7 +19,7 @@ struct Need {
 class Ways {
  public:
   using Way = std::vector<Need>;  // the lowest flag first, each flag once
-  static constexpr std::size_t kMostWays = 16, kMostNeeds = 12;
+  static constexpr std::size_t kMostWays = 16, kMostNeeds = 48;
 
   [[nodiscard]] static Ways none() { return Ways({}); }
   [[nodiscard]] static Ways free() { return Ways({Way{}}); }  // one way, which needs nothing
@@ -30,6 +31,7 @@ class Ways {
   void wait();                                    // time passes
   [[nodiscard]] Ways both(const Ways& now) const;  // where one of these leads there, and one of `now` holds as well
   void join(const Ways& other);                   // where either does
+  friend bool operator==(const Ways&, const Ways&) = default;
 
  private:
   friend struct Condition;
@@ -37,7 +39,7 @@ class Ways {
   void settle();
 
   std::vector<Way> ways_;
-  bool vague_ = false;  // there were more than are kept: the one way left needs nothing that is known
+  bool vague_ = false;  // there were more than are kept: the one way left has the needs that all of them share
 };
 
 // Something that an event asks, or a group of such: the ways in which it may be so, and those in which it may not. By

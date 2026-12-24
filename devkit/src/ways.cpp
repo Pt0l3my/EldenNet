@@ -25,22 +25,22 @@ bool add(Way& way, const Need& need) {
   return true;
 }
 
-// Whether `b` needs all that `a` needs, but for the need `but` of `a`.
-bool within(const Way& a, const Way& b, const Need* but) {
-  return std::all_of(a.begin(), a.end(), [&](const Need& n) {
-    return &n == but || std::any_of(b.begin(), b.end(), [&](const Need& m) { return same(n, m); });
-  });
-}
-
-// A need of `b` that it can do without beside `a`: `a` leads there with the flag the other way round, and needs nothing
-// more than `b` does. "A, or not A and B" is "A, or B".
-std::optional<std::size_t> idle(const Way& a, const Way& b) {
+// How `b` stands to `a`. `more`: it needs all that `a` does. Else `idle` may be a need of `b` that it can do without
+// beside `a`: `a` leads there with the flag the other way round, and needs nothing more than `b` does. "A, or not A and
+// B" is "A, or B".
+struct Beside {
+  bool more = false;
+  std::optional<std::size_t> idle;
+};
+Beside beside(const Way& a, const Way& b) {
+  std::optional<std::size_t> turned;
+  std::size_t at = 0;
   for (const Need& n : a) {
-    for (std::size_t i = 0; i < b.size(); ++i) {
-      if (b[i].flag == n.flag && b[i].set != n.set && within(a, b, &n)) return i;
-    }
+    while (at < b.size() && b[at].flag < n.flag) ++at;
+    if (at == b.size() || b[at].flag != n.flag || (b[at].set != n.set && turned)) return {};
+    if (b[at].set != n.set) turned = at;
   }
-  return std::nullopt;
+  return {!turned, turned};
 }
 
 }  // namespace
@@ -52,14 +52,19 @@ void Ways::wait() {
 }
 
 Ways Ways::both(const Ways& now) const {
+  const auto asks_nothing = [](const Ways& w) { return w.ways_.size() == 1 && w.ways_[0].empty() && !w.vague_; };
+  if (asks_nothing(now)) return *this;
+  if (asks_nothing(*this)) return now;
   Ways out = none();
   for (const Way& other : now.ways_) {
     Ways some = none();
     for (Way way : ways_) {
-      if (std::all_of(other.begin(), other.end(), [&](const Need& n) { return add(way, n); })) some.ways_.push_back(way);
+      if (std::all_of(other.begin(), other.end(), [&](const Need& n) { return add(way, n); }))
+        some.ways_.push_back(way);
     }
     some.vague_ = vague_ || now.vague_;
     some.settle();
+    if (now.ways_.size() == 1) return some;
     out.join(some);
   }
   return out;
@@ -78,13 +83,12 @@ void Ways::settle() {
     changed = false;
     for (std::size_t a = 0; a < ways_.size(); ++a) {
       for (std::size_t b = 0; b < ways_.size();) {
-        if (a == b) {
-          ++b;
-        } else if (within(ways_[a], ways_[b], nullptr)) {
+        const Beside its = a == b ? Beside{} : beside(ways_[a], ways_[b]);
+        if (its.more) {
           ways_.erase(ways_.begin() + static_cast<std::ptrdiff_t>(b));
           a -= b < a ? 1 : 0;
-        } else if (const auto need = idle(ways_[a], ways_[b])) {
-          ways_[b].erase(ways_[b].begin() + static_cast<std::ptrdiff_t>(*need));
+        } else if (its.idle) {
+          ways_[b].erase(ways_[b].begin() + static_cast<std::ptrdiff_t>(*its.idle));
           changed = true;
         } else {
           ++b;
@@ -93,7 +97,18 @@ void Ways::settle() {
     }
   }
   const bool deep = std::any_of(ways_.begin(), ways_.end(), [](const Way& w) { return w.size() > kMostNeeds; });
-  if (ways_.size() > kMostWays || deep || (vague_ && any())) ways_ = {Way{}}, vague_ = true;
+  if (ways_.size() <= kMostWays && !deep && (!vague_ || ways_.size() < 2)) return;
+  Way shared = ways_.front();
+  for (const Way& other : ways_) {
+    std::erase_if(shared, [&](Need& n) {
+      const auto its = std::find_if(other.begin(), other.end(), [&](const Need& m) { return same(n, m); });
+      if (its == other.end()) return true;
+      n.past = n.past || its->past;
+      return false;
+    });
+  }
+  if (shared.size() > kMostNeeds) shared.resize(kMostNeeds);
+  ways_ = {std::move(shared)}, vague_ = true;
 }
 
 Condition Condition::of(std::uint32_t flag, bool set) {
