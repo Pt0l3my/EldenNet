@@ -979,8 +979,8 @@ TEST_CASE("errors name the file, the line and the key, and never quote a value")
     const std::string bad = with(kWren, "schema = 1", "schema = 1\n\x01");
     CHECK(has(errors_of(kIndex, bad.c_str()), "is refused before it is parsed"));
     std::string big = kWren;
-    big += "# " + std::string(17 * 1024, 'x') + "\n";
-    CHECK(has(errors_of(kIndex, big.c_str()), "personas/wren.toml:0: is larger than 16 KB"));
+    big += "# " + std::string(25 * 1024, 'x') + "\n";
+    CHECK(has(errors_of(kIndex, big.c_str()), "personas/wren.toml:0: is larger than 24 KB"));
   }
   SUBCASE("a disabled row's record is not read") {
     const std::string off = with(kIndex, "npc_params", "enabled = false\nnpc_params");
