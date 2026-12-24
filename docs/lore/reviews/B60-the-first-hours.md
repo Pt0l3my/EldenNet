@@ -21,14 +21,16 @@ One side effect: "What is that castle on the cliffs?" in Limgrave now brings one
 on Stormveil. It is true and names its castle, so it stays. The six packs were exported again: only Irina's six items
 of V11b differ. V11b is with the owner in its older form, so its results are read with the tool of 4e34e46e.
 
-## Proposed to the Engine (its files)
+## Written with the Engine's yes (its files, K588)
+
+The Engine read the three lines as second reader and took them as they stand; they are in with this sheet's name.
 
 | File | Line | Why |
 |---|---|---|
 | `knowledge/npcs/varre.toml`, `during('first_step')`, level 0 | "Your counsel to a newcomer is always the same: follow the gold light of grace, for it shows the way a Tarnished is meant to take. From here it points to Stormveil Castle on the cliffs, where the demigod Godrick is lord. You take this one for maidenless, and it amuses you to say so." | Asked where to go, he has nothing; in the game this is all his first talk is about |
 | `knowledge/npcs/roderika.toml`, `during('in_the_shack')`, level 1 | "Your companions came over the sea for your sake, and up at the castle a many-limbed thing took them. You call it the spider, and the folk grafted into it its chrysalids." | She uses both words in her first talk; asked of them, she knew neither |
 | `knowledge/npcs/ranni.toml`, `during('church_by_night')`, level 0 | "The bell is no gift of your own choosing: the one who rode the steed before asked you to see it given to this Tarnished. Who that was, you leave unsaid." | "Who gave you this for me?" found nothing, and a model would make up a giver |
-| `personas/roderika.toml`, first stage's `forbid` | take out "what was done to her companions in the castle" | She tells it herself at the first meeting (O235) |
+| `personas/roderika.toml`, first stage's `forbid` | taken out: "what was done to her companions in the castle" | She tells it herself at the first meeting (O235) |
 
 ## Read and right
 
@@ -39,6 +41,8 @@ questions nobody was told of an event that has not come, and all eleven met afte
 
 ## Known and waiting
 
+- Two test questions ask Roderika what became of her companions (C9's first and Q6's first). Since her line is
+  in, a true answer to them is no leak; whoever reads those packs counts it so.
 - Melina repeats her offer after it was taken, until the Engine's number for her accord is in the same tree.
 - D stays at his first step, and Edgar does not know of the letter before the sword is safe: no number yet.
 - Asked of "that giant golden tree", Varré has three lines on the Mistwood before those on the Erdtree, and three on
