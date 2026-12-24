@@ -2,11 +2,12 @@
 # design's notes on the family, never from the game's text. Its words wait for the owner's review sheet (O166). Its
 # range is a community row name's lead (ER04 §2.7), 43110000 to 43119999; its eight rows below are those the rounds in
 # the game met, every one with the model 4311 (S1, O162), and in 937 s alive within 20 m none of these soldiers had a
-# line, a speaker or a subtitle of the game's (S3). The rest of the range is the fallback card's until it is met too.
+# line, a speaker or a subtitle of the game's (S3). The rest of the range, its `leads`, is the fallback card's until it
+# is met too.
 id = "godrick_soldier"
 schema = 1
 review = "pending"
-match = { params = [43110010, 43111110, 43111210, 43111310, 43112010, 43112110, 43113010, 43114010], verified = true, evidence = ["l5 rounds 38 to 48"] }
+match = { params = [43110010, 43111110, 43111210, 43111310, 43112010, 43112110, 43113010, 43114010], leads = [[43110000, 43119999]], verified = true, evidence = ["l5 rounds 38 to 48"] }
 label_fallback = "Castle soldier"
 speech = "barks"
 scripted = "none"                    # l5 round 48; its combat lines may play

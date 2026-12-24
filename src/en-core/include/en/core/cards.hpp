@@ -72,10 +72,11 @@ struct CardMatch {
   std::vector<std::uint32_t> params;
   std::vector<std::pair<std::uint32_t, std::uint32_t>> ranges;  // [lo, hi], both included
   std::vector<std::uint32_t> models;
+  std::vector<std::pair<std::uint32_t, std::uint32_t>> leads;  // its family's rows not met yet: the fallback card's
   Verification verification;  // S1's (O162): until it holds, the match never resolves
 
   [[nodiscard]] bool empty() const noexcept { return params.empty() && ranges.empty() && models.empty(); }
-  // Whether the row or the model is one of the match's, verified or not.
+  // Whether the row or the model is one of the match's, verified or not, or one of its leads.
   [[nodiscard]] bool covers(std::uint32_t param, std::uint32_t model) const noexcept;
   friend bool operator==(const CardMatch&, const CardMatch&) = default;
 };

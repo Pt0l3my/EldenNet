@@ -102,7 +102,7 @@ std::optional<CardMatch> match_of(const toml::node& n, const std::string& at, Ch
         }
         (key == "params" ? m.params : m.models).push_back(*u);
       }
-    } else if (key == "ranges") {
+    } else if (key == "ranges" || key == "leads") {
       const auto* a = v.as_array();
       if (a == nullptr) {
         check.error(v, path, "must be an array of [lo, hi] pairs");
@@ -118,7 +118,7 @@ std::optional<CardMatch> match_of(const toml::node& n, const std::string& at, Ch
           ok = false;
           continue;
         }
-        m.ranges.emplace_back(*lo, *hi);
+        (key == "ranges" ? m.ranges : m.leads).emplace_back(*lo, *hi);
       }
     } else if (key == "verified") {
       if (!v.is_boolean()) {
@@ -569,9 +569,9 @@ bool CardSet::humanoid_model(std::uint32_t model) const noexcept {
 bool CardMatch::covers(std::uint32_t param, std::uint32_t model) const noexcept {
   if (std::find(models.begin(), models.end(), model) != models.end()) return true;
   if (param == 0) return false;
+  const auto holds = [&](const auto& r) { return param >= r.first && param <= r.second; };
   return std::find(params.begin(), params.end(), param) != params.end() ||
-         std::any_of(ranges.begin(), ranges.end(),
-                     [&](const auto& r) { return param >= r.first && param <= r.second; });
+         std::any_of(ranges.begin(), ranges.end(), holds) || std::any_of(leads.begin(), leads.end(), holds);
 }
 
 bool CardSet::falls_back(std::uint32_t param, std::uint32_t model) const noexcept {

@@ -39,7 +39,7 @@ TEST_CASE("O162: the castle soldiers the rounds met have their card in the game'
   CHECK(card_id(id, id.resolve_now(npc(1, 43113906, kHostile), {}, "2.7.2.0-ww")) == "nameless_soldier");
 }
 
-TEST_CASE("O162: before S1 has met it, every hostile soldier is the fallback card; a friendly one is no one") {
+TEST_CASE("O162: until S1 has met their row, a hostile soldier is the fallback card; a friendly one is no one") {
   const Identity id = loaded(builtin_content());
   const Resolved hostile = id.resolve_now(npc(1, kGodrickRow, kHostile), {}, "2.7.2.0-ww");
   CHECK(card_id(id, hostile) == "nameless_soldier");
@@ -62,6 +62,11 @@ TEST_CASE("O162: before S1 has met it, every hostile soldier is the fallback car
   CHECK_FALSE(real.verified);
   CHECK(std::holds_alternative<Target::Unresolved>(
       id.resolve_now(npc(5, kGodrickRow, kFriendly, 4311), {}, "2.7.2.0-ww").target.v));
+  // One of the eight met since is the soldiers' own card, and a row of theirs nobody has met yet is not.
+  const Resolved met = id.resolve_now(npc(6, 43112010, kHostile, 4311), {}, "2.7.2.0-ww");
+  CHECK(card_id(id, met) == "godrick_soldier");
+  CHECK(met.path == IdPath::CardParam);
+  CHECK(met.verified);
   // A hostile character of a model that is not humanoid is no one either.
   const Resolved beast = id.resolve_now(npc(3, 12345678, kHostile, 4500), {}, "2.7.2.0-ww");
   CHECK(std::holds_alternative<Target::Unresolved>(beast.target.v));
