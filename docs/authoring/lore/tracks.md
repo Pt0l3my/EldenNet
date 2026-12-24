@@ -882,6 +882,12 @@ her first miniature dialogue to finish (the one where the player has to interact
 doll begins dialogue)." So the stage `doll` stays on `ranni.doll_answered` alone and opens once that dialogue is
 over. Until the step can be read she is silent in the game, but for the time after the ring.
 
+Later (2026-12-24, KN16). Ranni's stage `asleep` now stands after `star_fallen`. Her sleep still wins over the
+fallen star while it lasts, by the order of the file, and `star_fallen` no longer asks "not asleep", which has no
+number and kept the stage shut in the game. `drugged` sets her awake again. A line that asks `since('star_fallen')`
+could now open while she sleeps before the star has fallen; no talk reaches her then, and the tie on the stilled
+stars asks `knows()` as well.
+
 Later (2026-12-23, K542). A stage whose next step has no number asks `passed()`, so that the character keeps the
 last step seen and doesn't fall back to the first (sheet B59). Melina's `parted` asks for the accord and for the
 capital stood in, `reached('leyndell')`; her `forsaken` and `burnt` are each made of two flags.
@@ -2969,6 +2975,10 @@ where the manor and your lady's tower stand", and Yura's `after_gully`, "in the 
 river gully".
 
 ## 37. Steps told by where they are met (2026-12-23; for the Engine)
+
+**Later (2026-12-24, y1.65).** Most of these steps have a number now, read in the scripts by the very bodies below:
+sheet B59, "Read in the scripts", holds the list. The form `met = [...]` is needed only for a step named here and
+not there.
 
 After sheet B59 and Quarry's y1.64, 105 of the 201 stages after a persona's first can be read, and 96 wait for a
 step that has no number. For 18 of those the game shows the step without any number: the person stands in a region
