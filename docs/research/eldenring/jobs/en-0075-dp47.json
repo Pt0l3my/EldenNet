@@ -1,8 +1,8 @@
 {
  "format": "datapiler-job/1",
  "id": "en-0075-dp47",
- "title": "The last weapon of the quests' steps, and their flags in the scripts (DP47, DP48)",
- "about": "Looks for one weapon that en-0073 couldn't find, since a weapon that is handed over already improved has no name of its own, and looks through the event scripts for places that set one of 33 flags of the quests' steps or take it back. The answers are numbers, and yes, no or no text; no name leaves your PC (DP47, DP48). It needs Smithbox open, with the game closed, and takes about two minutes.",
+ "title": "The last items of the quests' steps, and their flags in the scripts (DP47 to DP49)",
+ "about": "Looks for one weapon that en-0073 couldn't find, since a weapon that is handed over already improved has no name of its own, and for the items of ten more steps by a few words of each one's name. Then it looks through the event scripts for places that set one of 40 flags of the quests' steps or take it back. The answers are numbers, and yes, no or no text; no name leaves your PC (DP47 to DP49). It needs Smithbox open, with the game closed, and takes about two minutes.",
  "needs": "0.2.64",
  "ops": [
   {"op": "check_fields", "as": "t_known", "param": "ItemLotParam_map", "fields": ["getItemFlagId", "lotItemId01", "lotItemCategory01", "getItemFlagId01", "lotItemId02", "lotItemCategory02", "getItemFlagId02", "lotItemId03", "lotItemCategory03", "getItemFlagId03", "lotItemId04", "lotItemCategory04", "getItemFlagId04", "lotItemId05", "lotItemCategory05", "getItemFlagId05", "lotItemId06", "lotItemCategory06", "getItemFlagId06", "lotItemId07", "lotItemCategory07", "getItemFlagId07", "lotItemId08", "lotItemCategory08", "getItemFlagId08"]},
@@ -33,12 +33,25 @@
    {"item": 9010022, "words": ["nagakiba"]},
    {"item": 9010023, "words": ["nagakiba"]},
    {"item": 9010024, "words": ["nagakiba"]},
-   {"item": 9010025, "words": ["nagakiba"]}
+   {"item": 9010025, "words": ["nagakiba"]},
+   {"flag": 400230, "words": ["ancient", "dragon", "smithing"]},
+   {"words": ["ancient", "dragon", "smithing"]},
+   {"words": ["black", "knifeprint"]},
+   {"words": ["therolina", "puppet"]},
+   {"words": ["jarwight", "puppet"]},
+   {"words": ["dolores", "puppet"]},
+   {"words": ["diallos", "mask"]},
+   {"words": ["numen", "rune"]},
+   {"words": ["witch", "glintstone", "crown"]},
+   {"words": ["seedbed", "curse"]},
+   {"words": ["inseparable", "sword"]},
+   {"words": ["magic", "scorpion", "charm"]}
   ]},
   {"op": "read_flags", "as": "t_dp48", "flags": [
-    9502, 9504, 60110, 400001, 400070, 400072, 400076, 400077, 400078, 400080, 400090, 400100,
+    3443, 3463, 4183, 9180, 9502, 9504, 60110, 400230, 400001, 400070, 400072, 400076, 400077, 400078, 400080, 400090, 400100,
     400101, 400102, 400130, 400145, 400159, 400180, 400221, 400234, 400235, 400238, 400300, 400334,
-    400380, 400394, 400410, 400460, 400480, 10007500, 34117500, 1035467700, 1042377700
+    400380, 400394, 400410, 400460, 400480, 10007500, 34117500, 1035467700, 1042377700, 1043300800,
+    1043360800
   ]},
   {"op": "write_share", "name": "quest-steps", "tables": ["t_dp47", "t_dp48"],
    "columns": {"t_dp47": ["question", "row", "flag", "item", "kind", "holds"],
