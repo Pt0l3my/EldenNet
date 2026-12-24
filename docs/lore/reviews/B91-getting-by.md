@@ -36,4 +36,4 @@ asks whether it does harm that nothing is found.
 **Left without a line,** since the game shows nothing certain or the answer is the speaker's own: a husband or a wife,
 wine, songs, pastimes, reading, books, clothes, firewood, festivals, a boat, who keeps the roads safe.
 
-**Second reader:** for the Engine: the seven texts.
+**Second reader:** the Engine has read the seven texts, and all are good (K757).
