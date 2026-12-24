@@ -1,4 +1,4 @@
-# Review sheet: the middle hours, read whole (B75)
+# Review sheet: the middle and the late hours, read whole (B75)
 
 Written on 2026-12-24. Sheet B73 read the first hours as a new player would meet them. This one goes on from there, from
 the lake country to the capital: 32 characters at 41 stages, over three states (the lake with one Great Rune; the east
@@ -15,15 +15,27 @@ one pair contradicts itself (row 5).
 
 | # | What is found | The mending |
 |---|---|---|
-| 1 | **A fault of B73's.** "what now" is one of the search words of the road that grace shows. So "I found your master. What now?" to Sellen, and "Your fort is free. What now?" to Kenneth, bring up where the rays of grace lead | The phrase is taken out. "What do I do now?" still asks for the road |
+| 1 | **A fault of B73's.** "what now" is one of the search words of the road that grace shows. So "I found your master. What now?" to Sellen, and "Your fort is free. What now?" to Kenneth, bring up where the rays of grace lead | The phrase is taken out, and "where next" with it, for that asks where *they* go. "What do I do now?" still asks for the road |
 | 2 | **Another.** "Where do I go for you?" to Ranni, who has just sent the Tarnished to the city under the earth, brings up the road to the capital | Three who have an errand for the Tarnished lose the line on where the rays lead, while it stands (`over`): Ranni `task`, Blaidd `nokron`, Gowry `needle_sought` |
 | 3 | "How do I get into the academy?" brings a page on the academy, but the key only for 16 of 40 | Two search words, "into the academy" and "enter the academy": 32 of 40 |
 | 4 | "What should I do with a Great Rune?" No one can say. The game tells it in the rune's own description, so nobody in the wiki's pages of talk says it either | Two lines for the learned and the guided, 16 of 40 (the drafts below) |
 | 5 | Blaidd, once the Tarnished serves with him: his road says that he waits "on the task she will set you", and his own line that the two are to find Nokron | The road is written anew |
 | 6 | Tanith, asked "Who is your lord?" by one new to the house, has nothing. She names him only after the hunts (`lord_told`), so a model may name one too early or make one up | A line for `joined` and `first_letter` |
 | 7 | "What is a somber stone?" to the smith himself: nothing | A line on the two kinds of stone |
-| 8 | "How do I get to the capital?" names the gates that are sealed, and for no one the way up | Search words for the Grand Lift's line: 12 of 40 have it first |
+| 8 | "How do I get to the capital?" names the gates that are sealed, and for no one the way up | Search words for the Grand Lift's line: 12 of 40 have it first. (At first they held "to the capital", which "What happened to the capital?" also holds) |
 | 9 | "Is there a smith near here?" in the lake country: the anvil of a church far to the south | Search words for the troll smith by the manor's road, whom the lake country knows |
+
+## The late game, read the same way
+
+The same day, 31 characters at 47 stages, over three more states: the capital's king dead and the mountains reached, the
+Erdtree burning, and the capital in ashes. Two questions of their own and six plain ones, and a search for lines that
+contradict each other in one request. The library keeps up well: nobody has the tree "whole" while it burns, nor a dead
+lord alive. That only the plateau knows of the ashes is meant so (`reach`). Two things were found.
+
+| # | What is found | The mending |
+|---|---|---|
+| 10 | "The capital's gates are sealed against anyone who does not hold two Great Runes" is still told when its king is dead, beside the news of his death: 44 requests | The line stands only until then: `!flag('boss.morgott')` |
+| 11 | Corhyn in the ashes, asked "Where is your master?": his road has him laugh at a master whom nothing names | A line that names him |
 
 ## The drafts
 
@@ -33,6 +45,7 @@ one pair contradicts itself (row 5).
 | `…ring#godricks` (learned, guided; `flag('boss.godrick')`, level 1) | "Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle." |
 | `lore.things.crafts.smithing#stones` (as the entry) | "The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other." |
 | `tanith#house_new` (`during('joined') \|\| during('first_letter')`, level 1) | "While this Tarnished is new to the house, you alone answer for it. Who its lord is, you tell those who have done its hunts." |
+| `corhyn#in_the_ash` (`during('in_the_ash')`, level 3) | "The master whom you followed to the end was Goldmask. You speak of him now as of one who is gone." |
 | Blaidd, the road of `sworn` | Before: "You serve your lady in the lake country and wait on the task she will set you." After: "You serve your lady in the lake country, and will soon go under the earth on her errand." |
 
 `#woken` says "from a demigod" on purpose: the rune that Rennala keeps needs no tower, and she is none. With it, the
