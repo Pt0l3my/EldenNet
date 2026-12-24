@@ -63,7 +63,7 @@ memory and the store come later.
   splitmix64's finaliser over the seed root (0 until the store). Since v0.3 the conversation's commits are events too
   (`speech_events`): ConversationStarted (T), PlayerSaid and NpcSaid (P, at a reply's first page; later pages grow it),
   ConversationEnded (P, the persona only), each with its audience resolved and frozen by Augur and dispatched after
-  Augur's own (`Outputs::events`). `world_facts()` gives the game's meanings (teams.toml's hostile set {6, 7, 27, 29},
+  Augur's own (`Outputs::events`). `world_facts()` gives the game's meanings (teams.toml's hostile set {6, 7, 27, 29, 48},
   the victory banners 1 to 4 and 22, the throw states 3 and 4 of a critical hit, the open world's areas 60 and 61), each
   to verify in its spike. The shipped rule files, `content/eldenring/augur/*.toml`, are built in at configure time
   (`builtin_rule_files()`: v0.1 has no content loader); `load_rules` replaces them, keeping the old set on any error.

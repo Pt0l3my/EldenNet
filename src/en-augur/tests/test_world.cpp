@@ -56,6 +56,34 @@ TEST_CASE("each start condition, strongest first: Hit, LockClosing, Near, LockOn
   }
 }
 
+TEST_CASE("whoever strikes the Tarnished is a foe from then on, whatever its team, but for a persona") {
+  Rig r;
+  const auto step = [&](Mono t, std::uint32_t hp, std::optional<std::uint64_t> by) {
+    // Two of a team no list holds; the second strikes nobody.
+    proto::WorldSnapshot s = at(t, {chr(kA, {5, 0, 0}, 35), chr(kB, {6, 0, 0}, 35)});
+    s.player->hp.cur = hp;
+    if (by) s.player->last_hit_by = proto::ChrHandle{*by};
+    r.step(s);
+    return r.augur.world().hostile(s.chars[0]);
+  };
+  SUBCASE("a stranger") {
+    CHECK_FALSE(step(0, 1000, {}));
+    CHECK_FALSE(step(250, 1000, kA));  // the last to strike them, from before: no blow now
+    CHECK(r.of<Engaged>().empty());
+    CHECK(step(500, 900, kA));
+    REQUIRE(r.of<Engaged>().size() == 1);
+    CHECK(r.of<Engaged>()[0].subject->handle.raw == kA);
+    CHECK(std::get<Engaged>(r.of<Engaged>()[0].kind).via == EngageVia::Hit);
+    CHECK(step(750, 900, kA));  // and still, between its blows
+  }
+  SUBCASE("a persona") {
+    r.ctx.persona(kA, 0);
+    CHECK_FALSE(step(0, 1000, {}));
+    CHECK_FALSE(step(250, 900, kA));
+    CHECK(r.of<Engaged>().empty());
+  }
+}
+
 TEST_CASE("ends: beyond 30 m (fled), after 12 s with no exchange and no lock-on (re-armed only once apart), on death") {
   SUBCASE("distance, fled") {
     Rig r;

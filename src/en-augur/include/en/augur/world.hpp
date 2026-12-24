@@ -27,7 +27,9 @@ class AugurCtx;
 
 // The game's meanings, as en-core knows them (teams.toml, DESIGN §5.3, §6.5, ARCH §8.8).
 struct WorldFacts {
-  std::vector<std::uint8_t> hostile_teams;    // the live teams that are hostile to the Tarnished
+  // The live teams that are hostile to the Tarnished. No list is known to be whole: whoever strikes them is a foe too
+  // (WorldModel::hostile).
+  std::vector<std::uint8_t> hostile_teams;
   std::vector<std::uint16_t> victory_banners;  // a boss fight's Victory evidence
   std::uint8_t crit_player_throw = 0;          // CritLanded: the Tarnished's throw state ...
   std::uint8_t crit_victim_throw = 0;          // ... while the victim's is this one
@@ -144,6 +146,9 @@ struct Tracker {
   std::uint32_t prev_hp = 0;
   bool hp_delta_valid = false;
   float hp_delta = 0;  // (prev hp − hp) / max
+  // It has struck the Tarnished: a foe from then on, whatever its team. Never a persona, whose side is its team's and
+  // its story's, nor one called to the Tarnished's side.
+  bool struck_player = false;
   Ring<HistSample, 32> hist;
   Engagement eng;
   std::optional<EngTransition> transition;  // this step's
@@ -203,13 +208,16 @@ struct Squad {
 struct Barred {  // one that a great foe's bar has shown
   ChrHandle handle;
   bool fell = false;  // seen dead since
+  // Not among the characters at the last look that showed its bar: a body may leave them at the blow that fells it, with
+  // health left and no dead bit (one great foe did, in play), so that its end was not seen.
+  bool lost = false;
 };
 
 struct BossFight {
   std::uint32_t ordinal = 0;
   Mono started = 0;
   proto::FixedVector<proto::BossBar, 3> bars;
-  std::optional<Mono> victory_at;  // a victory banner
+  std::optional<Mono> victory_at;  // a victory banner, or the game's own mark of a great foe's fall (note_great_fall)
   // Everyone a bar of the fight has shown: with all of them dead the fight is won, with a banner or without one (a
   // build may not give the banner's number).
   proto::FixedVector<Barred, 8> foes;
@@ -233,6 +241,9 @@ class WorldModel {
   void loading(std::span<const Rule> rules);
   // Records a PlayerDied emitted: the boss outcome's Death evidence, and this death told.
   void note_player_died(Mono t);
+  // The game has just marked a great foe as fallen (its flag, which the caller reads): a fight's Victory evidence, while
+  // one is on or its outcome waits. Before the snapshot of that moment is processed.
+  void note_great_fall() noexcept { great_fall_ = true; }
   // Whether the Tarnished's death has been told and they have not been seen alive since. Its signs come seconds apart
   // (up to 6.0 s after the fall at eight deaths in the owner's game), and whatever comes before they live again is of it.
   [[nodiscard]] bool death_told() const noexcept { return death_told_; }
@@ -317,6 +328,7 @@ class WorldModel {
   std::optional<BossFight> fight_;
   std::uint32_t fights_ = 0;
   bool death_told_ = false;
+  bool great_fall_ = false;  // noted, for the next snapshot
 };
 
 }  // namespace en::augur

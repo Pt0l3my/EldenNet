@@ -316,10 +316,7 @@ struct Conversation::Impl {
   [[nodiscard]] const proto::WorldSnapshot* snap() const { return in->world.snapshot; }
   [[nodiscard]] const Directory* cast() const { return in->world.cast; }
 
-  bool hostile(const proto::Chr& c) const {
-    const auto& h = in->world.hostile_teams;
-    return std::find(h.begin(), h.end(), c.team) != h.end();
-  }
+  bool hostile(const proto::Chr& c) const { return in->world.hostile && in->world.hostile(c); }
 
   void observe(const proto::WorldSnapshot& s) {
     Surroundings w;

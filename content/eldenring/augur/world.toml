@@ -30,7 +30,9 @@ audience = { radius = "combat" }
 priority = 5
 
 # BossFightEnded: boss.active falling, debounced 1 s. Victory on a victory banner since the fight began, Death on a
-# PlayerDied, each as soon as it is seen; Left only once 10 s pass without either (P, 1.0).
+# PlayerDied, each as soon as it is seen; Left only once 10 s pass without either (P, 1.0). A victory too: every foe
+# its bars showed seen dead, or the game's own mark of a great foe's fall (its `boss.` flag of the catalogue). Unknown,
+# not Left, where a foe was lost to sight with its bar still up.
 [[rule]]
 id = "boss_ended"
 emits = "BossFightEnded"

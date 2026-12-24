@@ -512,7 +512,7 @@ Scene Core::here(std::size_t persona) const {
     if (who.kind == augur::ActorRef::Kind::Persona) n.name = named_by(who);
     n.dead = t.chr.dead || (t.chr.hp.max != 0 && t.chr.hp.cur == 0);
     n.fights = t.eng.on && !t.eng.foe;
-    n.foe = identity_.hostile(t.chr.team);
+    n.foe = augur_.world().hostile(t.chr);
     n.spirit = identity_.spirit_summon(t.chr, view_.build);
     if (who.kind == augur::ActorRef::Kind::Mute) name_kind(n, r.brief);
     n.dist_m = m;

@@ -79,6 +79,8 @@ class Augur {
   void set_tuning(const Tuning& t) noexcept { world_.set_tuning(t); }
   // One step. The events are appended to `out` in dispatch order, with their ids, audiences and interrupts.
   void step(const AugurInput& input, Mono now, const AugurCtx& ctx, EventBatch& out);
+  // The game has just marked a great foe as fallen (WorldModel): said before the step of that snapshot.
+  void note_great_fall() noexcept { world_.note_great_fall(); }
 
   // For events subscribers emit (BusCtx::emit): the same resolution, against the world as it stands.
   void resolve_audience(Event& ev, const AugurCtx& ctx) const;

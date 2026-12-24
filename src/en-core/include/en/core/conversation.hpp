@@ -195,7 +195,7 @@ struct ConversationWorld {
   const Directory* cast = nullptr;         // the personas; null before content is loaded
   const Predicates* predicates = nullptr;  // for the stages' `when`
   PredicateFacts facts;
-  std::span<const std::uint8_t> hostile_teams;  // teams.toml's hostile set
+  std::function<bool(const proto::Chr&)> hostile;  // a foe of the Tarnished's now (augur's WorldModel); none: nobody is
   const MemoryLog* log = nullptr;          // block 6 (a): the previous conversation's lines
   // Quest and world awareness (knowledge.hpp; S11.3.c, d), each defaulting to what changes nothing: the core's view of
   // the newest flag state, which then gives each persona's active stage and block 5b's lines (else the stage comes from

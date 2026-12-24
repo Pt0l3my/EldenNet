@@ -69,8 +69,11 @@ const Tracker* WorldModel::find(ChrHandle h) const noexcept {
 }
 
 bool WorldModel::hostile(const proto::Chr& c) const noexcept {
-  // Live team in the hostile set; a persona with clear hostility bits would not be (DESIGN §5.3): no personas yet.
-  return contains(facts_.hostile_teams, c.team);
+  // Live team in the hostile set, or it has struck the Tarnished since it came; a persona with clear hostility bits
+  // would not be (DESIGN §5.3): those bits wait for S7.
+  if (contains(facts_.hostile_teams, c.team)) return true;
+  const Tracker* tr = find(c.handle);
+  return tr != nullptr && tr->struck_player;
 }
 
 bool WorldModel::hit_by_player(const Tracker& tr) const noexcept {
@@ -211,8 +214,8 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
     if (!world_.native_talk_off) world_.native_talk_off = t;
     if (t - *world_.native_talk_off >= kTalkHoldMs) world_.native_talk_since.reset();
   }
-  // A boss fight starts on the bars' rising edge; its Victory evidence is a victory banner seen since, or that everyone
-  // its bars have shown is dead (update_fight).
+  // A boss fight starts on the bars' rising edge; its Victory evidence is a victory banner or the game's own mark of a
+  // great foe's fall seen since, or that everyone its bars have shown is dead (update_fight).
   if (s.boss.active && !was_active) {
     BossFight f;
     f.ordinal = ++fights_;
@@ -220,9 +223,9 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
     f.bars = s.boss.bars;
     fight_ = f;
   }
-  if (fight_ && s.ui.banner && !fight_->victory_at && contains(facts_.victory_banners, *s.ui.banner)) {
-    fight_->victory_at = t;
-  }
+  const bool banner = s.ui.banner && contains(facts_.victory_banners, *s.ui.banner);
+  if (fight_ && !fight_->victory_at && (banner || great_fall_)) fight_->victory_at = t;
+  great_fall_ = false;
 }
 
 void WorldModel::update_fight(Mono t) {
@@ -235,7 +238,15 @@ void WorldModel::update_fight(Mono t) {
   }
   bool all = !f.foes.empty();
   for (Barred& foe : f.foes) {
-    if (const Tracker* tr = foe.fell ? nullptr : find(foe.handle); tr != nullptr && tr->present) foe.fell = tr->chr.dead;
+    const Tracker* tr = find(foe.handle);
+    const bool here = tr != nullptr && tr->present;
+    if (here && !foe.fell) foe.fell = tr->chr.dead;
+    const auto shows = [&](const proto::BossBar& bar) { return bar.handle == foe.handle; };
+    if (here) {
+      foe.lost = false;
+    } else if (std::any_of(world_.boss.bars.begin(), world_.boss.bars.end(), shows)) {
+      foe.lost = true;
+    }
     all = all && foe.fell;
   }
   if (!all) f.fell_at.reset();
@@ -303,6 +314,7 @@ void WorldModel::update_trackers(const proto::WorldSnapshot& s, Mono t, const Au
     tr->has_prev = true;
     tr->prev_hp = c.hp.cur;
     tr->subject = ctx.classify(c);
+    if (hit_player(*tr)) tr->struck_player = tr->subject.kind != Subject::Kind::Persona && !tr->subject.called;
     tr->hist.push(HistSample{t, frac_of(c.hp), std::isfinite(c.dist_m) ? c.dist_m : 0.0f});
   }
 }

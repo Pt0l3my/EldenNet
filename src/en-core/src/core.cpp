@@ -279,7 +279,9 @@ std::uint64_t AugurView::rng(augur::EventId ev, std::uint32_t salt) const {
 
 augur::WorldFacts world_facts() {
   augur::WorldFacts f;
-  f.hostile_teams = {6, 7, 27, 29};       // teams.toml's hostile set (DESIGN §5.3; usage to verify, S7)
+  // teams.toml's hostile set (DESIGN §5.3). 6 and 7 the game's own foes, 27 and 29 to verify (S7); 48 the soldiers at
+  // the camps and on the roads, who struck the Tarnished from it in play (the forty-eighth and forty-ninth rounds).
+  f.hostile_teams = {6, 7, 27, 29, 48};
   f.victory_banners = {1, 2, 3, 4, 22};   // a boss fight's Victory (DESIGN §6.5; to verify, S2 and S7)
   f.crit_player_throw = 3;                // CritLanded: the Tarnished's throw 3 while the victim's is 4 (§6.5)
   f.crit_victim_throw = 4;
@@ -335,7 +337,6 @@ void Core::init() {
   std::vector<augur::RuleFile> files;
   for (const BuiltinFile& f : builtin_rule_files()) files.push_back(augur::RuleFile{std::string(f.name), std::string(f.text)});
   rule_errors_ = load_rules(files);
-  hostile_teams_ = world_facts().hostile_teams;
   view_.directory = &directory_;  // empty until a load: every character is Mute until then
   view_.known = &known_;
   view_.identity = &identity_;
@@ -951,6 +952,7 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
 // Which steps rose, each the first time in its journey, and whose moved in play, for the watch over the steps' numbers
 // (step_watch.hpp). A step may rise as the game loads: it is told at the first frame in the world after.
 void Core::note_moves(const proto::WorldSnapshot& s, const FlagState& next) {
+  constexpr std::string_view kGreatFoe = "boss.";  // the catalogue's group of the great foes' falls
   const std::vector<CatalogueFlag>& all = knowledge_.catalogue().flags;
   const bool in_play = state_.phase == Phase::InWorld && s.life.screen == proto::Screen::InGame && s.player;
   if (!in_play) steps_.loading();
@@ -958,8 +960,13 @@ void Core::note_moves(const proto::WorldSnapshot& s, const FlagState& next) {
   if (!same) was_clear_.assign(all.size(), 0);
   const std::vector<std::string>& kept = store_.reached();
   for (std::size_t i = 0; i < all.size(); ++i) {
-    if (all[i].outcome || all[i].id == 0) continue;
+    if (all[i].id == 0) continue;
     const Tri is = next.flag(i), was = same ? flags_.flag(i) : Tri::U;
+    if (all[i].outcome) {
+      // A great foe's own flag, set as it falls: how a fight was won where its body is lost to sight at the last blow.
+      if (in_play && is == Tri::T && was == Tri::F && all[i].alias.starts_with(kGreatFoe)) augur_.note_great_fall();
+      continue;
+    }
     if (in_play && is != Tri::U && was != Tri::U && is != was) steps_.moved(whose(all[i].alias));
     if (is == Tri::T && in_play && was_clear_[i] != 0 &&
         !std::binary_search(kept.begin(), kept.end(), passed_key(all[i]))) {
@@ -1553,7 +1560,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.cast = content_loaded_ ? &directory_ : nullptr;
   w.predicates = &predicates_;
   w.facts = view_.facts;
-  w.hostile_teams = hostile_teams_;
+  w.hostile = [this](const proto::Chr& c) { return augur_.world().hostile(c); };
   w.log = &log_;
   w.knowledge = content_loaded_ ? &known_ : nullptr;
   w.chat = behaviour_.features.chat;

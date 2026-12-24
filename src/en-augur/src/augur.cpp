@@ -10,7 +10,7 @@ namespace en::augur {
 
 namespace {
 
-constexpr Mono kBossOutcomeWindowMs = 10000;  // Left only once 10 s pass without Victory or Death (§8.5)
+constexpr Mono kBossOutcomeWindowMs = 10000;  // Left or Unknown only once 10 s pass without either (§8.5)
 
 // Who felled one that died, the Tarnished or anyone else: the death's own mark where the build tells it, else who
 // struck last. (last_hit_by is a blow's: a second foe's late blow may stand there after the first one's killed.)
@@ -314,7 +314,8 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
     }
     case PayloadId::BossOutcome: {
       if (!p.outcome) {
-        // Victory and Death emit as soon as their evidence is seen; Left only when the window ends without either.
+        // Victory and Death emit as soon as their evidence is seen; Left, or Unknown where a foe was lost to sight with its
+        // bar still up, only when the window ends without either.
         p.fight = world_.fight() ? world_.fight()->ordinal : 0;
         deferred_.push_back(Deferred{p, p.fire.t_c + kBossOutcomeWindowMs});
         return false;
@@ -689,7 +690,12 @@ void Augur::resolve_deferred(Mono now, bool timer, const AugurCtx& ctx, EventBat
         outcome = BossOutcome::Death;
       }
     }
-    if (!outcome && timer && now >= d.deadline) outcome = BossOutcome::Left;
+    if (!outcome && timer && now >= d.deadline) {
+      const bool unseen = f && f->ordinal == d.pending.fight && std::any_of(f->foes.begin(), f->foes.end(), [](const Barred& b) {
+                            return b.lost && !b.fell;
+                          });
+      outcome = unseen ? BossOutcome::Unknown : BossOutcome::Left;
+    }
     if (!outcome) {
       ++i;
       continue;

@@ -714,7 +714,6 @@ class Core {
   RecentEvents recent_;                         // what each persona perceived lately (situation.hpp)
   SeenLog seen_log_;                            // what the Tarnished perceived lately (seen.hpp)
   FateLog fates_;                               // what became of each line lately (fates.hpp)
-  std::vector<std::uint8_t> hostile_teams_;
 
   // Quest and world awareness, and the behaviour settings.
   Knowledge knowledge_;

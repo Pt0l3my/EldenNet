@@ -69,7 +69,7 @@ is Mute until cards exist (v0.4).
 | Event | v0.1 | From |
 |---|---|---|
 | `PlaceEntered` | emitted | `place_id` stable 2 s; P, dedup 10 min per place |
-| `BossFightStarted`, `BossFightEnded` | emitted | `boss_active`'s edges; Victory on a victory banner, Death on a PlayerDied, Left 10 s on (the boss flag's evidence waits for flags) |
+| `BossFightStarted`, `BossFightEnded` | emitted | `boss_active`'s edges; Victory on a victory banner, Death on a PlayerDied, the caller's word that the game has marked a great foe as fallen (`note_great_fall`), or on every foe its bars showed seen dead; Left 10 s on, or Unknown where a foe was lost to sight with its bar still up |
 | `NativeTalkStarted`, `NativeTalkEnded` | emitted, no persona | the popup's talk id, the talk camera or the game's talk record naming a speaker (`ui.talk_speaker`, WHY§1309; read where the layout binds the record, a probe build today) (T, 0.6); `hud == PopupMenu` with a persona within 3 m waits for personas |
 | `PlayerDied` | emitted | the dead bit, the death count, banner 5: three rules, one event (dedup 5 s) |
 | `MountChanged` | emitted | the ride edge (K 30 s) |

@@ -236,10 +236,14 @@ TEST_CASE("BossFightEnded: Victory on its banner, Death on PlayerDied, Left once
   }
   SUBCASE("Left, at the first whole second after the window, on the timer") {
     Rig r;
-    r.step(boss(0, false));
-    r.step(boss(250, true));
-    r.step(boss(2000, false));
-    for (Mono t = 2250; t <= 11500; t += 250) r.step(boss(t, false));
+    const auto stands = [](proto::WorldSnapshot s) {  // the foe, seen all the while
+      (void)s.chars.try_push_back(chr(kFoe3, {10, 0, 0}, 6));
+      return s;
+    };
+    r.step(stands(boss(0, false)));
+    r.step(stands(boss(250, true)));
+    r.step(stands(boss(2000, false)));
+    for (Mono t = 2250; t <= 11500; t += 250) r.step(stands(boss(t, false)));
     CHECK(r.of<BossFightEnded>().empty());
     r.tick(12100);  // 2000 + 10 s, then the whole second 12 crossed
     const auto ended = r.of<BossFightEnded>();
@@ -250,7 +254,7 @@ TEST_CASE("BossFightEnded: Victory on its banner, Death on PlayerDied, Left once
 }
 
 // The shipped table has no place for the banner's number: a won fight is seen by its fallen then.
-TEST_CASE("BossFightEnded: with no banner, Victory once everyone a bar has shown is dead") {
+TEST_CASE("BossFightEnded: with no banner, Victory once everyone a bar has shown is dead, or the game marks the fall") {
   struct Shown {
     std::uint64_t handle;
     bool bar;
@@ -294,6 +298,50 @@ TEST_CASE("BossFightEnded: with no banner, Victory once everyone a bar has shown
     r.step(at(250, {{kFoe3, true, false}, {kFoe2, true, false}}));
     r.step(at(4000, {{kFoe3, true, true}, {kFoe2, true, false}}));
     for (Mono t = 4250; t <= 14000; t += 250) r.step(at(t, {{kFoe2, false, false}}));
+    r.tick(15100);
+    CHECK(outcome(r) == BossOutcome::Left);
+  }
+  // A body may leave the characters at the blow that fells it, its bar still up, with health left and no dead bit.
+  SUBCASE("a foe lost to sight, and the game's own mark of its fall: Victory") {
+    r.step(at(250, {{kFoe3, true, false}}));
+    const auto bar_alone = [&](Mono t) {
+      proto::WorldSnapshot s = at(t, {});
+      (void)s.boss.bars.try_push_back(proto::BossBar{proto::ChrHandle{kFoe3}, 904, 0});
+      s.boss.active = true;
+      return s;
+    };
+    for (Mono t = 4000; t <= 9000; t += 250) r.step(bar_alone(t));
+    r.augur.note_great_fall();
+    for (Mono t = 9250; t <= 11000; t += 250) r.step(at(t, {}));
+    CHECK(outcome(r) == BossOutcome::Victory);
+    CHECK(r.of<BossFightEnded>()[0].t_mono_ms == 10250);  // as the bar's going is told: nothing left to wait for
+  }
+  SUBCASE("a foe lost to sight, and no mark: how it ended isn't known") {
+    r.step(at(250, {{kFoe3, true, false}}));
+    proto::WorldSnapshot s = at(4000, {});
+    (void)s.boss.bars.try_push_back(proto::BossBar{proto::ChrHandle{kFoe3}, 904, 0});
+    s.boss.active = true;
+    r.step(s);
+    for (Mono t = 4250; t <= 14000; t += 250) r.step(at(t, {}));
+    CHECK(r.of<BossFightEnded>().empty());
+    r.tick(15100);
+    CHECK(outcome(r) == BossOutcome::Unknown);
+  }
+  SUBCASE("a foe lost to sight that stands there again when the bar goes: Left") {
+    r.step(at(250, {{kFoe3, true, false}}));
+    proto::WorldSnapshot s = at(4000, {});
+    (void)s.boss.bars.try_push_back(proto::BossBar{proto::ChrHandle{kFoe3}, 904, 0});
+    s.boss.active = true;
+    r.step(s);
+    for (Mono t = 4250; t <= 14000; t += 250) r.step(at(t, {{kFoe3, false, false}}));
+    r.tick(15100);
+    CHECK(outcome(r) == BossOutcome::Left);
+  }
+  SUBCASE("a mark of an earlier fall is no part of the next fight") {
+    r.augur.note_great_fall();
+    r.step(at(100, {}));
+    r.step(at(250, {{kFoe3, true, false}}));
+    for (Mono t = 4000; t <= 14000; t += 250) r.step(at(t, {{kFoe3, false, false}}));
     r.tick(15100);
     CHECK(outcome(r) == BossOutcome::Left);
   }

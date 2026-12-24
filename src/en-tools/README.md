@@ -375,10 +375,10 @@ action by default), then `at <ms> <verb> ...`, applied at the first snapshot at 
 | `boss <name> on\|off [bar=<name id>]` | a boss bar for the character (its name id, by default its `param`) |
 | `session solo\|coop`, `title`, `load [over=<ms>] [revive]` | another player in the world (the gate closes); the title screen; a loading screen, the Tarnished revived after it |
 | `wait`, `drop_snapshots <n>` | nothing; the next n snapshots are not delivered (gaps) |
+| `set_flag <alias> on\|off` (the core mode's, with `flags on`) | a flag of the catalogue, set or clear from then on |
 | `call <words>` (the core mode's) | the talk key and, if it opens a call-out's box, the words (NPC §9.7) |
 
-`set_flag` (the flag catalogue, v0.2) and `say` (the Pipeline source) are refused with the version they wait for;
-`expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
+`say` (the Pipeline source) is refused with the version it waits for; `expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
 [within <a>..<b>]` (at least one), `expect no <Kind> ...` (none), `expect count <n> <Kind> ...` (exactly n) and `expect
 audience <Kind> ... = [<ids>]` (the first match's audience). A field is a top-level key of the event's golden form
 (`subject`, `object`, `key`, `class`, `conf`, `count`, `merged`, `source`) or one of its payload's; a character matches
