@@ -295,6 +295,57 @@ TEST_CASE("pool persona: the prompt is the persona's block at the key's stage, i
   CHECK(text(card_in, 1).find("How the speaker fights") == std::string::npos);
 }
 
+TEST_CASE("pool persona: a batch is given the road of its own stage, also after a stage that bars the keys (K278)") {
+  const std::vector<ContentFile> files = builtin_content();
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);
+  const Triggers triggers = *Triggers::from(pack.others);
+  const auto system_text = [&](const PoolPromptInput& in) {
+    const auto messages = pool_messages(pack.others, in);
+    REQUIRE(messages.has_value());
+    std::string text;
+    for (const proto::Part& part : messages->front().parts) text += part.text;
+    return text;
+  };
+  std::size_t after_a_bar = 0;
+  for (const std::string& card : fighting_personas(files, id)) {
+    CAPTURE(card);
+    const std::size_t i = persona_index(pack, card.substr(card.find(':') + 1));
+    const Persona& p = pack.personas[i];
+    const Card& c = *id.persona_card(i);
+    std::string road;  // inherited from the last stage that has one (NPC §3.2)
+    std::size_t variant = 0;
+    for (std::size_t s = 0; s < p.stages.size(); ++s) {
+      const auto& stage = p.record.at("stages").at(s);
+      if (stage.contains("road")) road = stage.at("road").get<std::string>();
+      if (!p.stages[s].fights) continue;
+      CAPTURE(p.stages[s].id);
+      REQUIRE(variant < c.variants.size());
+      PoolPromptInput in;
+      in.card = &c;
+      in.variant = static_cast<std::uint8_t>(variant);
+      in.persona = &p;
+      in.key = pool_keys(c, p.stages[s].id, triggers, "", &p).front();
+      REQUIRE_FALSE(road.empty());
+      CHECK(system_text(in).find("Where their road stands now: " + road + "\n") != std::string::npos);
+      if (variant != s) ++after_a_bar;
+      ++variant;
+    }
+  }
+  CHECK(after_a_bar > 0);  // the case would say nothing without one
+  // A variant of no stage: who they are, and no stage's road, the first one's neither.
+  const std::size_t b = persona_index(pack, "blaidd");
+  Card stray = *id.persona_card(b);
+  stray.variants.front().id = "no_such_stage";
+  PoolPromptInput in;
+  in.card = &stray;
+  in.persona = &pack.personas[b];
+  in.key = pool_keys(stray, "no_such_stage", triggers, "", &pack.personas[b]).front();
+  const std::string text = system_text(in);
+  CHECK(text.find("Who speaks: Blaidd") != std::string::npos);
+  CHECK(text.find("Where their road stands now") == std::string::npos);
+}
+
 TEST_CASE("pool persona: Write lines now reads no persona's stage") {
   const std::vector<ContentFile> files = fighting();
   const Identity id = loaded(files);

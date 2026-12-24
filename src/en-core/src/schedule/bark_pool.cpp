@@ -525,7 +525,14 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
   // companion layer in a `vs:other` key, the bucket a summoned persona meets (O85).
   json context = card_context(c, in.variant);
   if (in.persona != nullptr) {
-    const json r = in.persona->resolved(in.variant);
+    // The stage by its id: one that bars the combat keys is no variant (K278), so the places of the two lists differ.
+    // A variant of no stage is given no stage's words, never the first one's.
+    const std::vector<PersonaStage>& stages = in.persona->stages;
+    const auto at = std::find_if(stages.begin(), stages.end(), [&](const PersonaStage& s) {
+      return in.variant < c.variants.size() && s.id == c.variants[in.variant].id;
+    });
+    const bool known = at != stages.end();
+    const json r = in.persona->resolved(known ? static_cast<std::size_t>(at - stages.begin()) : 0);
     const auto text = [](const json& j, std::string_view table, std::string_view key) {
       const auto t = j.find(std::string(table));
       if (t == j.end() || !t->is_object()) return std::string();
@@ -541,14 +548,14 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
         {"cadence", text(r, "voice", "cadence")},
         {"diction", text(r, "voice", "diction")},
         {"instructions", r.value("instructions", std::string())},
-        {"road", text(r, "stage", "road")},
+        {"road", known ? text(r, "stage", "road") : std::string()},
         {"skills", opponent == "other" ? text(in.persona->record, "companion", "skills") : std::string()},
         {"beside", opponent == "other" ? text(in.persona->record, "companion", "beside") : std::string()}};
     // A character's block (NPC §4.5): who it is, whom it serves, its ground and what it knows at every state. Its later
     // truths (`knows_when`) stay out: the store serves every playthrough, and a line written after one could be said
     // before it.
     const std::optional<CharacterFields>& bio = in.persona->character;
-    context["persona"]["identity"] = bio ? text(r, "stage", "identity") : std::string();
+    context["persona"]["identity"] = bio && known ? text(r, "stage", "identity") : std::string();
     context["persona"]["allegiance"] = bio ? text(r, "private", "allegiance") : std::string();
     context["persona"]["ground"] = bio ? text(r, "private", "ground") : std::string();
     context["persona"]["knows"] = bio ? strings(bio->knows) : json::array();
