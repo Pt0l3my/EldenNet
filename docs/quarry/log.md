@@ -1403,3 +1403,8 @@ In the table a flag in **bold** is set by a talk, "any" means one of these, and 
   touched, all of them Gostoc's block, and none of them stands in its tables.
 - **My mistake in the first two jobs:** en-0079 and en-0080 failed at the end, as their table was called by a word that is in one of the game's names.
   DataPiler's own check of a job now refuses such a table before it is sent.
+- *Later (2026-12-24, Lore's 36):* Lore set the numbers beside the order of the steps in the game and reads five otherwise, LIKELY each.
+  11109625 is the dagger handed to D, and so 4048 his death; `d.comrade` stays open. 11109659 is Gideon's first greeting, not
+  `gideon.ambush_done`. 11109959 is `prisoner.asks_curses`; the potion is LIKELY given later, SPECULATION 35009326. 11109506 is Rogier's
+  second errand, the witch's mark, and `rogier.mark_sought` is his first, so that stays open. `gowry.weeping` is 1050389227, not 4170.
+  Rya's stage 3428 is `rya.hint_ready`.
