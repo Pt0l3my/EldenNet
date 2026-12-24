@@ -684,6 +684,36 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(body["description"] == settings["settings"]);
 }
 
+TEST_CASE("space: what is wrong with the memory is told on Home, and the memory pages say why they are empty") {
+  Space s;
+  REQUIRE(s.valid());
+  SpaceFacts f = world();
+  f.memory = nullptr;
+  const auto greyed = [&](const char* page) {
+    const json body = s.body("space.state", f);
+    return body["greyed"].value(page, std::string());
+  };
+  const auto told = [&](std::string_view label) {
+    const json errors = s.body("errors", f);
+    for (const json& c : errors["checks"]) {
+      if (c["label"].get<std::string>() == label) return c["detail"].get<std::string>();
+    }
+    return std::string();
+  };
+  const std::string off = "Memory is off for this session: the disk is full.";
+  f.memory_troubles = {{off, "Free some space on the disk, then start the game again.", true}};
+  CHECK(told(off) == "Free some space on the disk, then start the game again.");
+  CHECK(greyed("history.memories") == off);
+  CHECK(greyed("history.conversations") == off);
+  // What was wrong as the file opened leaves the pages as they are.
+  const std::string restored = "EldenNet's memory file was damaged, so its newest backup was restored.";
+  f.memory_troubles = {{restored, "What came after that backup is lost.", false}};
+  CHECK(told(restored) == "What came after that backup is lost.");
+  CHECK(greyed("history.memories") == "Load a character to see this.");
+  f.memory_troubles.clear();
+  CHECK(told(restored).empty());
+}
+
 TEST_CASE("space: a change the config folder's files don't hold is told until they do") {
   Space s;
   REQUIRE(s.valid());

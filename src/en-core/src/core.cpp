@@ -2421,6 +2421,29 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   enter(Phase::InWorld, s.mono_ms, out);
 }
 
+std::vector<MemoryTrouble> Core::memory_troubles() const {
+  std::vector<MemoryTrouble> out = store_.troubles();
+  const Phase now = state_.phase;
+  if (now != Phase::Playthrough && now != Phase::InWorld && now != Phase::Loading) return out;
+  if (!behaviour_.features.memory) return out;
+  if (no_account_ && !store_.available()) {
+    out.push_back(MemoryTrouble{std::string(kNoAccount),
+                                "Conversations still work, but nothing said is kept. EldenNet keeps memories by the "
+                                "game's own save folder: once the game has saved, start it again.",
+                                true});
+  }
+  if (now != Phase::Playthrough && store_.available() && store_.mode() == StorePath::Mode::Off) {
+    out.push_back(MemoryTrouble{std::string(kMemoryNextLoad),
+                                "This character was loaded before its memory could be. Conversations still work, but "
+                                "nothing said until then is kept.",
+                                true});
+  }
+  if (backlog_.behind) {
+    out.push_back(MemoryTrouble{std::string(kMemoryBehind), "The PC is very busy; it passes on its own.", false});
+  }
+  return out;
+}
+
 void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
   ++state_.snapshots;
   const Mono at = s.mono_ms;

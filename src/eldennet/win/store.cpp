@@ -135,7 +135,8 @@ const char* rollback_word(db::Rollback::Kind k) {
 void log_opened(const char* event, const db::Opened& o) {
   Line l(event);
   l.word("rollback", rollback_word(o.rollback.kind)).num("journey", o.journey).flag("created", o.created);
-  l.flag("restored_backup", o.restored_backup).flag("restored_archive", o.restored_archive);
+  l.flag("restored_backup", o.restored_backup).flag("started_anew", o.started_anew);
+  l.flag("restored_archive", o.restored_archive);
   l.flag("archived_other", o.archived_other).flag("migrated", o.migrated).flag("low_disk", o.low_disk);
   if (o.rollback.kind == db::Rollback::Kind::Trimmed) l.num("rows", o.rollback.rows);
   if (o.rollback.kind != db::Rollback::Kind::Clean) l.flag("lower_journey", o.rollback.lower_journey);

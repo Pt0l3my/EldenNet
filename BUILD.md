@@ -157,9 +157,10 @@ cmake --build build-cl
   cases (`launcher-eldennet-graceui-store*`, a probe build) name a folder of their own instead
   (`ELDENNET_TEST_SAVES`), with two invented accounts. A case may run later sessions in the same folder (`again`),
   each reading its own lines of the DLL's log: `-store-sessions` (the file found again, the first conversation in the
-  second's prompt), `-store-crash` (a crash with the conversation open, closed as crashed at the next open) and
+  second's prompt), `-store-crash` (a crash with the conversation open, closed as crashed at the next open),
   `-store-rollback` (an older save: EldenNet's panel driven with keys, closed by the player's exit, asked again and
-  answered Forget). The fake game's `--play-time-s N` sets the save's play time at load.
+  answered Forget) and `-store-troubles` (the file damaged with a backup, made by a newer EldenNet, and damaged with
+  none: what each start's pages say). The fake game's `--play-time-s N` sets the save's play time at load.
 - **GraceUI's cases** (`ctest -R fakegame.launcher-eldennet-graceui`, clang-cl) need a test build of GraceUI, built from
   GraceUI's own repository as its BUILD.md says, in a build tree of its own:
 

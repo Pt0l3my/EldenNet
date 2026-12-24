@@ -54,12 +54,25 @@ struct StoreNotice {
 inline constexpr std::string_view kChoicePending = "(Not yet: EldenNet is waiting for your answer about this save.)";
 inline constexpr std::string_view kBackupRestored =
     "EldenNet's memory file was damaged, so its newest backup was restored.";
+inline constexpr std::string_view kMemoryAnew =
+    "EldenNet's memory file was damaged and had no backup, so a new one was started.";
 inline constexpr std::string_view kLowDisk = "Less than 200 MB of disk is free: EldenNet may stop saving memories.";
 // The shell's spill ring past its non-speech part (MEM §8.6), and no account found under the saves folder (§8.2).
 inline constexpr std::string_view kMemoryBehind = "Memory is behind; recent events are not being saved.";
 inline constexpr std::string_view kNoAccount = "Memory is off for this session: no Elden Ring save folder was found.";
-// "Memory is off for this session: " and the cause's words.
-[[nodiscard]] std::string memory_off_text(proto::db::Fault cause);
+// The playthrough began with no file to open, and one could be opened now: They remember you came on since, or the
+// account was found late. Shown on the pages alone.
+inline constexpr std::string_view kMemoryNextLoad = "Memory starts when you next load your character.";
+// "Memory is off for this session: ", or "Memory is off until you load your character again: " where the next load opens
+// the file anew (it did not open; the store has not tripped), and the cause's words.
+[[nodiscard]] std::string memory_off_text(proto::db::Fault cause, bool for_session);
+// What is wrong with the memory of the playthrough, for the pages, for as long as it holds: the notice's own words, and
+// what the player loses by it and can do. `off`: nothing is kept or read.
+struct MemoryTrouble {
+  std::string words;
+  std::string fix;
+  bool off = false;
+};
 // The events' `tod`, the game's clock when a line was committed (proposal 0012 §3.2): "HH:MM", 24-hour; anything
 // else reads as none.
 [[nodiscard]] std::string tod_text(proto::Clock c);
@@ -100,6 +113,8 @@ class StorePath {
   [[nodiscard]] bool reading() const noexcept { return browse_.has_value(); }
   // With reading() and the mode Open: the play time at the file's newest record.
   [[nodiscard]] proto::Pt read_at() const noexcept { return read_at_; }
+  // What is wrong with the playthrough's file now, or was as it opened; none at the title.
+  [[nodiscard]] std::vector<MemoryTrouble> troubles() const;
   // The playthrough ends (the title, another character): what is queued goes out, then Close. Held writes of an
   // unanswered choice are dropped: the next session asks again.
   void close();
@@ -240,7 +255,7 @@ class StorePath {
   void side_job(const std::string& who, proto::JobCause cause, proto::EventId ev, proto::Pt pt, bool death = false);
   void lift();
   void send(proto::DbRequest::Op op, bool speech);
-  void fail(proto::db::Fault cause, Effect& e);
+  void fail(proto::db::Fault cause, bool for_session, Effect& e);
 
   std::uint64_t steamid_ = 0;
   std::string account_why_;
@@ -256,6 +271,10 @@ class StorePath {
   std::uint64_t open_seq_ = 0;  // the Open or Resolve in flight
   std::uint64_t fold_seq_ = 0;  // the EventsForFold in flight
   int busy_tries_ = 0;
+  // Down: why, and whether a load opens the file anew. And how this playthrough's file opened (db::Opened).
+  proto::db::Fault down_ = proto::db::Fault::Other;
+  bool down_for_session_ = false;
+  bool restored_ = false, anew_ = false, low_disk_ = false;
   std::optional<Mono> retry_at_;
   Mono now_ = 0;
   bool facts_stale_ = false;

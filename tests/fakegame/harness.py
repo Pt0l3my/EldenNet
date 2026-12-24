@@ -5493,6 +5493,124 @@ case("launcher-eldennet-graceui-store-sessions", LGAME + ["--dll", "{eldennetdll
           "first conversation closed at the open, and the second conversation's prompt holding the first's line")
 
 
+# The memory's own file in trouble (MEM §8.6; en-core's MemoryTrouble), five starts of one save: made; opened, its start
+# backup taken; half of it garbled, so that it opens and the backup finds it, and the newest backup goes on; made by a
+# newer EldenNet, and memory off; garbled again with no backup left, and a new file. The pages say each while it holds.
+TROUBLE_WORDS = (
+    None,
+    None,
+    "EldenNet's memory file was damaged, so its newest backup was restored.",
+    "Memory is off for this session: its file was made by a newer EldenNet.",
+    "EldenNet's memory file was damaged and had no backup, so a new one was started.")
+TROUBLE_SEEN = {}
+
+
+def garble_store(path):
+    """The later half of a playthrough file garbled, its log emptied into it first: it still opens and says its version."""
+    import sqlite3
+    con = sqlite3.connect(path)
+    con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    con.close()
+    with open(path, "r+b") as f:
+        size = os.path.getsize(path)
+        f.seek(size // 8192 * 4096)
+        f.write(b"\x7f" * (size - f.tell()))
+    con = sqlite3.connect("file:%s?mode=ro&immutable=1" % path, uri=True)
+    try:
+        return con.execute("PRAGMA user_version").fetchone()[0] > 0
+    finally:
+        con.close()
+
+
+def between_troubles(paths, n):
+    import sqlite3
+    seen = TROUBLE_SEEN.setdefault(paths["case"], {})
+    folder = os.path.join(paths["appdata"], "EldenNet", "saves", STORE_ACCOUNTS[1])
+    path = os.path.join(folder, next(f for f in os.listdir(folder) if re.match(r"^pt-s\d+-[0-9a-f]{8}\.sqlite$", f)))
+    if n in (2, 4):
+        if n == 4:  # back to a file this EldenNet reads, with no backup
+            con = sqlite3.connect(path)
+            con.execute("PRAGMA user_version = %d" % seen["version"][0])
+            con.execute("UPDATE meta SET v = ? WHERE k = 'schema_min_reader'", seen["version"][1:])
+            con.commit()
+            con.close()
+            shutil.rmtree(os.path.join(folder, "backups"))
+        seen["opens%d" % n] = garble_store(path)
+    elif n == 3:
+        con = sqlite3.connect(path)
+        reader = con.execute("SELECT v FROM meta WHERE k = 'schema_min_reader'").fetchone()
+        seen["version"] = (con.execute("PRAGMA user_version").fetchone()[0], reader[0] if reader else "1")
+        con.execute("PRAGMA user_version = 99")
+        con.execute("INSERT INTO meta (k, v) VALUES ('schema_min_reader', '99') "
+                    "ON CONFLICT (k) DO UPDATE SET v = excluded.v")
+        con.commit()
+        con.close()
+    if os.path.exists(paths["status"]):  # the start before's: the port is read from this one's
+        os.remove(paths["status"])
+
+    def look():
+        out = seen[n] = {}
+        port, view = grace_port(paths, time.monotonic() + 100), None
+        try:
+            view = browser.Browser(port, timeout=10)
+            view.sub("eldennet", "errors")
+            view.sub("eldennet", "space.state")
+            grey = lambda b: b.get("greyed", {}).get("history.memories")
+            told = lambda b: [c for c in b.get("checks", []) if "emory" in c["label"]]
+            if TROUBLE_WORDS[n]:
+                out["told"] = view.wait("eldennet", "errors", told, timeout=60)
+            settled = (lambda b: grey(b) == TROUBLE_WORDS[n]) if n == 3 else (lambda b: grey(b) is None)
+            out["greyed"] = grey(view.wait("eldennet", "space.state", settled, timeout=60))
+            out["told"] = told(view.latest.get(("eldennet", "errors"), {}))
+        except (browser.BrowserError, OSError, ValueError, KeyError, TypeError) as e:
+            out["error"] = repr(e)
+        finally:
+            if view is not None:
+                view.close()
+
+    seen["thread%d" % n] = threading.Thread(target=look, daemon=True)
+    seen["thread%d" % n].start()
+
+
+def check_troubles(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    seen, failures = TROUBLE_SEEN.pop(r.paths["case"]), []
+    need(seen.get("opens2") and seen.get("opens4"), "a garbled file that no longer opens: the open itself finds it",
+         failures)
+    for n, run in enumerate(r.runs):
+        opened = {} if n == 3 else {"created": int(n in (0, 4)), "restored_backup": int(n == 2),
+                                    "started_anew": int(n == 4)}
+        failures += ["start %d: %s" % (n, f) for f in (
+            any_line(run, "ELDENNET", "store_open", **opened) if opened else
+            any_line(run, "ELDENNET", "store_failed", fault="too_new")) + store_log_is_clean(run)]
+        if n == 0:
+            continue
+        seen["thread%d" % n].join(30)
+        got = seen.get(n, {})
+        need("error" not in got, "start %d, the browser: %s" % (n, got.get("error")), failures)
+        need([c["label"] for c in got.get("told") or []] == ([TROUBLE_WORDS[n]] if TROUBLE_WORDS[n] else []) and
+             all(c.get("detail") for c in got.get("told") or []), "start %d, Home's Problems: %s" % (n, got), failures)
+        need(got.get("greyed", "") == (TROUBLE_WORDS[3] if n == 3 else None),
+             "start %d, the memory pages: %s" % (n, got), failures)
+    files = store_files(r)
+    folder = os.path.dirname(files[0]) if files else None
+    need(folder and sum(1 for f in os.listdir(folder) if re.search(r"\.sqlite\.corrupt-\d+T\d+Z$", f)) == 2,
+         "the two damaged files, kept beside the new one: %s" % (folder and sorted(os.listdir(folder))), failures)
+    return failures
+
+
+TROUBLE_GAME = LGAME + ["--dll", "{eldennetdll}", "--console"] + game(
+    "--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--grace-report", "360,600", frames=1500)
+case("launcher-eldennet-graceui-store-troubles", TROUBLE_GAME, again=[TROUBLE_GAME] * 4, between=between_troubles,
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
+     timeout=150, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_store([TALK_REPLY])),
+     check=check_troubles,
+     what="The memory's own file in trouble, over five starts of one save: damaged with a backup, made by a newer "
+          "EldenNet, damaged with none; each told on Home and, with memory off, on the memory pages")
+
+
 # A crash with the conversation open, its line and reply already shown: both were written as they showed (a shown line
 # is never lost), and the next session's open closes the conversation as crashed (MEM §3.8).
 def check_store_crash(r):
