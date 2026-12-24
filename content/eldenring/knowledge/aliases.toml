@@ -716,3 +716,32 @@ topic = "cities under the earth"
 [[alias]]
 says  = ["rennala get married", "rennala marry", "rennala married"]
 topic = "queen's marriage"
+
+# B86: late in the journey, and the misses of B85's last questions.
+[[alias]]
+says  = ["forge up there", "forge on the mountain", "forge in the snow"]
+topic = "giants' forge"
+
+[[alias]]
+says  = ["ash falling", "falling ash", "ash in the air", "ash from the sky", "raining ash", "all this ash"]
+topic = "burning tree"
+
+[[alias]]
+says  = ["before godfrey", "before marika"]
+topic = "lord before the erdtree"
+
+[[alias]]
+says  = ["huge roots", "great roots", "giant roots", "enormous roots"]
+topic = "roots of the erdtree"
+
+[[alias]]
+says  = ["nobody dying", "nobody die", "no one dying", "stopped dying", "cannot die anymore"]
+topic = "no one die"
+
+[[alias]]
+says  = ["royal city"]
+topic = "royal capital"
+
+[[alias]]
+says  = ["take the royal city", "take the capital", "took the capital", "attacked the city", "attack the capital"]
+topic = "attacked the capital"

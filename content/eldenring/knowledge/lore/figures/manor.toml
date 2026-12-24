@@ -114,7 +114,8 @@ lexicon = ["Diallos", "House", "Hoslow", "Volcano", "Manor"]
 content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
-text    = "Diallos, a young knight of House Hoslow, has joined Volcano Manor, and seems unsure that he should have."
+# B86: said so that it also holds beside #left, once he is gone.
+text    = "Diallos, a young knight of House Hoslow, came to join Volcano Manor, and has seemed unsure that he should have."
 
   [[entry.part]]
   id      = "left"

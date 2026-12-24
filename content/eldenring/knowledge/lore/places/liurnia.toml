@@ -73,7 +73,7 @@ text    = "Caria Manor stands on the heights in the north-west of Liurnia."
   [[entry.part]]
   id      = "siege"
   audience = ["home:liurnia", "home:raya_lucaria~rumour", "kind:sorcery~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
-  topics  = ["siege of the manor", "attacked the manor", "manor was attacked", "graves at the manor", "dead at the manor gate"]
+  topics  = ["siege of the manor", "attacked the manor", "manor was attacked", "graves at the manor", "dead at the manor gate", "at the gate of the manor", "died at the manor"]
   lexicon = ["Caria", "Manor"]
   text    = "The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate."
 

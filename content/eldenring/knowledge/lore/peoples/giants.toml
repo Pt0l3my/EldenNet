@@ -28,7 +28,7 @@ inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your
   # Old history of the far north. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "side"
-  topics  = ["giants' war", "war of the giants", "mountain giants", "old tale"]
+  topics  = ["giants' war", "war of the giants", "mountain giants", "old tale", "more giants", "other giants", "giants once"]
   text    = "The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its hosts since."
   inside  = "The giants of the mountains were broken in an old war. Your people took the Erdtree's side in it, and have served its hosts since."
 
