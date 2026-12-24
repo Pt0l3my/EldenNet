@@ -1,13 +1,12 @@
 # Edgar, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2, ER05; Lore's
 # note docs/authoring/lore/npcs/edgar.md), never from the game's text. The dutiful castellan of the castle at the
-# headland's end, which its own servants have taken, holding his post until the castle's sword is safe. An unbound
-# draft: the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and
-# S6 reads his block (his stage track came with S14.1.c, 2026-12-11: the sword and the letter). Only what a stranger
-# meets at the first meeting is here: his daughter's fate, his oath and the avenger met in the lake country are later
-# stages of this same persona, bound to it by his rows, never a second file (WHY§975). His daughter is not named, since
-# her name is her own profile's to give. His title is the one our notes hold (ER05: "Castellan Edgar"; O196). What he is
-# and whom he serves, and his tags, are Lore's values, verbatim (O193). Every field waits for review (O43, O45, O46,
-# O194).
+# headland's end, which its own servants have taken, holding his post until the castle's sword is safe. Bound by
+# identity/personas.toml, each row held to its name by the names' check (DP38; his stage track came with S14.1.c,
+# 2026-12-11: the sword and the letter). Only what a stranger meets at the first meeting is here: his daughter's fate,
+# his oath and the avenger met in the lake country are later stages of this same persona, bound to it by his rows, never
+# a second file (WHY§975). His daughter is not named, since her name is her own profile's to give. His title is the one
+# our notes hold (ER05: "Castellan Edgar"; O196). What he is and whom he serves, and his tags, are Lore's values,
+# verbatim (O193). Every field waits for review (O43, O45, O46, O194).
 id = "edgar"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

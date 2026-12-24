@@ -1,13 +1,13 @@
 # Jar Bairn, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's
 # note docs/authoring/lore/npcs/jar_bairn.md), never from the game's text. A small living jar, a child of its kind, in
-# the hidden village of jars under the lake country's cliffs, who greets a stranger as kin. An unbound draft: the
-# persona index gives it no NpcParam row yet, so nothing resolves it in game until S1 captures its rows and S6 reads its
-# block (its stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: who
-# comes to tend the village, what befalls it and the road the child takes later wait for its stages (levels 2 and 3;
-# Lore's note). A child of its kind: nothing here is said of it that could not be said of a child. The village is its
-# first stage's place, in its road and `at` (WHY§982). No title: none is held in our notes (O196). What it is and whom
-# it serves, and its tags, are Lore's values, verbatim (O193); its [belongs] table is Lore's, as tried in the note.
-# Every field waits for Lore's field-by-field reading (O43, O45, O46, O194).
+# the hidden village of jars under the lake country's cliffs, who greets a stranger as kin. Bound by
+# identity/personas.toml, each row held to its name by the names' check (DP38; its stage track came with S14.1.c,
+# 2026-12-11). Only what a stranger meets at the first meeting is here: who comes to tend the village, what befalls it
+# and the road the child takes later wait for its stages (levels 2 and 3; Lore's note). A child of its kind: nothing
+# here is said of it that could not be said of a child. The village is its first stage's place, in its road and `at`
+# (WHY§982). No title: none is held in our notes (O196). What it is and whom it serves, and its tags, are Lore's values,
+# verbatim (O193); its [belongs] table is Lore's, as tried in the note. Every field waits for Lore's field-by-field
+# reading (O43, O45, O46, O194).
 id = "jar_bairn"
 schema = 1
 young = true                        # a child of its kind: courting stays out of its talk

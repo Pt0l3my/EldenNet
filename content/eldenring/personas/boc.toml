@@ -1,9 +1,9 @@
 # Boc, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2, ER07 §4.6), never
 # from the game's text. A demi-human who has learnt to sew, met first hiding in the brush by a grassland road (NPC
-# §3.6's `hiding`; the cave is his later stage, collapsed: WHY§976). An unbound draft: the persona index gives him no
-# NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his stage track
-# came with S14.1.c's first batch, 2026-12-11). His name and title are kept apart (O196). Read field by field on Lore's P4 sheet (O194), whose seven
-# rewordings are applied: his longing to look better waits for the stage that opens it (WHY§982).
+# §3.6's `hiding`; the cave is his later stage, collapsed: WHY§976). Bound by identity/personas.toml, each row held to
+# its name by the names' check (DP38; his stage track came with S14.1.c's first batch, 2026-12-11). His name and title
+# are kept apart (O196). Read field by field on Lore's P4 sheet (O194), whose seven rewordings are applied: his longing
+# to look better waits for the stage that opens it (WHY§982).
 id = "boc"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

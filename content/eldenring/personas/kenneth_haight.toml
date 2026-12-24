@@ -1,12 +1,11 @@
 # Kenneth Haight, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2,
 # §2.8; Lore's note docs/authoring/lore/npcs/kenneth_haight.md), never from the game's text. A grand-spoken nobleman who
-# calls down to passers-by from the top of a ruin in the grassland's east, sure of being owed the land. An unbound
-# draft: the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and
-# S6 reads his block (his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is
-# here: his fort, the knight who holds it, what he finds there and the lord he comes to serve wait for his stages. No
-# title: his house is in his name, and no other is held in our notes (O196); KN8 knows every word of the name, "Haight"
-# with it. What he is and whom he serves, and his tags, are Lore's values, verbatim (O193). Every field waits for review
-# (O43, O45, O46, O194).
+# calls down to passers-by from the top of a ruin in the grassland's east, sure of being owed the land. Bound by
+# identity/personas.toml, each row held to its name by the names' check (DP38; his stage track came with S14.1.c,
+# 2026-12-11). Only what a stranger meets at the first meeting is here: his fort, the knight who holds it, what he finds
+# there and the lord he comes to serve wait for his stages. No title: his house is in his name, and no other is held in
+# our notes (O196); KN8 knows every word of the name, "Haight" with it. What he is and whom he serves, and his tags, are
+# Lore's values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
 id = "kenneth_haight"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

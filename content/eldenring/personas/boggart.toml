@@ -1,13 +1,12 @@
 # Boggart, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/boggart.md), never from the game's text. A man who lives off the lake, boiling shellfish and
-# selling what he cooks, who meets a stranger with a challenge. An unbound draft: the persona index gives him no
-# NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his stage track
-# came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: what he has that is not his,
-# how he came by it, his later place under the capital's wall and what comes for him there wait for his stages (level 2;
-# Lore's note; tracks rule 5), so no field hints at a theft. The shack is his first stage's place, in its road and `at`
-# (WHY§982). No title: none is held in our notes (O196). What he is and whom he serves, and his tags, are Lore's values,
-# verbatim (O193); his [belongs] table is Lore's, as tried on sheet P7. Read field by field on Lore's P9 sheet (O43,
-# O45, O46, O194).
+# selling what he cooks, who meets a stranger with a challenge. Bound by identity/personas.toml, each row held to its
+# name by the names' check (DP38; his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the
+# first meeting is here: what he has that is not his, how he came by it, his later place under the capital's wall and
+# what comes for him there wait for his stages (level 2; Lore's note; tracks rule 5), so no field hints at a theft. The
+# shack is his first stage's place, in its road and `at` (WHY§982). No title: none is held in our notes (O196). What he
+# is and whom he serves, and his tags, are Lore's values, verbatim (O193); his [belongs] table is Lore's, as tried on
+# sheet P7. Read field by field on Lore's P9 sheet (O43, O45, O46, O194).
 id = "boggart"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

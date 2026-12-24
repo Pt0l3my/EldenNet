@@ -1,11 +1,12 @@
 # The hunter's twin, a persona with one short talk (O226; NPC §3.6): original text, written from our own spec and the
 # Lore session's track (docs/authoring/lore/tracks.md §33; npcs/roster-batch-01.md), never from the game's text. A
 # knight of the Golden Order asleep by a waterfall far under the earth, who wakes to his brother's armour, fights beside
-# the Tarnished, and is found once more over the one he has killed. An unbound draft: the persona index gives him no
-# NpcParam row yet. The game shows him under his brother's name, so the name here is our own label (as the smith's is),
-# and the two are told apart by their rows. He can be talked with at one stage alone, once his anger is spent.
-# No field read at every stage tells of a brother of his, of the armour or of the roots (PL11; Lore's e280): his `road`
-# at `armed` and his `self` line at `over_her_body` do. His `subjects` are on the Named NPCs page before he wakes.
+# the Tarnished, and is found once more over the one he has killed. Bound by identity/personas.toml, each row held to
+# its name by the names' check (DP38). The game shows him under his brother's name, so the name here is our own label
+# (as the smith's is), and the two are told apart by their rows. He can be talked with at one stage alone, once his
+# anger is spent. No field read at every stage tells of a brother of his, of the armour or of the roots (PL11; Lore's
+# e280): his `road` at `armed` and his `self` line at `over_her_body` do. His `subjects` are on the Named NPCs page
+# before he wakes.
 id = "devin"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

@@ -1,13 +1,12 @@
 # Corhyn, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2, §7; Lore's
 # note docs/authoring/lore/npcs/corhyn.md), never from the game's text. A devout, warm-spoken man of the faith who
-# teaches the Erdtree's prayers, met first at the Roundtable Hold. An unbound draft: the persona index gives him no
-# NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his stage track
-# came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: where his faith later leads
-# him, and with whom, waits for his stages (levels 2 and 3). He gives his name in his
-# first words at the Hold, so his display name is that name (sheet B73; O196). It was "the scribe" before (WHY§945).
-# The hold is his first stage's place, in its road and `at` (WHY§982). No title: none is held in our notes for the first
-# meeting (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193). Read field by field
-# on Lore's P5 sheet (O194).
+# teaches the Erdtree's prayers, met first at the Roundtable Hold. Bound by identity/personas.toml, each row held to its
+# name by the names' check (DP38; his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the
+# first meeting is here: where his faith later leads him, and with whom, waits for his stages (levels 2 and 3). He gives
+# his name in his first words at the Hold, so his display name is that name (sheet B73; O196). It was "the scribe"
+# before (WHY§945). The hold is his first stage's place, in its road and `at` (WHY§982). No title: none is held in our
+# notes for the first meeting (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193).
+# Read field by field on Lore's P5 sheet (O194).
 id = "corhyn"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

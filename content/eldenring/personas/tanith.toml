@@ -1,13 +1,13 @@
 # Tanith, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/tanith.md), never from the game's text. The lady of the manor on the burnt mountain, gracious
-# and wholly sure of her house's cause, who offers a newcomer a place in it. An unbound draft: the persona index gives
-# her no NpcParam row yet, so nothing resolves her in game until S1 captures her rows and S6 reads her block. Only what
-# a stranger meets at the first meeting is here: what her lord has become, what lies behind the guest rooms and her
-# vigil wait for her stages (level 3; Lore's note), and no field hints at them. A stranger is told of the house and its
-# cause and of no lord: he enters with her track's `lord_told` (P27). Her block has two label sets (ER07's open question
-# 16), which her track must settle; the manor's world track, owned by no persona, has an id of its own (Lore's e162). No
-# title: none is held in our notes (O196). What she is and whom she serves, and her tags, are Lore's values, verbatim
-# (O193); her [belongs] table is Lore's, as tried on 2026-12-06.
+# and wholly sure of her house's cause, who offers a newcomer a place in it. Bound by identity/personas.toml, each row
+# held to its name by the names' check (DP38). Only what a stranger meets at the first meeting is here: what her lord
+# has become, what lies behind the guest rooms and her vigil wait for her stages (level 3; Lore's note), and no field
+# hints at them. A stranger is told of the house and its cause and of no lord: he enters with her track's `lord_told`
+# (P27). Her block has two label sets (ER07's open question 16), which her track must settle; the manor's world track,
+# owned by no persona, has an id of its own (Lore's e162). No title: none is held in our notes (O196). What she is and
+# whom she serves, and her tags, are Lore's values, verbatim (O193); her [belongs] table is Lore's, as tried on
+# 2026-12-06.
 id = "tanith"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
