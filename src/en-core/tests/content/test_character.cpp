@@ -462,8 +462,8 @@ TEST_CASE("PL3: a later truth reads what a character may, and hides at least wha
     CHECK(k.error().front().file == kWarden);  // the profile, by its own file
   };
   refused("world('castle_fallen')", "world()");  // what the world is at is no one's knowledge until the news comes
-  refused("knows('no_such_stage')", "no_such_stage");
-  refused("flag('test.no_such_flag')", "test.no_such_flag");
+  refused("knows('no_such_stage')", "knows_when[0].when[0]: knows() names no world stage");
+  refused("flag('test.no_such_flag')", "knows_when[0].when[0]: flag() names no alias of the catalogue");
   refused("knows('castle_fallen'", "knows_when[0]");
   // KN5: at a spoiler below the world stage it reads, a player who has not reached it could be shown the line.
   const auto k = Knowledge::build(pack_of(with_characters(kWarden, "spoiler = 1", "spoiler = 0")));
