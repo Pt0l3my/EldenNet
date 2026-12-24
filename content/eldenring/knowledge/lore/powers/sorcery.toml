@@ -40,18 +40,18 @@ audience = ["kind:sorcery", "kind:teacher", "kind:tarnished", "kind:guided"]
 subjects = ["npc:sellen"]
 when    = ["true"]
 spoiler = 0
-topics  = ["learn sorcery", "learn sorceries", "learn incantations", "teach me", "teacher", "new spell", "scroll", "prayerbook"]
+topics  = ["learn sorcery", "learn sorceries", "learn incantations", "teach me", "teacher", "new spell", "scroll", "prayerbook", "lesson cost", "charge for", "pay you for"]
 see     = ["lore.things.crafts.battle_arts"]
 src     = ["lore-note:powers.sorcery.teachers"]
 content = "base"
 drafted = "assisted"
-review  = "B15-teachers-and-tokens"
+review  = "B95-what-the-teachers-teach"
 text    = "Sorceries and incantations are learned from those who teach them, for a price in runes."
 
   [[entry.part]]
   id      = "scrolls"
   topics  = ["scroll", "prayerbook", "prayer book", "old writings"]
-  text    = "A teacher who is brought an old scroll or prayer book can teach what is written in it."
+  text    = "Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it."
 
 # B27: the academy's first masters. Who they are and where they sit is not here, and the entry names no one who
 # would tell more, since that is hers to tell at her own stage.

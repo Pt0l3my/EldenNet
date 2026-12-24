@@ -272,16 +272,16 @@ text    gold          919, 280  144x20   clip1 glyphs 13 "About this type"
 segment ink.mute     1843, 288    4x4    w2 clip1 ^
 segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
 text    ink.body      919, 320  650x25   clip1 glyphs 63 "What you set here holds for every named character you have not set by itself."
-fill    ground.2      894, 390  986x1384 r5 clip1
-stroke  rule          894, 390  986x1384 r5 w1 clip1
+fill    ground.2      894, 390  986x1362 r5 clip1
+stroke  rule          894, 390  986x1362 r5 w1 clip1
 text    gold          919, 410  154x20   clip1 glyphs 13 "What they may do"
 segment ink.mute     1843, 418    4x4    w2 clip1 ^
 segment ink.mute     1847, 418    4x4    r1 w2 clip1 v
 text    ink.mute      919, 435  692x25   clip1 glyphs 68 "A row you leave alone follows its type, then its kind, then EldenNet's own choice."
 line    rule          919, 533  936x1    clip1
 text    ink.hi        919, 541  122x28   clip1 glyphs 11 "Speaks at all"
-text    ink.mute      919, 574  498x25   clip1 glyphs 47 "Off, they say nothing: no replies, no calls in a fight, no "
-text    ink.mute      919, 598   68x25   clip1 glyphs 8 "remarks."
+text    ink.mute      919, 574  472x25   clip1 glyphs 45 "Off, they say nothing: no replies, no calls in a fight, "
+text    ink.mute      919, 598   93x25   clip1 glyphs 10 "no remarks."
 fill    ground.well  1505, 562  350x40   r3 clip1
 stroke  edge         1505, 562  350x40   r3 w1 clip1
 text    ink.mute     1518, 570  118x25   clip1 glyphs 12 "As shipped: On"
@@ -291,8 +291,8 @@ segment ink.mute     1837, 578    4x4    w2 clip1 v
 segment ink.mute     1837, 582    4x4    r1 w2 clip1 ^
 line    rule          919, 636  936x1    clip1
 text    ink.hi        919, 644   94x28   clip1 glyphs 9 "Greets you"
-text    ink.mute      919, 677  489x25   clip1 glyphs 46 "They may greet you as you come near, never while they are "
-text    ink.mute      919, 702   68x25   clip1 glyphs 8 "hostile."
+text    ink.mute      919, 677  456x25   clip1 glyphs 43 "They may greet you as you come near, never while they "
+text    ink.mute      919, 702  101x25   clip1 glyphs 11 "are hostile."
 fill    ground.well  1505, 666  350x40   r3 clip1
 stroke  edge         1505, 666  350x40   r3 w1 clip1
 text    ink.mute     1518, 674  118x25   clip1 glyphs 12 "As shipped: On"
@@ -362,8 +362,8 @@ segment ink.mute     1837,1166    4x4    w2 clip1 v
 segment ink.mute     1837,1170    4x4    r1 w2 clip1 ^
 line    rule          919,1211  936x1    clip1
 text    ink.hi        919,1219  169x28   clip1 glyphs 16 "Speaks of statuses"
-text    ink.mute      919,1252  523x25   clip1 glyphs 49 "They may speak of poison, frost and the rest. Waits on a game "
-text    ink.mute      919,1276   51x25   clip1 glyphs 6 "check."
+text    ink.mute      919,1252  481x25   clip1 glyphs 45 "They may speak of poison, frost and the rest. Waits on a "
+text    ink.mute      919,1276   93x25   clip1 glyphs 10 "game check."
 fill    ground.well  1505,1240  350x40   r3 clip1
 stroke  edge         1505,1240  350x40   r3 w1 clip1
 text    ink.mute     1518,1248  118x25   clip1 glyphs 12 "As shipped: On"
@@ -383,8 +383,8 @@ segment ink.mute     1837,1348    4x4    w2 clip1 v
 segment ink.mute     1837,1352    4x4    r1 w2 clip1 ^
 line    rule          919,1393  936x1    clip1
 text    ink.hi        919,1401  159x28   clip1 glyphs 15 "Knows of statuses"
-text    ink.mute      919,1434  557x25   clip1 glyphs 53 "They know of the statuses they and others suffer. Waits on a game "
-text    ink.mute      919,1458   51x25   clip1 glyphs 6 "check."
+text    ink.mute      919,1434  515x25   clip1 glyphs 49 "They know of the statuses they and others suffer. Waits on a "
+text    ink.mute      919,1458   93x25   clip1 glyphs 10 "game check."
 fill    ground.well  1505,1422  350x40   r3 clip1
 stroke  edge         1505,1422  350x40   r3 w1 clip1
 text    ink.mute     1518,1430  118x25   clip1 glyphs 12 "As shipped: On"
@@ -394,34 +394,34 @@ segment ink.mute     1837,1438    4x4    w2 clip1 v
 segment ink.mute     1837,1442    4x4    r1 w2 clip1 ^
 line    rule          919,1496  936x1    clip1
 text    ink.hi        919,1504  112x28   clip1 glyphs 11 "Spoken voice"
-fill    ground.well  1505,1504  350x40   r3 a128 clip1
-stroke  edge         1505,1504  350x40   r3 w1 a128 clip1
-text    ink.mute     1518,1512  127x25   a128 clip1 glyphs 13 "As shipped: Off"
-segment ink.mute     1820,1521    4x4    w2 a128 clip1 ^
-segment ink.mute     1820,1524    4x4    r1 w2 a128 clip1 v
-segment ink.mute     1837,1521    4x4    w2 a128 clip1 v
-segment ink.mute     1837,1524    4x4    r1 w2 a128 clip1 ^
-text    ink.mute      919,1552  498x25   clip1 glyphs 49 "Locked: for a later version: this one has no spoken voices."
-line    rule          919,1582  936x1    clip1
-text    ink.hi        919,1590   38x28   clip1 glyphs 4 "Acts"
-fill    ground.well  1505,1590  350x40   r3 a128 clip1
-stroke  edge         1505,1590  350x40   r3 w1 a128 clip1
-text    ink.mute     1518,1598  127x25   a128 clip1 glyphs 13 "As shipped: Off"
-segment ink.mute     1820,1607    4x4    w2 a128 clip1 ^
-segment ink.mute     1820,1610    4x4    r1 w2 a128 clip1 v
-segment ink.mute     1837,1607    4x4    w2 a128 clip1 v
-segment ink.mute     1837,1610    4x4    r1 w2 a128 clip1 ^
-text    ink.mute      919,1638  489x25   clip1 glyphs 48 "Locked: for a later version: in this one, they only speak."
-line    rule          919,1668  936x1    clip1
-text    ink.hi        919,1676   75x28   clip1 glyphs 8 "Gestures"
-fill    ground.well  1505,1676  350x40   r3 a128 clip1
-stroke  edge         1505,1676  350x40   r3 w1 a128 clip1
-text    ink.mute     1518,1684  127x25   a128 clip1 glyphs 13 "As shipped: Off"
-segment ink.mute     1820,1693    4x4    w2 a128 clip1 ^
-segment ink.mute     1820,1696    4x4    r1 w2 a128 clip1 v
-segment ink.mute     1837,1693    4x4    w2 a128 clip1 v
-segment ink.mute     1837,1696    4x4    r1 w2 a128 clip1 ^
-text    ink.mute      919,1724  489x25   clip1 glyphs 48 "Locked: for a later version: in this one, they only speak."
+text    ink.mute      919,1537  498x25   clip1 glyphs 49 "Locked: for a later version: this one has no spoken voices."
+fill    ground.well  1505,1514  350x40   r3 a128 clip1
+stroke  edge         1505,1514  350x40   r3 w1 a128 clip1
+text    ink.mute     1518,1522  127x25   a128 clip1 glyphs 13 "As shipped: Off"
+segment ink.mute     1820,1530    4x4    w2 a128 clip1 ^
+segment ink.mute     1820,1534    4x4    r1 w2 a128 clip1 v
+segment ink.mute     1837,1530    4x4    w2 a128 clip1 v
+segment ink.mute     1837,1534    4x4    r1 w2 a128 clip1 ^
+line    rule          919,1575  936x1    clip1
+text    ink.hi        919,1583   38x28   clip1 glyphs 4 "Acts"
+text    ink.mute      919,1616  489x25   clip1 glyphs 48 "Locked: for a later version: in this one, they only speak."
+fill    ground.well  1505,1592  350x40   r3 a128 clip1
+stroke  edge         1505,1592  350x40   r3 w1 a128 clip1
+text    ink.mute     1518,1600  127x25   a128 clip1 glyphs 13 "As shipped: Off"
+segment ink.mute     1820,1608    4x4    w2 a128 clip1 ^
+segment ink.mute     1820,1612    4x4    r1 w2 a128 clip1 v
+segment ink.mute     1837,1608    4x4    w2 a128 clip1 v
+segment ink.mute     1837,1612    4x4    r1 w2 a128 clip1 ^
+line    rule          919,1654  936x1    clip1
+text    ink.hi        919,1662   75x28   clip1 glyphs 8 "Gestures"
+text    ink.mute      919,1694  489x25   clip1 glyphs 48 "Locked: for a later version: in this one, they only speak."
+fill    ground.well  1505,1670  350x40   r3 a128 clip1
+stroke  edge         1505,1670  350x40   r3 w1 a128 clip1
+text    ink.mute     1518,1678  127x25   a128 clip1 glyphs 13 "As shipped: Off"
+segment ink.mute     1820,1687    4x4    w2 a128 clip1 ^
+segment ink.mute     1820,1690    4x4    r1 w2 a128 clip1 v
+segment ink.mute     1837,1687    4x4    w2 a128 clip1 v
+segment ink.mute     1837,1690    4x4    r1 w2 a128 clip1 ^
 circle  glint         919, 495   10x10   clip1
 text    ink.body      939, 487   84x25   clip1 glyphs 9 "As shipped"
 text    ink.mute     1038, 487  245x25   clip1 glyphs 24 "Nothing of yours is set here."
@@ -429,33 +429,33 @@ fill    gold         1672, 480   64x38   r3 clip1
 text    on.gold      1687, 487   34x25   clip1 glyphs 4 "Save"
 fill    rot.fill     1749, 480  106x38   r3 clip1
 text    ink.hi       1764, 487   76x25   clip1 glyphs 8 "Reset all"
-fill    ground.2      894,1794  986x213  r5 clip1
-stroke  rule          894,1794  986x213  r5 w1 clip1
-text    gold          919,1814   67x20   clip1 glyphs 7 "Related"
-line    rule          919,1844  292x1    clip1
-text    ink.hi        934,1854   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      934,1882  253x25   clip1 glyphs 25 "You, the named characters who "
-text    ink.mute      934,1908  219x25   clip1 glyphs 20 "can talk with you and the "
-text    ink.mute      934,1932  253x25   clip1 glyphs 24 "people you have met: how they "
-text    ink.mute      934,1958  236x25   clip1 glyphs 23 "are, and your notes on each."
-segment gold         1179,1868   14x0    w2 clip1 v
-segment gold         1188,1864    5x5    w2 clip1 v
-segment gold         1188,1868    5x5    r1 w2 clip1 ^
-line    rule         1241,1844  292x1    clip1
-text    ink.hi       1256,1854  103x28   clip1 glyphs 10 "Speaking up"
-text    ink.mute     1256,1882  263x25   clip1 glyphs 27 "Who speaks without being spoken "
-text    ink.mute     1256,1908  160x25   clip1 glyphs 16 "to, and about what."
-segment gold         1501,1868   14x0    w2 clip1 v
-segment gold         1510,1864    5x5    w2 clip1 v
-segment gold         1510,1868    5x5    r1 w2 clip1 ^
-line    rule         1563,1844  292x1    clip1
-text    ink.hi       1578,1854   84x28   clip1 glyphs 9 "Reactions"
-text    ink.mute     1578,1882  245x25   clip1 glyphs 24 "The moments people react to, "
-text    ink.mute     1578,1908  262x25   clip1 glyphs 25 "and how long each waits before "
-text    ink.mute     1578,1932   76x25   clip1 glyphs 8 "the next."
-segment gold         1823,1868   14x0    w2 clip1 v
-segment gold         1832,1864    5x5    w2 clip1 v
-segment gold         1832,1868    5x5    r1 w2 clip1 ^
+fill    ground.2      894,1772  986x213  r5 clip1
+stroke  rule          894,1772  986x213  r5 w1 clip1
+text    gold          919,1792   67x20   clip1 glyphs 7 "Related"
+line    rule          919,1822  292x1    clip1
+text    ink.hi        934,1832   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      934,1860  253x25   clip1 glyphs 25 "You, the named characters who "
+text    ink.mute      934,1885  219x25   clip1 glyphs 20 "can talk with you and the "
+text    ink.mute      934,1910  253x25   clip1 glyphs 24 "people you have met: how they "
+text    ink.mute      934,1935  236x25   clip1 glyphs 23 "are, and your notes on each."
+segment gold         1179,1846   14x0    w2 clip1 v
+segment gold         1188,1841    5x5    w2 clip1 v
+segment gold         1188,1846    5x5    r1 w2 clip1 ^
+line    rule         1241,1822  292x1    clip1
+text    ink.hi       1256,1832  103x28   clip1 glyphs 10 "Speaking up"
+text    ink.mute     1256,1860  263x25   clip1 glyphs 27 "Who speaks without being spoken "
+text    ink.mute     1256,1885  160x25   clip1 glyphs 16 "to, and about what."
+segment gold         1501,1846   14x0    w2 clip1 v
+segment gold         1510,1841    5x5    w2 clip1 v
+segment gold         1510,1846    5x5    r1 w2 clip1 ^
+line    rule         1563,1822  292x1    clip1
+text    ink.hi       1578,1832   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute     1578,1860  245x25   clip1 glyphs 24 "The moments people react to, "
+text    ink.mute     1578,1885  262x25   clip1 glyphs 25 "and how long each waits before "
+text    ink.mute     1578,1910   76x25   clip1 glyphs 8 "the next."
+segment gold         1823,1846   14x0    w2 clip1 v
+segment gold         1832,1841    5x5    w2 clip1 v
+segment gold         1832,1846    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1

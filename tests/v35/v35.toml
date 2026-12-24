@@ -1,0 +1,161 @@
+# V35: what the teachers teach (docs/lore/reviews/V35 on docs/lore). Nine people who teach sorceries, prayers or battle
+# arts, and whose notes don't say which. Two questions in two arms: `positive` is the game as it ships; `lists` gives each
+# a line on what he teaches, by topic. A third asks for the price, in `positive` alone, and a last one is Yura's of V34.
+#   eldennet-engine eval --set tests/v35/v35.toml --jobpack <folder>
+schema = 1
+name = "v35"
+
+[arm.lists]
+overrides = "arms/lists"
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-sellen.toml"
+arms = ["positive", "lists"]
+repeat = 3
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-sellen-price.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-corhyn.toml"
+arms = ["positive", "lists"]
+repeat = 3
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-corhyn-price.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-miriel.toml"
+arms = ["positive", "lists"]
+repeat = 3
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-miriel-price.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-rogier.toml"
+arms = ["positive", "lists"]
+repeat = 3
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-rogier-price.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-bernahl.toml"
+arms = ["positive", "lists"]
+repeat = 3
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-bernahl-price.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-d.toml"
+arms = ["positive", "lists"]
+repeat = 3
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-d-price.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-thops.toml"
+arms = ["positive", "lists"]
+repeat = 3
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-thops-price.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-gowry.toml"
+arms = ["positive", "lists"]
+repeat = 3
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-gowry-price.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-seluvis.toml"
+arms = ["positive", "lists"]
+repeat = 3
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-seluvis-price.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v35-what-the-teachers-teach"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v35-yura.toml"
+arms = ["positive"]
+repeat = 6

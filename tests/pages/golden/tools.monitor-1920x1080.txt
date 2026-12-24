@@ -265,8 +265,8 @@ segment gold         1072, 450    5x5    r1 w2 clip1 ^
 line    rule         1125, 426  350x1    clip1
 text    ink.hi       1140, 436   56x28   clip1 glyphs 6 "Pacing"
 text    ink.mute     1140, 464  304x25   clip1 glyphs 29 "How often people speak of their own "
-text    ink.mute     1140, 489  270x25   clip1 glyphs 26 "accord, and how far their lines "
-text    ink.mute     1140, 514   51x25   clip1 glyphs 6 "carry."
+text    ink.mute     1140, 489  219x25   clip1 glyphs 21 "accord, and how far their "
+text    ink.mute     1140, 514  101x25   clip1 glyphs 11 "lines carry."
 segment gold         1443, 450   14x0    w2 clip1 v
 segment gold         1452, 445    5x5    w2 clip1 v
 segment gold         1452, 450    5x5    r1 w2 clip1 ^

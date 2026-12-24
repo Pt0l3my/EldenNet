@@ -1,0 +1,798 @@
+# Topic aliases (MEM §5.4): words of the Tarnished's that stand for a topic word of the knowledge files or of a world
+# stage. For matching only, never rendered: a match chooses among what is open for the NPC already and opens nothing.
+# A plural's `s` or `es` and a possessive's ending are set aside on both sides, so only other forms are listed.
+schema = 1
+
+# Asked in one of these ways, of the place the two stand in: it names nothing, so the words of the speaker's own `where`
+# (their profile's active stage) choose among what they know of its region.
+here = [
+  "this place", "these parts", "around here", "round here", "hereabouts", "happened here", "what is here",
+  "where are we", "where am I", "this village", "this castle", "this town", "wrong with this land", "safe ahead",
+  "lies ahead", "what is ahead",
+]
+
+# Asked after the speaker's own people, which names nobody: it chooses the lines the speaker is told from inside (`inside`
+# in the library), and no line that others hold of the same people (Lore's sheet B56).
+kin = ["your people", "your kind", "your folk", "your kin", "your own kin", "your own people", "those like you", "others like you"]
+
+# Said of what was just spoken of, which the line itself doesn't name ("Can it be cured?"): the lines of the turn before
+# stay (Lore's sheet B79).
+back = [
+  "it", "its", "he", "him", "his", "she", "her", "hers", "they", "them", "their", "theirs", "that one", "this one",
+  "these ones", "find one", "about that", "about this", "is that", "was that", "does that", "did that", "why that",
+  "do that", "know that", "of that", "like that", "lives there", "live there", "been there", "go there", "get there",
+  "what else", "tell me more", "say more", "go on", "and then", "what then", "how so",
+]
+
+# A thing described and not named ("What is that burning snake in the graveyard?"): the most library lines a turn takes
+# by the words of the question itself, where no topic word finds them (0 or no key: none). Lore's B57 holds the rule.
+described = 3
+
+# A name typed in a hurry ("who is malania") is read as the one of these it comes nearest to, for matching alone; two
+# words that together are one ("storm veil") are read as it. A name not listed is found only as it is written. Lore's
+# B87 holds the rule; `eldennet-engine explain --knowledge content/eldenring --line "..."` shows what is read.
+names = [
+  "academy", "adula", "aeonia", "agheel", "ainsel", "alberich", "albinauric", "albus", "alecto", "alexander", "altus",
+  "anastasia", "arghanthy", "astel", "aureliette", "azula", "azur", "bairn", "basilisk", "bernahl", "blaidd",
+  "boggart", "boilprawn", "borealis", "caelid", "caria", "carian", "catacomb", "cathedral", "colosseum", "communion",
+  "corhyn", "crucible", "crystalian", "darriwil", "deathbird", "deathroot", "dectus", "deeproot", "demigod",
+  "diallos", "dominula", "dragonbarrow", "edgar", "ekzykes", "elden", "elemer", "eleonora", "elleh", "elphael",
+  "enia", "ensha", "eochaid", "erdtree", "esgar", "evergaol", "faroth", "farum", "fortissax", "gargoyle", "garris",
+  "gelmir", "ghiza", "gideon", "glintstone", "godefroy", "godfrey", "godrick", "godwyn", "goldmask", "golem",
+  "gostoc", "gowry", "gransax", "greyll", "greyoll", "gurranq", "haight", "haligtree", "henricus", "hewg", "hoslow",
+  "hugues", "hyetta", "incantation", "irina", "irith", "istvan", "jarburg", "jerren", "kaiden", "kalé", "kenneth",
+  "laiedd", "lansseax", "latenna", "leyndell", "limgrave", "lionel", "liurnia", "loretta", "lucaria", "lusat",
+  "magnus", "makar", "maleigh", "malenia", "maliketh", "marais", "margit", "marika", "mausoleum", "medallion",
+  "melina", "millicent", "miquella", "miriam", "miriel", "misbegotten", "mistwood", "mohgwyn", "moongrum", "morgott",
+  "morne", "mountaintops", "murkwater", "nepheli", "nerijus", "niall", "nokron", "nokstella", "numen", "ofnir",
+  "okina", "ordina", "ordovis", "perfumer", "phillia", "pidia", "placidusax", "plateau", "radagon", "radahn", "ranni",
+  "raya", "recusant", "redmane", "remembrance", "renna", "rennala", "rileigh", "roderika", "rogier", "rold",
+  "roundtable", "rya", "rykard", "sanctum", "scarab", "scarlet", "sellen", "sellia", "seluvis", "sentinel",
+  "shabriri", "shardbearer", "shattering", "siluria", "siofra", "smarag", "snowfield", "sorcerer", "sorcery",
+  "stormgate", "stormhill", "stormveil", "summonwater", "talisman", "tanith", "tarnished", "theodorix", "therolina",
+  "thops", "tragoth", "tricia", "trina", "vargram", "varré", "volcano", "warmaster", "waygate", "wilhelm", "yura",
+  "zamor",
+]
+
+# Everyday words that lie as near to a name as a slip does, and are none: they stay as they are typed. The words that the
+# library itself writes small, and every search word, need no place here.
+ordinary = [
+  "adult adults agnus aiden aight album albums altos arias aster asters azure",
+  "banished barn barns basilica battering beetroot bestial burial burnished butterflies",
+  "cara caries carina carla carta chartering chattering church clattering colossus commotion commotions",
+  "communing communism communist communists communities community consecrated countable cracked",
+  "credible cruciate crumbling cures curia",
+  "deathbed depths disallow divine dragonfly",
+  "eagles eden edger elle elven ensue",
+  "fireflies flaming flattering flintstone flintstones forlorn forum forums froth fugues furnished",
+  "garnished garnishes gory grand grave greater grindstone",
+  "hermit hollows hound",
+  "incarnation incarnations indentation indentations irish",
+  "layed lioness lust lusts",
+  "magnum magnums maidens margin margins marina marinas mattering medallist medallists midas mira",
+  "moines monogram monograms morn morse mount mountable mountainous mourne mushrooms",
+  "nattering newfield nomadic numerous",
+  "octahedral ordinal",
+  "painters patches pattering paymaster performer performers perfumed perfumery perfused pollen",
+  "recusing reeds resemblance resemblances roger rogers",
+  "salesman scattering sentient shaded sheltering shuttering sisters skittering smattering spattering",
+  "splattering sputtering stargate starlet starlets storied string stuttering sullen summoning",
+  "sunflowers",
+  "teachers thous tina tinsel trapped tring trivia",
+  "variants varnished varnishes vermin vice vices",
+  "wandering waypoint webmaster weeping",
+  # What a talk is full of and the library is not: by these a line shows that it is in the library's language.
+  "ain aint arent",
+  "bit bro bye",
+  "cant chance cool couldnt crap",
+  "damn didnt different doesnt dont dude",
+  "early exactly",
+  "fine fun funny",
+  "gonna gotta guess guy guys",
+  "happy hasnt havent hello hey hi however huh",
+  "idea ill im important isnt ive",
+  "job",
+  "kinda",
+  "later lets lmao lol lot luck",
+  "maybe mean myself",
+  "nah nice number",
+  "oh ok okay our",
+  "party please pls plz possible pretty probably problem",
+  "ready real really remember",
+  "shes shouldnt sir sometimes sorry start sup sure",
+  "thank thanks thats theres theyre today total trying",
+  "ur us using",
+  "wanna wasnt weird whatever wont wouldnt",
+  "ya yeah yep yes yo youre youve",
+]
+
+# What a name is often typed as, and lies nearer to another one, or to none.
+[[alias]]
+says  = ["melania", "milania", "mallenia"]
+topic = "Malenia"
+
+[[alias]]
+says  = ["stormvale", "stormvail", "storm vale", "storm vail"]
+topic = "Stormveil"
+
+[[alias]]
+says  = ["raddan", "rhadan", "radaan"]
+topic = "Radahn"
+
+[[alias]]
+says  = ["castle mourn", "mourne castle", "castle mourne"]
+topic = "castle morne"
+
+[[alias]]
+says  = ["merchent"]
+topic = "merchant"
+
+[[alias]]
+says  = ["redmain", "redmaine"]
+topic = "Redmane"
+
+[[alias]]
+says  = ["rott"]
+topic = "rot"
+
+[[alias]]
+says  = ["magritt", "margret", "margrit"]
+topic = "Margit"
+
+[[alias]]
+says  = ["tarnish"]
+topic = "Tarnished"
+
+[[alias]]
+says  = ["capitol", "capitel"]
+topic = "capital"
+
+[[alias]]
+says  = ["caria", "carians"]
+topic = "carian"
+
+[[alias]]
+says  = ["forest", "trees"]
+topic = "woods"
+
+[[alias]]
+says  = ["howls", "howled"]
+topic = "howl"
+
+[[alias]]
+says  = ["wolves"]
+topic = "wolf"
+
+[[alias]]
+says  = ["fortress", "the keep", "old keep", "stronghold"]
+topic = "castle"
+
+[[alias]]
+says  = ["highway", "the path", "this path", "that path", "which path", "a path", "way north"]
+topic = "the road"
+
+[[alias]]
+says  = ["money", "does it cost", "does that cost", "cost me", "how much for", "how much is"]
+topic = "runes"
+
+[[alias]]
+says  = ["who sells", "someone who sells", "where can I buy", "place to buy", "where to buy", "a shop", "any shops"]
+topic = "trade"
+
+[[alias]]
+says  = ["troops", "guards", "knights"]
+topic = "soldiers"
+
+[[alias]]
+says  = ["wyrm", "drake"]
+topic = "dragon"
+
+# ---- B3 ----
+
+[[alias]]
+says  = ["ravine", "gully", "canyon"]
+topic = "gorge"
+
+[[alias]]
+says  = ["pot", "urn"]
+topic = "jar"
+
+[[alias]]
+says  = ["cart", "coach"]
+topic = "carriage"
+
+[[alias]]
+says  = ["demihuman", "demi human", "goblin", "little creatures", "small creatures"]
+topic = "demi-human"
+
+[[alias]]
+says  = ["seashore", "sands"]
+topic = "shore"
+
+# ---- B4 ----
+
+[[alias]]
+says  = ["mausoleum", "crypt"]
+topic = "tomb"
+
+[[alias]]
+says  = ["peasants", "townsfolk", "ordinary folk"]
+topic = "commoners"
+
+[[alias]]
+says  = ["nobility", "aristocrat", "lords and ladies", "fine clothes", "rich clothes"]
+topic = "noble"
+
+[[alias]]
+says  = ["sellsword", "hired sword"]
+topic = "mercenary"
+
+[[alias]]
+says  = ["revolt", "rebellion", "rebelled"]
+topic = "uprising"
+
+# Place names as the map has them (O191). Since N1 the texts carry the names themselves; these tables stay so that
+# a name finds a line whose topic is the plain word (the castle, the woods, the church).
+
+[[alias]]
+says  = ["stormveil"]
+topic = "castle"
+
+[[alias]]
+says  = ["mistwood"]
+topic = "woods"
+
+[[alias]]
+says  = ["elleh"]
+topic = "church"
+
+[[alias]]
+says  = ["stormhill"]
+topic = "hill"
+
+[[alias]]
+says  = ["stormgate"]
+topic = "gate"
+
+[[alias]]
+says  = ["agheel"]
+topic = "lake"
+
+[[alias]]
+says  = ["murkwater"]
+topic = "river"
+
+[[alias]]
+says  = ["bridge of sacrifice"]
+topic = "long bridge"
+
+[[alias]]
+says  = ["divine tower"]
+topic = "tower"
+
+# ---- B5 ----
+
+[[alias]]
+says  = ["raya lucaria", "school of sorcery", "mages"]
+topic = "academy"
+
+[[alias]]
+says  = ["scarlet rot", "rotted", "rotting"]
+topic = "rot"
+
+[[alias]]
+says  = ["dogs", "mutt"]
+topic = "hound"
+
+[[alias]]
+says  = ["shortcut", "side path", "way around"]
+topic = "cliff path"
+
+[[alias]]
+says  = ["a spell", "the spell", "that spell", "your spells", "any spells", "learn spells", "magic", "wizard"]
+topic = "sorcery"
+
+[[alias]]
+says  = ["demigod"]
+topic = "shardbearer"
+
+[[alias]]
+says  = ["I come back", "dying the end", "afraid of dying", "afraid to die", "fear dying"]
+topic = "death"
+
+[[alias]]
+says  = ["religion", "creed"]
+topic = "the faith"
+
+[[alias]]
+says  = ["cemetery", "burying", "bury"]
+topic = "burial"
+
+[[alias]]
+says  = ["falcon"]
+topic = "hawk"
+
+# B8: the land's ways and works.
+[[alias]]
+says  = ["jail"]
+topic = "gaol"
+
+[[alias]]
+says  = ["blacksmith", "smithy"]
+topic = "smith"
+
+[[alias]]
+says  = ["plague", "pestilence"]
+topic = "rot"
+
+# B9: peoples apart and the land at war.
+[[alias]]
+says  = ["astrology", "stargazing"]
+topic = "stargazer"
+
+[[alias]]
+says  = ["catapult", "bolt-thrower"]
+topic = "ballista"
+
+# B48: the widest questions, as a newcomer asks them.
+[[alias]]
+says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the past", "olden days"]
+topic = "old tale"
+
+[[alias]]
+says  = ["happened to this land", "happened to the land", "happened to this world"]
+topic = "shattering"
+
+[[alias]]
+says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital"]
+topic = "who rules leyndell"
+
+[[alias]]
+says  = ["dead rise", "dead walk", "dead get up", "rise from the dead", "dead come back"]
+topic = "undead"
+
+[[alias]]
+says  = ["mends the ring", "mends the elden ring"]
+topic = "mended"
+
+# B50: the wider world and the daily one.
+[[alias]]
+says  = ["people eat", "you eat", "they eat", "eat here", "to eat", "food here"]
+topic = "what people eat"
+
+[[alias]]
+says  = ["sing"]
+topic = "song"
+
+[[alias]]
+says  = ["first thing alive", "how life began", "how was the world made", "beginning of the world"]
+topic = "beginning of life"
+
+[[alias]]
+says  = ["primordial current"]
+topic = "primeval current"
+
+[[alias]]
+says  = ["crossed the sea", "sail away", "sailed"]
+topic = "cross the sea"
+
+[[alias]]
+says  = ["holiday"]
+topic = "feast day"
+
+[[alias]]
+says  = ["criminal"]
+topic = "crime"
+
+[[alias]]
+says  = ["legendary weapons", "best sword ever", "best blade", "strongest sword", "strongest weapon", "powerful weapon", "powerful sword"]
+topic = "legendary weapon"
+
+# What a newcomer calls a thing whose name they do not know (B57).
+[[alias]]
+says  = ["frog", "toad"]
+topic = "basilisk"
+
+[[alias]]
+says  = ["insect", "a bug", "that bug", "those bugs", "big bug", "giant bug"]
+topic = "beetle"
+
+[[alias]]
+says  = ["doorway fog", "door full of fog", "fog in the door", "fog in the doorway", "wall of fog", "wall of mist"]
+topic = "mist door"
+
+[[alias]]
+says  = ["treasure chest", "a chest", "the chest", "that chest"]
+topic = "trapped chest"
+
+[[alias]]
+says  = ["a charm", "this charm", "that charm", "these charms", "pendant", "necklace"]
+topic = "talisman"
+
+[[alias]]
+says  = ["plants", "green leaves", "these leaves", "forage", "can I gather", "worth picking"]
+topic = "herb"
+
+[[alias]]
+says  = ["am hurt", "badly hurt", "got hurt", "am injured", "am wounded", "been wounded", "was wounded"]
+topic = "heal"
+
+[[alias]]
+says  = ["iron lady", "metal woman", "metal women", "iron women"]
+topic = "iron maiden"
+
+[[alias]]
+says  = ["huge hand", "big hand", "hand that grabbed", "made of fingers", "hand that chased", "what is that hand", "hand after me"]
+topic = "giant hand"
+
+[[alias]]
+says  = ["glowing gate", "shining gate", "gate that glows", "ring of light"]
+topic = "waygate"
+
+[[alias]]
+says  = ["sword stronger", "weapon stronger", "blade stronger", "improve my weapon", "improve my sword", "upgrade my weapon"]
+topic = "strengthen weapon"
+
+[[alias]]
+says  = ["red ghost", "red man", "red spirit", "broke into my world"]
+topic = "invader"
+
+[[alias]]
+says  = ["an outsider", "outsiders like"]
+topic = "outlander"
+
+[[alias]]
+says  = ["golden writing", "writing on the ground", "glowing writing"]
+topic = "gold sign"
+
+[[alias]]
+says  = ["help me in a fight", "call for help", "call someone to help"]
+topic = "summon sign"
+
+[[alias]]
+says  = ["half dead", "like zombies", "zombie"]
+topic = "common folk"
+
+[[alias]]
+says  = ["painted"]
+topic = "painter"
+
+[[alias]]
+says  = ["round building"]
+topic = "arena"
+
+[[alias]]
+says  = ["saint of sleep"]
+topic = "saint trina"
+
+[[alias]]
+says  = ["animal faces", "animal men", "beast men", "look like beasts"]
+topic = "misbegotten"
+
+[[alias]]
+says  = ["throw powder", "throwing powder", "coloured smoke"]
+topic = "perfume"
+
+[[alias]]
+says  = ["white skin", "robe of skin"]
+topic = "pale skins"
+
+[[alias]]
+says  = ["made of glass", "glass people"]
+topic = "crystal people"
+
+[[alias]]
+says  = ["cannot walk", "can't walk", "use of their legs"]
+topic = "made folk"
+
+[[alias]]
+says  = ["eyes burning", "burning eyes", "fire from their eyes", "flaming eyes"]
+topic = "yellow eyes"
+
+[[alias]]
+says  = ["night sky"]
+topic = "stars"
+
+[[alias]]
+says  = ["ring that was broken", "ring was broken"]
+topic = "broken ring"
+
+[[alias]]
+says  = ["pulling the wagon", "pull the wagon", "pulling the carriage", "huge men"]
+topic = "troll"
+
+[[alias]]
+says  = ["what country", "which country", "name of this country"]
+topic = "land called"
+
+[[alias]]
+says  = ["glowing tree", "big tree", "giant tree", "shining tree", "huge tree", "enormous tree"]
+topic = "great tree"
+
+[[alias]]
+says  = ["black plant", "plant with eyes"]
+topic = "deathroot"
+
+[[alias]]
+says  = ["riders in black", "black armour", "riders at night"]
+topic = "black rider"
+
+[[alias]]
+says  = ["glowing floor", "ring of stones", "circle of stones"]
+topic = "stone ring"
+
+[[alias]]
+says  = ["samurai", "swords from the east", "men from the east"]
+topic = "land of reeds"
+
+[[alias]]
+says  = ["lords still fight", "lords still fighting", "still at war"]
+topic = "great war"
+
+[[alias]]
+says  = ["steal death", "death be stolen", "stole death"]
+topic = "death sealed"
+
+[[alias]]
+says  = ["skeletal bird", "skeleton bird", "bird of bones", "bird made of bones"]
+topic = "death bird"
+
+[[alias]]
+says  = ["building with legs", "tomb with legs", "house that walks"]
+topic = "walking building"
+
+[[alias]]
+says  = ["moving statue", "statue that moves", "statue got up"]
+topic = "golem"
+
+[[alias]]
+says  = ["wind blowing up", "wind from below"]
+topic = "rising wind"
+
+[[alias]]
+says  = ["crater"]
+topic = "fall from the sky"
+
+[[alias]]
+says  = ["stone key"]
+topic = "stonesword key"
+
+[[alias]]
+says  = ["black fumes", "breathe smoke", "breathed smoke"]
+topic = "black smoke"
+
+[[alias]]
+says  = ["safe to sleep", "place to sleep", "where to sleep", "sleep safely", "spend the night", "somewhere safe"]
+topic = "place to rest"
+
+[[alias]]
+says  = ["I can eat", "can I eat", "safe to eat", "fit to eat", "farm here", "still farm", "the harvest"]
+topic = "what people eat"
+
+[[alias]]
+says  = ["sky red", "sky that red", "sky that colour"]
+topic = "red sky"
+
+[[alias]]
+says  = ["light point", "light show", "follow the light", "light leading"]
+topic = "golden light"
+
+[[alias]]
+says  = ["ships", "by sea", "the harbour"]
+topic = "over the sea"
+
+[[alias]]
+says  = ["teach me spells", "me some spells", "more spells", "new spells"]
+topic = "sorcery"
+
+[[alias]]
+says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword"]
+topic = "mend my sword"
+
+[[alias]]
+says  = ["I be afraid of", "should I fear", "I watch out for", "I look out for", "I beware of", "any dangers"]
+topic = "the road"
+
+[[alias]]
+says  = ["sent me here", "called me here", "brought me here"]
+topic = "to claim"
+
+[[alias]]
+says  = ["any villages", "villages left", "other villages", "people left", "anyone left"]
+topic = "so few people"
+
+[[alias]]
+says  = ["with giants", "giants pulling", "those giants", "are giants"]
+topic = "troll"
+
+[[alias]]
+says  = ["whose flag", "that flag", "whose banner", "that banner", "the flags", "the banners"]
+topic = "colours"
+
+[[alias]]
+says  = ["are praying", "people praying", "they praying"]
+topic = "worship"
+
+[[alias]]
+says  = ["beggar", "those poor people"]
+topic = "wrong with people"
+
+[[alias]]
+says  = ["fog door", "fog gate", "door of fog", "door of mist"]
+topic = "mist door"
+
+[[alias]]
+says  = ["the bodies", "the corpses", "bury them", "bury the dead", "bury their dead", "dead bodies"]
+topic = "burial"
+
+[[alias]]
+says  = ["hands in the ground"]
+topic = "crawling hand"
+
+[[alias]]
+says  = ["the mines", "those mines"]
+topic = "mine tunnel"
+
+[[alias]]
+says  = ["a doctor", "a healer", "any healers"]
+topic = "healers"
+
+[[alias]]
+says  = ["leaves gold", "golden leaves"]
+topic = "golden tree"
+
+[[alias]]
+says  = ["in this flask", "more flasks", "my flask empty"]
+topic = "flask of tears"
+
+[[alias]]
+says  = ["land under water", "country under water", "land flooded", "been flooded", "drowned land"]
+topic = "lake country"
+
+[[alias]]
+says  = ["royal family", "the royals"]
+topic = "royal house"
+
+[[alias]]
+says  = ["burned the village", "burnt the village", "attacked the village", "destroyed the village", "killed the villagers"]
+topic = "what happened to the village"
+
+[[alias]]
+says  = ["up to the capital", "reach the capital", "into the capital", "road to the capital"]
+topic = "way to the capital"
+
+[[alias]]
+says  = ["a lift", "any lift", "the lift"]
+topic = "grand lift"
+
+[[alias]]
+says  = ["two halves", "both halves", "other half", "the halves"]
+topic = "medallion"
+
+[[alias]]
+says  = ["lives under the city", "beneath the city", "lies under the city"]
+topic = "sewers"
+
+[[alias]]
+says  = ["prince was killed", "prince was murdered", "killed the prince", "murdered the prince", "prince died"]
+topic = "black knives"
+
+[[alias]]
+says  = ["headless soldiers", "without heads", "have no heads", "headless men"]
+topic = "headless knights"
+
+[[alias]]
+says  = ["stars down there", "stars below", "stars under the ground"]
+topic = "stars underground"
+
+[[alias]]
+says  = ["frog people", "frog men", "frog heads", "like frogs"]
+topic = "frog-headed"
+
+[[alias]]
+says  = ["flower bloomed", "great flower bloomed"]
+topic = "battle of caelid"
+
+[[alias]]
+says  = ["burning in the mountain", "inside the volcano", "fire in the mountain"]
+topic = "molten rock"
+
+[[alias]]
+says  = ["another great tree", "second great tree", "are there two trees"]
+topic = "haligtree"
+
+[[alias]]
+says  = ["leave his wife", "left his wife", "leave the queen of the lake"]
+topic = "left her"
+
+[[alias]]
+says  = ["guards death", "keeps death", "who has death"]
+topic = "destined death"
+
+[[alias]]
+says  = ["city below", "cities below", "city down there"]
+topic = "cities under the earth"
+
+[[alias]]
+says  = ["rennala get married", "rennala marry", "rennala married"]
+topic = "queen's marriage"
+
+# B86: late in the journey, and the misses of B85's last questions.
+[[alias]]
+says  = ["forge up there", "forge on the mountain", "forge in the snow"]
+topic = "giants' forge"
+
+[[alias]]
+says  = ["ash falling", "falling ash", "ash in the air", "ash from the sky", "raining ash", "all this ash"]
+topic = "burning tree"
+
+[[alias]]
+says  = ["before godfrey", "before marika"]
+topic = "lord before the erdtree"
+
+[[alias]]
+says  = ["huge roots", "great roots", "giant roots", "enormous roots"]
+topic = "roots of the erdtree"
+
+[[alias]]
+says  = ["nobody dying", "nobody die", "no one dying", "stopped dying", "cannot die anymore"]
+topic = "no one die"
+
+[[alias]]
+says  = ["royal city"]
+topic = "royal capital"
+
+[[alias]]
+says  = ["take the royal city", "take the capital", "took the capital", "attacked the city", "attack the capital"]
+topic = "attacked the capital"
+
+# B93: what a buyer asks a seller for. The topic stands in the sellers' own files alone, so nobody else hears of it.
+[[alias]]
+says  = ["a map", "new boots", "some rope", "a potion", "any potions", "a lantern", "a warm cloak", "better armour"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["in your pack", "do you carry", "runes to spend", "on offer", "your prices", "are you selling", "to trade with me", "goods have you"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["arm is cut", "leg is cut", "patch me up", "stop the blood", "I'm hurt", "a salve", "something for the pain", "a bedroll"]
+topic = "not in the shop"
+
+[[alias]]
+says  = ["against the cold", "anything warm", "something warm", "to sleep on", "a drink", "some bread", "some wine", "some ale"]
+topic = "not in the shop"
+
+# V37: the many ways to ask a teacher. "lessons" and "spells" stand in the teachers' own
+# files alone, "lesson cost" in the library's line on teachers too, and "goods in stock" in the sellers' files too.
+[[alias]]
+says  = ["looking for a teacher", "need a teacher", "be my teacher", "as a student", "your student", "take students", "a pupil", "your pupil"]
+topic = "lessons"
+
+[[alias]]
+says  = ["learn", "train", "training", "trainer", "apprentice", "tutor", "instruct", "instruction"]
+topic = "lessons"
+
+[[alias]]
+says  = ["teach", "teaching", "share what you know", "share your knowledge", "trick or two", "pass some of it on", "skill", "technique"]
+topic = "lessons"
+
+[[alias]]
+says  = ["show me how", "show me something", "could show me", "stronger", "better fighter", "fight better", "which arts", "what arts"]
+topic = "lessons"
+
+[[alias]]
+says  = ["improve", "study under", "better warrior", "tricks do you have", "pick up from you", "where do I start", "something new", "new powers"]
+topic = "lessons"
+
+[[alias]]
+says  = ["charge for", "do you charge", "for free", "free of charge", "pay you for", "asking for one", "for your knowledge", "price of a lesson"]
+topic = "lesson cost"
+
+[[alias]]
+says  = ["do you sell", "can I get for", "can I buy", "to buy something", "anything for sale", "what is for sale", "are you offering"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["useful magic", "any magic", "some magic", "new magic", "learn magic", "magic do you know", "know magic", "kind of magic"]
+topic = "spells"

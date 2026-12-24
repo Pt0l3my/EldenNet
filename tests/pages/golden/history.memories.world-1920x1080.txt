@@ -318,8 +318,8 @@ line    rule         1563,1104  292x1    clip1
 text    ink.hi       1578,1114   84x28   clip1 glyphs 9 "Awareness"
 text    ink.mute     1578,1142  253x25   clip1 glyphs 24 "What people know of their own "
 text    ink.mute     1578,1167  219x25   clip1 glyphs 20 "state, of you, and of the "
-text    ink.mute     1578,1192  211x25   clip1 glyphs 21 "statuses they and others "
-text    ink.mute     1578,1217   59x25   clip1 glyphs 7 "suffer."
+text    ink.mute     1578,1192  152x25   clip1 glyphs 15 "statuses they and "
+text    ink.mute     1578,1217  118x25   clip1 glyphs 13 "others suffer."
 segment gold         1823,1128   14x0    w2 clip1 v
 segment gold         1832,1123    5x5    w2 clip1 v
 segment gold         1832,1128    5x5    r1 w2 clip1 ^

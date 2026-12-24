@@ -398,6 +398,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b18 ? "B18-the-middle-of-the-journey"
                         : b17 ? "B17-the-rot-country-from-within"
                         : b16 ? "B16-the-lake-country-from-within"
+                        : e.id == "lore.powers.sorcery.teachers" ? "B95-what-the-teachers-teach"
                         : b15 ? "B15-teachers-and-tokens"
                         : b14 ? "B14-arts-and-signs"
                         : b13 ? "B13-things-by-the-wayside"

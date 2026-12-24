@@ -224,7 +224,7 @@ journey = "He lay hurt in a castle on the plateau, and asked the Tarnished to ca
 [[stages]]
 id = "last_shop"
 # +11, then +12 and +14: his first cave again
-when = "flag('patches.ambush_again') || flag('patches.last_shop') || flag('patches.last_contract')"
+when = "flag('patches.ambush_again') || flag('patches.last_shop') || flag('patches.begged_off')"
 at = "limgrave"
 road = "You've settled down to plain trading at last in your old cave, or so you'd have anyone believe."
 where = "back in your old place, Murkwater Cave, by the river in Limgrave"

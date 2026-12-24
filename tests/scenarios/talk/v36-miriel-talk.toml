@@ -1,0 +1,36 @@
+# miriel's questions of V36 (docs/lore/reviews/V36 on docs/lore), each at a first meeting. Our own scenario,
+# invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v36-miriel-talk"
+persona = "miriel"
+overrides = "pilot-overrides"
+mock = "v36-miriel-talk.mock.toml"
+
+[world]
+param = 81428
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [12, 30]
+subtitles = true
+flags = "v16_miriel_met"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "It's quiet today."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"

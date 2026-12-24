@@ -229,7 +229,7 @@ steps = [
   { step = "patches.wounded", on = ["altus"] },
   { step = "patches.ambush_again", on = ["limgrave"] },
   { step = "patches.last_shop", on = ["limgrave"] },
-  { step = "patches.last_contract", on = ["limgrave"] },
+  { step = "patches.begged_off", on = ["limgrave"] },
 ]
 
 [[person]]

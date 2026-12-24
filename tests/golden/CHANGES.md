@@ -11,6 +11,15 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-24 `boss-attempts` fnv1a64:aaaed6dd09aec6b4: the header's `rules_hash` alone, for team 48 among the hostile
+  teams of `world.toml` (WHY§1771). No event moved.
+- 2026-12-24 `camp-skirmish` fnv1a64:c7e15542623da08e: the header's `rules_hash` alone, for the same rule. No event
+  moved.
+- 2026-12-24 `road-and-gate` fnv1a64:6ad7b275e1539bc5: the header's `rules_hash` alone, for the same rule. No event
+  moved.
+- 2026-12-24 pages `ai.models`, `behaviour.reactions`, `behaviour.speaking`, `characters.types`, `docs`,
+  `history.memories`, `settings.interface`, `setup`, `system.traces` and `tools.monitor`: GraceUI 0.2.168. A line of
+  small text no longer ends in one short word alone: its last two words stay together. No text changed.
 - 2026-12-24 pages `settings.general` (new), `settings.interface`, `settings.developer`, `setup`, `tools.report` and
   `docs`, the browser's text of the pages, and every state's `topics.json`: Settings › General, first in Settings, with
   "EldenNet on" (`enabled`) and Run setup again, which left Interface (PAGES §4.5; roadmap S15.2.b). The settings have

@@ -107,6 +107,7 @@ journey = "Given a key to the academy of his own, he set off back to his studies
 id = "dead"
 seen_as = "a poor scholar of the academy, dead at a desk"
 when = "passed('thops.dead')" # LIKELY read in the scripts: his death number
+at = "raya_lucaria"
 chat = "refuse"
 state = "senseless"
 hears = "none"

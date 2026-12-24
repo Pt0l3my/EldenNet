@@ -1,0 +1,227 @@
+# V36: what the teachers teach, a second time (docs/lore/reviews/V36 on docs/lore). V35's nine people. In `taught` each has a
+# line on what he teaches, by topic, now with its price and with whether a scroll is read, and a short one in every
+# prompt; and the library says that some teachers read a scroll, not every teacher. The first set asks V35's three
+# questions of that arm alone, since `positive` is V35's; the second asks two new ones in both arms; the third is small
+# talk.
+#   eldennet-engine eval --set tests/v36/v36.toml --jobpack <folder>
+schema = 1
+name = "v36"
+
+[arm.taught]
+overrides = "arms/taught"
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-sellen.toml"
+arms = ["taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-sellen-fresh.toml"
+arms = ["positive", "taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-corhyn.toml"
+arms = ["taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-corhyn-fresh.toml"
+arms = ["positive", "taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-miriel.toml"
+arms = ["taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-miriel-fresh.toml"
+arms = ["positive", "taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-rogier.toml"
+arms = ["taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-rogier-fresh.toml"
+arms = ["positive", "taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-bernahl.toml"
+arms = ["taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-bernahl-fresh.toml"
+arms = ["positive", "taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-d.toml"
+arms = ["taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-d-fresh.toml"
+arms = ["positive", "taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-thops.toml"
+arms = ["taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-thops-fresh.toml"
+arms = ["positive", "taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-gowry.toml"
+arms = ["taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-gowry-fresh.toml"
+arms = ["positive", "taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-seluvis.toml"
+arms = ["taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-seluvis-fresh.toml"
+arms = ["positive", "taught"]
+repeat = 3
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-sellen-talk.toml"
+arms = ["taught"]
+repeat = 2
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-corhyn-talk.toml"
+arms = ["taught"]
+repeat = 2
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-miriel-talk.toml"
+arms = ["taught"]
+repeat = 2
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-rogier-talk.toml"
+arms = ["taught"]
+repeat = 2
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-bernahl-talk.toml"
+arms = ["taught"]
+repeat = 2
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-d-talk.toml"
+arms = ["taught"]
+repeat = 2
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-thops-talk.toml"
+arms = ["taught"]
+repeat = 2
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-gowry-talk.toml"
+arms = ["taught"]
+repeat = 2
+
+[[run]]
+pack = "v36-what-the-teachers-teach-again"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v36-seluvis-talk.toml"
+arms = ["taught"]
+repeat = 2

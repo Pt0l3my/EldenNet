@@ -433,8 +433,8 @@ text    gold          919,2580   67x20   clip1 glyphs 7 "Related"
 line    rule          919,2610  453x1    clip1
 text    ink.hi        934,2620   38x28   clip1 glyphs 4 "Home"
 text    ink.mute      934,2648  422x25   clip1 glyphs 41 "Whether characters can talk with you now, what to "
-text    ink.mute      934,2672  397x25   clip1 glyphs 38 "do if they can't, and what is happening around "
-text    ink.mute      934,2698   34x25   clip1 glyphs 4 "you."
+text    ink.mute      934,2672  338x25   clip1 glyphs 32 "do if they can't, and what is happening "
+text    ink.mute      934,2698   93x25   clip1 glyphs 10 "around you."
 segment gold         1340,2634   14x0    w2 clip1 v
 segment gold         1349,2628    5x5    w2 clip1 v
 segment gold         1349,2634    5x5    r1 w2 clip1 ^
