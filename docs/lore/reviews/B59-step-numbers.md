@@ -467,7 +467,7 @@ steps in the game before it was taken.
 | Step | Number | Why this one | How sure |
 |---|---|---|---|
 | `kale.howl_told` | 1042369328 | Set beside the gesture he teaches with it, and it closes the choice | LIKELY |
-| `d.deathroot_shown` | 1045399205 | Set beside the next one, by the same talk | LIKELY |
+| `d.deathroot_shown` | 1045399205 | In his list right before the next one. Neither proves the other: the next can be set while this one is clear, on two ways of seven, and the rest is not looked at yet (Quarry's 45) | LIKELY |
 | `d.way_marked` | 1045399206 | His offer taken: he goes to the Hold after it. The same flag by the village and in the Hold | LIKELY |
 | `d.comrade` | 1051439205 | The beast clergyman has spoken with the Tarnished, which D asks | LIKELY |
 | `rogier.counsel` | 11109518 | His talk in the Hold sets it, and Ranni waits for it before she takes in one she sent away | LIKELY |
