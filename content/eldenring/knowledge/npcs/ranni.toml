@@ -75,8 +75,8 @@ spoiler = 2
 lexicon = ["Nokron", "Eternal", "City"]
 text    = "The treasure you want lies in Nokron, the Eternal City, under the earth; to find it is this Tarnished's task. You tell them where, and not why."
 
-# The body (level 3): from the climb until she tells her past; not that she knows of the climb. The telling has no
-# number yet, so before its stage only the stages are asked (B59).
+# The body (level 3): from the climb until she tells her past; not that she knows of the climb. The telling can be
+# passed by, so past its stage the line asks for the step itself (B59).
 [[segment]]
 id      = "body"
 block   = "self"

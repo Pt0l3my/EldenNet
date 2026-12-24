@@ -2011,7 +2011,7 @@ note = "The hunter, dying in the church on the plateau."
 
 [[flag]]
 alias = "ranni.bell_given"
-id = 60110  # LIKELY
+id = 1042369407  # LIKELY: set with her gift. Not 60110, the bell's own, for the husks at the Hold sell it too
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §18", "B59", "y1.64"]
@@ -2107,7 +2107,7 @@ note = "The witch, the doll found by the second river."
 
 [[flag]]
 alias = "ranni.doll_answered"
-id = 0
+id = 12019271  # LIKELY by her talk, and seen in play: two who have heard her have it, one who has not lacks it
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §18"]
@@ -2118,7 +2118,7 @@ note = "The witch, her first answer from the doll, at any of three graces under 
 
 [[flag]]
 alias = "ranni.past_told"
-id = 0
+id = 12019260  # LIKELY by her talk; the talk can be passed by
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §18"]
@@ -2128,7 +2128,7 @@ note = "The witch, the doll spoken to at the eternal city's grace."
 
 [[flag]]
 alias = "ranni.wolf_told"
-id = 0
+id = 12019265  # LIKELY by her talk, which asks that the half-wolf was met; the talk can be passed by
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §18"]

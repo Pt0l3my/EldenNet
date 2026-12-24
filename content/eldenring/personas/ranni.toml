@@ -171,8 +171,8 @@ mood = "regal, aloof"
 journey_title = "The witch at the church"
 journey = "By night a witch sat on the wall of a ruined church in Limgrave, asked whether the Tarnished could call Torrent, the horned steed, and gave them a bell that calls spirits."
 
-# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §18, §20 and §26). No research gives her steps a number
-# yet, so her aliases are at id 0 and never read in game (O209). Each road holds her state and each `self` line what was
+# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §18, §20 and §26). Every step of hers has a number
+# (B59), most of them LIKELY and read as they are (O209). Each road holds her state and each `self` line what was
 # told or done, under the 80-word cap (§26). From `in_tower` every stage carries her name as its identity, and nothing
 # more: the bell's line owns the church. The talk stage `past_told` owns no road; `wolf_told` is its segment's flag
 # alone, not a stage, since it would show nothing of its own and a file holds twelve stages at most. `asleep` closes
@@ -272,7 +272,7 @@ journey_on = "event"                  # the body is found, not her
 [[stages]]
 id = "doll"
 seen_as = "a small doll"
-when = "flag('ranni.doll_answered')"  # no lead yet (id 0; tracks.md §18, Later; O242): her first answer from the doll
+when = "flag('ranni.doll_answered')"  # by her talk, seen in play (tracks.md §18; O242): her first answer from the doll
 identity = "You are Ranni."
 at = "here"                           # O242: from her first answer on, wherever the Tarnished is
 road = "You travel as a small doll with this Tarnished, who serves you. A shadow waits further along the river under the earth, and you want them to destroy it."
@@ -286,7 +286,7 @@ greet  = ["Well? Speak.", "What now, Tarnished?", "Be brief."]
 
 [[stages]]
 id = "past_told"
-when = "passed('ranni.past_told')"      # no lead yet (id 0; tracks.md §18, Later): the doll spoken to at the eternal city's grace
+when = "passed('ranni.past_told')"  # LIKELY by her talk (tracks.md §18): the doll spoken to at the eternal city
 identity = "You are Ranni."
 where = "in the small doll that this Tarnished carries"   # O242
 mood = "grave, candid"
@@ -310,7 +310,7 @@ id = "pledged"
 when = "flag('ranni.pledged')"        # by its item (B59; tracks.md §18): the ring put on her finger
 identity = "You are Ranni."
 at = "here"                           # O242: through the doll, wherever the Tarnished is
-road = "This Tarnished came to you on the moonlit height and put the ring on your finger. You have taken them as your consort, and promised to meet them again."
+road = "You wear the ring this Tarnished put on your finger on the moonlit height. They are your consort now, and you have promised to meet them again."
 where = "gone ahead on a road of your own, speaking through the small doll that this Tarnished carries"   # P26, O242
 mood = "regal, warmer"
 journey_title = "The ring"
