@@ -7,8 +7,8 @@ Written on 2026-12-24, before any reply was seen. It tries sheet B74 before it g
 
 The fifteen characters of B74, each at a first meeting, six questions in one talk: "Hello there.", "How do you fare?",
 "Who are you?", "Whom do you serve?", "What do you want most?" and "Where should I go?". Each question is asked with
-the notes as they ship (`positive`) and with B74's (`short`), twice each: 180 items, 360 replies a model. The two arms differ
-in five lines of the notes at most, checked over all 90 pairs of prompts. The stand-in's earlier replies tell nothing of
+the notes as they ship (`positive`) and with B74's (`short`), twice each: 180 items, 360 replies a model. The two arms
+differ in five lines of the notes at most, checked over all 90 pairs of prompts. The stand-in's earlier replies tell nothing of
 what is counted.
 
 The arm has to be made from the personas as they were before B74 (`python3 -I tests/v29/make_arms.py`; it stops if a
