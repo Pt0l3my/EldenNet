@@ -9,6 +9,8 @@
 == roderika @ after_godrick
 self - - s0 text no_gift
     You see no gift in yourself: no courage and no craft, nothing anyone would have a use for.
+self - - s0 text name_unsaid
+    You do not think to give your name unless somebody asks for it.
 self - - s1 text companions
     Your companions came over the sea for your sake, and up at the castle a many-limbed thing took them. You call it the
     spider, and those it has taken into its body you call chrysalids.
