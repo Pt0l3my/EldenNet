@@ -1080,6 +1080,14 @@ for 195 flags, and `en-0081-dp54`, for ten talks.
 - **Two jobs failed** at the very end, en-0079 and en-0080: a table's name was a word that also stands in one of the game's names. DataPiler's
   `tools/realcheck.py` now refuses a job whose tables aren't named by number.
 
+### 17.7 The talks that are no map's (DataPiler 0.2.70, en-0090 to en-0095; game 2.7.2.0)
+
+- **One file of talks belongs to no map.** It holds 7 scripts, the graces' talk and LIKELY Melina's among them, which makes 365. DataPiler had asked for the maps' files alone; it
+  now asks for the numbers that no map has as well (its S129). The reader itself didn't change: it reads the file that it is given a number for.
+- **The counts come out** for all 365 scripts, so the records behind the states (§17.6) are what they were taken for.
+- **Time:** a job over every event and talk script takes about a second.
+- What the answers mean is in y1.78 to y1.81.
+
 ## 18. A viewer for the game's images: the reader's half (O78)
 
 *A note, 2026-12-24. Engine Support writes the page's half (their ESQ9; Engine has the proposal as ES25). Nothing is built before Engine
