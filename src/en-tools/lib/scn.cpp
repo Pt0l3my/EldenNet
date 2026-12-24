@@ -90,10 +90,10 @@ std::optional<std::array<float, 3>> vec3(std::string_view s) {
   return v;
 }
 
-constexpr std::array<std::string_view, 26> kVerbs = {
+constexpr std::array<std::string_view, 27> kVerbs = {
     "spawn", "despawn", "move",  "hit", "heal",  "kill",  "lock",    "unlock", "throw", "ride",  "place", "banner",
     "boss",  "talk",    "ng",    "session", "title", "load", "wait", "drop_snapshots", "set_flag", "say", "stall",
-    "model", "call", ""};
+    "model", "call", "grace", ""};
 
 }  // namespace
 
@@ -405,6 +405,8 @@ struct World {
   std::optional<proto::ChrHandle> locked_on;
   std::uint8_t ng = 0;
   std::optional<std::uint32_t> place;
+  std::optional<std::uint32_t> area;  // the number of the nearest grace's land, by which regions.toml finds the region
+  std::optional<float> grace;  // how far off the nearest lit grace is; empty: none is near
   std::optional<std::uint16_t> banner;
   bool talk = false;
   bool coop = false;
@@ -580,14 +582,33 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
   }
   if (a.verb == "place" || a.verb == "banner") {
     if (arg(0) == "none") {
-      if (a.verb == "place") w.place.reset();
-      else w.banner.reset();
+      if (a.verb == "place") {
+        w.place.reset();
+        w.area.reset();
+      } else {
+        w.banner.reset();
+      }
       return std::nullopt;
     }
     const auto n = to_u64(arg(0));
     if (!n || *n == 0 || *n > (a.verb == "banner" ? 0xFFFFull : 0xFFFFFFFFull)) return a.verb + " takes an id or none";
-    if (a.verb == "place") w.place = static_cast<std::uint32_t>(*n);
-    else w.banner = static_cast<std::uint16_t>(*n);
+    if (a.verb == "place") {
+      const auto area = opt(a.args, "area");
+      const auto of = area ? to_u64(*area) : std::nullopt;
+      if (area && (!of || *of == 0 || *of > 0xFFFFFFFFull)) return "area is a number of regions.toml's";
+      w.place = static_cast<std::uint32_t>(*n);
+      w.area = of ? std::optional<std::uint32_t>(static_cast<std::uint32_t>(*of)) : std::nullopt;
+    } else w.banner = static_cast<std::uint16_t>(*n);
+    return std::nullopt;
+  }
+  if (a.verb == "grace") {
+    if (arg(0) == "none") {
+      w.grace.reset();
+      return std::nullopt;
+    }
+    const auto m = to_f(arg(0));
+    if (!m || *m < 0 || *m > 100) return "grace takes its distance in metres, 0 to 100, or none";
+    w.grace = static_cast<float>(*m);
     return std::nullopt;
   }
   if (a.verb == "boss") {
@@ -769,6 +790,10 @@ std::optional<ScnError> simulate_each(const Scenario& sc, unsigned drop_percent,
     s->player = p;
     proto::Place place;
     place.place_id = w.place;
+    place.area_id = w.area;
+    if (w.grace) {
+      place.grace = proto::NearGrace{*w.grace, 0, {w.player.pos[0], w.player.pos[1], w.player.pos[2] + *w.grace}};
+    }
     place.overworld = true;
     s->place = place;
     std::vector<const Actor*> present;

@@ -339,11 +339,16 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
     std::string text;
   };
   std::vector<Answer> answers;
+  bool watch_seen = false;  // the core asked for its flags (`flags on`), on whichever step it did
+  const auto note_watch = [&watch_seen](const core::Outputs& o) {
+    for (const proto::GameCommand& c : o.game) {
+      if (std::holds_alternative<proto::GameCommand::SetWatchFlags>(c.payload)) watch_seen = true;
+    }
+  };
   std::optional<proto::PageId> own_page;  // an own line's page waiting for the stand-in surface
   std::set<std::uint32_t> pages_seen;
   if (!sc.model.empty()) {
-    core::Outputs o = core.step(core::CoreInput{proto::NetHealth{true}}, 0);
-    (void)o;
+    note_watch(core.step(core::CoreInput{proto::NetHealth{true}}, 0));
   }
   std::vector<std::pair<std::uint64_t, std::uint64_t>> stalls;
   for (const Action& a : sc.actions) {
@@ -398,7 +403,6 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
       if (!v.shown && queued.insert(v.id).second) unacked.push_back(v);
     }
   };
-  bool watch_seen = false;  // the core asked for its flags (`flags on`)
   const auto play = [&](Step st) {
     now_t = st.now;
     auto* snap = std::get_if<std::unique_ptr<proto::WorldSnapshot>>(&st.input.payload);
@@ -461,9 +465,7 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
       seen = **snap;
     }
     core::Outputs o = core.step(std::move(st.input), st.now);
-    for (const proto::GameCommand& c : o.game) {
-      if (std::holds_alternative<proto::GameCommand::SetWatchFlags>(c.payload)) watch_seen = true;
-    }
+    note_watch(o);
     collect(o);
     if (snap == nullptr) return;
     for (; next_shout < shouts.size() && shouts[next_shout].first <= st.now; ++next_shout) {
