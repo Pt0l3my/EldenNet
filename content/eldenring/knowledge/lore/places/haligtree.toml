@@ -56,3 +56,4 @@ text    = "There is a tale of a haven hidden far to the north, and no one on the
   topics  = ["where is miquella", "became of miquella", "happened to miquella", "miquella now"]
   lexicon = ["Miquella"]
   text    = "What became of Miquella, the tale does not say."
+  tales   = ["Some say that he lives there still.", "Some say that he is dead."]   # B68

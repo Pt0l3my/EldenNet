@@ -75,6 +75,7 @@ not_in = ["roundtable"]
 ground = []                         # met where it stands, it knows no country as its own
 been   = ["roundtable"]
 kinds  = ["guide", "guided", "learned", "faithful", "tarnished"]
+without = ["lore.powers.erdtree.tree#within", "lore.figures.golden_lineage.radagon#since"]   # she knows better (B68)
 
 [[belongs.tie]]                     # a people she may touch too nearly to tell of them as of strangers (B41)
 to     = "lore.peoples.homelands.numen"

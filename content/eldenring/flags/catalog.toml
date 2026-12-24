@@ -1960,16 +1960,6 @@ spoiler = 3
 note = "The royal house's smith, the half-wolf in his gaol spoken with."
 
 [[flag]]
-alias = "iji.wolf_freed"
-id = 0
-kind = "state"
-ng = "unknown"
-src = ["tracks.md §17"]
-verified = false
-spoiler = 3
-note = "The royal house's smith, told that the half-wolf was let out."
-
-[[flag]]
 alias = "iji.told_of_death"
 id = 1034499242  # LIKELY
 kind = "state"

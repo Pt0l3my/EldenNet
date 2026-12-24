@@ -1569,15 +1569,6 @@ evidence = ["ci:pilot"]
 spoiler = 3
 
 [[flag]]
-alias = "iji.wolf_freed"
-id = 990138
-kind = "state"
-ng = "unknown"
-verified = true
-evidence = ["ci:pilot"]
-spoiler = 3
-
-[[flag]]
 alias = "iji.told_of_death"
 id = 990139
 kind = "state"

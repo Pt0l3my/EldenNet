@@ -72,6 +72,7 @@ news = "plain"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, 2026-12-06)
 kinds = ["learned", "sorcery", "teacher", "settled"]
+without = ["lore.figures.golden_lineage.godwyn#sender"]   # he serves the one it was (B68)
 
 [[belongs.tie]]
 to = "lore.figures.carian.rennala"

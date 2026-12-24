@@ -285,7 +285,7 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
                                                       "after_raid", "setting_out"});
   // The royal house's smith and the hunter (tracks.md §17); the voice in the hunter's body waits for its own file.
   CHECK(ids("iji") == std::vector<std::string>{"at_the_anvil", "sent_by_wolf", "in_service", "wolf_gaoled",
-                                                "wolf_freed", "told_of_death"});
+                                                "told_of_death"});
   CHECK(ids("yura") == std::vector<std::string>{"by_the_lake", "dragon_dead", "after_gully", "at_gate", "dying"});
   // The witch and the guide (tracks.md §26): thirteen stages, the most a file has held (WHY§1230).
   CHECK(ids("ranni") == std::vector<std::string>{"church_by_night", "in_tower", "sent_away", "in_service",

@@ -76,6 +76,7 @@ stages = ["doll", "past_told", "pledged"]
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 ground = []                         # met where it stands, it knows no country as its own
 kinds  = ["sorcery", "spirit_wise"]
+without = ["lore.peoples.ancients.night_folk#offence"]   # she knows better (B68)
 
 [[belongs.tie]]
 to = "lore.places.limgrave.church"

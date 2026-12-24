@@ -47,7 +47,7 @@ known topic fact s0 text lore.history.shattering.war#linger
 known topic fact s0 text lore.history.shattering.war#queen
     Of Marika, the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
-    No one on the road can say who broke the Elden Ring, or why.
+    No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
 known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
@@ -68,7 +68,7 @@ known topic fact s0 text lore.powers.erdtree.tree#faith
 known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
-    What lies within the Erdtree, no one on the road can say.
+    What lies within the Erdtree, no one on the road can say. Some say nothing but light.
 known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.fingers.two_fingers#readers
@@ -196,6 +196,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == enia @ after_mohg
 = as @ fresh
+- known topic fact s0 text lore.history.shattering.war#breaker
+- known topic fact s0 text lore.powers.erdtree.tree#within
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -220,6 +222,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == enia @ after_morgott
 = as @ fresh
+- known topic fact s0 text lore.history.shattering.war#breaker
+- known topic fact s0 text lore.powers.erdtree.tree#within
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -244,6 +248,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == enia @ after_radahn
 = as @ fresh
+- known topic fact s0 text lore.history.shattering.war#breaker
+- known topic fact s0 text lore.powers.erdtree.tree#within
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -263,6 +269,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == enia @ after_rykard
 = as @ fresh
+- known topic fact s0 text lore.history.shattering.war#breaker
+- known topic fact s0 text lore.powers.erdtree.tree#within
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -312,6 +320,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == enia @ capital_reached
 = as @ fresh
+- known topic fact s0 text lore.history.shattering.war#breaker
+- known topic fact s0 text lore.powers.erdtree.tree#within
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -332,6 +342,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 == enia @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.tree#within
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -367,6 +378,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == enia @ festival
 = as @ fresh
+- known topic fact s0 text lore.history.shattering.war#breaker
+- known topic fact s0 text lore.powers.erdtree.tree#within
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -389,6 +402,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == enia @ two_runes
 = as @ fresh
+- known topic fact s0 text lore.history.shattering.war#breaker
+- known topic fact s0 text lore.powers.erdtree.tree#within
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden

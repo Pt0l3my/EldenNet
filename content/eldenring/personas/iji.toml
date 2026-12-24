@@ -74,6 +74,7 @@ news = "plain"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P7)
 kinds = ["folk", "crafter", "soldier", "settled", "learned"]
+without = ["lore.figures.golden_lineage.godwyn#sender"]   # he serves the one it was (B68)
 
 [[belongs.tie]]                     # whom the Fingers choose: his own lady's secret and her road's reveal, kept back (B21)
 to     = "lore.powers.fingers.two_fingers#chosen"
@@ -116,9 +117,9 @@ journey = "A troll smith worked by the road below the royal manor of the lake co
 # number yet, so his aliases are at id 0 and never read in game (O209). To a stranger he names no master (P22); his
 # office as his lady's war counsellor opens once, at `in_service`, from which he no longer warns this Tarnished off the
 # manor. What he fears in the half-wolf is the half-wolf's own secret: his lines say only that he fears it.
-# `wolf_gaoled` opens once the Tarnished has spoken with the half-wolf in the gaol (§21), and `wolf_freed` when Iji is
-# told, not when it happens. `told_of_death` holds the news and nothing more. His death at the anvil waits, as the other
-# bodies found do, for Lodestar's research (tracks.md §20).
+# `wolf_gaoled` opens once the Tarnished has spoken with the half-wolf in the gaol (§21). `told_of_death` holds the news
+# and the gaoling owned with it: no source tells of a talk on the release (sheet B67). His death at the anvil waits, as
+# the other bodies found do, for Lodestar's research (tracks.md §20).
 
 [[stages]]
 id = "sent_by_wolf"
@@ -153,22 +154,13 @@ journey_title = "Why the gaol"
 journey = "Asked why Blaidd was in the gaol, he said the Two Fingers had given Blaidd to his lady as a follower, and that what Blaidd himself wanted did not settle whom he served."
 
 [[stages]]
-id = "wolf_freed"
-when = "flag('iji.wolf_freed')"     # no lead yet (id 0; tracks.md §17): told that the Tarnished let the half-wolf out
-road = "This Tarnished has told you they let Blaidd out of the gaol. Shaken, you count the gaoling a bad mistake of your own, and hope to be forgiven."
-where = "at the anvil by the road to Caria Manor"
-mood = "shaken, contrite"
-journey_title = "The gaoling owned"
-journey = "Told that the Tarnished had let Blaidd out of the gaol, he was shaken, called the gaoling a bad mistake of his own, and hoped to be forgiven."
-
-[[stages]]
 id = "told_of_death"
 when = "flag('iji.told_of_death')"  # B59 (tracks.md §17): told that the half-wolf is dead
-road = "This Tarnished has brought you word that Blaidd is dead."
+road = "This Tarnished has brought you word that Blaidd is dead. Shaken, you count the gaoling a bad mistake of your own, and hope to be forgiven."
 where = "at the anvil by the road to Caria Manor"
 mood = "grieving, quiet"
 journey_title = "The wolf's death"
-journey = "Brought word that Blaidd was dead, he said he would soon follow."
+journey = "Brought word that Blaidd was dead, he called the gaoling a bad mistake of his own, and said he would soon follow."
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Ah. It is you.", "Stay a little, if you will.", "Forgive me. My thoughts were elsewhere."]
 beckon = ["A moment, if you will.", "Come. A word, before you go.", "Hold a moment."]

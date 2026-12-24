@@ -66,7 +66,7 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
 known topic rumour s0 text lore.figures.golden_lineage.malenia#where
     Where her knight carried Malenia, no one who tells the tale can say.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#why
-    Why Malenia came against Radahn was never made known.
+    Why Malenia came against Radahn was never made known. Some say she wanted his Great Rune.
 known topic rumour s0 text lore.figures.golden_lineage.morgott
     Morgott is the name given to Leyndell's unseen king.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#statue
@@ -193,7 +193,7 @@ known topic rumour s0 text lore.places.haligtree.tale
 known topic rumour s0 text lore.places.haligtree.tale#maker
     The haven in the north is said to be the demigod Miquella's, who raised a tree of his own there, the Haligtree.
 known topic rumour s0 text lore.places.haligtree.tale#raiser
-    What became of Miquella, the tale does not say.
+    What became of Miquella, the tale does not say. Some say that he lives there still.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -420,7 +420,7 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
 known topic fact s0 text lore.figures.golden_lineage.godwyn#sender
-    Who sent the assassins against Godwyn was never made known.
+    Who sent the assassins against Godwyn was never made known. Some suspect those whom the Golden Order drove out.
 known topic fact s0 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -430,9 +430,9 @@ known topic fact s0 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
 known topic fact s0 text lore.figures.golden_lineage.radagon#since
-    Where Radagon has been since the Elden Ring was broken, no one can say.
+    Where Radagon has been since the Elden Ring was broken, no one can say. Some say that he has left the land.
 known topic fact s0 text lore.figures.golden_lineage.radagon#why
-    Why Radagon left Rennala, no one has ever learnt.
+    Why Radagon left Rennala, no one has ever learnt. Some say that duty called him.
 known topic fact s0 text lore.figures.golden_lineage.radagon_champion
     Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
@@ -447,7 +447,7 @@ known topic fact s0 text lore.history.shattering.war#linger
 known topic fact s0 text lore.history.shattering.war#queen
     Of Marika, the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
-    No one on the road can say who broke the Elden Ring, or why.
+    No one on the road can say who broke the Elden Ring, or why. Some blame an enemy from outside the land.
 known topic fact s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 known topic fact s0 text lore.peoples.homelands.this_land
@@ -494,7 +494,7 @@ known topic fact s0 text lore.powers.erdtree.tree#faith
 known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
-    What lies within the Erdtree, no one on the road can say.
+    What lies within the Erdtree, no one on the road can say. Some say the souls of the dead.
 known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.fingers.two_fingers#readers

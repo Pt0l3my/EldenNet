@@ -55,18 +55,10 @@ spoiler = 3
 lexicon = ["Two", "Fingers"]
 text    = "You have shut the half-wolf Blaidd in a gaol. Asked why, you say the Two Fingers gave him to your lady, and his wish does not settle whom he serves."
 
-# The gaoling owned (level 3): when he is told, not when it happens.
-[[segment]]
-id      = "wolf_freed"
-block   = "self"
-when    = ["during('wolf_freed')"]
-spoiler = 3
-text    = "This Tarnished has told you that they let Blaidd out of the gaol. You are shaken: you count the gaoling a bad mistake of your own, and you mean to go after him and hope to be forgiven."
-
-# The wolf's death (level 3): the news and nothing more.
+# The wolf's death (level 3): the news, and the gaoling owned with it (sheet B67).
 [[segment]]
 id      = "told_of_death"
 block   = "self"
 when    = ["during('told_of_death')"]
 spoiler = 3
-text    = "This Tarnished has brought you word that Blaidd is dead."
+text    = "This Tarnished has brought you word that Blaidd is dead. You are shaken: you count the gaoling a bad mistake of your own, and you mean to follow him soon and hope to be forgiven."

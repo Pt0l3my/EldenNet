@@ -46,6 +46,7 @@ review  = "B6-basics"
   topics  = ["inside the erdtree", "within the erdtree", "enter the erdtree", "into the erdtree"]
   lexicon = ["Erdtree"]
   text    = "What lies within the Erdtree, no one on the road can say."
+  tales   = ["Some say the souls of the dead.", "Some say nothing but light."]   # B68
 
   # B18: from the fall of the capital's king, by the flag as the Fingers' line is: known at the Hold and in the
   # capital. Told as past, so that it holds when the way is open at the journey's end. Level 2.
