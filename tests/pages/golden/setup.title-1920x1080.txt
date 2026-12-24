@@ -194,10 +194,10 @@ text    ink.faint     949, 200    8x25   clip1 glyphs 1 "4"
 text    ink.faint     977, 201  126x22   clip1 glyphs 11 "Who does what"
 stroke  edge         1132, 198   28x28   r14 w2 clip1
 text    ink.faint    1142, 200    8x25   clip1 glyphs 1 "5"
-text    ink.faint    1170, 201  136x22   clip1 glyphs 13 "Combat lines"
-stroke  edge         1335, 198   28x28   r14 w2 clip1
-text    ink.faint    1345, 200    8x25   clip1 glyphs 1 "6"
-text    ink.faint    1373, 201   48x22   clip1 glyphs 5 "Ready"
+text    ink.faint    1170, 201  116x22   clip1 glyphs 11 "Combat lines"
+stroke  edge         1315, 198   28x28   r14 w2 clip1
+text    ink.faint    1325, 200    8x25   clip1 glyphs 1 "6"
+text    ink.faint    1353, 201   48x22   clip1 glyphs 5 "Ready"
 line    rule          340, 235 1540x1    clip1
 fill    ground.2      340, 260 1540x253  r5 clip1
 stroke  rule          340, 260 1540x253  r5 w1 clip1
@@ -212,7 +212,7 @@ fill    ground.3     1427, 352  214x36   r3 clip1
 text    gold.hi      1441, 358  186x25   clip1 glyphs 18 "A service in the cloud"
 text    ink.mute     1657, 358  118x25   clip1 glyphs 12 "My own servers"
 text    ink.mute     1806, 358   34x25   clip1 glyphs 4 "Both"
-text    ink.body      365, 463  650x25   clip1 glyphs 64 "Conversation is ready for when you play. Try every job checks the models now."
+text    ink.body      365, 463  650x25   clip1 glyphs 64 "Dialogue is ready for when you play. Try every job checks every provider now."
 fill    ground.2      340, 533 1540x203  r5 clip1
 stroke  rule          340, 533 1540x203  r5 w1 clip1
 text    gold          365, 553  115x20   clip1 glyphs 10 "In the cloud"
@@ -235,52 +235,53 @@ stroke  edge         1361, 681   81x35   r3 w1 clip1
 text    ink.hi       1376, 686   51x25   clip1 glyphs 6 "Change"
 text    ink.body      862, 686   25x25   clip1 glyphs 3 "Set"
 text    moss          939, 686  135x25   clip1 glyphs 13 "Answers in 0.6 s"
-fill    ground.2      340, 756 1540x95   r5 clip1
-stroke  rule          340, 756 1540x95   r5 w1 clip1
+fill    ground.2      340, 756 1540x120  r5 clip1
+stroke  rule          340, 756 1540x120  r5 w1 clip1
 text    gold          365, 776  144x20   clip1 glyphs 14 "Another service"
 segment ink.mute     1843, 784    4x4    w2 clip1 v
 segment ink.mute     1847, 784    4x4    r1 w2 clip1 ^
-text    ink.mute      365, 801 1358x25   clip1 glyphs 130 "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what."
-fill    ground.2      340, 871 1540x413  r5 clip1
-stroke  rule          340, 871 1540x413  r5 w1 clip1
-text    gold          365, 891  154x20   clip1 glyphs 14 "Your own servers"
-text    ink.mute      365, 916 1434x25   clip1 glyphs 139 "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its "
-text    ink.mute      365, 941  599x25   clip1 glyphs 57 "address as the program shows it. Each job may have a server of its own."
-text    ink.mute      390, 984   51x25   clip1 glyphs 6 "Server"
-text    ink.mute      862, 984   59x25   clip1 glyphs 7 "Address"
-text    ink.mute     1080, 984  110x25   clip1 glyphs 11 "How it stands"
-text    ink.mute     1222, 984   51x25   clip1 glyphs 6 "Models"
-line    rule          365,1014 1490x1    clip1
-segment ink.mute      370,1035    4x4    w2 clip1 v
-segment ink.mute      374,1035    4x4    r1 w2 clip1 ^
-text    ink.hi        390,1023  103x28   clip1 glyphs 10 "Lantern box"
-fill    rot.fill     1774,1019   81x35   r3 clip1
-text    ink.hi       1789,1024   51x25   clip1 glyphs 6 "Remove"
-stroke  edge         1586,1019  173x35   r3 w1 clip1
-text    ink.hi       1601,1024  143x25   clip1 glyphs 14 "Use for every job"
-stroke  edge         1457,1019  114x35   r3 w1 clip1
-text    ink.hi       1472,1024   84x25   clip1 glyphs 9 "Look again"
-text    ink.body      862,1024  202x25   clip1 glyphs 24 "http://127.0.0.1:1234/v1"
-text    moss         1080,1024  127x25   clip1 glyphs 13 "Answers at once"
-text    ink.body     1222,1024  202x25   clip1 glyphs 22 "lantern-keeper loaded, 1"
-text    ink.body     1222,1049   34x25   clip1 glyphs 4 "more"
-line    rule          365,1084 1490x1    clip1
-text    ink.hi        365,1100   66x28   clip1 glyphs 7 "Address"
-fill    ground.well  1155,1097  700x35   r3 clip1
-stroke  edge         1155,1097  700x35   r3 w1 clip1
-text    ink.faint    1168,1102  177x25   clip1 glyphs 21 "http://127.0.0.1:1234"
-line    rule          365,1144 1490x1    clip1
-text    ink.hi        365,1160  159x28   clip1 glyphs 14 "Name, if you like"
-fill    ground.well  1155,1157  700x35   r3 clip1
-stroke  edge         1155,1157  700x35   r3 w1 clip1
-fill    gold         1721,1217  134x40   r3 clip1
-text    on.gold      1741,1223   94x28   clip1 glyphs 9 "Add server"
-stroke  edge          340,1304   78x45   r3 w1 clip1
-text    ink.hi        360,1313   38x28   clip1 glyphs 4 "Back"
-fill    gold         1802,1304   78x45   r3 clip1
-text    on.gold      1822,1313   38x28   clip1 glyphs 4 "Next"
-stroke  edge         1710,1304   78x45   r3 w1 clip1
-text    ink.hi       1730,1313   38x28   clip1 glyphs 4 "Skip"
+text    ink.mute      365, 801 1468x25   clip1 glyphs 138 "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does "
+text    ink.mute      365, 826  127x25   clip1 glyphs 14 "what, Advanced."
+fill    ground.2      340, 896 1540x413  r5 clip1
+stroke  rule          340, 896 1540x413  r5 w1 clip1
+text    gold          365, 916  154x20   clip1 glyphs 14 "Your own servers"
+text    ink.mute      365, 941 1477x25   clip1 glyphs 142 "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as "
+text    ink.mute      365, 966  675x25   clip1 glyphs 64 "the program shows it. Add one for each job if you like, each under its own name."
+text    ink.mute      390,1009   51x25   clip1 glyphs 6 "Server"
+text    ink.mute      862,1009   59x25   clip1 glyphs 7 "Address"
+text    ink.mute     1080,1009  110x25   clip1 glyphs 11 "How it stands"
+text    ink.mute     1222,1009   51x25   clip1 glyphs 6 "Models"
+line    rule          365,1039 1490x1    clip1
+segment ink.mute      370,1060    4x4    w2 clip1 v
+segment ink.mute      374,1060    4x4    r1 w2 clip1 ^
+text    ink.hi        390,1048  103x28   clip1 glyphs 10 "Lantern box"
+fill    rot.fill     1774,1044   81x35   r3 clip1
+text    ink.hi       1789,1049   51x25   clip1 glyphs 6 "Remove"
+stroke  edge         1586,1044  173x35   r3 w1 clip1
+text    ink.hi       1601,1049  143x25   clip1 glyphs 14 "Use for every job"
+stroke  edge         1457,1044  114x35   r3 w1 clip1
+text    ink.hi       1472,1049   84x25   clip1 glyphs 9 "Look again"
+text    ink.body      862,1049  202x25   clip1 glyphs 24 "http://127.0.0.1:1234/v1"
+text    moss         1080,1049  127x25   clip1 glyphs 13 "Answers at once"
+text    ink.body     1222,1049  202x25   clip1 glyphs 22 "lantern-keeper loaded, 1"
+text    ink.body     1222,1074   34x25   clip1 glyphs 4 "more"
+line    rule          365,1109 1490x1    clip1
+text    ink.hi        365,1125   66x28   clip1 glyphs 7 "Address"
+fill    ground.well  1155,1122  700x35   r3 clip1
+stroke  edge         1155,1122  700x35   r3 w1 clip1
+text    ink.faint    1168,1127  177x25   clip1 glyphs 21 "http://127.0.0.1:1234"
+line    rule          365,1169 1490x1    clip1
+text    ink.hi        365,1185  159x28   clip1 glyphs 14 "Name, if you like"
+fill    ground.well  1155,1182  700x35   r3 clip1
+stroke  edge         1155,1182  700x35   r3 w1 clip1
+fill    gold         1721,1242  134x40   r3 clip1
+text    on.gold      1741,1248   94x28   clip1 glyphs 9 "Add server"
+stroke  edge          340,1329   78x45   r3 w1 clip1
+text    ink.hi        360,1338   38x28   clip1 glyphs 4 "Back"
+fill    gold         1802,1329   78x45   r3 clip1
+text    on.gold      1822,1338   38x28   clip1 glyphs 4 "Next"
+stroke  edge         1710,1329   78x45   r3 w1 clip1
+text    ink.hi       1730,1338   38x28   clip1 glyphs 4 "Skip"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -294,4 +295,4 @@ stroke  edge          477,1044   42x28   r3 w1
 text    ink.body      485,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     527,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1423, 348  435x44   r5 w3 clip1
-# 277 items, 12336 vertices, 35034 indices, 4 commands; check_draw_list: passes
+# 265 items, 11876 vertices, 33828 indices, 4 commands; check_draw_list: passes

@@ -52,7 +52,7 @@ page home:
   EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
 page ai.models:
   Models and servers
-  Who runs the AI models, and which one does each job.
+  Who runs the AI models, and who does each job.
   WHERE MODELS RUN
   Characters speak through AI models. Choose who runs them: you can change it at any time.
   Who runs them
@@ -74,101 +74,44 @@ page ai.models:
   Save
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
   WHO DOES WHAT
-  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.
-  Conversation
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
   Default
   OpenRouter
-  Model
-  Conversation: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Who is meant
+  Combat
   Default
   OpenRouter
-  Model
-  Who is meant: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Quick lines
+  Target selector
   Default
   OpenRouter
-  Model
-  Quick lines: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Combat lines
+  Actions
   Default
   OpenRouter
-  Model
-  Combat lines: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Memories
+  Memory
   Default
   OpenRouter
-  Model
-  Memories: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Profile drafts
-  Default
-  OpenRouter
-  Model
-  Profile drafts: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
   Advanced
   TRY IT
   Try every job
   Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.
-  Every job has a model that answers.
+  Every job gets an answer.
   Passed
-  Conversation
+  Dialogue
   First words after 0.7 s: quick enough for a conversation.
   Passed
-  Who is meant
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
   Answers in 0.6 s.
   Passed
-  Quick lines
-  First words after 0.4 s.
-  Passed
-  Combat lines
-  Works. These are written while you rest, so their speed does not matter.
-  Passed
-  Memories
+  Memory
   Works.
-  Passed
-  Profile drafts
-  Works. A draft may take its time.
-  PREPARED LINES
+  COMBAT LINES
   Write lines now
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
@@ -195,8 +138,8 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Conversation
-  Profile drafts
+  Dialogue
+  Profile draft
   How it ended
   All
   waiting
@@ -214,17 +157,17 @@ page ai.payloads:
   ↓
   DETAILS
   CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
-  reply CONVERSATION Ysolde talker-small waiting 1:05:05
-  reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
-  reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
-  reply CONVERSATION Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
-  reply CONVERSATION Ysolde talker-small 6.00 s timed out 0:59:50
-  profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
-  reply CONVERSATION Old Bram talker-small 2.20 s failed 0:58:20
-  reply CONVERSATION Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
+  reply DIALOGUE Ysolde talker-small waiting 1:05:05
+  reply DIALOGUE Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
+  reply DIALOGUE Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  reply DIALOGUE Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
+  reply DIALOGUE Ysolde talker-small 6.00 s timed out 0:59:50
+  profile draft PROFILE DRAFT talker-small 0.90 s 3.40 s 600 answered 0:59:20
+  reply DIALOGUE Old Bram talker-small 2.20 s failed 0:58:20
+  reply DIALOGUE Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
   RELATED
   Models and servers
-  Who runs the AI models, and which one does each job.
+  Who runs the AI models, and who does each job.
   Traces
   How long each line took, from its request to the screen.
   Workshop
@@ -660,7 +603,7 @@ page home:
   EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
 page ai.models:
   Models and servers
-  Who runs the AI models, and which one does each job.
+  Who runs the AI models, and who does each job.
   WHERE MODELS RUN
   Characters speak through AI models. Choose who runs them: you can change it at any time.
   Who runs them
@@ -682,101 +625,44 @@ page ai.models:
   Save
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
   WHO DOES WHAT
-  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.
-  Conversation
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
   Default
   OpenRouter
-  Model
-  Conversation: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Who is meant
+  Combat
   Default
   OpenRouter
-  Model
-  Who is meant: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Quick lines
+  Target selector
   Default
   OpenRouter
-  Model
-  Quick lines: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Combat lines
+  Actions
   Default
   OpenRouter
-  Model
-  Combat lines: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Memories
+  Memory
   Default
   OpenRouter
-  Model
-  Memories: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Profile drafts
-  Default
-  OpenRouter
-  Model
-  Profile drafts: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
   Advanced
   TRY IT
   Try every job
   Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.
-  Every job has a model that answers.
+  Every job gets an answer.
   Passed
-  Conversation
+  Dialogue
   First words after 0.7 s: quick enough for a conversation.
   Passed
-  Who is meant
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
   Answers in 0.6 s.
   Passed
-  Quick lines
-  First words after 0.4 s.
-  Passed
-  Combat lines
-  Works. These are written while you rest, so their speed does not matter.
-  Passed
-  Memories
+  Memory
   Works.
-  Passed
-  Profile drafts
-  Works. A draft may take its time.
-  PREPARED LINES
+  COMBAT LINES
   Write lines now
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
@@ -803,8 +689,8 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Conversation
-  Profile drafts
+  Dialogue
+  Profile draft
   How it ended
   All
   waiting
@@ -822,17 +708,17 @@ page ai.payloads:
   ↓
   DETAILS
   CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
-  reply CONVERSATION Ysolde talker-small waiting 1:05:05
-  reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
-  reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
-  reply CONVERSATION Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
-  reply CONVERSATION Ysolde talker-small 6.00 s timed out 0:59:50
-  profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
-  reply CONVERSATION Old Bram talker-small 2.20 s failed 0:58:20
-  reply CONVERSATION Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
+  reply DIALOGUE Ysolde talker-small waiting 1:05:05
+  reply DIALOGUE Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
+  reply DIALOGUE Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  reply DIALOGUE Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
+  reply DIALOGUE Ysolde talker-small 6.00 s timed out 0:59:50
+  profile draft PROFILE DRAFT talker-small 0.90 s 3.40 s 600 answered 0:59:20
+  reply DIALOGUE Old Bram talker-small 2.20 s failed 0:58:20
+  reply DIALOGUE Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
   RELATED
   Models and servers
-  Who runs the AI models, and which one does each job.
+  Who runs the AI models, and who does each job.
   Traces
   How long each line took, from its request to the screen.
 page characters.journey: present
@@ -1112,7 +998,7 @@ page home:
   EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
 page ai.models:
   Models and servers
-  Who runs the AI models, and which one does each job.
+  Who runs the AI models, and who does each job.
   WHERE MODELS RUN
   Characters speak through AI models. Choose who runs them: you can change it at any time.
   Who runs them
@@ -1134,101 +1020,44 @@ page ai.models:
   Save
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced.
   WHO DOES WHAT
-  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.
-  Conversation
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
   Default
   OpenRouter
-  Model
-  Conversation: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Who is meant
+  Combat
   Default
   OpenRouter
-  Model
-  Who is meant: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Quick lines
+  Target selector
   Default
   OpenRouter
-  Model
-  Quick lines: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Combat lines
+  Actions
   Default
   OpenRouter
-  Model
-  Combat lines: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Memories
+  Memory
   Default
   OpenRouter
-  Model
-  Memories: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Profile drafts
-  Default
-  OpenRouter
-  Model
-  Profile drafts: model
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
   Advanced
   TRY IT
   Try every job
   Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.
-  Every job has a model that answers.
+  Every job gets an answer.
   Passed
-  Conversation
+  Dialogue
   First words after 0.7 s: quick enough for a conversation.
   Passed
-  Who is meant
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
   Answers in 0.6 s.
   Passed
-  Quick lines
-  First words after 0.4 s.
-  Passed
-  Combat lines
-  Works. These are written while you rest, so their speed does not matter.
-  Passed
-  Memories
+  Memory
   Works.
-  Passed
-  Profile drafts
-  Works. A draft may take its time.
-  PREPARED LINES
+  COMBAT LINES
   Write lines now
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
@@ -1255,8 +1084,8 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Conversation
-  Profile drafts
+  Dialogue
+  Profile draft
   How it ended
   All
   waiting
@@ -1274,17 +1103,17 @@ page ai.payloads:
   ↓
   DETAILS
   CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
-  reply CONVERSATION Ysolde talker-small waiting 1:05:05
-  reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
-  reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
-  reply CONVERSATION Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
-  reply CONVERSATION Ysolde talker-small 6.00 s timed out 0:59:50
-  profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
-  reply CONVERSATION Old Bram talker-small 2.20 s failed 0:58:20
-  reply CONVERSATION Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
+  reply DIALOGUE Ysolde talker-small waiting 1:05:05
+  reply DIALOGUE Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
+  reply DIALOGUE Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  reply DIALOGUE Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
+  reply DIALOGUE Ysolde talker-small 6.00 s timed out 0:59:50
+  profile draft PROFILE DRAFT talker-small 0.90 s 3.40 s 600 answered 0:59:20
+  reply DIALOGUE Old Bram talker-small 2.20 s failed 0:58:20
+  reply DIALOGUE Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
   RELATED
   Models and servers
-  Who runs the AI models, and which one does each job.
+  Who runs the AI models, and who does each job.
   Traces
   How long each line took, from its request to the screen.
 page characters.journey: present

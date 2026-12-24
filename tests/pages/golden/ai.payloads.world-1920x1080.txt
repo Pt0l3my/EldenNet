@@ -250,8 +250,8 @@ line    rule          365, 612 1490x1    clip1
 segment ink.mute      370, 633    4x4    w2 clip1 v
 segment ink.mute      374, 633    4x4    r1 w2 clip1 ^
 text    ink.hi        410, 622   42x25   clip1 glyphs 5 "reply"
-stroke  graph.tone.1  462, 623  125x23   r3 w1 clip1
-text    graph.tone.1  468, 624  115x20   clip1 glyphs 12 "Conversation"
+stroke  graph.tone.1  462, 623   87x23   r3 w1 clip1
+text    graph.tone.1  468, 624   77x20   clip1 glyphs 8 "Dialogue"
 text    ink.body      862, 622   51x25   clip1 glyphs 6 "Ysolde"
 text    ink.body      992, 622  101x25   clip1 glyphs 12 "talker-small"
 text    ink.body     1552, 622   59x25   clip1 glyphs 7 "waiting"
@@ -261,8 +261,8 @@ segment ink.mute      370, 678    4x4    w2 clip1 v
 segment ink.mute      374, 678    4x4    r1 w2 clip1 ^
 circle  moss          390, 675   10x10   clip1
 text    ink.hi        410, 667   42x25   clip1 glyphs 5 "reply"
-stroke  graph.tone.1  462, 668  125x23   r3 w1 clip1
-text    graph.tone.1  468, 669  115x20   clip1 glyphs 12 "Conversation"
+stroke  graph.tone.1  462, 668   87x23   r3 w1 clip1
+text    graph.tone.1  468, 669   77x20   clip1 glyphs 8 "Dialogue"
 text    ink.body      862, 667   68x25   clip1 glyphs 7 "Old Bram"
 text    ink.body      992, 667  101x25   clip1 glyphs 12 "talker-small"
 text    moss         1245, 667   51x25   clip1 glyphs 5 "1.18 s"
@@ -275,8 +275,8 @@ segment ink.mute      370, 723    4x4    w2 clip1 v
 segment ink.mute      374, 723    4x4    r1 w2 clip1 ^
 circle  ember         390, 720   10x10   clip1
 text    ink.hi        410, 712   42x25   clip1 glyphs 5 "reply"
-stroke  graph.tone.1  462, 713  125x23   r3 w1 clip1
-text    graph.tone.1  468, 714  115x20   clip1 glyphs 12 "Conversation"
+stroke  graph.tone.1  462, 713   87x23   r3 w1 clip1
+text    graph.tone.1  468, 714   77x20   clip1 glyphs 8 "Dialogue"
 text    ink.body      862, 712   68x25   clip1 glyphs 7 "Old Bram"
 text    ink.body      992, 712  101x25   clip1 glyphs 12 "talker-large"
 text    rot          1245, 712   51x25   clip1 glyphs 5 "3.42 s"
@@ -288,8 +288,8 @@ line    rule          365, 747 1490x1    clip1
 segment ink.mute      370, 768    4x4    w2 clip1 v
 segment ink.mute      374, 768    4x4    r1 w2 clip1 ^
 text    ink.hi        410, 757   42x25   clip1 glyphs 5 "reply"
-stroke  graph.tone.1  462, 758  125x23   r3 w1 clip1
-text    graph.tone.1  468, 759  115x20   clip1 glyphs 12 "Conversation"
+stroke  graph.tone.1  462, 758   87x23   r3 w1 clip1
+text    graph.tone.1  468, 759   77x20   clip1 glyphs 8 "Dialogue"
 text    ink.body      862, 757   51x25   clip1 glyphs 6 "Ysolde"
 text    ink.body      992, 757  101x25   clip1 glyphs 12 "talker-small"
 text    moss         1245, 757   51x25   clip1 glyphs 5 "1.45 s"
@@ -302,8 +302,8 @@ segment ink.mute      370, 813    4x4    w2 clip1 v
 segment ink.mute      374, 813    4x4    r1 w2 clip1 ^
 circle  rot           390, 810   10x10   clip1
 text    ink.hi        410, 802   42x25   clip1 glyphs 5 "reply"
-stroke  graph.tone.1  462, 803  125x23   r3 w1 clip1
-text    graph.tone.1  468, 804  115x20   clip1 glyphs 12 "Conversation"
+stroke  graph.tone.1  462, 803   87x23   r3 w1 clip1
+text    graph.tone.1  468, 804   77x20   clip1 glyphs 8 "Dialogue"
 text    ink.body      862, 802   51x25   clip1 glyphs 6 "Ysolde"
 text    ink.body      992, 802  101x25   clip1 glyphs 12 "talker-small"
 text    ink.body     1358, 802   51x25   clip1 glyphs 5 "6.00 s"
@@ -314,8 +314,8 @@ segment ink.mute      370, 858    4x4    w2 clip1 v
 segment ink.mute      374, 858    4x4    r1 w2 clip1 ^
 circle  moss          390, 855   10x10   clip1
 text    ink.hi        410, 847  110x25   clip1 glyphs 12 "profile draft"
-stroke  graph.tone.6  530, 848  144x23   r3 w1 clip1
-text    graph.tone.6  536, 849  134x20   clip1 glyphs 13 "Profile drafts"
+stroke  graph.tone.6  530, 848  135x23   r3 w1 clip1
+text    graph.tone.6  536, 849  125x20   clip1 glyphs 12 "Profile draft"
 text    ink.body      992, 847  101x25   clip1 glyphs 12 "talker-small"
 text    ink.body     1245, 847   51x25   clip1 glyphs 5 "0.90 s"
 text    ink.body     1358, 847   51x25   clip1 glyphs 5 "3.40 s"
@@ -327,8 +327,8 @@ segment ink.mute      370, 903    4x4    w2 clip1 v
 segment ink.mute      374, 903    4x4    r1 w2 clip1 ^
 circle  rot           390, 900   10x10   clip1
 text    ink.hi        410, 892   42x25   clip1 glyphs 5 "reply"
-stroke  graph.tone.1  462, 893  125x23   r3 w1 clip1
-text    graph.tone.1  468, 894  115x20   clip1 glyphs 12 "Conversation"
+stroke  graph.tone.1  462, 893   87x23   r3 w1 clip1
+text    graph.tone.1  468, 894   77x20   clip1 glyphs 8 "Dialogue"
 text    ink.body      862, 892   68x25   clip1 glyphs 7 "Old Bram"
 text    ink.body      992, 892  101x25   clip1 glyphs 12 "talker-small"
 text    ink.body     1358, 892   51x25   clip1 glyphs 5 "2.20 s"
@@ -339,8 +339,8 @@ segment ink.mute      370, 948    4x4    w2 clip1 v
 segment ink.mute      374, 948    4x4    r1 w2 clip1 ^
 circle  moss          390, 945   10x10   clip1
 text    ink.hi        410, 937   42x25   clip1 glyphs 5 "reply"
-stroke  graph.tone.1  462, 938  125x23   r3 w1 clip1
-text    graph.tone.1  468, 939  115x20   clip1 glyphs 12 "Conversation"
+stroke  graph.tone.1  462, 938   87x23   r3 w1 clip1
+text    graph.tone.1  468, 939   77x20   clip1 glyphs 8 "Dialogue"
 text    ink.body      862, 937   68x25   clip1 glyphs 7 "Old Bram"
 text    ink.body      992, 937  101x25   clip1 glyphs 12 "talker-small"
 text    moss         1245, 937   51x25   clip1 glyphs 5 "1.09 s"
@@ -353,7 +353,7 @@ stroke  rule          340,1007 1540x138  r5 w1 clip1
 text    gold          365,1027   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1057  730x1    clip1
 text    ink.hi        380,1067  169x28   clip1 glyphs 16 "Models and servers"
-text    ink.mute      380,1095  439x25   clip1 glyphs 42 "Who runs the AI models, and which one does each job."
+text    ink.mute      380,1095  388x25   clip1 glyphs 37 "Who runs the AI models, and who does each job."
 segment gold         1063,1081   14x0    w2 clip1 v
 segment gold         1072,1076    5x5    w2 clip1 v
 segment gold         1072,1081    5x5    r1 w2 clip1 ^
@@ -373,4 +373,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 362 items, 11390 vertices, 34917 indices, 4 commands; check_draw_list: passes
+# 362 items, 11274 vertices, 34743 indices, 4 commands; check_draw_list: passes
