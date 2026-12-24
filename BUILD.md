@@ -579,6 +579,16 @@ R1's CI grep (ARCH §10.1, §12.1) is to allow `GameThread::issue` only in `src/
 the compile-fail file). When the grep is written, its allowlist needs the token's tests (and later the GAL's `FakeSys`
 tests), or the grep should leave the `tests/` folders out, as R3's leaves `fuzz/` out.
 
+Three checks are scripts of their own, each with its test in CTest (`ctest -R 'tools_(bindings|encyclopedia|views)$'`),
+and are run on the shipped content or on a build before a merge:
+
+```sh
+python3 -I tools/bindings/check.py        # everybody with a profile is bound to every body that can talk, or left out
+                                          # with a reason in left_out.toml; run it after changing identity/*.toml
+python3 -I tools/encyclopedia/check.py    # the encyclopedia's records against the knowledge library
+python3 -I tools/views/check.py --build build   # no text view set from a text that ends with its statement (clang-query)
+```
+
 ## Sanitizers and fuzzing
 
 On Linux with Clang (`-DCMAKE_CXX_COMPILER=clang++`, with Clang's compiler-rt: Ubuntu's `libclang-rt-18-dev`),
