@@ -183,8 +183,9 @@ struct Options {
   // 0xB14 on the sheet lists eight goods (24 bytes each: the number under its kind's four bits, how many); from the
   // world's tenth second on there is one more of the first.
   bool items = false;
-  // --bag T1,T2 (with items): the sheet holds at 0x410 a pointer to a list of 2,688 entries of the same form from its
-  // fifth byte on, 853 of them in use, every third one goods (the first two have names); at the world's second T1 there is one fewer of its first
+  // --bag T1,T2 (with items): the sheet holds at 0x418 a pointer to a list of 2,688 entries of the same form from its
+  // fifth byte on (their number at 0x414), 853 of them in use (0x420), every third one goods (the first two have names),
+  // as both of the game's tapes have it (rounds 44 and 45); at the world's second T1 there is one fewer of its first
   // goods (eleven of them), at T2 of its second (six).
   std::vector<std::uint32_t> bag;
   // --hands S,V[,...] (with wide_sheet): at the world's second S the sheet's word at 0x324 becomes V: how the weapons
