@@ -238,3 +238,22 @@ Read off the wiki's pages of the characters and of the items. Each is a step tha
 going to her.
 
 **Not a step's item:** the twig Edgar gives is for the first talk, not for the letter.
+
+**Three may rest on a death (2026-12-24).** The leads give every character a flag for being dead, the fourth of
+their block (`leads/npc-flags.json`). If a death in the quest sets it as well, and not only a killing by the player,
+it tells a step of someone else:
+
+| Step | Death flag | Only with |
+|---|---|---|
+| `jar_bairn.after_raid` | the knight's, 3443 | `diallos.dying` passed, the general fallen |
+| `gowry.bereft` | the girl's, 4183 | `millicent.healed` passed |
+| `jerren.hunt_done` | the sorceress's, 3463 | `jerren.at_the_body` passed |
+
+To ask in en-0075: which events set 3443, 4183 and 3463 (within DP44 and DP48). The blind daughter has no block of
+her own in the leads, so `edgar.at_body` waits for the body.
+
+**Stages that can go stale.** With a number for a stage and none for the next on the same ground, the first goes on
+after its time. Of the 22 such stages found by a script, one said something false by then: the jars' child told of
+the knight that he lies badly hurt. It now says that he was badly hurt, which holds after his death too. The others
+stay true, or no worse than the stage before them. `bernahl.hunt_done` gives way to the lord's fall, since the hunt
+proves that he had joined the house.
