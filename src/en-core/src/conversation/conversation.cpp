@@ -1018,7 +1018,8 @@ struct Conversation::Impl {
   }
 
   [[nodiscard]] proto::Surface surface() const {
-    return snap() != nullptr && !snap()->ui.subtitles_on ? proto::Surface::HistoryStrip : proto::Surface::LowerThird;
+    return snap() != nullptr && !snap()->ui.subtitles_on.value_or(true) ? proto::Surface::HistoryStrip
+                                                                        : proto::Surface::LowerThird;
   }
 
   [[nodiscard]] proto::PageView page_view(const ReplyRun& r, std::uint8_t index) const {

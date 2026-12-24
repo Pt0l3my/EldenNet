@@ -866,7 +866,7 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
     const auto s = save->ptr(b_.field(Fld::SaveSettings));
     if (s && *s != 0 && b_.cls(Cls::Settings) != nullptr) {
       if (const auto set = object(gt, Group::Ui, Cls::Settings, *s, kSettings)) {
-        out.ui.subtitles_on = set->integer(b_.field(Fld::Subtitles)).value_or(0) != 0;
+        if (const auto on = set->integer(b_.field(Fld::Subtitles))) out.ui.subtitles_on = *on != 0;
       }
     }
   }

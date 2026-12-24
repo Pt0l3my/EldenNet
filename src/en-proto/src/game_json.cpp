@@ -563,7 +563,7 @@ void to_json(json& j, const Ui& v) {
        {"banner", or_null(v.banner)},
        {"popup_talk_id", or_null(v.popup_talk_id)},
        {"talk_cam", v.talk_cam},
-       {"subtitles_on", v.subtitles_on},
+       {"subtitles_on", or_null(v.subtitles_on)},
        {"talk_speaker", or_null(v.talk_speaker)},
        {"talk_line", or_null(v.talk_line)},
        {"offer_kind", or_null(v.offer_kind)},

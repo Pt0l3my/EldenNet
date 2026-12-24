@@ -38,6 +38,23 @@ TEST_CASE("Closed to Open: the talk key on a conversable persona in a safe conte
   CHECK(r.requests.empty());
 }
 
+TEST_CASE("a reply shows in the lower third unless the game says that its subtitles are off") {
+  // Not read is not off: the shipped layout may have no place for the setting (snapshot.hpp's Ui).
+  const auto shown_on = [](std::optional<bool> setting) {
+    Rig r;
+    r.snap.ui.subtitles_on = setting;
+    r.open_box();
+    r.say("Where does the road go?");
+    r.delta("The road runs east. ");
+    REQUIRE(r.page().has_value());
+    REQUIRE(r.page()->kind == proto::PageKind::Speech);
+    return r.page()->surface;
+  };
+  CHECK(shown_on(std::nullopt) == proto::Surface::LowerThird);
+  CHECK(shown_on(true) == proto::Surface::LowerThird);
+  CHECK(shown_on(false) == proto::Surface::HistoryStrip);
+}
+
 TEST_CASE("Open to Awaiting to Streaming to Paging to Open: a reply's pages, each committed when it shows") {
   Rig r;
   r.open_box();
