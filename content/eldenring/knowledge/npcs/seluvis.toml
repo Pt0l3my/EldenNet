@@ -5,7 +5,7 @@ schema = 1
 npc    = "seluvis"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P28-the-mid-game-six-tracks.
-review  = "B33-what-they-offer-to-tell"
+review  = "B95-what-the-teachers-teach"
 
 # ---- Block 3, his own road (tracks.md §29): told matter, each opened by a stage of his persona's track ----
 
@@ -33,3 +33,15 @@ block   = "self"
 when    = ["since('draught_made')"]
 spoiler = 3
 text    = "This Tarnished brought you the starlight, and you made of it a draught meant for your mistress: drunk, it would make her your puppet. You have given it to this Tarnished to give her."
+
+# ---- B95: what is taught or sold here, by topic: the whole list, each for its price (V35 to V37) ----
+
+[[segment]]
+id        = "taught"
+when      = ["since('pupil')"]
+spoiler   = 2
+certainty = "fact"
+priority  = 60
+topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
+lexicon   = ["Carian"]
+text      = "Sorceries taught here to a pupil, each for its price in runes: Carian phalanx, Carian retaliation, glintstone icecrag and freezing mist. That is all, but for what is written in a scroll that is brought here."
