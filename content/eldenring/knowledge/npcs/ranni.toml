@@ -10,7 +10,8 @@ drafted = "assisted"
 # B60-the-first-hours (who the bell is from).
 # Then B64-the-middle-of-the-game, after B60-the-first-hours.
 # Then B65-the-late-game, after B64-the-middle-of-the-game.
-review  = "B65-the-late-game"
+# Then B73-the-first-hours, after B65-the-late-game.
+review  = "B73-the-first-hours"
 
 # ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
 
@@ -21,7 +22,7 @@ block   = "self"
 when    = ["during('church_by_night')"]
 spoiler = 0
 lexicon = ["Torrent"]
-text    = "The horned steed this Tarnished can call is named Torrent, and you asked after him by that name."
+text    = "The horned steed this Tarnished can call is named Torrent, and by that name you ask after him."
 
 # Who the bell is from (level 0; B60): she says at the church that she was asked to give it, and does not say by whom.
 [[segment]]

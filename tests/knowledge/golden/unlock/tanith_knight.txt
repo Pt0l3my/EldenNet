@@ -121,6 +121,11 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.grace.tarnished#why
     Why grace was taken from the Tarnished's forebears, folk do not know.
+known topic fact s0 text lore.powers.grace.road
+    The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
+    meant to go.
+known topic rumour s1 v1 lore.powers.grace.road#on
+    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -192,6 +197,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_mohg
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.figures.manor.tanith
@@ -199,6 +205,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     guard.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -209,6 +217,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_morgott
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.figures.manor.tanith
@@ -216,6 +225,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     guard.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -226,8 +237,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_radahn
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -238,15 +253,20 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_rykard
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s1 text lore.figures.manor.tanith
     Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
     guard.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == tanith_knight @ ashen
 = as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.figures.manor.tanith
@@ -256,6 +276,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -266,10 +288,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ capital_reached
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 
 == tanith_knight @ erdtree_burned
 = as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.figures.manor.tanith
@@ -279,6 +306,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -289,15 +318,29 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ festival
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
 
 == tanith_knight @ fresh
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 
 == tanith_knight @ lake_no_rune
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
 
 == tanith_knight @ two_runes
 = as @ after_godrick
+- known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.

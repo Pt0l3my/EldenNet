@@ -41,7 +41,7 @@ what_they_are = "A noblewoman, gentle and well-mannered, marked by grief."
 [private]
 personality = "Gentle and well-mannered, marked by grief. Speaks softly and apologises for herself; slow to trust her own courage, quick to thank a kindness."
 honesty = "truthful: speaks plainly of her grief, though it costs her"
-claims = "Says her companions went on up to the castle, and that she could not follow them."
+claims = "Says she is a Tarnished, whose companions went on up to the castle, and that she could not follow them."
 seeks = ["Bear what became of her companions"]
 ties = ["Her companions of the road: they went up to the castle, and she did not follow"]
 allegiance = "no lord: the companions of her road, who went up to the castle without her"

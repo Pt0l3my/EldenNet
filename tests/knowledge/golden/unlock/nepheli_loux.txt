@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == nepheli_loux @ fresh
+self - - s0 text sent
+    Your foster-father sent you here to bring Godrick down. What Godrick does with other folk's limbs sickens you: no
+    lord should stoop to it. If this Tarnished means to face him, you are ready to fight beside them.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -129,6 +132,8 @@ known topic fact s0 text lore.peoples.commoners.folk
     where they are going.
 known topic fact s0 text lore.peoples.commoners.folk#wary
     The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.commoners.folk#few
+    Few folk are left along the roads since the war, and most of those no longer know themselves.
 known topic fact s0 text lore.peoples.demi_humans.packs
     Demi-humans are small folk who live in packs in caves and woods. Most will set on a traveller.
 known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
@@ -247,6 +252,13 @@ known topic fact s0 text lore.powers.grace.guidance#rest
     Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
 known topic fact s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
+known topic fact s0 text lore.powers.grace.road
+    The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
+    meant to go.
+known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
+known topic fact s0 text lore.powers.grace.road#how
+    Whoever would be Elden Lord must win Great Runes from the demigods who hold them, and bring them to the Erdtree.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -569,9 +581,11 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == nepheli_loux @ after_godrick
 = as @ fresh
+- self - - s0 text sent
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text after_castle
     The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
     country next.
@@ -583,14 +597,18 @@ known topic fact s0 text lore.figures.the_hold.ensha
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic fact s1 v1 lore.powers.grace.road#on
+    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 
 == nepheli_loux @ after_mohg
 = as @ fresh
+- self - - s0 text sent
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
@@ -609,6 +627,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -621,9 +641,11 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == nepheli_loux @ after_morgott
 = as @ fresh
+- self - - s0 text sent
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
@@ -642,6 +664,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -654,9 +678,11 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == nepheli_loux @ after_radahn
 = as @ fresh
+- self - - s0 text sent
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
@@ -670,6 +696,9 @@ known topic fact s0 text lore.figures.the_hold.ensha
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -682,9 +711,11 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == nepheli_loux @ after_rykard
 = as @ fresh
+- self - - s0 text sent
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text after_castle
     The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
     country next.
@@ -696,15 +727,20 @@ known topic fact s0 text lore.figures.the_hold.ensha
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 
 == nepheli_loux @ ashen
 = as @ fresh
+- self - - s0 text sent
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
@@ -727,6 +763,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -739,9 +777,11 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == nepheli_loux @ capital_reached
 = as @ fresh
+- self - - s0 text sent
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text after_castle
     The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
     country next.
@@ -753,15 +793,20 @@ known topic fact s0 text lore.figures.the_hold.ensha
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 
 == nepheli_loux @ erdtree_burned
 = as @ fresh
+- self - - s0 text sent
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
@@ -784,6 +829,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -796,9 +843,11 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == nepheli_loux @ festival
 = as @ fresh
+- self - - s0 text sent
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + self - - s1 text after_castle
     The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
@@ -811,6 +860,9 @@ known topic fact s0 text lore.figures.the_hold.ensha
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
@@ -821,9 +873,11 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == nepheli_loux @ two_runes
 = as @ fresh
+- self - - s0 text sent
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text after_castle
     The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
     country next.
@@ -835,5 +889,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.

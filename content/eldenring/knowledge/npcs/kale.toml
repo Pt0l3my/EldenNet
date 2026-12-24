@@ -26,7 +26,8 @@
 schema = 1
 npc    = "kale"
 drafted = "assisted"
-review  = "B14-arts-and-signs"
+# Then B73-the-first-hours, after B14-arts-and-signs.
+review  = "B73-the-first-hours"
 
 # His own line for the falling star; the certainty comes from the sky.
 [[segment]]
@@ -68,8 +69,8 @@ id        = "road_trade"
 when      = ["true"]
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "rope", "oil", "boots"]
-text      = "A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows, boots."
+topics    = ["trade", "wares", "stock", "arrows", "torch", "crafting kit"]
+text      = "At this fire are sold arrows and bolts, throwing knives, a torch, a few clay pots, a telescope, a coat of mail and some old notes. A newcomer does best to buy the crafting kit first."
 
 # The howl (level 0; B31): by topic alone, until the two have met. In the game he names no one here.
 [[segment]]

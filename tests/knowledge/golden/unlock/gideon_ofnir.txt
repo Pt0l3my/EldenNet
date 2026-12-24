@@ -258,6 +258,8 @@ known topic rumour s0 text lore.peoples.commoners.folk
     where they are going.
 known topic rumour s0 text lore.peoples.commoners.folk#wary
     The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic rumour s0 text lore.peoples.commoners.folk#few
+    Few folk are left along the roads since the war, and most of those no longer know themselves.
 known topic rumour s0 text lore.peoples.demi_humans.packs
     Demi-humans are small folk who live in packs in caves and woods. Most will set on a traveller.
 known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
@@ -987,6 +989,13 @@ known topic fact s0 text lore.powers.grace.guidance#rest
     Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
 known topic fact s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
+known topic fact s0 text lore.powers.grace.road
+    The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
+    meant to go.
+known topic fact s0 v0 lore.powers.grace.road#on
+    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
+known topic fact s0 text lore.powers.grace.road#how
+    Whoever would be Elden Lord must win Great Runes from the demigods who hold them, and bring them to the Erdtree.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -1061,6 +1070,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
@@ -1072,6 +1082,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic rumour s1 v1 lore.powers.grace.road#on
+    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
@@ -1100,6 +1112,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s2 text capital
     This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
     sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
@@ -1152,6 +1165,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
@@ -1182,6 +1197,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s2 text capital
     This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
     sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
@@ -1220,6 +1236,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
@@ -1246,6 +1264,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
@@ -1270,6 +1289,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
@@ -1294,6 +1316,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.volcano_manor.house#lord
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
@@ -1313,6 +1336,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
@@ -1341,6 +1367,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s3 text bars
     You have left the Hold and stand in the ashen capital to bar this Tarnished's way. You have concluded that the
     throne is not to be taken: as you read her, the queen never meant any Tarnished to finish, only to keep at it, and
@@ -1419,6 +1446,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
@@ -1444,6 +1473,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s2 text capital
     This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin
     sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word
@@ -1460,6 +1490,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
@@ -1491,6 +1524,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s3 text hall_lost
     The Erdtree burns and the Hold burns with it. You accept that the hall is finished.
 + news - fact s2 text tree_burned_own
@@ -1549,6 +1583,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic fact s2 v3 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
@@ -1576,6 +1612,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
@@ -1591,6 +1628,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
@@ -1617,6 +1657,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
@@ -1630,6 +1671,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 v2 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
