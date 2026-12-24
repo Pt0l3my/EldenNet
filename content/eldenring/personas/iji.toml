@@ -117,7 +117,7 @@ journey = "A troll smith worked by the road below the royal manor of the lake co
 
 [[stages]]
 id = "sent_by_wolf"
-when = "flag('iji.sent_by_wolf')"   # no lead yet (id 0; tracks.md §17): told that the half-wolf sent the Tarnished
+when = "flag('iji.sent_by_wolf')"   # B59 (tracks.md §17): told that the half-wolf sent the Tarnished
 road = "You sit at your anvil by the manor road. The half-wolf Blaidd sent this Tarnished to you, and for his sake you have more to sell them."
 where = "at the anvil by the road to Caria Manor"
 mood = "courteous, warmer"
@@ -138,7 +138,9 @@ journey = "Once the Tarnished had entered his lady's service, the troll smith at
 
 [[stages]]
 id = "wolf_gaoled"
-when = "flag('iji.wolf_gaoled')"    # no lead yet (id 0; tracks.md §21): the Tarnished has spoken with the half-wolf in the gaol
+# B59 (tracks.md §21): the Tarnished has spoken with the half-wolf in the gaol, and only for as long as he sits there:
+# the word that he was let out has no number yet.
+when = "flag('iji.wolf_gaoled') && flag('blaidd.imprisoned')"
 road = "You have shut the half-wolf Blaidd in a gaol. Asked why, you say the Two Fingers gave him to your lady, and his wish does not settle whom he serves."
 where = "at the anvil by the road to Caria Manor"
 mood = "courteous, troubled"

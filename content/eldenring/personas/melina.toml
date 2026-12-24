@@ -148,7 +148,7 @@ journey = "She brought the Tarnished to the Roundtable Hold."
 
 [[stages]]
 id = "plateau_told"
-when = "passed('melina.plateau_told')"  # no lead yet (id 0; tracks.md §18, Later): her talk at a grace on the plateau
+when = "passed('melina.plateau_told')"  # B59 (tracks.md §18, Later): her talk at a grace on the plateau
 where = "beside this Tarnished, at grace"
 mood = "calm, candid"
 journey_title = "Her task"
@@ -176,7 +176,7 @@ journey = "After the Erdtree refused the Tarnished at its door she came back to 
 
 [[stages]]
 id = "own_choice"
-when = "flag('melina.own_choice')"    # no lead yet (id 0; tracks.md §18, Later): the voice in the mountains heard, then her talk
+when = "flag('melina.own_choice')"    # B59 (tracks.md §18, Later): the voice in the mountains heard, then her talk
 at = "here"
 road = "What the giants' fire needs, you will provide. You have told this Tarnished that your mother set you on this road, but you walk it now by your own choice."
 where = "beside this Tarnished, at grace"
@@ -186,7 +186,7 @@ journey = "After the Tarnished had heard the voice in the mountains, she said th
 
 [[stages]]
 id = "at_forge"
-when = "flag('melina.at_forge')"      # no lead yet (id 0; tracks.md §18): at the forge, the flame of frenzy not taken
+when = "flag('melina.at_forge')"      # B59 (tracks.md §18): at the forge, the flame of frenzy not taken
 at = "here"                         # O242: near any grace, should the Tarnished turn back first
 road = "You have come with this Tarnished to the giants' forge, high in the mountains beyond the capital."
 where = "beside this Tarnished, at grace"

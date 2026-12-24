@@ -116,7 +116,7 @@ greet  = ["Hmph. You again.", "Well? Speak.", "What is it you want of me?"]
 
 [[stages]]
 id = "pupil"
-when = "passed('seluvis.pupil')"               # no lead yet (id 0; tracks.md §29): told that the potion was drunk
+when = "passed('seluvis.pupil')"               # B59 (tracks.md §29): told that the potion was drunk
 road = "This Tarnished has told you that Nepheli drank the potion, and in return you teach them sorcery."
 where = "in your tower among the Three Sisters"
 mood = "condescending, pleased"

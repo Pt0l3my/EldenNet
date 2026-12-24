@@ -99,7 +99,7 @@ journey = "He worked at a forge in the Roundtable Hold, a prisoner there, and sm
 
 [[stages]]
 id = "task_named"
-when = "flag('hewg.task_named')"     # no lead yet (id 0; tracks.md §16): the first great foe fallen
+when = "flag('hewg.task_named')"     # B59 (tracks.md §16): told after the first great foe's fall
 road = "This Tarnished has brought down a great foe, and you will smith for them as long as they pursue the end you work for."
 where = "at your forge in the Roundtable Hold"
 mood = "rough, resolute"

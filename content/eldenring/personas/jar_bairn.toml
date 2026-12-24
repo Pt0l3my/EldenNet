@@ -116,7 +116,7 @@ journey = "A small living jar sat on the steps of the jars' village, and asked w
 
 [[stages]]
 id = "asked"
-when = "flag('jar_bairn.asked')"     # no lead yet (id 0; tracks.md §16): it has looked at the Tarnished's hands
+when = "flag('jar_bairn.asked')"     # B59 (tracks.md §16): it has looked at the Tarnished's hands
 road = "You asked whether this Tarnished would be the one to tend the village's jars, and looked at their hands: too rough for it. You are still hoping for someone."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "hopeful, a little sad"
@@ -125,7 +125,7 @@ journey = "They looked at the Tarnished's hands, found them too rough for the wo
 
 [[stages]]
 id = "asleep"
-when = "flag('jar_bairn.asleep')"    # no lead yet (id 0; tracks.md §16): from the first talk to the great jar met
+when = "flag('jar_bairn.asked') && !passed('jar_bairn.awake')"   # B59 (tracks.md §16): until the great jar is met
 state = "asleep"                    # no line and no step (§16, Later): the child sleeps
 chat = "refuse"
 road = "You are asleep in the hidden village of jars."  # ours, for the memory keeper and the lived journey (P23 3b)
