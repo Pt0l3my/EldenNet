@@ -2079,7 +2079,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 
 `2026-12-24` · FACT for the code at 2d7b0afb (cases on test/unasked 7362cd3f), LIKELY for play · `#engine` `#speech` `#test` · refs: 3cb6251d, c613ef9e, 62f0012e, 09e076f0, 11a9aec0, NPC §5.7, NPC §5.8, NPC §5.9, WHY§853, Lodestar's round 48
 
-- **Read:** the commits that let characters speak first in the real game, and the code around them. **Tried:** each of the 44 characters with a quest track at each of its stages, 245 in all, as shipped and in the game's own realm, 5 m from the Tarnished.
+- **Read:** the commits that let characters speak first in the real game, and the code around them. **Tried:** each of the 44 characters of personas/ at each of its stages, 245 in all, as shipped and in the game's own realm, 5 m from the Tarnished.
 - **What is right.** At 223 of the 245 a greeting is asked for. At 19 the stage holds it, as its file says (asleep, refusing, mad). The other three are the test character without a row and `sellen` at two stages where her usual body is no longer hers.
   For 39 of the 245 the trial's flags alone don't bring the stage meant, since it hangs on a boss or on the world too; there the stage before it was tried.
 - **1. A talk of ours ends whenever the partner calls out.** Once S3 has passed, any line of the game's own by the partner ends the talk at once (conversation.cpp:1970), an unasked one too. Round 48 timed two such callers, `boc` as the tree and `alexander` in his hole, with 8 to 20 s between calls.
@@ -2087,7 +2087,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   While the box is open it holds the keyboard, so nobody has asked for that line. *Tried:* such a line, with no pop-up, talk camera or menu, holds the pages as another's does. One older case then fails, the one that states today's rule (test_states.cpp:527).
 - **2. Lines are asked of the model that can never show.** For one who calls again and again a line waits until 25 s of silence, but only at its display (gates.cpp:170). It is still asked for, and the next call drops it. In ten minutes beside such a caller 4 to 6 calls of the model went out, and none showed.
   *Tried:* the same wait at the request.
-- **3. With no flag read, 40 characters greet as at their first stage,** however far the journey is. A talk is refused then (NPC §5.7), a greeting isn't. WHY§853 let greetings go without a frame while no flag was verified; now they are. It needs the group of the flags to be off, or its first reading to fail for longer than the gate's 5 s.
+- **3. With no flag read, 40 characters greet as at their first stage,** however far the journey is. A talk is refused then (NPC §5.7), a greeting isn't. WHY§853 says that a greeting needs no frame, from the days when no flag was verified; now they are. It needs the group of the flags to be off, or its first reading to fail for longer than the gate's 5 s.
   *Tried:* one with a stage that hangs on anything waits for the first frame.
 - **Smaller:** a call from 85 m keeps the talk key from somebody at hand (conversation.cpp:552), where NPC §5.8 asks only for no talk within 8 m.
 - **The check of the three trials:** GCC, en-core's whole suite: everything passes but the one case named above. The trials aren't pushed, as that code is Engine's. The three cases are, and they fail until it is mended.
