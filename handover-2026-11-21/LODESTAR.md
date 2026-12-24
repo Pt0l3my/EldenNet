@@ -870,3 +870,8 @@ branch does not have the line until whoever keeps it takes it.
 - A string escape in a `gal/` file must be written as a backslash and `u00A7` in the file itself: a shell heredoc
   here turned it into the character, which `lint --gal` refuses.
 - Nothing of the game was needed, read or written so far, and no report of the owner's was asked for.
+- **The wiki, before a job is written** (the owner, 2026-12-24: "maybe you should use" the Elden Ring wiki at
+  eldenring.wiki.fextralife.com "from now on to double check your information"). Whatever a job file or a README says
+  of a quest's step, a place, a person or an item is looked up there first: `curl --http1.1`, since the site breaks an
+  HTTP/2 request off. What it says is a lead until the game confirms it (O48), and nothing is copied from it. It was
+  the owner who saw that package 57's second job had left out the first of the doll's graces.
