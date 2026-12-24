@@ -427,6 +427,9 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   f.unsaved_settings = left.settings;
   f.unsaved_providers = left.providers;
   f.unsaved_keys = left.secrets;
+  for (en::core::MemoryTrouble& t : core.memory_troubles()) {
+    f.memory_troubles.push_back({std::move(t.words), std::move(t.fix), t.off});
+  }
   f.session_ms = since_ms();
 }
 

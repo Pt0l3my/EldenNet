@@ -527,6 +527,7 @@ struct Opened {
   std::int64_t epoch = 0;
   bool created = false;           // a new file
   bool restored_backup = false;   // the live file was corrupt and the newest backup took its place
+  bool started_anew = false;      // the live file was corrupt and no backup sound: `created`, with nothing of the old
   bool restored_archive = false;  // an archived file of this character came back
   bool archived_other = false;    // another character's file in the slot was archived
   bool migrated = false;

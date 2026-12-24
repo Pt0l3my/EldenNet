@@ -202,8 +202,10 @@ proto::PlaythroughKey playthrough_key(std::uint64_t steamid64, std::uint8_t slot
   return k;
 }
 
-std::string memory_off_text(db::Fault cause) {
-  std::string out = "Memory is off for this session: ";
+std::string memory_off_text(db::Fault cause, bool for_session) {
+  // A file of a newer EldenNet is refused at every load, so no load of this session mends it.
+  std::string out = for_session || cause == db::Fault::TooNew ? "Memory is off for this session: "
+                                                              : "Memory is off until you load your character again: ";
   switch (cause) {
     case db::Fault::Busy:
       out += "its file is in use by another program.";
@@ -300,6 +302,7 @@ void StorePath::close() {
   held_.clear();
   open_seq_ = fold_seq_ = 0;
   retry_at_.reset();
+  down_for_session_ = restored_ = anew_ = low_disk_ = false;
 }
 
 void StorePath::resolve(db::Choice choice) {
@@ -501,14 +504,50 @@ std::optional<proto::Pt> StorePath::forgot_at(std::string_view persona) const {
   return at;
 }
 
-void StorePath::fail(db::Fault cause, Effect& e) {
+std::vector<MemoryTrouble> StorePath::troubles() const {
+  std::vector<MemoryTrouble> out;
+  if (browse_) return out;  // off game the list of saved characters says how each file stands
+  if (mode_ == Mode::Down) {
+    std::string fix = "Conversations still work, but nothing said is kept. ";
+    const std::string again = down_for_session_ ? "start the game again." : "load your character again.";
+    switch (down_) {
+      case db::Fault::Busy: fix += "Close the program that holds the file, then " + again; break;
+      case db::Fault::Full: fix += "Free some space on the disk, then " + again; break;
+      case db::Fault::Corrupt:
+      case db::Fault::NotADb: fix += "Then " + again; break;
+      case db::Fault::TooNew: fix += "Install the newer EldenNet again: this one leaves the file as it is."; break;
+      default: fix += "Then " + again; break;
+    }
+    out.push_back(MemoryTrouble{memory_off_text(down_, down_for_session_), std::move(fix), true});
+    return out;
+  }
+  if (mode_ == Mode::Off) return out;
+  if (restored_) {
+    out.push_back(MemoryTrouble{std::string(kBackupRestored),
+                                "What came after that backup is lost. The damaged file is kept beside the new one.",
+                                false});
+  }
+  if (anew_) {
+    out.push_back(MemoryTrouble{std::string(kMemoryAnew),
+                                "What characters remembered of you is lost. The damaged file is kept beside the new "
+                                "one.",
+                                false});
+  }
+  if (low_disk_) out.push_back(MemoryTrouble{std::string(kLowDisk), "Free some space on the disk.", false});
+  return out;
+}
+
+void StorePath::fail(db::Fault cause, bool for_session, Effect& e) {
   mode_ = Mode::Down;
+  down_ = cause;
+  down_for_session_ = for_session;
   dropped_ += held_.size();
   held_.clear();
   choice_.reset();
   e.ready = waiting_open_;
   waiting_open_ = false;
-  e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, memory_off_text(cause)});
+  e.notices.push_back(
+      StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, memory_off_text(cause, for_session)});
 }
 
 StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
@@ -522,7 +561,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
   }
   if (mode_ == Mode::Off || mode_ == Mode::Down) return e;
   if (const auto* t = std::get_if<db::Tripped>(&r.result)) {
-    fail(t->cause, e);
+    fail(t->cause, true, e);
     return e;
   }
   if (r.seq == open_seq_) {
@@ -535,10 +574,13 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
         retry_at_ = now_ + kBusyRetryMs;  // the lifecycle waits a little longer
         return e;
       }
-      fail(f->fault, e);
+      fail(f->fault, false, e);
       return e;
     }
     if (o == nullptr) return e;
+    restored_ = restored_ || o->restored_backup;  // a choice's answer is the same open, gone on
+    anew_ = anew_ || o->started_anew;
+    low_disk_ = low_disk_ || o->low_disk;
     next_event_ = o->next_event_id;
     next_conv_ = o->next_conv_id;
     read_at_ = o->read_at;
@@ -581,6 +623,9 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     sightings_ = std::move(met);
     if (o->restored_backup) {
       e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kBackupRestored)});
+    }
+    if (o->started_anew) {
+      e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kMemoryAnew)});
     }
     if (o->low_disk) {
       e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kLowDisk)});

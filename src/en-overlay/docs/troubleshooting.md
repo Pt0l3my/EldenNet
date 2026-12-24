@@ -206,11 +206,18 @@ On each row, How it stands says what went wrong with that service or server:
 
 ## Messages about memory
 
-- **"Memory is off for this session: …"** EldenNet keeps nothing new this session; conversations still work. The words
-  after the colon say why: the file is in use by another program, the disk is full, the file is damaged (its newest
-  backup is used next time), it was made by a newer EldenNet, it could not be read or written, or no Elden Ring save
-  folder was found.
+Home's Problems keep these for as long as they hold, with what to do.
+
+- **"Memory is off until you load your character again: …"**, or **"for this session"**. EldenNet keeps nothing new
+  until then; conversations still work. The words after the colon say why: the file is in use by another program (a
+  backup or syncing program, say), the disk is full, the file is damaged (its newest backup is used next time), it was
+  made by a newer EldenNet, it could not be read or written, or no Elden Ring save folder was found.
 - **"EldenNet's memory file was damaged, so its newest backup was restored."** What came after that backup is lost.
+- **"EldenNet's memory file was damaged and had no backup, so a new one was started."** What characters remembered of
+  you is lost. In both cases the damaged file stays beside the new one, in `%APPDATA%\EldenNet\saves`, with
+  `.corrupt-` and the date in its name.
+- **"Memory starts when you next load your character."** You turned **They remember you** on while playing. Load your
+  character again to start it now.
 - **"Less than 200 MB of disk is free: EldenNet may stop saving memories."** Free some space.
 - **"Memory is behind; recent events are not being saved."** The PC is very busy; it passes on its own.
 - **"(Not yet: EldenNet is waiting for your answer about this save.)"** You loaded an older save: answer the panel in

@@ -388,6 +388,9 @@ class Core {
   [[nodiscard]] const MemoryLog& log() const noexcept { return log_; }
   // The store's side (store_path.hpp): its mode, the choice's summary while it waits, the journey's facts.
   [[nodiscard]] const StorePath& store() const noexcept { return store_; }
+  // What is wrong with the playthrough's memory now, for the pages: the file's troubles, no account to keep one under
+  // (MEM §8.2), and the shell's spill ring behind (§8.6). None at the title or with They remember you off.
+  [[nodiscard]] std::vector<MemoryTrouble> memory_troubles() const;
   [[nodiscard]] const PoolPath& pools() const noexcept { return pools_; }
   // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts
   // per card that may speak; never a line.
