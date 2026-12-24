@@ -2014,28 +2014,28 @@ note = "The witch, the bell taken from her at the church."
 
 [[flag]]
 alias = "ranni.met_in_tower"
-id = 1034509410  # LIKELY
+id = 1034509411  # LIKELY: her offer declined; taken or sent away, the two below tell it
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §18", "B59", "O59"]
 proved_by = ["ranni.sent_away", "ranni.in_service"]
 verified = false
 spoiler = 2
-note = "The witch, met at the top of her tower. Its number is LIKELY."
+note = "The witch, met at the top of her tower and her offer declined. Its number is LIKELY, by her talk's script."
 
 [[flag]]
 alias = "ranni.sent_away"
-id = 0
+id = 1034509405  # LIKELY
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §18"]
+src = ["tracks.md §18", "B59", "O59"]
 verified = false
 spoiler = 2
-note = "The witch, the Tarnished come on another's errand and sent away."
+note = "The witch, the Tarnished come on another's errand and sent away. Its number is LIKELY, by her talk's script."
 
 [[flag]]
 alias = "ranni.in_service"
-id = 1034509416  # LIKELY
+id = 1034509410  # LIKELY
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §18", "B59", "O59"]
@@ -2043,7 +2043,7 @@ proved_by = ["ranni.asleep", "ranni.blade_given", "ranni.body_seen", "ranni.doll
              "ranni.past_told", "ranni.wolf_told", "ranni.shadow_dead", "ranni.pledged"]
 verified = false
 spoiler = 2
-note = "The witch, the Tarnished taken into her service. Its number is LIKELY."
+note = "The witch, the Tarnished taken into her service. Its number is LIKELY, by her talk's script."
 
 [[flag]]
 alias = "ranni.asleep"
