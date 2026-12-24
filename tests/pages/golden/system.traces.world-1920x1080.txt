@@ -281,9 +281,8 @@ segment gold          809, 986   14x0    w2 clip1 v
 segment gold          818, 981    5x5    w2 clip1 v
 segment gold          818, 986    5x5    r1 w2 clip1 ^
 line    rule          871, 962  476x1    clip1
-text    ink.hi        886, 972   84x28   clip1 glyphs 9 "Self-test"
-text    ink.mute      886,1000  430x25   clip1 glyphs 41 "Does the model answer fast enough, and in the form "
-text    ink.mute      886,1025  127x25   clip1 glyphs 14 "EldenNet needs?"
+text    ink.hi        886, 972  169x28   clip1 glyphs 16 "Models and servers"
+text    ink.mute      886,1000  439x25   clip1 glyphs 42 "Who runs the AI models, and which one does each job."
 segment gold         1315, 986   14x0    w2 clip1 v
 segment gold         1324, 981    5x5    w2 clip1 v
 segment gold         1324, 986    5x5    r1 w2 clip1 ^
@@ -304,4 +303,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 305 items, 9872 vertices, 28764 indices, 4 commands; check_draw_list: passes
+# 304 items, 9848 vertices, 28728 indices, 4 commands; check_draw_list: passes
