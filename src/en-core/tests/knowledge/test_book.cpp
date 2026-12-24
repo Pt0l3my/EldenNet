@@ -272,6 +272,22 @@ TEST_CASE("The encyclopedia's book: absence is silent, and the whole book keeps 
   CHECK(w.knowledge.book(gone, false) == first);
 }
 
+TEST_CASE("O246: the encyclopedia tells every tale told of a thing, where a character knows one") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    with_book(files, kBook);
+    for (ContentFile& f : files) {
+      const std::string text = "text = \"Men of the castle keep the watch on the bridge.\"\n";
+      const auto at = f.text.find(text);
+      if (f.path != "knowledge/lore/things/test_bridge.toml" || at == std::string::npos) continue;
+      f.text.insert(at + text.size(), "    tales = [\"Some say they sleep.\", \"Some say they drink.\"]\n");
+    }
+  });
+  const proto::Book book = w.knowledge.book({}, false);
+  REQUIRE(record(book, "place.toll_bridge") != nullptr);
+  CHECK(record(book, "place.toll_bridge")->lines[1].text ==
+        "Men of the castle keep the watch on the bridge. Some say they sleep. Some say they drink.");
+}
+
 TEST_CASE("A record's profile: the public summary of somebody's own file stands first, and is locked as any text is") {
   const auto with = [](const std::string& more) {
     return book_world(changed("opens = \"shut\"", "opens = \"part\"\n  [[record.profile]]\n  id = \"kale\"" + more));
