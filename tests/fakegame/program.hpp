@@ -291,8 +291,9 @@ struct Options {
   // --pad-chord-at F,F... presses the chat box's pad chord (D-pad Up, then View: GraceUI D204) from each frame listed,
   // one read of pad 0 a frame through the test build's XInput filter (GraceUI_Test_PadRead; Wine has no pad): Up alone
   // for 250 ms, then both for 650 ms, then neither; one `pad_chord` line of what the game read.
-  // --lock-on-at F[,G]: in the world the player locks on to the first NPC from frame F (until frame G): what EldenNet's
-  // world-state provider claims as danger in v0.1 (en-overlay's world.hpp), while its conversation's own rules do not.
+  // --lock-on-at F[,G]: in the world the player locks on to the foe (--foe-actor), or to the first NPC, from frame F
+  // (until frame G): what EldenNet's world-state provider claims as danger in v0.1 (en-overlay's world.hpp), while its
+  // conversation's own rules do not.
   std::vector<std::uint64_t> grace_copy_at;
   std::vector<std::uint64_t> pad_chord_at;
   std::vector<std::uint64_t> lock_on_at;
