@@ -11921,7 +11921,7 @@ def tape_roots(path):
 # What the round says of each step of the files in the fake game: 1 gathered, 2 not gathered. A 2 is right too: the
 # step asks for a change of an object that the fake game never changes (its game state, its settings, what its hero
 # wears, the HUD's number while the world stands), and the round must say so and go on.
-JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 5, "p57-bag": [1] * 8,
+JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 6, "p57-bag": [1] * 8,
                 "p56-items": [1] * 12 + [2, 2],
                 "p55-journey": [1] * 4,
                 "p54-names": [1] * 8, "p54-journey": [1, 2, 2],
@@ -12245,12 +12245,13 @@ def job_doll(result, d, foes, pictured, folder):
     failures, stands = job_fields(d, PACKAGE.read_job("p57-doll")[0].decode())
     rows = foes.get("flag_rows") or []
     own = [r for r in rows if r.get("flag_kind") == "job"]
-    asked = list(range(12019270, 12019274)) + [1045379208, 12012716] + list(range(3745, 3760)) + [
-        n for n in range(1034509400, 1034509420) if n % 100 not in (6, 11, 13, 15)] + list(range(400391, 400395)) + [
-        400159, 1034509429, 1051369358, 9410, 9412]
+    stages = list(range(3745, 3752)) + [3758]
+    asked = list(range(12019270, 12019274)) + [12012716, 1045379208] + list(range(12019265, 12019270)) + list(
+        range(12019274, 12019280)) + [n for n in range(12012710, 12012720) if n != 12012716] + stages + [
+        1034509400, 1034509401, 1034509403] + list(range(400391, 400395)) + [400159, 1034509429, 1051369358, 9410, 9412]
     need([r["flag"] for r in own] == asked and own == rows[-46:] and foes.get("flags_asked") == len(rows) == 208 + 46,
          "the job's flags: %d of %d" % (len(own), len(rows)), failures)
-    need([r["flag"] for r in own if r.get("answered")] == list(range(3745, 3760)), "answered: %s" % [
+    need([r["flag"] for r in own if r.get("answered")] == stages, "answered: %s" % [
         r["flag"] for r in own if r.get("answered")], failures)
     need([(r["flag"], r["set_first"], r["changes_seen"]) for r in own if r.get("set_now")] == [(3746, False, 1)] and
          not any(r["set_first"] for r in own if r.get("answered")), "set: %s" % [r for r in own if r.get("set_now")], failures)
@@ -12260,7 +12261,7 @@ def job_doll(result, d, foes, pictured, folder):
          stands.get("talk_record.speaker"), failures)
     need({s[7] for s in stands.get("talk_record.line", []) if s[5] == 3} - {0, 0xFFFFFFFF}, "no line stood: %s" %
          stands.get("talk_record.line"), failures)
-    need(pictured == [1, 2, 3, 4, 5], "the presses' pictures: %s" % pictured, failures)
+    need(pictured == list(range(1, 7)), "the presses' pictures: %s" % pictured, failures)
     return failures
 
 
@@ -12459,7 +12460,7 @@ JOB_CASES = {
                         "--near-blows", "10,0,2,20,0,2,31,6,2,35,2,6,40,6,2,41,0,2"], 4500, job_blows),
     # (One flag of the stages' range is set while the second character is asked for, and is never taken back; the fake
     # game has no group for the others.)
-    "p57-doll": ("5", ["--foe-flag", "3746,10", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"], 3900,
+    "p57-doll": ("5", ["--foe-flag", "3746,10", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"], 4200,
                  job_doll),
     "p57-bag": ("5", ["--items", "--hands", "10,3,15,2,20,1", "--bag", "30,40"], 4200, job_bag),
     "p56-items": ("5", ["--items", "--level-at-s", "59"], 6900, job_items),

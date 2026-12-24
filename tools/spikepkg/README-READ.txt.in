@@ -3,13 +3,13 @@ EldenNet, the read-only round (package @LABEL@)
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-THREE JOBS, about 23 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
+THREE JOBS, about 26 minutes together, in any order and on any day. Each starts the game, asks a few things of you, and
 ends when you quit the game. EldenNet only reads. You need:
 
   - for the first, your usual character for tests, with one spirit that comes alone (not a group), and a weapon that
     does little harm, or bare hands;
   - for the second, a character who does not have the witch's doll, best one who has not met her in her tower, and one
-    who has spoken with the doll and still has her;
+    who has spoken with the doll and still has her, best one who has not beaten the shadow past the waterfall yet;
   - for the third, your usual character for tests again, with two kinds of items that you have several of. You will use
     up one of each.
 
@@ -18,7 +18,7 @@ The jobs
 --------
 
   1-blows.cmd  who struck a character last        about 10 minutes
-  2-doll.cmd   the flags of a talk with the doll  about 7 minutes, no fight
+  2-doll.cmd   the flags of a talk with the doll  about 10 minutes, no fight
   3-bag.cmd    the names of the items in your bag, about 6 minutes, no fight
                and a weapon held in both hands
 
@@ -78,14 +78,18 @@ The steps
 
      Load a character who does not have the doll, and stand still for 10 seconds.
      Quit to the title with the game's own menu, load one who has spoken with her, and stand still for 10 seconds.
-     With that one, rest at the grace in the eternal city under the earth, or at the one by the waterfall after it, and
-     see whether the list has an entry to speak with the doll. Press with the list open.
-     If it has, choose it, up to three times, until she speaks, hear her out, and press. Then choose it once more.
-     If it has none, just press at those rows. That is an answer too.
-     That talk is a real step of her road, and the game saves it. If you would rather keep it for your own play, don't
-     choose it: press at those rows and go on.
+     With that one, rest at the grace by the river, where the doll lay, and see whether the list has an entry to speak
+     with her. Don't choose it there: press with the list open.
+     Go on to the grace in the eternal city, and then to the one by the waterfall after it. At each, if the list has
+     the entry, choose it, up to three times, until she speaks, hear her out, and press. At the last, choose it once
+     more.
+     Where there is no entry, or you have not found the grace yet, just press. That is an answer too.
+     Such a talk is a real step of her road, and the game saves it. If you would rather keep one for your own play, don't
+     choose it: press at that row and go on.
 
-   If you have more than one character who has spoken with her, take the one who has gone the least far since.
+   If you have more than one character who has spoken with her, take the one who has gone the least far since. If you
+   have only one whose whole road with her is done, she speaks at the grace in her chamber: rest there instead, choose
+   the entry at the city's row, and press at the waterfall's.
 
    3-bag.cmd:
 
@@ -154,10 +158,11 @@ What the jobs are after
   who was struck. You strike a foe, a spirit strikes it, and the foe strikes the spirit; what then names the striker
   is the place. The quiet stretches say whether the game ever clears it.
   WHEN THE DOLL FIRST ANSWERED. From that moment on she may speak in EldenNet. The game's talk scripts, which you
-  allowed DataPiler to read, name six flags of her talk, and one of them is likely the one. The job watches those six,
-  and 40 more that say how far on her road a character is. It is the right one if it stands for a character who has
-  heard her, and not for one who has not. If she still has something to say, the job also sees whether the game names a
-  speaker while a doll talks, as it does for a person.
+  allowed DataPiler to read, name six flags of her talk, and only two of them are set by it. She has a talk of her own
+  at each of three graces, though, so those two may belong to the later ones. The job watches the six, 20 beside them,
+  and 20 more that say how far on her road a character is. The right one stands for a character who has heard her, and
+  not for one who has not. Where she still has something to say, the job sees which flag that talk sets, and whether
+  the game names a speaker while a doll talks, as it does for a person.
   THE NAMES OF THE ITEMS YOU USE UP. Package 56 read the names of what you wear, all of them right, and of what lies in
   your bag for good. The two items that you used up were not on the list it read: they are on another, and that was my
   mistake, not yours. The third job reads that other list.
