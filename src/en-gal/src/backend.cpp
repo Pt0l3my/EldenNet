@@ -409,12 +409,13 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
       book_.set_phase_b(Group::Flags, flags_phase_b(gt));
     }
     if (flag_frame_due_ && ok(Group::Flags) && book_.phase_b(Group::Flags)) read_flags(gt, out);
-    read_requests(gt, out);
   }
   if (up) (void)test_groups(gt, true);
   // Steady reading: the structure this snapshot rests on must still be what it was, before anything is concluded
   // from it (a playthrough's start, phase B) or counted against a group.
   if (opts_.steady && !reader_.spent() && !structure_held(gt)) return unsteady(steady_.torn);
+  // The names and rows asked for: an answer leaves its queue, so it is given only in a reading that stands.
+  if (mode_ == ReadMode::Full) read_requests(gt, out);
   if (mode_ == ReadMode::Full && phase_b_pending_ && !reader_.spent()) {
     phase_b(gt, out);
     phase_b_pending_ = false;  // until every group is judged

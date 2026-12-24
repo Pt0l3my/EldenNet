@@ -556,3 +556,71 @@ TEST_CASE("start: no reading of a world with others in it looks like play alone"
     CHECK(alone > 10'000);  // and the reader did read: play alone was seen as such
   }
 }
+
+TEST_CASE("start: a structure that changes while it is read is read again at once, and nothing is told as lost") {
+  // A reading marked with a gap shuts the gate for five seconds (ARCH §5.1), so one torn reading in a hundred would
+  // keep EldenNet quiet for nearly half of the time.
+  Start r;
+  r.good_world();
+  const std::uint64_t slot = r.w.at("st_characters");
+  const std::uint64_t manager = r.w.instance("characters");
+  std::mt19937 rng(7);
+  int torn_now = 0;
+  bool always = false;
+  r.w.sys->fake_copier().before_copy = [&](std::uint64_t address) {
+    if (torn_now == 2) r.w.mem.put<std::uint64_t>(slot, manager);  // the game puts it back
+    if (torn_now == 2) torn_now = 0;
+    if (torn_now == 1 && address == slot) torn_now = 2;  // seen changed by the look at the end of the reading
+    if (torn_now == 0 && address == r.w.near && (always || rng() % 100 == 0)) {
+      torn_now = 1;
+      r.w.mem.put<std::uint64_t>(slot, 0);
+    }
+  };
+  int gaps = 0;
+  r.on_published = [&] { gaps += r.io.last().gap ? 1 : 0; };
+  const std::uint64_t torn = r.task.status().torn.load();
+  r.seconds(120);
+  CHECK(r.task.status().torn.load() > torn);
+  CHECK(gaps == 0);
+  CHECK(r.all_well());
+  // One that is torn each time it is read is dropped, and the next one says so.
+  always = true;
+  const std::uint64_t published = r.io.published;
+  r.seconds(1);
+  CHECK(r.io.published == published);
+  r.w.sys->fake_copier().before_copy = nullptr;
+  r.w.mem.put<std::uint64_t>(slot, manager);
+  r.seconds(1);
+  CHECK(gaps == 1);
+  CHECK(r.all_well());
+}
+
+TEST_CASE("start: a name asked for while a structure changes is answered by the first reading that stands") {
+  Start r;
+  r.good_world();
+  const std::uint64_t slot = r.w.at("st_characters");
+  const std::uint64_t manager = r.w.instance("characters");
+  int torn_now = 0;
+  int left = 9;  // three periods, each read three times
+  r.w.sys->fake_copier().before_copy = [&](std::uint64_t address) {
+    if (torn_now == 2) r.w.mem.put<std::uint64_t>(slot, manager);
+    if (torn_now == 2) torn_now = 0;
+    if (torn_now == 1 && address == slot) torn_now = 2;
+    if (torn_now == 0 && address == r.w.near && left > 0) {
+      --left;
+      torn_now = 1;
+      r.w.mem.put<std::uint64_t>(slot, 0);
+    }
+  };
+  bool answered = false;
+  r.on_published = [&] {
+    for (const auto& t : r.io.last().new_text) answered = answered || (t.id == 7001 && t.text.has_value());
+  };
+  en::proto::GameCommand::ResolveText ask;
+  ask.fmg = 5;
+  REQUIRE(ask.ids.try_push_back(7001));
+  r.io.push_command(en::proto::GameCommand{ask});
+  r.seconds(3);
+  CHECK(left == 0);
+  CHECK(answered);
+}

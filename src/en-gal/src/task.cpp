@@ -174,7 +174,15 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   backend_.set_flag_frame_due(flag_frame);
   backend_.set_throttled(throttled_);
   const std::uint64_t t0 = sys_.now_us();
-  const auto built = backend_.snapshot(gt, *snap);
+  // A reading whose structure changed under it is read again at once, twice at the most: dropped, it would leave a gap,
+  // and a gap shuts the gate for five seconds (ARCH §5.1). One held back for its second sighting is not: read again at
+  // once, a blip would be its own second sighting.
+  std::uint64_t torn = backend_.steady().torn;
+  auto built = backend_.snapshot(gt, *snap);
+  for (int more = 2; !built && more > 0 && backend_.steady().torn != torn; --more) {
+    torn = backend_.steady().torn;
+    built = backend_.snapshot(gt, *snap);
+  }
   const std::uint64_t us = sys_.now_us() - t0;
   status_.build_us.record(us);
   // The throttle (R10): three slow builds in a row halve the rate and the cap; 60 s of builds all within the bound end
