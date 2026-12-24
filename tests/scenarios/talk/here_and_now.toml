@@ -33,7 +33,7 @@ distance_m = 8.0
 bearing_deg = 340.0
 
 [[world.extra]]
-param = 528010042
+param = 32001100
 distance_m = 4.0
 bearing_deg = 30.0
 
