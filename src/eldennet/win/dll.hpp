@@ -96,6 +96,16 @@ void post_call_files_forget() noexcept;
 void set_settings_file(const std::wstring& path, bool probe_build) noexcept;
 // T6: every edit the pages made this session, for T11 to write to settings.toml (an older batch not yet written goes).
 void post_settings_write(std::vector<en::shell::SettingsEdit> edits) noexcept;
+// T6: which of the config folder's files hold less than the pages show, for the pages to say: T11 could not write them
+// (another program holds the file, it is read-only, the disk is full), keeps the change and tries again every
+// kTryAgainMs until it is written or the game ends.
+// While one waits, and up to `saved_ms` (since_ms, the last time one that had waited was written), the files read again
+// are older than what is in use, and are not taken.
+struct Unsaved {
+  bool settings = false, providers = false, secrets = false;
+  std::uint64_t saved_ms = 0;
+};
+[[nodiscard]] Unsaved unsaved() noexcept;
 // One change of the AI pages to providers.toml or secrets.toml, for T11 to make on the file as it is then (read again,
 // edited by en-llm's edit.hpp, written beside it and renamed over; secrets.toml with an access list for this user
 // alone, ARCH §11.5). A key travels as a Secret and is never logged.
@@ -164,6 +174,14 @@ struct Paths {
 // A text of Windows' as UTF-8; empty for one that is no valid UTF-16.
 [[nodiscard]] std::string utf8_of(std::wstring_view w);
 [[nodiscard]] std::optional<std::string> read_text(const std::wstring& path, std::size_t max_bytes);
+// One of the config folder's files (T1, T10, T11): another program may hold it for a moment (an editor that saves it, a
+// virus scan), so it is asked for again for a third of a second while it stands there unread. `held`: it is there and
+// still could not be read, which nobody may take for a file that is missing: written anew, it would lose all it had.
+struct ConfigText {
+  std::optional<std::string> text;
+  bool held = false;
+};
+[[nodiscard]] ConfigText read_config(const std::wstring& path, std::size_t max_bytes);
 bool write_text(const std::wstring& path, std::string_view text);  // to path.part, then renamed over path
 // The same with an access list that grants this user alone (no entry inherited from the folder): secrets.toml.
 bool write_private(const std::wstring& path, std::string_view text);

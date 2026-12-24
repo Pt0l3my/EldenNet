@@ -138,6 +138,10 @@ Besides the banner's words, Problems may list these.
   and hold no name or password (a key goes in `secrets.toml`, named by `key_ref`). A cloud provider, and any provider
   with a key on another computer, must use `https://`. Correct the line: EldenNet reads the file again by itself. When
   a change made during play is at fault, it "keeps the providers it had".
+- **"Your last changes are not saved: they work now, and are gone at the next start."**, or the same of your key.
+  EldenNet could not write the file it names, in `%APPDATA%\EldenNet\config`. Close the program that holds it, a text
+  editor say; or, in the file's Properties, untick **Read-only**. EldenNet tries again every few seconds, and the line
+  goes once the change is saved.
 
 System › Status adds a lamp for each of EldenNet's parts: Start, Reading the game, The core, The providers file,
 Anti-cheat watch, The log, Recording (when it is on) and GraceUI. Each says in a few words what it is doing, or what

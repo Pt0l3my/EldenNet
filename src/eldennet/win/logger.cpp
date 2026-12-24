@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cinttypes>
 #include <cstdio>
+#include <deque>
 
 #include "dll.hpp"
 #include "en/core/profile.hpp"
@@ -99,50 +100,109 @@ TailRing* tail() noexcept {
   return made;
 }
 
+// What became of a change to one of the config folder's files. Waits: the file could not be read or written now, so the
+// change is kept and tried again; the first time alone is logged. Refused: the file as it stands, or the change, can't be
+// taken, which another try would not mend.
+enum class Made : std::uint8_t { Yes, Waits, Refused };
+Made made_of(bool held, bool edited, bool wrote) noexcept {
+  return held ? Made::Waits : !edited ? Made::Refused : wrote ? Made::Yes : Made::Waits;
+}
+void log_made(en::shell::Line line, Made made, bool held, std::string_view refused, bool again) {
+  if (made == Made::Waits && again) return;
+  log(line.flag("ok", made == Made::Yes).word("why", made == Made::Yes ? "none" : held ? "held"
+                                                     : made == Made::Waits ? "write" : refused),
+      made == Made::Yes ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
+}
+
 // One batch of the pages' edits written to settings.toml: read again, edited (en_shell's edit_settings, which never
 // writes over a file the parse refuses), written beside it and renamed over it.
-void write_settings(const std::vector<en::shell::SettingsEdit>& edits) {
+Made write_settings(const std::vector<en::shell::SettingsEdit>& edits, bool again) {
   const std::wstring file(g_settings);
-  if (file.empty()) return;
-  const std::optional<std::string> text = read_text(file, en::shell::kMaxSettingsBytes);
-  const en::shell::EditedSettings edited = en::shell::edit_settings(text.value_or(""), edits, g_probe_build);
-  bool ok = edited.ok;
-  if (ok) {
+  if (file.empty()) return Made::Refused;
+  const ConfigText now = read_config(file, en::shell::kMaxSettingsBytes);
+  en::shell::EditedSettings edited;
+  bool wrote = false;
+  if (!now.held) {
+    edited = en::shell::edit_settings(now.text.value_or(""), edits, g_probe_build);
     const std::size_t cut = file.find_last_of(L'\\');
-    if (cut != std::wstring::npos) (void)make_dirs(file.substr(0, cut));
-    ok = write_text(file, edited.text);
+    if (edited.ok && cut != std::wstring::npos) (void)make_dirs(file.substr(0, cut));
+    wrote = edited.ok && write_text(file, edited.text);
   }
-  log(en::shell::Line("settings_write").flag("ok", ok).num("keys", edits.size())
-          .word("why", edited.ok ? (ok ? "none" : "write") : edited.why),
-      ok ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
+  const Made made = made_of(now.held, edited.ok, wrote);
+  log_made(en::shell::Line("settings_write").num("keys", edits.size()), made, now.held, edited.why, again);
+  return made;
 }
 
 // One of the AI pages' changes, made on the file as it is now (read again, en-llm's edit, written beside it and renamed
 // over it); a file whose text fails its checks is never written over. secrets.toml gets this user's access alone.
-void write_ai(const AiWrite& w) {
+Made write_ai(const AiWrite& w, bool again) {
   const std::wstring folder(g_ai_folder);
-  if (folder.empty()) return;
+  if (folder.empty()) return Made::Refused;
   (void)make_dirs(folder);
   constexpr std::size_t kMax = 64u << 10;
   if (w.file == AiWrite::File::Providers) {
     const std::wstring file = folder + L"\\providers.toml";
-    const std::optional<std::string> text = read_text(file, kMax);
-    const en::llm::EditedText edited = en::llm::edit_providers(text.value_or(""), w.edit);
-    const bool ok = edited.ok && write_text(file, edited.text);
-    log(en::shell::Line("ai_write").word("file", "providers").flag("ok", ok)
-            .word("why", edited.ok ? (ok ? "none" : "write") : edited.why),
-        ok ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
-    return;
+    const ConfigText now = read_config(file, kMax);
+    en::llm::EditedText edited;
+    if (!now.held) edited = en::llm::edit_providers(now.text.value_or(""), w.edit);
+    const Made made = made_of(now.held, edited.ok, edited.ok && write_text(file, edited.text));
+    log_made(en::shell::Line("ai_write").word("file", "providers"), made, now.held, edited.why, again);
+    return made;
   }
   const std::wstring file = folder + L"\\secrets.toml";
-  std::optional<std::string> read = read_text(file, kMax);
-  const en::llm::Secret held(read ? std::move(*read) : std::string());
-  const en::llm::EditedSecrets edited = en::llm::edit_secrets(held.reveal(), w.name, w.key ? &*w.key : nullptr);
-  const bool ok = edited.ok && write_private(file, edited.text.reveal());
-  log(en::shell::Line("ai_write").word("file", "secrets").flag("ok", ok)
-          .word("why", edited.ok ? (ok ? "none" : "write") : edited.why),
-      ok ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
+  ConfigText now = read_config(file, kMax);
+  const en::llm::Secret keys(now.text ? std::move(*now.text) : std::string());
+  en::llm::EditedSecrets edited;
+  if (!now.held) edited = en::llm::edit_secrets(keys.reveal(), w.name, w.key ? &*w.key : nullptr);
+  const Made made = made_of(now.held, edited.ok, edited.ok && write_private(file, edited.text.reveal()));
+  log_made(en::shell::Line("ai_write").word("file", "secrets"), made, now.held, edited.why, again);
+  return made;
 }
+
+// The changes that wait to be written, T11's alone: settings.toml's newest batch, which holds every edit of the session,
+// and for each of the AI files its own, in the order they were made, each on the file as the one before it leaves it: a
+// file that can't be written holds up no other. `unsaved` reads which files one could not be written to.
+constexpr std::uint64_t kTryAgainMs = 5000;
+constinit std::atomic<bool> g_unsaved_settings{false}, g_unsaved_providers{false}, g_unsaved_secrets{false};
+constinit std::atomic<std::uint64_t> g_saved_ms{0};
+
+struct Waiting {
+  std::optional<std::vector<en::shell::SettingsEdit>> settings;
+  std::uint64_t settings_at = 0;  // the next try (mono_ms), 0 at once
+  struct File {
+    std::deque<AiWrite> changes;
+    std::uint64_t at = 0;
+  };
+  File providers, secrets;
+
+  void take(AiWrite w) { (w.file == AiWrite::File::Providers ? providers : secrets).changes.push_back(std::move(w)); }
+
+  void write(std::uint64_t now) {
+    if (settings && now >= settings_at) {
+      if (write_settings(*settings, settings_at != 0) == Made::Waits) {
+        settings_at = now + kTryAgainMs;
+      } else {
+        settings.reset();
+        if (settings_at != 0) g_saved_ms.store(since_ms(), std::memory_order_release);
+        settings_at = 0;
+      }
+      g_unsaved_settings.store(settings_at != 0, std::memory_order_release);
+    }
+    for (File* f : {&providers, &secrets}) {
+      while (!f->changes.empty() && now >= f->at) {
+        if (write_ai(f->changes.front(), f->at != 0) == Made::Waits) {
+          f->at = now + kTryAgainMs;
+        } else {
+          f->changes.pop_front();
+          if (f->at != 0) g_saved_ms.store(since_ms(), std::memory_order_release);
+          f->at = 0;
+        }
+      }
+    }
+    g_unsaved_providers.store(providers.at != 0, std::memory_order_release);
+    g_unsaved_secrets.store(secrets.at != 0, std::memory_order_release);
+  }
+};
 
 template <class R>
 R* ring_of(std::atomic<R*>& slot) noexcept {
@@ -281,6 +341,7 @@ DWORD WINAPI writer_main(void*) noexcept {
     std::uint64_t written = f != INVALID_HANDLE_VALUE && GetFileSizeEx(f, &size) ? static_cast<std::uint64_t>(size.QuadPart) : 0;
     en::shell::LogEntry e;
     char out[en::shell::kLineBytes + 64];
+    Waiting waiting;
     for (;;) {
       g_working.store(true);  // before anything is taken, so that logger_busy never sees neither
       bool any = false;
@@ -320,9 +381,9 @@ DWORD WINAPI writer_main(void*) noexcept {
         for (;;) Sleep(1000);
       }
 #endif
-      if (std::vector<en::shell::SettingsEdit>* edits = g_edits.exchange(nullptr, std::memory_order_acq_rel)) {
-        write_settings(*edits);
-        delete edits;
+      if (const std::unique_ptr<std::vector<en::shell::SettingsEdit>> edits{
+              g_edits.exchange(nullptr, std::memory_order_acq_rel)}) {
+        waiting.settings = std::move(*edits);
       }
       if (AiWriteNode* list = g_ai_writes.exchange(nullptr, std::memory_order_acq_rel)) {
         AiWriteNode* ordered = nullptr;  // pushed newest first: turned round, oldest first
@@ -334,11 +395,12 @@ DWORD WINAPI writer_main(void*) noexcept {
         }
         while (ordered != nullptr) {
           AiWriteNode* next = ordered->next;
-          write_ai(ordered->write);
+          waiting.take(std::move(ordered->write));
           delete ordered;
           ordered = next;
         }
       }
+      waiting.write(mono_ms());
       if (CallEntryNode* list = g_call_entries.exchange(nullptr, std::memory_order_acq_rel)) {
         CallEntryNode* ordered = nullptr;  // pushed newest first: turned round, oldest first
         while (list != nullptr) {
@@ -422,6 +484,11 @@ void post_settings_write(std::vector<en::shell::SettingsEdit> edits) noexcept {
     auto* batch = new std::vector<en::shell::SettingsEdit>(std::move(edits));
     delete g_edits.exchange(batch, std::memory_order_acq_rel);  // an older batch not yet written: this one holds it all
   });
+}
+
+Unsaved unsaved() noexcept {
+  return {g_unsaved_settings.load(std::memory_order_acquire), g_unsaved_providers.load(std::memory_order_acquire),
+          g_unsaved_secrets.load(std::memory_order_acquire), g_saved_ms.load(std::memory_order_acquire)};
 }
 
 void set_ai_folder(const std::wstring& config) noexcept {

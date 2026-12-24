@@ -684,6 +684,36 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(body["description"] == settings["settings"]);
 }
 
+TEST_CASE("space: a change the config folder's files don't hold is told until they do") {
+  Space s;
+  REQUIRE(s.valid());
+  SpaceFacts f = title();
+  const auto told = [&] {
+    std::vector<std::pair<std::string, std::string>> out;
+    const json errors = s.body("errors", f);
+    for (const json& c : errors["checks"]) {
+      const std::string text = c["label"].get<std::string>();
+      if (text.find("not saved") != std::string::npos) out.emplace_back(text, c["detail"].get<std::string>());
+    }
+    return out;
+  };
+  CHECK(told().empty());
+  f.unsaved_keys = true;
+  REQUIRE(told().size() == 1);
+  CHECK(told()[0].first == "Your key is not saved: it works now, and is gone at the next start.");
+  CHECK(told()[0].second == "EldenNet can't write secrets.toml: another program may hold it, or it is read-only. "
+                            "EldenNet keeps trying, and this line goes once it has.");
+  f.unsaved_settings = f.unsaved_providers = true;
+  REQUIRE(told().size() == 1);
+  CHECK(told()[0].first == "Your last changes are not saved: they work now, and are gone at the next start.");
+  CHECK(told()[0].second.find("can't write settings.toml, providers.toml and secrets.toml: another program may hold "
+                              "them, or they are read-only.") != std::string::npos);
+  // A settings file with a problem of its own has its own line, and takes no change.
+  f.unsaved_providers = f.unsaved_keys = false;
+  f.settings_refused = true;
+  CHECK(told().empty());
+}
+
 TEST_CASE("space: settings start at their defaults; settings.set validated at its one entry point") {
   Space s;
   REQUIRE(s.valid());

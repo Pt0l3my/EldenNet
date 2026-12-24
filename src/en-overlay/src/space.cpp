@@ -311,6 +311,26 @@ json errors_body(const SpaceFacts& f) {
                                (f.level == Level::Inactive ? ", then start the game again."
                                                            : ": EldenNet reads it again by itself.")));
   }
+  // What the pages changed and the config folder's files don't hold: in use now, and gone at the next start. A file with
+  // a problem of its own is told above and below.
+  std::vector<std::string_view> unsaved;
+  if (f.unsaved_settings && !f.settings_refused) unsaved.push_back("settings.toml");
+  if (f.unsaved_providers) unsaved.push_back("providers.toml");
+  if (f.unsaved_keys) unsaved.push_back("secrets.toml");
+  if (!unsaved.empty()) {
+    std::string files(unsaved.front());
+    for (std::size_t i = 1; i < unsaved.size(); ++i) {
+      files.append(i + 1 == unsaved.size() ? " and " : ", ").append(unsaved[i]);
+    }
+    const bool one = unsaved.size() == 1;
+    checks.push_back(check(one && f.unsaved_keys
+                               ? "Your key is not saved: it works now, and is gone at the next start."
+                               : "Your last changes are not saved: they work now, and are gone at the next start.",
+                           "warn",
+                           "EldenNet can't write " + files + ": another program may hold " + (one ? "it" : "them") +
+                               ", or " + (one ? "it is" : "they are") + " read-only. EldenNet keeps trying, and this "
+                               "line goes once it has."));
+  }
   if (f.ai != nullptr && f.ai->files == AiFiles::Refused) {
     checks.push_back(check(f.ai->kept ? "Your providers file has a problem, so EldenNet keeps the providers it had."
                                       : "Your providers file has a problem, so EldenNet calls no model.",

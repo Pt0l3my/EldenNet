@@ -961,9 +961,9 @@ void read_ai_files(Shell& s, const std::optional<std::string>& settings_text) no
     auto* files = new AiFilesRead();  // lives for the process (R14)
     const std::wstring config = s.paths.data + L"\\config";
     constexpr std::size_t kMax = 64u << 10;  // DESIGN §11.4: a larger file is refused by its size
-    files->providers = read_text(config + L"\\providers.toml", kMax);
-    if (std::optional<std::string> secrets = read_text(config + L"\\secrets.toml", kMax)) {
-      files->secrets = llm::Secret(std::move(*secrets));
+    files->providers = read_config(config + L"\\providers.toml", kMax).text;
+    if (ConfigText secrets = read_config(config + L"\\secrets.toml", kMax); secrets.text) {
+      files->secrets = llm::Secret(std::move(*secrets.text));
     }
     // The presets: a models.toml beside the DLL, else those built in (ARCH §11.4).
     files->models = read_text(s.paths.dll_dir + L"\\content\\eldenring\\models.toml", kMax);
@@ -982,6 +982,8 @@ void ai_files_again(ConfigAgain& again, Shell& s) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     AiState* st = state(s);
     if (st == nullptr || !again.providers || (st->written_at != 0 && again.at_ms <= st->written_at)) return;
+    const Unsaved left = unsaved();
+    if (left.providers || left.secrets || (left.saved_ms != 0 && again.at_ms <= left.saved_ms)) return;
     llm::Secret secrets = again.secrets ? std::move(*again.secrets) : llm::Secret();
     const bool same_keys = secrets.reveal() == st->secrets.reveal();
     if (st->providers_present && *again.providers == st->providers && same_keys) {
