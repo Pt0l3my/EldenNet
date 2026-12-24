@@ -6625,8 +6625,9 @@ def read_clock_gal(gal):
     with open(path, "w") as f:
         f.write(changed)
     # And the build's layout cut down to what the game's holds after step L6: the event flags' store and the tree's
-    # records, no other class. EldenNet's own discovery is then not ready to start, but finds the flags' group, and
-    # the backend reads the flags alone.
+    # records, no other class, and not the gear's places, which the layout refuses without the character sheet's array.
+    # EldenNet's own discovery is then not ready to start, but finds the flags' group, and the backend reads the flags
+    # alone.
     layouts = os.path.join(gal, "layouts")
     cut = 0
     for name in os.listdir(layouts):
@@ -6635,7 +6636,7 @@ def read_clock_gal(gal):
         keep, out = True, []
         for line in lines:
             if line.startswith("["):
-                keep = (not line.startswith("[class.") or line.startswith("[class.event_flags") or
+                keep = (not line.startswith(("[class.", "[gear]")) or line.startswith("[class.event_flags") or
                         line.startswith("[class.flag_node"))
                 cut += 0 if keep else 1
             if keep:
