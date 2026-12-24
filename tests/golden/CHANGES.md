@@ -11,6 +11,12 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-24 page `ai.models` (title, banner, starting, world) and `setup`: GraceUI 0.2.166. The table of services shows
+  its Models column at this width, as the first column gives way (D446); a picker with nothing to choose says why inside
+  its own box and no longer in front of it (D447). In the browser a key that is set has Change beside it, not Save
+  (D449).
+- 2026-12-24 page `docs`, and every state's `topics.json`: a shorter title of one guide, "Installing, starting and
+  updating", which was cut short on a narrow screen at the menu's largest size; and the licences name GraceUI 0.2.166.
 - 2026-12-24 `boss-attempts` fnv1a64:044dd2603d0fc9d7: the header's `rules_hash` alone, for the comment on PlayerDied's
   three rules (content/eldenring/augur/world.toml): one death is told once, until the Tarnished lives again. No event
   changes: the route's one death was told once already.

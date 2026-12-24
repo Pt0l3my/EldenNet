@@ -156,10 +156,6 @@ shape = "state"
 family = true
 private = true
 
-# Each job's model picker's choices (GraceUI D193): what the job's server listed last, as {"choices": [...]}; each job's
-# stand-in's, what the stand-in's server listed; and every server picker's: the providers of providers.toml on the side
-# the player runs models on, whose key was not refused.
-
 # Every job's provider picker's choices (GraceUI D193): the providers of providers.toml on the side the player runs
 # models on, whose key was not refused.
 
@@ -665,15 +661,12 @@ home = "settings.interface"
 effect = "now"
 availability = "live"
 
-# AI › Models and servers' settings, in providers.toml (PAGES §4.6.2): where models run, and each job's server, model and
-# stand-in, its `[slots.<slot>]`: pickers (GraceUI D193), a server's choices the providers of the side chosen, a model's
-# what its server has, their values the job's now, EldenNet's or the ones chosen. A server chosen for a job takes the
-# job's model with it where it has it too, or, on a server of the player's own, the model it holds loaded; otherwise it
-# waits, shown, for one of its models. A reset of the job's server or model clears the job's pick, its stand-in with it;
-# a reset of either stand-in row clears the stand-in alone; a picker's Default (D199) is the row's reset. The job's rows
-# count as changed only while providers.toml holds a model for it (D198), so their help says what Default means. Their
-# effect is the next request: en-llm takes a changed configuration at once. Keys are no settings rows since GraceUI
-# 0.2.8: each is its provider's row secret (D194).
+# AI › Models and servers' settings, in providers.toml (PAGES §4.6.2): where models run, and each job's provider and model
+# name, its `[slots.<slot>]`. A provider is a picker (GraceUI D193) over those of the side chosen; a job with none of its
+# own shows Default, and its help says whose that is. A model's name is the player's own words, never needed: left empty
+# it is the job's title, which the field shows, faint, as its `example` (GraceUI D448; a test holds the five beside
+# en-llm's job_title). Their effect is the next request: en-llm takes a changed configuration at once. Keys are no
+# settings rows since GraceUI 0.2.8: each is its provider's row secret (D194).
 
 [[setting]]
 key = "ai.where"
@@ -751,6 +744,7 @@ availability = "live"
 key = "slots.dialogue.model"
 type = "text"
 default = ""
+example = "dialogue"
 label = "Dialogue: model name"
 help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"dialogue\". It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "conversation", "talk", "chat", "reply", "greeting"]
@@ -762,6 +756,7 @@ availability = "live"
 key = "slots.bark_pool.model"
 type = "text"
 default = ""
+example = "combat"
 label = "Combat: model name"
 help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"combat\", or the title you gave Dialogue while Combat has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "combat", "fight", "barks", "battle", "lines"]
@@ -773,6 +768,7 @@ availability = "live"
 key = "slots.decisions.model"
 type = "text"
 default = ""
+example = "target-selector"
 label = "Target selector: model name"
 help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"target-selector\", or the title you gave Dialogue while the target selector has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "target", "selector", "decisions", "addressee", "who", "next"]
@@ -784,6 +780,7 @@ availability = "live"
 key = "slots.actions.model"
 type = "text"
 default = ""
+example = "actions"
 label = "Actions: model name"
 help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"actions\". It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "actions", "gestures", "do"]
@@ -795,6 +792,7 @@ availability = "live"
 key = "slots.memory.model"
 type = "text"
 default = ""
+example = "memory"
 label = "Memory: model name"
 help = "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"memory\", or the title you gave Dialogue while Memory has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it."
 synonyms = ["model", "title", "name", "memories", "remember", "diary"]

@@ -189,7 +189,7 @@ fill    tint.select   350, 296  504x70   clip2
 fill    gold          350, 296    3x70   clip2
 text    gold.hi       365, 305  141x28   clip2 glyphs 14 "Getting started"
 text    ink.mute      365, 332  397x25   clip2 glyphs 40 "From a fresh install to your first conversation"
-text    ink.hi        365, 375  469x28   clip2 glyphs 44 "Installing and starting EldenNet, and updating GraceUI"
+text    ink.hi        365, 375  309x28   clip2 glyphs 30 "Installing, starting and updating"
 text    ink.mute      365, 402  405x25   clip2 glyphs 39 "What is in the download, and what each part does"
 text    ink.hi        365, 445  272x28   clip2 glyphs 24 "What is sent to your provider"
 text    ink.mute      365, 472  363x25   clip2 glyphs 35 "What leaves this PC, where it goes and when"
@@ -292,8 +292,8 @@ text    ink.body      949,1484  609x28   clip1 glyphs 52 "network. You can use b
 text    gold          919,1540  216x28   clip1 glyphs 21 "Your first conversation"
 text    ink.mute      919,1575   19x28   clip1 glyphs 2 "1."
 text    ink.body      954,1575  300x28   clip1 glyphs 27 "Install EldenNet and GraceUI as "
-text    gold.hi      1254,1575  506x28   clip1 glyphs 48 "Installing and starting EldenNet, and updating GraceUI"
-text    ink.body     1760,1575   56x28   clip1 glyphs 5 " says."
+text    gold.hi      1254,1575  309x28   clip1 glyphs 30 "Installing, starting and updating"
+text    ink.body     1563,1575   56x28   clip1 glyphs 5 " says."
 text    ink.mute      919,1608   19x28   clip1 glyphs 2 "2."
 text    ink.body      954,1608  188x28   clip1 glyphs 16 "Start the game with "
 text    ink.body     1142,1608  184x25   clip1 glyphs 21 "eldennet-launcher.exe"
@@ -409,4 +409,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 293  510x76   r5 w3 clip1
-# 286 items, 14010 vertices, 33915 indices, 6 commands; check_draw_list: passes
+# 286 items, 13954 vertices, 33831 indices, 6 commands; check_draw_list: passes

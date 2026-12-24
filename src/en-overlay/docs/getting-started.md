@@ -42,7 +42,7 @@ first conversation.
 
 ## Your first conversation
 
-1. Install EldenNet and GraceUI as [Installing and starting EldenNet, and updating GraceUI](doc:installing) says.
+1. Install EldenNet and GraceUI as [Installing, starting and updating](doc:installing) says.
 2. Start the game with `eldennet-launcher.exe`. The first time, read the notices it shows before the game starts.
 3. Open the menu with **F5**, at the title screen or in play. The first time, it opens on **Set up EldenNet**, a few
    short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address.

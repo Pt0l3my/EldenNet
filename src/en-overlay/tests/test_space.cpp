@@ -536,7 +536,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open"}));
-  // The floor's minor, GraceUI 0.2.165's (D264: register_pages refuses a newer one): 1.37's section shown with a topic,
+  // The floor's minor, GraceUI 0.2.166's (D264: register_pages refuses a newer one): 1.38's example in a
+  // text setting's empty field (D448), 1.37's section shown with a topic,
   // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
   // D432), 1.35's setting beside its switch (D425 to D427), 1.34's list under headings and switch that asks (D409, D410), 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's
   // node image (D370), 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's
@@ -545,7 +546,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 37);
+  CHECK(pages["minor"] == 38);
   // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
   CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
                                         {"command", "ai.pause"},
@@ -2731,7 +2732,7 @@ TEST_CASE("space: Bug report: the shapes a shared report never holds, and EldenN
   }
   CHECK(report_never("id 76561197960287930") == "Steam account number");
   CHECK(report_never("key sk-invented-0123456789") == "key");
-  for (const char* ours : {"3.14.15.0, supported", "1.10.0.0", "1.16.1.0", "0.2.165 or later", "10.0.0", "Saved: yes",
+  for (const char* ours : {"3.14.15.0, supported", "1.10.0.0", "1.16.1.0", "0.2.166 or later", "10.0.0", "Saved: yes",
                            "ai.models/prebake", "GraceUI\\user", "a/b", "task-force", "sk-1", "7656119796028793", ""}) {
     CHECK_MESSAGE(report_never(ours).empty(), ours);
   }

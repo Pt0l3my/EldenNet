@@ -120,7 +120,7 @@
         "about": "What is in the download, and what each part does",
         "headings": "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
         "id": "installing",
-        "title": "Installing and starting EldenNet, and updating GraceUI"
+        "title": "Installing, starting and updating"
       },
       {
         "about": "What leaves this PC, where it goes and when",
@@ -477,7 +477,7 @@
             },
             {
               "doc": "installing",
-              "text": "Installing and starting EldenNet, and updating GraceUI"
+              "text": "Installing, starting and updating"
             },
             {
               "text": " says."

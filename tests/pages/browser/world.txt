@@ -67,11 +67,11 @@ page ai.models:
   ACTIONS
   OpenRouter
   Set
-  Save
+  Change
   Cooling down, 42 s left 214 models Look againUse for every jobRemove
   Spare cloud
   Refused
-  Save
+  Change
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
   Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
@@ -455,11 +455,11 @@ page ai.models:
   ACTIONS
   OpenRouter
   Set
-  Save
+  Change
   Cooling down, 42 s left 214 models Look againUse for every jobRemove
   Spare cloud
   Refused
-  Save
+  Change
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
   Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
@@ -850,11 +850,11 @@ page ai.models:
   ACTIONS
   OpenRouter
   Set
-  Save
+  Change
   Cooling down, 42 s left 214 models Look againUse for every jobRemove
   Spare cloud
   Refused
-  Save
+  Change
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
   Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
