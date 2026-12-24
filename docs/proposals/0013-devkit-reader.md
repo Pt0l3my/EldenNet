@@ -4,8 +4,7 @@
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
 reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
-(§15.5), §16 (§16.7) and §17 (§17.6).** §18 is answered and waits (§18.6);
-nothing of it is built.
+(§15.5), §16 (§16.7) and §17 (§17.6). Of §18, agreed by Engine (K655), the reader's side is built (§18.8).**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -473,7 +472,7 @@ with that `id`: its own word again, or `fault`, whose `why` is one of §7's word
 
 | To the child | Fields | The answer |
 |---|---|---|
-| `open` | `v`: the messages' version, 1. Body: the full path of the game's executable | `ready`, with `v`, the build's `label`, the version of the `game` (four numbers, or none), the `archives` found and those `usable`, `oodle` (`ok` or a fault's word), and `lowered`: whether the child's rights are lowered. It comes first and once; after a `fault`, which has the `id` 0, the child ends |
+| `open` | `v`: the messages' version, 2 since §18.8. Body: the full path of the game's executable | `ready`, with `v`, the build's `label`, the version of the `game` (four numbers, or none), the `archives` found and those `usable`, `oodle` (`ok` or a fault's word), and `lowered`: whether the child's rights are lowered. It comes first and once; after a `fault`, which has the `id` 0, the child ends |
 | `check` | | The install's self-test, its files read anew. `parts`: for each kind of file the tools need, `ok` or a fault's word: `masks`, `tiles` (their list), `tile`, `items` and `menus` (the two text binders), `placement`, `model`. `millis`: how long it took (K440) |
 | `maps` | | `base`, `under` and `expansion`: how many places of the finest level have a tile; 0 for a map that isn't there |
 | `tile` | `map` (one of those words), `level` (0 to 2), `column` and `row`, from the top left, below 41, 31 or 9 by the level | `seen`: how many of its pixels are map. Body: 256 by 256 pixels, four bytes each, rows top first; none when `seen` is 0, as where the map has no tile |
@@ -486,6 +485,7 @@ with that `id`: its own word again, or `fault`, whose `why` is one of §7's word
 - **A text** is looked for in the newest layer the player has, which holds the older ones' tables too. English at first.
 - `before` and `after` let the page step through a table without a list of it: one text at a time, and none in advance.
   They pass over the numbers without a text: in the talk table those are 51,300 of 59,587 (y1.39).
+- **§18.8 has three questions more,** for the icons.
 - **There is no question that takes a path or names a file,** none that answers with more than one text or picture, and
   none for the keys.
 - Later pieces add questions of their own and raise `v`: a content plugin's ids (1.1), pictures, models. The two sides
@@ -1090,8 +1090,9 @@ for 195 flags, and `en-0081-dp54`, for ten talks.
 
 ## 18. A viewer for the game's images: the reader's half (O78)
 
-*A note, 2026-12-24. Engine Support writes the page's half (their ESQ9; Engine has the proposal as ES25). Nothing is built before Engine
-agrees. Every layout named here is a lead (O48).*
+*A note, 2026-12-24. Engine Support writes the page's half (their ESQ9; Engine has the proposal as ES25). Engine agreed on the same day (K655):
+the viewer comes now, icons alone, in Developer mode and with the game closed. Where the reader was built otherwise than §18.1 to §18.3 say, §18.8 tells it. The
+icons' layout was a lead until en-0088 (§18.7).*
 
 O78 has the dashboard's tools show models, textures and texts. The texts and the map are there (§13.7). Images come next, as the reader
 has nearly all they need. Models come later: of a model the reader gives the shape alone (§12.1), and the page would need a drawing
@@ -1107,7 +1108,7 @@ one pattern a kind, as it does for a map (§12.1), so there is still no list of 
 | `icons`, first | An item's icon, which the game's own table of items holds | One binder in two files, like the map's tiles: one image is read without the others |
 | `characters`, later | A character's model, four digits, which the maps' placement files hold | A pack of textures for each |
 
-Three questions are added, and `v` goes up by one (§13.4):
+Three questions are added, and `v` goes up by one (§13.4; their fields as built: §18.8):
 
 | To the child | Fields | The answer |
 |---|---|---|
@@ -1184,3 +1185,33 @@ The owner allowed the count on 2026-12-24 ("Allow both"), and it goes along with
 - **What the run told (en-0088, y1.76):** the leads hold for both kinds, each with a pack in high and one in low quality, and none in the place without one. Of 200 icons'
   packs every image is BC7 with one level, 1024 pixels a side in high quality and 512 in low, and the largest pack has 1,048,802 bytes. So the page
   needs **no new unpacker** for them. The characters' textures are BC7, BC1 and BC4 but for 25 of 2,928, up to 4096 × 2048 and 27.2 MB a pack.
+
+### 18.8 As built: the reader's half
+
+Built on 2026-12-24 (feat/quarry 77391cf1) and tested on an invented game. Agreed with Engine Support beforehand: `quality` and `stored`.
+
+| To the child | Fields | The answer |
+|---|---|---|
+| `packs` | `kind` (`icons`) | `packs`: how many different numbers have a pack. `first`: the lowest of them, or none |
+| `pack` | `kind`, `number` | `quality`: `high`, `low`, or none when nothing lies under that number. `why`: `ok`, or a fault's word when this pack can't be read. `before` and `after`: the nearest numbers with a pack, or none. `images`: for each its format, width, height, `levels` and `stored`, 128 at most. `more`: how many were left out. Body: the images' names, a line each |
+| `image` | `kind`, `number`, `image` (from 0 to 127), `level` (0 to 6), `column`, `row` | `seen`, and a body as `tile`'s |
+
+- **Which pack.** The high quality counts. The low one is read only where the high one is missing, and the answer says so. Both lists are read once and kept, and
+  so is one pack. A second file of the same number in one list is passed over, and so is one whose name has no number.
+- **A broken pack** is told in `why`, with `before` and `after`, so that the page can step past it. A `fault` answers `pack` only when the list
+  itself can't be read. This stands in place of §18.1's `has`.
+- **`levels` and `stored`.** `stored` is how many the file has. `levels` is how many can be asked for, and it follows from the size alone: each half of the one before,
+  rounded down but never 0, to the first that lies in one tile. 0 means that the image can't be shown: its format is still told, or `other` and no size when
+  its head can't be read. One header (`en/dk/messages.hpp`) reckons levels and tiles for both sides.
+- **Which level is shown.** The image's own where it has it. Any other is made from the smallest that it has: each pixel is the mean of those it stands for, a colour counted
+  by its alpha, and the last of a row or a column takes in the odd ones at the edge.
+- **What is unpacked:** BC1 and BC7, and of those only the blocks under the tile, a strip at a time. All else is `unsupported`: the 200 icons that were
+  opened are BC7 (§18.7).
+- **Past the edge:** a tile there has `seen` 0 and no body. A level or an image that isn't there is `not_found`.
+- **Names:** a control character is made a space, so that each name keeps to its line.
+- **The self-test** has no part for the icons. The viewer tells for itself what it can't read, and a new part would change the page Tools › Devkit.
+- **Time,** on this container: 1 ms for a tile of 1,024 pixels a side at full size, 17 ms for its smallest level. An image of 16,384 a side with one level
+  takes 7 s for its smallest, near the dashboard's 10 s; of the owner's 200 icons that were opened none has more than 1,024 (§18.7).
+- **Tests:** each message there and back and each rule broken in turn; the lists' order, the two qualities and the numbers beside one; every tile of every level against the
+  whole picture made smaller; the program itself through its pipes, with a wide picture, a small one, a form it can't show, a broken pack and one that is too large. The fuzz targets
+  `dk_messages`, `dk_pixels` and `dk_texture` cover what is new. There is no new parser and no new library, and DataPiler's interface stays 16.

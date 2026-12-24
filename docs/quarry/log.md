@@ -1678,3 +1678,15 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
 - **In the tower** the talk sets 1034509407 with nothing asked but the place. It sets 12019275 the first time. It sets 12019276 whenever 12019275 is set, also when 12019276 is set already, so that is what she says from then on.
 - **1042369415** keeps her silent everywhere while it is set. It comes with 3759 (y1.80), and the witch's own talk takes it back.
 - O242 isn't touched by this: it lets EldenNet's doll talk in more places than the game's own entry does.
+
+### y1.86 The icons' viewer: a broken pack is an answer and not a fault, and levels follow from the size alone
+
+`2026-12-24` · METHOD · `#devkit` · refs: O78; 0013 §18.8; y1.76; K655
+
+- **A fault for one broken pack would trap the page.** Previous and Next go by the numbers beside it, and a fault carries none. So a pack that can't be read has its reason in its own answer,
+  with both numbers. A fault is left for the list itself.
+- **`levels` is a function of width and height,** in the header that both sides include. The file's own count is told beside it, for the page's table alone. So the two sides can't disagree
+  on which tiles there are, and the check on the answer holds the two to each other.
+- **A level's side is rounded down,** as in the files themselves. When the reader makes a level, the last pixel of a row or a column stands for the odd ones left over, else a thin line at the right
+  or the bottom edge would vanish.
+- **One tile at a time is enough, even for a large image:** the blocks under it are unpacked in strips, so memory stays small. Only the smallest level of a very large image with one level is slow (7 s at 16,384 a side, here).
