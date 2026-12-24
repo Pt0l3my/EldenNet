@@ -21,7 +21,7 @@ Of seven such questions 1 found its line before, and all do now. A fresh set of 
 was put once: 3 now, none before. After a few more words the same 14 find 9. Questions for Stormveil's own lord, put to
 four people: 20 of 24 before, 24 now. Of 80 everyday sentences none brings a new line.
 
-## For the Engine's yes (its files, e467)
+## In the Engine's files (e467): read by Engine, 2026-12-24 (K618), all as they stood
 
 | File | Stage, level | Why |
 |---|---|---|

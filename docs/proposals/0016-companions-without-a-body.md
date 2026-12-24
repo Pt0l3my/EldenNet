@@ -4,7 +4,8 @@
 rules in §3 to §8 are the knowledge session's, checked against the engine by the Engine session the same day. Engine
 Support builds the talk. §11 is decided too: a picture first.** A bare §n is a section of this proposal; DESIGN and
 NPC are docs/design/DESIGN.md and npcs-and-dialogue.md. Where this text and the designs differ, the designs hold
-until they are changed. **§12, her visits before the doll, was decided by the owner on 2026-12-24.**
+until they are changed. **§12, her visits before the doll, was decided by the owner on
+2026-12-24 (O245).**
 
 ## 1. What the owner asked for
 
@@ -236,13 +237,27 @@ the first talk may have no step at all (SPECULATION); then she stays away, which
 - **She begins, always.** Her picture stands beside the chat box with her first line. The talk key does not call her.
 - **What brings her** is a moment that concerns her: the star's fall, the hidden city reached, a great foe brought
   down, a new land, or a long quiet stretch. The pacing settings limit it, with an allowance of her own, never a count.
-- **The talk stays open until she goes:** when the player closes it, when a fight begins, or after a quiet while.
+- **The talk stays open until she goes:** when the player closes it, when a fight begins, or after a quiet while, at the
+  talk's own idle limit (K618).
 - **Only the Tarnished hears her** (§7). The gates of §6 hold.
 - **She does not come in the Roundtable Hold,** the house of the Two Fingers, whom she would be rid of. That is our own
   rule and not one of the game's.
 - **She knows what her stage gives her,** and takes in nothing between visits: the doll's witnessing (§5) begins with
   the doll.
 - **One switch for her** covers the visits and the doll.
+
+**Her lines for a visit,** for the engine to set, in the knowledge session's words. A name stands where the braces are.
+
+| Where | The line |
+|---|---|
+| In place of her stage's `where` | You show yourself to this Tarnished, who alone sees and hears you, while you stay in your tower among the Three Sisters. |
+| The star's fall | A star has struck the land since you last spoke. You have chosen to show yourself, and may speak of it. |
+| The hidden city, a new land | This Tarnished has come into {the land}, where they had not been on this journey. You have chosen to show yourself, and may remark on it. |
+| A great foe brought down | This Tarnished has just brought down a great foe. You have chosen to show yourself, and may remark on it. |
+| A long quiet stretch | It has been quiet for a while. You have chosen to show yourself, for a thought of your own. |
+
+They say that she chose it and not why, and nothing of the way it is done: no source we have tells that, and a prompt
+must not ask for an invention (O237).
 
 **In her tower, where she stands in person, the player can begin a talk, as with anyone** (O45). The owner's words are
 read as being about the visits; the owner has been told of it.

@@ -514,3 +514,9 @@ his servant's attack and after his ward's leaving; Gostoc found out; Hewg's task
 the gaol and the letting out; the jars' child asked and asleep; Latenna's two in the snow; Melina's three; the doll's
 second telling; Rogier's first errand; Sellen asking for her true body; and Seluvis's two. The next run looks at Enia,
 Gideon, the prisoner's body and the doll's second talk (Quarry's 43 and y1.70).
+
+**Later, 2026-12-24 (Quarry's 49).** The batch is in, with two more numbers from the next run: `enia.refused` and
+`prisoner.potion`, both LIKELY. So 33 steps got a number, and the game can read 181 of the 202 stages after a first one,
+161 of 201 before. The doll's three talks keep none until the watch on them is back; her two that a flag is known for
+don't wait for each other. D's two flags don't prove each other either. Latenna's two in the snow are her voice with no
+body there, and no flag for them is known.

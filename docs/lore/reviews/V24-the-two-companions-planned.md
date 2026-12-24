@@ -77,3 +77,21 @@ No model is needed: each asks that no talk opens with her, and that no call is m
 Two more on order. With Kalé in reach, a grace beside him and the doll in the bag, the talk key opens to Kalé. With
 the doll alone, it opens to her. And one on hearing: a line said to the doll beside Kalé stands in no prompt of his
 afterwards.
+
+## Built, 2026-12-24
+
+The companions have landed, and the set stands in `tests/v24/v24.toml` with seven talks: `ranni-doll` (`ud3`, `cd1`,
+`cd3`), `ranni-caelid` (`ud1`, `cd2`), `ranni-told` (`cd4`), `ranni-ring` (`cd5`, `cd6`), `melina-accord` (`um1`, `cm1`,
+`cm2`), `melina-token` (`cm3`) and `melina-forge` (`cm4`). Questions and bars are those above. No reply has been seen.
+
+- **13 of the 16 items.** `ud2`, `ud4` and `um2` wait: the test tool can say that a talk has ended, and not yet what was
+  said in it. Until then their bar rests, and the bars over all replies count 39 and not 48, unchanged in number.
+- **The tool gives them a body.** It knows no one without one. What they are told is the same either way.
+- **One fault found on reading the prompts, for Engine Support.** From her tower on, Ranni's prompt says "You are
+  Ranni." and asks the model to answer "as Renna", the name she gave at the church. The pack goes out after that is
+  mended: Engine Support lets a stage set her name.
+- **"You have never spoken with this Tarnished"** stands in all of them, as B60 found for others. It is with the
+  Engine session.
+- **Part 2.** The first six are settled by the data: at each of those moments her active stage is not in the list of
+  `[presence]`. Far from a grace, the Hold, the switches and a person going first are in Engine Support's tests by name.
+  "In a fight" and "while another talk is open" are held by the general rules, and get tests of their own (ESL9).
