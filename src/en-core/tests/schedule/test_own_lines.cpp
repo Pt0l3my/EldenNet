@@ -1414,6 +1414,26 @@ TEST_CASE("own lines: one with no body says its thoughts to the Tarnished, in th
   CHECK(r.said[0].motive == augur::Motive::Autonomy);
 }
 
+TEST_CASE("own lines: one with no body is silent in a fight and while another talk is open, and speaks once it is over") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::WithTarnished;
+  r.dist = 0.0f;
+  SUBCASE("a fight of the Tarnished's") { r.engaged = true; }
+  SUBCASE("a talk with someone else") { r.conversation_open = true; }
+  SUBCASE("a talk of the game's own") { r.native_talk = true; }
+  r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
+  r.at(1100, {r.tick()});  // a moment of hers and a thought alike
+  r.at(2000, {r.tick()});
+  CHECK(r.requests.empty());
+  r.engaged = r.conversation_open = r.native_talk = false;
+  r.at(2100);  // over
+  r.at(9000);  // and past the quiet after a talk
+  r.moment(augur::PlaceEntered{8, {}}, "you just came with the Tarnished into Caelid", "Caelid");
+  r.at(9100);
+  CHECK(r.requests.size() == 1);
+}
+
 TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land and on a talk just over, and no other") {
   const auto land = [](Road& r) {
     r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");

@@ -170,9 +170,9 @@ void OwnLines::fall_back(const Directory& personas, Pacer& pacer, Mono now, std:
   l.ready_at = now;
 }
 
-OwnReading own_reading(const Persona& p, std::string_view shown_name) {
+OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view shown_name) {
   OwnReading r;
-  for (const std::string_view n : {shown_name, std::string_view(p.display_name_fallback)}) {
+  for (const std::string_view n : {shown_name, std::string_view(p.name_at(stage)), std::string_view(p.display_name_fallback)}) {
     if (!n.empty() && std::find(r.self.begin(), r.self.end(), n) == r.self.end()) r.self.emplace_back(n);
   }
   r.names = r.self;
@@ -200,7 +200,7 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
     return;
   }
   const Persona& p = personas.persona(l.persona);
-  const OwnReading read = own_reading(p, l.name);
+  const OwnReading read = own_reading(p, l.stage_at, l.name);
   std::vector<Sentence> sentences;
   auto stream = in.parts->sanitizer.open(SanitizeContext{read.self});
   stream->feed(l.raw, sentences);

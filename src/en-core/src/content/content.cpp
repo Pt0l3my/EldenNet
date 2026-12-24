@@ -62,7 +62,7 @@ constexpr std::array<Field, 10> kPersonaSeed = {
 constexpr Spec kPersonaSeedSpec{kPersonaSeed};
 constexpr std::array<Field, 2> kWhereIn = {required(region("region")), required(text("where", 20))};
 constexpr Spec kWhereInSpec{kWhereIn};
-constexpr std::array<Field, 31> kStage = {
+constexpr std::array<Field, 32> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -74,6 +74,9 @@ constexpr std::array<Field, 31> kStage = {
     text("gist", 60),
     text("road", 30),
     region("at"),
+    // What the speaker is called from this stage on, where it is another name than display_name_fallback, the one of the
+    // first meeting; kept by the later stages until one sets its own (Persona::name_at).
+    text("name", 0, 32),
     choice("hears", kHears),
     moved("knows", kMovedKnows),
     text("awaits", 0, 64),
@@ -408,18 +411,24 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     } else if (!p.stages.empty()) {
       s.at = p.stages.back().at;
     }
+    if (const auto v = st["name"].value<std::string>()) {
+      s.name = *v;
+    } else if (!p.stages.empty()) {
+      s.name = p.stages.back().name;
+    }
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
     // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
     // Unknown `when`.
-    constexpr std::array<std::string_view, 14> kShows = {"identity", "beckon", "gist",  "where",   "mood",
+    constexpr std::array<std::string_view, 15> kShows = {"identity", "beckon", "gist",  "where",   "mood",
                                                          "road",     "at",     "hears", "heard",   "short",
-                                                         "journey",  "journey_fell", "seed", "summary"};
+                                                         "journey",  "journey_fell", "seed", "summary", "name"};
     s.shows = std::any_of(kShows.begin(), kShows.end(), [&](std::string_view k) { return st.contains(k); }) ||
               (s.own_chat && s.chat == ChatMode::Allowed);
     if (i == 0) {
       if (s.when != "true") errors.add(file.path, s.line, at + ".when: the base stage's must be \"true\"");
       if (st.contains("seed")) errors.add(file.path, s.line, at + ".seed: the base stage's seed is the persona's [seed]");
       if (st.contains("summary")) errors.add(file.path, s.line, at + ".summary: the base stage's is public.summary");
+      if (st.contains("name")) errors.add(file.path, s.line, at + ".name: the base stage's is display_name_fallback");
       for (const std::string_view k : {std::string_view("road"), std::string_view("at"), std::string_view("state")}) {
         if (!st.contains(k)) errors.add(file.path, s.line, at + "." + std::string(k) + ": the base stage must set it");
       }
@@ -665,6 +674,12 @@ Approach Persona::approach_at(std::size_t active) const noexcept {
 ChatMode Persona::chat_at(std::size_t active) const noexcept {
   if (stages.empty()) return ChatMode::Mute;
   return stages[std::min(active, stages.size() - 1)].chat;
+}
+
+const std::string& Persona::name_at(std::size_t active) const noexcept {
+  if (stages.empty()) return display_name_fallback;
+  const std::string& name = stages[std::min(active, stages.size() - 1)].name;
+  return name.empty() ? display_name_fallback : name;
 }
 
 bool Persona::away_at(std::size_t active, std::string_view region, std::span<const std::string> beside) const noexcept {

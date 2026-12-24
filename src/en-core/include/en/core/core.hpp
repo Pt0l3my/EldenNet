@@ -484,6 +484,10 @@ class Core {
   // own lines come by their steps.
   std::optional<HeardLine> overhear(proto::ChrHandle speaker, std::string_view text,
                                     const std::optional<augur::ActorRef>& to);
+  // A talk of the Tarnished's with `with`, just over, as one who travels along knows it (note_moments), with its last
+  // lines, each with whether the Tarnished said it. For the eval's sets of unasked lines alone, as overhear is.
+  std::optional<augur::EventId> talk_ended(std::size_t witness, const std::string& with,
+                                           std::span<const std::pair<bool, std::string>> last);
 
  private:
   void place_in(proto::WorldSnapshot& s) const;

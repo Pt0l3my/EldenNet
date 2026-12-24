@@ -744,6 +744,25 @@ TEST_CASE("a stage's summary: who a persona has become, for the decisions alone,
   CHECK(r.dump().find("keeper of bees") == std::string::npos);
 }
 
+TEST_CASE("a stage's name: what the speaker is called from there on, kept by the later stages") {
+  const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"Jenny\"") +
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n";
+  CHECK(has(errors_of(kIndex, with(kWren, "at = \"limgrave\"", "at = \"limgrave\"\nname = \"Jenny\"").c_str()),
+            "stages[0].name: the base stage's is display_name_fallback"));
+  CHECK(has(errors_of(kIndex, with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"\"").c_str()),
+            "stages[1].name: is empty"));
+  const auto files = pack_of(kIndex, text.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.name_at(0) == p.display_name_fallback);
+  CHECK(p.name_at(1) == "Jenny");
+  CHECK(p.name_at(2) == "Jenny");  // kept
+  CHECK(p.name_at(9) == "Jenny");  // past the last: the last
+  CHECK(p.stages[1].shows);        // another name shows who they are: never on an Unknown `when`
+  CHECK_FALSE(p.stages[2].shows);
+}
+
 TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its line on the fell step (K72)") {
   const std::string pair = "state = \"asleep\"\njourney = \"A line.\"\njourney_title = \"A title\"";
   const auto load = [](const std::string& text) {
@@ -928,8 +947,8 @@ TEST_CASE("errors name the file, the line and the key, and never quote a value")
     const std::string bad = with(kWren, "schema = 1", "schema = 1\n\x01");
     CHECK(has(errors_of(kIndex, bad.c_str()), "is refused before it is parsed"));
     std::string big = kWren;
-    big += "# " + std::string(17 * 1024, 'x') + "\n";
-    CHECK(has(errors_of(kIndex, big.c_str()), "personas/wren.toml:0: is larger than 16 KB"));
+    big += "# " + std::string(25 * 1024, 'x') + "\n";
+    CHECK(has(errors_of(kIndex, big.c_str()), "personas/wren.toml:0: is larger than 24 KB"));
   }
   SUBCASE("a disabled row's record is not read") {
     const std::string off = with(kIndex, "npc_params", "enabled = false\nnpc_params");

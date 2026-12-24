@@ -176,6 +176,7 @@ journey = "By night a witch sat on the wall of a ruined church in Limgrave, aske
 
 [[stages]]
 id = "in_tower"
+name = "Ranni"                        # she tells it there; until then the name of the first meeting
 when = "passed('ranni.met_in_tower')" # LIKELY (B59; tracks.md §18): met at the top of her tower; kept (B59)
 identity = "You are Ranni."
 at = "liurnia"

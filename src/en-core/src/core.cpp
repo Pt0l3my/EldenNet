@@ -1087,7 +1087,8 @@ std::string Core::shown_name(std::size_t persona) const {
     }
   }
   // A name in letters EldenNet cannot draw, from an install in another script: the record's own, in English (O26).
-  return name.empty() || !NpcNames::drawable(name) ? directory_.persona(persona).display_name_fallback
+  // One the game never names where they speak, a companion with no body, by the name their stage gives them.
+  return name.empty() || !NpcNames::drawable(name) ? directory_.persona(persona).name_at(persona_stage(persona))
                                                    : std::string(name);
 }
 
@@ -1636,14 +1637,15 @@ namespace {
 
 // The file's lines as the chat box's history shows them (proposal 0012 §3.3): each persona by the name the box gives
 // it, the time as the line's `tod` kept it; a line naming a persona the content no longer has is left out.
-std::vector<PastLine> earlier_lines(const std::vector<proto::StoredEvent>& rows, const Directory& cast) {
+std::vector<PastLine> earlier_lines(const std::vector<proto::StoredEvent>& rows, const Directory& cast,
+                                    const std::function<std::string(std::size_t)>& shown) {
   using Who = proto::HistoryLine::Who;
   const auto name = [&](std::string_view ref) -> std::optional<std::string> {
     constexpr std::string_view kPersona = "persona:";
     if (!ref.starts_with(kPersona)) return std::nullopt;
     const auto idx = cast.find(ref.substr(kPersona.size()));
     if (!idx) return std::nullopt;
-    return cast.persona(*idx).display_name_fallback;
+    return shown(*idx);
   };
   std::vector<PastLine> out;
   out.reserve(rows.size());
@@ -1784,7 +1786,10 @@ void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
     out.forgot.push_back(Outputs::Forgot{e.forgot->ask, e.forgot->journey, std::move(e.forgot->persona),
                                          e.forgot->done ? Outputs::Forgot::End::Done : Outputs::Forgot::End::Failed});
   }
-  if (e.recent_lines && content_loaded_) conversation_.seed_history(earlier_lines(*e.recent_lines, directory_));
+  if (e.recent_lines && content_loaded_) {
+    conversation_.seed_history(
+        earlier_lines(*e.recent_lines, directory_, [this](std::size_t persona) { return shown_name(persona); }));
+  }
   if (e.job_input) on_job_input(*e.job_input, now, out);
   if (e.lived_input) on_lived_input(*e.lived_input, e.lived_persona, now, out);
   if (store_.mode() != StorePath::Mode::Open) memory_run_.reset();  // memory off, or a choice: the job waits
@@ -2387,7 +2392,7 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
   const nlohmann::json rec = p.resolved(stage);
   LivedJobInput in;
   in.persona = persona;
-  in.name = p.display_name_fallback;
+  in.name = p.name_at(stage);
   if (const auto pub = rec.find("public"); pub != rec.end() && pub->is_object()) {
     in.self_text = pub->value("summary", std::string());
   }

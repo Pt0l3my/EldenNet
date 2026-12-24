@@ -533,7 +533,10 @@ stream is cancelled while it streams).
 the Tarnished and land one, and be hostile from then on; `fell` brings down a great foe, the extra `who`: its bar shown,
 its fall, the bar gone and the victory shown. `unasked` renders the prompt of a line said with nobody asking, by its
 `motive`; an `answer` takes the other's name in `other`, or, with `who` and `heard`, the words that extra says, heard
-through the core as a bark is (`Core::overhear`), to `heard_to` (the Tarnished, you, or no one). `fights-kale` plays
+through the core as a bark is (`Core::overhear`), to `heard_to` (the Tarnished, you, or no one). A `talk_ended`, for one
+who travels along with no body, may hold the talk's last lines in `heard`, one to four of them in order, each
+`["the Tarnished", "the words"]` or by the name in `other`; what she is told is built from the last two, as the game
+builds it (`Core::talk_ended`). `fights-kale` plays
 them all, and holds the first meeting to its line in block 8 until a talk was held.
 
 **Memory** (v0.3; MEM §2.8, §3.8, §9; Q6: the design's names, the runner's TOML). `store = true` runs the core against

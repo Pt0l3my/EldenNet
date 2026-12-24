@@ -76,7 +76,9 @@
 //                                            # other's name as the game shows it) | saw_kill, saw_victory |
 //                                            # new_land, talk_ended (one who travels along with no body; `other`: the
 //                                            # land's name, or the name of whom the Tarnished spoke with); `to` = to
-//                                            # whom an answer or a remark goes ("the Tarnished"), when to anyone
+//                                            # whom an answer or a remark goes ("the Tarnished"), when to anyone.
+//                                            # talk_ended's `heard` = the talk's last lines, one to four in order, each
+//                                            # ["the Tarnished" or `other`, the words]: what she is told of it
 //   do = "expect"                            # and: mode (the store's: off, opening, choice, open, down),
 //   fact = { persona = "kale", key = "met_count", value = "1" }      # "<none>" when unset
 //   audience = { kind = "PlayerSaid", persona = "kale", how = "direct", count = 3 }
@@ -154,6 +156,8 @@ struct EvalStep {
   std::size_t subject = 1;                            // Unasked, autonomy: which of the persona's subjects, from 1
   std::string other, to;                              // Unasked: the other's name; to whom an answer or a remark goes
   std::string heard, heard_to;                        // Unasked, answer: the words `who` said, and to whom
+  // Unasked, talk_ended: the talk's last lines in order, each with whether the Tarnished said it.
+  std::vector<std::pair<bool, std::string>> last;
   std::optional<std::string> mode;                    // Expect: the store's mode
   struct Fact {
     std::string persona, key, value;

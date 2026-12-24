@@ -168,7 +168,7 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
   persona index (`identity/personas.toml`) and each enabled row's record (`personas/<id>.toml`) from the files the
   shell hands over: the shipped pack's, then the overrides folder's, each of which replaces the shipped file of its
   path whole. Every file passes en-proto's `unsafe_for_toml` first (so a record has no multi-line string), its cap
-  (64 KB, a persona's 16 KB) and a schema of ours written from NPC §3.1's table: unknown keys, types, the closed values,
+  (64 KB, a persona's 24 KB, a character's 16 KB) and a schema of ours written from NPC §3.1's table: unknown keys, types, the closed values,
   counts and caps in words and characters, the base stage's `when = "true"` with its `road`, `at` and `state`, the
   four keys proposal 0006 moved to the knowledge file (`[knowledge]`, `[[awareness.tie]]`, a stage's `knows` and
   `unlock`) refused with where their content went, `beckon` with `beckon_src`, a `ci:` source only on a test

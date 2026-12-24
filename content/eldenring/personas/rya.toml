@@ -129,6 +129,7 @@ journey = "She was at home in her room at the Volcano Manor, after the Tarnished
 
 [[stages]]
 id = "true_shape"
+name = "Zorayas"                      # the name she tells there
 when = "passed('rya.true_shape')"      # no lead yet (id 0; tracks.md §14)
 road = "You have shown this Tarnished what you are, a serpent in a girl's shape, and told them your true name, Zorayas."
 where = "in another room of the Volcano Manor"           # she moves to show it, and stays (P17)
@@ -165,6 +166,7 @@ journey = "She drank the draught the Tarnished gave her, and slept."
 
 [[stages]]
 id = "forgotten"
+name = "Rya"                          # her true name went with what she forgot
 when = "passed('rya.woken')" # LIKELY read in the scripts (en-0076; tracks.md §32): back in her old room
 hears = "none"                      # woken in an emptied house, with no one left to tell her anything (W1 §1)
 road = "You drank what this Tarnished gave you, and slept. You have woken in your old room in an emptied house, your mind at rest, and wait for your mistress."
