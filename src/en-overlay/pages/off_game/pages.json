@@ -16,9 +16,7 @@
       "name": "AI",
       "icon": "spark",
       "pages": [
-        "ai.providers",
         "ai.models",
-        "ai.selftest",
         "ai.payloads"
       ]
     },
@@ -417,7 +415,7 @@
               "kind": "component",
               "component": "statement",
               "props": {
-                "text": "The steps EldenNet showed at the first start: your provider, a short test and how to talk. Nothing you have chosen is lost."
+                "text": "The steps EldenNet showed at the first start: who runs the AI models, which does what, and how to talk. Nothing you have chosen is lost."
               }
             }
           ],
@@ -437,12 +435,12 @@
       "id": "setup",
       "category": "home",
       "name": "Set up EldenNet",
-      "description": "A few short steps: what EldenNet does, your AI provider, a short test, and how to talk.",
+      "description": "A few short steps: what EldenNet does, who runs the AI models, which does what, and how to talk.",
       "help": {
         "purpose": "Get EldenNet ready to talk, a step at a time. Everything here can be changed later on its own page.",
         "steps": [
           "Read each step and do what it asks. Next goes on, Back goes back.",
-          "Skip passes over a step that can wait: your provider and the self-test.",
+          "Skip passes over a step that can wait: where models run, and who does what.",
           "Come back at any time with Run setup again, on Settings › Interface."
         ]
       },
@@ -496,48 +494,64 @@
         },
         {
           "id": "provider",
-          "name": "Your provider",
+          "name": "Where models run",
           "sections": [
             {
-              "id": "preset",
-              "title": "Choose where the model runs",
-              "description": "Characters speak through an AI model, which runs at a provider: a service on the internet, or a program on your own PC. Choose a preset, press Add the preset's provider, then paste your key for it.",
+              "id": "where",
+              "title": "Where models run",
+              "description": "Characters speak through AI models. Choose who runs them: you can change it at any time.",
               "blocks": [
-                {
-                  "kind": "component",
-                  "component": "statement",
-                  "props": {
-                    "text": "Cloud budget suits most players: it runs on OpenRouter, with a key of your own. A dollar there pays for roughly a thousand replies, at the prices of December 2026."
-                  }
-                },
                 {
                   "kind": "shortcuts",
                   "keys": [
-                    "ai.preset"
+                    "ai.where"
                   ]
-                }
-              ],
-              "actions": [
+                },
                 {
-                  "id": "add",
-                  "label": "Add the preset's provider",
-                  "command": "providers.add",
-                  "tone": "primary"
+                  "kind": "component",
+                  "component": "computed_sentence",
+                  "topic": "ai.status"
                 }
               ]
             },
             {
-              "id": "key",
-              "title": "Paste your key",
-              "description": "A key is made on the provider's own site: OpenRouter's at openrouter.ai/keys, NanoGPT's at nano-gpt.com/api. You pay the provider for what you use. The key is kept on this PC, sent to that provider alone, and never shown again.",
+              "id": "cloud",
+              "title": "In the cloud",
+              "description": "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.",
               "blocks": [
                 {
                   "kind": "component",
                   "component": "table",
                   "topic": "providers",
                   "props": {
-                    "empty": "No provider yet: add the preset's provider first."
+                    "field": "services",
+                    "empty": "No service yet: add one under Another service."
                   },
+                  "row_actions": [
+                    {
+                      "id": "look",
+                      "label": "Look again",
+                      "command": "models.list",
+                      "key": "id",
+                      "tone": "secondary"
+                    },
+                    {
+                      "id": "use",
+                      "label": "Use for every job",
+                      "command": "providers.use",
+                      "key": "id",
+                      "tone": "secondary",
+                      "confirm": "Give every job to this one? What you chose for each job goes."
+                    },
+                    {
+                      "id": "remove",
+                      "label": "Remove",
+                      "command": "providers.remove",
+                      "key": "id",
+                      "tone": "destructive",
+                      "confirm": "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again."
+                    }
+                  ],
                   "row_secret": {
                     "column": "key",
                     "command": "providers.key",
@@ -547,42 +561,90 @@
               ]
             },
             {
-              "id": "own",
-              "title": "Or use a server of your own",
+              "id": "another",
+              "title": "Another service",
+              "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.",
               "collapsed": true,
-              "description": "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose Conversation's provider and model.",
               "blocks": [
                 {
                   "kind": "form",
                   "command": "providers.add",
                   "fields": [
                     {
-                      "id": "name",
-                      "label": "Name",
-                      "max": 32
+                      "id": "base_url",
+                      "label": "Address",
+                      "max": 200
                     },
                     {
-                      "id": "base_url",
-                      "label": "Base URL",
-                      "max": 200
+                      "id": "name",
+                      "label": "Name, if you like",
+                      "max": 40
                     }
                   ],
-                  "submit": "Add"
+                  "submit": "Add service"
+                }
+              ]
+            },
+            {
+              "id": "own",
+              "title": "Your own servers",
+              "description": "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "table",
+                  "topic": "providers",
+                  "props": {
+                    "field": "own",
+                    "empty": "Nothing answers on this PC yet. Start your server, or give its address below."
+                  },
+                  "row_actions": [
+                    {
+                      "id": "look",
+                      "label": "Look again",
+                      "command": "models.list",
+                      "key": "id",
+                      "tone": "secondary"
+                    },
+                    {
+                      "id": "use",
+                      "label": "Use for every job",
+                      "command": "providers.use",
+                      "key": "id",
+                      "tone": "secondary",
+                      "confirm": "Give every job to this one? What you chose for each job goes."
+                    },
+                    {
+                      "id": "remove",
+                      "label": "Remove",
+                      "command": "providers.remove",
+                      "key": "id",
+                      "tone": "destructive",
+                      "confirm": "Remove this server? The jobs it does go to another one, if there is one."
+                    }
+                  ],
+                  "row_secret": {
+                    "column": "key",
+                    "command": "providers.key",
+                    "key": "id"
+                  }
                 },
                 {
-                  "kind": "shortcuts",
-                  "keys": [
-                    "slots.dialogue.provider",
-                    "slots.dialogue.model"
-                  ]
-                }
-              ],
-              "actions": [
-                {
-                  "id": "list",
-                  "label": "List models",
-                  "command": "models.list",
-                  "tone": "secondary"
+                  "kind": "form",
+                  "command": "providers.add",
+                  "fields": [
+                    {
+                      "id": "base_url",
+                      "label": "Address",
+                      "max": 200
+                    },
+                    {
+                      "id": "name",
+                      "label": "Name, if you like",
+                      "max": 40
+                    }
+                  ],
+                  "submit": "Add server"
                 }
               ]
             }
@@ -590,19 +652,43 @@
         },
         {
           "id": "selftest",
-          "name": "A short test",
+          "name": "Who does what",
           "sections": [
             {
-              "id": "test",
-              "title": "Test your provider",
-              "description": "This checks in a few seconds whether the model answers, how quickly, and in the form EldenNet needs.",
+              "id": "jobs",
+              "title": "Who does what",
+              "description": "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models.",
+              "blocks": [
+                {
+                  "kind": "shortcuts",
+                  "keys": [
+                    "slots.dialogue.provider",
+                    "slots.dialogue.model",
+                    "slots.decisions.provider",
+                    "slots.decisions.model",
+                    "slots.bark_live.provider",
+                    "slots.bark_live.model",
+                    "slots.bark_pool.provider",
+                    "slots.bark_pool.model",
+                    "slots.memory.provider",
+                    "slots.memory.model",
+                    "slots.draft.provider",
+                    "slots.draft.model"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "try",
+              "title": "Try it",
+              "description": "Sends one short question for each job, and says how quickly its answer comes.",
               "blocks": [
                 {
                   "kind": "component",
                   "component": "computed_sentence",
                   "topic": "selftest",
                   "props": {
-                    "empty": "Press Run self-test to check your provider."
+                    "empty": "Press Try every job: it takes about ten seconds."
                   }
                 },
                 {
@@ -610,14 +696,14 @@
                   "component": "check_list",
                   "topic": "selftest",
                   "props": {
-                    "empty": "Each step appears here once the self-test has run."
+                    "empty": "Each job has a line here once it has been tried."
                   }
                 }
               ],
               "actions": [
                 {
                   "id": "run",
-                  "label": "Run self-test",
+                  "label": "Try every job",
                   "command": "selftest.run",
                   "tone": "primary"
                 }
@@ -714,44 +800,37 @@
       ]
     },
     {
-      "id": "ai.providers",
+      "id": "ai.models",
       "category": "ai",
-      "name": "Providers",
-      "description": "Where EldenNet's model calls go, with whose key, and whether each answers.",
+      "name": "Models and servers",
+      "description": "Who runs the AI models, and which one does each job.",
       "help": {
-        "purpose": "Set up where EldenNet's model calls go: your preset's provider or one of your own, and each one's key.",
+        "purpose": "Choose who runs the models characters speak through, a service in the cloud or servers of your own, and which model does each job.",
         "steps": [
-          "Press Add the preset's provider, or fill in a name and a base URL under Your own provider.",
-          "Paste each provider's key on its row. It is kept on this PC and never shown again.",
-          "Press List models to check that every provider answers and serves the models your jobs use.",
-          "How it stands says whether a provider answers; open its row for its address and when it last answered.",
-          "Remove a provider no job uses with Remove on its row; its key goes with it."
+          "Choose who runs them: a service in the cloud, your own servers, or both.",
+          "In the cloud, paste your key on the service's row. On your own servers, start the program that runs your models: EldenNet finds it on this PC, or give its address if it is on another one.",
+          "Look at Who does what: every job has a server and a model already. Give a job another where you like; Default brings EldenNet's choice back.",
+          "Press Try every job to hear how quickly each answers, and what is wrong where one does not.",
+          "Open a row for its address, its jobs and when it last answered. Look again asks it for its models."
         ]
       },
       "related": [
-        "ai.models",
-        "ai.selftest"
+        "ai.payloads",
+        "system.status"
       ],
-      "increment": "0.2",
-      "actions": [
-        {
-          "id": "add",
-          "label": "Add the preset's provider",
-          "command": "providers.add",
-          "tone": "primary"
-        },
-        {
-          "id": "list",
-          "label": "List models",
-          "command": "models.list",
-          "tone": "secondary"
-        }
-      ],
+      "increment": "0.4",
       "sections": [
         {
-          "id": "now",
-          "title": "Now",
+          "id": "where",
+          "title": "Where models run",
+          "description": "Characters speak through AI models. Choose who runs them: you can change it at any time.",
           "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "ai.where"
+              ]
+            },
             {
               "kind": "component",
               "component": "computed_sentence",
@@ -760,25 +839,112 @@
           ]
         },
         {
-          "id": "providers",
-          "title": "Providers",
-          "description": "Each key is kept on this PC, sent to its provider alone, and never shown again.",
+          "id": "cloud",
+          "title": "In the cloud",
+          "description": "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.",
           "blocks": [
             {
               "kind": "component",
               "component": "table",
               "topic": "providers",
               "props": {
-                "empty": "No provider yet: add the preset's provider, or one of your own below."
+                "field": "services",
+                "empty": "No service yet: add one under Another service."
               },
               "row_actions": [
+                {
+                  "id": "look",
+                  "label": "Look again",
+                  "command": "models.list",
+                  "key": "id",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "use",
+                  "label": "Use for every job",
+                  "command": "providers.use",
+                  "key": "id",
+                  "tone": "secondary",
+                  "confirm": "Give every job to this one? What you chose for each job goes."
+                },
                 {
                   "id": "remove",
                   "label": "Remove",
                   "command": "providers.remove",
                   "key": "id",
                   "tone": "destructive",
-                  "confirm": "Remove this provider and its key? If you add it back, you must paste its key again."
+                  "confirm": "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again."
+                }
+              ],
+              "row_secret": {
+                "column": "key",
+                "command": "providers.key",
+                "key": "id"
+              }
+            }
+          ]
+        },
+        {
+          "id": "another",
+          "title": "Another service",
+          "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.",
+          "collapsed": true,
+          "blocks": [
+            {
+              "kind": "form",
+              "command": "providers.add",
+              "fields": [
+                {
+                  "id": "base_url",
+                  "label": "Address",
+                  "max": 200
+                },
+                {
+                  "id": "name",
+                  "label": "Name, if you like",
+                  "max": 40
+                }
+              ],
+              "submit": "Add service"
+            }
+          ]
+        },
+        {
+          "id": "own",
+          "title": "Your own servers",
+          "description": "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "providers",
+              "props": {
+                "field": "own",
+                "empty": "Nothing answers on this PC yet. Start your server, or give its address below."
+              },
+              "row_actions": [
+                {
+                  "id": "look",
+                  "label": "Look again",
+                  "command": "models.list",
+                  "key": "id",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "use",
+                  "label": "Use for every job",
+                  "command": "providers.use",
+                  "key": "id",
+                  "tone": "secondary",
+                  "confirm": "Give every job to this one? What you chose for each job goes."
+                },
+                {
+                  "id": "remove",
+                  "label": "Remove",
+                  "command": "providers.remove",
+                  "key": "id",
+                  "tone": "destructive",
+                  "confirm": "Remove this server? The jobs it does go to another one, if there is one."
                 }
               ],
               "row_secret": {
@@ -788,256 +954,116 @@
               }
             },
             {
-              "kind": "shortcuts",
-              "keys": [
-                "ai.preset"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "own",
-          "title": "Your own provider",
-          "description": "A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.",
-          "blocks": [
-            {
               "kind": "form",
               "command": "providers.add",
               "fields": [
                 {
-                  "id": "name",
-                  "label": "Name",
-                  "max": 32
+                  "id": "base_url",
+                  "label": "Address",
+                  "max": 200
                 },
                 {
-                  "id": "base_url",
-                  "label": "Base URL",
-                  "max": 200
+                  "id": "name",
+                  "label": "Name, if you like",
+                  "max": 40
                 }
               ],
-              "submit": "Add"
+              "submit": "Add server"
             }
           ]
         },
         {
-          "id": "listed",
-          "title": "Models listed",
+          "id": "jobs",
+          "title": "Who does what",
+          "description": "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models.",
           "blocks": [
-            {
-              "kind": "component",
-              "component": "check_list",
-              "topic": "providers",
-              "props": {
-                "empty": "Press List models to ask each provider for its models."
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "ai.models",
-      "category": "ai",
-      "name": "Models",
-      "description": "Which model does each job, and the preset that sets them all.",
-      "help": {
-        "purpose": "See which model does each job, choose the preset that sets them all, and choose a job's provider, model and fallback yourself.",
-        "steps": [
-          "Choose a preset. Cloud budget, on OpenRouter, suits most players.",
-          "Read each job's card: its state, and which model does it. A job with no model of its own uses Conversation's, and so do the drafts of your notes; who speaks next is Quick lines' choice.",
-          "To choose for yourself, open Advanced on a job's card: its provider first, then its model from what that provider lists (press List models on Providers first), and its fallback likewise. Reset a row, or choose Default, to use the preset's again.",
-          "Open Self-test to check that the models answer quickly enough."
-        ]
-      },
-      "related": [
-        "ai.providers",
-        "ai.selftest"
-      ],
-      "increment": "0.2",
-      "sections": [
-        {
-          "id": "now",
-          "title": "Now",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "computed_sentence",
-              "topic": "ai.status"
-            }
-          ]
-        },
-        {
-          "id": "preset",
-          "title": "Preset",
-          "blocks": [
-            {
-              "kind": "settings",
-              "keys": [
-                "ai.preset"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "dialogue",
-          "title": "Conversation",
-          "description": "Replies when you talk to a character.",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "computed_sentence",
-              "topic": "ai.jobs",
-              "props": {
-                "field": "dialogue"
-              }
-            }
-          ],
-          "advanced": [
             {
               "kind": "settings",
               "keys": [
                 "slots.dialogue.provider",
                 "slots.dialogue.model",
-                "slots.dialogue.fallback_provider",
-                "slots.dialogue.fallback"
+                "slots.decisions.provider",
+                "slots.decisions.model",
+                "slots.bark_live.provider",
+                "slots.bark_live.model",
+                "slots.bark_pool.provider",
+                "slots.bark_pool.model",
+                "slots.memory.provider",
+                "slots.memory.model",
+                "slots.draft.provider",
+                "slots.draft.model"
               ]
-            }
-          ],
-          "status": {
-            "topic": "ai.jobs",
-            "field": "dialogue"
-          }
-        },
-        {
-          "id": "bark_live",
-          "title": "Quick lines",
-          "description": "Short lines said in the moment, such as the answer when you call out to someone.",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "computed_sentence",
-              "topic": "ai.jobs",
-              "props": {
-                "field": "bark_live"
-              }
             }
           ],
           "advanced": [
             {
               "kind": "settings",
               "keys": [
-                "slots.bark_live.provider",
-                "slots.bark_live.model",
+                "slots.dialogue.fallback_provider",
+                "slots.dialogue.fallback",
+                "slots.decisions.fallback_provider",
+                "slots.decisions.fallback",
                 "slots.bark_live.fallback_provider",
-                "slots.bark_live.fallback"
+                "slots.bark_live.fallback",
+                "slots.bark_pool.fallback_provider",
+                "slots.bark_pool.fallback",
+                "slots.memory.fallback_provider",
+                "slots.memory.fallback",
+                "slots.draft.fallback_provider",
+                "slots.draft.fallback"
               ]
             }
-          ],
-          "status": {
-            "topic": "ai.jobs",
-            "field": "bark_live"
-          }
+          ]
         },
         {
-          "id": "bark_pool",
-          "title": "Prepared lines",
-          "description": "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.",
+          "id": "try",
+          "title": "Try it",
+          "description": "Sends one short question for each job, and says how quickly its answer comes.",
           "blocks": [
             {
               "kind": "component",
               "component": "computed_sentence",
-              "topic": "ai.jobs",
+              "topic": "selftest",
               "props": {
-                "field": "bark_pool"
+                "empty": "Press Try every job: it takes about ten seconds."
               }
             },
+            {
+              "kind": "component",
+              "component": "check_list",
+              "topic": "selftest",
+              "props": {
+                "empty": "Each job has a line here once it has been tried."
+              }
+            }
+          ],
+          "actions": [
+            {
+              "id": "run",
+              "label": "Try every job",
+              "command": "selftest.run",
+              "tone": "primary"
+            }
+          ]
+        },
+        {
+          "id": "pools",
+          "title": "Prepared lines",
+          "description": "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.",
+          "collapsed": true,
+          "blocks": [
             {
               "kind": "settings",
               "keys": [
                 "pools.max_jobs_per_session"
               ]
             }
-          ],
-          "advanced": [
-            {
-              "kind": "settings",
-              "keys": [
-                "slots.bark_pool.provider",
-                "slots.bark_pool.model",
-                "slots.bark_pool.fallback_provider",
-                "slots.bark_pool.fallback"
-              ]
-            }
-          ],
-          "status": {
-            "topic": "ai.jobs",
-            "field": "bark_pool"
-          }
-        },
-        {
-          "id": "memory",
-          "title": "Memory",
-          "description": "Writes what characters remember of what happened.",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "computed_sentence",
-              "topic": "ai.jobs",
-              "props": {
-                "field": "memory"
-              }
-            }
-          ],
-          "advanced": [
-            {
-              "kind": "settings",
-              "keys": [
-                "slots.memory.provider",
-                "slots.memory.model",
-                "slots.memory.fallback_provider",
-                "slots.memory.fallback"
-              ]
-            }
-          ],
-          "status": {
-            "topic": "ai.jobs",
-            "field": "memory"
-          }
-        },
-        {
-          "id": "selftest",
-          "title": "Self-test",
-          "description": "What the self-test measures.",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "computed_sentence",
-              "topic": "ai.jobs",
-              "props": {
-                "field": "selftest"
-              }
-            }
-          ],
-          "advanced": [
-            {
-              "kind": "settings",
-              "keys": [
-                "slots.selftest.provider",
-                "slots.selftest.model",
-                "slots.selftest.fallback_provider",
-                "slots.selftest.fallback"
-              ]
-            }
-          ],
-          "status": {
-            "topic": "ai.jobs",
-            "field": "selftest"
-          }
+          ]
         },
         {
           "id": "limits",
           "title": "Limits",
-          "description": "How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.",
+          "description": "How long each job's answer may be, and how long EldenNet waits for it.",
           "collapsed": true,
           "blocks": [
             {
@@ -1046,82 +1072,6 @@
               "topic": "ai.budgets",
               "props": {
                 "empty": "Each job appears here once EldenNet has read your providers."
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "ai.selftest",
-      "category": "ai",
-      "name": "Self-test",
-      "description": "Does the model answer fast enough, and in the form EldenNet needs?",
-      "help": {
-        "purpose": "Check that your provider answers, how quickly, and that its answers come in the form EldenNet needs.",
-        "steps": [
-          "Press Run self-test. It takes a few seconds.",
-          "Read the verdict: quick, acceptable or slow, for a reply in a conversation.",
-          "Look down the steps below it: each says what it checked, and what went wrong if it failed."
-        ]
-      },
-      "related": [
-        "ai.models",
-        "ai.providers"
-      ],
-      "increment": "0.2",
-      "actions": [
-        {
-          "id": "run",
-          "label": "Run self-test",
-          "command": "selftest.run",
-          "tone": "primary"
-        }
-      ],
-      "sections": [
-        {
-          "id": "now",
-          "title": "Now",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "computed_sentence",
-              "topic": "ai.status"
-            }
-          ]
-        },
-        {
-          "id": "verdict",
-          "title": "The last run",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "computed_sentence",
-              "topic": "selftest",
-              "props": {
-                "empty": "Press Run self-test to check your provider."
-              }
-            },
-            {
-              "kind": "component",
-              "component": "check_list",
-              "topic": "selftest",
-              "props": {
-                "empty": "Each step appears here once the self-test has run."
-              }
-            }
-          ]
-        },
-        {
-          "id": "earlier",
-          "title": "Earlier runs this session",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "table",
-              "topic": "selftest",
-              "props": {
-                "empty": "No earlier run this session."
               }
             }
           ]
@@ -3372,7 +3322,7 @@
       "shape": "state"
     },
     {
-      "id": "ai.jobs",
+      "id": "ai.where",
       "shape": "state"
     },
     {
@@ -3406,6 +3356,10 @@
       "shape": "state"
     },
     {
+      "id": "ai.choices.decisions",
+      "shape": "state"
+    },
+    {
       "id": "ai.choices.bark_live",
       "shape": "state"
     },
@@ -3418,7 +3372,7 @@
       "shape": "state"
     },
     {
-      "id": "ai.choices.selftest",
+      "id": "ai.choices.draft",
       "shape": "state"
     },
     {
@@ -3427,6 +3381,10 @@
     },
     {
       "id": "ai.choices.dialogue.fallback",
+      "shape": "state"
+    },
+    {
+      "id": "ai.choices.decisions.fallback",
       "shape": "state"
     },
     {
@@ -3442,7 +3400,7 @@
       "shape": "state"
     },
     {
-      "id": "ai.choices.selftest.fallback",
+      "id": "ai.choices.draft.fallback",
       "shape": "state"
     },
     {
@@ -3635,6 +3593,7 @@
     "providers.add",
     "providers.remove",
     "providers.key",
+    "providers.use",
     "profile.check",
     "profile.save",
     "profile.reset",

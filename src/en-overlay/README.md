@@ -240,18 +240,18 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
 
 - **One source**: `pages/space.toml`, in GraceUI's page format (eldennet-changes §19): the rail of PAGES §4.2.1 in its
   order (a category with no page yet holds none, and GraceUI shows no empty category), the pages (Home, System ›
-  Status and Logs, Settings › Developer from the first slice; AI › Providers, Models and Self-test from the second,
-  writable from the third on GraceUI 0.2.8's protocol 1.2: D192 to D196; the fourth on GraceUI 0.2.9's D197 and D198;
-  the fifth, AI › Models as one card per job, on GraceUI 0.2.12's protocol 1.3: D202), its topics (`settings`,
-  `status`, `errors`, `system.status`, `logs`; `ai.status`, `providers`, `selftest`, `ai.jobs` for each card's live
-  status and line, a member per job, `ai.budgets` for every job's fixed budgets, `ai.pools` for the Prepared lines card's
-  state and kinds, `ai.choices.<slot>` for each job's model
-  picker, `ai.choices.<slot>.fallback` for its fallback's and `ai.choices.providers` for every provider picker), its
-  commands (`settings.set`, `settings.reset`, `selftest.run`, `models.list`, `providers.add`, `providers.remove`,
-  `providers.key`, `pools.prebake`) and the settings whose home is there (`debug.panel`, `debug.record_sessions`,
-  `debug.log_level`; `ai.preset` and each job's provider, model and fallback, `slots.<slot>.provider`, `.model`,
-  `.fallback_provider` and `.fallback`, on the job's card, and `pools.max_jobs_per_session` on Prepared lines'). The page data says `"minor": 3`. `python3 -I tools/pages/build.py` writes `pages/pages.json`, `pages/settings.json` and `src/space_data.cpp` from it (`--check` in
-  CTest); every page ships in the increment EldenNet registers or an earlier one, `0.2` since the AI pages (D173).
+  Status and Logs, Settings › Developer from the first slice; AI › Models and servers, the one page that sets up who
+  runs the models, since 2026-12-24, in place of Providers, Models and Self-test), its topics (`settings`, `status`,
+  `errors`, `system.status`, `logs`; `ai.status`, `ai.where`, `providers`, `selftest`, `ai.budgets` for every job's
+  fixed budgets, `ai.pools` for Prepared lines' state and kinds, `ai.choices.<slot>` for each job's model picker,
+  `ai.choices.<slot>.fallback` for its stand-in's and `ai.choices.providers` for every server picker), its commands
+  (`settings.set`, `settings.reset`, `selftest.run`, `models.list`, `providers.add`, `providers.use`,
+  `providers.remove`, `providers.key`, `pools.prebake`) and the settings whose home is there (`debug.panel`,
+  `debug.record_sessions`, `debug.log_level`; `ai.where` and each job's server, model and stand-in,
+  `slots.<slot>.provider`, `.model`, `.fallback_provider` and `.fallback`, under Who does what, and
+  `pools.max_jobs_per_session` under Prepared lines). `python3 -I tools/pages/build.py` writes `pages/pages.json`,
+  `pages/settings.json` and `src/space_data.cpp` from it (`--check` in CTest); every page ships in the increment
+  EldenNet registers or an earlier one (D173).
   Every word a player reads there is a draft for review.
 - **With the game closed** (O76; proposal 0014 §7): a second set of page data, `pages/off_game/pages.json`, built from the
   same source by `pages/off_game.toml`, which names the pages, tabs and sections left out and the words that read
@@ -282,35 +282,36 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   D185's `props.field`); `logs` the log's own lines (500
   held, from T1's first, scrubbed again of a SteamID64's shape, PV5), each row `{seq, time, line, level}`, its level the
   logger's own (`error`, `warning`, `info`, `debug`; `trace` for a later logger's), never read from its text. The AI
-  pages' (`SpaceFacts::ai`, en-overlay's own `AiFacts`, which the DLL maps from en-llm): `ai.status` the cause every AI
-  page leads with (PAGES §4.4: inactive, a refused providers file, no provider, no key or a refused one, no healthy
-  model for Conversation, the gate, or v0.1's observing; at L1 the banner's own words, O95), and an empty sentence, which
-  draws no section, while Conversation is ready and nothing stands in the way; `providers` the providers' table (the base URL here
-  alone, in the row's drawer, PV2; the key column is the row's secret, D194 and D197, its cells "set", "refused" (its last call refused
-  for its key, or for want of one), "none" (no key's place and none asked for, or http:// on another computer) or "",
-  never a key; How it stands in the lamp's tones, a key refused or asked for among them, and its jobs; when it last
-  answered and its other fields in the drawer; a Remove on each row, D192) and the model list's checks, in words;
-  `ai.jobs` each card's live status (D202) and its line, a member per job, `{word, tone, sentence}`, the line naming its
-  model and its fallback ("As Conversation: ..." for a job that borrows), the word in the lamp's tones: No model
-  (glint), Failing (rot: its provider's key
-  refused or asked for), No key yet (glint), Cooling down (ember: its provider rate-limited), Resting after failures
-  (ember: every model of the job cooling) or Ready (moss), and no frame at all before the DLL has its facts;
-  `ai.budgets` Limits, the page's last table: a row per job, its fixed budgets from en-llm's slot table (the reserved
-  slots get no card and no row until their features exist, PAGES §4.5);
-  `ai.pools` the Prepared lines card's (PAGES §4.6.2; en-proto's `pools.hpp`, from `Core::pools_view`): its state in
+  pages' (`SpaceFacts::ai`, en-overlay's own `AiFacts`, which the DLL maps from en-llm): `ai.status` the one sentence
+  AI › Models and servers and First light's step lead with while something stands in the way (inactive, in the
+  banner's own words, O95; AI paused; a refused providers file; nobody to run the models yet, by where the player has
+  them run; a server that waits for its key, refused it, or does not answer; no healthy model for Conversation; the
+  gate), with Conversation ready the first server in trouble and the jobs it does, or a job whose model rests, and an
+  empty sentence, which draws nothing, when nothing does; `ai.where` {`cloud`, `own`}, which cards the page shows;
+  `providers` two tables, `services` in the cloud, those of the presets offered with their key's field before they are
+  added, and the player's `own` servers: name, key (the row's secret, D194 and D197, its cells "set", "refused" (its
+  last call refused for its key, or for want of one), "none" (no key's place and none asked for, or http:// on another
+  computer) or "", never a key), How it stands in the lamp's tones and in words (what it waits for, that it is asked,
+  why it failed, or how quickly it answers), its models (the one a local server holds loaded, or their number; never an
+  id shaped like a path, PV5), its address (here alone, PV2) and, in the row's drawer, the jobs it does and when it
+  last answered; three actions a row (D192): Look again, Use for every job, and Remove, the last two confirmed;
+  `ai.budgets` Limits, the page's last table: a row per job, its fixed budgets from en-llm's slot table;
+  `ai.pools` Prepared lines' (PAGES §4.6.2; en-proto's `pools.hpp`, from `Core::pools_view`): its state in
   words (the first that holds of the core's order, then the session's batches and the moments that failed twice) and a
   table of every kind of character that may speak, met or not (G5), with its moments ready and their lines, "Not met
   this session" for one not read in it; never a line, a key or a prompt, and nothing before the DLL fills the facts.
   `pools.prebake` is its "Prepare lines now", refused (not_now, in words) while AI is paused, with no provider, the
   gate shut, the pools closed, unavailable or off, or not at rest (held, a conversation on a local model, a fight),
   busy while it runs, else handed to the DLL (`AiRequest::Kind::Prebake`), which gives it to the core in that wake;
-  `selftest` the verdict with the model and provider it holds for, the steps, each with its own figures, and this
-  session's earlier runs, nothing before the first run;
+  `selftest` Try every job's: a sentence, then a line per job with how it went in seconds and words, by what the job is
+  for (a reply's first words, a decision's whole answer, only that it comes for what is written in the background),
+  nothing before the first run;
   `ai.choices.<slot>` a job's model picker's choices (D193), what the job's provider (one chosen for it and waiting,
   else its own) listed last, in its order, at most 256, any id that looks like a path left out (`pickable`: a
   backslash, a leading '/' or '~', a drive's letter, a home folder; PV5); `ai.choices.<slot>.fallback` its fallback
   picker's, what the fallback's provider (one chosen and waiting, else the fallback's own, else the job's) listed;
-  `ai.choices.providers` every provider picker's, the providers but one whose key was refused. Never a key or the model's text. `space.state`, GraceUI's framework topic (GraceUI 0.2.7, D188): Home and the AI pages greyed at L1 with
+  `ai.choices.providers` every server picker's, the providers but one whose key was refused, by the names the player
+  gave them. A picker with nothing to offer says why in its topic's `empty`. Never a key or the model's text. `space.state`, GraceUI's framework topic (GraceUI 0.2.7, D188): Home and the AI pages greyed at L1 with
   the banner's own words (PAGES §4.4, O95's one form), nothing greyed otherwise (at L2 every page stays usable, led by
   `ai.status`). Blocks whose topic can publish nothing for them carry `props.empty` words (D186): Home's Problems "No
   problems.", System's read groups before the first reading, the AI pages'; Logs' tail is newest first
@@ -324,7 +325,7 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   D173), each refusal by its code, with words in `detail` where the code says too little; nothing while the settings
   file the player wrote was refused at the start. A secret is held and published as its status alone; one with a space
   or a control inside is refused. What a command changed is taken by the DLL (`take_changes`), which applies it and
-  writes settings.toml, or for `ai.preset` and a job's pick providers.toml (refused while providers.toml is). A job's
+  writes settings.toml, or for `ai.where` and a job's pick providers.toml (refused while providers.toml is). A job's
   provider must be one of providers.toml's whose key was not refused: chosen while it listed the job's model, it is
   one change, that model on it; otherwise it waits in the space, shown on its row, until a model of its list is chosen
   (nothing written meanwhile; dropped by a reset, by the job's own provider chosen again, or when the provider goes).
@@ -340,16 +341,19 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   gives a model (`AiSlot::picked`), its fallback rows while it gives a fallback (`AiSlot::fallback_picked`), any other
   row while its value is off its default. The AI pages' commands are
   answered at once and handed to the DLL (`take_requests`, each an `AiRequest`): `selftest.run` and `models.list`
-  (only with a provider, while the gate is open, one at a time: `busy` for the same, `not_now` in words for the
-  other); `providers.add` with no fields (the header's: the chosen preset's providers that providers.toml lacks; not
-  for Custom) or with the form's `name` and `base_url` (a provider of one's own: the name 1 to 32 of letters, digits,
-  `-_.`, no provider's already, nor a key's already kept; the address checked by en-proto's `check_base_url`, each
-  refusal in words, never logged; `http://` to this PC, or to another PC of the home network by a literal private
-  address, O98 (a), as a local provider with no key); `providers.remove` with a row's `id` (destructive, so `confirm_required` without
-  `confirm: true`, D173, D192; never a provider a job uses, the jobs named); and `providers.key` with a row's `id` and
-  `value` (D194: empty clears it; refused, in words that never echo it, for a provider whose key is an environment
-  variable's, whose address is http:// to another computer, a home server's included, or whose row reads Not needed;
-  the frame's copy of the value overwritten, and the poll buffer's after each command). An argument of the wrong type is refused as `invalid_value`.
+  (`id` for one row's Look again; only with a provider, while the gate is open and not while a try-out runs, `not_now`
+  in words); `providers.add` with the form's `base_url` and, if the player likes, a `name` (1 to 40 characters, no
+  provider's already; the address checked by en-proto's `check_base_url`, which takes it as a program's page gives it,
+  each refusal in words, never logged; `http://` to this PC, or to another PC of the home network by a literal private
+  address, O98 (a), as a server of the player's own with no key); `providers.use` with a row's `id`, which gives it
+  every job (a service's own preset, or the model a server holds loaded, else its first that writes text);
+  `providers.remove` with a row's `id` (destructive, so `confirm_required` without `confirm: true`, D173, D192; the
+  jobs it did go to another one, if there is one); and `providers.key` with a row's `id` and `value` (D194: an offered
+  service is added with its key; empty clears it; refused, in words that never echo it, for a provider whose key is an
+  environment variable's, whose address is http:// to another computer, a home server's included, or whose row reads
+  Not needed; the frame's copy of the value overwritten, and the poll buffer's after each command). An argument of the
+  wrong type is refused as `invalid_value`. While EldenNet is inactive only what would send something is refused: the
+  player's files can be set up for the next start (the owner's first play, 2026-12-24).
 - **What it publishes and when**: nothing for a topic nobody watches; a state topic when it is watched (again for each
   new watch) and when its body changes, no oftener than its rate (`status`, `providers` and `selftest` 4 a second,
   `payloads` and `traces` twice a second, `system.status`, `system.performance` and `usage` once a second, the
@@ -505,7 +509,7 @@ gone: AI › Payloads (below) has each call, and over its list the session's fig
   `{"on": bool}`, its state `status.ai_paused` (published from the first body, starting or not), living on Home. The
   command is answered at once and handed to the DLL as an `AiRequest` of kind Pause (`ai_pause()`, which the core takes
   in the same wake); an argument that is not a boolean `on` is `invalid_value`; its note's key says on or off. It is
-  not sensitive: a paired device may pause and resume, as it may run the self-test. While paused, `selftest.run` and
+  not sensitive: a paired device may pause and resume, as it may press Try every job. While paused, `selftest.run` and
   `models.list` are refused `not_now` in en-proto's words (kAiPausedSelfTest, kAiPausedModelList), the AI pages lead
   with the pause, and Payloads is greyed at L1 with the other AI pages.
 
@@ -553,7 +557,7 @@ DLL keeps beside the calls' record (`SpaceFacts::payloads`, en-proto's `Payloads
   attempt's settings, the longest first, down to 1 KiB), then the reasoning, then the answer, then the same again down
   to nothing, each at a character's start and each cut said in a note of its own ("N bytes of this message left out,
   to fit the page."). Only the page's view is cut: the keeper holds the whole of each.
-- A reply's Recall line is in the whole answer. Related: AI › Models, System › Traces, Tools › Workshop. Greyed at L1
+- A reply's Recall line is in the whole answer. Related: AI › Models and servers, System › Traces, Tools › Workshop. Greyed at L1
   with the other AI pages.
 
 ## System › Performance and System › Traces (`system.performance`, `system.traces`; PAGES §4.6.7; S11.4.a)
@@ -581,8 +585,9 @@ source in this version left out (absence is silent).
   table of each line's call kept, newest first (Time, Kind in PAGES' words, Job as Payloads shows it, Queue, First
   token, First page shown, Total, Verdict: quick within 1.6 s, acceptable within 3.0 s, slow beyond, a call-out's by
   1.5 s and 2.5 s, none for an unasked line or one with no page), a time it does not have left out. No text at
-  all: no line, prompt, speaker, provider or model. Related: AI › Payloads, AI › Self-test, Settings › Developer.
-  Payloads and Self-test name Traces among their Related now, and Status names Performance, as PAGES gives them.
+  all: no line, prompt, speaker, provider or model. Related: AI › Payloads, AI › Models and servers,
+  Settings › Developer. Payloads names Traces among its Related now, and Status names Performance, as PAGES gives
+  them.
 
 ## Tools › Workshop (`tools.workshop`; PAGES §4.6.8, SP8; S11.4.a; GraceUI D258)
 
@@ -647,14 +652,14 @@ PC the game runs on.", and `recording.set`, named on Workshop alone, stays sensi
 
 A flow page outside the rail, its six tabs its steps, which GraceUI draws in both views with Back, Skip, Next and
 Done: the launcher's four notices, whether this game is ready (one line, or its problems alone: `wizard`'s member
-`game`), the preset with its provider and key, the self-test, prepared lines, and what is ready with how to talk, which names the talk key as GraceUI binds it, and the pad's way
+`game`), where the models run, who does what with its try-out, prepared lines, and what is ready with how to talk, which names the talk key as GraceUI binds it, and the pad's way
 beside it where it has one. Each step
 shows what the pages show, by their own topics and commands, and settings as shortcuts: it homes nothing.
 
 - **`Setup`** is the state machine, without the game: the space gives it `SetupFacts` (whether conversations' provider
-  may answer, the newest self-test, how EldenNet stands), answers `wizard.step` {step, go} from it and publishes
+  may answer, the newest try-out, how EldenNet stands), answers `wizard.step` {step, go} from it and publishes
   `wizard` {step, done, blocked, start, sentence, checks, game}. A press for a step that is not the one shown is a `conflict`,
-  so one press never moves twice. The provider's, the self-test's and prepared lines' steps wait, in words, for what
+  so one press never moves twice. Where models run, Who does what and prepared lines wait, in words, for what
   they ask, and may be skipped; a skipped step is not checked.
 - **It asks to be shown once**, on a first run: no `setup.done` in settings.toml and no provider that may answer,
   judged once a session when the providers' file has been read, never under the banner nor while settings.toml is

@@ -652,7 +652,7 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
 
 void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
   for (en::overlay::Space::Change& c : st.space.take_changes()) {
-    if (c.key == "ai.preset" || c.key.rfind("slots.", 0) == 0) {
+    if (c.key == "ai.where" || c.key.rfind("slots.", 0) == 0) {
       ai_change(s, st.space, c);
       continue;
     }
@@ -692,13 +692,14 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
   flush_settings(st, now);
 }
 
-// The config folder's files as T10 read them again (watcher.cpp; ARCH §11.6): what the player changed in settings.toml by
-// hand takes effect as the pages' own change does, and is shown on them; it is in the file already, so it isn't written
-// again. A file that is refused changes nothing: the pages say so, and change none of its settings until it is mended.
+// The config folder's files as T10 read them again (watcher.cpp; ARCH §11.6): what the player changed in settings.toml
+// by hand takes effect as the pages' own change does, and is shown on them; it is in the file already, so it isn't
+// written again. A file that is refused changes nothing: the pages say so, and change none of its settings until it is
+// mended.
 void take_config(Shell& s, SpaceState& st) {
   const std::unique_ptr<ConfigAgain> again(s.config_next.exchange(nullptr, std::memory_order_acq_rel));
   if (!again) return;
-  ai_files_again(*again, s, st.space);
+  ai_files_again(*again, s);
   // Read before the pages' last change was written: that write brings another reading.
   if (!again->settings || st.unwritten || (st.posted_ms != 0 && again->at_ms <= st.posted_ms)) return;
   const en::shell::LoadedSettings now = en::shell::parse_settings(*again->settings, kProbeBuild);
@@ -933,8 +934,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     }
 
     // The Mark: GraceUI's hotkey on Pause, once a console holds Pause (or debug.panel asked for it at connect), and,
-    // bound, the ring asked for until it is EldenNet's. Unbound (D164), the launcher is never asked: its Pause stays the
-    // Mark, and the session's Marks are its own.
+    // bound, the ring asked for until it is EldenNet's. Unbound (D164), the launcher is never asked: its Pause stays
+    // the Mark, and the session's Marks are its own.
     if (!o.mark_registered() && !link->mark_tried && block::mark_source() == w::MarkSource::Launcher) {
       link->mark_tried = true;
       const GraceUiStatus st = o.register_mark();
@@ -976,7 +977,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.saved = saved_facts(s);   // and, with the game closed, whose they may be
       // Content packs (PAGES §4.6.9): the loads recorded so far (conversation.cpp, profiles.cpp); none before one.
       facts.content = s.content_view.revision != 0 ? &s.content_view : nullptr;
-      // AI › Payloads and Home's line on the calls (the record, ai.cpp), and Pause AI's state as the core holds it (D15).
+      // AI › Payloads and Home's line on the calls (the record, ai.cpp), and Pause AI's state as the core holds it
+      // (D15).
       facts.calls = &ai_calls(s);
       facts.ai_paused = ai_paused(s);
       // AI › Payloads (O183): the kept rows' payloads, joined to the record as it stands now.
@@ -985,7 +987,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.traces = &ai_traces(s);
       fill_perf(s, core, perf);
       facts.perf = &perf;
-      // AI › Models' Prepared lines card (PAGES §4.6.2): the pools' state and counts, as the core holds them now.
+      // AI › Models and servers' Prepared lines card (PAGES §4.6.2): the pools' state and counts, as the core holds
+      // them now.
       pools = core.pools_view();
       facts.pools = &pools;
       // Tools › Workshop (workshop.cpp): null while Developer views are off.
@@ -1036,7 +1039,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
         log(l);
       }
       apply_changes(s, *space, now);
-      for (en::overlay::AiRequest& r : space->space.take_requests()) ai_request(s, space->space, r);
+      for (en::overlay::AiRequest& r : space->space.take_requests()) ai_request(s, r);
       // Workshop's Record this session: for core_main, after this tick (shell.cpp), the newest press winning.
       for (const en::overlay::RecordingRequest& r : space->space.take_recording_requests()) s.record_asked = r.on;
       // The profile editor's commands (profiles.cpp): a check answered now, a write or a draft once made.

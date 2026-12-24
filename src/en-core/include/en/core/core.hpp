@@ -176,14 +176,15 @@ struct CoreInput {
     std::uint32_t width = 0;
     std::uint32_t height = 0;
   };
-  // A character's portrait GraceUI took, its capture ended ok (O243; Core::portrait_due): noted with the journey, so that
-  // no other is asked until the save is taken back past it.
+  // A character's portrait GraceUI took, its capture ended ok (O243; Core::portrait_due): noted with the journey, so
+  // that no other is asked until the save is taken back past it.
   struct PortraitTaken {
     std::uint16_t journey = 1;
     std::string persona;
   };
-  // AI › Models' "Prepare lines now" (PAGES §4.6.2; NPC §9.5's pre-bake; pool_path.hpp), through the space's one
-  // command path, which refused it unless the pools may run. Never stored: it lasts until done or the session ends.
+  // AI › Models and servers' "Prepare lines now" (PAGES §4.6.2; NPC §9.5's pre-bake; pool_path.hpp), through the
+  // space's one command path, which refused it unless the pools may run. Never stored: it lasts until done or the
+  // session ends.
   struct Prebake {};
   // The dashboard with the game closed (O76; proposal 0014 §4): the first input of a core with no game to read. From
   // then on it asks no model for anything, says nothing, writes nothing and sends the game nothing. What it still takes
@@ -291,7 +292,8 @@ class AugurView final : public augur::AugurCtx {
   [[nodiscard]] std::uint64_t rng(augur::EventId ev, std::uint32_t salt) const override;
   // PersonaAway's points (DESIGN §6.5): the core's, from the open file's facts (facts.hpp's away_watch).
   [[nodiscard]] std::span<const augur::AwayPoint> away_points() const override { return away; }
-  // The companions with no body whom the Tarnished travels with (companions.hpp; O242): the core's, from the flags read.
+  // The companions with no body whom the Tarnished travels with (companions.hpp; O242): the core's, from the flags
+  // read.
   [[nodiscard]] std::span<const augur::PersonaId> travelling() const override { return with; }
 
   std::optional<proto::ChrHandle> player;  // the Tarnished's handle at the last snapshot
@@ -364,8 +366,8 @@ class Core {
   std::vector<ContentError> load_content(std::span<const ContentFile> files, Realm realm);
   // The same with the parts made already (content_parts.hpp): what load_content does once they are.
   void take_content(ContentParts parts);
-  // The last load's warnings: disable.toml's ids that name nothing (S11.3.g), then the player's own records whose block 2
-  // passes its cap (WHY§388), which still render.
+  // The last load's warnings: disable.toml's ids that name nothing (S11.3.g), then the player's own records whose block
+  // 2 passes its cap (WHY§388), which still render.
   [[nodiscard]] const std::vector<ContentError>& content_warnings() const noexcept { return content_warnings_; }
 
   [[nodiscard]] const Directory& directory() const noexcept { return directory_; }
@@ -378,8 +380,8 @@ class Core {
   // The store's side (store_path.hpp): its mode, the choice's summary while it waits, the journey's facts.
   [[nodiscard]] const StorePath& store() const noexcept { return store_; }
   [[nodiscard]] const PoolPath& pools() const noexcept { return pools_; }
-  // AI › Models' Prepared lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts per card
-  // that may speak; never a line.
+  // AI › Models and servers' Prepared lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts
+  // per card that may speak; never a line.
   [[nodiscard]] proto::PoolsView pools_view() const;
   // Whether a forget may go now: the file open on the journey, and no conversation open (its rows would go under it).
   [[nodiscard]] bool can_forget(std::uint16_t journey) const noexcept;
@@ -397,8 +399,9 @@ class Core {
   // world. `world_rev` moves whenever the flags' reading does, so that a caller asks again only then.
   [[nodiscard]] proto::WorldNews world_news(std::span<const std::string> people) const;
   [[nodiscard]] std::uint64_t world_rev() const noexcept { return world_rev_; }
-  // The encyclopedia of a journey of the open file (proposal 0015; O234; book.hpp): what is open from the start and what
-  // the journey has opened, or every record with `whole`. Its revision moves whenever a journey's may have changed.
+  // The encyclopedia of a journey of the open file (proposal 0015; O234; book.hpp): what is open from the start and
+  // what the journey has opened, or every record with `whole`. Its revision moves whenever a journey's may have
+  // changed.
   [[nodiscard]] proto::Book book(std::uint16_t journey, bool whole) const;
   [[nodiscard]] std::uint64_t book_rev() const noexcept { return store_.book_rev() + watch_version_; }
   // What a crop of the journey's pictures frames a persona by (S14.3.e; WHY§1164): its position in the newest snapshot
@@ -477,12 +480,12 @@ class Core {
   [[nodiscard]] const Triggers& triggers() const noexcept { return triggers_; }
   [[nodiscard]] const Barks& barks() const noexcept { return barks_; }
   void set_line_seed(std::uint64_t root) noexcept { barks_.set_line_seed(root); }
-  // What the scheduler asks the core for a persona's own line (own_lines.hpp): its stage, its beckon, its prompt. Public
-  // for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
+  // What the scheduler asks the core for a persona's own line (own_lines.hpp): its stage, its beckon, its prompt.
+  // Public for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
   [[nodiscard]] OwnHost own_host() const;
   // A line said by someone here, heard as a bark or an own line is (hear()): the line as kept, or none when no one is
-  // at that handle, no name is held for the speaker or no one hears it. For the eval's sets of answers alone: the game's
-  // own lines come by their steps.
+  // at that handle, no name is held for the speaker or no one hears it. For the eval's sets of answers alone: the
+  // game's own lines come by their steps.
   std::optional<HeardLine> overhear(proto::ChrHandle speaker, std::string_view text,
                                     const std::optional<augur::ActorRef>& to);
   // A talk of the Tarnished's with `with`, just over, as one who travels along knows it (note_moments), with its last

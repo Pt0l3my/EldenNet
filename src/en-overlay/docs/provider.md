@@ -11,9 +11,12 @@ exactly what leaves this PC, where it goes and when, and what never leaves it.
 | A server on another PC at home | To that PC alone, by its private address, unencrypted | Never sent |
 | A cloud provider | Over the internet to the provider's address, encrypted | Your key for that provider |
 
-EldenNet sends requests only to the providers listed on **AI › Providers**, which are the ones in your providers
-file. Each job on **AI › Models** names the provider it uses. A cloud provider's address must start with `https://`,
-and EldenNet refuses a providers file that would send a key unencrypted to another computer.
+EldenNet sends requests only to the services and servers added on **AI › Models and servers**, which are the ones in
+your providers file. Under Who does what, each job names the one it uses. A cloud provider's address must start with
+`https://`, and EldenNet refuses a providers file that would send a key unencrypted to another computer.
+
+If you have models run on your own servers, EldenNet also looks for one on this PC while that page is open: it asks
+the few ports such servers use, at this PC's own address, and nothing leaves the PC. It adds the one it finds.
 
 ## When EldenNet calls a model
 
@@ -22,25 +25,24 @@ In this version, only for these:
 - **Conversation**: each line you send to a character, and the lines characters start themselves.
 - **Quick lines**: what a soldier or another common fighter answers when you call out to them. For a type you
   allow it on Characters › NPC types, also a thought one of them speaks now and then at a quiet moment near you.
-- **Decisions**: when two or more characters could answer or speak, who speaks next and to whom. A preset that names
-  no model for it uses Quick lines' model.
-- **Memory**: at a calm time in the world, what characters remember of what happened, and how it has changed them.
+- **Who is meant**: when two or more characters could answer or speak, who speaks next and to whom.
+- **Memories**: at a calm time in the world, what characters remember of what happened, and how it has changed them.
 - **Prepared lines**: batches of short lines for each kind of character, one request each, at a calm time in the
-  world: at most Prepared-line batches per session on AI › Models (60 at first), and about 200 more, one at a time,
-  when you press Prepare lines now there.
-- **Profile drafts**: each time you press Draft with AI on Characters › Named NPCs or Characters › NPC types. They use
-  Conversation's model, unless your providers file names another for them.
-- **Self-test**: each time you press Run self-test. It also uses Memory's model, for one check.
-- **Model lists**: each time you press List models, and during the self-test.
+  world: at most Prepared-line batches per session on AI › Models and servers (60 at first), and about 200 more, one
+  at a time, when you press Prepare lines now there.
+- **Profile drafts**: each time you press Draft with AI on Characters › Named NPCs or Characters › NPC types.
+- **Try every job**: each time you press it on AI › Models and servers.
+- **Model lists**: when you add a service or a server, when you paste its key, when you open AI › Models and servers,
+  when you press Look again on its row, and before Try every job.
 
-Every call waits until EldenNet has confirmed that this session is offline and solo; at the title screen only the
-self-test, the model lists and Prepare lines now may go, and while you play with others online, nothing does.
+Every call waits until EldenNet has confirmed that this session is offline and solo; at the title screen only Try
+every job, the model lists and Prepare lines now may go, and while you play with others online, nothing does.
 
 ## What a conversation sends
 
 Each line you send makes one request to Conversation's model. EldenNet may send it a second time, once, if the first
 reply breaks EldenNet's own rules for a reply. When a cloud provider has given no text a few seconds after a request,
-the same request goes to the job's fallback as well, which may be at another provider. Each request holds:
+the same request goes to the job's stand-in as well, which may be at another provider. Each request holds:
 
 - EldenNet's own instructions, the same for every character: how people speak in the game's world, and how to answer.
 - The character's name, as their profile has it.
@@ -64,7 +66,7 @@ A request never holds your character's name, unless you type it yourself, nor yo
 user name, a path or a file of this PC, a save, any of the game's files, a picture or a sound, another provider's key,
 or EldenNet's logs.
 
-## What quick lines, prepared lines and decisions send
+## What quick lines, prepared lines and Who is meant send
 
 - **A call-out** sends the line you typed (80 characters at most); EldenNet's instructions and its card for that kind
   of fighter, with your own notes on them, if you wrote some; whether you are their foe; how hurt they are; whether
@@ -72,12 +74,12 @@ or EldenNet's logs.
 - **A fighter's own thought** sends the same without a line of yours.
 - **Prepared lines** send EldenNet's instructions, the card of that kind, or a named fighter's profile, your notes on
   them, the moment the lines are for and the lines already prepared for it: nothing you typed to anyone.
-- **A decision** sends the moment, with the line you typed if it is about one and the last line said to you, and a
+- **Who is meant** sends the moment, with the line you typed if it is about one and the last line said to you, and a
   short description of each person who could answer or speak, without their names.
 
 ## What a memory sends
 
-After a conversation with at least two of your lines, EldenNet asks the memory job's model to write what that person
+After a conversation with at least two of your lines, EldenNet asks the Memories job's model to write what that person
 remembers. It asks the same for someone who overheard you, saw you do something they would remember, or talked with
 another character. It sends what they saw and heard since their last memory, that memory, and a short account of who
 they are. When enough has changed, one more request asks how it has changed them, and sends their memories and
@@ -90,11 +92,12 @@ kind of profile, and the notes and subjects you have already written for that ch
 or for yourself, everything you have written there. It never holds the private profile of one of EldenNet's characters,
 the game's text, or a name you did not type yourself.
 
-## What the self-test and the model lists send
+## What Try every job and the model lists send
 
-The self-test sends two short requests, fixed words of EldenNet's own, and measures how quickly and in what form the
-model answers; it reads the answers and keeps nothing of them. A model list asks a provider which models it serves. The
-names it answers with fill the pickers on AI › Models and go nowhere else.
+Try every job sends one short request for each job, fixed words of EldenNet's own, and measures how quickly and in what
+form the model answers; it reads the answers and keeps nothing of them. A model list asks a provider which models it
+serves. The names it answers with stand on its row and in the pickers of AI › Models and servers, and the ones you
+choose go into your providers file.
 
 ## Your keys
 
@@ -103,8 +106,8 @@ names it answers with fill the pickers on AI › Models and go nowhere else.
   variable that your providers file names.
 - Once pasted, it is never shown again: the pages say only whether a key is set, refused or not needed. No log, page,
   report, recording or crash record holds it.
-- To change a key, paste the new one on its row on AI › Providers. To remove it, remove the provider: its key goes
-  with it.
+- To change a key, paste the new one on its row on AI › Models and servers. To remove it, press Remove on that row:
+  the key goes with it.
 - A device you paired at home can never set or change a key.
 
 ## What your provider sees

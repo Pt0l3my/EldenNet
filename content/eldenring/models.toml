@@ -10,6 +10,7 @@
 schema = 1
 
 [preset.cloud-budget.providers.openrouter]
+name = "OpenRouter"
 flavor = "openai"
 kind = "cloud"
 base_url = "https://openrouter.ai/api/v1"

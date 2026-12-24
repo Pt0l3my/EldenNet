@@ -10,8 +10,8 @@
 // a server's message (a call's failure is its error class and HTTP status alone). A call's payload, its prompt as sent
 // and its whole answer (a reply's Recall line among it, O181), lives apart, in payloads.hpp, kept by the DLL for the
 // rows kept here and shown on AI › Payloads alone (O183 to O187). Ids are the configuration's: providers.toml's
-// provider ids and the models it names, a model id that looks like a path left out (PV5, as AI › Models' pickers leave
-// one out).
+// provider ids and the models it names, a model id that looks like a path left out (PV5, as AI › Models and servers'
+// pickers leave one out).
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -38,7 +38,7 @@ enum class CallPurpose : std::uint8_t {
   PreparedBatch,  // "prepared-line batch": lines for a pool
   Memory,         // "memory work"
   SelfTest,       // "self-test": its two requests and the model lists it asks for
-  ModelList,      // "model list": a provider's list, asked from AI › Providers (ours)
+  ModelList,      // "model list": a provider's list, asked from AI › Models and servers (ours)
   ProfileDraft,   // "profile draft": the profile editor's draft helper (ours)
   Decision,       // "decision": a decision call on the `decisions` slot (ARCH §11.8), whom the Tarnished's line
                   // addresses in v1 (ours)

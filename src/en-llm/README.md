@@ -98,19 +98,26 @@ pause rules, and the input epoch (pass a `std::stop_token`).
   `GateClosed` while the gate is closed; the gate's closing and shutdown stop one that runs. Like the warm-up, it
   counts in neither health nor the requests per hour, and its log line names the provider, the class and a count,
   never an id the server listed.
-- **The self-test** (`selftest.hpp`, ARCH §11.7's steps 4a, 4b, 4d and 4e): a model list of each provider a slot uses,
-  passed when it lists every model of those slots it serves; a short reply on the `selftest` slot for the first
-  token's time and the tokens per second; a two-field JSON object on the `memory` slot against a schema; and the
-  verdict on the estimated first page (the first token plus 15 tokens at the measured rate: quick to 1.6 s,
-  acceptable to 3.0 s, else slow). A step on a provider that did not answer its list is skipped. The caller drives
-  it without waiting (`step` after each batch of events, `take` for each event). Its report holds numbers, classes
-  and the configuration's ids; the two requests are fixed words of our own, and their answers are read and dropped.
-  Step 4c, the voice check through the dialogue pipeline, waits for the personas in game.
-- **Edits** (`edit.hpp`) of `providers.toml` (the preset, a preset's providers added with a key of their own,
-  `secrets:<id>`, providers removed with the `[slots.*]` that name them) and of `secrets.toml` (a key set or removed,
-  the new text held as a `Secret`), for the AI pages: every other key kept, comments and layout not (toml++ writes the
-  tables again), a file that fails its checks never written over; and the presets of `models.toml`, the providers a
-  preset names that `providers.toml` lacks, the providers no slot uses, and a pasted key's cleaning.
+- **Try every job** (`selftest.hpp`, ARCH §11.7's steps 4a, 4b, 4d and 4e): a model list of each provider a slot uses,
+  passed when it lists every model of those slots it serves, then a short request on each job's own slot, so with its
+  model, its fallback and its budgets: a sentence for Conversation, a choice of two for Who is meant (a decision call),
+  a call-out for Quick lines, a two-field JSON object against a schema for the three that work in the background, which
+  share one request where they share their models. Conversation has a verdict on the estimated first page (the first
+  token plus 15 tokens at the measured rate: quick to 1.6 s, acceptable to 3.0 s, else slow). A job on a provider that
+  did not answer its list is skipped. The caller drives it without waiting (`step` after each batch of events, `take`
+  for each event). Its report holds numbers, classes and the configuration's ids; the requests are fixed words of our
+  own, and their answers are read and dropped. Step 4c, the voice check through the dialogue pipeline, waits for the
+  personas in game.
+- **Servers on this PC** (`Service::find_local`, probe.hpp): the ports the usual programs keep, on 127.0.0.1 alone,
+  each asked what it is; one `ProbeEnded` event names those that answered. It sends no word of the player's and
+  leaves this PC with nothing.
+- **Edits** (`edit.hpp`) of `providers.toml` (where the models run, `where = "cloud" | "own" | "both"`; a preset;
+  a provider added, under a `name` of its own if the player gave one, with a key's place, `secrets:<id>`; a job's pick;
+  every job on one model or as a preset has them; a provider taken out with the `[slots.*]` that name it, its jobs given
+  to another where there is one) and of `secrets.toml` (a key set or removed, the new text held as a `Secret`), for the
+  AI pages: every other key kept, comments and layout not (toml++ writes the tables again), a file that fails its
+  checks never written over; and the presets of `models.toml`, the providers a preset names that `providers.toml`
+  lacks, the providers no slot uses, and a pasted key's cleaning.
 
 ## Configuration
 

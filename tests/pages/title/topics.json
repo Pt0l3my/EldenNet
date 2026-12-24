@@ -32,10 +32,19 @@
         "first": "6 s, 10 s on a local server",
         "id": "dialogue",
         "job": "Conversation",
-        "longest": "140 tokens",
+        "longest": "180 tokens",
         "retries": "None",
         "temperature": "0.8",
         "whole": "20 s"
+      },
+      {
+        "first": "1.5 s, 3 s on a local server",
+        "id": "decisions",
+        "job": "Who is meant",
+        "longest": "100 tokens",
+        "retries": "None",
+        "temperature": "0",
+        "whole": "5 s"
       },
       {
         "first": "1.5 s",
@@ -58,20 +67,20 @@
       {
         "first": "20 s",
         "id": "memory",
-        "job": "Memory",
+        "job": "Memories",
         "longest": "500 tokens",
         "retries": "2",
         "temperature": "0.3",
         "whole": "60 s"
       },
       {
-        "first": "10 s",
-        "id": "selftest",
-        "job": "Self-test",
-        "longest": "32 tokens",
+        "first": "20 s",
+        "id": "draft",
+        "job": "Profile drafts",
+        "longest": "500 tokens",
         "retries": "None",
-        "temperature": "0",
-        "whole": "20 s"
+        "temperature": "0.7",
+        "whole": "60 s"
       }
     ]
   },
@@ -97,7 +106,8 @@
         "label": "keeper-small",
         "value": "keeper-small"
       }
-    ]
+    ],
+    "empty": "It has no model yet"
   },
   "ai.choices.bark_live.fallback": {
     "choices": [
@@ -121,7 +131,8 @@
         "label": "keeper-small",
         "value": "keeper-small"
       }
-    ]
+    ],
+    "empty": "It has no model yet"
   },
   "ai.choices.bark_pool": {
     "choices": [
@@ -145,7 +156,8 @@
         "label": "keeper-small",
         "value": "keeper-small"
       }
-    ]
+    ],
+    "empty": "It has no model yet"
   },
   "ai.choices.bark_pool.fallback": {
     "choices": [
@@ -169,7 +181,58 @@
         "label": "keeper-small",
         "value": "keeper-small"
       }
-    ]
+    ],
+    "empty": "It has no model yet"
+  },
+  "ai.choices.decisions": {
+    "choices": [
+      {
+        "label": "talker-small",
+        "value": "talker-small"
+      },
+      {
+        "label": "talker-large",
+        "value": "talker-large"
+      },
+      {
+        "label": "pool-flash",
+        "value": "pool-flash"
+      },
+      {
+        "label": "keeper-large",
+        "value": "keeper-large"
+      },
+      {
+        "label": "keeper-small",
+        "value": "keeper-small"
+      }
+    ],
+    "empty": "It has no model yet"
+  },
+  "ai.choices.decisions.fallback": {
+    "choices": [
+      {
+        "label": "talker-small",
+        "value": "talker-small"
+      },
+      {
+        "label": "talker-large",
+        "value": "talker-large"
+      },
+      {
+        "label": "pool-flash",
+        "value": "pool-flash"
+      },
+      {
+        "label": "keeper-large",
+        "value": "keeper-large"
+      },
+      {
+        "label": "keeper-small",
+        "value": "keeper-small"
+      }
+    ],
+    "empty": "It has no model yet"
   },
   "ai.choices.dialogue": {
     "choices": [
@@ -193,7 +256,8 @@
         "label": "keeper-small",
         "value": "keeper-small"
       }
-    ]
+    ],
+    "empty": "It has no model yet"
   },
   "ai.choices.dialogue.fallback": {
     "choices": [
@@ -217,7 +281,58 @@
         "label": "keeper-small",
         "value": "keeper-small"
       }
-    ]
+    ],
+    "empty": "It has no model yet"
+  },
+  "ai.choices.draft": {
+    "choices": [
+      {
+        "label": "talker-small",
+        "value": "talker-small"
+      },
+      {
+        "label": "talker-large",
+        "value": "talker-large"
+      },
+      {
+        "label": "pool-flash",
+        "value": "pool-flash"
+      },
+      {
+        "label": "keeper-large",
+        "value": "keeper-large"
+      },
+      {
+        "label": "keeper-small",
+        "value": "keeper-small"
+      }
+    ],
+    "empty": "It has no model yet"
+  },
+  "ai.choices.draft.fallback": {
+    "choices": [
+      {
+        "label": "talker-small",
+        "value": "talker-small"
+      },
+      {
+        "label": "talker-large",
+        "value": "talker-large"
+      },
+      {
+        "label": "pool-flash",
+        "value": "pool-flash"
+      },
+      {
+        "label": "keeper-large",
+        "value": "keeper-large"
+      },
+      {
+        "label": "keeper-small",
+        "value": "keeper-small"
+      }
+    ],
+    "empty": "It has no model yet"
   },
   "ai.choices.memory": {
     "choices": [
@@ -229,7 +344,8 @@
         "label": "lantern-talker",
         "value": "lantern-talker"
       }
-    ]
+    ],
+    "empty": "It has no model yet"
   },
   "ai.choices.memory.fallback": {
     "choices": [
@@ -241,94 +357,21 @@
         "label": "lantern-talker",
         "value": "lantern-talker"
       }
-    ]
+    ],
+    "empty": "It has no model yet"
   },
   "ai.choices.providers": {
     "choices": [
       {
-        "label": "openrouter",
+        "label": "OpenRouter",
         "value": "openrouter"
       },
       {
-        "label": "lantern-box",
+        "label": "Lantern box",
         "value": "lantern-box"
       }
-    ]
-  },
-  "ai.choices.selftest": {
-    "choices": [
-      {
-        "label": "talker-small",
-        "value": "talker-small"
-      },
-      {
-        "label": "talker-large",
-        "value": "talker-large"
-      },
-      {
-        "label": "pool-flash",
-        "value": "pool-flash"
-      },
-      {
-        "label": "keeper-large",
-        "value": "keeper-large"
-      },
-      {
-        "label": "keeper-small",
-        "value": "keeper-small"
-      }
-    ]
-  },
-  "ai.choices.selftest.fallback": {
-    "choices": [
-      {
-        "label": "talker-small",
-        "value": "talker-small"
-      },
-      {
-        "label": "talker-large",
-        "value": "talker-large"
-      },
-      {
-        "label": "pool-flash",
-        "value": "pool-flash"
-      },
-      {
-        "label": "keeper-large",
-        "value": "keeper-large"
-      },
-      {
-        "label": "keeper-small",
-        "value": "keeper-small"
-      }
-    ]
-  },
-  "ai.jobs": {
-    "bark_live": {
-      "sentence": "talker-small on openrouter.",
-      "tone": "moss",
-      "word": "Ready"
-    },
-    "bark_pool": {
-      "sentence": "pool-flash on openrouter.",
-      "tone": "moss",
-      "word": "Ready"
-    },
-    "dialogue": {
-      "sentence": "talker-small on openrouter; if it fails, talker-large.",
-      "tone": "moss",
-      "word": "Ready"
-    },
-    "memory": {
-      "sentence": "lantern-keeper on lantern-box.",
-      "tone": "moss",
-      "word": "Ready"
-    },
-    "selftest": {
-      "sentence": "As Conversation: talker-small on openrouter; if it fails, talker-large.",
-      "tone": "moss",
-      "word": "Ready"
-    }
+    ],
+    "empty": "Add a server first"
   },
   "ai.pools": {
     "columns": [
@@ -367,7 +410,11 @@
     "sentence": "Batches start in the world after a minute of calm, or at once with Prepare lines now."
   },
   "ai.status": {
-    "sentence": "Characters speak once a model answers Conversation. The self-test checks your provider meanwhile."
+    "sentence": "Characters speak once a model answers Conversation. Try every job checks the models meanwhile."
+  },
+  "ai.where": {
+    "cloud": true,
+    "own": true
   },
   "content": {
     "off": {
@@ -475,7 +522,7 @@
       },
       {
         "about": "What leaves this PC, where it goes and when",
-        "headings": "Where your provider can be · When EldenNet calls a model · What a conversation sends · What quick lines, prepared lines and decisions send · What a memory sends · What a profile draft sends · What the self-test and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
+        "headings": "Where your provider can be · When EldenNet calls a model · What a conversation sends · What quick lines, prepared lines and Who is meant send · What a memory sends · What a profile draft sends · What Try every job and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
         "id": "provider",
         "title": "What is sent to your provider"
       },
@@ -499,7 +546,7 @@
       },
       {
         "about": "What each message means, and what to do",
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -810,7 +857,7 @@
           ],
           [
             {
-              "text": "An AI provider. It can be a cloud service, with a key of your own from that service (which may charge for its use), or a model server on this PC, or one on another PC of your home network."
+              "text": "Somebody to run the AI models: a cloud service, with a key of your own from that service (which may charge for its use), or a model server of your own, on this PC or on another PC of your home network. You can use both, and give each job a server of its own."
             }
           ]
         ],
@@ -871,24 +918,31 @@
             },
             {
               "strong": true,
-              "text": "Your provider"
+              "text": "Where models run"
             },
             {
-              "text": ", keep the preset shown or choose another, press "
-            },
-            {
-              "strong": true,
-              "text": "Add the preset's provider"
-            },
-            {
-              "text": ", then paste your key on its row. For a server of your own, fill in a name and a base URL instead: a server on this PC, or one on your home network by its private address, takes no key. Then press "
+              "text": ", choose "
             },
             {
               "strong": true,
-              "text": "List models"
+              "text": "A service in the cloud"
             },
             {
-              "text": " and choose Conversation's provider and model."
+              "text": ", "
+            },
+            {
+              "strong": true,
+              "text": "My own servers"
+            },
+            {
+              "text": " or "
+            },
+            {
+              "strong": true,
+              "text": "Both"
+            },
+            {
+              "text": ". For a service, paste your key on its row. For a server of your own, start it: EldenNet finds one on this PC by itself. For one on another PC of your home, give its address, as the server shows it: it takes no key."
             }
           ],
           [
@@ -897,17 +951,17 @@
             },
             {
               "strong": true,
-              "text": "A short test"
+              "text": "Who does what"
             },
             {
-              "text": ", press "
+              "text": ", every job has a server and a model already: give a job another where you like. Then press "
             },
             {
               "strong": true,
-              "text": "Run self-test"
+              "text": "Try every job"
             },
             {
-              "text": ". It takes a few seconds. Its verdict says whether replies will come quickly enough."
+              "text": ". It takes about ten seconds, and says for each job whether its answers come, and how quickly."
             }
           ],
           [
@@ -982,7 +1036,7 @@
             "text": "Run setup again"
           },
           {
-            "text": ", on Settings › Interface, opens it. Each step's choices are also on pages of their own: AI › Models, AI › Providers and AI › Self-test."
+            "text": ", on Settings › Interface, opens it. All its choices are also on one page: AI › Models and servers."
           }
         ]
       },
@@ -1412,7 +1466,7 @@
         "first": "0.38 s",
         "first_ms": 380,
         "id": "3",
-        "job": "Self-test",
+        "job": "Try-out",
         "model": "talker-small",
         "time": "0:11:30",
         "tokens": "120",
@@ -1428,7 +1482,7 @@
         "first": "0.42 s",
         "first_ms": 420,
         "id": "2",
-        "job": "Self-test",
+        "job": "Try-out",
         "model": "talker-small",
         "time": "0:11:30",
         "tokens": "106",
@@ -1619,95 +1673,99 @@
     "target": "persona.weaver"
   },
   "providers": {
-    "checks": [
-      {
-        "detail": "Lists 214 models, every job's model among them.",
-        "label": "openrouter",
-        "state": "pass"
-      },
-      {
-        "detail": "Lists 2 models, every job's model among them.",
-        "label": "lantern-box",
-        "state": "pass"
-      }
-    ],
-    "columns": [
-      {
-        "id": "id",
-        "label": "Provider"
-      },
-      {
-        "id": "key",
-        "label": "Key"
-      },
-      {
-        "id": "state",
-        "label": "How it stands",
-        "tone": "state_tone"
-      },
-      {
-        "id": "jobs",
-        "label": "Jobs"
-      },
-      {
-        "drawer": true,
-        "id": "kind",
-        "label": "Kind"
-      },
-      {
-        "drawer": true,
-        "id": "type",
-        "label": "Server type"
-      },
-      {
-        "drawer": true,
-        "id": "address",
-        "label": "Address"
-      },
-      {
-        "drawer": true,
-        "id": "answered",
-        "label": "Last answered"
-      },
-      {
-        "drawer": true,
-        "id": "requests",
-        "label": "Requests at once"
-      },
-      {
-        "drawer": true,
-        "id": "json",
-        "label": "JSON answers"
-      }
-    ],
-    "rows": [
-      {
-        "address": "https://router.example.invalid/api/v1",
-        "answered": "0:11:40",
-        "id": "openrouter",
-        "jobs": "Conversation, Quick lines, Prepared lines, Self-test",
-        "json": "JSON schema",
-        "key": "set",
-        "kind": "Cloud",
-        "requests": "2",
-        "state": "Answers",
-        "state_tone": "moss",
-        "type": "OpenAI-compatible"
-      },
-      {
-        "address": "http://127.0.0.1:1234/v1",
-        "answered": "0:11:45",
-        "id": "lantern-box",
-        "jobs": "Memory",
-        "json": "JSON schema",
-        "key": "none",
-        "kind": "Local",
-        "requests": "1",
-        "state": "Answers",
-        "state_tone": "moss",
-        "type": "OpenAI-compatible"
-      }
-    ]
+    "own": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Server"
+        },
+        {
+          "id": "address",
+          "label": "Address"
+        },
+        {
+          "id": "state",
+          "label": "How it stands",
+          "tone": "state_tone"
+        },
+        {
+          "id": "models",
+          "label": "Models"
+        },
+        {
+          "drawer": true,
+          "id": "jobs",
+          "label": "Jobs"
+        },
+        {
+          "drawer": true,
+          "id": "answered",
+          "label": "Last answered"
+        }
+      ],
+      "rows": [
+        {
+          "address": "http://127.0.0.1:1234/v1",
+          "answered": "0:11:45",
+          "id": "lantern-box",
+          "jobs": "Memories",
+          "key": "none",
+          "models": "lantern-keeper loaded, 1 more",
+          "name": "Lantern box",
+          "state": "Answers at once",
+          "state_tone": "moss"
+        }
+      ]
+    },
+    "services": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Service"
+        },
+        {
+          "id": "key",
+          "label": "Key"
+        },
+        {
+          "id": "state",
+          "label": "How it stands",
+          "tone": "state_tone"
+        },
+        {
+          "id": "models",
+          "label": "Models"
+        },
+        {
+          "drawer": true,
+          "id": "address",
+          "label": "Address"
+        },
+        {
+          "drawer": true,
+          "id": "jobs",
+          "label": "Jobs"
+        },
+        {
+          "drawer": true,
+          "id": "answered",
+          "label": "Last answered"
+        }
+      ],
+      "rows": [
+        {
+          "address": "https://router.example.invalid/api/v1",
+          "answered": "0:11:40",
+          "id": "openrouter",
+          "jobs": "Conversation, Who is meant, Quick lines, Prepared lines, Profile drafts",
+          "key": "set",
+          "models": "214 models",
+          "name": "OpenRouter",
+          "state": "Answers in 0.6 s",
+          "state_tone": "moss"
+        }
+      ]
+    }
   },
   "report": {
     "parts": [
@@ -1771,7 +1829,7 @@
           },
           {
             "label": "AI",
-            "value": "Characters speak once a model answers Conversation. The self-test checks your provider meanwhile."
+            "value": "Characters speak once a model answers Conversation. Try every job checks the models meanwhile."
           },
           {
             "label": "The log",
@@ -1798,7 +1856,7 @@
             "value": "Read"
           },
           {
-            "label": "All 93",
+            "label": "All 97",
             "value": "As shipped"
           }
         ],
@@ -1868,43 +1926,37 @@
   "selftest": {
     "checks": [
       {
-        "detail": "Lists 214 models, every job's model among them.",
-        "label": "Reaches openrouter",
+        "detail": "First words after 0.7 s: quick enough for a conversation.",
+        "label": "Conversation",
         "state": "pass"
       },
       {
-        "detail": "The first words show after about 0.67 s. It writes 61 tokens a second.",
-        "label": "A short reply",
+        "detail": "Answers in 0.6 s.",
+        "label": "Who is meant",
         "state": "pass"
       },
       {
-        "detail": "Answered with the object asked for.",
-        "label": "An answer in JSON",
+        "detail": "First words after 0.4 s.",
+        "label": "Quick lines",
+        "state": "pass"
+      },
+      {
+        "detail": "Works. These are written while you rest, so their speed does not matter.",
+        "label": "Prepared lines",
+        "state": "pass"
+      },
+      {
+        "detail": "Works, but slowly: 21 s for a few words. Characters may remember a talk late.",
+        "label": "Memories",
+        "state": "warn"
+      },
+      {
+        "detail": "Works. A draft may take its time.",
+        "label": "Profile drafts",
         "state": "pass"
       }
     ],
-    "columns": [
-      {
-        "id": "time",
-        "label": "Time"
-      },
-      {
-        "id": "model",
-        "label": "Model"
-      },
-      {
-        "id": "verdict",
-        "label": "Verdict"
-      }
-    ],
-    "rows": [
-      {
-        "model": "talker-small",
-        "time": "0:10:10",
-        "verdict": "Acceptable"
-      }
-    ],
-    "sentence": "Quick: talker-small on openrouter answers soon enough for a conversation."
+    "sentence": "Every job has a model that answers."
   },
   "shortlived": {
     "columns": [
@@ -5250,13 +5302,13 @@
         "state": "pass"
       },
       {
-        "detail": "openrouter",
-        "label": "Your provider",
+        "detail": "OpenRouter",
+        "label": "Where models run",
         "state": "pass"
       },
       {
-        "detail": "Quick",
-        "label": "The self-test",
+        "detail": "Every job has a model that answers.",
+        "label": "Who does what",
         "state": "pass"
       },
       {

@@ -1,6 +1,6 @@
 #pragma once
-// AI › Models' Prepared lines card (PAGES §4.6.2; NPC §9.5; roadmap S13.2.a slice 9 part d2): the bark pools' state in
-// plain data the core fills (Core::pools_view) and en-overlay's space publishes (the topic `ai.pools`).
+// AI › Models and servers' Prepared lines card (PAGES §4.6.2; NPC §9.5; roadmap S13.2.a slice 9 part d2): the bark
+// pools' state in plain data the core fills (Core::pools_view) and en-overlay's space publishes (the topic `ai.pools`).
 //
 // - **Counts only.** A pool line is never listed before it plays (PAGES §4.6.2's rule), so nothing here holds a line,
 //   a key's text or a prompt: the state, the session's batches, and per kind of NPC (a card) how many moments have

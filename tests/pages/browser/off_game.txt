@@ -1,7 +1,7 @@
 # eldennet: the browser view at increment 0.4, by GraceUI's space check (D265)
 == this PC's browser
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
@@ -15,7 +15,7 @@ page home:
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
   HOW IT STANDS
-  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your provider, and write your notes on characters.
+  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your models, and write your notes on characters.
   PROBLEMS
   No problems.
   SAVED CHARACTERS
@@ -32,110 +32,134 @@ page home:
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
   The dashboard's own log, with nothing personal in it.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
+page ai.models:
+  Models and servers
+  Who runs the AI models, and which one does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
+  Nothing to show.
+  It appears here as soon as there is something to show.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
   DETAILS
-  PROVIDER KEY HOW IT STANDS JOBS
+  SERVICE KEY HOW IT STANDS MODELS
   ACTIONS
-  openrouter
+  OpenRouter
   Set
   Save
-  Answers Conversation, Quick lines, Prepared lines, Self-test Remove
-  lantern-box
-  Not needed
-  Answers Memory Remove
-  Preset
-  Lives in Models
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  YOUR OWN PROVIDER
-  A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.
-  Name
-  Base URL
-  Add
-  MODELS LISTED
-  Passed
-  openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  lantern-box
-  Lists 2 models, every job's model among them.
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.models:
-  Models
-  Which model does each job, and the preset that sets them all.
-  PRESET
-  Preset
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  CONVERSATION
-  Ready
-  Replies when you talk to a character.
-  talker-small on openrouter; if it fails, talker-large.
+  Answers in 0.6 s 214 models Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.
+  YOUR OWN SERVERS
+  LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.
+  DETAILS
+  SERVER ADDRESS HOW IT STANDS MODELS
+  ACTIONS
+  Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
+  Address
+  Name, if you like
+  Add server
+  WHO DOES WHAT
+  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models.
+  Conversation
+  Default
+  OpenRouter
+  Lantern box
+  Conversation: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Who is meant
+  Default
+  OpenRouter
+  Lantern box
+  Who is meant: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Quick lines
+  Default
+  OpenRouter
+  Lantern box
+  Quick lines: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Prepared lines
+  Default
+  OpenRouter
+  Lantern box
+  Prepared lines: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Memories
+  Default
+  OpenRouter
+  Lantern box
+  Memories: model
+  Default
+  lantern-keeper
+  lantern-talker
+  Profile drafts
+  Default
+  OpenRouter
+  Lantern box
+  Profile drafts: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
   Advanced
-  QUICK LINES
-  Ready
-  Short lines said in the moment, such as the answer when you call out to someone.
-  talker-small on openrouter.
-  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes.
+  Every job has a model that answers.
+  Passed
+  Conversation
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Who is meant
+  Answers in 0.6 s.
+  Passed
+  Quick lines
+  First words after 0.4 s.
+  Passed
+  Prepared lines
+  Works. These are written while you rest, so their speed does not matter.
+  Warning
+  Memories
+  Works, but slowly: 21 s for a few words. Characters may remember a talk late.
+  Passed
+  Profile drafts
+  Works. A draft may take its time.
   PREPARED LINES
-  Ready
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
-  pool-flash on openrouter.
-  Prepared-line batches per session
-  60
-  Advanced
-  MEMORY
-  Ready
-  Writes what characters remember of what happened.
-  lantern-keeper on lantern-box.
-  Advanced
-  SELF-TEST
-  Ready
-  What the self-test measures.
-  As Conversation: talker-small on openrouter; if it fails, talker-large.
-  Advanced
   LIMITS
-  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
+  How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.selftest:
-  Self-test
-  Run self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-  THE LAST RUN
-  Quick: talker-small on openrouter answers soon enough for a conversation.
-  Passed
-  Reaches openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  A short reply
-  The first words show after about 0.67 s. It writes 61 tokens a second.
-  Passed
-  An answer in JSON
-  Answered with the object asked for.
-  EARLIER RUNS THIS SESSION
-  TIME MODEL VERDICT
-  0:10:10 talker-small Acceptable
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
 page ai.payloads:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
@@ -153,7 +177,7 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Self-test
+  Try-out
   How it ended
   All
   answered
@@ -167,12 +191,12 @@ page ai.payloads:
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   model list lantern-box 0.14 s answered 0:11:45
   model list openrouter 0.61 s answered 0:11:45
-  self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
-  self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test TRY-OUT talker-small 0.42 s 0.59 s 106 answered 0:11:30
   self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
+  Models and servers
+  Who runs the AI models, and which one does each job.
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -404,14 +428,14 @@ page tools.report:
   State
   Game closed
   AI
-  Conversation is ready for when you play. The self-test checks your provider now.
+  Conversation is ready for when you play. Try every job checks the models now.
   The log
   Writing
   Settings
   Included
   Settings file
   Read
-  All 93
+  All 97
   As shipped
   Content
   Included
@@ -477,7 +501,7 @@ page docs: present
 page content: present
 == a paired device
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
@@ -491,7 +515,7 @@ page home:
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
   HOW IT STANDS
-  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your provider, and write your notes on characters.
+  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your models, and write your notes on characters.
   PROBLEMS
   No problems.
   SAVED CHARACTERS
@@ -508,110 +532,134 @@ page home:
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
   The dashboard's own log, with nothing personal in it.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
+page ai.models:
+  Models and servers
+  Who runs the AI models, and which one does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
+  Nothing to show.
+  It appears here as soon as there is something to show.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
   DETAILS
-  PROVIDER KEY HOW IT STANDS JOBS
+  SERVICE KEY HOW IT STANDS MODELS
   ACTIONS
-  openrouter
+  OpenRouter
   Set
   Save
-  Answers Conversation, Quick lines, Prepared lines, Self-test Remove
-  lantern-box
-  Not needed
-  Answers Memory Remove
-  Preset
-  Lives in Models
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  YOUR OWN PROVIDER
-  A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.
-  Name
-  Base URL
-  Add
-  MODELS LISTED
-  Passed
-  openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  lantern-box
-  Lists 2 models, every job's model among them.
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.models:
-  Models
-  Which model does each job, and the preset that sets them all.
-  PRESET
-  Preset
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  CONVERSATION
-  Ready
-  Replies when you talk to a character.
-  talker-small on openrouter; if it fails, talker-large.
+  Answers in 0.6 s 214 models Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.
+  YOUR OWN SERVERS
+  LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.
+  DETAILS
+  SERVER ADDRESS HOW IT STANDS MODELS
+  ACTIONS
+  Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
+  Address
+  Name, if you like
+  Add server
+  WHO DOES WHAT
+  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models.
+  Conversation
+  Default
+  OpenRouter
+  Lantern box
+  Conversation: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Who is meant
+  Default
+  OpenRouter
+  Lantern box
+  Who is meant: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Quick lines
+  Default
+  OpenRouter
+  Lantern box
+  Quick lines: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Prepared lines
+  Default
+  OpenRouter
+  Lantern box
+  Prepared lines: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Memories
+  Default
+  OpenRouter
+  Lantern box
+  Memories: model
+  Default
+  lantern-keeper
+  lantern-talker
+  Profile drafts
+  Default
+  OpenRouter
+  Lantern box
+  Profile drafts: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
   Advanced
-  QUICK LINES
-  Ready
-  Short lines said in the moment, such as the answer when you call out to someone.
-  talker-small on openrouter.
-  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes.
+  Every job has a model that answers.
+  Passed
+  Conversation
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Who is meant
+  Answers in 0.6 s.
+  Passed
+  Quick lines
+  First words after 0.4 s.
+  Passed
+  Prepared lines
+  Works. These are written while you rest, so their speed does not matter.
+  Warning
+  Memories
+  Works, but slowly: 21 s for a few words. Characters may remember a talk late.
+  Passed
+  Profile drafts
+  Works. A draft may take its time.
   PREPARED LINES
-  Ready
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
-  pool-flash on openrouter.
-  Prepared-line batches per session
-  60
-  Advanced
-  MEMORY
-  Ready
-  Writes what characters remember of what happened.
-  lantern-keeper on lantern-box.
-  Advanced
-  SELF-TEST
-  Ready
-  What the self-test measures.
-  As Conversation: talker-small on openrouter; if it fails, talker-large.
-  Advanced
   LIMITS
-  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
+  How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.selftest:
-  Self-test
-  Run self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-  THE LAST RUN
-  Quick: talker-small on openrouter answers soon enough for a conversation.
-  Passed
-  Reaches openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  A short reply
-  The first words show after about 0.67 s. It writes 61 tokens a second.
-  Passed
-  An answer in JSON
-  Answered with the object asked for.
-  EARLIER RUNS THIS SESSION
-  TIME MODEL VERDICT
-  0:10:10 talker-small Acceptable
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
 page ai.payloads:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
@@ -629,7 +677,7 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Self-test
+  Try-out
   How it ended
   All
   answered
@@ -643,12 +691,12 @@ page ai.payloads:
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   model list lantern-box 0.14 s answered 0:11:45
   model list openrouter 0.61 s answered 0:11:45
-  self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
-  self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test TRY-OUT talker-small 0.42 s 0.59 s 106 answered 0:11:30
   self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
+  Models and servers
+  Who runs the AI models, and which one does each job.
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -880,14 +928,14 @@ page tools.report:
   State
   Game closed
   AI
-  Conversation is ready for when you play. The self-test checks your provider now.
+  Conversation is ready for when you play. Try every job checks the models now.
   The log
   Writing
   Settings
   Included
   Settings file
   Read
-  All 93
+  All 97
   As shipped
   Content
   Included
@@ -955,7 +1003,7 @@ page setup#selftest: present
 page setup#ready: present
 == this PC's browser, debug.panel on
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
+rail: AI (icon spark): ai.models, ai.payloads
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
@@ -969,7 +1017,7 @@ page home:
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
   HOW IT STANDS
-  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your provider, and write your notes on characters.
+  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your models, and write your notes on characters.
   PROBLEMS
   No problems.
   SAVED CHARACTERS
@@ -986,110 +1034,134 @@ page home:
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
   The dashboard's own log, with nothing personal in it.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
+page ai.models:
+  Models and servers
+  Who runs the AI models, and which one does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
+  Nothing to show.
+  It appears here as soon as there is something to show.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
   DETAILS
-  PROVIDER KEY HOW IT STANDS JOBS
+  SERVICE KEY HOW IT STANDS MODELS
   ACTIONS
-  openrouter
+  OpenRouter
   Set
   Save
-  Answers Conversation, Quick lines, Prepared lines, Self-test Remove
-  lantern-box
-  Not needed
-  Answers Memory Remove
-  Preset
-  Lives in Models
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  YOUR OWN PROVIDER
-  A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.
-  Name
-  Base URL
-  Add
-  MODELS LISTED
-  Passed
-  openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  lantern-box
-  Lists 2 models, every job's model among them.
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.models:
-  Models
-  Which model does each job, and the preset that sets them all.
-  PRESET
-  Preset
-  Cloud budget, on OpenRouter
-  Cloud, on NanoGPT
-  Custom
-  CONVERSATION
-  Ready
-  Replies when you talk to a character.
-  talker-small on openrouter; if it fails, talker-large.
+  Answers in 0.6 s 214 models Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.
+  YOUR OWN SERVERS
+  LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.
+  DETAILS
+  SERVER ADDRESS HOW IT STANDS MODELS
+  ACTIONS
+  Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
+  Address
+  Name, if you like
+  Add server
+  WHO DOES WHAT
+  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models.
+  Conversation
+  Default
+  OpenRouter
+  Lantern box
+  Conversation: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Who is meant
+  Default
+  OpenRouter
+  Lantern box
+  Who is meant: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Quick lines
+  Default
+  OpenRouter
+  Lantern box
+  Quick lines: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Prepared lines
+  Default
+  OpenRouter
+  Lantern box
+  Prepared lines: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Memories
+  Default
+  OpenRouter
+  Lantern box
+  Memories: model
+  Default
+  lantern-keeper
+  lantern-talker
+  Profile drafts
+  Default
+  OpenRouter
+  Lantern box
+  Profile drafts: model
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
   Advanced
-  QUICK LINES
-  Ready
-  Short lines said in the moment, such as the answer when you call out to someone.
-  talker-small on openrouter.
-  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes.
+  Every job has a model that answers.
+  Passed
+  Conversation
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Who is meant
+  Answers in 0.6 s.
+  Passed
+  Quick lines
+  First words after 0.4 s.
+  Passed
+  Prepared lines
+  Works. These are written while you rest, so their speed does not matter.
+  Warning
+  Memories
+  Works, but slowly: 21 s for a few words. Characters may remember a talk late.
+  Passed
+  Profile drafts
+  Works. A draft may take its time.
   PREPARED LINES
-  Ready
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
-  pool-flash on openrouter.
-  Prepared-line batches per session
-  60
-  Advanced
-  MEMORY
-  Ready
-  Writes what characters remember of what happened.
-  lantern-keeper on lantern-box.
-  Advanced
-  SELF-TEST
-  Ready
-  What the self-test measures.
-  As Conversation: talker-small on openrouter; if it fails, talker-large.
-  Advanced
   LIMITS
-  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
+  How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  Self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-page ai.selftest:
-  Self-test
-  Run self-test
-  Does the model answer fast enough, and in the form EldenNet needs?
-  THE LAST RUN
-  Quick: talker-small on openrouter answers soon enough for a conversation.
-  Passed
-  Reaches openrouter
-  Lists 214 models, every job's model among them.
-  Passed
-  A short reply
-  The first words show after about 0.67 s. It writes 61 tokens a second.
-  Passed
-  An answer in JSON
-  Answered with the object asked for.
-  EARLIER RUNS THIS SESSION
-  TIME MODEL VERDICT
-  0:10:10 talker-small Acceptable
-  RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
-  Providers
-  Where EldenNet's model calls go, with whose key, and whether each answers.
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
 page ai.payloads:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
@@ -1107,7 +1179,7 @@ page ai.payloads:
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
-  Self-test
+  Try-out
   How it ended
   All
   answered
@@ -1121,12 +1193,12 @@ page ai.payloads:
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   model list lantern-box 0.14 s answered 0:11:45
   model list openrouter 0.61 s answered 0:11:45
-  self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
-  self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test TRY-OUT talker-small 0.42 s 0.59 s 106 answered 0:11:30
   self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Models
-  Which model does each job, and the preset that sets them all.
+  Models and servers
+  Who runs the AI models, and which one does each job.
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -1358,14 +1430,14 @@ page tools.report:
   State
   Game closed
   AI
-  Conversation is ready for when you play. The self-test checks your provider now.
+  Conversation is ready for when you play. Try every job checks the models now.
   The log
   Writing
   Settings
   Included
   Settings file
   Read
-  All 93
+  All 97
   As shipped
   Content
   Included

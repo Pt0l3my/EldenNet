@@ -191,7 +191,8 @@ void Workshop::event(const proto::LlmEvent& e, std::uint64_t at_ms) {
       break;
     }
     case proto::EventKind::WarmUpEnded:
-    case proto::EventKind::ModelsEnded: break;
+    case proto::EventKind::ModelsEnded:
+    case proto::EventKind::ProbeEnded: break;
   }
   if (x.ended) stream_.clear();
 }

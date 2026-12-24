@@ -199,25 +199,23 @@ cmake --build build-cl
   run these cases at once; GraceUI's settings file is left as it is.
   `launcher-eldennet-graceui-events` opens F11's view on Augur's events from the fake game's world and the lifecycle,
   and counts each list line's square on the frame by its source's colour (`--grace-probe` given three times).
-  `launcher-eldennet-graceui-ai` drives the AI pages against a fake model server of the tests' own
-  (`tests/pages/fake_models.py`: OpenAI-compatible, on 127.0.0.1 at a free port, in the harness's own process, with
-  invented models and a new invented key each run, and a path of its own that takes no key, as a server on this PC),
-  which a `models.toml` beside the DLL names for the two cloud presets' providers: the browser reads AI › Models' page
-  data (one card per job, its slot as its chip, its live status from `ai.jobs`), adds the preset's provider (the cards
-  read No key yet), sets a wrong invented key on its row, whose model list is refused (the row reads Refused, Health and
-  the lead say why, the cards Failing), then the right one (Ready), runs the self-test and the model lists, adds a
-  server of its own on this PC through the form (on the fake server's keyless path: its row reads Not needed and
-  refuses a key), gives Prepared lines that provider and a model from its list (the provider waiting for the model,
-  since its list lacks the job's), sees the changed mark on that job's rows alone, gives Conversation's fallback a model
-  of that server's (its fallback rows alone changed) and meets EldenNet's refusals in words; then the menu (fixed key
-  presses from frame 3120, so the browser's first part must be done by about 54 s) tries Remove on the server of its
-  own, refused since a job uses it, gives Memory that provider and the last of its models from their pickers and runs
-  the self-test from its header action; then the browser sees the three cards' rows changed, resets each (one by its
-  model row, one by its provider row, the fallback by its picker's Default), sees no row changed, removes the server of
-  its own, chooses the NanoGPT preset and removes the unused provider. The case then looks for either key in every
-  frame, log line, recording and file of the run, and for a fragment both hold in what the menu draws (GraceUI 0.2.6's
+  `launcher-eldennet-graceui-ai` drives AI › Models and servers against two fake model servers of the tests' own
+  (`tests/pages/fake_models.py`: OpenAI-compatible, on 127.0.0.1, in the harness's own process, with invented models and
+  a new invented key each run). The first, at a free port, is what a `models.toml` beside the DLL names for the two
+  cloud presets' services, and has a path of its own that takes no key, as a server on this PC. The second stands at
+  1234, LM Studio's port, where EldenNet is to find it by itself, so two trees run this case one after the other. A
+  browser does what a player would. It pastes a wrong key on OpenRouter's row, which adds the service and gives it every
+  job, and is refused, on the row and in the page's first line; then the right key, which is answered with no press. It
+  tries every job; has the models run on both sides, and sees the second server found with its loaded model, removed and
+  not found again; adds a server by the address of one call (after a public http:// address and one with a password are
+  refused); gives Who is meant and Prepared lines that server and a model of it, and Conversation a stand-in there;
+  gives every job to it and back; and has the models run on the player's own servers alone, then in the cloud. Then the
+  menu opens the page (fixed key presses from frame 3120, so the browser's first part must be done by about 54 s), and
+  the browser comes back to remove that server, whose job goes to the service, to paste the other service's key and
+  remove OpenRouter, whose jobs go to it, and to clear that key. The case then looks for either key in every frame, log
+  line, recording and file of the run, and for a fragment both hold in what the menu draws (GraceUI 0.2.6's
   `GraceUI_Test_MenuShows`, the fake game's `shows=` from `FAKEGAME_SHOWS`, at most four texts), which also checks that
-  the menu draws a row's key as Not needed, a card's chip and a card's live status.
+  the menu draws the server's name, how it stands and the service.
   `launcher-eldennet-graceui-talk` is the first conversation end to end (S11.3, part C): the probe DLL in the tests'
   realm (`ELDENNET_TEST_REALM=eval`, which the release DLL refuses: `launcher-eldennet-realm-release`), the test persona
   bound to the fake game's invented row 81100 through `tests/scenarios/talk/overrides` copied into the case's overrides

@@ -27,13 +27,14 @@ struct ProviderEntry {
   std::string base_url;
   std::string key_ref;                       // "secrets:<id>" for a cloud provider; empty for none
   JsonMode json_mode = JsonMode::JsonSchema;  // PAGES §4.6.2's default
+  std::string name = {};                      // as the player calls it; empty: none written, and the pages show the id
 
   bool operator==(const ProviderEntry&) const = default;
 };
 
 // A job's provider and model as the pages choose them (PAGES §4.5's `[slots.<slot>]` rows): the slot's `provider` and
-// `model` written, any fallback the player's file gives it kept where it is; an empty model removes the slot's table, so
-// the preset's models hold again ("Reset to preset").
+// `model` written, any fallback the player's file gives it kept where it is; an empty model removes the slot's table,
+// so the preset's models hold again ("Reset to preset").
 struct SlotEdit {
   std::string slot;      // a slot in use (known_slots())
   std::string provider;  // with a model: the provider's id, which providers.toml has
@@ -49,7 +50,8 @@ struct SlotEdit {
 // A job's fallback as the pages choose it (PAGES §4.5's `[slots.<slot>]` `fallback` and `fallback_provider`): both
 // written, the provider always named so that the fallback stays where it is when the job moves; the rest of the table
 // kept, and the table made when there is none (its model then the preset's, which the caller checks the job has). An
-// empty model removes both keys, and the table with them when nothing else is left, so the preset's fallback holds again.
+// empty model removes both keys, and the table with them when nothing else is left, so the preset's fallback holds
+// again.
 struct FallbackEdit {
   std::string slot;      // a slot in use (known_slots())
   std::string provider;  // with a model: the fallback's provider's id, which providers.toml has
@@ -70,10 +72,12 @@ struct KeyRefEdit {
 struct ProvidersEdit {
   std::optional<std::string> preset;  // providers.toml's preset ("custom" or a preset of models.toml)
   std::vector<ProviderEntry> add;     // appended, each once: an id providers.toml has already is refused
-  std::vector<std::string> remove;    // by id, with every [slots.*] entry that names one of them
+  // By id, with every [slots.*] entry whose model is on one of them; a slot whose fallback alone is loses the fallback.
+  std::vector<std::string> remove;
   std::vector<SlotEdit> slots;        // made after the rest, in order
   std::vector<KeyRefEdit> key_refs;   // likewise
   std::vector<FallbackEdit> fallbacks;  // after the slots, in order
+  std::optional<Where> where = {};      // providers.toml's `where`
 };
 
 struct EditedText {
@@ -84,11 +88,38 @@ struct EditedText {
   std::string why;
 };
 
-// A provider of the player's own, from AI › Providers' form: an OpenAI-compatible endpoint (ARCH §11.1's default
-// flavour), local when it is reached by http:// on this PC or the home network (one request at once, no key's place:
-// this PC's may take one on its row, the home network's never), and cloud otherwise, its key then in secrets:<id>.
-// `base_url` is as en-proto's check_base_url wrote it.
-[[nodiscard]] ProviderEntry own_provider(std::string id, std::string base_url, bool local);
+// A provider of the player's own, from AI › Models and servers' form: an OpenAI-compatible endpoint (ARCH §11.1's
+// default flavour), local when it is reached by http:// on this PC or the home network (one request at once, no key's
+// place: this PC's may take one on its row, the home network's never), and cloud otherwise, its key then in
+// secrets:<id>. `base_url` is as en-proto's check_base_url wrote it.
+[[nodiscard]] ProviderEntry own_provider(std::string id, std::string base_url, bool local, std::string name = {});
+
+// The id of a provider the pages add, made from what the player calls it: small letters, digits and single dashes, at
+// most 32, numbered when one of `taken` (compared without case: provider ids and the names keys are kept under) has it
+// already: "Storeroom PC" is "storeroom-pc", then "storeroom-pc-2". A name with nothing to keep is "server".
+[[nodiscard]] std::string provider_id(std::string_view name, const std::vector<std::string>& taken);
+
+// Every job on one model: the preset "custom", every [slots.*] in use gone but Conversation's, which names it, so that
+// each other job borrows it. For the first server of a player who has no model yet, and for one who moves from a cloud
+// service to a server of their own.
+[[nodiscard]] ProvidersEdit all_jobs_on(std::string_view provider, std::string_view model);
+
+// Every job as the preset has it: the preset written, every [slots.*] in use gone. Its providers are the caller's to
+// add (preset_providers).
+[[nodiscard]] ProvidersEdit all_jobs_as(std::string_view preset);
+
+// The jobs as they are, preset, picks and fallbacks, as the edit that brings them back once they have changed: for the
+// player who tries the other choice of `where` and returns.
+[[nodiscard]] ProvidersEdit jobs_as_they_are(const Config& config);
+
+// Every job kept to one kind of provider, the kind Conversation's is of: a job (or a fallback) on the other kind loses
+// its own pick, and has the preset's model or Conversation's again. Nothing when none is on the other kind, or when
+// Conversation is, or has no model: its new model is the caller's to choose (all_jobs_on, all_jobs_as).
+[[nodiscard]] std::optional<ProvidersEdit> jobs_kept_to(const Config& config, ProviderKind kind);
+
+// A provider taken out with what depends on it, so that the file still reads: the preset, when it needs that provider,
+// becomes "custom", with the models it gave the jobs on other providers written as theirs.
+[[nodiscard]] ProvidersEdit without_provider(const Config& config, std::string_view models_text, std::string_view id);
 
 // providers.toml's text with `edit` made; an empty text makes a new file (`schema = 1` and the edit).
 [[nodiscard]] EditedText edit_providers(std::string_view text, const ProvidersEdit& edit);
@@ -104,6 +135,10 @@ struct EditedText {
 // preset's, which the local probe fills: later work).
 [[nodiscard]] std::vector<ProviderEntry> preset_providers(std::string_view models_text, std::string_view preset,
                                                           const std::vector<ProviderConfig>& have);
+
+// What a preset of models.toml calls the service at `base_url` ("OpenRouter"), for a provider whose entry has no name;
+// empty when none names it.
+[[nodiscard]] std::string service_name(std::string_view models_text, std::string_view base_url);
 
 // The providers no slot names, for its model or its fallback, the reserved slots included: in providers.toml's order.
 [[nodiscard]] std::vector<std::string> unused_providers(const Config& config);
