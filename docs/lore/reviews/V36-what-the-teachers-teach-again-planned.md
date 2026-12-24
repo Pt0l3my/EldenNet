@@ -54,3 +54,9 @@ Model and arm are hidden, and the marks are written before the key is opened.
   2 are met. The cost is then left as it is.
 - **Any other bar missed:** the lines stay out. The library's line on scrolls goes in by itself, for it is a mistake of
   fact today, whatever the pack shows.
+
+## Added after the Engine's reading, still before any reply was seen
+
+- **Without a bar:** in small talk and in part b, does Rogier deny that he knows sorcery at all? His short line says "No
+  sorcery is taught", and he is a sorcerer. If he does so on either model, the line becomes "No sorcery is taught here".
+- Thops's list has no end yet. It gets one before anything ships.
