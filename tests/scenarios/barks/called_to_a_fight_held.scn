@@ -1,0 +1,36 @@
+# Somebody the Tarnished calls before a great foe (NPC §1.3 (c); O42, O85), with only the fields EldenNet's own table of
+# the game has and the content as it ships: the row that stands nowhere but in a call, on the side of those who are
+# called (team 2). Their lines for the fight are written, and none is shown yet, for three reasons, each a check of its
+# own: the great foe's kind and the called one's have no verified detector of the game's own lines (NPC §9.4, §9.10),
+# and a fight between two who are not the Tarnished is not told before S7 (npc_vs_npc_held). So this scene is quiet
+# from end to end. When the checks pass, it is to hold the lines instead. Our own places and numbers.
+route called-to-a-fight-held
+mode core
+seeds 5
+step 250
+end 120000
+table shipped
+
+at 0      spawn player hp=1000/1000 pos=0,0,0
+at 0      place 61001
+at 0      spawn lord param=900100 team=6 pos=0,0,60 hp=5000/5000
+at 12000  spawn helper param=533250014 team=2 pos=3,0,0 hp=900/900
+at 30000  move player to=0,0,46 over=4000
+at 30000  move helper to=3,0,46 over=4000
+at 34000  boss lord on
+at 38000  hit helper -> lord dmg=150
+at 41000  hit lord -> helper dmg=60
+at 46000  hit player -> lord dmg=400
+at 52000  hit lord -> helper dmg=400
+at 58000  hit helper -> lord dmg=150
+at 64000  hit lord -> player dmg=200
+at 70000  hit lord -> helper dmg=250
+at 76000  hit player -> lord dmg=400
+at 84000  kill lord by=player
+at 87000  boss lord off
+
+expect event BossFightStarted within 34000..35000
+expect event Struck subject=helper within 41000..42000
+expect event LowHp subject=helper within 70000..71000
+expect no Engaged subject=helper
+expect no line
