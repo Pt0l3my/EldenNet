@@ -17,5 +17,5 @@ text    = "Wolves hunt in packs across the open country, and will run down a lon
 
   [[entry.part]]
   id      = "strays"
-  topics  = ["hound", "stray", "dog"]
+  topics  = ["hound", "dog", "stray dog", "stray hound"]
   text    = "Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people."

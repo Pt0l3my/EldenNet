@@ -296,9 +296,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.peoples.sorcerers.crystal_folk";
     const bool b48 = in(".powers.gods.") || e.id == "lore.peoples.homelands.this_land";
     const bool b43 = in(".things.from_the_land.");
+    // Sheet B77, the two in the storm castle, who have gone on once its lord has fallen.
+    const bool b77 = e.id == "lore.figures.as_found.nepheli" || e.id == "lore.figures.as_found.rogier";
     // Sheet B63, the people met on the road: as a stranger has seen them, like B42's.
-    static constexpr std::string_view kMet[] = {"varre", "kale", "yura", "boc", "irina", "alexander", "nepheli",
-                                                "rogier", "thops", "miriel", "boggart", "gowry", "hyetta"};
+    static constexpr std::string_view kMet[] = {"varre", "kale", "yura", "boc", "irina", "alexander", "thops",
+                                                "miriel", "boggart", "gowry", "hyetta"};
     const bool b63 = std::any_of(std::begin(kMet), std::end(kMet), [&](std::string_view who) {
       return e.id == "lore.figures.as_found." + std::string(who);
     });
@@ -352,7 +354,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                     e.id == "lore.peoples.giants.trolls" || e.id == "lore.places.stormhill.hill" ||
                     e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.caelid.redmane_castle" ||
                     e.id == "lore.figures.carian.rennala" || e.id == "lore.places.limgrave.castle";
-    const char* sheet = a1    ? "A1-the-late-state-audit"
+    // Sheet B75, the middle and the late hours: two entries with a line or two more, and one that closes in time.
+    const bool b75 = e.id == "lore.powers.ring_and_runes.ring" || e.id == "lore.things.crafts.smithing";
+    const char* sheet = b75   ? "B75-the-middle-hours"
+                        : a1  ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
                         : b43 ? "B43-what-the-land-gives"
@@ -362,6 +367,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b50 ? "B50-the-wider-world"
                         : b49 ? "B49-the-later-regions"
                         : b48 ? "B48-the-wide-world"
+                        : b77 ? "B77-gone-on-since"
                         : b63 ? "B63-the-people-on-the-road"
                         : b42 ? "B42-without-the-spoiler"
                         : b41 ? "B41-people-powers-and-old-days"
@@ -601,7 +607,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool late = v == "enia" || v == "rya" || v == "corhyn" || v == "ranni";
     // B73 (the first hours again) gave two of them a line, and said two more plainly.
     const bool again = v == "enia" || v == "nepheli_loux" || v == "ranni" || v == "roderika";
-    CHECK_MESSAGE(n.review == (again     ? "B73-the-first-hours"
+    // B75 (the middle and the late hours) gave one of these the name of the master he speaks of.
+    const bool ash = v == "corhyn";
+    CHECK_MESSAGE(n.review == (ash       ? "B75-the-middle-hours"
+                               : again   ? "B73-the-first-hours"
                                : late    ? "B65-the-late-game"
                                : middle  ? "B64-the-middle-of-the-game"
                                : hours   ? "B60-the-first-hours"

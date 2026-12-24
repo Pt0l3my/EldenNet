@@ -276,6 +276,8 @@ known topic fact s0 text lore.things.arms.storied
     of House Marais; one hewn from a ruin that fell out of the sky.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.smithing#stones
+    The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other.
 known topic fact s0 text lore.things.crafts.smithing#miners
     Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
 known topic fact s0 text lore.things.crafts.smithing#making
@@ -307,8 +309,8 @@ known topic rumour s0 text lore.figures.as_found.gostoc
 known topic rumour s0 text lore.figures.as_found.irina
     A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
     Peninsula.
-known topic rumour s0 text lore.figures.as_found.nepheli
-    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
+known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
@@ -644,6 +646,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#filled
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -653,6 +656,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#filled
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s0 v0 lore.powers.grace.road#on
     The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
++ known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
 
 == alexander @ lake_no_rune
 = as @ after_godrick
@@ -660,6 +665,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#filled
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -669,6 +675,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#filled
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s0 v0 lore.powers.grace.road#on
     The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
++ known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
 
 == alexander @ two_runes
 = as @ after_godrick

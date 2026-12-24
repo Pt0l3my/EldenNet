@@ -182,7 +182,7 @@ see = [
   "event.shattering", "place.leyndell_the_royal_capital", "power.death_sealed_away", "power.tarnished",
   "power.greater_will",
 ]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "power.scarlet_rot"

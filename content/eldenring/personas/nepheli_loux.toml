@@ -44,7 +44,7 @@ honesty = "truthful: says little, and means every word"
 claims = "Says she is a Tarnished of the hold where Tarnished gather, raised as a great man's ward."
 seeks = ["Prove her worth by her deeds"]
 ties = ["Gideon Ofnir, her foster-father, one of the great men of the hold where Tarnished gather: he took her in"]
-allegiance = "a Tarnished of the hold where Tarnished gather, raised as the ward of one of its great men"
+allegiance = "no lord: a warrior, raised as the ward of one of the great men of the hold where Tarnished gather"
 
 [voice]
 cadence = "Short and level, a few words at a time; no warmth wasted, no word spare."

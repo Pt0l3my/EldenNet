@@ -7,12 +7,22 @@ schema = 1
 # (their profile's active stage) choose among what they know of its region.
 here = [
   "this place", "these parts", "around here", "round here", "hereabouts", "happened here", "what is here",
-  "where are we", "where am I", "this village", "this castle", "this town",
+  "where are we", "where am I", "this village", "this castle", "this town", "wrong with this land", "safe ahead",
+  "lies ahead", "what is ahead",
 ]
 
 # Asked after the speaker's own people, which names nobody: it chooses the lines the speaker is told from inside (`inside`
 # in the library), and no line that others hold of the same people (Lore's sheet B56).
-kin = ["your people", "your kind", "your folk", "your kin", "those like you", "others like you"]
+kin = ["your people", "your kind", "your folk", "your kin", "your own kin", "your own people", "those like you", "others like you"]
+
+# Said of what was just spoken of, which the line itself doesn't name ("Can it be cured?"): the lines of the turn before
+# stay (Lore's sheet B79).
+back = [
+  "it", "its", "he", "him", "his", "she", "her", "hers", "they", "them", "their", "theirs", "that one", "this one",
+  "these ones", "find one", "about that", "about this", "is that", "was that", "does that", "did that", "why that",
+  "do that", "know that", "of that", "like that", "lives there", "live there", "been there", "go there", "get there",
+  "what else", "tell me more", "say more", "go on", "and then", "what then", "how so",
+]
 
 # A thing described and not named ("What is that burning snake in the graveyard?"): the most library lines a turn takes
 # by the words of the question itself, where no topic word finds them (0 or no key: none). Lore's B57 holds the rule.
@@ -31,19 +41,19 @@ says  = ["wolves"]
 topic = "wolf"
 
 [[alias]]
-says  = ["fortress", "keep", "stronghold"]
+says  = ["fortress", "the keep", "old keep", "stronghold"]
 topic = "castle"
 
 [[alias]]
-says  = ["highway", "path", "way north"]
-topic = "road"
+says  = ["highway", "the path", "this path", "that path", "which path", "a path", "way north"]
+topic = "the road"
 
 [[alias]]
-says  = ["money", "cost"]
+says  = ["money", "does it cost", "does that cost", "cost me", "how much for", "how much is"]
 topic = "runes"
 
 [[alias]]
-says  = ["sell", "selling", "buy", "buying", "shop"]
+says  = ["who sells", "someone who sells", "where can I buy", "place to buy", "where to buy", "a shop", "any shops"]
 topic = "trade"
 
 [[alias]]
@@ -55,10 +65,6 @@ says  = ["wyrm", "drake"]
 topic = "dragon"
 
 # ---- B3 ----
-
-[[alias]]
-says  = ["troll", "ogre"]
-topic = "giant"
 
 [[alias]]
 says  = ["ravine", "gully", "canyon"]
@@ -160,7 +166,7 @@ says  = ["shortcut", "side path", "way around"]
 topic = "cliff path"
 
 [[alias]]
-says  = ["spell", "magic", "wizard"]
+says  = ["a spell", "the spell", "that spell", "your spells", "any spells", "learn spells", "magic", "wizard"]
 topic = "sorcery"
 
 [[alias]]
@@ -168,8 +174,12 @@ says  = ["demigod"]
 topic = "shardbearer"
 
 [[alias]]
+says  = ["I come back", "dying the end", "afraid of dying", "afraid to die", "fear dying"]
+topic = "death"
+
+[[alias]]
 says  = ["religion", "creed"]
-topic = "faith"
+topic = "the faith"
 
 [[alias]]
 says  = ["cemetery", "burying", "bury"]
@@ -261,7 +271,7 @@ says  = ["frog", "toad"]
 topic = "basilisk"
 
 [[alias]]
-says  = ["insect", "bug"]
+says  = ["insect", "a bug", "that bug", "those bugs", "big bug", "giant bug"]
 topic = "beetle"
 
 [[alias]]
@@ -273,7 +283,7 @@ says  = ["treasure chest", "a chest", "the chest", "that chest"]
 topic = "trapped chest"
 
 [[alias]]
-says  = ["charm", "pendant", "necklace"]
+says  = ["a charm", "this charm", "that charm", "these charms", "pendant", "necklace"]
 topic = "talisman"
 
 [[alias]]
@@ -281,7 +291,7 @@ says  = ["plants", "green leaves", "these leaves", "forage", "can I gather", "wo
 topic = "herb"
 
 [[alias]]
-says  = ["am hurt", "badly hurt", "got hurt", "injured", "wounded"]
+says  = ["am hurt", "badly hurt", "got hurt", "am injured", "am wounded", "been wounded", "was wounded"]
 topic = "heal"
 
 [[alias]]
@@ -305,7 +315,7 @@ says  = ["red ghost", "red man", "red spirit", "broke into my world"]
 topic = "invader"
 
 [[alias]]
-says  = ["outsider"]
+says  = ["an outsider", "outsiders like"]
 topic = "outlander"
 
 [[alias]]
@@ -427,3 +437,87 @@ topic = "stonesword key"
 [[alias]]
 says  = ["black fumes", "breathe smoke", "breathed smoke"]
 topic = "black smoke"
+
+[[alias]]
+says  = ["safe to sleep", "place to sleep", "where to sleep", "sleep safely", "spend the night", "somewhere safe"]
+topic = "place to rest"
+
+[[alias]]
+says  = ["I can eat", "can I eat", "safe to eat", "fit to eat", "farm here", "still farm", "the harvest"]
+topic = "what people eat"
+
+[[alias]]
+says  = ["sky red", "sky that red", "sky that colour"]
+topic = "red sky"
+
+[[alias]]
+says  = ["light point", "light show", "follow the light", "light leading"]
+topic = "golden light"
+
+[[alias]]
+says  = ["ships", "by sea", "the harbour"]
+topic = "over the sea"
+
+[[alias]]
+says  = ["teach me spells", "me some spells", "more spells", "new spells"]
+topic = "sorcery"
+
+[[alias]]
+says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword"]
+topic = "mend my sword"
+
+[[alias]]
+says  = ["I be afraid of", "should I fear", "I watch out for", "I look out for", "I beware of", "any dangers"]
+topic = "the road"
+
+[[alias]]
+says  = ["sent me here", "called me here", "brought me here"]
+topic = "to claim"
+
+[[alias]]
+says  = ["any villages", "villages left", "other villages", "people left", "anyone left"]
+topic = "so few people"
+
+[[alias]]
+says  = ["with giants", "giants pulling", "those giants", "are giants"]
+topic = "troll"
+
+[[alias]]
+says  = ["whose flag", "that flag", "whose banner", "that banner", "the flags", "the banners"]
+topic = "colours"
+
+[[alias]]
+says  = ["are praying", "people praying", "they praying"]
+topic = "worship"
+
+[[alias]]
+says  = ["beggar", "those poor people"]
+topic = "wrong with people"
+
+[[alias]]
+says  = ["fog door", "fog gate", "door of fog", "door of mist"]
+topic = "mist door"
+
+[[alias]]
+says  = ["the bodies", "the corpses", "bury them", "bury the dead", "bury their dead", "dead bodies"]
+topic = "burial"
+
+[[alias]]
+says  = ["hands in the ground"]
+topic = "crawling hand"
+
+[[alias]]
+says  = ["the mines", "those mines"]
+topic = "mine tunnel"
+
+[[alias]]
+says  = ["a doctor", "a healer", "any healers"]
+topic = "healers"
+
+[[alias]]
+says  = ["leaves gold", "golden leaves"]
+topic = "golden tree"
+
+[[alias]]
+says  = ["in this flask", "more flasks", "my flask empty"]
+topic = "flask of tears"

@@ -10,7 +10,7 @@ id      = "lore.peoples.giants.trolls"
 audience = ["kind:warrior", "kind:soldier", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["giant", "troll"]
+topics  = ["troll", "ogre", "a giant", "the giant", "that giant", "fire giant", "any giants", "there giants", "of giants", "do giants", "about giants", "fought giants"]
 see     = ["lore.places.stormhill.hill", "lore.peoples.soldiery.hosts"]
 src     = ["lore-note:peoples.giants.trolls"]
 content = "base"
@@ -25,7 +25,7 @@ inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your
   text    = "Trolls that serve no one wander the hills and the high country, and are best seen from far off."
   inside  = "Those of your people who serve no one wander the hills and the high country, and folk keep far from them."
 
-  # Old history of the far north, so it waits until the journey is under way: one Great Rune held.
+  # Old history of the far north. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "side"
   topics  = ["giants' war", "war of the giants", "mountain giants", "old tale"]

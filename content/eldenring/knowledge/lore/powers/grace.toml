@@ -17,12 +17,12 @@ text    = "The Tarnished are outlanders whose forebears were sent away long ago,
 
   [[entry.part]]
   id      = "claim"
-  topics  = ["elden ring", "elden lord", "claim", "become lord", "be lord", "be the lord"]
+  topics  = ["elden ring", "elden lord", "become lord", "be lord", "be the lord", "to claim", "lay claim", "claim the"]
   text    = "Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are never heard of again."
 
   [[entry.part]]
   id      = "returning"
-  topics  = ["death", "dying", "die", "return"]
+  topics  = ["death", "when I die", "if I die", "when you die", "can you die", "can I die", "someone die", "we die", "one die", "people die", "I died", "back to life"]
   text    = "A Tarnished can die and be seen walking the road again. Folk do not like it."
 
   [[entry.part]]
@@ -51,12 +51,12 @@ text    = "The Tarnished follow a gold light that others cannot see, and call it
 
   [[entry.part]]
   id      = "rest"
-  topics  = ["resting", "to rest", "can rest", "site of grace", "i rest", "place to rest"]
+  topics  = ["to rest", "can rest", "site of grace", "i rest", "place to rest", "resting place"]
   text    = "Grace gathers at certain places, where a Tarnished can rest, and points onward from them."
 
   [[entry.part]]
   id      = "blessing"
-  topics  = ["blessing", "erdtree"]
+  topics  = ["erdtree", "the blessing", "blessing of", "erdtree's blessing", "golden blessing", "what blessing"]
   text    = "Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke."
 
 # Where a newcomer should go (level 0; sheet B73). The rays are told of as hearsay, since most who are asked cannot see
@@ -66,7 +66,7 @@ id      = "lore.powers.grace.road"
 audience = ["all"]
 when    = ["true"]
 spoiler = 0
-topics  = ["where should i go", "where do i go", "where to go", "where next", "what should i do", "what do i do now", "what are we meant to do", "what now", "which way"]
+topics  = ["where should i go", "where do i go", "where to go", "what should i do", "what do i do now", "what are we meant to do", "which way"]
 src     = ["lore-note:powers.grace.guidance"]
 content = "base"
 drafted = "assisted"

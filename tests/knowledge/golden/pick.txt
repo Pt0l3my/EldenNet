@@ -121,10 +121,10 @@ always  fact    trade
 =6      fact    lore.figures.the_hold.hewg
 =6      fact    lore.things.crafts.smithing#making
 =6      fact    lore.things.crafts.smithing#miners
+=6      fact    lore.things.crafts.smithing#stones
 =4      rumour  lore.places.stormhill.hill#carriages
 =4      fact    lore.places.roundtable.hold
 =4      fact    lore.places.roundtable.hold#errand
-=4      fact    lore.places.roundtable.hold#peace
 
 == irina_after_a_fight_near: irina at fresh
 =3      fact    lore.places.weeping_peninsula.headland#castle

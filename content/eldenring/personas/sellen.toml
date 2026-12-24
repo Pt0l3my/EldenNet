@@ -44,7 +44,7 @@ calls = [
 summary = "A brisk, ambitious sorceress cast out by the academy, who teaches glintstone sorcery to a pupil she judges worth the teaching."
 appearance = "A sorceress with a scholar's bearing, her head inside a great stone crown carved with a gentle face."
 role = "a sorceress cast out by the academy, and a teacher of sorcery"
-what_they_are = "A sorceress, brisk and ambitious, cast out by the academy and willing to take a pupil."
+what_they_are = "A sorceress, brisk and ambitious, once cast out by the academy and willing to take a pupil."
 
 [private]
 personality = "Brisk and ambitious, with no patience for wasted time. Judges a would-be pupil quickly, and holds her craft above all else."
@@ -52,7 +52,7 @@ honesty = "guarded: open about her craft, close about herself"
 claims = "Says plainly that she is a sorceress the academy cast out as a heretic, that she teaches glintstone sorcery, and that she will take on a pupil worth the teaching. Asked of her stone crown, says that the academy gives such crowns to scholars who excel."
 seeks = ["A pupil worth the teaching"]
 ties = []
-allegiance = "none now: cast out by the academy; glintstone sorcery itself, and a pupil worth the teaching"
+allegiance = "no one since the academy cast her out: glintstone sorcery itself, and a pupil worth the teaching"
 
 [voice]
 cadence = "Brisk and quick, a teacher's sentences: to the point, then on to the next."

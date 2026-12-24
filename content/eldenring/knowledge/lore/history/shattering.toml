@@ -26,7 +26,7 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
 
   [[entry.part]]
   id      = "linger"
-  topics  = ["wither", "linger", "proper death", "old age"]
+  topics  = ["wither", "proper death", "old age", "linger on", "dead linger", "old linger", "people linger", "no one die"]
   text    = "Folk say no one dies as they should any more: the old wither and linger on."
 
   [[entry.part]]
@@ -43,7 +43,7 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
   tales   = ["Some blame one of the queen's own children.", "Some blame an enemy from outside the land."]   # B68
 
 # B10: the battle in the east, with its two names (O196), reviewed by Lore as the owner delegated (O194). It tells how
-# the rot came, so it waits until the journey is under way: one Great Rune held.
+# the rot came. It waited for one Great Rune until B46 (O235).
 [[entry]]
 id      = "lore.history.shattering.caelid_battle"
 audience = ["kind:learned", "kind:warrior~rumour", "home:caelid"]

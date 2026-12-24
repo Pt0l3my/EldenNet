@@ -1,0 +1,117 @@
+# V30: a stage's road and its own line, each saying its half, or both the whole (docs/lore/reviews/V30 on docs/lore).
+# Run on 2026-12-24: the halves lost, so the texts of before sheet B80 ship again and only they are asked here. Both
+# arms, and the script that made the second, stand in the commit 0244ffcc.
+schema = 1
+name = "v30"
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-roderika-hold-idle.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-patches-wounded.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-gostoc-lord-dead.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-yura-dying.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-diallos-joined.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "sd"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-diallos-dying.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-jar-bairn-raided.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-rya-forgotten.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-enia-second-rune.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-sellen-took-academy.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-bernahl-lord-fallen.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-kenneth-haight-new-court.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-hewg-unbound.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v30-said-once"
+code = "so"
+kind = "test_question"
+scenario = "../scenarios/talk/v30-alexander-duel.toml"
+arms = ["positive"]
+repeat = 3

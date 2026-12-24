@@ -25,7 +25,7 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
 
   [[entry.part]]
   id      = "fire"
-  topics  = ["red soldiers", "soldiers in red", "burn"]
+  topics  = ["red soldiers", "soldiers in red", "burn the", "burn it", "burning the rot", "why do they burn"]
   text    = "Soldiers in red hold the roads of Caelid, and burn the rot back with fire."
 
 # B17 (the rot country from within): the ground its own people stand on, reviewed by Lore as the owner delegated

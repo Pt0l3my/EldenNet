@@ -17,6 +17,7 @@ block   = "self"
 when    = ["during('in_the_shack')"]
 spoiler = 0
 lexicon = ["Aeonia", "Sellia"]
+over    = ["lore.powers.grace.road#on"]   # B75: this errand, not the common road
 text    = "The needle you ask for is of gold, and lost somewhere in the swamp of Aeonia. The girl it is for lies sick in the church on the heights behind Sellia, the town near your shack. For the needle you offer that town's secret."
 
 # What he hopes for the girl, and what she is to him (level 0; sheet R2, line 4): what he says of it.

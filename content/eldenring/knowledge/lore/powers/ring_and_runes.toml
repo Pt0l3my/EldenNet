@@ -15,7 +15,7 @@ see     = ["lore.history.shattering.war", "lore.customs.trade.runes_as_coin"]
 src     = ["lore-note:powers.ring_and_runes.ring"]
 content = "base"
 drafted = "assisted"
-review  = "A1-the-late-state-audit"
+review  = "B75-the-middle-hours"
 text    = "The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered."
 
   [[entry.part]]
@@ -24,9 +24,27 @@ text    = "The Elden Ring is the order of the world, and the queen was its beare
   topics  = ["great rune", "shard", "shardbearer"]
   text    = "The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the Ring was broken."
 
-  # Tells what the road to the capital asks, so it waits until the journey is under way: one Great Rune held.
+  # What one is good for, asked by whoever has just won one (B75). The game tells it in the rune's own description.
+  [[entry.part]]
+  id      = "woken"
+  audience = ["kind:learned", "kind:guided"]
+  topics  = ["with a great rune", "with this great rune", "with these great runes", "use a great rune", "use this great rune", "use of a great rune", "great rune's power", "power of a great rune"]
+  lexicon = ["Divine", "Tower"]
+  text    = "A Great Rune taken from a demigod sleeps until it is brought to the top of a Divine Tower, where its power wakes again."
+
+  [[entry.part]]
+  id      = "godricks"
+  audience = ["kind:learned", "kind:guided"]
+  when    = ["flag('boss.godrick')"]
+  spoiler = 1
+  topics  = ["godrick's great rune", "which divine tower", "which tower", "with this great rune"]
+  lexicon = ["Godrick", "Divine", "Tower", "Castle"]
+  text    = "Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle."
+
+  # Tells what the road to the capital asks: until its king has fallen, when the asker has been there (B75).
   [[entry.part]]
   id      = "capital"
   audience = ["kind:learned", "kind:guided"]
+  when    = ["!flag('boss.morgott')"]   # B75: by then the Tarnished has been through them
   topics  = ["capital", "two runes", "capital's gate"]
   text    = "The capital's gates are sealed against anyone who does not hold two Great Runes."

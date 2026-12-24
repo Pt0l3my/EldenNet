@@ -45,9 +45,9 @@ personality = "Earnest and well-mannered, eager to do right by his house's name,
 honesty = "truthful: earnest to a fault, though he hides how unsure he is"
 claims = "Says he is a Tarnished of House Hoslow, a proud house, and means to live up to its name. Asked of his helm, says that it is made after the one the head of House Hoslow wears."
 seeks = ["Do something worthy of his house's name"]
-ties = ["House Hoslow: his family, whose name and standing come first",
+ties = ["House Hoslow: his family, whose name he was born to",
         "Lanya, his servant, who grew up beside him: dear to him"]
-allegiance = "House Hoslow: a proud family, whose name and standing come first"
+allegiance = "House Hoslow: a proud family, whose name he means to be worthy of"
 
 [voice]
 cadence = "Earnest and a little stiff; sentences that set out boldly and end less sure."
