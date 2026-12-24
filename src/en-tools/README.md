@@ -164,7 +164,7 @@ what they count. A new key waits for a schema 2 and a DataPiler that reads it.
 eldennet-engine lodestar find <exe> --gal <folder> --out <report.json>
 ```
 
-The first of Lodestar's devkit commands (proposal 0005 §9.7; `check` and `diff` are still to come). It reads a game's
+The first of Lodestar's devkit commands (proposal 0005 §9.7; `check` is still to come). It reads a game's
 executable file, never a running game (O73, O75), with what gal/ says to look for (`leads.toml` and `recipes.toml`,
 both required; `builds.toml` for the gate's verdict; `ids.toml` for the labels of `lead_classes`), and writes a
 report of kind
@@ -185,6 +185,27 @@ hold bytes, a pattern, text, a name or an instruction in any form, so `lint --re
 one. Exit codes: 0 written and complete; 1 written, something to read first; 2 usage; 3 the executable refused; 4 a
 file of gal/ refused; 5 the report refused (a defect); 6 the output not written. No message repeats a path. CTest's
 `en_tools_cli` runs it on the derivation tests' invented program.
+
+## lodestar diff and lodestar carry
+
+```text
+eldennet-engine lodestar diff <old table> <new table> [--same-build]
+eldennet-engine lodestar carry <old layout> <draft table> --build <key> --out <layout>
+```
+
+The day the game is patched, on our own numbers alone (`table_diff.hpp`; the day's steps are in the documents'
+`docs/ops/patch-drill.md`). A table is a file of gal/layouts, or the draft that a read round writes
+(`lodestar-table.toml`), whose places alone are compared.
+
+`diff` says, a line each, what moved (a list of methods as one move, with its least and greatest distance), what changed
+in value, what is lost, what is new, and what was found with fewer witnesses. A value that is only a lead in the new
+table is unread, not the same, and the last line says how many are still to be read. A place that moved is no difference
+between two builds; with `--same-build`, for a draft of the build the old table is for, it is one. Exit codes: 0 every
+place found and every confirmed value the same; 1 something to read; 2 usage; 4 a table refused.
+
+`carry` writes the layout a new build begins with: the places from its draft, and all else from the old build's layout as
+leads, the items' lists of names among them. It leaves out the old build's record, and its head names the tables that
+have no status of their own. Exit codes: 0 written; 2 usage; 4 a table refused; 6 not written.
 
 ## lint --report, lint --recording and lint --gal
 

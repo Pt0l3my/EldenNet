@@ -145,6 +145,9 @@ cmake --build build-cl
   `AeDebug`'s `Debugger` now names no program, so the process ends with the exception's code, as on a Windows PC with
   no JIT debugger. Every case runs under `xvfb-run -a`, no two at once (`RESOURCE_LOCK en_wine`), and starts and ends
   with `wineserver -k` and `wineserver -w`, so no case meets an earlier case's server while it shuts down.
+- `launcher-eldennet-graceui-letters` has the game, the player's folder and the settings under names in letters of other
+  alphabets. `FAKEGAME_LETTERS=1` gives any other launcher case the same, for a look at what else reads a path:
+  `FAKEGAME_LETTERS=1 ctest --test-dir build-cl -R 'fakegame.launcher-eldennet$' --output-on-failure`.
 - The prefix's set-up also gives wined3d its Vulkan renderer (`HKCU\Software\Wine\Direct3D`, `renderer = vulkan`), as
   GraceUI's BUILD.md does: only the GraceUI cases' fake game (`--d3d12`) makes a DXGI factory, and wined3d's OpenGL
   renderer hung on Xvfb in GraceUI's harness.
