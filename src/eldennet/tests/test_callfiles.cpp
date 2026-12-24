@@ -135,7 +135,7 @@ TEST_CASE("call files: keys, paths, addresses and SteamIDs are masked, the name 
   const std::string text = request_entry(calls, scrub, kWhen, 0, 7, 0, info("p", "\\\\nas\\models\\wren.gguf"),
                                          body("\\\\nas\\models\\wren.gguf", line));
   const json sent = object_of(text);
-  CHECK(sent["body"]["model"] == proto::kPathMask);
+  CHECK(sent["body"]["model"] == std::string(proto::kPathMask));
   CHECK(sent["body"]["messages"][1]["content"][0]["text"] ==
         "Wren of the Fen says [key] at [path] by [address] as [SteamID]");
   const std::string back = reply_entry(calls, scrub, kWhen, 0, ended(7, line));
