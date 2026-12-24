@@ -36,7 +36,8 @@ block   = "self"
 when    = ["during('named')"]
 spoiler = 2
 lexicon = ["Night", "Black", "Knives", "Ranni"]
-text    = "The mark has told you who was behind the Night of the Black Knives: Ranni, the witch of the lake country's royal house. You have asked this Tarnished to find her."
+text    = "The mark has told you what others only guess at: Ranni, the witch of the lake country's royal house, was behind the Night of the Black Knives. You have asked this Tarnished to find her."
+over    = ["lore.figures.golden_lineage.godwyn#sender"]   # B68
 
 # His counsel once she has sent the Tarnished away (level 2; tracks.md §21).
 [[segment]]
@@ -45,7 +46,8 @@ block   = "self"
 when    = ["during('counsel')"]
 spoiler = 2
 lexicon = ["Night", "Black", "Knives", "Ranni"]
-text    = "By the mark you know that Ranni, the witch of the lake country's royal house, was behind the Night of the Black Knives. This Tarnished found her and was sent away, and you have counselled them to enter her service all the same, to learn more from within."
+text    = "By the mark you know what others only guess at: Ranni, the witch, was behind the Night of the Black Knives. This Tarnished found her and was sent away, and you have counselled them to enter her service all the same, to learn more from within."
+over    = ["lore.figures.golden_lineage.godwyn#sender"]   # B68
 
 # The sleep coming over him (level 3).
 [[segment]]
@@ -54,6 +56,16 @@ block   = "self"
 when    = ["during('sleeping')"]
 spoiler = 3
 text    = "A sleep is coming over you that you do not expect to wake from."
+
+# What the mark told him stays with him (level 2; sheet B68): else he would have only the rumours to give.
+[[segment]]
+id      = "sleep_named"
+block   = "self"
+when    = ["during('sleeping') && passed('rogier.named')"]
+spoiler = 2
+lexicon = ["Night", "Black", "Knives", "Ranni"]
+text    = "By the mark you know what others only guess at: Ranni, the witch of the lake country's royal house, was behind the Night of the Black Knives."
+over    = ["lore.figures.golden_lineage.godwyn#sender"]   # B68
 
 # ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
 

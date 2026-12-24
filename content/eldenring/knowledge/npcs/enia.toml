@@ -29,6 +29,7 @@ when    = ["during('second_rune')"]
 spoiler = 2
 lexicon = ["Fingers", "Marika", "Elden", "Ring", "Erdtree"]
 text    = "The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it."
+over    = ["lore.history.shattering.war#breaker", "lore.powers.erdtree.tree#within"]   # B68
 
 # The burning raised (level 3): said only if the Tarnished raises it; the stage is its floor (WHY§1219).
 [[segment]]
@@ -37,6 +38,7 @@ block   = "self"
 when    = ["during('refused')"]
 spoiler = 3
 text    = "If this Tarnished speaks of burning the Erdtree's thorns, you are appalled: to you nothing is more forbidden, though you grant that what is forbidden need not be so for ever."
+over    = ["lore.powers.erdtree.tree#within"]   # B68
 
 # The way asked (level 3): said only if the Tarnished asks it; the stage is its floor (WHY§1219).
 [[segment]]
@@ -54,6 +56,7 @@ when    = ["during('waiting')"]
 spoiler = 3
 lexicon = ["Fingers"]
 text    = "The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends."
+over    = ["lore.powers.erdtree.tree#within"]   # B68
 
 # ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
 

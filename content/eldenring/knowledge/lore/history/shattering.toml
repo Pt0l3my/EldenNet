@@ -40,6 +40,7 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
   id      = "breaker"
   topics  = ["who broke the elden ring", "who broke the ring", "who shattered", "why was the ring broken", "why was the elden ring broken", "break the elden ring", "break the ring"]
   text    = "No one on the road can say who broke the Elden Ring, or why."
+  tales   = ["Some blame one of the queen's own children.", "Some blame an enemy from outside the land."]   # B68
 
 # B10: the battle in the east, with its two names (O196), reviewed by Lore as the owner delegated (O194). It tells how
 # the rot came, so it waits until the journey is under way: one Great Rune held.

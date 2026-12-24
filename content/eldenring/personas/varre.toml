@@ -80,6 +80,7 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["roundtable"]
 kinds  = ["folk", "guided", "learned", "faithful", "guide"]
+without = ["lore.places.haligtree.tale#raiser"]   # he serves the lord who holds him (B68)
 
 [[belongs.tie]]                     # the god of his own cause: his road tells it at its stage, so kept back (B21)
 to      = "lore.powers.blood.mother"
