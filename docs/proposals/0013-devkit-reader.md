@@ -4,7 +4,7 @@
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
 reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
-(§15.5).**
+(§15.5) and §16 (§16.7). §17 is built and waits for its run.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -1020,3 +1020,42 @@ was asked before it; the ways don't show where that is.
 - **6,060 steps set or clear some flag,** 36 of them one that isn't settled. In en-0078 four questions of the kind 47 take a flag asked
   about. That kind is LIKELY the value of a counter that begins at that flag.
 - **Of the 191 flags 11 are set by a talk,** in 16 steps of four scripts, and none is cleared. What that means is in y1.68.
+
+## 17. What an event asks before it sets a flag, and every flag of a named talk (DP53, DP54)
+
+No talk sets a stage (§16.7): an event does, LIKELY once a flag of the conversation is set. To tell which stage is which, both halves
+are needed. The owner allowed them on 2026-12-24 ("Allow both checks"); DataPiler's DP53 and DP54 hold the bounds.
+
+### 17.1 An event's steps that set a flag (DP53)
+
+- **What a call gets:** `en_dk_sets` names a map and the flags. It gets each step that sets one of them or takes it back, alone, in a
+  range or as one of a range, with the event, what the event has waited for before, and the flags that it asks on the way there. The
+  flags named are told and eight others at most, else none.
+- **How it is found:** it joins two things the reader had. Which steps set a flag is §15.6's, and how an event asks, waits and jumps
+  is §15.11's. The part that follows an event is now shared (`event_follow.hpp`), and so are the ways and the count of flags asked
+  (`walked.hpp`, `hearing.hpp`), with the talks too.
+- **What it can't see** is what neither half sees: a flag set by the game's own program, and a question that isn't about a flag.
+
+### 17.2 The talks behind it
+
+DataPiler's step `read_asks` makes a table of these flags, and `read_talks` can take its flags from there. So one job goes from a stage
+to the event's question and on to the talk that answers it. The owner's run needs no second round. A flag that the job didn't name
+itself counts towards the eight there too.
+
+### 17.3 Every flag of a named talk (DP54)
+
+`en_dk_talk_flags` hands over the flags that a wanted talk sets, clears or asks, in the order of its script, each once for each of
+these. A flag that is read as the first of several in one number (kind 47, §16.7) is told as such. No way and no condition is told.
+DataPiler asks for at most ten talks a job, those of EldenNet's characters, and gives 500 rows at most.
+
+### 17.4 Which count is misread
+
+The head of 357 scripts states a count that the reader gets differently (§16.7). `en_dk_talk_count` now has a number for each of the
+ten things compared, with how many scripts differ in it, and the reader's own counts beside the first such head.
+
+### 17.5 The checks
+
+Interface 15, devkit.20. Invented events and talks alone: each step is found with the flags that were put before it, and the same ways
+lead to a flag's step as to a body's in its place (§15.11). Both fuzz targets go through the new parts. DataPiler 0.2.68 was tried with the
+real reader on an invented game, where an event waits for a flag that a talk sets. The jobs are `en-0079-dp53` and `en-0080-dp53`,
+for 195 flags, and `en-0081-dp54`, for ten talks.
