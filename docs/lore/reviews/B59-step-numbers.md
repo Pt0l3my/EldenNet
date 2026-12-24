@@ -454,4 +454,63 @@ of the flags asked for. `millicent.on_plateau` is set in two talks, as filed.
 
 Of the 201 stages that follow a character's first, 161 can be read now and 40 wait. The owner has allowed two more looks
 (DP53: what an event asks before it sets a stage; DP54: every flag of ten talks). The talks asked for in DP54 are
-the doll's two, Ranni in her tower, Melina, D, Rogier, Boc, Edgar, Kalé and Tanith.
+the doll's two, Ranni in her tower, D, Rogier, Boc, Edgar, Kalé and Tanith. Melina's was asked for too, but no script
+that was read holds it (y1.69).
+
+## Read in the events and the talks (2026-12-24, y1.69 and y1.70)
+
+y1.69 tells what each stage waits for: the stage before it and one more flag, mostly one that a talk sets. A stage is
+taken back at the next one, and that flag isn't. So a step that something was told or given takes the talk's flag, and
+a step of where somebody is, or in what state, takes the stage. Each number below was set beside the order of the
+steps in the game before it was taken.
+
+| Step | Number | Why this one | How sure |
+|---|---|---|---|
+| `kale.howl_told` | 1042369328 | Set beside the gesture he teaches with it, and it closes the choice | LIKELY |
+| `d.deathroot_shown` | 1045399205 | Set beside the next one, by the same talk | LIKELY |
+| `d.way_marked` | 1045399206 | His offer taken: he goes to the Hold after it. The same flag by the village and in the Hold | LIKELY |
+| `d.comrade` | 1051439205 | The beast clergyman has spoken with the Tarnished, which D asks | LIKELY |
+| `rogier.counsel` | 11109518 | His talk in the Hold sets it, and Ranni waits for it before she takes in one she sent away | LIKELY |
+| `rogier.sleeping` | 11109532 | The talk after which he is found asleep | LIKELY |
+| `rogier.asleep`, a new step | 3908 | The stage itself: also once Ranni has slept, or the forge is reached | LIKELY |
+| `nepheli.restored` | 11109921 | Without it she leaves once the lord of the crumbling city falls, as in the game | LIKELY |
+| `corhyn.draught_offered` | 1051569361 | With it he is lost, 4211; without it he sits in the ash, 4210 | LIKELY |
+| `edgar.letter_read` | 1043319206 | His second stage waits for it | LIKELY |
+| `hyetta.told` | 1038439209 | The last talk before she goes to the church in the north | LIKELY |
+| `sellen.in_puppet` | 1034509256 | Said by the body behind the manor | LIKELY |
+| `sellen.stone_given` | 400100 | The number of the table on her items. It was left out only while the puppet had none | LIKELY |
+| `thops.key_given` | 1039399220 | He goes to the academy after it | LIKELY |
+| `rya.true_shape`, `tanith.daughter_seen` | 16009306 | The first of four that Tanith's talk asks, in the order of our four lines | LIKELY |
+| `rya.hint_ready` | 3428 | The stage after it: she speaks of noises at the next visit | LIKELY |
+| `tanith.daughter_troubles` | 16009315 | The second of the four | LIKELY |
+| `rya.forgotten`, `tanith.daughter_forgot` | 16009327 | The third | LIKELY |
+| `tanith.daughter_dead` | 3423 | The fourth: the flag of her death, as 3903 is Rogier's | LIKELY |
+| `gowry.girl_healed` | 1050389255 | His stage and hers both wait for it | LIKELY |
+| `gowry.back` | 1050389266 | The number of `millicent.on_plateau`: he is back once she has gone north | LIKELY |
+| `gowry.weeping` | 1050389227 | He has told what he wants done. One of two flags that a late stage of hers at the tree waits for | LIKELY |
+| `millicent.armed` | 1038519257 | Her stage at the windmill waits for it | LIKELY |
+| `iji.told_of_death` | 1034499242 | His last talk; he is dead at the next visit | LIKELY |
+| `ranni.asleep` | 3748 | The stage, and not 1034509416, for she is awake when she gives the warning | LIKELY |
+| `ranni.drugged` | 1034509425 | Set with 1034509424 by the draught. That it is cleared once she forgives is SPECULATION | LIKELY |
+| `ranni.doll_answered` | 12019271 | The first of the doll's two talks was heard | LIKELY |
+| `boc.told_beautiful` | 1039409260 | It closes both of his other ends, and its choice opens once a flag nearby is set by an event | LIKELY |
+| `devin.armed` | 4077 | His stage over the companion waits for it | LIKELY |
+| `prisoner.asks_curses` | 11109959 | It had 4248, which comes with the moat's fight, before he asks | LIKELY |
+
+**Read otherwise than y1.69 first had it** (Quarry agrees, and says so there): 11109625 is the dagger given to D, for
+his death follows on it; 11109659 is Gideon's first greeting, since his next stage waits for it with the first Great
+Rune; 11109506 is Rogier's second errand, the witch's mark, and not his first.
+
+**Changed in the stages:** Rogier has one more, `asleep`, in which nobody can talk to him. Ranni's `drugged` asks her
+one flag alone, and `ranni.absolved` is gone, as no step needs it. What the Hold knows of Rogier has a line for his
+sleep, and the line on Nepheli's low spirits ends once she is given the ashes.
+
+**Tried** on the joined tree 5d019e01 (2026-12-24): every test passes, the lint finds nothing, and none of the packs
+V11b, V14b, V18, V21, V22 and V23 changes by a word. They go in once that tree has landed. The numbers of what the
+talks ask and set are Quarry's to keep; only the steps matched here are told.
+
+**Still without a number,** 21 of 202 stages: Boc with the golden needle; Enia once the tree has refused; Gideon after
+his servant's attack and after his ward's leaving; Gostoc found out; Hewg's task; Iji's first word of the half-wolf,
+the gaol and the letting out; the jars' child asked and asleep; Latenna's two in the snow; Melina's three; the doll's
+second telling; Rogier's first errand; Sellen asking for her true body; and Seluvis's two. The next run looks at Enia,
+Gideon, the prisoner's body and the doll's second talk (Quarry's 43 and y1.70).
