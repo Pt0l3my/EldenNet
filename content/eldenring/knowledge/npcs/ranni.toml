@@ -147,10 +147,18 @@ when    = ["during('pledged') && passed('ranni.past_told')"]
 spoiler = 3
 text    = "You refused to be god after the queen, and killed your first body to be free of it."
 
-# The order she means to bring, as she tells it once her road is done (B65).
+# The order she means to bring (B65): the game has her tell it in her chamber, once her road is done, and until then she
+# says where she will (B72).
+[[segment]]
+id      = "order_ahead"
+block   = "self"
+when    = ["during('pledged') && !passed('ranni.order_told')"]
+spoiler = 3
+text    = "In the golden order's place you mean to set another. What it is to be, you tell this Tarnished once they rest by the grace in your chamber, atop your tower."
+
 [[segment]]
 id      = "order"
 block   = "self"
-when    = ["during('pledged')"]
+when    = ["during('pledged') && passed('ranni.order_told')"]
 spoiler = 3
-text    = "In the golden order's place you mean to set one of moon, stars and a cold dark, carried far from this land, so that no life here is held by it."
+text    = "You told this Tarnished of your order: moon, stars and a cold dark in the golden order's place, far from this land, so that no life here is held by it."
