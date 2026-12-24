@@ -1857,3 +1857,39 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
 - **One number asked in the wrong way.** `nepheli.lord` (4229) lies in the range that her block's event takes back at each change of stage (y1.62 has the ranges). as_found.toml asks it twice as `!flag(…)`; everything else asks
   `passed(…)`. Once it is taken back, one line would have her gone on and another would have her as the castle's lord. Two more stage numbers are asked with `flag(…)`, `enia.refused` (3487)
   and `ranni.asleep` (3748), and rightly: both say what holds at the moment.
+
+### y1.98 The merchants, three helpers and five second bodies are settled, 3062 comes from the common script, and two cards' ranges hold other bodies too
+
+`2026-12-24` · FACT for the numbers and the names' words (en-0102; game 2.7.2.0, read anew after the owner installed the game again), LIKELY or SPECULATION where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#quests` `#roster` · refs: DP8, DP38, DP50, DP52, DP53, O45, O59, y1.69, y1.95, y1.96; Engine Support's ESQ17
+
+- **Merchants:** all 18 names, 180101 to 180119 without 180114, hold `merchant`. So the range [32001100, 32003099] of y1.95 is theirs by the game's own text.
+- **Finger readers:** 175001 and 175003 to 175006 hold `finger` and `reader`. 175007 and 175008 don't, on rows 21601050 and 21601066: the same model and talk code, under another word.
+- **Helpers:** 131601 holds `sellen`, 133401 and 133402 hold `nepheli`. So 533160124 is `sellen`'s, 533340020 and 533340070 are `nepheli_loux`'s. 133101 doesn't hold `boggart`, so 533310026 stays open.
+- **When a helper stands there:** all four are put away at the map's start and brought out by the common event 90005781, once a number of the map's own is set and while a great foe hasn't fallen: `sellen` with 14000850, the academy's wolf;
+  533310026 with 39200800, the cliff's wyrm; `nepheli_loux` with 1035420800, the cleaver in the village, and with 11050800, the first lord.
+- **Second bodies,** the question that rows.md leaves for someone to look at. The scripts bring each out in one stage alone:
+
+| Row | Body | Out while | What it LIKELY is |
+|---|---|---|---|
+| 46040120 | 1034500720 | 3766, `ranni`'s service | `iji` alive: his sending in the tower, with a talk number |
+| 523070220 | 1034500703 | 3569, Seluvis's death | `seluvis` dead |
+| 36709920 | 1035500701 | 3569 | `pidia` dead |
+| 523190179 | 11100736 | 4048, D's death, until 400349 is set | `d` dead, until what lies on him is taken |
+| 523330024 | 14000740 | 3806, after the key | `thops` in the academy, dead |
+| 523100112 | 1045340701 | more than eight flags, so none is told | `irina`: open; she stands a metre from the first |
+
+- **3062** is set by event 3043 of the script that every map shares, one of five of one form: 3042 to 3046, for 3061 to 3065. Each asks more than eight flags, so none is told, and no talk sets any. 3060 and 3066 to 3069 are set by no script.
+  Five marks of one form fit five lands, and the flags may be the lands' sites of grace (SPECULATION). A job that names those sites' flags would tell, within DP53. Until then 3062 stays LIKELY the lake country, and 3063 as `reached.altus` SPECULATION.
+- **The six cards' ranges.** The third and fourth counts are of pairs of a row and a model, each once, so a row that stands with two models counts twice:
+
+| Card | Range | Rows | With a name number | Pairs placed | Of those with another model |
+|---|---|---|---|---|---|
+| godrick_soldier, 4311 | 43110000 to 43119999 | 46 | 0 | 24 | **4** |
+| kaiden_sellsword, 4050 | 40500000 to 40509999 | 8 | 0 | 4 | 0 |
+| demi_human, 4100 | 41000000 to 41099999 | 47 | 0 | 35 | **6** |
+| raya_lucaria_soldier, 4312 | 43120000 to 43129999 | 27 | 0 | 17 | 0 |
+| leyndell_soldier, 4313 | 43130000 to 43139999 | 52 | 0 | 30 | 0 |
+| vulgar_militia, 4321 | 43210000 to 43219999 | 32 | 0 | 22 | 0 |
+
+- **What follows for the cards:** four ranges are clean where a map places a body. Two are not, and counts can't say which rows. A card's match takes a row, a range or a model, any one of them (who.cpp), so a range can't be narrowed by a model there.
+  A match by the model alone would leave the odd ones out, but may take in rows outside the range, which nobody has counted.
