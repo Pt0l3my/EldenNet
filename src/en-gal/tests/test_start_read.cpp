@@ -3,20 +3,13 @@
 // Written to what should happen, from the independent read of the start's mend (K675).
 #include <doctest.h>
 
-#include <algorithm>
 #include <array>
 #include <cstdint>
-#include <functional>
 #include <random>
 #include <string>
 #include <string_view>
-#include <variant>
 
-#include "en/gal/backend.hpp"
-#include "en/gal/discovery.hpp"
-#include "en/gal/task.hpp"
-#include "fake_world.hpp"
-#include "rig_gal.hpp"
+#include "start_rig.hpp"
 
 using namespace en::gal;
 using namespace en::gal::test;
@@ -26,121 +19,6 @@ using en::proto::Screen;
 using L = en::proto::Lifecycle;
 
 namespace {
-
-// Every manager of the fake game's but the task hub: none is there in the game's first seconds.
-constexpr std::array<const char*, 13> kManagers = {
-    "characters", "session",     "event_flags", "hud",       "menus",      "loading",   "world_clock",
-    "camera",     "param_store", "messages",    "save_data", "game_state", "field_area"};
-constexpr std::uint64_t kStep = 33'333;  // of the test's clock, in microseconds
-
-WorldOptions as_shipped() {
-  WorldOptions o;
-  o.role = o.my_world = o.lobby = false;
-  return o;
-}
-
-// The table cut as the shipped one is: it knows the class of characters, and of no manager. What stands behind a
-// manager's static is then read as that manager, whatever it is.
-FakeWorld& forget_the_managers_classes(FakeWorld& w) {
-  std::string out;
-  std::string cls;
-  for (std::size_t from = 0; from < w.layout.size();) {
-    const std::size_t end = std::min(w.layout.find('\n', from), w.layout.size() - 1);
-    const std::string line = w.layout.substr(from, end + 1 - from);
-    from = end + 1;
-    if (line.starts_with("[class.")) cls = line;
-    const bool person = cls.starts_with("[class.character]") || cls.starts_with("[class.player_character]");
-    if (!line.starts_with("rtti") || person) out += line;
-  }
-  w.layout = out;
-  return w;
-}
-
-struct Start {
-  explicit Start(const WorldOptions& o = as_shipped(), bool managers_classes = true)
-      : w(o),
-        d(discovered(managers_classes ? w : forget_the_managers_classes(w), options())),
-        task(*w.sys, d, io, own_thread_options(), own_thread_backend()),
-        loop(*w.sys, task, kStep) {
-    REQUIRE(d.ready());
-  }
-  static DiscoveryOptions options() {
-    DiscoveryOptions o;
-    o.frame = FrameProvider::OwnThread;
-    return o;
-  }
-
-  void steps(int n) {
-    for (int i = 0; i < n; ++i) {
-      now += kStep;
-      w.sys->set_now_us(now);
-      w.advance_play(kStep / 1000);
-      const std::uint64_t before = io.published;
-      (void)loop.step();
-      if (io.published != before && on_published) on_published();
-    }
-  }
-  void seconds(double s) { steps(static_cast<int>(s * 30)); }
-
-  // The title as the game has it: four managers are not there before a save is loaded, nor after a quit.
-  void title() {
-    w.title();
-    w.show();
-    w.hide({"characters", "hud", "game_state", "world_clock"});
-  }
-  void load(double s = 1) {
-    w.loading();
-    seconds(s);
-    w.show();
-    w.world();
-  }
-  // The title for a while, a load, and a world that has gone well for ten seconds.
-  void good_world() {
-    title();
-    seconds(3);
-    load();
-    seconds(10);
-    REQUIRE(all_well());
-    REQUIRE(io.count_life<L::PlaythroughReady>() == 1);
-  }
-
-  GroupState of(Group g) const { return task.backend().book().state(g); }
-  bool running() const { return task.status().state.load() == TaskState::Running; }
-  // The groups that are off, by name; the ones the layout has no rows for were never on.
-  std::string off() const {
-    std::string names;
-    for (std::size_t g = 0; g < en::proto::kGroupCount; ++g) {
-      if (d.report().groups[g] != GroupWhy::None || of(static_cast<Group>(g)) != GroupState::Tripped) continue;
-      names += (names.empty() ? "" : " ") + std::string(en::proto::to_string(static_cast<Group>(g)));
-    }
-    return names;
-  }
-  // In the world with every group read, and a player told.
-  bool all_well() const {
-    if (!running()) return false;
-    for (std::size_t g = 0; g < en::proto::kGroupCount; ++g) {
-      if (d.report().groups[g] == GroupWhy::None && of(static_cast<Group>(g)) != GroupState::Ok) return false;
-    }
-    return io.last().life.screen == Screen::InGame && io.last().player.has_value();
-  }
-  std::string last_name_told() const {
-    std::string name;
-    for (std::size_t i = 0; i < io.life_count; ++i) {
-      if (const auto* p = std::get_if<L::PlaythroughReady>(&io.life[i].payload)) name = std::string(p->name.view());
-    }
-    return name;
-  }
-  std::uint64_t sheet() const { return w.mem.get<std::uint64_t>(w.instance("save_data") + 0x20); }
-  void put_name(const char16_t* name) { w.mem.put_utf16(sheet() + 0x20, name); }
-
-  FakeWorld w;
-  Discovery d;
-  FakeIo io;
-  GalTask task;
-  ReaderLoop loop;
-  std::function<void()> on_published;
-  std::uint64_t now = 1'000'000;
-};
 
 // Whether the core's gate would call a reading clean (gate.cpp's rule, without the marks that the DLL adds): the title,
 // or a world whose player is alone in it.
