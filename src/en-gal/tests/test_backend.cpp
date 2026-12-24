@@ -1817,6 +1817,35 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
   CHECK(two.summons->ones[1].handle == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
   CHECK(two.summons->ones[2].handle == w.mem.get<std::uint64_t>(w.npcs[2] + 0x8));
   CHECK(two.summons->ones[2].pos.has_value());
+  // Among the near ones where the caller asked for that too: first, once each, with what the near list's own have.
+  {
+    const WA apart = backend.world_alone(gt, true);
+    for (std::uint32_t i = 0; i < apart.near_one_n; ++i) CHECK_FALSE(apart.near_ones[i].summoned);
+    backend.set_summons(true, true);
+    const WA joined = backend.world_alone(gt, true);
+    CHECK(joined.near_object == apart.near_object);
+    REQUIRE(joined.near_one_n == apart.near_one_n);  // (this world's near list holds the two all the same)
+    for (std::uint32_t i = 0; i < joined.near_one_n; ++i) {
+      const WA::NearOne& one = joined.near_ones[i];
+      CHECK(one.summoned == (i < 2));
+      const auto* const same = std::find_if(apart.near_ones.data(), apart.near_ones.data() + apart.near_one_n,
+                                            [&](const WA::NearOne& other) { return other.handle == one.handle; });
+      REQUIRE(same != apart.near_ones.data() + apart.near_one_n);
+      CHECK(one.at == same->at);
+      CHECK(one.param == same->param);
+      CHECK(one.entity == same->entity);
+      CHECK(one.type == same->type);
+      CHECK(one.dead == same->dead);
+      CHECK(one.on_screen == same->on_screen);
+      const std::uint8_t felled = i < 2 ? std::uint8_t{WA::NearOne::kNotRead} : same->felled;
+      CHECK(one.felled == felled);
+      if (i < 2) CHECK(one.distance >= 0.0f);
+    }
+    CHECK(joined.near_ones[0].at == w.npcs[1]);
+    CHECK(joined.near_ones[1].at == w.npcs[2]);
+    CHECK(backend.world_alone(gt, false).near_one_n == 0);
+    backend.set_summons(true);
+  }
   // One who leaves the list while the look reads its characters is not told by what they became.
   const std::uint32_t kind = w.mem.get<std::uint32_t>(w.npcs[2] + 0x68);
   bool left = false;

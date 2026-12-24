@@ -881,8 +881,8 @@ static_assert([] {
 }());
 constexpr std::array<std::string_view, 3> kFoePictures = {"none", "copy", "failed"};
 static_assert(proto::watch::kShotsCopy == 1 && proto::watch::kShotsFailed == 2);
-constexpr std::array<std::string_view, 5> kFoeFlagKinds = {"defeated", "encountered", "global", "bar_in_use",
-                                                           "world"};
+constexpr std::array<std::string_view, 6> kFoeFlagKinds = {"defeated", "encountered", "global", "bar_in_use",
+                                                           "world",    "job"};
 // The leads for the game's menus that the thirty-fifth round kept, in the catalogue's order (roles.hpp, from
 // Fld::MenuUp), then the menus' open kinds: our own names (Engine's K264), each still a lead.
 constexpr std::array<std::string_view, WorldMenuLeads::kLeads> kMenuLeadWords = {
@@ -1216,11 +1216,14 @@ constexpr auto kKeys = std::to_array<Key>({
     // Since package 56 (schema 46), in a job of items: the gear and the goods held, by their numbers, and each one's name
     // by the walker (StoresFound and TablesFound name the columns); EldenNet's reader answers them among `store_names`.
     AU("store_gear"), U("store_gear_looks"), AU("store_goods"), U("store_goods_looks"), U("store_items_more"),
+    AU("store_goods_entries"),
     AU("item_lookups"), U("items_wanted"),
+    // Since package 57 (schema 47), beside the foes: each time a character near had less health than a look before.
+    AO("blows"), U("hp_before"), U("hp_after"), U("blows_more"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 46, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 47, kKeys, report::kMaxLargeReportBytes};
 
 // Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
 // refuses the report and all that the run gathered.
@@ -2974,6 +2977,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "store_gear", f.gear);
     w.number("store_gear_looks", f.gear_looks);
     numbers(w, "store_goods", f.goods);
+    numbers(w, "store_goods_entries", {f.goods_entries.begin(), f.goods_entries.end()});
     w.number("store_goods_looks", f.goods_looks);
     w.number("store_items_more", f.items_more);
     w.end_object();
@@ -3140,6 +3144,19 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     }
     w.end_array();
     w.number("odd_dead_more", f.odd_dead_more);
+    w.begin_array("blows");
+    for (std::uint32_t i = 0; i < f.blow_n && i < f.blows.size(); ++i) {
+      const WorldFoes::Blow& b = f.blows[i];
+      w.begin_object();
+      w.number("at_ms", b.ms);
+      w.number("entity_id", b.entity);
+      w.number("kind_number", b.param);
+      w.number("hp_before", b.before);
+      w.number("hp_after", b.after);
+      w.end_object();
+    }
+    w.end_array();
+    w.number("blows_more", f.blows_more);
     w.begin_array("foe_places");
     for (std::uint32_t i = 0; i < f.place_n && i < f.places.size(); ++i) {
       const WorldFoes::Place& p = f.places[i];

@@ -75,6 +75,7 @@ template <class T>
 
 void ErBackend::foes_look(const GameThread& gt, const WorldAlone& world, std::span<const std::uint64_t> watched,
                           FoesLook& out) {
+  static_assert(FoesLook::kVitals >= WorldAlone::kNearOnes);
   out = FoesLook{};
   const auto hud_static = d_.address(Item::Hud);
   out.asked = hud_static.has_value();
@@ -251,6 +252,7 @@ void ErBackend::foes_look(const GameThread& gt, const WorldAlone& world, std::sp
     if (one.handle == 0 || one.handle == ~std::uint64_t{0}) continue;
     const Health& h = health_of(i);
     if (h.state != 1 || h.most == 0) continue;
+    if (out.vital_n < FoesLook::kVitals) out.vitals[out.vital_n++] = {one.handle, one.entity, one.param, h.hp};
     ++out.dead_health[(one.dead ? 2u : 0u) + (h.hp != 0 ? 1u : 0u)];
     if (one.dead == (h.hp == 0) || out.odd_n >= FoesLook::kOdd) continue;
     FoesLook::Odd& odd = out.odd[out.odd_n++];

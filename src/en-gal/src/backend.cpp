@@ -1574,11 +1574,20 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
         which[read.n] = k;
         WorldAlone::SummonOne& one = read.ones[read.n++];
         one.head = head[k];
+        one.at = at[k];
         if (const auto h = c->u64(handle_field); h && *h != 0) one.handle = *h;
         if (const auto t = c->integer(type_field); t && *t >= 0 && *t <= 0xFFFF'FFFF) {
           one.type = static_cast<std::uint32_t>(*t);
           one.has_type = true;
         }
+        if (const auto v = c->integer(entity_field); v && *v > 0 && *v <= 0xFFFF'FFFFLL) {
+          one.entity = static_cast<std::uint32_t>(*v);
+        }
+        if (const auto v = c->integer(param_field); v && *v > 0 && *v <= 0xFFFF'FFFFLL) {
+          one.param = static_cast<std::uint32_t>(*v);
+        }
+        one.dead = c->bit(dead_field).value_or(false);
+        one.on_screen = c->bit(screen_field).value_or(false);
         const std::uint64_t parts_at = has_parts ? c->ptr(b_.field(Fld::ChrParts)).value_or(0) : 0;
         const auto parts = parts_at != 0 ? object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false)
                                          : std::nullopt;
@@ -1599,6 +1608,24 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
       }
       std::fill(read.ones.begin() + kept, read.ones.begin() + read.n, WorldAlone::SummonOne{});
       read.n = kept;
+    }
+    for (std::uint32_t i = 0; summons_near_ && done.fields && i < read.n; ++i) {
+      const WorldAlone::SummonOne& from = read.ones[i];
+      if (from.head || from.handle == 0) continue;
+      WorldAlone::NearOne& one = done.near_ones[done.near_one_n++];  // (kOnes at most, far under the list's room)
+      one.handle = from.handle;
+      one.at = from.at;
+      one.type = from.type;
+      one.has_type = from.has_type;
+      one.entity = from.entity;
+      one.param = from.param;
+      one.dead = from.dead;
+      one.on_screen = from.on_screen;
+      one.summoned = true;
+      if (from.pos && done.pos) {
+        one.distance = std::hypot((*from.pos)[0] - (*done.pos)[0], (*from.pos)[1] - (*done.pos)[1],
+                                  (*from.pos)[2] - (*done.pos)[2]);
+      }
     }
     done.summons = read;
   }
@@ -1666,7 +1693,12 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
             }
             if (const auto t = c->integer(team_field)) teams[team_n++] = static_cast<std::uint64_t>(*t);
             if (const auto t = c->integer(type_field)) types[type_n++] = static_cast<std::uint64_t>(*t);
-            if (done.near_one_n < WorldAlone::kNearOnes) {
+            const auto told = [&] {  // one of the summoned that the list holds all the same
+              const std::uint64_t handle = c->u64(handle_field).value_or(0);
+              return std::any_of(done.near_ones.begin(), done.near_ones.begin() + done.near_one_n,
+                                 [&](const WorldAlone::NearOne& one) { return one.summoned && one.handle == handle; });
+            };
+            if (done.near_one_n < WorldAlone::kNearOnes && !told()) {
               WorldAlone::NearOne& one = done.near_ones[done.near_one_n++];
               one.handle = c->u64(handle_field).value_or(0);
               one.at = chr;

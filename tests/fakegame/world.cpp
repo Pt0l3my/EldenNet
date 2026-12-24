@@ -252,15 +252,17 @@ FG::MarkLedgerImp* make_flag_store() {
     n4321->right = &extra[0];
     head->right = &extra[more - 1];
   }
-  // --foe-flag: one record more, for the flag's group, with a block of its own: the left of the last record (its
-  // number lies between 7 and 4321).
+  // --foe-flag: one record more, for the flag's group, with a block of its own: the right of the first record below 7,
+  // the left of the last between 7 and 4321, its right above.
   std::uint32_t foe = 0;
   if (const std::uint32_t group = foe_flag_group(); group != 0) {
     auto* block = static_cast<std::uint8_t*>(alloc_block(125));
     auto* n = make<FG::FlagNode>();
     // SAFETY: the block's address kept as a number, as a mode-2 descriptor holds it.
-    *n = FG::FlagNode{head, n4321, head, group, 2, reinterpret_cast<std::uintptr_t>(block)};
-    n4321->left = n;
+    FG::FlagNode* const above = group < 7 ? n0 : n4321;
+    *n = FG::FlagNode{head, above, head, group, 2, reinterpret_cast<std::uintptr_t>(block)};
+    (group > 7 && group < 4321 ? above->left : above->right) = n;
+    if (group > 4321) head->right = n;
     w.flag_blocks[3] = block;
     foe = 1;
   }
@@ -476,7 +478,9 @@ void rebuild_near() {
       const float* p = npc->a.parts->motion->pos;
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
-      begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
+      if (!options().summons_apart || npc->a.chr_type != 19) {
+        begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
+      }
       const bool on = looking ? (static_cast<std::uint32_t>(w.world_s / 2.0f) + index) % 2 == 0 : d < 30.0f;
       npc->a.flags = static_cast<std::uint8_t>(on ? (npc->a.flags | (1u << FG::kActorOnScreenBit))
                                                   : (npc->a.flags & ~(1u << FG::kActorOnScreenBit)));
@@ -681,6 +685,21 @@ void world_create_singletons() {
     auto* at = reinterpret_cast<std::uint8_t*>(hero) + 0xB14;
     std::memset(at, 0, 8 * 24);
     for (std::size_t i = 0; i < 8; ++i) std::memcpy(at + 24 * i, list[i], 8);
+    if (!options().bag.empty()) {
+      constexpr std::uint32_t kRoom = 2688, kUsed = 853;
+      auto* bag = static_cast<std::uint8_t*>(alloc_block(std::size_t{24} * kRoom));
+      std::memset(bag, 0, std::size_t{24} * kRoom);
+      for (std::uint32_t i = 0; i < kRoom; ++i) {
+        const std::uint32_t entry[2] = {i >= kUsed ? 0xFFFF'FFFF : i % 3 == 2 ? kGoods | (i == 2 ? 2001 : i == 5 ? 1003 : 3000 + i) : (i % 3) << 28 | (500 + i),
+                                        i >= kUsed ? 0u : i == 2 ? 11u : i == 5 ? 6u : 1u};
+        std::memcpy(bag + 24 * std::size_t{i} + 4, entry, 8);
+      }
+      const std::uint32_t counts[2] = {kRoom, kUsed};
+      auto* sheet = reinterpret_cast<std::uint8_t*>(hero);
+      std::memcpy(sheet + 0x40C, &counts[0], 4);
+      std::memcpy(sheet + 0x410, &bag, sizeof bag);
+      std::memcpy(sheet + 0x418, &counts[1], 4);
+    }
   }
   auto* ledger = options().wide_sheet ? new (wide(sizeof(FG::SaveLedgerImp))) FG::SaveLedgerImp()
                                       : make<FG::SaveLedgerImp>();
@@ -925,6 +944,18 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         fakegame::status("foe_felled frame=%llu actor=%u", now, o.foe_actor);
       }
     }
+    // --near-blows: one near strikes another, or the player does.
+    {
+      const std::vector<std::uint32_t>& blows = fakegame::options().near_blows;
+      for (std::size_t i = 0; i + 2 < blows.size(); i += 3) {
+        const std::uint32_t by = blows[i + 1], on = blows[i + 2];
+        if (!crossed(blows[i]) || on == 0 || on > w.npcs.size() || by > w.npcs.size() || w.player == nullptr) continue;
+        FG::ActorFields& a = w.npcs[on - 1]->a;
+        a.parts->vitals->hp = std::max(1, a.parts->vitals->hp - a.parts->vitals->max_hp / 10);
+        a.last_hit_by = by == 0 ? w.player->a.handle : w.npcs[by - 1]->a.handle;
+        fakegame::status("near_blow by=%u on=%u", by, on);
+      }
+    }
     // --block-at-s, --block-at-frame: the player crosses into another block.
     if (w.player != nullptr && crossed(fakegame::options().block_at_s)) w.player->a.block_id = 0x0A1C0000u;
     if (w.player != nullptr && fakegame::options().block_at_frame != 0 &&
@@ -967,6 +998,23 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
           const std::uint32_t six = 6;
           std::memcpy(reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0xB18, &six, 4);
+        }
+      }
+      // --hands: how the weapons are held.
+      for (std::size_t k = 0; t.wide_sheet && k + 1 < t.hands.size(); k += 2) {
+        if (!crossed(t.hands[k])) continue;
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          std::memcpy(reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x324, &t.hands[k + 1], 4);
+        }
+      }
+      // --bag: one fewer of its first goods, and of its second.
+      for (std::size_t k = 0; k < t.bag.size(); ++k) {
+        if (!crossed(t.bag[k])) continue;
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          std::uint8_t* bag = nullptr;
+          std::memcpy(&bag, reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x410, sizeof bag);
+          const std::uint32_t left = k == 0 ? 10 : 5;
+          std::memcpy(bag + 24 * (k == 0 ? 2 : 5) + 8, &left, 4);
         }
       }
       // --strip-spans: a slot of the gear emptied for a while.

@@ -183,6 +183,13 @@ struct Options {
   // 0xB14 on the sheet lists eight goods (24 bytes each: the number under its kind's four bits, how many); from the
   // world's tenth second on there is one more of the first.
   bool items = false;
+  // --bag T1,T2 (with items): the sheet holds at 0x410 a pointer to a list of 2,688 entries of the same form from its
+  // fifth byte on, 853 of them in use, every third one goods (the first two have names); at the world's second T1 there is one fewer of its first
+  // goods (eleven of them), at T2 of its second (six).
+  std::vector<std::uint32_t> bag;
+  // --hands S,V[,...] (with wide_sheet): at the world's second S the sheet's word at 0x324 becomes V: how the weapons
+  // are held.
+  std::vector<std::uint32_t> hands;
   std::uint32_t clock_rate = 60;       // game seconds a second of real time in the world (a game minute a second)
   bool day_book = false;               // the first decoy static holds a plain block that keeps the clock's packed word
                                        // twice (0x10 and 0x18 bytes in): a clock behind a static no lead names
@@ -192,7 +199,8 @@ struct Options {
   // names that character near (0 the first) from the world's second `from` to its second `to`, and no one outside
   // every span (without the option the bar names the last character at all times, as before). foe_flag: a flag's
   // number, the world's second at which it is set and, where given, the one at which it is cleared again; the
-  // store then has a group for it (its number between 7 and 4321), which reads clear until then.
+  // store then has a group for it (its number none of its own three; above 4321 not with --big-tree), which reads clear
+  // until then.
   // wide_hud: the gauge board lies at the start of a block of 64 KiB, and that many words of the block, from
   // 0x1000 on, point each to a block of 1 KiB of its own; the sixth of those names the first bar's character too,
   // 0x48 in (a second place, one word behind the board).
@@ -207,6 +215,12 @@ struct Options {
   // record, which then stands from the start, names who it was until another strikes (the struck of round 39).
   // A strike makes the player reel for eight tenths of a second (ReactPart's number).
   std::vector<std::uint32_t> struck_at;
+  // near_blows: triples (second, by, on): the by-th character near (0: the player) strikes the on-th, from 1: a tenth of
+  // its health, and its last hit is the striker's (package 57). The health never falls to nothing by it.
+  std::vector<std::uint32_t> near_blows;
+  // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
+  // (rounds 30 to 32).
+  bool summons_apart = false;
   // throw_spans: pairs (from, to): the player holds the first character near, from the world's second `from` to its
   // second `to`: its state 1 for the first half second, 5 for the last, and 3 between; the other's is 4 throughout.
   std::vector<std::uint32_t> throw_spans;

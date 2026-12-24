@@ -159,6 +159,16 @@ if(EN_BUILD_TESTS)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
       ${PROJECT_SOURCE_DIR}/tools/spikepkg/jobs/p51-${_en_job}.toml)
   endforeach()
+  # Every job file there is, by its name: each is one the program's own reader takes (package 57's first named a field
+  # that it refuses, and only the fake game's case told it).
+  file(GLOB _en_jobs CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/tools/spikepkg/jobs/*.toml)
+  set(EN_ALL_JOBS "")
+  foreach(_en_file IN LISTS _en_jobs)
+    get_filename_component(_en_name ${_en_file} NAME_WE)
+    file(READ ${_en_file} _en_text)
+    string(APPEND EN_ALL_JOBS "    {\"${_en_name}\", R\"en_job(${_en_text})en_job\"},\n")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_en_file})
+  endforeach()
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/tests/job_files_text.hpp.in
     ${CMAKE_CURRENT_BINARY_DIR}/gen/job_files_text.hpp @ONLY)
   target_include_directories(en_gal_tests PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/gen)

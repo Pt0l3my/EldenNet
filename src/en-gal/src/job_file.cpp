@@ -30,8 +30,13 @@ constexpr std::array<ObjectRule, kObjects> kRules{{
     {Object::Sheet, "sheet", 0x4000, 1, 0, true, true, true, 0},
     {Object::Player, "player", 0x2000, 1, 0, false, false, true, 512},
     {Object::Parts, "parts", 0x1000, 32, 0, false, false, true, 128},
-    {Object::NearParts, "near_parts", 0x1000, 32, 0, false, false, true, 64},
+    {Object::NearParts, "near_parts", 0x1000, 32 * kNearFollowed, 0, false, false, true, 32},
+    {Object::Near, "near", 0x2000, kNearFollowed, 0, false, false, true, 64},
 }};
+constexpr std::uint32_t kPartPlaces = 32;  // a character's parts, by their places in its holder
+
+// The parts' watches may name one of them.
+constexpr bool has_parts(Object o) noexcept { return o == Object::Parts || o == Object::NearParts; }
 
 const ObjectRule* find_rule(std::string_view label) noexcept {
   for (const ObjectRule& r : kRules) {
@@ -113,15 +118,39 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
       const auto off = l.integer("off", true, 0, 0xFFFF);
       const auto step = l.integer("step", true, 8, 256);
       const auto len = l.integer("len", true, 1, GoodsList::kMost);
+      const auto at = l.integer("at", false, 8, 0xFFFF);
       l.done();
       if (off && step && len) {
-        of.list = {static_cast<std::uint32_t>(*off), static_cast<std::uint32_t>(*step), static_cast<std::uint32_t>(*len)};
+        of.list = {static_cast<std::uint32_t>(*off), static_cast<std::uint32_t>(*step), static_cast<std::uint32_t>(*len),
+                   static_cast<std::uint32_t>(at.value_or(0))};
         if (of.list.off % 4 != 0 || of.list.step % 4 != 0) errors.add(i.where("list"), "off and step are multiples of 4");
+        if (of.list.at % 8 != 0) errors.add(i.where("list"), "at is a multiple of 8");
       }
     }
     i.done();
     if (!options.allow_sheet) {
       errors.add(seek.where("items"), "needs the owner's word: the start file does not carry --allow-sheet");
+    }
+  }
+  if (const toml::array* flags = seek.array("flags", false)) {
+    const std::string path_of = seek.where("flags");
+    if (flags->empty()) errors.add(path_of, "must name one range at least");
+    for (std::size_t i = 0; i < flags->size(); ++i) {
+      const std::string where = toml_read::indexed(path_of, i);
+      const auto range = toml_read::range_of(*flags->get(i), where, errors, 1, 0xFFFF'FFFE);
+      if (!range) continue;
+      if (static_cast<std::uint64_t>(range->second - range->first) >= kMaxFlags - out.flags.size()) {
+        errors.add(path_of, "must be " + std::to_string(kMaxFlags) + " flags at most, all ranges together");
+        break;
+      }
+      for (std::int64_t id = range->first; id <= range->second; ++id) {
+        const auto flag = static_cast<std::uint32_t>(id);
+        if (std::find(out.flags.begin(), out.flags.end(), flag) != out.flags.end()) {
+          errors.add(where, "holds a flag that is named twice");
+          break;
+        }
+        out.flags.push_back(flag);
+      }
     }
   }
   if (const toml::array* small = seek.array("small", false)) {
@@ -196,12 +225,8 @@ void read_watch(const toml::table& t, const std::string& path, Errors& errors, c
     errors.add(w.where("behind"), "is not for this object");
     return;
   }
-  if (rule.object == Object::NearParts && !w.has("part")) {
-    errors.add(path, "must name one part");
-    return;
-  }
-  if (part && (rule.copies == 1 || static_cast<std::uint64_t>(*part) >= rule.copies)) {
-    errors.add(w.where("part"), rule.copies == 1 ? "is not for this object" : "is no part of this object");
+  if (part && (!has_parts(rule.object) || *part >= kPartPlaces)) {
+    errors.add(w.where("part"), has_parts(rule.object) ? "is no part of this object" : "is not for this object");
     return;
   }
   Watch watch{*object, static_cast<std::uint32_t>(begin), static_cast<std::uint32_t>(size), behind, std::nullopt};
@@ -220,6 +245,8 @@ std::optional<Ask> ask_of(std::string_view text) {
   if (text == "looks") return Ask{Expect::Looks, 0};
   if (text == "line") return Ask{Expect::Line, 0};
   if (text == "bar") return Ask{Expect::Bar, 0};
+  if (text == "struck") return Ask{Expect::Struck, 0};
+  if (text == "fewer") return Ask{Expect::Fewer, 0};
   constexpr std::string_view changed = "changed:", field = "field:";
   const bool of_field = text.substr(0, field.size()) == field;
   if (!of_field && text.substr(0, changed.size()) != changed) return std::nullopt;
@@ -255,7 +282,7 @@ void read_step(const toml::table& t, const std::string& path, Errors& errors, Jo
       const std::string where = toml_read::indexed(s.where("expect"), i);
       const auto ask = ask_of((*list)[i]);
       if (!ask) {
-        errors.add(where, "must be looks, line, bar, changed:N or field:N");
+        errors.add(where, "must be looks, line, bar, struck, fewer, changed:N or field:N");
       } else if (std::find(step.expect.begin(), step.expect.end(), *ask) != step.expect.end()) {
         errors.add(where, "is asked twice");
       } else {
@@ -297,6 +324,11 @@ const ObjectRule& rule_of(Object object) noexcept {
     if (r.object == object) return r;
   }
   return kRules.front();  // every object has its row (a test holds the table to that)
+}
+
+std::uint32_t copies_of(const Watch& watch) noexcept {
+  if (!watch.part) return rule_of(watch.object).copies;
+  return watch.object == Object::NearParts ? kNearFollowed : 1;
 }
 
 std::uint32_t JobFile::marks() const noexcept {
@@ -362,7 +394,7 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
     errors.add("step", "must have 1 to " + std::to_string(kMaxMarks) + " steps that end with a mark");
   }
   std::uint64_t look = 0;
-  for (const Watch& w : out.watches) look += std::uint64_t{w.span} * rule_of(w.object).copies;
+  for (const Watch& w : out.watches) look += std::uint64_t{w.span} * copies_of(w);
   if (look > kMaxLookBytes) {
     errors.add("watch", "asks for more than " + std::to_string(kMaxLookBytes) + " bytes a look in all");
   }
@@ -373,6 +405,9 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
       }
       if (a.what == Expect::Field && a.watch >= out.fields.size()) {
         errors.add(toml_read::indexed("step", i + 1) + ".expect", "names a field the job does not have");
+      }
+      if (a.what == Expect::Fewer && (!out.items || out.items->list.len == 0)) {
+        errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for the list of goods, and [seek.items] gives none");
       }
     }
   }

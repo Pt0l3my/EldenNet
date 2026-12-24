@@ -776,6 +776,9 @@ matrix = { off = 0x10, ty = "mat4f", group = "camera", status = "confirmed" }
 # CONFIRMED by the tapes of rounds 38 and 40 against who was on the screen (7,200 places of characters near): the
 # whole angle from the lower edge to the upper, in radians, followed as it changed in a fight; and no width's angle.
 fov = { off = 0x50, ty = "f32", group = "camera", status = "confirmed" }
+# LEAD, from the same tapes against the same marks of who is on the screen: the width to the height. Read as such, 95 in a
+# hundred of those marked on it stood within 0.98 of its edge, and 99 in a hundred of the others beyond 1.07.
+aspect = { off = 0x54, ty = "f32", group = "camera", status = "lead" }
 
 # The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth to twenty-sixth rounds saw them:
 # modal 0x4 (something over the menus takes the input: a prompt, or with held), main 0x10 (the game's own menu in
@@ -1069,14 +1072,18 @@ group_stride = 0x10
 npc_names = [428, 328, 18]
 place_names = [429, 329, 19]
 # The items' names (Engine's K465), as the characters' stand: a kind's tables in the order they are searched, the
-# expansion's before the game's own. LEADS, from round 42's survey of the store and round 39's tape of the gear, by the
-# spans of the tables' ids: each number worn lies within its kind's. Package 56 looks each of them up in play.
+# expansion's before the game's own. From round 42's survey of the store and round 39's tape of the gear, by the spans of
+# the tables' ids: each number worn lies within its kind's. Confirmed by round 44 for weapons, armour and talismans: the
+# reader and the walker found the same table and length for each of 16 numbers, and nine names on the screen, a bare
+# head's among them, had the length read. Those 16 were all in the game's own tables: the expansion's two of these kinds
+# have answered for none yet. LEADS: the goods (133 numbers found alike, 7 of them in an expansion's table, and none
+# yet tied to a picture) and the ashes.
 goods_names = [419, 319, 10]
 weapon_names = [410, 310, 11]
 armour_names = [413, 313, 12]
 talisman_names = [416, 316, 13]
 ash_names = [422, 322, 35]
-leads = ["goods_names", "weapon_names", "armour_names", "talisman_names", "ash_names"]
+leads = ["goods_names", "ash_names"]
 status = "confirmed"
 
 # Which place of player_data's gear is what (round 39; the comment there). The numbers that stand where nothing is held

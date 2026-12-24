@@ -67,6 +67,10 @@ class FoesWatch {
   };
   [[nodiscard]] const Happened& happened() const noexcept { return happened_; }
 
+  // Whether the last look read less health of someone near than a look before it, and some left: a blow that the one
+  // struck lived through (package 57, a job's question `struck`).
+  [[nodiscard]] bool struck() const noexcept { return struck_; }
+
  private:
   static constexpr std::size_t kOpen = 64;
   static constexpr std::uint32_t kNotKept = 0xFFFF'FFFFu;  // open, counted as dropped once, and holding no row
@@ -88,6 +92,19 @@ class FoesWatch {
   std::array<Open, kOpen> open_{};
   std::size_t open_n_ = 0;
   Happened happened_;
+
+  // The health last read of each character near, for as long as a look a second later may be held against it.
+  static constexpr std::uint64_t kVitalMs = 1000;
+  struct Vital {
+    std::uint64_t handle = 0;
+    std::uint32_t param = 0;
+    std::uint32_t hp = 0;
+    std::uint64_t ms = 0;
+  };
+  void blows(const gal::FoesLook& l, std::uint64_t ms, gal::WorldFoes& out);
+  std::array<Vital, 2 * gal::FoesLook::kVitals> vitals_{};
+  std::size_t vital_n_ = 0;
+  bool struck_ = false;
 };
 
 // The round's moments (K264, 1c), and the menus beside the foes (K264, 4). Each kind has an allowance of its own,

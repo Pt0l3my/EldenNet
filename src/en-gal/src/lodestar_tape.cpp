@@ -1229,7 +1229,10 @@ struct TapeSeek::Impl {
       if (nears[i].at != 0 && nears[i].handle != 0) order[n++] = static_cast<std::uint16_t>(i);
     }
     std::stable_sort(order.begin(), order.begin() + static_cast<std::ptrdiff_t>(n),
-                     [&](std::uint16_t a, std::uint16_t b) { return nears[a].distance < nears[b].distance; });
+                     [&](std::uint16_t a, std::uint16_t b) {
+                       const bool one = (nears[a].flags & 4u) != 0, other = (nears[b].flags & 4u) != 0;
+                       return one != other ? one : nears[a].distance < nears[b].distance;
+                     });
     const std::size_t keep = std::min<std::size_t>(n, kNearSlots + kNearFirst);
     std::array<bool, kMaxNear> seated{};
     std::array<std::size_t, kNearSlots> rank{};  // by slot: its character's place among the nearest

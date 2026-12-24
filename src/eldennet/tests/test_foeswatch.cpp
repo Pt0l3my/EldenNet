@@ -238,6 +238,47 @@ TEST_CASE("the foes watch: the dead bit on a foe with health left fells nothing,
   CHECK(out->odd_dead_more == 3 * FoesLook::kOdd + 2 - WorldFoes::kOddDead);
 }
 
+TEST_CASE("the foes watch: a blow is less health than a look before, and struck is told while the one struck lives") {
+  auto out = std::make_unique<WorldFoes>();
+  FoesWatch watch;
+  const auto look = [&](std::uint64_t ms, std::vector<FoesLook::Vital> vitals) {
+    FoesLook l = look_of({});
+    for (const FoesLook::Vital& v : vitals) l.vitals[l.vital_n++] = v;
+    watch.look(l, self_of(500), ms, *out);
+  };
+  look(1000, {{kFoe, 7, 100, 400}, {kOther, 0, 200, 90}});
+  CHECK_FALSE(watch.struck());
+  look(1200, {{kFoe, 7, 100, 400}, {kOther, 0, 200, 60}});  // one of the two, by another's blow or anything else
+  CHECK(watch.struck());
+  look(1400, {{kFoe, 7, 100, 400}, {kOther, 0, 200, 60}});  // told by that look alone
+  CHECK_FALSE(watch.struck());
+  look(1600, {{kFoe, 7, 100, 0}, {kOther, 0, 200, 75}});  // a death is a blow and not "struck"; health gained is none
+  CHECK_FALSE(watch.struck());
+  // Not read for a look or two: held against what was read last, for a second and no longer.
+  look(1800, {});
+  look(2400, {{kOther, 0, 200, 50}});
+  CHECK(watch.struck());
+  look(4000, {{kOther, 0, 200, 10}});
+  CHECK_FALSE(watch.struck());
+  // The same handle for another kind is another character.
+  look(4200, {{kOther, 0, 201, 5}});
+  CHECK_FALSE(watch.struck());
+  REQUIRE(out->blow_n == 3);
+  CHECK(out->blows[0].ms == 1200);
+  CHECK(out->blows[0].param == 200);
+  CHECK(out->blows[0].before == 90);
+  CHECK(out->blows[0].after == 60);
+  CHECK(out->blows[1].entity == 7);
+  CHECK(out->blows[1].after == 0);
+  CHECK(out->blows[2].before == 75);
+  CHECK(out->blows[2].after == 50);
+  CHECK(out->blows_more == 0);
+  // Every blow over the rows' number is counted.
+  for (std::uint32_t i = 0; i < WorldFoes::kBlows; ++i) look(10'000 + i, {{kFoe, 7, 100, 5000 - i}});
+  CHECK(out->blow_n == WorldFoes::kBlows);
+  CHECK(out->blows_more == 2);
+}
+
 TEST_CASE("the foes watch: every cap counts what it dropped") {
   auto out = std::make_unique<WorldFoes>();
   FoesWatch watch;

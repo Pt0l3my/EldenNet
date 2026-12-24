@@ -477,6 +477,20 @@ TEST_CASE("gear: six places by the layout's own, the weapon in hand by the slot 
   CHECK(goods == std::vector<GoodsSeen>{{0, 4, 300, 7}, {3, 1, 5, 1}});
   CHECK_FALSE(r.backend->goods_look(r.gt, 0, {0x10, 24, 5}, goods));
   CHECK(goods.empty());
+  // A list behind a pointer, longer than one copy; and none where the pointer is none.
+  const std::uint64_t bag = w.mem.alloc(24 * 2688);
+  w.mem.put<std::uint64_t>(held + 0x80, bag);
+  w.mem.put<std::uint32_t>(bag + 4, 0x4000'0300);
+  w.mem.put<std::uint32_t>(bag + 8, 11);
+  w.mem.put<std::uint32_t>(bag + 24 * 2687 + 4, 0x4000'0301);
+  w.mem.put<std::uint32_t>(bag + 24 * 2687 + 8, 6);
+  CHECK(r.backend->goods_look(r.gt, held, {4, 24, 2688, 0x80}, goods));
+  CHECK(goods == std::vector<GoodsSeen>{{0, 4, 0x300, 11}, {2687, 4, 0x301, 6}});
+  for (const std::uint64_t no : {std::uint64_t{0}, std::uint64_t{0x400}, bag + 4}) {
+    w.mem.put<std::uint64_t>(held + 0x80, no);
+    CHECK_FALSE(r.backend->goods_look(r.gt, held, {4, 24, 2688, 0x80}, goods));
+    CHECK(goods.empty());
+  }
   // A layout that does not say which place is which gives no gear, and never a wrong one.
   Rig none({{"[gear]\nright = [0]\nleft = [1]\narmour = [2, 3, 4, 5]\n", ""}});
   REQUIRE(none.backend->snapshot(none.gt, *s).has_value());
@@ -594,7 +608,7 @@ TEST_CASE("stores watch: the gear at each press and change, the goods at each pr
   CHECK(f.gear == std::vector<std::uint32_t>{0, 1, 1, 1, 1001003, 0, 12, 2, 0, 0,  //
                                              0, 1, 1, 1, 1001004, 0, 12, 2, 0, 0,  //
                                              1, 1, 1, 1, 1001004, 1, 12, 2, 0, 0});
-  CHECK(f.goods == std::vector<std::uint32_t>{0, 0, 4, 300, 7, 0, 3, 1, 5, 1, 1, 0, 4, 300, 7, 1, 3, 1, 5, 1});
+  CHECK(f.goods == std::vector<std::uint32_t>{0, 0, 4, 300, 7});
   CHECK((f.gear_looks == 4 && f.goods_looks == 3 && f.items_more == 0));
 }
 
@@ -634,6 +648,34 @@ TEST_CASE("place look: a round's own look tells the place, or why there is none,
   // A build whose table has no such rows says so.
   Rig plain;
   CHECK(plain.backend->place_look(plain.gt).state == PlaceSeen::kUnplaced);
+}
+
+TEST_CASE("stores watch: the goods whole once, then at a press what changed, and whether an item is fewer") {
+  lodestar::StoresWatch w;
+  std::vector<GoodsSeen> bag{{0, 4, 500, 11}, {2, 0, 1000, 1}, {3, 4, 501, 6}, {9, 4, 502, 1}};
+  CHECK_FALSE(w.goods(0, bag));
+  CHECK_FALSE(w.goods(1, bag));  // a press, and nothing changed
+  bag[0].count = 10;
+  CHECK(w.goods(1, bag));        // between two presses: said at once, kept at the next
+  CHECK_FALSE(w.goods(1, bag));
+  CHECK_FALSE(w.goods(2, bag));
+  bag[2].count = 7;              // one more, and one of another kind gone: neither is an item fewer
+  bag.erase(bag.begin() + 1);
+  CHECK_FALSE(w.goods(2, bag));
+  bag.pop_back();                // the last of an item
+  bag.push_back({12, 4, 503, 2});
+  CHECK(w.goods(3, bag));
+  bag[0].number = 504;           // another item in its place, and fewer of it: no use of the first
+  bag[0].count = 1;
+  CHECK_FALSE(w.goods(4, bag));
+  const auto f = w.found();
+  CHECK(f.goods == std::vector<std::uint32_t>{0, 0, 4, 500, 11, 0, 3, 4, 501, 6, 0, 9, 4, 502, 1,  //
+                                              2, 0, 4, 500, 10,                                    //
+                                              3, 3, 4, 501, 7, 3, 9, 0, 0, 0, 3, 12, 4, 503, 2,    //
+                                              4, 0, 4, 504, 1});
+  CHECK(f.goods_entries == std::array<std::uint32_t, 3>{3, 3, 12});
+  CHECK(f.goods_looks == 8);
+  CHECK(f.items_more == 0);
 }
 
 TEST_CASE("place watch: a stand by each press and each change, a late name put to its own, and the room counted") {

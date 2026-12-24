@@ -1250,7 +1250,7 @@ class TapeSeek {
     std::uint64_t handle = 0, at = 0;
     std::uint32_t entity = 0, param = 0;
     float distance = -1.0f;      // the near list's (negative: none)
-    std::uint8_t flags = 0;      // 1: on screen; 2: dead
+    std::uint8_t flags = 0;      // 1: on screen; 2: dead; 4: summoned, and seated before the others (package 57)
     friend bool operator==(const Near&, const Near&) = default;
   };
   struct Keep {
