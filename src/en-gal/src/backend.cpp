@@ -135,11 +135,28 @@ void ErBackend::fault(Group g) noexcept {
   // those tests alone judge it. The game may fill some of its objects after the player's own is there.
   if (building_ && (book_.state(g) == proto::GroupState::Untested || (phase_b_pending_ && !book_.phase_b(g)))) return;
   if (opts_.steady && building_) {
-    // Steady reading: noted, and counted when the snapshot is done, if the group faulted in the one before too.
+    // Steady reading: noted, and counted when the snapshot is done, if the group faulted in the one before too, and at
+    // most once in fault_gap_ms.
     faulted_now_ = static_cast<std::uint16_t>(faulted_now_ | bit);
     return;
   }
   count_fault(g);
+}
+
+void ErBackend::count_spaced(Group g) noexcept {
+  std::uint64_t& at = fault_at_[static_cast<std::size_t>(g)];
+  const std::uint64_t now = std::max<std::uint64_t>(now_ms(), 1);
+  if (at != 0 && now - at < opts_.fault_gap_ms) return;
+  at = now;
+  count_fault(g);
+}
+
+void ErBackend::standing_fault(Group g) noexcept {
+  if (!opts_.steady || !building_ || reader_.spent()) return fault(g);
+  const auto bit = static_cast<std::uint16_t>(1u << static_cast<unsigned>(g));
+  faulted_tick_ = static_cast<std::uint16_t>(faulted_tick_ | bit);
+  if (book_.state(g) == proto::GroupState::Untested || (phase_b_pending_ && !book_.phase_b(g))) return;
+  count_spaced(g);
 }
 
 void ErBackend::fill_health(proto::ReadHealth& out) const noexcept {
@@ -273,14 +290,11 @@ std::optional<ObjView> ErBackend::item_object(const GameThread& gt, Group g, Ite
   if (!view) {
     state = kObjectFailed;
     if (mismatch) {
-      // R5 #3: the object moved or was torn down. Skipped this tick; a hard fault only on the third tick in a row with
-      // the main player present.
+      // R5 #3: the object moved or was torn down. Skipped this tick; a hard fault only once it has been another for
+      // test_misses ticks in a row with the main player present, and then on each tick that it still is.
       ++vtable_skips_;
       if (vt_miss_[i] < 255) ++vt_miss_[i];
-      if (vt_miss_[i] >= 3 && main_player_ != 0 && hard) {
-        vt_miss_[i] = 0;
-        fault(g);
-      }
+      if (vt_miss_[i] >= opts_.test_misses && main_player_ != 0 && hard) standing_fault(g);
     }
     return std::nullopt;
   }
@@ -375,11 +389,13 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     seen_count_ = 0;
   }
   if (mode_ == ReadMode::Full) {
-    if (!in_world_) {
+    if (!in_world_ || again_) {
       in_world_ = true;
+      again_ = false;
       phase_b_pending_ = true;
       ready_told_ = false;
-      world_readings_ = 0;
+      wrong_.fill(0);
+      seen_as_n_ = 0;
       for (std::size_t g = 0; g < proto::kGroupCount; ++g) book_.set_phase_b(static_cast<Group>(g), false);
       last_play_time_.reset();
     }
@@ -393,31 +409,29 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
       book_.set_phase_b(Group::Flags, flags_phase_b(gt));
     }
     if (flag_frame_due_ && ok(Group::Flags) && book_.phase_b(Group::Flags)) read_flags(gt, out);
-    read_requests(gt, out);
   }
   if (up) (void)test_groups(gt, true);
   // Steady reading: the structure this snapshot rests on must still be what it was, before anything is concluded
   // from it (a playthrough's start, phase B) or counted against a group.
   if (opts_.steady && !reader_.spent() && !structure_held(gt)) return unsteady(steady_.torn);
+  // The names and rows asked for: an answer leaves its queue, so it is given only in a reading that stands.
+  if (mode_ == ReadMode::Full) read_requests(gt, out);
   if (mode_ == ReadMode::Full && phase_b_pending_ && !reader_.spent()) {
-    const bool last = ++world_readings_ >= kWorldReadings;
-    if (phase_b(gt, out, last) && !ready_told_) {
-      ready_told_ = true;
-      playthrough_ready(gt, out);
-    }
+    phase_b(gt, out);
     phase_b_pending_ = false;  // until every group is judged
     for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
       const auto group = static_cast<Group>(g);
       phase_b_pending_ = phase_b_pending_ || (book_.live(group) && !book_.phase_b(group));
     }
   }
+  if (mode_ == ReadMode::Full && !reader_.spent()) playthrough_ready(out);
   building_ = false;
   if (opts_.steady && !reader_.spent()) {
     for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
       const auto bit = static_cast<std::uint16_t>(1u << g);
       if ((faulted_now_ & bit) == 0) continue;
       if ((faulted_before_ & bit) != 0) {
-        count_fault(static_cast<Group>(g));  // twice running: the group's fault
+        count_spaced(static_cast<Group>(g));  // twice running: the group's fault
       } else {
         ++steady_.unconfirmed;
       }
@@ -456,25 +470,24 @@ void ErBackend::read_lifecycle(const GameThread& gt, proto::Life& life) {
     }
   }
   life.main_player = main_player_ != 0;
-  if (book_.live(Group::Ui)) {
-    if (const auto menus = item_object(gt, Group::Ui, Item::Menus)) {
-      const auto raw = menus->integer(b_.field(Fld::Screen));
-      const auto* t = b_.table(Enum::Screen);
-      const auto name = raw && t != nullptr ? t->name_of(*raw) : std::nullopt;
-      if (!name) {
-        fault(Group::Ui);
-      } else {
-        life.screen = enum_of<proto::Screen>(name, {{"InGame", proto::Screen::InGame},
-                                                    {"Loading", proto::Screen::Loading},
-                                                    {"Title", proto::Screen::Title}},
-                                             proto::Screen::Unknown);
-      }
+  // The screen is everyone's: it is read even once the ui group is off, or no world would ever begin again.
+  if (const auto menus = item_object(gt, Group::Ui, Item::Menus)) {
+    const auto raw = menus->integer(b_.field(Fld::Screen));
+    const auto* t = b_.table(Enum::Screen);
+    const auto name = raw && t != nullptr ? t->name_of(*raw) : std::nullopt;
+    if (name) {
+      life.screen = enum_of<proto::Screen>(name, {{"InGame", proto::Screen::InGame},
+                                                  {"Loading", proto::Screen::Loading},
+                                                  {"Title", proto::Screen::Title}},
+                                           proto::Screen::Unknown);
+    } else if (raw) {
+      odd_screen_ = static_cast<std::uint32_t>(*raw);  // a screen we have no word for: unknown while it stands
     }
-    if (d_.address(Item::Loading)) {
-      if (const auto loading = item_object(gt, Group::Ui, Item::Loading)) {
-        if (const auto n = loading->integer(b_.field(Fld::LoadCounter)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
-          life.load_counter = static_cast<std::uint32_t>(*n);
-        }
+  }
+  if (d_.address(Item::Loading)) {
+    if (const auto loading = item_object(gt, Group::Ui, Item::Loading)) {
+      if (const auto n = loading->integer(b_.field(Fld::LoadCounter)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
+        life.load_counter = static_cast<std::uint32_t>(*n);
       }
     }
   }
@@ -540,11 +553,16 @@ void ErBackend::read_session(const GameThread& gt, proto::WorldSnapshot& out) {
         const std::span<std::byte> buf = scratch_->players().first(std::min<std::size_t>(std::size_t{n} * stride, 4096));
         if (buf.size() == std::size_t{n} * stride && reader_.copy_into(gt, Group::Session, *set, buf, 8)) {
           std::uint8_t count = 0;
+          bool self = false;
           for (std::uint32_t k = 0; k < n; ++k) {
             const ObjView slot(buf.subspan(std::size_t{k} * stride, stride));
-            if (slot.ptr(b_.field(Fld::SlotChr)).value_or(0) != 0) ++count;
+            const std::uint64_t chr = slot.ptr(b_.field(Fld::SlotChr)).value_or(0);
+            count += chr != 0 ? 1 : 0;
+            self = self || (chr != 0 && chr == main_player_);
           }
-          out.session.player_set_len = count;
+          // O230 (a): a set of one that holds the player. A set without them is not the players' set: it counts no one,
+          // and no world of it is clean.
+          out.session.player_set_len = self ? count : std::uint8_t{0};
         } else {
           fault(Group::Session);
         }
@@ -557,18 +575,20 @@ void ErBackend::read_session(const GameThread& gt, proto::WorldSnapshot& out) {
   out.session.ersc_loaded = false;
 }
 
-bool ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::Meter& hp, std::array<float, 3>& pos,
-                           std::int32_t* recv_dmg, std::uint8_t* throw_state, bool* reels, proto::Meter* fp,
-                           proto::Meter* stamina) {
+ErBackend::Parts ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::Meter& hp,
+                                       std::array<float, 3>& pos, std::int32_t* recv_dmg, std::uint8_t* throw_state,
+                                       bool* reels, proto::Meter* fp, proto::Meter* stamina) {
   const auto parts_addr = chr_obj.ptr(b_.field(Fld::ChrParts));
-  if (!parts_addr || *parts_addr == 0) return false;
+  if (!parts_addr) return Parts::Wrong;
+  if (*parts_addr == 0) return Parts::Gone;
   const auto parts = object(gt, Group::World, Cls::Parts, *parts_addr, kParts);
-  if (!parts) return false;
+  if (!parts) return Parts::Wrong;
   const auto vit_addr = parts->ptr(b_.field(Fld::PartsVitals));
   const auto mot_addr = parts->ptr(b_.field(Fld::PartsMotion));
-  if (!vit_addr || !mot_addr || *vit_addr == 0 || *mot_addr == 0) return false;
+  if (!vit_addr || !mot_addr) return Parts::Wrong;
+  if (*vit_addr == 0 || *mot_addr == 0) return Parts::Gone;
   const auto vit = object(gt, Group::World, Cls::Vitals, *vit_addr, kVitals);
-  if (!vit) return false;
+  if (!vit) return Parts::Wrong;
   const auto meter = [&](Fld cur, Fld max) -> std::optional<proto::Meter> {
     const auto c = vit->integer(b_.field(cur));
     const auto m = vit->integer(b_.field(max));
@@ -576,14 +596,14 @@ bool ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::
     return proto::Meter{static_cast<std::uint32_t>(*c), static_cast<std::uint32_t>(*m)};
   };
   const auto h = meter(Fld::Hp, Fld::MaxHp);
-  if (!h) return false;
+  if (!h) return Parts::Wrong;
   hp = *h;
   if (fp != nullptr) *fp = meter(Fld::Fp, Fld::MaxFp).value_or(proto::Meter{});
   if (stamina != nullptr) *stamina = meter(Fld::Stamina, Fld::MaxStamina).value_or(proto::Meter{});
   const auto mot = object(gt, Group::World, Cls::Motion, *mot_addr, kMotion);
-  if (!mot) return false;
+  if (!mot) return Parts::Wrong;
   for (std::size_t i = 0; i < 3; ++i) pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
-  if (!finite3(pos)) return false;
+  if (!finite3(pos)) return Parts::Wrong;
   if (book_.live(Group::Combat)) {
     if (recv_dmg != nullptr || reels != nullptr) {
       const auto a = parts->ptr(b_.field(Fld::PartsReaction));
@@ -615,7 +635,7 @@ bool ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::
       }
     }
   }
-  return true;
+  return Parts::Read;
 }
 
 std::uint32_t ErBackend::gear_at(const ObjView& sheet, std::uint32_t place) const {
@@ -656,8 +676,11 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
     if (const auto raw = p->integer(b_.field(Fld::PlayerRide))) pl.riding = ride->name_of(*raw) == std::optional<std::string_view>("Riding");
   }
   std::int32_t recv = 0;
-  if (!read_parts(gt, *p, pl.hp, pl.pos, &recv, &pl.throw_state, &pl.reels, &pl.fp, &pl.stamina)) {
-    fault(Group::Player);
+  // What isn't there (a part, the save data, the game state, the sheet) is no fault: the game makes a world and unmakes
+  // it piece by piece, and the title has no game state. This reading then has no player.
+  const Parts parts = read_parts(gt, *p, pl.hp, pl.pos, &recv, &pl.throw_state, &pl.reels, &pl.fp, &pl.stamina);
+  if (parts != Parts::Read) {
+    if (parts == Parts::Wrong) fault(Group::Player);
     return false;
   }
   // The main player's death is its health at nothing while its object is there (WHY§657). The bit that marks a dead
@@ -666,10 +689,7 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   pl.dead = pl.hp.cur == 0;
   const auto save = item_object(gt, Group::Player, Item::SaveData);
   const auto game = item_object(gt, Group::Player, Item::GameState);
-  if (!save || !game) {
-    fault(Group::Player);
-    return false;
-  }
+  if (!save || !game) return false;  // (one that is there and can't be read has had its fault)
   const auto play = save->integer(b_.field(Fld::PlayTime));
   const auto deaths = save->integer(b_.field(Fld::Deaths));
   const FieldLayout* const ng_field = b_.field(Fld::NgLevel);  // a development build may lack it: the first journey
@@ -681,9 +701,10 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
     fault(Group::Player);
     return false;
   }
-  // Play time never goes back within a playthrough (ARCH §6.7).
+  // Play time never goes back within a playthrough (ARCH §6.7): where it does, the save data are another character's by
+  // now, or empty while the game unmakes the world. The next reading begins a world of its own.
   if (last_play_time_ && static_cast<std::uint64_t>(*play) < *last_play_time_) {
-    fault(Group::Player);
+    again_ = true;
     return false;
   }
   last_play_time_ = static_cast<std::uint64_t>(*play);
@@ -693,6 +714,7 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   pl.save_slot = static_cast<std::uint8_t>(*slot);
   pl.boss_flag = save->integer(b_.field(Fld::BossFight)).value_or(0) != 0;
   const auto pd_addr = save->ptr(b_.field(Fld::SavePlayerData));
+  if (pd_addr && *pd_addr == 0) return false;
   const auto pd = pd_addr ? object(gt, Group::Player, Cls::PlayerData, *pd_addr, kPlayerData) : std::nullopt;
   if (!pd) {
     fault(Group::Player);
@@ -726,6 +748,7 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
     pl.gear = proto::Gear{held(places->right, Fld::RightSlot), held(places->left, Fld::LeftSlot), piece(worn[0]),
                           piece(worn[1]), piece(worn[2]), piece(worn[3])};
   }
+  note_identity(*pd, pl);
   pl.statuses = proto::StatusSet::None;  // status stays off until S8 (O40)
   out.player = pl;
   if (book_.state(Group::Player) == proto::GroupState::Untested) book_.set_ok(Group::Player);
@@ -837,7 +860,7 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
     }
     std::int32_t recv = 0;
     std::uint8_t thr = 0;
-    if (!read_parts(gt, *c, ch.hp, ch.pos, &recv, &thr, &ch.reels, nullptr, nullptr)) {
+    if (read_parts(gt, *c, ch.hp, ch.pos, &recv, &thr, &ch.reels, nullptr, nullptr) != Parts::Read) {
       if (reader_.spent() || book_.state(Group::World) == proto::GroupState::Tripped) return;
       soft(Group::World);
       continue;
@@ -872,10 +895,7 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
     const auto raw = hud->integer(b_.field(Fld::HudState));
     const auto* t = b_.table(Enum::Hud);
     const auto name = raw && t != nullptr ? t->name_of(*raw) : std::nullopt;
-    if (!name) {
-      fault(Group::Ui);
-      return;
-    }
+    if (raw && !name) odd_hud_ = static_cast<std::uint32_t>(*raw);  // no word for it: Unknown while it stands
     out.ui.hud = enum_of<proto::HudState>(name, {{"HideAll", proto::HudState::HideAll},
                                                  {"ShowAll", proto::HudState::ShowAll},
                                                  {"PopupMenu", proto::HudState::PopupMenu},
@@ -1053,14 +1073,14 @@ bool ErBackend::test_groups(const GameThread& gt, bool proofs) {
   // The texts and the tables count these readings too, so that a group with nothing behind it in the world is told off
   // and what rests on it falls back (DESIGN §4.4).
   if (proofs && world && (!tested(Group::Text) || !tested(Group::Params))) ++untested_readings_;
-  // One group's outcome: passed, failed (kTestMisses running, for an object may be caught half made), or not yet (an
+  // One group's outcome: passed, failed (test_misses running, for an object may be caught half made), or not yet (an
   // instance still null).
   const auto settle = [&](Group g, std::optional<bool> passed) {
     if (book_.state(g) != proto::GroupState::Untested) return;
     std::uint8_t& misses = misses_[static_cast<std::size_t>(g)];
     if (passed && *passed) {
       book_.set_ok(g);
-    } else if (passed && ++misses >= kTestMisses) {
+    } else if (passed && ++misses >= opts_.test_misses) {
       trip(g, GroupWhy::PhaseA);
     } else {
       if (!passed) misses = 0;
@@ -1118,7 +1138,8 @@ bool ErBackend::test_groups(const GameThread& gt, bool proofs) {
     }
     settle(Group::Flags, ok);
   }
-  // ui: the HUD's state and the screen state within their enums.
+  // ui: the HUD's state and the screen state within their enums; a number that is in neither is one the rounds have not
+  // met, and is waited out.
   if (book_.state(Group::Ui) == proto::GroupState::Untested) {
     const auto a = inst_ok(Group::Ui, Item::Hud);
     const auto b = inst_ok(Group::Ui, Item::Menus);
@@ -1128,8 +1149,12 @@ bool ErBackend::test_groups(const GameThread& gt, bool proofs) {
       const auto menus = item_object(gt, Group::Ui, Item::Menus);
       const auto h = hud ? hud->integer(b_.field(Fld::HudState)) : std::nullopt;
       const auto s = menus ? menus->integer(b_.field(Fld::Screen)) : std::nullopt;
-      ok = h && s && b_.table(Enum::Hud) != nullptr && b_.table(Enum::Screen) != nullptr &&
-           b_.table(Enum::Hud)->name_of(*h) && b_.table(Enum::Screen)->name_of(*s);
+      const bool named = h && s && b_.table(Enum::Hud) != nullptr && b_.table(Enum::Screen) != nullptr &&
+                         b_.table(Enum::Hud)->name_of(*h) && b_.table(Enum::Screen)->name_of(*s);
+      if (h && !named && b_.table(Enum::Hud) != nullptr && !b_.table(Enum::Hud)->name_of(*h)) {
+        odd_hud_ = static_cast<std::uint32_t>(*h);
+      }
+      if (!named) ok = std::nullopt;
     }
     settle(Group::Ui, ok);
   }
@@ -1836,11 +1861,18 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
   return done;
 }
 
-bool ErBackend::phase_b(const GameThread& gt, const proto::WorldSnapshot& out, bool last) {
+void ErBackend::phase_b(const GameThread& gt, const proto::WorldSnapshot& out) {
   const auto due = [&](Group g) { return ok(g) && !book_.phase_b(g); };
-  const auto judge = [&](Group g, bool passed) {
-    book_.set_phase_b(g, passed);
-    if (!passed && last) trip(g, GroupWhy::PhaseB);
+  // Passed; or read, and not as it can be (false); or not there yet (nothing), which is waited for.
+  const auto judge = [&](Group g, std::optional<bool> passed) {
+    const auto i = static_cast<std::size_t>(g);
+    const auto bit = static_cast<std::uint16_t>(1u << i);
+    book_.set_phase_b(g, passed.value_or(false));
+    if (passed.value_or(false)) {
+      proved_ = static_cast<std::uint16_t>(proved_ | bit);
+    } else if (passed && !reader_.spent() && (proved_ & bit) == 0 && ++wrong_[i] >= opts_.world_readings) {
+      trip(g, GroupWhy::PhaseB);
+    }
   };
   const auto faulted = [&](Group g) { return (faulted_tick_ >> static_cast<unsigned>(g) & 1u) != 0; };
   // session: solo play reads Host and the own world, where the layout carries them, with one player in the set.
@@ -1848,18 +1880,14 @@ bool ErBackend::phase_b(const GameThread& gt, const proto::WorldSnapshot& out, b
     const proto::Session& s = out.session;
     judge(Group::Session, (s.carries_lobby && s.lobby != proto::LobbyState::None) || solo(s));
   }
-  // player: the main player's class, a name of 1 to 16 printable units, a slot in its range.
+  // player: the main player's class, a name of 1 to 16 printable units, a slot in its range. While a character is being
+  // made they have no name yet, for as long as the player likes.
   if (due(Group::Player)) {
-    bool passed = out.player.has_value();
-    if (passed) {
-      const auto save = item_object(gt, Group::Player, Item::SaveData);
-      const auto pd_addr = save ? save->ptr(b_.field(Fld::SavePlayerData)) : std::nullopt;
-      const auto pd = pd_addr ? object(gt, Group::Player, Cls::PlayerData, *pd_addr, kPlayerData) : std::nullopt;
-      std::array<char16_t, 64> units{};
-      const auto len = pd ? pd->utf16(b_.field(Fld::Name), units) : std::nullopt;
-      passed = len && *len >= 1 && *len <= 16 &&
-               std::all_of(units.begin(), units.begin() + static_cast<std::ptrdiff_t>(*len),
-                           [](char16_t c) { return c >= 0x20 && c != 0x7F && (c < 0xD800 || c > 0xDFFF); });
+    std::optional<bool> passed;
+    if (faulted(Group::Player)) {
+      passed = false;
+    } else if (out.player && (seen_as_.fair || seen_as_.units != 0)) {
+      passed = seen_as_.fair;
     }
     judge(Group::Player, passed);
   }
@@ -1868,26 +1896,24 @@ bool ErBackend::phase_b(const GameThread& gt, const proto::WorldSnapshot& out, b
   if (due(Group::Combat)) {
     judge(Group::Combat, std::all_of(out.chars.begin(), out.chars.end(), [](const proto::Chr& c) { return c.throw_state <= 6; }));
   }
-  if (due(Group::Flags)) judge(Group::Flags, flags_phase_b(gt));
+  // flags: no flag is told before the known one is set, and that is waited for: a new character may not have it yet.
+  if (due(Group::Flags)) judge(Group::Flags, flags_phase_b(gt) ? std::optional<bool>(true) : std::nullopt);
   if (due(Group::Text)) {
     // A table that was not there at the title is proved before anything of it is used.
     const PhaseA proved = prove_text(gt);
     if (proved == PhaseA::Failed) {
       trip(Group::Text, GroupWhy::Proof);
     } else {
-      judge(Group::Text, proved == PhaseA::Passed && text_phase_b(gt));
+      judge(Group::Text, proved == PhaseA::Passed ? std::optional<bool>(text_phase_b(gt)) : std::nullopt);
     }
   }
   if (due(Group::Ui)) judge(Group::Ui, !faulted(Group::Ui));
-  if (due(Group::Place)) judge(Group::Place, out.clock.has_value());
-  if (due(Group::Camera)) judge(Group::Camera, cam_ok_);
+  const auto there = [&](Group g, bool passed) {  // a pass, a fault of this reading, or nothing to read yet
+    return passed ? std::optional<bool>(true) : faulted(g) ? std::optional<bool>(false) : std::nullopt;
+  };
+  if (due(Group::Place)) judge(Group::Place, there(Group::Place, out.clock.has_value()));
+  if (due(Group::Camera)) judge(Group::Camera, there(Group::Camera, cam_ok_));
   if (due(Group::Params)) judge(Group::Params, true);
-  // A group whose objects never came in this world is off; the texts and the tables have kProofReadings for theirs.
-  for (std::size_t g = 0; last && g < proto::kGroupCount; ++g) {
-    const auto group = static_cast<Group>(g);
-    if (!tested(group) && group != Group::Text && group != Group::Params) trip(group, GroupWhy::PhaseA);
-  }
-  return book_.phase_b(Group::Session) && book_.phase_b(Group::World) && book_.phase_b(Group::Player);
 }
 
 // flags: the known flag is set.
@@ -1900,38 +1926,53 @@ bool ErBackend::flags_phase_b(const GameThread& gt) {
          ((static_cast<unsigned>(byte[0]) >> (7 - kFlagKnownSet % 8)) & 1u) != 0;
 }
 
-void ErBackend::playthrough_ready(const GameThread& gt, const proto::WorldSnapshot& out) {
-  if (!out.player || inert_) return;
+void ErBackend::note_identity(const ObjView& sheet, const proto::Player& player) {
+  Identity now;
+  now.slot = player.save_slot;
+  now.archetype = player.archetype;
+  now.keepsake = static_cast<std::uint8_t>(sheet.integer(b_.field(Fld::Keepsake)).value_or(0));
+  std::array<char16_t, 64> units{};
+  const std::size_t len = sheet.utf16(b_.field(Fld::Name), units).value_or(0);
+  now.units = static_cast<std::uint8_t>(std::min<std::size_t>(len, 0xFF));
+  now.fair = len >= 1 && len <= now.name.size() &&
+             std::all_of(units.begin(), units.begin() + static_cast<std::ptrdiff_t>(len),
+                         [](char16_t c) { return c >= 0x20 && c != 0x7F && (c < 0xD800 || c > 0xDFFF); });
+  if (now.fair) std::copy_n(units.begin(), len, now.name.begin());
+  seen_as_n_ = seen_as_n_ != 0 && now == seen_as_ ? seen_as_n_ + (seen_as_n_ < 0xFFFF ? 1 : 0) : 1;
+  seen_as_ = now;
+}
+
+// PlaythroughReady, once the structural groups have passed in this world and the sheet has told the same character for
+// same_identity readings running. Again if it then tells another (the sheet lagged behind the body): the key of the
+// character's memories is made of it (ARCH §7.1), and must never be another's.
+void ErBackend::playthrough_ready(const proto::WorldSnapshot& out) {
+  if (!out.player || inert_ || !seen_as_.fair || seen_as_n_ < opts_.same_identity) return;
+  if (!book_.phase_b(Group::Session) || !book_.phase_b(Group::World) || !book_.phase_b(Group::Player)) return;
+  if (ready_told_ && seen_as_ == told_) return;
+  ready_told_ = true;
+  told_ = seen_as_;
   proto::Lifecycle::PlaythroughReady ready;
-  ready.slot = out.player->save_slot;
-  ready.archetype = out.player->archetype;
+  ready.slot = told_.slot;
+  ready.archetype = told_.archetype;
+  ready.keepsake = told_.keepsake;
   ready.play_time_ms = out.player->play_time_ms;
-  // The name, read once per playthrough and sent only here (ARCH §7.1): UTF-16 to UTF-8, printable only.
-  const auto save = item_object(gt, Group::Player, Item::SaveData);
-  const auto pd_addr = save ? save->ptr(b_.field(Fld::SavePlayerData)) : std::nullopt;
-  if (const auto pd = pd_addr ? object(gt, Group::Player, Cls::PlayerData, *pd_addr, kPlayerData) : std::nullopt) {
-    ready.keepsake = static_cast<std::uint8_t>(pd->integer(b_.field(Fld::Keepsake)).value_or(0));
-    std::array<char16_t, 64> units{};
-    if (const auto len = pd->utf16(b_.field(Fld::Name), units)) {
-      std::array<char, 48> utf8{};
-      std::size_t n = 0;
-      for (std::size_t k = 0; k < *len; ++k) {
-        const char16_t c = units[k];
-        if (c < 0x20 || c == 0x7F || (c >= 0xD800 && c <= 0xDFFF)) continue;
-        if (c < 0x80 && n + 1 <= utf8.size()) {
-          utf8[n++] = static_cast<char>(c);
-        } else if (c < 0x800 && n + 2 <= utf8.size()) {
-          utf8[n++] = static_cast<char>(0xC0 | (c >> 6));
-          utf8[n++] = static_cast<char>(0x80 | (c & 0x3F));
-        } else if (c >= 0x800 && n + 3 <= utf8.size()) {
-          utf8[n++] = static_cast<char>(0xE0 | (c >> 12));
-          utf8[n++] = static_cast<char>(0x80 | ((c >> 6) & 0x3F));
-          utf8[n++] = static_cast<char>(0x80 | (c & 0x3F));
-        }
-      }
-      (void)ready.name.assign_prefix(std::string_view(utf8.data(), n));
+  // The name goes out only here (ARCH §7.1): UTF-16 to UTF-8, every unit of it printable (note_identity).
+  std::array<char, 48> utf8{};
+  std::size_t n = 0;
+  for (std::size_t k = 0; k < told_.units; ++k) {
+    const char16_t c = told_.name[k];
+    if (c < 0x80) {
+      utf8[n++] = static_cast<char>(c);
+    } else if (c < 0x800) {
+      utf8[n++] = static_cast<char>(0xC0 | (c >> 6));
+      utf8[n++] = static_cast<char>(0x80 | (c & 0x3F));
+    } else {
+      utf8[n++] = static_cast<char>(0xE0 | (c >> 12));
+      utf8[n++] = static_cast<char>(0x80 | ((c >> 6) & 0x3F));
+      utf8[n++] = static_cast<char>(0x80 | (c & 0x3F));
     }
   }
+  (void)ready.name.assign_prefix(std::string_view(utf8.data(), n));  // 16 units of three bytes at the most
   push_lifecycle(proto::Lifecycle{ready});
 }
 

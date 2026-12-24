@@ -930,8 +930,28 @@ TEST_CASE("space: the words: no lamp while starting, the banner's own words, abs
   waits.where = Where::World;
   waits.gate_why = Unclean::Gap;
   CHECK(s.body("status", waits)["word"] == "Checking");
+  waits.gate_why = Unclean::Unread;
+  CHECK(s.body("status", waits)["word"] == "Checking");
+  // A world has stood for half a minute with a part of it not read: the pages say so, unless they have a surer reason.
+  waits.waits_long = true;
+  CHECK(s.body("status", waits)["word"] == "Still waiting");
+  CHECK(s.body("status", waits)["sentence"].get<std::string>().find("System › Status says which") != std::string::npos);
+  waits.dormant = false;  // the gate is open, and the clock (say) is still missing: no character can answer yet
+  CHECK(s.body("status", waits)["word"] == "Still waiting");
+  waits.gate_why = Unclean::NotSolo;
+  waits.dormant = true;
+  CHECK(s.body("status", waits)["word"] == "Paused online");
   waits.gate_why = Unclean::AntiCheat;
   CHECK(s.body("status", waits)["word"] == "Off for now");
+  // A group that is off: what goes on without it, and what does not.
+  SpaceFacts lost = world();
+  const auto detail = [&](en::proto::Group g) {
+    lost.tripped = 1ull << static_cast<unsigned>(g);
+    const json b = s.body("errors", lost);
+    return b["checks"][0]["detail"].get<std::string>();
+  };
+  CHECK(detail(en::proto::Group::Camera).starts_with("Everything else goes on."));
+  CHECK(detail(en::proto::Group::Place).starts_with("No character can answer without it."));
 
   // Absence is silent: no GraceUI version before one is known, no build that was not read, no read groups before a
   // snapshot, no recording that was not asked for, no problems when there are none.

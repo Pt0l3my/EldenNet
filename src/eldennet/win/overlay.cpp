@@ -352,6 +352,7 @@ en::overlay::Unclean unclean_of(en::core::Unclean u) noexcept {
     case en::core::Unclean::NotSolo: return U::NotSolo;
     case en::core::Unclean::Lobby: return U::Lobby;
     case en::core::Unclean::Loading: return U::Loading;
+    case en::core::Unclean::Unread: return U::Unread;
   }
   return U::Loading;
 }
@@ -396,6 +397,7 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   f.gate_open = may_call(s, core);
   f.gate_why = unclean_of(cs.gate_why);
   f.dormant = cs.dormant;
+  f.waits_long = cs.waits_long;
   f.badge = cs.badge;
   f.build_known = s.game_version_known;
   f.build = s.game_version;

@@ -122,13 +122,15 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // player's is there ("saved": false: no Restore, and no Reset before something is typed, D436), a page's own form and
 // refusal (D438) and an opening without a flicker (D437): the floor, the protocol, the ABI and the headers stay; and at
 // 0.2.163 (main 083afa8) for a change that stays as the player chose it, in game too, until EldenNet has answered
-// (D440): all of these stay;
+// (D440): all of these stay; and at 0.2.164 (fix/played 6355a30) for the menu that stays on the screen while another program is in front
+// (G49, D441) and the game's own cursor that goes while the menu has the mouse (D442), the player's first two points on the first
+// package: of the headers only the test build's moves;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 159};
-inline constexpr std::string_view kCommit = "083afa8";  // GraceUI's main (D169 to D440), GraceUI 0.2.163
+inline constexpr std::string_view kCommit = "6355a30";  // GraceUI's fix/played (D169 to D442), GraceUI 0.2.164
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

@@ -736,9 +736,9 @@ void world_create_singletons() {
       }
       const std::uint32_t counts[2] = {kRoom, kUsed};
       auto* sheet = reinterpret_cast<std::uint8_t*>(hero);
-      std::memcpy(sheet + 0x40C, &counts[0], 4);
-      std::memcpy(sheet + 0x410, &bag, sizeof bag);
-      std::memcpy(sheet + 0x418, &counts[1], 4);
+      std::memcpy(sheet + 0x414, &counts[0], 4);
+      std::memcpy(sheet + 0x418, &bag, sizeof bag);
+      std::memcpy(sheet + 0x420, &counts[1], 4);
     }
   }
   auto* ledger = options().wide_sheet ? new (wide(sizeof(FG::SaveLedgerImp))) FG::SaveLedgerImp()
@@ -1053,7 +1053,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         if (!crossed(t.bag[k])) continue;
         if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
           std::uint8_t* bag = nullptr;
-          std::memcpy(&bag, reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x410, sizeof bag);
+          std::memcpy(&bag, reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x418, sizeof bag);
           const std::uint32_t left = k == 0 ? 10 : 5;
           std::memcpy(bag + 24 * (k == 0 ? 2 : 5) + 8, &left, 4);
         }

@@ -32,6 +32,10 @@ TaskOptions own_thread_options() noexcept {
 BackendOptions own_thread_backend(const BackendOptions& base) noexcept {
   BackendOptions o = base;
   o.steady = true;
+  // Ten readings a second: three seconds of what can't be, half a minute of a world, half a second of the same name.
+  o.test_misses = 30;
+  o.world_readings = 300;
+  o.same_identity = 5;
   return o;
 }
 
@@ -170,7 +174,15 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   backend_.set_flag_frame_due(flag_frame);
   backend_.set_throttled(throttled_);
   const std::uint64_t t0 = sys_.now_us();
-  const auto built = backend_.snapshot(gt, *snap);
+  // A reading whose structure changed under it is read again at once, twice at the most: dropped, it would leave a gap,
+  // and a gap shuts the gate for five seconds (ARCH §5.1). One held back for its second sighting is not: read again at
+  // once, a blip would be its own second sighting.
+  std::uint64_t torn = backend_.steady().torn;
+  auto built = backend_.snapshot(gt, *snap);
+  for (int more = 2; !built && more > 0 && backend_.steady().torn != torn; --more) {
+    torn = backend_.steady().torn;
+    built = backend_.snapshot(gt, *snap);
+  }
   const std::uint64_t us = sys_.now_us() - t0;
   status_.build_us.record(us);
   // The throttle (R10): three slow builds in a row halve the rate and the cap; 60 s of builds all within the bound end
@@ -189,6 +201,14 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   status_.mode.store(backend_.last_mode(), std::memory_order_relaxed);
   status_.vtable_skips.store(backend_.vtable_skips(), std::memory_order_relaxed);
   status_.objects.store(backend_.objects(), std::memory_order_relaxed);
+  const auto odd = [](std::optional<std::uint32_t> n) { return n ? 1ull << 32 | *n : 0ull; };
+  status_.odd_screen.store(odd(backend_.odd_screen()), std::memory_order_relaxed);
+  status_.odd_hud.store(odd(backend_.odd_hud()), std::memory_order_relaxed);
+  std::uint32_t in_world = 0;
+  for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
+    in_world |= backend_.passed_in_world(static_cast<proto::Group>(g)) ? 1u << g : 0u;
+  }
+  status_.in_world.store(in_world, std::memory_order_relaxed);
   status_.torn.store(backend_.steady().torn, std::memory_order_relaxed);
   status_.held.store(backend_.steady().held, std::memory_order_relaxed);
   status_.unconfirmed_faults.store(backend_.steady().unconfirmed, std::memory_order_relaxed);

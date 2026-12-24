@@ -503,7 +503,7 @@
         {
           "id": "share",
           "title": "To send your logs",
-          "description": "Send eldennet.log and launcher.log from %APPDATA%\\EldenNet\\logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type that folder and press Enter. The files of the run before end in .1.log.",
+          "description": "Send eldennet.log and launcher.log from the folder logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type %APPDATA%\\EldenNet and press Enter: logs is in there. The files of the run before end in .1.log.",
           "blocks": []
         },
         {

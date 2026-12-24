@@ -206,6 +206,8 @@ struct CoreInput {
       payload;
 };
 
+inline constexpr Mono kWaitsLongMs = 30'000;  // a world shown for this long and not read: the pages say so (State)
+
 // Where the slice stands after a step: what the status block and the debug view show.
 struct State {
   Phase phase = Phase::Gate;
@@ -214,6 +216,9 @@ struct State {
   Unclean gate_why = Unclean::Loading;  // the last snapshot's verdict
   bool dormant = true;                  // speech off: the gate is closed, or not in a world (§6.8)
   bool badge = false;                   // "EldenNet paused (multiplayer)" is up
+  // The game has shown a world for kWaitsLongMs, and a part of it that EldenNet needs still isn't there or can't be read.
+  // It goes on trying; the pages and the log say so meanwhile.
+  bool waits_long = false;
   bool ai_paused = false;               // Pause AI is on (D15): L2 at most, for the reason "AI paused"
   bool off_game = false;                // the dashboard with the game closed (CoreInput::OffGame): it stays
   std::optional<BannerReason> banner;   // the L1 banner, once shown (it stays)
@@ -592,6 +597,7 @@ class Core {
   bool play_rising_ = false;
   std::optional<std::uint32_t> prev_counter_;  // the load counter on the previous snapshot
   bool prev_in_world_ = false;                 // the previous snapshot showed a world (main player, InGame)
+  std::optional<Mono> shown_since_;            // since when the game has shown a world that EldenNet can't talk in yet
   std::uint8_t stable_ = 0;                    // consecutive snapshots in a world with the same counter (Loading)
   std::string banner_detail_;
   bool paused_multiplayer_ = false;  // the gate closed in a world for a session reason

@@ -41,6 +41,14 @@ bool structural_phase_b(const proto::ReadHealth& h) noexcept {
   return true;
 }
 
+// The groups that a conversation needs (its world's caps_conversation).
+bool talk_groups_ok(const proto::ReadHealth& h) noexcept {
+  for (const proto::Group g : {proto::Group::Flags, proto::Group::Ui, proto::Group::Place, proto::Group::Params}) {
+    if (h.of(g).state != proto::GroupState::Ok) return false;
+  }
+  return structural_ok(h);
+}
+
 proto::Capabilities caps_of(const proto::ReadHealth& h) noexcept {
   proto::Capabilities c;
   for (std::size_t i = 0; i < proto::kGroupCount; ++i) {
@@ -2319,6 +2327,9 @@ void Core::on_lifecycle(const proto::Lifecycle& l, Mono now, Outputs& out) {
     if (state_.level == Level::Starting) set_level(Level::L2, now, out);
   } else if (const auto* p = std::get_if<proto::Lifecycle::PlaythroughReady>(&l.payload)) {
     pending_ = PlaythroughId{p->slot, p->name, p->archetype, p->keepsake};
+    // Whom the playthrough under way has already: told again as each world begins.
+    const bool under_way = state_.phase == Phase::InWorld || state_.phase == Phase::Playthrough;
+    if (under_way && current_ == pending_) pending_.reset();
   } else if (const auto* t = std::get_if<proto::Lifecycle::GroupTripped>(&l.payload)) {
     if (!proto::structural(t->group)) {
       optional_tripped_ = true;  // an optional group: L3 at most
@@ -2430,6 +2441,15 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
   }
   prev_counter_ = s.life.load_counter;
   prev_in_world_ = in_world_now;
+  // A world shown, by the screen or by the player's body in it, that EldenNet can't talk in yet.
+  const bool shown = s.life.screen == proto::Screen::InGame ||
+                     (s.life.main_player && s.life.screen == proto::Screen::Unknown);
+  if (!shown || (state_.phase == Phase::InWorld && talk_groups_ok(s.health))) {
+    shown_since_.reset();
+  } else if (!shown_since_) {
+    shown_since_ = at;
+  }
+  state_.waits_long = shown_since_ && at >= *shown_since_ && at - *shown_since_ >= kWaitsLongMs;
   caps_ = caps_of(s.health);  // a group passes its test when the game has made its objects, some only for a loaded save
 
   const bool at_title = !s.life.main_player && s.life.screen == proto::Screen::Title;
@@ -2462,7 +2482,11 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
         enter(Phase::Title, at, out);
         current_.reset();
         store_.close();  // ARCH §9: flush and close the playthrough's file
-      } else if (!s.life.main_player || counter_changed || s.life.screen != proto::Screen::InGame) {
+      } else if (!s.life.main_player || counter_changed ||
+                 (s.life.screen != proto::Screen::InGame && s.life.screen != proto::Screen::Unknown) ||
+                 (pending_ && current_ && *pending_ != *current_)) {
+        // The last of them: the reader named another character than it had at first. A screen that can't be read, or
+        // that the layout has no word for, is no leaving while the player's body is there and nothing has loaded.
         enter(Phase::Loading, at, out);
       }
       return;
