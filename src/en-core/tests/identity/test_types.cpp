@@ -199,12 +199,12 @@ TEST_CASE("types.toml: whether a type's own live, or live in death; a type that 
   const std::string shipped = shipped_text("identity/types.toml");
   const auto with = [&](std::string_view life) {
     return shipped_with({over("identity/types.toml",
-                              with_replaced(shipped, "id = \"creature:troll\"", "id = \"creature:troll\"\n" + std::string(life)))});
+                              with_replaced(shipped, "id = \"mount\"", "id = \"mount\"\n" + std::string(life)))});
   };
   const auto life_of = [&](std::string_view life) {
     const auto id = identity_of(with(life));
     REQUIRE(id.has_value());
-    return id->types().type("creature:troll")->life;
+    return id->types().type("mount")->life;
   };
   CHECK(life_of("") == Life::Unsaid);
   CHECK(life_of("life = \"living\"") == Life::Living);

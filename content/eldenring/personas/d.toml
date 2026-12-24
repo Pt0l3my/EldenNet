@@ -72,6 +72,7 @@ beckon = ["Traveller, a word.", "You there. A moment.", "Hold a moment, Tarnishe
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
 news = "plain"                      # O30: code only, never rendered
+tells_dead = true                   # knows at a glance who lives in death (his personality; Lore's sheet B82)
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["roundtable"]
