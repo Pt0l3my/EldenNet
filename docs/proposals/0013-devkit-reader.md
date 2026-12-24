@@ -4,7 +4,8 @@
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
 reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
-(§15.5), §16 (§16.7) and §17 (§17.6).** §18 is a note for Engine to answer; nothing of it is built.
+(§15.5), §16 (§16.7) and §17 (§17.6).** §18 is answered and waits (§18.6);
+nothing of it is built.
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -1155,3 +1156,7 @@ Three questions are added, and `v` goes up by one (§13.4):
 2. Whether `characters` is wanted at all in the first version, or the icons alone. Recommended: the icons alone, as the smaller step that shows
    whether the page is of use.
 3. Whether the run's question may go to the owner.
+
+**Answered by Engine, 2026-12-24 (K603):** (1) it waits: O78 stands, but the playable version and the talks come first. (2) The icons alone in
+the first version. (3) DP55 may go to the owner, though not as a round of its own: it is asked when the next job for DataPiler is ready
+anyway, and the counts run along with that job.
