@@ -437,3 +437,87 @@ topic = "stonesword key"
 [[alias]]
 says  = ["black fumes", "breathe smoke", "breathed smoke"]
 topic = "black smoke"
+
+[[alias]]
+says  = ["safe to sleep", "place to sleep", "where to sleep", "sleep safely", "spend the night", "somewhere safe"]
+topic = "place to rest"
+
+[[alias]]
+says  = ["I can eat", "can I eat", "safe to eat", "fit to eat", "farm here", "still farm", "the harvest"]
+topic = "what people eat"
+
+[[alias]]
+says  = ["sky red", "sky that red", "sky that colour"]
+topic = "red sky"
+
+[[alias]]
+says  = ["light point", "light show", "follow the light", "light leading"]
+topic = "golden light"
+
+[[alias]]
+says  = ["ships", "by sea", "the harbour"]
+topic = "over the sea"
+
+[[alias]]
+says  = ["teach me spells", "me some spells", "more spells", "new spells"]
+topic = "sorcery"
+
+[[alias]]
+says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword"]
+topic = "mend my sword"
+
+[[alias]]
+says  = ["I be afraid of", "should I fear", "I watch out for", "I look out for", "I beware of", "any dangers"]
+topic = "the road"
+
+[[alias]]
+says  = ["sent me here", "called me here", "brought me here"]
+topic = "to claim"
+
+[[alias]]
+says  = ["any villages", "villages left", "other villages", "people left", "anyone left"]
+topic = "so few people"
+
+[[alias]]
+says  = ["with giants", "giants pulling", "those giants", "are giants"]
+topic = "troll"
+
+[[alias]]
+says  = ["whose flag", "that flag", "whose banner", "that banner", "the flags", "the banners"]
+topic = "colours"
+
+[[alias]]
+says  = ["are praying", "people praying", "they praying"]
+topic = "worship"
+
+[[alias]]
+says  = ["beggar", "those poor people"]
+topic = "wrong with people"
+
+[[alias]]
+says  = ["fog door", "fog gate", "door of fog", "door of mist"]
+topic = "mist door"
+
+[[alias]]
+says  = ["the bodies", "the corpses", "bury them", "bury the dead", "bury their dead", "dead bodies"]
+topic = "burial"
+
+[[alias]]
+says  = ["hands in the ground"]
+topic = "crawling hand"
+
+[[alias]]
+says  = ["the mines", "those mines"]
+topic = "mine tunnel"
+
+[[alias]]
+says  = ["a doctor", "a healer", "any healers"]
+topic = "healers"
+
+[[alias]]
+says  = ["leaves gold", "golden leaves"]
+topic = "golden tree"
+
+[[alias]]
+says  = ["in this flask", "more flasks", "my flask empty"]
+topic = "flask of tears"

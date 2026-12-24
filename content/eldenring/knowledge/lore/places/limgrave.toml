@@ -53,7 +53,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
   topics  = ["beast", "beasts", "a bear", "the bear", "any bears", "there bears", "big bear", "huge bear", "those bears"]
   text    = "Bears live in the Mistwood, and worse."
 
-  # Hints at what lies under the woods, so it waits until the journey is under way: one Great Rune held.
+  # Hints at what lies under the woods. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "well"
   topics  = ["the well", "a well", "old well", "go underground", "down the well"]

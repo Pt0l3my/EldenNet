@@ -41,7 +41,7 @@ text    = "The Elden Ring is the order of the world, and the queen was its beare
   lexicon = ["Godrick", "Divine", "Tower", "Castle"]
   text    = "Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle."
 
-  # Tells what the road to the capital asks, so it waits until the journey is under way: one Great Rune held.
+  # Tells what the road to the capital asks: until its king has fallen, when the asker has been there (B75).
   [[entry.part]]
   id      = "capital"
   audience = ["kind:learned", "kind:guided"]

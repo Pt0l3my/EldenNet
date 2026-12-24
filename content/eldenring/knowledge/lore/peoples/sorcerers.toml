@@ -23,7 +23,7 @@ text    = "The academy trains sorcerers, and its gates are shut to strangers."
   topics  = ["stone crown", "stone head", "stone mask"]
   text    = "Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong to."
 
-  # Tells of the lake country's war, so it waits until the journey is under way: one Great Rune held.
+  # Tells of the lake country's war. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "shut"
   topics  = ["academy's knights", "royal house of the lake", "why the academy shut"]

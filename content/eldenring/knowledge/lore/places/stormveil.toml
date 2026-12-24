@@ -24,7 +24,7 @@ text    = "Within its gate, Stormveil Castle climbs the cliff in walls, towers a
   topics  = ["main gate", "side way", "way in"]
   text    = "The main gate of Stormveil Castle is covered by great bolt-throwers, and a broken side way goes round it along the cliff."
 
-  # Shows what is done in the castle, so it waits until the journey is under way: one Great Rune held.
+  # Shows what is done in the castle. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "stitched"
   topics  = ["many arms", "stitched", "grafted"]

@@ -24,7 +24,7 @@ text    = "The Golden Order is the faith and law of the Erdtree, and ruled the w
   topics  = ["horned", "horns", "misshapen", "outcast", "heretic", "heresy", "what is forbidden", "it forbidden", "why forbidden", "forbidden here"]
   text    = "The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out."
 
-  # Names the hunt and its quarry, so it waits until the journey is under way: one Great Rune held.
+  # Names the hunt and its quarry. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "hunters"
   audience = ["kind:death_wise", "kind:learned~rumour", "kind:faithful~rumour"]

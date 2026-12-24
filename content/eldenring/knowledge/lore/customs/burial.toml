@@ -27,7 +27,7 @@ text    = "The dead of the faith are laid in catacombs dug down to the Erdtree's
   topics  = ["open graves", "no rest", "unburied"]
   text    = "Since the Ring broke the dead find no rest: graves lie open, and few keep the rites."
 
-  # Hints at a death older than the faith's, so it waits until the journey is under way: one Great Rune held.
+  # Hints at a death older than the faith's. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "old_rites"
   audience = ["kind:death_wise", "kind:learned"]
