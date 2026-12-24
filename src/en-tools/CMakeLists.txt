@@ -8,6 +8,18 @@ file(GLOB EN_TOOLS_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.c
 add_executable(eldennet-engine ${EN_TOOLS_SOURCES})
 target_link_libraries(eldennet-engine PRIVATE en_prompt en_llm en_gal en_shell en_tools_scn en_devkit_cmd)  # en_shell: the lint's recording vocabulary
 target_compile_definitions(eldennet-engine PRIVATE EN_ENGINE_VERSION="${EN_VERSION_LABEL}")
+if(WIN32)
+  # The manifest (engine.manifest: UTF-8 for its arguments and paths), embedded as it stands by a resource script, as the
+  # launcher's is and for its reason (src/en-launcher/CMakeLists.txt).
+  enable_language(RC)
+  set(_en_engine_manifest ${CMAKE_CURRENT_SOURCE_DIR}/src/engine.manifest)
+  file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/engine.rc CONTENT "1 24 \"${_en_engine_manifest}\"\n")
+  set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/engine.rc APPEND PROPERTY OBJECT_DEPENDS ${_en_engine_manifest})
+  target_sources(eldennet-engine PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/engine.rc)
+  if(MSVC)
+    target_link_options(eldennet-engine PRIVATE /MANIFEST:NO)
+  endif()
+endif()
 # The foes watch's contact sheet (probe/; the owner's word of 2026-12-20, Engine's K289): the command is compiled only
 # into the tool of a tree with the probe option on, as the launcher's capture is, so that no release tool carries a
 # foes-watch command. Its page writer is pure (probe/foes_sheet.cpp) and the tests below compile it themselves; the

@@ -53,14 +53,16 @@ class Case:
     in the same case folder (the same %APPDATA%, game and files), run in order once the one before has ended, with
     `between(paths, n)` called before session n (1 for the second); the check gets the last session's result, its
     `runs` every session's in order, each with its own lines of the DLL's log. `exit` is the last session's; an
-    earlier one may be killed or crash (`again_exits`, by session, None for any)."""
+    earlier one may be killed or crash (`again_exits`, by session, None for any). `places`, a launcher case's own two
+    folders: the one that holds the game's, and the one for %APPDATA%, by names a player's PC may have."""
 
     def __init__(self, name, args, exit=0, expect=(), forbid=(), check=None, env=None, toolchains=("clang-cl", "mingw"),
                  timeout=60, kill_after=None, what="", program="{exe}", needs=(), prepare=None, settle=False, cwd=None,
-                 during=None, again=(), between=None, first_exit=0):
+                 during=None, again=(), between=None, first_exit=0, places=("game", "appdata")):
         self.again = [list(a) for a in again]
         self.between = between
         self.first_exit = first_exit
+        self.places = places
         self.name = name
         self.during = during
         self.cwd = cwd
@@ -81,6 +83,9 @@ class Case:
 
 
 CASES = []
+
+# A game's folder and a Windows user with letters that no code page of one language holds together, and spaces.
+LETTERS = ("Žluté hry 円環/Game", "Users/Þóra Кот 猫/AppData/Roaming")
 
 
 def case(*a, **k):
@@ -854,7 +859,7 @@ case("launcher-spike-s0c", LGAME + ["--dll", "{galtest}", "--spike", "s0c"] + ga
 case("launcher-watch", GAL + ["--frames", "720", "--load", "ready:{galtest}", "--crash", "av-read", "--crash-at", "400"],
      needs=LGAL_NEEDS, toolchains=("clang-cl",), exit=AV, settle=True, timeout=180,
      env=dict(GALTEST_ENV, EN_GALTEST_WATCHER="{launcher}",
-              EN_GALTEST_WATCHER_ARGS="--no-dialogs --appdata {appdata}"),
+              EN_GALTEST_WATCHER_ARGS='--no-dialogs --appdata "{appdata}"'),
      check=lambda r: (want(r, "GALTEST", "watcher", started=1) + want(r, "GALTEST", "watch", which="first", attached=1) +
                       want(r, "LAUNCHER", "watch", ok=1, block_created=1) +
                       want(r, "LAUNCHER", "crash", code="0xC0000005", thread="game") +
@@ -878,12 +883,12 @@ EN_ENV = {"ELDENNET_APPDATA": "{appdata}"}
 
 
 def install_eldennet(settings="", probe=False, gal_change=None, copies=(), then=None, setup_done=True):
-    """A case's prepare: the DLL and its gal/ in {case}/eldennet, settings.toml in {appdata} (none when `settings` is
+    """A case's prepare: the DLL and its gal/ in eldennet/ beside the game's folder, settings.toml in {appdata} (none when `settings` is
     None, as on a PC that never had one), `copies` of files (name, source key) beside the game for --also and --load,
     and `then`, another prepare, last. `setup_done`: settings.toml says that First light was finished, as on a PC past
     its first run, so that the menu opens on Home; the setup's own case leaves it out."""
     def prepare(paths):
-        folder = os.path.join(paths["case"], "eldennet")
+        folder = os.path.join(paths["home"], "eldennet")
         os.makedirs(folder)
         dll = os.path.join(folder, "eldennet.dll")
         shutil.copy2(paths["eldennet_probe" if probe else "eldennet"], dll)
@@ -904,7 +909,7 @@ def install_eldennet(settings="", probe=False, gal_change=None, copies=(), then=
         paths["eldennetdll"] = dll
         paths["endir"] = folder
         for name, key in copies:
-            target = os.path.join(paths["case"], name)
+            target = os.path.join(paths["home"], name)
             shutil.copy2(paths[key], target)
             paths[name.split(".")[0].replace("-", "_").lower()] = target
         if then is not None:
@@ -4619,6 +4624,15 @@ case("launcher-eldennet-graceui-off-game", LGAME + ["--dll", "{eldennetdll}", "-
      what="The dashboard with the game closed: after a session with a conversation, a program with no game loads "
           "GraceUI and the DLL; the saved character is opened for reading alone, the pages are with GraceUI, the "
           "program ends when asked, and no saved file has changed")
+# The compatibility matrix's row of names (ARCH §12.4), LETTERS above.
+case("launcher-eldennet-graceui-letters", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", TALK_KEYS,
+          "--type-at", "1560:" + TALK_TYPED, "--grace-report", TALK_REPORTS, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "off_game_host"), toolchains=("clang-cl",),
+     env=STORE_ENV, timeout=240, places=LETTERS,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_store([TALK_REPLY])), check=check_off_game,
+     what="The game's folder and the Windows user's with letters of four alphabets and a space in them: the start, a "
+          "conversation, its saved file and the dashboard with the game closed go as they do in a plain folder")
 
 
 # --- The devkit's reader and its page (proposal 0013 §13; O75, O78, O79) ---------------------------------------------------
@@ -4829,7 +4843,7 @@ def tile_sum(pixels):
 
 def install_devkit_page(paths):
     devkit_games(paths)
-    folder, grace = os.path.join(paths["case"], "eldennet"), os.path.join(paths["case"], "grace")
+    folder, grace = os.path.join(paths["home"], "eldennet"), os.path.join(paths["case"], "grace")
     os.makedirs(folder), os.makedirs(grace)
     paths["eldennetdll"] = shutil.copy2(paths["eldennet"], os.path.join(folder, "eldennet.dll"))
     paths["reader"] = shutil.copy2(paths["devkit_child"], os.path.join(folder, "eldennet-devkit.exe"))
@@ -12630,17 +12644,22 @@ def write_builds(folder, exe):
 
 
 def launcher_setup(args, env, c, paths):
-    """A launcher case's folder: a copy of the fake game in game/, its own %APPDATA%, gal/ (the derivation's for the
-    cases with galtest, else builds.toml alone), then the case's own files. Answers --describe's truth, or None."""
+    """A launcher case's folder: a copy of the fake game in game/ and its own %APPDATA% (or in the case's `places`),
+    gal/ (the derivation's for the cases with galtest, else builds.toml alone), then the case's own files. Answers
+    --describe's truth, or None."""
     case_dir = os.path.join(args.work, "%s-%s" % (args.toolchain, c.name))
     shutil.rmtree(case_dir, ignore_errors=True)
-    game_dir = os.path.join(case_dir, "game")
+    # FAKEGAME_LETTERS=1 gives any case the folders of -graceui-letters, for a look at what else reads a path.
+    places = LETTERS if os.environ.get("FAKEGAME_LETTERS") == "1" else c.places
+    if places is LETTERS:
+        env["LC_ALL"] = "C.UTF-8"  # how Wine reads the names on this machine's disk
+    game_dir = os.path.join(case_dir, *places[0].split("/"))
     os.makedirs(game_dir)
     game_exe = os.path.join(game_dir, "fakegame.exe")
     shutil.copy2(args.exe, game_exe)
-    appdata = os.path.join(case_dir, "appdata")
+    appdata = os.path.join(case_dir, *places[1].split("/"))
     os.makedirs(appdata)
-    paths.update(case=case_dir, game=game_exe, gamedir=game_dir, appdata=appdata)
+    paths.update(case=case_dir, home=os.path.dirname(game_dir), game=game_exe, gamedir=game_dir, appdata=appdata)
     truth = None
     if "gallayout" in c.needs:
         # FAKEGAME_AS_TABLE=1 cuts the table of any case so, for a look at what the game's own table still lacks.
