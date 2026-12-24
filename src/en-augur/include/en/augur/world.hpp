@@ -229,8 +229,11 @@ class WorldModel {
   // A loading screen (§9: InWorld → Loading): engagements and squads cleared silently, the characters forgotten, every
   // enter_radius re-armed. The Tarnished's and the world's detectors carry on.
   void loading(std::span<const Rule> rules);
-  // Records a PlayerDied emitted (the boss outcome's Death evidence).
+  // Records a PlayerDied emitted: the boss outcome's Death evidence, and this death told.
   void note_player_died(Mono t);
+  // Whether the Tarnished's death has been told and they have not been seen alive since. Its signs come seconds apart
+  // (up to 6.0 s after the fall at eight deaths in the owner's game), and whatever comes before they live again is of it.
+  [[nodiscard]] bool death_told() const noexcept { return death_told_; }
   // PersonaAway's points that are due and not yet emitted, each marked emitted (the builder's, once per point).
   void take_away_due(std::vector<PersonaId>& out);
   [[nodiscard]] std::span<const AwayWatch> away() const noexcept { return away_; }
@@ -308,6 +311,7 @@ class WorldModel {
   bool strikers_known_ = true;  // the last snapshot said who struck whom (ReadHealth)
   std::optional<BossFight> fight_;
   std::uint32_t fights_ = 0;
+  bool death_told_ = false;
 };
 
 }  // namespace en::augur

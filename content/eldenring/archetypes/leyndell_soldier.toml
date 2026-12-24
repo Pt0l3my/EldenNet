@@ -13,7 +13,6 @@ bark_words_max = 10
 lexicon = []
 ambient = true
 replies = true
-hostile_default = true
 what_they_are = "A soldier of the royal capital's guard, proud of the city's old glory and sure its gates will hold."
 allegiance = "the throne of the capital and the order it keeps"
 home = "the streets and gates of the royal capital, and the camps it keeps beyond its walls"

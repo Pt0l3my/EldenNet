@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 
+#include "en/llm/config.hpp"
 #include "en/overlay/space.hpp"
 #include "en/shell/settings.hpp"
 
@@ -402,6 +403,19 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
   // Pacing's eight, the pools' limit, Speaking up's five, Reactions' forty, Conversation's five, Awareness's three
   // and Interface's switch for the labels; the light check's switch has no row yet.
   CHECK(seen == 63);
+}
+
+TEST_CASE("settings: an empty model name shows the title the job then has (GraceUI D448)") {
+  const nlohmann::json rows = nlohmann::json::parse(en::overlay::settings_description())["settings"];
+  int seen = 0;
+  for (const auto& row : rows) {
+    const std::string key = row["key"];
+    const std::size_t end = key.rfind(".model");
+    if (key.rfind("slots.", 0) != 0 || end == std::string::npos) continue;
+    ++seen;
+    CHECK(row["example"] == en::llm::job_title(std::string_view(key).substr(6, end - 6)));
+  }
+  CHECK(seen == 5);
 }
 
 TEST_CASE("settings: the Combat lines card's batches per session, a behaviour key of whole numbers") {

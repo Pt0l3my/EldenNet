@@ -1313,6 +1313,9 @@ struct Conversation::Impl {
     r.live = true;
     proto::ChatRequest request = dialogue_request(std::move(*rendered));
     out->calls.push_back(CallNote{CallNote::What::Sent, r.request, conv->id, r.id, request.slot, conv->name, {}});
+    for (const NameReading& n : known.asked.read) {
+      out->calls.push_back(CallNote{CallNote::What::NameRead, r.request, conv->id, r.id, {}, {}, n.typed, n.name});
+    }
     out->requests.push_back(proto::LlmRequest::chat(r.request, std::move(request)));
     return true;
   }

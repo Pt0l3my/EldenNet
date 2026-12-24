@@ -15,7 +15,6 @@ bark_words_max = 8
 lexicon = []
 ambient = true
 replies = true
-hostile_default = true
 what_they_are = "A small, hunched raider of a feral band, quick to swarm, quicker to flee, hungry for anything shiny."
 allegiance = "the band, and whichever brute is strongest in it this season"
 home = "caves, burrows and dug-out camps among the rocks"

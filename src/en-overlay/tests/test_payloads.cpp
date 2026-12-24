@@ -296,6 +296,21 @@ TEST_CASE("payloads: what EldenNet made of an answer: the words shown where they
   CHECK_FALSE(has(payload_body(&v, &calls, "19"), "What EldenNet made of it"));
 }
 
+TEST_CASE("payloads: the names read for what was typed stand under what was sent (Lore's B87)") {
+  pr::CallsView calls = *test::calls_fixture("world");
+  CHECK(payload_body(&world(), &calls, "18").dump().find("Names in your line") == std::string::npos);
+  calls.rows[1].names_read = {{"malania", "malenia"}, {"general radan", "radahn"}};
+  const json doc = payload_body(&world(), &calls, "18");
+  check_caps(doc);
+  const json& blocks = doc["blocks"];
+  const auto column = std::find(blocks.begin(), blocks.end(), json{{"column", true}});
+  REQUIRE(column != blocks.end());
+  REQUIRE(column - blocks.begin() >= 2);
+  CHECK(*(column - 1) == json{{"list", json::array({"\"malania\" was read as \"malenia\"",
+                                                    "\"general radan\" was read as \"radahn\""})}});
+  CHECK((*(column - 2))["heading"] == "Names in your line");
+}
+
 TEST_CASE("payloads: a call whose payload was not kept shows its figures alone") {
   const json slow = payload_body(&world(), test::calls_fixture("world"), "13");
   check_caps(slow);

@@ -418,7 +418,6 @@ struct OpenUnit {
   std::string text;
   std::vector<std::string> topics;
   std::vector<std::string> lexicon;
-  bool ephemeral = false;
   bool library = false;                // a linked unit
   bool bio = false;                    // a character's `knows` or `knows_when` (NPC §4.5): shown every turn
   bool inside = false;                 // a library unit given by its `inside` text: the speaker is in the thing

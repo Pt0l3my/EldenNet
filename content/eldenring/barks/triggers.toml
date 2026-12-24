@@ -9,11 +9,9 @@
 # cards at rest, for a card's generated lines and then its seeds (NPC §9.8); no one answers a line in a fight.
 schema = 1
 
+# Fixed numbers of the program, not set here: who counts as one squad (10 s, 20 m: en-augur's world.hpp), two labels on
+# the screen (the overlay's barks.hpp) and 3 s of quiet after a conversation (conversation.hpp).
 [limits]
-squad_window_s = 10.0
-squad_radius_m = 20.0
-max_labels = 2
-quiet_after_conversation_s = 3.0
 persona_suppress_m = 15.0  # the fail-closed rule until S3 (DESIGN §8.7)
 heard_ttl_s = 6.0          # a heard line's life, below the answer cooldown (§9.8)
 

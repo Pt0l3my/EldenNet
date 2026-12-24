@@ -16,7 +16,6 @@ bark_words_max = 10
 lexicon = []
 ambient = true
 replies = true
-hostile_default = true
 what_they_are = "A foot soldier of a cliffside castle's army, posted wherever its roads need watching: cold, underfed and far from home."
 allegiance = "the castle and whoever holds it, feared far more than loved"
 home = "the walls, bridges and roadside camps about a cliffside castle, where the wind never drops"

@@ -236,34 +236,29 @@ segment ink.mute     1847, 865    4x4    r1 w2 clip1 v
 text    ink.mute      365, 882 1139x25   clip1 glyphs 107 "Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is."
 line    rule          365, 917 1490x1    clip1
 text    ink.hi        365, 933   75x28   clip1 glyphs 8 "Dialogue"
-text    ink.faint     455, 936  228x25   clip1 glyphs 23 "Paste a service's key first"
 fill    ground.well  1505, 930  350x35   r3 clip1
 stroke  edge         1505, 930  350x35   r3 w1 clip1
-text    ink.body     1518, 935   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518, 935  228x25   clip1 glyphs 23 "Paste a service's key first"
 line    rule          365, 977 1490x1    clip1
 text    ink.hi        365, 993   56x28   clip1 glyphs 6 "Combat"
-text    ink.faint     436, 996  228x25   clip1 glyphs 23 "Paste a service's key first"
 fill    ground.well  1505, 990  350x35   r3 clip1
 stroke  edge         1505, 990  350x35   r3 w1 clip1
-text    ink.body     1518, 995   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518, 995  228x25   clip1 glyphs 23 "Paste a service's key first"
 line    rule          365,1037 1490x1    clip1
 text    ink.hi        365,1053  141x28   clip1 glyphs 14 "Target selector"
-text    ink.faint     521,1056  228x25   clip1 glyphs 23 "Paste a service's key first"
 fill    ground.well  1505,1050  350x35   r3 clip1
 stroke  edge         1505,1050  350x35   r3 w1 clip1
-text    ink.body     1518,1055   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,1055  228x25   clip1 glyphs 23 "Paste a service's key first"
 line    rule          365,1097 1490x1    clip1
 text    ink.hi        365,1113   66x28   clip1 glyphs 7 "Actions"
-text    ink.faint     446,1116  228x25   clip1 glyphs 23 "Paste a service's key first"
 fill    ground.well  1505,1110  350x35   r3 clip1
 stroke  edge         1505,1110  350x35   r3 w1 clip1
-text    ink.body     1518,1115   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,1115  228x25   clip1 glyphs 23 "Paste a service's key first"
 line    rule          365,1157 1490x1    clip1
 text    ink.hi        365,1173   56x28   clip1 glyphs 6 "Memory"
-text    ink.faint     436,1176  228x25   clip1 glyphs 23 "Paste a service's key first"
 fill    ground.well  1505,1170  350x35   r3 clip1
 stroke  edge         1505,1170  350x35   r3 w1 clip1
-text    ink.body     1518,1175   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,1175  228x25   clip1 glyphs 23 "Paste a service's key first"
 line    rule          365,1217 1490x1    clip1
 text    gold          365,1232   93x25   clip1 glyphs 9 "Advanced  +"
 fill    ground.2      340,1302 1540x201  r5 clip1
@@ -324,4 +319,4 @@ stroke  edge          576,1044   42x28   r3 w1
 text    ink.body      584,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     626,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1423, 289  435x44   r5 w3 clip1
-# 265 items, 11008 vertices, 31476 indices, 4 commands; check_draw_list: passes
+# 263 items, 10952 vertices, 31392 indices, 4 commands; check_draw_list: passes

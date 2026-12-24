@@ -192,9 +192,6 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
       if (!ctx.left_its_place) in.road = st->value("road", std::string());
     }
   }
-  if (ctx.facts != nullptr) {
-    if (const proto::FactRow* s = find_fact(*ctx.facts, fact::kStageSeen)) in.stage_seen = s->value;
-  }
   in.new_world = ctx.new_world;
   if (r.journal) in.journal = journal_of(*r.journal);
   const std::string self = "persona:" + r.job.persona;

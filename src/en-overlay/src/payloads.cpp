@@ -370,6 +370,17 @@ std::string light_words(const pr::CallRow& r) {
   return out;
 }
 
+// The names EldenNet read for what the player typed in the line the call answers (Lore's B87); nothing with none.
+void read_blocks(json& blocks, const pr::CallRow& r) {
+  if (r.names_read.empty()) return;
+  json items = json::array();
+  for (const pr::NameRead& n : r.names_read) {
+    items.push_back(within("\"" + payload_scrubbed(n.typed) + "\" was read as \"" + n.name + "\"", kDocTextMax));
+  }
+  blocks.push_back(heading("Names in your line", 3));
+  blocks.push_back(json{{"list", std::move(items)}});
+}
+
 // What EldenNet made of the answer, by the calls' record (O239): the words that reached the screen, unless they are the
 // answer's own, and what the light check caught.
 void made_blocks(json& blocks, const pr::PayloadCall& c, const pr::CallRow& r) {
@@ -420,11 +431,14 @@ json document_of(const pr::PayloadCall& c, const pr::CallRow* row, const CallTex
   if (row != nullptr) made_blocks(received, c, *row);
   constexpr std::size_t kHeadRoom = 24;  // a request's heading, its four attempts' settings and its notes
   json blocks = json::array();
+  json read = json::array();
+  if (row != nullptr) read_blocks(read, *row);
   for (std::size_t i = 0; i < c.requests.size(); ++i) {
-    const std::size_t reserved = received.size() + 1 + kHeadRoom * (c.requests.size() - i - 1);
+    const std::size_t reserved = received.size() + read.size() + 1 + kHeadRoom * (c.requests.size() - i - 1);
     const std::size_t room = kPayloadBlocksMax > reserved ? kPayloadBlocksMax - reserved : 0;
     sent_blocks(blocks, c.requests[i], t.settings[i], t.messages[i], i, several, room);
   }
+  for (json& b : read) blocks.push_back(std::move(b));
   blocks.push_back(json{{"column", true}});  // beside what was sent, where there is the width (GraceUI 0.2.149)
   for (json& b : received) blocks.push_back(std::move(b));
   return json{{"title", within(clock_of(c.at_ms) + " · " + std::string(pr::words(c.purpose)), kDocHeadingMax)},

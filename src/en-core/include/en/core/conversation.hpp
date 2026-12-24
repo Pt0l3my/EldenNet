@@ -303,8 +303,20 @@ struct CallNote {
   // call's by its request), `slot` what came of it (proto::LightEnd's name) and `text` the catch's short ids
   // (light_catch), never a word; one note a catch. CallOut: a call-out sent (callout.hpp), a row of its own. Shown: the
   // line of a common character's call (its own live line, a call-out's reply) came on screen, by its request, `text`
-  // its words, or empty where a written line stood in for an answer that did not come or pass.
-  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision, Batch, Filled, Light, CallOut, Shown };
+  // its words, or empty where a written line stood in for an answer that did not come or pass. NameRead (Lore's B87): a
+  // word of the line the reply answers, `text` as typed, was read as `name`; one note a word.
+  enum class What : std::uint8_t {
+    Sent,
+    Withheld,
+    RecallLine,
+    Decision,
+    Batch,
+    Filled,
+    Light,
+    CallOut,
+    Shown,
+    NameRead,
+  };
   What what = What::Sent;
   proto::RequestId request = 0;  // Sent, RecallLine, Batch and Filled: the request
   proto::ConvId conv = 0;
@@ -312,6 +324,7 @@ struct CallNote {
   std::string slot;              // Sent and Batch: the request's slot; Light: what came of the catch
   std::string speaker;           // Sent: as shown; Batch: the card's label
   std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids
+  std::string name{};            // NameRead: the name
 
   friend bool operator==(const CallNote&, const CallNote&) = default;
 };

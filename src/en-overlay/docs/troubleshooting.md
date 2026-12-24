@@ -415,5 +415,5 @@ starts. A record holds numbers and fixed words only, and the names of the progra
 
 ## See also
 
-[Installing and starting EldenNet, and updating GraceUI](doc:installing) · [Keys and pad](doc:keys) ·
+[Installing, starting and updating](doc:installing) · [Keys and pad](doc:keys) ·
 [What is sent to your provider](doc:provider)

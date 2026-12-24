@@ -20,14 +20,17 @@ namespace {
 const std::string kStakeFile = "knowledge/npcs/test_stake.toml";
 const std::string kWardenFile = "knowledge/npcs/test_tollwarden.toml";
 
-// A file for `npc` with one segment per criteria list (each a TOML array's text), in `block`.
-std::string probe_file(const std::string& npc, const std::vector<std::string>& whens, const std::string& block = "known") {
+// A file for `npc` with one segment per criteria list (each a TOML array's text), in `block`; `ephemeral`, so that a
+// probe may read a state that clears (MEM §5.3).
+std::string probe_file(const std::string& npc, const std::vector<std::string>& whens, const std::string& block = "known",
+                       bool ephemeral = true) {
   std::string text = "schema = 1\nnpc = \"" + npc + "\"\ndrafted = \"hand\"\nreview = \"fixture\"\n";
   for (std::size_t i = 0; i < whens.size(); ++i) {
     text += "\n[[segment]]\nid = \"p" + std::to_string(i) + "\"\nwhen = " + whens[i] + "\n";
     if (block == "known") text += "mode = \"always\"\ncertainty = \"fact\"\ntext = \"A probe.\"\n";
     if (block == "self") text += "block = \"self\"\ntext = \"You are a probe.\"\n";
     if (block == "news") text += "block = \"news\"\nnews = \"w:star_fallen\"\nspoiler = 1\n";
+    if (block != "news" && ephemeral) text += "ephemeral = true\n";
   }
   // The fixture persona's own stake, as its files give it: from `castle_news` on it knows of the castle's fall.
   if (npc == "test_stake") {
@@ -51,9 +54,10 @@ UnitsWorld probe_world(const std::string& npc, const std::vector<std::string>& w
 }
 
 // What Knowledge::build says of a probe.
-std::vector<std::string> probe_errors(const std::string& npc, const std::vector<std::string>& whens, const std::string& block = "known") {
+std::vector<std::string> probe_errors(const std::string& npc, const std::vector<std::string>& whens, const std::string& block = "known",
+                                      bool ephemeral = true) {
   return units_errors([&](std::vector<ContentFile>& files) {
-    replace_file(files, "knowledge/npcs/" + npc + ".toml", probe_file(npc, whens, block));
+    replace_file(files, "knowledge/npcs/" + npc + ".toml", probe_file(npc, whens, block, ephemeral));
   });
 }
 
@@ -265,6 +269,28 @@ TEST_CASE("passed() holds once a step has shown this journey, for the game takes
   const auto listed = w.knowledge.fixture("schema = 1\nstate = \"x\"\npassed = [\"boss.godrick\"]\n");
   REQUIRE_FALSE(listed.has_value());
   CHECK(listed.error() == "passed: names no flag of the kind state");
+}
+
+TEST_CASE("a line that rests on a state which can clear says so, or asks whether it has been (MEM 5.3)") {
+  const auto one = [&](const std::string& when, const std::string& block = "known", bool ephemeral = false) {
+    return probe_errors("test_stake", {"[\"" + when + "\"]"}, block, ephemeral);
+  };
+  auto bad = one("flag('corhyn.in_snow')");
+  REQUIRE(bad.size() == 1);
+  CHECK(bad[0].find("this line vanishes when the state clears: use passed(), or set ephemeral = true") != std::string::npos);
+  CHECK(one("boss('godrick') && !(!flag('corhyn.in_snow'))").size() == 1);
+  // Not yet so, an outcome, and what has been: none of them lapses.
+  CHECK(one("!flag('corhyn.in_snow')").empty());
+  CHECK(one("flag('boss.godrick')").empty());
+  CHECK(one("passed('corhyn.in_snow')").empty());
+  // A segment that is of the moment says so; a news line can't be.
+  CHECK(one("flag('corhyn.in_snow')", "known", true).empty());
+  CHECK(one("flag('corhyn.in_snow')", "self").size() == 1);
+  CHECK(one("flag('corhyn.in_snow')", "self", true).empty());
+  bad = one("flag('corhyn.in_snow')", "news");
+  REQUIRE(bad.size() == 1);
+  CHECK(bad[0].find("when the state clears: use passed()") != std::string::npos);
+  CHECK(bad[0].find("ephemeral") == std::string::npos);
 }
 
 TEST_CASE("a step made of other flags: seen while they stand so, kept, and Unknown where nobody saw the order") {

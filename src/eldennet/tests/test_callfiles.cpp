@@ -108,6 +108,22 @@ TEST_CASE("call files: a request as it went out and its answer as it came, paire
   CHECK_FALSE(came.contains("attempts"));       // one attempt that went well says nothing more
 }
 
+TEST_CASE("call files: the names read for what was typed stand with the request, masked as it is (Lore's B87)") {
+  core::CallRecord calls = with_reply(7);
+  const auto entry_now = [&calls] {
+    return object_of(request_entry(calls, scrub, kWhen, 1200, 7, 0, info("invented-cloud", "invented-model"),
+                                   body("invented-model", "Who is malania?")));
+  };
+  CHECK_FALSE(entry_now().contains("names_read"));
+  for (const auto& [typed, name] : {std::pair{"malania", "malenia"}, std::pair{"C:\\Users\\someone", "radahn"}}) {
+    calls.note(core::CallNote{core::CallNote::What::NameRead, 7, 1, 1, {}, {}, typed, name}, 1000);
+  }
+  CHECK(entry_now()["names_read"] == json::array({json{{"typed", "malania"}, {"read_as", "malenia"}},
+                                                  json{{"typed", "[path]"}, {"read_as", "radahn"}}}));
+  const json came = object_of(reply_entry(calls, scrub, kWhen, 2100, ended(7, "Down to the shore.")));
+  CHECK_FALSE(came.contains("names_read"));  // said once, beside what was sent
+}
+
 TEST_CASE("call files: the request's fields stay in their order, the pairing first") {
   const core::CallRecord calls = with_reply(7);
   const std::string text = request_entry(calls, scrub, kWhen, 1200, 7, 1, info("invented-cloud", "invented-model"),
