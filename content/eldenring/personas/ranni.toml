@@ -272,7 +272,7 @@ greet  = ["Well? Speak.", "What now, Tarnished?", "Be brief."]
 
 [[stages]]
 id = "past_told"
-when = "flag('ranni.past_told')"      # no lead yet (id 0; tracks.md §18, Later): the doll spoken to at the eternal city's grace
+when = "passed('ranni.past_told')"      # no lead yet (id 0; tracks.md §18, Later): the doll spoken to at the eternal city's grace
 identity = "You are Ranni."
 where = "in the small doll that this Tarnished carries"   # O242
 mood = "grave, candid"
