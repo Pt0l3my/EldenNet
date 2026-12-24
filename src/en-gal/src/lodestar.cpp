@@ -881,8 +881,8 @@ static_assert([] {
 }());
 constexpr std::array<std::string_view, 3> kFoePictures = {"none", "copy", "failed"};
 static_assert(proto::watch::kShotsCopy == 1 && proto::watch::kShotsFailed == 2);
-constexpr std::array<std::string_view, 5> kFoeFlagKinds = {"defeated", "encountered", "global", "bar_in_use",
-                                                           "world"};
+constexpr std::array<std::string_view, 6> kFoeFlagKinds = {"defeated", "encountered", "global", "bar_in_use",
+                                                           "world",    "job"};
 // The leads for the game's menus that the thirty-fifth round kept, in the catalogue's order (roles.hpp, from
 // Fld::MenuUp), then the menus' open kinds: our own names (Engine's K264), each still a lead.
 constexpr std::array<std::string_view, WorldMenuLeads::kLeads> kMenuLeadWords = {

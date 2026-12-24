@@ -262,7 +262,7 @@ constexpr std::size_t kBackendFlags = 64;              // flags it is asked for 
 // The thirty-sixth round's plan (19, the foes watch; en/gal/foes.hpp): its list of flags is the known one and the
 // great foes' sheet's (foes_flags.hpp), so the reader keeps room for as many answers as the watch's tally holds.
 constexpr std::size_t kFlagStates = en::gal::WorldFoes::kFlags;
-static_assert(kFlagStates >= kBackendFlags && en::shell::kFoeFlagCount + 1 <= kFlagStates);
+static_assert(kFlagStates >= kBackendFlags && en::shell::kFoeFlagCount + 1 + en::gal::job::kMaxFlags <= kFlagStates);
 constexpr std::uint64_t kFoesEveryUs = 200'000;         // a look five times a second
 constexpr std::uint64_t kFoesFlagsEveryUs = 1'000'000;  // its flags once a second
 constexpr std::uint64_t kFoesShareUs = 1'000'000;       // its tally is handed to T1 no more often
@@ -4145,7 +4145,7 @@ class Round {
     if (foes_plan()) {
       // The foes watch: the great foes' sheet's flags after the known one. Nothing is expected of them: the
       // watch's own section tells them, and this one tells the known flag alone.
-      for (const en::shell::FoeFlag& f : en::shell::kFoeFlags) {
+      for (const en::gal::FoeFlagTold& f : watched_flags()) {
         if (ids.size() >= kFlagStates) break;
         ids.push_back(f.id);
         expected.push_back(false);
@@ -4991,11 +4991,7 @@ class Round {
       // The foes watch's tally as the reader last handed it over, and the flags it watches, in the tally's order.
       auto tally = std::make_shared<en::gal::WorldFoes>();
       body_->foes_read(*tally);
-      if (found_.foe_flags.empty()) {
-        for (const en::shell::FoeFlag& f : en::shell::kFoeFlags) {
-          found_.foe_flags.push_back(en::gal::FoeFlagTold{f.id, static_cast<std::uint8_t>(f.kind)});
-        }
-      }
+      if (found_.foe_flags.empty()) found_.foe_flags = watched_flags();
       const std::uint64_t told = (std::uint64_t{tally->place_n} << 40) ^ (std::uint64_t{tally->episode_n} << 20) ^
                                  tally->change_n ^ (std::uint64_t{tally->moment_n} << 52);
       if (tally->on && told != foes_said_) {
@@ -5472,6 +5468,17 @@ class Round {
   [[nodiscard]] bool narrow_plan() const noexcept { return plan_ == w::kPlanNarrow || speaker_plan(); }
   [[nodiscard]] bool tape_plan() const noexcept { return plan_ == w::kPlanTape || narrow_plan(); }
   [[nodiscard]] bool voice_plan() const noexcept { return plan_ == w::kPlanVoice || tape_plan(); }
+  // The flags the foes watch asks for, in the order of its tally: the round's own, then the job file's.
+  [[nodiscard]] std::vector<en::gal::FoeFlagTold> watched_flags() const {
+    std::vector<en::gal::FoeFlagTold> all;
+    for (const en::shell::FoeFlag& f : en::shell::kFoeFlags) {
+      all.push_back(en::gal::FoeFlagTold{f.id, static_cast<std::uint8_t>(f.kind)});
+    }
+    if (job_) {
+      for (const std::uint32_t id : job_->flags) all.push_back(en::gal::FoeFlagTold{id, en::gal::FoeFlagTold::kJob});
+    }
+    return all;
+  }
   [[nodiscard]] bool scan_like() const noexcept {
     return plan_ == w::kPlanTour || plan_ == w::kPlanTwice || plan_ == w::kPlanMenus || plan_ == w::kPlanCamera ||
            plan_ == w::kPlanSets || plan_ == w::kPlanTalk;

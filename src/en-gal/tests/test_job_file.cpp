@@ -302,6 +302,29 @@ TEST_CASE("job file: the items' tables by kind and the sheet's list of goods, by
   CHECK(r->needs_word());
 }
 
+TEST_CASE("job file: event flags of its own, by ranges") {
+  const auto r = read_job(with("[[watch]]", "[seek]\nflags = [[3745, 3759], [1034509400, 1034509419]]\n[[watch]]"));
+  REQUIRE(r);
+  REQUIRE(r->flags.size() == 35);
+  CHECK(r->flags.front() == 3745);
+  CHECK(r->flags[14] == 3759);
+  CHECK(r->flags[15] == 1034509400);
+  CHECK(r->flags.back() == 1034509419);
+  CHECK_FALSE(r->needs_word());
+  CHECK(read_job(kSmall)->flags.empty());
+  const auto told = [](std::string_view flags) {
+    return refusal(with("[[watch]]", "[seek]\nflags = " + std::string(flags) + "\n[[watch]]"));
+  };
+  CHECK(told("[]").find("seek.flags: must name one range at least") != std::string::npos);
+  CHECK(told("[3745]").find("seek.flags[0]") != std::string::npos);
+  CHECK(told("[[3759, 3745]]").find("seek.flags[0]") != std::string::npos);
+  CHECK(told("[[0, 3]]").find("seek.flags[0]") != std::string::npos);
+  CHECK(told("[[1, 5], [5, 6]]").find("seek.flags[1]: holds a flag that is named twice") != std::string::npos);
+  CHECK(read_job(with("[[watch]]", "[seek]\nflags = [[1, 40]]\n[[watch]]")));
+  CHECK(told("[[1, 41]]").find("seek.flags: must be 40 flags at most") != std::string::npos);
+  CHECK(told("[[1, 30], [50, 60]]").find("seek.flags: must be 40 flags at most") != std::string::npos);
+}
+
 TEST_CASE("job file: fields read through the table, ids by range, and what stands behind a part") {
   const auto r = read_job(with(
       "[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",

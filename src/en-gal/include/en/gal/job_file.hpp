@@ -110,6 +110,7 @@ struct Step {
 inline constexpr std::uint32_t kPartBehind = 64;  // objects behind the one part a watch names, read at every look
 inline constexpr std::size_t kMaxNames = 8;       // entries of the text's store in [seek] names, and in [seek] ranges; param tables in [seek] sheets
 inline constexpr std::int64_t kMaxNameEntry = 4095;
+inline constexpr std::size_t kMaxFlags = 40;      // event flags of a job's own, all its [seek] flags ranges together
 inline constexpr std::size_t kMaxFields = lodestar::LayoutWatch::kMaxFields;  // [seek] fields
 
 struct JobFile {
@@ -126,6 +127,8 @@ struct JobFile {
     GoodsList list;  // len 0: none
   };
   std::optional<Items> items;
+  // [seek] flags: event flags watched beside the round's own, once a second, from ranges [first, last] in their order.
+  std::vector<std::uint32_t> flags;
   std::vector<Object> small_numbers;  // [seek] small, in the file's order (`small` is a word of the Windows headers)
   // [seek] fields: fields of the contract that EldenNet's own reader reads through the build's table, by their labels
   // ("save_data.boss_fight", "boss_bar.name_id[0]"; layout_look.hpp). One the table does not place is "not gathered".

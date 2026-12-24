@@ -129,6 +129,27 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
       errors.add(seek.where("items"), "needs the owner's word: the start file does not carry --allow-sheet");
     }
   }
+  if (const toml::array* flags = seek.array("flags", false)) {
+    const std::string path_of = seek.where("flags");
+    if (flags->empty()) errors.add(path_of, "must name one range at least");
+    for (std::size_t i = 0; i < flags->size(); ++i) {
+      const std::string where = toml_read::indexed(path_of, i);
+      const auto range = toml_read::range_of(*flags->get(i), where, errors, 1, 0xFFFF'FFFE);
+      if (!range) continue;
+      if (static_cast<std::uint64_t>(range->second - range->first) >= kMaxFlags - out.flags.size()) {
+        errors.add(path_of, "must be " + std::to_string(kMaxFlags) + " flags at most, all ranges together");
+        break;
+      }
+      for (std::int64_t id = range->first; id <= range->second; ++id) {
+        const auto flag = static_cast<std::uint32_t>(id);
+        if (std::find(out.flags.begin(), out.flags.end(), flag) != out.flags.end()) {
+          errors.add(where, "holds a flag that is named twice");
+          break;
+        }
+        out.flags.push_back(flag);
+      }
+    }
+  }
   if (const toml::array* small = seek.array("small", false)) {
     const auto labels = toml_read::strings_of(*small, seek.where("small"), errors, 3, 32);
     for (std::size_t i = 0; labels && i < labels->size(); ++i) {

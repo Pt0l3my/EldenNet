@@ -111,7 +111,7 @@ struct FoesLook {
 
 // A flag the round watches, for the report: the game's number and what Lore's sheet takes it for (a lead).
 struct FoeFlagTold {
-  enum Kind : std::uint8_t { kDefeated = 0, kEncountered = 1, kGlobal = 2, kBarInUse = 3, kWorld = 4 };
+  enum Kind : std::uint8_t { kDefeated = 0, kEncountered = 1, kGlobal = 2, kBarInUse = 3, kWorld = 4, kJob = 5 };  // kJob: a job file's [seek] flags
   std::uint32_t id = 0;
   std::uint8_t kind = kDefeated;
 };
