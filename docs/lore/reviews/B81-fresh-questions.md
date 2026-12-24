@@ -5,9 +5,9 @@ that are there already.
 
 ## How it was found
 
-Lore wrote 173 questions that a player may ask in the first hours, in three sets, without looking at the search words, and
-put each to seven speakers (the same as in B78). A question "finds" if it brings more than fourteen library lines over all
-seven. The rest either has no answer in the library, or one that few of the seven know.
+Lore wrote 173 questions that a player may ask in the first hours, in three sets, without looking at the search words,
+and put each to seven speakers (the same as in B78). A question "finds" if it brings more than fourteen library lines
+over all seven. The rest either has no answer in the library, or one that few of the seven know.
 
 | Set | Questions | Found as first asked | Found with the new aliases |
 |---|---|---|---|
@@ -21,8 +21,8 @@ seven. The rest either has no answer in the library, or one that few of the seve
 
 ## What was added
 
-Where to sleep; what can be eaten; the red sky; what the light points at; ships; learning spells; mending armour; what to
-beware of; who called the Tarnished here; villages and people left; giants at the carriages; flags; people praying;
+Where to sleep; what can be eaten; the red sky; what the light points at; ships; learning spells; mending armour; what
+to beware of; who called the Tarnished here; villages and people left; giants at the carriages; flags; people praying;
 beggars; doors of fog; what is done with the dead; hands in the ground; mines; healers; golden leaves; flasks.
 
 ## Left without an answer

@@ -3,6 +3,9 @@
 Written on 2026-12-24, on the Engine session's word (its K664 and K679): "the road says what happened, the own line what
 it did to them. No new facts."
 
+**Undone on the same day.** The test V30 (sheet V30-results) missed its bar on the larger model, so all 86 stages have
+their old texts back. The table below is kept as the record of what was tried.
+
 ## What was wrong
 
 Each stage of a character's story has a `road` ("Your own road: …", in the persona file) and mostly a line of their own
