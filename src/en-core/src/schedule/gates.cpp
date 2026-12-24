@@ -139,6 +139,8 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   // The line's world.
   if (!w.active) return Held::Inactive;
   if (!w.hud_default) return Held::Hud;
+  // The Tarnished has fallen: the gloat alone, from the blow on and not only once the banner shows (DESIGN §6.5).
+  if (w.player_dead && !gloat) return Held::Banner;
   if (w.banner && (!gloat || (t.until_banner && *w.banner == *t.until_banner))) return Held::Banner;
   if (ask.epoch != w.epoch) return Held::Epoch;
   if (w.conversation_open || (w.quiet_until && w.now.mono < *w.quiet_until)) return Held::Conversation;

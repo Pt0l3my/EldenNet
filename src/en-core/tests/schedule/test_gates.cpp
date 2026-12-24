@@ -163,6 +163,11 @@ TEST_CASE("gates: the line's world: loading, the HUD, banners, the epoch and a c
   Rig r;
   r.soldier(1, {5, 0, 0});
   CHECK(r.held("player_fell", 1) == Held::None);
+  r.w.player_dead = true;  // some seconds before the banner: a foe's line for a comrade must not come in between
+  CHECK(r.held("engaged", 1) == Held::Banner);
+  CHECK(r.held("player_fell", 1) == Held::None);
+  r.w.player_dead = false;
+  CHECK(r.held("engaged", 1) == Held::None);
   r.w.banner = 3;
   CHECK(r.held("engaged", 1) == Held::Banner);
   CHECK(r.held("player_fell", 1) == Held::None);  // the gloat, before the death banner

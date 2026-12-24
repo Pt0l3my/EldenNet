@@ -75,7 +75,7 @@ beckon = ["Tarnished. A word, when you have a moment.", "Over here, friend, befo
 home = ["limgrave"]
 news = "eager"                      # O30: he listens for news (MEM §12.13); code only, never rendered
 skip = ["kale.asleep: purpose unknown (+17, FACT label, ER07 §4.2)"]
-sleep_leads = ["+17"]               # open until S6 settles it (W13; NPC §3.6): no own-initiative line meanwhile
+sleep_leads = ["+17"]               # open until S6 settles it (W13; NPC §3.6): no line of his own while it is set
 
 # His own lines for news (the falling star, the castle's fall) are news segments of knowledge/npcs/kale.toml
 # (proposal 0006 §4.1), which known(P) reads as it read the ties that stood here.

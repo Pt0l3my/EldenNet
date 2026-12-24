@@ -113,7 +113,7 @@ TEST_CASE("speech.toml: the schema's errors, in fixed words; an unknown persona 
   std::vector<ContentError> warnings;
   CHECK(table("schema = 1\n[[entry]]\nmatch = { persona = \"nobody\" }\n", &warnings));
   REQUIRE(warnings.size() == 1);
-  CHECK(has_problem(warnings, "entry[0].match.persona: names no enabled persona of the pack"));
+  CHECK(has_problem(warnings, "entry[0].match.persona: names no persona of the pack"));
   const auto key = table("schema = 1\n[[entry]]\nmatch = { param = 1 }\nloud = true\n");
   REQUIRE_FALSE(key.has_value());
   CHECK(has_problem(key.error(), "entry[0]: has an unknown key \"loud\""));
