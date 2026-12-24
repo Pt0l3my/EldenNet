@@ -2175,6 +2175,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Team 0:** some living soldiers read 0 in play, most of them on row 43110010. None of the card's 46 rows is on 0, so the game sets it while it runs. SPECULATION: such a soldier isn't roused yet; none of the 37 strikes came from one. If a foe's team fell to 0 again and again in a fight, the fight would end and begin anew each time.
   *Later (2026-12-24):* Engine's 46266572 has 48 in the set, and takes whoever strikes the Tarnished for a foe from then on, but for the named people and those called to the Tarnished's side.
   *Later (2026-12-24, Lodestar 27):* where a tape held who had noticed the Tarnished, every soldier who had was on 48, and 0 came only at rest. 0 also came and went once within seconds, on a tape that doesn't hold it. So a side that is gone for seconds shouldn't end a fight.
+  *Later (2026-12-24):* so it is since Engine's fb3185c4, for 10 s. Tried with the shipped castle soldier (test/foe-side): over a gap of 3.5 s his fight stays one and he calls once; without the rule it is two fights and two calls.
 
 ### y1.114 The game marks the fall of all 72 great fights, each by a flag of its own
 
@@ -2185,5 +2186,51 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **What foes.toml still lacks** is `earth_shadow` alone, whose fight shows no bar. Its fall was never asked about.
 - **None of the 49 that en-0070 asked about is ever taken back by an event script.** The other 23 weren't asked; en-0104 asks.
 - **Three have a second way to rise:** 9100 (`margit`) at Morgott's fall too, 1034500800 (`adula`) by two more events of its map, 1038520800 (a mariner) by one more. What those events are for isn't known.
-- **`lansseax` and `adula` have two fights each,** every one with its own flag. `lansseax`'s two share the name number 904510600, so the bar's name doesn't tell which fight it is; the map does. Whether the first one's flag rises if she flies off instead of falling isn't told.
-- **en-0104 is written and waits for a run that is needed anyway** (DP53, 173 flags): what sets the marks of y1.111, + 2005 and + 2002, for all 72, and whether anything takes back the 23.
+- **`lansseax` and `adula` have two fights each,** every one with its own flag. `lansseax`'s two share the name number 904510600, so the bar's name doesn't tell which fight it is; the map does. Whether the first one's flag rises if she flies off instead of falling isn't told. For `adula` it is LIKELY, by the two more events that set 1034500800. So Engine leaves the four out of the catalogue until it is known (K772).
+- **en-0104 is written and waits for a run that is needed anyway** (DP53, 176 flags): what sets the marks of y1.111, + 2005 and + 2002, for all 72, whether anything takes back the 23, and what the further events of `adula`'s and the mariner's maps wait for.
+  *Later (2026-12-24):* Lore's catalogue at f0a7f709 holds 68 of the 72, each with the number of the list. The four of `lansseax` and `adula` wait.
+
+### y1.115 Where Ranni and Melina appear: a table for the owner's new direction, one number that LIKELY says Melina is there, and two of her steps found
+
+`2026-12-24` · FACT for what the maps and scripts hold (game 2.7.2.0, the runs named in the file), LIKELY for what a number means, nothing new seen in play · `#devkit` `#datapiler` `#quests` `#talk` · refs: Lodestar's 28 (the owner: to look at the people with a voice, and no longer at common fighters' words); y1.65, y1.78, y1.80, y1.82, y1.83, y1.85; O242
+
+- **The table:** `docs/research/eldenring/leads/appearances.md`. Ranni and Melina place by place, then 50 others with 228 bodies in all. No new run was needed.
+- **`melina.hold_shown` is LIKELY 10009655.** 10009656 is one of the 24 things that she has to say, and the first that her talk goes through. The graces' talk asks 10009655, 10000851 (Margit met) and 3062 to 3065 right before it. The catalogue has no number for the step.
+- **`melina.parted` is LIKELY 11009256 or 11009257.** They say that 11009255 was heard, which is offered in a region of Leyndell, 11002740, and nowhere else. The catalogue has no number for this step either.
+- **4652 LIKELY says that she is out at a grace:** the graces' talk sets it and clears it as the rest ends, and her own talk asks it before all she says. EldenNet could read it in place of a body.
+- **No map holds a body of hers but one helper's,** which has no talk number. So wherever she speaks, the graces' talk brought her.
+- **Of the 205 talking bodies of our people, 147 come out by a stage of a block,** and 153 of the 177 that a script brings out are looked at only as the map is loaded. So after a new stage a person LIKELY changes place at the next load or rest, and not before the player's eyes.
+- **Bodies of the plain model 1000 with a talk of a known person's block:** eight of Ranni's, four of Blaidd's, two of Latenna's, one each of Bernahl's and Miriel's. LIKELY voices without anybody to look at. 14000750 may be Ranni's in the queen's fight. That answers a part of y1.107, which didn't know who speaks from it.
+- **en-0105 is written and waits beside en-0104** (DP50, DP52 to DP54; nothing new to be allowed): what brings out those bodies, what ten of their talks do, and what sets the flags that bring Melina.
+- **As data (Engine's K787, Lodestar's 29):** `leads/appearances.toml`, 272 rows for the 52 people. 184 are read in the
+  scripts and 88 are LIKELY; 98 have something open, in a field of its own, for a look in the game or for en-0105.
+
+### y1.116 Who stands near EldenNet's personas: 119 of their 202 placed bodies have somebody within 25 metres, and 40 a silent one within 20
+
+`2026-12-24` · FACT for the distances and numbers in the maps' files (en-0050, en-0051, en-0054; game 2.7.2.0), LIKELY for who stands there at the same time, nothing seen in play · `#devkit` `#datapiler` `#roster` `#barks` · refs: Engine's K786 (a silent neighbour kept everybody from speaking first; mended in 4f2ae47e); y1.33, y1.65, y1.115; K400
+
+- **The table:** `docs/research/eldenring/leads/persona-neighbours.json`, 202 bodies of 43 personas and 429 neighbours, to the metre and without a position. No run was needed. `team` is the row's own; an event can change it in play.
+- **Two that never stand there together** by their stages are marked `apart`, 33 of the 429. That is told only where both belong to one block. Two people of different blocks may be there at different times too, so the table holds more neighbours than play will.
+- **A neighbour without a talk number within 20 metres:** 40 bodies have one. At the Roundtable Hold it is seven, six by the invader's body of `ensha` and `enia` by row 20600079 beside her.
+- **What it doesn't hold:** enemies, animals and bystanders with neither a name nor a talk number. The jobs never asked for them. For a map or two that could be asked within DP40, ten named maps and 1,000 characters a job.
+
+### y1.117 An invader has two numbers, one as they come and one LIKELY once they are beaten; and Boc made anew is 3948, not 3949
+
+`2026-12-24` · FACT for what the scripts ask and where the bodies stand (en-0050, en-0076, en-0081 to en-0083, en-0096), LIKELY for the meanings, nothing seen in play · `#devkit` `#datapiler` `#quests` · refs: Lore's 49; y1.65, y1.82, y1.115
+
+- **Invaders:** the map's start puts the body away while one number is set, and no invasion begins then. LIKELY it says that the invader was beaten, and it lasts: the Dung Eater's stage 4248 waits for his own, 1045520180. A second number, LIKELY gone with the map, is asked right before the body comes out.
+
+| Who | Comes | LIKELY beaten, lasts |
+|---|---|---|
+| Edgar, the shack in Liurnia, 1033440700 | 1033442181 | 1033440180 |
+| Bernahl, Farum Azula, 13000710 | 13002181 | 13000180 |
+| Vyke, Liurnia, 1038480700 | 1037492181 | 1037490180 |
+| The Dung Eater, the capital's moat, 1045520705 | 1045522181 | 1045520180 |
+| Millicent, Caelid, 1048380700 | 1048382181 | 1048380180 |
+
+- **Edgar's 3409 is LIKELY his stage for the shack.** It waits for 1045349255, from his talk by his daughter's body, or for Hyetta's 1039409206. No body with a talk comes out by it.
+- **Bernahl's signs in Farum Azula** are there only until 13000850, the fight they are for.
+- **Sellen and Jerren before the library:** 3467 LIKELY is the open choice. It comes once the queen has fallen (9118) and Sellen is in her new body (1034509256), and 3468 follows when Jerren is dead (3363) or with 7609.
+- **Melina's four under Leyndell** stand in the order 35009350, 352, 355, 358 in the graces' talk and in her own. So 35009359 is LIKELY the last to be heard. Her talk asks for none of them whether an earlier one was heard, so they may come out of order.
+- **Boc:** the body of 3948 has another row and model than all his others and stands 14 m from the queen's place. The body of 3949 has his old model and stands 61 m off, 11 m from Jerren's after the hunt. So `boc.reborn` is LIKELY **3948**, and 3949 the course in which he stays as he was.
+- **Two bodies whose number names another map than theirs:** Varré's 1053440700 in `m60_35_44` and Vyke's 1038480700 in `m60_37_49`. The game has them so: the events that switch them carry the numbers of these maps.
