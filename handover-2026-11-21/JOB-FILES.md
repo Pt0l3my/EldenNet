@@ -63,8 +63,7 @@ title = "Stand still"
   The title wait before the first step and the closing step after the last are put there by the program.
 - `object` is a label of a closed list: the objects the round names or the layout places today (`menus`, `hud`,
   `loading`, `game_state`, `world_clock`, `talk_record`, `save_data`, `sheet`, `player`, `parts`,
-  `near_parts`). A label that is on
-  the list but not placed in this build is a line in the log and a "not gathered", as now.
+  `near_parts`, `near`). A label that is on the list but not placed in this build is a line in the log and a "not gathered", as now.
 - Each label carries in code its own greatest extent (K315, a): `from` + `span` lies inside it, or the file is
   refused. The limits of section 4 are totals, and without one for each label a file could walk past its object.
 - Each label carries in code the ranges that are never written (K315, b), since an object may hold a name (the
@@ -75,6 +74,7 @@ title = "Stand still"
   - `changed`: a `[[watch]]` of the job, named by its place in the file, read differently after this step than before.
   - `line`: a line's number was met.
   - `bar`: a foe's bar came up.
+  - `struck` (since package 57): someone near lost health and lived on.
 
 `expect` is the part that helps the data and not only the pace: a step that gathered nothing says so on the panel at
 once, so it can be done again in the same sitting. A "not gathered" never stops the job and never takes a mark away:
@@ -140,6 +140,16 @@ end the steps that were not gathered by number, with a second run of the job, wh
   start file carries `--allow-sheet`. EldenNet itself does not read the list of goods in play (Engine's K535).
 - `near_parts` (since package 53): one part, by its place (`part` is needed), of each of the four characters nearest to
   the player, with what stands a step behind it where `behind = true`; read at every look, like one part of the player.
+- `near` and `near_parts` without `part` (since package 57): the four characters nearest to the player themselves, up to
+  0x2000 bytes of each with 64 objects behind it, and every part of each, with 32 objects behind each part, in turn; the
+  watched objects at every look. A watch of all parts leaves out one that is named alone. All of a job's watches together
+  may ask for 768 KiB a look (256 before).
+- A job that watches those near has **the summoned** among them, before all others: the game's own list of those near
+  never holds a called spirit (rounds 30 to 32), so the round takes them from the list of the summoned, with their
+  distance from the two places. A slot of the four is theirs whatever the distance, and the tape marks them (bit 4).
+- Every round's report has the **blows** (since package 57): each time someone near had less health than a look before, a
+  second ago at most: when, the two numbers of the one struck, and the health before and after. Who struck is not in it:
+  that is what package 57's round looks for.
 - A step that loads a save asks for `looks` and nothing else. Round 40 showed why: the field that package 52's step
   waited for does not change there, and a step that was done was told "not gathered".
 - `field:N` in `expect`: the job's N-th field changed in this step's span. `looks` asks for looks at the fields too,
@@ -150,7 +160,7 @@ end the steps that were not gathered by number, with a second run of the job, wh
   parts leaves out one that is named alone.
 - A picture is taken only where the build's table names both pages of the main menu that show the character's name, the
   system page and the status page, and neither is up (since package 51).
-- `from` must be 0 for `talk_record`, `save_data`, `sheet`, `player`, `parts` and `near_parts`: they are reached by a
+- `from` must be 0 for `talk_record`, `save_data`, `sheet`, `player`, `parts`, `near_parts` and `near`: they are reached by a
   pointer and read from their beginning.
 - A wait with no `detail` has the program's own words for standing still.
 - The character's name is cut out of every copy by its field's place, before the scrub looks for its letters; both are
