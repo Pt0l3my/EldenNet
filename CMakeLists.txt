@@ -166,6 +166,7 @@ else()
 endif()
 include(cmake/sanitizers.cmake)  # EN_SANITIZE and EN_FUZZ, for Clang on Linux (ARCH §12.1)
 include(cmake/embed_files.cmake)  # en_embed_files: text files built in (Augur's rule files)
+include(cmake/precompiled.cmake)  # EN_PCH: the standard headers precompiled, for the trees that needn't catch a missing one
 include(cmake/link_rules.cmake)  # en_link_rule: ARCH §2.3's rules on the link graph, checked at configure time
 include(cmake/sqlite.cmake)  # SQLite 3.54.1's amalgamation (O146), en-store's alone: the build's one C target
 
@@ -200,6 +201,9 @@ add_subdirectory(src/eldennet)  # eldennet.dll (part 6) and its portable shell, 
 add_subdirectory(devkit)  # the devkit's reader, its trial and its commands (proposal 0013), which en-tools dispatches to
 add_subdirectory(src/en-tools)
 add_subdirectory(src/en-launcher)  # eldennet-launcher and its crash watcher (part 7)
+en_precompile(en_prompt en_proto en_proto_tests en_llm en_llm_tests en_augur en_augur_tests en_core en_core_tests en_store
+  en_store_tests en_gal en_gal_tests en_overlay en_overlay_tests en_shell en_shell_tests en_tools_scn eldennet-engine
+  en_tools_tests en_launcher_core en_launcher_tests)
 # The Windows headers define `near` and `far` as nothing, and the DLL includes them before ours, so a name of ours so
 # spelt vanishes there alone (WHY§478, §858, §990). One generated file defines both so and then includes every public
 # header of the libraries the DLL links, so such a name fails in every build, the quick GCC one first. A header that

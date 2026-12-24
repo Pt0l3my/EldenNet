@@ -539,6 +539,7 @@ void Core::on_flags(const proto::WorldSnapshot& s) {
                              knowledge_.region_of_area(*s.place->area_id) == region
                        : !flags_.beside.empty();
   FlagState next = knowledge_.from_frame(watch_, *s.flags, realm_, journey, region, store_.reached(), near_grace);
+  note_moves(s, next);
   // The steps of the characters' roads, kept as the regions are: the game takes each back at the next (passed()).
   if (state_.phase == Phase::InWorld && s.player) {
     for (const std::string& step : knowledge_.steps_set(next)) {
@@ -888,8 +889,54 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
     }
   }
   run_met(s, now);
+  watch_steps(s, now, out);
   names_.step(s, now, out.game);
   if (!pack_done_) check_identity(now);
+}
+
+// Which steps rose, each the first time in its journey, and whose moved in play, for the watch over the steps' numbers
+// (step_watch.hpp). A step may rise as the game loads: it is told at the first frame in the world after.
+void Core::note_moves(const proto::WorldSnapshot& s, const FlagState& next) {
+  const std::vector<CatalogueFlag>& all = knowledge_.catalogue().flags;
+  const bool in_play = state_.phase == Phase::InWorld && s.life.screen == proto::Screen::InGame && s.player;
+  if (!in_play) steps_.loading();
+  const bool same = flags_read_ && flags_.journey == next.journey;
+  if (!same) was_clear_.assign(all.size(), 0);
+  const std::vector<std::string>& kept = store_.reached();
+  for (std::size_t i = 0; i < all.size(); ++i) {
+    if (all[i].outcome || all[i].id == 0) continue;
+    const Tri is = next.flag(i), was = same ? flags_.flag(i) : Tri::U;
+    if (in_play && is != Tri::U && was != Tri::U && is != was) steps_.moved(whose(all[i].alias));
+    if (is == Tri::T && in_play && was_clear_[i] != 0 &&
+        !std::binary_search(kept.begin(), kept.end(), passed_key(all[i]))) {
+      StepSeen rose;
+      rose.what = StepSeen::What::Rose;
+      rose.number = all[i].id;
+      rose.journey = next.journey;
+      rose.also = knowledge_.steps_beside(all[i].id, next);
+      rose.at = s.mono_ms;
+      rose_.push_back(std::move(rose));
+    }
+    if (is == Tri::F) was_clear_[i] = 1;
+  }
+}
+
+// The steps' numbers borne out by whom the Tarnished meets, and those that rose (step_watch.hpp; S14.1.a).
+void Core::watch_steps(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
+  for (StepSeen& rose : rose_) out.steps.push_back(std::move(rose));
+  rose_.clear();
+  if (!s.player || !flags_read_) return;
+  const auto read = [this](std::uint32_t number) { return knowledge_.number_set(number, flags_); };
+  const std::size_t before = out.steps.size();
+  for (const proto::Chr& c : s.chars) {
+    // Only who is known to be there (there.hpp): a body loaded and switched off stands where another step put it.
+    if (c.dead || c.off.value_or(true) || companion_of(c.handle)) continue;
+    steps_.stands(knowledge_.step_bodies(), c.handle, c.entity, flags_.journey, now, read, out.steps);
+  }
+  steps_.swept(now);
+  for (std::size_t i = before; i < out.steps.size(); ++i) {
+    out.steps[i].also = knowledge_.steps_beside(out.steps[i].number, flags_);
+  }
 }
 
 // Whom the Tarnished meets (met.hpp; S15.1.c): each kept with the journey the first time, and their names asked for.
@@ -2173,6 +2220,9 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   forget_flags();  // MEM §6.6: every alias Unknown until this playthrough's first frame
   std::fill(shown_by_.begin(), shown_by_.end(), ShownBy{});  // another life's sightings name no one in this one (SP3)
   meet_.clear();
+  steps_.clear();
+  rose_.clear();
+  was_clear_.clear();
   met_named_ = 0;
   conversation_.start_playthrough();
   enter(Phase::Playthrough, s.mono_ms, out);

@@ -8,7 +8,7 @@
 // - a param row keeps its param, id and how many fields it had, never their values;
 // - PlaythroughReady keeps its slot, class, keepsake and play time, and the name's length only.
 // Each line is `{"report":"recording","schema":1,"t":<mono ms>,"k":"<kind>",...}`; the kinds are header (the first
-// line), snap, life, banner, change, cmd and mark. Floats (positions, distances, bearings) are written with 7
+// line), snap, life, banner, change, cmd, mark and step (en-core's step_watch.hpp). Floats (positions, distances, bearings) are written with 7
 // significant digits; a bearing without the camera (NaN) is left out. The snapshot's camera is not recorded: only the
 // journey's pictures read it (S14.3.e), and a replay takes no pictures.
 #include <array>
@@ -23,6 +23,7 @@
 #include "en/proto/command.hpp"
 #include "en/proto/lifecycle.hpp"
 #include "en/proto/snapshot.hpp"
+#include "en/shell/logline.hpp"
 
 namespace en::shell {
 
@@ -44,7 +45,14 @@ struct RecordingHeader {
 [[nodiscard]] std::string banner_line(core::BannerReason reason, std::uint64_t t);
 [[nodiscard]] std::string change_line(const core::Change& c, std::uint64_t t);
 [[nodiscard]] std::string command_line(const proto::GameCommand& c, std::uint64_t t);
+[[nodiscard]] std::string step_line(const core::StepSeen& s, std::uint64_t t);
 [[nodiscard]] std::string mark_line(std::uint32_t n, std::uint64_t t);
+
+// The same finding as a line of the log: 
+// `step_met step=3607 journey=1 reading=right body=1044340710 likely=1 moved=0`.
+[[nodiscard]] Line step_note(const core::StepSeen& s) noexcept;
+// Whether a line of the log is one: System › Logs leaves it out, for the finding is ours to read, never a page's.
+[[nodiscard]] bool is_step_note(std::string_view line) noexcept;
 
 // The recorder rotates its file past this many bytes (ARCH §7.5, impl).
 inline constexpr std::uint64_t kRecordingRotateBytes = 256ull << 20;
@@ -58,7 +66,7 @@ inline constexpr std::uint64_t kRecordingRotateBytes = 256ull << 20;
 // PlaythroughReady's name was never recorded, only its length: the reader puts a stand-in of that many letters in its
 // place, so that the core tells one playthrough from another as it did in game, by slot, class and name together.
 struct RecordedLine {
-  enum class Kind : std::uint8_t { Header, Snap, Life, Banner, Change, Cmd, Mark };
+  enum class Kind : std::uint8_t { Header, Snap, Life, Banner, Change, Cmd, Mark, Step };
   Kind kind = Kind::Header;
   std::uint64_t t = 0;  // the recorder's mono ms
   RecordingHeader header;
@@ -71,6 +79,7 @@ struct RecordedLine {
   core::Change change;
   std::string_view cmd;  // the command's kind, as the writer names it
   std::uint32_t mark = 0;
+  core::StepSeen step;
 };
 
 // The line read back, or nothing for one that is not a recording line of schema 1 as the writer writes it (the tools

@@ -242,6 +242,7 @@ struct Outputs {
   bool ai_allowed = false;               // C15: network calls allowed (the gate open, and L2 or above)
   State state;
   std::vector<Change> changes;
+  std::vector<StepSeen> steps;  // the steps' numbers borne out or not (step_watch.hpp): for the log and the recording
   // Augur's events of the step, in dispatch order (ARCH §8.9), then the conversation's commits as events, each with its
   // audience frozen (MEM §1.1): ConversationStarted, PlayerSaid, NpcSaid (at a reply's first page), ConversationEnded.
   std::vector<augur::Event> events;
@@ -536,6 +537,8 @@ class Core {
   [[nodiscard]] bool portrait_kept(const std::string& persona) const;  // this journey holds their portrait (O243)
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_met(const proto::WorldSnapshot& s, Mono now);
+  void watch_steps(const proto::WorldSnapshot& s, Mono now, Outputs& out);
+  void note_moves(const proto::WorldSnapshot& s, const FlagState& next);
   void run_memory(Mono at, Outputs& out);
   // The bark pools' job (pool_path.hpp): its calm, and what it reads.
   void run_pools(Mono at, Outputs& out);
@@ -589,6 +592,9 @@ class Core {
   std::vector<augur::PersonaId> with_;  // the companions with no body at a stage of their presence (companions.hpp)
   std::string new_land_;           // a region first stood in this journey, not the journey's first: its key, one step
   MeetWatch meet_;
+  StepWatch steps_;
+  std::vector<StepSeen> rose_;  // the steps whose number rose since the last step (on_flags)
+  std::vector<std::uint8_t> was_clear_;  // by the catalogue's row: a step read not set in this journey
   bool mute_near_ = false;     // one with nothing to say in the talk key's reach, at the newest snapshot (NPC §5.1)
   std::size_t met_named_ = 0;  // how many of the journey's rows had their names asked for
   PackCheck pack_;

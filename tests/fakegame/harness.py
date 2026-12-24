@@ -3930,12 +3930,16 @@ def install_talk_along(paths):
 
 
 def check_talk_along(r):
-    """The talk key with nobody bound near opens the box on the one who travels along; the talk is anyone's."""
-    return check_talk(r, rows=0)
+    """The talk key with nobody bound near opens the box on the one who travels along; the talk is anyone's. A step's
+    number of the shipped catalogue is set in play, which the step watch (S14.1.a) tells the log, once."""
+    failures = check_talk(r, rows=0)
+    rose = [e for e in r.events("ELDENNET", "step_rose") if e.get("step") == "400480"]
+    need(len(rose) == 1, "the step that rose in play, in the log: %s" % rose, failures)
+    return failures
 
 
 case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+     game("--d3d12", "--calm", "--foe-flag", "400480,15", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
           "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
           frames=2700),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
@@ -3943,7 +3947,7 @@ case("launcher-eldennet-graceui-talk-along", LGAME + ["--dll", "{eldennetdll}", 
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_along), check=check_talk_along,
      what="The first conversation with a companion who has no body (O242): the test persona bound to no character, there "
           "by its own rule once a flag is read, the talk key opening the box on it with nobody near, and the reply shown "
-          "and committed as anyone's")
+          "and committed as anyone's; and a step's number, set in play, told in the log")
 
 
 # The portrait beside the box (O243; GraceUI's D434): the test persona in its own body first, going round the player before
@@ -4099,7 +4103,7 @@ def check_barks(kind):
             [reports.get(f, {}).get("probe2") for f in sorted(reports)], sorted(reports)))
         need(before.get("probe") == "0", "the feed's region holds ink before the hit: %s" % before, failures)
         need(after.get("probe") == "0", "the feed's line outlived its 4 s: %s" % after, failures)
-        if kind in ("shows", "no_camera"):
+        if kind in ("shows", "no_camera", "as_table"):
             need(len(admitted) == 1 and admitted[0].get("trigger") == "engaged" and admitted[0].get("seed") == "1",
                  "the lines admitted: %s" % admitted, failures)
             need(len(shown) == 1, "the lines shown: %s" % shown, failures)
@@ -4108,7 +4112,7 @@ def check_barks(kind):
             if shown and admitted:
                 need(shown[0].get("id") == admitted[0].get("id"), "shown %s for admitted %s" % (shown, admitted),
                      failures)
-            if kind == "shows":
+            if kind != "no_camera":
                 # The camera reads: the core tracked the speaker, the render feed carried its head, and it had a label.
                 need(shown and shown[0].get("label") == "1" and shown[0].get("render") == "1",
                      "no label with the camera: %s" % shown, failures)
@@ -4150,7 +4154,10 @@ for _kind, _what, _extra, _scripted in (
         ("no_camera", "the same with a camera that holds no view: the feed's line alone, no label",
          ("--no-camera",), "none"),
         ("online", "the session online before the hit: dormant, nothing shows, and no request on bark_live or "
-                   "bark_pool (C4)", ("--online-at", "1400"), "none")):
+                   "bark_pool (C4)", ("--online-at", "1400"), "none"),
+        ("as_table", "the first again with the fake game's table cut to the fields that the game's own has, which can't "
+                     "say who struck whom: the player locks on to the foe and strikes it, and it speaks",
+         ("--lock-on-at", str(BARK_HIT - 60)), "none")):
     case("launcher-eldennet-graceui-barks" + ("" if _kind == "shows" else "-" + _kind.replace("_", "-")),
          LGAME + ["--dll", "{eldennetdll}", "--console"] + game(*(BARK_GAME + _extra), frames=2100),
          program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
@@ -8213,15 +8220,16 @@ def check_read_tour(result):
                      "the verdict on mark %d changed from %d to %d" % (mark, said.get(mark), verdict), failures)
     need(not [e for e in result.events("ELDENNET", "read") if e.get("stage") == "stay_slowed"],
          "the tour's plan slowed the survey", failures)
-    # The flags' tree is long here (--big-tree), as the game's is: its walk takes twenty seconds or more, and the
-    # watch goes on making its passes through it. In the twenty-first round the walk took every step the scans left
-    # for five minutes, the watch made none, and the stay's verdict came late.
+    # The flags' tree is long here (--big-tree), as the game's is: its walk takes some twenty seconds, and never under
+    # ten (18.6 on a quick machine, 2026-12-24), and the watch goes on making its passes through it. In the
+    # twenty-first round the walk took every step the scans left for five minutes, the watch made none, and the stay's
+    # verdict came late.
     reads = result.events("ELDENNET", "read")
     began = [int(e.get("t", "0")) for e in reads if e.get("stage") == "tree"]
     ended = [int(e.get("t", "0")) for e in reads if e.get("stage") == "tree_done" and e.get("records") == "30004"]
     during = [int(e.get("watch_passes", "0")) for e in reads
               if e.get("stage") == "held" and began and ended and began[0] <= int(e.get("t", "0")) <= ended[0]]
-    need(began and ended and ended[0] - began[0] >= 20000 and len(during) >= 2 and during[-1] - during[0] >= 8,
+    need(began and ended and ended[0] - began[0] >= 10000 and len(during) >= 2 and during[-1] - during[0] >= 8,
          "the watch through the tree's walk: began %s ended %s watch passes %s" % (began, ended, during), failures)
     folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
     report = os.path.join(folder, "lodestar-found.json")

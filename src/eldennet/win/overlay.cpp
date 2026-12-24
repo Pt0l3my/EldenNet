@@ -34,6 +34,7 @@
 #include "en/overlay/world.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/proto/graceui_pin.hpp"
+#include "en/shell/record.hpp"
 #include "en/shell/types_facts.hpp"
 
 namespace eldennet {
@@ -858,7 +859,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     space = &space_state(s);
     en::shell::LogEntry e;
     while (take_log_tail(e)) {
-      space->space.log_line(std::string_view(e.text.data(), e.len), e.at_ms, log_level_of(e.level));
+      const std::string_view line(e.text.data(), e.len);
+      if (!en::shell::is_step_note(line)) space->space.log_line(line, e.at_ms, log_level_of(e.level));
     }
     take_config(s, *space);
   });

@@ -1466,11 +1466,13 @@ void FG::MotionTask::run(const FrameInfo* frame) {
       p[2] = pp[2] + static_cast<float>(o.foe_ahead) * fz / len;
     }
   }
-  // --lock-on-at F[,G]: the player locked on to the first NPC from frame F, until frame G; a line at each change.
+  // --lock-on-at F[,G]: the player locked on to the foe (--foe-actor), or to the first NPC, from frame F, until frame G;
+  // a line at each change.
   if (!o.lock_on_at.empty()) {
     const bool on = !w.npcs.empty() && frame->frame >= o.lock_on_at[0] &&
                     (o.lock_on_at.size() < 2 || frame->frame < o.lock_on_at[1]);
-    const std::uint64_t target = on ? w.npcs.front()->a.handle : 0;
+    const std::size_t whom = o.foe_actor != 0 && o.foe_actor <= w.npcs.size() ? o.foe_actor - 1 : 0;
+    const std::uint64_t target = on ? w.npcs[whom]->a.handle : 0;
     if (w.player->p.locked_on != target) {
       w.player->p.locked_on = target;
       fakegame::status("lock_on frame=%llu on=%d", static_cast<unsigned long long>(frame->frame), on ? 1 : 0);
