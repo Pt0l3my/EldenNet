@@ -4,44 +4,31 @@ EldenNet, the read-only round: package @PACKAGE@
 RUN THIS ONE. It replaces every older package: delete their folders.
 
 FOUR JOBS, in any order and on any day. Each starts the game, asks a few things of you, and ends when you quit the game.
-EldenNet only reads. If you have time for one alone, take 2-shack.cmd: it can be done only once with a character.
+EldenNet only reads. If you have time for one alone, take 1-rest.cmd: it is the shortest and teaches us most.
 
 
 Which character for which job
 -----------------------------
 
-  1-margit.cmd, 2-shack.cmd and 4-road.cmd: ONE EARLY CHARACTER, in its first journey, for whom all of this is true:
+  1-rest.cmd and 2-limgrave.cmd: ANY CHARACTER of yours. One that is strong enough to stand among the enemies of
+  Limgrave for some minutes makes it easy, with a weapon that does little harm.
 
-    - Margit, the Fell Omen, is still alive (he guards the bridge to Stormveil Castle);
-    - it has never spoken with Roderika, the woman in the red hood in the Stormhill Shack;
-    - it has never spoken with D, Hunter of the Dead, the knight on the road before Summonwater Village;
-    - it has never rested at a grace in Liurnia of the Lakes: Roderika leaves the shack then;
-    - the great foe in the water of Summonwater Village, the Tibia Mariner, is still alive: D leaves the road after it.
+  3-liurnia.cmd: a character with the graces Gate Town Bridge and Ravine-Veiled Village, both in Liurnia of the Lakes.
 
-    The test character of package 58's 2-lines.cmd fits, if you have spoken with none of the two since. It may gain
-    levels, weapons and flasks between the jobs, as you like.
-    (For the last step of 4-road.cmd the small tree must not have been struck yet. If it has, leave that step out.)
-
-  3-hold.cmd: YOUR USUAL CHARACTER for tests, or any for whom Roderika is in the Roundtable Hold.
+  4-gelmir.cmd: a character with the grace First Mt. Gelmir Campsite, on Mt. Gelmir.
 
 
 The jobs
 --------
 
-  1-margit.cmd  beat Margit before Stormveil Castle,   as long as the fight takes you
-                and get the first talisman pouch
-  2-shack.cmd   Roderika's first meeting, at the       about 5 minutes, no fight
-                Stormhill Shack
-  3-hold.cmd    Roderika in the Roundtable Hold        about 5 minutes, no fight
-  4-road.cmd    D's first meeting, on the road to      about 15 minutes, a short fight
-                Summonwater Village, then two of
-                the village's skeletons, then a
-                minute beside the tree that calls
-
-  IF MARGIT IS TOO HARD, do 2-shack.cmd before him: by the players' wiki Roderika gives you spirit ashes, which you can
-  call in his fight. You need the Spirit Calling Bell for that: the witch at the Church of Elleh gives it to you at
-  night once you have the horse, or the Twin Maiden Husks in the Roundtable Hold sell it for 100 runes. The order of
-  the jobs changes nothing for us.
+  1-rest.cmd      a merchant by his fire, a sleeper, a      about 5 minutes, hardly a fight
+                  soldier who sits, a guard who looks
+                  for you, and the aim of a bow
+  2-limgrave.cmd  among Kaiden Sellswords, then among       about 25 minutes, two slow fights
+                  the Demi-Humans of the Coastal Cave
+  3-liurnia.cmd   among Raya Lucaria Soldiers, then         about 25 minutes, two slow fights
+                  among Vulgar Militiamen
+  4-gelmir.cmd    among Leyndell Soldiers                   about 15 minutes, one slow fight
 
 
 Before you start
@@ -81,59 +68,59 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   1-margit.cmd (the early character):
+   1-rest.cmd (any character):
 
-     WHERE: the grace Castleward Tunnel, in Stormhill. From the grace Stormhill Shack take the road north, turn left at
-     the fork, and go up the hill past the soldiers into the tunnel.
-     Load the character there, press, and stand still for 10 seconds.
-     Open the menu, then Equipment, and look at the talismans: one place is open. Put one in if you have one. Close the
-     menus and press.
-     Go out of the tunnel's far end, over the bridge and through the golden fog, and beat Margit. Help: Sorcerer
-     Rogier's golden sign on the ground beside the fog; your spirit ashes; Margit's Shackle, which Patches sells in
-     Murkwater Cave. Try as often as you like; the job waits. When he has said his last words and is gone, press, and
-     stand still for 10 seconds.
-     Open Equipment again: a second place for a talisman should be open. Put another in if you have one. Close the
-     menus, press, and stand still for 10 seconds.
-     If you give up for the day, quit the game: the job can be started again another time, and both runs count.
+     WHERE: the grace Church of Elleh, in Limgrave. Load the character there.
+     BRING: a bow with arrows, or the telescope.
+     WHO: Kale, the merchant, who sits by the fire inside the ruined church. He is our man who is AWAKE: nothing is
+     meant to happen. Go right before him, do not talk to him, press, and stay there for 10 seconds.
+     WHO: a Kaiden Sellsword (a big mercenary) who sleeps sitting, his legs crossed, beside a fire. WHERE: from the
+     church go west, down to the beach; his fire is at its north end. It is the one of package 58. Crouch, lock on
+     without waking him, press, and let him sleep for 10 seconds. Wake him without a blow: walk about beside him or
+     strike the air. Press as he comes at you. Block and dodge for 20 seconds and do not kill him. Run away along the
+     beach. When he gives up and turns back, press, and watch him from afar for 40 seconds: does he lie down again?
+     WHO: a Godrick Soldier who sits or lies. WHERE: travel to the grace Gatefront; the soldiers' camp is in the ruins
+     beside it. Crouch, lock on to one who sits, press, and let him rest for 10 seconds. If none sits, take one who
+     lies.
+     WHO: a Godrick Soldier on his feet in the same camp. Crouch in the grass some way off and let him catch a glimpse
+     of you. The moment he stops and LOOKS AROUND, before he comes at you, press. If he comes at you at once, run
+     until he gives up and try again, or just press. Then step out before him and press when he comes at you. Block
+     and dodge for 20 seconds. Get away from them. Take a bow in both hands and aim, press while you aim, and keep
+     aiming for 10 seconds. If the character has no bow, use the telescope.
 
-   2-shack.cmd (the early character):
+   2-limgrave.cmd, 3-liurnia.cmd and 4-gelmir.cmd all ask the same for each kind of enemy:
 
-     WHERE: the grace Stormhill Shack, in Stormhill, the north of Limgrave. From the grace Gatefront take the road
-     north, up through the gate (Stormgate); the shack stands by the road after it.
-     Load the character there, press, and stand still for 10 seconds.
-     WHO: Roderika, the woman in the red hood who sits on the floor of the shack. Go right up to her WITHOUT THE TALK
-     KEY, count to ten and press.
-     Talk to her and press when the talk is over. Do the same a second and a third time: ONE PRESS AFTER EACH TALK,
-     before you talk to her again. That is what tells us which talk does what.
-     Talk on until she says the same thing twice, and press.
-     Rest at the grace beside the shack, talk to her once more, and press. Stand still for 10 seconds.
+     Lock on to one, and press. Watch them from cover for a minute, unseen. Fight them slowly for five minutes: walk
+     among them, block, dodge, strike seldom, and let some live. Hide until they give up, and press. Step out again,
+     and press when they come at you. Fight on for four minutes. Then write one line with Scroll Lock: who spoke WORDS
+     THAT YOU UNDERSTOOD, and when; or that nobody did. Then press. If they all fall, or you do, rest at the grace and
+     go back to them; the time goes on.
 
-   3-hold.cmd (your usual character):
+   2-limgrave.cmd (any character; BRING a weapon that does little harm, and a torch or a lantern for the cave):
 
-     WHERE: the grace Table of Lost Grace, in the Roundtable Hold. Load the character there, press, and stand still
-     for 10 seconds.
-     WHO: Roderika again. She stands by the fireplace in the hall of the round table or, once she tunes spirit ashes, in
-     the passage by Smithing Master Hewg. Go right up to her WITHOUT THE TALK KEY, count to ten and press.
-     Talk to her once, close any list that opens, and press.
-     If you have another character for whom she stands in the OTHER of the two places, load it and do the same. If you
-     have none, press three times and stand still for 10 seconds.
+     WHERE FIRST: the grace Agheel Lake North, in Limgrave.
+     WHO: Kaiden Sellswords, big mercenaries, often with a curved greatsword. From the grace go north-east, a little
+     past the sword monument. If nobody is there, take the sleeper on the beach west of the Church of Elleh.
+     WHO: Demi-Humans, small, hunched, half beasts. WHERE: the grace Coastal Cave. On foot: from the Church of
+     Elleh down to the beach, then south along the cliff to a dark opening. They are in the first hall past the grace.
 
-   4-road.cmd (the early character):
+   3-liurnia.cmd (a character who has been in Liurnia of the Lakes; BRING the same):
 
-     WHERE: the grace Summonwater Village Outskirts, in the north-east of Limgrave. From the grace Stormhill Shack
-     follow the main road east.
-     Load the character there, press, and stand still for 10 seconds.
-     WHO: D, Hunter of the Dead, the knight in gold and silver armour who stands over a dead man. WHERE: where you
-     found him in package 58, beside the main road WEST of this grace, between the bridge Saintsbridge and the village.
-     If you come to the bridge, you have gone too far. Go right up to him WITHOUT THE TALK KEY, count to ten and press.
-     Talk to him and press. Talk on until he says the same thing twice, and press.
-     Follow the road east into the village, along its western edge: its great foe waits in the water in the middle.
-     Lock on to a common skeleton that is up and moving, and press. Stay near it for 15 seconds and do not kill it.
-     Lock on to a skeleton of another kind (another weapon, bigger or smaller), press, and stay near it for 15
-     seconds.
-     WHO: the small tree that spoke to you in package 58. WHERE: travel to the grace Agheel Lake North in Limgrave, go
-     east and follow its voice to a small group of trees. Stand within two steps of it, WITHOUT THE TALK KEY, and do not
-     strike it or roll into it (it changes for good). Press, and stand there for a minute.
+     WHERE FIRST: the grace Gate Town Bridge.
+     WHO: Raya Lucaria Soldiers, foot soldiers in the academy's dress. From the grace go north-west into the drowned
+     town beside the bridge, Academy Gate Town. If nobody is there, they also stand in the Purified Ruins, in the east
+     of Liurnia.
+     WHO: Vulgar Militiamen, small and hooded, with a curved blade or a saw. WHERE: the grace Ravine-Veiled Village,
+     in the north-east of Liurnia. Climb the stairs and platforms above the village into the miners' caves. They lie
+     in wait. The players' wiki names these caves on its page of the Vulgar Militiamen. If nobody is there, it also
+     has them in the undergrowth south of the grace Scenic Isle, east of Slumbering Wolf's Shack.
+
+   4-gelmir.cmd (a character who has been on Mt. Gelmir; BRING a weapon that does little harm):
+
+     WHERE: the grace First Mt. Gelmir Campsite.
+     WHO: Leyndell Soldiers, foot soldiers in the capital's dress. From the grace go west; by the players' wiki eleven
+     of them stand there beside their dead. Do not go on up the hill: a big one guards it. If nobody is there, others
+     stand on the Altus Plateau.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -160,8 +147,8 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p59-margit,
-   job-p59-shack, job-p59-hold and job-p59-road. After all four or after each, as you like.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p60-rest,
+   job-p60-near, job-p60-liurnia and job-p60-gelmir. After all four or after each, as you like.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
@@ -187,60 +174,45 @@ that has a path, an address, or the name your PC knows you or itself by.
 What the jobs are after
 -----------------------
 
-  WHAT PACKAGE 58 ANSWERED. All of it is done and needs no second run:
-    - soldiers: you were among them for more than eight minutes, the game named none of them as a speaker, and you heard
-      no words. EldenNet may let them speak;
-    - people who call out by themselves: the game marks such a line in a place of its own, every time, and we know now
-      from how far away they start;
-    - Margit: the game names him as the speaker of his lines in the fight. In the filmed scene of his first entrance it
-      does not, so EldenNet must know such a scene by other means;
-    - a weapon in both hands: EldenNet's own reader saw the same as you did, at each of your presses;
-    - Roderika: you stood beside her in the shack, and the files say which of the game's people she is.
-  WHY THE STEPS READ DIFFERENTLY. You found package 58's too cryptic, and you were right. From now on each step says
-  who is meant, where they are, which grace is nearest, how to get there, and what to do if they are not there.
-  MARGIT. EldenNet must see a great foe fall at the moment it happens, and be silent while he says his last words.
-  This is the first such fall that we look at. The talisman pouch is your idea: how many talismans you can wear must be
-  a number of your character's sheet, and the pouch raises it. EldenNet has no use for it yet, but a character gets
-  this pouch only once, so we look now.
-  RODERIKA. Your idea as well, and it found a real hole. In the shack the game shows another name for her than in the
-  Roundtable Hold, and EldenNet knew her in the Hold alone: it would not have recognised her at your first meeting.
-  What is missing now is which of her talks sets which of the game's numbers, so that she can later remember what was
-  said, and what was not said yet.
-  RODERIKA IN THE HOLD. She has three stages there, and EldenNet has seen none of them in the game.
-  D. The same for him: his first words on the road, and what they set. What he murmurs over the dead man when you come
-  near is not that talk yet.
-  THE SKELETONS. EldenNet has no number for a common skeleton yet. The lock-on and the picture tell us which is which.
-  THE FILMED SCENES. EldenNet will know them by the camera, whose view gets narrower there than in play.
-  THE TREE. In package 58 it called again and again while you were some way off. If it goes on while you stand beside
-  it, nobody could hold a conversation with it, and EldenNet would have to be built for that.
+  WHO RESTS. A sleeper should not greet you, and nobody at rest should start to talk to you. In package 58 one number
+  told the sleeper from the others: the number of the movement he is in. Now EldenNet's own reader reads it of
+  everyone near.
+  WHO HAS NOTICED YOU. Another number was 1 while a foe did not know of you, and more afterwards. That would give a
+  guard something to say before the fight. We do not know yet what 2 means: that he looks around, or that he has seen
+  you. The step with the guard who looks around is for that.
+  THE BOW. EldenNet tells a filmed scene by the camera, whose view gets narrower there than in play. Aiming makes it
+  narrower too, and we have never seen by how much.
+  THE FIGHTERS. EldenNet lets a kind of enemy speak only once we know that the game gives it no words of its own. For
+  the soldiers of the castles that is done. These five kinds are the next, ten minutes each.
 
 What it reads, and what goes into the files
 -------------------------------------------
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). Only 1-margit.cmd reads the sheet; none of the four reads the save data.
+data on 22 December ("Allow from now on"). None of these four jobs reads the sheet or the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and has,
-and its two numbers); the spirits you have called; 209 of the game's event flags and at most 46 of the job's own, once
-a second; the spots of the game's display that name a character; and the numbers that say which menu is up.
+and its two numbers); the spirits you have called; 209 of the game's event flags and, in 1-rest.cmd, the merchant's
+twenty, once a second; the spots of the game's display that name a character; and the numbers that say which menu is
+up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
+  Of everyone within forty metres it also says, by the game's two numbers for each, whether they rest and how far they
+  have noticed you.
   In all four jobs one of them is the number of the line being spoken, a number and never a word: it stays in
   the report, on your PC and in my scratch folder.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
   thirty times a second, from the moment your save is loaded until two seconds after the last press. In all four
-  what the game keeps of a talk, in 1-margit.cmd your character's sheet as well, and in 4-road.cmd the four characters
-  nearest to you. Each tape also has the camera and the objects of the older
-  tapes.
-  Before anything reaches a tape, text is blanked, and so are your character's name and your account's number. The
-  name is read for that at every look; where it cannot be read, that look is not kept. A tape is 512 MB at the very
-  most.
+  what the game keeps of a talk, and the four characters nearest to you. Each tape also has the camera and the objects
+  of the older tapes. Before anything reaches a tape, text is blanked, and so are your character's name and your
+  account's number. The name is read for that at every look; where it cannot be read, that look is not kept. A tape is
+  512 MB at the very most.
 
   The pictures: at each press while a save is loaded, when a watched flag or a menu changes, when a bar comes or
   goes, every ten seconds of a fight, two seconds after some of these, one each half minute otherwise, and one for each

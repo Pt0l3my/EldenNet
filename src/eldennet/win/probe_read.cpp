@@ -814,6 +814,9 @@ class Body final : public en::gal::TaskBody {
                              world_summons_near_.load(std::memory_order_acquire));
         backend->set_menu_leads(world_menu_leads_.load(std::memory_order_acquire));
         backend->set_walk(world_walk_.load(std::memory_order_acquire));
+        auto* const leads_watch = layout_watch_.load(std::memory_order_acquire);
+        const bool leads = world_fields_now_ && leads_watch != nullptr && leads_watch->wants_leads();
+        backend->set_near_leads(leads);
         // The frame's own cost (Engine's K163): its time by this thread's clock, and the bytes and copies of its reads.
         const std::uint64_t frame_began = quiet_.now_us();
         const en::gal::ErBackend::WorldAlone alone = backend->world_alone(gt, world_fields_now_);
@@ -843,6 +846,14 @@ class Body final : public en::gal::TaskBody {
             layout_felled_[n++] = {one.handle, one.param, one.entity, one.dead, who, one.felled_kind};
           }
           watch->felled(frame.qpc_now_us, std::span(layout_felled_.data(), n));
+        }
+        // And of each, where a job asks for them, round 48's two leads (package 60).
+        if (leads) {
+          for (std::size_t i = 0; i < layout_near_n_; ++i) {
+            const auto& one = alone.near_ones[i];
+            layout_leads_[i] = {one.handle, one.param, one.entity, one.dead, one.animation, one.noticed};
+          }
+          leads_watch->leads(frame.qpc_now_us, std::span(layout_leads_.data(), layout_near_n_));
         }
         if (foes) {
           // The thirty-sixth round: the foes watch's look, over this frame's near characters, and its tally. The
@@ -1228,6 +1239,7 @@ class Body final : public en::gal::TaskBody {
   std::array<en::gal::LayoutValue, lodestar::LayoutWatch::kMaxFields> layout_values_{};
   std::array<en::gal::LayoutNear, en::gal::ErBackend::WorldAlone::kNearOnes> layout_near_{};  // the last frame's
   std::array<en::gal::LayoutFelled, en::gal::ErBackend::WorldAlone::kNearOnes> layout_felled_{};
+  std::array<en::gal::LayoutNearLead, en::gal::ErBackend::WorldAlone::kNearOnes> layout_leads_{};
   std::size_t layout_near_n_ = 0;
   std::atomic<std::uint64_t> busy_ms_{0};
   std::uint64_t busy_us_ = 0;

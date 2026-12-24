@@ -42,7 +42,7 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "menus",       "popup",      "loading",    "world_clock", "camera",      "view",       "event_flags",
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
-    "hud_leads",   "grip_node"};
+    "hud_leads",   "grip_node",  "animation"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -236,6 +236,12 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::PlayerCharacter, "map_id", Kind::Int, kPlayer, true},
     // Round 39's tape: the throw's state is not in the part itself but in what its pointer leads to.
     {Cls::Grip, "node", Kind::Ptr, kCombat, false},
+    // Round 48's tapes, leads both (Engine's K707). The number of the animation a character is in: 700 to 799 while it
+    // rests in a pose. And how far it has noticed the player: 1 before, more after, nothing once it is dead. A snapshot
+    // says either only where the table calls the field confirmed; a job reads them as they are.
+    {Cls::Parts, "animation", Kind::Ptr, kWorld, true},
+    {Cls::Animation, "number", Kind::Int, kWorld, true},
+    {Cls::Vitals, "noticed", Kind::Int, kWorld, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

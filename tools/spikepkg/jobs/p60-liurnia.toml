@@ -1,0 +1,120 @@
+# Package 60, asked by Engine Support (S13.4.b): EldenNet holds its lines for a kind of common fighter for as long as
+# nobody knows whether the game gives that kind words of its own. DESIGN asks for ten minutes a kind, alive within
+# twenty metres, all rounds together, and the tester's ears. Here: soldiers of Raya Lucaria and vulgar militiamen
+# (none of either yet). The minute from cover, and being lost and found again, are the moments a guard is likeliest to
+# say something; they also show the two leads of round 48 once more, what a character is doing and whether it has
+# noticed the player.
+# Places: the players' wiki, read 2026-12-24, a lead until the round shows them.
+schema = 1
+id = "p60-liurnia"
+what = "soldiers of Raya Lucaria, and vulgar militiamen"
+
+[seek]
+fields = ["player_character.locked_on", "talk_record.speaker", "talk_record.last_speaker", "talk_record.line",
+          "menus.subtitle_talk", "menus.subtitle_event", "menus.screen_state", "menus.open_kinds",
+          "vitals.noticed", "animation.number", "view.fov"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+behind = true
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character who has been in Liurnia"
+detail = "ABOUT 25 MINUTES. BRING: a weapon that does little harm, and a torch or a lantern for the caves. WHERE: the grace Gate Town Bridge, Liurnia of the Lakes. When you stand there and can move, press Pause."
+button = "I am at Gate Town Bridge"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Lock on to a Raya Lucaria Soldier"
+detail = "WHO: a Raya Lucaria Soldier (a foot soldier in the academy's dress). WHERE: from the grace Gate Town Bridge go north-west into the drowned town beside the bridge, Academy Gate Town. Creep up, lock on, press Pause. NOBODY THERE? They also stand in the Purified Ruins, in the east of Liurnia."
+button = "I am locked on to one"
+expect = ["looks", "field:1"]
+
+[[step]]
+wait = 60
+title = "Watch them, unseen"
+detail = "Stay in cover near them. LISTEN: do they mutter, talk to each other, speak words?"
+
+[[step]]
+wait = 300
+title = "Fight them slowly, and let some live"
+detail = "Stay among them: walk, block, dodge, strike seldom. LISTEN for words that you understand. If they all fall, or you do: rest at the grace and go back."
+
+[[step]]
+do = "Hide until they give up"
+detail = "Get out of their sight, but stay near. When nobody follows you any more, press Pause."
+button = "They have given up"
+expect = ["looks"]
+
+[[step]]
+do = "Let them see you again"
+detail = "Step out into the open. When they come at you, press Pause."
+button = "They have seen me"
+expect = ["looks"]
+
+[[step]]
+wait = 240
+title = "Fight on, slowly"
+detail = "As before, and listen. If they all fall, or you do: rest at the grace and go back."
+
+[[step]]
+do = "Did the Raya Lucaria Soldiers speak words?"
+detail = "Press Scroll Lock and write one line: who spoke words that you understood, and when; or that nobody did. Then press Pause."
+button = "I have written it down"
+expect = ["looks"]
+
+[[step]]
+do = "Lock on to a Vulgar Militiaman"
+detail = "WHO: a Vulgar Militiaman (small, hooded, with a curved blade or a saw). WHERE: the grace Ravine-Veiled Village, north-east Liurnia. Climb the stairs and platforms above it into the miners' caves. They lie in wait: go slowly. NOBODY THERE? South of the grace Scenic Isle, east of Slumbering Wolf's Shack, they hide in the undergrowth."
+button = "I am locked on to one"
+expect = ["looks", "field:1"]
+
+[[step]]
+wait = 60
+title = "Watch them, unseen"
+detail = "Stay in cover near them. LISTEN: do they mutter, talk to each other, speak words?"
+
+[[step]]
+wait = 300
+title = "Fight them slowly, and let some live"
+detail = "Stay among them: walk, block, dodge, strike seldom. LISTEN for words that you understand. If they all fall, or you do: rest at the grace and go back."
+
+[[step]]
+do = "Hide until they give up"
+detail = "Get out of their sight, but stay near. When nobody follows you any more, press Pause."
+button = "They have given up"
+expect = ["looks"]
+
+[[step]]
+do = "Let them see you again"
+detail = "Step out into the open. When they come at you, press Pause."
+button = "They have seen me"
+expect = ["looks"]
+
+[[step]]
+wait = 240
+title = "Fight on, slowly"
+detail = "As before, and listen. If they all fall, or you do: rest at the grace and go back."
+
+[[step]]
+do = "Did the Vulgar Militiamen speak words?"
+detail = "Press Scroll Lock and write one line: who spoke words that you understood, and when; or that nobody did. Then press Pause."
+button = "I have written it down"
+expect = ["looks"]
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

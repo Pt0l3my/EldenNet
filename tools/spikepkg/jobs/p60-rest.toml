@@ -1,0 +1,111 @@
+# Package 60's first job, at Engine's word (K707): the two leads of round 48 read by EldenNet's own reader of each one
+# near. `animation.number`: 700 to 799 while someone rests in a pose, on a sleeper, a sitter, a merchant by his fire
+# and a guard on his feet. `vitals.noticed`: 1 before, more once the player is noticed; what 2 says (does he look for
+# the player, or has he seen it?) is the step in which one only looks around. And the view's angle while a bow is
+# drawn or the telescope is used, beside the rule that tells a filmed scene by a narrow view.
+# The flags are the merchant's own stages (Quarry, from the talk's script): 4705 as he usually is, and 4717, the step
+# before it, LIKELY his sleep. Clear and set as he sits awake would bear that out.
+# Places: the players' wiki, read 2026-12-24, and rounds 38 to 48.
+schema = 1
+id = "p60-rest"
+what = "who rests, who has noticed you, and a bow's aim"
+
+[seek]
+flags = [[4700, 4719]]
+fields = ["player_character.locked_on", "talk_record.speaker", "talk_record.last_speaker", "talk_record.line",
+          "menus.subtitle_talk", "menus.subtitle_event", "menus.screen_state", "menus.open_kinds",
+          "vitals.noticed", "animation.number", "view.fov"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+behind = true
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Stand before Kale, the merchant"
+detail = "ABOUT 5 MINUTES. BRING: a bow with arrows, or the telescope. Load your character for tests. WHO: Kale, by the fire inside the ruined church. WHERE: the grace Church of Elleh, Limgrave. He is our man who is AWAKE: nothing is meant to happen, so do not talk to him. When you stand right before him, press Pause."
+button = "I stand before Kale"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stay beside Kale"
+
+[[step]]
+do = "Lock on to the sleeping Kaiden Sellsword"
+detail = "WHO: a Kaiden Sellsword (a big mercenary) who sleeps sitting, his legs crossed, beside a fire. WHERE: from the Church of Elleh go west down to the beach; his fire is at its north end. Crouch, lock on without waking him, press Pause. NOBODY THERE? Any other who sleeps will do."
+button = "I am locked on to a sleeper"
+expect = ["looks", "field:1"]
+
+[[step]]
+wait = 10
+title = "Let him sleep"
+
+[[step]]
+do = "Wake him without a blow"
+detail = "Walk about near him, or strike the air, until he gets up. Press Pause as he comes at you."
+button = "He is awake"
+expect = ["looks"]
+
+[[step]]
+wait = 20
+title = "Block and dodge, do not kill him"
+
+[[step]]
+do = "Run from him until he gives up"
+detail = "Run along the beach. When he turns back, press Pause."
+button = "He has turned back"
+expect = ["looks"]
+
+[[step]]
+wait = 40
+title = "Watch him from afar"
+detail = "Stay out of his sight if you can, and see whether he lies down again."
+
+[[step]]
+do = "Lock on to a Godrick Soldier who sits or lies"
+detail = "WHO: a Godrick Soldier at rest. WHERE: travel to the grace Gatefront. The soldiers' camp is in the ruins beside it; some rest there. Crouch, lock on to one who SITS if you can, press Pause. NOBODY SITS? One who lies, or any other."
+button = "I am locked on to one"
+expect = ["looks", "field:1"]
+
+[[step]]
+wait = 10
+title = "Let him rest"
+
+[[step]]
+do = "Let a guard look around for you"
+detail = "WHO: a Godrick Soldier on his feet, in the same camp. Crouch in the grass at some distance and let him catch a glimpse of you. The moment he stops and looks around, before he comes at you, press Pause. HE CAME AT YOU AT ONCE? Run until he gives up and try again, or just press."
+button = "He looks around"
+expect = ["looks"]
+
+[[step]]
+do = "Let him see you"
+detail = "Step out before him. When he comes at you, press Pause."
+button = "He has seen me"
+expect = ["looks"]
+
+[[step]]
+wait = 20
+title = "Block and dodge"
+
+[[step]]
+do = "Aim a bow"
+detail = "Get away from them first. Take a bow in both hands and aim, so that the view comes nearer. Press Pause while you aim. NO BOW? Use the telescope, or just press."
+button = "I am aiming"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Keep aiming"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."
