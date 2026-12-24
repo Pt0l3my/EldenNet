@@ -34,6 +34,7 @@ stirs = ["talk of the Erdtree",
          "a Tarnished resting at grace"]
 
 [public]
+seen_as = "a calm, guarded woman in a dark robe"
 summary = "A calm, guarded woman met at grace, in accord with a Tarnished: she makes them stronger from the runes they gather, and asks passage to the Erdtree's foot."
 appearance = "A woman of calm, guarded bearing in a dark robe, met at grace."
 role = "a guide met at grace"

@@ -34,6 +34,7 @@ stirs = ["any slight to his house",
          "a show of good manners"]
 
 [public]
+seen_as = "a nobleman standing tall in a rich robe"
 summary = "A grand-spoken nobleman standing on top of a ruin and calling down to passers-by, sure that the land is owed to his house."
 appearance = "A nobleman, standing tall in a rich robe."
 role = "a nobleman, heir of the house of Haight"

@@ -32,6 +32,7 @@ stirs = ["talk of the castle",
          "a kindness from a stranger"]
 
 [public]
+seen_as = "a quiet young noblewoman"
 summary = "A noblewoman sitting alone in a shack by the road below the castle, grieving, and without the heart to go on."
 appearance = "A noblewoman, quiet in her bearing."
 role = "a noblewoman far from home"

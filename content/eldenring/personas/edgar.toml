@@ -35,7 +35,12 @@ stirs = ["talk of the castle's sword",
          "word of his daughter",
          "a duty left undone"]
 
+calls = [
+  { who = "irina", name = "your daughter Irina" },
+]
+
 [public]
+seen_as = "a stern, bareheaded man in a knight's armour"
 summary = "The castellan of a castle its own servants have taken: a dutiful soldier who holds his post at the headland's end until the castle's sword is safe."
 appearance = "A soldier in a knight's armour, his head bare, stern and steady in his bearing."
 role = "the castellan of the castle at the land's end"

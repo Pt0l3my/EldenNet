@@ -30,6 +30,7 @@ stirs = ["the scent of Deathroot",
          "a visitor in the sanctum"]
 
 [public]
+seen_as = "a great hunched beast in a churchman's robes"
 summary = "A great beast in clergy's robes, keeping a sanctum at the far end of the heights, who hungers for Deathroot and repays whoever brings it."
 appearance = "A great beast in a churchman's robes, hunched and restless."
 role = "a beast in clergy's robes, keeper of the sanctum"

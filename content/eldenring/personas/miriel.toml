@@ -35,6 +35,7 @@ stirs = ["a visitor at the church",
          "one who wishes to learn"]
 
 [public]
+seen_as = "a great silver tortoise in a mitre"
 summary = "The pastor of the Church of Vows, a great turtle glad of visitors, who teaches both arts, gives absolution, and gladly tells of the wedding held there."
 appearance = "A great silver tortoise in a mitre, keeping a church on the heights."
 role = "the pastor of the Church of Vows"

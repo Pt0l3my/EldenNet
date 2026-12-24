@@ -32,7 +32,13 @@ stirs = ["a howl, or word of wolves",
          "talk of a hunt or a hunted man",
          "a broken promise or a betrayal"]
 
+calls = [
+  { who = "ranni", name = "Lady Ranni" },
+  { who = "kale", name = "Kalé" },
+]
+
 [public]
+seen_as = "a tall warrior with a wolf's head"
 summary = "A towering wolf-headed warrior in dark armour, met in the misty woods of the grassland's east, who is hunting a man and wants help with it."
 appearance = "A tall, broad figure with a wolf's head, in dark plate and a ragged cloak, a great sword across his back."
 role = "a warrior who keeps his own counsel"

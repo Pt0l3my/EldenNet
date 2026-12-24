@@ -7,6 +7,7 @@ schema = 1
 [[entry]]
 id      = "lore.figures.manor.tanith"
 about   = "tanith"
+called  = "Tanith"
 audience = ["faction:volcano_manor"]
 when    = ["runes >= 1 && reached('volcano_manor')"]
 spoiler = 1
@@ -21,6 +22,7 @@ text    = "Tanith is the lady of Volcano Manor, gracious to its guests and certa
 
   [[entry.part]]
   id      = "gone"
+  called  = "Tanith"
   when    = ["runes >= 2 && reached('volcano_manor') && flag('boss.morgott') && passed('tanith.devouring')"]
   spoiler = 3
   topics  = ["tanith gone", "where tanith went"]
@@ -29,6 +31,7 @@ text    = "Tanith is the lady of Volcano Manor, gracious to its guests and certa
 [[entry]]
 id      = "lore.figures.manor.rya"
 about   = "rya"
+called  = "Rya"
 audience = ["faction:volcano_manor"]
 when    = ["runes >= 1 && reached('volcano_manor')"]
 spoiler = 1
@@ -43,6 +46,7 @@ text    = "Rya has brought many of its guests to Volcano Manor. She is shy, and 
 
   [[entry.part]]
   id      = "away"
+  called  = "Rya"
   when    = ["reached('volcano_manor') && passed('rya.asks_death') && !passed('rya.woken')"]
   spoiler = 2
   topics  = ["rya gone", "where rya is", "where rya went"]
@@ -51,6 +55,7 @@ text    = "Rya has brought many of its guests to Volcano Manor. She is shy, and 
 [[entry]]
 id      = "lore.figures.manor.bernahl"
 about   = "bernahl"
+called  = "Bernahl"
 audience = ["faction:volcano_manor"]
 when    = ["reached('volcano_manor') && passed('bernahl.at_manor')"]
 spoiler = 2
@@ -65,6 +70,7 @@ text    = "Bernahl is a veteran knight who joined Volcano Manor. He teaches the 
 
   [[entry.part]]
   id      = "left"
+  called  = "Bernahl"
   when    = ["reached('volcano_manor') && passed('bernahl.at_manor') && world('manor_lord_fallen')"]
   spoiler = 2
   topics  = ["bernahl gone", "where bernahl went"]
@@ -73,6 +79,7 @@ text    = "Bernahl is a veteran knight who joined Volcano Manor. He teaches the 
 [[entry]]
 id      = "lore.figures.manor.patches"
 about   = "patches"
+called  = "Patches"
 audience = ["faction:volcano_manor"]
 when    = ["reached('volcano_manor') && passed('patches.manor')"]
 spoiler = 2
@@ -87,6 +94,7 @@ text    = "Patches is a bald, smooth-talking trader who came to Volcano Manor wi
 
   [[entry.part]]
   id      = "left"
+  called  = "Patches"
   when    = ["reached('volcano_manor') && passed('patches.manor') && world('manor_lord_fallen')"]
   spoiler = 2
   topics  = ["patches gone", "where patches went"]
@@ -95,6 +103,7 @@ text    = "Patches is a bald, smooth-talking trader who came to Volcano Manor wi
 [[entry]]
 id      = "lore.figures.manor.diallos"
 about   = "diallos"
+called  = "Diallos"
 audience = ["faction:volcano_manor"]
 when    = ["reached('volcano_manor') && passed('diallos.joined') && !passed('diallos.in_jarburg')"]
 spoiler = 2
@@ -109,6 +118,7 @@ text    = "Diallos, a young knight of House Hoslow, has joined Volcano Manor, an
 
   [[entry.part]]
   id      = "left"
+  called  = "Diallos"
   when    = ["reached('volcano_manor') && passed('diallos.joined') && !passed('diallos.in_jarburg') && world('manor_lord_fallen')"]
   spoiler = 2
   topics  = ["diallos gone", "where diallos went"]

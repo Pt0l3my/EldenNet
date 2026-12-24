@@ -33,6 +33,7 @@ stirs = ["a weapon worth the working",
          "idle talk at the forge"]
 
 [public]
+seen_as = "a smith chained to his forge"
 summary = "A rough-spoken smith chained to his forge in the Roundtable Hold, tireless at the anvil, with no talk for anything but the work."
 appearance = "A smith chained to his forge, at work at the anvil."
 role = "the smith of the hold"

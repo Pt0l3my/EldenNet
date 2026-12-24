@@ -36,6 +36,7 @@ stirs = ["an offer of help on the road",
          "talk of the far light"]
 
 [public]
+seen_as = "a blind young woman"
 summary = "A blind young woman, soft-spoken and pleading, who follows a far light she cannot see and asks travellers for a certain fruit to guide her towards it."
 appearance = "A blind young woman."
 role = "a blind traveller following a far light"

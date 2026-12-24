@@ -36,7 +36,12 @@ stirs = ["word of the needle",
          "talk of the scarlet rot",
          "word of the girl"]
 
+calls = [
+  { who = "millicent", name = "Millicent" },
+]
+
 [public]
+seen_as = "an old man with the look of a sage"
 summary = "A kindly old sage who lives alone and teaches sorcery, and asks a traveller to find a needle that might ease a sick girl's suffering."
 appearance = "An old man with the look of a sage."
 role = "a sage who lives alone"

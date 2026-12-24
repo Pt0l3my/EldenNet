@@ -52,6 +52,7 @@ review  = "A1-the-late-state-audit"
 [[entry]]
 id      = "lore.figures.carian.iji"
 about   = "iji"
+called  = "Iji"
 audience = ["faction:carian"]
 when    = ["reached('liurnia') && passed('ranni.in_service')"]
 spoiler = 2
@@ -67,6 +68,7 @@ text    = "Iji, an old troll, has long been smith and counsellor to the lake cou
 [[entry]]
 id      = "lore.figures.carian.blaidd"
 about   = "blaidd"
+called  = "Blaidd"
 audience = ["faction:carian"]
 when    = ["reached('liurnia') && passed('ranni.in_service') && !passed('iji.told_of_death')"]
 spoiler = 2
@@ -82,6 +84,7 @@ text    = "Blaidd is a half-wolf, a warrior sworn to the lake country's royal ho
 [[entry]]
 id      = "lore.figures.carian.seluvis"
 about   = "seluvis"
+called  = "Seluvis"
 audience = ["faction:carian"]
 when    = ["reached('liurnia') && passed('ranni.in_service')"]
 spoiler = 2

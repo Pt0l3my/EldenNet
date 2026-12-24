@@ -32,6 +32,7 @@ stirs = ["a torn or bloodied garment",
          "demi-humans, or word of them"]
 
 [public]
+seen_as = "a small, hunched creature with a tail, in patched clothes"
 summary = "A small demi-human seamster, found hiding in the brush by the road, who shrinks from being looked at."
 appearance = "A hunched little tailed figure in patched clothes."
 role = "a mender of clothes"
@@ -153,6 +154,7 @@ journey = "Told that he was beautiful as he was, he put away the thought of bein
 
 [[stages]]
 id = "reborn"
+seen_as = "a silent young man in patched clothes"
 when = "passed('boc.reborn')" # LIKELY read in the scripts (en-0076; tracks.md §9): another end; he answers no one
 at = "raya_lucaria"
 chat = "refuse"

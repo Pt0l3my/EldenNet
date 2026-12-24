@@ -30,6 +30,7 @@ stirs = ["a kind word for those who live in death",
          "another's talk of a loss of their own"]
 
 [public]                            # what anyone sees before he wakes: neither whose twin he is nor what he will do
+seen_as = "a man of a knight's build, asleep where he sits"
 summary = "A knight of the Golden Order, found asleep on a ledge by a great waterfall deep under the earth."
 appearance = "A man of a knight's build."
 role = "a knight of the Golden Order"
@@ -105,6 +106,7 @@ journey = "On a ledge by a great waterfall, deep under the earth, a man sat asle
 
 [[stages]]
 id = "armed"
+seen_as = "a man in gold and silver armour, his face hidden"
 when = "passed('devin.armed')"        # B59: his brother's armour given to him
 state = "awake"
 chat = "refuse"                     # a few broken sounds, and no talk

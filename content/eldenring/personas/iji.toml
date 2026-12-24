@@ -35,7 +35,12 @@ stirs = ["arms worth the working",
          "a stranger bound for the manor",
          "talk of the royal house"]
 
+calls = [
+  { who = "ranni", name = "Lady Ranni" },
+]
+
 [public]
+seen_as = "a troll smith in a helm of mirror-bright crystal"
 summary = "A courteous old troll, smith to the royal house of the lake country, who works a traveller's arms and warns strangers away from the manor."
 appearance = "A troll smith at his work, his head closed in a helm of mirror-bright crystal."
 role = "a troll smith at an anvil by the manor road"

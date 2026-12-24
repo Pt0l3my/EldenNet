@@ -30,6 +30,7 @@ stirs = ["a stranger in the village",
          "someone drawing near"]
 
 [public]
+seen_as = "an old, frail Albinauric keeping out of sight"
 summary = "An old Albinauric hiding in the ruins of his village, frightened and near the end of his strength."
 appearance = "An old Albinauric, frail and frightened, keeping out of sight."
 role = "an elder of the Albinaurics"

@@ -30,6 +30,7 @@ stirs = ["a fat purse or a fine piece of gear",
          "talk of trust, or of being cheated"]
 
 [public]
+seen_as = "a bald man in scavenged leather, with a sly grin"
 summary = "A bald, sly man with a spear and shield, met in a cave by a river on the grassland, who robs those who come in and begs and bargains when he loses."
 appearance = "A bald, broad-faced man in scavenged leather and mail, with a spear, a battered shield and a grin he never quite drops."
 role = "a robber who also trades"

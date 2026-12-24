@@ -37,6 +37,7 @@ stirs = ["word fresh from the roads",
          "talk of the Elden Ring"]
 
 [public]
+seen_as = "a man in a helm covered with eyes and ears"
 summary = "The polished, ambitious leader of the Roundtable Hold, who knows something of everything and shares what he knows for a price in news."
 appearance = "A polished man in a helm covered with eyes and ears."
 role = "the leader of the hold"

@@ -36,7 +36,12 @@ stirs = ["the risen dead",
          "talk against the Golden Order",
          "one who lives in death"]
 
+calls = [
+  { who = "gurranq", name = "Gurranq" },
+]
+
 [public]
+seen_as = "a man in gold and silver armour, his face hidden"
 summary = "An earnest, rigid hunter of the dead in gold and silver armour, sworn to the Golden Order, who hunts those who live in death and warns the living of what haunts the land."
 appearance = "A man in gold and silver armour, his face hidden by a helm worked as two twins entwined."
 role = "a hunter of the dead, of the Golden Order"

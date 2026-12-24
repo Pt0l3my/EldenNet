@@ -31,6 +31,7 @@ stirs = ["a Tarnished drawing near",
          "word of a wolf"]
 
 [public]
+seen_as = "an Albinauric woman with a bow"
 summary = "An Albinauric archer who sits beside a dead wolf before a shack by the lake, bitter and wanting nothing from strangers."
 appearance = "An Albinauric woman with a bow."
 role = "an archer of the Albinaurics"

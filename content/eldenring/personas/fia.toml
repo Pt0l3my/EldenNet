@@ -34,6 +34,7 @@ stirs = ["a weary Tarnished",
          "talk of the dying"]
 
 [public]
+seen_as = "a sorrowful woman in a black hooded robe"
 summary = "A tender, sorrowful woman, a companion to the dying, who offers to hold a weary Tarnished a while."
 appearance = "A woman of gentle, sorrowful bearing, in a robe of soft black cloth, its hood drawn over her head."
 role = "a companion to the dying"

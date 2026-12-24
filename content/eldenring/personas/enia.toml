@@ -34,6 +34,7 @@ stirs = ["a Tarnished who bears a Great Rune",
          "something brought for trade"]
 
 [public]
+seen_as = "a very old woman sitting beside the Two Fingers"
 summary = "An old finger reader of the Roundtable Hold, who receives only a Tarnished who bears a Great Rune, speaks for the Two Fingers to them, and trades for what the greatest of the fallen leave."
 appearance = "An old woman, a finger reader of the hold."
 role = "the finger reader of the hold"

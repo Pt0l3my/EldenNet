@@ -36,6 +36,7 @@ stirs = ["a Tarnished who wishes to learn prayers",
          "talk of the Erdtree"]
 
 [public]
+seen_as = "a gentle man in a cleric's robe"
 summary = "A devout, warm-spoken man of the faith who teaches the Erdtree's prayers to any Tarnished who asks."
 appearance = "A devout man of the faith, gentle in his bearing."
 role = "a teacher of the Erdtree's prayers"

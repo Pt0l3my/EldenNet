@@ -32,6 +32,7 @@ stirs = ["cowardice before a fight",
          "an offer to fight beside her"]
 
 [public]
+seen_as = "a warrior woman with a pair of axes"
 summary = "A steady warrior of few words with a pair of axes, met inside the castle, who means to bring down its lord."
 appearance = "A warrior with a pair of axes."
 role = "a Tarnished warrior of few words"
