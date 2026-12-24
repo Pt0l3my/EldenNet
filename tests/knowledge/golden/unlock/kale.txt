@@ -10,8 +10,9 @@
 known always fact s0 text trade
     A lone trader lives by knowing which roads are watched, which are washed out, and who pays.
 known topic fact s0 text road_trade
-    At this fire are sold arrows and bolts, throwing knives, a torch, a few clay pots, a telescope, a coat of mail and
-    some old notes. A newcomer does best to buy the crafting kit first.
+    At this fire are sold arrows and bolts, throwing knives, a torch, a few clay pots, a telescope, a coat of mail, a
+    leather shield, a finger remedy, books of recipes and some old notes. That is the whole stock. A newcomer does best
+    to buy the crafting kit first.
 known topic fact s0 text howler
     The howling in the Mistwood is no beast's. The one who howls there does no harm to a well-meaning traveller, and
     comes down to anyone who signals to him from right below.

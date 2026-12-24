@@ -871,6 +871,10 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     The storm castle has a new lord, and you serve in her hall. You still have things to sell.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s3 text stock_at_court
+    For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler,
+    a studded fist wrap, a bandit's clothes, a finger remedy, one ancient dragon's smithing stone and a few rotting
+    fingers. That is the whole stock.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord

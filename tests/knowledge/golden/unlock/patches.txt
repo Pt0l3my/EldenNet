@@ -7,6 +7,10 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == patches @ after_godrick
+known topic fact s0 text stock
+    For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, a
+    thrusting sword, a wooden shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a
+    recipe book, a finger remedy and rotting fingers. That is the whole stock.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -630,6 +634,7 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 
 == patches @ after_rykard
 = as @ after_godrick
+- known topic fact s0 text stock
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 text lore.places.liurnia.lake_country
 - known topic rumour s0 text lore.places.liurnia.lake_country#academy

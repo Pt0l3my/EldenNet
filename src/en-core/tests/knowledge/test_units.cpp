@@ -619,7 +619,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool ash = v == "corhyn";
     // B83 (the girl in the shack) gave one of them the line on her name.
     const bool name = v == "roderika";
-    CHECK_MESSAGE(n.review == (name      ? "B83-the-girl-in-the-shack"
+    // B92 (what the sellers sell) gave three of them their stock, by topic.
+    const bool sells = v == "patches" || v == "gostoc" || v == "iji";
+    CHECK_MESSAGE(n.review == (sells     ? "B92-what-the-sellers-sell"
+                               : name    ? "B83-the-girl-in-the-shack"
                                : ash     ? "B75-the-middle-hours"
                                : again   ? "B73-the-first-hours"
                                : late    ? "B65-the-late-game"
@@ -651,6 +654,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
       }
       ++own;
       const std::string at = n.npc + "." + s.id;
+      // A seller's stock (B92) is block 7's, by topic, and no step of a road: the lists of the three and no others.
+      if (sells && s.id.rfind("stock", 0) == 0) {
+        CHECK_MESSAGE(s.block == UnitBlock::Known, at);
+        CHECK_MESSAGE(s.mode == UnitMode::Topic, at);
+        continue;
+      }
       CHECK_MESSAGE(s.block != UnitBlock::Known, at);
       const bool tracked = std::all_of(s.when.source.begin(), s.when.source.end(), [&](const std::string& c) {
         return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind("flag" + own_step, 0) == 0 ||

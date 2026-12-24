@@ -6,8 +6,9 @@
 schema = 1
 npc    = "iji"
 drafted = "assisted"
-# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P25-batches-sixteen-and-seventeen.
-review  = "B33-what-they-offer-to-tell"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P25-batches-sixteen-and-seventeen, and
+# B92-what-the-sellers-sell (his stock).
+review  = "B92-what-the-sellers-sell"
 
 # ---- Block 3, his own road (tracks.md §17): each opened by a stage of his persona's track ----
 
@@ -62,3 +63,23 @@ block   = "self"
 when    = ["during('told_of_death')"]
 spoiler = 3
 text    = "This Tarnished has brought you word that Blaidd is dead. You are shaken: you count the gaoling a bad mistake of your own, and you mean to follow him soon and hope to be forgiven."
+
+# ---- Block 7, by topic ----
+
+# His stock (B92), and what the wolf's word adds to it.
+[[segment]]
+id        = "stock"
+when      = ["true"]
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "smithing stone", "somber stone"]
+text      = "For sale at this anvil are smithing stones of the somber kind, for arms unlike any other. That is the whole stock."
+
+[[segment]]
+id        = "stock_for_a_friend"
+when      = ["since('sent_by_wolf') && passed('iji.sent_by_wolf')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "crest", "charm"]
+text      = "One thing more is for sale at this anvil to whoever the half-wolf sends: a fine crest of the royal house, worn as a charm."
