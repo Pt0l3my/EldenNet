@@ -1822,6 +1822,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1797 | 2026-12-24 | A change that could not be saved is told on the pages and tried again; a configuration file that can't be read is never written over | FACT | `#settings` `#providers` `#pages` `#testing` |
 | 1798 | 2026-12-24 | The memory file in trouble is told on the pages for as long as it lasts; damage is found by the start backup, and the newest sound backup opened at once | FACT | `#memory` `#pages` `#testing` |
 | 1799 | 2026-12-24 | Two ways in which an old result passes for a new one | METHOD | `#tests` `#build` |
+| 1800 | 2026-12-24 | A list by topic of what someone teaches ended the made-up lessons, and a trial that asks in its lines' own words proves little | FACT, LIKELY, METHOD | `#knowledge` `#prompt` `#tests` |
 
 ## Entries
 
@@ -25512,3 +25513,23 @@ ARCH §8.4
   no fault of the code. Before a tree moves, no compiler may run in it, or the files of the minutes around it go.
 - (FACT, Lore's e533 to e535) Three full runs beside each other in one build tree shared their result files, and an older
   good result was read as the new one. A run there now clears the results first, and refuses to start beside another.
+
+### 1800. A list by topic of what someone teaches ended the made-up lessons, and a trial that asks in its lines' own words proves little
+
+`2026-12-24` · FACT, LIKELY, METHOD · `#knowledge` `#prompt` `#tests` · refs: MEM§5.4, WHY§1769, WHY§1774, WHY§1799
+
+- (FACT, Lore's e537.a) A list by topic of what each one truly teaches, with the price in it and whether they read
+  scrolls, brought the made-up lessons to 0 of 162 replies, against 34 of 108 without it.
+- (LIKELY, e537.b) A line on trade that stands in every prompt is talked of unasked: lessons or runes came up in 6 of 18
+  replies of small talk on each model. No arm ran without the line, so its share isn't known. The lists stay out for it,
+  and a third trial has them by topic alone.
+- (METHOD, e537.c) "At most as often as today" is no bar where today's figure is near nought: one reply breaks it. Set a
+  number.
+- (FACT, e537.d) A trial that asks in the very words by which its lines are found says nothing about whether they are
+  found in play. By the prompts as built, natural ways of asking found the list in 2 of 20 cases; with many phrases more
+  in 5, and with single words in 10, each set of questions written after its words. Single words are fair where the topic
+  stands in a few people's own files alone.
+- (DECIDED, engine ee0cc4ad) What ships now is the library's sentence, "Some teachers can read an old scroll", and three
+  more words by which its line on prices is found.
+- (METHOD) The three recorded routes keep the rules' hash in their first line, and a change of the rules left them behind
+  for a day: the script that renews the goldens by hand didn't know them. The Lodestar session's whole test run found it.
