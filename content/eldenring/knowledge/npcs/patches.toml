@@ -6,8 +6,8 @@
 schema = 1
 npc    = "patches"
 drafted = "assisted"
-# Then B92-what-the-sellers-sell (his stock), after P11-the-first-stage-tracks.
-review  = "B92-what-the-sellers-sell"
+# Then B92-what-the-sellers-sell (his stock) and B93-what-they-have-not-got, after P11-the-first-stage-tracks.
+review  = "B93-what-they-have-not-got"
 
 # ---- Block 5b: the manor's affairs: the lady's while he is its guest (MEM §12.2); the lord's fall his own from then on ----
 
@@ -80,5 +80,14 @@ id        = "stock"
 when      = ["!during('wounded')"]
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "odds and ends"]
-text      = "For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, a thrusting sword, a wooden shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a finger remedy and rotting fingers. That is the whole stock."
+topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "goods in stock"]
+text      = "For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, an estoc, a shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a herb that shows others' signs and rotting fingers. That is the whole stock."
+
+# What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
+[[segment]]
+id        = "stock_lacks"
+when      = ["!during('wounded')"]
+certainty = "fact"
+priority  = 60
+topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
+text      = "Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that heals a wound."

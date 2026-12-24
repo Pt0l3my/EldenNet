@@ -1,0 +1,74 @@
+# V34: what the sellers have not got (docs/lore/reviews/V34 on docs/lore). Three sellers. The first set asks V33's four
+# questions again, whose words now find the seller's own lines (B92, B93). The second asks for the same three things in
+# words that find nothing, and ends with small talk, in two arms: `positive` is the game as it ships; `lacks` keeps the
+# line on what the shop has not got in every prompt of theirs. Then a fourth seller, and one question of V32's again.
+#   eldennet-engine eval --set tests/v34/v34.toml --jobpack <folder>
+schema = 1
+name = "v34"
+
+[arm.lacks]
+overrides = "arms/lacks"
+
+[[run]]
+pack = "v34-what-they-have-not-got"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v34-kale.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v34-what-they-have-not-got"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v34-kale-fresh.toml"
+arms = ["positive", "lacks"]
+repeat = 3
+
+[[run]]
+pack = "v34-what-they-have-not-got"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v34-patches.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v34-what-they-have-not-got"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v34-patches-fresh.toml"
+arms = ["positive", "lacks"]
+repeat = 3
+
+[[run]]
+pack = "v34-what-they-have-not-got"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v34-gostoc.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v34-what-they-have-not-got"
+code = "b"
+kind = "test_question"
+scenario = "../scenarios/talk/v34-gostoc-fresh.toml"
+arms = ["positive", "lacks"]
+repeat = 3
+
+[[run]]
+pack = "v34-what-they-have-not-got"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v34-pidia.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v34-what-they-have-not-got"
+code = "a"
+kind = "test_question"
+scenario = "../scenarios/talk/v34-yura.toml"
+arms = ["positive"]
+repeat = 6
