@@ -186,8 +186,8 @@ text    ink.hi        340,  86  199x45   clip1 glyphs 9 "Named NPCs"
 text    ink.mute      340, 136  962x25   clip1 glyphs 92 "You, the named characters who can talk with you and the people you have met: how they are, and your notes on each."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201  524x702  r5 clip1
-stroke  rule          340, 201  524x702  r5 w1 clip1
+fill    ground.2      340, 201  524x677  r5 clip1
+stroke  rule          340, 201  524x677  r5 w1 clip1
 text    gold          365, 221   96x20   clip1 glyphs 9 "Named NPCs"
 fill    ground.well   365, 251  275x35   r3 clip1
 stroke  edge          365, 251  275x35   r3 w1 clip1
@@ -204,11 +204,11 @@ text    ink.hi        365, 531  131x28   clip1 glyphs 13 "Tollhouse Maud"
 text    ink.mute      365, 558  127x25   clip1 glyphs 13 "Not written yet"
 text    ink.faint     365, 607  182x20   clip1 glyphs 17 "Your own characters"
 text    ink.hi        365, 644  103x28   clip1 glyphs 10 "Reed Cutter"
-text    ink.faint     365, 720  182x20   clip1 glyphs 16 "Others who can talk"
-text    ink.hi        365, 757   75x28   clip1 glyphs 7 "Old Bram"
-text    ink.mute      365, 784  236x25   clip1 glyphs 23 "A ferryman on the grey river"
-text    ink.hi        365, 827   56x28   clip1 glyphs 6 "Ysolde"
-text    ink.mute      365, 854  202x25   clip1 glyphs 20 "A weaver of fishing nets"
+text    ink.faint     365, 695  182x20   clip1 glyphs 16 "Others who can talk"
+text    ink.hi        365, 732   75x28   clip1 glyphs 7 "Old Bram"
+text    ink.mute      365, 760  236x25   clip1 glyphs 23 "A ferryman on the grey river"
+text    ink.hi        365, 802   56x28   clip1 glyphs 6 "Ysolde"
+text    ink.mute      365, 830  202x25   clip1 glyphs 20 "A weaver of fishing nets"
 text    gold.hi       894, 201   68x22   clip1 glyphs 7 "Profile"
 fill    gold          894, 232   67x3    clip1
 text    ink.mute      991, 201   97x22   clip1 glyphs 9 "Your notes"

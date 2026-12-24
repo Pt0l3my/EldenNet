@@ -9,14 +9,14 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at e555af2, GraceUI
-0.2.160, ABI 1.22, protocol 1.36, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
-page keys, D306, desktop of windows, G46, and capture bytes, D373, it does not use; its log, D323, its set_panel_bounds,
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 041773e, GraceUI
+0.2.161, ABI 1.23, protocol 1.36, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+page keys, D306, desktop of windows, G46, capture bytes, D373, and kept picture in a panel, D434, it does not use; its log, D323, its set_panel_bounds,
 D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
 (the box's mouse, proposal 0012 §3.7), its open_page, D375 (the box's sheet opening its settings' page, §3.6), its
 menu key in a notice, D393 (the setup's invitation), and its browser view's state and end, D408 (the dashboard with the
 game closed, O76), it calls behind their has_cap;
-built and tested against GraceUI 0.2.160, e555af2; its floor,
+built and tested against GraceUI 0.2.161, 041773e; its floor,
 0.2.159, for a page of a journey and a person at once: a family's `of`, a list while no journey is in view and a tab
 that is there only for whom it has something (D429 to D432, protocol 1.36), which an older registration refuses, with
 0.2.158's wait in its reaction's row, two columns and transcript (D425 to D427, protocol 1.35), with 0.2.154's settings file that the game and the dashboard's program share (D413), with 0.2.153's list
