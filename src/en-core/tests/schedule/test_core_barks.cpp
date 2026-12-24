@@ -896,12 +896,14 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   // starts while it is open.
   (void)f.feed(CoreInput{proto::NetHealth{true, false, 0, true}});
   f.snaps(1);
-  CHECK(f.cancels.empty());  // no conversation yet
+  // The Lantern-Keeper's own lines, which nothing here answers, are let go by themselves.
+  const proto::RequestId batch = calls()[1].id;
+  const auto let_go = [&] { return std::count(f.cancels.begin(), f.cancels.end(), batch); };
+  CHECK(let_go() == 0);  // no conversation yet
   (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
   REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
   f.snaps(1);
-  REQUIRE(f.cancels.size() == 1);
-  CHECK(f.cancels[0] == calls()[1].id);
+  CHECK(let_go() == 1);
   CHECK(f.core.pools().running().empty());
   CHECK(f.core.pools_view().state == proto::PoolState::Talk);
   for (int i = 0; i < 70; ++i) f.snaps(1);

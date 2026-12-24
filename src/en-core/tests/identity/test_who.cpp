@@ -152,15 +152,18 @@ TEST_CASE("speech.toml as shipped: every shipped persona speaks and remembers by
     for (const NpcParamRow& row : p.npc_params) {
       CAPTURE(p.id);
       CAPTURE(row.param);
-      const Resolved r = id.resolve_now(npc(1, row.param, kFriendly), {}, "2.7.2.0-ww");
-      REQUIRE(std::holds_alternative<Target::Persona>(r.target.v));
-      CHECK(r.perceivable);
-      CHECK(r.may_speak);
-      CHECK(r.may_remember);
+      // Asked of the table itself: a row that binds from a later step of their story on resolves to nobody here.
+      const SpeechEntry* e = id.speech().find(SpeechKey{p.id, row.form, row.param, 0});
+      CHECK((e == nullptr || (e->perceivable && e->may_speak && e->may_remember)));
       ++rows;
     }
   }
   CHECK(rows > 40);
+  const Resolved smith = id.resolve_now(npc(1, 46040000, kFriendly, 4604), {}, "2.7.2.0-ww");
+  REQUIRE(std::holds_alternative<Target::Persona>(smith.target.v));
+  CHECK(smith.perceivable);
+  CHECK(smith.may_speak);
+  CHECK(smith.may_remember);
 }
 
 TEST_CASE("built-in rules (a) and (c): a bar holder and a persona's summon row speak combat lines only") {

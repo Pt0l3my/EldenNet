@@ -1814,7 +1814,7 @@ TEST_CASE("store path: one who only witnessed a deed, a death or a talk has a jo
   CHECK(saved[0].cause == proto::JobCause::Witness);
 }
 
-TEST_CASE("store path: the Prepared lines card names one who fights only once met on this journey") {
+TEST_CASE("store path: the Combat lines table names one who fights only once spoken with on this journey") {
   // The Lantern-Keeper with a line for each moment of a fight.
   std::vector<ContentFile> files = content_with_overrides();
   std::string text(shipped_text("personas/lantern_keeper.toml"));
@@ -1843,6 +1843,11 @@ TEST_CASE("store path: the Prepared lines card names one who fights only once me
   s.boot();
   s.world(40);
   REQUIRE(s.core.pools().attached());
+  CHECK(rows().empty());  // seen beside the road, and never spoken with
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));  // the talk's end
+  s.world(4);
   CHECK(rows() == std::vector<std::string>{"met"});
   const std::size_t kinds = static_cast<std::size_t>(
       std::count_if(s.core.identity().cards().cards.begin(), s.core.identity().cards().cards.end(),
