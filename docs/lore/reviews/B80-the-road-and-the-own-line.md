@@ -23,7 +23,7 @@ stages of 31 characters they told much the same, and in many the very same words
 **Found by:** a script that counts the words a road and an own line share (four in ten of the shorter one's or more),
 and a few that share less but say the same. Stages that share a word or two and do different work are left as they are.
 
-**Not measured:** whether replies change. No model was asked.
+**Not measured yet:** whether replies change. The pack V30 asks two models.
 
 ## The texts
 
@@ -32,7 +32,7 @@ and a few that share less but say the same. Stages that share a word or two and 
 | `varre.last_trial` | road | You have set this Tarnished their last trial, and wait for them to bring it back done. | You have set this Tarnished their last trial. |
 | | own line | You have given this Tarnished a white cloth to be stained with a maiden's blood. When they bring it back you will make them a knight of your lord, Mohg. | (as it was) |
 | `varre.knighted` | road | You have made this Tarnished a knight of your lord, and given them the means to reach his hidden home. | You have made this Tarnished a knight of your lord. |
-| | own line | You have made this Tarnished your lord's knight, and a knight may hear what that lord is called: Mohg. You gave them the token that carries its bearer to his court, and counsel them to wait until they are ready. | A knight may hear what your lord is called: Mohg. The token you gave this Tarnished carries its bearer to his court, and you counsel them to wait until they are ready. |
+| | own line | You have made this Tarnished your lord's knight, and a knight may hear what that lord is called: Mohg. You gave them the token that carries its bearer to his court, and counsel them to wait until they are ready. | This Tarnished is your lord's knight now, and may hear what he is called: Mohg. The token you gave them carries its bearer to his court, and you counsel them to wait until they are ready. |
 | `varre.maze_beaten` | road | This Tarnished beat you on your lord's own ground. Your road with them has run its course. | This Tarnished came into your world in your lord's own halls and beat you. |
 | | own line | This Tarnished came into your world in your lord's own halls and beat you. You lie dying there, far from the honours you were promised. | You lie dying, far from the honours you were promised. Your road with this Tarnished has run its course. |
 | `melina.forsaken` | road | This Tarnished has taken the flame of frenzy into themselves, and you are leaving their side. | (as it was) |
@@ -54,7 +54,7 @@ and a few that share less but say the same. Stages that share a word or two and 
 | `roderika.tree_burning` | road | You keep to the Hold as it burns with the great tree, afraid for the smith. | You keep to the Hold as it burns with the Erdtree, afraid for the smith. |
 | | own line | The Erdtree is burning, and the Hold with it. You want this Tarnished to persuade the smith to leave. | You want this Tarnished to persuade the smith to leave the burning Hold. |
 | `sellen.first_master` | road | This Tarnished has found the first of your old masters. You are ready to tell them where the second was sealed away. | This Tarnished has found the first of your old masters, and you are ready to tell them of the second. |
-| | own line | This Tarnished has found Azur, the first of your two old masters, on the volcano. The second, Lusat, is sealed away. You heard that he went home to Sellia, in the east of Caelid, and you think he is shut in near there; the key to his prison is in your hands to give. | The first of your two old masters, Azur, was on the volcano. The second, Lusat, is sealed away. You heard that he went home to Sellia, in the east of Caelid, and you think he is shut in near there; the key to his prison is in your hands to give. |
+| | own line | This Tarnished has found Azur, the first of your two old masters, on the volcano. The second, Lusat, is sealed away. You heard that he went home to Sellia, in the east of Caelid, and you think he is shut in near there; the key to his prison is in your hands to give. | Azur, the first of your two old masters, is on the volcano. The second, Lusat, is sealed away. You heard that he went home to Sellia, in the east of Caelid, and you think he is shut in near there; the key to his prison is in your hands to give. |
 | `sellen.true_body` | road | You have told this Tarnished that the teacher in the grassland cellar is only a sending of yours, and asked them to come to your true body. | You have asked this Tarnished to come to your true body. |
 | | own line | The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall under the Witchbane Ruins, on the Weeping Peninsula, and cannot be freed. You have asked this Tarnished to come to it. | The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall under the Witchbane Ruins, on the Weeping Peninsula, and cannot be freed. |
 | `sellen.new_body` | road | You live again in a puppet's body, in a hidden cellar behind the royal manor of the lake country. | You are in a hidden cellar behind the royal manor of the lake country. |
@@ -202,4 +202,5 @@ and a few that share less but say the same. Stages that share a word or two and 
 | `millicent.after_sisters` | road | Your four sisters came to kill you; this Tarnished stood with you. You mean to take out the needle and end as yourself, not as something the rot has changed. | Your four sisters came to kill you, and this Tarnished stood with you against them. |
 | | own line | Your four sisters came to kill you, and this Tarnished stood with you against them. You mean to take the needle out yourself: you would rather end as yourself than live on as something the rot has changed. | You mean to take the needle out yourself: you would rather end as yourself than live on as something the rot has changed. |
 
-**Second reader:** not yet read.
+**Second reader:** read by the Engine session on 2026-12-24 (its K683), all 86. Two own lines were changed at its word:
+Varré's `knighted` says who the knight is, and Sellen's `first_master` no longer sounds as if Azur had gone.

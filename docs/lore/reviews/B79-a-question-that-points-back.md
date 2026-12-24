@@ -36,4 +36,5 @@ gives nothing to any line shown last turn, those lines stay chosen.
 
 `test_pick.cpp` holds the rule in a case of its own ("B79").
 
-**Second reader:** not yet read.
+**Second reader:** read by the Engine session on 2026-12-24 (its K683), the code too, and taken as it is. To watch: "it"
+stands in much small talk, so lines may stay for several turns. If that crowds a prompt, they stay for one turn only.
