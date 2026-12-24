@@ -32,6 +32,12 @@ TaskOptions own_thread_options() noexcept {
 BackendOptions own_thread_backend(const BackendOptions& base) noexcept {
   BackendOptions o = base;
   o.steady = true;
+  // Room for the fullest reading there is. The default was set for the game's own frame: a flag frame alone walks the
+  // game's tree of 11,928 groups once for each group watched, some 500 copies, and a budget spent drops the reading,
+  // whose gap shuts the gate for five seconds. With everything as large as the game's the fullest reading measured took
+  // 1,358 copies and 101 KiB, and with the deepest tree there can be it would be some 2,300. No reading is slower for
+  // the room: the proofs, which take what is left, stop at a share of their own.
+  o.budget = ReadBudget{4096, 1u << 20};
   // Ten readings a second: three seconds of what can't be, half a minute of a world, half a second of the same name.
   o.test_misses = 30;
   o.world_readings = 300;
@@ -211,6 +217,7 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   status_.in_world.store(in_world, std::memory_order_relaxed);
   status_.torn.store(backend_.steady().torn, std::memory_order_relaxed);
   status_.held.store(backend_.steady().held, std::memory_order_relaxed);
+  status_.flags_short.store(backend_.flags_short(), std::memory_order_relaxed);
   status_.unconfirmed_faults.store(backend_.steady().unconfirmed, std::memory_order_relaxed);
   snap->seq = seq_;
   snap->mono_ms = frame.qpc_now_us / 1000;

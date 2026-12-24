@@ -196,6 +196,35 @@ TEST_CASE("a world shown for half a minute and not read: the state says that it 
   CHECK_FALSE(s.snap(world(s.t + 250)).state.waits_long);
 }
 
+TEST_CASE("a world read well and a gate that never opens for readings lost: still waiting; others and co-op are not") {
+  Session s;
+  s.to_title();
+  CHECK_FALSE(s.to_world().state.waits_long);
+  // Every fourth reading is lost, so the next one carries the gap and the gate's five seconds begin again.
+  Outputs o;
+  const Mono from = s.t - 250;  // the world's first reading, of the two that to_world() makes
+  for (int i = 0; s.t < from + kWaitsLongMs + 1000; ++i) {
+    auto w = world(s.t + 250);
+    w.gap = i % 4 == 0;
+    o = s.snap(w);
+    CHECK_FALSE(o.state.gate_open);
+    if (s.t < from + kWaitsLongMs) CHECK_FALSE(o.state.waits_long);
+  }
+  CHECK(o.state.waits_long);
+  // The gate opens: the wait is over.
+  for (int i = 0; i < 24; ++i) o = s.snap(world(s.t + 250));
+  CHECK(o.state.gate_open);
+  CHECK_FALSE(o.state.waits_long);
+  // With others in the world it is shut for a reason of its own, however long.
+  for (int i = 0; i < 200; ++i) {
+    auto w = world(s.t + 250);
+    w.session.player_set_len = 2;
+    o = s.snap(w);
+    CHECK_FALSE(o.state.waits_long);
+  }
+  CHECK(o.state.badge);
+}
+
 TEST_CASE("in the world: Dormant until the gate has held 5 s; then speech; co-op closes it at once with the badge") {
   Session s;
   s.to_title();

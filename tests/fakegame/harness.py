@@ -12957,6 +12957,10 @@ def cmd_run(args, rerun=False):
             return 1
         argv = [re.sub(r"\{(\w+)\}", lambda m: paths[m.group(1)], c.program)]
         argv += [re.sub(r"\{(\w+)\}", as_windows, a) for a in c.args]
+        # EldenNet meets the flags' tree in the game's own size: with three records in it, a reader that could not
+        # afford the game's walks passed every case and would never have woken in the game (WHY§1733).
+        if "gallayout" in c.needs and "{eldennetdll}" in c.args and "--big-tree" not in c.args and "--" in argv:
+            argv.append("--full-tree")
     if c.name.startswith("gal-"):
         args.set_paths = paths
         try:

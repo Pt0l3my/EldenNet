@@ -1165,6 +1165,46 @@ TEST_CASE("backend: a spent budget abandons the snapshot, and the next one carri
   CHECK(r.task.backend().book().breaker_total(Group::World) == 0);
 }
 
+TEST_CASE("backend: a flag frame with too little left of the budget is given up, and its reading stands") {
+  // What a reading without its flags takes, at the most.
+  std::uint32_t most = 0;
+  {
+    TaskOptions none;
+    none.flag_frame_every = 0;
+    Running r(WorldOptions{}, none);
+    r.start();
+    r.w.world();
+    for (int i = 0; i < 120; ++i) {
+      r.run(1.0 / 60, 60);
+      most = std::max(most, r.task.backend().reader().copies());
+    }
+  }
+  REQUIRE(most > 32);
+  // As much again and a few more: enough for the reading, too little for a walk as deep as any.
+  BackendOptions tight;
+  tight.budget = ReadBudget{most + 32, 256u << 10};
+  Running r(WorldOptions{}, TaskOptions{}, tight);
+  r.start();
+  r.w.world();
+  r.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 1234001, 5000005})}});
+  r.run(3.0, 60);
+  const TaskStatus& st = r.task.status();
+  CHECK(st.flags_short.load() >= 2);  // every fourth of some twelve readings
+  CHECK(st.flag_frames.load() == 0);
+  CHECK(st.abandoned.load() == 0);
+  CHECK(st.snapshots.load() >= 10);
+  CHECK_FALSE(r.io.last().gap);
+  CHECK(r.task.backend().book().state(Group::Flags) == GroupState::Ok);
+  // With room for it every flag frame is told and none is given up.
+  Running roomy;
+  roomy.start();
+  roomy.w.world();
+  roomy.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 1234001, 5000005})}});
+  roomy.run(3.0, 60);
+  CHECK(roomy.task.status().flags_short.load() == 0);
+  CHECK(roomy.task.status().flag_frames.load() >= 2);
+}
+
 TEST_CASE("backend: the render feed follows the tracked characters every frame") {
   Running r;
   r.start();

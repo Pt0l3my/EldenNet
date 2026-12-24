@@ -49,6 +49,7 @@ page home:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
+<<<<<<< HEAD
   EldenNet's own log of this session, with nothing personal in it.
 page ai.models:
   Models and servers
@@ -59,6 +60,15 @@ page ai.models:
   A service in the cloud
   My own servers
   Both
+=======
+  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+page ai.providers:
+  Providers
+  Add the preset's provider
+  List models
+  Where EldenNet's model calls go, with whose key, and whether each answers.
+  NOW
+>>>>>>> origin/wip/start
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
@@ -439,7 +449,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  EldenNet's own log of this session, with nothing personal in it.
+  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
 page docs: present
@@ -494,6 +504,7 @@ page home:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
+<<<<<<< HEAD
   EldenNet's own log of this session, with nothing personal in it.
 page ai.models:
   Models and servers
@@ -504,6 +515,15 @@ page ai.models:
   A service in the cloud
   My own servers
   Both
+=======
+  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+page ai.providers:
+  Providers
+  Add the preset's provider
+  List models
+  Where EldenNet's model calls go, with whose key, and whether each answers.
+  NOW
+>>>>>>> origin/wip/start
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
@@ -884,7 +904,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  EldenNet's own log of this session, with nothing personal in it.
+  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
 page docs: present
@@ -946,6 +966,7 @@ page home:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
+<<<<<<< HEAD
   EldenNet's own log of this session, with nothing personal in it.
 page ai.models:
   Models and servers
@@ -956,6 +977,15 @@ page ai.models:
   A service in the cloud
   My own servers
   Both
+=======
+  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+page ai.providers:
+  Providers
+  Add the preset's provider
+  List models
+  Where EldenNet's model calls go, with whose key, and whether each answers.
+  NOW
+>>>>>>> origin/wip/start
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
@@ -1478,7 +1508,7 @@ page tools.workshop:
   Bug report
   Write a bug report, see everything it holds, then copy it or save it.
   Logs
-  EldenNet's own log of this session, with nothing personal in it.
+  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
 page settings.interface: present
 page settings.developer:
   Developer
@@ -1497,7 +1527,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  EldenNet's own log of this session, with nothing personal in it.
+  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
   Workshop

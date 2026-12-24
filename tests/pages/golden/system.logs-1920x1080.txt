@@ -190,8 +190,8 @@ stroke  rule          340, 201 1540x120  r5 w1 clip1
 text    gold          365, 221  163x20   clip1 glyphs 14 "To send your logs"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.mute      365, 246 1485x25   clip1 glyphs 149 "Send eldennet.log and launcher.log from %APPDATA%\EldenNet\logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type that folder "
-text    ink.mute      365, 271  498x25   clip1 glyphs 48 "and press Enter. The files of the run before end in .1.log."
+text    ink.mute      365, 246 1477x25   clip1 glyphs 147 "Send eldennet.log and launcher.log from the folder logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type %APPDATA%\EldenNet "
+text    ink.mute      365, 271  650x25   clip1 glyphs 62 "and press Enter: logs is in there. The files of the run before end in .1.log."
 fill    ground.2      340, 341 1540x316  r5 clip1
 stroke  rule          340, 341 1540x316  r5 w1 clip1
 text    gold          365, 361   29x20   clip1 glyphs 3 "Log"
@@ -262,4 +262,4 @@ stroke  edge          477,1044   42x28   r3 w1
 text    ink.body      485,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     527,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       414, 398  126x41   r5 w3 clip1
-# 263 items, 9636 vertices, 29304 indices, 4 commands; check_draw_list: passes
+# 263 items, 9684 vertices, 29376 indices, 4 commands; check_draw_list: passes
