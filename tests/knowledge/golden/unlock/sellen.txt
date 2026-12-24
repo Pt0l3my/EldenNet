@@ -9,6 +9,10 @@
 == sellen @ after_godrick
 self - - s0 text heresy_lessons
     What the heresy was, you hold to be no part of a pupil's first lessons.
+known topic fact s0 text taught
+    Sorceries taught here to a pupil, each for its price in runes: glintstone pebble, glintstone stars, glintstone arc,
+    crystal barrage, scholar's armament and scholar's shield. That is all, but for what is written in a scroll that is
+    brought here.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

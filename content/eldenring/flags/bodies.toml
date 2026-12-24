@@ -252,10 +252,15 @@ note = "a room of the Roundtable Hold"
 
 [[step]]
 alias = "boc.reborn"
-bodies = [14000720, 14000721]
-set = [3948]
+bodies = [14000720]
 likely = true
-note = "the academy's great library"
+note = "the academy's great library, near the queen"
+
+[[step]]
+alias = "boc.at_queens_door"
+bodies = [14000721]
+likely = true
+note = "outside the academy's great library"
 
 [[step]]
 alias = "gostoc.in_court"

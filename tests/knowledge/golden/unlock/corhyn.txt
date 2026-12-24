@@ -7,6 +7,10 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == corhyn @ fresh
+known topic fact s0 text taught
+    Prayers taught here, each for its price in runes: heal, urgent heal, cure poison, magic fortification, flame
+    fortification, rejection, catch flame and flame sling. That is all, but for what is written in a prayer book that is
+    brought here.
 known topic rumour s0 text lore.beasts.horrors.basilisks
     Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
     in it.
@@ -1094,6 +1098,7 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == corhyn @ late_on
 = as @ fresh
+- known topic fact s0 text taught
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
@@ -1106,6 +1111,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + self - - s2 text seeking
     You have left the Roundtable Hold for the Altus Plateau, and you are looking for the scholar Goldmask.
++ known topic fact s2 text taught_seeking
+    Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification,
+    flame fortification, lightning fortification, rejection, catch flame and flame sling. That is all, but for what is
+    written in a prayer book that is brought here.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1173,10 +1182,15 @@ known topic fact s0 text lore.figures.the_hold.ensha
 
 == corhyn @ midway
 = as @ fresh
+- known topic fact s0 text taught
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s2 text seeking
     You have left the Roundtable Hold for the Altus Plateau, and you are looking for the scholar Goldmask.
++ known topic fact s2 text taught_seeking
+    Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification,
+    flame fortification, lightning fortification, rejection, catch flame and flame sling. That is all, but for what is
+    written in a prayer book that is brought here.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul

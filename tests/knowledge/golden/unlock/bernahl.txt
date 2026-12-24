@@ -7,6 +7,10 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == bernahl @ fresh
+known topic fact s0 text arts
+    Battle arts for sale here for runes: stamp, kick, endure, war cry, spinning slash, impaling thrust, quickstep, storm
+    blade and parry, and an ash that takes the art out of a weapon. That is all, and no scroll or prayer book is read
+    here.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -948,6 +952,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 
 == bernahl @ late_on
 = as @ fresh
+- known topic fact s0 text arts
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -963,6 +968,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     and you mean to carry on its war against the Erdtree alone.
 + news - fact s2 text manor_lord_own
     Inside the burning mountain, the one the manor served has been slain.
++ known topic fact s2 text arts_manor
+    Battle arts for sale here for runes: stamp, kick, endure, war cry, spinning slash, impaling thrust, quickstep, storm
+    blade, parry, eruption and assassin's gambit, and an ash that takes the art out of a weapon. That is all, and no
+    scroll or prayer book is read here.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -1023,6 +1032,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 
 == bernahl @ midway
 = as @ fresh
+- known topic fact s0 text arts
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 text lore.places.volcano_manor.house
@@ -1031,6 +1041,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     and you mean to carry on its war against the Erdtree alone.
 + news - fact s2 text manor_lord_own
     Inside the burning mountain, the one the manor served has been slain.
++ known topic fact s2 text arts_manor
+    Battle arts for sale here for runes: stamp, kick, endure, war cry, spinning slash, impaling thrust, quickstep, storm
+    blade, parry, eruption and assassin's gambit, and an ash that takes the art out of a weapon. That is all, and no
+    scroll or prayer book is read here.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

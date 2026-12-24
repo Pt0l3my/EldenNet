@@ -624,7 +624,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool sells = v == "patches" || v == "gostoc" || v == "iji";
     // B93 gave two of them what a buyer asks for in vain.
     const bool lacks = v == "patches" || v == "gostoc";
-    CHECK_MESSAGE(n.review == (lacks     ? "B93-what-they-have-not-got"
+    // B95 (what the teachers teach) gave eight of these their lessons, by topic; the ninth, Miriel, has a file for it alone.
+    const bool teaches = v == "sellen" || v == "corhyn" || v == "rogier" || v == "bernahl" || v == "d" || v == "thops" ||
+                         v == "gowry" || v == "seluvis";
+    CHECK_MESSAGE(n.review == (teaches   ? "B95-what-the-teachers-teach"
+                               : lacks   ? "B93-what-they-have-not-got"
                                : sells   ? "B92-what-the-sellers-sell"
                                : name    ? "B83-the-girl-in-the-shack"
                                : ash     ? "B75-the-middle-hours"
@@ -662,6 +666,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
       if (sells && s.id.rfind("stock", 0) == 0) {
         CHECK_MESSAGE(s.block == UnitBlock::Known, at);
         CHECK_MESSAGE(s.mode == (s.id == "stock_lacks" ? UnitMode::Always : UnitMode::Topic), at);
+        continue;
+      }
+      // A teacher's lessons (B95): block 7's, by topic alone. V36: a line of them in every prompt is talked of unasked.
+      if (teaches && (s.id.rfind("taught", 0) == 0 || s.id.rfind("arts", 0) == 0)) {
+        CHECK_MESSAGE(s.block == UnitBlock::Known, at);
+        CHECK_MESSAGE(s.mode == UnitMode::Topic, at);
         continue;
       }
       CHECK_MESSAGE(s.block != UnitBlock::Known, at);

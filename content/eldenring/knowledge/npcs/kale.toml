@@ -70,7 +70,7 @@ id        = "road_trade"
 when      = ["true"]
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "arrows", "torch", "crafting kit", "sell", "goods in stock", "buy", "buying", "your goods", "for sale"]
+topics    = ["trade", "your wares", "stock", "arrows", "torch", "crafting kit", "sell", "goods in stock", "buy", "buying", "your goods", "for sale"]
 text      = "At this fire are sold arrows and bolts, throwing knives, a torch, a few clay pots, a telescope, a coat of mail, a leather shield, a herb that shows others' signs, books of recipes and some old notes. That is the whole stock. A newcomer does best to buy the crafting kit first."
 
 # What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.

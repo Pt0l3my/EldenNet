@@ -969,6 +969,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 text arts
+    Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
+    that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
+    scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1000,6 +1004,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 text arts
+    Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
+    that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
+    scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1063,6 +1071,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 text arts
+    Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
+    that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
+    scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1112,6 +1124,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 text arts
+    Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
+    that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
+    scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1152,6 +1168,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 text arts
+    Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
+    that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
+    scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1190,6 +1210,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 text arts
+    Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
+    that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
+    scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1275,6 +1299,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 text arts
+    Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
+    that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
+    scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1312,6 +1340,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 text arts
+    Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
+    that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
+    scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1381,6 +1413,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 text arts
+    Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
+    that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
+    scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1419,6 +1455,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 text arts
+    Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
+    that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
+    scroll is read.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1518,6 +1558,10 @@ known topic fact s0 text lore.figures.the_hold.ensha
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 text arts
+    Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
+    that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
+    scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
