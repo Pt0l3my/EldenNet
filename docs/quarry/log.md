@@ -1831,3 +1831,13 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
 - **The rest is as Lore's roster has it:** copies, puppets, stand-ins, corpses and things with a voice.
 - **What the scripts can tell instead of a look in play:** six second bodies wait in rows.md for someone to see whether they are alive (`iji`, `seluvis`, `d`, `pidia`, `irina`, `thops`). They were not in en-0076, which took
   bound rows alone. The flags asked before each is switched on would tell. en-0102 asks that, with the names above and what sets 3062; it is checked and waits for the next run that is needed anyway.
+
+### y1.96 What 3062 LIKELY is: the mark that the Tarnished has reached the lake country, one of a row of such marks
+
+`2026-12-24` · FACT for what the scripts ask (en-0082, en-0083, en-0090, en-0101; game 2.7.2.0), LIKELY or SPECULATION where it says so · `#devkit` `#datapiler` `#quests` `#world` · refs: DP52, DP53, DP56, y1.58, y1.94, y1.95; Engine's K708
+
+- **Who asks it:** `ranni` leaves the church (3747) by 3062, by 1034509419 at the three towers, or by either of two flags of the church's own. `hyetta` begins (3386) by 3062, by `boss.godrick`'s 9101, by Edgar's 3403 or by
+  1043319206. `roderika` is at the hold (3707) by 3062 or by her own talk. All three fit one thing: the Tarnished has gone on from Limgrave to the lakes. LIKELY; no script that sets it has been read.
+- **It has neighbours.** The talk at the graces asks 3062, 3063, 3064 and 3065 one after another. `d` is at the hold (4047) by 132 (the academy reached), 3063, 3064 or 1051439205: each a place further on. Roderika's talk, the talk
+  of block 351 and that of the jars' village (226) ask 3063 alone.
+- **What it may give:** SPECULATION: 3063 is `reached.altus`, which has no number yet. en-0102 now asks what sets or clears 3060 to 3069, in the event scripts and in the talks: the map of such a step would tell the place.
