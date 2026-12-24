@@ -70,10 +70,12 @@ const Tracker* WorldModel::find(ChrHandle h) const noexcept {
 
 bool WorldModel::hostile(const proto::Chr& c) const noexcept {
   // Live team in the hostile set, or it has struck the Tarnished since it came; a persona with clear hostility bits
-  // would not be (DESIGN §5.3): those bits wait for S7.
+  // would not be (DESIGN §5.3): those bits wait for S7. A team that names no side ends no fight at once.
   if (contains(facts_.hostile_teams, c.team)) return true;
   const Tracker* tr = find(c.handle);
-  return tr != nullptr && tr->struck_player;
+  if (tr == nullptr) return false;
+  const bool gap = c.team == facts_.no_team && tr->foe_team_at && tr->last_seen - *tr->foe_team_at <= kSideGapMs;
+  return tr->struck_player || gap;
 }
 
 bool WorldModel::hit_by_player(const Tracker& tr) const noexcept {
@@ -314,6 +316,7 @@ void WorldModel::update_trackers(const proto::WorldSnapshot& s, Mono t, const Au
     tr->has_prev = true;
     tr->prev_hp = c.hp.cur;
     tr->subject = ctx.classify(c);
+    if (contains(facts_.hostile_teams, c.team)) tr->foe_team_at = t;
     if (hit_player(*tr)) tr->struck_player = tr->subject.kind != Subject::Kind::Persona && !tr->subject.called;
     tr->hist.push(HistSample{t, frac_of(c.hp), std::isfinite(c.dist_m) ? c.dist_m : 0.0f});
   }

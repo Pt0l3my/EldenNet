@@ -30,6 +30,7 @@ struct WorldFacts {
   // The live teams that are hostile to the Tarnished. No list is known to be whole: whoever strikes them is a foe too
   // (WorldModel::hostile).
   std::vector<std::uint8_t> hostile_teams;
+  std::uint8_t no_team = 0;  // the live team that names no side: a foe's may read so for a moment (WorldModel::hostile)
   std::vector<std::uint16_t> victory_banners;  // a boss fight's Victory evidence
   std::uint8_t crit_player_throw = 0;          // CritLanded: the Tarnished's throw state ...
   std::uint8_t crit_victim_throw = 0;          // ... while the victim's is this one
@@ -38,6 +39,8 @@ struct WorldFacts {
 
 // The bounds of §8.7 and §8.10.
 inline constexpr std::size_t kMaxTrackers = 256;
+// How long a foe stays one while its live team names no side. Seen in play: 48, 0 and 48 again within 3.6 s.
+inline constexpr Mono kSideGapMs = 10'000;
 inline constexpr Mono kTrackerDropMs = 2000;
 inline constexpr Mono kEngageTimeoutMs = 12000;
 inline constexpr float kEngageEndM = 30.0f;
@@ -149,6 +152,7 @@ struct Tracker {
   // It has struck the Tarnished: a foe from then on, whatever its team. Never a persona, whose side is its team's and
   // its story's, nor one called to the Tarnished's side.
   bool struck_player = false;
+  std::optional<Mono> foe_team_at;  // when its live team was last a hostile one
   Ring<HistSample, 32> hist;
   Engagement eng;
   std::optional<EngTransition> transition;  // this step's
