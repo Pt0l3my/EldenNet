@@ -28,7 +28,7 @@ span = 0x800
 
 [[step]]
 do = "Load a character who has been on Mt. Gelmir"
-detail = "Take a weapon that does little harm. WHERE: the grace First Mt. Gelmir Campsite. When you stand there and can move, press Pause."
+detail = "ABOUT 15 MINUTES. BRING: a weapon that does little harm. WHERE: the grace First Mt. Gelmir Campsite. When you stand there and can move, press Pause."
 button = "I am at the campsite"
 expect = ["looks"]
 
@@ -37,8 +37,8 @@ wait = 10
 title = "Stand still"
 
 [[step]]
-do = "Lock on to a soldier of Leyndell"
-detail = "WHO: a foot soldier in the capital's dress. WHERE: from the grace First Mt. Gelmir Campsite go west; some eleven stand beside their dead. Do not go on up the hill, a big one guards it. Lock on, press Pause. NOBODY THERE? Others stand on the Altus Plateau."
+do = "Lock on to a Leyndell Soldier"
+detail = "WHO: a Leyndell Soldier (a foot soldier in the capital's dress). WHERE: from the grace First Mt. Gelmir Campsite go west; some eleven stand beside their dead. Do not go on up the hill, a big one guards it. Lock on, press Pause. NOBODY THERE? Others stand on the Altus Plateau."
 button = "I am locked on to one"
 expect = ["looks", "field:1"]
 
@@ -70,7 +70,7 @@ title = "Fight on, slowly"
 detail = "As before, and listen. If they all fall, or you do: rest at the grace and go back."
 
 [[step]]
-do = "Did the soldiers speak words?"
+do = "Did the Leyndell Soldiers speak words?"
 detail = "Press Scroll Lock and write one line: who spoke words that you understood, and when; or that nobody did. Then press Pause."
 button = "I have written it down"
 expect = ["looks"]

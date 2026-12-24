@@ -24,11 +24,11 @@ The jobs
   1-rest.cmd      a merchant by his fire, a sleeper, a      about 5 minutes, hardly a fight
                   soldier who sits, a guard who looks
                   for you, and the aim of a bow
-  2-limgrave.cmd  among sellswords, then among the          about 25 minutes, two slow fights
-                  demi-humans of the Coastal Cave
-  3-liurnia.cmd   among soldiers of Raya Lucaria, then      about 25 minutes, two slow fights
-                  among vulgar militiamen
-  4-gelmir.cmd    among soldiers of Leyndell                about 15 minutes, one slow fight
+  2-limgrave.cmd  among Kaiden Sellswords, then among       about 25 minutes, two slow fights
+                  the Demi-Humans of the Coastal Cave
+  3-liurnia.cmd   among Raya Lucaria Soldiers, then         about 25 minutes, two slow fights
+                  among Vulgar Militiamen
+  4-gelmir.cmd    among Leyndell Soldiers                   about 15 minutes, one slow fight
 
 
 Before you start
@@ -71,19 +71,22 @@ The steps
    1-rest.cmd (any character):
 
      WHERE: the grace Church of Elleh, in Limgrave. Load the character there.
-     WHO: Kale, the merchant, who sits by the fire inside the ruined church. Go right before him, do not talk to him,
-     press, and stay there for 10 seconds.
-     WHO: a hired fighter who sleeps by a fire. WHERE: from the church go west, down to the beach; his fire is at its
-     north end. It is the one of package 58. Crouch, lock on without waking him, press, and let him sleep for 10
-     seconds. Wake him without a blow: walk about beside him or strike the air. Press as he comes at you. Block and
-     dodge for 20 seconds and do not kill him. Run away along the beach. When he gives up and turns back, press, and
-     watch him from afar for 40 seconds: does he lie down again?
-     WHO: a soldier who sits or lies. WHERE: travel to the grace Gatefront; the soldiers' camp is in the ruins beside
-     it. Crouch, lock on to one who sits, press, and let him rest for 10 seconds. If none sits, take one who lies.
-     WHO: a guard on his feet in the same camp. Crouch in the grass some way off and let him catch a glimpse of you. The
-     moment he stops and LOOKS AROUND, before he comes at you, press. Then step out before him and press when he comes
-     at you. Block and dodge for 20 seconds. Get away from them. Take a bow in both hands and aim, press while you
-     aim, and keep aiming for 10 seconds. If the character has no bow, use the telescope.
+     BRING: a bow with arrows, or the telescope.
+     WHO: Kale, the merchant, who sits by the fire inside the ruined church. He is our man who is AWAKE: nothing is
+     meant to happen. Go right before him, do not talk to him, press, and stay there for 10 seconds.
+     WHO: a Kaiden Sellsword (a big mercenary) who sleeps sitting, his legs crossed, beside a fire. WHERE: from the
+     church go west, down to the beach; his fire is at its north end. It is the one of package 58. Crouch, lock on
+     without waking him, press, and let him sleep for 10 seconds. Wake him without a blow: walk about beside him or
+     strike the air. Press as he comes at you. Block and dodge for 20 seconds and do not kill him. Run away along the
+     beach. When he gives up and turns back, press, and watch him from afar for 40 seconds: does he lie down again?
+     WHO: a Godrick Soldier who sits or lies. WHERE: travel to the grace Gatefront; the soldiers' camp is in the ruins
+     beside it. Crouch, lock on to one who sits, press, and let him rest for 10 seconds. If none sits, take one who
+     lies.
+     WHO: a Godrick Soldier on his feet in the same camp. Crouch in the grass some way off and let him catch a glimpse
+     of you. The moment he stops and LOOKS AROUND, before he comes at you, press. If he comes at you at once, run
+     until he gives up and try again, or just press. Then step out before him and press when he comes at you. Block
+     and dodge for 20 seconds. Get away from them. Take a bow in both hands and aim, press while you aim, and keep
+     aiming for 10 seconds. If the character has no bow, use the telescope.
 
    2-limgrave.cmd, 3-liurnia.cmd and 4-gelmir.cmd all ask the same for each kind of enemy:
 
@@ -93,29 +96,31 @@ The steps
      THAT YOU UNDERSTOOD, and when; or that nobody did. Then press. If they all fall, or you do, rest at the grace and
      go back to them; the time goes on.
 
-   2-limgrave.cmd (any character; bring a torch or a lantern):
+   2-limgrave.cmd (any character; BRING a weapon that does little harm, and a torch or a lantern for the cave):
 
      WHERE FIRST: the grace Agheel Lake North, in Limgrave.
-     WHO: sellswords, hired fighters in no soldier's dress. From the grace go north-east, a little past the sword
-     monument. If nobody is there, take the sleeper on the beach west of the Church of Elleh.
-     WHO: demi-humans, small, hunched, half-beast fighters. WHERE: the grace Coastal Cave. On foot: from the Church of
+     WHO: Kaiden Sellswords, big mercenaries, often with a curved greatsword. From the grace go north-east, a little
+     past the sword monument. If nobody is there, take the sleeper on the beach west of the Church of Elleh.
+     WHO: Demi-Humans, small, hunched, half beasts. WHERE: the grace Coastal Cave. On foot: from the Church of
      Elleh down to the beach, then south along the cliff to a dark opening. They are in the first hall past the grace.
 
-   3-liurnia.cmd (a character who has been in Liurnia of the Lakes):
+   3-liurnia.cmd (a character who has been in Liurnia of the Lakes; BRING the same):
 
      WHERE FIRST: the grace Gate Town Bridge.
-     WHO: foot soldiers in the academy's dress. From the grace go north-west into the drowned town beside the bridge,
-     Academy Gate Town. If nobody is there, they also stand in the Purified Ruins, in the east of Liurnia.
-     WHO: vulgar militiamen, small and hooded, with a curved blade or a saw. WHERE: the grace Ravine-Veiled Village,
+     WHO: Raya Lucaria Soldiers, foot soldiers in the academy's dress. From the grace go north-west into the drowned
+     town beside the bridge, Academy Gate Town. If nobody is there, they also stand in the Purified Ruins, in the east
+     of Liurnia.
+     WHO: Vulgar Militiamen, small and hooded, with a curved blade or a saw. WHERE: the grace Ravine-Veiled Village,
      in the north-east of Liurnia. Climb the stairs and platforms above the village into the miners' caves. They lie
-     in wait.
+     in wait. The players' wiki names these caves on its page of the Vulgar Militiamen. If nobody is there, it also
+     has them in the undergrowth south of the grace Scenic Isle, east of Slumbering Wolf's Shack.
 
-   4-gelmir.cmd (a character who has been on Mt. Gelmir):
+   4-gelmir.cmd (a character who has been on Mt. Gelmir; BRING a weapon that does little harm):
 
      WHERE: the grace First Mt. Gelmir Campsite.
-     WHO: foot soldiers in the capital's dress. From the grace go west; by the players' wiki eleven of them stand there
-     beside their dead. Do not go on up the hill: a big one guards it. If nobody is there, others stand on the Altus
-     Plateau.
+     WHO: Leyndell Soldiers, foot soldiers in the capital's dress. From the grace go west; by the players' wiki eleven
+     of them stand there beside their dead. Do not go on up the hill: a big one guards it. If nobody is there, others
+     stand on the Altus Plateau.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -190,8 +195,9 @@ data on 22 December ("Allow from now on"). None of these four jobs reads the she
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and has,
-and its two numbers); the spirits you have called; 209 of the game's event flags, once a second; the spots of the
-game's display that name a character; and the numbers that say which menu is up.
+and its two numbers); the spirits you have called; 209 of the game's event flags and, in 1-rest.cmd, the merchant's
+twenty, once a second; the spots of the game's display that name a character; and the numbers that say which menu is
+up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.

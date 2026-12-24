@@ -13286,6 +13286,8 @@ def job_rest(result, d, foes, pictured, folder):
     locked = [s for s in stands.get("player_character.locked_on", []) if s[5] == 3 and s[6] in (4, 5)]
     need([s[1] for s in locked] == [1, 4] and all(s[6] == 4 for s in locked), "whom the lock names: %s" %
          stands.get("player_character.locked_on"), failures)
+    own = [r["flag"] for r in foes.get("flag_rows") or [] if r.get("flag_kind") == "job"]
+    need(own == list(range(4700, 4720)), "the job's flags: %s" % own, failures)
     need(pictured == list(range(1, 9)), "the presses' pictures: %s" % pictured, failures)
     return failures + more
 

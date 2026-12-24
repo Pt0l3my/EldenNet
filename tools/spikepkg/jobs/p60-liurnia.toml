@@ -29,7 +29,7 @@ span = 0x800
 
 [[step]]
 do = "Load a character who has been in Liurnia"
-detail = "Take a weapon that does little harm. WHERE: the grace Gate Town Bridge, Liurnia of the Lakes. When you stand there and can move, press Pause."
+detail = "ABOUT 25 MINUTES. BRING: a weapon that does little harm, and a torch or a lantern for the caves. WHERE: the grace Gate Town Bridge, Liurnia of the Lakes. When you stand there and can move, press Pause."
 button = "I am at Gate Town Bridge"
 expect = ["looks"]
 
@@ -38,8 +38,8 @@ wait = 10
 title = "Stand still"
 
 [[step]]
-do = "Lock on to a soldier of Raya Lucaria"
-detail = "WHO: a foot soldier in the academy's dress. WHERE: from the grace Gate Town Bridge go north-west into the drowned town beside the bridge, Academy Gate Town. Creep up, lock on, press Pause. NOBODY THERE? They also stand in the Purified Ruins, in the east of Liurnia."
+do = "Lock on to a Raya Lucaria Soldier"
+detail = "WHO: a Raya Lucaria Soldier (a foot soldier in the academy's dress). WHERE: from the grace Gate Town Bridge go north-west into the drowned town beside the bridge, Academy Gate Town. Creep up, lock on, press Pause. NOBODY THERE? They also stand in the Purified Ruins, in the east of Liurnia."
 button = "I am locked on to one"
 expect = ["looks", "field:1"]
 
@@ -71,14 +71,14 @@ title = "Fight on, slowly"
 detail = "As before, and listen. If they all fall, or you do: rest at the grace and go back."
 
 [[step]]
-do = "Did the soldiers speak words?"
+do = "Did the Raya Lucaria Soldiers speak words?"
 detail = "Press Scroll Lock and write one line: who spoke words that you understood, and when; or that nobody did. Then press Pause."
 button = "I have written it down"
 expect = ["looks"]
 
 [[step]]
-do = "Lock on to a vulgar militiaman"
-detail = "WHO: small, hooded, with a curved blade or a saw. WHERE: the grace Ravine-Veiled Village, north-east Liurnia. Climb the stairs and platforms above the village into the miners' caves. They lie in wait, so go slowly. NOBODY THERE? They also hide in the undergrowth of Liurnia."
+do = "Lock on to a Vulgar Militiaman"
+detail = "WHO: a Vulgar Militiaman (small, hooded, with a curved blade or a saw). WHERE: the grace Ravine-Veiled Village, north-east Liurnia. Climb the stairs and platforms above it into the miners' caves. They lie in wait: go slowly. NOBODY THERE? South of the grace Scenic Isle, east of Slumbering Wolf's Shack, they hide in the undergrowth."
 button = "I am locked on to one"
 expect = ["looks", "field:1"]
 
@@ -110,7 +110,7 @@ title = "Fight on, slowly"
 detail = "As before, and listen. If they all fall, or you do: rest at the grace and go back."
 
 [[step]]
-do = "Did the militiamen speak words?"
+do = "Did the Vulgar Militiamen speak words?"
 detail = "Press Scroll Lock and write one line: who spoke words that you understood, and when; or that nobody did. Then press Pause."
 button = "I have written it down"
 expect = ["looks"]

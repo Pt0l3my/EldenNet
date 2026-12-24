@@ -28,7 +28,7 @@ span = 0x800
 
 [[step]]
 do = "Load your character for tests"
-detail = "Take a weapon that does little harm. Bring a torch or a lantern. WHERE: the grace Agheel Lake North, Limgrave. When you stand there and can move, press Pause."
+detail = "ABOUT 25 MINUTES. BRING: a weapon that does little harm, and a torch or a lantern for the cave. WHERE: the grace Agheel Lake North, Limgrave. When you stand there and can move, press Pause."
 button = "I am at Agheel Lake North"
 expect = ["looks"]
 
@@ -37,8 +37,8 @@ wait = 10
 title = "Stand still"
 
 [[step]]
-do = "Lock on to a sellsword"
-detail = "WHO: a hired fighter, in no soldier's dress. WHERE: from the grace Agheel Lake North go north-east, a little past the sword monument. Creep up, lock on, press Pause. NOBODY THERE? One sleeps by a fire at the north end of the beach, west of the grace Church of Elleh."
+do = "Lock on to a Kaiden Sellsword"
+detail = "WHO: a Kaiden Sellsword (a big mercenary, often with a curved greatsword). WHERE: from the grace Agheel Lake North go north-east, a little past the sword monument. Creep up, lock on, press Pause. NOBODY THERE? One sleeps by a fire at the north end of the beach, west of the grace Church of Elleh."
 button = "I am locked on to one"
 expect = ["looks", "field:1"]
 
@@ -70,14 +70,14 @@ title = "Fight on, slowly"
 detail = "As before, and listen. If they all fall, or you do: rest at the grace and go back."
 
 [[step]]
-do = "Did the sellswords speak words?"
+do = "Did the Kaiden Sellswords speak words?"
 detail = "Press Scroll Lock and write one line: who spoke words that you understood, and when; or that nobody did. Then press Pause."
 button = "I have written it down"
 expect = ["looks"]
 
 [[step]]
-do = "Lock on to a demi-human in the Coastal Cave"
-detail = "WHO: small, hunched, half-beast fighters. WHERE: the grace Coastal Cave, west coast of Limgrave; on foot from the Church of Elleh down to the beach, then south along the cliff to a dark opening. They are in the first hall past the grace. NOBODY THERE? Any others you know of."
+do = "Lock on to a Demi-Human in the Coastal Cave"
+detail = "WHO: a Demi-Human (small, hunched, half a beast). WHERE: the grace Coastal Cave, west coast of Limgrave; on foot from the Church of Elleh down to the beach, then south along the cliff to a dark opening. They are in the first hall past the grace. NOBODY THERE? Any others you know of."
 button = "I am locked on to one"
 expect = ["looks", "field:1"]
 
@@ -109,7 +109,7 @@ title = "Fight on, slowly"
 detail = "As before, and listen. If they all fall, or you do: rest at the grace and go back."
 
 [[step]]
-do = "Did the demi-humans speak words?"
+do = "Did the Demi-Humans speak words?"
 detail = "Press Scroll Lock and write one line: who spoke words that you understood, and when; or that nobody did. Then press Pause."
 button = "I have written it down"
 expect = ["looks"]
