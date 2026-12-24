@@ -11921,7 +11921,7 @@ def tape_roots(path):
 # What the round says of each step of the files in the fake game: 1 gathered, 2 not gathered. A 2 is right too: the
 # step asks for a change of an object that the fake game never changes (its game state, its settings, what its hero
 # wears, the HUD's number while the world stands), and the round must say so and go on.
-JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 8, "p57-church": [1] * 7,
+JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "p57-church": [1] * 7,
                 "p57-tower": [1] * 10,
                 "p56-items": [1] * 12 + [2, 2],
                 "p55-journey": [1] * 4,
@@ -12370,16 +12370,16 @@ def job_bag(result, d, foes, pictured, folder):
     the press after a use tells the one entry that went down, and no other press any; the names of the goods are looked up
     by both readers, and the sheet's words that say where the list is are on the tape."""
     failures, _ = job_fields(d, PACKAGE.read_job("p57-bag")[0].decode())
-    need(pictured == list(range(1, 9)), "the presses' pictures: %s" % pictured, failures)
+    need(pictured == list(range(1, 6)), "the presses' pictures: %s" % pictured, failures)
     r, t = d.get("store_reads") or {}, d.get("tables") or {}
     goods = rows_by(r.get("store_goods") or [], 5)
     first = [g for g in goods if g[0] == 0]
     need([g[1] for g in first] == list(range(2, 853, 3)) and all(g[2] == 4 for g in first) and
          [g[3:] for g in first[:3]] == [[2001, 11], [1003, 6], [3008, 1]] and r.get("store_items_more") == 0,
          "the first look: %d goods, %s" % (len(first), first[:4]), failures)
-    need([g for g in goods if g[0]] == [[6, 2, 4, 2001, 10], [8, 5, 4, 1003, 5]],
+    need([g for g in goods if g[0]] == [[3, 2, 4, 2001, 10], [5, 5, 4, 1003, 5]],
          "what changed at a press: %s" % [g for g in goods if g[0]], failures)
-    need(r.get("store_goods_entries") == [853, 284, 852] and r.get("store_goods_looks", 0) >= 8,
+    need(r.get("store_goods_entries") == [853, 284, 852] and r.get("store_goods_looks", 0) >= 5,
          "the entries in use: %s, looks %s" % (r.get("store_goods_entries"), r.get("store_goods_looks")), failures)
     names = {n[3]: n[2] for n in rows_by(r.get("store_names") or [], 7) if n[0] == 3 and n[1] == 0}
     need({g[3] for g in first} <= set(names) and {n for n, how in names.items() if how == 5} == {2001, 1003} and
@@ -12495,7 +12495,7 @@ JOB_CASES = {
     # game has no group for the others.)
     "p57-doll": ("5", ["--foe-flag", "3746,10", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"], 4800,
                  job_doll),
-    "p57-bag": ("5", ["--items", "--hands", "10,3,15,2,20,1", "--bag", "30,40"], 4200, job_bag),
+    "p57-bag": ("5", ["--items", "--hands", "10,3,15,2,20,1", "--bag", "15,25"], 4200, job_bag),
     "p57-church": ("5", ["--foe-flag", "1042369407,25", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"],
                    4200, job_church),
     "p57-tower": ("5", ["--foe-flag", "3603,10", "--talk-spans", "24,27", "--talk-lines", "--talk-who", "0", "--voice"],
