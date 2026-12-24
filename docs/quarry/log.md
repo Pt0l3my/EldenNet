@@ -1645,7 +1645,9 @@ refs: y1.70, y1.74, y1.79; DP53, DP56; O242, O244; tracks.md §18 · *Later (202
 
 `2026-12-24` · FACT for what the scripts set and ask (en-0096 to en-0100; game 2.7.2.0); LIKELY for which step a number is, unless it says otherwise · `#devkit` `#datapiler` `#talk` `#quests` ·
 refs: y1.69, y1.81; DP52 to DP54; tracks.md §11, §16, §17, §22, §32 · *Later (2026-12-24, Lore's 42):* 1034499241 is LIKELY his answer on why the half-wolf is in the gaol, not `iji.wolf_freed`.
-  Lore finds two talks of his on the half-wolf, that one and the news of the death, and none on the release. The scripts fit: one question opens after 1044359255, and no other of those read is left for a release
+  Lore finds two talks of his on the half-wolf, that one and the news of the death, and none on the release. The scripts fit: one question opens after 1044359255, and no other of those read is left for a release.
+  *Later (2026-12-24, Lodestar's 18, the owner's game):* 1034499242 comes right after his last line on the death. 1034499241 and 1044359255 were clear throughout, which fits: the question that ends in 1034499241 needs 1044359255, and it
+  closes for good once 3603 and 3617 are both set, as they were at the end
 
 - **`iji.sent_by_wolf`: 1034499212.** 1044349256, which Blaidd's talk sets in 3607 after the fight at the gaol, is asked right beside it.
 - **Iji on Blaidd, once the general has fallen (9130):** until Blaidd was spoken to in the gaol, his question ends in 1034499239, or in 1034499240 when 1034509412 is clear. Then
@@ -1665,7 +1667,8 @@ refs: y1.69, y1.81; DP52 to DP54; tracks.md §11, §16, §17, §22, §32 · *Lat
 ### y1.85 When the doll's entry stands in a grace's list: at three graces until 12019280, and in the tower after 1034509406
 
 `2026-12-24` · FACT for what the script asks (en-0092, en-0096; game 2.7.2.0); LIKELY that what is left over is her entry · `#devkit` `#datapiler` `#talk` `#quests` ·
-refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-24, Lodestar's 17, FACT by the flags in the owner's game):* borne out both ways, for one character two minutes apart: no entry at the first grace with 12012710 and 12019280 set, an entry in the tower
+refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-24, Lodestar's 17, FACT by the flags in the owner's game):* borne out both ways, for one character two minutes apart: no entry at the first grace with 12012710 and 12019280 set, an entry in the tower.
+  *Later (2026-12-24, Lodestar's 18, the owner's game):* 12019275 comes at the end of the first talk in the tower, 12019276 at the end of the second, and later talks set nothing more. 12012713 is on only while the player is there
 
 - **The graces' talk has five ways past her,** each with 9001 and 1042369415 clear: 400394 clear; 12019280 set with 1034509406 clear; none of 12012710 to 12012712 set with 1034509406 clear; 12019280 set with 12012713
   clear; and none of the four places set.
