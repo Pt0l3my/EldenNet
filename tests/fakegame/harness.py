@@ -4068,6 +4068,7 @@ words = "A great one has fallen. You have chosen to show yourself, and may speak
 """
 # The strip's rows, on the box's own panel (its ink as the box's words have it), and no part of the lower third's page.
 VISIT_REPORTS = "840,960,1020,1080,1140,1200,1400,1700"
+VISIT_HINT_PIXELS = 60
 
 
 def install_talk_visit(paths):
@@ -4083,13 +4084,16 @@ def install_talk_visit(paths):
             text = f.read()
         with open(os.path.join(over, *name.split("/")), "w", encoding="utf-8") as f:
             f.write(text + more)
-    checks = "2.7.2.0-ww.toml"
-    with open(source_path("content", "eldenring", "checks", checks), encoding="utf-8") as f:
+    # A record of the fake game's own build: the shipped one is of the real game's, which this process is not.
+    with open(source_path("content", "eldenring", "checks", "2.7.2.0-ww.toml"), encoding="utf-8") as f:
         text = f.read()
-    was = "observer = { verified = false, evidence = [] }"
-    assert text.count(was) == 1
-    with open(os.path.join(over, "checks", checks), "w", encoding="utf-8") as f:
-        f.write(text.replace(was, 'observer = { verified = true, evidence = ["ci:talk_visit"] }'))
+    for was, now in (('build = "2.7.2.0-ww"', 'build = "3.14.15.0-ww"'),
+                     ("observer = { verified = false, evidence = [] }",
+                      'observer = { verified = true, evidence = ["ci:talk_visit"] }')):
+        assert text.count(was) == 1
+        text = text.replace(was, now)
+    with open(os.path.join(over, "checks", "3.14.15.0-ww.toml"), "w", encoding="utf-8") as f:
+        f.write(text)
 
 
 def check_talk_visit(r):
@@ -4103,7 +4107,10 @@ def check_talk_visit(r):
     need(probes.get(840, (1, 1, ""))[1] == 0, "words in the strip before the visit: %s" % probes, failures)
     need(any(n[1] > 0 for f, n in probes.items() if 960 <= f <= 1200), "no line in the strip: %s" % probes, failures)
     need(probes.get(1700, (0, 0, ""))[1] > 0, "the line gone from the strip while the visit lasts: %s" % probes, failures)
-    need(not any(n[0] for f, n in probes.items() if f <= 1700), "the visit's line in the lower third: %s" % probes, failures)
+    # The hint that she can be answered stands above the strip, and its key counts a few pixels there; a page of words,
+    # far more.
+    need(not any(n[0] > VISIT_HINT_PIXELS for f, n in probes.items() if f <= 1700),
+         "the visit's line in the lower third: %s" % probes, failures)
     need(all(n[2] == "0" for f, n in probes.items() if f <= 1700), "input held by the strip: %s" % probes, failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
     need("Fallen," not in text.split(), "the log holds the visit's words", failures)
@@ -4173,8 +4180,8 @@ case("launcher-eldennet-graceui-talk-portrait", LGAME + ["--dll", "{eldennetdll}
           "the character stood in it, kept by GraceUI, and shown while they speak")
 
 
-# The strip's rows: the box's panel above its hints.
-VISIT_STRIP_PROBE = "262,395,698,488,232,226,208,72"
+# The strip's last row, at the panel's foot: the strip has no hints and no input row under it.
+VISIT_STRIP_PROBE = "262,521,698,539,232,226,208,72"
 
 case("launcher-eldennet-graceui-talk-visit", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--foe-flag", "%d,15" % VISIT_FLAG,
