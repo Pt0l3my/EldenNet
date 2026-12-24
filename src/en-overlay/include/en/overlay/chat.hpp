@@ -216,6 +216,10 @@ class Surfaces {
     GraceUiInputAnswer answer{};
   };
   [[nodiscard]] std::optional<OpenedPage> take_opened_page() noexcept;
+  // NPC §5.6: Steam's floating keyboard asked of GraceUI for the box's line (pad_keyboard, ABI 1.10, D276): its answer,
+  // once, for the DLL's log.
+  [[nodiscard]] std::optional<GraceUiStatus> take_keyboard() noexcept;
+  [[nodiscard]] const surfaces::BoxHands& hands() const noexcept { return hands_; }
   [[nodiscard]] const surfaces::BoxStyle& style() const noexcept { return style_; }
   // The own-initiative lines' counts, and what each line came to at its first frame since the last take (no text).
   [[nodiscard]] const barks::Stage::Counts& bark_counts() const noexcept { return stage_.counts(); }
@@ -273,6 +277,10 @@ class Surfaces {
   void open_sheet(bool by_keys);
   void close_sheet() noexcept;
   bool take_sheet(const GraceUiEvent& e);
+  // NPC §5.6: whose buttons the box names after this event, the pad's or the keyboard's; and Steam's floating keyboard
+  // asked for beside the line, for the box that holds input.
+  void take_hands(const GraceUiEvent& e);
+  void ask_keyboard();
   void sheet_pointer(const GraceUiEvent& e, float sx, float sy);
   void sheet_do(surfaces::HitKind kind, std::size_t row);
   void open_settings_page();
@@ -366,6 +374,11 @@ class Surfaces {
   // is a link, a stop of the keys' and the pad's after its rows; the last such call's answer, for the DLL's log.
   bool open_page_cap_ = false;
   std::optional<OpenedPage> opened_page_;
+  // NPC §5.6: GraceUI can ask Steam for its floating keyboard (has_cap("pad-keyboard"), ABI 1.10, D276); what the
+  // player's hands are on in this box; and the last such call's answer, for the DLL's log.
+  bool keyboard_cap_ = false;
+  surfaces::BoxHands hands_;
+  std::optional<GraceUiStatus> keyboard_;
   bool mouse_asked_ = false;
   bool mouse_ = false;
   std::uint32_t ctrl_held_ = 0;

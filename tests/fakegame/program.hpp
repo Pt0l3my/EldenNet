@@ -323,6 +323,7 @@ struct Options {
   // conversation's own rules do not.
   std::vector<std::uint64_t> grace_copy_at;
   std::vector<std::uint64_t> pad_chord_at;
+  std::uint32_t steam_keyboard = 0;  // --steam-keyboard: 0 none, 1 "shows", 2 "declines"
   std::vector<std::uint64_t> lock_on_at;
   // Own-initiative lines (v0.4 slice 3; the barks' cases): --foe-actor I puts the I-th character near (from 1) on a
   // hostile team, 6 (a number of ours that EldenNet's core counts hostile, as its teams.toml would); --hit-foe-at F has

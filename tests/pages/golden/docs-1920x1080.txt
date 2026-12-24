@@ -210,8 +210,8 @@ text    ink.mute      365, 962  380x25   clip2 glyphs 37 "What EldenNet is made 
 text    ink.hi        365,1005   47x28   clip2 glyphs 5 "About"
 text    ink.mute      365,1032  169x25   clip2 glyphs 17 "The versions you run"
 fill    edge          856, 301    4x631  r2 clip2
-fill    ground.2      894, 201  986x2311 r5 clip1
-stroke  rule          894, 201  986x2311 r5 w1 clip1
+fill    ground.2      894, 201  986x2338 r5 clip1
+stroke  rule          894, 201  986x2338 r5 w1 clip1
 text    gold          919, 221   77x20   clip1 glyphs 8 "Document"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
@@ -348,46 +348,49 @@ text    ink.body      954,2072   94x28   clip1 glyphs 8 "and press "
 text    ink.hi       1048,2072   47x28   clip1 glyphs 5 "Enter"
 text    ink.body     1095,2072   19x28   clip1 glyphs 1 ". "
 text    ink.hi       1113,2072   28x28   clip1 glyphs 3 "Esc"
-text    ink.body     1142,2072  150x28   clip1 glyphs 13 " closes the box."
-text    ink.body      919,2118  478x28   clip1 glyphs 40 "You can leave the setup at any step and come back: "
-text    ink.hi       1397,2118  141x28   clip1 glyphs 13 "Run setup again"
-text    ink.body     1538,2118  309x28   clip1 glyphs 27 ", on Settings › Interface, opens "
-text    ink.body      919,2146  619x28   clip1 glyphs 53 "it. All its choices are also on one page: AI › Models and servers."
-text    ink.hi        939,2194   47x28   clip1 glyphs 5 "Note."
-text    ink.body      986,2194  844x28   clip1 glyphs 73 " Model calls wait until EldenNet has confirmed that you are offline and alone in your own "
-text    ink.body      939,2222  900x28   clip1 glyphs 79 "world. While you play with others online, EldenNet pauses, and with a co-op mod loaded it stays "
-text    ink.body      939,2249  291x28   clip1 glyphs 26 "off, even while you play alone."
-fill    gold          919,2186    3x98   clip1
-text    gold          919,2308  216x28   clip1 glyphs 20 "If something goes wrong"
-text    ink.body      919,2343  853x28   clip1 glyphs 71 "Home says what is wrong and what to do about it, and System › Status says it part by part. "
-text    gold.hi       919,2370  141x28   clip1 glyphs 15 "Troubleshooting"
-text    ink.body     1060,2370  225x28   clip1 glyphs 21 " explains every message."
-text    gold          919,2421   75x28   clip1 glyphs 7 "See also"
-text    gold.hi       919,2456  112x28   clip1 glyphs 10 "Keys and pad"
-text    ink.body     1032,2456   28x28   clip1 glyphs 1 " · "
-text    gold.hi      1060,2456  272x28   clip1 glyphs 24 "What is sent to your provider"
-text    ink.body     1332,2456   28x28   clip1 glyphs 1 " · "
-text    gold.hi      1360,2456   66x28   clip1 glyphs 7 "Privacy"
-text    ink.body     1425,2456   28x28   clip1 glyphs 1 " · "
-text    gold.hi      1453,2456  141x28   clip1 glyphs 14 "Writing content"
-fill    ground.2      894,2532  986x188  r5 clip1
-stroke  rule          894,2532  986x188  r5 w1 clip1
-text    gold          919,2552   67x20   clip1 glyphs 7 "Related"
-line    rule          919,2582  453x1    clip1
-text    ink.hi        934,2592   38x28   clip1 glyphs 4 "Home"
-text    ink.mute      934,2620  422x25   clip1 glyphs 41 "Whether characters can talk with you now, what to "
-text    ink.mute      934,2645  397x25   clip1 glyphs 38 "do if they can't, and what is happening around "
-text    ink.mute      934,2670   34x25   clip1 glyphs 4 "you."
-segment gold         1340,2606   14x0    w2 clip1 v
-segment gold         1349,2601    5x5    w2 clip1 v
-segment gold         1349,2606    5x5    r1 w2 clip1 ^
-line    rule         1402,2582  453x1    clip1
-text    ink.hi       1417,2592   94x28   clip1 glyphs 9 "Bug report"
-text    ink.mute     1417,2620  422x25   clip1 glyphs 41 "Write a bug report, see everything it holds, then "
-text    ink.mute     1417,2645  160x25   clip1 glyphs 15 "copy it or save it."
-segment gold         1823,2606   14x0    w2 clip1 v
-segment gold         1832,2601    5x5    w2 clip1 v
-segment gold         1832,2606    5x5    r1 w2 clip1 ^
+text    ink.body     1142,2072  534x28   clip1 glyphs 44 " closes the box. On a pad, hold D-pad Up and press View: "
+text    gold.hi      1676,2072  112x28   clip1 glyphs 10 "Keys and pad"
+text    ink.body     1788,2072   56x28   clip1 glyphs 4 " says "
+text    ink.body      954,2100  112x28   clip1 glyphs 10 "how to type."
+text    ink.body      919,2146  478x28   clip1 glyphs 40 "You can leave the setup at any step and come back: "
+text    ink.hi       1397,2146  141x28   clip1 glyphs 13 "Run setup again"
+text    ink.body     1538,2146  309x28   clip1 glyphs 27 ", on Settings › Interface, opens "
+text    ink.body      919,2173  619x28   clip1 glyphs 53 "it. All its choices are also on one page: AI › Models and servers."
+text    ink.hi        939,2222   47x28   clip1 glyphs 5 "Note."
+text    ink.body      986,2222  844x28   clip1 glyphs 73 " Model calls wait until EldenNet has confirmed that you are offline and alone in your own "
+text    ink.body      939,2249  900x28   clip1 glyphs 79 "world. While you play with others online, EldenNet pauses, and with a co-op mod loaded it stays "
+text    ink.body      939,2276  291x28   clip1 glyphs 26 "off, even while you play alone."
+fill    gold          919,2214    3x98   clip1
+text    gold          919,2335  216x28   clip1 glyphs 20 "If something goes wrong"
+text    ink.body      919,2370  853x28   clip1 glyphs 71 "Home says what is wrong and what to do about it, and System › Status says it part by part. "
+text    gold.hi       919,2398  141x28   clip1 glyphs 15 "Troubleshooting"
+text    ink.body     1060,2398  225x28   clip1 glyphs 21 " explains every message."
+text    gold          919,2448   75x28   clip1 glyphs 7 "See also"
+text    gold.hi       919,2484  112x28   clip1 glyphs 10 "Keys and pad"
+text    ink.body     1032,2484   28x28   clip1 glyphs 1 " · "
+text    gold.hi      1060,2484  272x28   clip1 glyphs 24 "What is sent to your provider"
+text    ink.body     1332,2484   28x28   clip1 glyphs 1 " · "
+text    gold.hi      1360,2484   66x28   clip1 glyphs 7 "Privacy"
+text    ink.body     1425,2484   28x28   clip1 glyphs 1 " · "
+text    gold.hi      1453,2484  141x28   clip1 glyphs 14 "Writing content"
+fill    ground.2      894,2560  986x188  r5 clip1
+stroke  rule          894,2560  986x188  r5 w1 clip1
+text    gold          919,2580   67x20   clip1 glyphs 7 "Related"
+line    rule          919,2610  453x1    clip1
+text    ink.hi        934,2620   38x28   clip1 glyphs 4 "Home"
+text    ink.mute      934,2648  422x25   clip1 glyphs 41 "Whether characters can talk with you now, what to "
+text    ink.mute      934,2672  397x25   clip1 glyphs 38 "do if they can't, and what is happening around "
+text    ink.mute      934,2698   34x25   clip1 glyphs 4 "you."
+segment gold         1340,2634   14x0    w2 clip1 v
+segment gold         1349,2628    5x5    w2 clip1 v
+segment gold         1349,2634    5x5    r1 w2 clip1 ^
+line    rule         1402,2610  453x1    clip1
+text    ink.hi       1417,2620   94x28   clip1 glyphs 9 "Bug report"
+text    ink.mute     1417,2648  422x25   clip1 glyphs 41 "Write a bug report, see everything it holds, then "
+text    ink.mute     1417,2672  160x25   clip1 glyphs 15 "copy it or save it."
+segment gold         1823,2634   14x0    w2 clip1 v
+segment gold         1832,2628    5x5    w2 clip1 v
+segment gold         1832,2634    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1

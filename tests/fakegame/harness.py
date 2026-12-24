@@ -6252,6 +6252,8 @@ case("launcher-eldennet-graceui-chatbox-foot", LGAME + ["--dll", "{eldennetdll}"
 # key, no mouse); Y (free in the box) opens the sheet, its focus on the first row; three D-pad downs to the ground's
 # opacity, Left a step down (80 to 75); down again to the times, A turns them off; B closes the sheet alone, B again the
 # box. Each press held six frames through GraceUI's XInput filter (--pad-at) and none of them seen by the game.
+# There is no Steam here, so its keyboard is asked for once and answered "none to show here" (GRACEUI_UNAVAILABLE): the
+# box stays open and holding, and names how to type in its empty line (NPC §5.6).
 CHATPAD_PRESSES = "1620:y,1660:down,1700:down,1740:down,1780:left,1820:down,1860:a,1900:b,1960:b"
 CHATPAD_REPORTS = "1440,1600,1890,1940,2020"
 
@@ -6270,6 +6272,8 @@ def check_chatbox_pad(r):
         e = pads.get(frame.split(":")[0], {})
         need(e.get("found") == "1" and e.get("reads") == "6" and e.get("seen") == "0",
              "the pad's press at %s: %s" % (frame, e), failures)
+    asked = [e.get("status") for e in r.events("ELDENNET", "chat") if e.get("what") == "keyboard"]
+    need(asked == ["12"], "Steam's keyboard with no Steam: %s, wanted one answer of 12" % asked, failures)
     # Y opened the sheet by the pad, B closed it with the box still holding, B again closed the box.
     sheet = [(e.get("open"), e.get("focus")) for e in r.events("ELDENNET", "chat") if e.get("what") == "sheet"]
     need(sheet == [("1", "0"), ("0", "0")], "the sheet's lines: %s" % sheet, failures)
@@ -6299,6 +6303,55 @@ case("launcher-eldennet-graceui-chatbox-pad", LGAME + ["--dll", "{eldennetdll}",
      what="The chat box's gear sheet by the pad alone through GraceUI's test build: the chord opens the box, Y the "
           "sheet, the D-pad walks and steps its rows, A turns the times off, B closes the sheet and then the box; no "
           "press seen by the game, the settings kept in settings.toml")
+# A talk by the pad alone (NPC §5.6; GraceUI D276), through GraceUI's test build, which looks for Steam's floating
+# keyboard in the fake game's own exports: the chord opens the box and the keyboard beside its line; the words come as keys, as
+# Steam's keyboard types them, and its Enter sends; A on the empty line, once the reply was shown, brings it back (Steam
+# takes it away at Enter), a second line goes by A itself; B closes the box, and GraceUI the keyboard with it.
+PADKEYS_FIRST, PADKEYS_SECOND = "Good evening", "Is the lamp yours?"
+PADKEYS_PRESSES = "2300:a,2420:a,3100:b"
+PADKEYS_REPORTS = "1440,1640,3060,3180"
+
+
+def check_chatbox_pad_keys(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound", "chord": "asked"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1 + shipped_rows()}),
+                           ("FAKEGAME", "pad_chord", {"frame": 1500, "view_seen": 0}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    failures += any_line(r, "ELDENNET", "chat", what="open_key", via="pad_chord")
+    asked = [e.get("status") for e in r.events("ELDENNET", "chat") if e.get("what") == "keyboard"]
+    need(asked == ["0", "0"], "Steam's keyboard asked for: %s, wanted twice, shown both times" % asked, failures)
+    steam = r.events("FAKEGAME", "steam_keyboard")
+    shown = [e for e in steam if e.get("what") == "shown"]
+    need(len(shown) == 2 and all(e.get("mode") == "0" for e in shown), "Steam's side: %s" % steam, failures)
+    for e in shown:  # one line, beside the input row at the box's foot: inside the window, wide and low
+        x, y, w, h = (int(e.get(k, "-1")) for k in ("x", "y", "w", "h"))
+        need(x >= 0 and y > 0 and w > 200 and 10 < h < 80 and x + w <= 1280 and y + h <= 720,
+             "the line's place for Steam: %s" % e, failures)
+    need(steam and steam[-1].get("what") == "dismissed", "Steam's keyboard left up after the box: %s" % steam, failures)
+    submits = [e.get("chars") for e in r.events("ELDENNET", "chat") if e.get("what") == "submit"]
+    need(submits == [str(len(PADKEYS_FIRST)), str(len(PADKEYS_SECOND))], "the lines sent: %s" % submits, failures)
+    pads = {e.get("frame"): e for e in r.events("FAKEGAME", "pad")}
+    for frame in PADKEYS_PRESSES.split(","):
+        e = pads.get(frame.split(":")[0], {})
+        need(e.get("found") == "1" and e.get("seen") == "0", "the pad's press at %s: %s" % (frame, e), failures)
+    failures += want_grace(r, 1440, holder=0) + want_grace(r, 1640, holder=2) + want_grace(r, 3060, holder=2)
+    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape") + want_grace(r, 3180, holder=0)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-pad-keys", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--steam-keyboard", "shows", "--pad-chord-at", "1500", "--type-at",
+          "1660:%s,2340:%s" % (PADKEYS_FIRST, PADKEYS_SECOND), "--press-keys", "1740:return", "--pad-at",
+          PADKEYS_PRESSES, "--grace-report", PADKEYS_REPORTS, frames=3240),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_chatbox_pad_keys,
+     what="A talk by the pad alone through GraceUI's test build: the chord opens the box and Steam's floating keyboard "
+          "beside its line (stood in for by the fake game), its words and Enter send a line, A brings it back and "
+          "sends the second, B closes the box and the keyboard with it")
 case("launcher-eldennet-realm-release", LGAME + ["--dll", "{eldennetdll}", "--console"] + game(frames=600),
      program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",),
      env=dict(EN_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_PAUSE="on"), timeout=120,

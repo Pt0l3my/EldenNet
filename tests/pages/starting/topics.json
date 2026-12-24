@@ -142,7 +142,7 @@
       },
       {
         "about": "Every key and button, and where to change them",
-        "headings": "The defaults · Talking to a character · Calling out · In GraceUI's menu · Changing a key · See also",
+        "headings": "The defaults · Talking to a character · Typing on a pad · Calling out · In GraceUI's menu · Changing a key · See also",
         "id": "keys",
         "title": "Keys and pad"
       },
@@ -622,7 +622,15 @@
               "text": "Esc"
             },
             {
-              "text": " closes the box."
+              "text": " closes the box. On a pad, hold D-pad Up and press View: "
+            },
+            {
+              "doc": "keys",
+              "heading": "Typing on a pad",
+              "text": "Keys and pad"
+            },
+            {
+              "text": " says how to type."
             }
           ]
         ],

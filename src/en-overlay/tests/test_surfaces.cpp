@@ -1433,6 +1433,28 @@ TEST_CASE("surfaces: what the pointer can click in the box (proposal 0012 §3.8)
   CHECK(hits.find(HitKind::Listener, 15));
   CHECK_FALSE(hits.find(HitKind::Speaker, 15));
   for (std::size_t i = 16; i < 20; ++i) CHECK(hits.find(HitKind::Speaker, i));
+  // The pad's hints in their place (NPC §5.6): four buttons, A first, each on the row; with nothing written, and none of
+  // Steam's keyboards to show, the same four, and the box paints as well at every text size.
+  {
+    for (const BoxHands::Keyboard k : {BoxHands::Keyboard::Shown, BoxHands::Keyboard::None}) {
+      for (const std::string& words : {std::string("hello"), std::string()}) {
+        HitMap pad;
+        Painter p;
+        p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+        const EditView edit{words, words.size(), words.size(), words.size()};
+        (void)paint_box(p, f, kHd, BoxStyle{}, box, edit, nullptr, 0, scroll, view, {}, &pad, {}, BoxHands{true, k});
+        CHECK(count(pad, HitKind::Hint) == 4);
+        for (std::size_t i = 1; i < 4; ++i) {
+          const auto before = pad.find(HitKind::Hint, i - 1);
+          const auto at = pad.find(HitKind::Hint, i);
+          REQUIRE(before);
+          REQUIRE(at);
+          CHECK(before->x1 <= at->x0 + 0.01f * kHd.width);
+          CHECK(at->y0 == before->y0);
+        }
+      }
+    }
+  }
   // The foot's two names, no "+N more"; the three hints; the thumb over its track; no "Latest" at the latest.
   CHECK(hits.find(HitKind::Foot, 0));
   CHECK(hits.find(HitKind::Foot, 1));

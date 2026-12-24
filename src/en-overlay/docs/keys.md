@@ -28,6 +28,8 @@ For the pad, hold D-pad Up, then press View. The first press of D-pad Up still r
 | Send your line | Enter | A |
 | Close the box | Esc | B |
 | Skip to the next page of a reply | Tab | None |
+| Earlier lines, and back | PgUp and PgDn | LB and RB |
+| The box's settings | The gear | Y |
 
 One companion goes where you go, once your story has come to it. With nobody else near, **B** speaks to her, and no hint
 shows.
@@ -44,10 +46,16 @@ Opened with **B**, the box shows a pointer:
 - The gear opens the box's settings: its size, the text and the times.
 - The wheel, **PgUp** and **PgDn** go back through what was said; **End** returns to the latest line.
 
-Opened from the pad, the box leaves the mouse and the camera to the game. LB and RB go back through what was said.
+Opened from the pad, the box names the pad's buttons at its foot, and leaves the mouse and the camera to the game.
 
-> **Note.** This version shows no on-screen keyboard. On a pad, the box opens, but you type with a keyboard, or with
-> an on-screen keyboard your system or Steam offers.
+### Typing on a pad
+
+Opened from the pad, the box brings up Steam's own keyboard beside your line. Type, and end with its Enter key: your
+line is sent, and the keyboard goes. For the next line, press **A** while the box is empty. With words in the box, **A**
+sends them.
+
+Steam shows its keyboard on a Steam Deck and in Big Picture alone. Anywhere else the box says "Type on a keyboard, or
+play in Steam's Big Picture" in the line's place. Once you are in Big Picture, press **A** to bring the keyboard up.
 
 ## Calling out
 

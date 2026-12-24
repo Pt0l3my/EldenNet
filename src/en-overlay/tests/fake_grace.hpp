@@ -5,8 +5,8 @@
 // "pointer"; 0.2.140's 1.20, open_page, D375, behind its cap "open-page"), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
 // space has no file command, nor 1.8's on_present, D259, which EldenNet does not opt in to: set_on_present is counted
-// and refused; 1.10's pad_keyboard, D276, and 1.11's set_hotkey_enabled, D280, are left empty, as EldenNet calls none of
-// them yet, nor 0.2.87's 1.13, page keys, D306, since EldenNet registers no map key; 0.2.83's 1.12, a map's tiles, D298,
+// and refused; 0.2.69's 1.10, pad_keyboard, D276, is answered behind its cap "pad-keyboard"; 1.11's
+// set_hotkey_enabled, D280, is left empty, as EldenNet calls it not yet, nor 0.2.87's 1.13, page keys, D306, since EldenNet registers no map key; 0.2.83's 1.12, a map's tiles, D298,
 // is answered behind its cap "tiles"; 0.2.100's 1.14, a mod's lines in GraceUI's log, D323, is answered behind its cap "log", every line kept, as
 // GraceUI's mock keeps them; 0.2.126's 1.15, set_panel_bounds, D350, behind its cap "panel-bounds") and checked as
 // GraceUI checks them:
@@ -145,6 +145,12 @@ struct Grace {
   std::vector<std::string> menu_pages;
   std::vector<std::string> game_pages = {"settings.interface", "settings.developer"};
   std::uint32_t open_page_answer = GRACEUI_INPUT_GRANTED;
+  // ABI 1.10 (D276; with the "pad-keyboard" cap, which it does not grant by default): each keyboard shown, whether one
+  // is up now (it goes with the mod's holder), and whether Steam has one to show here.
+  std::vector<GraceUiPadKeyboard> keyboards;
+  std::uint32_t keyboard_calls = 0;
+  bool keyboard_up = false;
+  bool steam_keyboard = true;
   std::uint32_t generation = 0;      // holders granted so far: the holder's, while it holds
   bool holder_events = false;        // it asked for its events (GRACEUI_INPUT_EVENTS)
   std::uint32_t grants = 0;          // requests granted (the same holder granted again counted again)

@@ -146,7 +146,8 @@ The view takes no input (D142): F11 shows it and hides it.
   repeat) and the pad's LB and RB scroll the history by a page (the rows less one), the D-pad's up and down by a row,
   End returns to the latest (at the latest, the editor's End), the rest to the editor; sending and opening return to
   the latest, and lines that come leave a scrolled view where it is; the holder's end by its reason; the opening key's
-  own character within 100 ms swallowed (NPC §5.1).
+  own character within 100 ms swallowed (NPC §5.1). The hints at the box's foot are the keys', or on a pad its buttons'
+  (`BoxHands`): A Send (Type while the line is empty and a keyboard can come), B Close, LB Earlier, Y Settings.
 - **Through GraceUI, on T6** (`chat.hpp`, Windows): at connect, in the registration window, the white texture and
   GRACEUI_FACE_SCALED faces of the type GraceUI's Plain text asks for at connect (O134; ABI 1.9's `plain_text` behind
   `has_cap("plain-text")`, GraceUI 0.2.61's D268, so an older GraceUI gets the serif), the DLL reading from GraceUI's
@@ -178,7 +179,10 @@ The view takes no input (D142): F11 shows it and hides it.
   deed; granted, the holder's events go to the box's own headless Dear ImGui (the line's text, caret and
   selection; NPC §8.5's 240 characters), the caret set for the IME; refused and not now answered as Close with the
   holder's id or the reason; the model closing the box answered as Close{Shut} with the draft; a fault releases input
-  first.
+  first. Opened by the pad, the box asks GraceUI for Steam's floating keyboard beside its line (`pad_keyboard`, one
+  line, behind `has_cap("pad-keyboard")`; D276), and A on an empty line asks again, for Steam takes it away at its
+  Enter; its words come as keys, and GraceUI takes it away when the hold ends. Where Steam shows none
+  (GRACEUI_UNAVAILABLE) the empty line says how to type. Each answer is logged at Debug (`chat what=keyboard`).
 
 ## Own-initiative lines: the feed and the labels (`barks.hpp`; NPC §10.1, §10.3, §10.4, §10.7; DESIGN §9.5; v0.4)
 
