@@ -246,8 +246,8 @@ TEST_CASE("K3: a stand-in shows in the library unit's place while it is open, an
   const UnitsWorld whole = units_world_with([](std::vector<ContentFile>& files) {
     for (ContentFile& f : files) {
       if (f.path != "knowledge/npcs/test_tollwarden.toml") continue;
-      const std::string from = "over      = \"lore.things.test_bridge.toll_bridge#watch\"";
-      f.text.replace(f.text.find(from), from.size(), "over      = \"lore.things.test_bridge.toll_bridge\"");
+      const std::string from = "over      = [\"lore.things.test_bridge.toll_bridge#watch\"]";
+      f.text.replace(f.text.find(from), from.size(), "over      = [\"lore.things.test_bridge.toll_bridge\"]");
     }
   });
   open = open_at(whole, "test_tollwarden", units_state(whole, "two_runes"));

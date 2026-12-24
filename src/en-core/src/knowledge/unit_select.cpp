@@ -339,6 +339,10 @@ void Knowledge::index_texts() {
           const std::string& text = inside ? p.versions[v].inside : p.versions[v].text;
           if (text.empty()) continue;
           std::vector<std::string> words = topic_words(text);
+          for (const std::string& tale : p.versions[v].tales) {  // whichever of them the speaker holds
+            if (inside) break;
+            for (std::string& w : topic_words(tale)) words.push_back(std::move(w));
+          }
           words.insert(words.end(), topical.begin(), topical.end());
           for (const std::string& w : words) {
             for (std::string& s : stems(w)) {
@@ -774,7 +778,7 @@ std::string Knowledge::unit_text(std::string_view npc, std::string_view id, int 
         }
       }
     }
-    return text_of(p);
+    return v < p->versions.size() ? told_to(p->versions[v], npc, id) : std::string();
   }
   if (file == nullptr) return {};
   for (const Segment& s : file->segments) {

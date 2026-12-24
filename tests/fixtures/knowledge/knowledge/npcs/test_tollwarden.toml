@@ -33,7 +33,7 @@ when      = ["knows('castle_fallen')"]
 certainty = "belief"
 spoiler   = 1
 topics    = ["watch", "guard"]
-over      = "lore.things.test_bridge.toll_bridge#watch"
+over      = ["lore.things.test_bridge.toll_bridge#watch"]
 text      = "The castle's men will be back on the bridge before the season turns."
 
 # Talk of the road: linked as rumour, each unit as the library and this segment both allow.

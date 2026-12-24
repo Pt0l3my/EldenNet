@@ -97,6 +97,9 @@ struct KnVersion {
   std::string text;
   std::string inside;        // a library text only: the same told to one who is in it (proposal 0009 §2.3), in the
                              // second person; given in the text's place where an involvement from inside opens it
+  // A library text only (O246): what some say of it, for a thing no one knows. Each who holds the text holds one of
+  // them, always the same one, so that two who are asked may differ (told_to).
+  std::vector<std::string> tales;
   std::vector<std::string> lexicon;
   std::size_t line = 0;
   std::string at;  // its key in its file ("entry[0].part[1].version[2]"), for errors
@@ -173,7 +176,7 @@ struct Segment {
   std::vector<KnPart> parts;       // its own text as `base`, then its parts; may be empty (a link, a tie to a track)
   std::vector<std::string> link;   // known only: library references, each taking this segment's criteria
   std::optional<NewsRef> news;     // news only
-  std::string over;                // known only: the library unit it stands in for while it is open (O180)
+  std::vector<std::string> over;   // known and self: the library units it stands in for while it is open (O180)
   bool derived = false;            // made by the deriver (proposal 0009), not read from the file
   bool bio = false;                // a character's `knows` or `knows_when` (NPC §4.5), read from its profile
   bool inside = false;             // derived by an involvement from inside: its lines give their `inside` texts
@@ -181,6 +184,9 @@ struct Segment {
   std::size_t line = 0;
   std::string at;                  // "segment[i]", its key in its file
 };
+
+// A library text as `npc` tells it: with the one of its tales that is theirs, by the character's id and the unit's.
+[[nodiscard]] std::string told_to(const KnVersion& v, std::string_view npc, std::string_view unit);
 
 inline constexpr std::size_t kNoPart = static_cast<std::size_t>(-1);
 

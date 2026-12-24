@@ -53,6 +53,9 @@ struct Belongs {
   // It stands outside the land's common talk (a spirit who knows one place and one promise): what everyone knows or has
   // heard, the audience `all`, is not its own, and it holds what its ground, kinds and involvements give it alone.
   bool apart = false;
+  // Library units it is never given, whatever its paths: it would know better than the line, or who it serves would,
+  // and what it knows is said nowhere. An entry names all its parts.
+  std::vector<std::string> without;
   std::size_t line = 0;
 };
 

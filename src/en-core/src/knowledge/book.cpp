@@ -219,11 +219,14 @@ void read_book_files(const ContentPack& pack, std::span<const std::string> regio
 
 namespace {
 
-// A text's words, from the library, a profile or the record's own note.
-const std::string& words_at(const KnowledgeFiles& files, const Knowledge::BookText& t) {
+// A text's words, from the library, with every tale told of it, a profile or the record's own note.
+std::string words_at(const KnowledgeFiles& files, const Knowledge::BookText& t) {
   if (t.profile) return files.records[t.record].profiles[t.version].text;
   if (t.entry == kNoPart) return files.records[t.record].notes[t.version].text;
-  return files.entries[t.entry].parts[t.part].versions[t.version].text;
+  const KnVersion& v = files.entries[t.entry].parts[t.part].versions[t.version];
+  std::string out = v.text;
+  for (const std::string& tale : v.tales) out += ' ' + tale;
+  return out;
 }
 
 }  // namespace

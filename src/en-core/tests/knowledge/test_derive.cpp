@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -602,4 +603,125 @@ TEST_CASE("e406: asked after their own people, the pick reads the lines the spea
   CHECK(texts(world("", true), "test_tollwarden", {"What happened to your people?"}).empty());
   // One who holds the same bridge as others do is asked after nothing they know.
   CHECK(texts(w, "test_stake", {"What happened to your people?"}).empty());
+}
+
+TEST_CASE("O246: each who holds a library text holds one of its tales, always the same one, and the page tells all") {
+  const std::string file = "knowledge/lore/things/test_bridge.toml";
+  const std::string bridge = "lore.things.test_bridge.toll_bridge";
+  const std::string base = "text    = \"A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.\"\n";
+  const std::string text = "A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.";
+  const std::vector<std::string> tales = {"Some say giants built it.", "Some say it was here before the gully."};
+  const std::string row = "tales   = [\"" + tales[0] + "\", \"" + tales[1] + "\"]\n";
+  const std::string first = "    text = \"Men of the castle keep the watch on the bridge.\"\n";
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    swap_text(files, file, base, base + row);
+    swap_text(files, file, first, first + "    tales = [\"Some say they sleep.\", \"Some say they drink.\"]\n");
+    derived(files);
+  });
+  const std::vector<OpenUnit> open = open_at(w, "fresh");
+  const OpenUnit* own = find(open, bridge);
+  REQUIRE(own != nullptr);
+  CHECK((own->text == text + " " + tales[0] || own->text == text + " " + tales[1]));
+  // By id, for the memory job's context line: the same words, and the same again.
+  CHECK(w.knowledge.unit_text("test_tollwarden", bridge, -1) == own->text);
+  const OpenUnit* watch = find(open, bridge + "#watch");
+  REQUIRE(watch != nullptr);
+  CHECK(watch->text.rfind("Men of the castle keep the watch on the bridge. Some say they ", 0) == 0);
+  CHECK(w.knowledge.unit_text("test_tollwarden", bridge + "#watch", 0) == watch->text);
+  CHECK(w.knowledge.unit_text("test_tollwarden", bridge + "#watch", 1) == "No one of the castle keeps the bridge's watch any longer.");
+
+  // Over many characters and lines both tales are told, about as often, and no two characters agree on every line.
+  KnVersion v;
+  v.text = text;
+  v.tales = tales;
+  int firsts = 0;
+  std::set<std::string> camps;
+  for (int who = 0; who < 40; ++who) {
+    std::string camp;
+    for (int line = 0; line < 16; ++line) {
+      const std::string said = told_to(v, "npc_" + std::to_string(who), "lore.a.b.c#" + std::to_string(line));
+      CHECK(said == told_to(v, "npc_" + std::to_string(who), "lore.a.b.c#" + std::to_string(line)));
+      camp += said.back() == tales[0].back() && said.find("giants") != std::string::npos ? '0' : '1';
+    }
+    firsts += static_cast<int>(std::count(camp.begin(), camp.end(), '0'));
+    camps.insert(camp);
+  }
+  CHECK(firsts > 40 * 16 * 2 / 5);
+  CHECK(firsts < 40 * 16 * 3 / 5);
+  CHECK(camps.size() == 40);
+  v.tales.clear();
+  CHECK(told_to(v, "npc_1", bridge) == text);
+
+  // What the files are held to.
+  const auto errors = [&](const std::string& at, const std::string& more) {
+    return units_errors([&](std::vector<ContentFile>& files) { swap_text(files, file, at, at + more); });
+  };
+  CHECK(any_has(errors(base, "tales   = [\"Some say giants built it.\"]\n"), "entry[0].tales"));
+  CHECK(any_has(errors(base, "tales   = [\"Some say giants built it\", \"Some say not.\"]\n"),
+                "entry[0].tales[0]: is a sentence, with its stop"));
+  CHECK(any_has(errors(base, "tales   = [\"Some say not.\", \"Some say not.\"]\n"), "entry[0].tales[1]: stands twice"));
+  CHECK(any_has(units_errors([&](std::vector<ContentFile>& files) {
+                  swap_text(files, file, base, "text    = \"A" + std::string(170, 'a') + ".\"\ntales   = [\"Some say not.\", \"Some say " +
+                                                   std::string(145, 'a') + ".\"]\n");
+                }),
+                "entry[0].tales[1]: is longer, with its text, than 300 characters"));
+  CHECK(any_has(errors("  id      = \"repairs\"\n", "  tales   = [\"Some say not.\", \"Some say so.\"]\n"),
+                "entry[0].part[1].tales: stand beside the text they belong to"));
+}
+
+TEST_CASE("O246: a character is never given a line its [belongs] keeps from it, by any path") {
+  const std::string bridge = "lore.things.test_bridge.toll_bridge";
+  const auto held = [&](const std::string& without) {
+    std::string warden = kWarden;
+    const std::string kinds = "kinds = [\"tollkeeper\"]\n";
+    warden.replace(warden.find(kinds), kinds.size(), kinds + without);
+    return units_world_with([&](std::vector<ContentFile>& files) { derived(files, warden); });
+  };
+  for (const char* state : {"fresh", "two_runes"}) {
+    CAPTURE(state);
+    const std::vector<OpenUnit> all = open_at(held(""), state);
+    CHECK(find(all, bridge) != nullptr);
+    CHECK(find(all, bridge + "#watch") != nullptr);
+    // One part alone; and an entry, with every part of it.
+    const std::vector<OpenUnit> less = open_at(held("without = [\"" + bridge + "#watch\"]\n"), state);
+    CHECK(find(less, bridge) != nullptr);
+    CHECK(find(less, bridge + "#watch") == nullptr);
+    for (const OpenUnit& u : open_at(held("without = [\"" + bridge + "\"]\n"), state)) {
+      CHECK(u.id.rfind(bridge, 0) != 0);
+    }
+  }
+  // One that names nothing it would be given is said to; one that names nothing at all is refused.
+  const UnitsWorld idle = held("without = [\"lore.things.test_bridge.gully_ford\", \"" + bridge + "\"]\n");
+  const std::span<const Knowledge::Note> notes = idle.knowledge.notes();
+  const auto said = std::count_if(notes.begin(), notes.end(), [](const Knowledge::Note& n) {
+    return n.unheld && n.at.problem.find("belongs.without[") != std::string::npos;
+  });
+  CHECK(said == 1);
+  CHECK(any_has(units_errors([&](std::vector<ContentFile>& files) {
+                  std::string warden = kWarden;
+                  const std::string kinds = "kinds = [\"tollkeeper\"]\n";
+                  warden.replace(warden.find(kinds), kinds.size(), kinds + "without = [\"lore.things.test_bridge.gate\"]\n");
+                  derived(files, warden);
+                }),
+                "belongs.without[0]: names no entry or part of the library"));
+}
+
+TEST_CASE("O246: a character's own story stands in for the library's line while it is open") {
+  const std::string bridge = "lore.things.test_bridge.toll_bridge";
+  std::string warden = kWarden;
+  warden.insert(warden.find("[belongs]"),
+                "[[segment]]\nid = \"built\"\nblock = \"self\"\nwhen = [\"knows('castle_fallen')\"]\nspoiler = 1\n"
+                "over = [\"" + bridge + "\", \"lore.peoples.tollfolk.wardens#oath\"]\n"
+                "text = \"You know who built the bridge: your own grandfather did.\"\n\n");
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) { derived(files, warden); });
+  CHECK(find(open_at(w, "fresh"), bridge) != nullptr);
+  CHECK(find(open_at(w, "fresh"), "built") == nullptr);
+  const std::vector<OpenUnit> open = open_at(w, "after_godrick");
+  const OpenUnit* own = find(open, "built");
+  REQUIRE(own != nullptr);
+  CHECK(own->block == UnitBlock::Self);
+  for (const OpenUnit& u : open) {
+    CHECK(u.id.rfind(bridge, 0) != 0);
+    CHECK(u.id != "lore.peoples.tollfolk.wardens#oath");
+  }
 }

@@ -145,7 +145,7 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
   CHECK(bridge_link.parts.empty());
   CHECK(bridge_link.link.size() == 2);
   const Segment& view = warden->segments[2];
-  CHECK(view.over == "lore.things.test_bridge.toll_bridge#watch");
+  CHECK(view.over == std::vector<std::string>{"lore.things.test_bridge.toll_bridge#watch"});
   CHECK(view.certainty == Certainty::Belief);
   const Segment& keeper = warden->segments[4];
   CHECK(keeper.block == UnitBlock::Self);
@@ -806,8 +806,8 @@ TEST_CASE("K1: a personal file's schema, caps and the rules of each block are re
        "segment[1].link[1]: names no entry or part of the library"},
       {"a link is a reference", kWarden, "\"lore.peoples.tollfolk.wardens#trade\"]", "\"wardens\"]",
        "segment[1].link[1]: names no entry or part of the library"},
-      {"a stand-in resolves", kWarden, "over      = \"lore.things.test_bridge.toll_bridge#watch\"", "over      = \"lore.things.test_bridge.gate\"",
-       "segment[2].over: names no entry or part of the library"},
+      {"a stand-in resolves", kWarden, "over      = [\"lore.things.test_bridge.toll_bridge#watch\"]", "over      = [\"lore.things.test_bridge.gate\"]",
+       "segment[2].over[0]: names no entry or part of the library"},
       {"a stand-in has its own text", kWarden,
        "text      = \"The castle's men will be back on the bridge before the season turns.\"",
        "link      = [\"lore.things.test_bridge.gully_ford\"]", "segment[2].over: a stand-in needs its own text"},

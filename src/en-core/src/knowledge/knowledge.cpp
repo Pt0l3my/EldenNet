@@ -1566,6 +1566,16 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         std::vector<std::string> refs;
       };
       std::vector<Group> groups;
+      std::vector<bool> kept(be.without.size(), false);  // which of its `without` keep a line from it
+      const auto withheld = [&](const LoreEntry& e, const KnPart& part) {
+        bool out = false;
+        for (std::size_t i = 0; i < be.without.size(); ++i) {
+          const auto ref = parse_lore_ref(be.without[i]);
+          if (!ref || ref->entry != e.id || (!ref->part.empty() && ref->part != part.id)) continue;
+          out = kept[i] = true;
+        }
+        return out;
+      };
       for (std::size_t ei = 0; ei < k.files_.entries.size(); ++ei) {
         const LoreEntry& e = k.files_.entries[ei];
         if (e.about == n.npc) continue;  // its bio is its own account
@@ -1640,6 +1650,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           if (!held_back && always() == got.end() && wanders_far && level0 && !among_them && (place || !audience.empty())) {
             offer(Certainty::Rumour, kFar, nullptr, "far");
           }
+          if (!got.empty() && withheld(e, part)) continue;
           // The always-open path gives the unit; a membership's path gives it once more only where it is surer, so a
           // rumour of the road becomes a fact when the bond that tells it opens (the surer open copy is the one shown).
           const auto open = always();
@@ -1653,6 +1664,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             n.paths.push_back(DerivedPath{ei, pi, g.certainty, g.by, g.opens != nullptr ? g.opens->at : std::string()});
           }
         }
+      }
+      for (std::size_t i = 0; i < kept.size(); ++i) {
+        if (kept[i]) continue;
+        k.notes_.push_back(Note{ContentError{be.file, be.line, "belongs.without[" + std::to_string(i) + "]: names a line the character is not given"}, true});
       }
       for (std::size_t gi = 0; gi < groups.size(); ++gi) {
         Group& g = groups[gi];
@@ -1758,7 +1773,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       Segment& seg = n.segments[si];
       link(seg.link, si, kNoPart, seg.at, seg.line);
       for (std::size_t pi = 0; pi < seg.parts.size(); ++pi) link(seg.parts[pi].link, si, pi, seg.parts[pi].at, seg.parts[pi].line);
-      seg.hides = resolve(seg.over);
+      for (const std::string& ref : seg.over) {
+        for (const auto& unit : resolve(ref)) seg.hides.push_back(unit);
+      }
     }
     if (n.belongs.given && n.linked.size() > kDerivedUnitsMax) {
       errors.add(n.file, 0, "is given more than " + std::to_string(kDerivedUnitsMax) + " units of the library by its [belongs]");
@@ -3250,6 +3267,8 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       if (seg.inside && !part.versions[p->version].inside.empty()) {
         o.text = part.versions[p->version].inside;
         o.inside = true;
+      } else {
+        o.text = told_to(part.versions[p->version], file->npc, o.id);
       }
       o.subjects = unit_subjects(entry, part);
       if (!part.called.empty()) o.names.push_back(Call{entry.about, part.called});

@@ -163,10 +163,11 @@ struct UnitLint {
   // KN8, for one text. `kind`: 'l' the library's, 'k' a known segment's, 's' a self segment's, 'n' a news line.
   // 'i' is a library text's `inside`: told to one who is in the thing, so it holds the second person. 'f' is a great
   // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field. 'b' is a
-  // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character.
+  // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character. 't' is
+  // one of a library text's tales, as impersonal as the text.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
                const std::string& where) {
-    const std::string at = kind == 'i' ? where + ".inside" : kind == 'f' ? where : where + ".text";
+    const std::string at = kind == 'i' ? where + ".inside" : kind == 'f' || kind == 't' ? where : where + ".text";
     const std::vector<std::string> words = lint_words(text);
     const std::string low = lower(text);
     for (const std::string& w : wording::proper_words(text)) {
@@ -182,7 +183,7 @@ struct UnitLint {
         break;
       }
     }
-    if (kind == 'l' || kind == 'k' || kind == 'f') {
+    if (kind == 'l' || kind == 'k' || kind == 'f' || kind == 't') {
       for (const std::string_view w : kSecondPerson) {
         if (has_word(words, w)) {
           add("KN8", LintLevel::Error, file, line, at + ": is impersonal, with no second person");
@@ -243,6 +244,7 @@ struct UnitLint {
         lx.insert(lx.end(), v.lexicon.begin(), v.lexicon.end());
         wording(v.text, kind, lx, file, v.line, v.at);
         if (!v.inside.empty()) wording(v.inside, 'i', lx, file, v.line, v.at);
+        for (std::size_t i = 0; i < v.tales.size(); ++i) wording(v.tales[i], 't', lx, file, v.line, v.at + ".tales[" + std::to_string(i) + "]");
       }
       // The world stages the versions name: each is also turned off (as W10 turns an awaited one off).
       std::set<std::size_t> named;

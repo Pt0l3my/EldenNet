@@ -114,7 +114,7 @@ TEST_CASE("KN: a finding reads rule, level, file, line and key in fixed words, a
 
 TEST_CASE("KN1: a stand-in for a unit its file does not link is a warning") {
   const std::vector<std::string> found =
-      lint_with({{kWarden, "over      = \"lore.things.test_bridge.toll_bridge#watch\"", "over      = \"lore.peoples.tollfolk.wardens#oath\""}});
+      lint_with({{kWarden, "over      = [\"lore.things.test_bridge.toll_bridge#watch\"]", "over      = [\"lore.peoples.tollfolk.wardens#oath\"]"}});
   CHECK_MESSAGE(finds(found, {"KN1 warn", "segment[2].over: stands in for a unit this file does not link"}), joined(found));
 }
 
