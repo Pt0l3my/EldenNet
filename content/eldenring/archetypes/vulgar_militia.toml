@@ -13,7 +13,6 @@ bark_words_max = 10
 lexicon = []
 ambient = true
 replies = true
-hostile_default = true
 what_they_are = "A small fighter in filthy armour, one of a band that folk look down on, paid for the watches nobody else will stand."
 allegiance = "no lord and no cause; the band, and whoever pays for the watch"
 home = "undergrowth, caves and lonely paths, lying in wait"

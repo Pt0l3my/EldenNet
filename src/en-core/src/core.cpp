@@ -1275,6 +1275,7 @@ BarkWorld Core::bark_world(Mono at) const {
       a.approach = a.bodiless() ? Approach::None : directory_.persona(p->index).approach_at(a.stage);
       a.visiting = a.bodiless() && visits_.visiting(p->index);
       a.character = p->character;
+      if (const auto& own = directory_.persona(p->index).character) a.ambient = own->ambient;
       if (a.character) {
         // A character's lines wait for S3's record of its kind (NPC §4.5, §9.11): its boss's while it holds a bar, else
         // its own; unrecorded, they are held, and it may be voicing scripted lines near another speaker.

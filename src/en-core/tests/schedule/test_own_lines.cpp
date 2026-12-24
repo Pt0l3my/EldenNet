@@ -50,6 +50,7 @@ struct Road {
   bool decisions = false;  // the `decisions` slot usable
   Mono decisions_bound = 1500;
   bool hostile = false;
+  bool ambient = true;  // false: the keeper's file gives it no idle remark of its own
   augur::Subject::Body body = augur::Subject::Body::Own;  // whether the keeper is there with one (O242)
   bool visiting = false;  // or visits the Tarnished with none (O245)
   bool engaged = false;
@@ -145,6 +146,7 @@ struct Road {
     a.body = body;
     a.visiting = visiting;
     a.hostile = hostile;
+    a.ambient = ambient;
     a.voice = true;
     a.slots.profile = a.slots.type = "persona:keeper_test";
     a.slots.kind = NpcKind::Named;
@@ -577,6 +579,24 @@ TEST_CASE("own lines: an autonomy remark on the tick within talk_m, a label and 
   q.at(1000, {q.tick()});
   CHECK(q.count(BarkNote::What::Dropped, "failed") == 1);
   CHECK(q.views.empty());
+}
+
+TEST_CASE("own lines: one whose file says ambient = false starts no idle remark; it still greets (NPC §4.5)") {
+  Road r;
+  r.live = true;
+  r.ambient = false;
+  r.dist = 6.0f;
+  r.spoke["greet_player"] = 900;  // greeted already: cooling
+  r.at(1000, {r.tick()});
+  CHECK(r.requests.empty());
+  Road q;
+  q.ambient = false;
+  q.dist = 15.0f;
+  q.at(1000);
+  CHECK(q.count(BarkNote::What::Admitted) == 1);
+  q.dist = 7.0f;
+  q.at(1200, {q.came_near()});
+  CHECK(q.page);
 }
 
 TEST_CASE("own lines: the gates: S3, the stage's hold, hostile, a fight, speak_up and the allowance, spoke_pt") {

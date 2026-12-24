@@ -13,7 +13,6 @@ bark_words_max = 10
 lexicon = []
 ambient = true
 replies = true
-hostile_default = true
 what_they_are = "A soldier of a sorcerers' academy, drilled to guard scholars they do not understand."
 allegiance = "the academy and its masters, whose orders arrive sealed and are never explained"
 home = "the roads, ruins and camps of the lake country below a sorcerers' academy"

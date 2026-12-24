@@ -14,7 +14,6 @@ bark_words_max = 8
 lexicon = []
 ambient = false                    # no idle lines and no call-out: barks only, no lore (DESIGN §7.1)
 replies = false
-hostile_default = true
 what_they_are = "Someone armed and hostile whose cause you cannot tell."
 allegiance = "unknown"
 home = "wherever they stand"

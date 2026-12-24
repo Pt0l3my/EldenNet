@@ -164,6 +164,7 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   }
   // An own line: the persona's stage lets it speak up, it is not hostile, and no fight is on (DESIGN §8.9).
   if (own) {
+    if (!sp.ambient && t.id == "autonomy") return Held::Voice;
     if (sp.stage_hold != StageHold::None) return Held::Stage;
     if (sp.hostile) return Held::Hostile;
     // The game speaks first (approach.hpp): a line may be asked for meanwhile, and waits.
