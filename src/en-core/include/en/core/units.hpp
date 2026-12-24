@@ -172,7 +172,7 @@ struct Segment {
   std::vector<std::string> topics;
   std::vector<std::string> lexicon;
   std::uint8_t priority = 50;
-  bool ephemeral = false;
+  bool ephemeral = false;  // it holds only while a state of the game lasts, so its criteria may ask one (MEM §5.3)
   std::vector<KnPart> parts;       // its own text as `base`, then its parts; may be empty (a link, a tie to a track)
   std::vector<std::string> link;   // known only: library references, each taking this segment's criteria
   std::optional<NewsRef> news;     // news only

@@ -232,6 +232,9 @@ std::vector<Token> lex(std::string_view s) {
 enum class Use : std::uint8_t { WorldStage, Step, PersonaStage, Tie, Library, Segment, SelfSegment, NewsSegment, Gate };
 
 constexpr bool personal(Use u) { return u == Use::Segment || u == Use::SelfSegment || u == Use::NewsSegment; }
+// What a character is told, or the encyclopedia tells the player: it outlasts a state of the game that clears, so it
+// asks whether a step has been, unless a segment says that it is of the moment (MEM §5.3).
+constexpr bool told(Use u) { return personal(u) || u == Use::Library; }
 // W1's kind of criterion, saved in the game itself: a world stage's, and O207's gate of a region, which floors.toml
 // gives (outcome flags, runes and world() only).
 constexpr bool latched(Use u) { return u == Use::WorldStage || u == Use::Gate; }
@@ -273,6 +276,8 @@ struct KnowledgeBuilder {
   const KnowledgePersona* subject = nullptr;
   // The region a library entry of `places` is filed under, while that entry is compiled (O198); empty otherwise.
   std::string_view place = {};
+  // Whether the segment being compiled says that it holds only while a state lasts (`ephemeral`; MEM §5.3).
+  bool ephemeral = false;
 
   std::size_t new_slot() {
     k.programs_.emplace_back();
@@ -404,6 +409,10 @@ struct KnowledgeBuilder {
           if (k.catalogue_.flags[*i].outcome) {
             fail(t.col, "passed() asks a flag of the kind state; an outcome stays set: use flag()");
           }
+        } else if (told(use) && !k.catalogue_.flags[*i].outcome && negated % 2 == 0 && !ephemeral) {
+          fail(t.col, use == Use::Segment || use == Use::SelfSegment
+                          ? "this line vanishes when the state clears: use passed(), or set ephemeral = true"
+                          : "this line vanishes when the state clears: use passed()");
         }
         prog.push_back(Op{name == "passed" ? Op::Code::Passed : Op::Code::Flag, static_cast<std::uint32_t>(*i)});
         return;
@@ -1799,10 +1808,12 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       const Use use = seg.block == UnitBlock::Self ? Use::SelfSegment : seg.block == UnitBlock::News ? Use::NewsSegment : Use::Segment;
       // A derived segment's criteria are its membership's, in the file that gives the [belongs].
       const std::string& file = n.file_of(seg);
+      b.ephemeral = seg.ephemeral;
       criteria(seg.when, use, file, seg.at);
       parts(seg.parts, use, file);
     }
   }
+  b.ephemeral = false;
   b.subject = nullptr;
   // Each NPC's links, resolved to the library's units (0006 §4.3): an entry gives every part, a part itself alone.
   for (NpcKnowledge& n : k.files_.npcs) {
@@ -3298,7 +3309,6 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       o.spoiler = p.spoiler;
       o.version = part.versioned ? static_cast<int>(p.version) : -1;
       o.text = part.versions[p.version].text;
-      o.ephemeral = seg.ephemeral;
       o.bio = seg.bio;
       if (seg.block == UnitBlock::Known && seg.certainty) {
         o.certainty = p.cap ? std::max(*seg.certainty, *p.cap) : *seg.certainty;  // no surer than the news it rests on
