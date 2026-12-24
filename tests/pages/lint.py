@@ -6,7 +6,7 @@ eldennet-changes §19 item 2).
     python3 -I tests/pages/lint.py --graceui <a GraceUI checkout> src/en-overlay/pages/space.toml
 
 It runs `tools/pages/build.py --lint` of the GraceUI checkout given, once its version and every file that lint reads are
-the pinned commit's, by their SHA-256 (the pins below, GraceUI 2087add, graceui_pin.hpp's kCommit;
+the pinned commit's, by their SHA-256 (the pins below, GraceUI 083afa8, graceui_pin.hpp's kCommit;
 third_party/graceui-sys holds its ABI 1.23 headers, the minor EldenNet connects at). A checkout at another version fails
 with the file that differs: move the pins with kCommit. Standard library only.
 """
@@ -16,11 +16,11 @@ import pathlib
 import subprocess
 import sys
 
-COMMIT = "2087add"
+COMMIT = "083afa8"
 PINS = {
     # Its version, first: the files below often stay the same from one version to the next, and the preview and the
     # browser check, which take the same checkout, would go on with the old one unsaid.
-    "CMakeLists.txt": "e4b92edda478034e6187217e74c87cb1b2e8b0f5b6c8f87c6d24880e6de10751",
+    "CMakeLists.txt": "1bfe4e5b59d7727808ee6bcf3fa895b87042d4d96b5b82f1241530ed1869dd61",
     "tools/pages/build.py": "fdbeb1d82547e562d9481807a9d5ebb2cb4e36c8fbf9cfcf20980ed633b64e72",
     "tools/protocol/generate.py": "56f07e5cfa331497e5294ff6dc4d08b884a4b0381289c1cac93a4402df6b79f7",
     "src/grace-protocol/protocol.toml": "3a31bd95ac5aa0478a0d4f570d0d67e8074c08b80dadefebc43f6cd4b85d0e74",
