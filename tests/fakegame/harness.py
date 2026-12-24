@@ -4253,7 +4253,8 @@ def install_barks(scripted):
         install_graceui(paths)
         card, matched = re.subn(r"^match = \{[^\n]*\}", 'match = { params = [81300], verified = true, evidence = '
                                 '["ci: the fake game\'s invented row 81300"] }', castle_card(), count=1, flags=re.M)
-        card, recorded = re.subn(r'^scripted = "unknown"', 'scripted = "%s"' % scripted, card, count=1, flags=re.M)
+        card, recorded = re.subn(r'^scripted = "(?:unknown|none)"', 'scripted = "%s"' % scripted, card, count=1,
+                                 flags=re.M)
         assert matched == 1 and recorded == 1, "the castle soldiers' card has changed its form"
         folder = os.path.join(paths["appdata"], "EldenNet", "overrides", "archetypes")
         os.makedirs(folder)
@@ -7683,20 +7684,21 @@ def check_read(result, by_flag=False, events=False, marks=False):
             failures += any_line(result, "LAUNCHER", "task", n=8, of=14, by="time", mark=1)  # a marked wait
             failures += any_line(result, "ELDENNET", "read", stage="mark", n=3)
             # The tree beside the flags: its head is the object the store's map points at (0x10 bytes in); the walk
-            # read the head and the three groups' records; the key is the field the tree is ordered by (0x18 bytes
+            # read the head and the records of a tree of the game's size (--full-tree: 11,928 groups and the fake
+            # game's two that are not among them, some thirteen steps down); the key is the field the tree is ordered by (0x18 bytes
             # into the fake game's record); and the flag's flip is joined to the record that names its block by the
             # block's index in the holder (3): group 7, mode 1; the reader's way down from the root by the key
             # arrives at the same record. The store keeps its divisor 8 bytes in.
             tree = d.get("tree") or {"joins": [], "records": 0, "done": False}
             joined = [j for j in tree["joins"] if j["flip"] == 375 + 15]
-            need(tree["done"] and tree.get("offset") == 0x10 and tree["records"] == 4 and tree["unreadable"] == 0 and
+            need(tree["done"] and tree.get("offset") == 0x10 and tree["records"] == 11931 and tree["unreadable"] == 0 and
                  len(tree["fields"]) == 16 and tree["order"] == 1 and tree["key_field"] == 0x18 and
                  tree["divisor_at"] == [8] and 1 <= len(joined) <= 8 and
                  all(j["match"] == "index" and j["field"] == 0x20 and j["target"] == 0x20 and j["bit"] == 4 and
                      j["values"][6] == 7 and j["values"][7] == 1 and j["values"][8] == 3 and j["values"][0] == 0 and
-                     j["reached"] is True and 1 <= j["depth"] <= 3 for j in joined),
+                     j["reached"] is True and 1 <= j["depth"] <= 14 for j in joined),
                  "the tree: %s" % {k: v for k, v in tree.items() if k != "fields"}, failures)
-            failures += want(result, "ELDENNET", "read", stage="tree_done", records=4, unreadable=0, capped=0)
+            failures += want(result, "ELDENNET", "read", stage="tree_done", records=11931, unreadable=0, capped=0)
             # EldenNet's own reader on the flags: discovery through the build's layout (a partial pass), the backend
             # built on it, its flags group read alone on the round's thread. The flag that is set in every
             # playthrough (100) reads set; and the flag the fake game set (7123), which the round found as a bit
@@ -11459,13 +11461,14 @@ def check_read_foes(result):
                                                  for e in mine], failures)
     # The flags: the sheet's 104 and the world's 104 (110 to 112, 118, 300 to 399). The fake game has the sheet's
     # group of the flags from 9000 to 9999 (9290 and 9291 among them) and the group of the flags below 1000, where
-    # the world's lie, and answers for no other; 9290 is set at the world's 25th second and cleared at its 45th, and
+    # the world's lie, and the many of its full tree (--full-tree: every 89th group, all clear), and answers for no
+    # other; 9290 is set at the world's 25th second and cleared at its 45th, and
     # the round tells both, twenty seconds apart, and counts them with the flag.
     rows = {r["flag"]: r for r in foes.get("flag_rows") or []}
     answered = sorted(f for f, r in rows.items() if r.get("answered"))
     world = sorted(f for f, r in rows.items() if r.get("flag_kind") == "world")
     need(foes.get("flags_asked") == 208 and len(rows) == 208 and foes.get("flag_reads", 0) >= 60 and
-         9290 in answered and 9291 in answered and answered == sorted(f for f in rows if f // 1000 in (0, 9)) and
+         9290 in answered and 9291 in answered and answered == sorted(f for f in rows if f // 1000 == 9 or f // 1000 % 89 == 0) and
          world == [110, 111, 112, 118] + list(range(300, 400)) and all(f in answered for f in world) and
          all(rows[f].get("flag_kind") == "bar_in_use" for f in (9290, 9291)) and
          rows[9290].get("changes_seen") == 2 and
