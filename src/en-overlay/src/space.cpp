@@ -721,7 +721,9 @@ std::string ai_cause(const SpaceFacts& f) {
     if (f.gate_why == Unclean::CoopMod) return "Model calls wait while a co-op mod is loaded.";
     return "Model calls wait until EldenNet has confirmed that this session is offline and solo.";
   }
-  if (f.saved != nullptr) return "Conversation is ready for when you play. Try every job checks the models now.";
+  // At the title nobody is there to talk to yet, so a model that answers is all that can be ready.
+  const bool title = f.where == Where::Title && p != nullptr && p->asked == AiStep::Passed;
+  if (f.saved != nullptr || title) return "Conversation is ready for when you play. Try every job checks the models now.";
   if (f.level == Level::Starting) return "EldenNet is still starting.";
   if (f.level >= Level::SpeakingInPart) return "Conversation is ready: characters answer when you speak to them.";
   return "Characters speak once a model answers Conversation. Try every job checks the models meanwhile.";
@@ -1057,7 +1059,8 @@ json selftest_body(const SpaceFacts& f) {
 
 // A job's model picker's choices (GraceUI D193): what the job's provider (the one chosen and waiting for its model,
 // else the job's now) listed last, in its order, each id pickable, at most 256 (what GraceUI reads). None before a list
-// has answered: the picker says why in `empty`'s words (GraceUI 1.37), and keeps the job's model shown.
+// has answered: the picker says why in `empty`'s words (GraceUI 1.37), and keeps the job's model shown. With no service
+// or server to choose, the first one's models fill every job in by themselves.
 json choices_body(const SpaceFacts& f, std::string_view provider) {
   json choices = json::array();
   if (f.ai != nullptr) {
@@ -1071,7 +1074,10 @@ json choices_body(const SpaceFacts& f, std::string_view provider) {
     }
   }
   const AiProvider* p = f.ai != nullptr ? provider_of(*f.ai, provider) : nullptr;
-  const char* empty = p == nullptr                    ? "Choose a server first"
+  const bool any = f.ai != nullptr && std::any_of(f.ai->providers.begin(), f.ai->providers.end(), [&](const AiProvider& a) {
+    return !key_refused(a) && on_side(*f.ai, a);
+  });
+  const char* empty = p == nullptr                    ? any ? "Choose a server first" : "Then it fills in by itself"
                       : p->key == AiKey::Missing      ? "It waits for its key"
                       : p->asked == AiStep::Running   ? "Asking for its models"
                       : p->asked == AiStep::Passed    ? "It has no model yet"

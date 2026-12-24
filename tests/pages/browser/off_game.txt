@@ -31,8 +31,7 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-<<<<<<< HEAD
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
 page ai.models:
   Models and servers
   Who runs the AI models, and which one does each job.
@@ -46,16 +45,6 @@ page ai.models:
   It appears here as soon as there is something to show.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
-=======
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
->>>>>>> origin/wip/start
   DETAILS
   SERVICE KEY HOW IT STANDS MODELS
   ACTIONS
@@ -75,11 +64,12 @@ page ai.providers:
   Name, if you like
   Add server
   WHO DOES WHAT
-  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models.
+  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.
   Conversation
   Default
   OpenRouter
   Lantern box
+  Model
   Conversation: model
   Default
   talker-small
@@ -91,6 +81,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Who is meant: model
   Default
   talker-small
@@ -102,6 +93,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Quick lines: model
   Default
   talker-small
@@ -113,6 +105,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Prepared lines: model
   Default
   talker-small
@@ -124,6 +117,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Memories: model
   Default
   lantern-keeper
@@ -132,6 +126,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Profile drafts: model
   Default
   talker-small
@@ -542,8 +537,7 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-<<<<<<< HEAD
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
 page ai.models:
   Models and servers
   Who runs the AI models, and which one does each job.
@@ -557,16 +551,6 @@ page ai.models:
   It appears here as soon as there is something to show.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
-=======
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
->>>>>>> origin/wip/start
   DETAILS
   SERVICE KEY HOW IT STANDS MODELS
   ACTIONS
@@ -586,11 +570,12 @@ page ai.providers:
   Name, if you like
   Add server
   WHO DOES WHAT
-  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models.
+  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.
   Conversation
   Default
   OpenRouter
   Lantern box
+  Model
   Conversation: model
   Default
   talker-small
@@ -602,6 +587,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Who is meant: model
   Default
   talker-small
@@ -613,6 +599,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Quick lines: model
   Default
   talker-small
@@ -624,6 +611,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Prepared lines: model
   Default
   talker-small
@@ -635,6 +623,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Memories: model
   Default
   lantern-keeper
@@ -643,6 +632,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Profile drafts: model
   Default
   talker-small
@@ -1055,8 +1045,7 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-<<<<<<< HEAD
-  The dashboard's own log, with nothing personal in it.
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
 page ai.models:
   Models and servers
   Who runs the AI models, and which one does each job.
@@ -1070,16 +1059,6 @@ page ai.models:
   It appears here as soon as there is something to show.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
-=======
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
-page ai.providers:
-  Providers
-  Add the preset's provider
-  List models
-  Where EldenNet's model calls go, with whose key, and whether each answers.
-  PROVIDERS
-  Each key is kept on this PC, sent to its provider alone, and never shown again.
->>>>>>> origin/wip/start
   DETAILS
   SERVICE KEY HOW IT STANDS MODELS
   ACTIONS
@@ -1099,11 +1078,12 @@ page ai.providers:
   Name, if you like
   Add server
   WHO DOES WHAT
-  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models.
+  EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.
   Conversation
   Default
   OpenRouter
   Lantern box
+  Model
   Conversation: model
   Default
   talker-small
@@ -1115,6 +1095,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Who is meant: model
   Default
   talker-small
@@ -1126,6 +1107,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Quick lines: model
   Default
   talker-small
@@ -1137,6 +1119,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Prepared lines: model
   Default
   talker-small
@@ -1148,6 +1131,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Memories: model
   Default
   lantern-keeper
@@ -1156,6 +1140,7 @@ page ai.providers:
   Default
   OpenRouter
   Lantern box
+  Model
   Profile drafts: model
   Default
   talker-small

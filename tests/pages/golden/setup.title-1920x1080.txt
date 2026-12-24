@@ -212,7 +212,7 @@ fill    ground.3     1427, 352  214x36   r3 clip1
 text    gold.hi      1441, 358  186x25   clip1 glyphs 18 "A service in the cloud"
 text    ink.mute     1657, 358  118x25   clip1 glyphs 12 "My own servers"
 text    ink.mute     1806, 358   34x25   clip1 glyphs 4 "Both"
-text    ink.body      365, 463  793x25   clip1 glyphs 81 "Characters speak once a model answers Conversation. Try every job checks the models meanwhile."
+text    ink.body      365, 463  650x25   clip1 glyphs 64 "Conversation is ready for when you play. Try every job checks the models now."
 fill    ground.2      340, 533 1540x203  r5 clip1
 stroke  rule          340, 533 1540x203  r5 w1 clip1
 text    gold          365, 553  115x20   clip1 glyphs 10 "In the cloud"
@@ -268,6 +268,7 @@ line    rule          365,1084 1490x1    clip1
 text    ink.hi        365,1100   66x28   clip1 glyphs 7 "Address"
 fill    ground.well  1155,1097  700x35   r3 clip1
 stroke  edge         1155,1097  700x35   r3 w1 clip1
+text    ink.faint    1168,1102  177x25   clip1 glyphs 21 "http://127.0.0.1:1234"
 line    rule          365,1144 1490x1    clip1
 text    ink.hi        365,1160  159x28   clip1 glyphs 14 "Name, if you like"
 fill    ground.well  1155,1157  700x35   r3 clip1
@@ -293,4 +294,4 @@ stroke  edge          477,1044   42x28   r3 w1
 text    ink.body      485,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     527,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1423, 348  435x44   r5 w3 clip1
-# 277 items, 12404 vertices, 35136 indices, 4 commands; check_draw_list: passes
+# 277 items, 12336 vertices, 35034 indices, 4 commands; check_draw_list: passes

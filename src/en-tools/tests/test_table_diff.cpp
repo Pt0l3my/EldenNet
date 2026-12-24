@@ -56,8 +56,24 @@ TEST_CASE("table diff: a table against itself, and how a value was found is no p
   CHECK(d.places.same == 6);
   CHECK(diff(kOld, swap(kOld, "witnesses = [0x10, 0x20]", "witnesses = [0x30]")).rows.empty());
   CHECK(diff(kOld, swap(kOld, "round = \"l5\"", "round = \"l9\"")).rows.empty());
-  // A regenerated table is all leads: a status is no value of its own.
-  CHECK(diff(kOld, swap(kOld, "status = \"confirmed\"", "status = \"lead\"")).same());
+  // A regenerated table is all leads: a status is no value of its own, but what no round has read there yet is said.
+  const TableDiff leads = diff(kOld, swap(kOld, "status = \"confirmed\"", "status = \"lead\""));
+  CHECK(leads.same());
+  CHECK(leads.unread == 2);  // hp's place and its kind
+  CHECK(describe(leads).find("2 of those 4 are leads in the new table: no round has read them there yet") != std::string::npos);
+  CHECK(describe(leads).find("no value differs, and 2 are still to be read") != std::string::npos);
+  CHECK(describe(leads).find("the same in everything confirmed") == std::string::npos);
+  CHECK(d.unread == 0);
+}
+
+TEST_CASE("table diff: a place found with fewer witnesses is said, and does not count") {
+  const TableDiff d = diff(kOld, swap(kOld, "witnesses = [0x10, 0x20]", "witnesses = [0x30]"));
+  CHECK(d.same());
+  REQUIRE(d.fewer.size() == 1);
+  CHECK(describe(d).find("found, with fewer witnesses item.characters 2 -> 1\n") != std::string::npos);
+  const std::string none = swap(kOld, "witnesses = [0x10, 0x20]\n", "");
+  CHECK(diff(kOld, none).fewer.size() == 1);
+  CHECK(diff(none, kOld).fewer.empty());
 }
 
 TEST_CASE("table diff: a new build's places move, which is no difference, and are one within one build") {
@@ -79,8 +95,14 @@ TEST_CASE("table diff: a new build's places move, which is no difference, and ar
   CHECK(said.find("the same in everything confirmed") != std::string::npos);
   CHECK_FALSE(diff(kOld, is, true).same());
 
-  // Tables of methods that moved apart from one another are another list, not a move.
-  is = swap(is, "[0x4F0, 0x530]", "[0x4F0, 0x538]");
+  // Tables of methods that moved apart from one another are each found again: a move, with the least and the greatest.
+  const std::string apart = swap(is, "[0x4F0, 0x530]", "[0x4F0, 0x548]");
+  CHECK(diff(kOld, apart).same());
+  CHECK(row(diff(kOld, apart), "item.character.vtables")->what == What::Moved);
+  CHECK(describe(diff(kOld, apart)).find("moved item.character.vtables [0x500, 0x540] -> [0x4F0, 0x548] (-0x10 to +0x8)\n") !=
+        std::string::npos);
+  // One more or one fewer is another list.
+  is = swap(is, "[0x4F0, 0x530]", "[0x4F0]");
   CHECK(row(diff(kOld, is), "item.character.vtables")->what == What::Changed);
   CHECK_FALSE(diff(kOld, is).same());
 }
@@ -145,6 +167,18 @@ TEST_CASE("carry: the new build's places, everything else a lead, and the old bu
   CHECK(d.places.moved == 1);
   CHECK(d.rows.size() == 1);
   CHECK(d.absent.empty());
+  CHECK(d.unread == 2);
+  // What says more than is known of the new build goes, or is said to be unread (Lodestar 8).
+  CHECK(made->find("probe_record = ") == std::string::npos);
+  CHECK(made->find("# So are these, which have no status to say it: [enum.*].\n") != std::string::npos);
+  const std::string names =
+      "\n[fmg]\nindexing = \"loaded\"\nnpc_names = [4]\nplace_names = [5]\ngoods_names = [1]\nash_names = [2]\n"
+      "leads = [\"ash_names\"]\nstatus = \"confirmed\"\n\n[gear]\nleft = [0]\n";
+  const auto lists = carry_layout(kOld + names, draft, "1.0.0.1-jp");
+  REQUIRE(lists.has_value());
+  CHECK(lists->find("status = \"lead\"\nleads = [\"ash_names\", \"goods_names\"]\n\n[gear]\n") != std::string::npos);
+  CHECK(lists->find("leads = [\"ash_names\"]") == std::string::npos);
+  CHECK(lists->find("no status to say it: [enum.*], [gear].\n") != std::string::npos);
 
   // A layout from before the places, whose schema had none.
   const auto first = carry_layout(swap(kHead, "schema = 2", "schema = 1") + kFields, draft, "1.0.0.1-jp");
@@ -173,6 +207,7 @@ TEST_CASE("carry: the shipped layout, onto a build of the drill's own") {
   CHECK(d.rows.empty());
   CHECK(d.places.same >= 60);
   CHECK(d.sure.same >= 200);
+  CHECK(d.unread >= 200);  // none of what the old build's rounds confirmed is confirmed here
   // One confirmed place a byte off is found.
   const TableDiff off = diff(*shipped, swap(*made, "off = 0xAC0", "off = 0xAC1"), true);
   CHECK_FALSE(off.same());

@@ -23,7 +23,7 @@ struct Value {
 using Values = std::map<std::string, Value>;
 
 // How a place was found and checked, and the file's own story: no part of what a table says.
-constexpr std::array<std::string_view, 5> kHow = {"status", "found_by", "witnesses", "checks", "comment"};
+constexpr std::array<std::string_view, 6> kHow = {"status", "found_by", "witnesses", "checks", "comment", "leads"};
 constexpr std::array<std::string_view, 5> kStory = {"schema", "build", "derived_from", "probe_record", "provenance"};
 // Numbers written as places and sizes are in the layouts.
 constexpr std::array<std::string_view, 9> kHex = {"rva",      "off",       "stride", "copy_size", "step",
@@ -76,7 +76,12 @@ void walk(const toml::table& t, const std::string& at, bool lead, Values& out) {
     if (const toml::table* sub = n.as_table()) {
       walk(*sub, here, lead, out);
     } else {
-      out.emplace(here, value_of(n, key, lead));
+      // [fmg]'s `leads`: its lists that are leads whatever its status says.
+      const toml::array* leads = t["leads"].as_array();
+      const bool named = leads != nullptr && std::any_of(leads->begin(), leads->end(), [&](const toml::node& x) {
+        return x.value_or(std::string_view()) == key;
+      });
+      out.emplace(here, value_of(n, key, lead || named));
     }
   }
 }
@@ -96,18 +101,28 @@ proto::Expected<toml::table, std::string> read(std::string_view text, const char
 
 bool is_place(std::string_view at) { return at.rfind("item.", 0) == 0; }
 
-// How far a place moved: one number to another, or a list whose every number moved as far. Nothing for any other
-// change, which is another value and no move.
-std::optional<std::int64_t> moved_by(std::string_view at, const Value& was, const Value& is) {
+// How far a place moved: one number to another, or a list as long as it was, whose numbers a patch may move by
+// different distances (Lodestar 8): the least and the greatest. Nothing for any other change, which is another value
+// and no move.
+std::optional<std::pair<std::int64_t, std::int64_t>> moved_by(std::string_view at, const Value& was, const Value& is) {
   const std::string_view key = at.substr(at.rfind('.') + 1);
-  if (key == "rva" && was.number && is.number) return *is.number - *was.number;
+  if (key == "rva" && was.number && is.number) return std::pair(*is.number - *was.number, *is.number - *was.number);
   if (key != "vtables" || was.numbers.empty() || was.numbers.size() != is.numbers.size()) return std::nullopt;
-  const std::int64_t by = is.numbers.front() - was.numbers.front();
-  for (std::size_t i = 0; i < was.numbers.size(); ++i) {
-    if (is.numbers[i] - was.numbers[i] != by) return std::nullopt;
+  std::pair by{is.numbers.front() - was.numbers.front(), is.numbers.front() - was.numbers.front()};
+  for (std::size_t i = 1; i < was.numbers.size(); ++i) {
+    const std::int64_t d = is.numbers[i] - was.numbers[i];
+    by = {std::min(by.first, d), std::max(by.second, d)};
   }
   return by;
 }
+
+// How many witnesses a place has.
+std::size_t witnesses(const toml::table& item) {
+  const toml::array* a = item["witnesses"].as_array();
+  return a == nullptr ? 0 : a->size();
+}
+
+std::string distance(std::int64_t by) { return (by < 0 ? "-" : "+") + number_text(by < 0 ? -by : by, true); }
 
 const char* word(TableDiff::What w) {
   switch (w) {
@@ -150,6 +165,15 @@ std::string_view table_line(std::string_view line) {
   if (line.size() < 3 || line[0] != '[' || line[1] == '[') return {};
   const std::size_t end = line.find(']');
   return end == std::string_view::npos ? std::string_view{} : line.substr(1, end - 1);
+}
+
+// Whether any table under `t` says how sure it is.
+bool any_status(const toml::table& t) {
+  if (t.contains("status")) return true;
+  for (auto&& [k, n] : t) {
+    if (const toml::table* sub = n.as_table(); sub != nullptr && any_status(*sub)) return true;
+  }
+  return false;
 }
 
 // Whether any table under `t` is confirmed.
@@ -201,21 +225,30 @@ proto::Expected<TableDiff, std::string> diff_tables(std::string_view old_text, s
     const auto now = b.find(at);
     if (now == b.end()) {
       ++c.lost;
-      d.rows.push_back({TableDiff::What::Lost, at, v.text, {}, v.lead, 0});
+      d.rows.push_back({TableDiff::What::Lost, at, v.text, {}, v.lead, 0, 0});
     } else if (now->second.text == v.text) {
       ++c.same;
+      if (!is_place(at) && !v.lead && now->second.lead) ++d.unread;
     } else if (const auto by = is_place(at) ? moved_by(at, v, now->second) : std::nullopt) {
       ++c.moved;
-      d.rows.push_back({TableDiff::What::Moved, at, v.text, now->second.text, v.lead, *by});
+      d.rows.push_back({TableDiff::What::Moved, at, v.text, now->second.text, v.lead, by->first, by->second});
     } else {
       ++c.changed;
-      d.rows.push_back({TableDiff::What::Changed, at, v.text, now->second.text, v.lead, 0});
+      d.rows.push_back({TableDiff::What::Changed, at, v.text, now->second.text, v.lead, 0, 0});
     }
   }
   for (const auto& [at, v] : b) {
     if (left_out(at) || a.contains(at)) continue;
     ++count(at, v.lead).fresh;
-    d.rows.push_back({TableDiff::What::Fresh, at, {}, v.text, v.lead, 0});
+    d.rows.push_back({TableDiff::What::Fresh, at, {}, v.text, v.lead, 0, 0});
+  }
+  if (const toml::table* items = (*was)["item"].as_table()) {
+    for (auto&& [k, n] : *items) {
+      const toml::table* before = n.as_table();
+      const toml::table* now = (*is)["item"][k.str()].as_table();
+      if (before == nullptr || now == nullptr || witnesses(*now) >= witnesses(*before)) continue;
+      d.fewer.push_back({"item." + std::string(k.str()), witnesses(*before), witnesses(*now)});
+    }
   }
   std::stable_sort(d.rows.begin(), d.rows.end(), [](const TableDiff::Row& x, const TableDiff::Row& y) {
     return std::pair(!is_place(x.at), x.at) < std::pair(!is_place(y.at), y.at);
@@ -233,11 +266,14 @@ std::string describe(const TableDiff& d) {
     if (!r.was.empty() && !r.is.empty()) out += " ->";
     if (!r.is.empty()) out += " " + r.is;
     if (r.what == TableDiff::What::Moved) {
-      out += std::string(" (") + (r.by < 0 ? "-" : "+") + number_text(r.by < 0 ? -r.by : r.by, true) + ")";
+      out += " (" + distance(r.by) + (r.most == r.by ? std::string() : " to " + distance(r.most)) + ")";
     } else if (r.lead && !is_place(r.at)) {
       out += " (a lead)";
     }
     out += "\n";
+  }
+  for (const TableDiff::Fewer& f : d.fewer) {
+    out += "found, with fewer witnesses " + f.at + " " + std::to_string(f.was) + " -> " + std::to_string(f.is) + "\n";
   }
   if (!d.absent.empty()) {
     out += "lodestar: the new table has none of:";
@@ -247,11 +283,16 @@ std::string describe(const TableDiff& d) {
   out += count_line("places", d.places, true);
   if (!d.draft) {
     out += count_line("confirmed values", d.sure, false);
+    if (d.unread != 0) {
+      out += "lodestar: " + std::to_string(d.unread) + " of those " + std::to_string(d.sure.same) +
+             " are leads in the new table: no round has read them there yet\n";
+    }
     out += count_line("leads", d.leads, false);
   }
-  out += d.same() ? (d.draft ? "lodestar: every place is found\n" : "lodestar: the same in everything confirmed\n")
-                  : "lodestar: not the same: read the rows above\n";
-  return out;
+  if (!d.same()) return out + "lodestar: not the same: read the rows above\n";
+  if (d.draft) return out + "lodestar: every place is found\n";
+  return out + (d.unread == 0 ? "lodestar: the same in everything confirmed\n"
+                              : "lodestar: no value differs, and " + std::to_string(d.unread) + " are still to be read\n");
 }
 
 proto::Expected<std::string, std::string> carry_layout(std::string_view old_text, std::string_view draft,
@@ -275,8 +316,27 @@ proto::Expected<std::string, std::string> carry_layout(std::string_view old_text
                     "'s by `eldennet-engine lodestar carry`: the places are\n"
                     "# this build's own, from its read round's draft; everything else is the old build's, and a lead "
                     "until a round of this\n# build has read it.\n";
+  // What has no status of its own to say so.
+  std::string silent;
+  for (auto&& [k, n] : *was) {
+    const toml::table* t = n.as_table();
+    if (t == nullptr || from_draft(k.str()) || any_status(*t)) continue;
+    const bool of_tables = std::all_of(t->begin(), t->end(), [](auto&& e) { return e.second.is_table(); });
+    silent += (silent.empty() ? "[" : ", [") + std::string(k.str()) + (of_tables ? ".*]" : "]");
+  }
+  if (!silent.empty()) out += "# So are these, which have no status to say it: " + silent + ".\n";
+  out += "# It names no probe_record until this build has a record of its own.\n";
+  // Each list of the items' names is a lead of its own: a status that a round confirms holds for those not named here.
+  std::string names;
+  if (const toml::table* fmg = (*was)["fmg"].as_table()) {
+    for (auto&& [k, n] : *fmg) {
+      const std::string_view key = k.str();
+      if (!key.ends_with("_names") || key == "npc_names" || key == "place_names") continue;
+      names += (names.empty() ? "\"" : ", \"") + std::string(key) + "\"";
+    }
+  }
   std::string waiting;  // comments and blank lines: they belong to what comes after them
-  bool begun = false, dropped = false, head = true;
+  bool begun = false, dropped = false, head = true, fmg = false;
   for (const std::string_view line : lines_of(old_text)) {
     if (blank_or_comment(line)) {
       if (begun) waiting += std::string(line) + "\n";
@@ -285,8 +345,10 @@ proto::Expected<std::string, std::string> carry_layout(std::string_view old_text
     if (const std::string_view table = table_line(line); !table.empty()) {
       dropped = from_draft(table);
       head = false;
+      fmg = table == "fmg";
     }
-    if (!dropped) {
+    const bool left_out = (head && sets(line, "probe_record")) || (fmg && sets(line, "leads"));
+    if (!dropped && !left_out) {
       out += waiting;
       std::string kept(line);
       if (head && sets(line, "build")) kept = "build = \"" + std::string(build) + "\"";
@@ -296,6 +358,7 @@ proto::Expected<std::string, std::string> carry_layout(std::string_view old_text
         kept.replace(at, kSure.size(), "status = \"lead\"");
       }
       out += kept + "\n";
+      if (fmg && !names.empty() && sets(line, "status")) out += "leads = [" + names + "]\n";
     }
     waiting.clear();
     begun = true;

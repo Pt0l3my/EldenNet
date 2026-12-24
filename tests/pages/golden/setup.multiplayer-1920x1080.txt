@@ -199,13 +199,21 @@ stroke  edge         1335, 198   28x28   r14 w2 clip1
 text    ink.faint    1345, 200    8x25   clip1 glyphs 1 "6"
 text    ink.faint    1373, 201   48x22   clip1 glyphs 5 "Ready"
 line    rule          340, 235 1540x1    clip1
-fill    ground.2      340, 260 1540x840  r5 clip1
-stroke  rule          340, 260 1540x840  r5 w1 clip1
+fill    ground.2      340, 260 1540x480  r5 clip1
+stroke  rule          340, 260 1540x480  r5 w1 clip1
 text    gold          365, 280  125x20   clip1 glyphs 11 "Who does what"
-text    ink.mute      365, 305  962x25   clip1 glyphs 94 "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models."
+text    ink.mute      365, 305 1299x25   clip1 glyphs 124 "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is."
 line    rule          365, 340 1490x1    clip1
 text    ink.hi        365, 356  112x28   clip1 glyphs 12 "Conversation"
-text    ink.mute      365, 390 1139x25   clip1 glyphs 113 "Answers when you talk to a character. Choose the service or the server that does it. Default: the one EldenNet chose. Default: Default."
+text    ink.mute      365, 390  987x25   clip1 glyphs 97 "Answers when you talk to a character. Choose the service or the server that does it. Default: the one EldenNet chose."
+fill    ground.well  1038, 353  350x35   r3 clip1
+stroke  edge         1038, 353  350x35   r3 w1 clip1
+text    ink.body     1069, 358   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1052, 367    4x4    w2 clip1 ^
+segment ink.mute     1052, 370    4x4    r1 w2 clip1 v
+segment ink.mute     1371, 367    4x4    w2 clip1 v
+segment ink.mute     1371, 370    4x4    r1 w2 clip1 ^
+text    ink.hi       1428, 356   47x28   clip1 glyphs 5 "Model"
 fill    ground.well  1505, 353  350x35   r3 clip1
 stroke  edge         1505, 353  350x35   r3 w1 clip1
 text    ink.body     1536, 358   59x25   clip1 glyphs 7 "Default"
@@ -214,7 +222,15 @@ segment ink.mute     1519, 370    4x4    r1 w2 clip1 v
 segment ink.mute     1838, 367    4x4    w2 clip1 v
 segment ink.mute     1838, 370    4x4    r1 w2 clip1 ^
 line    rule          365, 425 1490x1    clip1
-text    ink.hi        365, 441  178x28   clip1 glyphs 18 "Conversation: model"
+text    ink.hi        365, 441  112x28   clip1 glyphs 10 "Who is meant"
+fill    ground.well  1038, 438  350x35   r3 clip1
+stroke  edge         1038, 438  350x35   r3 w1 clip1
+text    ink.body     1069, 443   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1052, 452    4x4    w2 clip1 ^
+segment ink.mute     1052, 456    4x4    r1 w2 clip1 v
+segment ink.mute     1371, 452    4x4    w2 clip1 v
+segment ink.mute     1371, 456    4x4    r1 w2 clip1 ^
+text    ink.hi       1428, 441   47x28   clip1 glyphs 5 "Model"
 fill    ground.well  1505, 438  350x35   r3 clip1
 stroke  edge         1505, 438  350x35   r3 w1 clip1
 text    ink.body     1536, 443   59x25   clip1 glyphs 7 "Default"
@@ -223,7 +239,15 @@ segment ink.mute     1519, 456    4x4    r1 w2 clip1 v
 segment ink.mute     1838, 452    4x4    w2 clip1 v
 segment ink.mute     1838, 456    4x4    r1 w2 clip1 ^
 line    rule          365, 485 1490x1    clip1
-text    ink.hi        365, 501  112x28   clip1 glyphs 10 "Who is meant"
+text    ink.hi        365, 501  103x28   clip1 glyphs 10 "Quick lines"
+fill    ground.well  1038, 498  350x35   r3 clip1
+stroke  edge         1038, 498  350x35   r3 w1 clip1
+text    ink.body     1069, 503   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1052, 512    4x4    w2 clip1 ^
+segment ink.mute     1052, 516    4x4    r1 w2 clip1 v
+segment ink.mute     1371, 512    4x4    w2 clip1 v
+segment ink.mute     1371, 516    4x4    r1 w2 clip1 ^
+text    ink.hi       1428, 501   47x28   clip1 glyphs 5 "Model"
 fill    ground.well  1505, 498  350x35   r3 clip1
 stroke  edge         1505, 498  350x35   r3 w1 clip1
 text    ink.body     1536, 503   59x25   clip1 glyphs 7 "Default"
@@ -232,7 +256,15 @@ segment ink.mute     1519, 516    4x4    r1 w2 clip1 v
 segment ink.mute     1838, 512    4x4    w2 clip1 v
 segment ink.mute     1838, 516    4x4    r1 w2 clip1 ^
 line    rule          365, 545 1490x1    clip1
-text    ink.hi        365, 561  178x28   clip1 glyphs 16 "Who is meant: model"
+text    ink.hi        365, 561  131x28   clip1 glyphs 13 "Prepared lines"
+fill    ground.well  1038, 558  350x35   r3 clip1
+stroke  edge         1038, 558  350x35   r3 w1 clip1
+text    ink.body     1069, 563   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1052, 572    4x4    w2 clip1 ^
+segment ink.mute     1052, 576    4x4    r1 w2 clip1 v
+segment ink.mute     1371, 572    4x4    w2 clip1 v
+segment ink.mute     1371, 576    4x4    r1 w2 clip1 ^
+text    ink.hi       1428, 561   47x28   clip1 glyphs 5 "Model"
 fill    ground.well  1505, 558  350x35   r3 clip1
 stroke  edge         1505, 558  350x35   r3 w1 clip1
 text    ink.body     1536, 563   59x25   clip1 glyphs 7 "Default"
@@ -241,7 +273,15 @@ segment ink.mute     1519, 576    4x4    r1 w2 clip1 v
 segment ink.mute     1838, 572    4x4    w2 clip1 v
 segment ink.mute     1838, 576    4x4    r1 w2 clip1 ^
 line    rule          365, 605 1490x1    clip1
-text    ink.hi        365, 621  103x28   clip1 glyphs 10 "Quick lines"
+text    ink.hi        365, 621   75x28   clip1 glyphs 8 "Memories"
+fill    ground.well  1038, 618  350x35   r3 clip1
+stroke  edge         1038, 618  350x35   r3 w1 clip1
+text    ink.body     1069, 623   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1052, 632    4x4    w2 clip1 ^
+segment ink.mute     1052, 636    4x4    r1 w2 clip1 v
+segment ink.mute     1371, 632    4x4    w2 clip1 v
+segment ink.mute     1371, 636    4x4    r1 w2 clip1 ^
+text    ink.hi       1428, 621   47x28   clip1 glyphs 5 "Model"
 fill    ground.well  1505, 618  350x35   r3 clip1
 stroke  edge         1505, 618  350x35   r3 w1 clip1
 text    ink.body     1536, 623   59x25   clip1 glyphs 7 "Default"
@@ -250,7 +290,15 @@ segment ink.mute     1519, 636    4x4    r1 w2 clip1 v
 segment ink.mute     1838, 632    4x4    w2 clip1 v
 segment ink.mute     1838, 636    4x4    r1 w2 clip1 ^
 line    rule          365, 665 1490x1    clip1
-text    ink.hi        365, 681  169x28   clip1 glyphs 16 "Quick lines: model"
+text    ink.hi        365, 681  131x28   clip1 glyphs 13 "Profile drafts"
+fill    ground.well  1038, 678  350x35   r3 clip1
+stroke  edge         1038, 678  350x35   r3 w1 clip1
+text    ink.body     1069, 683   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1052, 692    4x4    w2 clip1 ^
+segment ink.mute     1052, 696    4x4    r1 w2 clip1 v
+segment ink.mute     1371, 692    4x4    w2 clip1 v
+segment ink.mute     1371, 696    4x4    r1 w2 clip1 ^
+text    ink.hi       1428, 681   47x28   clip1 glyphs 5 "Model"
 fill    ground.well  1505, 678  350x35   r3 clip1
 stroke  edge         1505, 678  350x35   r3 w1 clip1
 text    ink.body     1536, 683   59x25   clip1 glyphs 7 "Default"
@@ -258,97 +306,43 @@ segment ink.mute     1519, 692    4x4    w2 clip1 ^
 segment ink.mute     1519, 696    4x4    r1 w2 clip1 v
 segment ink.mute     1838, 692    4x4    w2 clip1 v
 segment ink.mute     1838, 696    4x4    r1 w2 clip1 ^
-line    rule          365, 725 1490x1    clip1
-text    ink.hi        365, 741  131x28   clip1 glyphs 13 "Prepared lines"
-fill    ground.well  1505, 738  350x35   r3 clip1
-stroke  edge         1505, 738  350x35   r3 w1 clip1
-text    ink.body     1536, 743   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519, 752    4x4    w2 clip1 ^
-segment ink.mute     1519, 756    4x4    r1 w2 clip1 v
-segment ink.mute     1838, 752    4x4    w2 clip1 v
-segment ink.mute     1838, 756    4x4    r1 w2 clip1 ^
-line    rule          365, 785 1490x1    clip1
-text    ink.hi        365, 801  197x28   clip1 glyphs 19 "Prepared lines: model"
-fill    ground.well  1505, 798  350x35   r3 clip1
-stroke  edge         1505, 798  350x35   r3 w1 clip1
-text    ink.body     1536, 803   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519, 812    4x4    w2 clip1 ^
-segment ink.mute     1519, 816    4x4    r1 w2 clip1 v
-segment ink.mute     1838, 812    4x4    w2 clip1 v
-segment ink.mute     1838, 816    4x4    r1 w2 clip1 ^
-line    rule          365, 845 1490x1    clip1
-text    ink.hi        365, 861   75x28   clip1 glyphs 8 "Memories"
-fill    ground.well  1505, 858  350x35   r3 clip1
-stroke  edge         1505, 858  350x35   r3 w1 clip1
-text    ink.body     1536, 863   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519, 872    4x4    w2 clip1 ^
-segment ink.mute     1519, 876    4x4    r1 w2 clip1 v
-segment ink.mute     1838, 872    4x4    w2 clip1 v
-segment ink.mute     1838, 876    4x4    r1 w2 clip1 ^
-line    rule          365, 905 1490x1    clip1
-text    ink.hi        365, 921  141x28   clip1 glyphs 14 "Memories: model"
-fill    ground.well  1505, 918  350x35   r3 clip1
-stroke  edge         1505, 918  350x35   r3 w1 clip1
-text    ink.body     1536, 923   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519, 932    4x4    w2 clip1 ^
-segment ink.mute     1519, 936    4x4    r1 w2 clip1 v
-segment ink.mute     1838, 932    4x4    w2 clip1 v
-segment ink.mute     1838, 936    4x4    r1 w2 clip1 ^
-line    rule          365, 965 1490x1    clip1
-text    ink.hi        365, 981  131x28   clip1 glyphs 13 "Profile drafts"
-fill    ground.well  1505, 978  350x35   r3 clip1
-stroke  edge         1505, 978  350x35   r3 w1 clip1
-text    ink.body     1536, 983   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519, 992    4x4    w2 clip1 ^
-segment ink.mute     1519, 996    4x4    r1 w2 clip1 v
-segment ink.mute     1838, 992    4x4    w2 clip1 v
-segment ink.mute     1838, 996    4x4    r1 w2 clip1 ^
-line    rule          365,1025 1490x1    clip1
-text    ink.hi        365,1041  197x28   clip1 glyphs 19 "Profile drafts: model"
-fill    ground.well  1505,1038  350x35   r3 clip1
-stroke  edge         1505,1038  350x35   r3 w1 clip1
-text    ink.body     1536,1043   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519,1052    4x4    w2 clip1 ^
-segment ink.mute     1519,1056    4x4    r1 w2 clip1 v
-segment ink.mute     1838,1052    4x4    w2 clip1 v
-segment ink.mute     1838,1056    4x4    r1 w2 clip1 ^
-fill    ground.2      340,1120 1540x428  r5 clip1
-stroke  rule          340,1120 1540x428  r5 w1 clip1
-text    gold          365,1140   58x20   clip1 glyphs 5 "Try it"
-text    ink.mute      365,1165  937x25   clip1 glyphs 91 "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
-text    ink.body      365,1205  295x25   clip1 glyphs 29 "Every job has a model that answers."
-line    rule          365,1240 1490x1    clip1
-text    moss          365,1248   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1246  112x28   clip1 glyphs 12 "Conversation"
-text    ink.mute      636,1248  481x25   clip1 glyphs 48 "First words after 0.7 s: quick enough for a conversation."
-line    rule          365,1280 1490x1    clip1
-text    moss          365,1288   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1286  112x28   clip1 glyphs 10 "Who is meant"
-text    ink.mute      636,1288  143x25   clip1 glyphs 14 "Answers in 0.6 s."
-line    rule          365,1320 1490x1    clip1
-text    moss          365,1328   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1326  103x28   clip1 glyphs 10 "Quick lines"
-text    ink.mute      626,1328  202x25   clip1 glyphs 20 "First words after 0.4 s."
-line    rule          365,1360 1490x1    clip1
-text    moss          365,1368   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1366  131x28   clip1 glyphs 13 "Prepared lines"
-text    ink.mute      654,1368  608x25   clip1 glyphs 60 "Works. These are written while you rest, so their speed does not matter."
-line    rule          365,1400 1490x1    clip1
-text    moss          365,1408   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1406   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute      598,1408   51x25   clip1 glyphs 6 "Works."
-line    rule          365,1440 1490x1    clip1
-text    moss          365,1448   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1446  131x28   clip1 glyphs 13 "Profile drafts"
-text    ink.mute      654,1448  278x25   clip1 glyphs 27 "Works. A draft may take its time."
-fill    gold         1715,1492  140x35   r3 clip1
-text    on.gold      1730,1497  110x25   clip1 glyphs 11 "Try every job"
-stroke  edge          340,1568   78x45   r3 w1 clip1
-text    ink.hi        360,1577   38x28   clip1 glyphs 4 "Back"
-fill    gold         1802,1568   78x45   r3 clip1
-text    on.gold      1822,1577   38x28   clip1 glyphs 4 "Next"
-stroke  edge         1710,1568   78x45   r3 w1 clip1
-text    ink.hi       1730,1577   38x28   clip1 glyphs 4 "Skip"
+fill    ground.2      340, 760 1540x428  r5 clip1
+stroke  rule          340, 760 1540x428  r5 w1 clip1
+text    gold          365, 780   58x20   clip1 glyphs 5 "Try it"
+text    ink.mute      365, 805  937x25   clip1 glyphs 91 "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
+text    ink.body      365, 845  295x25   clip1 glyphs 29 "Every job has a model that answers."
+line    rule          365, 880 1490x1    clip1
+text    moss          365, 888   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 886  112x28   clip1 glyphs 12 "Conversation"
+text    ink.mute      636, 888  481x25   clip1 glyphs 48 "First words after 0.7 s: quick enough for a conversation."
+line    rule          365, 920 1490x1    clip1
+text    moss          365, 928   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 926  112x28   clip1 glyphs 10 "Who is meant"
+text    ink.mute      636, 928  143x25   clip1 glyphs 14 "Answers in 0.6 s."
+line    rule          365, 960 1490x1    clip1
+text    moss          365, 968   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 966  103x28   clip1 glyphs 10 "Quick lines"
+text    ink.mute      626, 968  202x25   clip1 glyphs 20 "First words after 0.4 s."
+line    rule          365,1000 1490x1    clip1
+text    moss          365,1008   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503,1006  131x28   clip1 glyphs 13 "Prepared lines"
+text    ink.mute      654,1008  608x25   clip1 glyphs 60 "Works. These are written while you rest, so their speed does not matter."
+line    rule          365,1040 1490x1    clip1
+text    moss          365,1048   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503,1046   75x28   clip1 glyphs 8 "Memories"
+text    ink.mute      598,1048   51x25   clip1 glyphs 6 "Works."
+line    rule          365,1080 1490x1    clip1
+text    moss          365,1088   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503,1086  131x28   clip1 glyphs 13 "Profile drafts"
+text    ink.mute      654,1088  278x25   clip1 glyphs 27 "Works. A draft may take its time."
+fill    gold         1715,1132  140x35   r3 clip1
+text    on.gold      1730,1137  110x25   clip1 glyphs 11 "Try every job"
+stroke  edge          340,1208   78x45   r3 w1 clip1
+text    ink.hi        360,1217   38x28   clip1 glyphs 4 "Back"
+fill    gold         1802,1208   78x45   r3 clip1
+text    on.gold      1822,1217   38x28   clip1 glyphs 4 "Next"
+stroke  edge         1710,1208   78x45   r3 w1 clip1
+text    ink.hi       1730,1217   38x28   clip1 glyphs 4 "Skip"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -361,5 +355,5 @@ fill    ground.well   477,1044   42x28   r3
 stroke  edge          477,1044   42x28   r3 w1
 text    ink.body      485,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     527,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1502, 350  356x41   r5 w3 clip1
-# 318 items, 10692 vertices, 36048 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1035, 350  356x41   r5 w3 clip1
+# 341 items, 12196 vertices, 39120 indices, 4 commands; check_draw_list: passes

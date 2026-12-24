@@ -410,7 +410,7 @@
     "sentence": "Batches start in the world after a minute of calm, or at once with Prepare lines now."
   },
   "ai.status": {
-    "sentence": "Characters speak once a model answers Conversation. Try every job checks the models meanwhile."
+    "sentence": "Conversation is ready for when you play. Try every job checks the models now."
   },
   "ai.where": {
     "cloud": true,
@@ -1829,7 +1829,7 @@
           },
           {
             "label": "AI",
-            "value": "Characters speak once a model answers Conversation. Try every job checks the models meanwhile."
+            "value": "Conversation is ready for when you play. Try every job checks the models now."
           },
           {
             "label": "The log",

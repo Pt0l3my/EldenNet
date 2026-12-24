@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 36,
+  "minor": 37,
   "categories": [
     {
       "id": "home",
@@ -532,6 +532,10 @@
             {
               "id": "cloud",
               "title": "In the cloud",
+              "shown_with": {
+                "topic": "ai.where",
+                "field": "cloud"
+              },
               "description": "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.",
               "blocks": [
                 {
@@ -578,6 +582,10 @@
             {
               "id": "another",
               "title": "Another service",
+              "shown_with": {
+                "topic": "ai.where",
+                "field": "cloud"
+              },
               "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.",
               "collapsed": true,
               "blocks": [
@@ -588,7 +596,8 @@
                     {
                       "id": "base_url",
                       "label": "Address",
-                      "max": 200
+                      "max": 200,
+                      "example": "https://api.example.com/v1"
                     },
                     {
                       "id": "name",
@@ -603,6 +612,10 @@
             {
               "id": "own",
               "title": "Your own servers",
+              "shown_with": {
+                "topic": "ai.where",
+                "field": "own"
+              },
               "description": "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.",
               "blocks": [
                 {
@@ -651,7 +664,8 @@
                     {
                       "id": "base_url",
                       "label": "Address",
-                      "max": 200
+                      "max": 200,
+                      "example": "http://127.0.0.1:1234"
                     },
                     {
                       "id": "name",
@@ -672,7 +686,7 @@
             {
               "id": "jobs",
               "title": "Who does what",
-              "description": "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models.",
+              "description": "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.",
               "blocks": [
                 {
                   "kind": "shortcuts",
@@ -856,6 +870,10 @@
         {
           "id": "cloud",
           "title": "In the cloud",
+          "shown_with": {
+            "topic": "ai.where",
+            "field": "cloud"
+          },
           "description": "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.",
           "blocks": [
             {
@@ -902,6 +920,10 @@
         {
           "id": "another",
           "title": "Another service",
+          "shown_with": {
+            "topic": "ai.where",
+            "field": "cloud"
+          },
           "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.",
           "collapsed": true,
           "blocks": [
@@ -912,7 +934,8 @@
                 {
                   "id": "base_url",
                   "label": "Address",
-                  "max": 200
+                  "max": 200,
+                  "example": "https://api.example.com/v1"
                 },
                 {
                   "id": "name",
@@ -927,6 +950,10 @@
         {
           "id": "own",
           "title": "Your own servers",
+          "shown_with": {
+            "topic": "ai.where",
+            "field": "own"
+          },
           "description": "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.",
           "blocks": [
             {
@@ -975,7 +1002,8 @@
                 {
                   "id": "base_url",
                   "label": "Address",
-                  "max": 200
+                  "max": 200,
+                  "example": "http://127.0.0.1:1234"
                 },
                 {
                   "id": "name",
@@ -990,7 +1018,7 @@
         {
           "id": "jobs",
           "title": "Who does what",
-          "description": "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models.",
+          "description": "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.",
           "blocks": [
             {
               "kind": "settings",

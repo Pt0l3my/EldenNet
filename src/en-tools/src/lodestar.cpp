@@ -291,7 +291,7 @@ int run_tables(bool carry, int argc, char** argv) {
     return 6;
   }
   std::fputs("lodestar: layout written, every entry a lead. Still the old build's, to be set by hand: [task]'s group\n"
-             "index (the find report has the new one) and probe_record. Then lint --gal.\n", stdout);
+             "index (the find report has the new one), and probe_record once the build has a record. Then lint --gal.\n", stdout);
   return 0;
 }
 

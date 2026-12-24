@@ -168,6 +168,8 @@ setup shows the same line.
 - **"Your providers file has a problem, so EldenNet calls no model: System › Status says what."**
 - **"Characters speak once a model answers Conversation. Try every job checks the models meanwhile."** None of the
   above, but no model has answered Conversation yet. Press Try every job.
+- **"Conversation is ready for when you play. Try every job checks the models now."** Nothing is wrong: you are at the
+  title screen, or the game is closed, and there is nobody to talk to yet.
 
 With Conversation ready, the line may name a server in trouble and the jobs it does. Those jobs wait, or their
 stand-ins do them, and characters answer you meanwhile.

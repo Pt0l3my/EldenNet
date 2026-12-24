@@ -553,15 +553,16 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open"}));
-  // The floor's minor, GraceUI 0.2.153's (D264: register_pages refuses a newer one): 1.34's list under headings and
-  // switch that asks (D409, D410), on 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's
+  // The floor's minor, GraceUI 0.2.165's (D264: register_pages refuses a newer one): 1.37's section shown with a topic,
+  // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
+  // D432), 1.35's setting beside its switch (D425 to D427), 1.34's list under headings and switch that asks (D409, D410), 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's
   // node image (D370), 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's
   // category icons (D277), on 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share (D263),
   // 1.18's filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257), 1.15's
   // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 36);
+  CHECK(pages["minor"] == 37);
   // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
   CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
                                         {"command", "ai.pause"},
@@ -637,12 +638,38 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(block_of("system.logs", "log")["props"]["newest_first"] == true);
   CHECK(block_of("system.status", "versions")["props"]["field"] == "compatibility");
   CHECK(block_of("system.status", "versions")["topic"] == "system.status");
-  // Each job's model row is a picker on a topic of the space's own (D193).
+  // Each job's model row is a picker on a topic of the space's own (D193), on its server's row (D444).
   for (const json& s : settings["settings"]) {
-    if (s["key"].get<std::string>().rfind("slots.", 0) != 0) continue;
+    const std::string key = s["key"].get<std::string>();
+    if (key.rfind("slots.", 0) != 0) continue;
     CHECK(s["type"] == "text");
     CHECK(s["choices_from"].get<std::string>().rfind("ai.choices.", 0) == 0);
     CHECK(s["home"] == "ai.models");
+    const std::string job = key.substr(0, key.rfind('.'));
+    const std::string part = key.substr(job.size() + 1);
+    if (part == "provider" || part == "fallback_provider") {
+      CHECK_FALSE(s.contains("with"));
+    } else {
+      CHECK((s["with"] == json{{"key", job + (part == "model" ? ".provider" : ".fallback_provider")}, {"label", "Model"}}));
+    }
+  }
+  // The cards of the side that runs the models, on the page and in First light alike: there while the player runs models
+  // on it (D443); where the choice is made, and who does what, always.
+  for (const char* id : {"ai.models", "setup"}) {
+    std::map<std::string, json> shown;
+    for (const json& p : pages["pages"]) {
+      if (p["id"] != id) continue;
+      std::vector<json> all = p.value("sections", json::array());
+      for (const json& tab : p.value("tabs", json::array())) {
+        for (const json& sec : tab["sections"]) all.push_back(sec);
+      }
+      for (const json& sec : all) shown[sec["id"].get<std::string>()] = sec.value("shown_with", json());
+    }
+    CHECK_MESSAGE((shown["cloud"] == json{{"topic", "ai.where"}, {"field", "cloud"}}), id);
+    CHECK_MESSAGE((shown["another"] == json{{"topic", "ai.where"}, {"field", "cloud"}}), id);
+    CHECK_MESSAGE((shown["own"] == json{{"topic", "ai.where"}, {"field", "own"}}), id);
+    CHECK_MESSAGE((shown.count("where") == 1 && shown["where"].is_null()), id);
+    CHECK_MESSAGE((shown.count("jobs") == 1 && shown["jobs"].is_null()), id);
   }
   // The settings topic sends the description and schema as registered, and no other.
   const json body = s.settings_body();
@@ -1136,7 +1163,7 @@ TEST_CASE("space: AI › Models and servers' topics: projections only, an addres
   CHECK(s.body("ai.choices.providers", facts_of("starting")) ==
         json{{"choices", json::array()}, {"empty", "Paste a service's key first"}});
   CHECK(s.body("ai.choices.dialogue", facts_of("starting")) ==
-        json{{"choices", json::array()}, {"empty", "Choose a server first"}});
+        json{{"choices", json::array()}, {"empty", "Then it fills in by itself"}});
   CHECK(s.body("ai.choices.dialogue", title())["choices"].empty());
   side = ai_first_run();
   side.where = AiWhere::Own;
@@ -2952,7 +2979,7 @@ TEST_CASE("space: Bug report: the shapes a shared report never holds, and EldenN
   }
   CHECK(report_never("id 76561197960287930") == "Steam account number");
   CHECK(report_never("key sk-invented-0123456789") == "key");
-  for (const char* ours : {"3.14.15.0, supported", "1.10.0.0", "1.16.1.0", "0.2.159 or later", "10.0.0", "Saved: yes",
+  for (const char* ours : {"3.14.15.0, supported", "1.10.0.0", "1.16.1.0", "0.2.165 or later", "10.0.0", "Saved: yes",
                            "ai.models/prebake", "GraceUI\\user", "a/b", "task-force", "sk-1", "7656119796028793", ""}) {
     CHECK_MESSAGE(report_never(ours).empty(), ours);
   }

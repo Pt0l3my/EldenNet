@@ -86,51 +86,51 @@
   },
   "ai.choices.bark_live": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.bark_live.fallback": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.bark_pool": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.bark_pool.fallback": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.decisions": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.decisions.fallback": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.dialogue": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.dialogue.fallback": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.draft": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.draft.fallback": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.memory": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.memory.fallback": {
     "choices": [],
-    "empty": "Choose a server first"
+    "empty": "Then it fills in by itself"
   },
   "ai.choices.providers": {
     "choices": [],

@@ -351,7 +351,8 @@ def check_tables(a):
     code, so, se = run(a.engine, "lodestar", "carry", shipped, draft, "--build", "9.9.9.0-ww", "--out", made)
     need(code == 0 and "every entry a lead" in so and a.work not in so + se, "lodestar carry: exit %s %r %r" % (code, so, se))
     code, so, _ = run(a.engine, "lodestar", "diff", shipped, made)
-    need(code == 0 and "the same in everything confirmed" in so and "moved" not in so.split("places:")[0],
+    need(code == 0 and "no value differs, and" in so and "are still to be read" in so
+         and "moved" not in so.split("places:")[0],
          "the carried layout against the old one: exit %s %r" % (code, so[-600:]))
     builds = os.path.join(base, "gal", "builds.toml")
     with open(builds) as f:

@@ -227,146 +227,121 @@ text    gold          365, 717  144x20   clip1 glyphs 14 "Another service"
 segment ink.mute     1843, 725    4x4    w2 clip1 v
 segment ink.mute     1847, 725    4x4    r1 w2 clip1 ^
 text    ink.mute      365, 742 1358x25   clip1 glyphs 130 "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what."
-fill    ground.2      340, 812 1540x365  r5 clip1
-stroke  rule          340, 812 1540x365  r5 w1 clip1
-text    gold          365, 832  154x20   clip1 glyphs 14 "Your own servers"
+fill    ground.2      340, 812 1540x655  r5 clip1
+stroke  rule          340, 812 1540x655  r5 w1 clip1
+text    gold          365, 832  125x20   clip1 glyphs 11 "Who does what"
 segment ink.mute     1843, 840    4x4    w2 clip1 ^
 segment ink.mute     1847, 840    4x4    r1 w2 clip1 v
-text    ink.mute      365, 857 1434x25   clip1 glyphs 139 "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its "
-text    ink.mute      365, 882  599x25   clip1 glyphs 57 "address as the program shows it. Each job may have a server of its own."
-line    rule          365, 917 1490x1    clip1
-text    ink.mute      365, 932  650x25   clip1 glyphs 64 "Nothing answers on this PC yet. Start your server, or give its address below."
+text    ink.mute      365, 857 1299x25   clip1 glyphs 124 "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is."
+line    rule          365, 892 1490x1    clip1
+text    ink.hi        365, 908  112x28   clip1 glyphs 12 "Conversation"
+text    ink.faint     492, 911  228x25   clip1 glyphs 23 "Paste a service's key first"
+fill    ground.well  1038, 905  350x35   r3 clip1
+stroke  edge         1038, 905  350x35   r3 w1 clip1
+text    ink.body     1051, 910   59x25   clip1 glyphs 7 "Default"
+text    ink.hi       1428, 908   47x28   clip1 glyphs 5 "Model"
+text    ink.faint    1428, 942  219x25   clip1 glyphs 21 "Then it fills in by itself"
+fill    ground.well  1505, 905  350x35   r3 clip1
+stroke  edge         1505, 905  350x35   r3 w1 clip1
+text    ink.body     1518, 910   59x25   clip1 glyphs 7 "Default"
 line    rule          365, 977 1490x1    clip1
-text    ink.hi        365, 993   66x28   clip1 glyphs 7 "Address"
-fill    ground.well  1155, 990  700x35   r3 clip1
-stroke  edge         1155, 990  700x35   r3 w1 clip1
-line    rule          365,1037 1490x1    clip1
-text    ink.hi        365,1053  159x28   clip1 glyphs 14 "Name, if you like"
-fill    ground.well  1155,1050  700x35   r3 clip1
-stroke  edge         1155,1050  700x35   r3 w1 clip1
-fill    gold         1721,1110  134x40   r3 clip1
-text    on.gold      1741,1116   94x28   clip1 glyphs 9 "Add server"
-fill    ground.2      340,1197 1540x865  r5 clip1
-stroke  rule          340,1197 1540x865  r5 w1 clip1
-text    gold          365,1217  125x20   clip1 glyphs 11 "Who does what"
-segment ink.mute     1843,1225    4x4    w2 clip1 ^
-segment ink.mute     1847,1225    4x4    r1 w2 clip1 v
-text    ink.mute      365,1242  962x25   clip1 glyphs 94 "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models."
-line    rule          365,1277 1490x1    clip1
-text    ink.hi        365,1293  112x28   clip1 glyphs 12 "Conversation"
-fill    ground.well  1505,1290  350x35   r3 clip1
-stroke  edge         1505,1290  350x35   r3 w1 clip1
-text    ink.body     1518,1295   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     492,1296  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1337 1490x1    clip1
-text    ink.hi        365,1353  178x28   clip1 glyphs 18 "Conversation: model"
-fill    ground.well  1505,1350  350x35   r3 clip1
-stroke  edge         1505,1350  350x35   r3 w1 clip1
-text    ink.body     1518,1355   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     558,1356  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1397 1490x1    clip1
-text    ink.hi        365,1413  112x28   clip1 glyphs 10 "Who is meant"
-fill    ground.well  1505,1410  350x35   r3 clip1
-stroke  edge         1505,1410  350x35   r3 w1 clip1
-text    ink.body     1518,1415   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     492,1416  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1457 1490x1    clip1
-text    ink.hi        365,1473  178x28   clip1 glyphs 16 "Who is meant: model"
-fill    ground.well  1505,1470  350x35   r3 clip1
-stroke  edge         1505,1470  350x35   r3 w1 clip1
-text    ink.body     1518,1475   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     558,1476  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1517 1490x1    clip1
-text    ink.hi        365,1533  103x28   clip1 glyphs 10 "Quick lines"
-fill    ground.well  1505,1530  350x35   r3 clip1
-stroke  edge         1505,1530  350x35   r3 w1 clip1
-text    ink.body     1518,1535   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     483,1536  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1577 1490x1    clip1
-text    ink.hi        365,1593  169x28   clip1 glyphs 16 "Quick lines: model"
-fill    ground.well  1505,1590  350x35   r3 clip1
-stroke  edge         1505,1590  350x35   r3 w1 clip1
-text    ink.body     1518,1595   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     549,1596  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1637 1490x1    clip1
-text    ink.hi        365,1653  131x28   clip1 glyphs 13 "Prepared lines"
-fill    ground.well  1505,1650  350x35   r3 clip1
-stroke  edge         1505,1650  350x35   r3 w1 clip1
-text    ink.body     1518,1655   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     511,1656  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1697 1490x1    clip1
-text    ink.hi        365,1713  197x28   clip1 glyphs 19 "Prepared lines: model"
-fill    ground.well  1505,1710  350x35   r3 clip1
-stroke  edge         1505,1710  350x35   r3 w1 clip1
-text    ink.body     1518,1715   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     577,1716  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1757 1490x1    clip1
-text    ink.hi        365,1773   75x28   clip1 glyphs 8 "Memories"
-fill    ground.well  1505,1770  350x35   r3 clip1
-stroke  edge         1505,1770  350x35   r3 w1 clip1
-text    ink.body     1518,1775   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     455,1776  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1817 1490x1    clip1
-text    ink.hi        365,1833  141x28   clip1 glyphs 14 "Memories: model"
-fill    ground.well  1505,1830  350x35   r3 clip1
-stroke  edge         1505,1830  350x35   r3 w1 clip1
-text    ink.body     1518,1835   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     521,1836  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1877 1490x1    clip1
-text    ink.hi        365,1893  131x28   clip1 glyphs 13 "Profile drafts"
-fill    ground.well  1505,1890  350x35   r3 clip1
-stroke  edge         1505,1890  350x35   r3 w1 clip1
-text    ink.body     1518,1895   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     511,1896  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1937 1490x1    clip1
-text    ink.hi        365,1953  197x28   clip1 glyphs 19 "Profile drafts: model"
-fill    ground.well  1505,1950  350x35   r3 clip1
-stroke  edge         1505,1950  350x35   r3 w1 clip1
-text    ink.body     1518,1955   59x25   clip1 glyphs 7 "Default"
-text    ink.faint     577,1956  219x25   clip1 glyphs 22 "Nothing to choose from yet"
-line    rule          365,1997 1490x1    clip1
-text    gold          365,2012   93x25   clip1 glyphs 9 "Advanced  +"
-fill    ground.2      340,2082 1540x201  r5 clip1
-stroke  rule          340,2082 1540x201  r5 w1 clip1
-text    gold          365,2111   58x20   clip1 glyphs 5 "Try it"
-segment ink.mute     1843,2119    4x4    w2 clip1 ^
-segment ink.mute     1847,2119    4x4    r1 w2 clip1 v
-fill    gold         1680,2104  140x35   r3 clip1
-text    on.gold      1695,2109  110x25   clip1 glyphs 11 "Try every job"
-text    ink.mute      365,2145  937x25   clip1 glyphs 91 "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
-text    ink.mute      365,2185  405x25   clip1 glyphs 40 "Press Try every job: it takes about ten seconds."
-text    ink.mute      365,2233  405x25   clip1 glyphs 38 "Each job has a line here once it has been tried."
-fill    ground.2      340,2303 1540x138  r5 clip1
-stroke  rule          340,2303 1540x138  r5 w1 clip1
-text    gold          365,2332  134x20   clip1 glyphs 13 "Prepared lines"
-segment ink.mute     1843,2340    4x4    w2 clip1 v
-segment ink.mute     1847,2340    4x4    r1 w2 clip1 ^
-stroke  edge         1647,2325  173x35   r3 w1 clip1
-text    ink.hi       1662,2330  143x25   clip1 glyphs 15 "Prepare lines now"
-text    ink.mute      365,2366 1468x25   clip1 glyphs 142 "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character "
-text    ink.mute      365,2391  270x25   clip1 glyphs 26 "reacts to, such as a heavy blow."
-fill    ground.2      340,2461 1540x95   r5 clip1
-stroke  rule          340,2461 1540x95   r5 w1 clip1
-text    gold          365,2481   58x20   clip1 glyphs 6 "Limits"
-segment ink.mute     1843,2489    4x4    w2 clip1 v
-segment ink.mute     1847,2489    4x4    r1 w2 clip1 ^
-text    ink.mute      365,2506  591x25   clip1 glyphs 57 "How long each job's answer may be, and how long EldenNet waits for it."
-fill    ground.2      340,2576 1540x163  r5 clip1
-stroke  rule          340,2576 1540x163  r5 w1 clip1
-text    gold          365,2596   67x20   clip1 glyphs 7 "Related"
-line    rule          365,2626  730x1    clip1
-text    ink.hi        380,2636   75x28   clip1 glyphs 8 "Payloads"
-text    ink.mute      380,2664  700x25   clip1 glyphs 67 "What this session's model calls came to, and what each one sent and got back, word "
-text    ink.mute      380,2689   76x25   clip1 glyphs 8 "for word."
-segment gold         1063,2650   14x0    w2 clip1 v
-segment gold         1072,2645    5x5    w2 clip1 v
-segment gold         1072,2650    5x5    r1 w2 clip1 ^
-line    rule         1125,2626  730x1    clip1
-text    ink.hi       1140,2636   56x28   clip1 glyphs 6 "Status"
-text    ink.mute     1140,2664  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-segment gold         1823,2650   14x0    w2 clip1 v
-segment gold         1832,2645    5x5    w2 clip1 v
-segment gold         1832,2650    5x5    r1 w2 clip1 ^
+text    ink.hi        365, 993  112x28   clip1 glyphs 10 "Who is meant"
+text    ink.faint     492, 996  228x25   clip1 glyphs 23 "Paste a service's key first"
+fill    ground.well  1038, 990  350x35   r3 clip1
+stroke  edge         1038, 990  350x35   r3 w1 clip1
+text    ink.body     1051, 995   59x25   clip1 glyphs 7 "Default"
+text    ink.hi       1428, 993   47x28   clip1 glyphs 5 "Model"
+text    ink.faint    1428,1027  219x25   clip1 glyphs 21 "Then it fills in by itself"
+fill    ground.well  1505, 990  350x35   r3 clip1
+stroke  edge         1505, 990  350x35   r3 w1 clip1
+text    ink.body     1518, 995   59x25   clip1 glyphs 7 "Default"
+line    rule          365,1062 1490x1    clip1
+text    ink.hi        365,1078  103x28   clip1 glyphs 10 "Quick lines"
+text    ink.faint     483,1081  228x25   clip1 glyphs 23 "Paste a service's key first"
+fill    ground.well  1038,1075  350x35   r3 clip1
+stroke  edge         1038,1075  350x35   r3 w1 clip1
+text    ink.body     1051,1080   59x25   clip1 glyphs 7 "Default"
+text    ink.hi       1428,1078   47x28   clip1 glyphs 5 "Model"
+text    ink.faint    1428,1112  219x25   clip1 glyphs 21 "Then it fills in by itself"
+fill    ground.well  1505,1075  350x35   r3 clip1
+stroke  edge         1505,1075  350x35   r3 w1 clip1
+text    ink.body     1518,1080   59x25   clip1 glyphs 7 "Default"
+line    rule          365,1147 1490x1    clip1
+text    ink.hi        365,1163  131x28   clip1 glyphs 13 "Prepared lines"
+text    ink.faint     511,1166  228x25   clip1 glyphs 23 "Paste a service's key first"
+fill    ground.well  1038,1160  350x35   r3 clip1
+stroke  edge         1038,1160  350x35   r3 w1 clip1
+text    ink.body     1051,1165   59x25   clip1 glyphs 7 "Default"
+text    ink.hi       1428,1163   47x28   clip1 glyphs 5 "Model"
+text    ink.faint    1428,1197  219x25   clip1 glyphs 21 "Then it fills in by itself"
+fill    ground.well  1505,1160  350x35   r3 clip1
+stroke  edge         1505,1160  350x35   r3 w1 clip1
+text    ink.body     1518,1165   59x25   clip1 glyphs 7 "Default"
+line    rule          365,1232 1490x1    clip1
+text    ink.hi        365,1248   75x28   clip1 glyphs 8 "Memories"
+text    ink.faint     455,1251  228x25   clip1 glyphs 23 "Paste a service's key first"
+fill    ground.well  1038,1245  350x35   r3 clip1
+stroke  edge         1038,1245  350x35   r3 w1 clip1
+text    ink.body     1051,1250   59x25   clip1 glyphs 7 "Default"
+text    ink.hi       1428,1248   47x28   clip1 glyphs 5 "Model"
+text    ink.faint    1428,1282  219x25   clip1 glyphs 21 "Then it fills in by itself"
+fill    ground.well  1505,1245  350x35   r3 clip1
+stroke  edge         1505,1245  350x35   r3 w1 clip1
+text    ink.body     1518,1250   59x25   clip1 glyphs 7 "Default"
+line    rule          365,1317 1490x1    clip1
+text    ink.hi        365,1333  131x28   clip1 glyphs 13 "Profile drafts"
+text    ink.faint     511,1336  228x25   clip1 glyphs 23 "Paste a service's key first"
+fill    ground.well  1038,1330  350x35   r3 clip1
+stroke  edge         1038,1330  350x35   r3 w1 clip1
+text    ink.body     1051,1335   59x25   clip1 glyphs 7 "Default"
+text    ink.hi       1428,1333   47x28   clip1 glyphs 5 "Model"
+text    ink.faint    1428,1367  219x25   clip1 glyphs 21 "Then it fills in by itself"
+fill    ground.well  1505,1330  350x35   r3 clip1
+stroke  edge         1505,1330  350x35   r3 w1 clip1
+text    ink.body     1518,1335   59x25   clip1 glyphs 7 "Default"
+line    rule          365,1402 1490x1    clip1
+text    gold          365,1417   93x25   clip1 glyphs 9 "Advanced  +"
+fill    ground.2      340,1487 1540x201  r5 clip1
+stroke  rule          340,1487 1540x201  r5 w1 clip1
+text    gold          365,1516   58x20   clip1 glyphs 5 "Try it"
+segment ink.mute     1843,1524    4x4    w2 clip1 ^
+segment ink.mute     1847,1524    4x4    r1 w2 clip1 v
+fill    gold         1680,1509  140x35   r3 clip1
+text    on.gold      1695,1514  110x25   clip1 glyphs 11 "Try every job"
+text    ink.mute      365,1550  937x25   clip1 glyphs 91 "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
+text    ink.mute      365,1590  405x25   clip1 glyphs 40 "Press Try every job: it takes about ten seconds."
+text    ink.mute      365,1638  405x25   clip1 glyphs 38 "Each job has a line here once it has been tried."
+fill    ground.2      340,1708 1540x138  r5 clip1
+stroke  rule          340,1708 1540x138  r5 w1 clip1
+text    gold          365,1737  134x20   clip1 glyphs 13 "Prepared lines"
+segment ink.mute     1843,1745    4x4    w2 clip1 v
+segment ink.mute     1847,1745    4x4    r1 w2 clip1 ^
+stroke  edge         1647,1730  173x35   r3 w1 clip1
+text    ink.hi       1662,1735  143x25   clip1 glyphs 15 "Prepare lines now"
+text    ink.mute      365,1771 1468x25   clip1 glyphs 142 "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character "
+text    ink.mute      365,1796  270x25   clip1 glyphs 26 "reacts to, such as a heavy blow."
+fill    ground.2      340,1866 1540x95   r5 clip1
+stroke  rule          340,1866 1540x95   r5 w1 clip1
+text    gold          365,1886   58x20   clip1 glyphs 6 "Limits"
+segment ink.mute     1843,1894    4x4    w2 clip1 v
+segment ink.mute     1847,1894    4x4    r1 w2 clip1 ^
+text    ink.mute      365,1911  591x25   clip1 glyphs 57 "How long each job's answer may be, and how long EldenNet waits for it."
+fill    ground.2      340,1981 1540x163  r5 clip1
+stroke  rule          340,1981 1540x163  r5 w1 clip1
+text    gold          365,2001   67x20   clip1 glyphs 7 "Related"
+line    rule          365,2031  730x1    clip1
+text    ink.hi        380,2041   75x28   clip1 glyphs 8 "Payloads"
+text    ink.mute      380,2069  700x25   clip1 glyphs 67 "What this session's model calls came to, and what each one sent and got back, word "
+text    ink.mute      380,2094   76x25   clip1 glyphs 8 "for word."
+segment gold         1063,2055   14x0    w2 clip1 v
+segment gold         1072,2050    5x5    w2 clip1 v
+segment gold         1072,2055    5x5    r1 w2 clip1 ^
+line    rule         1125,2031  730x1    clip1
+text    ink.hi       1140,2041   56x28   clip1 glyphs 6 "Status"
+text    ink.mute     1140,2069  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
+segment gold         1823,2055   14x0    w2 clip1 v
+segment gold         1832,2050    5x5    w2 clip1 v
+segment gold         1832,2055    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -384,4 +359,4 @@ stroke  edge          576,1044   42x28   r3 w1
 text    ink.body      584,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     626,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1423, 289  435x44   r5 w3 clip1
-# 259 items, 11184 vertices, 31530 indices, 4 commands; check_draw_list: passes
+# 273 items, 11404 vertices, 32490 indices, 4 commands; check_draw_list: passes

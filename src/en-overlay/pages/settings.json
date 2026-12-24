@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "7bcce3108e970db9"
+    "hash": "40b468c4db474d36"
   },
   "settings": [
     {
@@ -308,7 +308,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.dialogue.provider",
+        "label": "Model"
+      }
     },
     {
       "key": "slots.dialogue.fallback_provider",
@@ -351,7 +355,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.dialogue.fallback_provider",
+        "label": "Model"
+      }
     },
     {
       "key": "slots.decisions.provider",
@@ -392,7 +400,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.decisions.provider",
+        "label": "Model"
+      }
     },
     {
       "key": "slots.decisions.fallback_provider",
@@ -437,7 +449,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.decisions.fallback_provider",
+        "label": "Model"
+      }
     },
     {
       "key": "slots.bark_live.provider",
@@ -476,7 +492,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.bark_live.provider",
+        "label": "Model"
+      }
     },
     {
       "key": "slots.bark_live.fallback_provider",
@@ -519,7 +539,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.bark_live.fallback_provider",
+        "label": "Model"
+      }
     },
     {
       "key": "slots.bark_pool.provider",
@@ -558,7 +582,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.bark_pool.provider",
+        "label": "Model"
+      }
     },
     {
       "key": "slots.bark_pool.fallback_provider",
@@ -601,7 +629,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.bark_pool.fallback_provider",
+        "label": "Model"
+      }
     },
     {
       "key": "slots.memory.provider",
@@ -638,7 +670,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.memory.provider",
+        "label": "Model"
+      }
     },
     {
       "key": "slots.memory.fallback_provider",
@@ -679,7 +715,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.memory.fallback_provider",
+        "label": "Model"
+      }
     },
     {
       "key": "slots.draft.provider",
@@ -716,7 +756,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.draft.provider",
+        "label": "Model"
+      }
     },
     {
       "key": "slots.draft.fallback_provider",
@@ -757,7 +801,11 @@
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "slots.draft.fallback_provider",
+        "label": "Model"
+      }
     },
     {
       "key": "pools.max_jobs_per_session",

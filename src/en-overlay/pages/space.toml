@@ -748,6 +748,7 @@ availability = "live"
 key = "slots.dialogue.model"
 type = "text"
 choices_from = "ai.choices.dialogue"
+with = { key = "slots.dialogue.provider", label = "Model" }
 default = ""
 label = "Conversation: model"
 help = "The model that does it, from those its server has. Default: the one EldenNet chose."
@@ -772,6 +773,7 @@ availability = "live"
 key = "slots.dialogue.fallback"
 type = "text"
 choices_from = "ai.choices.dialogue.fallback"
+with = { key = "slots.dialogue.fallback_provider", label = "Model" }
 default = ""
 label = "Conversation: stand-in"
 help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
@@ -796,6 +798,7 @@ availability = "live"
 key = "slots.decisions.model"
 type = "text"
 choices_from = "ai.choices.decisions"
+with = { key = "slots.decisions.provider", label = "Model" }
 default = ""
 label = "Who is meant: model"
 help = "The model that does it, from those its server has. Default: the one EldenNet chose."
@@ -820,6 +823,7 @@ availability = "live"
 key = "slots.decisions.fallback"
 type = "text"
 choices_from = "ai.choices.decisions.fallback"
+with = { key = "slots.decisions.fallback_provider", label = "Model" }
 default = ""
 label = "Who is meant: stand-in"
 help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
@@ -844,6 +848,7 @@ availability = "live"
 key = "slots.bark_live.model"
 type = "text"
 choices_from = "ai.choices.bark_live"
+with = { key = "slots.bark_live.provider", label = "Model" }
 default = ""
 label = "Quick lines: model"
 help = "The model that does it, from those its server has. Default: the one EldenNet chose."
@@ -868,6 +873,7 @@ availability = "live"
 key = "slots.bark_live.fallback"
 type = "text"
 choices_from = "ai.choices.bark_live.fallback"
+with = { key = "slots.bark_live.fallback_provider", label = "Model" }
 default = ""
 label = "Quick lines: stand-in"
 help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
@@ -892,6 +898,7 @@ availability = "live"
 key = "slots.bark_pool.model"
 type = "text"
 choices_from = "ai.choices.bark_pool"
+with = { key = "slots.bark_pool.provider", label = "Model" }
 default = ""
 label = "Prepared lines: model"
 help = "The model that does it, from those its server has. Default: the one EldenNet chose."
@@ -916,6 +923,7 @@ availability = "live"
 key = "slots.bark_pool.fallback"
 type = "text"
 choices_from = "ai.choices.bark_pool.fallback"
+with = { key = "slots.bark_pool.fallback_provider", label = "Model" }
 default = ""
 label = "Prepared lines: stand-in"
 help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
@@ -940,6 +948,7 @@ availability = "live"
 key = "slots.memory.model"
 type = "text"
 choices_from = "ai.choices.memory"
+with = { key = "slots.memory.provider", label = "Model" }
 default = ""
 label = "Memories: model"
 help = "The model that does it, from those its server has. Default: the one EldenNet chose."
@@ -964,6 +973,7 @@ availability = "live"
 key = "slots.memory.fallback"
 type = "text"
 choices_from = "ai.choices.memory.fallback"
+with = { key = "slots.memory.fallback_provider", label = "Model" }
 default = ""
 label = "Memories: stand-in"
 help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
@@ -988,6 +998,7 @@ availability = "live"
 key = "slots.draft.model"
 type = "text"
 choices_from = "ai.choices.draft"
+with = { key = "slots.draft.provider", label = "Model" }
 default = ""
 label = "Profile drafts: model"
 help = "The model that does it, from those its server has. Default: the one EldenNet chose."
@@ -1012,6 +1023,7 @@ availability = "live"
 key = "slots.draft.fallback"
 type = "text"
 choices_from = "ai.choices.draft.fallback"
+with = { key = "slots.draft.fallback_provider", label = "Model" }
 default = ""
 label = "Profile drafts: stand-in"
 help = "The model that answers when this job's model fails. Choose the job's own model first. Default: EldenNet's choice, or none."
@@ -2199,12 +2211,12 @@ sections = [{ id = "status", title = "How EldenNet stands", blocks = [{ kind = "
 [[page.tabs]]
 id = "provider"
 name = "Where models run"
-sections = [{ id = "where", title = "Where models run", description = "Characters speak through AI models. Choose who runs them: you can change it at any time.", blocks = [{ kind = "shortcuts", keys = ["ai.where"] }, { kind = "component", component = "computed_sentence", topic = "ai.status" }] }, { id = "cloud", title = "In the cloud", description = "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "services", empty = "No service yet: add one under Another service." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "another", title = "Another service", description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.", collapsed = true, blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200 }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }] }, { id = "own", title = "Your own servers", description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200 }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }] }]
+sections = [{ id = "where", title = "Where models run", description = "Characters speak through AI models. Choose who runs them: you can change it at any time.", blocks = [{ kind = "shortcuts", keys = ["ai.where"] }, { kind = "component", component = "computed_sentence", topic = "ai.status" }] }, { id = "cloud", title = "In the cloud", shown_with = { topic = "ai.where", field = "cloud" }, description = "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "services", empty = "No service yet: add one under Another service." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "another", title = "Another service", shown_with = { topic = "ai.where", field = "cloud" }, description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what.", collapsed = true, blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }] }, { id = "own", title = "Your own servers", shown_with = { topic = "ai.where", field = "own" }, description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "http://127.0.0.1:1234" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }] }]
 
 [[page.tabs]]
 id = "selftest"
 name = "Who does what"
-sections = [{ id = "jobs", title = "Who does what", description = "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models.", blocks = [{ kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.dialogue.model", "slots.decisions.provider", "slots.decisions.model", "slots.bark_live.provider", "slots.bark_live.model", "slots.bark_pool.provider", "slots.bark_pool.model", "slots.memory.provider", "slots.memory.model", "slots.draft.provider", "slots.draft.model"] }] }, { id = "try", title = "Try it", description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each job has a line here once it has been tried." } }], actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }] }]
+sections = [{ id = "jobs", title = "Who does what", description = "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is.", blocks = [{ kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.dialogue.model", "slots.decisions.provider", "slots.decisions.model", "slots.bark_live.provider", "slots.bark_live.model", "slots.bark_pool.provider", "slots.bark_pool.model", "slots.memory.provider", "slots.memory.model", "slots.draft.provider", "slots.draft.model"] }] }, { id = "try", title = "Try it", description = "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Try every job: it takes about ten seconds." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each job has a line here once it has been tried." } }], actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone = "primary" }] }]
 
 [[page.tabs]]
 id = "lines"
@@ -2255,26 +2267,29 @@ blocks = [{ kind = "settings", keys = ["ai.where"] }, { kind = "component", comp
 [[page.sections]]
 id = "cloud"
 title = "In the cloud"
+shown_with = { topic = "ai.where", field = "cloud" }
 description = "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again."
 blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "services", empty = "No service yet: add one under Another service." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }]
 
 [[page.sections]]
 id = "another"
 title = "Another service"
+shown_with = { topic = "ai.where", field = "cloud" }
 description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added; then choose its models under Who does what."
 collapsed = true
-blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200 }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }]
+blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }]
 
 [[page.sections]]
 id = "own"
 title = "Your own servers"
+shown_with = { topic = "ai.where", field = "own" }
 description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. EldenNet finds one on this PC by itself. For one on another PC of your home, give its address as the program shows it. Each job may have a server of its own."
-blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200 }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }]
+blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "http://127.0.0.1:1234" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }]
 
 [[page.sections]]
 id = "jobs"
 title = "Who does what"
-description = "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models."
+description = "EldenNet fills these in with your first service or server. Any job may have another one, or another of its models. Stand on a row to read what its job is."
 blocks = [{ kind = "settings", keys = ["slots.dialogue.provider", "slots.dialogue.model", "slots.decisions.provider", "slots.decisions.model", "slots.bark_live.provider", "slots.bark_live.model", "slots.bark_pool.provider", "slots.bark_pool.model", "slots.memory.provider", "slots.memory.model", "slots.draft.provider", "slots.draft.model"] }]
 advanced = [{ kind = "settings", keys = ["slots.dialogue.fallback_provider", "slots.dialogue.fallback", "slots.decisions.fallback_provider", "slots.decisions.fallback", "slots.bark_live.fallback_provider", "slots.bark_live.fallback", "slots.bark_pool.fallback_provider", "slots.bark_pool.fallback", "slots.memory.fallback_provider", "slots.memory.fallback", "slots.draft.fallback_provider", "slots.draft.fallback"] }]
 
