@@ -47,6 +47,7 @@ every job, the model lists and Write lines now may go, and while you play with o
 A provider is all a job needs. Every request must name a model, so EldenNet sends the job's own title, such as
 `dialogue`, and your server answers with the model it has loaded. You can type another title for a job on AI › Models
 and servers, under Who does what, Advanced: its calls then stand in the logs and on AI › Payloads under that title.
+A job that you have not given a provider of its own follows Dialogue, and takes the title you type for Dialogue too.
 
 Some providers answer only to a real name: Ollama, a server that holds several models, and most cloud services. For
 Ollama EldenNet takes the first model it lists, and for OpenRouter it brings names of its own. For any other, type the

@@ -2993,8 +2993,8 @@ def check_graceui_ai(r):
          body("budgets").get("rows"), failures)
     # The fake servers: one list refused for the wrong key, every other keyed request with the right one; the servers on
     # this PC asked with no key.
-    need(counts["refused"] == 1 and counts["unknown"] == 0 and counts["models"] >= 3 and counts["chats"] >= 2 and
-         counts["json"] >= 1 and counts["decided"] == 1 and counts["open_models"] >= 1,
+    need(counts["refused"] == 1 and counts["unknown"] == 0 and counts["models"] >= 3 and counts["chats"] >= 1 and
+         counts["json"] >= 2 and counts["decided"] == 1 and counts["open_models"] >= 1,
          "the fake server answered %s" % counts, failures)
     need(found["open_models"] >= 2 and found["open_chats"] == 0, "the server found answered %s" % found, failures)
     # In game: F5's menu on Home, then the page.
@@ -6318,9 +6318,9 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
           "key in no topic, log line, recording, report or file, and drawn nowhere in the menu")
 
 # The owner's way (2026-12-24): servers of their own, one provider for each job, no model named anywhere. The browser has
-# the models run on the player's own servers and adds a server that lists nothing: every job is on it at once, and the
-# page says that Dialogue is ready. A second provider at the same address takes Memory. Try every job then asks each job
-# under its own title, and after a name typed for Dialogue, under that. providers.toml names no model but the typed one.
+# the models run on the player's own servers and adds a server that lists nothing: every job is on it at once, and
+# nothing stands in the way any more. A second provider at the same address takes Memory. Try every job then asks each job
+# under its own title, and after a name typed for Dialogue, Dialogue and those that follow it under that. providers.toml names no model but the typed one.
 OWN_FIRST, OWN_SECOND, OWN_TITLE = "Dialogue-provider", "Memory-provider", "My talker"
 
 
@@ -6362,8 +6362,10 @@ def browse_ai_own(paths, out):
         out["add"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_FIRST})
         out["all"] = values(view.wait(E, "settings", lambda b: all(provider(b, j) == "dialogue-provider" for j in AI_JOBS),
                                       timeout=15))
-        out["ready"] = view.wait(E, "ai.status", lambda b: b.get("sentence", "").startswith(("Dialogue is", "Characters")),
-                                 timeout=60)
+        # Nothing stands in the way any more: the page's first line is empty, and the server's row says that it answers.
+        out["ready"] = view.wait(E, "ai.status", lambda b: b.get("sentence") == "", timeout=20)
+        out["row"] = view.wait(E, "providers", lambda b: any(r.get("state", "").startswith("Answers") for r in
+                                                             b.get("own", {}).get("rows", [])), timeout=20)
         out["add_second"] = view.command(E, "providers.add", {"base_url": url, "name": OWN_SECOND})
         view.wait(E, "providers", lambda b: len(b.get("own", {}).get("rows", [])) == 2, timeout=15)
         out["memory"] = pick("slots.memory.provider", "memory-provider")
@@ -6401,7 +6403,9 @@ def check_graceui_ai_own(r):
         st = d.get(name) or {}
         need([(c.get("label"), c.get("state")) for c in st.get("checks", [])] == [(n, "pass") for n in AI_JOB_NAMES] and
              st.get("sentence") == "Every job gets an answer.", "Try every job, %s: %s" % (name, st), failures)
-    need(names == ["dialogue", "combat", "target-selector", "memory", OWN_TITLE, "combat", "target-selector", "memory"],
+    # The jobs with no provider of their own follow Dialogue, the name typed for it too: a server that wants a real one
+    # gets it for each of them.
+    need(names == ["dialogue", "combat", "target-selector", "memory", OWN_TITLE, OWN_TITLE, OWN_TITLE, "memory"],
          "the names the requests went by: %s" % names, failures)
     file = d.get("file") or {}
     need(file.get("slots") == {"dialogue": {"provider": "dialogue-provider", "model": OWN_TITLE},
