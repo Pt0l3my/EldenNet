@@ -61,6 +61,9 @@ StageHold Core::stage_hold(std::size_t persona) const {
   if (!content_loaded_ || persona >= directory_.size()) return StageHold::State;
   const Persona& p = directory_.persona(persona);
   const std::size_t stage = persona_stage(persona);
+  // No step of the journey read: which stage it stands at isn't known, and the first may be long past.
+  const auto on_a_step = [](const PersonaStage& x) { return x.when != "true"; };
+  if (!flags_.have_frame && std::any_of(p.stages.begin(), p.stages.end(), on_a_step)) return StageHold::Unread;
   if (p.state_at(stage) != Conscious::Awake) return StageHold::State;
   if (p.chat_at(stage) != ChatMode::Allowed) return StageHold::Chat;
   // O219: not its own lines either, nor where a later stage that can't be read may have it here: what it says unasked is

@@ -349,6 +349,11 @@ struct Conversation::Impl {
       native_by = s.ui.talk_speaker;
     }
     w.native_by = native_by;
+    // A line alone: no pop-up, no talk camera, no menu. While our box holds the keyboard, nobody asked for it.
+    w.native_called = in->world.observer && w.native && s.ui.hud == proto::HudState::Default && !s.ui.talk_cam &&
+                      !s.ui.popup_talk_id;
+    // Such a line, called out by one beyond the design's 8 m, keeps the key from nobody at hand (NPC §5.8).
+    w.native_near = w.native && !(w.native_called && native_by && beyond_reach(*native_by));
     w.hud_off = s.ui.hud == proto::HudState::HideAll;
     w.hidden = s.ui.hud == proto::HudState::HideAll || s.ui.hud == proto::HudState::Unknown || s.ui.banner.has_value();
     w.caps_conversation = true;
@@ -382,7 +387,7 @@ struct Conversation::Impl {
     const bool offered = s.ui.offer_kind.has_value();
     const bool asked = !in->world.observer || (offered_at && now - *offered_at <= T::kOfferBeforeMs);
     if (offered) offered_at = now;
-    if (w.native) {
+    if (w.native_near) {
       native_free_since.reset();
       native_ended_at.reset();
       if (!awaiting_offer) {
@@ -542,6 +547,17 @@ struct Conversation::Impl {
     for (const proto::BossBar& bar : snap()->boss.bars) f.holds_boss_bar = f.holds_boss_bar || bar.handle == f.chr->handle;
     if (const auto it = attacked_at.find(f.chr->handle.raw); it != attacked_at.end()) f.attacked_at = it->second;
     return f;
+  }
+
+  // Farther off than native talk counts for the key. The snapshot lists the nearest, and nobody past some 40 m: one it
+  // doesn't list stands beyond them, unless the list was cut short within those 8 m, or wasn't read.
+  [[nodiscard]] bool beyond_reach(proto::ChrHandle h) const {
+    const auto& chars = snap()->chars;
+    for (const proto::Chr& c : chars) {
+      if (c.handle == h) return c.dist_m > T::kNativeKeyM;
+    }
+    if (!group_ok(*snap(), proto::Group::World) || snap()->health.of(proto::Group::World).faults > 0) return false;
+    return chars.size() < T::kListWhole || chars[chars.size() - 1].dist_m > T::kNativeKeyM;
   }
 
   // The observer (DESIGN §8.7, NPC §5.8): the HUD at Default and no talk of the game's own. Before S3 it fails closed:
@@ -1977,7 +1993,11 @@ struct Conversation::Impl {
       }
       // Native talk with the partner: the one the game's record names, or, while it names nobody (and before S3), any
       // native talk while the partner is within 3 m. Another's holds the pages (hold()).
-      if (around.native && (around.native_by ? *around.native_by == conv->handle : f.chr->dist_m <= T::kNativePartnerM)) {
+      // A line that nobody asked for, called out while the box holds the keyboard, is no talk begun with them: it holds
+      // the pages as another's does.
+      const bool called = around.native_called && conv->box_open;
+      if (around.native && !called &&
+          (around.native_by ? *around.native_by == conv->handle : f.chr->dist_m <= T::kNativePartnerM)) {
         return end(EndReason::NativeTalk, true);
       }
       if (f.chr->dist_m > T::kWalkAwayM) {

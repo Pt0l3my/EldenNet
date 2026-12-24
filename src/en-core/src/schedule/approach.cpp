@@ -36,6 +36,7 @@ void ApproachWatch::step(BarkWorld& w, float talk_m) {
   });
   for (BarkActor& a : w.actors) {
     a.game_first = false;
+    a.calls_again = calls_again(a.handle.raw, w.now.mono);
     if (!a.is_persona() || a.approach == Approach::None) continue;
     auto it = visits_.find(a.handle.raw);
     if (it == visits_.end() && w.active && a.present && !a.dead && a.dist_m <= talk_m) {
@@ -56,7 +57,7 @@ void ApproachWatch::step(BarkWorld& w, float talk_m) {
       // Nobody has come near: a line known to come may come from any distance, and no other is waited for.
       a.game_first = a.approach == Approach::Native;
     }
-    if (calls_again(a.handle.raw, w.now.mono)) a.game_first = true;
+    if (a.calls_again) a.game_first = true;
   }
 }
 

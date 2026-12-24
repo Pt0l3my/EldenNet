@@ -100,6 +100,8 @@ struct ConversationTimes {
   static constexpr float kNearestM = 5.0f;         // rule 5 (8 m sheltered)
   static constexpr float kConeDeg = 25.0f;
   static constexpr float kWalkAwayM = 12.0f;
+  static constexpr float kNativeKeyM = 8.0f;       // native talk within this of the Tarnished keeps the key
+  static constexpr std::size_t kListWhole = 16;    // fewer than the reader's least: the snapshot lists all who are near
   static constexpr float kNativePartnerM = 3.0f;   // native talk of nobody named, this near the partner, is the partner's
 };
 
@@ -132,6 +134,8 @@ struct Surroundings {
   // Who has the game's own talk, once S3's observer has passed: the last its record named since the talk began. Empty
   // while nobody has been, and before S3.
   std::optional<proto::ChrHandle> native_by;
+  bool native_near = false;    // native, and not a line called out from beyond 8 m: what keeps the key (§5.8)
+  bool native_called = false;  // native, as a line alone: no pop-up, no talk camera, no menu (after S3)
   bool hidden = false;       // the HUD hidden, or a banner: the overlay's pages are held
   bool hud_off = false;      // the game shows no HUD at all, as in a filmed scene (scene.hpp): the toasts wait too
   bool caps_conversation = false;  // session, world, player, flags, ui, place and params all read
