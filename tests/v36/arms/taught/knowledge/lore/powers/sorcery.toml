@@ -1,0 +1,85 @@
+# The library: powers / sorcery (proposal 0006 §3; B6, what everyone knows). Our own words, written from the
+# research note docs/authoring/lore/powers/sorcery.md and never from the game's text. The two arts as anyone tells
+# them apart; The academy seen from afar is places/liurnia's. Reviewed by the owner on 2026-12-04
+# (docs/lore/reviews/B6-basics.md; PL12), and since by Lore, as the owner delegated. Since B46 what is past, or
+# simply so, waits on nothing: its audience says who knows it.
+schema = 1
+
+[[entry]]
+id      = "lore.powers.sorcery.glintstone"
+audience = ["kind:sorcery", "kind:learned~rumour", "kind:folk~rumour"]
+subjects = ["region:raya_lucaria", "npc:sellen"]
+when    = ["true"]
+spoiler = 0
+topics  = ["sorcery", "sorcerer", "glintstone"]
+see     = ["lore.places.liurnia.lake_country"]
+src     = ["lore-note:powers.sorcery.glintstone"]
+lexicon = ["Academy", "Raya", "Lucaria"]
+content = "base"
+drafted = "assisted"
+review  = "B6-basics"
+text    = "Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya Lucaria."
+
+  [[entry.part]]
+  id      = "incantations"
+  audience = ["kind:sorcery", "kind:faithful", "kind:learned"]
+  topics  = ["incantation", "sacred seal", "miracle", "staff"]
+  text    = "Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff."
+
+  # B50: how the art is held to have begun; what the old masters found in it is `first_masters`.
+  [[entry.part]]
+  id       = "beginning"
+  audience = ["kind:sorcery", "home:raya_lucaria", "kind:learned~rumour"]
+  topics   = ["how sorcery began", "first sorcery", "first sorcerer", "primeval current", "astrologer", "old tale"]
+  text     = "Sorcery is held to have begun with an astrologer, long ago, who caught sight of the primeval current, which runs behind the stars."
+
+# B15 (teachers and tokens): how the two arts are come by. Reviewed by Lore, as the owner delegated (O194).
+[[entry]]
+id      = "lore.powers.sorcery.teachers"
+audience = ["kind:sorcery", "kind:teacher", "kind:tarnished", "kind:guided"]
+subjects = ["npc:sellen"]
+when    = ["true"]
+spoiler = 0
+topics  = ["learn sorcery", "learn sorceries", "learn incantations", "teach me", "teacher", "new spell", "scroll", "prayerbook", "lesson cost", "charge for", "pay you for"]
+see     = ["lore.things.crafts.battle_arts"]
+src     = ["lore-note:powers.sorcery.teachers"]
+content = "base"
+drafted = "assisted"
+review  = "B15-teachers-and-tokens"
+text    = "Sorceries and incantations are learned from those who teach them, for a price in runes."
+
+  [[entry.part]]
+  id      = "scrolls"
+  topics  = ["scroll", "prayerbook", "prayer book", "old writings"]
+  text    = "Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it."
+
+# B27: the academy's first masters. Who they are and where they sit is not here, and the entry names no one who
+# would tell more, since that is hers to tell at her own stage.
+[[entry]]
+id      = "lore.powers.sorcery.first_masters"
+audience = ["home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["source of sorcery", "source of all sorcery", "old masters", "masters of the academy", "primeval current", "primeval sorcerer", "azur", "lusat"]
+see     = ["lore.powers.sorcery.glintstone"]
+src     = ["lore-note:powers.sorcery.first_masters"]
+lexicon = ["Azur", "Lusat"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it, and the academy put them out."
+inside  = "Your two old masters, Azur and Lusat, went looking among the stars for the source of all sorcery, and the academy put them out for it."
+
+# B42: what is generally known of it, without the spoiler (0015 §6.1).
+[[entry]]
+id      = "lore.powers.sorcery.cast_out"
+audience = ["home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["masters put out", "cast out of the academy", "old masters", "masters of the academy"]
+see     = ["lore.peoples.sorcerers.academy_folk"]
+src     = ["lore-note:powers.sorcery.cast_out"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "The academy has put out some of its own masters for what they went looking for in their studies."

@@ -1,0 +1,27 @@
+# Miriel: a file of V36's arm alone.
+schema = 1
+npc    = "miriel"
+drafted = "assisted"
+review  = "V36-what-the-teachers-teach"
+
+# ---- V36: what is taught or sold here (docs/lore/reviews/V36 on docs/lore) ----
+
+[[segment]]
+id        = "taught"
+when      = ["true"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["what is taught here", "teach me", "do you teach", "be my teacher", "lessons", "learn from you", "sorceries", "incantations", "spells", "lesson cost", "your price", "prayers"]
+lexicon   = ["Carian"]
+text      = "Taught in this church, each for its price in runes: the sorceries magic glintblade and Carian greatsword, and the prayer blessing's boon. That is all, but for what is written in a sorcery scroll or a prayer book that is brought here."
+
+[[segment]]
+id        = "taught_for"
+mode      = "always"
+when      = ["true"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["what is taught here"]
+text      = "Every lesson here has its price in runes."
