@@ -2,6 +2,7 @@
 #include <doctest.h>
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "en/shell/jobcheck.hpp"
@@ -173,27 +174,30 @@ TEST_CASE("job check: a first press made before the reader woke is answered by i
   const auto of = [&](std::uint32_t mark) { return w::gathered_of(job_verdicts(f, x), mark); };
   x.marks = 1;
   CHECK(of(1) == w::kGatherUntold);  // neither the tape nor the fields yet
-  std::vector<std::uint32_t> tape{0, 1}, by{0, 0};
-  x.looks_by = tape;
-  x.fields_by = by;
+  std::vector<std::uint32_t> tape, by;  // the facts only point at them, so each new pair is given anew
+  const auto looked = [&](std::vector<std::uint32_t> of_tape, std::vector<std::uint32_t> of_fields) {
+    tape = std::move(of_tape);
+    by = std::move(of_fields);
+    x.looks_by = tape;
+    x.fields_by = by;
+  };
+  looked({0, 1}, {0, 0});
   CHECK(of(1) == w::kGatherUntold);  // the tape alone
-  by[1] = 1;
+  looked({0, 1}, {0, 1});
   CHECK(of(1) == w::kGathered);
   // The next press came and there was still no look: nothing reads, and the tester is told.
-  tape = {0, 0, 0};
-  by = {0, 0, 0};
+  looked({0, 0, 0}, {0, 0, 0});
   x.marks = 2;
   CHECK(of(1) == w::kNotGathered);
   CHECK(of(2) == w::kNotGathered);
   // Of the first press alone: a later span without a look is not answered by the one after it.
-  tape = {4, 0, 4};
-  by = {4, 0, 4};
+  looked({4, 0, 4}, {4, 0, 4});
   CHECK(of(1) == w::kGathered);
   CHECK(of(2) == w::kNotGathered);
   // A first step that asks for more than looks is judged as before.
   const job::JobFile g = job_of("[[watch]]\nobject = \"menus\"\nspan = 0x40\n", press("\"looks\", \"line\""));
   x.marks = 1;
-  tape = {0, 5};
+  looked({0, 5}, {});
   CHECK(w::gathered_of(job_verdicts(g, x), 1) == w::kNotGathered);
   x.lines = 1;
   CHECK(w::gathered_of(job_verdicts(g, x), 1) == w::kGathered);
