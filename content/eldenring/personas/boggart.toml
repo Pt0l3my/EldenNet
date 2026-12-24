@@ -16,6 +16,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # and P23-the-fifteenth-batch the stage track (S14.1.c).
 review = "P23-the-fifteenth-batch"
 display_name_fallback = "Boggart"
+seen_as = "a rough man, his face shut in an iron mask"
 tags = { race = "human" }           # O193: no faction
 register = "colloquial"
 reply_words_max = 25
@@ -33,6 +34,10 @@ subjects = ["boiled shellfish, and the cooking of it",
             "Tarnished, and how they keep coming back"]
 stirs = ["a stranger walking in on him",
          "a stranger with runes to spend"]
+
+calls = [
+  { who = "dung_eater", name = "Dung Eater" },
+]
 
 [public]
 summary = "A man who lives off the lake, boiling shellfish, and who meets a stranger with a challenge."

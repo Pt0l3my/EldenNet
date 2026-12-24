@@ -7,6 +7,7 @@
 #include <set>
 #include <vector>
 
+#include "en/dk/flag_asks.hpp"
 #include "en/dk/script.hpp"
 #include "en/dk/switches.hpp"
 #include "invented_map.hpp"
@@ -208,8 +209,10 @@ TEST_CASE("switches: a flag may be otherwise after a wait") {
 TEST_CASE("switches: a range of flags") {
   CHECK(only({if_flags(4, 0, 0, 10, 12), body(1)}).asks ==
         Asks{{10, Must::BeClearOnOne}, {11, Must::BeClearOnOne}, {12, Must::BeClearOnOne}});
-  CHECK(only({if_flags(4, 0, 3, 10, 11), body(1)}).asks == Asks{{10, Must::BeClear}, {11, Must::BeClear}});
-  CHECK(only({if_flags(3, 1, 3, 10, 11), stop(), body(1)}).asks == Asks{{10, Must::BeSetOnOne}, {11, Must::BeSetOnOne}});
+  CHECK(only({if_flags(4, 0, 2, 10, 11), body(1)}).asks == Asks{{10, Must::BeClear}, {11, Must::BeClear}});
+  CHECK(only({if_flags(3, 1, 2, 10, 11), stop(), body(1)}).asks == Asks{{10, Must::BeSetOnOne}, {11, Must::BeSetOnOne}});
+  CHECK(only({if_flags(3, 1, 3, 10, 11), stop(), body(1)}).asks ==
+        Asks{{10, Must::BeClearOnOne}, {11, Must::BeClearOnOne}});
   CHECK(only({if_flags(103, 4, 1, 10, 11), stop(1), label(4), body(1)}).asks ==
         Asks{{10, Must::BeClear}, {11, Must::BeClear}});
   CHECK(only({{3, 1, numbers({{0, 1}, {0, 1}, {0, 1}, {10, 4}, {11, 4}})}, body(1)}).asks ==
@@ -403,4 +406,134 @@ TEST_CASE("switches: the flags told are those that decide, for events of every s
   CHECK(reached > 2'000);
   CHECK(needed > 1'000);
   CHECK(several > 500);
+}
+
+namespace {
+
+using How = FlagPlace::How;
+
+ScriptStep set_flag(std::uint32_t flag, std::uint32_t on = 1, std::uint32_t of = 0) {
+  return {2003, 66, numbers({{of, 4}, {flag, 4}, {on, 1}})};
+}
+ScriptStep set_range(std::uint32_t first, std::uint32_t last, std::uint32_t on, std::uint32_t kind = 22) {
+  return {2003, kind, numbers({{first, 4}, {last, 4}, {on, 1}})};
+}
+FlagSets sets(const std::vector<ScriptEvent>& events, const std::vector<std::uint32_t>& flags,
+              const FlagSetLimits& limits = {}, const std::vector<ScriptEvent>& shared = {}) {
+  const Bytes file = invented::script(events), other_file = invented::script(shared);
+  const auto s = Script::open(file), common = Script::open(other_file);
+  REQUIRE(s);
+  REQUIRE(common);
+  return find_flag_sets(*s, &*common, flags, limits);
+}
+
+}  // namespace
+
+TEST_CASE("flag sets: a stage and what its event asks before, and no other flag") {
+  // As a character's own event has it: it waits for a talk's flag, takes the block's flags back and sets the one.
+  const FlagSets f = sets({{0, {start(10)}, {}},
+                           {10, {if_flag(2, 0, 3745, 0), set_flag(77), wait_flag(1'034'509'410), set_range(3740, 3759, 0),
+                                 set_flag(3747)}, {}}},
+                          {3747, 3745, 0});
+  const std::vector<FlagAsk> asks{{3745, 1, 0}, {1'034'509'410, 1, 0}};
+  CHECK(f.sets == std::vector<FlagSet>{{3745, 10, false, How::Range, After::Something, false, 1, asks},
+                                       {3747, 10, false, How::Range, After::Something, false, 1, asks},
+                                       {3747, 10, true, How::Alone, After::Something, false, 1, asks}});
+  CHECK((f.steps == 3 && f.unreached == 0 && f.jumps == 1 && f.runs == 2));
+  CHECK((f.odd == 0 && f.lost_jumps == 0 && f.passed_over == 0 && !f.cut_short));
+}
+
+TEST_CASE("flag sets: the event's own flag, its slot's, and one of a range") {
+  ScriptStep in_slot = start(600);
+  in_slot.numbers[0] = std::byte{12};
+  const FlagSets f = sets({{0, {in_slot}, {}}, {600, {set_flag(5, 1, 1), set_flag(5, 0, 2), set_range(700, 702, 1, 17)}, {}}},
+                          {600, 612, 701});
+  CHECK(f.sets == std::vector<FlagSet>{{600, 600, true, How::Alone, After::Nothing, false, 1, {}},
+                                       {612, 600, false, How::Alone, After::Nothing, false, 1, {}},
+                                       {701, 600, true, How::OneOfRange, After::Nothing, false, 1, {}}});
+}
+
+TEST_CASE("flag sets: numbers handed to an event that every map shares") {
+  const std::vector<ScriptEvent> shared = {{90'000'100, {wait_flag(1), set_flag(1)}, {{0, 4, 0, 4}, {1, 4, 4, 4}}}};
+  ScriptStep go_on = start(90'000'100, {1'050'389'265, 4188});
+  go_on.kind = 6;
+  const FlagSets f = sets({{0, {go_on}, {}}}, {4188}, {}, shared);
+  CHECK(f.sets == std::vector<FlagSet>{{4188, 90'000'100, true, How::Alone, After::Something, false, 1, {{1'050'389'265, 1, 0}}}});
+}
+
+TEST_CASE("flag sets: eight flags are told besides those asked about") {
+  std::vector<ScriptStep> steps;
+  std::vector<std::uint32_t> named = {50};
+  for (std::uint32_t i = 1; i <= 20; ++i) steps.push_back(if_flag(2, 0, i, i % 2));
+  for (std::uint32_t i = 9; i <= 20; ++i) named.push_back(i);
+  steps.push_back(set_flag(50));
+  const auto only_one = [&](const std::vector<ScriptStep>& all) {
+    const FlagSets f = sets({{0, all, {}}}, named);
+    REQUIRE(f.sets.size() == 1);
+    return f.sets.front();
+  };
+  CHECK(only_one(steps).asks.size() == 20);
+  steps.insert(steps.begin(), if_flag(2, 0, 30));
+  const FlagSet many = only_one(steps);
+  CHECK((many.too_many && many.ways == 0 && many.asks.empty()));
+  // A range that is asked: 9 to 20 are named, and 21 to 29 are nine others.
+  CHECK(only_one({if_flags(4, 0, 0, 9, 28), set_flag(50)}).asks.size() == 20);
+  CHECK(only_one({if_flags(4, 0, 0, 9, 29), set_flag(50)}).too_many);
+  CHECK(only_one({if_flags(4, 0, 0, 9, 4'000'000'000), set_flag(50)}).too_many);
+  // One that is asked and that no way needs is told while there is room, and left out when there isn't.
+  CHECK(only_one({if_flag(1, 0, 1), if_flag(2, 0, 2), set_flag(50)}).asks == std::vector<FlagAsk>{{1, 0, 0}, {2, 0, 1}});
+  steps.clear();
+  for (std::uint32_t i = 1; i <= 8; ++i) steps.push_back(if_flag(1, 0, i));
+  steps.insert(steps.end(), {if_flag(2, 0, 40), set_flag(50)});
+  CHECK(only_one(steps).asks == std::vector<FlagAsk>{{40, 0, 1}});
+}
+
+TEST_CASE("flag sets: what isn't laid out as it should be, isn't reached, or has no end") {
+  const FlagSets f = sets({{0, {set_flag(7, 2), {2003, 66, numbers({{7, 4}})}, set_range(9, 7, 1), set_range(1, 9, 2), stop(),
+                                set_flag(7)}, {}}}, {7});
+  CHECK((f.odd == 4 && f.steps == 1 && f.unreached == 1 && f.sets.empty()));
+  const std::vector<ScriptEvent> round = {{0, {start(1)}, {}}, {1, {set_flag(7), start(1), start(2)}, {}}, {2, {start(1), start(1)}, {}}};
+  CHECK((sets(round, {7}).sets.size() == 1 && sets(round, {7}).cut_short));
+  std::vector<std::uint32_t> flags(1000);
+  for (std::uint32_t i = 0; i < 1000; ++i) flags[i] = i + 1;
+  const std::vector<ScriptEvent> wide = {{0, std::vector<ScriptStep>(1000, set_range(1, 1000, 1)), {}}};
+  CHECK((sets(wide, flags).sets.size() == 1000 && !sets(wide, flags).cut_short));
+  CHECK(sets(wide, flags, {.max_work = 100'000}).cut_short);
+  CHECK((sets(wide, flags, {.max_sets = 10}).sets.size() == 10 && sets(wide, flags, {.max_sets = 10}).cut_short));
+}
+
+// The two searches share how an event is followed: a flag set where a body is switched has the same ways.
+TEST_CASE("flag sets: the same ways lead to a flag's step as to a body's") {
+  invented::Rng rng(53);
+  const auto one_of = [&](std::uint32_t n) { return static_cast<std::uint32_t>(rng() % n); };
+  int told = 0;
+  for (int round = 0; round < 500; ++round) {
+    std::vector<ScriptStep> steps;
+    const std::uint32_t length = 2 + one_of(10);
+    for (std::uint32_t i = 0; i < length; ++i) {
+      const std::uint32_t flag = 1 + one_of(6), on = one_of(2);
+      switch (one_of(6)) {
+        case 0: steps.push_back(if_flag(1, one_of(std::min(length - i, 3u)), flag, on)); break;
+        case 1: steps.push_back(if_flag(101, one_of(2), flag, on)); break;
+        case 2: steps.push_back(put_flag(one_of(2) == 0 ? 1 : -1, flag, on)); break;
+        case 3: steps.push_back(if_group(2, 0, one_of(2) == 0 ? 1 : -1, on)); break;
+        case 4: steps.push_back(wait_flag(flag, on)); break;
+        default: steps.push_back(label(one_of(2))); break;
+      }
+    }
+    steps.insert(steps.end(), {label(0), label(1)});
+    std::vector<ScriptStep> other = steps;
+    steps.push_back(body(1)), other.push_back(set_flag(50));
+    const BodySwitches b = find({{0, steps, {}}});
+    const FlagSets f = sets({{0, other, {}}}, {50});
+    CAPTURE(round);
+    REQUIRE(f.sets.size() == b.switches.size());
+    CHECK((f.unreached == b.unreached && f.jumps == b.jumps && f.odd == b.odd));
+    if (f.sets.empty()) continue;
+    const FlagSet& s = f.sets[0];
+    CHECK((s.ways == b.switches[0].ways && s.after == b.switches[0].after && s.asks.size() == b.switches[0].asks.size()));
+    if (s.ways != 0) CHECK(s.asks == b.switches[0].asks);
+    told += s.asks.empty() ? 0 : 1;
+  }
+  CHECK(told > 200);
 }

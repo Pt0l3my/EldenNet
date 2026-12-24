@@ -67,7 +67,7 @@ bool fights(const augur::Event& ev, const std::set<std::uint64_t>& dead) {
 
 }  // namespace
 
-std::string seen_line(const augur::Event& ev, const ActorNamer& name, std::size_t kills) {
+std::string seen_line(const augur::Event& ev, const ActorNamer& name, std::size_t kills, std::string_view bar) {
   const auto named = [&](const augur::ActorRef& a) { return name ? name(a) : std::string(); };
   return std::visit(
       [&](const auto& k) -> std::string {
@@ -117,8 +117,17 @@ std::string seen_line(const augur::Event& ev, const ActorNamer& name, std::size_
           if (by.empty()) return who.empty() ? std::string() : who + " just fell nearby";
           return by + " just killed " + (who.empty() ? std::string("someone") : who) + " nearby";
         } else if constexpr (std::is_same_v<K, augur::BossFightEnded>) {
-          return k.outcome == augur::BossOutcome::Victory ? "the Tarnished just brought down a great foe nearby"
-                                                          : std::string();
+          if (k.outcome != augur::BossOutcome::Victory) return {};
+          std::string line = "the Tarnished just brought down a great foe nearby", who;
+          std::vector<std::uint32_t> told;  // one with two bars, one after the other, is told once
+          for (const augur::BossRef& r : k.bars) {
+            if (r.boss.kind != augur::ActorRef::Kind::Persona) continue;
+            if (std::find(told.begin(), told.end(), r.boss.id) != told.end()) continue;
+            told.push_back(r.boss.id);
+            if (const std::string n = named(r.boss); !n.empty()) who += (who.empty() ? "" : " and ") + n;
+          }
+          if (!who.empty()) return line + ", " + who;
+          return bar.empty() ? line : line + ", by the name of " + std::string(bar);
         } else {
           return {};
         }
@@ -146,6 +155,10 @@ void Deeds::add(Deed d) {
   if (d.line.empty() || augur::audience_size(d.ev) == 0) return;
   deeds_.push_back(std::move(d));
   while (deeds_.size() > kDeedsMax) deeds_.pop_front();
+}
+
+void Deeds::forget(augur::PersonaId persona) {
+  for (Deed& d : deeds_) augur::leave_audience(d.ev, persona);
 }
 
 void Deeds::expire(Mono now) {
@@ -225,7 +238,10 @@ std::vector<JustNow> seen_lately(augur::PersonaId p, Mono now, const augur::KSto
       line.text = seen_line(*s.ev, name, kills.size());
       for (const augur::Event* k : kills) line.events.push_back(k->id);
     } else {
-      line.text = seen_line(*s.ev, name);
+      const auto fall = std::find_if(deeds.deeds().begin(), deeds.deeds().end(),
+                                     [&](const Deed& d) { return d.ev.id == s.ev->id; });
+      line.text = seen_line(*s.ev, name, 1, fall != deeds.deeds().end() ? std::string_view(fall->about)
+                                                                        : std::string_view());
       line.events.push_back(s.ev->id);
     }
     if (line.text.empty()) continue;

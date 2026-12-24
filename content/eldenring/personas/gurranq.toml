@@ -13,6 +13,7 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
 display_name_fallback = "Gurranq"
+seen_as = "a great hunched beast in a churchman's robes"
 tags = {}                           # O193: no race tag until S1's rows bear it out; no faction
 register = "broken"
 reply_words_max = 15

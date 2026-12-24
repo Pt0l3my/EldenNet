@@ -97,18 +97,23 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     }
   }
   if (const auto& fmg = discovery.layout().fmg()) {
-    for (const auto* tables : {&fmg->npc_names, &fmg->place_names}) {
-      for (const std::uint32_t t : *tables) {
+    const auto hold = [&](const std::vector<std::uint32_t>& tables) {
+      for (const std::uint32_t t : tables) {
         if (std::none_of(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.table == t; })) {
           texts_.push_back(TextProof{});
           texts_.back().table = t;
         }
       }
+    };
+    for (const auto* tables : {&fmg->npc_names, &fmg->place_names}) {
+      hold(*tables);
       // The layout names an expansion's tables before the game's own.
       if (!tables->empty()) {
         std::find_if(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.table == tables->back(); })->base = true;
       }
     }
+    // The items' come last, and none of them is one that must pass: the characters' names never wait on an item's.
+    for (const auto& tables : fmg->item_names) hold(tables);
   }
 }
 
@@ -570,6 +575,22 @@ bool ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::
   return true;
 }
 
+std::uint32_t ErBackend::gear_at(const ObjView& sheet, std::uint32_t place) const {
+  const FieldLayout* const gear = b_.field(Fld::Gear);
+  if (gear == nullptr || place >= gear->len) return 0;
+  const std::size_t at = std::size_t{gear->at()} + std::size_t{place} * gear->stride;
+  if (at + gear->stride > sheet.bytes().size()) return 0;
+  const std::int64_t number = ObjView(sheet.bytes().subspan(at, gear->stride)).integer(b_.field(Fld::ItemValue)).value_or(0);
+  return number <= 0 || number >= 0xFFFF'FFFF ? 0 : static_cast<std::uint32_t>(number);  // (all ones: nothing there)
+}
+
+std::optional<std::size_t> ErBackend::slot_in_use(const ObjView& sheet, std::size_t slots, Fld which) const {
+  if (slots == 1) return 0;  // a hand of one slot has no other
+  const auto at = sheet.integer(b_.field(which));
+  if (!at || *at < 0 || static_cast<std::size_t>(*at) >= slots) return std::nullopt;
+  return static_cast<std::size_t>(*at);
+}
+
 bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   bool mismatch = false;
   const auto p = object(gt, Group::Player, Cls::PlayerCharacter, main_player_, kPlayer, &mismatch);
@@ -648,17 +669,19 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
     pl.body = enum_of<proto::BodyType>(raw ? body->name_of(*raw) : std::nullopt,
                                        {{"A", proto::BodyType::A}, {"B", proto::BodyType::B}}, proto::BodyType::Unknown);
   }
-  // The gear: an array of item ids inside the sheet.
-  if (const FieldLayout* gear = b_.field(Fld::Gear); gear != nullptr && b_.field(Fld::ItemValue) != nullptr) {
-    std::array<std::uint32_t, 6> ids{};
-    for (std::uint32_t k = 0; k < std::min<std::uint32_t>(gear->len, 6); ++k) {
-      const std::size_t at = std::size_t{gear->at()} + std::size_t{k} * gear->stride;
-      if (at + gear->stride > pd->bytes().size()) break;
-      const ObjView elem(pd->bytes().subspan(at, gear->stride));
-      ids[k] = static_cast<std::uint32_t>(std::clamp<std::int64_t>(elem.integer(b_.field(Fld::ItemValue)).value_or(0),
-                                                                   0, 0xFFFF'FFFF));
-    }
-    pl.gear = proto::Gear{ids[0], ids[1], ids[2], ids[3], ids[4], ids[5]};
+  // The gear: the weapon in each hand, and the four pieces worn.
+  if (const auto& places = d_.layout().gear()) {
+    const auto piece = [&](std::uint32_t place) {
+      const std::uint32_t number = gear_at(*pd, place);
+      return std::ranges::find(places->bare, number) != places->bare.end() ? 0 : number;
+    };
+    const auto held = [&](const std::vector<std::uint32_t>& slots, Fld which) {
+      const auto at = slot_in_use(*pd, slots.size(), which);
+      return at ? piece(slots[*at]) : 0;
+    };
+    const auto& worn = places->armour;
+    pl.gear = proto::Gear{held(places->right, Fld::RightSlot), held(places->left, Fld::LeftSlot), piece(worn[0]),
+                          piece(worn[1]), piece(worn[2]), piece(worn[3])};
   }
   pl.statuses = proto::StatusSet::None;  // status stays off until S8 (O40)
   out.player = pl;
@@ -1551,11 +1574,20 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
         which[read.n] = k;
         WorldAlone::SummonOne& one = read.ones[read.n++];
         one.head = head[k];
+        one.at = at[k];
         if (const auto h = c->u64(handle_field); h && *h != 0) one.handle = *h;
         if (const auto t = c->integer(type_field); t && *t >= 0 && *t <= 0xFFFF'FFFF) {
           one.type = static_cast<std::uint32_t>(*t);
           one.has_type = true;
         }
+        if (const auto v = c->integer(entity_field); v && *v > 0 && *v <= 0xFFFF'FFFFLL) {
+          one.entity = static_cast<std::uint32_t>(*v);
+        }
+        if (const auto v = c->integer(param_field); v && *v > 0 && *v <= 0xFFFF'FFFFLL) {
+          one.param = static_cast<std::uint32_t>(*v);
+        }
+        one.dead = c->bit(dead_field).value_or(false);
+        one.on_screen = c->bit(screen_field).value_or(false);
         const std::uint64_t parts_at = has_parts ? c->ptr(b_.field(Fld::ChrParts)).value_or(0) : 0;
         const auto parts = parts_at != 0 ? object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false)
                                          : std::nullopt;
@@ -1576,6 +1608,24 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
       }
       std::fill(read.ones.begin() + kept, read.ones.begin() + read.n, WorldAlone::SummonOne{});
       read.n = kept;
+    }
+    for (std::uint32_t i = 0; summons_near_ && done.fields && i < read.n; ++i) {
+      const WorldAlone::SummonOne& from = read.ones[i];
+      if (from.head || from.handle == 0) continue;
+      WorldAlone::NearOne& one = done.near_ones[done.near_one_n++];  // (kOnes at most, far under the list's room)
+      one.handle = from.handle;
+      one.at = from.at;
+      one.type = from.type;
+      one.has_type = from.has_type;
+      one.entity = from.entity;
+      one.param = from.param;
+      one.dead = from.dead;
+      one.on_screen = from.on_screen;
+      one.summoned = true;
+      if (from.pos && done.pos) {
+        one.distance = std::hypot((*from.pos)[0] - (*done.pos)[0], (*from.pos)[1] - (*done.pos)[1],
+                                  (*from.pos)[2] - (*done.pos)[2]);
+      }
     }
     done.summons = read;
   }
@@ -1643,7 +1693,12 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
             }
             if (const auto t = c->integer(team_field)) teams[team_n++] = static_cast<std::uint64_t>(*t);
             if (const auto t = c->integer(type_field)) types[type_n++] = static_cast<std::uint64_t>(*t);
-            if (done.near_one_n < WorldAlone::kNearOnes) {
+            const auto told = [&] {  // one of the summoned that the list holds all the same
+              const std::uint64_t handle = c->u64(handle_field).value_or(0);
+              return std::any_of(done.near_ones.begin(), done.near_ones.begin() + done.near_one_n,
+                                 [&](const WorldAlone::NearOne& one) { return one.summoned && one.handle == handle; });
+            };
+            if (done.near_one_n < WorldAlone::kNearOnes && !told()) {
               WorldAlone::NearOne& one = done.near_ones[done.near_one_n++];
               one.handle = c->u64(handle_field).value_or(0);
               one.at = chr;

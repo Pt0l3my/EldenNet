@@ -1,0 +1,270 @@
+# The bodies that a step's number puts in a place, as the game's files say (Lore's sheet W4; the numbers alone, read by
+# Quarry's devkit). Nothing a player sees comes from this file: while the owner plays, the engine compares each row with
+# the game at the first meeting and writes one line of numbers to its log (src/en-core step_watch.hpp), the evidence for
+# a row's `verified` in catalog.toml. A row goes once its step is verified.
+#
+# [[step]] alias: the catalogue's step, which has the number. bodies: the entity numbers it puts there. set, clear: the
+# numbers that must be set or clear beside it. other: the numbers that put one of the same bodies there. likely: the
+# number is read, but what the step means is not sure. note: where, in our words.
+schema = 1
+
+[[step]]
+alias = "blaidd.darriwil"
+bodies = [1044340710]
+likely = true
+note = "by the old gaol in Limgrave"
+
+[[step]]
+alias = "blaidd.sworn"
+bodies = [1034500740]
+note = "his lady's tower at the Three Sisters"
+
+[[step]]
+alias = "blaidd.searching"
+bodies = [12020720]
+note = "by the river under the earth"
+
+[[step]]
+alias = "blaidd.festival_wait"
+bodies = [1051360720]
+other = [3612]
+note = "the red castle in Caelid"
+
+[[step]]
+alias = "blaidd.after_star"
+bodies = [1052380726]
+note = "the dunes, on the field of the festival's fight"
+
+[[step]]
+alias = "blaidd.imprisoned"
+bodies = [1044350700]
+note = "inside the old gaol in Limgrave"
+
+[[step]]
+alias = "blaidd.mad"
+bodies = [1034500741]
+note = "at the door of his lady's tower"
+
+[[step]]
+alias = "alexander.festival"
+bodies = [1051360705]
+note = "the red castle in Caelid"
+
+[[step]]
+alias = "alexander.on_field"
+bodies = [1052380706]
+note = "the dunes, on the field of the festival's fight"
+
+[[step]]
+alias = "corhyn.in_capital"
+bodies = [11000725]
+other = [4209]
+note = "a height in Leyndell"
+
+[[step]]
+alias = "corhyn.in_snow"
+bodies = [1051560720]
+clear = [11009554]
+other = [4211]
+note = "a bridge on the Mountaintops of the Giants"
+
+[[step]]
+alias = "corhyn.in_ash"
+bodies = [11050710]
+note = "the ashen capital"
+
+[[step]]
+alias = "corhyn.lost"
+bodies = [1051560720]
+other = [4209]
+likely = true
+note = "a bridge on the Mountaintops of the Giants"
+
+[[step]]
+alias = "diallos.at_body"
+bodies = [1037440700]
+note = "by his servant's body in Liurnia"
+
+[[step]]
+alias = "diallos.learned"
+bodies = [11100726]
+note = "the Roundtable Hold"
+
+[[step]]
+alias = "bernahl.at_manor"
+bodies = [16000750]
+note = "Volcano Manor"
+
+[[step]]
+alias = "rya.on_plateau"
+bodies = [1038500700, 1038510700]
+note = "the Altus Plateau"
+
+[[step]]
+alias = "rya.at_home"
+bodies = [16000720]
+other = [3428, 3430]
+likely = true
+note = "her room at Volcano Manor"
+
+[[step]]
+alias = "rya.asks_death"
+bodies = [16000722]
+clear = [3423]
+note = "a room in the Manor's depths"
+
+[[step]]
+alias = "rya.woken"
+bodies = [16000720]
+other = [3427, 3428]
+likely = true
+note = "her room at Volcano Manor, its lord dead"
+
+[[step]]
+alias = "boggart.at_moat"
+bodies = [1044520700]
+note = "the capital's outer moat"
+
+[[step]]
+alias = "boggart.dying"
+bodies = [1044520701]
+note = "the capital's outer moat"
+
+[[step]]
+alias = "roderika.in_hold"
+bodies = [11100710]
+note = "the Roundtable Hold, by the fire"
+
+[[step]]
+alias = "roderika.tuner"
+bodies = [11100711]
+other = [3709]
+note = "the Roundtable Hold, by the forge"
+
+[[step]]
+alias = "roderika.settled"
+bodies = [11100712]
+clear = [11109279]
+note = "the Roundtable Hold, her third place"
+
+[[step]]
+alias = "nepheli.at_village"
+bodies = [1034420700]
+clear = [1035422160]
+note = "under the bridge to the albinaurics' village"
+
+[[step]]
+alias = "nepheli.heartsick"
+bodies = [11100781]
+note = "the lower hall of the Roundtable Hold"
+
+[[step]]
+alias = "edgar.at_body"
+bodies = [1045340705]
+note = "by his daughter's body on the Weeping Peninsula's road"
+
+[[step]]
+alias = "hyetta.at_bellum"
+bodies = [1036490700]
+note = "Bellum Church"
+
+[[step]]
+alias = "hyetta.at_door"
+bodies = [35000700]
+note = "before the door far beneath the capital"
+
+[[step]]
+alias = "devin.avenged"
+bodies = [12030710]
+note = "among the great roots"
+
+[[step]]
+alias = "yura.dying"
+bodies = [1039520701]
+note = "a church on the Altus Plateau"
+
+[[step]]
+alias = "latenna.errand_done"
+bodies = [1047580705]
+note = "the hidden snowfield"
+
+[[step]]
+alias = "jerren.hunt_done"
+bodies = [14000717]
+note = "at the door of the academy's great library"
+
+[[step]]
+alias = "millicent.at_shack"
+bodies = [1050380706]
+clear = [1050389266]
+note = "the sage's shack in Caelid"
+
+[[step]]
+alias = "millicent.on_plateau"
+bodies = [1038510705]
+set = [4187]
+other = [4197]
+note = "the Altus Plateau"
+
+[[step]]
+alias = "millicent.went_on"
+bodies = [1038510705]
+other = [4187]
+note = "the Altus Plateau"
+
+[[step]]
+alias = "millicent.at_windmill"
+bodies = [1042550700]
+note = "the windmill village"
+
+[[step]]
+alias = "millicent.in_snows"
+bodies = [1051560705]
+note = "the Mountaintops of the Giants"
+
+[[step]]
+alias = "millicent.at_tree"
+bodies = [15000700]
+note = "the city about the Haligtree"
+
+[[step]]
+alias = "sellen.took_academy"
+bodies = [14000710]
+note = "the academy's great library"
+
+[[step]]
+alias = "sellen.changed"
+bodies = [14000711]
+note = "beside the academy's great library"
+
+[[step]]
+alias = "prisoner.freed"
+bodies = [35000715]
+set = [4246]
+likely = true
+note = "beneath the capital"
+
+[[step]]
+alias = "prisoner.asks_curses"
+bodies = [11100746]
+likely = true
+note = "a room of the Roundtable Hold"
+
+[[step]]
+alias = "boc.reborn"
+bodies = [14000720, 14000721]
+set = [3948]
+likely = true
+note = "the academy's great library"
+
+[[step]]
+alias = "gostoc.in_court"
+bodies = [10000707]
+likely = true
+note = "the storm castle's hall"
+
+[[step]]
+alias = "jerren.herald"
+bodies = [1051360701]
+likely = true
+note = "the red castle in Caelid"

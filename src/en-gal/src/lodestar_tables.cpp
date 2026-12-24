@@ -182,7 +182,9 @@ struct TablesSeek::Impl {
   SheetColumns columns;                     // the sheets' search
   std::uint32_t flags_asked = 0;            // groups of flags, this step
   std::uint32_t flags_away = 0;             // askings in a row that the game's flags could not answer
-  std::size_t text_answered = 0, param_answered = 0;
+  std::size_t text_answered = 0, param_answered = 0, items_answered = 0;
+  std::vector<std::array<std::uint32_t, 2>> items_wanted;  // a kind and a name's number each; the stepping thread's
+  std::vector<std::uint32_t> item_lookups;
   std::vector<std::uint32_t> text_lookups, param_lookups;
   std::vector<std::uint32_t> rows_before[2];
   std::vector<std::byte> buf, buf2;
@@ -1519,8 +1521,9 @@ struct TablesSeek::Impl {
       }
     }
     // The look-ups again, from this pass's tables.
-    text_answered = param_answered = 0;
+    text_answered = param_answered = items_answered = 0;
     text_lookups.clear();
+    item_lookups.clear();
     param_lookups.clear();
     if (!o.sheets.empty()) begin_columns();
     const std::lock_guard lock(mutex);
@@ -1636,6 +1639,34 @@ struct TablesSeek::Impl {
     }
     if (hits == 0) rows = {id, kNoPlace, 0, 0, 0, 0};
     text_lookups.insert(text_lookups.end(), rows.begin(), rows.end());
+    return true;
+  }
+  // One item: the first of its kind's tables in the job with a string for its name's number. False: cut.
+  bool answer_item(std::uint32_t kind, std::uint32_t id) {
+    const auto want = static_cast<std::int32_t>(id);
+    std::uint32_t table = kNoPlace, units = 0xFFFF, marks = 0;
+    for (const std::uint32_t entry : o.items[kind]) {
+      const TextKept* const t = text_at(entry);
+      if (t == nullptr) continue;
+      const auto it = std::partition_point(t->groups.begin(), t->groups.end(), [&](const Group3& g) { return g.last < want; });
+      if (it == t->groups.end() || it->first > want) continue;
+      const std::uint64_t place = static_cast<std::uint64_t>(it->index) + static_cast<std::uint64_t>(want - it->first);
+      std::array<std::byte, 8> raw{};
+      if (!copy(t->at + t->offsets_at + place * t->width, std::span<std::byte>(raw.data(), t->width))) {
+        if (cut) return false;
+        continue;
+      }
+      const std::uint64_t e = t->width == 8 ? q_at(raw, 0) : d_at(raw, 0);
+      if (e == 0) {
+        units = 0xFFFE;
+        continue;
+      }
+      table = entry;
+      units = units_at(t->string_at(e), &marks);
+      if (cut) return false;
+      break;
+    }
+    item_lookups.insert(item_lookups.end(), {kind, id, table, units, marks});
     return true;
   }
   void answer_param(std::uint32_t id) {
@@ -1968,6 +1999,13 @@ void TablesSeek::want_bar(std::uint32_t id, std::uint32_t kind) {
   want_text(id);  // and in every table of the store: great foes' names may lie in tables of their own
 }
 
+void TablesSeek::want_item(proto::ItemKind kind, std::uint32_t name_id) {
+  Impl& m = *impl_;
+  const std::array<std::uint32_t, 2> item{static_cast<std::uint32_t>(kind), name_id};
+  if (static_cast<std::int32_t>(name_id) <= 0 || m.o.items[item[0]].empty() || m.items_wanted.size() >= kMaxItems) return;
+  if (std::find(m.items_wanted.begin(), m.items_wanted.end(), item) == m.items_wanted.end()) m.items_wanted.push_back(item);
+}
+
 void TablesSeek::want_line(std::uint32_t id) {
   if (!impl_->o.sheets.empty()) impl_->columns.line(id);
 }
@@ -2050,8 +2088,15 @@ void TablesSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::u
       m.answer_param(m.param_wanted[m.param_answered++]);
       told = true;
     }
+    for (std::uint32_t n = 0; n < 8 && !m.cut && m.items_answered < m.items_wanted.size(); ++n) {
+      const auto& [kind, id] = m.items_wanted[m.items_answered];
+      if (!m.answer_item(kind, id)) break;
+      ++m.items_answered;
+      told = true;
+    }
     if (told) {
       const std::lock_guard lock(m.mutex);
+      m.found.item_lookups = m.item_lookups;
       m.found.text_lookups = m.text_lookups;
       m.found.param_lookups = m.param_lookups;
     }
@@ -2075,6 +2120,7 @@ void TablesSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::u
   m.found.dropped = m.dropped;
   m.found.asked = m.again.load(std::memory_order_acquire);
   m.found.text_wanted = static_cast<std::uint32_t>(m.text_wanted.size());
+  m.found.items_wanted = static_cast<std::uint32_t>(m.items_wanted.size());
   m.found.param_wanted = static_cast<std::uint32_t>(m.param_wanted.size());
 }
 

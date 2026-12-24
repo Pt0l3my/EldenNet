@@ -11,6 +11,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # this track ahead of it, and P26-the-witch-the-guide-and-the-voice the stage track (S14.1.c).
 review = "P26-the-witch-the-guide-and-the-voice"
 display_name_fallback = "Renna"     # the name given at the first meeting (ER04 §1, §2.2)
+seen_as = "a witch in a pointed hat, with four arms"
 title = "Witch"                     # O196: a title, not her name; the speaker may use it or leave it out
 tags = {}                           # O193: no race tag yet (Lore's note; WHY§975); no faction, now or later
 register = "archaic-regal"
@@ -29,6 +30,12 @@ subjects = ["spirits, and the calling of them",
 stirs = ["a Tarnished who rides the horned steed",
          "talk of spirits",
          "talk of sorcery"]
+
+calls = [
+  { who = "blaidd", name = "Blaidd" },
+  { who = "iji", name = "Iji" },
+  { who = "seluvis", name = "Seluvis" },
+]
 
 [public]
 summary = "A regal, aloof witch who speaks in old, high words and keeps her own counsel; her gift to the rider of the horned steed is a bell that calls spirits."
@@ -176,6 +183,7 @@ journey = "By night a witch sat on the wall of a ruined church in Limgrave, aske
 
 [[stages]]
 id = "in_tower"
+name = "Ranni"                        # she tells it there; until then the name of the first meeting
 when = "passed('ranni.met_in_tower')" # LIKELY (B59; tracks.md §18): met at the top of her tower; kept (B59)
 identity = "You are Ranni."
 at = "liurnia"
@@ -262,6 +270,7 @@ journey_on = "event"                  # the body is found, not her
 
 [[stages]]
 id = "doll"
+seen_as = "a small doll"
 when = "flag('ranni.doll_answered')"  # no lead yet (id 0; tracks.md §18, Later; O242): her first answer from the doll
 identity = "You are Ranni."
 at = "here"                           # O242: from her first answer on, wherever the Tarnished is

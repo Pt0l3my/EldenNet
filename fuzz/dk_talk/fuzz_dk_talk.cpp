@@ -66,5 +66,11 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
       check(others <= limits.max_asks);
     }
   }
+  const en::dk::TalkFlagLimits limits{.max_depth = 6, .max_work = 200'000, .max_steps = 16};
+  const auto every = en::dk::list_talk_flags(*talk, limits);
+  check(every.flags.size() <= limits.max_steps && every.read.steps.empty() && every.read.odd <= every.read.words);
+  for (std::size_t i = 0; i < every.flags.size(); ++i) {
+    check(every.flags[i].flag != 0 && std::count(every.flags.begin(), every.flags.end(), every.flags[i]) == 1);
+  }
   return 0;
 }

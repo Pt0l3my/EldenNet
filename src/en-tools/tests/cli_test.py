@@ -278,7 +278,7 @@ def check_lodestar(a, exe, leads):
     with open(out) as f:
         text = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 45 and d["complete"] is True, "the lodestar report's head")
+    need(d["report"] == "lodestar" and d["schema"] == 47 and d["complete"] is True, "the lodestar report's head")
     acc = d["accessor"]
     need(acc["recipe"] and acc["hits"] == 8 and acc["accepted"] == 6 and acc["expect"] == "within",
          "the accessor's counts: %s" % {k: acc[k] for k in ("hits", "accepted", "expect")})
@@ -642,6 +642,7 @@ def check_foes_sheet(a):
         return
     need(listed and carried, "a tool with the probe option does not name foes-sheet")
     folder = os.path.join(a.work, "foes-sheet")
+    shutil.rmtree(folder, ignore_errors=True)  # (a run before in the same tree left its reports there)
     os.makedirs(os.path.join(folder, "shots"), exist_ok=True)
     page = os.path.join(folder, "foes-sheet.html")
     with open(page, "w") as f:

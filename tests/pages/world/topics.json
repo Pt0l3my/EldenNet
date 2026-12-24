@@ -1824,12 +1824,7 @@
           "label": "What goes"
         }
       ],
-      "rows": [
-        {
-          "id": "1.ferry_warden",
-          "what": "Everything Merrit of the Ferry remembers of this journey: their facts, journal, keepsakes and conversations."
-        }
-      ]
+      "rows": []
     },
     "keepsakes": {
       "columns": [
@@ -1890,12 +1885,7 @@
           "label": "What goes"
         }
       ],
-      "rows": [
-        {
-          "id": "1.lantern_keeper",
-          "what": "Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations."
-        }
-      ]
+      "rows": []
     },
     "keepsakes": {
       "columns": [

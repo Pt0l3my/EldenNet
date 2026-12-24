@@ -16,6 +16,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # against this track ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
 review = "P25-batches-sixteen-and-seventeen"
 display_name_fallback = "Jar Bairn"
+seen_as = "a small clay jar on short legs"
 tags = { race = "living_jar" }      # O193: no faction
 register = "colloquial"
 reply_words_max = 25

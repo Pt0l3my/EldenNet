@@ -44,8 +44,8 @@ space or comma, compared without regard to case; whole when it is only the title
 file's order; proposal 0006 §5); `standing.tied` and `standing.land`, each `{known, heard, believed}` (block 5b's
 lines); `kb.know`, `kb.heard` and `kb.believe` (block 7's knowledge lines by certainty, each list in the selection's
 order, what is always shown first; MEM §5.4, §5.5; the selection is knowledge.hpp's `knowledge_lines`);
-`asked.unknown` (at most two titles: what the newest line names that the character holds nothing of; proposal 0015 §6;
-no shipped template prints it yet); `earlier`
+`asked.unknown` (at most two titles: what the newest line names that no line of the character's names; proposal 0015 §6;
+block 7's last line); `earlier`
 and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weather_word`, `nearby` (at most four),
 `tarnished`, `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three);
 `spent_tics` (one tic at most, the newest whose count in the context's tally has reached its `max_per_conversation`:

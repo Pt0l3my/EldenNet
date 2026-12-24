@@ -13,6 +13,7 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
 display_name_fallback = "Jerren"
+seen_as = "an old swordsman under a ragged, pointed hood"
 tags = { race = "human", faction = "redmanes" }  # O193
 register = "colloquial"
 reply_words_max = 30
@@ -30,6 +31,10 @@ subjects = ["war, and the arts of battle",
 stirs = ["talk of battle",
          "a warrior come before him",
          "word of the general"]
+
+calls = [
+  { who = "sellen", name = "Sellen" },
+]
 
 [public]
 summary = "An old swordsman of the Redmanes at their castle in the rot country, loud and plain-spoken, who speaks for the castle to whoever reaches it."

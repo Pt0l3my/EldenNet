@@ -163,10 +163,11 @@ struct UnitLint {
   // KN8, for one text. `kind`: 'l' the library's, 'k' a known segment's, 's' a self segment's, 'n' a news line.
   // 'i' is a library text's `inside`: told to one who is in the thing, so it holds the second person. 'f' is a great
   // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field. 'b' is a
-  // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character.
+  // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character. 't' is
+  // one of a library text's tales, as impersonal as the text.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
                const std::string& where) {
-    const std::string at = kind == 'i' ? where + ".inside" : kind == 'f' ? where : where + ".text";
+    const std::string at = kind == 'i' ? where + ".inside" : kind == 'f' || kind == 't' ? where : where + ".text";
     const std::vector<std::string> words = lint_words(text);
     const std::string low = lower(text);
     for (const std::string& w : wording::proper_words(text)) {
@@ -182,7 +183,7 @@ struct UnitLint {
         break;
       }
     }
-    if (kind == 'l' || kind == 'k' || kind == 'f') {
+    if (kind == 'l' || kind == 'k' || kind == 'f' || kind == 't') {
       for (const std::string_view w : kSecondPerson) {
         if (has_word(words, w)) {
           add("KN8", LintLevel::Error, file, line, at + ": is impersonal, with no second person");
@@ -243,6 +244,7 @@ struct UnitLint {
         lx.insert(lx.end(), v.lexicon.begin(), v.lexicon.end());
         wording(v.text, kind, lx, file, v.line, v.at);
         if (!v.inside.empty()) wording(v.inside, 'i', lx, file, v.line, v.at);
+        for (std::size_t i = 0; i < v.tales.size(); ++i) wording(v.tales[i], 't', lx, file, v.line, v.at + ".tales[" + std::to_string(i) + "]");
       }
       // The world stages the versions name: each is also turned off (as W10 turns an awaited one off).
       std::set<std::size_t> named;
@@ -637,6 +639,15 @@ struct UnitLint {
         add("KN15", LintLevel::Error, entry.file, entry.line, entry.at + ": stands in no record of the encyclopedia");
       }
     }
+    // KN17's other half: a `called` is a name its own text gives, in every version, or the one who holds it wouldn't know it.
+    for (const LoreEntry& e : k.knowledge_files().entries) {
+      for (const KnPart& p : e.parts) {
+        for (const KnVersion& v : p.versions) {
+          if (p.called.empty() || v.text.find(p.called) != std::string::npos) continue;
+          add("KN17", LintLevel::Error, e.file, v.line, v.at + ": holds no \"" + p.called + "\", its `called`");
+        }
+      }
+    }
     // KN13: news of a great foe who has a profile says so (`about`), or their own fall would come to them as news. A
     // foe's key is its profile's id, or that id and what tells this form of them apart ("<id>_lord").
     for (std::size_t i = 0; i < k.stages().size(); ++i) {
@@ -694,6 +705,29 @@ std::vector<UnitFinding> lint_reviews(std::span<const ContentFile> files) {
     if (card ? review == "reviewed" : !review.empty() && review != "pending") continue;
     out.push_back({"KN10", LintLevel::Error, f.path, at == nullptr ? 0 : schema::line_of(*at),
                    card ? "review: is still to come (PL12; O166)" : "review: is still to come (PL12)"});
+  }
+  return out;
+}
+
+std::vector<UnitFinding> lint_calls(std::span<const ContentFile> files) {
+  std::set<std::string> known;
+  for (const PersonaRow& r : shipped_index(files)) known.insert(r.id);
+  std::vector<UnitFinding> out;
+  for (const ContentFile& f : files) {
+    const std::string_view path = f.path;
+    if (f.origin != ContentOrigin::Shipped || !path.ends_with(".toml") ||
+        (!path.starts_with("personas/") && !path.starts_with("characters/"))) {
+      continue;
+    }
+    const toml::parse_result parsed = toml::parse(f.text);
+    if (!parsed) continue;
+    const auto* calls = parsed.table()["calls"].as_array();
+    for (std::size_t i = 0; calls != nullptr && i < calls->size(); ++i) {
+      const auto* row = calls->get(i)->as_table();
+      if (row == nullptr || known.contains((*row)["who"].value_or(std::string()))) continue;
+      out.push_back({"KN17", LintLevel::Error, f.path, schema::line_of(*row),
+                     "calls[" + std::to_string(i) + "].who: names no character of the indexes"});
+    }
   }
   return out;
 }

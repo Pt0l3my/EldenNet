@@ -49,6 +49,7 @@ class TalkWords {
   // What asks the game something else with numbers, by its own number, and each of these: to find out how a flag is
   // asked for should it be otherwise.
   std::vector<std::pair<std::int64_t, std::int64_t>> others;
+  std::vector<std::uint32_t> counted;  // of those, the flags at which a number of so many bits begins: a lead
 
  private:
   struct Pile;

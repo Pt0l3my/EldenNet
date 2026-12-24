@@ -103,6 +103,21 @@ void OwnLines::clear(Pacer& pacer) {
   arrivals_.clear();
 }
 
+void OwnLines::forget(std::optional<std::size_t> persona, Pacer& pacer) {
+  if (deciding_ && !persona) {
+    cancel_.push_back(deciding_->request);
+    deciding_.reset();
+  }
+  if (line_ && (!persona || line_->persona == *persona) && line_->phase != Line::Phase::Shown) {
+    if (line_->request != 0) cancel_.push_back(line_->request);
+    pacer.ended(line_->reservation);
+    line_.reset();
+    page_.reset();
+    view_.reset();
+  }
+  if (answer_ && (!persona || answer_->persona == *persona)) answer_.reset();
+}
+
 BarkNote OwnLines::note(BarkNote::What what, Mono at, std::string why) const {
   BarkNote n;
   n.what = what;
@@ -155,9 +170,9 @@ void OwnLines::fall_back(const Directory& personas, Pacer& pacer, Mono now, std:
   l.ready_at = now;
 }
 
-OwnReading own_reading(const Persona& p, std::string_view shown_name) {
+OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view shown_name) {
   OwnReading r;
-  for (const std::string_view n : {shown_name, std::string_view(p.display_name_fallback)}) {
+  for (const std::string_view n : {shown_name, std::string_view(p.name_at(stage)), std::string_view(p.display_name_fallback)}) {
     if (!n.empty() && std::find(r.self.begin(), r.self.end(), n) == r.self.end()) r.self.emplace_back(n);
   }
   r.names = r.self;
@@ -185,7 +200,7 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
     return;
   }
   const Persona& p = personas.persona(l.persona);
-  const OwnReading read = own_reading(p, l.name);
+  const OwnReading read = own_reading(p, l.stage_at, l.name);
   std::vector<Sentence> sentences;
   auto stream = in.parts->sanitizer.open(SanitizeContext{read.self});
   stream->feed(l.raw, sentences);
@@ -390,10 +405,23 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
                                  std::uint64_t{b.autonomy.period_s} * 1000);
     if (i) subject = subjects[*i];
   }
+  // The others in the task's words as the speaker calls them, never by a name it doesn't know.
+  std::string to, from;
+  if (aim != nullptr) {
+    to = aim->to_name;
+    if (in.host.called && aim->to != nullptr && aim->to->is_persona()) {
+      const augur::ActorRef other{augur::ActorRef::Kind::Persona, aim->to->handle,
+                                  static_cast<std::uint32_t>(aim->to->persona), 0};
+      to = in.host.called(a.persona, other);
+    }
+    if (aim->heard != nullptr) {
+      from = in.host.called ? in.host.called(a.persona, aim->heard->said().speaker) : aim->heard->speaker_name;
+    }
+  }
   UnaskedTask task =
-      m == OwnMotive::Answer     ? unasked_task(m, {}, {}, p.reply_words_max, aim->heard->speaker_name, aim->to_name)
-      : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, p.reply_words_max, aim->to_name, aim->to_name)
-      : on_deed(m)               ? unasked_task(m, {}, {}, p.reply_words_max, aim->deed->about, aim->to_name)
+      m == OwnMotive::Answer     ? unasked_task(m, {}, {}, p.reply_words_max, from, to)
+      : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, p.reply_words_max, to, to)
+      : on_deed(m)               ? unasked_task(m, {}, {}, p.reply_words_max, aim->deed->about, to)
       : a.bodiless()             ? unasked_task(m, beckon, subject, p.reply_words_max, {}, "the Tarnished")
                                  : unasked_task(m, beckon, subject, p.reply_words_max);
   if (m == OwnMotive::Answer) task.moment = aim->heard->ev.id;

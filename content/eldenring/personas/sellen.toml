@@ -16,6 +16,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P19-the-lines-shown-directly.
 review = "R2-a-line-for-each-hole"
 display_name_fallback = "Sellen"
+seen_as = "a sorceress in a great stone crown with a face"
 tags = { race = "human" }           # O193: no faction (the academy cast her out)
 register = "formal"
 reply_words_max = 35
@@ -34,6 +35,10 @@ subjects = ["glintstone sorcery and its study",
 stirs = ["talk of the academy",
          "a Tarnished with a gift for sorcery",
          "talk of sorcery"]
+
+calls = [
+  { who = "seluvis", name = "Seluvis" },
+]
 
 [public]
 summary = "A brisk, ambitious sorceress cast out by the academy, who teaches glintstone sorcery to a pupil she judges worth the teaching."
@@ -173,6 +178,7 @@ journey = "She came back to take the academy, and after the Tarnished fought for
 # for the page and for a later change of mind.
 [[stages]]
 id = "ruined"
+seen_as = "a mass of sorcerers' heads grown together"
 when = "passed('sellen.changed')" # read in the scripts (en-0076; tracks.md §13)
 chat = "mute"
 journey_on = "seen"                 # no meeting reaches a mute stage: the step stands when she is seen

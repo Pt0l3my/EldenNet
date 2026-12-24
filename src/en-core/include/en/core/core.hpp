@@ -150,9 +150,11 @@ struct CoreInput {
   };
   // History › Memories' Forget (MEM §9.5; PAGES §4.6.5), through the space's one command path: one persona of the
   // journey, or the whole journey when `persona` is empty. Refused while a conversation is open (Core::can_forget).
+  // `ask` comes back with how it ended (Outputs::forgot).
   struct Forget {
     std::uint16_t journey = 1;
     std::string persona;
+    std::uint64_t ask = 0;
   };
   // The shell's spill ring (MEM §8.6) when it changes: `behind`, events not being saved (a toast as it turns on);
   // `pages_held`, the ring full, so the chat shows no new page until it drains (they wait, as for a hidden overlay).
@@ -240,6 +242,7 @@ struct Outputs {
   bool ai_allowed = false;               // C15: network calls allowed (the gate open, and L2 or above)
   State state;
   std::vector<Change> changes;
+  std::vector<StepSeen> steps;  // the steps' numbers borne out or not (step_watch.hpp): for the log and the recording
   // Augur's events of the step, in dispatch order (ARCH §8.9), then the conversation's commits as events, each with its
   // audience frozen (MEM §1.1): ConversationStarted, PlayerSaid, NpcSaid (at a reply's first page), ConversationEnded.
   std::vector<augur::Event> events;
@@ -248,6 +251,16 @@ struct Outputs {
   std::vector<proto::LlmRequest> requests;
   std::vector<CallNote> calls;              // the conversation's notes of `requests`, for the calls' record (calls.hpp)
   std::vector<proto::RequestId> cancels;    // C9: live requests to cancel (Service::cancel)
+  // Each Forget's end (MEM §9.5), once the store has answered: done; refused, a conversation being open or the journey
+  // another by then; or failed, the store having changed nothing (no room for the backup it takes first, say).
+  struct Forgot {
+    enum class End : std::uint8_t { Done, Refused, Failed };
+    std::uint64_t ask = 0;
+    std::uint16_t journey = 1;
+    std::string persona;  // empty: the whole journey
+    End end = End::Done;
+  };
+  std::vector<Forgot> forgot;
   // The step's commits, already applied to the core's event log (log()): chat text, so never for a log file, a
   // recording or a numbers-only report (PV rules).
   std::vector<Commit> commits;
@@ -408,7 +421,8 @@ class Core {
     float high_m = 0;
   };
   [[nodiscard]] std::optional<PortraitDue> portrait_due() const;
-  // How many forgets the core has sent the store (the shell reads the pages' data again after each).
+  // How many times what is remembered has changed by a Forget: one sent to the store, or one it could not do, after
+  // which all is as before (the shell reads the pages' data again after each).
   [[nodiscard]] std::uint64_t forgets() const noexcept { return forgets_; }
   // Whether a memory job is in flight (its input asked for, or its request out).
   [[nodiscard]] bool memory_busy() const noexcept { return memory_run_.has_value(); }
@@ -470,6 +484,10 @@ class Core {
   // own lines come by their steps.
   std::optional<HeardLine> overhear(proto::ChrHandle speaker, std::string_view text,
                                     const std::optional<augur::ActorRef>& to);
+  // A talk of the Tarnished's with `with`, just over, as one who travels along knows it (note_moments), with its last
+  // lines, each with whether the Tarnished said it. For the eval's sets of unasked lines alone, as overhear is.
+  std::optional<augur::EventId> talk_ended(std::size_t witness, const std::string& with,
+                                           std::span<const std::pair<bool, std::string>> last);
 
  private:
   void place_in(proto::WorldSnapshot& s) const;
@@ -507,10 +525,20 @@ class Core {
   // kept for the next steps' readers, the old ones gone.
   void hear(Mono at, const Outputs& out);
   void note_moments(Mono at, const Outputs& out);
+  [[nodiscard]] Scene here(std::size_t persona) const;  // block 9's place, hour, others near and the Tarnished
   // Block 9's "just now" lines for a persona (MEM §1.4): what it heard and saw lately, `moment`'s line first.
   [[nodiscard]] std::vector<std::string> just_now(std::size_t persona, Mono at,
                                                   const augur::EventId* moment = nullptr) const;
   [[nodiscard]] std::string actor_named(const augur::ActorRef& r) const;
+  // What `persona` calls others: another persona by its own word for them (Persona::calls), else by the name what it
+  // knows gives them (Knowledge::names_known), else by what it sees of them (seen_as), and by the name of actor_named
+  // only where nobody has written that; everyone else as actor_named has it. Made for one prompt, never kept.
+  [[nodiscard]] ActorNamer namer(std::size_t persona) const;
+  // The same by profile ids, for what it remembers: the last resort is content_name, and "" stays for an id the content
+  // does not hold. A memory is worded as they were known when it was written.
+  [[nodiscard]] std::function<std::string(std::string_view)> names_for(std::size_t persona) const;
+  // Both's own part: its word for another persona (by index), empty where nothing says.
+  [[nodiscard]] std::function<std::string(std::size_t)> words_for(std::size_t persona) const;
   void speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out);
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
   void choice_model(Mono now, Outputs& out);
@@ -523,6 +551,8 @@ class Core {
   [[nodiscard]] bool portrait_kept(const std::string& persona) const;  // this journey holds their portrait (O243)
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_met(const proto::WorldSnapshot& s, Mono now);
+  void watch_steps(const proto::WorldSnapshot& s, Mono now, Outputs& out);
+  void note_moves(const proto::WorldSnapshot& s, const FlagState& next);
   void run_memory(Mono at, Outputs& out);
   // The bark pools' job (pool_path.hpp): its calm, and what it reads.
   void run_pools(Mono at, Outputs& out);
@@ -538,6 +568,8 @@ class Core {
   // The name a prompt gives an NPC, by its profile id: its record's, never its runtime name (NPC §2.7 item 3); empty
   // for an id the content does not hold.
   [[nodiscard]] std::string content_name(std::string_view persona) const;
+  // Its record's name for it, at its stage now; it lives as long as the persona.
+  [[nodiscard]] const std::string& record_name(std::size_t persona) const;
   void init();
 
   State state_;
@@ -567,6 +599,7 @@ class Core {
   Conversation conversation_;
   Directory directory_;
   NpcNames names_;
+  ItemNames items_;
   struct ShownBy {  // what the game names a persona by: the bar it was last seen to hold, else its NpcParam row
     std::uint32_t row = 0;
     std::uint32_t bar = 0;
@@ -576,6 +609,9 @@ class Core {
   std::vector<augur::PersonaId> with_;  // the companions with no body at a stage of their presence (companions.hpp)
   std::string new_land_;           // a region first stood in this journey, not the journey's first: its key, one step
   MeetWatch meet_;
+  StepWatch steps_;
+  std::vector<StepSeen> rose_;  // the steps whose number rose since the last step (on_flags)
+  std::vector<std::uint8_t> was_clear_;  // by the catalogue's row: a step read not set in this journey
   bool mute_near_ = false;     // one with nothing to say in the talk key's reach, at the newest snapshot (NPC §5.1)
   std::size_t met_named_ = 0;  // how many of the journey's rows had their names asked for
   PackCheck pack_;
@@ -624,6 +660,11 @@ class Core {
   [[nodiscard]] bool left_its_place(std::size_t persona) const noexcept;    // Persona::may_have_left, where it stands now
   std::map<std::string, int> lived_attempts_;
   std::optional<MemoryRun> memory_run_;
+  // The memory of this persona being written (of anybody's: empty) is let go, its call cancelled, with what this
+  // session counted towards the next: a Forget, or a new journey, which takes nothing of the last along (MEM §9.4).
+  void drop_memory_run(std::string_view persona, Outputs& out);
+  // What this session holds of a persona (of everybody: empty) beside the store's: a Forget (MEM §9.5).
+  void let_go(const std::string& persona, Outputs& out);
   std::optional<Mono> calm_since_;
   proto::RequestId next_memory_id_ = kMemoryRequests;
   std::vector<ContentFile> memory_prompts_;  // the pack's prompts/memory/

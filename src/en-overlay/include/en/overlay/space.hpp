@@ -499,6 +499,9 @@ class Space {
   void report_saved(std::string_view file);
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
+  // How a forget ended, by its request's `ask` (MEM §9.5): its answer waits for the store, so that "ok" means done.
+  enum class Forgot : std::uint8_t { Done, Refused, Failed };
+  void forgotten(std::uint64_t ask, Forgot end);
   // The saved character the player chose in a page's header (saved.hpp), by its place in the facts' rows, for the DLL to
   // open.
   [[nodiscard]] std::optional<std::size_t> take_pick() noexcept { return std::exchange(pick_, std::nullopt); }
@@ -641,6 +644,8 @@ class Space {
   std::optional<ReportSave> report_save_;          // the report to save, until the DLL takes it
   std::optional<std::pair<std::uint64_t, nlohmann::json>> report_saving_;  // the save on its way: its reply, its id
   std::vector<std::pair<std::uint64_t, std::string>> answers_;             // the space's own late answers
+  std::map<std::uint64_t, std::pair<std::uint64_t, nlohmann::json>> forgetting_;  // the forgets on their way, by ask
+  std::uint64_t forget_seq_ = 0;
   Workshop workshop_;           // Tools › Workshop's events stream (workshop.hpp)
   bool workshop_was_on_ = false;  // Developer views at the last collect: going off clears what was published
   // Each watched payload member's call revision when it was last published; a member's entry, and the body its Topic

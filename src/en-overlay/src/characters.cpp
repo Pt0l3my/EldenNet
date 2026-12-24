@@ -565,7 +565,11 @@ std::string Characters::command(std::string_view name, std::uint64_t id, const j
     const auto confirm = args.find("confirm");
     if (all == args.end() || !all->is_boolean() || !all->get<bool>()) return refuse("invalid_value", "");
     if (confirm == args.end() || !confirm->is_boolean() || !confirm->get<bool>()) return refuse("confirm_required", "");
-    if (!written(*row)) return refuse("not_now", "There are no notes of yours to reset.");
+    // Nothing of the player's to take away: done, so that the view lets go of what was typed (GraceUI's D436).
+    if (!written(*row)) {
+      result_word = "ok";
+      return result_frame(id, "", "", json::object());
+    }
   } else if (name == "profile.restore") {
     r.kind = ProfileRequest::Kind::Restore;
   } else {

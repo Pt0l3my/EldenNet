@@ -283,6 +283,12 @@ TEST_CASE("memory pages: Conversations by journey, keys as strings of digits, an
   CHECK(ended[2] == json{{"text", "You travelled."}, {"when", "1 h 00"}});
   CHECK(MemoryPages::body("conversation/7", world()).empty());  // not read yet: absence is silent
   CHECK(MemoryPages::body("conversation/x7", world()).empty());
+  // Forgotten since it was read: its words are gone with it, whoever still asks by its number (MEM §9.5).
+  MemoryFacts gone = *world();
+  for (JourneyFacts& j : gone.journeys)
+    std::erase_if(j.conversations, [](const ConversationFacts& c) { return c.id == 12; });
+  REQUIRE(gone.transcripts.count(12) == 1);
+  CHECK(MemoryPages::body("conversation/12", &gone).empty());
   // A watched transcript the facts lack is asked of the DLL once.
   MemoryPages pages;
   pages.want({"conversation/7", "conversation/12", "conversations/1"}, world());
@@ -332,13 +338,20 @@ TEST_CASE("memory pages: Memories' card, keepsakes and work, from MEM 2.2's rend
   };
   CHECK(name_label(false));
   CHECK(name_label(true));
-  CHECK(j["forget"]["rows"][0]["id"] == "1.lantern_keeper");
+  CHECK(j["forget"]["rows"].empty());  // an earlier journey is read only: no button that would only say so
+  CHECK(MemoryPages::body("journal/2.lantern_keeper", world())["forget"]["rows"][0]["id"] == "2.lantern_keeper");
   const std::string text = j.dump();
   for (const char* never : {"stage_seen", "world_seen", "spoke_pt", "verified:", "world_cued"}) {
     CHECK(text.find(never) == std::string::npos);
   }
   CHECK(MemoryPages::body("journal/2.lantern_keeper", world())["card"]["items"].back() ==
         json{{"label", "Memory work"}, {"value", "One more is being written."}});
+  // On an earlier journey nothing is being written any more, whatever waited there when it ended (MEM §9.4).
+  MemoryFacts waits = *world();
+  for (JourneyFacts& g : waits.journeys) {
+    for (MemberFacts& m : g.members) m.queued = 1;
+  }
+  CHECK(MemoryPages::body("journal/1.lantern_keeper", &waits).dump().find("being written") == std::string::npos);
   // Backups in one sentence, by count, no path.
   const json st = MemoryPages::body(kMemoryStateTopic, world());
   CHECK(st["sentence"] == "3 backups, the newest of 27 November 2026, 14:05.");
@@ -348,6 +361,69 @@ TEST_CASE("memory pages: Memories' card, keepsakes and work, from MEM 2.2's rend
   none.backups = 0;
   none.backup_times.clear();
   CHECK(MemoryPages::body(kMemoryStateTopic, &none)["sentence"] == "No backup yet.");
+}
+
+// One who keeps memories of the Tarnished without ever having shown themselves: a witness's job (MEM §3.1, WHY§1515).
+TEST_CASE("memory pages: a witness the Tarnished has never seen is on no page, by name, id or count (SP4, SP5)") {
+  MemoryFacts f = *world();
+  MemberFacts hidden;
+  hidden.persona = "hidden_witness";
+  hidden.name = "Halric Behind the Wall";
+  hidden.journal = true;
+  hidden.summary = "Someone spoke below, and I kept still.";
+  hidden.disposition = -1;
+  hidden.written_pt = 800000;
+  hidden.keepsakes = {KeepsakeFacts{"They asked about the lamp.", 0.5, Learned::Heard, "You", false, 790000, {}}};
+  hidden.struck = 1;
+  hidden.here = true;
+  for (JourneyFacts& j : f.journeys) {
+    j.members.push_back(hidden);
+    for (PastEvent& e : j.past) e.knew.push_back(hidden.persona);
+    // Another's memory of them says "Someone else", whatever its own words tell.
+    for (MemberFacts& m : j.members) {
+      if (m.persona != "lantern_keeper") continue;
+      KeepsakeFacts of{"Someone stood behind the wall.", 0.4, Learned::Seen, hidden.name, false, 795000, {7, 12}};
+      of.about_persona = hidden.persona;
+      m.journal = true;
+      m.keepsakes.push_back(of);
+    }
+  }
+  const auto told = [&](const MemoryFacts& facts) {
+    std::vector<std::string> topics = {std::string(kJourneysTopic), std::string(kWorldTopic), std::string(kNearbyTopic),
+                                       std::string(kNowTopic), std::string(kRecentTopic),
+                                       std::string(kMemoryStateTopic), "conversation/7", "conversation/12",
+                                       "journal/1.hidden_witness", "journal/2.hidden_witness",
+                                       "journal/1.lantern_keeper", "journal/2.lantern_keeper",
+                                       "journey.step/1.p.lantern_keeper", "journey.step/1.e.105",
+                                       "journey.step/1.p.hidden_witness"};
+    for (const std::string_view family : {kPastFamily, kConversationsFamily, kMemoriesFamily, kJourneyGraphFamily}) {
+      topics.push_back(std::string(family) + "/1");
+      topics.push_back(std::string(family) + "/2");
+    }
+    std::vector<std::string> out;
+    for (const std::string& t : topics) {
+      const std::string body = MemoryPages::body(t, &facts).dump();
+      if (body.find("Halric") != std::string::npos || body.find("hidden_witness") != std::string::npos)
+        out.push_back(t);
+    }
+    return out;
+  };
+  CHECK(told(f) == std::vector<std::string>{});
+  // The counts are as without them.
+  CHECK(MemoryPages::body(kJourneysTopic, &f).dump() == MemoryPages::body(kJourneysTopic, world()).dump());
+  CHECK(MemoryPages::body("memories/2", &f)["rows"].size() == MemoryPages::body("memories/2", world())["rows"].size());
+  const json about = MemoryPages::body("journal/2.lantern_keeper", &f)["keepsakes"]["rows"];
+  REQUIRE(about.size() == 1);
+  CHECK(about[0]["about"] == "Someone else");
+  // Seen once, they are listed, and named.
+  for (JourneyFacts& j : f.journeys) {
+    for (MemberFacts& m : j.members) {
+      if (m.persona == hidden.persona) m.seen = 1;
+    }
+  }
+  CHECK(MemoryPages::body("journal/2.hidden_witness", &f)["sentence"] == "Someone spoke below, and I kept still.");
+  CHECK(MemoryPages::body("journal/2.lantern_keeper", &f)["keepsakes"]["rows"][0]["about"] == "Halric Behind the Wall");
+  CHECK(MemoryPages::body("memories/2", &f)["rows"].size() == 2);
 }
 
 TEST_CASE("memory pages: Nearby shows the met NPCs perceived now, with no number") {
@@ -456,12 +532,12 @@ TEST_CASE("memory pages: the forgets, confirmed, on the open journey only, throu
   busy.can_forget = false;
   CHECK(pages.command(kForgetJourney, yes, &busy) == "busy");
   CHECK(pages.take_requests().empty());
-  CHECK(pages.command(kForgetNpc, json{{"key", "2.lantern_keeper"}, {"confirm", true}}, world()).empty());
-  CHECK(pages.command(kForgetJourney, yes, world()).empty());
+  CHECK(pages.command(kForgetNpc, json{{"key", "2.lantern_keeper"}, {"confirm", true}}, world(), 4).empty());
+  CHECK(pages.command(kForgetJourney, yes, world(), 5).empty());
   const auto r = pages.take_requests();
   REQUIRE(r.size() == 2);
-  CHECK(r[0] == MemoryRequest{MemoryRequest::Kind::ForgetNpc, 2, "lantern_keeper", 0});
-  CHECK(r[1] == MemoryRequest{MemoryRequest::Kind::ForgetJourney, 2, "", 0});
+  CHECK(r[0] == MemoryRequest{MemoryRequest::Kind::ForgetNpc, 2, "lantern_keeper", 0, 4});
+  CHECK(r[1] == MemoryRequest{MemoryRequest::Kind::ForgetJourney, 2, "", 0, 5});
 }
 
 TEST_CASE("memory pages: World tells the changes that hold, and who met on this journey has heard of each") {
@@ -513,11 +589,70 @@ TEST_CASE("memory pages: through the space: greyed at the title, and the forget 
   const json args = {{"confirm", true}};
   const std::string frame =
       json{{"v", 1}, {"t", "cmd"}, {"space", "eldennet"}, {"id", 9}, {"name", kForgetJourney}, {"args", args}}.dump();
-  const json answer = json::parse(s.command(frame, f));
-  CHECK(answer["ok"] == true);
-  CHECK(s.take_memory_requests().size() == 1);
+  // Taken, and answered once the store has done it: "ok" is never said of a forget that did not happen.
+  using Forgot = Space::Forgot;
+  const auto ends = [&](std::uint64_t reply, Forgot how) {
+    CHECK(s.command(frame, f, reply).empty());
+    const auto asked = s.take_memory_requests();
+    REQUIRE(asked.size() == 1);
+    CHECK(s.take_answers().empty());
+    s.forgotten(asked[0].ask, how);
+    const auto out = s.take_answers();
+    REQUIRE(out.size() == 1);
+    CHECK(out[0].first == reply);
+    s.forgotten(asked[0].ask, how);  // once
+    CHECK(s.take_answers().empty());
+    return json::parse(out[0].second);
+  };
+  const json done = ends(31, Forgot::Done);
+  CHECK(done["ok"] == true);
+  CHECK(done["id"] == 9);
+  const json busy = ends(32, Forgot::Refused);  // a conversation opened meanwhile
+  CHECK(busy["error"] == "busy");
+  CHECK(busy["detail"] == "Not while someone is talking, or memory is busy.");
+  const json failed = ends(33, Forgot::Failed);
+  CHECK(failed["error"] == "internal");
+  CHECK(failed["detail"] ==
+        "Nothing was forgotten: EldenNet could not write to its folder. Check that the drive has room, then try again.");
   const json refused = json::parse(s.command(frame, title));
   CHECK(refused["error"] == "not_now");
+}
+
+TEST_CASE("memory pages: what a page showed of someone goes with the Forget, whether it is open or opened again") {
+  const auto sub = [](std::string_view topic, std::string_view t = "sub") {
+    return json{{"v", 1}, {"t", t}, {"space", "eldennet"}, {"id", 0}, {"topic", topic}}.dump();
+  };
+  Space s;
+  MemoryFacts lived = *world();
+  SpaceFacts f;
+  f.memory = &lived;
+  std::vector<std::string> frames;
+  const auto bodies = [&](std::uint64_t now) {
+    frames.clear();
+    s.collect(f, now, frames);
+    std::map<std::string, json> out;
+    for (const std::string& frame : frames) {
+      const json j = json::parse(frame);
+      if (j["t"] == "state") out[j["topic"]] = j["body"];
+    }
+    return out;
+  };
+  s.watched(sub("conversation/12"));
+  s.watched(sub("journal/1.lantern_keeper"));
+  s.watched(sub("conversation/404"));  // nobody's: never said anything of
+  const auto before = bodies(0);
+  REQUIRE(before.size() == 2);
+  CHECK_FALSE(before.at("conversation/12")["lines"].empty());
+  s.unwatched(sub("journal/1.lantern_keeper", "unsub"));
+  for (JourneyFacts& j : lived.journeys) {
+    std::erase_if(j.conversations, [](const ConversationFacts& c) { return c.persona == "lantern_keeper"; });
+    std::erase_if(j.members, [](const MemberFacts& m) { return m.persona == "lantern_keeper"; });
+  }
+  // The open page is emptied, once: GraceUI's server would hold the words otherwise, for whoever opens it next.
+  CHECK(bodies(1000) == std::map<std::string, json>{{"conversation/12", json::object()}});
+  CHECK(bodies(2000).empty());
+  s.watched(sub("journal/1.lantern_keeper"));
+  CHECK(bodies(3000) == std::map<std::string, json>{{"journal/1.lantern_keeper", json::object()}});
 }
 
 TEST_CASE("memory pages: the member keys") {

@@ -413,8 +413,8 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
     return;
   }
   if (r.kind == K::Reset) {
-    if (now == nullptr) {
-      answer(space, r, refusal("not_now", "There are no notes of yours to reset."), what);
+    if (now == nullptr) {  // gone since the page asked: done already
+      answer(space, r, ov::ProfileAnswer{}, what);
       return;
     }
     PendingWrite w{r, path, {}, true, false};

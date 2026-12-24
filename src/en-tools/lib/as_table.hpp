@@ -11,11 +11,10 @@
 
 namespace en::tools {
 
-inline constexpr std::array<std::string_view, 13> kNotGiven{
+inline constexpr std::array<std::string_view, 12> kNotGiven{
     "player_data.multiplay_role", "player_data.is_my_world",   "session.lobby_state",     "character.last_hit_by",
     "reaction.recv_dmg_type",     "save_data.settings",        "settings.show_subtitles", "game_state.talk_cam_id",
-    "hud.banner_id",              "menus.popup",               "popup.talk_id",           "field_area.place_id",
-    "view.aspect"};
+    "hud.banner_id",              "menus.popup",               "popup.talk_id",           "field_area.place_id"};
 
 // The snapshot as the reader would give it with that table. Who struck the Tarnished stays (the game's record of a
 // talk names them), and so does the place, which the game's tables of places tell without its number's field. A talk of

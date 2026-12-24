@@ -11,6 +11,7 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "tracks-33-the-hunters-twin"
 display_name_fallback = "the knight by the falls"  # our label: the name the game shows is his brother's
+seen_as = "a man of a knight's build, asleep where he sits"
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"
 reply_words_max = 30
@@ -105,6 +106,7 @@ journey = "On a ledge by a great waterfall, deep under the earth, a man sat asle
 
 [[stages]]
 id = "armed"
+seen_as = "a man in gold and silver armour, his face hidden"
 when = "passed('devin.armed')"        # B59: his brother's armour given to him
 state = "awake"
 chat = "refuse"                     # a few broken sounds, and no talk

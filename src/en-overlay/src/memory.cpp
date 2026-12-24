@@ -628,6 +628,15 @@ json world_body(const MemoryFacts* f) {
   return json{{"changes", json{{"items", std::move(changes)}}}, {"heard", json{{"items", std::move(heard)}}}};
 }
 
+// Whom a memory is about: another NPC by name only where the Tarnished has met or seen them on the journey (SP4).
+std::string about_word(const KeepsakeFacts& k, const JourneyFacts& j) {
+  if (k.about_persona.empty()) return k.about;
+  const bool seen = std::any_of(j.members.begin(), j.members.end(), [&](const MemberFacts& m) {
+    return m.persona == k.about_persona && (m.met > 0 || m.seen > 0);
+  });
+  return seen ? k.about : std::string("Someone else");
+}
+
 const MemberFacts* member(const MemoryFacts* f, std::string_view key) {
   if (f == nullptr) return nullptr;
   const auto k = MemoryPages::member_key(key);
@@ -797,7 +806,7 @@ json journey_step(const JourneyFacts& j, const MemoryFacts& f, const StepKey& k)
     });
     if (!from) continue;
     kept.push_back(json{{"id", std::to_string(++i)}, {"when", play_clock(ks.pt)}, {"keepsake", ks.text},
-                        {"basis", learned_word(ks.how)}, {"about", ks.about}});
+                        {"basis", learned_word(ks.how)}, {"about", about_word(ks, j)}});
   }
   if (!kept.empty()) {
     body["memories"] = table(json::array({column("when", "When"), column("keepsake", "Keepsake"),
@@ -883,6 +892,13 @@ std::vector<std::string> MemoryFacts::heard_of() const {
     if (m.met > 0 && !m.fell) out.push_back(m.persona);
   }
   return out;
+}
+
+bool MemoryFacts::holds(std::uint64_t conversation) const noexcept {
+  return std::any_of(journeys.begin(), journeys.end(), [&](const JourneyFacts& jf) {
+    return std::any_of(jf.conversations.begin(), jf.conversations.end(),
+                       [&](const ConversationFacts& c) { return c.id == conversation; });
+  });
 }
 
 const JourneyFacts* MemoryFacts::journey(std::uint16_t j) const noexcept {
@@ -1218,7 +1234,8 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     const auto n = digits(*id);
     if (!loaded || !n) return json::object();
     const auto it = f->transcripts.find(*n);
-    if (it == f->transcripts.end()) return json::object();  // not read yet: absence is silent
+    // Not read yet, or forgotten since it was (MEM §9.5): absence is silent.
+    if (it == f->transcripts.end() || !f->holds(*n)) return json::object();
     // A transcript (GraceUI D427): the player's own lines marked so, and last, once it is over, how it ended, as a line of
     // nobody's. Whom a line is said to is not named: there are the two of them.
     json lines = json::array();
@@ -1244,7 +1261,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     if (jf == nullptr) return json::object();
     {
       for (const MemberFacts& m : jf->members) {
-        if (m.met == 0 && !m.journal) continue;
+        if (!m.listed()) continue;
         // In words: both views show this column under the name, with no heading beside it (Grace's GR73).
         const std::size_t kept = m.keepsakes.size();
         json r = {{"id", key_of(jf->journey, m.persona)}, {"name", m.name},
@@ -1260,7 +1277,8 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
   }
   if (const auto key = member_of(topic, kJournalFamily)) {
     const MemberFacts* m = loaded ? member(f, *key) : nullptr;
-    if (m == nullptr) return json::object();
+    if (m == nullptr || !m->listed()) return json::object();
+    const auto k_of = member_key(*key);  // as member() read it
     json card = json::array();
     const auto item = [&](std::string_view label, std::string value) {
       if (!value.empty()) card.push_back(json{{"label", label}, {"value", std::move(value)}});
@@ -1279,16 +1297,21 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
       const int w = static_cast<int>(k.weight * 10 + 0.5);
       keepsakes.push_back(json{{"id", std::to_string(++i)}, {"when", play_clock(k.pt)}, {"keepsake", k.text},
                                {"weight", std::to_string(w / 10) + "." + std::to_string(w % 10)},
-                               {"basis", learned_word(k.how)}, {"about", k.about},
+                               {"basis", learned_word(k.how)}, {"about", about_word(k, *f->journey(k_of->first))},
                                {"kept", k.kept ? "Kept" : ""}});
     }
-    if (const std::uint32_t more = m->running + m->queued; more != 0) {
+    // An earlier journey's that waited stays unwritten: only the one being played has its memories written (MEM §9.4).
+    const bool played = k_of->first == f->current;
+    if (const std::uint32_t more = played ? m->running + m->queued : 0; more != 0) {
       item("Memory work", more == 1 ? "One more is being written." : std::to_string(more) + " more are being written.");
     } else if (m->last_job == "parked") {
       item("Memory work", "The last one could not be written, and is set aside.");
     }
-    json forget = json::array({json{{"id", *key}, {"what", "Everything " + m->name + " remembers of this journey: "
-                                                           "their facts, journal, keepsakes and conversations."}}});
+    json forget = json::array();
+    if (played) {  // an earlier journey is read only: no button that would only say so (MEM §9.5)
+      forget.push_back(json{{"id", *key}, {"what", "Everything " + m->name + " remembers of this journey: "
+                                                   "their facts, journal, keepsakes and conversations."}});
+    }
     return json{{"sentence", m->journal ? m->summary : std::string("Nothing written yet.")},
                 {"card", json{{"items", std::move(card)}}},
                 {"keepsakes", table(json::array({column("when", "When"), column("keepsake", "Keepsake"),
@@ -1300,12 +1323,12 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
   return json::object();
 }
 
-std::string MemoryPages::command(std::string_view name, const json& args, const MemoryFacts* f) {
+std::string MemoryPages::command(std::string_view name, const json& args, const MemoryFacts* f, std::uint64_t ask) {
   if (!args.is_object() || args.value("confirm", false) != true) return "confirm_required";
   if (f == nullptr || !f->loaded) return "not_now";
   if (!f->can_forget) return "busy";
   if (name == kForgetJourney) {
-    requests_.push_back(MemoryRequest{MemoryRequest::Kind::ForgetJourney, f->current, {}, 0});
+    requests_.push_back(MemoryRequest{MemoryRequest::Kind::ForgetJourney, f->current, {}, 0, ask});
     return {};
   }
   const auto key = args.find("key");
@@ -1314,7 +1337,7 @@ std::string MemoryPages::command(std::string_view name, const json& args, const 
   if (!k) return "invalid_value";
   if (k->first != f->current) return "read_only";  // an earlier journey's
   if (member(f, key->get<std::string>()) == nullptr) return "not_found";
-  requests_.push_back(MemoryRequest{MemoryRequest::Kind::ForgetNpc, k->first, k->second, 0});
+  requests_.push_back(MemoryRequest{MemoryRequest::Kind::ForgetNpc, k->first, k->second, 0, ask});
   return {};
 }
 

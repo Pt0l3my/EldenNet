@@ -68,5 +68,7 @@ void tell_alone(Event& ev, std::span<const PersonaId> who);
 
 // The audience's size, for the F11 view's counts: how many perceived it, never who.
 [[nodiscard]] std::size_t audience_size(const Event& ev) noexcept;
+// Takes one persona out of the event's audience: it has been made to forget (MEM §9.5). The others keep it.
+void leave_audience(Event& ev, PersonaId persona);
 
 }  // namespace en::augur

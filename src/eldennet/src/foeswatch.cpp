@@ -86,6 +86,35 @@ void hit_into(WorldFoes::Episode& e, const FoesLook::Hit& h, const FoesWatch::Se
 
 }  // namespace
 
+void FoesWatch::blows(const FoesLook& l, std::uint64_t ms, WorldFoes& out) {
+  struck_ = false;
+  // Those not read for more than a second are let go: whoever comes back after that begins anew.
+  const auto stale = [&](const Vital& v) { return ms < v.ms || ms - v.ms > kVitalMs; };
+  vital_n_ = static_cast<std::size_t>(
+      std::remove_if(vitals_.begin(), vitals_.begin() + static_cast<std::ptrdiff_t>(vital_n_), stale) - vitals_.begin());
+  for (std::size_t i = 0; i < l.vital_n && i < l.vitals.size(); ++i) {
+    const FoesLook::Vital& now = l.vitals[i];
+    const auto end = vitals_.begin() + static_cast<std::ptrdiff_t>(vital_n_);
+    const auto was = std::find_if(vitals_.begin(), end, [&](const Vital& v) {
+      return v.handle == now.handle && v.param == now.param;  // (the game may give a handle again)
+    });
+    if (was == end) {
+      if (vital_n_ < vitals_.size()) vitals_[vital_n_++] = {now.handle, now.param, now.hp, ms};
+      continue;
+    }
+    if (now.hp < was->hp) {
+      struck_ = struck_ || now.hp != 0;
+      if (out.blow_n < out.blows.size()) {
+        out.blows[out.blow_n++] = {ms, now.entity, now.param, was->hp, now.hp};
+      } else {
+        ++out.blows_more;
+      }
+    }
+    was->hp = now.hp;
+    was->ms = ms;
+  }
+}
+
 void FoesWatch::look(const FoesLook& l, const Self& self, std::uint64_t ms, WorldFoes& out) {
   out.on = true;
   if (out.looks != 0 && ms >= out.last_ms) {
@@ -104,6 +133,7 @@ void FoesWatch::look(const FoesLook& l, const Self& self, std::uint64_t ms, Worl
   happened_.more = 0;
   for (std::size_t i = 0; i < l.dead_health.size(); ++i) out.dead_health[i] += l.dead_health[i];
   for (std::size_t i = 0; i < l.odd_n && i < l.odd.size(); ++i) odd_into(l.odd[i], ms, out);
+  blows(l, ms, out);
   for (std::size_t i = 0; i < open_n_; ++i) open_[i].seen = false;
   if (l.read) {
     ++out.looks_read;

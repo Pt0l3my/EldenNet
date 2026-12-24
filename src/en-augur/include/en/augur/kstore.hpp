@@ -44,6 +44,8 @@ class KStore {
   // Removes, silently, every entry whose time has come.
   void expire(Mono now);
   void clear() noexcept { entries_.clear(); }
+  // The persona has been made to forget (MEM §9.5): it perceived none of the entries.
+  void forget(PersonaId persona);
 
   [[nodiscard]] const std::vector<KEntry>& entries() const noexcept { return entries_; }
   // The newest entries the persona perceived, at most three, newest first.

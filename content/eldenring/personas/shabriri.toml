@@ -13,6 +13,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P26-the-witch-the-guide-and-the-voice"   # Lore's sheet on the batch (O194).
 review = "R2-a-line-for-each-hole"
 display_name_fallback = "Shabriri"  # the name he gives himself, the one line that names the flame's voice (§17)
+seen_as = "a far country's warrior, his hands over his eyes"
 tags = {}                           # O193: no race tag until Lore's sheet; no faction
 register = "formal"
 reply_words_max = 35

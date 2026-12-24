@@ -15,7 +15,7 @@
 // - **Criteria** (0006 §4.4). Every level's `when` is a list, any one of which opens it; a part's only narrow its
 //   parent's, a version's its part's, and a linked unit needs the library's and the segment's both. Knowledge compiles
 //   them; this file keeps their source and where the compiled programs are.
-// - **Never rendered:** ids, criteria, `see`, `src`, `ids`, `about`, `note` and the provenance (MEM §7.6).
+// - **Never rendered:** ids, criteria, `see`, `src`, `ids`, `about`, `called`, `note` and the provenance (MEM §7.6).
 //
 // A file error names the file, the line and the key in fixed words, never a value of the file (content.hpp).
 #include <cstddef>
@@ -97,6 +97,9 @@ struct KnVersion {
   std::string text;
   std::string inside;        // a library text only: the same told to one who is in it (proposal 0009 §2.3), in the
                              // second person; given in the text's place where an involvement from inside opens it
+  // A library text only (O246): what some say of it, for a thing no one knows. Each who holds the text holds one of
+  // them, always the same one, so that two who are asked may differ (told_to).
+  std::vector<std::string> tales;
   std::vector<std::string> lexicon;
   std::size_t line = 0;
   std::string at;  // its key in its file ("entry[0].part[1].version[2]"), for errors
@@ -116,6 +119,9 @@ struct KnPart {
   std::vector<std::string> link;  // a segment's part only: library references
   std::vector<Audience> known_to;  // an entry's part only: its `audience`, narrower than its entry's
   std::vector<std::string> subjects;  // an entry's part only: what it is about beyond its entry's subjects
+  // An entry's part only: the name its text gives the one the entry is about. Whoever holds the text knows it
+  // (Knowledge::names_known); empty where the text describes and doesn't name.
+  std::string called;
   std::size_t line = 0;
   std::string at;  // its key in its file; its parent's for `base`
 };
@@ -170,7 +176,7 @@ struct Segment {
   std::vector<KnPart> parts;       // its own text as `base`, then its parts; may be empty (a link, a tie to a track)
   std::vector<std::string> link;   // known only: library references, each taking this segment's criteria
   std::optional<NewsRef> news;     // news only
-  std::string over;                // known only: the library unit it stands in for while it is open (O180)
+  std::vector<std::string> over;   // known and self: the library units it stands in for while it is open (O180)
   bool derived = false;            // made by the deriver (proposal 0009), not read from the file
   bool bio = false;                // a character's `knows` or `knows_when` (NPC §4.5), read from its profile
   bool inside = false;             // derived by an involvement from inside: its lines give their `inside` texts
@@ -178,6 +184,9 @@ struct Segment {
   std::size_t line = 0;
   std::string at;                  // "segment[i]", its key in its file
 };
+
+// A library text as `npc` tells it: with the one of its tales that is theirs, by the character's id and the unit's.
+[[nodiscard]] std::string told_to(const KnVersion& v, std::string_view npc, std::string_view unit);
 
 inline constexpr std::size_t kNoPart = static_cast<std::size_t>(-1);
 

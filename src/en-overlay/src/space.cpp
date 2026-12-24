@@ -2619,6 +2619,10 @@ std::string Space::reset(const json& id, const json& args, const SpaceFacts& fac
   return answer(id, "", "");
 }
 
+namespace {
+constexpr std::string_view kForgetBusy = "Not while someone is talking, or memory is busy.";
+}
+
 std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, std::uint64_t reply) {
   json f = json::parse(cmd_frame, nullptr, false);
   const json id = !f.is_discarded() && f.is_object() && f.contains("id") ? f["id"] : json(0);
@@ -2644,9 +2648,13 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       return report_command(id, name, args, facts, reply);
     }
     if (name == kForgetNpc || name == kForgetJourney) {  // the memory pages' (memory.hpp): the DLL makes them
-      const std::string error = memory_.command(name, args, facts.memory);
-      return answer(id, error, error.empty()               ? std::string_view()
-                               : error == "busy"           ? "Not while someone is talking, or memory is busy."
+      const std::string error = memory_.command(name, args, facts.memory, forget_seq_ + 1);
+      if (error.empty()) {  // answered once the store has done it (forgotten)
+        forgetting_.emplace(++forget_seq_, std::pair(reply, id.is_number_unsigned() ? id : json(0)));
+        notes_.back().result = "ok";
+        return {};
+      }
+      return answer(id, error, error == "busy"             ? kForgetBusy
                                : error == "read_only"      ? "An earlier journey is read only."
                                : error == "not_now"        ? "Load a character first."
                                : error == "confirm_required" ? "Confirm to forget."
@@ -3223,6 +3231,28 @@ std::vector<std::pair<std::uint64_t, std::string>> Space::take_answers() {
   return out;
 }
 
+void Space::forgotten(std::uint64_t ask, Forgot end) {
+  const auto it = forgetting_.find(ask);
+  if (it == forgetting_.end()) return;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", it->second.second}};
+  switch (end) {
+    case Forgot::Done:
+      r["ok"] = true;
+      break;
+    case Forgot::Refused:
+      r["error"] = "busy";
+      r["detail"] = kForgetBusy;
+      break;
+    case Forgot::Failed:
+      r["error"] = "internal";
+      r["detail"] = "Nothing was forgotten: EldenNet could not write to its folder. Check that the drive has room, then "
+                    "try again.";
+      break;
+  }
+  answers_.emplace_back(it->second.first, text_of(r));
+  forgetting_.erase(it);
+}
+
 void Space::report_saved(std::string_view file) {
   if (!report_saving_) return;
   json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", report_saving_->second}};
@@ -3470,10 +3500,10 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
       continue;
     }
     json b = body(topic, facts);
-    // The Encyclopedia's switch takes back what it had shown (a record that waits whole), and GraceUI's server holds a
-    // topic's newest body: once published, such a topic is emptied, not left.
+    // GraceUI's server holds a topic's newest body, so once published, a topic is emptied, not left: a conversation or a
+    // journal that was forgotten (MEM §9.5), a record the Encyclopedia's switch holds back, and what was another save's.
     const auto sent = topics_.find(topic);
-    const bool emptied = topic.rfind(kBookFamily, 0) == 0 && sent != topics_.end() && sent->second.rev != 0;
+    const bool emptied = sent != topics_.end() && sent->second.rev != 0;
     if (b.empty() && !emptied) continue;
     Topic& t = topics_[topic];
     std::string text = text_of(b);

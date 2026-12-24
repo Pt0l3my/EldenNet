@@ -272,6 +272,22 @@ TEST_CASE("The encyclopedia's book: absence is silent, and the whole book keeps 
   CHECK(w.knowledge.book(gone, false) == first);
 }
 
+TEST_CASE("O246: the encyclopedia tells every tale told of a thing, where a character knows one") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    with_book(files, kBook);
+    for (ContentFile& f : files) {
+      const std::string text = "text = \"Men of the castle keep the watch on the bridge.\"\n";
+      const auto at = f.text.find(text);
+      if (f.path != "knowledge/lore/things/test_bridge.toml" || at == std::string::npos) continue;
+      f.text.insert(at + text.size(), "    tales = [\"Some say they sleep.\", \"Some say they drink.\"]\n");
+    }
+  });
+  const proto::Book book = w.knowledge.book({}, false);
+  REQUIRE(record(book, "place.toll_bridge") != nullptr);
+  CHECK(record(book, "place.toll_bridge")->lines[1].text ==
+        "Men of the castle keep the watch on the bridge. Some say they sleep. Some say they drink.");
+}
+
 TEST_CASE("A record's profile: the public summary of somebody's own file stands first, and is locked as any text is") {
   const auto with = [](const std::string& more) {
     return book_world(changed("opens = \"shut\"", "opens = \"part\"\n  [[record.profile]]\n  id = \"kale\"" + more));
@@ -439,6 +455,25 @@ TEST_CASE("What the newest line names: titles the speaker holds nothing of") {
   // Nothing named; and one asked about itself, which its own profile answers.
   CHECK(asked("test_tollwarden", "Good day to you.", "fresh") == said({}));
   CHECK(asked("test_stake", "Are you the waiting stranger?", "fresh") == said({}));
+}
+
+TEST_CASE("A thing that one of the speaker's own lines names is not among those it knows nothing of") {
+  // V18 (2026-12-24): a line on something else said a word of it, and the prompt said beside it that it knew nothing.
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    with_book(files, kBook);
+    constexpr std::string_view kToll = "two coins for a traveller and four for a cart.";
+    const auto at = std::find_if(files.begin(), files.end(),
+                                 [](const ContentFile& f) { return f.path == "knowledge/npcs/test_tollwarden.toml"; });
+    REQUIRE(at != files.end());
+    const std::size_t from = at->text.find(kToll);
+    REQUIRE(from != std::string::npos);
+    at->text.replace(from, kToll.size(), "what it was before the far fire.");
+  });
+  const FlagState fs = units_state(w, "fresh");
+  const auto asked = [&](std::string_view line) {
+    return w.knowledge.turn_asked(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs), line).unknown;
+  };
+  CHECK(asked("Have you seen the far fire?").empty());
 }
 
 TEST_CASE("The shipped encyclopedia: its records read, and its golden is the committed one") {

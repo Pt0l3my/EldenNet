@@ -1581,6 +1581,12 @@ struct TablesFound {
   std::uint32_t text_wanted = 0, param_wanted = 0;
   std::optional<TablesNames> names;  // where the job asks for the names' search
   std::optional<TablesSheets> sheets;  // where the job asks for the sheets' search
+  // Where the job asks for items' names, 5 numbers an item: its kind (proto::ItemKind), its name's number, the first of
+  // the job's tables of that kind with a string for it (0xFFFFFFFF: none has one), the string's length in UTF-16 units
+  // (0xFFFE: a table has the number and no string; 0xFFFF: no table has it, or it did not read), and its marks (as the
+  // names' answers have them).
+  std::vector<std::uint32_t> item_lookups;
+  std::uint32_t items_wanted = 0;
   // Where the job asks for ids (its `ranges`): of each group of those tables of text, 3 numbers: the text's entry, the
   // group's first id and its last. Ids of texts, never a text: the place where a field of an object holds one of
   // them is then looked for in the tape, with the game closed.

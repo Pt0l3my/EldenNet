@@ -114,7 +114,7 @@ TEST_CASE("KN: a finding reads rule, level, file, line and key in fixed words, a
 
 TEST_CASE("KN1: a stand-in for a unit its file does not link is a warning") {
   const std::vector<std::string> found =
-      lint_with({{kWarden, "over      = \"lore.things.test_bridge.toll_bridge#watch\"", "over      = \"lore.peoples.tollfolk.wardens#oath\""}});
+      lint_with({{kWarden, "over      = [\"lore.things.test_bridge.toll_bridge#watch\"]", "over      = [\"lore.peoples.tollfolk.wardens#oath\"]"}});
   CHECK_MESSAGE(finds(found, {"KN1 warn", "segment[2].over: stands in for a unit this file does not link"}), joined(found));
 }
 
@@ -400,6 +400,38 @@ TEST_CASE("KN10: a release refuses a profile and a card whose review is still to
                });
 }
 
+TEST_CASE("KN17: what a text calls the one it is about stands in that text") {
+  const char* path = "knowledge/lore/figures/strangers.toml";
+  const auto called = [&](const std::string& name) {
+    return lint_with({{path, "about   = \"test_stake\"", "about   = \"test_stake\"\ncalled  = \"" + name + "\""}});
+  };
+  // Read before the check: a message that itself holds a check waits for ever on doctest's lock once that one fails.
+  const std::vector<std::string> wrong = called("Wren");
+  CHECK_MESSAGE(finds(wrong, {"KN17 error knowledge/lore/figures/strangers.toml", "entry[0]: holds no \"Wren\""}), joined(wrong));
+  CHECK_FALSE(finds(called("A stranger"), {"KN17"}));
+}
+
+TEST_CASE("KN17: whoever a profile calls by a name is a character of the indexes") {
+  const auto file = [](const char* path, const char* text) { return ContentFile{path, text, ContentOrigin::Shipped}; };
+  const std::vector<ContentFile> files{
+      file("identity/personas.toml",
+           "schema = 1\n"
+           "[[persona]]\nid = \"one\"\nfile = \"personas/one.toml\"\nenabled = true\n"
+           "[[persona]]\nid = \"off\"\nfile = \"personas/off.toml\"\nenabled = false\n"),
+      file("identity/characters.toml",
+           "schema = 1\n[[character]]\nid = \"two\"\nfile = \"characters/two.toml\"\nbindings = []\n"),
+      file("personas/one.toml",
+           "id = \"one\"\ncalls = [\n  { who = \"two\", name = \"Two\" },\n  { who = \"off\", name = \"Off\" },\n"
+           "  { who = \"gone\", name = \"Gone\" },\n]\n"),
+      file("characters/two.toml", "id = \"two\"\n"),
+      ContentFile{"personas/own.toml", "calls = [{ who = \"gone\", name = \"Gone\" }]\n", ContentOrigin::Override},
+  };
+  std::vector<std::string> out;
+  for (const UnitFinding& f : lint_calls(files)) out.push_back(describe(f));
+  CHECK(out == std::vector<std::string>{
+                   "KN17 error personas/one.toml:5: calls[2].who: names no character of the indexes"});
+}
+
 TEST_CASE("PL10: a release names the profiles and the great foes that nothing in the game reaches") {
   const auto file = [](const char* path, const char* text) { return ContentFile{path, text, ContentOrigin::Shipped}; };
   const std::vector<ContentFile> files{
@@ -570,6 +602,12 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
                     "display_name_fallback = \"Waiting Stranger\"\ntitle = \"the Patient Guest\""},
                    {kBridge, ford, "where the Patient bank fell in"}});
     CHECK_MESSAGE(finds(titled, {"KN8 error", "entry[1].text: a capitalised word is in neither"}), joined(titled));
+  }
+  SUBCASE("a library text's tales, each as impersonal as the text (O246)") {
+    const std::string text = "text    = \"A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.\"\n";
+    const auto found = lint_with({{kBridge, text, text + "tales   = [\"Some say giants built it.\", \"Some say you built it.\"]\n"}});
+    CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/things/test_bridge.toml", "entry[0].tales[1]: is impersonal"}), joined(found));
+    CHECK_MESSAGE(!finds(found, {"entry[0].tales[0]"}), joined(found));
   }
   SUBCASE("the library speaks to no one") {
     const std::vector<std::string> found = lint_with({{kBridge, "a toll is asked at its gate", "a toll is asked of you at its gate"}});

@@ -57,7 +57,8 @@ def texts(entry):
 def words(entry):
     """The words of every text `texts` gives, a line's later forms with its first."""
     units = [entry, *entry.get("part", [])]
-    return [t for u in units for t in (u.get("text"), *(v.get("text") for v in u.get("version", []))) if t]
+    told = [v for u in units for v in (u, *u.get("version", [])) if v.get("text")]
+    return [" ".join([v["text"], *v.get("tales", [])]) for v in told]
 
 
 def list_size(records, library, people):

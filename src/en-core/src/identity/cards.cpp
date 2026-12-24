@@ -800,8 +800,8 @@ std::optional<Card> persona_bark_card(const Persona& p) {
     c.lexicon = p.character->lexicon;
     c.base = p.character->base;
     c.home = p.record.at("private").value("ground", std::string());  // whose places its lines may name (seed rule 7)
-  } else if (!p.display_name_fallback.empty()) {
-    c.lexicon.push_back(p.display_name_fallback);
+  } else {
+    c.lexicon = p.names();
   }
   std::string title = p.title;
   for (const std::string_view article : {"the ", "The "}) {

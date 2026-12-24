@@ -118,13 +118,15 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // e555af2) for the tiles on a phone (D433's note), styles alone: the floor, the protocol, the ABI and the headers stay; and at 0.2.161 (main
 // 041773e) for a list's row with nothing under its name, one line high in the game (D435), and for ABI 1.23's kept picture
 // in a mod's own panel (D434, cap "panel-picture"), the portrait beside the chat box (O243), behind its has_cap: the headers move, the
-// floor and the protocol stay;
+// floor and the protocol stay; and at 0.2.162 (main 2087add) for an editor whose document says that no file of the
+// player's is there ("saved": false: no Restore, and no Reset before something is typed, D436), a page's own form and
+// refusal (D438) and an opening without a flicker (D437): the floor, the protocol, the ABI and the headers stay;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 159};
-inline constexpr std::string_view kCommit = "041773e";  // GraceUI's main (D169 to D435), GraceUI 0.2.161
+inline constexpr std::string_view kCommit = "2087add";  // GraceUI's main (D169 to D439), GraceUI 0.2.162
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

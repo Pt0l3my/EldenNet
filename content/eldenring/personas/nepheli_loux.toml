@@ -15,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P32-the-sweep-of-places"
 display_name_fallback = "Nepheli Loux"
+seen_as = "a warrior woman with a pair of axes"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
 reply_words_max = 25

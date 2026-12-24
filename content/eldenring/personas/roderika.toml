@@ -14,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Roderika"
+seen_as = "a quiet young noblewoman"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
 reply_words_max = 30

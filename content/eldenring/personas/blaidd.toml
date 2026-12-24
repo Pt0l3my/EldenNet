@@ -14,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Blaidd"
+seen_as = "a tall warrior with a wolf's head"
 tags = { race = "half_wolf" }       # O193, F1: no faction, for good (a hidden loyalty)
 register = "colloquial"
 reply_words_max = 30
@@ -31,6 +32,11 @@ subjects = ["the hunt, and a quarry worth the chase",
 stirs = ["a howl, or word of wolves",
          "talk of a hunt or a hunted man",
          "a broken promise or a betrayal"]
+
+calls = [
+  { who = "ranni", name = "Lady Ranni" },
+  { who = "kale", name = "Kalé" },
+]
 
 [public]
 summary = "A towering wolf-headed warrior in dark armour, met in the misty woods of the grassland's east, who is hunting a man and wants help with it."

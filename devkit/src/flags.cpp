@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <optional>
 #include <set>
 
 #include "event_walk.hpp"
@@ -11,12 +10,6 @@
 namespace en::dk {
 namespace {
 
-// Leads, as FlagPlaces says.
-constexpr std::uint32_t kPickOne = 17, kRange = 22, kRangeForAll = 63;
-
-bool takes_range(const Script::Step& s) noexcept {
-  return s.bank == kActs && (s.kind == kPickOne || s.kind == kRange || s.kind == kRangeForAll);
-}
 // Any other act on three numbers may be one that sets a flag: a caller sees its kind.
 bool may_set(const Script::Step& s) noexcept {
   return known_to_set(s) || (s.bank == kActs && s.numbers.size() == 12 && !takes_range(s));
@@ -37,42 +30,21 @@ class FlagReader {
       to_.out_.own += to_.flags_.contains(event_ + slot_) ? 1 : 0;
     }
     void step(const Script::Step& s, std::size_t) {
-      if (takes_range(s)) {
-        range(s);
-      } else {
-        alone(s);
+      const bool range = takes_range(s), alone = known_to_set(s);
+      const auto change = flag_change(s, event_, slot_);
+      if (!change) {
+        to_.out_.odd_ranges += range ? 1 : 0, to_.out_.odd += alone ? 1 : 0;
+        return;
+      }
+      to_.out_.ranges += range ? 1 : 0, to_.out_.alone += alone ? 1 : 0;
+      for (auto f = to_.flags_.lower_bound(change->first); f != to_.flags_.end() && *f <= change->last; ++f) {
+        if (range && !to_.work_.spend(1)) return;
+        to_.add({*f, event_, change->on, change->how, s.kind, change->first, change->last});
       }
     }
     void end() const noexcept {}
 
    private:
-    void alone(const Script::Step& s) {
-      const auto set = flag_step(s);
-      if (!set) {
-        to_.out_.odd += known_to_set(s) ? 1 : 0;
-        return;
-      }
-      to_.out_.alone += known_to_set(s) ? 1 : 0;
-      const std::uint32_t flag = set->of == FlagStep::Of::Number  ? set->number
-                                 : set->of == FlagStep::Of::Event ? event_
-                                                                  : event_ + slot_;
-      if (to_.flags_.contains(flag)) to_.add({flag, event_, set->on, FlagPlace::How::Alone, s.kind, flag, flag});
-    }
-    void range(const Script::Step& s) {
-      const bool whole = s.numbers.size() == 12;
-      const std::uint32_t first = whole ? little::u32(s.numbers, 0) : 0, last = whole ? little::u32(s.numbers, 4) : 0;
-      if (!whole || first > last || little::u8(s.numbers, 8) > 1) {
-        ++to_.out_.odd_ranges;
-        return;
-      }
-      ++to_.out_.ranges;
-      const auto how = s.kind == kPickOne ? FlagPlace::How::OneOfRange : FlagPlace::How::Range;
-      for (auto f = to_.flags_.lower_bound(first); f != to_.flags_.end() && *f <= last; ++f) {
-        if (!to_.work_.spend(1)) return;
-        to_.add({*f, event_, little::u8(s.numbers, 8) == 1, how, s.kind, first, last});
-      }
-    }
-
     FlagReader& to_;
     std::uint32_t event_, slot_;
   };

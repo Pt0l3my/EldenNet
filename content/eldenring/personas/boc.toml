@@ -12,6 +12,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Boc"
+seen_as = "a small, hunched creature with a tail, in patched clothes"
 title = "the Seamster"              # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "demi_human" }      # O193, F1: no faction
 register = "colloquial"
@@ -153,6 +154,7 @@ journey = "Told that he was beautiful as he was, he put away the thought of bein
 
 [[stages]]
 id = "reborn"
+seen_as = "a silent young man in patched clothes"
 when = "passed('boc.reborn')" # LIKELY read in the scripts (en-0076; tracks.md §9): another end; he answers no one
 at = "raya_lucaria"
 chat = "refuse"

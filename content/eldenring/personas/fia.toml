@@ -15,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Fia"
+seen_as = "a sorrowful woman in a black hooded robe"
 tags = { race = "human" }           # O193: no faction, for good (a hidden loyalty)
 register = "formal"
 reply_words_max = 30

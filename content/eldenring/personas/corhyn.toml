@@ -16,6 +16,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P32-the-sweep-of-places"
 display_name_fallback = "the scribe"  # first known only as a scribe (ER04 §7); his name waits for S6's check (O196)
+seen_as = "a gentle man in a cleric's robe"
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"
 reply_words_max = 35

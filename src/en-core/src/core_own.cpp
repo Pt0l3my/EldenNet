@@ -9,20 +9,13 @@
 #include "en/augur/audience.hpp"  // audience_size
 #include "en/core/core.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/here.hpp"
 #include "en/core/lived.hpp"
 #include "en/core/speak.hpp"
 
 namespace en::core {
 
 namespace {
-
-// Block 9's time of day, as the conversation words it (conversation.cpp).
-std::string time_word(const proto::Clock& c) {
-  if (c.h >= 5 && c.h < 8) return "at dawn";
-  if (c.h >= 8 && c.h < 17) return "by day";
-  if (c.h >= 17 && c.h < 20) return "at dusk";
-  return "at night";
-}
 
 // A fact held as a JSON object of play times by key (spoke_pt, stage_pt): one key's time.
 std::optional<std::int64_t> pt_in(const proto::PersonaFacts& f, std::string_view fact, std::string_view key) {
@@ -139,7 +132,7 @@ std::optional<PlayMs> Core::spoke_of(std::size_t persona, std::string_view key) 
 
 // The persona's own prompt (NPC §7.8): blocks 1 to 5b as a reply's, block 6 (a) the last talk's lines, as a new talk's
 // first reply has them, block 7 at its stage (no since-line or cue: a greeting's news cue waits), block 8 from the
-// store, block 9's time of day and "just now" lines, then the task. Block 6 (c), the persona's own recent lines, waits
+// store, block 9's scene and "just now" lines, then the task. Block 6 (c), the persona's own recent lines, waits
 // for the memory job's "said unasked" notes.
 std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const UnaskedTask& task) const {
   if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
@@ -149,8 +142,8 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   DialogueContext ctx;
   ctx.persona = p.id;
   ctx.record = &record;
-  ctx.name = p.display_name_fallback;
-  if (last_ && last_->clock) ctx.scene.time_word = time_word(*last_->clock);
+  ctx.name = record_name(persona);
+  ctx.scene = here(persona);
   // What the persona heard said and saw happen lately (MEM §1.4): first what the line is about, an answer's heard line
   // or a remark's deed (NPC §9.8).
   ctx.scene.just_now = just_now(persona, heard_at_, task.moment ? &*task.moment : nullptr);
@@ -165,6 +158,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
     if (earlier.empty()) {
       BlockNow first;
       first.looks = looks;
+      first.past_first_stage = persona_stage(persona) != 0;
       tarnished = tarnished_block(nullptr, nullptr, first, {});  // never spoken with, said outright
     }
   }
@@ -183,6 +177,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
     BlockNow at;
     at.pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
     at.looks = looks;
+    at.past_first_stage = persona_stage(persona) != 0;
     at.proved = [this, persona](std::string_view key) { return claim_holds(persona, key); };
     std::vector<std::string> lived;
     if (bundle != nullptr && bundle->lived) {
@@ -228,7 +223,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
     // What it remembers of those near (MEM §4.3).
     std::vector<std::string> towards;
     if (const auto l = b->lived ? lived_of(*b->lived) : std::nullopt) {
-      towards = lived_towards(*l, situation.nearby, [this](std::string_view id) { return content_name(id); });
+      towards = lived_towards(*l, situation.nearby, names_for(persona));
     }
     add_others(*tarnished, *b->journal, situation.nearby, towards);
   }
@@ -258,6 +253,7 @@ OwnHost Core::own_host() const {
   h.prompt = [this](std::size_t persona, proto::ChrHandle, const UnaskedTask& task) {
     return own_prompt(persona, task);
   };
+  h.called = [this](std::size_t persona, const augur::ActorRef& who) { return namer(persona)(who); };
   return h;
 }
 
@@ -343,8 +339,7 @@ std::string Core::actor_named(const augur::ActorRef& r) const {
     case augur::ActorRef::Kind::Player:
       return "the Tarnished";
     case augur::ActorRef::Kind::Persona:
-      return content_loaded_ && r.id < directory_.size() ? directory_.persona(r.id).display_name_fallback
-                                                          : std::string();
+      return content_loaded_ && r.id < directory_.size() ? record_name(r.id) : std::string();
     case augur::ActorRef::Kind::Card:
       return r.id < identity_.cards().cards.size() ? card_named(identity_.cards().cards[r.id].label_fallback)
                                                    : std::string();
@@ -352,6 +347,37 @@ std::string Core::actor_named(const augur::ActorRef& r) const {
       break;
   }
   return {};
+}
+
+std::function<std::string(std::size_t)> Core::words_for(std::size_t persona) const {
+  std::vector<Call> known;
+  if (content_loaded_ && persona < directory_.size()) {
+    known = directory_.persona(persona).calls;  // its own word for someone comes first
+    for (Call& c : knowledge_.names_known(persona, flags_, known_.world)) known.push_back(std::move(c));
+  }
+  return [this, known = std::move(known)](std::size_t at) {
+    if (!content_loaded_ || at >= directory_.size()) return std::string();
+    const Persona& other = directory_.persona(at);
+    for (const Call& c : known) {
+      if (c.who == other.id) return c.name;
+    }
+    return other.seen_as_at(persona_stage(at));
+  };
+}
+
+ActorNamer Core::namer(std::size_t persona) const {
+  return [this, word = words_for(persona)](const augur::ActorRef& r) {
+    std::string said = r.kind == augur::ActorRef::Kind::Persona ? word(r.id) : std::string();
+    return said.empty() ? actor_named(r) : said;
+  };
+}
+
+std::function<std::string(std::string_view)> Core::names_for(std::size_t persona) const {
+  return [this, word = words_for(persona)](std::string_view id) {
+    const auto at = directory_.find(id);
+    std::string said = at ? word(*at) : std::string();
+    return said.empty() ? content_name(id) : said;
+  };
 }
 
 std::optional<HeardLine> Core::overhear(proto::ChrHandle speaker, std::string_view text,
@@ -384,11 +410,67 @@ std::optional<HeardLine> Core::overhear(proto::ChrHandle speaker, std::string_vi
   return l;
 }
 
+// Block 9's place, hour, others near and the Tarnished, as the persona sees them (here.hpp). The place is the region's
+// name, as the Encyclopedia has it; the others are Augur's, by the names its events give them.
+Scene Core::here(std::size_t persona) const {
+  Scene s;
+  if (!last_ || persona >= directory_.size()) return s;
+  if (flags_.region) {
+    for (const Region& r : knowledge_.regions()) {
+      if (r.key == *flags_.region) s.place = r.name;
+    }
+  }
+  if (last_->clock) s.time_word = time_word(*last_->clock);
+  const Persona& p = directory_.persona(persona);
+  if (last_->player) {
+    const proto::Player& pl = *last_->player;
+    TarnishedLook look;
+    if (directory_.pack().tarnished_seen.empty()) look.body = pl.body;  // else the player's own words say it (block 8)
+    // By the game's own names, in letters a reply can be drawn in (names.hpp): a line may say them again.
+    const auto named = [&](proto::ItemKind kind, std::uint32_t number) {
+      const std::string_view name = items_.of(kind, number);
+      return NpcNames::drawable(name) ? name : std::string_view();
+    };
+    look.worn = named(proto::ItemKind::Armour, pl.gear.chest);
+    look.held = named(proto::ItemKind::Weapon, weapon_shown(pl.gear));
+    look.hp = pl.hp;
+    look.seen = p.sees();
+    s.tarnished = tarnished_look(look);
+  }
+  if (!p.sees()) return s;
+  const augur::Tracker* self = nullptr;
+  for (const augur::Tracker& t : augur_.world().trackers()) {
+    if (t.present && t.subject.kind == augur::Subject::Kind::Persona && t.subject.persona.index == persona) self = &t;
+  }
+  if (self == nullptr) return s;
+  std::vector<NearOne> near;
+  const ActorNamer named_by = namer(persona);
+  for (const augur::Tracker& t : augur_.world().trackers()) {
+    if (!t.present || t.handle == self->handle || t.subject.bodiless()) continue;
+    const auto off = [&](std::size_t axis) { return t.chr.pos[axis] - self->chr.pos[axis]; };
+    const float m = std::hypot(off(0), off(2));
+    if (!(m <= kSceneM) || !(std::abs(off(1)) <= kSceneFloorM)) continue;  // a position that isn't a number is no place
+    const augur::ActorRef who = augur::ActorRef::of(t.subject, t.handle);
+    NearOne n;
+    n.card = who.kind == augur::ActorRef::Kind::Card;
+    if (n.card && who.id < identity_.cards().cards.size()) n.name = identity_.cards().cards[who.id].label_fallback;
+    if (who.kind == augur::ActorRef::Kind::Persona) n.name = named_by(who);
+    n.dead = t.chr.dead || (t.chr.hp.max != 0 && t.chr.hp.cur == 0);
+    n.fights = t.eng.on;
+    n.foe = identity_.hostile(t.chr.team);
+    n.spirit = identity_.spirit_summon(t.chr, view_.build);
+    n.dist_m = m;
+    near.push_back(std::move(n));
+  }
+  s.nearby = near_words(std::move(near));
+  return s;
+}
+
 std::vector<std::string> Core::just_now(std::size_t persona, Mono at, const augur::EventId* moment) const {
   const augur::PersonaId p{static_cast<std::uint32_t>(persona)};
-  return just_now_lines(heard_.lately(p, at),
-                        seen_lately(p, at, augur_.kstore(), deeds_,
-                                    [this](const augur::ActorRef& a) { return actor_named(a); },
+  const ActorNamer name = namer(persona);
+  return just_now_lines(heard_.lately(p, at, name),
+                        seen_lately(p, at, augur_.kstore(), deeds_, name,
                                     !content_loaded_ || directory_.persona(persona).sees()),
                         moment);
 }
@@ -409,7 +491,17 @@ std::string end_of(std::string_view text, std::size_t words) {
   for (std::size_t i = first; i < all.size(); ++i) out += (i > first ? " " : "") + std::string(all[i]);
   return out;
 }
-constexpr std::size_t kLastWords = 40;  // of each of a talk's last two lines
+constexpr std::size_t kLastLines = 2, kLastWords = 40;  // of a talk just over: its last lines, and words of each
+
+// A talk just over, as its moment says it: `last` in order, each line with whether the Tarnished said it.
+std::string talk_line(const std::string& name, std::span<const std::pair<bool, std::string>> last) {
+  std::string said;
+  for (const auto& [tarnished, text] : last.last(std::min(last.size(), kLastLines))) {
+    said += (said.empty() ? " " : ", ") + (tarnished ? std::string("the Tarnished") : name) + ": \"" +
+            end_of(text, kLastWords) + "\"";
+  }
+  return said.empty() ? std::string() : "the Tarnished's talk with " + name + " just ended; the last of it:" + said;
+}
 }  // namespace
 
 // The two moments of a companion who travels with the Tarnished with no body (O242): a land new to this journey, and a
@@ -454,16 +546,32 @@ void Core::note_moments(Mono at, const Outputs& out) {
     const augur::PersonaId who = c->persona;
     if (who.index >= directory_.size()) continue;
     if (std::any_of(with_.begin(), with_.end(), [&](augur::PersonaId w) { return w == who; })) continue;
-    const std::string name = shown_name(who.index);
-    std::string said;
-    for (const LoggedEvent& l : log_.last_lines(directory_.persona(who.index).id, c->conv + 1, 2)) {
-      if (l.conv != c->conv) continue;
-      said += (said.empty() ? " " : ", ") + std::string(l.kind == Commit::Kind::PlayerSaid ? "the Tarnished" : name) +
-              ": \"" + end_of(l.text, kLastWords) + "\"";
+    const std::string name =
+        namer(theirs.front().index)(augur::ActorRef{augur::ActorRef::Kind::Persona, {}, who.index, 0});
+    std::vector<std::pair<bool, std::string>> last;
+    for (const LoggedEvent& l : log_.last_lines(directory_.persona(who.index).id, c->conv + 1, kLastLines)) {
+      if (l.conv == c->conv) last.emplace_back(l.kind == Commit::Kind::PlayerSaid, l.text);
     }
-    if (said.empty()) continue;
-    keep(ev, "the Tarnished's talk with " + name + " just ended; the last of it:" + said, name);
+    if (std::string line = talk_line(name, last); !line.empty()) keep(ev, std::move(line), name);
   }
+}
+
+std::optional<augur::EventId> Core::talk_ended(std::size_t witness, const std::string& with,
+                                               std::span<const std::pair<bool, std::string>> last) {
+  std::string line = talk_line(with, last);
+  if (line.empty()) return std::nullopt;
+  const augur::PersonaId to{static_cast<std::uint32_t>(witness)};
+  augur::Event ev;
+  ev.id = augur_.next_id();
+  ev.t_mono_ms = heard_at_;
+  ev.kind = augur::ConversationEnded{};
+  ev.event_class = augur::Class::P;
+  ev.source = augur::SourceId::Subscriber;
+  ev.confidence = 1.0f;
+  augur::tell_alone(ev, std::span(&to, 1));
+  const augur::EventId id = ev.id;
+  deeds_.add(Deed{std::move(ev), std::move(line), heard_at_, with});
+  return id;
 }
 
 // The step's NpcSaid events (a bark's, an own line's, a reply's first page), each kept heard_ttl_s for the next steps:
@@ -479,7 +587,14 @@ void Core::hear(Mono at, const Outputs& out) {
     const bool won = end != nullptr && end->outcome == augur::BossOutcome::Victory;
     const bool kill = std::holds_alternative<augur::KilledNear>(ev.kind) && !ev.merged && !boss;
     if (!won && !kill) continue;
-    deeds_.add(Deed{ev, seen_line(ev, [this](const augur::ActorRef& a) { return actor_named(a); }), at});
+    std::string bar;
+    if (won) {
+      for (const augur::BossRef& r : end->bars) {
+        if (bar.empty() && r.name_id > 0) bar = names_.of_id(static_cast<std::uint32_t>(r.name_id));
+      }
+    }
+    std::string line = seen_line(ev, [this](const augur::ActorRef& a) { return actor_named(a); }, 1, bar);
+    deeds_.add(Deed{ev, std::move(line), at, std::move(bar)});
   }
   note_moments(at, out);
   const Mono ttl = static_cast<Mono>(triggers_.limits().heard_ttl_s * 1000.0f + 0.5f);

@@ -12,6 +12,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P11-the-first-stage-tracks, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Alexander"
+seen_as = "a huge clay jar on short legs, scuffed by fights"
 title = "Iron Fist"                 # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "living_jar" }      # O193, F1: no faction
 register = "formal"

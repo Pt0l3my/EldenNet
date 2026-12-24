@@ -2,7 +2,8 @@
    cued item's own line when block 5b does not show it (the cue's four strings are fixed and ours: they live here, as
    the loader takes one part per block), then the stage's where, mood and gist. The since-line and the cue are never
    trimmed, together at most 90 tokens. Then the knowledge lines by certainty (MEM §5.5; proposal 0006 §5): what is
-   always shown first, then what the talk touches. At most 280 tokens. #}
+   always shown first, then what the talk touches. Last, by its title, what the newest line asks of and the speaker holds
+   nothing on (at most two; V18, 2026-12-24): without it a model made up an answer. At most 1,000 tokens. #}
 [ user ]
 {% if not (empty(since_line) and empty(cue.why)) %}
 {% if not empty(since_line) %}
@@ -37,4 +38,7 @@ You have heard: {{ join(kb.heard, " ") }}
 {% endif %}
 {% if not empty(kb.believe) %}
 You believe: {{ join(kb.believe, " ") }}
+{% endif %}
+{% if length(asked.unknown) > 0 %}
+You know nothing of this yourself: {{ join(asked.unknown, ", ") }}.
 {% endif %}

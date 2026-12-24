@@ -249,6 +249,11 @@ struct ConversationWorld {
   // Block 9's "just now" lines for `persona` (MEM §1.4; heard.hpp): the lines it heard said lately, at most three.
   // Unset, block 9 has none.
   std::function<std::vector<std::string>(std::size_t persona)> just_now;
+  // Block 9's place, hour, others near and the Tarnished, as this persona sees them (here.hpp); unset: none of them.
+  std::function<Scene(std::size_t persona)> here;
+  // What a persona calls the others, by profile id (Core::names_for), for what it remembers of them; unset: each by its
+  // record's name.
+  std::function<std::function<std::string(std::string_view)>(std::size_t persona)> names_for;
   // A persona's name on screen (names.hpp; NPC §2.7 item 1): as the game names the row it was last seen by. Unset, or
   // while the game's text is unread, its record's name, which every prompt keeps.
   std::function<std::string(std::size_t persona)> shown_name;
@@ -309,6 +314,13 @@ struct ConversationOutput {
   bool call = false;
 };
 
+// A line of an earlier session for the chat box's history, and whom it was with (its persona's id), for a Forget.
+struct PastLine {
+  PastLine(proto::HistoryLine l, std::string with = {}) : line(std::move(l)), persona(std::move(with)) {}
+  proto::HistoryLine line;
+  std::string persona;
+};
+
 class Conversation {
  public:
   explicit Conversation(SpeechParts parts);
@@ -324,7 +336,9 @@ class Conversation {
   void start_playthrough();
   // The earlier sessions' lines from the playthrough's file, oldest first (proposal 0012 §3.3), above this session's;
   // a second call replaces the first's. The history keeps the newest 200 in all.
-  void seed_history(std::vector<proto::HistoryLine> earlier);
+  void seed_history(std::vector<PastLine> earlier);
+  // A Forget (MEM §9.5): the box's lines with this persona, or all of them (empty), leave the history.
+  void forget(std::string_view persona);
 
   [[nodiscard]] const SpeechParts& parts() const noexcept { return parts_; }
   // For tests and the debug view.

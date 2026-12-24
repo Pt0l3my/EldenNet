@@ -43,6 +43,7 @@
 #include "en/core/content.hpp"
 #include "en/core/identity.hpp"  // Realm
 #include "en/core/prompt.hpp"    // Standing
+#include "en/core/step_watch.hpp"
 #include "en/core/units.hpp"
 #include "en/proto/book.hpp"
 #include "en/proto/expected.hpp"
@@ -54,6 +55,7 @@ namespace en::core {
 enum class Tri : std::uint8_t { F, U, T };
 [[nodiscard]] const char* to_string(Tri v) noexcept;  // "F", "U", "T"
 
+inline constexpr std::string_view kBodiesPath = "flags/bodies.toml";  // the steps' bodies (step_watch.hpp)
 inline constexpr std::string_view kRegionsPath = "regions.toml";
 inline constexpr std::string_view kWorldStagesPath = "world/stages.toml";
 inline constexpr std::string_view kTracksPath = "world/tracks.toml";
@@ -88,6 +90,11 @@ struct CatalogueFlag {
   std::vector<std::size_t> when_clear;
   [[nodiscard]] bool made() const noexcept { return !when_set.empty(); }
 };
+
+// The latch's key of a step, kept once it was seen set in a journey (FlagState::passed; StorePath::reached): it stands
+// beside the regions stood in, whose keys never look like it. A step made of others has no number, and goes by its alias
+// (a key is 32 characters at most: kMadeAliasMax).
+[[nodiscard]] std::string passed_key(const CatalogueFlag& f);
 
 struct Catalogue {
   std::vector<CatalogueBlock> blocks;
@@ -417,6 +424,7 @@ struct OpenUnit {
   std::vector<std::string> subjects;   // a library unit: what it is about (proposal 0010 §2.1): its entry's id, a
                                        // place's region, a figure's profile, and its entry's and its part's keys
   std::vector<std::string> related;    // a library unit: the entries its entry's `see` names
+  std::vector<Call> names;             // a library unit, or what stands in for some: whom it names, and how
 
   friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
 };
@@ -462,7 +470,7 @@ inline constexpr int kPickNear = 2;     // about a named one near
 inline constexpr int kPickRelated = 2;  // beside a line the moment is about (kPickStrong by the talk, the prompting
                                         // event and what was newly learned): of its entry, of an entry its `see`
                                         // names, or of an entry whose `see` names it
-inline constexpr int kPickPlace = 1;    // about the region the two stand in
+inline constexpr int kPickPlace = 1;    // about the region the two stand in; not for what merely stands beside a line
 inline constexpr int kPickHere = 2;     // a word its stage's `where` has for it, once the newest line asks of the place
 inline constexpr int kPickHereMost = 3;  // and two or more: below one word the line names itself
 inline constexpr int kPickShown = 1;    // shown last turn: it orders the chosen, and chooses nothing
@@ -646,6 +654,12 @@ class Knowledge {
   // The steps a state shows as set now, each as the key the playthrough's latch keeps it by: its number, not its alias,
   // so that a number mended later starts afresh.
   [[nodiscard]] std::vector<std::string> steps_set(const FlagState& fs) const;
+  // For the watch over the steps' numbers (step_watch.hpp): flags/bodies.toml's rows; whether a number is set, nothing
+  // where no row of the catalogue has it or its flag can't be read; and the other steps of the same character that are
+  // set, by their numbers.
+  [[nodiscard]] const std::vector<StepBodies>& step_bodies() const noexcept { return step_bodies_; }
+  [[nodiscard]] std::optional<bool> number_set(std::uint32_t number, const FlagState& fs) const;
+  [[nodiscard]] std::vector<std::uint32_t> steps_beside(std::uint32_t number, const FlagState& fs) const;
   [[nodiscard]] WatchList watch(Realm realm, std::uint32_t version) const;
   [[nodiscard]] FlagState from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
                                      std::uint8_t journey, std::string_view region = {},
@@ -714,6 +728,9 @@ class Knowledge {
   [[nodiscard]] std::vector<OpenUnit> open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                  std::span<const Seen> seen = {}, const Recall& recall = {},
                                                  Units which = Units::All) const;
+  // Whom the subject knows by name at a state, and that name: what its open library units call those they are about
+  // (KnPart::called), the last in its file's order where two name one. What the Tarnished told it counts for nothing.
+  [[nodiscard]] std::vector<Call> names_known(std::size_t subject, const FlagState& fs, const WorldView& view) const;
 
   // Block 7's knowledge lines for a turn (MEM §5.4, §5.5; proposal 0010 §2.2): at most four `always` units, by
   // priority and then the file's order; then the pick, among the open `topic` units and the offered items that have
@@ -821,6 +838,7 @@ class Knowledge {
                                                      const Recall& recall, std::vector<std::string>* keys) const;
 
   Catalogue catalogue_;
+  std::vector<StepBodies> step_bodies_;
   std::vector<Region> regions_;
   std::vector<RegionMap> region_maps_;
   std::vector<RegionArea> region_areas_;

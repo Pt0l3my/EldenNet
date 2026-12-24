@@ -190,6 +190,7 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
                     : k.about == "self"    ? "Themselves"
                     : k.about == "world"   ? "The world"
                                            : name_of(core, std::string(en::core::about_npc(k)));
+        out.about_persona = std::string(en::core::about_npc(k));
         out.kept = kept && *kept == i;
         out.pt = static_cast<std::uint64_t>(std::max<std::int64_t>(0, k.since_pt));
         out.convs = cited_conversations(k.refs, c.cites);
@@ -558,6 +559,8 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
       js.push_back(j);
     }
     f.journeys = std::move(js);
+    // A transcript read before its conversation was forgotten goes with it (MEM §9.5).
+    if (q.what == W::Conversations) std::erase_if(f.transcripts, [&](const auto& kv) { return !f.holds(kv.first); });
     ++f.revision;
   });
   return true;
@@ -570,6 +573,15 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
       (void)space.take_memory_requests();
       return;
     }
+    using End = en::core::Outputs::Forgot::End;
+    for (const en::core::Outputs::Forgot& f : std::exchange(s.forgets_ended, {})) {
+      log(Line("memory_forget").word("what", f.persona.empty() ? "journey" : "npc")
+              .word("end", f.end == End::Done ? "done" : f.end == End::Refused ? "refused" : "failed"),
+          f.end == End::Failed ? LogLevel::Warn : LogLevel::Info);
+      space.forgotten(f.ask, f.end == End::Done      ? ov::Space::Forgot::Done
+                             : f.end == End::Refused ? ov::Space::Forgot::Refused
+                                                     : ov::Space::Forgot::Failed);
+    }
     if (g_memory != nullptr) g_memory->whole = space.book_whole();
     for (const ov::MemoryRequest& r : space.take_memory_requests()) {
       switch (r.kind) {
@@ -577,7 +589,7 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
         case ov::MemoryRequest::Kind::ForgetJourney:
           log(Line("memory_forget").word("what", r.kind == ov::MemoryRequest::Kind::ForgetNpc ? "npc" : "journey")
                   .num("journey", r.journey));
-          s.forgets_asked.push_back(en::core::CoreInput::Forget{r.journey, r.persona});
+          s.forgets_asked.push_back(en::core::CoreInput::Forget{r.journey, r.persona, r.ask});
           break;
         case ov::MemoryRequest::Kind::Transcript:
           if (g_memory != nullptr && g_memory->open) {

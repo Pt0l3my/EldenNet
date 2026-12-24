@@ -24,6 +24,8 @@ import time
 import xml.etree.ElementTree
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+CORES = os.cpu_count() or 2
+LANES = min(CORES, 4)  # as many as the fake game's cases were seen to pass side by side, on four cores
 CL = ["-DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-xwin.cmake", "-DEN_WITH_CURL=OFF"]
 CLANG = ["-DCMAKE_CXX_COMPILER={clangxx}", "-DCMAKE_C_COMPILER={clang}"]
 # What the two Clang trees build: the units that hold the game's readers, and the tools' (whose command-line test runs
@@ -32,6 +34,9 @@ CLANG_TARGETS = ["en_gal_tests", "en_proto_tests", "en_launcher_tests", "en_tool
                  "en_tools_write_sample", "en_tools_write_recording"]
 CLANG_TESTS = ("^(en_gal_tests|en_proto_tests|en_launcher_tests|en_tools_tests\\..*|en_tools_cli|"
                "tools_foes_sheet_check)$")
+# The clang-cl trees that precompile the standard headers (EN_PCH): a third to a half off a compile there, a tenth with
+# GCC. It hides an include that a file forgot, so gcc and rel, one for each standard library, never do.
+PCH = ("dbg", "off")
 NOT_ON_LINUX = "^fakegame|_tests$|^en_devkit_"  # what CTest lists in a Windows tree and Linux cannot start: run under Wine below
 HAVE = "galtest,gallayout,engine,leads,launcher,eldennet,eldennet_probe,pictures"  # the trees whose suite runs have the probe on
 
@@ -225,6 +230,8 @@ class Run:
         # tree never uses it: the program the owner runs is compiled whole, from its sources, each time.
         if self.args.ccache and not st.keep:
             options += ["-DCMAKE_C_COMPILER_LAUNCHER=ccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache"]
+        elif st.name in PCH:  # not with the cache, which finds nothing again where a precompiled header is new
+            options.append("-DEN_PCH=ON")
         code = self.call(["cmake", "-S", ".", "-B", tree, "-G", "Ninja", "-DPython3_EXECUTABLE=" + sys.executable,
                           *options], log, append=goes_on)  # its earlier warnings still count
         if code == 0:
@@ -428,8 +435,8 @@ def main():
     p.add_argument("--work", required=True, help="a folder outside the checkout: the record, the logs, the prefixes")
     p.add_argument("--label", required=True, help="the package's version label (EN_VERSION_LABEL)")
     p.add_argument("--stages", default="", help="only these, comma-separated")
-    p.add_argument("--jobs", type=int, default=2, help="a build's and CTest's (default 2)")
-    p.add_argument("--lanes", type=int, default=2, help="Wine programs at once (default 2)")
+    p.add_argument("--jobs", type=int, default=CORES, help="a build's and CTest's (default %d here)" % CORES)
+    p.add_argument("--lanes", type=int, default=LANES, help="Wine programs at once (default %d here)" % LANES)
     p.add_argument("--ccache", action="store_true", help="a compiler cache for every tree but the package's")
     p.add_argument("--dirty", action="store_true", help="run on a checkout with changes; never counts as a commit's")
     p.add_argument("--wine", default=found("wine64", "/usr/lib/wine/wine64"))

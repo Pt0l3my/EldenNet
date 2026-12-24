@@ -12,6 +12,7 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
 display_name_fallback = "Albus"
+seen_as = "an old, frail Albinauric keeping out of sight"
 tags = { race = "albinauric" }      # O193: no faction
 register = "colloquial"
 reply_words_max = 25

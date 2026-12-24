@@ -145,7 +145,7 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
   CHECK(bridge_link.parts.empty());
   CHECK(bridge_link.link.size() == 2);
   const Segment& view = warden->segments[2];
-  CHECK(view.over == "lore.things.test_bridge.toll_bridge#watch");
+  CHECK(view.over == std::vector<std::string>{"lore.things.test_bridge.toll_bridge#watch"});
   CHECK(view.certainty == Certainty::Belief);
   const Segment& keeper = warden->segments[4];
   CHECK(keeper.block == UnitBlock::Self);
@@ -740,6 +740,9 @@ TEST_CASE("K1: the library's schema, caps and ids are refused in fixed words") {
       {"see resolves", kBridge, "see     = [\"lore.things.test_bridge.toll_bridge#watch\"]", "see     = [\"lore.things.test_bridge.toll_bridge#gate\"]",
        "entry[1].see[0]: names no entry or part of the library"},
       {"about is a figure's", kBridge, "ids     = [900001]", "about   = \"test_stake\"", "about: only a figures entry tells of a profile"},
+      {"a name needs whom it is of", kAge, "spoiler = 2", "spoiler = 2\ncalled  = \"Smoke\"", "entry[0].called: needs the entry's about"},
+      {"an entry's name is its own text's", kFolk, "spoiler = 0", "spoiler = 0\ncalled  = \"Tam\"",
+       "entry[0].called: is the name in the entry's own text: a part has its own"},
       {"content is base or dlc", kStrangers, "content = \"base\"", "content = \"both\"", "entry[0].content"},
       {"ids are whole numbers", kBridge, "ids     = [900001]", "ids     = [\"nine\"]", "entry[0].ids"},
       {"shipped entries are reviewed", kBridge, "review  = \"fixture\"\ntext    = \"A stone", "text    = \"A stone",
@@ -803,8 +806,8 @@ TEST_CASE("K1: a personal file's schema, caps and the rules of each block are re
        "segment[1].link[1]: names no entry or part of the library"},
       {"a link is a reference", kWarden, "\"lore.peoples.tollfolk.wardens#trade\"]", "\"wardens\"]",
        "segment[1].link[1]: names no entry or part of the library"},
-      {"a stand-in resolves", kWarden, "over      = \"lore.things.test_bridge.toll_bridge#watch\"", "over      = \"lore.things.test_bridge.gate\"",
-       "segment[2].over: names no entry or part of the library"},
+      {"a stand-in resolves", kWarden, "over      = [\"lore.things.test_bridge.toll_bridge#watch\"]", "over      = [\"lore.things.test_bridge.gate\"]",
+       "segment[2].over[0]: names no entry or part of the library"},
       {"a stand-in has its own text", kWarden,
        "text      = \"The castle's men will be back on the bridge before the season turns.\"",
        "link      = [\"lore.things.test_bridge.gully_ford\"]", "segment[2].over: a stand-in needs its own text"},

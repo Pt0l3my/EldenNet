@@ -14,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # the stage track (S14.1.c).
 review = "P26-the-witch-the-guide-and-the-voice"
 display_name_fallback = "Melina"
+seen_as = "a calm, guarded woman in a dark robe"
 tags = { race = "human" }           # O193: by what is seen; no faction, now or later
 register = "formal"
 reply_words_max = 25

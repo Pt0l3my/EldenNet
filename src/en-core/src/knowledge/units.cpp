@@ -7,6 +7,7 @@
 
 #include <toml.hpp>
 
+#include "en/augur/rules.hpp"      // fnv1a64
 #include "en/core/knowledge.hpp"  // Certainty
 #include "../content/belongs_read.hpp"
 #include "units_read.hpp"
@@ -32,16 +33,17 @@ constexpr std::size_t kNewsChars = 160;
 // ---- The schemas (0006 §3.2, §4.1) ----
 // A text's own cap depends on its segment's block, so the specs hold the widest and the reader the rest.
 
-constexpr std::array<Field, 5> kVersion = {
+constexpr std::array<Field, 6> kVersion = {
     required(list("when", 1, kCriteriaMax, 0, 400)), integer("spoiler", 0, 3), required(text("text")),
-    list("lexicon", 0, 8, 0, 32), text("inside")};
+    list("lexicon", 0, 8, 0, 32), text("inside"), list("tales", 2, 4, 0, 160)};
 constexpr Spec kVersionSpec{kVersion};
 
-constexpr std::array<Field, 11> kLorePart = {
+constexpr std::array<Field, 13> kLorePart = {
     required(text("id", 0, 32)),  list("when", 1, kCriteriaMax, 0, 400), integer("spoiler", 0, 3),
     list("topics", 0, 12, 0, 32), list("lexicon", 0, 8, 0, 32),          text("text"),
     boolean("silent"),            tables("version", 1, kVersionsMax, &kVersionSpec),
-    list("audience", 1, 12, 0, 96), list("subjects", 1, 12, 0, 64),      text("inside")};
+    list("audience", 1, 12, 0, 96), list("subjects", 1, 12, 0, 64),      text("inside"),
+    text("called", 0, 32), list("tales", 2, 4, 0, 160)};
 constexpr Spec kLorePartSpec{kLorePart};
 
 constexpr std::array<Field, 9> kSegmentPart = {
@@ -51,7 +53,7 @@ constexpr std::array<Field, 9> kSegmentPart = {
     list("link", 1, 16, 0, 96)};
 constexpr Spec kSegmentPartSpec{kSegmentPart};
 
-constexpr std::array<Field, 18> kEntry = {
+constexpr std::array<Field, 20> kEntry = {
     required(text("id", 0, 96)),
     required(list("when", 1, kCriteriaMax, 0, 400)),
     required(integer("spoiler", 0, 3)),
@@ -61,6 +63,7 @@ constexpr std::array<Field, 18> kEntry = {
     list("src", 0, 8, 0, 64),
     integers("ids", 16, 0, 0xFFFFFFFFLL),
     text("about", 0, 32),
+    text("called", 0, 32),
     list("audience", 1, 12, 0, 96),
     list("subjects", 1, 12, 0, 64),
     choice("content", kContentNames),
@@ -69,6 +72,7 @@ constexpr std::array<Field, 18> kEntry = {
     text("review", 0, 64),
     text("text"),
     text("inside"),
+    list("tales", 2, 4, 0, 160),
     tables("part", 1, kPartsMax, &kLorePartSpec),
 };
 constexpr Spec kEntrySpec{kEntry};
@@ -93,7 +97,7 @@ constexpr std::array<Field, 19> kSegment = {
     choice("basis", kBasisNames),
     list("evidence", 0, 16, 0, 64),
     choice("by", kByNames),
-    text("over", 0, 96),
+    list("over", 1, 4, 0, 96),
     tables("part", 1, kPartsMax, &kSegmentPartSpec),
 };
 constexpr Spec kSegmentSpec{kSegment};
@@ -203,6 +207,34 @@ struct Reader {
     return s;
   }
 
+  // A text's `tales` (O246): the library's alone, beside the text they belong to, each a sentence that fits with it
+  // under its cap.
+  std::vector<std::string> tales_at(const toml::table& t, const std::string& where, TextCap cap, bool lore, bool has_text) {
+    const toml::node* n = t.get("tales");
+    if (n == nullptr) return {};
+    if (!lore) {
+      errors.add(file, line_of(*n), where + ".tales: only a text of the library has them");
+      return {};
+    }
+    if (!has_text) {
+      errors.add(file, line_of(*n), where + ".tales: stand beside the text they belong to");
+      return {};
+    }
+    std::vector<std::string> list = strings_at(t, "tales");
+    const std::string text = t["text"].value_or(std::string());
+    for (std::size_t i = 0; i < list.size(); ++i) {
+      const std::string at = where + ".tales[" + std::to_string(i) + "]";
+      if (list[i].empty() || std::string_view(".!?").find(list[i].back()) == std::string_view::npos) errors.add(file, line_of(*n), at + ": is a sentence, with its stop");
+      if (std::find(list.begin(), list.begin() + static_cast<std::ptrdiff_t>(i), list[i]) != list.begin() + static_cast<std::ptrdiff_t>(i)) {
+        errors.add(file, line_of(*n), at + ": stands twice");
+      }
+      if (cap.chars != 0 && text.size() + 1 + list[i].size() > cap.chars) {
+        errors.add(file, line_of(*n), at + ": is longer, with its text, than " + std::to_string(cap.chars) + " characters");
+      }
+    }
+    return list;
+  }
+
   // An entry's or a part's `subjects` (proposal 0010 §2.1): each a key's head before an id.
   std::vector<std::string> subjects_at(const toml::table& t, const std::string& where) {
     const toml::node* n = t.get("subjects");
@@ -246,6 +278,7 @@ struct Reader {
     p.link = strings_at(t, "link");
     if (!may_link) p.known_to = audience_at(t, where);
     if (!may_link) p.subjects = subjects_at(t, where);
+    if (lore) p.called = t["called"].value_or(std::string());
     p.line = line_of(t);
     p.at = where;
     if (!is_slug(p.id, 32)) error(p.line, where + ".id", "must be a slug of at most 32 characters");
@@ -271,6 +304,8 @@ struct Reader {
     }
     const std::string inside = inside_at(t, where, cap, lore, has_text);
     if (has_text) p.versions.back().inside = inside;
+    std::vector<std::string> tales = tales_at(t, where, cap, lore, has_text);
+    if (has_text) p.versions.back().tales = std::move(tales);
     if (versions != nullptr) {
       p.versioned = true;
       for (std::size_t i = 0; i < versions->size(); ++i) {
@@ -281,6 +316,7 @@ struct Reader {
         v.spoiler = spoiler_at(vt, p.spoiler);
         v.text = vt["text"].value_or(std::string());
         v.inside = inside_at(vt, vat, cap, lore, true);
+        v.tales = tales_at(vt, vat, cap, lore, true);
         v.lexicon = strings_at(vt, "lexicon");
         v.line = line_of(vt);
         v.at = vat;
@@ -308,9 +344,11 @@ struct Reader {
     v.spoiler = spoiler;
     v.text = t["text"].value_or(std::string());
     v.inside = inside_at(t, where, cap, lore, true);
+    v.tales = tales_at(t, where, cap, lore, true);
     v.line = p.line;
     v.at = where;
     p.versions.push_back(std::move(v));
+    if (lore) p.called = t["called"].value_or(std::string());
     return p;
   }
 
@@ -320,6 +358,7 @@ struct Reader {
       out.push_back(base(t, where, spoiler, cap, lore));
     } else if (lore) {
       (void)inside_at(t, where, cap, true, false);  // an entry's `inside` with no text of its own
+      (void)tales_at(t, where, cap, true, false);
     }
     if (const toml::array* parts = t["part"].as_array()) {
       std::set<std::string> ids;
@@ -381,6 +420,12 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
       r.error(e.line, where, "a shipped entry records how it was drafted and its review (PL12)");
     }
     r.parts_of(et, where, e.spoiler, TextCap{0, kKnownTextChars}, false, e.parts, true);
+    if (et.contains("called") && !et.contains("text")) {
+      r.error(e.line, where + ".called", "is the name in the entry's own text: a part has its own");
+    }
+    for (const KnPart& p : e.parts) {
+      if (!p.called.empty() && e.about.empty()) r.error(p.line, p.at + ".called", "needs the entry's about");
+    }
     if (e.parts.empty()) r.error(e.line, where, "needs a text or its parts");
     out.entries.push_back(std::move(e));
   }
@@ -491,11 +536,14 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
       s.priority = static_cast<std::uint8_t>(st["priority"].value_or(std::int64_t{50}));
       s.ephemeral = st["ephemeral"].value_or(false);
       s.link = strings_at(st, "link");
-      s.over = st["over"].value_or(std::string());
+      s.over = strings_at(st, "over");
       s.line = line_of(st);
       s.at = where;
       if (!is_slug(s.id, 32)) r.error(s.line, where + ".id", "must be a slug of at most 32 characters");
       if (!ids.insert(s.id).second) r.error(s.line, where + ".id", "is not unique in its file");
+      if (!s.over.empty() && (s.parts.empty() || s.parts.front().id != "base") && !st.contains("text")) {
+        r.error(s.line, where + ".over", "a stand-in needs its own text");
+      }
       const auto only = [&](const char* key, const char* whose) {
         if (st.contains(key)) errors.add(f.path, line_of(*st.get(key)), where + "." + key + ": " + whose);
       };
@@ -519,18 +567,15 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
               r.error(p.line, where + ".topics", "a unit chosen by topic needs at least 2 topics");
             }
           }
-          if (!s.over.empty()) {
-            const bool has_base = !s.parts.empty() && s.parts.front().id == "base";
-            if (!has_base) r.error(s.line, where + ".over", "a stand-in needs its own text");
-          }
           break;
         }
         case UnitBlock::Self:
-          for (const char* key : {"mode", "certainty", "topics", "priority", "link", "over"}) only(key, "a known segment's only");
+          for (const char* key : {"mode", "certainty", "topics", "priority", "link"}) only(key, "a known segment's only");
           if (s.parts.empty()) r.error(s.line, where, "needs a text or its parts");
           break;
         case UnitBlock::News: {
-          for (const char* key : {"mode", "topics", "priority", "ephemeral", "link", "over"}) only(key, "a known segment's only");
+          for (const char* key : {"mode", "topics", "priority", "ephemeral", "link"}) only(key, "a known segment's only");
+          only("over", "a known or a self segment's only");
           if (st.contains("part")) errors.add(f.path, line_of(*st.get("part")), where + ".part: a news segment holds one line and no parts");
           NewsRef n;
           n.item = st["news"].value_or(std::string());
@@ -1016,10 +1061,23 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
           if (!resolves(out, p.link[i])) errors.add(n.file, p.line, p.at + ".link[" + std::to_string(i) + kNames);
         }
       }
-      if (!s.over.empty() && !resolves(out, s.over)) errors.add(n.file, s.line, s.at + ".over: names no entry or part of the library");
+      for (std::size_t i = 0; i < s.over.size(); ++i) {
+        if (!resolves(out, s.over[i])) errors.add(n.file, s.line, s.at + ".over[" + std::to_string(i) + kNames);
+      }
+    }
+    for (std::size_t i = 0; i < n.belongs.without.size(); ++i) {
+      if (!resolves(out, n.belongs.without[i])) errors.add(n.belongs.file, n.belongs.line, "belongs.without[" + std::to_string(i) + kNames);
     }
   }
   return out;
+}
+
+std::string told_to(const KnVersion& v, std::string_view npc, std::string_view unit) {
+  if (v.tales.empty()) return v.text;
+  // The high half: FNV-1a's lowest bit is the parity of its input's, which would split the characters into two camps
+  // that agree on everything.
+  const std::uint64_t h = augur::fnv1a64(unit, augur::fnv1a64(npc)) >> 32;
+  return v.text + ' ' + v.tales[static_cast<std::size_t>(h % v.tales.size())];
 }
 
 }  // namespace en::core

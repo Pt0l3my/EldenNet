@@ -9,19 +9,20 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <span>
 #include <vector>
 
 #include "en/dk/script.hpp"
-#include "en/dk/switches.hpp"
+#include "en/dk/walked.hpp"
+#include "hearing.hpp"
 #include "ways.hpp"
 
 namespace en::dk {
 
 class EventFlow {
  public:
-  // `steps` is how many the event has. `after` is what whoever starts it has waited for. No more than `most_flags` flags
-  // are kept as asked, and one more that says so.
-  EventFlow(std::uint32_t event, std::uint32_t slot, std::uint32_t steps, BodySwitch::After after, std::size_t most_flags);
+  // `steps` is how many the event has. `after` is what whoever starts it has waited for.
+  EventFlow(std::uint32_t event, std::uint32_t slot, std::uint32_t steps, After after, const Hearing& hearing);
 
   // Whether a step has a say in this.
   [[nodiscard]] static bool reads(const Script::Step& s) noexcept;
@@ -32,10 +33,10 @@ class EventFlow {
 
   [[nodiscard]] bool reached() const noexcept { return here_.ways.any(); }
   [[nodiscard]] const Ways& ways() const noexcept { return here_.ways; }
-  [[nodiscard]] const std::vector<std::uint32_t>& asked() const noexcept { return here_.asked; }  // the lowest first
-  [[nodiscard]] BodySwitch::After after() const noexcept { return here_.after; }
+  [[nodiscard]] const Asked& asked() const noexcept { return here_.asked; }
+  [[nodiscard]] After after() const noexcept { return here_.after; }
   // The same for an event that is started here: the least, when it isn't sure which way leads here.
-  [[nodiscard]] BodySwitch::After least_after() const noexcept;
+  [[nodiscard]] After least_after() const noexcept;
 
   std::uint32_t jumps = 0, lost_jumps = 0, odd = 0;
   std::uint32_t passed_over = 0;  // steps that may have a say, of a kind this reader doesn't know
@@ -45,8 +46,8 @@ class EventFlow {
   using Groups = std::map<int, Condition>;
   struct State {
     Ways ways = Ways::none();
-    BodySwitch::After after = BodySwitch::After::Nothing;
-    std::vector<std::uint32_t> asked;
+    After after = After::Nothing;
+    Asked asked;
     Groups groups, waited_for;  // what the event waited for last keeps its groups
   };
   struct Jump {
@@ -59,6 +60,7 @@ class EventFlow {
   void wait(const Condition& c);
   void jump(const Jump& to, std::size_t i, const std::optional<Condition>& when);
   void meet(State& at, const State& with);
+  void take_in(Asked& into, std::span<const std::uint32_t> more);
   void condition(const Script::Step& s);
   void by_group(const Script::Step& s, std::size_t i);
   void by_flag(const Script::Step& s, std::size_t i);
@@ -67,7 +69,7 @@ class EventFlow {
   [[nodiscard]] std::optional<Condition> flags_of(const Script::Step& s, std::size_t how, std::size_t of);
 
   std::uint32_t event_, slot_, steps_;
-  std::size_t most_flags_;
+  const Hearing& hearing_;
   State here_;
   std::map<std::size_t, State> ahead_;       // by the place of the step that they come to
   std::map<std::uint32_t, State> labelled_;  // by the label

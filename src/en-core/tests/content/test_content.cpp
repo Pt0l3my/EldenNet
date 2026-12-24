@@ -723,6 +723,56 @@ TEST_CASE("a stage's own seed lines: kept by the later stages key by key, a stag
   CHECK(has(errors_of(kIndex, other.c_str()), "stages[1].seed"));
 }
 
+TEST_CASE("a persona met under a false name: a stage's own name holds until a later one sets another") {
+  const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"Aldis\"") +
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                           "[[stages]]\nid = \"last\"\nwhen = \"runes >= 4\"\nname = \"Wren\"\n";
+  auto pack = load_content(pack_of(kIndex, text.c_str()));
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.name_at(0) == p.display_name_fallback);
+  CHECK(p.name_at(1) == "Aldis");
+  CHECK(p.name_at(2) == "Aldis");  // kept
+  CHECK(p.name_at(3) == "Wren");
+  CHECK(p.names() == std::vector<std::string>{p.display_name_fallback, "Aldis"});
+  CHECK(p.stages[1].shows);
+  CHECK(p.resolved(1).dump().find("Aldis") == std::string::npos);  // the prompt's words name it, its record does not
+  const std::string base = with(kWren, "forbid = [\"where the boats went\"]\n",
+                                "forbid = [\"where the boats went\"]\nname = \"Aldis\"\n");
+  CHECK(has(errors_of(kIndex, base.c_str()), "stages[0].name: the base stage's is display_name_fallback"));
+}
+
+TEST_CASE("the names a persona calls others by, and what one who doesn't know it sees, by stage") {
+  const std::string seen = with(kWren, "schema = 1\n",
+                                "schema = 1\nseen_as = \"a mender of nets\"\n"
+                                "calls = [{ who = \"kale\", name = \"the peddler\" }]\n");
+  const std::string text = with(seen.c_str(), "state = \"asleep\"", "state = \"asleep\"\nseen_as = \"a sleeper\"") +
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n";
+  const auto files = pack_of(kIndex, text.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  REQUIRE(p.calls.size() == 1);
+  CHECK(p.calls[0].who == "kale");
+  CHECK(p.calls[0].name == "the peddler");
+  CHECK(p.seen_as_at(0) == "a mender of nets");
+  CHECK(p.seen_as_at(1) == "a sleeper");
+  CHECK(p.seen_as_at(2) == "a sleeper");  // kept
+  CHECK(p.stages[1].shows);
+  // Neither is ever in a prompt's record.
+  CHECK(p.resolved(1).dump().find("a sleeper") == std::string::npos);
+  CHECK(p.resolved(1).dump().find("peddler") == std::string::npos);
+  const auto bad = [&](const char* more) {
+    return errors_of(kIndex, with(kWren, "schema = 1\n", (std::string("schema = 1\n") + more).c_str()).c_str());
+  };
+  CHECK(has(bad("calls = [{ who = \"wren\", name = \"Me\" }]\n"), "calls.who: is the persona itself"));
+  CHECK(has(bad("calls = [{ who = \"kale\", name = \"A\" }, { who = \"kale\", name = \"B\" }]\n"),
+            "is called by two names"));
+  CHECK(has(bad("calls = [{ who = \"kale\" }]\n"), "calls[0].name"));
+  CHECK(has(errors_of(kIndex, with(kWren, "at = \"limgrave\"", "at = \"limgrave\"\nseen_as = \"A.\"").c_str()),
+            "stages[0].seen_as: the base stage's is the persona's own"));
+}
+
 TEST_CASE("a stage's summary: who a persona has become, for the decisions alone, kept by the later stages") {
   const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nsummary = \"A keeper of bees.\"") +
                            "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
@@ -743,6 +793,25 @@ TEST_CASE("a stage's summary: who a persona has become, for the decisions alone,
   const nlohmann::json r = p.resolved(1);
   CHECK(r["public"]["summary"] == "A mender of nets.");
   CHECK(r.dump().find("keeper of bees") == std::string::npos);
+}
+
+TEST_CASE("a stage's name: what the speaker is called from there on, kept by the later stages") {
+  const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"Jenny\"") +
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n";
+  CHECK(has(errors_of(kIndex, with(kWren, "at = \"limgrave\"", "at = \"limgrave\"\nname = \"Jenny\"").c_str()),
+            "stages[0].name: the base stage's is display_name_fallback"));
+  CHECK(has(errors_of(kIndex, with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"\"").c_str()),
+            "stages[1].name: is empty"));
+  const auto files = pack_of(kIndex, text.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.name_at(0) == p.display_name_fallback);
+  CHECK(p.name_at(1) == "Jenny");
+  CHECK(p.name_at(2) == "Jenny");  // kept
+  CHECK(p.name_at(9) == "Jenny");  // past the last: the last
+  CHECK(p.stages[1].shows);        // another name shows who they are: never on an Unknown `when`
+  CHECK_FALSE(p.stages[2].shows);
 }
 
 TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its line on the fell step (K72)") {
@@ -929,8 +998,8 @@ TEST_CASE("errors name the file, the line and the key, and never quote a value")
     const std::string bad = with(kWren, "schema = 1", "schema = 1\n\x01");
     CHECK(has(errors_of(kIndex, bad.c_str()), "is refused before it is parsed"));
     std::string big = kWren;
-    big += "# " + std::string(17 * 1024, 'x') + "\n";
-    CHECK(has(errors_of(kIndex, big.c_str()), "personas/wren.toml:0: is larger than 16 KB"));
+    big += "# " + std::string(25 * 1024, 'x') + "\n";
+    CHECK(has(errors_of(kIndex, big.c_str()), "personas/wren.toml:0: is larger than 24 KB"));
   }
   SUBCASE("a disabled row's record is not read") {
     const std::string off = with(kIndex, "npc_params", "enabled = false\nnpc_params");

@@ -88,6 +88,7 @@ TEST_CASE("a talk script: machines, states, branches, calls and numbers") {
   REQUIRE(t);
   CHECK(t->version() == 3);
   CHECK(t->amiss() == 0);
+  CHECK(t->copies() == 2);
   REQUIRE(t->machines().size() == 2);
   CHECK(t->machines()[0].number == 1);
   CHECK(t->machines()[0].states.count == 2);
@@ -130,10 +131,30 @@ TEST_CASE("a talk script that isn't whole, or isn't of this form") {
   other = file, other[0x3c + 4] = std::byte{9};
   REQUIRE(Talk::open(other));
   CHECK(Talk::open(other)->amiss() == 1);
-  constexpr std::size_t kStates = 0x6c + 0x48 + 0x20, kBranch = kStates + 2 * 0x48;
+  CHECK(Talk::open(other)->differs() == 1u << 6);
+  constexpr std::size_t kStates = 0x6c + 0x48 + 0x20, kBranch = kStates + 3 * 0x48;
   other = file, put_u64(other, kBranch, 5);
   REQUIRE(Talk::open(other));
   CHECK(Talk::open(other)->amiss() == 1);
+  CHECK(Talk::open(other)->differs() == 1u << (Talk::kMayDiffer - 1));
+  // behind the states, one that isn't the first again: other calls, no branch, another branch, a list past the end
+  constexpr std::size_t kCopy = kStates + 2 * 0x48;
+  const auto place = [&](std::size_t at) {
+    std::uint64_t n = 0;
+    for (std::size_t i = 8; i-- > 0;) n = n << 8 | std::to_integer<std::uint64_t>(file[at + i]);
+    return n;
+  };
+  REQUIRE(place(kCopy + 16) == 1);
+  for (const auto& [at, n] : {std::pair{kCopy + 32, std::uint64_t{0}}, std::pair{kCopy + 16, std::uint64_t{0}},
+                              std::pair{std::size_t{0x6c} + place(kCopy + 8), std::uint64_t{0}},
+                              std::pair{kCopy + 8, ~std::uint64_t{0}}}) {
+    other = file, put_u64(other, at, n);
+    const auto t = Talk::open(other);
+    REQUIRE(t);
+    CHECK(t->copies() == 0);
+    CHECK(t->states().size() == 2);
+    CHECK(t->differs() == (1u << 4 | 1u << 8));
+  }
   // places and counts past the end
   for (const std::size_t at : {std::size_t{0x6c + 24}, std::size_t{0x6c + 32}, std::size_t{0x6c + 0x48 + 8},
                                std::size_t{0x6c + 0x48 + 24}, kStates + 8, kStates + 24, kBranch + 40, kBranch + 48}) {
@@ -369,6 +390,41 @@ TEST_CASE("only so much of a talk is told") {
     CHECK(find({{1, states}}, wanted, few).cut_short);
     CHECK(find({{1, states}}, wanted).steps.size() == 5);
   }
+}
+
+TEST_CASE("every flag of a talk, in the order of the script") {
+  using Does = TalkFlag::Does;
+  const auto list = [](const std::vector<TalkMachine>& machines, const TalkFlagLimits& limits = {}) {
+    const Bytes file = invented::talk(machines);
+    const auto t = Talk::open(file);
+    REQUIRE(t);
+    return list_talk_flags(*t, limits);
+  };
+  const auto raw = [](std::initializer_list<int> bytes) {
+    Words w;
+    for (const int b : bytes) w.bytes.push_back(static_cast<std::byte>(b));
+    return w;
+  };
+  // A helper that asks a flag it is handed and sets the next one; a loop; and one flag cleared and set.
+  const TalkMachine helper{called(1), {asks({{flag(handed(0)), 1, {set(handed(1))}}, to(1)}), does({back(1)})}};
+  const std::vector<TalkState> states = {
+      asks({{flag(7), 1, {set(plain(8))}}, to(2, both(flag(9), flag(7)))}),
+      does({call(1, {plain(20), plain(21)}), set(plain(8), 0)}, {to(0, flag(10)), to(2)}),
+      does({call(1, {plain(20), plain(22)}), set(plain(8)), {1, 47, {plain(99)}}, set(elsewise())})};
+  const TalkFlags f = list({{1, states}, helper});
+  CHECK(f.flags == std::vector<TalkFlag>{{7, Does::Asks}, {8, Does::Sets}, {9, Does::Asks}, {20, Does::Asks},
+                                         {21, Does::Sets}, {8, Does::Clears}, {10, Does::Asks}, {22, Does::Sets}});
+  CHECK((f.read.steps.empty() && f.read.unsettled == 1 && f.read.odd == 0 && !f.read.cut_short));
+  // A flag that stands where no way leads for another flag's sake is listed all the same.
+  const TalkFlags apart = list({{1, {asks({to(1, flag(7))}), asks({to(2, no(flag(7)))}), does({set(plain(8))})}}});
+  CHECK(apart.flags == std::vector<TalkFlag>{{7, Does::Asks}, {8, Does::Sets}});
+  // The number in some flags: the first of them and how many. With anything else it isn't taken for one.
+  const auto number_in = [&](int bits) { return raw({47 + 64, 0x82, 0x10, 0x27, 0, 0, bits + 64, 0x86}); };
+  CHECK(list({{1, {asks({to(1, is(number_in(3), 2))}), asks({})}}}).flags == std::vector<TalkFlag>{{10'000, Does::Counts}});
+  CHECK(list({{1, {asks({to(1, is(number_in(33), 2))}), asks({})}}}).flags.empty());
+  CHECK(list({{1, {asks({to(1, is(number_in(0), 2))}), asks({})}}}).flags.empty());
+  const TalkFlags few = list({{1, states}, helper}, {.max_steps = 3});
+  CHECK((few.flags.size() == 3 && few.read.cut_short));
 }
 
 TEST_CASE("words that don't come out") {

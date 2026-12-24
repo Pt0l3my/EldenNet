@@ -13,6 +13,7 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
 display_name_fallback = "Seluvis"
+seen_as = "a haughty man in a wide hat"
 title = "Preceptor"                 # O196: a title, not his name; the speaker may use it or leave it out
 tags = { faction = "carian" }       # O193: no race tag until S1's rows bear it out; his lady's household, as Iji's
 register = "formal"
@@ -31,6 +32,11 @@ subjects = ["sorcery, and the teaching of it",
 stirs = ["talk of sorcery",
          "word of the lady he serves",
          "a new servant of his lady come calling"]
+
+calls = [
+  { who = "ranni", name = "Lady Ranni" },
+  { who = "sellen", name = "Sellen" },
+]
 
 [public]
 summary = "A sorcerer and preceptor among the Three Sisters, who looks down on his lady's servants."

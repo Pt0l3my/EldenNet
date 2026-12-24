@@ -17,6 +17,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P17-the-manors-people, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Diallos"
+seen_as = "a young knight in silver armour, flowers on his helm"
 tags = { race = "human" }           # O193: no faction, now or later (what he turns to is a reveal)
 register = "formal"
 reply_words_max = 30

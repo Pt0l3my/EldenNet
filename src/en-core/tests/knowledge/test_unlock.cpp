@@ -52,6 +52,23 @@ std::vector<std::string> ids(const std::vector<OpenUnit>& units) {
 
 }  // namespace
 
+TEST_CASE("a character knows by name whom an open unit names, and nobody by a unit that is shut") {
+  const auto known = [](const std::string& of_entry) {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      const std::string_view about = "about   = \"test_stake\"", when = "when    = [\"true\"]";
+      for (ContentFile& f : files) {
+        if (f.path != "knowledge/lore/figures/strangers.toml") continue;
+        f.text.replace(f.text.find(about), about.size(), "about   = \"test_stake\"\ncalled  = \"stranger\"");
+        f.text.replace(f.text.find(when), when.size(), of_entry);
+      }
+    });
+    const FlagState fs = units_state(w, "fresh");
+    return w.knowledge.names_known(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs));
+  };
+  CHECK(known("when    = [\"true\"]") == std::vector<Call>{Call{"test_stake", "stranger"}});
+  CHECK(known("when    = [\"runes >= 2\"]").empty());
+}
+
 TEST_CASE("K3: the open units equal tests/knowledge/unlock.toml for each fixture NPC at each fixture state") {
   const UnitsWorld w = units_world();
   const std::string_view text = test_file("tests/knowledge/unlock.toml");
@@ -229,8 +246,8 @@ TEST_CASE("K3: a stand-in shows in the library unit's place while it is open, an
   const UnitsWorld whole = units_world_with([](std::vector<ContentFile>& files) {
     for (ContentFile& f : files) {
       if (f.path != "knowledge/npcs/test_tollwarden.toml") continue;
-      const std::string from = "over      = \"lore.things.test_bridge.toll_bridge#watch\"";
-      f.text.replace(f.text.find(from), from.size(), "over      = \"lore.things.test_bridge.toll_bridge\"");
+      const std::string from = "over      = [\"lore.things.test_bridge.toll_bridge#watch\"]";
+      f.text.replace(f.text.find(from), from.size(), "over      = [\"lore.things.test_bridge.toll_bridge\"]");
     }
   });
   open = open_at(whole, "test_tollwarden", units_state(whole, "two_runes"));

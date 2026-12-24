@@ -15,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Irina"
+seen_as = "a blind young woman, a ribbon over her eyes"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
 reply_words_max = 25
@@ -32,6 +33,10 @@ subjects = ["a father left at his post",
 stirs = ["talk of the castle",
          "word of her father",
          "an offer of help"]
+
+calls = [
+  { who = "edgar", name = "your father Edgar" },
+]
 
 [public]
 summary = "A blind woman sitting alone by the road on the rainy headland, fled from a castle its servants have taken, with a letter to send on to her father, its castellan."

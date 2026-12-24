@@ -5,7 +5,7 @@
 // whole). Pure (ARCH §2.3): the shell reads the files and hands their texts over; this parses and checks them.
 //
 // Every file is checked before toml++ reads it (en-proto's unsafe_for_toml), held to its cap (64 KB, a persona's
-// 16 KB), read strictly (an unknown key is an error) and held to NPC §3.1's types and caps. An error names the file,
+// 24 KB), read strictly (an unknown key is an error) and held to NPC §3.1's types and caps. An error names the file,
 // the line and the key, in fixed words: never a value of the file. A record is kept as JSON, as the content pack holds
 // it, for part A's renderer (prompt.hpp's DialogueContext::record), and the few fields the conversation and the lint
 // act on are typed beside it.
@@ -57,7 +57,8 @@ struct ContentError {
 [[nodiscard]] std::string describe(const ContentError& e);  // "personas/x.toml:12: voice.openers: ..."
 
 inline constexpr std::size_t kContentFileMaxBytes = 64 * 1024;  // DESIGN §11.4
-inline constexpr std::size_t kPersonaFileMaxBytes = 16 * 1024;
+// A persona of a long quest has a dozen stages, each with its grounds beside it in comments.
+inline constexpr std::size_t kPersonaFileMaxBytes = 24 * 1024;
 // The flag catalogue is one table for the whole game and grows with every road written down (MEM §6.1), so it has a cap
 // of its own. Whoever reads a content file reads up to its cap, by its path in the pack.
 inline constexpr std::string_view kCataloguePath = "flags/catalog.toml";
@@ -235,8 +236,11 @@ struct PersonaStage {
   ChatMode chat = ChatMode::Allowed;  // never inherits; `allowed` unless the stage says otherwise
   // `at`, inherited (§3.2): a region key, "here" (wherever the Tarnished is) or empty. The talk guard reads it (O219).
   std::string at;
+  // What the speaker is called from this stage on (`name`, inherited; empty: display_name_fallback): one who gives
+  // another name at the first meeting than the one they are later known by. Read through Persona::name_at alone.
+  std::string name;
   bool own_chat = false;              // the stage sets `chat` itself
-  // The stage shows something of its own (§3.2: `identity`, `beckon`, `gist`, `where`, `mood`, `road`, `at`, `hears`,
+  // The stage shows something of its own (§3.2: `identity`, `beckon`, `gist`, `where`, `mood`, `road`, `at`, `name`, `hears`,
   // `heard`, `short`, `journey`, `journey_fell`, `seed`, `summary` or `chat = allowed`; or the NPC's knowledge file names it in a during()
   // or since(),
   // proposal 0006 §4.4): with an Unknown `when` it is inactive. Otherwise it only restricts, and an Unknown `when` leaves it
@@ -290,6 +294,16 @@ struct CharacterFields {
   std::vector<KnowsWhen> knows_when;
 
   friend bool operator==(const CharacterFields&, const CharacterFields&) = default;
+};
+
+// One other a character knows, and what it calls them (Lore's e458, e460). Most names come from the library, whose
+// entries say what they call the one they are about (`called`; Knowledge::names_known); a profile's `calls` holds only
+// what the library can't tell, another name for the same person or a near tie with no entry. Whoever it doesn't know
+// it names by what it sees of them (`seen_as`), so that a prompt never gives it a name it could not have.
+struct Call {
+  std::string who;   // the other's row
+  std::string name;
+  friend bool operator==(const Call&, const Call&) = default;
 };
 
 // `[portrait]` (O243; S14.1.v): the character has a portrait beside the chat box, for talks held without its body near,
@@ -348,6 +362,8 @@ struct Persona {
   std::optional<CharacterFields> character;  // set for a character profile (NPC §4.5)
   std::optional<Portrait> portrait;  // code only, never in resolved(): no prompt reads it
   std::uint32_t turn_bar = 0;  // the name id its bar shows once its fight has turned (kTurnStage, its last stage); 0: none
+  std::vector<Call> calls;  // code only, as seen_as is: Core::namer names one character to another by them
+  std::string seen_as;      // what someone who doesn't know its name sees, from its first stage; empty: its name is said
   std::optional<Presence> presence;  // `[presence]`: where it is there with no body (companions.hpp); none for the most
 
   // The record for a dialogue prompt at stage `active` (prompt.hpp's DialogueContext::record), exactly what the
@@ -368,6 +384,9 @@ struct Persona {
   [[nodiscard]] Conscious state_at(std::size_t active) const noexcept;
   [[nodiscard]] Approach approach_at(std::size_t active) const noexcept;
   [[nodiscard]] ChatMode chat_at(std::size_t active) const noexcept;
+  // What the speaker is called at stage `active`, in their own prompts and wherever the game gives no name of its own:
+  // the last `name` a stage up to it sets, or display_name_fallback. What others call them is not this.
+  [[nodiscard]] const std::string& name_at(std::size_t active) const noexcept;
   // O219's guard: the stage at `active` stands in a region of its own (its `at`, inherited; not "here") and `region`,
   // the Tarnished's region key, is known and another. Such a persona does not talk until the game's own talk there
   // moves its stage. An empty `region` (unknown) is never away, nor is one whose stage stands in a region of `beside`:
@@ -390,6 +409,12 @@ struct Persona {
   // Who it is for the two decisions of NPC §9.2 (whom a line is for, who speaks next) at stage `active`: the latest
   // stage up to it that sets a `summary`, else `public.summary`. No dialogue prompt and no page reads a stage's.
   [[nodiscard]] std::string summary_at(std::size_t active) const;
+  // What someone who doesn't know its name sees at stage `active`: the latest stage up to it that sets a `seen_as`, else
+  // the persona's own; empty when neither does. It lives as long as the persona, as name_at's does: the prompts' inputs
+  // hold views of both.
+  [[nodiscard]] const std::string& seen_as_at(std::size_t active) const;
+  // Every name it goes by on its road: `display_name_fallback` first, then each stage's own.
+  [[nodiscard]] std::vector<std::string> names() const;
   // The stage's index whose `forbid` topics the eval asks about (NPC §12.1): its own list, never rendered.
   [[nodiscard]] std::vector<std::string> forbid_at(std::size_t active) const;
 };

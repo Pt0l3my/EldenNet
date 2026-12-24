@@ -432,6 +432,7 @@ int run_lint_knowledge(int argc, char** argv) {
     }
   }
   std::vector<core::UnitFinding> findings = core::lint_units(world->knowledge, world->states, options);
+  for (core::UnitFinding& f : core::lint_calls(world->files)) findings.push_back(std::move(f));
   if (args->release) {
     for (core::UnitFinding& f : core::lint_reviews(world->files)) findings.push_back(std::move(f));
     for (core::UnitFinding& f : core::lint_reach(world->files, world->knowledge.knowledge_files())) {
@@ -566,6 +567,7 @@ int run_explain(int argc, char** argv) {
               be.ground_given ? joined(be.ground).c_str() : "its persona's home", joined(be.been).c_str(),
               joined(be.heard).c_str(), joined(be.kinds).c_str(), joined(also).c_str(), joined(ties).c_str());
   if (be.apart) std::printf("  apart: it holds nothing of what everyone knows\n");
+  if (!be.without.empty()) std::printf("  without: %s\n", joined(be.without).c_str());
   std::size_t shown = 0;
   for (const core::DerivedPath& p : n->paths) {
     if (!wanted(p.entry, p.lore_part)) continue;
@@ -588,7 +590,10 @@ int run_explain(int argc, char** argv) {
         const auto inside = std::find_if(be.ties.begin(), be.ties.end(), [&](const core::Belonging& m) {
           return m.inside && m.to == e.id && (m.part.empty() || m.part == e.parts[pi].id);
         });
+        const std::string unit = e.id + "#" + e.parts[pi].id;
+        const bool kept = std::any_of(be.without.begin(), be.without.end(), [&](const std::string& w) { return w == e.id || w == unit; });
         const std::string why = e.about == n->npc      ? std::string("the entry tells of this character")
+                                : kept                 ? std::string("kept from it by belongs.without")
                                 : inside != be.ties.end() ? "held back by " + inside->at + ", an involvement from inside, and never given"
                                                           : "it meets none of the audience: " + joined(audience);
         std::printf("-       %s  not held: %s%s\n", name(ei, pi).c_str(), why.c_str(),

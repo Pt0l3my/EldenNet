@@ -42,6 +42,15 @@ inline std::vector<ContentFile> content_with_overrides() {
   return files;
 }
 
+// The shipped content with the pilots' overrides after it: the test persona on row 81100, the shipped pilots on theirs.
+inline std::vector<ContentFile> pilot_content() {
+  std::vector<ContentFile> files = builtin_content();
+  for (ContentFile& f : files_under("tests/scenarios/talk/pilot-overrides/", ContentOrigin::Override)) {
+    files.push_back(std::move(f));
+  }
+  return files;
+}
+
 inline std::string_view test_file(std::string_view path) {
   for (const BuiltinFile& f : test_files()) {
     if (f.name == path) return f.text;

@@ -14,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P9-the-next-eight-field-by-field"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field.
 review = "R2-a-line-for-each-hole"
 display_name_fallback = "Miriel"
+seen_as = "a great silver tortoise in a mitre"
 tags = {}                           # O193: no race word fits (Lore's note); no faction: the church stands between two
 register = "formal"
 reply_words_max = 40

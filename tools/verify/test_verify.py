@@ -117,6 +117,32 @@ class Steps(unittest.TestCase):
                 code = str(e)
         return code, done, out.getvalue()
 
+    def configured(self, ccache):
+        """What each tree is configured with, its build stood in for."""
+        seen = {}
+
+        def call(run, cmd, *_, **__):
+            if cmd[0] == "cmake" and "-S" in cmd:
+                seen[str(cmd[cmd.index("-B") + 1]).rsplit("-", 1)[1]] = cmd
+            return 0
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(verify, "ROOT", pathlib.Path(d) / "tree"), \
+                mock.patch.object(verify, "head_state", lambda: ("a" * 40, "")), \
+                mock.patch.object(verify.shutil, "which", lambda _: "x"), \
+                mock.patch.multiple(verify.Run, call=call, text=lambda run, log: ""), \
+                contextlib.redirect_stdout(io.StringIO()):
+            (pathlib.Path(d) / "tree").mkdir()
+            run = verify.Run(argparse.Namespace(work=d + "/work", dirty=False, label="x", stages="", wine="w", xvfb="x",
+                                                lanes=2, jobs=2, ccache=ccache, clang="c", clangxx="c++"))
+            for st in verify.STAGES:
+                verify.Run.build(run, st)
+        return seen
+
+    def test_only_two_trees_precompile_headers(self):
+        seen = self.configured(ccache=False)
+        self.assertEqual(sorted(n for n, cmd in seen.items() if "-DEN_PCH=ON" in cmd), ["dbg", "off"])
+        self.assertEqual(len(seen), len(verify.STAGES))
+        self.assertFalse([n for n, cmd in self.configured(ccache=True).items() if "-DEN_PCH=ON" in cmd])
+
     def test_a_package_may_go_before_the_last_two(self):
         with tempfile.TemporaryDirectory() as d:
             code, done, out = self.run_with(d)

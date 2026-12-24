@@ -16,6 +16,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
 review = "P32-the-sweep-of-places"
 display_name_fallback = "the smith"  # first known only as a smith (ER04 §7), as Corhyn (WHY§945): his name waits for S6's check (O196)
+seen_as = "a troll smith in a helm of mirror-bright crystal"
 tags = { race = "troll", faction = "carian" }  # O193
 register = "formal"
 reply_words_max = 35
@@ -34,6 +35,10 @@ subjects = ["smithing, and the working of arms",
 stirs = ["arms worth the working",
          "a stranger bound for the manor",
          "talk of the royal house"]
+
+calls = [
+  { who = "ranni", name = "Lady Ranni" },
+]
 
 [public]
 summary = "A courteous old troll, smith to the royal house of the lake country, who works a traveller's arms and warns strangers away from the manor."

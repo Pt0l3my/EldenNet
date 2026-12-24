@@ -13,6 +13,7 @@
 #include "en/core/choice.hpp"
 #include "en/core/content_parts.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/here.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/speech_content.hpp"
 #include "en/core/speech_lint.hpp"
@@ -539,6 +540,7 @@ void Core::on_flags(const proto::WorldSnapshot& s) {
                              knowledge_.region_of_area(*s.place->area_id) == region
                        : !flags_.beside.empty();
   FlagState next = knowledge_.from_frame(watch_, *s.flags, realm_, journey, region, store_.reached(), near_grace);
+  note_moves(s, next);
   // The steps of the characters' roads, kept as the regions are: the game takes each back at the next (passed()).
   if (state_.phase == Phase::InWorld && s.player) {
     for (const std::string& step : knowledge_.steps_set(next)) {
@@ -796,10 +798,14 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
                  [&](CoreInput::MemoryChoice& c) { store_.resolve(c.choice); },
                  [&](CoreInput::Forget& f) {
-                   if (!can_forget(f.journey)) return;
+                   if (!can_forget(f.journey)) {
+                     out.forgot.push_back(Outputs::Forgot{f.ask, f.journey, f.persona, Outputs::Forgot::End::Refused});
+                     return;
+                   }
                    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms)
                                                                : 0;
-                   if (store_.forget(f.journey, f.persona, pt)) {
+                   if (store_.forget(f.journey, f.persona, pt, f.ask)) {
+                     let_go(f.persona, out);
                      ++forgets_;
                      forgot_[f.persona] = pt;  // the motive's record starts again from here (speak.hpp)
                    }
@@ -884,8 +890,60 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
     }
   }
   run_met(s, now);
+  watch_steps(s, now, out);
   names_.step(s, now, out.game);
+  // What block 9 says of the Tarnished's gear (here.hpp): the armour on the body, and the weapon in hand.
+  if (s.player) {
+    items_.want(proto::ItemKind::Armour, s.player->gear.chest);
+    items_.want(proto::ItemKind::Weapon, weapon_shown(s.player->gear));
+  }
+  items_.step(s, now, out.game);
   if (!pack_done_) check_identity(now);
+}
+
+// Which steps rose, each the first time in its journey, and whose moved in play, for the watch over the steps' numbers
+// (step_watch.hpp). A step may rise as the game loads: it is told at the first frame in the world after.
+void Core::note_moves(const proto::WorldSnapshot& s, const FlagState& next) {
+  const std::vector<CatalogueFlag>& all = knowledge_.catalogue().flags;
+  const bool in_play = state_.phase == Phase::InWorld && s.life.screen == proto::Screen::InGame && s.player;
+  if (!in_play) steps_.loading();
+  const bool same = flags_read_ && flags_.journey == next.journey;
+  if (!same) was_clear_.assign(all.size(), 0);
+  const std::vector<std::string>& kept = store_.reached();
+  for (std::size_t i = 0; i < all.size(); ++i) {
+    if (all[i].outcome || all[i].id == 0) continue;
+    const Tri is = next.flag(i), was = same ? flags_.flag(i) : Tri::U;
+    if (in_play && is != Tri::U && was != Tri::U && is != was) steps_.moved(whose(all[i].alias));
+    if (is == Tri::T && in_play && was_clear_[i] != 0 &&
+        !std::binary_search(kept.begin(), kept.end(), passed_key(all[i]))) {
+      StepSeen rose;
+      rose.what = StepSeen::What::Rose;
+      rose.number = all[i].id;
+      rose.journey = next.journey;
+      rose.also = knowledge_.steps_beside(all[i].id, next);
+      rose.at = s.mono_ms;
+      rose_.push_back(std::move(rose));
+    }
+    if (is == Tri::F) was_clear_[i] = 1;
+  }
+}
+
+// The steps' numbers borne out by whom the Tarnished meets, and those that rose (step_watch.hpp; S14.1.a).
+void Core::watch_steps(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
+  for (StepSeen& rose : rose_) out.steps.push_back(std::move(rose));
+  rose_.clear();
+  if (!s.player || !flags_read_) return;
+  const auto read = [this](std::uint32_t number) { return knowledge_.number_set(number, flags_); };
+  const std::size_t before = out.steps.size();
+  for (const proto::Chr& c : s.chars) {
+    // Only who is known to be there (there.hpp): a body loaded and switched off stands where another step put it.
+    if (c.dead || c.off.value_or(true) || companion_of(c.handle)) continue;
+    steps_.stands(knowledge_.step_bodies(), c.handle, c.entity, flags_.journey, now, read, out.steps);
+  }
+  steps_.swept(now);
+  for (std::size_t i = before; i < out.steps.size(); ++i) {
+    out.steps[i].also = knowledge_.steps_beside(out.steps[i].number, flags_);
+  }
 }
 
 // Whom the Tarnished meets (met.hpp; S15.1.c): each kept with the journey the first time, and their names asked for.
@@ -966,6 +1024,7 @@ std::vector<MetPerson> Core::met() const {
 }
 
 void Core::set_name_tables(NameTables t) {
+  items_.set_tables(t);
   names_.set_tables(std::move(t));
   pack_done_ = false;
 }
@@ -1036,8 +1095,8 @@ std::string Core::shown_name(std::size_t persona) const {
     }
   }
   // A name in letters EldenNet cannot draw, from an install in another script: the record's own, in English (O26).
-  return name.empty() || !NpcNames::drawable(name) ? directory_.persona(persona).display_name_fallback
-                                                   : std::string(name);
+  // One the game never names where they speak, a companion with no body, by the name their stage gives them.
+  return name.empty() || !NpcNames::drawable(name) ? record_name(persona) : std::string(name);
 }
 
 // ---- Own-initiative lines (barks.hpp; v0.4 slice 2) ----
@@ -1146,6 +1205,10 @@ BarkWorld Core::bark_world(Mono at) const {
 void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::UiEvent* callout_ui,
                      const proto::LlmEvent* own_llm, Outputs& out) {
   speak_record(out.events);
+  if (std::any_of(out.events.begin(), out.events.end(),
+                  [](const augur::Event& e) { return std::holds_alternative<augur::JourneyChanged>(e.kind); })) {
+    drop_memory_run({}, out);
+  }
   BarksIn in;
   in.events = &out.events;
   in.ui = ui;
@@ -1360,6 +1423,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   };
   // Block 9's "just now" lines (MEM §1.4): what the persona heard said and saw happen lately.
   w.just_now = [this, at](std::size_t persona) { return just_now(persona, at); };
+  w.here = [this](std::size_t persona) { return here(persona); };
+  w.names_for = [this](std::size_t persona) { return names_for(persona); };
   // NPC §9.2: the player's addressee, decided on the `decisions` slot while it is usable.
   w.decisions = net_.decisions && net_.decisions_first_token_ms > 0;
   w.decisions_bound_ms = net_.decisions_first_token_ms;
@@ -1392,7 +1457,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
                       std::make_move_iterator(co.requests.end()));
   out.calls.insert(out.calls.end(), std::make_move_iterator(co.calls.begin()),  // after the memory job's, if any
                    std::make_move_iterator(co.calls.end()));
-  out.cancels = std::move(co.cancels);
+  out.cancels.insert(out.cancels.end(), co.cancels.begin(), co.cancels.end());  // after a memory call let go, if any
   out.commits = std::move(co.commits);
   out.ended = co.ended;
   // C4: nothing goes out while gated, nor while AI is paused (D15); the conversation sends none then (below L3), and
@@ -1517,6 +1582,35 @@ bool Core::can_forget(std::uint16_t journey) const noexcept {
          conversation_.state() == proto::ConvState::Closed;
 }
 
+void Core::drop_memory_run(std::string_view persona, Outputs& out) {
+  const auto gone = [&](const std::string& p) { return persona.empty() || p == persona; };
+  std::erase_if(lived_due_, [&](const auto& kv) { return gone(kv.first); });
+  std::erase_if(lived_next_, [&](const auto& kv) { return gone(kv.first); });
+  std::erase_if(lived_attempts_, [&](const auto& kv) { return gone(kv.first); });
+  if (!memory_run_ || !gone(memory_run_->job.persona)) return;
+  if (memory_run_->request) out.cancels.push_back(*memory_run_->request);
+  memory_run_.reset();
+  store_.drop_inputs();
+}
+
+void Core::let_go(const std::string& persona, Outputs& out) {
+  drop_memory_run(persona, out);
+  conversation_.forget(persona);
+  const std::optional<std::size_t> index = persona.empty() ? std::nullopt : directory_.find(persona);
+  if (!persona.empty() && !index) return;  // the content has them no more: no line of theirs, and nothing seen
+  barks_.forget(index);
+  if (index) {
+    const augur::PersonaId id{static_cast<std::uint32_t>(*index)};
+    augur_.forget(id);
+    deeds_.forget(id);
+    recent_.forget(*index);
+  } else {
+    augur_.forget(std::nullopt);
+    deeds_.clear();
+    recent_.clear();
+  }
+}
+
 // The rollback choice's panel (MEM §9.1, O144; WHY§690): in the model while the choice waits and the moment is calm (a
 // world, no danger, no menu), with a new id each time it is asked; taken down when the moment stops being calm, and,
 // closed without an answer, asked again kChoiceAgainMs later at the next calm moment, or at the talk key.
@@ -1552,16 +1646,17 @@ namespace {
 
 // The file's lines as the chat box's history shows them (proposal 0012 §3.3): each persona by the name the box gives
 // it, the time as the line's `tod` kept it; a line naming a persona the content no longer has is left out.
-std::vector<proto::HistoryLine> earlier_lines(const std::vector<proto::StoredEvent>& rows, const Directory& cast) {
+std::vector<PastLine> earlier_lines(const std::vector<proto::StoredEvent>& rows, const Directory& cast,
+                                    const std::function<std::string(std::size_t)>& shown) {
   using Who = proto::HistoryLine::Who;
   const auto name = [&](std::string_view ref) -> std::optional<std::string> {
     constexpr std::string_view kPersona = "persona:";
     if (!ref.starts_with(kPersona)) return std::nullopt;
     const auto idx = cast.find(ref.substr(kPersona.size()));
     if (!idx) return std::nullopt;
-    return cast.persona(*idx).display_name_fallback;
+    return shown(*idx);
   };
-  std::vector<proto::HistoryLine> out;
+  std::vector<PastLine> out;
   out.reserve(rows.size());
   for (const proto::StoredEvent& e : rows) {
     if (!e.text) continue;
@@ -1584,7 +1679,8 @@ std::vector<proto::HistoryLine> earlier_lines(const std::vector<proto::StoredEve
     l.text = *e.text;
     l.time = tod_clock(e.tod);
     l.earlier = true;
-    out.push_back(std::move(l));
+    const std::string_view with = e.kind == "NpcSaid" ? e.subject : e.object;  // "persona:<id>", as name() read it
+    out.emplace_back(std::move(l), std::string(with.substr(with.find(':') + 1)));
   }
   return out;
 }
@@ -1691,7 +1787,18 @@ void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
   StorePath::Effect e = store_.on_result(r);
   if (e.ready && state_.phase == Phase::Playthrough) enter(Phase::InWorld, now, out);
   for (StoreNotice& n : e.notices) conversation_.notice(n.cls, n.level, std::move(n.text), now);
-  if (e.recent_lines && content_loaded_) conversation_.seed_history(earlier_lines(*e.recent_lines, directory_));
+  if (e.forgot) {
+    if (!e.forgot->done) {
+      forgot_.erase(e.forgot->persona);
+      ++forgets_;  // the pages read it all again: it is still there
+    }
+    out.forgot.push_back(Outputs::Forgot{e.forgot->ask, e.forgot->journey, std::move(e.forgot->persona),
+                                         e.forgot->done ? Outputs::Forgot::End::Done : Outputs::Forgot::End::Failed});
+  }
+  if (e.recent_lines && content_loaded_) {
+    conversation_.seed_history(
+        earlier_lines(*e.recent_lines, directory_, [this](std::size_t persona) { return shown_name(persona); }));
+  }
   if (e.job_input) on_job_input(*e.job_input, now, out);
   if (e.lived_input) on_lived_input(*e.lived_input, e.lived_persona, now, out);
   if (store_.mode() != StorePath::Mode::Open) memory_run_.reset();  // memory off, or a choice: the job waits
@@ -1701,7 +1808,11 @@ void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
 
 std::string Core::content_name(std::string_view persona) const {
   const auto i = directory_.find(persona);
-  return i ? directory_.persona(*i).display_name_fallback : std::string();
+  return i ? record_name(*i) : std::string();
+}
+
+const std::string& Core::record_name(std::size_t persona) const {
+  return directory_.persona(persona).name_at(persona_stage(persona));
 }
 
 // MEM §2.5: slew:<boss> holds when the boss's flag holds and the persona knows the world stage of that boss; the
@@ -1808,7 +1919,8 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
     return knowledge_.context_keys(persona, ref);
   };
   ctx.now = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
-  ctx.name_of = [this](std::string_view persona) { return content_name(persona); };
+  // The others by what the keeper calls them, or what it sees of them (Lore's e461).
+  if (const auto keeper = directory_.find(r.job.persona)) ctx.name_of = names_for(*keeper);
   memory_run_->input = assemble_input(r, ctx);
   send_memory(at, out);
 }
@@ -2127,6 +2239,9 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   forget_flags();  // MEM §6.6: every alias Unknown until this playthrough's first frame
   std::fill(shown_by_.begin(), shown_by_.end(), ShownBy{});  // another life's sightings name no one in this one (SP3)
   meet_.clear();
+  steps_.clear();
+  rose_.clear();
+  was_clear_.clear();
   met_named_ = 0;
   conversation_.start_playthrough();
   enter(Phase::Playthrough, s.mono_ms, out);
@@ -2291,7 +2406,7 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
   const nlohmann::json rec = p.resolved(stage);
   LivedJobInput in;
   in.persona = persona;
-  in.name = p.display_name_fallback;
+  in.name = p.name_at(stage);
   if (const auto pub = rec.find("public"); pub != rec.end() && pub->is_object()) {
     in.self_text = pub->value("summary", std::string());
   }
@@ -2314,10 +2429,11 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
   facts.facts = r.facts;
   BlockNow now;
   now.pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  now.past_first_stage = persona_stage(*idx) != 0;
   const TarnishedBlock words = tarnished_block(&facts, &in.journal, now);
   in.facts = words.facts;
   in.feeling_words = words.disposition;
-  in.people = lived_people(in.journal, [this](std::string_view who) { return content_name(who); });
+  in.people = lived_people(in.journal, names_for(*idx));
   const std::size_t i = *idx;
   in.proved = [this, i](std::string_view key) { return claim_holds(i, key); };
   memory_run_->lived_input = std::move(in);

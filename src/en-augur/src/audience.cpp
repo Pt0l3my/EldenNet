@@ -61,4 +61,8 @@ void tell_alone(Event& ev, std::span<const PersonaId> who) {
 
 std::size_t audience_size(const Event& ev) noexcept { return ev.audience.size(); }
 
+void leave_audience(Event& ev, PersonaId persona) {
+  std::erase_if(ev.audience, [&](const AudienceEntry& a) { return a.persona == persona; });
+}
+
 }  // namespace en::augur

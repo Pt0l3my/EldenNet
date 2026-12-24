@@ -424,7 +424,15 @@ groups_at = 0x28
 group_stride = 16
 npc_names = [1, 5]
 place_names = [6]
+goods_names = [2, 3]
+weapon_names = [4]
+ash_names = [2]
 status = "confirmed"
+
+[gear]
+right = [0]
+left = [1]
+armour = [2, 3, 4, 5]
 
 [dlrf]
 name_ptr_off = 0x10
@@ -840,6 +848,10 @@ void FakeWorld::build_heap(const WorldOptions& options) {
     text_block = put(5, 7001, u"Odd Lantern", options.text_groups);
     put(1, 7101, u"Other Lantern");
     put(6, 8001, u"Quiet Vale");
+    // The items': goods in tables 2 and 3, a weapon in table 4.
+    put(2, 300, u"Tin Whistle");
+    put(3, 310, u"Bent Spoon");
+    put(4, 1001000, u"Oar");
     // The store's word leads to a small object, whose word at +8 leads to the list.
     text_list = mem.alloc(0x20);
     mem.put<std::uint64_t>(text_list + 0x8, tables);

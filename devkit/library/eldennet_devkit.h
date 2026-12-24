@@ -3,7 +3,8 @@
  *
  *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
  *   map, a map tile's pixels, how high the ground lies, a great fight's numbers, where a script sets a flag that the
- *   caller names, or what it asks before it switches a character that the caller names on or off. It never hands over a
+ *   caller names and what it asks before, what it asks before it switches a character that the caller names on or off,
+ *   the flags of a talk that the caller names, or how many images of one kind have which form. It never hands over a
  *   file, takes no path within the archives and lists none. What it hands over is the game's: it is for the player's own
  *   PC, and the caller's own rules keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
@@ -22,7 +23,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 14u
+#define EN_DK_ABI 16u
 
 #ifdef __cplusplus
 extern "C" {
@@ -128,6 +129,39 @@ typedef struct en_dk_picture {
   uint32_t bytes;         /* 4 for each pixel */
   uint32_t seen;          /* pixels written that aren't wholly see-through; 0 for a tile with nothing to draw */
 } en_dk_picture;
+
+/* The kinds of images that a tool is to show: the icons, and what the characters' models wear. */
+enum { EN_DK_ICONS = 0, EN_DK_CHARACTERS = 1 };
+enum { EN_DK_PACKS_MOST = 200 };
+/* An image's format, by our own numbers: BC1 to BC7 by theirs. Another one is told by its code. */
+enum { EN_DK_FORM_OTHER = 0, EN_DK_FORM_RGBA8 = 8, EN_DK_FORM_BGRA8 = 9, EN_DK_FORM_BGR8 = 10 };
+
+typedef struct en_dk_form {
+  uint32_t format;
+  uint32_t code; /* 0 but for EN_DK_FORM_OTHER: a DXGI format's number, or four letters or the bits of one pixel */
+  uint32_t width, height, levels;
+  uint32_t images; /* that have this form */
+} en_dk_form;
+
+typedef struct en_dk_form_count {
+  uint64_t largest;   /* bytes of the largest pack that was opened, unpacked */
+  uint32_t places[3]; /* packs in each of the places a kind's may lie in: icons in high quality, without one, in low;
+                         characters' in high quality, in low, without one */
+  uint32_t packs;     /* together */
+  uint32_t numbers;   /* different items, or characters, among them */
+  uint32_t others;    /* packs beside the icons that are none by their name */
+  uint32_t opened;
+  uint32_t unread; /* of them, those that could not be read; they count for nothing below */
+  uint32_t why;    /* the first of these's EN_DK_ number, EN_DK_OK for none */
+  uint32_t images;
+  uint32_t odd;     /* of them, those of no form here */
+  uint32_t odd_why; /* as `why` */
+  uint32_t forms;   /* handed over */
+  uint32_t unused;
+} en_dk_form_count;
+
+/* `form` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_form)(void* context, const en_dk_form* form);
 
 /* What came of the models a stretch of ground is made of. */
 typedef struct en_dk_pieces {
@@ -330,7 +364,7 @@ typedef struct en_dk_switch_count {
   uint32_t short_of;
   uint32_t odd;
   uint32_t cut_short;   /* these twelve as in en_dk_fight_count */
-  uint32_t switches;    /* steps gone through that switch a body, whoever it is */
+  uint32_t switches;    /* steps gone through that switch a body, whoever it is; for en_dk_sets, that set a flag or clear it */
   uint32_t unreached;   /* of them, those that no way through their event leads to */
   uint32_t jumps;       /* steps that may leave out what follows them, or end the event */
   uint32_t lost_jumps;  /* of them, those that lead nowhere */
@@ -340,6 +374,21 @@ typedef struct en_dk_switch_count {
 
 /* `change` is valid for this call alone. Answer 0 to go on, anything else to stop. */
 typedef int32_t (*en_dk_take_switch)(void* context, const en_dk_switch* change);
+
+/* A step of a map's event script that sets one of the flags a caller named, or takes it back, with one of the flags that
+ * the same event asks before it (DataPiler DP53). A step has a record for each flag asked, or one alone. */
+typedef struct en_dk_set {
+  uint32_t step;  /* the steps of this map's answer by turn, from 1 */
+  uint32_t flag;
+  uint32_t event; /* as in en_dk_switch */
+  uint32_t on;    /* 1 when it is set, 0 when it is taken back */
+  uint32_t how;   /* EN_DK_FLAG_ */
+  uint32_t after; /* EN_DK_AFTER_ */
+  uint32_t ways, asks, ask, set, clear; /* as in en_dk_talk */
+} en_dk_set;
+
+/* `step` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_set)(void* context, const en_dk_set* step);
 
 /* A step of a talk script that sets one of the flags a caller named, or clears it, with one of the flags that are asked on
  * the way there (DataPiler DP52). A step has a record for each flag asked, or one alone. */
@@ -378,10 +427,34 @@ typedef struct en_dk_talk_count {
                           asks the game something */
   uint32_t odd_at[16]; /* the bytes at which words that don't come out stop: a byte and how often, eight times */
   uint32_t head[27];  /* the first one's head that couldn't be read or came to other counts: sizes and counts alone */
+  uint32_t differs[10]; /* talks of `amiss`, by what differs: numbers that every known talk has alike, the counts of bytes,
+                           inner heads, parts, states, branches, calls, numbers and places of branches, and a branch to no
+                           state */
+  uint32_t came_to[6];  /* what the talk of `head` came to, when it could be read: parts, states, branches, calls, numbers
+                           and places of branches */
 } en_dk_talk_count;
 
 /* `step` is valid for this call alone. Answer 0 to go on, anything else to stop. */
 typedef int32_t (*en_dk_take_talk)(void* context, const en_dk_talk* step);
+
+/* A flag of a talk that a caller named itself (DataPiler DP54). */
+enum {
+  EN_DK_TALK_SETS = 1,
+  EN_DK_TALK_CLEARS = 2,
+  EN_DK_TALK_ASKS = 3,
+  EN_DK_TALK_COUNTS = 4 /* it asks for the number that begins at this flag, many flags read as its bits: a lead */
+};
+/* The flags of one talk: one more than DataPiler may tell of it, so that it sees when there are more. */
+enum { EN_DK_TALKS_MOST = 10, EN_DK_TALK_FLAGS_MOST = 501 };
+typedef struct en_dk_talk_flag {
+  uint32_t talk; /* the talk's number. A record with nothing else says that its script is there and could be read */
+  uint32_t turn; /* the talk's flags as the script comes to them, from 1 */
+  uint32_t flag;
+  uint32_t does; /* EN_DK_TALK_ */
+} en_dk_talk_flag;
+
+/* `flag` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_talk_flag)(void* context, const en_dk_talk_flag* flag);
 
 enum { EN_DK_ROWS_MOST = 1024, EN_DK_BODIES_MOST = 8192 };
 
@@ -506,6 +579,13 @@ EN_DK_API int32_t en_dk_bodies(en_dk_game* game, uint32_t map, const int32_t* ro
 EN_DK_API int32_t en_dk_switches(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
                                  en_dk_take_switch take, void* context, en_dk_switch_count* count);
 
+/* Hands over every step in one map's event script that sets one of the flags `wanted` or takes it back, each once, with
+ * the flags that the event asks before it: those of `wanted`, and besides them EN_DK_ASKS_MOST others at most, else none.
+ * `wanted_count` is 1 to EN_DK_FLAGS_MOST. `map`, the answers and `count` as in en_dk_switches, and what each half rests on
+ * and doesn't see as in en_dk_flags and en_dk_switches. */
+EN_DK_API int32_t en_dk_sets(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
+                             en_dk_take_set take, void* context, en_dk_switch_count* count);
+
 /* Hands over every step in one map's talk scripts that sets one of the flags `wanted` or clears it, each once, with the
  * flags that are asked on the way there, and nothing else of a talk. Every talk that could be read is told by its number
  * first. `wanted_count` is 1 to EN_DK_FLAGS_MOST. More than EN_DK_ASKS_MOST flags asked are none told; with `besides` at 1
@@ -515,6 +595,20 @@ EN_DK_API int32_t en_dk_switches(en_dk_game* game, uint32_t map, const uint32_t*
  * flag that is changed as a bit of a counter, and what a talk asks that isn't a flag. */
 EN_DK_API int32_t en_dk_talks(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
                               uint32_t besides, en_dk_take_talk take, void* context, en_dk_talk_count* count);
+
+/* Hands over every flag that the talks `wanted` of one map set, clear or ask, each once for each of these, in the order of
+ * the script and without what is asked on the way. Every talk that could be read is told by its number first, of the others
+ * nothing else. `wanted_count` is 1 to EN_DK_TALKS_MOST. More than EN_DK_TALK_FLAGS_MOST flags of a talk count as
+ * cut_short. `map`, the answers and `count` as in en_dk_talks; of `count`, what is gone through is that of the talks
+ * `wanted`. */
+EN_DK_API int32_t en_dk_talk_flags(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
+                                   en_dk_take_talk_flag take, void* context, en_dk_talk_count* count);
+
+/* Counts the forms of one kind's images, the most frequent first: of `most` packs, 1 to EN_DK_PACKS_MOST, spread evenly over
+ * all there are. Nothing is told of a pack or an image itself: no number, no name, no pixel. Where a kind's packs lie is a
+ * lead, and packs none answers EN_DK_NOT_FOUND. A pack is unpacked whole: some seconds in all. */
+EN_DK_API int32_t en_dk_forms(en_dk_game* game, uint32_t kind, uint32_t most, en_dk_take_form take, void* context,
+                              en_dk_form_count* count);
 
 #ifdef __cplusplus
 }
