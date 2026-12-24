@@ -9,7 +9,7 @@ can stand on, not how it turns out. A request holds about 760 words (median), 1,
 
 The drafts below were tried in a copy of the content: lint 0/0/0, and in all 175 requests each comes up only where it
 is meant to. `#how` stood with `grace.tarnished` at first and came up at "Are you Tarnished too?" for 13 people, so it
-was moved. None is in the content yet. To be read by the Engine session first.
+was moved. **Read by the Engine session (its K653) and put in on 2026-12-24**, with what the last section adds.
 
 ## What a new player would find odd, with its mending
 
@@ -46,8 +46,8 @@ was moved. None is in the content yet. To be read by the Engine session first.
 | `claims` of six | Bernahl: "a Tarnished and a knight, who has seen …"; Rogier: "a Tarnished and a sorcerer, from the hold …"; Gideon: "a Tarnished himself, leads …"; D: "a Tarnished and a hunter of the dead …"; Diallos: "a Tarnished of House Hoslow …"; Roderika: "a Tarnished, whose companions …" |
 
 **Where it is from.** The wiki's pages of each, read on this day. Bernahl, Rogier and Gideon say themselves that they
-are Tarnished. For D, Diallos and Roderika it is the wiki's own label. It has the same label for Corhyn, who says nothing
-of it in the lines read, so he is left as he is. For Yura, Patches and Varré it says nothing, and they keep their own
+are Tarnished. For D, Diallos and Roderika it is the wiki's own label. It has the same label for Corhyn, who says
+nothing of it in the lines read, so he is left as he is. For Yura, Patches and Varré it says nothing, and they keep their own
 way of turning the question aside.
 
 ## Seen, and left for after V22
@@ -68,3 +68,16 @@ These need `knowledge/aliases.toml`, which stays as it is until the owner has ru
 - **"You call the Tarnished Tarnished."** Marks around the second would help the reader.
 - **What reads well:** but for rows 9 and 11, each person's place, mood and own road agree with one another, and nothing
   read told of a thing that has not happened yet in its state.
+
+## Added while it was put in
+
+- **The road, by how far the journey has come.** `#on` now has four texts: Stormveil; Liurnia, once the news of the
+  castle is heard; the capital, from two Great Runes on; and, once its king is dead, "Where the rays lead beyond the
+  capital, no one on the road can say." The last goes by the flag and not by the news: by the news, four of the five
+  asked still pointed to the capital after its king was dead. Tried with "Where should I go?" to Kalé, Gideon, Enia,
+  Melina and Hewg over six states, 26 requests in all.
+- **D** offers to join in only while the way is not marked: in one state of the talk
+  tests, which normal play does not reach, his own lines together passed the lint's 80 words.
+- **Corhyn and Iji** go by their names, since each gives his in his first words. The knight by the falls keeps his
+  label, for the game itself shows his brother's name.
+- The Engine's list above: the repeats are sheet B74.
