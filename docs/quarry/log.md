@@ -1937,3 +1937,13 @@ read by their number instead: none lies in a silent range. What came out:
 - **`tanith.hosting` can have its numbers.** ER04 §4.4 left open which of two label sets the game reads. The scripts settle it: her body in the hall, 523000038, is out at 3105 to 3108 and at no other step, and the one far below, at
   her lord's side, at 3109 to 3111. So she hosts while any of 3105 to 3108 stands: 3105 first, 3106 from the first letter (400073), 3108 from her talk after her lord's fall (16009208 with 16000800).
 - **Open:** what 3107 and 3694 wait for, and what sets 16009265, which 3110 waits for. en-0103 asks it, beside Kalé's whole block.
+
+### y1.102 The steps are held to their grounds by a test, for every quest person
+
+`2026-12-24` · METHOD; FACT for what the test finds; the grounds themselves are leads read in the scripts and the maps, none seen in play · `#devkit` `#quests` · refs: y1.97, y1.101, DP50, O219; Engine's K729
+
+- **What it is:** `test_step_grounds.cpp` in en-core's tests, with a table of its own, `tests/knowledge/step_grounds.toml`: 41 people, and for each the steps of their block in the order of the story, with our key for the ground. No row, no body and no map.
+- **What it asks of each step:** set alone, with everything the stages before it ask, the person stands on that ground or beside it, and isn't back in an earlier stage. A step that a stage names and the table lacks is a fault too, so a new persona brings its lines along.
+- **What it found** on the content as it was: the faults of y1.101 and no other. With the mends of y1.101 in a copy it passes.
+- **One thing it makes plain:** `ranni` in her tower (3747) counts as away until 1034509405, 1034509410 or 1034509411 is set. That is LIKELY as it should be. The game's own first talk there sets one of them, and she gives her name in it.
+- **What it doesn't see:** a body that stands in two places at one step, where a flag of the person's own decides (`sellen`, 3466 and 3467), and any step that no script switches a body for and no stage names.
