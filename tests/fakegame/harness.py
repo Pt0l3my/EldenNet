@@ -3307,9 +3307,12 @@ def check_graceui_pause(r):
     if "error" in d:
         failures.append("the browser: %s" % d["error"])
     pages = d.get("pages") or {}
-    need(pages.get("quick") == [{"id": "pause", "label": "Pause AI for this session", "command": "ai.pause",
-                                 "state": {"topic": "status", "field": "ai_paused"}, "home": "home"}],
-         "the quick switches: %s" % pages.get("quick"), failures)
+    # The pause first, then settings of other pages by their keys, EldenNet itself last (PAGES §4.5).
+    quick = pages.get("quick") or []
+    need(quick[:1] == [{"id": "pause", "label": "Pause AI for this session", "command": "ai.pause",
+                        "state": {"topic": "status", "field": "ai_paused"}, "home": "home"}] and
+         all(list(q) == ["key"] for q in quick[1:]) and quick[-1] == {"key": "enabled"},
+         "the quick switches: %s" % quick, failures)
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
          ["home", "system.performance", "system.traces", "ai.payloads", "characters.journey",
           "characters.named", "history.events", "history.conversations", "history.memories",
