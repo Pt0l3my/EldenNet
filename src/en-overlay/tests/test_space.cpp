@@ -1258,13 +1258,13 @@ TEST_CASE("space: how a service or a server stands, in words and the lamp's tone
   ai.where = AiWhere::Both;
   CHECK(lead() == "Nothing runs the models yet: paste a service's key, or add a server of your own.");
   ai.where = AiWhere::Own;
-  CHECK(lead() == "No server yet: start one on this PC, or add its address below.");
+  CHECK(lead() == "No server yet: start one on this PC and it shows here, or add its address below.");
   ai.searching = true;
   CHECK(lead() == "Looking for a server on this PC.");
   // A player who turned from the cloud to their own servers: the service answers until one of theirs does.
   ai = ai_ready();
   ai.where = AiWhere::Own;
-  CHECK(lead() == "No server yet: start one on this PC, or add its address below. Until then OpenRouter answers.");
+  CHECK(lead() == "No server yet: start one on this PC and it shows here, or add its address below. Until then OpenRouter answers.");
   ai.providers.push_back(lantern());
   ai.providers[1].asked = AiStep::Running;
   CHECK(lead() == "Asking Lantern box for its models. Until then OpenRouter answers.");

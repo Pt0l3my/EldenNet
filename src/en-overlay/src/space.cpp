@@ -643,7 +643,7 @@ std::string ai_cause(const SpaceFacts& f) {
       if (ai.searching) return "Looking for a server on this PC." + until;
       const auto own = std::find_if(ai.providers.begin(), ai.providers.end(), [](const AiProvider& a) { return !a.cloud; });
       if (own == ai.providers.end() && ai.where == AiWhere::Own) {
-        return "No server yet: start one on this PC, or add its address below." + until;
+        return "No server yet: start one on this PC and it shows here, or add its address below." + until;
       }
       if (own != ai.providers.end() && own->asked == AiStep::Running) return "Asking " + own->name + " for its models." + until;
       if (own != ai.providers.end()) {

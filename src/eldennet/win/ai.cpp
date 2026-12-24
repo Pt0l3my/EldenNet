@@ -47,6 +47,7 @@ namespace {
 // The jobs AI › Models and servers shows, in its order: those a run of "Try every job" tries. The `selftest` slot is
 // none of them: it stays in the files, so that an older providers.toml reads, and nothing uses it any more.
 constexpr auto kShownSlots = llm::kTriedJobs;
+constexpr std::uint64_t kSearchAgainMs = 15'000;  // between two searches for a server on this PC
 
 // A provider's newest model list of this session, as the pages show it.
 struct Listed {
@@ -74,15 +75,18 @@ struct AiState {
   std::optional<llm::SelfTest> selftest;
   std::uint64_t selftest_at = 0;
   bool selftest_logged = false;
-  // The model lists: one run a provider, side by side, and those asked for that wait for the gate, for Pause AI's end or
-  // for the end of a try-out. A provider is asked when it is added, when its key is set, when the player presses "Look
-  // again", and once when the pages first show it.
+  // The model lists: one run a provider, side by side, and those asked for that wait for the gate, for Pause AI's end
+  // or for the end of a try-out. A provider is asked when it is added, when its key is set, when the player presses
+  // "Look again", and once when the pages first show it.
   std::map<std::string, llm::SelfTest, std::less<>> listing;
   std::set<std::string, std::less<>> to_list;
   std::map<std::string, Listed, std::less<>> lists;
-  // The search for model servers on this PC: once a session, for a player who runs their own and has none there yet.
+  // The search for model servers on this PC, for a player who runs their own and has none there yet: when the pages with
+  // the tables open, and every fifteen seconds while they stay open, for a server is often started after looking. It
+  // ends for the session once one is found or the player removes one, which must not come back by itself.
   bool search_wanted = false;
-  bool searched = false;
+  bool search_over = false;
+  std::uint64_t searched_at = 0;
   std::optional<llm::RequestId> searching;
   bool pages_open = false;  // the pages with the providers' tables are being looked at
   // The jobs as they were on the other side of `where`, for the player who tries one and returns (this session).
@@ -414,7 +418,7 @@ void fill_facts(AiState& st) {
   f.models.clear();
   for (const auto& [provider, ids] : st.listed) f.models.push_back(ov::AiModels{provider, ids});
   // The runs.
-  f.searching = st.searching.has_value();
+  f.searching = st.searching && st.searched_at == 0;  // the first search alone is told: the others would only flicker
   ov::AiSelfTest& t = f.selftest;
   t = ov::AiSelfTest{};
   if (st.selftest) {
@@ -723,7 +727,8 @@ void take_search(AiState& st, const en::proto::ProbeOutcome& found) {
     st.search_wanted = found.error == llm::ErrorClass::GateClosed;
     return;
   }
-  st.searched = true;
+  const bool first = st.searched_at == 0;
+  st.searched_at = std::max<std::uint64_t>(since_ms(), 1);
   llm::ProvidersEdit edit;
   if (where_now(st) != llm::Where::Cloud) {
     for (const en::proto::FoundServer& s : found.servers) {
@@ -739,14 +744,18 @@ void take_search(AiState& st, const en::proto::ProbeOutcome& found) {
       if (s.confirmed && s.kind == "ollama") name = "Ollama", flavor = llm::Flavor::Ollama;
       if (s.confirmed && s.kind == "llamacpp") name = "llama.cpp", flavor = llm::Flavor::LlamaCpp;
       if (s.kind == "lmstudio") name = "LM Studio";  // its own port, which nothing else uses by custom
+      if (s.kind == "koboldcpp") name = "KoboldCpp";  // likewise
       llm::ProviderEntry entry = own_entry(st, edit.add, std::move(name), std::move(url), true);
       entry.flavor = flavor;
       edit.add.push_back(std::move(entry));
     }
   }
-  log(Line("servers_found").word("result", "ok").num("found", found.servers.size()).num("added", edit.add.size())
-          .num("ms", static_cast<std::uint64_t>(found.time.count())));
+  if (first || !found.servers.empty()) {  // finding nothing again and again is said once
+    log(Line("servers_found").word("result", "ok").num("found", found.servers.size()).num("added", edit.add.size())
+            .num("ms", static_cast<std::uint64_t>(found.time.count())));
+  }
   if (edit.add.empty()) return;
+  st.search_over = true;
   if (change_providers(st, edit, "found")) {
     for (const llm::ProviderEntry& e : edit.add) st.to_list.insert(e.id);
   }
@@ -756,7 +765,7 @@ void take_search(AiState& st, const en::proto::ProbeOutcome& found) {
 // try-out runs, which asks the same providers itself.
 void start_waiting(Shell& s, AiState& st) {
   if (s.ai_paused || !st.gate_now || (st.selftest && !st.selftest->done())) return;
-  if (st.search_wanted && !st.searched && !st.searching) {
+  if (st.search_wanted && !st.search_over && !st.searching) {
     st.search_wanted = false;
     const bool one_here = st.config && std::any_of(st.config->providers.begin(), st.config->providers.end(), on_this_pc);
     if (where_now(st) != llm::Where::Cloud && !one_here && ensure_service(s, st)) st.searching = st.service->find_local();
@@ -906,7 +915,7 @@ const en::overlay::AiFacts* ai_tick(Shell& s, bool gate_open, en::overlay::Space
     if (st == nullptr) return;
     st->gate_now = gate_open;  // the handle's gate and its events are ai_pump's, every wake
     // The pages with the providers' tables, just opened: each provider that has not answered this session is asked for
-    // its models, and a player with servers of their own has this PC searched for one, once.
+    // its models, and a player with servers of their own has this PC searched for one.
     const bool open = space.watching("providers");
     if (open && !st->pages_open) {
       if (st->config) {
@@ -915,7 +924,10 @@ const en::overlay::AiFacts* ai_tick(Shell& s, bool gate_open, en::overlay::Space
           if (l == st->lists.end() || l->second.error != llm::ErrorClass::None) st->to_list.insert(p.id);
         }
       }
-      st->search_wanted = st->search_wanted || where_now(*st) != llm::Where::Cloud;
+    }
+    if (open && !st->search_over && !st->searching && where_now(*st) != llm::Where::Cloud &&
+        (st->searched_at == 0 || since_ms() - st->searched_at >= kSearchAgainMs)) {
+      st->search_wanted = true;
     }
     st->pages_open = open;
     fill_facts(*st);
@@ -1341,7 +1353,9 @@ void ai_request(Shell& s, en::overlay::AiRequest& r) noexcept {
         std::vector<llm::ProviderConfig> going;
         for (const llm::ProviderConfig& p : st->config->providers) (p.id == r.id ? going : staying).push_back(p);
         const std::vector<std::string> kept = llm::secret_names(staying);
+        const bool here = on_this_pc(*provider);
         if (!change_providers(*st, edit, "remove")) return;
+        st->search_over = st->search_over || here;
         st->listed.erase(r.id);
         st->lists.erase(r.id);
         st->to_list.erase(r.id);

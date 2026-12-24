@@ -127,8 +127,9 @@ Keys are write-only. Once pasted, a key is never shown again, and no log, page, 
 
 ## Model names a provider lists
 
-The names of the models a provider lists fill the pickers on AI › Models, and go to no log, report or other page. A
-name that looks like a path on a PC is left out, since a server on a PC may give names that hold a user name.
+The names of the models a provider lists stand on its row and in the pickers of AI › Models and servers, and go to no
+log or report. A name that looks like a path on a PC is left out, since a server on a PC may give names that hold a
+user name.
 
 ## See also
 
