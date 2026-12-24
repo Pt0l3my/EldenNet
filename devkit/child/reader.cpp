@@ -28,6 +28,13 @@ constexpr Limits limits() noexcept {
   return out;
 }
 
+// A pack of textures may be larger, though not as large as the whole process may be.
+constexpr Limits pack_limits() noexcept {
+  Limits out = limits();
+  out.max_unpacked = std::uint64_t{256} << 20;
+  return out;
+}
+
 Outcome word(FaultKind kind) noexcept {
   switch (kind) {
     case FaultKind::NotFound: return Outcome::NotFound;
@@ -55,6 +62,32 @@ std::uint8_t sheet_of(messages::Map map) noexcept {
 }
 TextBinder binder_of(messages::Binder binder) noexcept {
   return binder == messages::Binder::Items ? TextBinder::Items : TextBinder::Menus;
+}
+
+messages::PackFound::Format format_of(PixelFormat format) noexcept {
+  using Format = messages::PackFound::Format;
+  switch (format) {
+    case PixelFormat::Bc1: return Format::Bc1;
+    case PixelFormat::Bc2: return Format::Bc2;
+    case PixelFormat::Bc3: return Format::Bc3;
+    case PixelFormat::Bc4: return Format::Bc4;
+    case PixelFormat::Bc5: return Format::Bc5;
+    case PixelFormat::Bc6: return Format::Bc6;
+    case PixelFormat::Bc7: return Format::Bc7;
+    case PixelFormat::Rgba8: return Format::Rgba8;
+    case PixelFormat::Bgra8: return Format::Bgra8;
+    case PixelFormat::Bgr8: return Format::Bgr8;
+    case PixelFormat::Other: break;
+  }
+  return Format::Other;
+}
+
+// A name for the page: a control character would break its line.
+std::string shown(std::string name) {
+  for (char& c : name) {
+    if (static_cast<unsigned char>(c) < 0x20 || c == 0x7f) c = ' ';
+  }
+  return name;
 }
 
 bool before(const TileName& a, const TileName& b) noexcept { return tile_key(a) < tile_key(b); }
@@ -117,7 +150,7 @@ Reader::Read<messages::TileDrawn> Reader::draw(const TileName& tile) {
   if (!map) return Unexpected{map.error()};
   const auto picture = (*map)->tiles.read(files(), tile);
   if (!picture) return no(picture.error());
-  const Image& image = picture->image;
+  const dk::Image& image = picture->image;
   if (image.width != messages::kTileSide || image.height != messages::kTileSide) {
     return Unexpected{Outcome::Unsupported};
   }
@@ -153,6 +186,45 @@ Reader::Read<const Reader::Texts*> Reader::texts(TextBinder binder) {
   return Unexpected{Outcome::NotFound};
 }
 
+Reader::Read<const Icons*> Reader::icons() {
+  if (!icons_) {
+    auto read = Icons::open(files());
+    if (!read) return no(read.error());
+    icons_.emplace(std::move(*read));
+  }
+  return &*icons_;
+}
+
+// The pack under the number, which has to be there. One is kept: the page asks for its tiles one after the other.
+Reader::Read<const Reader::OnePack*> Reader::pack(std::uint32_t number) {
+  if (pack_ && pack_->number == number) return &*pack_;
+  pack_.reset();
+  const auto list = icons();
+  if (!list) return Unexpected{list.error()};
+  const Icons::Place* const place = (*list)->find(number);
+  if (place == nullptr) return Unexpected{Outcome::NotFound};
+  auto bytes = (*list)->read({game_.install, game_.oodle.get(), pack_limits()}, *place);
+  if (!bytes) return no(bytes.error());
+  OnePack out{number, std::move(*bytes), {}, 0};
+  const auto textures = open_textures(out.bytes);
+  if (!textures) return no(textures.error());
+  for (const Texture& t : *textures) {
+    if (out.pictures.size() == messages::kMostImages) {
+      ++out.more;
+      continue;
+    }
+    Picture& picture = out.pictures.emplace_back(Picture{shown(t.name), Outcome::Ok, {}});
+    const auto image = read_dds(t.file);
+    if (!image) {
+      picture.why = word(image.error().kind);
+      continue;
+    }
+    picture.image = *image;
+    if (image->format != PixelFormat::Bc1 && image->format != PixelFormat::Bc7) picture.why = Outcome::Unsupported;
+  }
+  return &pack_.emplace(std::move(out));
+}
+
 // How a map's placement file reads, or the first of its own pieces that has a model.
 Outcome Reader::piece_of(MapId map, bool model) const {
   const auto bytes = files().read(placement_path(map));
@@ -178,7 +250,7 @@ messages::Answer Reader::reply(const messages::Check& question) {
   out.id = question.id;
   const auto part = [&out](Part p) -> Outcome& { return out.parts[static_cast<std::size_t>(p)]; };
   // Read anew: what is kept from before says nothing of how the files are now.
-  drawn_.reset(), texts_.reset();
+  drawn_.reset(), texts_.reset(), icons_.reset(), pack_.reset();
   part(Part::Masks) = outcome(whole_tiles());
   const auto tiles = MapTiles::open(files());
   part(Part::Tiles) = tiles ? Outcome::Ok : word(tiles.error().kind);
@@ -265,6 +337,64 @@ messages::Answer Reader::reply(const messages::Text& question) {
     if (table.has(number) != TextTable::Has::Text) return;
     (number < question.number ? out.before : out.after) = number;
   });
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Packs& question) {
+  const auto list = icons();
+  if (!list) return messages::Fault{question.id, list.error()};
+  const auto places = (*list)->places();
+  messages::PacksFound out{question.id, static_cast<std::uint32_t>(places.size()), std::nullopt};
+  if (!places.empty()) out.first = places.front().number;
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Pack& question) {
+  using Quality = messages::PackFound::Quality;
+  const auto list = icons();
+  if (!list) return messages::Fault{question.id, list.error()};
+  messages::PackFound out;
+  out.id = question.id;
+  out.before = (*list)->before(question.number);
+  out.after = (*list)->after(question.number);
+  const Icons::Place* const place = (*list)->find(question.number);
+  if (place == nullptr) return out;
+  out.quality = place->low ? Quality::Low : Quality::High;
+  const auto read = pack(question.number);
+  if (!read) {
+    out.why = read.error();
+    return out;
+  }
+  for (const Picture& p : (*read)->pictures) {
+    auto& image = out.images.emplace_back();
+    image.name = p.name;
+    image.format = format_of(p.image.format);
+    if (p.image.width == 0) continue;  // not even its head could be read
+    image.width = p.image.width, image.height = p.image.height, image.stored = p.image.levels;
+    if (p.why == Outcome::Ok) image.levels = messages::levels_of(image.width, image.height);
+  }
+  out.more = (*read)->more;
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Image& question) {
+  const auto read = pack(question.number);
+  if (!read) return messages::Fault{question.id, read.error()};
+  if (question.image >= (*read)->pictures.size()) return messages::Fault{question.id, Outcome::NotFound};
+  const Picture& picture = (*read)->pictures[question.image];
+  if (picture.why != Outcome::Ok) return messages::Fault{question.id, picture.why};
+  const std::uint32_t width = picture.image.width, height = picture.image.height;
+  if (question.level >= messages::levels_of(width, height)) return messages::Fault{question.id, Outcome::NotFound};
+  messages::ImageDrawn out{question.id, 0, {}};
+  if (question.column >= messages::tiles_along(width, question.level) ||
+      question.row >= messages::tiles_along(height, question.level)) {
+    return out;  // past its edge
+  }
+  const auto tile = picture_tile(picture.image, question.level, question.column, question.row,
+                                 std::uint32_t{messages::kTileSide});
+  if (!tile) return messages::Fault{question.id, word(tile.error().kind)};
+  out.seen = tile->seen;
+  if (out.seen != 0) out.pixels.assign(tile->pixels.begin(), tile->pixels.end());
   return out;
 }
 
