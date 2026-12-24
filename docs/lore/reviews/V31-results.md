@@ -38,3 +38,6 @@ the key was opened, against A: a helper speaks of his shield, and his prompt, lo
 - **Alexander is seldom given a man's body:** one line of 159 speaks of his ribs. More of them speak of clay and cracks.
 - "Lord" as a cry to heaven stands in four lines. Nothing is done about it.
 - What is said of a fallen friend is right in 89 of the 96 such lines drawn.
+
+**In the game** none of these lines can be heard yet (B88, the note at its end). The Engine has mended the check for
+gendered words in 8912cba3, and the pool's lines keep to it whoever speaks (K749).

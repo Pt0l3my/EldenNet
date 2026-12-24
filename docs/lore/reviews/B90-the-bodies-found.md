@@ -22,5 +22,5 @@ the scripts that one number brings out each of three (y1.98, y1.104). None was s
 **Left as they are.** Pidia is a character without stages, so his body stays unbound. Irina's hangs on more flags than
 have been read. What brings out Iji's is not read yet.
 
-**Second reader:** for the Engine: the three roads, the three `seen_as` and Seluvis's line. The lines for the player were
-read with their tracks.
+**Second reader:** the three roads, the three `seen_as` and Seluvis's line read by the Engine, no change (K749). The lines
+for the player were read with their tracks.
