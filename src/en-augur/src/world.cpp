@@ -88,6 +88,7 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
   update_world(s, t);
   update_player(s, t);
   update_trackers(s, t, ctx);
+  update_fight(t);
   // The engagement machine, for every present character; then the trackers absent too long go.
   for (Tracker& tr : trackers_) {
     tr.transition.reset();
@@ -185,7 +186,8 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
     world_.native_talk_started = t;
   }
   if (!talk) world_.native_talk_since.reset();
-  // A boss fight starts on the bars' rising edge; its Victory evidence is a victory banner seen since.
+  // A boss fight starts on the bars' rising edge; its Victory evidence is a victory banner seen since, or that everyone
+  // its bars have shown is dead (update_fight).
   if (s.boss.active && !was_active) {
     BossFight f;
     f.ordinal = ++fights_;
@@ -196,6 +198,23 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
   if (fight_ && s.ui.banner && !fight_->victory_at && contains(facts_.victory_banners, *s.ui.banner)) {
     fight_->victory_at = t;
   }
+}
+
+void WorldModel::update_fight(Mono t) {
+  if (!fight_) return;
+  BossFight& f = *fight_;
+  for (const proto::BossBar& bar : world_.boss.bars) {
+    const auto same = [&](const Barred& foe) { return foe.handle == bar.handle; };
+    if (std::any_of(f.foes.begin(), f.foes.end(), same)) continue;
+    if (!f.foes.try_push_back(Barred{bar.handle})) break;
+  }
+  bool all = !f.foes.empty();
+  for (Barred& foe : f.foes) {
+    if (const Tracker* tr = foe.fell ? nullptr : find(foe.handle); tr != nullptr && tr->present) foe.fell = tr->chr.dead;
+    all = all && foe.fell;
+  }
+  if (!all) f.fell_at.reset();
+  if (all && !f.fell_at) f.fell_at = t;
 }
 
 void WorldModel::note_player_died(Mono t) {

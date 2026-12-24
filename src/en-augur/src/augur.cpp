@@ -666,7 +666,9 @@ void Augur::resolve_deferred(Mono now, bool timer, const AugurCtx& ctx, EventBat
     std::optional<BossOutcome> outcome;
     const auto& f = world_.fight();
     if (f && f->ordinal == d.pending.fight) {
-      if (f->victory_at && (!f->died_at || *f->victory_at <= *f->died_at)) {
+      const std::optional<Mono> won =
+          f->victory_at && f->fell_at ? std::min(f->victory_at, f->fell_at) : f->victory_at ? f->victory_at : f->fell_at;
+      if (won && (!f->died_at || *won <= *f->died_at)) {
         outcome = BossOutcome::Victory;
       } else if (f->died_at) {
         outcome = BossOutcome::Death;

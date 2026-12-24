@@ -220,6 +220,71 @@ TEST_CASE("BossFightEnded: Victory on its banner, Death on PlayerDied, Left once
   }
 }
 
+// The shipped table has no place for the banner's number: a won fight is seen by its fallen then.
+TEST_CASE("BossFightEnded: with no banner, Victory once everyone a bar has shown is dead") {
+  struct Shown {
+    std::uint64_t handle;
+    bool bar;
+    bool dead;
+  };
+  const auto at = [](Mono t, std::initializer_list<Shown> who) {
+    proto::WorldSnapshot s = snap(t);
+    for (const Shown& w : who) {
+      proto::Chr c = chr(w.handle, {10, 0, 0}, 6);
+      c.dead = w.dead;
+      if (w.dead) c.hp.cur = 0;
+      (void)s.chars.try_push_back(c);
+      if (w.bar) (void)s.boss.bars.try_push_back(proto::BossBar{proto::ChrHandle{w.handle}, 904, 0});
+    }
+    s.boss.active = !s.boss.bars.empty();
+    return s;
+  };
+  const auto outcome = [](Rig& r) {
+    const auto ended = r.of<BossFightEnded>();
+    REQUIRE(ended.size() == 1);
+    return std::get<BossFightEnded>(ended[0].kind).outcome;
+  };
+  Rig r;
+  r.step(at(0, {}));
+  SUBCASE("one foe, whose body goes with its bar") {
+    r.step(at(250, {{kFoe3, true, false}}));
+    r.step(at(4000, {{kFoe3, true, true}}));
+    for (Mono t = 4250; t <= 6000; t += 250) r.step(at(t, {}));
+    CHECK(outcome(r) == BossOutcome::Victory);
+  }
+  SUBCASE("two foes, the second one's bar shown later: both have to fall") {
+    r.step(at(250, {{kFoe3, true, false}}));
+    r.step(at(4000, {{kFoe3, true, true}}));
+    r.step(at(4250, {{kFoe2, true, false}}));
+    for (Mono t = 4500; t <= 9000; t += 250) r.step(at(t, {{kFoe2, true, false}}));
+    r.step(at(9250, {{kFoe2, false, true}}));
+    for (Mono t = 9500; t <= 11000; t += 250) r.step(at(t, {{kFoe2, false, true}}));
+    CHECK(outcome(r) == BossOutcome::Victory);
+  }
+  SUBCASE("two foes, one still standing when the bars go: Left") {
+    r.step(at(250, {{kFoe3, true, false}, {kFoe2, true, false}}));
+    r.step(at(4000, {{kFoe3, true, true}, {kFoe2, true, false}}));
+    for (Mono t = 4250; t <= 14000; t += 250) r.step(at(t, {{kFoe2, false, false}}));
+    r.tick(15100);
+    CHECK(outcome(r) == BossOutcome::Left);
+  }
+  SUBCASE("the Tarnished falls first, and the foe after: Death") {
+    r.step(at(250, {{kFoe3, true, false}}));
+    auto s = at(4000, {{kFoe3, true, false}});
+    s.player->dead = true;
+    r.step(s);
+    s = at(4250, {{kFoe3, true, true}});
+    s.player->dead = true;
+    r.step(s);
+    for (Mono t = 4500; t <= 6000; t += 250) {
+      s = at(t, {});
+      s.player->dead = true;
+      r.step(s);
+    }
+    CHECK(outcome(r) == BossOutcome::Death);
+  }
+}
+
 TEST_CASE("PlaceEntered: stable 2 s, deduplicated per place for 10 min of play") {
   Rig r;
   const auto at = [&](Mono t, std::optional<std::uint32_t> place) {

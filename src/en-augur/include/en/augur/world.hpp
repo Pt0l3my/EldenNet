@@ -193,11 +193,20 @@ struct Squad {
 
 // A boss fight as the outcome reads it: its ordinal in the session, when it started and ended, its bars, and the
 // evidence seen since it started.
+struct Barred {  // one that a great foe's bar has shown
+  ChrHandle handle;
+  bool fell = false;  // seen dead since
+};
+
 struct BossFight {
   std::uint32_t ordinal = 0;
   Mono started = 0;
   proto::FixedVector<proto::BossBar, 3> bars;
   std::optional<Mono> victory_at;  // a victory banner
+  // Everyone a bar of the fight has shown: with all of them dead the fight is won, with a banner or without one (a
+  // build may not give the banner's number).
+  proto::FixedVector<Barred, 8> foes;
+  std::optional<Mono> fell_at;  // when the last of them that stood fell; none while one stands
   std::optional<Mono> died_at;     // a PlayerDied emitted
 };
 
@@ -268,6 +277,7 @@ class WorldModel {
  private:
   void update_player(const proto::WorldSnapshot& s, Mono t);
   void update_world(const proto::WorldSnapshot& s, Mono t);
+  void update_fight(Mono t);  // who the bars have shown, and who of them has fallen
   void update_trackers(const proto::WorldSnapshot& s, Mono t, const AugurCtx& ctx);
   void update_away(Mono t, const AugurCtx& ctx);
   void update_engagement(Tracker& tr, Mono t);
