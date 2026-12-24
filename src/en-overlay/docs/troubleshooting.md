@@ -104,6 +104,9 @@ The lamp at the top of the menu reads one of these words, and How it stands, on 
 - **Loading**: "Loading: EldenNet waits for the world." It passes by itself.
 - **Checking**: "EldenNet checks that this session is offline and solo." or "EldenNet missed a reading of the game and
   waits for the next." It passes by itself.
+- **Still waiting**: "EldenNet is still waiting for a part of the game, and goes on trying: System › Status says which."
+  It shows after half a minute in the world with nobody able to answer yet. Play on: it goes on trying. If it stays,
+  send your logs, as [Reporting a bug](doc:troubleshooting#Reporting a bug) says.
 - **Waiting for a model**: EldenNet reads the game, but no model answers Conversation yet. Home says "EldenNet reads the
   game. Characters speak once a model answers Conversation: AI › Providers says what is missing." Open AI › Providers:
   its Now line says what is missing.
