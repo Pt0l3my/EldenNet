@@ -1722,3 +1722,54 @@ refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-2
   one. Asking that the one entry be the main player brought the 50 to none, in a copy.
 - **What a start-up test should hold besides:** an object that empties for half a second in a good world, a body without a name, a number of the screen's that no round has met. Each switched something
   off for the session.
+
+### y1.90 The reader and the core tested together: a corrected identity is lost in the core, and "told once" has to be forgotten at the title
+
+`2026-12-24` · FACT (on the fake game) · `#devkit` `#gate` · refs: y1.89; ARCH§9; QY117; QY120
+
+- **Method:** the fake game's reader feeds its messages and snapshots straight into the core's step, with no store. Each side has a suite of its own, and neither sees what the other does with its answer. 250 random
+  starts take seconds.
+- **A second character told by the first one's name:** when the reader corrects itself in the world, the core takes the new identity only at the next loading screen. Until then everything is kept under the
+  wrong key. A test of the reader alone passes. In a copy, letting the core leave the world when the identity told is another one mends it.
+- **The same character again:** the core forgets who it was at the title. A reader that remembers what it told so as not to repeat it, and tells nothing for the next world, leaves the core at the title for good, with
+  every group read and no banner. What was told is therefore told anew for each world.
+- **A screen's number that no round has met** takes the core out of the world for as long as it lasts, which ends a talk (the talk's end by reading, the phase seen).
+
+### y1.91 One reading dropped as torn costs five seconds of EldenNet, so a torn reading is read again at once; the share in the real game is not known yet
+
+`2026-12-24` · FACT (on the fake game) · `#devkit` `#gate` `#lodestar` · refs: y1.90; WHY§319; WHY§1352; WHY§1359; ARCH§5.1; QY121; QY122; K680; wip/start 26d3f25a
+
+- **Why it costs so much:** on a thread of our own a reading can catch the game changing a structure, and is then dropped. The next one is marked with a gap, the gate shuts on a gap, and opens again after five
+  seconds. Awake over half an hour of quiet play, by the share of readings torn: 0.1%, 94%; 0.5%, 77%; 1%, 58%; 2%, 36%; 5%, 7%. Every group reads well meanwhile, so nothing says why.
+- **The mend (Engine took it):** a torn reading is read again at once, twice at most, inside the same period, so that no period goes unseen and the gate's rule stays as it is. Awake 100% at every share above. Only
+  for torn ones: a lifecycle change held for its second sighting would confirm itself if it were read again at once.
+- **Not known:** how often the real game tears a reading. The full reading has not run on our own thread there yet. The log now counts readings good, torn, held and lost, which will tell after the owner's next run.
+- **Still five seconds:** a blip of the screen or of the characters' object that lasts one reading, and a core more than two readings late. Engine leaves both until a real run gives numbers.
+- **The whole start-up mend, checked with the same rig:** 250 of 250 random starts end awake for the right character (166 before it), and no call was allowed beside others in 400 random starts, also with the
+  statics changing under up to one copy in fifty.
+- **A trap in such a rig:** the harness wrote the screen's number through a static that it had just emptied itself. The fake game then still stood at the title while the harness thought it was loading, and the gate
+  looked wrong when it was right. What is changed under a reading has to be put back before the rig writes again.
+- **Kept as a test:** `tests/seam` (`en_seam_tests`) runs the reader and the core together in under a second. Each of three deliberate faults (no second reading, an identity never corrected, a gate that takes two
+  players for one) fails exactly one of its cases.
+
+### y1.92 A made world smaller than the game's hid a fault that would have kept EldenNet asleep for good: the reader ran out of copies at every fourth reading
+
+`2026-12-24` · FACT (on the fake game, at the game's sizes) · `#devkit` `#gate` `#lodestar` · refs: y1.91; O209; WHY§458; ARCH§5.1; QY124; QY125; QY126; K684; test/start-read b801f754
+
+- **The fault:** a reading may make 512 copies, and one that needs more is dropped whole. Every fourth reading looks up the watched flags: 192 of them in 34 groups, each group looked for from the root of the
+  game's tree of 11,928, some fourteen copies a group. That is about 500 copies beside the 98 to 306 of the rest. So one reading in four was dropped, the next had a gap, and the gate never opened: awake 0.0% of
+  the time, with every group well and no reason told.
+- **Why nobody saw it:** the fake game's tree had three groups; the list of flags had grown from 145 to 192; and the rounds in the real game read with 8,192 copies, through the probe and not through the shell. Each
+  part had passed.
+- **The mend (Engine's, on wip/start):** 4,096 copies and 1 MiB for the reader on its own thread, and a flag frame that gives itself up when little is left. In the rig, 1,024, 2,048 and 4,096 copies all end awake
+  as they should.
+- **The most a reading takes, everything at the game's size:** 1,358 copies and 101 KiB, measured with the tree, 48 characters, every known place within reach and 16 texts asked. With what the rig leaves out about
+  1,550, and with the deepest tree there can be about 2,300 (both reckoned). By the fifth round's times, 0.2 to 0.3 ms.
+- **A second way into it:** the place look-up asks up to 18 flags. With 512 copies and many known places near, it ran out, had no answer, and asked again at once: every reading was dropped. It should look at what is
+  left before each flag, as the flag frame does now.
+- **What a rig needs, besides being right:** the game's sizes. The ones known: 11,928 flag groups; 125 characters in the near list, of which 48 are walked; 7,045 rows of characters; 472 and 422 rows of places; six
+  places for players. The seam test now runs with the shipped content and a tree of that size, and asks that the most a reading takes is no more than half of what it may.
+- **A trap in the rig:** the core gives out its list of flags in its first step, which is a lifecycle message. The rig passed on what the core wants only from snapshots, so the reader had no list, and the case
+  passed at first without the mend.
+- **The rest of the way from start to awake** was held against the rounds' records and agrees: the known flag, the screen's numbers, the players' list, the journey, the clock, the camera, the classes, the texts' and
+  the number tables' forms.
