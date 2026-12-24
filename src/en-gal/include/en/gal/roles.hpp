@@ -72,8 +72,9 @@ enum class Cls : std::uint8_t {
   ParamRow, Summons, SummonSlot, TalkWorld, TalkRecord, SpeechA, SpeechB, Speech,
   HudLeads,
   GripNode,
+  Animation,
 };
-inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::GripNode) + 1;
+inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::Animation) + 1;
 
 [[nodiscard]] std::string_view label(Cls c) noexcept;
 // The class an item's instance has (the singletons' and the statics'); nothing for the function.
@@ -118,8 +119,11 @@ enum class Fld : std::uint8_t {
   MapPos, MapId,
   // What the grab's part leads to, which holds the throw's state (round 39's tape; roles.cpp).
   GripNodeAt,
+  // What a character is doing, by its animation's number, and whether it has noticed the player (round 48's tapes;
+  // roles.cpp).
+  PartsAnimation, AnimationNumber, Noticed,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::GripNodeAt) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::Noticed) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 

@@ -29,6 +29,7 @@ LayoutRule layout_rule(Fld field) noexcept {
     case Cls::Reaction:
     case Cls::Grip:
     case Cls::GripNode:
+    case Cls::Animation:
     case Cls::Speech:
     case Cls::Settings:
     case Cls::GameState:

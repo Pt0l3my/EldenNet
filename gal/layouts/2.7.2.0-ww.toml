@@ -614,6 +614,8 @@ speech = { off = 0x50, ty = "ptr", group = "world", status = "confirmed" }
 # From package 50's third job, CONFIRMED by round 41 (below): the second part and the eighteenth.
 reaction = { off = 0x8, ty = "ptr", group = "combat", status = "confirmed" }
 grip = { off = 0x88, ty = "ptr", group = "combat", status = "confirmed" }
+# A LEAD of round 48: the part that leads to the animation the character is in (the class `animation`, below).
+animation = { off = 0x18, ty = "ptr", group = "world", status = "lead" }
 
 # The number is one for as long as a character reels from a hit, and nothing otherwise: no kind of a hit, so it has a
 # name of its own (Engine's K446), and the older name, recv_dmg_type, has no place. CONFIRMED by round 41, where
@@ -640,6 +642,14 @@ copy_size = 0x80
 status = "lead"
 fields = { throw_state = { off = 0x68, ty = "i32", group = "combat", status = "confirmed" } }
 
+# A LEAD of round 48 (Engine's K707): the number of the animation a character is in. 703 for the whole sleep of a
+# sellsword and 1703 as he rose; 700, 701, 703 and 704 on soldiers and beasts at rest. 700 to 799 is read as "rests in a
+# pose", not as sleep: that rests on one man.
+[class.animation]
+copy_size = 0xD8
+status = "lead"
+fields = { number = { off = 0xD0, ty = "i32", group = "world", status = "lead" } }
+
 [class.vitals]
 copy_size = 0x160
 status = "lead"
@@ -650,6 +660,9 @@ fp = { off = 0x148, ty = "i32", group = "world", status = "confirmed" }
 max_fp = { off = 0x14C, ty = "i32", group = "world", status = "confirmed" }
 stamina = { off = 0x154, ty = "i32", group = "world", status = "confirmed" }
 max_stamina = { off = 0x158, ty = "i32", group = "world", status = "confirmed" }
+# A LEAD of round 48 (Engine's K707): 1 at the first look on 41 of some 45 characters, more once one had noticed the
+# player, nothing once it was dead. Four stood at 2 from the first look on, so what 2 says is not known.
+noticed = { off = 0xA0, ty = "i32", group = "world", status = "lead" }
 
 [class.motion]
 copy_size = 0x80

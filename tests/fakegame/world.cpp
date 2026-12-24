@@ -179,7 +179,7 @@ FG::ActorParts* make_parts(std::int32_t max_hp, std::int32_t hp) {
   parts->react = make<FG::ReactPart>();
   parts->grip = make<FG::GripPart>();
   parts->grip->node = make<FG::GripNode>();
-  *parts->vitals = FG::VitalsPart{max_hp, hp, 90, 80, 120, 110};
+  *parts->vitals = FG::VitalsPart{max_hp, hp, 90, 80, 120, 110, 0, 0};
   parts->motion->pos[3] = 1.0f;
   parts->react->recv_dmg_type = 0;
   parts->grip->node->throw_state = 0;
@@ -197,6 +197,7 @@ void free_parts(FG::ActorParts* parts) {
   VirtualFree(parts->react, 0, MEM_RELEASE);
   VirtualFree(parts->grip->node, 0, MEM_RELEASE);
   VirtualFree(parts->grip, 0, MEM_RELEASE);
+  if (parts->anim != nullptr) VirtualFree(parts->anim, 0, MEM_RELEASE);
   VirtualFree(parts, 0, MEM_RELEASE);
 }
 
@@ -955,6 +956,18 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         a.parts->vitals->hp = std::max(1, a.parts->vitals->hp - a.parts->vitals->max_hp / 10);
         a.last_hit_by = by == 0 ? w.player->a.handle : w.npcs[by - 1]->a.handle;
         fakegame::status("near_blow by=%u on=%u", by, on);
+      }
+    }
+    // --near-life: what one near is doing, and whether it has noticed the player.
+    {
+      const std::vector<std::uint32_t>& life = fakegame::options().near_life;
+      for (std::size_t i = 0; i + 3 < life.size(); i += 4) {
+        if (!crossed(life[i]) || life[i + 1] == 0 || life[i + 1] > w.npcs.size()) continue;
+        FG::ActorParts* const parts = w.npcs[life[i + 1] - 1]->a.parts;
+        if (parts->anim == nullptr) parts->anim = fakegame::make<FG::AnimPart>();
+        parts->anim->number = static_cast<std::int32_t>(life[i + 2]);
+        parts->vitals->noticed = static_cast<std::int32_t>(life[i + 3]);
+        fakegame::status("near_life who=%u anim=%u noticed=%u", life[i + 1], life[i + 2], life[i + 3]);
       }
     }
     // --block-at-s, --block-at-frame: the player crosses into another block.

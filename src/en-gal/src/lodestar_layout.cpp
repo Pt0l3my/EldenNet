@@ -222,12 +222,20 @@ struct LayoutWatch::Impl {
     LayoutFelled of;
     std::uint32_t character = 0, looks = 0, from_ms = 0, to_ms = 0;
   };
+  struct Lead {
+    std::uint64_t handle = 0;
+    std::uint32_t kind = 0, entity = 0, dead = 0, rests = 0, noticed = 0;
+    std::uint32_t character = 0, looks = 0, from_ms = 0, to_ms = 0;
+  };
   std::vector<LayoutAsk> asks;
   std::vector<Row> rows;
   std::vector<Stand> stands;
   std::vector<Felled> felled;
   std::uint32_t characters = 0, felled_looks = 0, felled_more = 0;
   bool wants_felled = false;
+  std::vector<Lead> leads;
+  std::uint32_t leads_characters = 0, leads_looks = 0, leads_more = 0;
+  bool wants_leads = false;
   std::atomic<std::uint32_t> marks{0};
   std::uint64_t began_us = 0, due_us = 0, took_us = 0, most_us = 0;
   std::uint32_t looks = 0;
@@ -246,6 +254,10 @@ LayoutWatch::LayoutWatch(std::vector<LayoutAsk> asks, const std::array<std::uint
   impl_->wants_felled = std::any_of(impl_->asks.begin(), impl_->asks.end(),
                                     [](const LayoutAsk& a) { return a.field == roles::Fld::ChrFelledBy; });
   if (impl_->wants_felled) impl_->felled.reserve(kMaxFelled);
+  impl_->wants_leads = std::any_of(impl_->asks.begin(), impl_->asks.end(), [](const LayoutAsk& a) {
+    return a.field == roles::Fld::AnimationNumber || a.field == roles::Fld::Noticed;
+  });
+  if (impl_->wants_leads) impl_->leads.reserve(kMaxLeads);
 }
 LayoutWatch::~LayoutWatch() = default;
 
@@ -344,6 +356,45 @@ void LayoutWatch::felled(std::uint64_t now_us, std::span<const LayoutFelled> one
   }
 }
 
+bool LayoutWatch::wants_leads() const noexcept { return impl_->wants_leads; }
+
+void LayoutWatch::leads(std::uint64_t now_us, std::span<const LayoutNearLead> ones) noexcept {
+  Impl& m = *impl_;
+  if (!m.wants_leads) return;
+  if (m.began_us == 0) m.began_us = now_us;
+  const auto ms = static_cast<std::uint32_t>(std::min<std::uint64_t>((now_us - m.began_us) / 1000, 0xFFFF'FFFFu));
+  const auto word = [](const std::optional<std::int64_t>& v) {
+    return v && *v >= 0 && *v < 0xFFFF'FFFFLL ? static_cast<std::uint32_t>(*v) : 0xFFFF'FFFFu;
+  };
+  const std::lock_guard lock(m.mutex);
+  ++m.leads_looks;
+  for (const LayoutNearLead& one : ones) {
+    if (one.handle == 0) continue;
+    // An animation is told by its number only while it is one of rest: a fight has a new one every second.
+    Impl::Lead now{one.handle, one.kind, one.entity, one.dead ? 1u : 0u,
+                   one.animation && !rests_in_a_pose(*one.animation) ? 0u : word(one.animation), word(one.noticed)};
+    const auto last = std::find_if(m.leads.rbegin(), m.leads.rend(), [&](const Impl::Lead& row) {
+      return row.handle == now.handle && row.kind == now.kind;
+    });
+    if (last != m.leads.rend()) {
+      if (last->dead == now.dead && last->rests == now.rests && last->noticed == now.noticed) {
+        ++last->looks;
+        last->to_ms = ms;
+        continue;
+      }
+      now.character = last->character;
+    }
+    if (m.leads.size() >= kMaxLeads) {
+      ++m.leads_more;
+      continue;
+    }
+    if (now.character == 0) now.character = ++m.leads_characters;
+    now.looks = 1;
+    now.from_ms = now.to_ms = ms;
+    m.leads.push_back(now);
+  }
+}
+
 std::uint32_t LayoutWatch::moved(std::size_t field) const noexcept {
   const std::lock_guard lock(impl_->mutex);
   return field < impl_->rows.size() ? impl_->rows[field].moved : 0;
@@ -374,6 +425,11 @@ LayoutFound LayoutWatch::found() const {
   }
   f.felled_looks = m.felled_looks;
   f.felled_more = m.felled_more;
+  for (const Impl::Lead& r : m.leads) {
+    f.leads.insert(f.leads.end(), {r.character, r.kind, r.entity, r.dead, r.rests, r.noticed, r.looks, r.from_ms, r.to_ms});
+  }
+  f.leads_looks = m.leads_looks;
+  f.leads_more = m.leads_more;
   return f;
 }
 

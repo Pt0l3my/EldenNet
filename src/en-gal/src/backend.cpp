@@ -514,9 +514,24 @@ void ErBackend::read_session(const GameThread& gt, proto::WorldSnapshot& out) {
   out.session.ersc_loaded = false;
 }
 
+bool ErBackend::confirmed(Fld f) const noexcept {
+  const FieldLayout* const field = b_.field(f);
+  const ClassLayout* const cls = b_.cls(roles::spec(f).cls);
+  return field != nullptr && cls != nullptr && field->status.value_or(cls->status) == LayoutStatus::Confirmed;
+}
+
+// The number of the animation a character is in, through its parts: nothing where the table places it nowhere, or a copy
+// failed (which charges no group: nothing else rests on it).
+std::optional<std::int64_t> ErBackend::animation_of(const GameThread& gt, const ObjView& parts) {
+  const auto at = parts.ptr(b_.field(Fld::PartsAnimation));
+  if (!at || *at == 0 || *at % 8 != 0) return std::nullopt;
+  const auto held = object(gt, Group::World, Cls::Animation, *at, kAnimation, nullptr, false);
+  return held ? held->integer(b_.field(Fld::AnimationNumber)) : std::nullopt;
+}
+
 bool ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::Meter& hp, std::array<float, 3>& pos,
                            std::int32_t* recv_dmg, std::uint8_t* throw_state, bool* reels, proto::Meter* fp,
-                           proto::Meter* stamina) {
+                           proto::Meter* stamina, BodyLeads* leads) {
   const auto parts_addr = chr_obj.ptr(b_.field(Fld::ChrParts));
   if (!parts_addr || *parts_addr == 0) return false;
   const auto parts = object(gt, Group::World, Cls::Parts, *parts_addr, kParts);
@@ -537,10 +552,15 @@ bool ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::
   hp = *h;
   if (fp != nullptr) *fp = meter(Fld::Fp, Fld::MaxFp).value_or(proto::Meter{});
   if (stamina != nullptr) *stamina = meter(Fld::Stamina, Fld::MaxStamina).value_or(proto::Meter{});
+  // Round 48's leads: a snapshot says them only once the table calls their places confirmed (Engine's K707).
+  if (leads != nullptr && confirmed(Fld::Noticed)) leads->noticed = vit->integer(b_.field(Fld::Noticed));
   const auto mot = object(gt, Group::World, Cls::Motion, *mot_addr, kMotion);
   if (!mot) return false;
   for (std::size_t i = 0; i < 3; ++i) pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
   if (!finite3(pos)) return false;
+  if (leads != nullptr && confirmed(Fld::PartsAnimation) && confirmed(Fld::AnimationNumber)) {
+    leads->animation = animation_of(gt, *parts);
+  }
   if (book_.live(Group::Combat)) {
     if (recv_dmg != nullptr || reels != nullptr) {
       const auto a = parts->ptr(b_.field(Fld::PartsReaction));
@@ -802,7 +822,8 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
     }
     std::int32_t recv = 0;
     std::uint8_t thr = 0;
-    if (!read_parts(gt, *c, ch.hp, ch.pos, &recv, &thr, &ch.reels, nullptr, nullptr)) {
+    BodyLeads leads;
+    if (!read_parts(gt, *c, ch.hp, ch.pos, &recv, &thr, &ch.reels, nullptr, nullptr, &leads)) {
       if (reader_.spent() || book_.state(Group::World) == proto::GroupState::Tripped) return;
       soft(Group::World);
       continue;
@@ -814,6 +835,10 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
     }
     // Dead by both: the bit alone stood on a foe that fought on (round 41), and every foe that fell had both at once.
     ch.dead = ch.hp.cur == 0 && c->bit(b_.field(Fld::ChrDead)).value_or(false);
+    if (!ch.dead) {
+      if (leads.animation) ch.rests = rests_in_a_pose(*leads.animation);
+      if (leads.noticed && *leads.noticed >= 1) ch.noticed = *leads.noticed > 1;
+    }
     ch.recv_dmg_type = recv;
     ch.throw_state = thr;
     ch.dist_m = out.player ? distance(ch.pos, out.player->pos) : *dist;
@@ -1724,6 +1749,20 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
               if (const auto by = felled_field != nullptr ? c->u64(felled_field) : std::nullopt) {
                 one.felled = WorldAlone::NearOne::kByAnother;  // (told apart below, once every handle is known)
                 felled[done.near_one_n - 1] = *by;
+              }
+              if (near_leads_ && one.distance >= 0 && one.distance <= opts_.keep_within_m) {
+                // What a job asks of each: as the table has it, lead or not.
+                const std::uint64_t parts_at = c->ptr(b_.field(Fld::ChrParts)).value_or(0);
+                const auto parts = parts_at != 0 ? object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false)
+                                                 : std::nullopt;
+                if (parts) {
+                  one.animation = animation_of(gt, *parts);
+                  const std::uint64_t vit_at = parts->ptr(b_.field(Fld::PartsVitals)).value_or(0);
+                  const auto vit = vit_at != 0 && b_.field(Fld::Noticed) != nullptr
+                                       ? object(gt, Group::World, Cls::Vitals, vit_at, kVitals, nullptr, false)
+                                       : std::nullopt;
+                  if (vit) one.noticed = vit->integer(b_.field(Fld::Noticed));
+                }
               }
             }
             if (const auto block = block_of(c->integer(block_field))) {

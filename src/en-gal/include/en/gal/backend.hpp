@@ -331,6 +331,9 @@ class ErBackend final : public proto::GameBackend {
       enum Felled : std::uint8_t { kNotRead = 0, kByNoOne = 1, kBySelf = 2, kByNear = 3, kByAnother = 4 };
       std::uint8_t felled = kNotRead;
       std::uint32_t felled_kind = 0;
+      // The number of the animation it is in and how far it has noticed the player (round 48's leads), where a job asks
+      // (set_near_leads) and it stands within the reach a snapshot keeps.
+      std::optional<std::int64_t> animation, noticed;
     };
     static constexpr std::size_t kNearOnes = kWalkMost;
     std::array<NearOne, kNearOnes> near_ones{};
@@ -423,6 +426,8 @@ class ErBackend final : public proto::GameBackend {
   // The leads for the game's menus by family are read by world_alone only where the caller asks for them (the
   // thirty-fifth round's plan), as the summoned are: a run that does not use them takes no reads for them.
   void set_menu_leads(bool on) noexcept { menu_leads_ = on; }
+  // Whether world_alone's call with the fields reads each near character's animation and what it has noticed.
+  void set_near_leads(bool on) noexcept { near_leads_ = on; }
   // How many of the near list's elements world_alone walks (kWalkEntries unless a round asks; kWalkMost at most).
   void set_walk(std::uint32_t entries) noexcept { walk_ = std::clamp<std::uint32_t>(entries, 1, kWalkMost); }
   [[nodiscard]] ReadMode last_mode() const noexcept { return mode_; }
@@ -495,8 +500,16 @@ class ErBackend final : public proto::GameBackend {
   // A character's parts: vitals and motion (world), reaction and grip (combat). Fills `chr`; false on a world fault.
   // Whom a character speaks to, by its speech part, as read; nothing where the layout binds no row of the way.
   std::optional<std::uint64_t> spoken_to(const proto::GameThread& gt, const ObjView& chr);
+  // Round 48's leads as read_parts reads them: the number of the animation, and how far it has noticed the player.
+  struct BodyLeads {
+    std::optional<std::int64_t> animation, noticed;
+  };
   bool read_parts(const proto::GameThread& gt, const ObjView& chr_obj, proto::Meter& hp, std::array<float, 3>& pos,
-                  std::int32_t* recv_dmg, std::uint8_t* throw_state, bool* reels, proto::Meter* fp, proto::Meter* stamina);
+                  std::int32_t* recv_dmg, std::uint8_t* throw_state, bool* reels, proto::Meter* fp, proto::Meter* stamina,
+                  BodyLeads* leads = nullptr);
+  std::optional<std::int64_t> animation_of(const proto::GameThread& gt, const ObjView& parts);
+  // Whether the table places the field and calls it confirmed, by its own status or its class's.
+  [[nodiscard]] bool confirmed(roles::Fld f) const noexcept;
   // Text and params (readers.cpp).
   bool text_lookup(const proto::GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out);
   StoreName name_of(const proto::GameThread& gt, std::int32_t number,
@@ -582,6 +595,7 @@ class ErBackend final : public proto::GameBackend {
   bool flag_frame_due_ = false;
   bool summons_ = false, summons_near_ = false;
   bool menu_leads_ = false;
+  bool near_leads_ = false;
   // The main player's handle and address as world_alone last read them (0: not read), for foes_look to count the
   // words that name the main player apart; and foes_look's copies. Told to no caller.
   std::uint64_t self_handle_seen_ = 0;

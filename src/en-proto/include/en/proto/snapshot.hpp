@@ -339,6 +339,10 @@ struct Chr {
   bool on_screen = false;
   StatusSet statuses = StatusSet::None;
   std::optional<bool> asleep;  // empty until S8
+  // It rests in a pose (sits, lies or leans), and it has noticed the player: each empty where the build's table has no
+  // confirmed place for it, and of the dead.
+  std::optional<bool> rests;
+  std::optional<bool> noticed;
   // Switched off by the game: loaded, and not there. Empty where not read; the core fills it then (en-core's There).
   std::optional<bool> off;
   BlockId block;

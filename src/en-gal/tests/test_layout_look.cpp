@@ -33,7 +33,9 @@ struct Rig {
   std::optional<Discovery> found;
   std::optional<ErBackend> backend;
   en::proto::GameThread gt = en::proto::GameThread::issue();
-  explicit Rig(const std::vector<std::pair<std::string, std::string>>& changes = {}, const WorldOptions& world = {}) : w(world) {
+  explicit Rig(const std::vector<std::pair<std::string, std::string>>& changes = {}, const WorldOptions& world = {},
+               LayoutMode mode = LayoutMode::Release)
+      : w(world) {
     w.world();
     std::string layout = w.layout;
     for (const auto& [from, to] : changes) {
@@ -46,6 +48,7 @@ struct Rig {
     DiscoveryOptions options;
     options.frame = FrameProvider::OwnThread;
     options.partial = true;
+    options.mode = mode;
     auto d = discover(*w.sys, *gated, w.patterns, layout, options);
     if (!d.has_value()) {
       for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
@@ -373,6 +376,103 @@ TEST_CASE("layout watch: whom the characters near name as who felled them, a row
   watch.felled(now, many);
   CHECK(watch.found().felled.size() == 9 * Watch::kMaxFelled);
   CHECK(watch.found().felled_more == 4);
+}
+
+TEST_CASE("leads: who rests and who has noticed the player, in a snapshot once confirmed, and for a job as the table has them") {
+  for (const char* status : {"confirmed", "lead"}) {
+    const bool sure = std::string_view(status) == "confirmed";
+    CAPTURE(status);
+    const std::string of = std::string(", group = \"world\", status = \"") + status + "\" }";
+    Rig r({{"grip = { off = 0x18, ty = \"ptr\", group = \"combat\" }\n",
+            "grip = { off = 0x18, ty = \"ptr\", group = \"combat\" }\nanimation = { off = 0x20, ty = \"ptr\"" + of + "\n"},
+           {"[class.vitals]\n", "[class.animation]\ncopy_size = 0x20\nstatus = \"confirmed\"\nfields = { number = { off = 0x10, ty = \"i32\"" + of + " }\n\n[class.vitals]\n"},
+           {"max_stamina = { off = 0x14, ty = \"i32\", group = \"world\" }\n",
+            "max_stamina = { off = 0x14, ty = \"i32\", group = \"world\" }\nnoticed = { off = 0x18, ty = \"i32\"" + of + "\n"}},
+          {}, sure ? LayoutMode::Release : LayoutMode::Dev);
+    FakeWorld& w = r.w;
+    const auto part = [&](std::uint64_t chr, std::uint64_t at) {
+      return w.mem.get<std::uint64_t>(w.mem.get<std::uint64_t>(chr + 0x30) + at);
+    };
+    const auto handle = [&](std::size_t i) { return w.mem.get<std::uint64_t>(w.npcs[i] + 0x8); };
+    auto s = std::make_unique<en::proto::WorldSnapshot>();
+    const auto told = [&](std::size_t i) {
+      const auto c = std::find_if(s->chars.begin(), s->chars.end(), [&](const auto& x) { return x.handle.raw == handle(i); });
+      REQUIRE(c != s->chars.end());
+      return std::pair{c->rests, c->noticed};
+    };
+    using Told = std::pair<std::optional<bool>, std::optional<bool>>;
+    REQUIRE(w.npcs.size() >= 4);
+    REQUIRE(r.backend->snapshot(r.gt, *s).has_value());
+    CHECK(told(0) == Told{});  // no animation there, and a number of noticing that says nothing
+    // One rests, one gets up and has noticed the player, one is dead, and one stands.
+    const std::array<std::int32_t, 4> numbers = {703, 1703, 703, 800}, seen = {1, 2, 3, 0};
+    for (std::size_t i = 0; i < numbers.size(); ++i) {
+      const std::uint64_t held = w.mem.alloc(0x20);
+      w.mem.put<std::int32_t>(held + 0x10, numbers[i]);
+      w.mem.put<std::uint64_t>(w.mem.get<std::uint64_t>(w.npcs[i] + 0x30) + 0x20, held);
+      w.mem.put<std::int32_t>(part(w.npcs[i], 0x0) + 0x18, seen[i]);
+    }
+    REQUIRE(r.backend->snapshot(r.gt, *s).has_value());
+    CHECK(told(0) == (sure ? Told{true, false} : Told{}));
+    CHECK(told(1) == (sure ? Told{false, true} : Told{}));
+    CHECK(told(2) == Told{});
+    CHECK(told(3) == (sure ? Told{false, std::nullopt} : Told{}));
+    CHECK_FALSE(s->health.groups[static_cast<std::size_t>(en::proto::Group::World)].state == en::proto::GroupState::Tripped);
+    // A job reads them of each one near, lead or not, and only where it asked.
+    using WA = ErBackend::WorldAlone;
+    const auto near_one = [&](const WA& a, std::size_t i) {
+      const auto end = a.near_ones.begin() + a.near_one_n;
+      const auto one = std::find_if(a.near_ones.begin(), end, [&](const WA::NearOne& x) { return x.handle == handle(i); });
+      REQUIRE(one != end);
+      return *one;
+    };
+    const WA quiet = r.backend->world_alone(r.gt, true);
+    CHECK_FALSE(near_one(quiet, 0).animation.has_value());
+    CHECK_FALSE(near_one(quiet, 0).noticed.has_value());
+    r.backend->set_near_leads(true);
+    const WA asked = r.backend->world_alone(r.gt, true);
+    CHECK(near_one(asked, 0).animation == 703);
+    CHECK(near_one(asked, 1).animation == 1703);
+    CHECK(near_one(asked, 1).noticed == 2);
+    CHECK(near_one(asked, 3).animation == 800);
+    CHECK(near_one(asked, 3).noticed == 0);
+  }
+  CHECK(rests_in_a_pose(700));
+  CHECK(rests_in_a_pose(799));
+  CHECK_FALSE(rests_in_a_pose(699));
+  CHECK_FALSE(rests_in_a_pose(800));
+}
+
+TEST_CASE("layout watch: who rests and who has noticed the player, a row a state of each one near") {
+  using Watch = lodestar::LayoutWatch;
+  const LayoutNearLead asleep{71, 40'500, 9'001, false, 703, 1}, up{71, 40'500, 9'001, false, 1703, 2},
+      hits{71, 40'500, 9'001, false, 3000, 2}, dead{71, 40'500, 9'001, true, std::nullopt, 0},
+      other{72, 43'110, 0, false, std::nullopt, 1}, nameless{0, 43'110, 0, false, 700, 1};
+  Watch quiet({ask("character.felled_by")});
+  CHECK_FALSE(quiet.wants_leads());
+  quiet.leads(1'000, std::array{asleep});
+  CHECK(quiet.found().leads_looks == 0);
+  for (const char* field : {"animation.number", "vitals.noticed"}) CHECK(Watch({ask(field)}).wants_leads());
+
+  Watch watch({ask("animation.number"), ask("vitals.noticed")});
+  CHECK_FALSE(watch.wants_felled());
+  std::uint64_t now = 9'000'000;
+  for (const auto& ones : {std::vector{asleep, other, nameless}, std::vector{asleep}, std::vector{up, other}, std::vector{hits},
+                           std::vector{dead}}) {
+    watch.leads(now, ones);
+    now += 200'000;
+  }
+  constexpr std::uint32_t kNone = 0xFFFF'FFFF;
+  CHECK(watch.found().leads_looks == 5);
+  CHECK(watch.found().leads == std::vector<std::uint32_t>{1, 40'500, 9'001, 0, 703, 1, 2, 0, 200,       //
+                                                          2, 43'110, 0, 0, kNone, 1, 2, 0, 400,         //
+                                                          1, 40'500, 9'001, 0, 0, 2, 2, 400, 600,       // (up, and in the fight)
+                                                          1, 40'500, 9'001, 1, kNone, 0, 1, 800, 800});
+  std::vector<LayoutNearLead> many;
+  for (std::uint64_t h = 100; h < 100 + Watch::kMaxLeads; ++h) many.push_back({h, 43'110, 0, false, 700, 1});
+  watch.leads(now, many);
+  CHECK(watch.found().leads.size() == 9 * Watch::kMaxLeads);
+  CHECK(watch.found().leads_more == 4);
 }
 
 // ---- The two stores of tables through EldenNet's own reader (package 52) ----
