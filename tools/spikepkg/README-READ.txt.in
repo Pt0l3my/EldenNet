@@ -1,29 +1,47 @@
-EldenNet, the read-only round (package @LABEL@)
+EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-FOUR JOBS, under an hour together, in any order and on any day. Each starts the game, asks a few things of you, and ends
-when you quit the game. EldenNet only reads. If you have time for one alone, take 1-camp.cmd: EldenNet waits for that
-answer most. You need:
+FOUR JOBS, in any order and on any day. Each starts the game, asks a few things of you, and ends when you quit the game.
+EldenNet only reads. If you have time for one alone, take 2-shack.cmd: it can be done only once with a character.
 
-  - for 1-camp.cmd and 4-hands.cmd, your usual character for tests;
-  - for 2-lines.cmd and 3-foe.cmd, the new character who met the witch at the church in package 57, or another who is
-    early in the game. It must not have freed the great jar, struck the small tree or beaten the great foe before the
-    castle. What of these is done already may be left out.
 
-I tell you in the chat who is meant by each of these, and where they are.
+Which character for which job
+-----------------------------
+
+  1-margit.cmd, 2-shack.cmd and 4-road.cmd: ONE EARLY CHARACTER, in its first journey, for whom all of this is true:
+
+    - Margit, the Fell Omen, is still alive (he guards the bridge to Stormveil Castle);
+    - it has never spoken with Roderika, the woman in the red hood in the Stormhill Shack;
+    - it has never spoken with D, Hunter of the Dead, the knight on the road before Summonwater Village;
+    - it has never rested at a grace in Liurnia of the Lakes: Roderika leaves the shack then;
+    - the great foe in the water of Summonwater Village, the Tibia Mariner, is still alive: D leaves the road after it.
+
+    The test character of package 58's 2-lines.cmd fits, if you have spoken with none of the two since. It may gain
+    levels, weapons and flasks between the jobs, as you like.
+    (For the last step of 4-road.cmd the small tree must not have been struck yet. If it has, leave that step out.)
+
+  3-hold.cmd: YOUR USUAL CHARACTER for tests, or any for whom Roderika is in the Roundtable Hold.
 
 
 The jobs
 --------
 
-  1-camp.cmd   soldiers at their camp, by day and   about 20 minutes, slow fights
-               by night, and one who sleeps
-  2-lines.cmd  people who call out to you unasked   about 15 minutes, no fight
-  3-foe.cmd    a great foe who speaks               about 10 minutes, one hard fight that you may lose
-  4-hands.cmd  a weapon held in one hand, and in    about 3 minutes, no fight
-               both
+  1-margit.cmd  beat Margit before Stormveil Castle,   as long as the fight takes you
+                and get the first talisman pouch
+  2-shack.cmd   Roderika's first meeting, at the       about 5 minutes, no fight
+                Stormhill Shack
+  3-hold.cmd    Roderika in the Roundtable Hold        about 5 minutes, no fight
+  4-road.cmd    D's first meeting, on the road to      about 15 minutes, a short fight
+                Summonwater Village, then two of
+                the village's skeletons, then a
+                minute beside the tree that calls
+
+  IF MARGIT IS TOO HARD, do 2-shack.cmd before him: by the players' wiki Roderika gives you spirit ashes, which you can
+  call in his fight. You need the Spirit Calling Bell for that: the witch at the Church of Elleh gives it to you at
+  night once you have the horse, or the Twin Maiden Husks in the Roundtable Hold sell it for 100 runes. The order of
+  the jobs changes nothing for us.
 
 
 Before you start
@@ -63,49 +81,59 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   1-camp.cmd (with a weapon that does little harm):
+   1-margit.cmd (the early character):
 
-     Load the character near the beach, and stand still for 10 seconds.
-     Creep up to the one who sleeps by a fire at the beach's northern end, lock on to him without waking him, and
-     press. Stay locked on for 10 seconds.
-     Wake him, and press when he is on his feet. Fight him slowly for a minute.
-     Go to the soldiers' camp in the ruins before the great gate. Unseen, lock on to one who keeps watch, and press.
-     Stay so for 10 seconds.
-     Step out, and press when they come at you. Fight them slowly for three minutes, and let some live.
-     Hide, and press when nobody follows you any more. Listen from there for a minute.
-     Rest until nightfall, creep up again, lock on to one who sleeps, or to anyone, and press. Fight them for three
-     minutes more.
-     Write in a note who spoke WORDS that you understood, or that nobody did, and press.
-
-   2-lines.cmd (on foot for the last stretch, and NO TALK KEY but where the step asks for it):
-
-     Load the character near the small tree, and stand still for 10 seconds.
-     Walk up to the tree, and press AT THE FIRST WORD that you hear or read. If nothing is said, go right up to it,
-     count to ten and press. Stay there for 15 seconds. Then walk off until you cannot see it, come back, and do the
-     same.
-     The same with the great jar that is stuck in the ground. After it, speak with him once with the talk key, hear him
-     out, leave him stuck, and press.
-     The same with the knight who stands over a dead man, and with the merchant at the ruined church, who we think will
-     stay silent.
-
-   3-foe.cmd:
-
-     Load the character at the grace before the great foe who guards the castle's gate. Stand still for 10 seconds.
-     Go to him. When he has spoken and his bar shows, press.
-     Fight until he speaks again, which he does when he has lost about a third of his health, and press when you can.
-     If you cannot get him so far, just press.
-     Let him fell you, and press when you stand in the world again.
-     Go to him once more, and press when his bar has shown for five seconds.
-     Beat him if you like, or let him be, and press. Stand somewhere safe for 10 seconds.
-
-   4-hands.cmd:
-
-     Load the character at a grace, with a weapon or a shield in each hand. Press when you stand in the world, and
+     WHERE: the grace Castleward Tunnel, in Stormhill. From the grace Stormhill Shack take the road north, turn left at
+     the fork, and go up the hill past the soldiers into the tunnel.
+     Load the character there, press, and stand still for 10 seconds.
+     Open the menu, then Equipment, and look at the talismans: one place is open. Put one in if you have one. Close the
+     menus and press.
+     Go out of the tunnel's far end, over the bridge and through the golden fog, and beat Margit. Help: Sorcerer
+     Rogier's golden sign on the ground beside the fog; your spirit ashes; Margit's Shackle, which Patches sells in
+     Murkwater Cave. Try as often as you like; the job waits. When he has said his last words and is gone, press, and
      stand still for 10 seconds.
-     Hold your right hand's weapon in both hands, as you do in a fight, and press.
-     Hold what is in your left hand in both hands, and press. If it can't be held so, just press.
-     One in each hand again, and press.
-     Switch your right hand to its other weapon, and press. If it has only one, just press.
+     Open Equipment again: a second place for a talisman should be open. Put another in if you have one. Close the
+     menus, press, and stand still for 10 seconds.
+     If you give up for the day, quit the game: the job can be started again another time, and both runs count.
+
+   2-shack.cmd (the early character):
+
+     WHERE: the grace Stormhill Shack, in Stormhill, the north of Limgrave. From the grace Gatefront take the road
+     north, up through the gate (Stormgate); the shack stands by the road after it.
+     Load the character there, press, and stand still for 10 seconds.
+     WHO: Roderika, the woman in the red hood who sits on the floor of the shack. Go right up to her WITHOUT THE TALK
+     KEY, count to ten and press.
+     Talk to her and press when the talk is over. Do the same a second and a third time: ONE PRESS AFTER EACH TALK,
+     before you talk to her again. That is what tells us which talk does what.
+     Talk on until she says the same thing twice, and press.
+     Rest at the grace beside the shack, talk to her once more, and press. Stand still for 10 seconds.
+
+   3-hold.cmd (your usual character):
+
+     WHERE: the grace Table of Lost Grace, in the Roundtable Hold. Load the character there, press, and stand still
+     for 10 seconds.
+     WHO: Roderika again. She stands by the fireplace in the hall of the round table or, once she tunes spirit ashes, in
+     the passage by Smithing Master Hewg. Go right up to her WITHOUT THE TALK KEY, count to ten and press.
+     Talk to her once, close any list that opens, and press.
+     If you have another character for whom she stands in the OTHER of the two places, load it and do the same. If you
+     have none, press three times and stand still for 10 seconds.
+
+   4-road.cmd (the early character):
+
+     WHERE: the grace Summonwater Village Outskirts, in the north-east of Limgrave. From the grace Stormhill Shack
+     follow the main road east.
+     Load the character there, press, and stand still for 10 seconds.
+     WHO: D, Hunter of the Dead, the knight in gold and silver armour who stands over a dead man. WHERE: where you
+     found him in package 58, beside the main road WEST of this grace, between the bridge Saintsbridge and the village.
+     If you come to the bridge, you have gone too far. Go right up to him WITHOUT THE TALK KEY, count to ten and press.
+     Talk to him and press. Talk on until he says the same thing twice, and press.
+     Follow the road east into the village, along its western edge: its great foe waits in the water in the middle.
+     Lock on to a common skeleton that is up and moving, and press. Stay near it for 15 seconds and do not kill it.
+     Lock on to a skeleton of another kind (another weapon, bigger or smaller), press, and stay near it for 15
+     seconds.
+     WHO: the small tree that spoke to you in package 58. WHERE: travel to the grace Agheel Lake North in Limgrave, go
+     east and follow its voice to a small group of trees. Stand within two steps of it, WITHOUT THE TALK KEY, and do not
+     strike it or roll into it (it changes for good). Press, and stand there for a minute.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -132,8 +160,8 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p58-camp,
-   job-p58-lines, job-p58-foe and job-p58-hands. After all four or after each, as you like.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p59-margit,
+   job-p59-shack, job-p59-hold and job-p59-road. After all four or after each, as you like.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
@@ -159,53 +187,56 @@ that has a path, an address, or the name your PC knows you or itself by.
 What the jobs are after
 -----------------------
 
-  WHAT PACKAGE 57 ANSWERED. All of it is done and needs no second run:
-    - the items' names: the two kinds that you used up went down in the list by one each, and their names were the
-      ones on your screen;
-    - the doll in the tower: which numbers the game sets after her first and her second talk there, and that it names
-      her as the speaker when you choose her in the grace's list;
-    - the half-wolf's death, the smith's word on it, and the smith's own end.
-  SOLDIERS AND SLEEPERS. EldenNet does not let a common soldier speak yet, because we do not know whether the game gives
-  such people lines of their own, and two voices at once would be wrong. In your earlier fights castle soldiers stood
-  near you for about seven minutes, and the game named none of them as a speaker. Three minutes more are needed, and
-  your ears: the files cannot tell a shout from a word. And a soldier who sleeps must not answer a call, so we look for
-  what changes in the game's memory when one wakes.
-  LINES THAT NOBODY ASKED FOR. EldenNet's people may only speak of their own accord when EldenNet knows for certain that
-  the game's own voice is not speaking. That is proven for talks that begin with the talk key. These people call out by
-  themselves, and the job shows whether the game keeps such a line in the same place, and from how far they start.
-  A GREAT FOE WHO SPEAKS. The same question for a line in the middle of a fight.
-  A WEAPON IN BOTH HANDS. In package 57 one number of your character's sheet followed your hands exactly. Now
-  EldenNet's own reader has it, and the job shows whether the reader sees the same as you do. After that a character
-  can know whether you grip your weapon with both hands. Changing to another weapon must leave that number as it is,
-  which is why the last step asks for it.
-  WHEN THE PANEL SAID "NOT GATHERED" AT THE LOAD, that was our mistake: you pressed a moment before our reader was
-  awake, and the panel counted only what it had read before the press. Now it counts the first looks after it as well.
-
+  WHAT PACKAGE 58 ANSWERED. All of it is done and needs no second run:
+    - soldiers: you were among them for more than eight minutes, the game named none of them as a speaker, and you heard
+      no words. EldenNet may let them speak;
+    - people who call out by themselves: the game marks such a line in a place of its own, every time, and we know now
+      from how far away they start;
+    - Margit: the game names him as the speaker of his lines in the fight. In the filmed scene of his first entrance it
+      does not, so EldenNet must know such a scene by other means;
+    - a weapon in both hands: EldenNet's own reader saw the same as you did, at each of your presses;
+    - Roderika: you stood beside her in the shack, and the files say which of the game's people she is.
+  WHY THE STEPS READ DIFFERENTLY. You found package 58's too cryptic, and you were right. From now on each step says
+  who is meant, where they are, which grace is nearest, how to get there, and what to do if they are not there.
+  MARGIT. EldenNet must see a great foe fall at the moment it happens, and be silent while he says his last words.
+  This is the first such fall that we look at. The talisman pouch is your idea: how many talismans you can wear must be
+  a number of your character's sheet, and the pouch raises it. EldenNet has no use for it yet, but a character gets
+  this pouch only once, so we look now.
+  RODERIKA. Your idea as well, and it found a real hole. In the shack the game shows another name for her than in the
+  Roundtable Hold, and EldenNet knew her in the Hold alone: it would not have recognised her at your first meeting.
+  What is missing now is which of her talks sets which of the game's numbers, so that she can later remember what was
+  said, and what was not said yet.
+  RODERIKA IN THE HOLD. She has three stages there, and EldenNet has seen none of them in the game.
+  D. The same for him: his first words on the road, and what they set. What he murmurs over the dead man when you come
+  near is not that talk yet.
+  THE SKELETONS. EldenNet has no number for a common skeleton yet. The lock-on and the picture tell us which is which.
+  THE FILMED SCENES. EldenNet will know them by the camera, whose view gets narrower there than in play.
+  THE TREE. In package 58 it called again and again while you were some way off. If it goes on while you stand beside
+  it, nobody could hold a conversation with it, and EldenNet would have to be built for that.
 
 What it reads, and what goes into the files
 -------------------------------------------
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). Only 4-hands.cmd reads the sheet, its first part; none of the four reads
-the save data.
+data on 22 December ("Allow from now on"). Only 1-margit.cmd reads the sheet; none of the four reads the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and has,
-and its two numbers); the spirits you have called; 209 of the game's event flags, once a second; the spots of the
-game's display that name a character; and the numbers that say which menu is up.
+and its two numbers); the spirits you have called; 209 of the game's event flags and at most 46 of the job's own, once
+a second; the spots of the game's display that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
-  In the first three jobs one of them is the number of the line being spoken, a number and never a word: it stays in
+  In all four jobs one of them is the number of the line being spoken, a number and never a word: it stays in
   the report, on your PC and in my scratch folder.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
-  thirty times a second, from the moment your save is loaded until two seconds after the last press. In 1-camp.cmd the
-  four characters nearest to you, in 2-lines.cmd and 3-foe.cmd what the game keeps of a talk and of its menus, in
-  4-hands.cmd the first part of your character's sheet. Each tape also has the camera and the objects of the older
+  thirty times a second, from the moment your save is loaded until two seconds after the last press. In all four
+  what the game keeps of a talk, in 1-margit.cmd your character's sheet as well, and in 4-road.cmd the four characters
+  nearest to you. Each tape also has the camera and the objects of the older
   tapes.
   Before anything reaches a tape, text is blanked, and so are your character's name and your account's number. The
   name is read for that at every look; where it cannot be read, that look is not kept. A tape is 512 MB at the very
@@ -242,7 +273,8 @@ What it never does
   - When the game's window closes, EldenNet writes its last files and touches nothing of the game after that.
 
 Built from EldenNet's engine branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
-alone, labelled @LABEL@.
+alone. The programs are labelled @LABEL@: a package that changes only its jobs keeps the programs, and the label, of
+the one before.
 
 
 What is in it
