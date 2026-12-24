@@ -2486,7 +2486,8 @@
               "kind": "settings",
               "keys": [
                 "autonomy.enabled",
-                "autonomy.period_s"
+                "autonomy.period_s",
+                "autonomy.with_you_s"
               ]
             }
           ]

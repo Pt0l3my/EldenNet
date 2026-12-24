@@ -64,6 +64,11 @@ std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view s
   return {};
 }
 
+std::string late_fall_line(std::string_view foe) {
+  return "Since you last stood beside the Tarnished they have brought down a great foe" +
+         (foe.empty() ? std::string() : ", " + std::string(foe)) + ". You may remark on it.";
+}
+
 UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view subject,
                          std::uint32_t reply_words_max, std::string_view speaker, std::string_view to) {
   UnaskedTask t;

@@ -164,8 +164,15 @@ std::string aged_line(std::string_view line) {
   return std::string(kAgo) + out;
 }
 
+std::string late_line(std::string_view fall) {
+  constexpr std::string_view kJust = "the Tarnished just brought down a great foe nearby";
+  if (!fall.starts_with(kJust)) return {};
+  return "since you last stood beside them, the Tarnished has brought down a great foe" +
+         std::string(fall.substr(kJust.size()));
+}
+
 bool companions_moment(const Deed& d) noexcept {
-  return std::holds_alternative<augur::PlaceEntered>(d.ev.kind) ||
+  return d.late || std::holds_alternative<augur::PlaceEntered>(d.ev.kind) ||
          std::holds_alternative<augur::ConversationEnded>(d.ev.kind);
 }
 
@@ -177,6 +184,12 @@ void Deeds::add(Deed d) {
 
 void Deeds::forget(augur::PersonaId persona) {
   for (Deed& d : deeds_) augur::leave_audience(d.ev, persona);
+}
+
+void Deeds::let_go(const augur::EventId& deed, augur::PersonaId persona) {
+  for (Deed& d : deeds_) {
+    if (d.ev.id == deed) augur::leave_audience(d.ev, persona);
+  }
 }
 
 void Deeds::expire(Mono now) {
@@ -213,7 +226,7 @@ std::vector<JustNow> seen_lately(augur::PersonaId p, Mono now, const augur::KSto
   std::set<std::uint64_t> bosses;  // a great foe felled: its own kill is the same deed
   for (const Deed& d : deeds.deeds()) {
     const auto* b = std::get_if<augur::BossFightEnded>(&d.ev.kind);
-    if (b == nullptr || now >= d.at + kDeedKeptMs) continue;
+    if (b == nullptr || d.late || now >= d.at + kDeedKeptMs) continue;
     take(d.ev, d.at);
     for (const augur::BossRef& r : b->bars) bosses.insert(r.boss.handle.raw);
   }
@@ -233,7 +246,8 @@ std::vector<JustNow> seen_lately(augur::PersonaId p, Mono now, const augur::KSto
   std::vector<JustNow> out;
   for (const Deed& d : deeds.deeds()) {  // a companion's own two moments, told as they were noted
     if (!companions_moment(d) || now >= d.at + kDeedKeptMs || !augur::seen_by(d.ev, p)) continue;
-    out.push_back(JustNow{now - d.at > kJustNowMs ? aged_line(d.line) : d.line, d.at, d.ev.priority, {d.ev.id}});
+    const bool aged = !d.late && now - d.at > kJustNowMs;
+    out.push_back(JustNow{aged ? aged_line(d.line) : d.line, d.at, d.ev.priority, {d.ev.id}});
   }
   if (!sees) {
     // What is heard of all of it: a fight that goes on, of one who has not fallen, else its end.

@@ -160,12 +160,16 @@ struct Reactions {
   friend constexpr bool operator==(const Reactions&, const Reactions&) = default;
 };
 
-// `autonomy`: whether the autonomy motive speaks (the tick itself still runs, DESIGN §9.8), and its period.
+// `autonomy`: whether the autonomy motive speaks (the tick itself still runs, DESIGN §9.8), and its period; and the time
+// between the thoughts of a companion who is always with the Tarnished (O242), who would else have one at every period of
+// a whole journey: counted from when the two last spoke, whatever about.
 struct Autonomy {
   bool enabled = true;
   std::uint32_t period_s = 120;
+  std::uint32_t with_you_s = 600;
 
   static constexpr WholeBounds kPeriod{30, 1800};
+  static constexpr WholeBounds kWithYou{60, 3600};
 
   friend constexpr bool operator==(const Autonomy&, const Autonomy&) = default;
 };

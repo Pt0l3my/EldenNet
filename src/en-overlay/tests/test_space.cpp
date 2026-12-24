@@ -754,7 +754,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"pacing.fight_max", 6}, {"pacing.idle_max", 2}, {"pacing.talk_max", 4},
                 {"range.talk_m", 8}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
                 {"features.barks", true}, {"features.npc_to_npc", true}, {"autonomy.enabled", true},
-                {"autonomy.period_s", 120}, {"features.chat", true}, {"features.callout", true},
+                {"autonomy.period_s", 120}, {"autonomy.with_you_s", 600}, {"features.chat", true}, {"features.callout", true},
                 {"features.at_graces", true}, {"features.in_doll", true},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}};

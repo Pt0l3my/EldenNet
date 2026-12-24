@@ -536,6 +536,7 @@ class Core {
   [[nodiscard]] StageHold stage_hold(std::size_t persona) const;
   [[nodiscard]] std::optional<Beckon> beckon_of(std::size_t persona) const;
   [[nodiscard]] std::optional<PlayMs> spoke_of(std::size_t persona, std::string_view key) const;
+  [[nodiscard]] std::optional<PlayMs> talked_of(std::size_t persona) const;  // their last talk with the Tarnished
   // Whether the Tarnished has attacked it, and the two haven't spoken since nor a later stage of its begun (O245).
   [[nodiscard]] bool wronged(std::size_t persona) const;
   [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, const UnaskedTask& task) const;
@@ -545,6 +546,7 @@ class Core {
   // kept for the next steps' readers, the old ones gone.
   void hear(Mono at, const Outputs& out);
   void note_moments(Mono at, const Outputs& out);
+  void follow_kept(const proto::WorldSnapshot& s);  // what a companion at the graces has kept, told once she is there
   [[nodiscard]] Scene here(std::size_t persona) const;  // block 9's place, hour, others near and the Tarnished
   // Block 9's "just now" lines for a persona (MEM §1.4): what it heard and saw lately, `moment`'s line first.
   [[nodiscard]] std::vector<std::string> just_now(std::size_t persona, Mono at,
@@ -639,6 +641,17 @@ class Core {
   VisitRun visits_;                // and one who visits them now, who is then among those (O245)
   std::vector<Tri> world_was_;     // by world stage: as last read on this journey, unknown where never
   std::string new_land_;           // a region first stood in this journey, not the journey's first: its key, one step
+  // What a companion who comes at a lit grace alone (Presence::By::Grace) has to say of the way there: the last great foe
+  // the Tarnished brought down, and the last land new to the journey, since she was last near. For kKeptMs of play.
+  struct Kept {
+    std::size_t persona = 0;
+    bool here = false;  // at the last snapshot
+    std::optional<Deed> fall;
+    std::string land;   // its key
+    PlayMs fall_pt = 0, land_pt = 0;
+  };
+  static constexpr PlayMs kKeptMs = 20 * 60 * 1000;
+  std::vector<Kept> kept_;
   MeetWatch meet_;
   StepWatch steps_;
   std::vector<StepSeen> rose_;  // the steps whose number rose since the last step (on_flags)

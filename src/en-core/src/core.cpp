@@ -469,6 +469,7 @@ void Core::take_content(ContentParts parts) {
   callout_.clear();
   heard_.clear();
   deeds_.clear();
+  kept_.clear();
   visits_.clear();
   world_was_.clear();
   knowledge_ = std::move(parts.knowledge);
@@ -669,6 +670,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
           heard_.clear();     // nor what was heard
           deeds_.clear();     // or seen
           visits_.leave();    // and one who visited is gone
+          if (to == Phase::Title) kept_.clear();  // what waits for the next grace outlives a load alone
         }
         break;
       }
@@ -1125,8 +1127,11 @@ void Core::follow_companions(proto::WorldSnapshot& s) {
     follow_visits(s, region);
     if (const auto& v = visits_.here()) with_.push_back(augur::PersonaId{static_cast<std::uint32_t>(v->persona)});
     place_companions(s, directory_, with_);
+    view_.with = with_;
+    follow_kept(s);
   } else {
     visits_.leave();
+    for (Kept& k : kept_) k.here = false;
   }
   view_.with = with_;
 }
@@ -1175,9 +1180,7 @@ void Core::follow_visits(const proto::WorldSnapshot& s, std::string_view region)
             (!quiet || at >= *quiet) && store_.mode() != StorePath::Mode::Choice;
   in.last = [this](std::size_t persona) -> std::optional<PlayMs> {
     std::optional<PlayMs> last = spoke_of(persona, to_string(OwnMotive::Visit));
-    if (store_.mode() != StorePath::Mode::Open) return last;
-    const auto f = store_.facts().find(directory_.persona(persona).id);
-    const auto met = f != store_.facts().end() ? fact_number(f->second, fact::kLastMetPt) : std::nullopt;
+    const auto met = talked_of(persona);
     return met && (!last || *met > *last) ? met : last;
   };
   in.bodied = [this, &s](std::size_t persona) {
@@ -1789,8 +1792,10 @@ void Core::let_go(const std::string& persona, Outputs& out) {
     deeds_.forget(id);
     recent_.forget(*index);
     if (visits_.visiting(*index)) visits_.leave();
+    std::erase_if(kept_, [&](const Kept& k) { return k.persona == *index; });
   } else {
     visits_.leave();
+    kept_.clear();
     augur_.forget(std::nullopt);
     deeds_.clear();
     recent_.clear();

@@ -256,7 +256,7 @@ std::string echo_line(const proto::ChatRequest& request) {
     return motive.substr(k + key.size());
   };
   // A remark on a deed (NPC §9.2): what block 9 says was just seen, its first line, so that the scenario shows it there.
-  if (motive.rfind("Something has just happened", 0) == 0) {
+  if (motive.rfind("Something has just happened", 0) == 0 || motive.rfind("Since you last stood", 0) == 0) {
     constexpr std::string_view kNow = "Just now: ";
     for (const proto::Message& m : request.messages) {
       for (const proto::Part& p : m.parts) {

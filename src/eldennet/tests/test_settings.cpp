@@ -58,7 +58,7 @@ TEST_CASE("settings: v0.4's pacing, reactions, autonomy, pools and allow are rea
   using en::core::Reaction;
   // ARCH §11.5's own example, and some values of the player's.
   const LoadedSettings s = parse_settings(R"(schema = 2
-autonomy = { enabled = false, period_s = 300 }
+autonomy = { enabled = false, period_s = 300, with_you_s = 1200 }
 pacing   = { gap_s = 4, group_gap_s = 12.5, window_s = 90, fight_max = 4, idle_max = 0, talk_max = 2 }
 pools = { max_jobs_per_session = 0 }
 knowledge = { lines = 6 }
@@ -81,6 +81,7 @@ reactions = false
   const en::core::Behaviour& b = s.settings.behaviour;
   CHECK_FALSE(b.autonomy.enabled);
   CHECK(b.autonomy.period_s == 300);
+  CHECK(b.autonomy.with_you_s == 1200);
   CHECK(b.pacing.gap_s == 4.0f);
   CHECK(b.pacing.group_gap_s == 12.5f);
   CHECK(b.pacing.fight_max == 4);
@@ -106,6 +107,7 @@ reactions = false
       {"pacing = { idle_max = 9 }\n", "pacing.idle_max"},
       {"pacing = { ambient = 2 }\n", "pacing.ambient"},
       {"autonomy = { period_s = 10 }\n", "autonomy.period_s"},
+      {"autonomy = { with_you_s = 30 }\n", "autonomy.with_you_s"},
       {"pools = { max_jobs_per_session = -1 }\n", "pools.max_jobs_per_session"},
       {"knowledge = { lines = 17 }\n", "knowledge.lines"},
       {"knowledge = { lines = 3 }\n", "knowledge.lines"},
@@ -312,6 +314,8 @@ TEST_CASE("settings: Speaking up's and Reactions' keys from a page, two tables d
   CHECK(b.reactions.at(Reaction::LowHp).cooldown_s == 90);
   CHECK(edit_behaviour(b, flag("autonomy.enabled", false)));
   CHECK(edit_behaviour(b, number("autonomy.period_s", 300.0)));
+  CHECK(edit_behaviour(b, number("autonomy.with_you_s", 900.0)));
+  CHECK(b.autonomy.with_you_s == 900);
   CHECK_FALSE(b.autonomy.enabled);
   CHECK(b.autonomy.period_s == 300);
   const Behaviour before = b;

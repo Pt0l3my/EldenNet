@@ -418,6 +418,51 @@ TEST_CASE("companions through the core: a land new to the journey is a moment of
   CHECK(r.core.deeds().deeds().size() == 1);  // known already
 }
 
+TEST_CASE("companions through the core: who comes at the graces alone keeps a new land for the next one, until told") {
+  Travel r;
+  r.flags = kMetAtGrace;
+  r.world(30);
+  CHECK(r.core.deeds().deeds().empty());
+  r.region = "liurnia";
+  r.world(40);
+  CHECK(r.core.deeds().deeds().empty());  // no grace near: nobody there to say it
+  const auto late = [&] {
+    std::vector<const Deed*> out;
+    for (const Deed& d : r.core.deeds().deeds()) {
+      if (d.late) out.push_back(&d);
+    }
+    return out;
+  };
+  r.grace = proto::NearGrace{3.0f, 5.0f, {3, 0, 0}};
+  r.world(1);
+  REQUIRE(late().size() == 1);
+  const Deed& d = *late()[0];
+  CHECK(std::holds_alternative<augur::PlaceEntered>(d.ev.kind));
+  CHECK(d.line.rfind("since you last stood beside them, the Tarnished has come into ", 0) == 0);
+  CHECK(d.line.find("just") == std::string::npos);
+  REQUIRE(d.ev.audience.size() == 1);
+  CHECK(d.ev.audience[0].persona.index == r.of(kShe));
+  const augur::EventId first = d.ev.id;
+  r.world(8);
+  CHECK(late().size() == 1);  // once for each time she comes
+  SUBCASE("no line of hers told it: told again at the next grace, as a moment of its own") {
+    r.grace.reset();
+    r.world(4);
+    r.grace = proto::NearGrace{3.0f, 5.0f, {3, 0, 0}};
+    r.world(1);
+    REQUIRE(late().size() == 2);
+    CHECK(late()[1]->ev.id != first);
+  }
+  SUBCASE("made to forget: she has nothing to tell") {
+    (void)r.feed(CoreInput{CoreInput::Forget{1, kShe}});
+    r.grace.reset();
+    r.world(4);
+    r.grace = proto::NearGrace{3.0f, 5.0f, {3, 0, 0}};
+    r.world(1);
+    for (const Deed* x : late()) CHECK(x->ev.audience.empty());
+  }
+}
+
 TEST_CASE("companions through the core: she knows a place only when it was reached with her") {
   Travel r;
   r.place = 6100;

@@ -624,6 +624,7 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   CHECK(d.pacing.talk_max == 4);
   CHECK(d.autonomy.enabled);
   CHECK(d.autonomy.period_s == 120);
+  CHECK(d.autonomy.with_you_s == 600);
   CHECK(d.pools.max_jobs_per_session == 60);
   CHECK(d.knowledge.lines == 10);  // proposal 0010 §2.2 point 3
   CHECK(d.allow.empty());
@@ -657,6 +658,8 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   for (std::size_t i = 0; i < kReactionCount; ++i) most.reactions.by_id[i].cooldown_s = i < 12 ? 300 : 1800;
   CHECK_FALSE(check_behaviour(most));
   CHECK(out([](Behaviour& b) { b.autonomy.period_s = 29; }) == "autonomy.period_s");
+  CHECK(out([](Behaviour& b) { b.autonomy.with_you_s = 59; }) == "autonomy.with_you_s");
+  CHECK(out([](Behaviour& b) { b.autonomy.with_you_s = 3601; }) == "autonomy.with_you_s");
   CHECK(out([](Behaviour& b) { b.pools.max_jobs_per_session = 601; }) == "pools.max_jobs_per_session");
   CHECK(out([](Behaviour& b) { b.knowledge.lines = 3; }) == "knowledge.lines");
   CHECK(out([](Behaviour& b) { b.knowledge.lines = 17; }) == "knowledge.lines");

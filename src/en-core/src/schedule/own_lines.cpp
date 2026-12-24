@@ -319,8 +319,19 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
     reverse = std::string(trigger_id(m)) + ":" + p.id;
     out.pace_key = std::string(trigger_id(m)) + "|pair:" + std::min(p.id, q.id) + "/" + std::max(p.id, q.id);
   }
-  const PlayMs cooldown = !t->reaction ? PlayMs{b.autonomy.period_s} * 1000  // autonomy, and a companion's two
-                                       : PlayMs{b.reactions.at(*t->reaction).cooldown_s} * 1000;
+  const bool thought = m == OwnMotive::Autonomy && a.body == augur::Subject::Body::WithTarnished;
+  const PlayMs cooldown = thought        ? PlayMs{b.autonomy.with_you_s} * 1000
+                          : !t->reaction ? PlayMs{b.autonomy.period_s} * 1000  // autonomy, and a companion's two
+                                         : PlayMs{b.reactions.at(*t->reaction).cooldown_s} * 1000;
+  if (thought) {
+    // One who is always there: from when the two last spoke, whoever began it and whatever about.
+    std::optional<PlayMs> last = in.host.talked ? in.host.talked(a.persona) : std::nullopt;
+    for (const OwnMotive x : {OwnMotive::NewLand, OwnMotive::TalkEnded, OwnMotive::SawKill, OwnMotive::SawVictory}) {
+      const auto pt = in.host.spoke ? in.host.spoke(a.persona, trigger_id(x)) : std::nullopt;
+      if (pt && (!last || *pt > *last)) last = pt;
+    }
+    if (last && *last + cooldown > w.now.play) return refuse(why_word(PaceHold::Cooldown), *last + cooldown);
+  }
   if (in.host.spoke) {
     if (const auto pt = in.host.spoke(a.persona, out.key); pt && *pt + cooldown > w.now.play) {
       return refuse(why_word(PaceHold::Cooldown), *pt + cooldown);
@@ -406,7 +417,9 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
     }
     const auto i = subject_index(subjects.size(), p.id, w.journey, p.hash,
                                  static_cast<std::uint64_t>(std::max<PlayMs>(w.now.play, 0)),
-                                 std::uint64_t{b.autonomy.period_s} * 1000);
+                                 std::uint64_t{a.body == augur::Subject::Body::WithTarnished ? b.autonomy.with_you_s
+                                                                                            : b.autonomy.period_s} *
+                                     1000);
     if (i) subject = subjects[*i];
   }
   // The others in the task's words as the speaker calls them, never by a name it doesn't know.
@@ -430,6 +443,7 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
                                  : unasked_task(m, beckon, subject, p.reply_words_max);
   if (m == OwnMotive::Answer) task.moment = aim->heard->ev.id;
   if (on_deed(m)) task.moment = aim->deed->ev.id;
+  if (m == OwnMotive::SawVictory && aim->deed->late) task.motive_line = late_fall_line(aim->deed->about);
   std::optional<RenderedPrompt> prompt;
   if (in.speech && in.parts != nullptr && in.host.prompt) prompt = in.host.prompt(a.persona, a.handle, task);
   if (!prompt) {
@@ -1091,6 +1105,12 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       n.why = *picked == kSilenceKey ? "decided:silence" : "decided:held";
       out.notes.push_back(std::move(n));
     }
+  }
+  // What a companion who comes at the graces kept for the next one goes before the greeting there.
+  if (!line_ && !deciding_ && !picked && triggers != nullptr && personas != nullptr && in.deeds != nullptr &&
+      std::any_of(in.deeds->deeds().begin(), in.deeds->deeds().end(),
+                  [&](const Deed& d) { return d.late && deeds_seen_.count(d.ev.id) == 0; })) {
+    remarks(in, w, ctx, *triggers, *personas, pacer, out);
   }
   // New requests: one a step, the nearest persona's edge first, its motives in priority order; two or more greeters
   // and no quest business, the next-speaker decision (NPC §9.2).

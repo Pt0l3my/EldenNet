@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "e285ec0637539566"
+    "hash": "9b18d25f805a9692"
   },
   "settings": [
     {
@@ -771,6 +771,29 @@
         "how often",
         "period",
         "wait"
+      ],
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
+      "availability": "requires:autonomy.enabled",
+      "locked": false
+    },
+    {
+      "key": "autonomy.with_you_s",
+      "type": "integer",
+      "default": 600,
+      "min": 60,
+      "max": 3600,
+      "step": 60,
+      "unit": "s",
+      "label": "Time between a companion's thoughts",
+      "help": "For one who is always with you, as Ranni is in the doll: the shortest time before they speak of something of their own again, in time played, from when you two last spoke. Takes effect from the next line.",
+      "synonyms": [
+        "autonomy",
+        "companion",
+        "doll",
+        "ranni",
+        "how often",
+        "period"
       ],
       "home": "behaviour.speaking",
       "effect": "next_moment",

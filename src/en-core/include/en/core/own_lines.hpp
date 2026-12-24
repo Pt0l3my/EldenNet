@@ -116,6 +116,8 @@ struct OwnHost {
   std::function<std::size_t(std::size_t persona)> stage;
   // The play time P last said a line under a spoken key (spoke_pt), if the record holds one.
   std::function<std::optional<PlayMs>(std::size_t persona, std::string_view key)> spoke;
+  // The play time of P's last talk with the Tarnished, if the record holds one.
+  std::function<std::optional<PlayMs>(std::size_t persona)> talked;
   // P's dialogue prompt with the task; none when it does not render (then nothing is sent).
   std::function<std::optional<RenderedPrompt>(std::size_t persona, proto::ChrHandle who, const UnaskedTask& task)>
       prompt;

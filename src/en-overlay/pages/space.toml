@@ -1022,6 +1022,21 @@ home = "behaviour.speaking"
 effect = "next_moment"
 availability = "requires:autonomy.enabled"
 
+[[setting]]
+key = "autonomy.with_you_s"
+type = "integer"
+default = 600
+min = 60
+max = 3600
+step = 60
+unit = "s"
+label = "Time between a companion's thoughts"
+help = "For one who is always with you, as Ranni is in the doll: the shortest time before they speak of something of their own again, in time played, from when you two last spoke. Takes effect from the next line."
+synonyms = ["autonomy", "companion", "doll", "ranni", "how often", "period"]
+home = "behaviour.speaking"
+effect = "next_moment"
+availability = "requires:autonomy.enabled"
+
 # Behaviour › Reactions' forty (PAGES §4.6.6; NPC §9.1's catalogue): settings.toml's `[reactions.<id>]`, a switch and the
 # time before the same one speaks up for it again, in time played. A status waits on the game check that reads it, and
 # remarks at rest on the one that tells who sleeps (S8, O44); the last two have no source of their own yet.
@@ -2705,7 +2720,7 @@ blocks = [{ kind = "settings", keys = ["features.npc_to_npc"] }, { kind = "short
 [[page.sections]]
 id = "thoughts"
 title = "Their own thoughts"
-blocks = [{ kind = "settings", keys = ["autonomy.enabled", "autonomy.period_s"] }]
+blocks = [{ kind = "settings", keys = ["autonomy.enabled", "autonomy.period_s", "autonomy.with_you_s"] }]
 
 [[page.sections]]
 id = "rest"
