@@ -276,9 +276,15 @@ TEST_CASE("workshop: the world view, the known sets and the kinds, from the ship
   CHECK(world.flags.size() == c.knowledge().catalogue().flags.size());
   CHECK_FALSE(world.flags.empty());
   CHECK_FALSE(world.have_frame);
-  // No frame yet: every alias reads Unknown, and none of the shipped leads is verified (MEM §6.4).
+  // No frame yet: every alias reads Unknown, and those are shown as verified that the catalogue says were seen in play
+  // (MEM §6.4).
   CHECK(std::all_of(world.flags.begin(), world.flags.end(), [](const auto& f) { return f.reads == "U"; }));
-  CHECK(std::none_of(world.flags.begin(), world.flags.end(), [](const auto& f) { return f.verified_here; }));
+  std::ptrdiff_t seen = 0;
+  for (std::size_t i = 0; i < c.knowledge().catalogue().flags.size(); ++i) {
+    seen += c.knowledge().catalogue().verified(i, core::Realm::Game) ? 1 : 0;
+  }
+  CHECK(seen > 0);
+  CHECK(std::count_if(world.flags.begin(), world.flags.end(), [](const auto& f) { return f.verified_here; }) == seen);
   const auto godrick = std::find_if(world.flags.begin(), world.flags.end(),
                                     [](const auto& f) { return f.alias == "boss.godrick"; });
   REQUIRE(godrick != world.flags.end());
