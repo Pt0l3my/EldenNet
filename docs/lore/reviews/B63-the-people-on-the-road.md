@@ -53,9 +53,15 @@ stranger. The new line has `about`, so it never comes to him.
 
 ## Search words, and the place
 
-Four general words stand on the people met in the open, the nine older lines among them: "who else", "met anyone",
-"seen anyone", "people around here". "Anyone else" alone was tried and dropped: "Does anyone else know about this?"
-brought nine people.
+Five general phrases stand on the people met in the open, the nine older lines among them: "who else is out", "who
+else lives", "met anyone", "seen anyone", "people around here". "Anyone else" alone was tried and dropped: "Does
+anyone else know about this?" brought nine people. "Who else" alone was in the first draft and went the same day: at
+the Roundtable Hold, "Who else is here?" brought Rogier, D and Gideon nine strangers from far away, in the place of
+the people beside them. Those words belong to the lines on places with company (the Hold, the manor, the festival).
+
+**The places with company, asked again.** "Is anyone else here?", "Who are these people?" and "Who are the others?"
+found nothing at the Hold, the manor or the festival. Their sixteen lines and the Hold's own now answer to those words
+too; only those who are there hold them.
 
 Each line has its region among its `subjects`. The pick gives a point more to what is about the region the two stand
 in, so Kalé tells of the people of Limgrave and Stormhill first. Nothing of the kind shows in a test scene, since a
