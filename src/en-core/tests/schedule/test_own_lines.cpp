@@ -1527,7 +1527,7 @@ TEST_CASE("own lines: one with no body is silent in a fight and while another ta
   CHECK(r.requests.size() == 1);
 }
 
-TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land and on a talk just over, and no other") {
+TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land and on a talk just over") {
   const auto land = [](Road& r) {
     r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
   };
@@ -1577,7 +1577,7 @@ TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land a
     r.at(1100);
     CHECK(r.requests.empty());
   }
-  SUBCASE("a person, or one at a grace: neither") {
+  SUBCASE("a person: neither; one at a grace: a land she is told of there, and never a talk") {
     for (const auto body : {augur::Subject::Body::Own, augur::Subject::Body::AtGrace}) {
       Road r;
       r.live = true;
@@ -1587,10 +1587,12 @@ TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land a
       land(r);
       talk(r);
       r.at(1100);
+      bool told = false;
       for (const BarkNote& n : r.notes) {
-        CHECK(n.trigger != "new_land");
+        told = told || n.trigger == "new_land";
         CHECK(n.trigger != "talk_ended");
       }
+      CHECK(told == (body == augur::Subject::Body::AtGrace));
     }
   }
 }
