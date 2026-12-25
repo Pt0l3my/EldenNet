@@ -300,7 +300,8 @@ std::vector<std::size_t> heaviest_first(const Journal& j) {
 
 // The template's words around the feeling, for the estimate.
 static constexpr std::string_view kSettledHead = "You two have already talked of these: ";
-static constexpr std::string_view kSettledTail = ". Don't bring them up again yourself.";
+static constexpr std::string_view kSettledTail =
+    ". Don't bring them up again yourself unless something new has come of them.";
 static constexpr std::string_view kFeelingHead = "What your last talk left you with, in your own words:";
 static constexpr std::string_view kFeelingTail =
     "Let it show as strongly as it truly takes you, even where it breaks your manner.";

@@ -568,7 +568,7 @@ struct BundleResult {
   // The last committed direct lines of the most recent ended conversation with the persona (block 6a), oldest first.
   std::vector<StoredEvent> prev_tail;
   std::optional<RowId> prev_conv;
-  std::string prev_shown;           // that conversation's `shown_context`
+  std::string prev_shown;           // that conversation's `shown_context`; without one, the newest before it that has
   std::uint32_t pending_count = 0;  // events above the watermark visible to the persona
 };
 struct JobInputResult {
