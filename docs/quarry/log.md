@@ -2499,3 +2499,39 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **The mend:** the store knows which text a box never showed. The lines that never went had such a mark already; a text from before a talk that a line began has it now too, and waits for the next box. "Not sent: your line waits in the chat box." still comes for a line that was sent, and not for such a text.
 - **Seen on the way, as designed:** a kept text lasts 60 s (`kDraftMs`), and one who walks off is still spoken to for 2 s.
 - **Checked:** 6,000 walks of each kind without a fault. Without the mend 2 of the 200 that the suite runs fail, and each of the two new cases does.
+
+### y1.136 Every difference of two times in the code, read once: the step's time and its snapshot's told apart in four places
+
+`2026-12-25` · FACT for the code on `wip/play8` e0e1154c, seen in its tests and not in the game · `#clocks` `#speech` `#tests` · refs: WHY§1857, QY180; `test/step-time` fe58e0aa
+
+- **What was asked:** WHY§1857's fault was a later time taken from an earlier one with no sign to hold the answer. Every other such difference in the core, Augur, the overlay, the reader's side, the model's side, the launcher, the store and `eldennet` was read for the same.
+- **Sound:** all but the core. Each goes by one clock of its own, or asks first which of the two is the later.
+- **The core's cause:** a step with a snapshot goes by the snapshot's time, a few ms before the step's own, and what happens in the step is noted by the step's own. So the newest thing lies in the future for whatever comes next.
+  - A kill just seen was told to the model as "a moment ago", each time, and never as having just happened (`witnessed.cpp`, by `heard_at_`).
+  - A great foe's fall wasn't yet among what the speaker knew to have happened, so after a fight of over two minutes the call had nothing of what they know of that foe (`core_own.cpp:271`).
+  - A call-out's box closed by a snapshot newer than its step lost the line typed in it (`callout.cpp:135`). Rare: the snapshot has to come in between.
+  - The toasts' minute let a second one through (`toasts.cpp:28`). Harmless.
+- **The mend:** the core's own clock, which never goes back, takes the newest of the three times: the step's, the snapshot's and its own.
+- **What to keep:** a test that gives a snapshot the very time of its step can't see any of this. `Field::late` in `test_core_barks.cpp` makes it older or newer. The walk of y1.135 drives the conversation alone and can't see it either.
+
+### y1.137 Another character loaded in the same session: nobody spoke to them unasked, for hours, if they had played for less
+
+`2026-12-25` · FACT for the core on `wip/play8` e0e1154c, seen in its tests and not in the game · `#speech` `#memory` `#clocks` · refs: y1.136, y1.138, QY180; `test/step-time` e88d7938
+
+- **The fault:** the pacing goes by play time, and its gap, the groups' gaps and the windows outlived the title. After a character of 100 hours, one of 1 hour got every unasked line refused as "too soon after the last one", until their own play time had passed the first one's. Talks begun by the player were never touched. Only a restart of the game helped.
+  - It takes one line said unasked to the first character, and a second one with less play time. In the test the second one was asked for nothing in ten minutes, and for six lines with the mend.
+- **Two more by the same cause, by reading:** the lived layer's next update of a persona waited for the first character's time (`lived_next_`); and with memory off, this session's record of who had greeted whom, and what was forgotten, was read as the second character's (`speak_seen_`, `forgot_`).
+- **The mend:** a playthrough that begins empties the pacing. The record and the lived layer's counts go when the character is another than the last; the same one back from the title keeps them, and isn't greeted twice.
+- **Left as it is:** Augur drops a place entered again within ten minutes, or a talk within five, by play time too (`DedupTable`). It can hold back another character's first place only where the two play times lie that close, as with two new characters made one after the other. Nothing speaks by it: the remark on a new land goes by the core's own reading of the region.
+- **Seen on the way:** a character on another journey than the last one brings a `JourneyChanged` as they load. It comes before their file is open, so nothing is written by it.
+
+### y1.138 The second character was told the first one's talk: two playthroughs in one session set against the second alone
+
+`2026-12-25` · FACT for the core on `wip/play8` e0e1154c, seen in its tests and not in the game · `#speech` `#memory` `#tests` · refs: y1.137, QY180; `test/step-time` dee3c804
+
+- **How it was looked for:** a trial of the core plays one character at random (talks, fights, falls, deaths, loads, sites of grace, flags), goes to the title and plays another. Then it plays the second alone, from the same seed, and sets every event, call and line of the two side by side. Whatever differs was carried over.
+- **The talk (memory off, or the character's file not open):** the first talk's prompt held the other character's last six lines under "Earlier, when you last spoke with the Tarnished", and left out that they had never spoken. The core's record of the session (`log_`, `MemoryLog`) was never emptied. With memory on the persona's file answers instead, once it has been read; until then the record would have (by reading).
+- **The fight:** what fighters said in the last minute outlived a load and the title (`said_`). The model was told that it had been said in this fight already, and a good line was refused as a repeat, with a written one in its place.
+- **The kills:** where the title came with no loading screen seen before it, the dead of the last character were counted among the next one's ("killed three nearby"). Augur clears its characters, its squads and its store of news at a loading screen, and now at the title too.
+- **The mend:** the record goes when the character is another than the last, and a Forget takes the persona's part of it; the same one back from the title keeps it. The fight's lines go with all the others.
+- **After it:** 120 pairs of playthroughs, half of them by way of a loading screen: 118 alike. In one the second character's first reading shows them dead already, which the game doesn't do. In the other it is y1.137's place entered again. Left out of the comparison: which of several written lines is drawn, how a line is asked to begin or to name the foe, and the `JourneyChanged` of y1.137.
