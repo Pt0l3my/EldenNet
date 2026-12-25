@@ -43,16 +43,21 @@ together: at most four, at most 400 bytes, and never past a point where the scri
 
 It stands in block 11, the task, right before what is asked, for one turn at a time:
 
-> You have this to tell the Tarnished, when it fits what they say: "…" Tell it in your own words, true to what it
-> says, and leave out nothing they would need: names, places, what is asked of them.
+> You have this to tell the Tarnished: "…" Tell it in your own words, true to what it says, and leave out nothing they
+> would need: names, places, what is asked of them. If they asked something, answer that first. If it has no place in
+> this talk yet, leave it for later.
 
-- **When it fits** (O233: given the context and left to decide). A question of the Tarnished's is answered first. When
-  they greet, are silent or ask what one wants, the passage is what there is to say. That is how a talk moves on.
+- **When it fits** (O233: given the context and left to decide). When they greet, are silent or ask what one wants, the
+  passage is what there is to say. That is how a talk moves on.
 - **One passage a turn.** The next comes with the next reply, so the talk stays a talk.
-- **Room.** At most 120 tokens. Block 7 gives up its least lines for it where the prompt is full.
+- **Room in the prompt.** At most 210 tokens, the words that hand it over with it. Where the prompt is full, it gives up
+  its least lines for them as it always does.
+- **Room in the reply.** Its usual words, or the passage's own and ten more where that is more, up to 80; and two
+  sentences for each line and one besides, up to seven, where any other reply is cut after three (WHY§1865).
 - **No Recall ask that turn**, which would ask the model to doubt what the game itself has it say.
-- **An unasked line** may carry one too, where the person has a passage and pacing allows it (O32). For somebody who
-  has a quest for the Tarnished, it is the best thing to begin with.
+- **An unasked line carries none.** It is one page of subtitles, about twenty words, and a passage cut to that would
+  count as told while half of it was missing. Somebody who has a quest for the Tarnished calls them over with a line of
+  their own, as they do today (O32), and tells it in the talk.
 - The rule against quoted sample lines (NPC §3.3) stays for all else: this is matter to be told, not a manner to copy.
 
 ## 5. What counts as told
@@ -60,8 +65,8 @@ It stands in block 11, the task, right before what is asked, for one turn at a t
 | How | Sign |
 |---|---|
 | The game spoke it | Its script no longer leads there; or `talk_line` passes it while the talk is open |
-| The person told it in the chat | The reply was shown to its end, and it holds the passage's matter: every name in it, and half of its other telling words or more, by their stems |
-| Given, and not taken up | After three turns with the same passage it rests until the next talk, so that nobody is pushed |
+| The person told it in the chat | What came on screen of the reply holds the passage's matter: every name in it, half of its other telling words or more, by their stems, and one at least of each line's. Else its first lines count as told, as many as it holds the matter of. A line with nothing to tell (a greeting, a sigh) counts with any reply |
+| Given, and not taken up | After three turns with the same passage the telling rests until the next talk, or until the game's own talk moves on, so that nobody is pushed. What comes after isn't told before it |
 
 The measure in the second row is a guess until it has been tried: §8 (3). It has to err on the side of "not told".
 Telling a thing twice is a small fault, and never telling it is a large one.
@@ -74,9 +79,9 @@ character forget.
 
 - **To the model.** The passage is the game's own text. With a model in the cloud it leaves the PC. That is what "in
   their own words" needs, and the switch says it (§2).
-- **In our files: nothing.** In requests.log, a recorded session and the log download, the passage is replaced by "[a
-  line of the game's own, left out]". The page that shows a prompt as it was sent shows it whole, from memory, on the
-  player's PC.
+- **In our files: nothing.** In requests.log, and so in the log download, the passage is replaced by "[a line of the
+  game's own, left out]". Where it doesn't stand there as it was given, the whole message goes. A recorded session holds
+  numbers alone. The page that shows a prompt as it was sent shows it whole, from memory, on the player's PC.
 - **In memory jobs.** The person's reply is recorded, as every reply is. The passage isn't.
 - **Spoilers.** It is what the game itself would say to this Tarnished at this moment, so no gate is needed (O86,
   O235). It tells nothing of what comes after the point where the script waits.
@@ -99,6 +104,9 @@ character forget.
    marks, the gaps in the logs, the switch. Then a set for the owner's models: twenty invented passages, each in a
    talk of six turns. It counts how often a passage is told whole, how often the measure of §5 is right, and how often
    the reply repeats the line word for word. Engine.
+   *Built on 2026-12-25 on wip/b28*: the passage, block 11, the second and third sign, the scene runner's `game_lines`
+   step, the set (tests/told) and its count (told whole, in part, not at all, word for word), the marks in the store, and
+   the gaps in the logs. Open: the switch, which shows once there is a reader.
 4. **The silent trial** (0013 §20.4): an evening of play in which the engine only compares, and counts right, wrong
    and not known. It has to pass before a person tells a line.
 5. **A package** with the switch.

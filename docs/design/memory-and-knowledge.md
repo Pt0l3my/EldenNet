@@ -789,6 +789,11 @@ The Tarnished told you (their word only, not proof):
   the old bell, eel weirs. Don't bring them up again yourself unless something new has come of them." At most the four
   newest titles of §12.7's list, without those this talk has come back to, in the room the block has left within its
   cap. An unasked line has it too.
+- **The game's own lines they have told** (2026-12-25, proposal 0017, WHY§1866): no words of block 8, but kept as the
+  list above is, in the talk's `shown_context` and carried from talk to talk: `{"told": ["1f0c93ab", …]}`, the newest
+  120. Each is a keyed hash of the line's number, under a key made of the playthrough's own (`StorePath::line_mark`),
+  so the file names no line. The next talk leaves those lines out of what there is to tell. An older save, a new journey
+  and a forget take them back with the talks they stand in.
 - **Another NPC's word and the others** (built 2026-12-22, WHY§1509, WHY§1513). A fourth group, "Others told you of the
   Tarnished (their word only, not proof):", holds the `heard` keepsakes about the Tarnished, within the 7. Then, under a
   header of its own, "[Others, as you remember them]", at most 4 lines on the NPCs that are near or that the turn's keys

@@ -1880,6 +1880,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1862 | 2026-12-25 | What a talk left one feeling is a sentence of its own, and it opens the next talk | DECIDED | `#prompt` `#memory` `#ownertest` |
 | 1863 | 2026-12-25 | A talk that a loading screen cut short was dated play time 0 | FACT | `#memory` `#core` |
 | 1864 | 2026-12-25 | What two have talked through is a short list of subjects asked and answered, and it opens again when asked | DECIDED | `#prompt` `#memory` `#ownertest` |
+| 1865 | 2026-12-25 | A telling needs room: a reply was cut after three sentences, and one line can't vouch for another | FACT, DECIDED | `#engine` `#prompts` `#tests` |
+| 1866 | 2026-12-25 | What was told is kept as marks in the talk's own record, and the log files leave the game's words out | DECIDED | `#engine` `#memory` `#privacy` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26415,6 +26417,38 @@ O202, WHY§1149, S13.2.u
   character's mind beside a line that says to leave it be. The line now ends "unless something new has come of them".
   And a talk that a crash ended has no record of its own to carry the list on, so the list and the gear come from the
   newest talk that has one.
+
+### 1865. A telling needs room: a reply was cut after three sentences, and one line can't vouch for another
+
+`2026-12-25` · FACT, DECIDED · `#engine` `#prompts` `#tests` · refs: O256, O233, WHY§1571, S13.2.t
+
+- (FACT) The first trial of the game's own lines in the person's own words, on twenty invented passages with our own
+  replies: the pager cuts every reply after its third sentence, so a reply that told four short lines lost its last one
+  on the way to the screen. No prompt says so to the model.
+- (DECIDED) A turn that has a passage has room for it: the reply's usual words, or the passage's own and ten more, up to
+  80, and up to seven sentences. Every other reply stays as it was.
+- (FACT) "Half of the telling words" over a passage as a whole let its first two lines vouch for a third that the reply
+  had not touched. So each line must have a word of its own in the reply. Where one has none, the lines before it count
+  as told and the next passage begins there.
+- (FACT) A line such as "Ah. You again." has nothing to tell. It counts as told with any reply, or it would hold up all
+  that comes after it.
+- (LIKELY) The measure's half is a guess until the set "told" has run on the owner's models: our own replies all passed
+  it, but they were written by the one who wrote the passages.
+
+### 1866. What was told is kept as marks in the talk's own record, and the log files leave the game's words out
+
+`2026-12-25` · DECIDED · `#engine` `#memory` `#privacy` · refs: O256, O240, WHY§1571, WHY§1864, S13.2.t
+
+- (DECIDED) The lines of the game's own that somebody has told stand in the talk's `shown_context`, beside the list of
+  what the two have talked through, and go from talk to talk with it. So a reload, an older save, a new journey and a
+  forget need nothing of their own: the marks come and go with the talks. A crash loses that talk's marks, and a line may
+  then be told twice, which is the small fault of the two.
+- (DECIDED) A mark is four bytes of a keyed hash of the line's number, under a key made of the playthrough's. A plain
+  hash would name the line to anyone: the game has too few lines to hide one among.
+- (DECIDED) The prompt carries the game's words and requests.log keeps every prompt, so the call's own note tells the
+  writer what to leave out. If the words don't stand in the message as they were given, because somebody's template
+  turned them round, the whole message goes: a file must never hold them because a search found nothing.
+- (FACT) A recorded session holds numbers alone, so nothing had to change there. The reply is kept as every reply is.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

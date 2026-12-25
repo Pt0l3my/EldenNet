@@ -3964,7 +3964,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     is taken in every frame shown, for replies too. To judge in the game, with frame generation on: words that swim ahead of a person or
     trail them while the camera turns.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
-  - refs: O256, O264, O195, O212, WHY§1571, docs/proposals/0017-the-games-own-lines.md
+  - refs: O256, O264, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
     flags the player's own game holds; its text, read there and never kept; a block of the prompt that hands on the
     next one's sense; a line the game has spoken itself counted as told. The second step, the game's own talk moved on
@@ -3974,6 +3974,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     silenced for them; the way goes to the owner (O256's Later).
     Later (2026-12-25): proposal 0017 has the engine's side: a passage of the next lines, one a turn, in the task; what
     counts as told; what is kept nowhere. Its part on invented scripts can be built before the owner has answered O264.
+    Later (2026-12-25): built on wip/b28: the passage, its place in the task, room for it in the reply, and what counts as
+    told; the scene runner's `game_lines` step; tests/told, a set of twenty invented passages for the owner's models.
+    Then the marks of what was told, kept with the journey, and requests.log without the game's words (WHY§1866).
+    An unasked line carries no passage: one page is too short for it. Still open: the switch, the reader (Quarry's),
+    the silent trial.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;

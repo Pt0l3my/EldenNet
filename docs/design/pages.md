@@ -1451,6 +1451,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   player's PC, `requests.log` and `replies.log` in EldenNet's `logs` folder (`dashboard-…` with the game closed), whole,
   masked by PV5 as on the page. They are the one exception: `eldennet.log`, the pages' logs stream and the bug report
   hold no word of a call. The last run's files are kept beside them, and a forget deletes all of them.
+  *Since 2026-12-25 (proposal 0017 §6, WHY§1866):* the game's own lines that a prompt carries, to be told in the person's
+  own words, stand in `requests.log` as "[a line of the game's own, left out]". AI › Payloads shows them, from memory.
 - **PV5. Scrubbing.** System › Logs and the Bug report scrub SteamID64, absolute paths and
   the Windows user name, the character's name, and base-URL hosts that are not a known public provider, and, with
   `dashboard.lan` (G9), the PC's network addresses and the paired devices' names.
