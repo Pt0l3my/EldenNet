@@ -711,6 +711,81 @@ TEST_CASE("chat: the portrait beside the box comes with the first words, moves w
   CHECK(n.o->surfaces()->portrait_panel() == 0);
 }
 
+TEST_CASE("chat: with the box gone as the line is sent, the portrait stands beside the words and goes with them (O243, O253)") {
+  Session s;
+  const auto picture = [&]() -> const fake::Panel* {
+    const auto it = s.g.panels.find(s.o->surfaces()->portrait_panel());
+    return it == s.g.panels.end() ? nullptr : &it->second;
+  };
+  const auto up = [&] { return picture() != nullptr && picture()->shown; };
+  const auto left_of = [&](const GraceUiPanelDesc& p) { return std::floor((1920 - p.width) * 0.5f) + p.x; };
+  const auto show = [&](const proto::UiModel& m, int n = 1) {
+    for (int i = 0; i < n; ++i) {
+      s.now += 100;
+      (void)s.show(m);
+    }
+  };
+  s.g.press("talk");
+  (void)s.poll();
+  proto::UiModel m = open_box();
+  m.chat.portrait = "lantern_keeper";
+  s.o->surfaces()->portrait(s.g.picture());
+  show(m);
+  REQUIRE(s.g.holder() != nullptr);
+  const std::uint32_t asked = s.o->surfaces()->portrait_px();
+  CHECK(asked > 0);
+  // The line sent: the box leaves, and while the answer is on its way there is no picture. Its size stays asked for.
+  m.chat.view = proto::BoxView::Closed;
+  show(m, 2);
+  CHECK_FALSE(up());
+  CHECK(s.o->surfaces()->portrait_px() == asked);
+  // Another's words bring none. Their own: right of the subtitles' block, 240 px high, its foot level with theirs.
+  m.page = speech(0);
+  m.page->speaker = "Another";
+  show(m);
+  CHECK_FALSE(up());
+  m.page->speaker = m.chat.partner;
+  show(m, 4);
+  REQUIRE(up());
+  const surfaces::Display hd{1920, 1080, 1.0f, 1.0f};
+  const GraceUiPanelDesc block = surfaces::page_block(hd);
+  CHECK(picture()->desc.height == 240.0f);
+  CHECK(picture()->desc.y == block.y);
+  CHECK(left_of(picture()->desc) == doctest::Approx(left_of(block) + block.width + 8));
+  CHECK((picture()->desc.flags & GRACEUI_PANEL_TAKES_INPUT) == 0);
+  // The words gone: it fades with them, and is gone after 240 ms.
+  m.page.reset();
+  show(m);
+  CHECK(up());
+  show(m, 3);
+  CHECK_FALSE(up());
+  // The box again in the same talk: they have spoken in it, so the picture is beside it, quiet, without new words.
+  s.g.press("talk");
+  (void)s.poll();
+  m.chat.view = proto::BoxView::Open;
+  show(m, 4);
+  REQUIRE(up());
+  CHECK(picture()->desc.y == s.g.holder()->desc.y);
+  CHECK(left_of(picture()->desc) == doctest::Approx(left_of(s.g.holder()->desc) + s.g.holder()->desc.width + 8));
+  // Closed with no words up: at once.
+  m.chat.view = proto::BoxView::Closed;
+  show(m);
+  CHECK_FALSE(up());
+  // Words up, and danger ends it all: the model names nobody, and it is gone in the same show.
+  m.page = speech(1);
+  m.page->speaker = m.chat.partner;
+  show(m, 3);
+  REQUIRE(up());
+  show(proto::UiModel{});
+  CHECK_FALSE(up());
+  // The words of one with no portrait: none.
+  m.chat.portrait.clear();
+  show(m, 3);
+  CHECK_FALSE(up());
+  CHECK(s.g.refused_lists == 0);
+  CHECK(s.g.bounds_refused == 0);
+}
+
 TEST_CASE("chat: the portrait the model names is asked of GraceUI once for each box, at the box's size (O243; D434)") {
   Session s(0, true, true);  // the pointer, for the drag
   REQUIRE_FALSE(s.o->portraits());  // connected without the caps: as the case above, and nothing asked

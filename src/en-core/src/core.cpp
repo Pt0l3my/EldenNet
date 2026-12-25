@@ -1580,6 +1580,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   for (const proto::RequestId id : b.cancels) out.cancels.push_back(id);
   if (b.own.page && !out.ui.page) out.ui.page = std::move(b.own.page);
   show_visit(out);
+  show_own_portrait(out);
   for (proto::BarkView& v : b.own.views) out.ui.barks.push_back(std::move(v));
   for (const OwnSaid& s : b.own.said) own_said(s, out);
   // ARCH §11.8: each next-speaker call's one row, at the play time it ended.
@@ -1614,6 +1615,14 @@ void Core::show_portrait(std::size_t persona, Outputs& out) const {
   }
   out.ui.chat.portrait = directory_.persona(persona).id;
   out.ui.chat.portrait_journey = store_.journey();
+}
+
+void Core::show_own_portrait(Outputs& out) const {
+  const auto who = barks_.own().page_of();
+  if (!who || !out.ui.page || out.ui.page->id.conv != 0 || out.ui.page->body.raw != 0) return;
+  if (out.ui.chat.view != proto::BoxView::Closed || !out.ui.chat.partner.empty()) return;  // a talk's, or a visit's
+  show_portrait(*who, out);
+  if (!out.ui.chat.portrait.empty()) out.ui.chat.partner = out.ui.page->speaker;
 }
 
 void Core::show_visit(Outputs& out) const {

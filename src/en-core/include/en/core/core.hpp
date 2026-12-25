@@ -626,6 +626,7 @@ class Core {
   // The box while she stays and no talk is open: the strip with her line, holding no input, and her portrait beside it.
   void show_visit(Outputs& out) const;
   void show_portrait(std::size_t persona, Outputs& out) const;  // beside the box, when this journey holds it (O243)
+  void show_own_portrait(Outputs& out) const;  // the same beside a line one with no body says unasked, no box being up
   [[nodiscard]] bool portrait_kept(const std::string& persona) const;  // this journey holds their portrait (O243)
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_met(const proto::WorldSnapshot& s, Mono now);
