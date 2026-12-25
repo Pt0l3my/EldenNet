@@ -1,7 +1,8 @@
 EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
-RUN THIS ONE. It replaces every older package: delete their folders.
+RUN THIS ONE. It replaces every package before 62: delete their folders. If you have not run package 62 yet, keep it and
+run it too, before or after this one: its two jobs are still wanted. If you have, delete its folder as well.
 
 THREE JOBS WITH ONE CHARACTER, IN THIS ORDER: they follow the story of Starscourge Radahn's festival. They need not be
 on one day. Each starts the game, asks a few things of you, and ends when you quit the game. EldenNet only reads.
