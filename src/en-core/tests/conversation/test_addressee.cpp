@@ -193,6 +193,55 @@ TEST_CASE("another's pick, and they walk off before the page up ends: every line
   CHECK(r.last.ui.chat.draft == "Will you mend my net? It is torn.");
 }
 
+TEST_CASE("an error before the page up ends: a line named to another and what was sent since are the old box's draft") {
+  Rig r;
+  two(r);
+  r.say("Go on.");
+  r.picked("A");
+  r.delta("One. Two. ");
+  REQUIRE(r.page().has_value());
+  r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", "wren"}});
+  r.say("It is torn.");
+  REQUIRE(r.ended.empty());  // the page up plays out first
+  r.fault();
+  REQUIRE(r.ended == std::vector<EndReason>{EndReason::Fault});
+  CHECK_FALSE(r.conv.partner().has_value());  // nobody else's box opens after an error
+  r.wait(3250);
+  r.open();
+  REQUIRE(r.conv.partner() == "lantern_keeper");
+  CHECK(r.last.ui.chat.draft == "Will you mend my net? It is torn.");
+}
+
+TEST_CASE("an error as a line or a closed box's text is taken: the words wait in that box, once") {
+  Rig r;
+  r.open_box();
+  r.close(proto::CloseReason::Escape, "About that net");
+  r.wait(3250);
+  r.open();
+  REQUIRE(r.last.ui.chat.draft == "About that net");
+  const auto sent = proto::UiEvent{proto::UiEvent::Submit{"About that net"}};
+  const auto shut = proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "About that net", ""}};
+  std::string typed;
+  SUBCASE("a line") {
+    r.fault(&sent);
+    typed = "today";
+    r.close(proto::CloseReason::Shut, typed);  // the overlay gives back what was typed since
+  }
+  SUBCASE("a text") { r.fault(&shut); }
+  SUBCASE("a line that had been taken") {
+    r.say("Well?");
+    r.say("About that net");  // it waits behind the reply that has not come
+    REQUIRE(r.conv.queued() == "About that net");
+    r.fault(&sent);
+    r.close(proto::CloseReason::Shut);
+  }
+  CHECK_FALSE(r.conv.partner().has_value());
+  r.wait(3250);
+  r.open();
+  REQUIRE(r.conv.partner() == "lantern_keeper");
+  CHECK(r.last.ui.chat.draft == "About that net" + (typed.empty() ? "" : " " + typed));
+}
+
 TEST_CASE("a line sent while a pick runs waits for it, though the page cut off comes down meanwhile") {
   Rig r;
   two(r);

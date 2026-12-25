@@ -156,7 +156,22 @@ class Rig {
     in.world = world(fresh);
     in.ui = ui;
     in.llm = llm;
-    last = conv.step(in);
+    return took(conv.step(in));
+  }
+  // An error inside at this moment, or as an event is taken (ARCH R8): the core's own answer to it (core.cpp's run of
+  // the conversation).
+  const ConversationOutput& fault(const proto::UiEvent* ui = nullptr) {
+    snap.mono_ms = now;
+    ConversationInput in;
+    in.now = now;
+    in.world = world(false);
+    in.ui = ui;
+    ConversationOutput o;
+    conv.let_go(in, o);
+    return took(std::move(o));
+  }
+  const ConversationOutput& took(ConversationOutput o) {
+    last = std::move(o);
     for (const Commit& c : last.commits) {
       log.apply(c);
       commits.push_back(c);

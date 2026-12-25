@@ -2333,9 +2333,10 @@ struct Conversation::Impl {
     const auto kept = [&] {
       if (!boxed && line_waits(was)) toast(ToastClass::Status, proto::ToastLevel::Info, kLineKept);
     };
-    if (!next) kept();
+    const bool moves = next && why != EndReason::Fault;  // an error ends it here: nobody else's box opens after it
+    if (!moves && !line) kept();
     if (next) {
-      if (const Candidate* c2 = candidate_of(*next); c2 != nullptr && would_open(*c2)) {
+      if (const Candidate* c2 = moves ? candidate_of(*next) : nullptr; c2 != nullptr && would_open(*c2)) {
         open(*c2);
         if (line) {
           // §3.5: the `@` line, the new conversation's first; the line was sent, so no draft comes back with the box.
@@ -2356,8 +2357,8 @@ struct Conversation::Impl {
           if (draft && conv) conv->box_draft = std::move(*draft);
         }
       } else if (line) {
-        // Gone before the page up ended: the line is the old box's draft, with the one that waited behind it, after what
-        // was sent before it and before what was typed since.
+        // Gone, or an error, before the page up ended: the line is the old box's draft, with the one that waited behind
+        // it, after what was sent before it and before what was typed since.
         const std::string sent = kept_sent(was), typed = kept_draft(was).substr(sent.size());
         std::string lines = clean_line(sent + " " + *line + " " + draft.value_or(std::string()));
         const std::string all = clean_line(lines + " " + typed);
@@ -2866,7 +2867,6 @@ struct Conversation::Impl {
       if (free) free->hearing.clear();
       if (conv) {
         conv->tail.reset();  // what is up was read from the old content: dropped, never committed
-        conv->retarget.reset();
         finish(EndReason::Fault);  // cancels the live request
       }
     }
@@ -2913,19 +2913,28 @@ struct Conversation::Impl {
     return o;
   }
 
+  // An error came as this event was taken: the player's words in it, a line sent or a closed box's text, are in no box
+  // any more. They wait for `whose` next one, unless the event had got as far as keeping them.
+  void keep_words(const proto::UiEvent& e, const std::string& whose) {
+    const auto* sent = std::get_if<proto::UiEvent::Submit>(&e.event);
+    const auto* shut = std::get_if<proto::UiEvent::Close>(&e.event);
+    const std::string words = clean_line(sent != nullptr ? sent->text : shut != nullptr ? shut->draft : std::string());
+    const std::string before = kept_sent(whose);
+    if (words.empty() || (" " + before + " ").find(" " + words + " ") != std::string::npos) return;
+    std::string all = clean_line(before + " " + words);
+    keep_draft(whose, all, all, sent != nullptr || line_waits(whose));
+  }
+
   void let_go(const ConversationInput& input, ConversationOutput& o) {
     in = &input;
     out = &o;
     now = input.now;
+    const std::string whose = conv ? conv->persona_id : free || !shut_for ? std::string() : shut_for->first;
     std::vector<proto::RequestId> calls;
     if (conv && conv->reply && conv->reply->live) calls.push_back(conv->reply->request);
     if (conv && conv->picking) calls.push_back(conv->picking->request);
     try {
-      if (conv) {
-        conv->retarget.reset();
-        conv->retarget_line.reset();
-        finish(EndReason::Fault);
-      }
+      if (conv) finish(EndReason::Fault);
     } catch (...) {  // its own record won't be written either: the talk is dropped as it stands
       o = ConversationOutput{};
       o.cancels = std::move(calls);
@@ -2934,6 +2943,7 @@ struct Conversation::Impl {
     }
     conv.reset();
     shut_free();  // the box with nobody in it goes as a talk does, its text kept as the overlay gives it back
+    if (input.ui != nullptr) keep_words(*input.ui, whose);
     grace.clear();
     candidates.clear();
     best.reset();
