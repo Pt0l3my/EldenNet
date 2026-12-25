@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "130aa4e32f3c4602"
+    "hash": "066aaa3c80c9b98e"
   },
   "settings": [
     {
@@ -209,9 +209,9 @@
     {
       "key": "voice.on",
       "type": "bool",
-      "default": false,
+      "default": true,
       "label": "Spoken voices",
-      "help": "Characters with a voice say their answers aloud, from where they stand, through your own speech server. Their words show as before, and stay until they are said. Takes effect from the next answer.",
+      "help": "Characters with a voice say their answers aloud, from where they stand, once you give a speech server below. Their words show as before, and stay until they are said. Takes effect from the next answer.",
       "synonyms": [
         "voice",
         "voices",

@@ -1883,6 +1883,12 @@ std::vector<std::pair<std::string, bool>> Core::present() const {
   return out;
 }
 
+Pose Core::pose_of(const proto::Chr& c) const {
+  if (!content_loaded_ || c.dead || c.noticed.value_or(false)) return Pose::Stands;
+  const auto bound = directory_.index().resolve(c);
+  return bound && bound->form != "summon" ? bound->pose : Pose::Stands;
+}
+
 std::vector<proto::LineFate> Core::fates() const {
   return state_.phase == Phase::InWorld ? fates_.view() : std::vector<proto::LineFate>{};
 }

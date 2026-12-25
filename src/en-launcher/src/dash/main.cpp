@@ -144,14 +144,14 @@ std::optional<int> load_all(Dash& d) {
     exe = ask_for_game(d.p, d.cfg, d.game);
   }
   if (!exe) return kCannot;  // asked for, and not told
-  const fs::path dll = d.o.dll ? fs::absolute(path_from_utf8(*d.o.dll)) : d.p.exe_dir / L"eldennet.dll";
+  const fs::path dll = d.o.dll ? fs::absolute(path_from_utf8(*d.o.dll)) : d.p.home / L"eldennet.dll";
   if (!is_ours(dll)) {
     say("refused why=dll");
     say_text(d, dash_no_dll());
     return kCannot;
   }
   const fs::path grace = exe->parent_path() / L"GraceUI";
-  put_graceui(d.p.exe_dir / L"GraceUI", grace);
+  put_graceui(d.p.home / L"GraceUI", grace);
   const GraceReport gr = check_graceui(grace);
   say("graceui check=%s version=%u.%u.%u", to_string(gr.result), gr.version[0], gr.version[1], gr.version[2]);
   const auto no_graceui = [&](std::string_view problem) {
@@ -229,6 +229,9 @@ int serve(Dash& d) {
 }
 
 int run_dash() {
+  // Beside the game lie other mods' libraries under Windows' own names: this program takes Windows' from its folder alone
+  // (with /DEPENDENTLOADFLAG for those it is linked to; CMakeLists.txt).
+  SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
   name_lines("DASHBOARD", "dashboard-program");
   int argc = 0;
   LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
@@ -244,7 +247,7 @@ int run_dash() {
   Dash d;
   d.o = *options;
   set_dialogs(!d.o.no_dialogs, false);
-  auto paths = find_paths(d.o.appdata);
+  auto paths = find_paths(d.o.appdata, d.o.roaming);
   if (!paths) {
     say("start error=\"no AppData folder\"");
     return kCannot;
@@ -252,7 +255,11 @@ int run_dash() {
   d.p = std::move(*paths);
   // eldennet.dll looks for the same folder by itself (the launcher's --appdata reaches it the same way).
   if (d.o.appdata) SetEnvironmentVariableW(L"ELDENNET_APPDATA", d.p.appdata.c_str());
-  open_log(d.p.logs);
+  const Ready ready = make_ready(d.p, d.game, in_its_place(d.o.game, d.o.steam, d.o.appdata) && !d.o.quiet,
+                                 running(list_processes(), d.game.exe_name()));
+  if (!ready.failed || *ready.failed == ErrorCode::E18) open_log(d.p.logs);
+  for (const std::string& line : ready.lines) say("%s", line.c_str());
+  if (ready.failed) return kCannot;
   say("begin version=%s after_game=%d", EN_LAUNCHER_VERSION, d.o.quiet ? 1 : 0);
   d.cfg = load_config(d.p);
   d.exe_name = game_exe_name(d.o.game, d.cfg, d.game);

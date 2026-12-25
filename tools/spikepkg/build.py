@@ -170,18 +170,18 @@ def crlf(text):
 PERSONAL = re.compile(r"(?i)(/home/|/root/|/tmp/|[A-Z]:\\Users\\|scratchpad)")
 
 
-def pack(files, folder, out, label):
-    """SHA256SUMS of every file, then the zip: one folder, entries sorted and dated DATE, so the same inputs give the
-    same zip."""
+def pack(files, folder, out, label, sums_in=""):
+    """SHA256SUMS of every file, then the zip: one folder (or, with none, the files' own), entries sorted and dated DATE,
+    so the same inputs give the same zip."""
     if folder != LIBRARY_FOLDER and any(n.lower().endswith(LIBRARY) or b"en_dk_open" in d for n, d in files):
         fail("%s is for DataPiler alone and goes into no other package" % LIBRARY)
     sums = "".join("%s  %s\n" % (hashlib.sha256(d).hexdigest(), n) for n, d in files)
-    files.append(("SHA256SUMS", sums.encode()))
+    files.append((sums_in + "SHA256SUMS", sums.encode()))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     tmp = out + ".part"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name, data in sorted(files, key=lambda f: f[0]):
-            info = zipfile.ZipInfo("%s/%s" % (folder, name), DATE)
+            info = zipfile.ZipInfo("%s/%s" % (folder, name) if folder else name, DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             z.writestr(info, data)
@@ -541,7 +541,7 @@ def read_cmd(label, name, job, word):
     line (its others say where the page lies, and stay on the console). The launcher itself leaves launcher-last.log
     there, its log with every private line withheld, for a job that ended before it had a folder."""
     _, sha, parsed = read_job(job)
-    probe = "%APPDATA%\\EldenNet\\probe"
+    probe = "user\\probe"  # in the package's own folder (O269), where the start file stands
     if word != needs_word(parsed):
         fail("%s: the owner's word is %s for a job that %s it" % (name, "given" if word else "missing",
                                                                  "does not need" if word else "needs"))
@@ -699,10 +699,10 @@ S0_RUNS = [
 
 
 def s0_report_line(spike):
-    """The run's .cmd line that runs spike-report over the spikes and recordings folders (both EldenNet's own, under
-    %APPDATA%), writing its report beside the logs."""
-    return ('eldennet-engine.exe spike-report %s --spikes "%%APPDATA%%\\EldenNet\\spikes" --recordings '
-            '"%%APPDATA%%\\EldenNet\\recordings" --out "%%APPDATA%%\\EldenNet\\spikes\\report-%s.json"' % (spike, spike))
+    """The run's .cmd line that runs spike-report over the spikes and recordings folders (in the package's own `user`),
+    writing its report beside the logs."""
+    return ("eldennet-engine.exe spike-report %s --spikes user\\spikes --recordings user\\recordings "
+            "--out user\\spikes\\report-%s.json" % (spike, spike))
 
 
 def s0_cmd(run, spike, what, options, label):
@@ -711,8 +711,7 @@ def s0_cmd(run, spike, what, options, label):
     return crlf("\n".join([
         "@echo off",
         "rem EldenNet's spike package %s, run %s: %s." % (label, run, what),
-        "rem README-SPIKES.txt has the run's steps. This file names nothing outside the package's own folder but",
-        "rem EldenNet's own folder in %APPDATA%, where the launcher keeps the spikes' files.",
+        "rem README-SPIKES.txt has the run's steps. This file names nothing outside the package's own folder.",
         "setlocal",
         "cd /d \"%~dp0\"",
         "eldennet-launcher.exe " + " ".join(options),

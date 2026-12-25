@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 
+#include "en/launcher/place.hpp"
 #include "en/proto/watch.hpp"
 
 namespace en::launcher {
@@ -139,8 +140,8 @@ bool shot_blank(std::span<const std::uint8_t> pixels, std::uint32_t width, std::
 
 std::string shot_test_text(bool layered, std::string_view folder) {
   std::string text =
-      "A test picture of the game's window was taken. Open it before you play: %APPDATA%\\EldenNet\\" +
-      std::string(folder) + "\\" + shot_name(0, w::kMomentTest) +
+      "A test picture of the game's window was taken. Open it before you play: " +
+      in_user(std::string(folder) + "\\" + shot_name(0, w::kMomentTest)) +
       " . It must show the game and nothing of yours. If it shows anything else, close the game, delete the picture "
       "and say so when you send the files.";
   if (layered) {
@@ -151,9 +152,8 @@ std::string shot_test_text(bool layered, std::string_view folder) {
 }
 
 std::string shot_ready_text(std::string_view folder) {
-  return "Pictures of the game's window can be taken, as you end a step or press the picture's key. They go to "
-         "%APPDATA%\\EldenNet\\" +
-         std::string(folder) + " ; look through them before you send your logs, and delete what you do not want to send.";
+  return "Pictures of the game's window can be taken, as you end a step or press the picture's key. They go to " +
+         in_user(folder) + " ; look through them before you send your logs, and delete what you do not want to send.";
 }
 
 std::string shot_none_text() {

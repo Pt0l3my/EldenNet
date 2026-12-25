@@ -57,6 +57,7 @@ std::string tried_words(const VoiceFacts& f) {
   if (f.try_trouble != VoiceTrouble::None) return voice_trouble_words(f.try_trouble);
   std::string s = "Made in " + seconds(f.try_took_ms) + ", " + seconds(f.try_length_ms) + " long";
   s += f.no_device ? ", but Windows has no sound device to play it on." : ": you should hear it now.";
+  if (!f.on) s += " In play nobody speaks, though: Spoken voices is off.";
   return s;
 }
 

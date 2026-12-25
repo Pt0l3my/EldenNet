@@ -684,22 +684,46 @@ def check_backup_only(result):
     return failures
 
 
+def check_needs_file(result):
+    failures = []
+    need(len(result.runs) == 2, "%d sessions" % len(result.runs), failures)
+    first, second = result.runs[0], result.runs[-1]
+    ways = [e.get("method") for e in first.events("LAUNCHER", "appid") if e.get("method")]
+    need(ways[:2] == ["env", "env"] and "file" in ways, "the first session's ways: %s" % ways, failures)
+    need(len(first.events("LAUNCHER", "started")) == 2, "the first session's starts: %d" % len(
+        first.events("LAUNCHER", "started")), failures)
+    ways = [e.get("method") for e in second.events("LAUNCHER", "appid") if e.get("method")]
+    need(ways and set(ways) == {"file"}, "the second session's ways: %s" % ways, failures)
+    need(len(second.events("LAUNCHER", "started")) == 1, "the second session started the game more than once", failures)
+    for r in result.runs:
+        failures += want(r, "LAUNCHER", "end", kind="clean") + want(r, "FAKEGAME", "end", frames=180)
+        failures += any_line(r, "LAUNCHER", "appid", removal="removed", at="window")
+    cfg = os.path.join(result.paths["appdata"], "EldenNet", "config", "launcher.toml")
+    need(os.path.exists(cfg) and 'appid_method = "file"' in open(cfg).read(), "launcher.toml doesn't keep the way",
+         failures)
+    return failures + no_appid_file(result)
+
+
 # The launcher on the fake game, with no DLL (both builds).
-case("launcher-vanilla", LGAME + ["--vanilla-offline"] + game(), program="{launcher}", needs=LNEEDS,
-     prepare=with_old_crash, check=check_vanilla, timeout=120, env=LEFTOVER_SPIKE_DIR,
+case("launcher-vanilla", LGAME + ["--vanilla-offline", "--appid-method", "file"] + game(), program="{launcher}",
+     needs=LNEEDS, prepare=with_old_crash, check=check_vanilla, timeout=120, env=LEFTOVER_SPIKE_DIR,
      what="starts the fake game offline with no DLL: the appid file made, removed once the window shows, a clean "
           "end watched; the last session's crash record explained and marked so; the launcher's own "
           "ELDENNET_SPIKE_DIR not passed on")
 case("launcher-vanilla-crash", LGAME + ["--vanilla-offline"] + game("--crash", "av-read", "--crash-at", "60"),
      program="{launcher}", needs=LNEEDS, check=check_vanilla_crash, timeout=120,
      what="a crash with no EldenNet in the game: the watcher keeps a record from the exit code and the module list")
-case("launcher-env", LGAME + ["--vanilla-offline", "--appid-method", "env"] + game(), program="{launcher}",
+case("launcher-env", LGAME + ["--vanilla-offline"] + game(), program="{launcher}",
      needs=LNEEDS, timeout=120, env=LEFTOVER_SPIKE_DIR,
      check=check_lines(("LAUNCHER", "appid", {"method": "env"}), ("LAUNCHER", "end", {"kind": "clean"}),
                        ("FAKEGAME", "spike_dir", {"set": 0, "exists": 0}), files=no_appid_file),
-     what="the SteamAppId method (pending S0-C): no file written in the game's folder")
-case("launcher-foreign-appid", LGAME + ["--vanilla-offline"] + game(), program="{launcher}", needs=LNEEDS,
-     prepare=with_foreign_appid, timeout=120,
+     what="the game told its Steam number by its environment, as every start does (O269): no file written in its folder")
+case("launcher-needs-file", LGAME + ["--vanilla-offline"] + game("--needs-appid-file"), program="{launcher}",
+     needs=LNEEDS, timeout=180, again=[LGAME + ["--vanilla-offline"] + game("--needs-appid-file")], check=check_needs_file,
+     what="a game that ends at once without steam_appid.txt: the launcher starts it again with the file, removes it once "
+          "the window shows, and keeps to that way at the next start")
+case("launcher-foreign-appid", LGAME + ["--vanilla-offline", "--appid-method", "file"] + game(), program="{launcher}",
+     needs=LNEEDS, prepare=with_foreign_appid, timeout=120,
      check=lambda r: want(r, "LAUNCHER", "appid", step="foreign") + want(r, "LAUNCHER", "end", kind="clean") +
      ([] if open(os.path.join(r.paths["gamedir"], "steam_appid.txt")).read() == "4242"
       else ["someone else's steam_appid.txt was changed"]),
@@ -1318,6 +1342,133 @@ case("launcher-eldennet", LGAME + ["--dll", "{eldennetdll}", "--console"] + game
                       want(r, "ELDENNET", "recording", which="first", open=1)),
      what="eldennet.dll injected into the suspended game: T1 from Pin to Ready, the core in the world with the gate "
           "open, the dev console's status, a Mark recorded, a numbers-only recording that lints clean, a clean exit")
+
+
+# ---- EldenNet as a player has it (O269; proposal 0019): in the game's own folder, one program beside the game ----
+
+FORMER_SETTINGS = "schema = 2\n[setup]\ndone = true\n"
+
+
+def as_installed(former=False, place="", program=True, then=None):
+    """A case's prepare: the package's form in a folder Game, with the fake game as eldenring.exe in it. `former`: the
+    player's files of a version before this one, in the Windows user's folder. `place`: the package's files lie in this
+    folder below Game (or, "..", beside it) instead."""
+    def prepare(paths):
+        game_dir = os.path.join(paths["case"], "Library", "Game")
+        os.makedirs(game_dir)
+        shutil.copy2(paths["game"], os.path.join(game_dir, "eldenring.exe"))
+        with open(os.path.join(game_dir, "regulation.bin"), "wb") as f:
+            f.write(b"not ours")
+        top = os.path.normpath(os.path.join(game_dir, place))
+        ours = os.path.join(top, "EldenNet")
+        os.makedirs(ours)
+        shutil.copy2(paths["launcher"], os.path.join(top, "EldenNet.exe"))
+        shutil.copy2(paths["eldennet"], os.path.join(ours, "eldennet.dll"))
+        shutil.copytree(paths["galdir"], os.path.join(ours, "gal"))
+        with open(os.path.join(paths["case"], "gal-leads.toml")) as f, \
+                open(os.path.join(ours, "gal", "leads.toml"), "w") as g:
+            g.write(f.read())
+        old = os.path.join(paths["appdata"], "EldenNet")
+        if former:
+            for name, text in (("config/settings.toml", FORMER_SETTINGS),
+                               ("config/secrets.toml", "schema = 1\n"),
+                               ("config/launcher.toml", 'schema = 1\nappid_method = "file"\nnotices_seen = 1\n'),
+                               ("overrides/notes.txt", "a note of the player's own"),
+                               ("recordings/one.txt", "an earlier session\n")):
+                path = os.path.join(old, *name.split("/"))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w") as f:
+                    f.write(text)
+        with_saves(paths)
+        paths.update(top=top, installed=os.path.join(top, "EldenNet.exe"), user=os.path.join(ours, "user"),
+                     gamedir=game_dir, before=files_under(paths["case"]))
+        if then is not None:
+            then(paths)
+    return prepare
+
+
+IGAME = ["--no-dialogs", "--yes", "--console", "--roaming", "{appdata}", "--no-steam-check"]
+
+
+def nothing_outside(r):
+    """What a session leaves lies in the two folders, and the game's own files, its saves among them, are as they were."""
+    failures = []
+    user = os.path.relpath(r.paths["user"], r.paths["case"]).replace(os.sep, "/") + "/"
+    after = files_under(r.paths["case"])
+    new = [n for n in after if n not in r.paths["before"] and not n.startswith(user)]
+    need(not [n for n in new if os.path.basename(n) != "status.txt"], "files outside the folder: %s" % new[:8], failures)
+    changed = [n for n, d in r.paths["before"].items() if n in after and after[n] != d and not n.startswith(user)]
+    need(not changed, "changed: %s" % changed[:8], failures)
+    top = sorted(os.listdir(r.paths["gamedir"]))
+    need(top == ["EldenNet", "EldenNet.exe", "eldenring.exe", "regulation.bin"], "Game holds: %s" % top, failures)
+    return failures
+
+
+def check_installed(former):
+    def check(r):
+        first = r.runs[0]
+        failures = check_en_ready("world")(r)
+        user = r.paths["user"]
+        old = os.path.join(r.paths["appdata"], "EldenNet")
+        moved = [e.get("step") for e in first.events("LAUNCHER", "move") if e.get("step")]
+        need(moved == (["moved"] if former else []), "the move: %s" % moved, failures)
+        need(not r.events("LAUNCHER", "move"), "a second start moves files again", failures)
+        if former:
+            failures += any_line(first, "LAUNCHER", "move", private=1)
+            for name, text in (("config/settings.toml", FORMER_SETTINGS), ("overrides/notes.txt",
+                                                                          "a note of the player's own")):
+                path = os.path.join(user, *name.split("/"))
+                need(os.path.exists(path) and open(path).read() == text, "%s did not come along" % name, failures)
+        need(not os.path.exists(old), "the former folder is there", failures)
+        for name in ("logs/eldennet.log", "logs/launcher.log"):
+            need(os.path.exists(os.path.join(user, *name.split("/"))), "no user/%s" % name, failures)
+        need(len(os.listdir(os.path.join(user, "save-backups"))) == 2, "the saves were not copied", failures)
+        for run in r.runs:
+            failures += any_line(run, "LAUNCHER", "appid", method="env")
+            failures += any_line(run, "LAUNCHER", "started", ok=1, inject=1, eldennet=1)
+        return failures + nothing_outside(r) + no_appid_file(r)
+    return check
+
+
+def check_refused(code, **line):
+    def check(r):
+        failures = any_line(r, "LAUNCHER", "error", code=code)
+        if line:
+            failures += any_line(r, "LAUNCHER", "place", **line)
+        need(not r.events("LAUNCHER", "started"), "the game was started", failures)
+        after = files_under(r.paths["case"])
+        need(set(after) == set(r.paths["before"]), "files were left or taken: %s" % sorted(
+            set(after) ^ set(r.paths["before"]))[:6], failures)
+        return failures
+    return check
+
+
+def user_is_a_file(paths):
+    with open(paths["user"], "w") as f:
+        f.write("in the way")
+    paths["before"] = files_under(paths["case"])
+
+
+case("launcher-installed", IGAME + game(frames=600), program="{installed}", needs=EN_NEEDS, toolchains=("clang-cl",),
+     timeout=240, prepare=as_installed(), again=[IGAME + game(frames=600)], check=check_installed(False),
+     what="EldenNet in the game's own folder, twice: the game found beside it, everything of the player's in "
+          "EldenNet/user, and nothing written anywhere else")
+case("launcher-installed-former", IGAME + game(frames=600), program="{installed}", needs=EN_NEEDS,
+     toolchains=("clang-cl",), timeout=240, prepare=as_installed(former=True), again=[IGAME + game(frames=600)],
+     check=check_installed(True),
+     what="the first start after an earlier version: the player's files moved from the Windows user's folder, checked, "
+          "the old folder gone, the old default of a start with a file gone with it; the second start asks nothing")
+case("launcher-installed-beside", IGAME, program="{installed}", needs=EN_NEEDS, toolchains=("clang-cl",), exit=25,
+     prepare=as_installed(former=True, place=".."), check=check_refused("E15", game=0, one_up=0),
+     what="EldenNet.exe one folder too high, above the game's: refused with E15, and nothing moved or written")
+case("launcher-installed-deep", IGAME, program="{installed}", needs=EN_NEEDS, toolchains=("clang-cl",), exit=25,
+     prepare=as_installed(former=True, place="EldenNet-0.1.0"), check=check_refused("E15", game=0, one_up=1),
+     what="a download unpacked into a folder of its own in the game's: refused, one level too deep, nothing written")
+case("launcher-installed-closed", IGAME, program="{installed}", needs=EN_NEEDS, toolchains=("clang-cl",), exit=26,
+     prepare=as_installed(then=user_is_a_file), check=check_refused("E16", writable=0),
+     what="a folder EldenNet can't write to: E16 before the game starts")
+
+
 def chr_sets_confirmed(gal):
     """The sets' section in the DLL's table (CHR_SETS below), as a round's reading will have confirmed it."""
     with open(os.path.join(gal, "layouts", "fakegame.toml"), "a") as f:
@@ -4476,6 +4627,7 @@ def check_talk_aloud(r):
     failures += any_line(r, "ELDENNET", "voice_files", files=2, good=2)
     failures += any_line(r, "ELDENNET", "voices", on=1, server=1, own=1, everyone=0, files=2)
     failures += any_line(r, "ELDENNET", "voice_output", state="no_device")
+    failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0, voice="asked")
     made = r.events("ELDENNET", "voice_line")
     need([e.get("letters") for e in made] == [str(len(p)) for p in reply] and not any(e.get("failed") for e in made),
          "the sentences made: %s" % made, failures)
@@ -4553,8 +4705,12 @@ def browse_voice_page(paths, out):
         # Made; that there is no device to play it on shows as it is to be played, and stays.
         out["heard"] = view.wait(E, "voice", lambda b: "no sound device" in b.get("tried", {}).get("sentence", ""),
                                 timeout=10)
+        # A server and a recording are all it takes; the switch is there to have silence, and says so where one tries.
+        out["spoken"] = view.wait(E, "voice", lambda b: "has the voice for everyone" in b.get("sentence", ""), timeout=20)
+        out["off"] = view.command(E, "settings.set", {"key": "voice.on", "value": False})
+        out["silent"] = view.wait(E, "voice", lambda b: "Voices are off" in b.get("sentence", "") and
+                                  "Spoken voices is off" in b.get("tried", {}).get("sentence", ""), timeout=20)
         out["on"] = view.command(E, "settings.set", {"key": "voice.on", "value": True})
-        out["spoken"] = view.wait(E, "voice", lambda b: "off" not in b.get("sentence", "off"), timeout=20)
     except (browser.BrowserError, OSError, ValueError, KeyError) as e:
         out["error"] = repr(e)
     finally:
@@ -4569,9 +4725,9 @@ def check_voice_page(r):
     failures = ["the browser: %s" % d["error"]] if "error" in d else []
     page = next((p for p in (d.get("pages") or {}).get("pages", []) if p.get("id") == VOICE_PAGE), {})
     need("sections" in page and "tag" not in page, "the page as registered: %s" % list(page), failures)
-    need("off" in (d.get("first") or {}).get("sentence", ""), "at first: %s" % d.get("first"), failures)
+    need("wait for the address" in (d.get("first") or {}).get("sentence", ""), "at first: %s" % d.get("first"), failures)
     need(d.get("no_address", {}).get("error") == "not_now", "tried without an address: %s" % d.get("no_address"), failures)
-    for step in ("server", "tried", "folder", "on"):
+    for step in ("server", "tried", "folder", "off", "on"):
         need(d.get(step, {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
     need(len(server.said) == 1, "the sentences asked for: %d" % len(server.said), failures)
     need(bool(d.get("names")) and all("nyte is longer" in s for s in server.said),
@@ -4583,7 +4739,7 @@ def check_voice_page(r):
     # The sentence came back whole; this PC has no sound device to play it on, and the page says so.
     need("no sound device" in ((d.get("heard") or {}).get("tried") or {}).get("sentence", ""), "the try's word: %s" %
          d.get("heard"), failures)
-    need(bool(d.get("heard")) and bool(d.get("listed")) and bool(d.get("spoken")), "the page didn't follow: %s" % d, failures)
+    need(all(d.get(k) for k in ("heard", "listed", "spoken", "silent")), "the page didn't follow: %s" % d, failures)
     failures += any_line(r, "ELDENNET", "folder", which="voices", opened=1)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
     for words in ("everyone.wav", "localhost", "nyte", ":%d" % server.port):
@@ -4596,7 +4752,8 @@ case("launcher-eldennet-graceui-voice-page", LGAME + ["--dll", "{eldennetdll}", 
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, then=install_voice_page), during=browse_voice_page, check=check_voice_page,
      what="Voices set up through Voice › Text-to-speech alone (O260): the recordings' folder made and opened by "
-          "its button, a recording listed as it comes, the address, one sentence tried, and voices turned on")
+          "its button, a recording listed as it comes, the address and one sentence tried, after which everyone has a "
+          "voice without another switch; turned off, the page says so where one tries")
 
 
 # The same conversation with a table that has only the rows EldenNet's own table of the game has (as_table), as a player
@@ -6382,7 +6539,7 @@ case("launcher-eldennet-graceui-store-troubles", TROUBLE_GAME, again=[TROUBLE_GA
 # model, and Home says what is wrong and what to do about it. With the cases of anti-cheat, a co-op mod, a second copy
 # and the launcher's own errors, that is more than the twenty that C1 asks for.
 STOP_FILES = ("EldenNet inactive: its files for game build 3.14.15.0 are incomplete. Reinstall EldenNet, or look for an "
-              "update.", "Replace EldenNet's folder with a fresh copy")
+              "update.", "Unpack EldenNet's download into the game's folder again")
 STOP_YET = ("EldenNet inactive: it cannot read game build 3.14.15.0 yet. Look for an update of EldenNet.",
             "Look for an update of EldenNet for this build.")
 STOP_LATE = ("EldenNet inactive: the game did not finish starting", "Start the game again.")
@@ -15322,11 +15479,11 @@ def cmd_run(args, rerun=False):
             with open(paths["status"], encoding="utf-8", errors="replace") as f:
                 status_text = f.read()
         if "case" in paths:  # a watcher started by the case writes its lines to its log only
-            log = os.path.join(paths["appdata"], "EldenNet", "logs", "launcher.log")
+            logs = os.path.join(paths.get("user") or os.path.join(paths["appdata"], "EldenNet"), "logs")
             if c.settle:
-                status_text += read_from(log)
+                status_text += read_from(os.path.join(logs, "launcher.log"))
             # eldennet.dll's (part 6)
-            status_text += read_from(os.path.join(paths["appdata"], "EldenNet", "logs", "eldennet.log"))
+            status_text += read_from(os.path.join(logs, "eldennet.log"))
         r_n = Result(code_n, out_n, err_n, killed_n, status_text)
         r_n.during = during
         r_n.truth = truth

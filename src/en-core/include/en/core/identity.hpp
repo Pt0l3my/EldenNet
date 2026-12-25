@@ -51,6 +51,7 @@ struct Binding {
   bool verified = false;    // the row, entity id or bar is verified
   enum class Path : std::uint8_t { Param, Entity, Bar, Presence } path = Path::Param;
   bool character = false;   // a character profile's (NPC §4.5)
+  Pose pose = Pose::Stands;  // the row's
 
   friend bool operator==(const Binding&, const Binding&) = default;
 };

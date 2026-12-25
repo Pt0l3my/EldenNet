@@ -89,6 +89,10 @@ TEST_CASE("voice page: the try and the recordings") {
   f.try_took_ms = 812;
   f.try_length_ms = 4630;
   CHECK(voice_body(f)["tried"]["sentence"] == "Made in 0.8 s, 4.6 s long: you should hear it now.");
+  f.on = false;  // the try is heard all the same: the page says that play is another matter
+  CHECK(voice_body(f)["tried"]["sentence"] ==
+        "Made in 0.8 s, 4.6 s long: you should hear it now. In play nobody speaks, though: Spoken voices is off.");
+  f.on = true;
   f.no_device = true;
   CHECK(voice_body(f)["tried"]["sentence"].get<std::string>().find("no sound device") != std::string::npos);
   f.try_trouble = VoiceTrouble::NeedsSample;
@@ -128,7 +132,7 @@ TEST_CASE("voice.folder: the recordings' folder through the DLL, one folder at a
   s.folder_opened(false);
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);
-  CHECK(json::parse(answers[0].second)["detail"] == "The folder didn't open. It is %APPDATA%\\EldenNet\\voices.");
+  CHECK(json::parse(answers[0].second)["detail"] == "The folder didn't open. It is Game\\EldenNet\\user\\voices.");
 }
 
 TEST_CASE("voice.try: only to a server that may be used, while calls may go out, and one at a time") {

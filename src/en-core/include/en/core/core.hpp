@@ -523,6 +523,9 @@ class Core {
   void set_name_tables(NameTables t);
   [[nodiscard]] std::string shown_name(std::size_t persona) const;
   [[nodiscard]] const NpcNames& names() const noexcept { return names_; }
+  // How somebody near is where they are found, by the content's row for their body; whoever fights, was called to a fight
+  // or is not one of the content's people stands.
+  [[nodiscard]] Pose pose_of(const proto::Chr& c) const;
   // A bar's name id the Tarnished saw before (a foe felled on the journey), whose name a page shows: read in a world.
   void want_name(std::uint32_t name_id) { names_.want_id(name_id); }
   // Whom the Tarnished has met on this journey (met.hpp), the first met first: those whose name the game has given.

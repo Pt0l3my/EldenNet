@@ -5,7 +5,7 @@ but the requests that [What is sent to your provider](doc:provider) describes, t
 
 ## What EldenNet keeps on this PC
 
-Everything is in `%APPDATA%\EldenNet`, in these folders:
+Everything is in the game's folder, in `EldenNet\user`, in these folders:
 
 | Folder | What it holds |
 |---|---|
@@ -22,12 +22,17 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 Beside the folders, `pools.sqlite` holds the lines written for each kind of character: nothing you typed, and nothing
 of your journey.
 
+The game's folder is often open to everybody who uses this PC, so somebody who signs in to it with another Windows user
+may be able to read these files, all but your keys. Before you copy the `EldenNet` folder for somebody, take out `user`.
+
 In `config`, `settings.toml` holds your settings, `providers.toml` your providers and each job's choices, and
 `secrets.toml` your keys, which only your Windows user may read. The launcher's two files hold where the game is,
-which of its notices you have read and whether it left a `steam_appid.txt` beside the game.
+which of its notices you have read, how it tells the game its Steam number, and whether it left a `steam_appid.txt`
+beside the game.
 
 GraceUI keeps its own settings, such as the menu's size and your key bindings, in a `user` folder inside its folder in
-the game's folder. While the launcher starts the game, it also leaves a small file, `steam_appid.txt`, beside the game.
+the game's folder. Where the game does not start without it, the launcher leaves a small file, `steam_appid.txt`, beside
+the game until its window shows.
 
 ## The logs
 
@@ -68,7 +73,7 @@ Lines are shown on screen: in the chat box and as the character speaks, and afte
 which reads them from your character's file in saves. No title, notice history or search holds them, and of the logs
 only the two told of below. They go to your provider as
 [What a conversation sends](doc:provider#What a conversation sends) says, a character's own also to your speech server
-if you turned voices on, and nowhere else.
+if you gave one, and nowhere else.
 
 With Developer views on, Tools › Workshop, in the browser, also shows the newest request as it was sent and its reply
 as the model wrote it, with your keys and your character's name left out. It keeps them in memory alone, until the
@@ -84,7 +89,7 @@ line was shown included. It keeps the last 20 calls, or 200 with Developer views
 shows there: a mark stands in for its value, and for anything shaped like a file path, a local address or a SteamID.
 
 EldenNet also writes every request and every answer to two files on this PC, so that you can look
-up afterwards why a character said what it said: `requests.log` and `replies.log`, in `%APPDATA%\EldenNet\logs`. They
+up afterwards why a character said what it said: `requests.log` and `replies.log`, in `EldenNet\user\logs`. They
 hold what AI › Payloads shows, whole, with the same marks in place of keys, paths, addresses and SteamIDs. Your own
 words are in them, and what the characters answered. EldenNet sends them to nobody and puts them in no bug report, so
 read one before you give it to anyone. Each time you play they begin anew, and the last time's are kept beside them, as
@@ -96,7 +101,7 @@ and a packed one in the same folder. A packed one your browser saved is yours to
 ## Voices
 
 The recordings you put into the voices folder are yours: EldenNet reads them, and sends one to your own speech server
-with what a character says, when you have turned voices on. No log, report or packed file holds a recording, a file's
+with what a character says, once you gave its address. No log, report or packed file holds a recording, a file's
 name, a spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete
 its file. Your server may have a copy of its own.
 

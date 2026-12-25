@@ -93,9 +93,10 @@ inline constexpr core::WholeBounds kFloatingSize{75, 200};
 inline constexpr core::Bounds kFloatingHeight{-1.0f, 2.0f};
 
 // The spoken voices (O260; Voice › Text-to-speech), settings.toml's `[voice]`: the player's own speech server. Its address
-// is theirs, for no log.
+// is theirs, for no log. The address is what turns voices on: without one nothing is sent and nothing sounds, and whoever
+// gives one wants to hear them (the owner's test of prealpha.11: address, recording and try right, the switch overlooked).
 struct VoiceSettings {
-  bool on = false;            // voice.on
+  bool on = true;             // voice.on
   std::string server;         // voice.server: as typed; en-voice's check_server says whether it can be used
   std::uint32_t volume = 80;  // voice.volume: per cent
   std::string everyone;       // voice.everyone: the server's voice, by its name, for those without a recording

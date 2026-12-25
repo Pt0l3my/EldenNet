@@ -118,10 +118,10 @@ serves. The names it answers with stand on its row on AI › Models and servers.
 
 ## What voices send
 
-Only with **Spoken voices** on, under Voice › Text-to-speech, or when you press Try it there. Each sentence of an answer
-goes to your speech server as it is to be said, with the recording that speaks for the character and the words that
-stand beside it. The recording goes along with its first sentence, or with each, as the server asks. Neither a name of
-yours nor anything about this PC goes with them.
+Only once you give a speech server, under Voice › Text-to-speech, and while **Spoken voices** is on or when you press
+Try it there. Each sentence of an answer goes to your speech server as it is to be said, with the recording that speaks
+for the character and the words that stand beside it. The recording goes along with its first sentence, or with each,
+as the server asks. Neither a name of yours nor anything about this PC goes with them.
 
 A speech server is a server of your own: EldenNet takes an address on this PC or in your home network alone, and sends
 to it unencrypted unless that address begins with `https://`. What it keeps of a sentence or a recording is for its own
@@ -130,7 +130,7 @@ settings to say.
 ## Your keys
 
 - A key is sent to its own provider alone, in each request's header, and never anywhere else.
-- It is kept in `%APPDATA%\EldenNet\config\secrets.toml`, which only your Windows user may read, or in an environment
+- It is kept in `EldenNet\user\config\secrets.toml`, which only your Windows user may read, or in an environment
   variable that your providers file names.
 - Once pasted, it is never shown again: the pages say only whether a key is set, refused or not needed. No log, page,
   report, recording or crash record holds it.

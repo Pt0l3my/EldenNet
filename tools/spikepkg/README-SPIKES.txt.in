@@ -62,8 +62,7 @@ What is in it
   run-S0D-crash.cmd
                           One file for each run: it starts eldennet-launcher.exe from this folder with that run's
                           options, then eldennet-engine.exe's spike-report on the files the runs have left so far. It
-                          names nothing outside this folder but EldenNet's own folder, %APPDATA%\EldenNet (open one in
-                          Notepad to read it).
+                          names nothing outside this folder (open one in Notepad to read it).
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel of the run's tasks, and watches the game until it ends.
   eldennet.dll            EldenNet in the game: the probe build, which accepts the table's places while they are
@@ -88,11 +87,10 @@ Before you start
 
   - Close the game, and start Steam.
   - Unzip this package into a folder of its own, anywhere but the game's folder.
-  - Nothing is to be set up: no settings file to write, nothing to copy into the game's folder. If you have a
-    %APPDATA%\EldenNet\config\settings.toml of your own, leave it as it is. If the GraceUI folder from the earlier
-    spikes is still in the game's Game folder, EldenNet loads it: leave it there or delete it, either works (Pause
-    still confirms the panel's tasks).
-  - The launcher backs up your saves before each start (in %APPDATA%\EldenNet\save-backups). If you want a copy of
+  - Nothing is to be set up: no settings file to write, nothing to copy into the game's folder. If the GraceUI folder
+    from the earlier spikes is still in the game's Game folder, EldenNet loads it: leave it there or delete it, either
+    works (Pause still confirms the panel's tasks).
+  - The launcher backs up your saves before each start (in user\save-backups, in this folder). If you want a copy of
     your own as well, copy the folder %APPDATA%\EldenRing somewhere first.
   - The game will run offline, without Easy Anti-Cheat. Use a save you are happy to play offline, and never take a save
     played with mods into online play.
@@ -176,21 +174,21 @@ ran. They are optional: a row not run is noted and run later.
 What to send back
 -----------------
 
-  %APPDATA%\EldenNet\spikes\                   the whole folder: required
-  %APPDATA%\EldenNet\logs\eldennet.log         helpful
-  %APPDATA%\EldenNet\logs\launcher.log         helpful
-  %APPDATA%\EldenNet\crashes\                  the newest file there, only if the game crashed outside run S0D-crash
+  user\spikes\                   the whole folder: required
+  user\logs\eldennet.log         helpful
+  user\logs\launcher.log         helpful
+  user\crashes\                  the newest file there, only if the game crashed outside run S0D-crash
 
-(Type %APPDATA%\EldenNet into Explorer's address bar to open the folder.) The spikes folder is small. It holds the
+(The folder user is in this package's folder from the first run on.) The spikes folder is small. It holds the
 launcher's log of each run, a folder for each start with EldenNet's report of it (eldennet-spike.json), and the
 spikes' reports that the run files wrote (report-s0a.json, report-s0b.json, report-s0c.json, report-s0d.json). Each
 of them holds only numbers and fixed words. You can check one yourself:
 
-  eldennet-engine.exe lint --report "%APPDATA%\EldenNet\spikes\report-s0a.json"
+  eldennet-engine.exe lint --report user\spikes\report-s0a.json
 
 It must say "lint: the report is clean".
 
-Keep %APPDATA%\EldenNet\recordings\ on your PC: it holds the sessions' recordings (numbers only), which can be large.
+Keep user\recordings\ on your PC: it holds the sessions' recordings (numbers only), which can be large.
 We may ask for a few numbers from them later; spike-report has read them already.
 
 With them, your answers to:
@@ -210,7 +208,7 @@ What it does
   - Starts the game offline without Easy Anti-Cheat: by writing the game's Steam app id into steam_appid.txt beside
     the game while it starts, and removing it again (eldennet-launcher.exe --cleanup removes it if a crash left it),
     or, in run S0C-env, by giving the game that id in its environment. For each start it makes a folder of its own in
-    %APPDATA%\EldenNet\spikes, named by the spike and a number, and names it to EldenNet.
+    user\spikes, named by the spike and a number, and names it to EldenNet.
   - Loads eldennet.dll into the game (and, in run S0D-veh, vehprobe.dll first). In the game, EldenNet reads the game's
     code and data as they are loaded, read-only and through guarded copies. It takes each place its table holds and
     checks it there, searching for nothing the table holds; once its start is over it checks them all again. Today
@@ -222,7 +220,7 @@ What it does
     failures it caught; nothing of the game is read for that.
     Once the table is complete, it also makes one group of its own reads of the game fail, until that group is
     switched off. In S0D-crash, it crashes the game on purpose when the launcher asks, once its start is over.
-  - In S0-B, S0-C and S0-D it records the session: numbers only, in %APPDATA%\EldenNet\recordings, whatever your
+  - In S0-B, S0-C and S0-D it records the session: numbers only, in user\recordings, whatever your
     settings say.
   - Writes its report of each start into the start's folder (eldennet-spike.json), and again every ten seconds while
     the game runs: how its start ended and why, the table's places checked and how many passed, the faults made and
@@ -254,7 +252,7 @@ If the game crashes or freezes
 ------------------------------
 
   - In run S0D-crash the crashes are meant. Anywhere else, note when it happened.
-  - Your saves were backed up before the game started: each backup is a folder in %APPDATA%\EldenNet\save-backups,
+  - Your saves were backed up before the game started: each backup is a folder in user\save-backups,
     named by date and time, with a manifest of the files' sizes and hashes. The game's own save is not touched by
     EldenNet; only if the game itself reports a damaged save, copy ER0000.sl2 (and ER0000.sl2.bak) from the newest
     backup back into %APPDATA%\EldenRing\<the same number>\, with the game closed.

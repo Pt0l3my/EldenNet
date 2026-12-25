@@ -422,11 +422,11 @@ struct FileAnswer {
   std::string name;
   std::vector<std::uint8_t> bytes;
 };
-inline constexpr std::string_view kLogsFolder = "%APPDATA%\\EldenNet\\logs";
-inline constexpr std::string_view kVoicesFolder = "%APPDATA%\\EldenNet\\voices";
+inline constexpr std::string_view kLogsFolder = "Game\\EldenNet\\user\\logs";
+inline constexpr std::string_view kVoicesFolder = "Game\\EldenNet\\user\\voices";
 inline constexpr std::size_t kReportWhatMax = 2000;  // characters: the form's prose field's max (D251)
 inline constexpr std::size_t kReportLogLines = 30;   // the log's newest lines in the preview
-inline constexpr std::string_view kReportFolder = "%APPDATA%\\EldenNet\\reports";  // as the answer names it (PV5)
+inline constexpr std::string_view kReportFolder = "Game\\EldenNet\\user\\reports";  // as the answer names it (PV5)
 
 // What the DLL alone knows of what a report must not hold: the keys, the names the PC knows its user and itself by, the
 // playthrough's name and the player's own servers. It gives texts back masked, and never says what it found.

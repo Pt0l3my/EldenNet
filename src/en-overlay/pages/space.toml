@@ -691,9 +691,9 @@ availability = "live"
 [[setting]]
 key = "voice.on"
 type = "bool"
-default = false
+default = true
 label = "Spoken voices"
-help = "Characters with a voice say their answers aloud, from where they stand, through your own speech server. Their words show as before, and stay until they are said. Takes effect from the next answer."
+help = "Characters with a voice say their answers aloud, from where they stand, once you give a speech server below. Their words show as before, and stay until they are said. Takes effect from the next answer."
 synonyms = ["voice", "voices", "tts", "speech", "spoken", "aloud", "sound", "audio", "hear"]
 home = "voice.tts"
 effect = "next_moment"
@@ -3369,7 +3369,7 @@ help.purpose = "Let characters say their answers aloud. A speech server of yours
 help.steps = [
   "Start your speech server, give its address, and press Try it: you hear one sentence, or read what is in the way.",
   "Give characters their voices: put a recording for each into the folder, under Recordings.",
-  "Turn Spoken voices on. The next answer is heard from where its speaker stands.",
+  "That is all: the next answer is heard from where its speaker stands. Turn Spoken voices off to have silence.",
   "When the server fails or is too slow, the words show as they do without it.",
   "When a name is said wrong, write it into names.txt in the recordings' folder, one to a line: the name, an equals sign, and how it sounds, spelled so that your server reads it right.",
 ]

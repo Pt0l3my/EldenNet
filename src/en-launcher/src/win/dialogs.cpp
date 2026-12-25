@@ -62,6 +62,8 @@ void set_dialogs(bool enabled, bool answer_yes) {
   g_yes = answer_yes;
 }
 
+bool dialogs_on() { return g_dialogs; }
+
 bool ask(ErrorCode e, const std::string& text) {
   if (!g_dialogs) {
     say("error code=%s exit=%d asked=1 answer=%s", error_id(e).c_str(), exit_code(e), g_yes ? "yes" : "no");

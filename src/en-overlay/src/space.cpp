@@ -317,7 +317,7 @@ json errors_body(const SpaceFacts& f) {
   json checks = json::array();
   if (f.stop != Stop::None && !f.stop_text.empty()) {
     checks.push_back(check(f.stop_text, f.stop == Stop::SpikeRun ? "warn" : "fail",
-                           f.stop_own_files ? "Replace EldenNet's folder with a fresh copy of the download. The game "
+                           f.stop_own_files ? "Unpack EldenNet's download into the game's folder again. The game "
                                               "itself runs as usual."
                                             : fix_words(f.stop)));
   }

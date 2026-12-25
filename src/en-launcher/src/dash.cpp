@@ -102,24 +102,24 @@ std::optional<DashText> dash_text(DashEnd e, Why why) {
     case DashEnd::Failed:
       switch (why) {
         case Why::Version:
-          return DashText{kTitle, "EldenNet's files are from two different releases. Install EldenNet again, all its "
-                                  "files from one download."};
+          return DashText{kTitle, "EldenNet's files are from two different releases. Unpack one download into the game's "
+                                  "folder again."};
         case Why::Anticheat:
           return DashText{kTitle, "An anti-cheat is running, and EldenNet never opens beside one. Close the game that "
                                   "uses it, then open the dashboard again."};
         case Why::Folder:
-          return DashText{kTitle, "EldenNet can't write to its own folder, EldenNet in %APPDATA%. Check that the disk "
+          return DashText{kTitle, "EldenNet can't write to its own folder, Game\\EldenNet\\user. Check that the disk "
                                   "isn't full and that the folder isn't read-only."};
         case Why::GraceUi:
-          return DashText{kTitle, "GraceUI, which shows the dashboard, didn't start. Start the game once with "
-                                  "eldennet-launcher.exe, which puts GraceUI right."};
+          return DashText{kTitle, "GraceUI, which shows the dashboard, didn't start. Unpack EldenNet's download into "
+                                  "the game's folder again."};
         case Why::None:
           break;
       }
       [[fallthrough]];
     case DashEnd::Silent:
-      return DashText{kTitle, "EldenNet didn't answer. What happened is in dashboard.log, in the folder EldenNet\\logs "
-                              "in %APPDATA%."};
+      return DashText{kTitle, "EldenNet didn't answer. What happened is in dashboard.log, in "
+                              "Game\\EldenNet\\user\\logs."};
     case DashEnd::NoPort:
       return DashText{kTitle, "Another program uses the dashboard's address. Close that program, or choose another "
                               "address in the game, under GraceUI \xE2\x80\xBA Browser view."};
@@ -132,7 +132,7 @@ std::optional<DashText> dash_text(DashFirst f) {
     case DashFirst::Without:
       return DashText{"Elden Ring runs without EldenNet",
                       "Close the game first, then open the dashboard. To play with EldenNet, start the game with "
-                      "eldennet-launcher.exe."};
+                      "EldenNet.exe."};
     case DashFirst::NotYet:
       return DashText{"The dashboard isn't ready yet",
                       "Elden Ring runs with EldenNet, and its dashboard isn't up yet. Try again in a moment."};
@@ -146,12 +146,12 @@ std::optional<DashText> dash_text(DashFirst f) {
 
 DashText dash_no_graceui(std::string_view problem) {
   return {kTitle, "GraceUI, which shows the dashboard, isn't right: " + std::string(problem) +
-                      ". Start the game once with eldennet-launcher.exe, which puts GraceUI right."};
+                      ". Unpack EldenNet's download into the game's folder again."};
 }
 
 DashText dash_no_dll() {
-  return {kTitle, "eldennet.dll isn't beside this program, or it isn't EldenNet's. Install EldenNet again, all its files "
-                  "in one folder."};
+  return {kTitle, "eldennet.dll isn't beside this program, or it isn't EldenNet's. Unpack EldenNet's download into the "
+                  "game's folder again."};
 }
 
 std::optional<DashOptions> parse_dash_options(const std::vector<std::string>& args) {
@@ -166,6 +166,7 @@ std::optional<DashOptions> parse_dash_options(const std::vector<std::string>& ar
                                        : a == "--steam"   ? &o.steam
                                        : a == "--dll"     ? &o.dll
                                        : a == "--appdata" ? &o.appdata
+                                       : a == "--roaming" ? &o.roaming
                                                           : nullptr;
     if (into != nullptr) {
       *into = value();

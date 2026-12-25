@@ -120,7 +120,8 @@ struct DashOptions {
   std::optional<std::string> game;     // --game: the executable, or a folder holding it
   std::optional<std::string> steam;    // --steam DIR: Steam's folder (else the registry's)
   std::optional<std::string> dll;      // --dll PATH: eldennet.dll (else the one beside the program)
-  std::optional<std::string> appdata;  // --appdata DIR: in place of %APPDATA%
+  std::optional<std::string> appdata;  // --appdata DIR: EldenNet's files in DIR\EldenNet, for development and tests
+  std::optional<std::string> roaming;  // --roaming DIR: in place of %APPDATA% for the game's saves and our former files
 };
 // Nothing for an argument it does not know, or one without its value.
 [[nodiscard]] std::optional<DashOptions> parse_dash_options(const std::vector<std::string>& args);

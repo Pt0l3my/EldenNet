@@ -186,7 +186,7 @@ struct Paths {
   std::wstring dll;       // the DLL's own file
   std::wstring dll_dir;   // its folder: gal\ lies beside it (ARCH §3.1)
   std::wstring gal;
-  std::wstring data;      // %APPDATA%\EldenNet, or ELDENNET_APPDATA\EldenNet in development and tests
+  std::wstring data;      // dll_dir\user, or ELDENNET_APPDATA\EldenNet in development and tests
   bool data_overridden = false;
   std::wstring data_root;  // what `data` was made from (the launcher's --appdata for the watcher)
 };
@@ -410,6 +410,8 @@ void voice_core_gone(Shell& s) noexcept;
                                                      const en::proto::WorldSnapshot* latest, std::uint64_t now) noexcept;
 void voice_try(Shell& s) noexcept;  // T6: Voice › Text-to-speech's Try it
 [[nodiscard]] const en::overlay::VoiceFacts* voice_facts(Shell& s) noexcept;  // T6: that page's
+// T6, for the log: whether an answer of this persona is asked for aloud, and if not, why.
+[[nodiscard]] const char* voice_word(Shell& s, std::string_view persona) noexcept;
 [[nodiscard]] std::string voice_own_host(Shell& s) noexcept;  // T6: the speech server's, never in a report
 
 // ---- GraceUI (overlay.cpp; en-overlay): the connect on T1, then each wake of T6 ----

@@ -1858,7 +1858,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
   }
   const bool over = ((said_ && said_->body.raw != 0) || !model.barks.empty() || over_wait_ != 0) && over_works(now);
   place_.update(said_ ? &*said_ : nullptr, camera, display_, floating_, over, now,
-                said_ ? floating::tall_of(tall_, said_->body) : 0.0f);
+                said_ ? floating::tall_of(tall_, said_->body) : floating::Stature{});
   if (page_seq_ != 0 && follower_ && follower_->drawn() >= page_seq_) {
     page_seq_ = 0;
     acknowledged();  // a frame of the game has shown it

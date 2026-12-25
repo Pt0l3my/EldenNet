@@ -90,7 +90,8 @@ if(WIN32)
   target_sources(eldennet-devkit-child PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/child.rc)
   target_link_libraries(eldennet-devkit-child PRIVATE advapi32)
   if(MSVC)
-    target_link_options(eldennet-devkit-child PRIVATE /ENTRY:mainCRTStartup)
+    # /DEPENDENTLOADFLAG: Windows' own libraries come from its own folder, never from the program's (O269).
+    target_link_options(eldennet-devkit-child PRIVATE /ENTRY:mainCRTStartup /DEPENDENTLOADFLAG:0x800)
   endif()
   if(CMAKE_OBJDUMP)
     # It parses the game's files, so it may have no way to the network: the build stops when it imports anything but

@@ -15,9 +15,9 @@ value that changes, such as the game's build, it is written ‹build› here.
    file: your browser saves it with your downloads, and in game the folder it is in opens. No key is in it, but
    everything that was said is, so give it only to somebody you trust with that. **Open the logs folder** opens the
    folder alone.
-4. Without the menu, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. Send
-   `eldennet.log` and `launcher.log`: they hold no key and nothing that was said. Beside them, `requests.log` and
-   `replies.log` hold what was asked of a model and what it answered
+4. Without the menu, open the game's folder, then `EldenNet\user\logs`. Send `eldennet.log` and `launcher.log`: they
+   hold no key and nothing that was said. Beside them, `requests.log` and `replies.log` hold what was asked of a model
+   and what it answered
    ([Privacy](doc:privacy#What you type, and what characters say) says more).
    GraceUI keeps its own log in the game's `GraceUI\user` folder: `graceui.log` for this session and
    `graceui-previous.log` for the one before. Send them too when the menu went wrong, in game or in your
@@ -30,7 +30,7 @@ value that changes, such as the game's build, it is written ‹build› here.
 1. Write what you did, what you expected and what happened instead, and press **Add to the report**.
 2. Read the preview. Switch off a part you would rather leave out.
 3. Press **Copy** to paste the report where you need it, or **Save** to keep it as a file. In game the file goes to
-   `%APPDATA%\EldenNet\reports`; in your browser it is downloaded.
+   `EldenNet\user\reports`; in your browser it is downloaded.
 
 EldenNet sends the report nowhere: that is yours to do. [Bug reports](doc:privacy#Bug reports) says what it holds.
 With the game closed, the page shows the log of the last time you played, so a report can still be made after the game
@@ -50,8 +50,8 @@ usual, or start the game from Steam.
 ### Files for this game build incomplete
 
 **"EldenNet inactive: its files for game build ‹build› are incomplete. Reinstall EldenNet, or look for an update."**
-EldenNet's own files for reading the game, in its `gal` folder, are missing or damaged. Replace
-`<EldenNet folder>` with a fresh copy of the download, and if that does not help, look for an update.
+EldenNet's own files for reading the game, in its `gal` folder, are missing or damaged. Unpack
+the download into the game's folder again, and if that does not help, look for an update.
 
 ### Cannot read this game build yet
 
@@ -66,7 +66,7 @@ read it in time. Start the game again. If it happens every time, keep the log fo
 ### Easy Anti-Cheat is running
 
 **"EldenNet inactive: Easy Anti-Cheat is running. EldenNet only runs offline; start the game with the EldenNet
-launcher."** EldenNet never runs beside anti-cheat. Close the game, then start it with `eldennet-launcher.exe`, which
+launcher."** EldenNet never runs beside anti-cheat. Close the game, then start it with `EldenNet.exe`, which
 starts it without Easy Anti-Cheat.
 
 ### Offline solo session not confirmed
@@ -155,7 +155,7 @@ Besides the banner's words, Problems may list these.
   with a key on another computer, must use `https://`. Correct the line: EldenNet reads the file again by itself. When
   a change made during play is at fault, it "keeps the providers it had".
 - **"Your last changes are not saved: they work now, and are gone at the next start."**, or the same of your key.
-  EldenNet could not write the file it names, in `%APPDATA%\EldenNet\config`. Close the program that holds it, a text
+  EldenNet could not write the file it names, in `EldenNet\user\config`. Close the program that holds it, a text
   editor say; or, in the file's Properties, untick **Read-only**. EldenNet tries again every few seconds, and the line
   goes once the change is saved.
 
@@ -230,7 +230,7 @@ Home's Problems keep these for as long as they hold, with what to do.
   made by a newer EldenNet, it could not be read or written, or no Elden Ring save folder was found.
 - **"EldenNet's memory file was damaged, so its newest backup was restored."** What came after that backup is lost.
 - **"EldenNet's memory file was damaged and had no backup, so a new one was started."** What characters remembered of
-  you is lost. In both cases the damaged file stays beside the new one, in `%APPDATA%\EldenNet\saves`, with
+  you is lost. In both cases the damaged file stays beside the new one, in `EldenNet\user\saves`, with
   `.corrupt-` and the date in its name.
 - **"Memory starts when you next load your character."** You turned **They remember you** on while playing. Load your
   character again to start it now.
@@ -325,7 +325,7 @@ It tells only of people on your screen and of those you have met, so an empty ta
 
 ## Your settings file
 
-`%APPDATA%\EldenNet\config\settings.toml` holds your settings. EldenNet writes the changes you make on its pages there,
+`EldenNet\user\config\settings.toml` holds your settings. EldenNet writes the changes you make on its pages there,
 and keeps every other line. The file is read strictly: a key it does not know, a value of the wrong kind or one out of
 its range refuses the whole file, and EldenNet uses its defaults until you correct it. System › Logs names the key,
 never its value.
@@ -345,7 +345,7 @@ overlay = { connect = true }
 
 ## The launcher's messages
 
-The launcher shows each problem in a dialog with its code.
+The launcher shows each problem in a dialog with its code. Folders named `EldenNet\user` are in the game's folder.
 
 ### E01: the game was not found
 
@@ -372,17 +372,18 @@ until an update arrives." **Launch anyway (EldenNet stays inactive)** starts the
 ### E06: the appid file could not be written
 
 "The launcher could not write steam_appid.txt into the game folder (‹reason›). Move the game to a folder you can write
-to." The game's folder must be one your Windows user may write to.
+to." The game's folder must be one your Windows user may write to. The launcher needs this file only where the game does
+not start without it.
 
 ### E07: your save could not be backed up
 
 "Your save could not be backed up (‹reason›). Continue without a backup?" **Continue without a backup** starts the
-game anyway. Check that `%APPDATA%` has room, and that no other program holds the save open.
+game anyway. Check that the drive the game is on has room, and that no other program holds the save open.
 
 ### E08: eldennet.dll was not found
 
-"eldennet.dll was not found next to the launcher (or at the --dll path)." Keep `eldennet.dll` in the same folder as
-`eldennet-launcher.exe`.
+"eldennet.dll was not found in the EldenNet folder beside EldenNet.exe (or at the --dll path). Unpack EldenNet's
+download into the game's folder again." Antivirus software may have taken it away: look there too.
 
 ### E09: the game could not be started
 
@@ -402,25 +403,41 @@ without EldenNet instead?" **Start without EldenNet** starts the game with nothi
 ### E12: GraceUI is missing or damaged
 
 "GraceUI, which shows EldenNet in the game, is missing or damaged: ‹what›. The game starts, and EldenNet runs with
-nothing shown in the game. Copy the GraceUI folder from EldenNet's download into the game's folder again (see the
-install guide)." See [Updating GraceUI](doc:installing#Updating GraceUI).
+nothing shown in the game. Unpack EldenNet's download into the game's folder again (see the install guide)." Where a
+file too many is all that is wrong, it asks you to delete that file. See
+[Updating GraceUI](doc:installing#Updating GraceUI).
 
 ### E14: EldenNet's own files are incomplete
 
-"EldenNet's own files are incomplete: ‹what›. Replace EldenNet's folder with a fresh copy of the download. Launch
-anyway? EldenNet will stay inactive." Your settings and memories are kept elsewhere, so a fresh copy loses nothing.
+"EldenNet's own files are incomplete: ‹what›. Unpack EldenNet's download into the game's folder again. Launch anyway?
+EldenNet will stay inactive." The download holds none of your settings and memories: unpacking it again loses nothing.
+
+### E15: not in the game's folder
+
+EldenNet.exe is not beside `eldenring.exe`, and says where to put it: [Installing](doc:installing#Installing).
+
+### E16: EldenNet's folder cannot be written to
+
+"EldenNet can't write into its own folder, `Game\EldenNet\user`, where your settings, memories and logs go. Windows may
+guard the folder the game is in: move the game to a Steam library folder that you can write to, or allow your account to
+change that folder." EldenNet goes to no other place without a word.
+
+### E17 and E18: moving your files
+
+E17 is a question, asked once: whether to move the files an earlier version kept in `%APPDATA%\EldenNet`. **Move my
+files** does it. E18 says that they could not be moved, and why. Nothing is lost then: the old folder is as it was.
 
 ## Command-line tools
 
-### eldennet-launcher
+### EldenNet.exe
 
-Run it from a command prompt in `<EldenNet folder>`, or add an option to a shortcut's target. `--help` lists every
-option.
+The launcher. Run it from a command prompt in the game's folder, or add an option to a shortcut's target. `--help`
+lists every option.
 
 ```
-eldennet-launcher [options] [-- game arguments]
-  --game PATH          the game's executable or its folder (remembered); else found through Steam
-  --dll PATH           load this DLL instead of eldennet.dll beside the launcher
+EldenNet [options] [-- game arguments]
+  --game PATH          the game's executable or its folder, instead of the one it lies beside
+  --dll PATH           load this DLL instead of EldenNet's own
   --no-backup          skip the save backup
   --vanilla-offline    start offline without EAC and load nothing
   --backup-only        back up the saves and exit
@@ -432,7 +449,7 @@ eldennet-launcher [options] [-- game arguments]
 `--backup-only`, `--cleanup`, `--print-diagnostics` and `--watch` each go alone. Anything after `--` is passed to the
 game. `--help` also lists the options for development and tests apart: they change nothing unless given. The launcher
 ends with 0 when the game started and ended, 2 for a mistake in the options, 3 when there was nothing it could do, and
-11 to 21 for the errors E01 to E11.
+11 to 28 for the errors E01 to E18.
 
 ### eldennet-engine
 
@@ -442,12 +459,12 @@ EldenNet's command-line tool for testers and content authors: it runs EldenNet's
 - `eldennet-engine probe` looks for model servers on this PC, on the ports such servers usually use, and says how many
   models each lists.
 - `eldennet-engine models --config <folder>` lists the models each provider of your providers file serves, or why it
-  did not answer. Give it `%APPDATA%\EldenNet\config` as the folder.
+  did not answer. Give it `EldenNet\user\config` in the game's folder.
 - `eldennet-engine lint --recording <file>` checks that a recording holds nothing but what a recording may hold.
 
 ## Save backups
 
-The launcher keeps the newest 10 copies of your saves in `%APPDATA%\EldenNet\save-backups`, a folder for each of your
+The launcher keeps the newest 10 copies of your saves in `EldenNet\user\save-backups`, a folder for each of your
 save folders, with one folder for each backup named by its date and time. It never edits your save, and makes no new
 copy when nothing changed since the last. To restore one:
 
@@ -460,7 +477,7 @@ copy when nothing changed since the last. To restore one:
 
 ## Crash records
 
-When the game ends badly, the launcher keeps a record in `%APPDATA%\EldenNet\crashes` and explains it the next time it
+When the game ends badly, the launcher keeps a record in `EldenNet\user\crashes` and explains it the next time it
 starts. A record holds numbers and fixed words only, and the names of the program files the game had loaded:
 [Crash records](doc:privacy#Crash records) says what is in it. Keep it, with the logs, for a bug report.
 

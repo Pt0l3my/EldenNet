@@ -702,7 +702,7 @@ TEST_CASE("space: a start stopped by EldenNet's own files asks for a fresh copy,
   REQUIRE(told["checks"].size() == 1);
   CHECK(told["checks"][0]["label"].get<std::string>() == f.stop_text);
   CHECK(told["checks"][0]["detail"].get<std::string>() ==
-        "Replace EldenNet's folder with a fresh copy of the download. The game itself runs as usual.");
+        "Unpack EldenNet's download into the game's folder again. The game itself runs as usual.");
   const json status = s.body("system.status", f);
   CHECK(status.dump().find("not supported yet") == std::string::npos);
   CHECK(status["compatibility"]["checks"][0]["detail"].get<std::string>() == "EldenNet's files for it are incomplete");
@@ -788,7 +788,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.fight_lines", true},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
-                {"floating.height", 0}, {"floating.name", false}, {"voice.on", false}, {"voice.volume", 80},
+                {"floating.height", 0}, {"floating.name", false}, {"voice.on", true}, {"voice.volume", 80},
                 {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());
@@ -2787,7 +2787,7 @@ TEST_CASE("space: Bug report: Save in game goes to the DLL, one at a time, and i
   CHECK(answers[0].first == 8);
   CHECK(frame(answers[0].second)["ok"] == true);
   CHECK(frame(answers[0].second)["detail"] ==
-        "Saved as eldennet-report-2026-11-25-2.txt in %APPDATA%\\EldenNet\\reports.");
+        "Saved as eldennet-report-2026-11-25-2.txt in Game\\EldenNet\\user\\reports.");
   s.report_saved("again.txt");  // nothing waits: nothing said
   CHECK(s.take_answers().empty());
   // One that could not be written says so, and what to do instead.
@@ -2845,7 +2845,7 @@ TEST_CASE("space: Logs: every log in one file through the DLL, one at a time, an
   s.logs_packed({}, 0, 0);
   r = said();
   CHECK(r["error"] == "internal");
-  CHECK(r["detail"] == "The logs could not be packed. They are in %APPDATA%\\EldenNet\\logs.");
+  CHECK(r["detail"] == "The logs could not be packed. They are in Game\\EldenNet\\user\\logs.");
 }
 
 TEST_CASE("space: Logs: a page in the browser gets the archive itself, where GraceUI hands over files (D464)") {
@@ -2920,7 +2920,7 @@ TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a ti
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);
   CHECK(frame(answers[0].second)["error"] == "internal");
-  CHECK(frame(answers[0].second)["detail"] == "The folder didn't open. It is %APPDATA%\\EldenNet\\logs.");
+  CHECK(frame(answers[0].second)["detail"] == "The folder didn't open. It is Game\\EldenNet\\user\\logs.");
 }
 
 TEST_CASE("space: Bug report: what the DLL knows is masked wherever a foreign text comes in; the last look refuses") {

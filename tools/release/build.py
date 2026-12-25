@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Builds EldenNet's own package, the one a player unpacks (DESIGN §3.2; ARCH §2.5, §12.1; the in-game page Installing):
-eldennet-launcher.exe, eldennet-dashboard.exe, eldennet-devkit.exe, eldennet.dll, gal/, the GraceUI folder this EldenNet
-is pinned to, the licences, README.txt and SHA256SUMS, zipped. Run it with `python3 -I`, from anywhere:
+"""Builds EldenNet's own package, the one a player unpacks into the game's folder (O269, proposal 0019; DESIGN §3.2; ARCH
+§2.5, §12.1; the in-game page Installing): EldenNet.exe, which is eldennet-launcher.exe under its installed name; the
+folder EldenNet with eldennet.dll, eldennet-dashboard.exe, eldennet-devkit.exe, gal/, the licences, README.txt and
+SHA256SUMS; and the folder GraceUI this EldenNet is pinned to. Nothing else lies at the top, and there is no user folder:
+the player's own files are never in a package. Run it with `python3 -I`, from anywhere:
 
     build.py player --build build-cl-rel --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
                     --out EldenNet-0.1.0.zip
@@ -50,6 +52,9 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 PLAYER_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?")
 PLAY_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-prealpha\.[0-9]+")
 STEPS = os.path.join(HERE, "steps")
+HOME = "EldenNet/"  # the folder everything of ours but the one program goes into
+PROGRAM = "EldenNet.exe"
+TOPS = (PROGRAM, HOME, "GraceUI/")
 # The longest text a step's panel shows of each, as the launcher holds it (`--check-steps` is the whole check).
 STEP_LIMITS = {"title": 56, "do": 400, "where": 240, "should": 240, "button": 32}
 SPECIAL_BUILD = "SpecialBuild".encode("utf-16-le")  # the probe build's version resource
@@ -100,6 +105,8 @@ def check_tree(cache, kind):
 def check_program(name, data, label, kind):
     """One program of ours: its label, its manifest, the right build of the DLL, and nothing linked that may not be."""
     shared.launcher_checks(name, data, label)
+    if name in ("eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet-devkit.exe") and load_flags(data) != 0x800:
+        raise Refused("%s would take Windows' libraries from the folder it lies in" % name)
     if name != "eldennet.dll":
         return
     if (SPECIAL_BUILD in data) != (kind == "play"):
@@ -109,6 +116,20 @@ def check_program(name, data, label, kind):
             raise Refused("eldennet.dll holds %s, which is GraceUI's alone" % word.decode())
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
+
+
+def load_flags(data):
+    """The program's own rule for where the libraries it is linked to are looked for (/DEPENDENTLOADFLAG, in its load
+    configuration): 0x800 is Windows' folder alone. Beside the game lie other mods' libraries under Windows' names."""
+    pe = int.from_bytes(data[60:64], "little")
+    sections, optional = int.from_bytes(data[pe + 6:pe + 8], "little"), int.from_bytes(data[pe + 20:pe + 22], "little")
+    at = int.from_bytes(data[pe + 24 + 112 + 10 * 8:pe + 24 + 112 + 10 * 8 + 4], "little")
+    for n in range(sections):
+        s = pe + 24 + optional + n * 40
+        size, rva, raw, off = (int.from_bytes(data[s + k:s + k + 4], "little") for k in (8, 12, 16, 20))
+        if at and rva <= at < rva + max(size, raw):
+            return int.from_bytes(data[off + at - rva + 0x4E:off + at - rva + 0x50], "little")
+    return None
 
 
 def unreached(web):
@@ -179,7 +200,7 @@ def notices(build):
             ("GraceUI's graceui-sys and ABI headers (GraceUI, MIT)",
              os.path.join(REPO, "third_party", "graceui-sys", "LICENSE"))]
     out = ["Third-party notices for EldenNet's programs", "============================================", "",
-           "eldennet-launcher.exe and eldennet-dashboard.exe hold nlohmann/json and toml++. eldennet.dll holds",
+           "EldenNet.exe and eldennet-dashboard.exe hold nlohmann/json and toml++. eldennet.dll holds",
            "nlohmann/json, toml++, inja, Dear ImGui's core (with no backend) and GraceUI's graceui-sys headers, each",
            "under the MIT licence, and SQLite 3.54.1, which its authors gave to the public domain",
            "(https://www.sqlite.org/copyright.html). The licence texts follow, unchanged. Dear ImGui's",
@@ -260,7 +281,7 @@ def package(kind, build, graceui, engine, out):
     if kind == "player":
         text_ready(engine)
     dll = ("probe", "eldennet.dll") if kind == "play" else ("eldennet.dll",)
-    files = []
+    files = []  # what goes into the folder EldenNet
     programs = os.path.join(build, "src", "en-launcher")
     for name, path in (("eldennet-launcher.exe", os.path.join(programs, "eldennet-launcher.exe")),
                        ("eldennet-dashboard.exe", os.path.join(programs, "eldennet-dashboard.exe")),
@@ -280,11 +301,15 @@ def package(kind, build, graceui, engine, out):
         with open(os.path.join(REPO, source), encoding="utf-8") as f:
             files.append((name, shared.crlf(f.read())))
     files.append(("THIRD-PARTY-NOTICES.txt", shared.crlf(notices(build))))
+    files = [(PROGRAM if name == "eldennet-launcher.exe" else name if name.startswith("GraceUI/") else HOME + name, data)
+             for name, data in files]
     for name, data in files:
+        if not name.startswith(TOPS) or name.startswith((HOME + "user/", "GraceUI/user/")):
+            raise Refused("%s has no place in the game's folder" % name)
         if name.endswith((".txt", ".md", ".toml", ".html", ".css", ".js", ".json")) and \
                 shared.PERSONAL.search(data.decode("utf-8")):
             raise Refused("%s holds a path of this PC" % name)
-    return shared.pack(files, "EldenNet", out, label)
+    return shared.pack(files, None, out, label, sums_in=HOME)
 
 
 def released_tables(release):
@@ -349,7 +374,7 @@ that version of EldenNet alone; its programs stay as they are.
 The game's versions EldenNet knows with them: %(apps)s.
 
 1. Close the game.
-2. In your EldenNet folder, delete the folder gal.
+2. In the game's folder, open EldenNet and delete the folder gal in it.
 3. Put this folder gal in its place.
 
 Your settings, keys and the characters' memories are not touched.

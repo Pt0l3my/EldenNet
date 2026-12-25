@@ -16,6 +16,7 @@
 #include "en/launcher/graceui.hpp"
 #include "en/launcher/graceui_install.hpp"
 #include "en/launcher/job_run.hpp"
+#include "en/launcher/place.hpp"
 #include "en/launcher/share_log.hpp"
 #include "en/launcher/spikes.hpp"
 #include "en/launcher/steam.hpp"
@@ -136,7 +137,7 @@ Stale clean_stale_appid(const Ctx& c, const std::vector<ProcessEntry>& processes
 }
 
 fs::path dll_path(const Ctx& c) {
-  return c.o.dll ? fs::absolute(path_from_utf8(*c.o.dll)) : c.p.exe_dir / L"eldennet.dll";
+  return c.o.dll ? fs::absolute(path_from_utf8(*c.o.dll)) : c.p.home / L"eldennet.dll";
 }
 
 std::string dll_label(const fs::path& dll) { return safe_module_name(narrow(dll.filename().wstring())); }
@@ -286,6 +287,7 @@ struct Run {
   int error_exit = 0;          // an E-code's exit when the run could not start or load
   bool start_vanilla = false;  // E10's "Start without EldenNet" was chosen
   std::uint32_t tabs = 0;      // the browser tabs on the game's dashboard as the game ended (O232)
+  bool no_window = false;      // the game ended by itself and never showed a window
 };
 
 // A run with a folder of its own (an observer's, S0-E and S4; an S0 run's): spikes\<word>-<n>, made before the game
@@ -540,6 +542,8 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.appid_value = c.game.appid;
   WatchResult res = watch_game(s.pi.hProcess, pid, *wb, plan);
   out.tabs = wb->block().dash_tabs.load(std::memory_order_acquire);
+  out.no_window = !res.window_seen && !res.closed_by_us && !res.timed_out &&
+                  (res.record.kind == EndKind::Clean || res.record.kind == EndKind::Exit);
   if (created && remove_after != RemoveAfter::Never) save_state(c.p, std::nullopt);
   if (plan.read) {
     check_read_reports(read_folder(c));
@@ -599,9 +603,9 @@ int do_start(Ctx& c) {
     if (!c.steps) return kExitUsage;
   }
 #if defined(EN_LAUNCHER_SHOTS)
-  // A play package of a probe tree is started by a double click, with its list beside the launcher.
+  // A play package of a probe tree is started by a double click, with its list beside eldennet.dll.
   if (!c.steps && !c.o.read && !c.o.vanilla && c.o.spike == w::Spike::None) {
-    const fs::path beside = c.p.exe_dir / widen(kListBeside);
+    const fs::path beside = c.p.home / widen(kListBeside);
     std::error_code ec;
     if (fs::exists(beside, ec)) {
       c.steps = load_steps(narrow(beside.wstring()));
@@ -660,14 +664,15 @@ int do_start(Ctx& c) {
   // (graceui_install.hpp): never in a development run, and never in a test package's, which E13 looks at instead.
   if (inject_dll) {
     if (!c.o.read && c.o.spike == proto::watch::Spike::None && !c.o.expect_graceui) {
-      put_graceui(c.o.carried ? fs::absolute(path_from_utf8(*c.o.carried)) : c.p.exe_dir / L"GraceUI",
+      put_graceui(c.o.carried ? fs::absolute(path_from_utf8(*c.o.carried)) : c.p.home / L"GraceUI",
                   exe->parent_path() / L"GraceUI");
     }
     const GraceReport gr = check_graceui(exe->parent_path() / L"GraceUI");
     say("preflight graceui=%s version=%u.%u.%u abi=%u.%u files=%zu checked=%zu", to_string(gr.result), gr.version[0],
         gr.version[1], gr.version[2], gr.abi_major, gr.abi_minor, gr.files, gr.checked);
     if (gr.result != GraceCheck::Ok && !c.o.read && c.o.spike == proto::watch::Spike::None) {
-      tell_error(ErrorCode::E12, error_text(ErrorCode::E12, graceui_problem(gr)));
+      tell_error(ErrorCode::E12, error_text(ErrorCode::E12, graceui_problem(gr),
+                                            gr.result == GraceCheck::NotListed ? kDeleteThatFile : 0));
     }
     // A read round does not use GraceUI, installed or not: say so on the console (no dialogue to click away), so
     // that nobody waits for its notices or its keys.
@@ -741,6 +746,9 @@ int do_start(Ctx& c) {
 
   const AppidMethod method = c.o.appid_method.value_or(c.cfg.appid_method);
   const RemoveAfter remove_after = c.o.remove_after.value_or(c.cfg.remove_after);
+  // A start that the game ends by itself this soon, with no window shown, was refused by Steam's own check.
+  constexpr std::uint64_t kNoWindowMs = 60000;
+  const bool may_fall_back = method == AppidMethod::Env && !c.o.appid_method && c.o.spike == w::Spike::None;
   const std::uint32_t runs = (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) ? c.o.runs : 1;
   const std::string spike_log = c.o.spike == w::Spike::None
                                     ? std::string{}
@@ -748,6 +756,18 @@ int do_start(Ctx& c) {
   std::vector<RunResult> results;
   for (std::uint32_t run = 1; run <= runs; ++run) {
     Run r = run_once(c, run, runs, *exe, g.build, inject_dll, method, remove_after);
+    if (may_fall_back && r.no_window && r.error_exit == 0 && r.result.run_ms < kNoWindowMs) {
+      // The number in the environment did not hold (O269; proposal 0019 §3.4): this start and every later one take the
+      // file. Where Steam has started the game its own way meanwhile, the player closes that one first.
+      say("appid method=env held=0 run_ms=%llu", static_cast<unsigned long long>(r.result.run_ms));
+      c.cfg.appid_method = AppidMethod::File;
+      save_config(c.p, c.cfg);
+      Sleep(2000);
+      const auto now = list_processes();
+      if (running(now, "start_protected_game.exe")) return fail(ErrorCode::E04);
+      if (running(now, narrow(exe->filename().wstring()))) return fail(ErrorCode::E03);
+      r = run_once(c, run, runs, *exe, g.build, inject_dll, AppidMethod::File, remove_after);
+    }
     if (r.start_vanilla && c.o.spike == w::Spike::None) {
       say("start_without_eldennet=1");
       r = run_once(c, run, runs, *exe, g.build, false, method, remove_after);
@@ -883,6 +903,9 @@ int do_diagnostics(Ctx& c) {
 }
 
 int run_launcher() {
+  // Beside the game lie other mods' libraries under Windows' own names: this program takes Windows' from its folder alone
+  // (with /DEPENDENTLOADFLAG for those it is linked to; CMakeLists.txt).
+  SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
   int argc = 0;
   LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
   std::vector<std::string> args;
@@ -904,18 +927,28 @@ int run_launcher() {
       DWORD written = 0;
       WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text.data(), static_cast<DWORD>(text.size()), &written, nullptr);
     }
-    tell("eldennet-launcher", text);
+    tell("EldenNet", text);
     return kExitDone;
   }
 
-  auto paths = find_paths(c.o.appdata);
+  auto paths = find_paths(c.o.appdata, c.o.roaming);
   if (!paths) {
     say("start error=\"no AppData folder\"");
     return kExitCannot;
   }
   c.p = std::move(*paths);
   if (c.o.gal) c.p.gal = fs::absolute(path_from_utf8(*c.o.gal));
-  open_log(c.p.logs);
+  lies_in_a_package(c.p.home == c.p.exe_dir);
+  Ready ready;
+  if (c.o.action == Action::Start) {
+    const bool research = c.o.read || c.o.spike != w::Spike::None;  // a package of its own, wherever it was unpacked
+    ready = make_ready(c.p, c.game, !research && in_its_place(c.o.game, c.o.steam, c.o.appdata),
+                       running(list_processes(), c.game.exe_name()));
+  }
+  // Out of its place, or in a folder it can't write to, it leaves no file.
+  if (!ready.failed || *ready.failed == ErrorCode::E18) open_log(c.p.logs);
+  for (const std::string& line : ready.lines) say("%s", line.c_str());
+  if (ready.failed) return exit_code(*ready.failed);
   static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help",
                                            "check_job", "check_steps"};
   say("begin version=%s action=%s spike=%s runs=%u console=%d ignored_args=%zu", EN_LAUNCHER_VERSION,

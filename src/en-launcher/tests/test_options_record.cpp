@@ -367,8 +367,8 @@ TEST_CASE("texts: ARCH §4.7's wording, the ids and the exit codes") {
         "This game build (3.14.15.0) is not supported by this EldenNet version yet. Launch anyway? EldenNet will stay "
         "inactive until an update arrives.");
   CHECK(error_text(ErrorCode::E14, "the list is missing or damaged") ==
-        "EldenNet's own files are incomplete: the list is missing or damaged. Replace EldenNet's folder with a fresh copy "
-        "of the download. Launch anyway? EldenNet will stay inactive.");
+        "EldenNet's own files are incomplete: the list is missing or damaged. Unpack EldenNet's download into the "
+        "game's folder again. Launch anyway? EldenNet will stay inactive.");
   CHECK(error_action(ErrorCode::E14) == error_action(ErrorCode::E05));
   CHECK(exit_code(ErrorCode::E14) == 24);
   CHECK(error_text(ErrorCode::E09, "the file is missing", 2) ==
