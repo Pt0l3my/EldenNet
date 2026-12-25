@@ -12,11 +12,11 @@ only read come first. The short version:
 
 | | O261, turning to the player | O267, a line's text and voice |
 |---|---|---|
-| Way to try first | the place in the person's own speech part where the game asks, step by step, whom they look at: 8 bytes, found today on a tape we had | the text's and the voice's number in the person's own rows of the game's talk sheet, 4 bytes each; the text's place is known, the voice's is not |
+| Way to try first | the place in the person's own speech part where the game asks, step by step, whom they look at: 8 bytes, found today on a tape we had | the text's and the voice's number in the person's own rows of the game's talk sheet, 4 bytes each; the text's place is proven, the voice's likely |
 | Hook needed | no | no |
 | Can a save keep it | LIKELY not: it is the body's own state in memory | **to be proven first**: a save carries a packed copy of the game's sheets |
 | A crash leaves | nothing on the disk, if that holds | the same |
-| First step | a reading round, no write | a reading round, no write |
+| First step | a reading round, no write (package 62) | the save's copy (3.5) |
 
 ## 1. What holds for both
 
@@ -55,12 +55,26 @@ Read again today: the tapes of rounds 42, 43, 46, 48 and 49.
   picks a turn that comes near and doesn't fit it to the player.
 - **He did not turn back** (FACT for what the tape holds). For 17 s after the talk, until the player travelled away, he
   stood as he had ended.
-- **A call doesn't turn him** (FACT, two cases, round 48). The same man called out twice with his back to the player, from
-  8 m, and kept his heading.
+- **A call doesn't turn him** (FACT, two cases, round 48). The same man called out twice with his back to the player,
+  from 8 m, and kept his heading.
 - **Those who sit or are stuck don't turn** (FACT). A great pot stuck in the ground stayed 111° off through two talks at
   2.6 m. Nobody seated moved.
-- **The game has two settings for it** (ER03 §3.1, a lead): the angle at which the movement of a talk begins and the one at
-  which it ends. We have not read their values.
+- **Being spoken to from behind turns nobody by itself** (FACT, round 52: one turn in six talks). Varre and Kenneth
+  Haight kept their bodies still in both talks each, with the player behind them and walking round them. Their heads
+  followed, to about 60° each side (seen by the owner), Kenneth's chest a little with it. D turned in his first talk and
+  not in his second.
+- **What turned D is an animation of his own** (FACT, round 52): 7.0 s long, begun in the look of the key press, with
+  the half turn built in. It belongs to his first scene (LIKELY). So his turn is no general way of facing the player.
+- **The game's talk scripts have an order for it** (a lead, from our own notes, ER01 and ER03): one that turns a
+  character to face a target, with an animation; and one that sets whom a speaker looks at. Neither has been seen at
+  work by us.
+- **Few people have the first, nearly everybody the second** (Quarry's count over the game's 365 talk scripts, FACT as
+  counts, the meanings leads): 28 orders to face a target, in 18 scripts; the look-at in 316 scripts under a condition
+  and in 10 without one; an order "turn to face the player" in none. So the head that Varre and Kenneth turned is
+  LIKELY the rule of the game's talks and the body the exception, told for each person by their script. Turning to the
+  player would then be something that EldenNet adds for most people, not something that a talk of ours fails to start.
+- **The game has two settings for it** (ER03 §3.1, a lead): the angle at which the movement of a talk begins and the one
+  at which it ends. We have not read their values.
 
 Three places in the speech part of a person, of which round 48's tape holds the first 256 bytes for the four nearest:
 
@@ -71,18 +85,23 @@ Three places in the speech part of a person, of which round 48's tape holds the 
 | +0x18, a few single bytes | the first is set while a line lasts. The second is set in a talk opened with the key and for a moment after it, and not in a call | FACT for this tape |
 
 So the first way that K816 names, the look-at of the game's own talks, has a place now. Two things follow from how it
-behaves. **A person who has a talk of the game's own, and whose player stands near, LIKELY looks at them already,** without
-us. And a value written there lasts for a part of one step only, a quarter of it by the counts.
+behaves. **A person who has a talk of the game's own, and whose player stands near, LIKELY looks at them already,**
+without us. And a value written there lasts for a part of one step only, a quarter of it by the counts.
 
-What we still don't know: what starts the turn of the body, since neither `spoken_to` nor a call does; whether +0x30 moves
-the head alone; and where the game keeps the heading a person wants.
+Round 52 on +0x30: for all three it names the player in talks opened with the key and next to never outside them (0 of
+7,595 silent looks beside Varre and Kenneth). It stays for up to about a second and is empty for up to twelve, while the
+head follows all along: **it asks for the look and does not hold it** (LIKELY). So these three do not look at the player
+by themselves while silent (LIKELY). How long a write there would last is open again.
+
+What we still don't know: how the order to face a target is carried out, and what it leaves on the body; whether +0x30
+moves the head alone; and where the game keeps the heading a person wants (none was found in round 52).
 
 ### 2.2 The ways
 
 | | Way | What is written | For | Against |
 |---|---|---|---|---|
 | a | **The look-at at +0x30,** named again and again while our talk is open | 8 bytes on the person's own speech part | the game's own movement; it lets go by itself within one step, so that **nothing has to be put back**, even if EldenNet stops in the middle | ten writes a second are too few for a value that lives for some milliseconds: it takes about one write a millisecond for this one place, or a step in the game's own frame. LIKELY the head alone |
-| b | What starts the turning step in a talk | unknown: perhaps the second byte at +0x18, with the look-at and the two angles | the whole turn, as in the game's own talks | must be found first. The game may think that a talk of its own is open, and that touches its talk key |
+| b | **The game's own order to face a target** (person, target, animation) | what the order leaves on the body for the game to carry out: unknown | the game's own turn, with feet that step, towards the player or anybody else | must be found first, on somebody whose script uses it. If it leaves nothing that can be written, the game's own function would have to be called in the game's frame: a new kind of step, a hook, the owner's approval (O65) |
 | c | The heading a person wants | unknown | works without a talk | must be found first. What keeps an idling person still may put it back |
 | d | The body's heading itself | the body's rotation | certain to show | the feet slide, and the ground and the animation disagree: **not proposed** |
 
@@ -94,28 +113,34 @@ the head alone; and where the game keeps the heading a person wants.
    speak. Their speech part and all their other parts are recorded through the turn. Today's program can do that from a
    job file alone (`near_parts`, as round 48's camp had it). Its tape gives up a word only after 24 changes on end, so a
    wanted heading that jumps as the turn begins is kept, where one that never rests is not. (That is why no tape has the
-   player's own: I searched three for a direction that runs ahead of their turning, and there is none left in them.)
-   The questions: is +0x30 filled for each of them, from which distance, and does the head follow it (pictures); which
-   word changes before the body's first stride; does the turn come again when the player walks round. One of the three
-   is somebody with nothing to say, if there is one: do they look as well?
-2. **The spike for (a).** Somebody of no quest, at peace, whose +0x30 stays empty beside the player. The player stands to
-   their side. It is named for ten seconds, left alone for ten, and named once more while the player walks past. Then a
-   loading screen, and the person stands where and how they stood at first.
-3. **The spike for (b),** only with a place that step 1 has shown, and on a paper of its own.
+   player's own: I searched three for a direction that runs ahead of their turning, and there is none left in them.) The
+   questions: is +0x30 filled for each of them, from which distance, and does the head follow it (pictures); which word
+   changes before the body's first stride; does the turn come again when the player walks round. One of the three is
+   somebody with nothing to say, if there is one: do they look as well?
+   *Done for the three who stand (round 52): see 2.1. What it could not show is a turn made by the general order.*
+2. **The spike for (a).** Somebody of no quest, at peace, whose +0x30 stays empty beside the player. The player stands
+   to their side. It is named for ten seconds, left alone for ten, and named once more while the player walks past. Then
+   a loading screen, and the person stands where and how they stood at first.
+3. **For (b), first the scripts, then one more reading round.** Quarry counts which talk scripts give the order to face
+   a target, and with which animations, D's among them. Then two of those people are spoken to with the player behind
+   them and at their side, all their parts recorded, no write. A spike for (b) comes only with a place found so, and on
+   a paper of its own.
 
 ### 2.4 What the owner should know
 
 - **The first way gives the look, not the turn.** Someone with their back to the player would turn the head as far as it
-  goes, and no more. "Turn to player" needs (b), and (b) needs the reading round first.
-- **They will not turn back by themselves,** if it goes as in the game's own talks. O261 says "and then go back to what
-  they did". The game itself leaves them turned until the place is loaded again. My advice is to leave it so.
+  goes, and no more. "Turn to player" needs (b), and (b) needs the scripts' count and one more reading round.
+- **It would be more than the game does.** Of the three people read, two never turn their bodies to the player at all.
+- **They will not turn back by themselves,** if it goes as D's own turn. O261 says "and then go back to what they did".
+  The game itself leaves them turned until the place is loaded again. My advice is to leave it so.
 - They will often stand a little off, some 10° to 20°, as in the game's own talks.
 - Those who sit, lie, lean or are stuck get the head at most.
-- **Who may turn at all** starts from Lore's list by person and stage (docs/lore, reviews/A5, none of it read in the game).
-  A surer source is in our table already: the number of the animation a body is in, where 700 to 799 is a rest in a pose
-  (confirmed by round 50). Anybody in one gets the head at most, whatever the list says. D's turn and the pot's stillness
-  agree with the list.
-- Two of the people are blind. They may turn towards a voice, but nobody's gaze that follows the player should be theirs.
+- **Who may turn at all** starts from Lore's list by person and stage (docs/lore, reviews/A5, none of it read in the
+  game). A surer source is in our table already: the number of the animation a body is in, where 700 to 799 is a rest in
+  a pose (confirmed by round 50). Anybody in one gets the head at most, whatever the list says. D's turn and the pot's
+  stillness agree with the list.
+- Two of the people are blind. They may turn towards a voice, but nobody's gaze that follows the player should be
+  theirs.
 
 ## 3. O267: a line of the game's talk without its text and its voice
 
@@ -124,10 +149,18 @@ the head alone; and where the game keeps the heading a person wants.
 - **From a line to its text** (FACT, round 41): the line's number in the talk record is a row of the game's talk sheet,
   and the text's number stands at +0x4 of that row, in text table 1. (This answers Quarry's point 6 of 2026-12-25: that
   place needs no search.)
-- **The same row has the voice's number** (Quarry; its place in the row is not proven by us) and, by the definitions, a
-  second text and a second voice for a female Tarnished, the mouth's movement, a time limit, and a mark for lines shown
-  even with the subtitles off (leads, ER03 §3.1).
-- **One row of 10,309 has no text's number** (WHY§24). So the game LIKELY has a way through a line without a text.
+- **The voice's number LIKELY stands at +0x8,** right after the text's, and for a female Tarnished the text's at +0x28 and the
+  voice's at +0x2C. Round 41's search of this sheet (10,309 rows of 96 bytes) found four fields that hold a number in
+  nearly every row, in two pairs: +0x4 and +0x8 lack one in a single row each, +0x28 and +0x2C in eight rows each. In
+  either pair the first is a text's number more often than the second (9,490 rows against 9,216, and 9,487 against
+  9,215), and the second is numbered in much the same way. That is the order of the definitions (ER03 §3.1): text and
+  voice, and further on text and voice for a female Tarnished. The spike proves it: with that number at none the store
+  of recordings takes nothing in.
+- **The rest of the row** by the definitions: the mouth's movement, a time limit, and a mark for lines shown even with the
+  subtitles off (leads).
+- **No line of the game but one is without a number for its voice** (FACT for the counts, if +0x8 is its place): one row
+  of 10,309 has none at +0x4, and one has none at +0x8. If it is the same row, it is LIKELY an empty one. So it says
+  nothing of how the game takes a line without a text or a voice, as I had thought before. Only the spike does.
 - **The choices of a talk come from another table** (33), so nothing done to a line touches them (Quarry, 0013 §20.7).
 - With the subtitles off, the talk record reads the same: the speaker, the lines and their numbers (FACT, rounds 31 to 34).
 
@@ -172,13 +205,14 @@ the head alone; and where the game keeps the heading a person wants.
 
 | | Way | For | Against | Verdict |
 |---|---|---|---|---|
-| v1 | **The row's voice number set to none,** and back | the same kind of write as a1, on the same row; touches nobody else | the line LIKELY loses its length (3.2, 4). It could also hang until its time limit, and a line that hangs holds the player | **first**, since it is quickly tried |
-| v2 | **The game's own loudness of voices at nothing** for the length of the talk, and back | **the line keeps its length to the look**, and the talk its choices at their time | it silences every voice for that while, a warning cry too; its place is not known; **the game keeps its options on the disk**, so that a crash of the PC in a talk could leave the voices off until the player turns them up | **second**, and LIKELY the one that serves 0018 best |
-| v3 | The row's voice number led to a recording that is silent and of about the same length | keeps a length; touches nobody else | whether the game has such recordings is not known; the lengths would never fit well | a question for Quarry, no more |
-| v4 | The loudness of this one person's voice, in the game's sound engine | the length stays, and nobody else is silenced | the place is not known, and it LIKELY needs a call into the game's sound engine or a hook (O65) | only if v1 and v2 fail |
+| v1 | **The row's voice number set to none,** and back | the same kind of write as a1, on the same row; touches nobody else | the line LIKELY loses its length (3.2, 4). It could also hang until its time limit, and a line that hangs holds the player | **measured first:** it is the smallest write. Kept if the line keeps its length |
+| v2 | **The running loudness of voices** in the game's sound at nothing for the length of the talk, and back | **the line keeps its length to the look**, and the talk its choices at their time | it silences every voice for that while, which Engine finds all right (K869); its place is not known, nor whether there is one | second, beside v3 |
+| v3 | The row's voice number led to a recording that is silent and long enough | keeps a length; touches nobody else | whether the game has such recordings is not known | second, beside v2; a question for Quarry |
+| v4 | The loudness of this one person's voice, in the game's sound engine | the length stays, and nobody else is silenced | the place is not known, and it LIKELY needs a call into the game's sound engine or a hook (O65) | only if v1 to v3 fail |
+| no | The game's own option for the loudness of voices | its place would be found easily | the game keeps its options on the disk. A game that closes or saves in the middle of a talk leaves the player's own setting at nothing | **out** (K869) |
 
-If v2 is taken, the old loudness is written down on the disk before it is changed, so that EldenNet's next start can put
-it right. That note is our own file and holds one number.
+One of v2 and v3 is built, not both. As the end state a talk that runs to its choice in a moment is not good enough (K869):
+the choice would stand before the question was heard.
 
 ### 3.4 What could keep it
 
@@ -196,16 +230,15 @@ it right. That note is our own file and holds one number.
 
 ### 3.5 The steps
 
-1. **A reading round, no write.** The places of the voice's number and of the second text and voice in the row, each
-   shown by its own values, as the text's number was. That a row reads the same through a whole evening. Whose rows are
-   whose, with Quarry. And, for v2, the owner moves the slider for voices down and up twice in the game's options, so that
-   its place shows. This can ride on any round with talks.
+1. **No reading round before the rows** (since the four places are known from round 41). Whose rows are whose comes from
+   Quarry. Only if v1 fails is there one, for v2: the owner moves the slider for voices down and up twice in the game's
+   options. The option's own place shows, and with it any other value that follows it, the running loudness among them.
 2. **The save's copy** (3.4), with a row changed that nobody speaks: the row's old value goes back before the character
    is left.
 3. **The spike for the text** (0018's P2). A person who has nothing new to say and repeats a talk of two lines or more, so
    that no quest moves. Three talks: as it is, with the text at none, and as it is again. Seen by: the pictures (is the
    dark band behind the text gone too?), the record (does each line last as long, to the look?), the owner's eyes.
-4. **The spike for the voice** (P3), in the same three talks, v1 before v2. Whether a voice played needs nobody's ear: the
+4. **The spike for the voice** (P3), in the same three talks, v1 before the others. Whether a voice played needs nobody's ear: the
    store of recordings shows for each line if one was taken in and given back. With the way out ready: everything goes
    back after six seconds, whatever happens.
 5. **Both, with a choice after them** (P5): the choice untouched, and when it comes, against the talk as it was made.
@@ -230,13 +263,14 @@ game reads a row once, and two rows at a time are enough.
 
 | Step | What the owner does | New for them to allow |
 |---|---|---|
-| The reading round for the turn | three standing people from behind, one round about each; some eight minutes (package 62, with the owner) | nothing |
-| The reading round for the voice | two talks, and the slider for voices moved down and up twice; some four minutes | reading one more of the game's options (round 38 looked for another and did not find it) |
+| The reading round for the turn | three standing people from behind, one round about each; some eight minutes (package 62: **done**, round 52) | nothing |
+| One more, for the order to face a target | two people whose scripts use it, from behind and from the side; some five minutes | nothing |
+| The reading round for the voices' loudness, only if the row's way fails | two talks, and the slider for voices moved down and up twice; some four minutes | reading one more of the game's options (round 38 looked for another and did not find it) |
 | The save's copy | one short run on a test character | reading that part of the save file, on their PC |
 | The look-at spike | some five minutes with one person | **the first write** |
-| The spikes for text and voice | three talks each with one person | **a write to the game's sheets in memory**, and for v2 **to the game's option for the loudness of voices**, in memory |
+| The spikes for text and voice | three talks each with one person | **a write to the game's sheets in memory**, and for v2 **to the running loudness of voices** |
 
-I would do the reading round first and take the look-at before the text and the voice: its place is one field on one
+I would read package 62's files first and take the look-at before the text and the voice: its place is one field on one
 body, it lies in no sheet, the game uses it for the same thing, and it empties itself.
 
 ## 5. Engine's answers, and what is open
@@ -249,10 +283,11 @@ Asked on 2026-12-25 and answered the same day (K855):
 3. Who writes: one write about each millisecond only in the spike. Where a single write is enough, as for the rows of a
    talk, the reader's thread does it. A step in the game's own frame would need a hook and the owner's approval (O65).
 4. The dated note to R2 and R12 is Engine's, once the owner has said yes to a spike.
-
-Open:
-
-5. If a line without a voice has no length, is a talk that runs through in a moment good enough for 0018, or does it go
-   straight to v2? (3.2, 4). The spike for v1 shows how it feels; my advice is to look for the loudness's place in the next
-   reading round, whatever comes of v1.
-6. May v2 silence everybody for the length of a talk?
+5. A line without a voice (K869): measured first. If it has no length, v2 or v3, as 3.3 has it now.
+   *Later, 2026-12-25 (K882.4):* our first sentence comes aloud 1.1 to 1.8 s after its text (WHY 1884). A talk that runs
+   through in a moment would leave it far behind. So the way that keeps a line's length comes first, and v1 only as
+   the quick look.
+6. The loudness way may silence everybody for the length of a talk, but never by the game's option.
+7. One question to the owner, for the look-at and the first row together, and not before package 62's files are read.
+   *Later, 2026-12-25 (K882):* they are read, and Engine asks it as O268: the look for ten seconds on Varre or Kenneth
+   Haight, the save's copy compared, and one talk without its text and voice. The turn is not in it.
