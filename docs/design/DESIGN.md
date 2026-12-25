@@ -2979,11 +2979,12 @@ table.
 | [O257](../DECISIONS.md#o257) | What is said above the speaker's head, with a size and a height? | Yes, as Floating Text, for replies too | Decided 2026-12-25 |
 | [O258](../DECISIONS.md#o258) | All logs of a session in one download? | Yes, a button on System › Logs, one `.7z`, on this PC only | Decided 2026-12-25 |
 | [O259](../DECISIONS.md#o259) | The date and the time on every row of every log? | Yes, `[2026-12-25 01:29:10.685]` | Decided 2026-12-25 |
-| [O260](../DECISIONS.md#o260) | When do the characters get voices? | Now, as a try-out, off by default, and v1.0 doesn't wait (recommended); or after v1.0, as O8 has it | Open |
+| [O260](../DECISIONS.md#o260) | When do the characters get voices? | Now, as a try-out, off by default, and v1.0 doesn't wait (recommended); or after v1.0, as O8 has it | Decided 2026-12-25: now |
 | [O261](../DECISIONS.md#o261) | Does the one spoken to turn to the Tarnished? | Yes, and is attentive while the talk lasts: the one act v1 makes. How is shown to the owner after a spike | Decided 2026-12-25; the way open |
 | [O262](../DECISIONS.md#o262) | Fight lines written ahead in batches, or one at a time? | One at a time, for one fighter, as something happens near the Tarnished | Decided 2026-12-25 |
 | [O263](../DECISIONS.md#o263) | A version for each test build, and in the logs? | Yes, `0.1.0-prealpha.N` from 8 on, in every log | Decided 2026-12-25 |
-| [O264](../DECISIONS.md#o264) | May the words of the game's own lines go to the dialogue model, to be retold? | Yes, with the switch saying so (recommended); only to a model on the player's own network; or no | Open |
+| [O264](../DECISIONS.md#o264) | May the words of the game's own lines go to the dialogue model, to be retold? | Yes, with the switch saying so (recommended); only to a model on the player's own network; or no | Decided 2026-12-25: yes, off by default |
 | [O265](../DECISIONS.md#o265) | What to test, shown over the game, with ticks and pictures? | Yes: the launcher's own panel, as the reader's rounds have it, with a file of steps in each test build | Decided 2026-12-25 |
-| [O266](../DECISIONS.md#o266) | A player writes that they want to end their life: does EldenNet itself say something? | Yes, one quiet notice a session, with a page of free help lines (recommended); the character's kind answer alone; or the notice with a switch | Open |
+| [O266](../DECISIONS.md#o266) | A player writes that they want to end their life: does EldenNet itself say something? | Yes, one quiet notice a session, with a page of free help lines (recommended); the character's kind answer alone; or the notice with a switch | Decided 2026-12-25: no notice; the character answers |
+| [O267](../DECISIONS.md#o267) | What does "the game's own lines" do to the game's own talk key? | EldenNet takes the talk over: the same lines in the person's own words and voice, the game's hidden and silent, the choices left alone; off by default | Decided 2026-12-25; the way open |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

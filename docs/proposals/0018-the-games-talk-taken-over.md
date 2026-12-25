@@ -1,0 +1,119 @@
+# Proposal 0018: The game's own talk, taken over by EldenNet
+
+**Status: draft of 2026-12-25 for O267. What the player gets is the owner's decision, in their words. How it is done is
+ours to prove: nothing here changes the running game before its spike has passed and the owner has said yes to the first
+package that does.** A bare §n is a section of this proposal. The passage, its place in the prompt and what counts as
+told are proposal 0017's and stay as they are.
+
+## 1. What the player gets
+
+The player walks up to somebody and presses the game's own talk key, as always. The game's talk runs, but it is not seen
+or heard: its subtitle and the band behind it are gone, and so is the recorded voice. In its place the person says the
+same lines in their own words, on EldenNet's subtitles and with EldenNet's voice. They may add to them, but what the line
+is about and what it wants is always there.
+
+When the game asks the player to choose, its choices appear as they always do, and the player chooses there.
+
+It is one switch, off at first. The chat box stays what it is: a talk of its own, for whatever the player wants to say.
+
+## 2. What is taken, and what is left alone
+
+| The game's | With the switch on |
+|---|---|
+| A line's subtitle, and the band behind it | hidden, for a person EldenNet speaks for |
+| The recorded voice of that line | silent, for the same person |
+| The choices in a talk, a merchant's list, "Leave" | **untouched**: seen, heard and chosen as ever |
+| The talk itself: its order, its flags, what it gives | **untouched**: the game goes through its own lines and does its own bookkeeping, so a quest moves on as it always did |
+| Filmed scenes, a foe's words in a fight, voices from afar, a line called out in passing | **untouched** |
+| Somebody EldenNet has no profile for | **untouched** |
+
+So the game keeps moving its quests by itself. EldenNet presses no key and writes no flag, and O256's second step (how the
+game's talk is moved on with the chat) has its answer: it is the game's own talk that runs.
+
+## 3. The rules
+
+1. **Nothing is held back before the person's own version is there.** If the model is slow, fails, or the reader doesn't
+   know the next lines, the game's line is seen and heard as it was made. The player never stands before a silent person.
+2. **All or nothing for one line.** Its text and its voice go together, never one without the other.
+3. **It is made ready beforehand.** The next lines are known before the key is pressed (0013 §20: to the point where the
+   script waits), and so is who will speak (the offer to talk names them). So the first passage is asked for when the
+   Tarnished comes near and stands ready when the key is pressed.
+4. **A passage at a time**, as in 0017 §4: the lines up to the next wait, at most four and 400 bytes. The next one is
+   asked for while the first is spoken.
+5. **Whoever is faster waits for nobody.** The game's hidden lines may end before ours do: ours are spoken to their end.
+   The choices appear when the game brings them, over our words. As soon as the player has chosen, ours ends with its
+   sentence and the next passage follows.
+6. **The game's own key for the next line** passes ours on too: the player who hurries is not held up.
+7. **Everything is put back** when the talk ends, the player walks away, the switch goes off, a danger comes, the world is
+   left, or our own process stops answering. The number that was there is kept, and is written back at once.
+8. **Told once is told.** The marks of 0017 §5 hold for this road too: what was told here, the chat doesn't tell again,
+   and the other way round.
+
+## 4. The prompt
+
+SkyrimNet has this feature, its Universal Translator, and the owner pointed to it (2026-12-25). It takes each stock line as
+the game is about to play it and has a model say it again, by a speech pattern written for a person, a people or a group.
+What it does, read from its prompt and its settings, and what we make of it:
+
+| SkyrimNet | Ours |
+|---|---|
+| The line is what the person **needs to say**, not an answer to the talk; the talk so far only helps with how | The same. It is the main thing the prompt has to say |
+| The meaning and the intent stay, the length is about the same | The same, but a little may be added: the owner wants it so |
+| Only the line comes back, with nothing around it | The same, and our own check of a reply stands behind it |
+| A line that is told in parts gets what was **already said** before it, so that the next part flows on | The same: the passage before stands there as the person's own last words |
+| The first sentence at most ten words, more than one sentence for a long line: the voice can start sooner | The same, as a wish in the prompt |
+| The person's profile and manner first, shared with the dialogue prompt, so that a server reads them once | The same: blocks 1 to 3 are the dialogue's own |
+| Only the last five events, and nothing about what else the person may know | The last talk's lines, the place, the state of the quest; no knowledge lines, which would only pull them off the line |
+| "If it fits already, leave it as it is" | **Left out:** with it a model hands back the game's words |
+| One line at a time, when it plays | A passage, asked for before the key is pressed (§3, 3): Elden Ring cuts one thought into several lines |
+| A model of its own may be set for it | Later, if a small one does it well: it is a simple job. Until then the dialogue's |
+
+Our words, in the place of the task:
+
+> Now you say this to the Tarnished, as you have it in mind: "…" Say it in your own words. Whatever it tells, asks or
+> offers must be in there, with its names and places. You may add a little of your own. It is not an answer to anything:
+> they have only come up to you. Begin with a short sentence.
+
+After a choice, its last sentence but one becomes: "They have just answered: …". For a passage that goes on, what the
+person said just before stands above it, and "Go straight on from there" takes the place of the opening.
+
+## 5. What must be proven first, and by whom
+
+| | Question | Whose |
+|---|---|---|
+| P1 | The next lines from a talk's script with the flags as they stand, with nothing told wrong in an evening of play (0013 §20.4) | Quarry |
+| P2 | The person's own row of the talk sheet with its text's number at none: is the text gone, and the band, and does the line last as long? (first-writes §3.4, step 3) | Lodestar |
+| P3 | The same with the voice's number: is it silent, and does the line run on, neither rushing by nor hanging? (step 4) | Lodestar |
+| P4 | That a save keeps nothing of a changed row (step 2) | Lodestar |
+| P5 | Does the choice appear untouched, and at its time, when all lines before it are hidden? (step 5) | Lodestar |
+| P6 | Our own sign that the game is speaking, without the subtitle: the talk's record alone (first-writes §3.5) | Engine |
+| P7 | The person's own version: is it true to the line and no copy of it (tests/told), and is it there in time? | Engine |
+
+If P2 fails, the text's own entry comes next, and a hook of ours on the look-up of texts last (O65), each with a spike of
+its own. If P3 alone fails, the owner decides whether they want the text without the voice.
+
+## 6. What leaves the PC
+
+As 0017 §6, by the owner's answer to O264: the passage goes to the model the player uses for dialogue, and the switch says
+so. It is in none of our files or logs, and not in the log download. With a voice switched on, the person's own words go
+to the player's speech server; the game's lines never do.
+
+## 7. The switches
+
+On Voice › Text and subtitles, under one heading:
+
+| Switch | At first | What it says |
+|---|---|---|
+| EldenNet speaks the game's talks | off | "When you talk to someone with the game's own key, they say their lines in their own words, with EldenNet's subtitles and voice. The game's choices stay. The words of those lines go to the AI model you use for dialogue." |
+| Hide the game's subtitles and voice for these lines | on with the first | "Off: you hear and read the game's line, and theirs after it." |
+
+The second one is the owner's of the same day (O256's Later). With it off, the person's own version comes after the
+game's line and not over it. Neither is shown before it works.
+
+## 8. The order of work
+
+1. Voices (O260), for the person's own version is to be heard: under way.
+2. P1, on Quarry's reader; P2 to P5, after the reading round that is with the owner now.
+3. The engine's side on the stand-in game: a talk of its own with a script, lines, a choice; the rules of §3, each with a
+   test; then a package with the reader alone, which hides nothing and says in the log what it would have done.
+4. The first package that hides, for a person of no quest, with the owner's yes.

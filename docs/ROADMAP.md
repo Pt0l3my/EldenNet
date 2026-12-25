@@ -3969,7 +3969,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     is taken in every frame shown, for replies too. To judge in the game, with frame generation on: words that swim ahead of a person or
     trail them while the camera turns.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
-  - refs: O256, O264, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md
+  - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
     flags the player's own game holds; its text, read there and never kept; a block of the prompt that hands on the
     next one's sense; a line the game has spoken itself counted as told. The second step, the game's own talk moved on
@@ -3986,6 +3986,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the silent trial.
     Later (2026-12-25, WHY§1871): the first run on the owner's models: told whole in 95 of 100 replies, but too much in
     the line's own wording. Two more wordings wait for a run (tests/told, pack told-anew).
+    Later (2026-12-25, O267, the owner): the switch takes the game's own talks over. The talk key starts them as always;
+    the game's text and voice are hidden, the person says the same in their own words and with EldenNet's voice, and the
+    game's choices stay. Proposal 0018 has the rules, what must be proven first, and by whom. This takes the place of the
+    second step above: the game's own talk runs on, hidden, and moves its quest by itself.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -4010,7 +4014,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-25, WHY§1870; wip/b28): the Recall line in few words, by its measure on the owner's models: as good
     against false memories, and the first word sooner. Still open: example lines and wants for everybody (Lore's).
     Later (2026-12-25, WHY§1872; wip/b28): a player who speaks of ending or hurting themselves is answered in earnest, by
-    a sentence in every prompt and a task of its own; tests/earnest measures it. EldenNet's own notice is O266.
+    a sentence in every prompt and a task of its own; tests/earnest measures it. No notice of EldenNet's own (O266).
 - v A line of sight for what is said above a head: nothing shows through a wall
   - refs: O257
   - gives: the owner's word of 2026-12-25 that it may come after Floating Text itself.
@@ -5518,12 +5522,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 
 ### S17.2 v1.5
 
-- S17.2.a Text-to-speech and speech-to-text, with the Voice pages
-  - refs: O8, DESIGN§13, PAGES§4.6.3, GraceUI:DESIGN§10
+- S17.2.a Text-to-speech and speech-to-text, with the Voice pages [active]
+  - refs: O8, O260, O267, SN09§7, DESIGN§13, PAGES§4.6.3, GraceUI:DESIGN§10
   - gives: with their seams in the engine, moved here from S8.1.c (audit of 2026-12-22). The voices are made from the
     game's own recordings on the player's PC and never shipped (O62).
     Later (2026-12-25): whether the voices start now, as a try-out that v1.0 doesn't wait for, is O260. The study of
     SkyrimNet's way and the jobs in order are in SN09 (WHY§1845).
+    Later (2026-12-25, the owner: "Start voices now"): under way as a try-out, off by default, and v1.0 doesn't wait for
+    it. The jobs are V0 to V6 of SN09. V0, a small check of the player's own speech server, is made (tools/voicecheck);
+    V1 to V4 are the engine's, V5, the game's recordings, is offered to Quarry. Speech-to-text stays where it was.
 
 ### S17.3 Later [idea]
 

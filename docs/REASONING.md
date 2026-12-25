@@ -1889,6 +1889,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1871 | 2026-12-25 | The game's lines are told whole, but too much in their own wording | FACT, DECIDED, METHOD | `#prompts` `#measuring` `#eval` |
 | 1872 | 2026-12-25 | A player who speaks of ending their life was met with wit: such a line has an answer of its own now | FACT, DECIDED, METHOD | `#prompts` `#safety` `#measuring` |
 | 1873 | 2026-12-25 | C6's half second said anew: a fight's line within two seconds of what it answers | DECIDED | `#barks` `#measuring` |
+| 1874 | 2026-12-25 | The speech servers players of SkyrimNet run answer a page's call, not the speech call | FACT | `#engine` `#skyrimnet` |
+| 1875 | 2026-12-25 | The takeover of the game's talk: what the owner's wish settles, and what fails quietly | DECIDED | `#engine` `#talk` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26574,6 +26576,47 @@ O202, WHY§1149, S13.2.u
   model 1.5 s before a written line goes instead. So C6 is now 95% within 2 s: that second and a half, and half a second
   for the event to be seen and the line to be drawn. That every line is shown before its rule's expiry stays at 100%.
 - No question to the owner: the number follows from what they decided, and nothing a player sees changes with it.
+
+### 1874. The speech servers players of SkyrimNet run answer a page's call, not the speech call
+
+`2026-12-25` · FACT · `#engine` `#skyrimnet` · refs: O260, SN09§1.3
+
+Read in public sources, nothing run. The Higgs server made for SkyrimNet on Windows says that it is the port of a Docker
+image, and that it puts a Gradio page of SkyrimNet's older form before audio.cpp: `POST …/upload` for the sample, `POST
+…/call/generate_audio` with 29 fields in a fixed order, and the finished sound's place in the event stream that follows.
+Twenty of the fields are passed over; the ones that count are the text (1), the sample (3), and the sampler's values in
+fields named for something else. **It has no voice of its own: without a sample it speaks nothing.** The transcript of
+the sample is not wanted. The engine behind it speaks the well-known call (`/v1/audio/speech`), but listens on the
+server's own PC alone.
+
+So SN09's V4, "first with the voices the server already has", holds for servers with the speech call, and not for
+these. The client gets both calls, and the first playable build needs a way to give a person a sample before the game's
+own recordings can be read (V5): a folder for the player's own.
+
+How the three open servers take a sample differs: audio.cpp `voice_ref` with the sound in base64 and `reference_text`;
+SGLang-Omni `references` with a path and the text; vLLM-Omni `ref_audio` as a data address and `ref_text`, or an upload to
+`/v1/audio/voices`. A server passes over a field it doesn't know and speaks with some voice, so a sample counts as read
+only if a broken one is refused. `tools/voicecheck` asks for all of this, with times.
+
+### 1875. The takeover of the game's talk: what the owner's wish settles, and what fails quietly
+
+`2026-12-25` · DECIDED · `#engine` `#talk` · refs: O256, O264, O266, O267, WHY§1865, WHY§1872
+
+O256's open second step had two roads: EldenNet presses the game's talk key, or writes its flags. The owner's wish needs
+neither. The game's own talk runs on, hidden and silent, and does its own bookkeeping, so nothing of a quest depends on
+us. What remains to prove is only that a line can be hidden and silenced, and put back.
+
+Three rules follow (proposal 0018 §3). Nothing is held back before the person's own version is ready, so a slow or failed
+model costs the player nothing but the feature for that line. A line's text and voice go together. Everything is put back
+at every way out of a talk, our own process's end among them.
+
+SkyrimNet's Universal Translator is the same feature, one line at a time as it plays. Taken over from it: the line is
+something the person needs to say, not an answer; what was already said is handed on; the first sentence is short, so
+that the voice starts sooner. Left out: "leave it as it is if it fits". Ours asks for a whole passage before the key is
+pressed, since Elden Ring cuts one thought into several lines.
+
+O266 is answered with no: no notice of EldenNet's own. The words in the prompt from WHY§1872 stay, for they explain how
+such a line may be meant and leave the answer to the character.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

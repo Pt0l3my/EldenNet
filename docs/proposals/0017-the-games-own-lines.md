@@ -5,6 +5,10 @@ their word. Nothing here is built.** A bare §n is a section of this proposal. T
 Quarry's page, proposal 0013 §20 on `docs/quarry`; this one is the engine's side: the prompt, what counts as told, and
 the pages.
 
+**Later (2026-12-25, O267).** The owner has said what the switch does: with it on, EldenNet takes over the talks started
+with the game's own key. [0018](0018-the-games-talk-taken-over.md) has that, and its switches take the place of §2's. O264
+is answered with yes. The passage, the prompt's rules of measure, the marks and §6 hold for both.
+
 ## 1. What the player gets
 
 A person has something to say in the game: who they are, what they ask of the Tarnished, where to go next. Today that

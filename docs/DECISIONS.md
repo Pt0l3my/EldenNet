@@ -6199,7 +6199,7 @@ GraceUI 0.2.171. The bug report leaves the clock out, as before.
 
 ## O260
 
-**When do the characters get voices?** · *2026-12-25 · Open*
+**When do the characters get voices?** · *2026-12-25 · Decided by the owner*
 
 **Question.** O8 has text-to-speech in v1.5, after v1.0. The owner has asked when it comes, and has shown how SkyrimNet
 does it.
@@ -6209,6 +6209,10 @@ does it.
   First through a speech server of the player's own, by the call most of them answer (`/v1/audio/speech`), with that
   server's own voices; then the game's recordings of a person, read from the player's own copy, as samples (O62).
 - (b) After v1.0, as O8 has it.
+
+**Decision.** (a). A try-out, off by default, in the packages the owner plays; v1.0 doesn't wait for it.
+
+**Owner's words.** "Start voices now" (2026-12-25)
 
 **What stays whichever is chosen.** The voice samples come from the player's own install, are made ready on their PC and are
 never shipped (O62). A person or a great foe the game never voices stays text (O217, O249). The text never waits long for
@@ -6286,7 +6290,7 @@ package and of the logs' archive.
 
 ## O264
 
-**The words of the game's own lines go to the dialogue model** · *2026-12-25 · Open*
+**The words of the game's own lines go to the dialogue model** · *2026-12-25 · Decided by the owner*
 
 **Question.** For a person to tell the game's own lines in their own words (O256), the text of the next lines has to stand
 in the prompt. With a model in the cloud it leaves the player's PC, each time one of them has something to tell. May it?
@@ -6294,6 +6298,11 @@ in the prompt. With a model in the cloud it leaves the player's PC, each time on
 **Options.** (a) Yes, and the switch says so in plain words; the text is read at run time, is in none of our files or logs,
 and is left out of the log download (recommended). (b) Only with a model on the player's own network. (c) No: then the
 feature can't be built, for a model can't retell what it isn't given.
+
+**Decision.** (a), with the feature's own switch, off by default.
+
+**Owner's words.** "EldenNet will take over and add NPC original lines in their dialogue prompt"; "This feature will be
+disabled by default." (2026-12-25; the whole of it is in O267)
 
 **Recommendation.** (a). The switch is off at first, and the player who turns it on has read what it does. It is one
 passage of at most 400 bytes at a time, from the player's own game.
@@ -6325,7 +6334,8 @@ Releases for players carry no steps, so no panel.
 
 ## O266
 
-**A player writes that they want to end their life: does EldenNet itself say something?** · *2026-12-25 · Open*
+**A player writes that they want to end their life: does EldenNet itself say something?** · *2026-12-25 · Decided by the
+owner: no*
 
 **Question.** A player can type anything into the chat box, their own trouble too. The characters answer such a line
 kindly now, in their own voice, and send the player to someone who can sit with them (WHY§1872). They are characters all
@@ -6335,10 +6345,53 @@ the same. Should EldenNet say something as well, outside the story?
 them to talk to someone now, and names a page that lists the free help lines of every country (recommended). (b) No: the
 character's kind answer is enough. (c) The notice, with a switch to turn it off.
 
-**Recommendation.** (a). It costs a player who meant the fight behind them one small notice an evening, and may matter a
-great deal to the one who didn't. Nothing of it is logged, counted or sent.
+**Decision.** (b). EldenNet shows no notice. The model understands such a line and decides what to make of it. What stands
+in the prompt since WHY§1872 stays: it tells the character how such a line may be meant, and leaves the answer to them.
+
+**Owner's words.** "The LLM should be able to understand what that means, what would free help lines add? the LLM should
+decide what to make of it." (2026-12-25)
+
+**Recommendation, as it was asked.** (a). It costs a player who meant the fight behind them one small notice an evening,
+and may matter a great deal to the one who didn't. Nothing of it is logged, counted or sent.
 
 **What it changes.** A line that the check `speaks_of_own_harm` knows brings the notice; a page to name is read and
 checked first. The check is English, so the notice is too, until EldenNet speaks other languages.
 
 **Follows from.** O107, S15.3.a.
+
+## O267
+
+**The game's own talk, taken over: the same lines in the person's own words and voice** · *2026-12-25 · Decided by the
+owner; the way it is hidden and silenced comes back to them after its spike*
+
+**Question.** O256 has the game's lines told in the chat box, while the game's own talk goes on beside it. What does the
+switch do when the player uses the game's own talk key?
+
+**Decision.** With it on, EldenNet takes the game's talks over. The player talks to somebody with the game's own key. The
+game's line, its subtitle, the subtitle's place on the screen and its recorded voice are not seen or heard; the person says
+the same line in their own words, on EldenNet's subtitles and with EldenNet's voice. They may add to it, but what the line
+is about and what it wants must be there. The choices in a talk are left alone: they appear, and the player chooses there.
+Off by default.
+
+**Owner's words.** "This feature is about turning on/off if EldenNet processes original NPC lines or not. what that
+means that instead of the player going to NPCs, using E button to speak with them to have NPCs speak and show their
+subtitles. EldenNet will take over and add NPC original lines in their dialogue prompt: "You are supposed to say this:
+<original line>" you can say this in your own words. when this happens both subtitles and voice will be taken over and
+processed by EldenNet. The original lines will be hidden (along with its UI element) and the original voice will be also
+disabled and done by EldenNet's TTS." "basically EldenNet will take over normal dialogue, and in these cases the NPCs
+will tell the very same lines in their own words. the LLM will be aware of the original lines and told to progress that.
+additions are welcome but the core subject and intent of the original line must be done in response." "as for UI, the
+dialogue choices must be left alone, so when the player needs to make a choice during this dialogue that should not be
+disabled and should be allowed to appear for the player to select." "This feature will be disabled by default."
+(2026-12-25)
+
+**What it changes.** The game's talk itself runs on, hidden, and does its own bookkeeping, so a quest moves on as it
+always did: O256's second step needs no key pressed and no flag written by EldenNet. To hide a line and silence it is a
+change in the running game, after O261 the second one, and R2 of DESIGN §2.6 gives way for it once its spike has passed.
+No line is held back before the person's own version is ready (proposal
+[0018](proposals/0018-the-games-talk-taken-over.md) §3).
+
+**Still to bring to the owner.** The first package that hides or silences anything, before it is sent; and what to do if a
+line's text can be hidden and its voice can't be silenced.
+
+**Follows from.** O256, O260, O261, O264, O65.
