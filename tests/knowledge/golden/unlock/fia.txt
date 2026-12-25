@@ -22,6 +22,8 @@ known topic rumour s0 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 text lore.figures.redmane.radahn#strongest
     Of the demigods who went to war over the shards, most who tell of it call Radahn the strongest.
 known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars

@@ -26,7 +26,7 @@ deflections = [
   "I'll not speak of it.",
   "Enough. Ask something else.",
 ]
-subjects = ["the fight ahead",
+subjects = ["what is worth a fight",
             "fighting well, and fighting together",
             "the hold where Tarnished gather"]
 stirs = ["cowardice before a fight",
