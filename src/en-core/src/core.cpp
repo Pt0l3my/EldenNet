@@ -2264,6 +2264,16 @@ void Core::send_memory(Mono at, Outputs& out) {
   (void)at;
 }
 
+// What no text of a model's may bring into a memory (MEM §3.6 step 3, §13.5 step 1): a banned or safety word, and the
+// catalogue's aliases.
+void Core::memory_hygiene(std::function<bool(std::string_view)>& banned, std::vector<std::string>& aliases) const {
+  if (builtin_ && builtin_->lint.current) {
+    const SpeechLint* lint = builtin_->lint.current.get();
+    banned = [lint](std::string_view s) { return wording::banned(lint->lexicon(), s); };
+  }
+  for (const CatalogueFlag& f : knowledge_.catalogue().flags) aliases.push_back(f.alias);
+}
+
 void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   if (!memory_run_ || !memory_run_->request || e.id != *memory_run_->request || e.kind != proto::EventKind::Ended) {
     return;
@@ -2278,11 +2288,7 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   const auto idx = directory_.find(run.job.persona);
   ValidateCtx vctx;
   vctx.character = current_ ? std::string(current_->name.view()) : std::string();
-  if (builtin_ && builtin_->lint.current) {
-    const SpeechLint* lint = builtin_->lint.current.get();
-    vctx.banned = [lint](std::string_view s) { return wording::banned(lint->lexicon(), s); };
-  }
-  for (const CatalogueFlag& f : knowledge_.catalogue().flags) vctx.aliases.push_back(f.alias);
+  memory_hygiene(vctx.banned, vctx.aliases);
   vctx.proved = [this, idx](std::string_view key) { return idx && claim_holds(*idx, key); };
   vctx.now = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
   vctx.light = run.light.get();
@@ -2693,6 +2699,7 @@ void Core::on_lived_reply(const proto::ChatResult& result, proto::RequestId requ
   check.disposition = run.lived_input ? run.lived_input->journal.disposition : 0;
   check.now = pt;
   check.light = run.light.get();
+  memory_hygiene(check.banned, check.aliases);
   proto::Expected<Lived, JobFailure> l = proto::Unexpected{JobFailure::Provider};
   if (result.error == proto::ErrorClass::None && run.lived_input) {
     l = validate_lived(result.text, result.finish_reason, *run.lived_input, check);

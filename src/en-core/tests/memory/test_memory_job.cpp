@@ -386,6 +386,78 @@ TEST_CASE("memory job: steps 8 and 9, the told name and the feeling; the charact
   CHECK(unsaid->journal.disposition == 0);  // a delta outside −1..1 is read as 0
 }
 
+TEST_CASE("memory job: a summary that calls an untold Tarnished by name is asked for again, never a wiped journal") {
+  const Shipped s;
+  JobInput in = s.input(evidence());
+  in.journal = Journal{};
+  in.journal->summary = "An earlier summary.";
+  ValidateCtx ctx;
+  ctx.character = "Wren";
+  const auto ends = [&](const std::string& summary) {
+    const auto v = validate_reply(reply(json::array(), summary), "stop", in, ctx);
+    return v ? v->journal.summary : std::string("! ") + to_string(v.error());
+  };
+  CHECK(ends("Wren came by.") == "! name");
+  CHECK(ends("Wren came by. Wren went on. It rained.") == "! name");       // more than half of it goes
+  CHECK(ends("Wren came by. It rained. They left.") == "It rained. They left.");
+  CHECK(ends("wren came by. It rained.") == "wren came by. It rained.");   // a small bird: no name has no capital
+  in.journal.reset();
+  CHECK(ends("Wren came by.") == "! name");  // the first journal too: nothing would be left of the talk
+  CHECK(std::string(retry_reminder(JobFailure::Name)).find("told_name") != std::string::npos);
+  CHECK(std::string(retry_reminder(JobFailure::Name)).find("Wren") == std::string::npos);
+  // A character may be called by a word: only what is written as a name calls them by it.
+  ctx.character = "Grace";
+  CHECK(ends("They rested at a grace by the church.") == "They rested at a grace by the church.");
+  CHECK(ends("They rested. I spoke with Grace.") == "They rested.");
+  ctx.character = "will";
+  CHECK(ends("They will come again.") == "They will come again.");
+  CHECK(ends("Will they come again? I do not know.") == "Will they come again? I do not know.");
+  CHECK(ends("I wait. I told Will of the road.") == "I wait.");
+  ctx.character = "I";
+  CHECK(ends("They came by, and I spoke.") == "They came by, and I spoke.");
+  ctx.character = "xXwrenXx";
+  CHECK(ends("It rained. I met xXwrenXx.") == "It rained.");
+}
+
+TEST_CASE("memory job: a told name is counted in letters, not bytes") {
+  const Shipped s;
+  proto::db::JobInputResult by = evidence();
+  by.evidence[0].text = "Evening. I'm Александр.";
+  const auto v = validate_reply(reply(json::array(), "They came by.", "Александр"), "stop", s.input(by), {});
+  REQUIRE(v.has_value());
+  CHECK(v->journal.told_name == std::optional<std::string>("Александр"));
+}
+
+TEST_CASE("memory job: a field of the wrong kind drops its keepsake, null takes the default, and nothing throws") {
+  const Shipped s;
+  const JobInput in = s.input(evidence());
+  const ValidateCtx ctx;
+  const json good = {{"id", nullptr},  {"text", "They came by the church."}, {"basis", "said"}, {"about", "tarnished"},
+                     {"refs", {"L1"}}, {"weight", 0.5},                      {"check_key", nullptr}};
+  const auto kept = [&](const char* key, json value) {
+    json k = good;
+    k[key] = std::move(value);
+    const auto v = validate_reply(reply(json::array({k})), "stop", in, ctx);
+    REQUIRE(v.has_value());
+    return v->journal.keepsakes.size();
+  };
+  CHECK(kept("basis", nullptr) == 1);
+  CHECK(kept("about", nullptr) == 1);
+  for (const char* key : {"basis", "about", "text"}) {
+    CAPTURE(key);
+    for (const json& odd : {json(7), json(true), json::array({"said"}), json::object()}) CHECK(kept(key, odd) == 0);
+  }
+  for (const char* key : {"id", "weight", "check_key", "emotion", "tags"}) {
+    CAPTURE(key);
+    for (const json& odd : {json(7), json(true), json("x"), json::array({1})}) CHECK(kept(key, odd) == 1);
+  }
+  json o = json::parse(reply(json::array({good})));
+  o["disposition_delta"] = std::uint64_t{18446744073709551615u};
+  const auto v = validate_reply(o.dump(), "stop", in, ctx);
+  REQUIRE(v.has_value());
+  CHECK(v->journal.disposition == 0);
+}
+
 TEST_CASE("memory job: the lines carry MEM §2.3's fields: stable refs, kinds, actors, places and the turn's keys") {
   const Shipped s;
   proto::db::JobInputResult r = evidence();

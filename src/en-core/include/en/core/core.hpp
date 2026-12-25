@@ -598,6 +598,7 @@ class Core {
   void send_memory(Mono at, Outputs& out);
   [[nodiscard]] std::shared_ptr<const LightKeys> memory_light(std::string_view persona,
                                                               std::span<const proto::Message> messages) const;
+  void memory_hygiene(std::function<bool(std::string_view)>& banned, std::vector<std::string>& aliases) const;
   void on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out);
   void on_lived_input(const proto::db::LivedInputResult& r, const std::string& persona, Mono at, Outputs& out);
   void on_lived_reply(const proto::ChatResult& result, proto::RequestId request, Mono at, Outputs& out);
