@@ -3340,7 +3340,7 @@
         "settings.interface",
         "ai.models"
       ],
-      "increment": "1.5",
+      "increment": "0.4",
       "sections": [
         {
           "id": "voices",
@@ -3412,6 +3412,14 @@
                 "field": "files",
                 "empty": "No recording yet."
               }
+            }
+          ],
+          "actions": [
+            {
+              "id": "folder",
+              "label": "Open the folder",
+              "command": "voice.folder",
+              "tone": "secondary"
             }
           ]
         }
@@ -3865,7 +3873,8 @@
     "encyclopedia.whole",
     "logs.open",
     "logs.pack",
-    "voice.try"
+    "voice.try",
+    "voice.folder"
   ],
   "slow_commands": [
     "profile.draft",
@@ -3884,7 +3893,8 @@
     "report.save",
     "logs.open",
     "logs.pack",
-    "voice.try"
+    "voice.try",
+    "voice.folder"
   ],
   "download_commands": [
     "logs.pack"

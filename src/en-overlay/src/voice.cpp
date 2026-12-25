@@ -40,7 +40,7 @@ std::string state_words(const VoiceFacts& f) {
   if (f.no_device) s += " Windows has no sound device to play on.";
   if (f.usual_ms != 0) {
     s += " A sentence takes about " + seconds(f.usual_ms) + " to make";
-    s += f.usual_ms > 1500 ? ": longer than the second its words wait for it, so it may come after them." : ".";
+    s += f.usual_ms > 2000 ? ": longer than the two seconds its words wait for it, so it may come after them." : ".";
   }
   return s;
 }
@@ -76,7 +76,7 @@ std::string file_words(const VoiceFile& f) {
     case Is::Good:
       break;
   }
-  if (f.whose.empty()) return "Nobody of this name";
+  if (f.whose.empty() && !f.everyone) return "Nobody of this name";
   if (f.twice) return "Not used: another recording is theirs";
   char text[48];
   std::snprintf(text, sizeof text, "%.0f s, %s", f.seconds, f.words ? "with its words" : "without its words");
