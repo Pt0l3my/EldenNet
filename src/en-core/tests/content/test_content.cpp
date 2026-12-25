@@ -854,6 +854,17 @@ TEST_CASE("a stage's own wants, sentence and lines (Lore's B102), and what a new
   CHECK_FALSE(at(3)["voice"].contains("examples"));
 }
 
+TEST_CASE("a stage's register alone, for a character whose file has no voice of its own") {
+  const std::string voice = "[voice]\nopeners = [\"So,\", \"Well,\"]\n"
+                            "tics = [ { text = \"Mark my words.\", max_per_conversation = 2 } ]\n";
+  const std::string text = with(kWren, voice, "") + "[stages.self]\nregister = \"broken\"\n";
+  auto pack = load_content(pack_of(kIndex, text.c_str()));
+  REQUIRE(pack.has_value());
+  const nlohmann::json r = pack->personas.at(0).resolved(1);
+  CHECK(r["register"] == "broken");
+  CHECK_FALSE(r.contains("voice"));
+}
+
 TEST_CASE("the names a persona calls others by, and what one who doesn't know it sees, by stage") {
   const std::string seen = with(kWren, "schema = 1\n",
                                 "schema = 1\nseen_as = \"a mender of nets\"\n"
