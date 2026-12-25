@@ -1,8 +1,8 @@
 // What the game says for a character with no key pressed, and what EldenNet does about it (DESIGN §8.9, NPC §5.8), with
 // the shipped content in the game's own realm: a talk with one who calls out meanwhile goes on after the call; nothing
 // is asked of a model for one who calls again and again; and with no step of the journey read, nobody whose stage hangs
-// on one speaks first. And a remark on a great foe's fall, by readings a little older than their steps, as in game. Our
-// own positions and times.
+// on one speaks first. A remark on a great foe's fall, by readings a little older than their steps, as in game. And
+// another character loaded in the same session. Our own positions and times.
 #include <doctest.h>
 
 #include <algorithm>
@@ -34,6 +34,10 @@ struct Meeting {
   float dist = 3.0f;
   bool calls = false;      // the game speaks for them, unasked: its talk record names them, and its subtitle stands
   bool flags_read = true;  // every step read, and clear; else no frame comes
+  // The character loaded: its save's slot, its play time when the clock stood at 0, and the game's count of loads.
+  std::uint8_t slot = 3;
+  std::uint64_t played = 600000;
+  std::uint32_t loads = 7;
   std::size_t asked = 0;   // the model calls sent
   std::vector<proto::RequestId> open;
   proto::PageId shown{};
@@ -51,14 +55,31 @@ struct Meeting {
     core.set_game_build("2.7.2.0-ww");
     feed(in(data_ready()));
     feed(CoreInput{proto::NetHealth{true}});
-    feed(in(playthrough_ready()));
+    enter();
+  }
+  void enter() {
+    feed(in(playthrough_ready(slot)));
     run(6000);  // past the gate's hold
     REQUIRE_FALSE(core.state().dormant);
+  }
+  // Back to the title, and in again.
+  void load(std::uint8_t of_slot, std::uint64_t with_played) {
+    row = 0;
+    run(1000);
+    for (const Mono end = t + 3000; t < end;) {
+      t += 250;
+      feed(in(title(t)));
+    }
+    slot = of_slot;
+    played = with_played;
+    ++loads;
+    enter();
   }
   void run(Mono ms) {
     for (const Mono end = t + ms; t < end;) {
       t += 250;
-      proto::WorldSnapshot s = world(t);
+      proto::WorldSnapshot s = world(t, played + t, loads);
+      s.player->save_slot = slot;
       s.player->handle = proto::ChrHandle{1};
       s.player->hp = proto::Meter{400, 400};
       s.ui.hud = proto::HudState::Default;
@@ -177,6 +198,28 @@ TEST_CASE("unasked: a talk with one who calls on and on lasts, and every line se
     s.calls = false;
     s.run(7000);
     CHECK(s.talking());
+  }
+}
+
+TEST_CASE("unasked: another character is greeted, though they have played for hours less than the last one") {
+  constexpr std::uint64_t kHour = 3600000;
+  Meeting s;
+  s.played = 100 * kHour;
+  s.start();
+  s.row = kSorcerer;
+  s.run(12000);
+  REQUIRE(s.asked == 1);  // a greeting
+  SUBCASE("another") {
+    s.load(4, kHour);
+    s.row = kSorcerer;
+    s.run(12000);
+    CHECK(s.asked == 2);
+  }
+  SUBCASE("the same one again: greeted a moment ago") {
+    s.load(3, 100 * kHour);
+    s.row = kSorcerer;
+    s.run(12000);
+    CHECK(s.asked == 1);
   }
 }
 

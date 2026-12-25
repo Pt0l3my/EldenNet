@@ -821,6 +821,7 @@ class Core {
   Deeds deeds_;        // the kills and the great foes' falls personas saw lately (witnessed.hpp)
   std::optional<JourneyFrame> journey_frame_;
   std::map<std::string, proto::Pt, std::less<>> forgot_;
+  std::optional<PlaythroughId> record_of_;  // whose this session's record is: the last character's, past the title too
 };
 
 }  // namespace en::core

@@ -103,6 +103,11 @@ void Barks::clear() {
   native_ended_.reset();
 }
 
+void Barks::start_playthrough() {
+  clear();
+  pacer_.restart();
+}
+
 void Barks::clear_generic() {
   live_.clear(pacer_);
   if (asked_) cancel_.push_back(asked_->request);

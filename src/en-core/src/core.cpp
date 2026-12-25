@@ -2632,6 +2632,14 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   world_was_.clear();
   met_named_ = 0;
   conversation_.start_playthrough();
+  // Another life goes by its own play time, and nothing recorded by the last one's is of it.
+  barks_.start_playthrough();
+  if (record_of_ != current_) {
+    speak_seen_.clear();
+    forgot_.clear();
+    drop_memory_run({}, out);
+    record_of_ = current_;
+  }
   enter(Phase::Playthrough, s.mono_ms, out);
   // ARCH §9: the key, then Open; the world waits for the answer. Without a store (none attached, or memory off) there
   // is no file to open, and the world follows at once.
