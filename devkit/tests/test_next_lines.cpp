@@ -1,5 +1,6 @@
 #include <doctest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -415,10 +416,15 @@ TEST_CASE("the next lines: what one flag more is known of never changes a line, 
       all[f] = pick(2) == 0;
       if (pick(3) != 0) some[f] = all[f];
     }
-    const Lines whole = lines(next(machines, all)), part = lines(next(machines, some));
+    const NextLines known = next(machines, all);
+    const Lines whole = lines(known), part = lines(next(machines, some));
     CAPTURE(turn);
-    REQUIRE(part.size() <= whole.size());
-    CHECK(std::equal(part.begin(), part.end(), whole.begin()));
+    // A talk that goes round tells its lines once. A flag that isn't known may stop the run while it says them again.
+    REQUIRE((part.size() <= whole.size() || known.why == TalkHalt::Round));
+    const std::size_t both = std::min(part.size(), whole.size());
+    CHECK(std::equal(part.begin(), part.begin() + static_cast<std::ptrdiff_t>(both), whole.begin()));
+    CHECK(std::all_of(part.begin() + static_cast<std::ptrdiff_t>(both), part.end(),
+                      [&](const auto& again) { return std::find(whole.begin(), whole.end(), again) != whole.end(); }));
     further += part.size() < whole.size();
     // Behind each answer stands what was said before the choice, and the list is the one that was up.
     const NextPassages p = passages(machines, all);

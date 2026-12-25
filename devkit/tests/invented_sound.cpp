@@ -11,7 +11,7 @@ namespace invented {
 namespace {
 
 void put(Bytes& b, std::uint64_t n, std::size_t bytes) {
-  for (std::size_t i = 0; i < bytes; ++i) b.push_back(static_cast<std::byte>(n >> (8 * i) & 0xff));
+  for (std::size_t i = 0; i < bytes; ++i) b.push_back(static_cast<std::byte>(i < 8 ? n >> (8 * i) & 0xff : 0));
 }
 void put(Bytes& b, const Bytes& more) { b.insert(b.end(), more.begin(), more.end()); }
 void part(Bytes& b, std::string_view name, const Bytes& bytes) {
