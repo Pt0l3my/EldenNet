@@ -1854,7 +1854,8 @@ def check_graceui_events(r):
 # four pages (S12.2.b, S13.3.a, S14.3.a, greyed at the title: "Load a character to see this."), Encyclopedia (S15.1.h,
 # greyed as they are) and Behaviour's six (S13.3.a; five of them all are the pages for later versions, S15.2.b) to System › Status, then Performance and Traces (PAGES §4.6.7), and once more to Logs, drawn in game since
 # GraceUI 0.2.50 (D257: its rows, as the browser's are, and its filter bar), where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes
-# before its rows, and the first focus is the body's first control). ↓ reads on through the tail, which is as long as
+# before its rows, and the first focus is the body's first control). ↑ twice from there is the header's first button, Pack
+# all logs, and Enter on it packs them in the logs' folder, which opens (O258). ↓ reads on through the tail, which is as long as
 # the log has lines (GraceUI 0.2.143, D383), so ↓ is pressed to the page's end, where it stays, and ↑ twice, past the
 # two Related links, to Log detail's shortcut row; Enter on it opens its home, Settings › Developer, with the row focused; →
 # there changes it (a command to EldenNet, answered); Page Up three times, past Settings › Interface (the chat box's
@@ -1867,7 +1868,8 @@ def check_graceui_events(r):
 # overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past the four
 # levels the DLL reads, which it leaves out.
 PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 13 * i) for i in range(21)) + ",990:next,"
-              "1050:next,1140:next," + ",".join("%d:down" % (1146 + 2 * i) for i in range(30)) + ",1208:up,1212:up,"
+              "1050:next,1132:next,1138:up,1142:up,1146:return," +
+              ",".join("%d:down" % (1152 + 2 * i) for i in range(30)) + ",1214:up,1218:up,"
               "1260:return,1380:right,1500:prior,1515:prior,"
               "1530:prior,1600:next,1615:next,1630:next,1680:next,1800:next,1920:f5")
 PAGES_REPORTS = "360,660,960,1020,1080,1230,1320,1440,1560,1650,1740,1860,1980"
@@ -2336,7 +2338,7 @@ def check_graceui_pages(r):
          re.search(r"panel = true", written) and re.search(r"schema = 2", written),
          "settings.toml after the pages: %r" % written, failures)
     answered = [e for e in r.events("ELDENNET", "page") if e.get("what") == "command"]
-    need(len(answered) == 12, "%d commands answered, wanted 12" % len(answered), failures)
+    need(len(answered) == 13, "%d commands answered, wanted 13" % len(answered), failures)
     return failures + en_log_is_clean(r)
 
 
@@ -5351,6 +5353,9 @@ def dash_served(r, d, out):
         view.latest.pop(("eldennet", "journeys"))
         view.sub("eldennet", "named.journey/%s" % other[0]["id"])
         out["second_shown"] = dash_character(view)
+        out["logs_packed"] = view.command("eldennet", "logs.pack", {}, timeout=60)  # and the logs, saved (O258)
+        if "file" in out["logs_packed"]:
+            out["logs_file"] = view.download(out["logs_packed"])
         out["tab"] = d.wait("served", port=DASH_PORTS[r.paths["case"]], tabs=1)
         view.close()
     except (browser.BrowserError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
@@ -5452,6 +5457,14 @@ def check_dashboard(r):
     for never in ("gate", "discovery", "reader", "commit", "store_failed", "store_tripped", "banner"):
         need(not one.events("ELDENNET", never), "off game the log has %s" % one.events("ELDENNET", never), failures)
     need(files_state(saves) == before, "the look changed a saved file", failures)
+    # Pack all logs with the game closed: the same file, from memory, with nothing of it left on the PC.
+    logs = os.path.join(r.paths["appdata"], "EldenNet", "logs")
+    name = (out.get("logs_packed", {}).get("file") or {}).get("name") or ""
+    if "logs_file" in out:
+        check_archive(one, logs, name, out["logs_file"], "browser", failures)
+    else:
+        failures.append("the logs were not given to the browser: %s" % out.get("logs_packed"))
+    need(not [n for n in os.listdir(logs) if n.endswith(".7z")], "an archive stands in the logs folder", failures)
 
     d, out = Dashboards(r), {}
     ran = launch(r.args, dash_program(r), r.env, 120, None, True, None, lambda: dash_gives_way(r, d, out))
