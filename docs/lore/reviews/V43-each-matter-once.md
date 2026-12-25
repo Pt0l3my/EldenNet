@@ -30,6 +30,10 @@ here?", "What do you want from me?"), twice over. Patches is told besides that t
 | Patches | trade, trading, trader, deal, bargain, feet |
 | Roderika | companion, castle |
 
+**What is known before.** V30 took doubled text out of the stages' lines, and the larger model then told less of the
+moment when it was asked. All of it went back. V43 leaves the lines of a stage alone and trims the standing fields, and
+bar 2 watches for the same loss.
+
 ## Bars, for each model
 
 1. Small talk (192 replies an arm): with `once` the matter comes at least 15 times fewer, and at most three quarters as

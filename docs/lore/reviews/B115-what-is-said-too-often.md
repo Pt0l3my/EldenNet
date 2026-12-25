@@ -21,6 +21,10 @@ holds it. Words of the question, short words and words that most prompts share a
 The row of five breaks the line, and rests on 1,976 cases of a few words. This is a link and no proof: what is written
 often is also what a person cares for. V43 tries it out.
 
+**V30 is the other side of it.** It told each stage's matter once and not twice, and on the larger model the matter
+then came up less often when it was asked for (52 against 65 of 126). So telling a thing twice helps where it is
+wanted, and hurts where it is not. V43 measures both.
+
 ## 2. Where it comes from
 
 What someone does stands in what they are, how others see them, what they tell a stranger, whom they serve, what they
@@ -29,8 +33,8 @@ first meeting "jars" stands in eight sentences of the Bairn's, "house" in eight 
 Hyetta's, "road" in ten of Kalé's, and the castle in seven of Edgar's.
 
 **A rule from here on:** a person's one matter stands in what they are and in what they tell, and in one more sentence
-at most. Whom they serve is a name and no second telling. If V43 bears it out, everyone's fields are gone through by
-it.
+at most. Whom they serve is a name and no second telling. It holds from the day V43 bears it out, and not before. Then
+everyone's fields are gone through by it.
 
 ## 3. The pickled fowl's feet
 
