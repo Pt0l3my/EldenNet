@@ -174,8 +174,8 @@ std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n
   for (const proto::Chr& c : seen.chars) {
     if (c.handle == n.speaker) who = &c;
   }
-  if (who == nullptr) {
-    out.push_back(at + "a speaker that is gone");
+  if (who == nullptr) {  // one who travels along with no body stands in no list (O242)
+    if (!core::companion_of(n.speaker)) out.push_back(at + "a speaker that is gone");
   } else if (who->dead) {
     out.push_back(at + "a dead speaker");
   } else if (who->asleep == true) {
