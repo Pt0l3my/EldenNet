@@ -538,7 +538,7 @@ DWORD core_loop(void* param) noexcept {
         // round of the reader's has a look of its own.
         if (block::probe_request() == w::ProbeRequest::None) {
           const std::optional<bool>& page = latest->ui.name_page;
-          const bool in_world = latest->screen == en::proto::Screen::InGame;
+          const bool in_world = latest->life.screen == en::proto::Screen::InGame;
           block::probe_look(++looks_told, !in_world || page.value_or(true)
                                               ? w::kLookSystem | (in_world && !page ? w::kLookBlind : 0u)
                                               : 0u);
