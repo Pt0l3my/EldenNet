@@ -14350,11 +14350,13 @@ def job_shack(result, d, foes, pictured, folder):
 
 def job_hold(result, d, foes, pictured, folder):
     """The same woman in the Hold (package 59): the job's own flags after the round's, a stage of hers told with its time,
-    those of the stages' group answered and the others told as not; a speaker and a line."""
+    those of the stages' group and her talk's answered and the others told as not; a speaker and a line."""
     failures, stands = job_fields(d, PACKAGE.read_job("p59-hold")[0].decode())
     stages = list(range(3700, 3710))
-    asked = stages + list(range(1041389400, 1041389420)) + [3062] + list(range(11109210, 11109220)) + [11109279]
-    return failures + job_talk_flags(foes, stands, pictured, asked, stages + [3062], 3708, 6)
+    # (Her talk's group, 1041389, is 89 times 11,701: one of the many of the stand-in's full tree, all clear.)
+    talk = list(range(1041389400, 1041389420))
+    asked = stages + talk + [3062] + list(range(11109210, 11109220)) + [11109279]
+    return failures + job_talk_flags(foes, stands, pictured, asked, stages + talk + [3062], 3708, 6)
 
 
 def job_road(result, d, foes, pictured, folder):
