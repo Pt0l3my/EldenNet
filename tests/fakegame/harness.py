@@ -6793,9 +6793,9 @@ def check_soak(r):
         need(not unseen, "topics that never came: %s" % sorted(unseen), failures)
     # Every ten minutes the log tells what our own steps took and how fast the lines came (DESIGN's C3 and C5).
     if "talk" in SOAK_PLAYED and len(rows) >= 8:
-        failures += any_line(r, "ELDENNET", "cost", steps=(1000, 1e9), p99_us=(1, 1e6), core_steps=(1000, 1e9))
-        failures += any_line(r, "ELDENNET", "answers", calls=(8, 1e6), shown=(8, 1e6), page_median_ms=(0, 60000),
-                             token_median_ms=(0, 60000), local=(0, 1))
+        failures += want(r, "ELDENNET", "cost", steps=(1000, 1e9), p99_us=(1, 1e6), core_steps=(1000, 1e9))
+        failures += want(r, "ELDENNET", "answers", calls=(8, 1e6), shown=(8, 1e6), page_median_ms=(0, 60000),
+                         token_median_ms=(0, 60000), local=(0, 1))
     # What is held. The heap grows at first, in steps, as lists reach their bounds (the log's page, the calls', a
     # conversation's), so a short run is held to a coarse limit, and a long one to its second half.
     for key, more in (("handles", 8), ("threads", 4)):
@@ -8945,8 +8945,8 @@ def check_graceui_hand(r):
     failures += any_line(r, "ELDENNET", "content_load", why="files", ok=0)
     failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
     # A minute after the world began, beside the readings: what EldenNet's own steps took (DESIGN's C3).
-    failures += any_line(r, "ELDENNET", "cost", steps=(1, 1e6), p99_us=(1, 1e6), readings=(1, 1e6),
-                         core_steps=(1, 1e6), core_max_us=(1, 1e7))
+    failures += want(r, "ELDENNET", "cost", steps=(1, 1e6), p99_us=(1, 1e6), readings=(1, 1e6),
+                     core_steps=(1, 1e6), core_max_us=(1, 1e7))
     need(any(OWN_IDENTITY in p for p in prompts), "no prompt held the file's words, of %d" % len(prompts), failures)
     failures += check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
