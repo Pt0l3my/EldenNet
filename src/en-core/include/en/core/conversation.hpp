@@ -55,6 +55,7 @@
 #include "en/proto/calls.hpp"
 #include "en/proto/llm.hpp"
 #include "en/proto/snapshot.hpp"
+#include "en/proto/speech.hpp"
 #include "en/proto/ui.hpp"
 
 namespace en::core {
@@ -256,6 +257,7 @@ struct ConversationWorld {
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
   const GameTalk* game_talk = nullptr;  // null: nobody's lines are known, and a talk goes on without
+  const proto::SpeechNow* voice = nullptr;  // the voice as it stands (SN09 V3); null, or nobody in it: text alone
   std::string player_name;  // the Tarnished's own, as the game shows it: never read as another's (spelling.hpp)
   const FlagState* flags = nullptr;
   // One who visits the Tarnished with no body (O245; visits.hpp), by its index, and what its prompt says of where it is.
@@ -391,6 +393,7 @@ struct ConversationOutput {
   bool call = false;
   std::optional<KeyNote> key;  // the talk key went down on this step
   std::vector<std::uint32_t> told;  // the game's own lines a reply told, by their numbers (proposal 0017)
+  std::vector<proto::SpeechOrder> voice;  // for the shell's voice, in order (SN09 V3): a character's words, never logged
 };
 
 // A line of an earlier session for the chat box's history, and whom it was with (its persona's id), for a Forget.

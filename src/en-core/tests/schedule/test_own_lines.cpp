@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "../identity/who_rig.hpp"
+#include "../conversation/fake_voice.hpp"
 #include "en/core/barks.hpp"
 #include "en/core/core.hpp"  // builtin_content
 #include "en/core/next_speaker.hpp"
@@ -83,6 +84,8 @@ struct Road {
   std::vector<UnaskedTask> tasks;  // each live line's task, as its prompt got it
   const LightList* light = nullptr;  // the light check's keys (O224); null: off
   std::uint64_t next_event = 1;
+  std::optional<Voice> voice;  // both have one, where a case gives it (O260)
+  proto::SpeechNow aloud;
 
   Road() {
     ContentPack pack;
@@ -247,7 +250,17 @@ struct Road {
     deeds.expire(now);
     in.own.deeds = &deeds;
     in.own.light = light;
+    if (voice) {
+      aloud.lines = voice->states(now);
+      in.own.voice = &aloud;
+      in.own.voiced = [](std::size_t persona) { return std::string(persona == 0 ? "keeper_test" : "warden_test"); };
+    }
     BarksOut out = barks.step(std::move(in), ctx);
+    if (voice) {
+      voice->take(out.own.voice, now);
+    } else {
+      CHECK(out.own.voice.empty());
+    }
     for (proto::DecisionPick& d : out.own.decided) decided.push_back(std::move(d));
     for (proto::LlmRequest& r : out.own.requests) requests.push_back(std::move(r));
     for (const proto::RequestId c : out.own.cancels) cancels.push_back(c);
@@ -1904,5 +1917,117 @@ TEST_CASE("own lines: a remark with two legal pairs is the next-speaker decision
     CHECK(r.count(BarkNote::What::Dropped, "decided:silence") == 1);
     r.at(3000);
     CHECK(r.requests.size() == 1);
+  }
+}
+
+TEST_CASE("own lines: said aloud: the voice is made as the line is ready, and its page stays as long as it speaks") {
+  Road r;
+  r.voice.emplace();
+  r.voice->ms_a_letter = 300;
+  r.at(1000);
+  r.dist = 15.0f;
+  r.at(1100);  // prepared, and its voice with it, well before the Tarnished is near
+  REQUIRE(r.voice->made == std::vector<std::string>{"Well met, traveller."});
+  CHECK(r.voice->who == std::vector<std::string>{"keeper_test"});
+  CHECK(r.voice->played.empty());
+  r.dist = 7.0f;
+  r.at(1200, {r.came_near()});
+  CHECK_FALSE(r.page);  // a moment for its sound
+  r.at(1300);
+  REQUIRE(r.page);
+  r.ack_page();
+  CHECK(r.voice->played.size() == 1);
+  const Mono end = r.now + 300 * solid("Well met, traveller.");
+  REQUIRE(end > r.now + r.page->hold_ms);  // longer than it takes to read
+  Mono t = r.now;
+  for (; r.page && t < 20000; t += 50) r.at(t + 50);
+  CHECK(r.now >= end + Voiced::kAfterMs - 50);  // a step's length: the last one that heard it
+  CHECK(r.now <= end + Voiced::kAfterMs + 50);
+  CHECK(r.voice->forgotten == 1);
+  CHECK_FALSE(r.voice->cut_short);
+}
+
+TEST_CASE("own lines: said aloud: a sound that comes late or never keeps no line back") {
+  for (const bool fails : {false, true}) {
+    CAPTURE(fails);
+    Road r;
+    r.voice.emplace();
+    r.voice->make_ms = 60000;
+    r.voice->fails = fails;
+    r.at(1000);
+    r.dist = 7.0f;
+    for (Mono t = 1100; !r.page && t < 9000; t += 100) r.at(t, {r.came_near()});
+    CHECK(r.now == (fails ? 1200 : 1200 + Voiced::kWaitMs));  // shown in the step after it was prepared, or a second later
+    r.ack_page();
+    const Mono shown = r.now;
+    const std::uint32_t hold = r.page->hold_ms;
+    for (Mono t = shown; r.page && t < 20000; t += 50) r.at(t + 50);
+    CHECK(r.now >= shown + hold);  // read in place of heard
+    CHECK(r.now <= shown + std::max<Mono>(hold, 1000 + Voiced::kWaitMs) + 100);
+    CHECK(r.voice->played.empty());
+  }
+}
+
+TEST_CASE("own lines: said aloud to another: its label stays with the voice, and the answer waits until it is said") {
+  Road r = pair_road();
+  r.voice.emplace();
+  r.voice->ms_a_letter = 300;
+  r.hear(kWarden, 1, std::nullopt, "The road is quiet tonight.", {0}, "Warden");
+  r.at(1100);
+  r.answer("Quiet roads make me uneasy.");
+  const auto shows = [&] {
+    for (Mono t = r.now; r.views.size() < 1 && t < 9000; t += 100) r.at(t + 100);
+    REQUIRE_FALSE(r.views.empty());
+  };
+  shows();
+  const Mono length = 300 * solid("Quiet roads make me uneasy.");
+  CHECK(r.views.back().hold_ms >= length + Voiced::kAfterMs);
+  r.ack_view();
+  const Mono shown = r.now;
+  CHECK(r.voice->played.size() == 1);
+  r.hear(kKeeper, 0, warden_ref(), "Quiet roads make me uneasy.", {1}, "Keeper", "Warden");
+  r.at(shown + 2500);
+  REQUIRE(r.requests.size() == 2);
+  r.answer("Then keep your lamp lit.");
+  const auto mine = [&](const proto::BarkView& v) { return v.text == "Then keep your lamp lit."; };
+  Mono t = r.now;
+  for (; std::none_of(r.views.begin(), r.views.end(), mine) && t < 20000; t += 100) r.at(t + 100);
+  CHECK(r.now >= shown + length);
+  CHECK(r.now <= shown + length + Voiced::kAfterMs + 300);
+  CHECK_FALSE(r.voice->cut_short);
+}
+
+TEST_CASE("own lines: said aloud: a conversation lets the sentence end; the game's own talk, a scene or a load stop it") {
+  for (int what = 0; what < 4; ++what) {
+    CAPTURE(what);
+    Road r;
+    r.voice.emplace();
+    r.voice->ms_a_letter = 300;
+    r.at(1000);
+    r.dist = 7.0f;
+    r.at(1100, {r.came_near()});
+    r.at(1400);
+    REQUIRE(r.page);
+    r.ack_page();
+    const Mono end = r.now + 300 * solid("Well met, traveller.");
+    r.at(2400);
+    if (what == 0) r.conversation_open = true;
+    if (what == 1) r.native_talk = true;
+    if (what == 2) ++r.epoch;
+    r.at(2500);
+    if (what == 3) {  // the core let everything go
+      r.barks.clear();
+      r.at(2600);
+    }
+    if (what == 0) {
+      CHECK_FALSE(r.page);
+      CHECK(r.voice->forgotten == 0);
+      for (Mono t = 2600; r.voice->forgotten == 0 && t < 20000; t += 100) r.at(t);
+      CHECK(r.now >= end);
+      CHECK_FALSE(r.voice->cut_short);
+    } else {
+      CHECK(r.voice->forgotten == 1);
+      CHECK(r.voice->cut_short);
+    }
   }
 }
