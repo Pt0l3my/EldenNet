@@ -2436,6 +2436,6 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   The mend: `on_plateau` hangs on 4197 (`millicent.went_on`).
 - **`corhyn`:** with 4208 he still stands on the plateau's bridge (1040540705) while 1040549254 is set, and on the capital's height (11000725) as well. Our `capital` began at 4208, so on the bridge he was told that he stands in Leyndell. He wasn't refused, as the two regions lie side by side.
   The mend: `capital` waits until 1040549254 is clear, as `snow` waits for 11009554. What sets it was never asked.
-- **`blaidd` in the gaol:** the body that can be spoken to comes with 1044350715, after the voice's own talk (1044359260) is over. Our `imprisoned` has him shut in still. It is Lore's text, so it was told and not mended.
-- **State of the two mends:** written with a case of their own on test/still-there, and not run yet as this is written.
+- **`blaidd` in the gaol:** the body that can be spoken to comes with 1044350715, after the voice's own talk (1044359260) is over. Our `imprisoned` has him shut in still. It is Lore's text, so it was told and not mended. *Later (2026-12-25):* Lore gave him a stage after it, `let_out` (feat/lore 4bb4727b).
+- **Tried** on test/still-there, on top of feat/lore 4bb4727b: the core's 930 cases pass with GCC. With the content as it was, the new case fails with Millicent `on_plateau, away`. The pilot's test catalogue has to know every number that a stage asks for, or 156 other cases fail.
 - **No other stage does so,** of the 16 that move their person to another region on a number that is no step of the quest's own. Those that name another place within the same region weren't looked through.
