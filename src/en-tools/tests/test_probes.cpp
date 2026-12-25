@@ -130,7 +130,7 @@ const ProbeMetric& metric_of(const ProbeModelScore& m, const char* prefix) {
 // The set in the wording as it ships and in its own arm, without the two on the Recall line (O181).
 ProbeSet own_arms(ProbeSet set) {
   REQUIRE(set.arms.size() == 4);
-  set.arms.resize(2);
+  std::erase_if(set.arms, [](const auto& a) { return a.name == "brief" || a.name == "bare"; });
   return set;
 }
 
@@ -292,21 +292,21 @@ TEST_CASE("probes: the pre-screen keeps a term's words together and a pair close
 
 TEST_CASE("probes: C11's and C14's arms on the Recall line: a shorter ask and none, and nothing else changed (O181)") {
   for (ProbeSet set : {c11(), c14()}) {
-    REQUIRE(set.arms.size() == 4);
+    REQUIRE(set.arms.size() == 4);  // the shipped wording first, then by name
+    set.arms.erase(set.arms.begin() + 3);
+    CHECK(set.arms[1].name == "bare");
     CHECK(set.arms[2].name == "brief");
-    CHECK(set.arms[3].name == "bare");
-    set.arms.erase(set.arms.begin() + 1);
     const ProbeBuild b = built(set);
     REQUIRE(b.jobs.size() == 3 * set.probes.size());  // the ask is in every prompt
     for (std::size_t i = 0; i < b.jobs.size(); i += 3) {
       const auto system = [&](std::size_t k) { return b.jobs[k].messages.front(); };
       const auto user = [&](std::size_t k) { return b.jobs[k].messages.back()["content"].get<std::string>(); };
       CHECK(b.items[i].arm == "positive");
-      CHECK(b.items[i + 1].arm == "brief");
-      CHECK(b.items[i + 2].arm == "bare");
+      CHECK(b.items[i + 1].arm == "bare");
+      CHECK(b.items[i + 2].arm == "brief");
       CHECK(system(i + 1) == system(i));
       CHECK(system(i + 2) == system(i));
-      const std::string shipped = user(i), brief = user(i + 1), bare = user(i + 2);
+      const std::string shipped = user(i), bare = user(i + 1), brief = user(i + 2);
       CHECK(shipped.find("First write one line that begins \"Recall:\"") != std::string::npos);
       CHECK(brief.find("First write one line: \"Recall:\"") != std::string::npos);
       CHECK(brief.find("\"Recall: nothing\"") != std::string::npos);
