@@ -1891,6 +1891,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1908 | 2026-12-25 | An internal error loses none of the player's words, and a play's logs are read from the page's own archive | FACT, METHOD | `#engine` `#logs` `#tests` |
 | 1909 | 2026-12-25 | The guides caught up with the empty chat box and Floating Text; the talking distance only ever meant greetings | FACT, DECIDED | `#pages` `#docs` `#memory` |
 | 1910 | 2026-12-25 | The sanitisers find nothing in the engine; a fuzzer that only loads content misses what reads it | FACT, METHOD | `#tests` `#content` |
+| 1911 | 2026-12-25 | Five hours of play level off; a browser that asks too fast is left unanswered, so half the pages were never watched; a melee makes no page send much | FACT, METHOD | `#tests` `#graceui` `#performance` |
 
 ## Entries
 
@@ -25941,6 +25942,7 @@ ARCH §8.4
   16.7 to 17.1 ms and its longest 58 ms after the first round. The launcher's 12.1 MB did not move. The browser met no
   error in 240 visits and 29,471 frames.
 - **What is left to the real game**: the graphics card, a real server's pace, and the ten and the thirty hours.
+- Later (2026-12-25, WHY§1911): the browser of this run watched eighteen of the 46 topics, not every one.
 
 ### 1825. What of EldenNet's grows with play, and where each stops
 
@@ -26566,3 +26568,25 @@ O202, WHY§1149, S13.2.u
 - (METHOD) It now reads every persona it loads at each of its stages, and past the last, as a prompt would. On the old
   code the new seed fails at once. Twenty-five minutes each of the content, template and command fuzzers then found
   nothing.
+
+### 1911. Five hours of play level off; a browser that asks too fast is left unanswered, so half the pages were never watched; a melee makes no page send much
+
+`2026-12-25` · FACT, METHOD · `#tests` `#graceui` `#performance` · refs: S16.1.a, S13.4.c, WHY§1824, WHY§1825, GraceUI:DESIGN§6.5
+
+- (FACT) The soak of WHY§1824 for 150 rounds, 5 h 11 min, at engine 5259379e with GraceUI 0.2.171: 300 lines answered, 150
+  memories written, 596 visits of the browser and no error. The heap 28.7 MB after forty minutes and 33.2 MB at the end, each
+  hour adding less than the one before but for one step of 1.4 MB; 82 handles, 14 threads, a frame's mean 16.7 to 16.9 ms.
+  The game's own memory as Linux counts it 158 MB after eighty minutes and 168 MB at the end; the launcher's 11.4 MB did not
+  move.
+- (FACT) Its browser did not watch what it was said to. GraceUI takes 20 messages a second from a tab and leaves out what
+  is over, without an answer. The tests' browser asked for 46 topics at once, so it got the first eighteen: the status,
+  the AI pages, the payloads, the logs and Nearby. Events, memories, journeys and the Encyclopedia were never watched, in
+  this soak or in the one of WHY§1824. The page itself sends sixteen a second at most, so no player is touched by it.
+- (METHOD) The tests' browser now sends at the page's own pace, and the soak fails where a topic never comes. A check
+  that counts what arrives says nothing of what did not.
+- (FACT) A new case, `launcher-eldennet-graceui-crowd`: twelve characters and the player strike one another four times a
+  second for half a minute, with every topic of every page watched, the developer's too. Of 44 topics that came, none
+  came more often than seven times in five seconds; all of it together was 1 MB in 45 seconds, two fifths of that one
+  developer's page.
+- (FACT) The event monitor said "Others were asleep near them" of every calm line of a common fighter. The rule holds such a
+  line while nobody can tell yet whether the speaker is awake (S8), and nobody need be asleep. It says so now.

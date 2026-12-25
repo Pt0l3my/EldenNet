@@ -4049,7 +4049,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-24, O250; WHY§1802): that measure is dropped. The owner knows that no common fighter talks, and no row
     of theirs has a talk in the game's data, so the five kinds are recorded as silent. Left: the ten kinds
     of great foe with a voice, each until its lines have been told in play (O249).
-- c GraceUI's command validation and the event monitor's rates; testers tune pacing
+- c GraceUI's command validation and the event monitor's rates; testers tune pacing [active]
+  - refs: WHY§1830, WHY§1911
+  - gives: the stand-in game's part is done (2026-12-25): the commands fuzzed, and a crowd at blows with every page
+    watched, where no page's data comes much more than once a second. Left: the testers, who tune pacing.
 
 ## S14 v0.5 Veil
 
@@ -5388,6 +5391,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-25, engine 1349f4c9, WHY§1824, WHY§1825): the real DLL, GraceUI, the launcher and a browser have a soak in
     the stand-in game, four rounds in every full check and any number by hand; two hours showed nothing that grows from
     round to round. Left: the thirty hours, on the three machines.
+    Later (2026-12-25, WHY§1911): five hours, 150 rounds, level off as well. Its browser had watched eighteen of 46 topics; it
+    watches them all from now on, and a long run with them all follows.
     Later (2026-12-22, engine 4db16c33, WHY§1605): the engine's half has a simulated soak, 30 hours of talk with its
     store and 4 of fights, run in every full check. O230: no machine soaks beside a co-op mod; there it is only checked
     that EldenNet stays off.
