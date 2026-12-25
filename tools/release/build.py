@@ -177,12 +177,16 @@ def notices(build):
             ("Dear ImGui 1.93.0, its core (https://github.com/ocornut/imgui, tag v1.93.0)",
              os.path.join(build, "_deps", "imgui-1.93.0", "LICENSE.txt")),
             ("GraceUI's graceui-sys and ABI headers (GraceUI, MIT)",
-             os.path.join(REPO, "third_party", "graceui-sys", "LICENSE"))]
+             os.path.join(REPO, "third_party", "graceui-sys", "LICENSE")),
+            ("libogg 1.3.5 (https://xiph.org/ogg/)", os.path.join(build, "_deps", "libogg-1.3.5", "COPYING")),
+            ("libvorbis 1.3.7 (https://xiph.org/vorbis/)", os.path.join(build, "_deps", "libvorbis-1.3.7", "COPYING"))]
     out = ["Third-party notices for EldenNet's programs", "============================================", "",
            "eldennet-launcher.exe and eldennet-dashboard.exe hold nlohmann/json and toml++. eldennet.dll holds",
            "nlohmann/json, toml++, inja, Dear ImGui's core (with no backend) and GraceUI's graceui-sys headers, each",
            "under the MIT licence, and SQLite 3.54.1, which its authors gave to the public domain",
-           "(https://www.sqlite.org/copyright.html). The licence texts follow, unchanged. Dear ImGui's",
+           "(https://www.sqlite.org/copyright.html). eldennet-devkit.exe holds nlohmann/json, and libogg and libvorbis",
+           "by the Xiph.Org Foundation, under the BSD 3-clause licence: they decode the voices in your own game. The",
+           "licence texts follow, unchanged. Dear ImGui's",
            "core includes stb_rect_pack, stb_textedit and stb_truetype, by Sean Barrett (taken under the MIT licence, of",
            "their choice of it or the public domain), and the ProggyClean and ProggyForever fonts (MIT licence);",
            "GraceUI\\NOTICE.txt names each copyright. The static Microsoft C runtime (/MT) is linked into each program as",
