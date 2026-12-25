@@ -5380,6 +5380,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the log; and readings that stop shut the gate after five seconds.
     Later the same day (engine d69cae09, WHY§1910): every suite runs clean under the address and undefined-behaviour
     sanitisers, and the store, the model calls, the shell and the launcher under the thread sanitiser.
+    Later the same day (engine 0c13a8d1, WHY§1912, WHY§1913): DESIGN §16.3's schedule and ARCH §10's rules and caps were held
+    against the tests that exist, and what was missing is built: a set of orders and safety lines for the owner's
+    models, our own text against the game's (`devkit words`), the source rules for every module, and two caps.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing
   - needs: S15.2
   - refs: GraceUI:DESIGN§10
@@ -5416,6 +5419,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: DESIGN§7.8, O43
   - gives: noted on 2026-11-28 (WHY§711): the Tarnished Pack's two invaders are owed bios too, marked as the pack's.
     With PL10, moved here from S9.1.a (audit of 2026-12-22): nobody on the list is without a bio or a recorded reason.
+    PL12's check of our text against the game's is built since 2026-12-25 (`devkit words`, WHY§1912): to be run on the
+    owner's PC with the next devkit pack, and its lines mended by Lore.
     The other way round is built since 2026-12-23 (engine 2d69cc0e; WHY§1649): the release lint names each profile that
     no verified row, placement or bar reaches, and each great foe of the journey whose bar is not known.
 - d Names in a right-to-left language: Arabic installs (a game language since patch 1.12), supported or with a stated fallback [done]

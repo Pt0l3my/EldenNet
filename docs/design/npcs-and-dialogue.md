@@ -1714,6 +1714,7 @@ and shipped text is reviewed when written (PL11 and the spoiler review below).
 
 *Built by 2026-12-23:* PL1, PL2, PL4 to PL6, PL8 and PL9; PL3 through the library's KN5, which reads each `knows_when`
 as a segment and refuses a level below its flags'. Left: PL10's coverage and PL12's `kb-draft --check`.
+*2026-12-25 (WHY§1912):* PL12's `kb-draft --check` is `eldennet-engine devkit words` (MEM §5.6), to be run on the owner's PC.
 *2026-12-24 (S13.4.b):* PL6 has no player's rule after all: a player's own file has no `lexicon`, so there is no list to
 hold its names against, and what they write of their own character is theirs. PL9's block 4 rule is as the table has it;
 the cards' blocks are held to the measured sizes (§7.4, §7.8).
