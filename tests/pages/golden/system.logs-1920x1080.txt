@@ -246,8 +246,8 @@ stroke  rule          340, 201 1540x120  r5 w1 clip1
 text    gold          365, 221  163x20   clip1 glyphs 14 "To send your logs"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.mute      365, 246 1468x25   clip1 glyphs 143 "Pack all logs puts every log of EldenNet, its launcher and GraceUI into one .7z file, with the crash records, and opens its folder. Without the button, press the Windows key "
-text    ink.mute      365, 271  548x25   clip1 glyphs 55 "and R, type %APPDATA%\EldenNet and press Enter: logs is in there."
+text    ink.mute      365, 246 1443x25   clip1 glyphs 139 "Pack all logs puts every log of EldenNet, its launcher and GraceUI into one .7z file, with the crash records. In the browser it is saved with your downloads. In game, its "
+text    ink.mute      365, 271  110x25   clip1 glyphs 12 "folder opens."
 fill    ground.2      340, 341 1540x120  r5 clip1
 stroke  rule          340, 341 1540x120  r5 w1 clip1
 text    gold          365, 361  173x20   clip1 glyphs 15 "What the logs hold"
@@ -325,4 +325,4 @@ stroke  edge          477,1044   42x28   r3 w1
 text    ink.body      485,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     527,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       414, 538  126x41   r5 w3 clip1
-# 320 items, 11528 vertices, 35826 indices, 4 commands; check_draw_list: passes
+# 320 items, 11340 vertices, 35544 indices, 4 commands; check_draw_list: passes
