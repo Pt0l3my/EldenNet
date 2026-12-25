@@ -88,7 +88,7 @@ proto::MemoryJob read_job(const Stmt& s) {
 constexpr std::string_view kJournalColumns =
     "journey, persona, version, as_of_pt, from_event_id, upto_event_id, conv_id, summary, keepsakes, next_keepsake, "
     "disposition, told_name, told_name_verified, told_name_heard, model_fp, prompt_hash, persona_hash, job_id, "
-    "written_wall";
+    "written_wall, feeling";
 
 proto::JournalVersion read_journal(const Stmt& s) {
   proto::JournalVersion v;
@@ -111,6 +111,7 @@ proto::JournalVersion read_journal(const Stmt& s) {
   v.persona_hash = s.text(16);
   v.job_id = s.opt_i64(17);
   v.written_wall = s.i64(18);
+  v.feeling = s.opt_text(19);
   return v;
 }
 
@@ -375,7 +376,7 @@ Result<void> commit_journal(Playthrough& pt, const proto::db::CommitJournal& c) 
   if (v.persona.empty() || v.version < 1) return Unexpected{Fault::Invalid};
   auto s = Stmt::prepare(pt.db, "INSERT INTO npc_journal (" + std::string(kJournalColumns) +
                                     ") VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, "
-                                    "?17, ?18, ?19)");
+                                    "?17, ?18, ?19, ?20)");
   if (!s) return Unexpected{s.error()};
   s->bind(1, std::int64_t{v.journey}).bind(2, std::string_view(v.persona)).bind(3, std::int64_t{v.version});
   s->bind(4, v.as_of_pt).bind(5, v.from_event_id).bind(6, v.upto_event_id).bind(7, v.conv_id);
@@ -385,7 +386,7 @@ Result<void> commit_journal(Playthrough& pt, const proto::db::CommitJournal& c) 
   s->bind(11, std::int64_t{v.disposition}).bind(12, v.told_name).bind(13, std::int64_t{v.told_name_verified ? 1 : 0});
   s->bind(14, std::int64_t{v.told_name_heard ? 1 : 0}).bind(15, std::string_view(v.model_fp));
   s->bind(16, std::string_view(v.prompt_hash)).bind(17, std::string_view(v.persona_hash)).bind(18, c.job);
-  s->bind(19, v.written_wall != 0 ? v.written_wall : pt.wall);
+  s->bind(19, v.written_wall != 0 ? v.written_wall : pt.wall).bind(20, v.feeling);
   if (auto r = s->run(); !r) return r;
   // The watermark the version covers (MEM §3.7): it moves only on a commit.
   auto w =

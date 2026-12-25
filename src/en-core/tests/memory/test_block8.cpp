@@ -80,7 +80,7 @@ struct Shipped {
     prompt = speech->prompt;
   }
   std::vector<proto::Message> render(const TarnishedBlock* block, std::span<const Turn> earlier = {},
-                                     bool moved_on = false) {
+                                     bool moved_on = false, std::span<const Turn> history = {}) {
     const auto idx =
         std::find_if(pack.personas.begin(), pack.personas.end(), [](const Persona& p) { return p.id == "kale"; });
     REQUIRE(idx != pack.personas.end());
@@ -93,6 +93,7 @@ struct Shipped {
     c.recap = recap;
     c.earlier = earlier;
     c.earlier_moved_on = moved_on;
+    c.history = history;
     c.tarnished = block;
     auto r = prompt->render(c);
     REQUIRE(r.has_value());
@@ -261,6 +262,34 @@ TEST_CASE("block 8: the facts' words, the first meeting's line and the sightings
   CHECK(tarnished_block(&long_ago, &j, now).disposition == "You have not made up your mind about the Tarnished.");
   j.disposition = 2;
   CHECK(tarnished_block(&long_ago, &j, now).disposition == "You trust the Tarnished, as far as you trust anyone.");
+}
+
+TEST_CASE("block 8: what the last talk left it feeling stands in the first exchange, for six hours of play") {
+  Shipped s;
+  Journal j;
+  j.summary = "The newcomer asked after the castle.";
+  j.feeling = "I am uneasy, for they spoke of the old bell.";
+  j.as_of_pt = 10 * kMin;
+  const proto::PersonaFacts once = facts({{"met_count", "1"}});
+  BlockNow now;
+  now.pt = 20 * kMin;
+  const TarnishedBlock b = tarnished_block(&once, &j, now);
+  CHECK(b.feeling == j.feeling);
+  CHECK(all_text(s.render(&b)).find("You have not made up your mind about the Tarnished.\n"
+                                    "What your last talk left you with, in your own words: \"I am uneasy, for they "
+                                    "spoke of the old bell.\"\n"
+                                    "Let it show as strongly as it truly takes you, even where it breaks your "
+                                    "manner.\n"
+                                    "In your own words: \"The newcomer asked after the castle.\"") !=
+        std::string::npos);
+  Journal none = j;
+  none.feeling.clear();
+  CHECK(block_tokens(b) > block_tokens(tarnished_block(&once, &none, now)) + 40);
+  // From the second exchange on, what was said since moves it.
+  const std::vector<Turn> said = {Turn{Turn::Who::Tarnished, "Evening."}, Turn{Turn::Who::Persona, "Evening."}};
+  CHECK(all_text(s.render(&b, {}, false, said)).find("left you with") == std::string::npos);
+  now.pt = j.as_of_pt + kFeelingMs + 1;
+  CHECK(tarnished_block(&once, &j, now).feeling.empty());
 }
 
 TEST_CASE("block 8: one who only overheard the Tarnished was told nothing: the name and the words say so") {

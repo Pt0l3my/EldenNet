@@ -546,7 +546,7 @@ json memory_schema() {
   return {
       {"type", "object"},
       {"additionalProperties", false},
-      {"required", json::array({"summary", "keep", "keepsakes", "told_name", "disposition_delta"})},
+      {"required", json::array({"summary", "keep", "keepsakes", "told_name", "disposition_delta", "feeling"})},
       {"properties",
        {{"summary", {{"type", "string"}, {"maxLength", 900}}},
         {"keep",
@@ -555,7 +555,8 @@ json memory_schema() {
           {"items", {{"type", "string"}, {"pattern", "^k[0-9]{1,4}$"}}}}},
         {"keepsakes", {{"type", "array"}, {"maxItems", 6}, {"items", keepsake}}},
         {"told_name", {{"type", json::array({"string", "null"})}, {"maxLength", 32}}},
-        {"disposition_delta", {{"enum", json::array({-1, 0, 1})}}}}}};
+        {"disposition_delta", {{"enum", json::array({-1, 0, 1})}}},
+        {"feeling", {{"type", json::array({"string", "null"})}, {"maxLength", 200}}}}}};
 }
 
 }  // namespace en::core

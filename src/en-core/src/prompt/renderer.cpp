@@ -392,7 +392,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   d["history"] = turns(context.history);
   // Block 8's parts (memory.hpp), each keepsake with its weight and protection for the trim (MEM §4.4).
   json tarnished = {{"shown", context.tarnished != nullptr}, {"looks", ""}, {"facts", json::array()},
-                    {"disposition", ""},
+                    {"disposition", ""},     {"feeling", ""},
                     {"lived", json::array()},
                     {"summary", ""},  {"seen", json::array()},    {"proved", json::array()},
                     {"said", json::array()}, {"heard", json::array()}, {"others", json::array()},
@@ -402,6 +402,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     tarnished["spoken"] = t->spoken;
     tarnished["facts"] = t->facts;
     tarnished["disposition"] = t->disposition;
+    tarnished["feeling"] = t->feeling;
     tarnished["lived"] = t->lived;
     tarnished["summary"] = t->summary;
     const auto lines = [](const std::vector<TarnishedBlock::Line>& g) {

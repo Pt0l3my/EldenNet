@@ -123,6 +123,7 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
   j.told_name = v.told_name;
   j.told_name_verified = v.told_name_verified;
   j.told_name_heard = v.told_name_heard;
+  j.feeling = v.feeling.value_or(std::string());
   j.as_of_pt = v.as_of_pt;
   j.upto_event = v.upto_event_id;
   const json a = json::parse(v.keepsakes, nullptr, false);
@@ -275,11 +276,17 @@ std::vector<std::size_t> heaviest_first(const Journal& j) {
 
 }  // namespace
 
+// The template's words around the feeling, for the estimate.
+static constexpr std::string_view kFeelingHead = "What your last talk left you with, in your own words:";
+static constexpr std::string_view kFeelingTail =
+    "Let it show as strongly as it truly takes you, even where it breaks your manner.";
+
 std::uint32_t block_tokens(const TarnishedBlock& b) noexcept {
   std::size_t bytes = std::string_view("[The Tarnished, as you know them]\n").size();
   if (!b.looks.empty()) bytes += b.looks.size() + std::string_view("As anyone sees them: \n").size();
   for (const std::string& f : b.facts) bytes += f.size() + 1;
   if (!b.disposition.empty()) bytes += b.disposition.size() + 1;
+  if (!b.feeling.empty()) bytes += b.feeling.size() + kFeelingHead.size() + kFeelingTail.size() + 3;
   if (!b.lived.empty()) bytes += std::string_view("Since then, in your own words:\n").size();
   for (const std::string& l : b.lived) bytes += l.size() + 1;
   if (!b.summary.empty()) bytes += b.summary.size() + std::string_view("In your own words: \"\"\n").size();
@@ -310,6 +317,7 @@ TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* 
   if (journal != nullptr) {
     b.disposition = disposition_words(journal->disposition, met);
     b.summary = journal->summary;
+    if (now.pt - journal->as_of_pt <= kFeelingMs) b.feeling = journal->feeling;
     const auto prot = protected_keepsake(*journal);
     for (const std::size_t i : heaviest_first(*journal)) {
       const Keepsake& k = journal->keepsakes[i];

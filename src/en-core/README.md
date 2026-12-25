@@ -491,8 +491,9 @@ the conversation part B's (above); the core holds both.
   conversation, its pending count) is asked for at PersonaApproached, at a conversation's start and again after its
   end; a turn whose bundle is not back goes without it. `tarnished_block` composes block 8 in MEM §4.3's order and
   words: the told name and the facts in words on one paragraph (MEM §2.2's table; a first meeting's place and a boss
-  without a shown name are left out until their names are known), the disposition (MEM §2.4), the summary, then the
-  keepsakes seen, said and proved, said, each heaviest first, at most 7. It is held to 450 tokens by MEM §4.4's order
+  without a shown name are left out until their names are known), the disposition (MEM §2.4), what the last talk
+  left it feeling (told in a talk's first exchange, within six hours of play), the summary, then the keepsakes seen,
+  said and proved, said, each heaviest first, at most 7. It is held to 450 tokens by MEM §4.4's order
   (the lightest keepsakes down to the protected one, then the facts other than the name, the meetings and the
   attacks), and the prompt's own trim takes block 8's lightest keepsakes after block 6 (a)'s lines. Block 6 (a) comes
   from the file while it is open, across sessions, under "(things have moved on since)" when `stage_seen` differs from

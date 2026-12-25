@@ -149,6 +149,7 @@ struct JournalVersion {
   std::int8_t disposition = 0;
   std::optional<std::string> told_name;
   bool told_name_verified = false, told_name_heard = false;
+  std::optional<std::string> feeling;  // what the last talk left, in its own words (MEM §2.4)
   std::string model_fp, prompt_hash, persona_hash;
   std::optional<RowId> job_id;
   std::int64_t written_wall = 0;

@@ -1,8 +1,8 @@
 {# Part 6: the task and the answer's shape (MEM §3.5): rewrite, keep by id, at most 3 new keepsakes, the feeling by
-   one step at most; each keepsake's own weight in one of three words, its feeling and at most two tags from MEM §2.3's
-   closed lists (code sets the rest from what it cites); two answers that differ, for a talk that left something and one
-   that left nothing, since a model copies the values of a single one; and, on a retry, one line naming what went wrong
-   before (MEM §3.7). #}
+   one step at most, and what the talk left behind in one sentence (MEM §2.4); each keepsake's own weight in one of
+   three words, its feeling and at most two tags from MEM §2.3's closed lists (code sets the rest from what it cites);
+   two answers that differ, for a talk that left something and one that left nothing, since a model copies the values
+   of a single one; and, on a retry, one line naming what went wrong before (MEM §3.7). #}
 [ user ]
 TASK
 Rewrite the journal. List in "keep" the ids of keepsakes that stay exactly as they are.
@@ -11,7 +11,9 @@ Put changed keepsakes (with their id) and at most 3 new ones (id null) in "keeps
 Keep only what would change how {{ name }} greets the Tarnished or deals with them next time. Greetings, thanks and
 passing talk leave nothing, and what no longer matters goes.
 "weight" says how long it stays with {{ name }}: "passing", "kept" or "never forgotten".
-Change the feeling by one step at most, or not at all.
+Change the feeling toward them by one step at most, or not at all.
+"feeling" is what {{ name }} still feels when thinking of this talk, and what in it did that, in one short sentence:
+null when it moved nothing.
 {% if others %}
 Mark a keepsake about someone other than the Tarnished with "about": "other", and one that rests on another person's word
 with "basis": "heard".
@@ -22,7 +24,8 @@ A meeting that left something:
 {"summary": "...", "keep": ["k1"], "keepsakes": [{"id": "k2", "text": "...", "basis": "seen",
  "weight": "never forgotten", "about": "tarnished", "emotion": "grateful", "tags": ["help"], "refs": ["N1"],
  "check_key": null}, {"id": null, "text": "...", "basis": "said", "weight": "passing", "about": "tarnished",
- "emotion": "wary", "tags": ["boast"], "refs": ["L3"], "check_key": null}], "told_name": null, "disposition_delta": 1}
+ "emotion": "wary", "tags": ["boast"], "refs": ["L3"], "check_key": null}], "told_name": null,
+ "disposition_delta": 1, "feeling": "..."}
 One that left nothing:
-{"summary": "...", "keep": ["k1", "k2"], "keepsakes": [], "told_name": null, "disposition_delta": 0}
+{"summary": "...", "keep": ["k1", "k2"], "keepsakes": [], "told_name": null, "disposition_delta": 0, "feeling": null}
 {% if not empty(reminder) %}{{ reminder }}{% endif %}

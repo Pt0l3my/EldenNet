@@ -19,7 +19,8 @@ using json = nlohmann::json;
 using namespace reply;
 
 constexpr std::size_t kRawMax = 8192;
-constexpr std::size_t kSummaryWords = 120, kSummaryHard = 160, kKeepsakeWords = 25, kKeepsakeCut = 32;
+constexpr std::size_t kSummaryWords = 120, kSummaryHard = 160, kKeepsakeWords = 25, kKeepsakeCut = 32,
+                      kFeelingWords = 32;
 
 // A ref in a job's own numbering (L1, N2, C3), as journals stored before 2026-12-05.
 bool job_local(std::string_view r) {
@@ -199,7 +200,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   Validated v;
   for (auto it = o.begin(); it != o.end(); ++it) {
     if (it.key() != "summary" && it.key() != "keep" && it.key() != "keepsakes" && it.key() != "told_name" &&
-        it.key() != "disposition_delta") {
+        it.key() != "disposition_delta" && it.key() != "feeling") {
       ++v.unknown_keys;
     }
   }
@@ -545,6 +546,19 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   std::int64_t delta = number_of(o, "disposition_delta", std::int64_t{0});
   if (delta < -1 || delta > 1) delta = 0;
   j.disposition = static_cast<std::int8_t>(std::clamp(old.disposition + static_cast<int>(delta), -2, 2));
+  // What the talk left it feeling (MEM §2.4): one clean sentence, or nothing. A job with no word of the Tarnished's in
+  // it (a talk of others, a sight) leaves what the last talk left, unless it says otherwise.
+  const std::string felt = text_of(o, "feeling").value_or("");
+  if (felt.empty()) {
+    if (!in.lines.empty()) j.feeling.clear();
+  } else {
+    std::vector<std::string> caught;
+    const bool bad = unfit(felt, hygiene, caught) || words(felt) > kFeelingWords ||
+                     (!j.told_name && !ctx.character.empty() && calls_by(felt, ctx.character));
+    if (!caught.empty()) v.light.push_back(light_catch(caught));
+    if (bad) ++v.dropped;
+    j.feeling = bad ? std::string() : felt;
+  }
   return v;
 }
 

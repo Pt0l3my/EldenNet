@@ -237,7 +237,7 @@ TEST_CASE("memory job: the prompt's six parts on the shipped templates, and the 
   CHECK(all.find("Summary: (nothing yet)") != std::string::npos);
   CHECK(all.find("Return only the JSON object, with exactly these keys.") != std::string::npos);
   const json schema = memory_schema();
-  CHECK(schema["required"].size() == 5);
+  CHECK(schema["required"].size() == 6);
   CHECK(schema["properties"]["keepsakes"]["maxItems"] == 6);
   CHECK(schema["properties"]["keepsakes"]["items"]["properties"]["weight"]["enum"] ==
         json::array({"passing", "kept", "never forgotten"}));
@@ -419,6 +419,43 @@ TEST_CASE("memory job: steps 8 and 9, the told name and the feeling; the charact
   CHECK_FALSE(unsaid->journal.told_name.has_value());
   CHECK(unsaid->journal.summary == "It rained.");
   CHECK(unsaid->journal.disposition == 0);  // a delta outside −1..1 is read as 0
+}
+
+TEST_CASE("memory job: what a talk left it feeling is one clean sentence, until the next talk leaves another or none") {
+  const Shipped s;
+  const JobInput in = s.input(evidence());
+  ValidateCtx ctx;
+  ctx.character = "Wren";
+  const auto answer = [](const json& feeling) {
+    json o = json::parse(reply(json::array(), "They came by."));
+    o["feeling"] = feeling;
+    return o.dump();
+  };
+  const auto felt = [&](const json& feeling, const JobInput& job) {
+    const auto v = validate_reply(answer(feeling), "stop", job, ctx);
+    REQUIRE(v.has_value());
+    CHECK(v->unknown_keys == 0);
+    return v->journal.feeling;
+  };
+  const std::string uneasy = "I am uneasy, for they spoke of the lantern going out.";
+  CHECK(felt(uneasy, in) == uneasy);
+  CHECK(felt(nullptr, in).empty());
+  CHECK(felt(7, in).empty());                                  // of another kind
+  CHECK(felt("Wren made me glad.", in).empty());               // a name nobody told
+  CHECK(felt("As an AI I cannot feel anything.", in).empty());  // unfit as a summary's sentence is
+  std::string long_one = "I am";
+  for (int i = 0; i < 32; ++i) long_one += " so";
+  CHECK(felt(long_one + " glad.", in).empty());
+  // The next talk moves it: another, or none. A job in which the Tarnished said nothing leaves it as it was.
+  JobInput next = in;
+  next.journal.emplace();
+  next.journal->feeling = uneasy;
+  CHECK(felt("I am glad they came back.", next) == "I am glad they came back.");
+  CHECK(felt(nullptr, next).empty());
+  next.lines.clear();
+  CHECK(felt(nullptr, next) == uneasy);
+  // A reply from before the key was asked for is still one.
+  CHECK(validate_reply(reply(json::array(), "They came by."), "stop", in, ctx).has_value());
 }
 
 TEST_CASE("memory job: a summary that calls an untold Tarnished by name is asked for again, never a wiped journal") {

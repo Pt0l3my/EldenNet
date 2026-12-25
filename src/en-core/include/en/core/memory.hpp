@@ -79,6 +79,8 @@ struct Journal {
   std::optional<std::string> told_name;
   bool told_name_verified = false;
   bool told_name_heard = false;  // heard, not told to the persona itself (overheard: DESIGN §8.8)
+  // What the last talk left it feeling, and why, in its own words (MEM §2.4); empty when nothing.
+  std::string feeling;
   proto::Pt as_of_pt = 0;
   proto::EventId upto_event = 0;
   friend bool operator==(const Journal&, const Journal&) = default;
@@ -142,6 +144,7 @@ struct TarnishedBlock {
   std::string looks;               // how anyone sees them: the player's own bio (ContentPack::tarnished_seen)
   std::vector<std::string> facts;  // the name first, then each fact's sentence
   std::string disposition;
+  std::string feeling;  // the journal's, while the last talk is no long while ago (kFeelingMs)
   std::vector<std::string> lived;  // the lived layer's lines (lived.hpp; MEM §13.6), under their fixed lead
   std::string summary;
   bool spoken = false;  // the two have talked: if not, what it holds of the Tarnished's words was only overheard
@@ -164,6 +167,8 @@ struct BlockNow {
 };
 
 inline constexpr std::uint32_t kBlock8Cap = 450;
+// What a talk left is told at the next one within this much play: the "long while" of the facts in words.
+inline constexpr proto::Pt kFeelingMs = 6 * 3600000;
 // The prompt's estimate (NPC §7.1): ceil(bytes / 3.6 × 1.15).
 [[nodiscard]] std::uint32_t estimate_tokens(std::size_t bytes) noexcept;
 
