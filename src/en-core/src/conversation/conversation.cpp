@@ -243,6 +243,8 @@ struct Active {
   std::vector<std::string> since_items;  // the affairs the since-line tells: newly learned, for the pick (0010 §2.2)
   std::map<proto::ReplyId, std::string> reply_cue;
   std::map<proto::ReplyId, std::vector<std::string>> reply_keys;  // each reply's turn keys (O202), for its NpcSaid
+  std::map<proto::ReplyId, std::vector<std::string>> reply_told;  // what its line asks of (TurnAsked::told)
+  std::vector<std::string> settled;                               // those of the replies shown (MemoryBundle::settled)
   std::vector<std::pair<std::string, std::string>> shown_items;  // item, certainty word ("cue" marks a cued item)
   std::vector<std::string> cued_items;
   std::vector<std::string> shown_lines;
@@ -860,6 +862,10 @@ struct Conversation::Impl {
       return t.dump().size() <= 4096;
     };
     if (conv->gear.any()) a.push_back(nlohmann::json{{"gear", {conv->gear.worn, conv->gear.held}}});
+    const MemoryBundle* before = in->world.store != nullptr ? in->world.store->bundle(conv->persona_id) : nullptr;
+    std::vector<std::string> settled = before != nullptr ? before->settled : std::vector<std::string>();
+    settle(settled, conv->settled);
+    if (!settled.empty()) a.push_back(nlohmann::json{{"talked", settled}});
     for (const auto& [item, certainty] : conv->shown_items) {
       nlohmann::json e = {{"item", item}, {"certainty", certainty}};
       if (std::find(conv->cued_items.begin(), conv->cued_items.end(), item) != conv->cued_items.end()) e["cue"] = true;
@@ -1665,6 +1671,17 @@ struct Conversation::Impl {
       }
       add_others(*tarnished, *bundle->journal, known.people, towards);
     }
+    // What they talked through before this talk, save what this one has come back to: that is open again.
+    if (tarnished && bundle != nullptr && in->world.world_model != nullptr) {
+      std::vector<std::string> titles;
+      for (auto id = bundle->settled.rbegin(); id != bundle->settled.rend(); ++id) {
+        const auto open = [&id](const std::vector<std::string>& of) {
+          return std::find(of.begin(), of.end(), *id) != of.end();
+        };
+        if (!open(conv->settled) && !open(known.asked.told)) titles.push_back(in->world.world_model->record_title(*id));
+      }
+      add_settled(*tarnished, titles);
+    }
     auto rendered = parts.prompt.render(ctx);
     if (!rendered) return false;
     // The light check (O224): the persona's keys that this prompt, the Tarnished's quoted lines left out, holds no
@@ -1673,6 +1690,7 @@ struct Conversation::Impl {
     open_lint(r);
     note_knowledge(known, rendered->topics_trimmed);
     if (!known.keys.empty()) conv->reply_keys[r.id] = known.keys;
+    if (!known.asked.told.empty()) conv->reply_told[r.id] = known.asked.told;
     r.request = next_request++;
     r.live = true;
     proto::ChatRequest request = dialogue_request(std::move(*rendered));
@@ -2106,6 +2124,7 @@ struct Conversation::Impl {
     commit(std::move(c));
     if (index == 0) {
       ++conv->committed;
+      if (const auto it = conv->reply_told.find(reply); it != conv->reply_told.end()) settle(conv->settled, it->second);
       said(proto::HistoryLine::Who::Npc, conv->name, conv->persona_id, text, conv->id, reply);
       conv->turns.push_back(Turn{Turn::Who::Persona, text});
     } else {

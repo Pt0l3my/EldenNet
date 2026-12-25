@@ -457,6 +457,23 @@ TEST_CASE("What the newest line names: titles the speaker holds nothing of") {
   CHECK(asked("test_stake", "Are you the waiting stranger?", "fresh") == said({}));
 }
 
+TEST_CASE("What a question asks of and the speaker holds something on is told apart: the two have talked of it then") {
+  const UnitsWorld w = book_world();
+  const FlagState fs = units_state(w, "fresh");
+  const auto told = [&](std::string_view line) {
+    return w.knowledge.turn_asked(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs), line).told;
+  };
+  using Ids = std::vector<std::string>;
+  CHECK(told("What is the toll bridge?") == Ids{"place.toll_bridge"});
+  CHECK(told("Tell me of the toll bridge.") == Ids{"place.toll_bridge"});
+  CHECK(told("I came over the toll bridge.").empty());  // named, and nothing asked
+  CHECK(told("Have you seen the far fire?").empty());   // it holds nothing on it
+  CHECK(told("Good day to you.").empty());
+  CHECK(w.knowledge.record_title("place.toll_bridge") == "the toll bridge");
+  CHECK(w.knowledge.record_title("people.bridge_wardens") == "Wardens of the bridge");
+  CHECK(w.knowledge.record_title("place.nowhere").empty());
+}
+
 TEST_CASE("A thing that one of the speaker's own lines names is not among those it knows nothing of") {
   // V18 (2026-12-24): a line on something else said a word of it, and the prompt said beside it that it knew nothing.
   const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {

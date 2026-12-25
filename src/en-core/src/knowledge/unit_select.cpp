@@ -71,6 +71,12 @@ bool phrase_in(std::span<const std::string> phrase, std::span<const std::string>
   return false;
 }
 
+// A record's title within a sentence.
+std::string sentence_title(std::string title) {
+  if (title.rfind("The ", 0) == 0) title[0] = 't';
+  return title;
+}
+
 // Whether a line asks: it holds a question mark, or opens with a word that opens a question.
 bool is_question(std::string_view line, const std::vector<std::string>& words) {
   static constexpr std::array<std::string_view, 33> kFirst = {
@@ -355,6 +361,10 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   const Spoken line(newest, aliases_, &spelling_, left);
   out.read = line.read;
   if (files_.records.empty()) return out;
+  // "Tell me of the bridge" asks as much as "What is the bridge?"
+  static constexpr std::array<std::string_view, 4> kTell = {"tell", "speak", "explain", "describe"};
+  const bool asks = is_question(newest, line.words) ||
+                    (!line.words.empty() && std::find(kTell.begin(), kTell.end(), line.words.front()) != kTell.end());
   std::optional<std::vector<OpenUnit>> open;  // worked out only when a record is named, which few lines do
   for (std::size_t r = 0; r < files_.records.size(); ++r) {
     const std::vector<std::string>& name = book_names_[r];
@@ -382,11 +392,17 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
         return phrase_in(words, name) || phrase_in(name, words);
       });
     });
-    std::string title = record.title;
-    if (title.rfind("The ", 0) == 0) title[0] = 't';
-    if (!held && out.unknown.size() < kAskedMax) out.unknown.push_back(std::move(title));
+    if (!held && out.unknown.size() < kAskedMax) out.unknown.push_back(sentence_title(record.title));
+    if (held && asks && out.told.size() < kToldMax) out.told.push_back(record.id);
   }
   return out;
+}
+
+std::string Knowledge::record_title(std::string_view id) const {
+  for (const KnowledgeFiles::BookRecord& r : files_.records) {
+    if (r.id == id) return sentence_title(r.title);
+  }
+  return {};
 }
 
 void Knowledge::index_names() {

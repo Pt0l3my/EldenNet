@@ -218,6 +218,28 @@ GearSeen gear_seen(std::string_view shown_context) {
   return {};
 }
 
+std::vector<std::string> settled_of(std::string_view shown_context) {
+  const json a = json::parse(shown_context, nullptr, false);
+  std::vector<std::string> out;
+  if (!a.is_array()) return out;
+  for (const json& e : a) {
+    if (!e.is_object() || !e.contains("talked") || !e["talked"].is_array()) continue;
+    for (const json& id : e["talked"]) {
+      if (id.is_string()) settle(out, std::array{id.get<std::string>()});
+    }
+  }
+  return out;
+}
+
+void settle(std::vector<std::string>& list, std::span<const std::string> more) {
+  for (const std::string& id : more) {
+    if (id.empty()) continue;
+    std::erase(list, id);
+    list.push_back(id);
+    if (list.size() > kSettledKept) list.erase(list.begin());
+  }
+}
+
 std::span<const proto::StoredEvent> fresh_tail(const MemoryBundle& b, proto::Pt now) noexcept {
   if (b.prev_tail.empty()) return {};
   const proto::StoredEvent& last = b.prev_tail.back();
@@ -277,6 +299,8 @@ std::vector<std::size_t> heaviest_first(const Journal& j) {
 }  // namespace
 
 // The template's words around the feeling, for the estimate.
+static constexpr std::string_view kSettledHead = "You two have already talked of these: ";
+static constexpr std::string_view kSettledTail = ". Don't bring them up again yourself.";
 static constexpr std::string_view kFeelingHead = "What your last talk left you with, in your own words:";
 static constexpr std::string_view kFeelingTail =
     "Let it show as strongly as it truly takes you, even where it breaks your manner.";
@@ -290,6 +314,8 @@ std::uint32_t block_tokens(const TarnishedBlock& b) noexcept {
   if (!b.lived.empty()) bytes += std::string_view("Since then, in your own words:\n").size();
   for (const std::string& l : b.lived) bytes += l.size() + 1;
   if (!b.summary.empty()) bytes += b.summary.size() + std::string_view("In your own words: \"\"\n").size();
+  if (!b.settled.empty()) bytes += kSettledHead.size() + kSettledTail.size() + 1;
+  for (const std::string& t : b.settled) bytes += t.size() + 2;
   const auto group = [&](const std::vector<TarnishedBlock::Line>& g, std::string_view header) {
     if (g.empty()) return;
     bytes += header.size() + 1;
@@ -365,6 +391,16 @@ TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* 
     break;
   }
   return b;
+}
+
+void add_settled(TarnishedBlock& b, std::span<const std::string> titles) {
+  b.settled.clear();
+  for (const std::string& t : titles) {
+    if (b.settled.size() >= kSettledShown) break;
+    if (t.empty()) continue;
+    b.settled.push_back(t);
+    if (block_tokens(b) > kBlock8Cap) b.settled.pop_back();
+  }
 }
 
 void add_others(TarnishedBlock& b, const Journal& journal, std::span<const std::string> people,

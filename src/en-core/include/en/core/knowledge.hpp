@@ -450,11 +450,13 @@ struct KnowledgeLine {
 struct TurnAsked {
   std::vector<std::string> unknown;  // the speaker holds no line on it
   std::vector<NameReading> read{};   // the names read for what was typed (spelling.hpp): for the pages alone
+  std::vector<std::string> told{};   // the records' ids, when it is a question and the speaker holds a line on them
 
   friend bool operator==(const TurnAsked&, const TurnAsked&) = default;
 };
 
 inline constexpr std::size_t kAskedMax = 2;
+inline constexpr std::size_t kToldMax = 4;  // of `told`
 inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
 inline constexpr std::size_t kKnowsWhenMax = 4;    // NPC §4.5: of a character's later truths, the last that hold
 inline constexpr std::size_t kAskedLinesMax = 4;   // of what a character says of themselves when asked (Lore's B106)
@@ -766,6 +768,8 @@ class Knowledge {
   // What the newest line asks for by name and the speaker holds nothing of, or not yet all of (TurnAsked). A record
   // about the speaker itself is left out, and one is held when any open unit is of its entries, stands in for one, or
   // has a topic that is the title or part of it.
+  // A record's title as a sentence takes it, a leading "The" in lower case; empty for an id that is no record's.
+  [[nodiscard]] std::string record_title(std::string_view id) const;
   [[nodiscard]] TurnAsked turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view,
                                      std::string_view newest, std::span<const Seen> seen = {},
                                      const Recall& recall = {}, std::span<const std::string> leave = {}) const;

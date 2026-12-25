@@ -455,6 +455,43 @@ TEST_CASE("store path: what a talk left it feeling is kept with the journal, and
   CHECK(b->journal->feeling == felt);
 }
 
+TEST_CASE("store path: what they were asked and answered on is not brought up again in a later talk, unless asked") {
+  // The keeper's file with one invented unit on a thing the encyclopedia has a record of.
+  std::vector<ContentFile> files = content_with_overrides();
+  bool added = false;
+  for (ContentFile& f : files) {
+    if (f.path != "knowledge/npcs/lantern_keeper.toml") continue;
+    f.text += "\n[[segment]]\nid = \"roofs\"\nwhen = [\"true\"]\ncertainty = \"fact\"\n"
+              "topics = [\"churches\", \"roofs\"]\ntext = \"An invented line of roofs that let the rain in.\"\n";
+    added = true;
+  }
+  REQUIRE(added);
+  TempDir dir;
+  proto::Pt play = 600000;
+  // One session: a talk of `lines`, and what block 8 said at its last line of what was talked through before.
+  const auto session = [&](const std::vector<std::string>& lines) {
+    Session s(dir.path() / "saves", play);
+    play += 100000;
+    const auto refused = s.core.load_content(files, Realm::Eval);
+    REQUIRE_MESSAGE(refused.empty(), describe(refused.front()));
+    s.boot();
+    s.world(30);
+    REQUIRE(s.core.state().gate_open);
+    (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+    s.world(4);
+    for (const std::string& line : lines) s.talk(line, "So they say.");
+    const std::vector<std::string> out = s.speech.prompt.settled;
+    s.leave();
+    return out;
+  };
+  using Titles = std::vector<std::string>;
+  CHECK(session({"I slept in one of the churches.", "A cold night."}).empty());  // named, and nothing asked of it
+  CHECK(session({"Who built the churches?", "A cold night."}).empty());          // of this talk: it stands above
+  CHECK(session({"Good evening."}) == Titles{"Churches"});
+  CHECK(session({"Who built the churches, then?", "And after?"}).empty());  // asked again: open for this talk
+  CHECK(session({"Good evening."}) == Titles{"Churches"});                  // through a talk that never came to it
+}
+
 TEST_CASE("store path: a knowledge line the talk touches is chosen from the Tarnished's line, and recorded as shown") {
   // The keeper's file with one invented topic unit more (proposal 0006 §5; MEM §5.4).
   std::vector<ContentFile> files = content_with_overrides();
