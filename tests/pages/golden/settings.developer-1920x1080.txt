@@ -268,8 +268,8 @@ stroke  rule          340, 521 1540x163  r5 w1 clip1
 text    gold          365, 541   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 571  730x1    clip1
 text    ink.hi        380, 581   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      380, 609  700x25   clip1 glyphs 68 "EldenNet's own log of this session, with nothing personal in it, and the folder to "
-text    ink.mute      380, 634  110x25   clip1 glyphs 11 "send it from."
+text    ink.mute      380, 609  692x25   clip1 glyphs 67 "EldenNet's own log of this session, with nothing personal in it, and every log in "
+text    ink.mute      380, 634  143x25   clip1 glyphs 14 "one file to send."
 segment gold         1063, 595   14x0    w2 clip1 v
 segment gold         1072, 590    5x5    w2 clip1 v
 segment gold         1072, 595    5x5    r1 w2 clip1 ^
@@ -293,4 +293,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 294 items, 9688 vertices, 32586 indices, 4 commands; check_draw_list: passes
+# 294 items, 9696 vertices, 32598 indices, 4 commands; check_draw_list: passes
