@@ -128,6 +128,7 @@ searching = ["Find the way into the hidden city for his lady"]
 awaiting_festival = ["See the general fall, so that his lady's plan can move"]
 general_fallen = ["Get on with his lady's errand"]
 imprisoned = ["Get out, and get back to his lady"]
+let_out = ["Get back to his lady's tower and see her safe"]
 
 [patches]
 standing = ["Come out ahead in every deal", "Keep his own skin whole, whatever it costs others"]

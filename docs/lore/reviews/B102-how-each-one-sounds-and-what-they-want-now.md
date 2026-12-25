@@ -37,8 +37,8 @@ Bernahl have the register `colloquial`, which asks for contractions, and stand a
   theirs alone.
 - **`examples`, for 43:** four lines of at most 14 words, always in this order: at ease, pressed, moved, turning a
   question aside.
-- **`seeks`, for 43:** what is true at any time, and for each stage the next thing they would like to happen, 246 in
-  all.
+- **`seeks`, for 43:** what is true at any time, and for each stage the next thing they would like to happen, 247 in
+  all (Blaidd let out of the gaol came later the same day, with his stage: A7).
 
 The lantern keeper, our own example persona, keeps the register's sentence, so that this way stays tested too.
 
