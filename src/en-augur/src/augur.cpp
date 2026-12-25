@@ -799,6 +799,7 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
     if (!t.present || t.chr.dead || t.subject.kind != Subject::Kind::Persona) continue;  // alive (MEM §1.2)
     if (!ctx.persona_may_perceive(t.subject.persona)) continue;
     if (t.subject.bodiless() && ev.radius != Radius::Speech) continue;  // a deed is travelled with, below
+    if (t.subject.shut_in) continue;  // what is said to it, it was given above
     const float d = dist3(t.chr.pos, *origin);
     if (d > radius || !world_.same_area(t.chr.block, *origin_block)) continue;
     const ActorRef me = ActorRef::of(t.subject, t.handle);

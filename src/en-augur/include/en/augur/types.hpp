@@ -46,6 +46,7 @@ struct Subject {
   CardId card;  // Card
   std::uint8_t variant = 0;
   Body body = Body::Own;
+  bool shut_in = false;  // with no body, and takes in nothing but what the Tarnished says to it (O252)
   bool called = false;  // called to the Tarnished's side for a fight (NPC §1.3 (c)): on that side while it is there
 
   [[nodiscard]] constexpr bool bodiless() const noexcept { return body != Body::Own; }
