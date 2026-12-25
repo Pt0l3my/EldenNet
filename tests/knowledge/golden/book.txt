@@ -3,20 +3,20 @@
 # `eldennet-engine golden update --book`; read it, never edit it.
 
 @ after_godrick: 316 records, 10 locked texts open
-@ after_mohg: 327 records, 48 locked texts open
+@ after_mohg: 327 records, 49 locked texts open
 @ after_morgott: 319 records, 35 locked texts open
 @ after_radahn: 316 records, 20 locked texts open
 @ after_rykard: 318 records, 20 locked texts open
-@ ashen: 336 records, 83 locked texts open
+@ ashen: 336 records, 84 locked texts open
 @ capital_reached: 318 records, 18 locked texts open
-@ erdtree_burned: 332 records, 59 locked texts open
+@ erdtree_burned: 332 records, 60 locked texts open
 @ festival: 316 records, 20 locked texts open
 @ fresh: 316 records, 0 locked texts open
 @ lake_no_rune: 316 records, 0 locked texts open
 @ late_on: 326 records, 73 locked texts open
 @ midway: 318 records, 35 locked texts open
 @ two_runes: 316 records, 13 locked texts open
-= 694 texts open from the start, 121 locked
+= 694 texts open from the start, 122 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
@@ -119,6 +119,7 @@ lore.places.caelid.redmane_castle#festival~2 event: after_mohg, after_morgott, a
     late_on
 lore.places.depths.roots event: after_mohg, ashen, erdtree_burned
 lore.places.depths.roots#city event: after_mohg, ashen, erdtree_burned
+lore.places.depths.roots#dwellers event: after_mohg, ashen, erdtree_burned
 lore.places.depths.roots#prince event: after_mohg, ashen, erdtree_burned
 lore.places.farum_azula.city event: ashen, late_on
 lore.places.farum_azula.city#beastmen event: ashen, late_on

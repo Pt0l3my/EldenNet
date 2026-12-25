@@ -256,6 +256,37 @@ when = ["since('doll')"]
 [[belongs.tie]]
 to   = "lore.places.haligtree.tree#state"
 when = ["since('doll')"]
+# Who lives in each of them (B118; V42 asked it): so that "does anyone live here?" is not answered with "no one".
+[[belongs.tie]]
+to   = "lore.places.limgrave.roads#soldiers"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.stormhill.hill#giant"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.limgrave.castle#lord"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.liurnia.highways#soldiers"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.peoples.sorcerers.academy_folk#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.altus.plateau#dominula"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.gelmir.mountain#camps"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.snows#garrison"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.farum_azula.city#beastmen"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.depths.roots#dwellers"
+when = ["since('doll')"]
 
 # The war her own kin fought, which nobody of her house would call hearsay (B100).
 [[belongs.tie]]

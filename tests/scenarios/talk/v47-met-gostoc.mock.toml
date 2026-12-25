@@ -1,0 +1,8 @@
+# The replies of v47-met-gostoc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That I do, and you have not changed."
+first_token_ms = 600
+chunk_ms = 40
