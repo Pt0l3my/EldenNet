@@ -115,27 +115,38 @@ speaks briskly in learned sentences. So she would lecture as before.
 apprentice. She still trades, by the game's own menu. So she speaks, but hardly, and a fluent Sellen would contradict
 the game (O237).
 
-**What the engine would need:** a stage may set a voice, the looks and the length of a reply in place of the persona's
-own. Today a stage can't.
+**What the engine needed, and has now** (Lore built it, by K794): a stage's table `[stages.self]` sets the looks, the
+voice and the length of a reply in place of the persona's own, and the later stages keep it.
 
-| Field, at `ruined` | Draft |
+| Field, at `ruined` | As written |
 |---|---|
 | `chat` | allowed |
 | what they are | What is left of Sellen, once a sorceress: a mass of sorcerers' heads grown into one. |
 | role | a mass of sorcerers' heads grown together |
 | appearance | Many sorcerers' heads in their stone crowns, grown together into one great mass. Her own crown lies beside it. |
+| personality | Slow, hurt and far away, where she was brisk and ambitious. Glad of whoever comes, and surer of her craft than of herself. |
+| what she tells of her past | Little: that she is Sellen, and that she reached too far. For the rest she finds no words. |
+| register | the "broken" one that Gurranq has: fragments of one to six words |
 | cadence | In pieces: a word or two, a pause, and often no end to the sentence. |
 | diction | Short plain words. The learned ones no longer come. |
 | deflection | Loses the thread and falls silent. |
 | openers, sayings | none |
 | lines in place of an answer | "It is... gone."; "I... can't."; "Not... that." |
 | longest reply | 10 words |
-| `road` | Your reaching went wrong. You are a mass of sorcerers' heads grown together at the library's side. Words come hard, and few. You know your apprentice still, and can teach. |
-| `mood` | in pain, and far from herself |
+| `road` | Your reaching went wrong. You are a mass of sorcerers' heads grown together beside the library. Words come hard. You still know this Tarnished, your pupil, and can teach. |
+| `mood` | hurt, and far away |
 | fallback greetings | "Is it... you?"; "You... came."; "Stay... a little." |
 | fallback lines when she begins | "Here... here."; "Don't... go."; "Listen..." |
-| begins by herself | seldom: only a greeting |
-| her list of lessons | shut here: forty words of goods don't fit someone who has ten. The line that she can still teach stays |
+| begins by herself | as every persona does, by the same pauses; her subjects stay |
+| her list of lessons | shut here: forty words of goods don't fit someone who has ten. Her own line, on what was made of her, is in B98 |
+
+**Changed from the draft:** the personality, what she tells of her past and the register are new, because each still
+described the woman. The road says that the Tarnished is the pupil, since "your apprentice" left open who that is. "Only
+a greeting" is dropped: a stage has no setting for it.
+
+**When the hunter wins** (K794.7), she has a stage of her own, `dead`, from the hunt's end: no talk, and a line on the
+Journey page. It is the last in the file: a stage's state is kept by the stages after it, so a death in the middle would
+silence her at the academy too.
 
 **She isn't spelled out in stammers.** No doubled letters and no written groans: the pauses do it. That is V15's rule,
 that a voice names no sound.
