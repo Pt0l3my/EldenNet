@@ -192,6 +192,14 @@ class Rig {
   const ConversationOutput& ui(const proto::UiEvent& e) { return step(&e); }
   const ConversationOutput& open() { return ui(proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}); }
   const ConversationOutput& say(const std::string& text) { return ui(proto::UiEvent{proto::UiEvent::Submit{text}}); }
+  // A line from a box that goes with it (chat.stay off), and the overlay's answer once the model has shut it.
+  const ConversationOutput& send(const std::string& text, const std::string& to = "") {
+    proto::UiEvent::Submit e{text, to};
+    e.leaves = true;
+    const bool was = conv.box_open();
+    ui(proto::UiEvent{e});
+    return was && !conv.box_open() ? close(proto::CloseReason::Shut) : last;
+  }
   const ConversationOutput& close(proto::CloseReason why, const std::string& draft = "") {
     return ui(proto::UiEvent{proto::UiEvent::Close{why, draft, ""}});
   }

@@ -1666,7 +1666,13 @@ void FG::SettleTask::run(const FrameInfo* frame) {
 
 void FG::MenuTask::run(const FrameInfo* frame) {
   auto& w = fakegame::state();
-  if (auto* gauges = static_cast<GaugeBoardImp*>(fg_get_gauges())) gauges->hud_state = w.phase == Phase::World ? 3 : 0;
+  if (auto* gauges = static_cast<GaugeBoardImp*>(fg_get_gauges())) {
+    gauges->hud_state = w.phase == Phase::World ? 3 : 0;
+    const auto& up = fakegame::options().own_menu;  // --own-menu
+    for (std::size_t i = 0; i + 1 < up.size(); i += 2) {
+      if (w.phase == Phase::World && frame->frame >= up[i] && frame->frame < up[i + 1]) gauges->hud_state = 1;
+    }
+  }
   if (auto* menu = static_cast<MenuDeskImp*>(fg_get_menu_popup_site()); menu != nullptr && menu->popup != nullptr) {
     menu->popup->talk_id = w.phase == Phase::World && !fakegame::options().calm && frame->frame % 600 < 60 ? 7100 : -1;
   }

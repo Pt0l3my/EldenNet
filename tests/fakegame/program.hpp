@@ -209,6 +209,8 @@ struct Options {
   // 0x1000 on, point each to a block of 1 KiB of its own; the sixth of those names the first bar's character too,
   // 0x48 in (a second place, one word behind the board).
   std::vector<std::uint32_t> bar_span;
+  // own_menu: pairs (from, to): the game's own menu is up from frame `from` to frame `to`: the gauge board's state 1.
+  std::vector<std::uint32_t> own_menu;
   // strip_spans: triples (from, to, slot): the sheet's gear reads all ones in that slot (0 to 5) from the world's
   // second `from` to its second `to`, and what it held before outside.
   std::vector<std::uint32_t> strip_spans;

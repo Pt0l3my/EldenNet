@@ -302,7 +302,7 @@ void read(const json& j, const At& at, UiEvent::OpenChat& out) {
 
 void read(const json& j, const At& at, UiEvent::Submit& out) {
   out = UiEvent::Submit{};
-  Fields(j, at)("text", out.text)("to", out.to).done();
+  Fields(j, at)("text", out.text)("to", out.to)("leaves", out.leaves).done();
 }
 
 void read(const json& j, const At& at, UiEvent::PageShown& out) {
@@ -473,6 +473,7 @@ json write(const UiEvent::OpenChat& v) { return {{"via", to_string(v.via)}}; }
 json write(const UiEvent::Submit& v) {
   json j = {{"text", v.text}};
   if (!v.to.empty()) j["to"] = v.to;  // a line with no `@` reads as before
+  if (v.leaves) j["leaves"] = true;   // and one sent from a box that stays
   return j;
 }
 json write(const UiEvent::PageShown& v) { return {{"page", write(v.page)}, {"t_ms", v.t_ms}}; }

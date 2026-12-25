@@ -171,6 +171,46 @@ TEST_CASE("another's pick moves the box to them with the line, as `@` does; only
   CHECK_FALSE(r.last.ui.chat.history.back().picking);
 }
 
+TEST_CASE("a box that goes with its line stays gone when the line moves to another, picked or named with `@`") {
+  Rig r;
+  two(r);
+  SUBCASE("picked") {
+    r.send("Will you mend my net?");
+    CHECK_FALSE(r.conv.box_open());
+    r.picked("B");
+  }
+  SUBCASE("named") { r.send("Will you mend my net?", "wren"); }
+  CHECK(r.ended == std::vector<EndReason>{EndReason::Retarget});
+  CHECK(r.conv.partner() == "wren");
+  CHECK_FALSE(r.conv.box_open());
+  const auto said = r.of(Commit::Kind::PlayerSaid);
+  REQUIRE(said.size() == 1);
+  CHECK(said[0].persona == "wren");
+  r.open();  // the keeper is still the nearest, as when the line went: the key goes on with the talk there is
+  CHECK(r.last.key->what == "again");
+  CHECK(r.conv.box_open());
+  CHECK(r.conv.partner() == "wren");
+}
+
+TEST_CASE("a box that went with its line: another aim than the one it went with speaks to them") {
+  Rig r;
+  two(r);
+  r.send("Stay well.", "lantern_keeper");
+  r.delta("And you. ");
+  r.finish();
+  r.wait(10000);
+  REQUIRE(r.conv.partner() == "lantern_keeper");
+  r.keeper(7.5f);  // the Tarnished has walked over to the other
+  for (proto::Chr& c : r.snap.chars) {
+    if (c.handle == kWren) c.dist_m = 1.5f, c.bearing_deg = 0.0f;
+  }
+  r.wait(3250);  // and stood there long enough for a greeting of the game's own
+  r.open();
+  CHECK(r.ended == std::vector<EndReason>{EndReason::Retarget});
+  CHECK(r.conv.partner() == "wren");
+  CHECK(r.conv.box_open());
+}
+
 TEST_CASE("the picking row is timed at the send, and the picked line keeps that time, moved or not (Grace's GR52)") {
   Rig r;
   two(r);

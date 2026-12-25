@@ -11,6 +11,7 @@
 
 #include "en/launcher/notes.hpp"
 #include "en/launcher/sha256.hpp"
+#include "en/proto/log_stamp.hpp"
 #include "en/proto/watch.hpp"
 
 namespace en::launcher {
@@ -68,13 +69,13 @@ bool empty_folder(const fs::path& p) {
   return none && !ec;
 }
 
-// The last line of a run's log that begins with `head`, without its end; empty: none.
+// The last line of a run's log that begins with `head`, without its date and time and its end; empty: none.
 std::string last_line(const fs::path& file, std::string_view head) {
   std::ifstream in(file, std::ios::binary);
   std::string line, last;
   while (std::getline(in, line)) {
     while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
-    if (line.rfind(head, 0) == 0) last = line;
+    if (const std::string_view row = proto::without_stamp(line); row.starts_with(head)) last = std::string(row);
   }
   return last;
 }

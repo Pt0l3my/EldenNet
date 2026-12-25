@@ -36,7 +36,7 @@ TEST_CASE("the ack of the first page creates the NpcSaid, later acks grow it, du
   Rig r;
   r.auto_ack = false;
   r.open_box();
-  r.say("Speak.");
+  r.send("Speak.");  // the box gone with it: the reply shows page by page alone
   r.delta("One. Two. ");
   r.finish();
   const proto::PageId first = r.page()->id;
@@ -95,11 +95,11 @@ TEST_CASE("Tab ends a page's hold, no sooner than 300 ms after it showed; a late
   CHECK(r.page()->id.index == 2);
 }
 
-TEST_CASE("a cut-off finalises the NpcSaid with the pages shown, marked cut off") {
+TEST_CASE("a cut-off finalises the NpcSaid with what was shown, marked cut off") {
   Rig r;
   r.open_box();
   r.say("Speak.");
-  r.delta("One. Two. Three. ");
+  r.delta("One. Two. ");  // and more to come
   r.wait(2100);
   CHECK(r.page()->text == "Two.");
   r.say("Stop.");
@@ -112,21 +112,34 @@ TEST_CASE("a cut-off finalises the NpcSaid with the pages shown, marked cut off"
   CHECK(r.log.events()[3].text == "Stop.");
 }
 
-TEST_CASE("the history strip and the next prompt read only committed text") {
+TEST_CASE("the history and the next prompt read only what was shown: the pages, or all that an open box has") {
   Rig r;
   r.auto_ack = false;
   r.open_box();
-  r.say("Speak.");
-  r.delta("Shown. Not shown. ");
+  r.send("Speak.");
+  r.delta("Shown. Not yet. ");
+  r.finish();
   r.shown(r.page()->id);
-  r.say("And then?");  // cuts off after "Shown."
+  CHECK(r.log.events().back().text == "Shown.");
   const auto& box = r.last.ui.chat;
-  // Proposal 0012 §3.3: the cut reply's page is still up, so its line joins when it goes.
-  REQUIRE(box.history.size() == 2);
-  CHECK(box.history[1].text == "And then?");
-  r.wait(3000);
-  REQUIRE(box.history.size() == 3);
-  CHECK(box.history[1].text == "Shown.");
-  CHECK(box.history[2].text == "And then?");
-  for (const proto::HistoryLine& l : box.history) CHECK(l.text.find("Not shown") == std::string::npos);
+  SUBCASE("the box stays away, and the talk ends") {
+    r.keeper(13.0f);
+    r.wait(2500);
+    REQUIRE(r.ended == std::vector<EndReason>{EndReason::WalkedAway});
+    for (const LoggedEvent& e : r.log.events()) CHECK(e.text.find("Not yet") == std::string::npos);
+  }
+  SUBCASE("the box comes back over it") {
+    r.open();
+    REQUIRE(box.history.size() == 2);
+    CHECK(box.history[1].text == "Shown. Not yet.");
+    CHECK(r.log.events().back().text == "Shown. Not yet.");
+    CHECK(r.log.events().back().pages == 2);
+    r.say("And then?");  // read, and answered before its second page came: nothing of it was cut off
+    CHECK(r.of(Commit::Kind::CutOff).empty());
+    REQUIRE(box.history.size() == 3);
+    CHECK(box.history[1].text == "Shown. Not yet.");
+    CHECK(box.history[2].text == "And then?");
+    REQUIRE(r.stub.prompt.history.size() >= 2);
+    CHECK(r.stub.prompt.history[1].text == "Shown. Not yet.");
+  }
 }

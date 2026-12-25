@@ -311,6 +311,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
                                 answer.ui_scale_default;
   }
   s->describe_talk();
+  s->keys(false);  // the game's, until a world is there to talk in
   report.state = "ready";
   return s;
 }
@@ -334,6 +335,18 @@ void Surfaces::describe_talk() {
     key_words_.clear();  // unbound: the hint names no key
     talk_vk_ = 0;
   }
+}
+
+bool Surfaces::keys(bool live) noexcept {
+  const GraceUiApi1* t = api_.table();
+  if (live == keys_live_ || !api_.has_cap(GRACEUI_CAP_HOTKEY_PAUSE) || !GRACEUI_API1_COVERS(t, set_hotkey_enabled)) {
+    return false;
+  }
+  for (const std::uint32_t id : {talk_, skip_}) {
+    if (id != 0 && t->set_hotkey_enabled(me_, id, live ? 1u : 0u) != GRACEUI_OK) return false;  // asked again next time
+  }
+  keys_live_ = live;
+  return true;
 }
 
 bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto::UiEvent>& out) {
@@ -554,16 +567,18 @@ void Surfaces::submit_line(std::vector<proto::UiEvent>& out) {
   const surfaces::Addressed to = surfaces::addressed(line, heard_names_);
   if (last_box_ && last_box_->callout) {
     out.emplace_back(proto::UiEvent::Submit{line});  // NPC §9.7: to the one called, whatever it starts with
+    // (its box goes with the line at any setting)
   } else if (to.who) {
     if (to.rest.empty()) return;  // a name alone says nothing
-    out.emplace_back(proto::UiEvent::Submit{std::string(to.rest), heard_keys_[*to.who]});
+    out.emplace_back(proto::UiEvent::Submit{std::string(to.rest), heard_keys_[*to.who], !style_.stay});
   } else if (const surfaces::Addressed gone = surfaces::addressed(line, known_names_); gone.who) {
     note_ = known_names_[*gone.who] + " cannot hear you now.";  // the line stays in the input
     note_at_ = editor_.edits();
     ++address_moves_;
     return;
   } else {
-    out.emplace_back(proto::UiEvent::Submit{line});  // no name the box knows: the line as typed, the rules' pick
+    // No name the box knows: the line as typed, the rules' pick.
+    out.emplace_back(proto::UiEvent::Submit{line, std::string(), !style_.stay});
   }
   editor_.clear();
   if (history_.back != 0) ++history_moves_;

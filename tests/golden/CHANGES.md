@@ -11,6 +11,8 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-25 the pages: Settings › Interface has one setting more, "Keep the box open after sending" (O253), and the
+  two pages that count the settings say 85.
 - 2026-12-25 `characters.named-1920x1080.txt` and `topics.json` of the states with characters: what drafting sends is said
   in fewer words, and one manner's name is shorter: both were cut short on the Steam Deck at the menu's largest size.
 - 2026-12-24 every state's `topics.json`: the troubleshooting guide has one heading more, E14, EldenNet's own files

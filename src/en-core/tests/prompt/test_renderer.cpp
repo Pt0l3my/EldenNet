@@ -20,7 +20,7 @@ namespace {
 // One invented template a block, each printing what its block is given, short and plain.
 std::map<std::string, std::string> templates() {
   std::map<std::string, std::string> t = {
-      {"prompts/dialogue/01_frame.md", "[ system ]\nAn invented frame.\n[ cache ]"},
+      {"prompts/dialogue/01_frame.md", "[ system ]\nAn invented frame."},
       {"prompts/dialogue/02_identity.j2",
        "[ system ]\n{% if empty(persona.identity) %}You are {{ name }}.{% else %}{{ persona.identity }}{% endif %}"},
       {"prompts/dialogue/03_private.j2",
@@ -99,7 +99,7 @@ std::string all_text(const RenderedPrompt& p) {
 
 }  // namespace
 
-TEST_CASE("the blocks render in order, merged by role, with cache A, the breakpoint after block 5 and cache B") {
+TEST_CASE("the blocks render who the persona is first, merged by role, a breakpoint after block 5 and cache B") {
   const auto prompt = loaded();
   const Ctx ctx;
   auto r = prompt->render(ctx.context());
@@ -107,15 +107,14 @@ TEST_CASE("the blocks render in order, merged by role, with cache A, the breakpo
   REQUIRE(r->messages.size() == 2);
   const proto::Message& sys = r->messages[0];
   CHECK(sys.role == proto::Role::System);
-  REQUIRE(sys.parts.size() == 3);
-  CHECK(sys.parts[0].text == "An invented frame.");
+  REQUIRE(sys.parts.size() == 2);
+  // The owner, 2026-12-25: the prompt opens with who the persona is, by name; the frame everyone shares comes after.
+  CHECK(sys.parts[0].text ==
+        "You are Ysolde of the Weir.\n\nWants: dry boots; a quiet ferry\n\nRegister colloquial.\n\n"
+        "An invented frame.\n\nAt most 30 words.");
   CHECK(sys.parts[0].cache_break);
-  CHECK(sys.parts[1].text ==
-        "\n\nYou are Ysolde of the Weir.\n\nWants: dry boots; a quiet ferry\n\nRegister colloquial.\n\n"
-        "At most 30 words.");
+  CHECK(sys.parts[1].text == "\n\nRoad: Mending the weir's nets.");
   CHECK(sys.parts[1].cache_break);
-  CHECK(sys.parts[2].text == "\n\nRoad: Mending the weir's nets.");
-  CHECK(sys.parts[2].cache_break);
   const proto::Message& user = r->messages[1];
   CHECK(user.role == proto::Role::User);
   CHECK(user.joined() ==
@@ -187,9 +186,9 @@ TEST_CASE("block_tokens: one block's estimate, rendered alone; the cap table's s
   DialogueContext none = c;
   none.record = nullptr;
   CHECK(prompt->block_tokens(none, Block::Identity).error().why == PromptRefusal::NoRecord);
-  CHECK(kBlocks[static_cast<std::size_t>(Block::Identity)].cap == 120);
+  CHECK(kBlocks[static_cast<std::size_t>(Block::Identity)].cap == 130);
   CHECK(kBlocks[static_cast<std::size_t>(Block::Task)].cap == 130);  // the Recall ask (O181)
-  CHECK(kBlockCapsSum == 4210);
+  CHECK(kBlockCapsSum == 4220);
 }
 
 TEST_CASE("the renderer reads every field of kRecordFields: each of the wrong type refuses, naming it") {

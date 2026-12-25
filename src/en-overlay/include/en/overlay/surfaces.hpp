@@ -81,6 +81,7 @@ struct BoxStyle {
   TextSize text = TextSize::Medium;  // chat.text_size: the words at 18, 20 or 24 px, the box's other sizes following
   std::uint32_t opacity_pct = 80;    // chat.opacity: the ground (kBoxOpacityPct); 80 is 0.80 at the top to 0.86 below
   bool times = true;                 // chat.times: each line's time on the game's clock
+  bool stay = false;                 // chat.stay: open after a line is sent, or gone with it until the talk key
   // Proposal 0012 §3.9, where the player left it (chat.x, chat.y, chat.attach_x, chat.attach_y; kept, not shown): its
   // centre's fractions of the screen, used on a free axis; at first centred on the bottom edge.
   float x = 0.5f;
