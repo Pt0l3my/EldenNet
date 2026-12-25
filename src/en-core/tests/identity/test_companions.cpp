@@ -420,9 +420,18 @@ TEST_CASE("companions through the core: a land new to the journey is a moment of
 }
 
 TEST_CASE("companions through the core: who comes at the graces alone keeps a new land for the next one, until told") {
-  Travel r;
+  struct Folder {  // removed with everything in it
+    std::filesystem::path path =
+        std::filesystem::temp_directory_path() / ("en-core-kept-" + std::to_string(std::random_device{}()));
+    ~Folder() {
+      std::error_code ec;
+      std::filesystem::remove_all(path, ec);
+    }
+  } folder;
+  Travel r(folder.path / "saves");
   r.flags = kMetAtGrace;
   r.world(30);
+  REQUIRE(r.core.store().mode() == StorePath::Mode::Open);  // nothing can be forgotten without one
   CHECK(r.core.deeds().deeds().empty());
   r.region = "liurnia";
   r.world(40);
@@ -455,7 +464,9 @@ TEST_CASE("companions through the core: who comes at the graces alone keeps a ne
     CHECK(late()[1]->ev.id != first);
   }
   SUBCASE("made to forget: she has nothing to tell") {
-    (void)r.feed(CoreInput{CoreInput::Forget{1, kShe}});
+    const Outputs o = r.feed(CoreInput{CoreInput::Forget{1, kShe}});
+    REQUIRE(o.forgot.size() == 1);
+    REQUIRE(o.forgot[0].end == Outputs::Forgot::End::Done);
     r.grace.reset();
     r.world(4);
     r.grace = proto::NearGrace{3.0f, 5.0f, {3, 0, 0}};

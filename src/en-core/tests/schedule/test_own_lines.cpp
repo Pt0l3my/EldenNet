@@ -1610,9 +1610,16 @@ TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land a
       r.body = body;
       r.dist = 3.0f;
       r.at(900);
+      REQUIRE(r.requests.size() == 1);  // a greeting comes first, for the Tarnished has just come to them
+      CHECK(r.notes.back().trigger == "greet_player");
+      r.answer("There you are.");
+      r.at(1100, {r.came_near()});
+      REQUIRE(r.page);
+      r.ack_page();
+      r.now = 30000;
       land(r);
       talk(r);
-      r.at(1100);
+      r.at(30100);
       bool told = false;
       for (const BarkNote& n : r.notes) {
         told = told || n.trigger == "new_land";
