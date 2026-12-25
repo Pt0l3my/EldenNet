@@ -35,10 +35,11 @@ struct Road {
   bool offer = true;
   std::uint32_t line = 0;
 
-  explicit Road(TakenWay way) {
+  explicit Road(TakenWay way, bool yes = true) {
     REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
     Behaviour b;
     b.game_talk = way;
+    b.features.game_talks = yes;
     core.set_behaviour(b);
     (void)feed(in(data_ready()));
     (void)feed(CoreInput{proto::NetHealth{true}});
@@ -149,16 +150,19 @@ TEST_CASE("the game's own talk through the core: asked for, made, shown in its p
 }
 
 TEST_CASE("the game's own talk through the core: off, nothing is asked of anyone; dry, nothing is shown or hidden") {
-  SUBCASE("off") {
-    Road r(TakenWay::Off);
-    r.look(2'000);
-    CHECK_FALSE(r.last.talk_want);
-    r.offer = false;
-    r.line = 41;
-    r.look(2'000);
-    CHECK_FALSE(r.last.talk_want);
-    CHECK(r.requests.empty());
-    CHECK(r.last.taken.empty());
+  SUBCASE("off, or without the player's yes") {
+    for (const TakenWay way : {TakenWay::Off, TakenWay::Dry, TakenWay::After, TakenWay::Over}) {
+      CAPTURE(static_cast<int>(way));
+      Road r(way, way == TakenWay::Off);
+      r.look(2'000);
+      CHECK_FALSE(r.last.talk_want);
+      r.offer = false;
+      r.line = 41;
+      r.look(2'000);
+      CHECK_FALSE(r.last.talk_want);
+      CHECK(r.requests.empty());
+      CHECK(r.last.taken.empty());
+    }
   }
   SUBCASE("dry") {
     Road r(TakenWay::Dry);
