@@ -785,6 +785,9 @@ The Tarnished told you (their word only, not proof):
 - **What the last talk left** (2026-12-25, WHY§1862): after the lived lines, in a talk's first exchange and within six
   hours of play: "What your last talk left you with, in your own words: "…"", then "Let it show as strongly as it truly
   takes you, even where it breaks your manner." (§2.4).
+- **What the two have talked through** (2026-12-25, WHY§1864): after the summary, "You two have already talked of these:
+  the old bell, eel weirs. Don't bring them up again yourself." At most the four newest titles of §12.7's list, without
+  those this talk has come back to, in the room the block has left within its cap. An unasked line has it too.
 - **Another NPC's word and the others** (built 2026-12-22, WHY§1509, WHY§1513). A fourth group, "Others told you of the
   Tarnished (their word only, not proof):", holds the `heard` keepsakes about the Tarnished, within the 7. Then, under a
   header of its own, "[Others, as you remember them]", at most 4 lines on the NPCs that are near or that the turn's keys
@@ -2448,6 +2451,10 @@ since O181). Prompt and reply come to 4,360 tokens; the server's context is the 
 - `shown_context` records block-5b items, since-line items, world topic offers of block 7 and the cued item (with a `cue` mark, §12.13) by id, not by text (NPC §7.6); together these are the **world `C` lines**. The job renders them as `C` lines with the item's `short` and its certainty word: "C3 (heard) the fall of the red general" (§3.4).
 - *Since 2026-12-25 (WHY§1861):* it also holds `{"gear": [armour, weapon]}`, the game's numbers of what the Tarnished
   had on them as the NPC last saw it. No job reads it; block 9 of the next talk with that NPC does (NPC §7.3).
+- *Since 2026-12-25 (WHY§1864):* and `{"talked": [record ids]}`, at most 12, the newest last: the encyclopedia's records
+  that a question of the Tarnished's named, that the NPC holds a line on, and that a shown reply answered. Each talk
+  writes the list of the talk before with its own added, so the last one's is the journey's. No job reads it; block 8
+  does (§4.3).
 - Validation (§3.6 step 6): a keepsake with `about = world` whose refs cite only such world `C` lines is dropped as "kept by the world model", and counted. Keepsakes about what was *said* (the Tarnished's claims, the NPC's own words) remain.
 - The memory prompt carries rule 7 (§3.4): "How things stand in the land is kept for {{ name }} elsewhere; keep what was said about it."
 

@@ -1879,6 +1879,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1861 | 2026-12-25 | What the Tarnished wore at the last meeting is kept as two numbers, and told at the next | DECIDED | `#prompt` `#memory` `#ownertest` |
 | 1862 | 2026-12-25 | What a talk left one feeling is a sentence of its own, and it opens the next talk | DECIDED | `#prompt` `#memory` `#ownertest` |
 | 1863 | 2026-12-25 | A talk that a loading screen cut short was dated play time 0 | FACT | `#memory` `#core` |
+| 1864 | 2026-12-25 | What two have talked through is a short list of subjects asked and answered, and it opens again when asked | DECIDED | `#prompt` `#memory` `#ownertest` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26387,6 +26388,27 @@ O202, WHY§1149, S13.2.u
   before the talk had ended in it, so the end was lost. The game shows a loading screen, so it was seen in a test alone.
   The file now closes after the talk's end.
 - (METHOD) Both came out of a test that ended a talk as a player does, by leaving, and then looked at the next meeting.
+
+### 1864. What two have talked through is a short list of subjects asked and answered, and it opens again when asked
+
+`2026-12-25` · DECIDED · `#prompt` `#memory` `#ownertest` · refs: MEM§4.3, MEM§12.7, S13.2.u, WHY§1861
+
+- (DECIDED) The owner asked for a list of what the two have settled between them, so that nobody explains the same
+  thing at every meeting. The memory's summary and keepsakes tell what was felt and promised, and seldom what was
+  explained.
+- (DECIDED) A subject counts when the Tarnished asks of it by a name that a record of the encyclopedia has, the
+  character holds something on it, and the answer was shown. To name a thing in passing settles nothing, and a thing
+  the character knows nothing of was not settled either.
+- (DECIDED) No model is asked: the program sees all three by itself, so the list costs no call and can't be invented.
+- (DECIDED) Each talk's record carries the whole list, twelve at most, the newest last. So only the last talk is read,
+  as for the armour and the weapon (1861), and the save's form stays as it is.
+- (DECIDED) The prompt names the newest four by their titles and says not to bring them up again. One that this talk
+  has come back to is left out of it: a line that says "leave it" beside a question about it would make a character
+  evade.
+- The subjects of the talk that is going on are not on it. They stand above in the talk itself, and "And who made
+  them?" names nothing.
+- An unasked line gets the list too: that is where an old subject would be brought up first.
+- Not measured: whether a model then says too little of a thing when it comes up by itself.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

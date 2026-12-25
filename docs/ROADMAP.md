@@ -3990,7 +3990,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The fact that answers best stands last, and what only stands around stops at six. A stage's mood is how a talk
     began. An unasked line waits for a speaker out of sight for a moment. At the next meeting one is told that the
     Tarnished wore other armour or carried another weapon. The memory job writes what a talk left one feeling, and why;
-    the next talk opens with it. Still open: what the two have settled between them.
+    the next talk opens with it.
+    Later (2026-12-25, WHY§1864; wip/b28): what the two have talked through is listed by its titles, and nobody brings
+    it up again by themselves. Still open: the Recall line's length, which waits for its measure on the owner's models.
 - v A line of sight for what is said above a head: nothing shows through a wall
   - refs: O257
   - gives: the owner's word of 2026-12-25 that it may come after Floating Text itself.
