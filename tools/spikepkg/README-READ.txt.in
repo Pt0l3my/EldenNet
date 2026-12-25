@@ -3,32 +3,30 @@ EldenNet, the read-only round: package @PACKAGE@
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-FOUR JOBS, in any order and on any day. Each starts the game, asks a few things of you, and ends when you quit the game.
-EldenNet only reads. If you have time for one alone, take 1-rest.cmd: it is the shortest and teaches us most.
+TWO JOBS, on any day, in any order. Each starts the game, asks a few things of you, and ends when you quit the game.
+EldenNet only reads. No step takes longer than two minutes, and there is no fight. If you have time for one alone, take
+1-turn.cmd.
 
+It is for your own wish: that somebody you speak to turns to you. Before EldenNet can do that, I must know how the
+game's own talks do it.
 
 Which character for which job
 -----------------------------
 
-  1-rest.cmd and 2-limgrave.cmd: ANY CHARACTER of yours. One that is strong enough to stand among the enemies of
-  Limgrave for some minutes makes it easy, with a weapon that does little harm.
+  1-turn.cmd: the character who did the last package's 3-rogier.cmd. By what that package read, all three people of
+  this job should still stand where the steps say for that one. Another will do if White Mask Varre still stands
+  beside the grace The First Step.
 
-  3-liurnia.cmd: a character with the graces Gate Town Bridge and Ravine-Veiled Village, both in Liurnia of the Lakes.
-
-  4-gelmir.cmd: a character with the grace First Mt. Gelmir Campsite, on Mt. Gelmir.
+  2-hold.cmd: a character for whom Ensha of the Royal Remains still stands in the Roundtable Hold, beside the door to
+  Sir Gideon's room: the character who did the second run of the last package's 2-melina.cmd.
 
 
 The jobs
 --------
 
-  1-rest.cmd      a merchant by his fire, a sleeper, a      about 5 minutes, hardly a fight
-                  soldier who sits, a guard who looks
-                  for you, and the aim of a bow
-  2-limgrave.cmd  among Kaiden Sellswords, then among       about 25 minutes, two slow fights
-                  the Demi-Humans of the Coastal Cave
-  3-liurnia.cmd   among Raya Lucaria Soldiers, then         about 25 minutes, two slow fights
-                  among Vulgar Militiamen
-  4-gelmir.cmd    among Leyndell Soldiers                   about 15 minutes, one slow fight
+  1-turn.cmd      Varre, D and Kenneth Haight, in Limgrave,   about 8 minutes, no fight
+                  each spoken to from behind
+  2-hold.cmd      Ensha and Sir Gideon, in the Hold           about 4 minutes, no fight
 
 
 Before you start
@@ -57,10 +55,10 @@ The steps
    folder: a short text that says what the job reads and what it asks of you. You can open it and read it, but do
    not change it: the launcher refuses a job file that is not the one this package was made with.
 
-2. AT THE TITLE SCREEN, WAIT. A small panel lists the job's steps. Do not load a save until its first row turns grey
-   (about a minute). Meanwhile the launcher takes one test picture of the game's window and says so on its console.
-   Look at it before you load: it is shot-000000000-test.jpg in the job's shots folder (step 5). It
-   must show the title screen and nothing else. If it shows anything you would not send, quit and tell me.
+2. AT THE TITLE SCREEN, WAIT. A small panel lists the job's steps. Load no save, and begin no new game, until its
+   first row turns grey (about a minute). Meanwhile the launcher takes one test picture of the game's window and says
+   so on its console. Look at it before you go on: it is shot-000000000-test.jpg in the job's shots folder (step 5).
+   It must show the title screen and nothing else. If it shows anything you would not send, quit and tell me.
 
 3. DO THE PANEL'S ROWS, ONE AFTER ANOTHER. A row with a time runs by itself. A row that asks you to do something is
    confirmed with the PAUSE KEY, or with the row's button. Press it when the row says so, not sooner: each press marks
@@ -68,59 +66,35 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   1-rest.cmd (any character):
+   1-turn.cmd (three people of Limgrave, each the same way):
 
-     WHERE: the grace Church of Elleh, in Limgrave. Load the character there.
-     BRING: a bow with arrows, or the telescope.
-     WHO: Kale, the merchant, who sits by the fire inside the ruined church. He is our man who is AWAKE: nothing is
-     meant to happen. Go right before him, do not talk to him, press, and stay there for 10 seconds.
-     WHO: a Kaiden Sellsword (a big mercenary) who sleeps sitting, his legs crossed, beside a fire. WHERE: from the
-     church go west, down to the beach; his fire is at its north end. It is the one of package 58. Crouch, lock on
-     without waking him, press, and let him sleep for 10 seconds. Wake him without a blow: walk about beside him or
-     strike the air. Press as he comes at you. Block and dodge for 20 seconds and do not kill him. Run away along the
-     beach. When he gives up and turns back, press, and watch him from afar for 40 seconds: does he lie down again?
-     WHO: a Godrick Soldier who sits or lies. WHERE: travel to the grace Gatefront; the soldiers' camp is in the ruins
-     beside it. Crouch, lock on to one who sits, press, and let him rest for 10 seconds. If none sits, take one who
-     lies.
-     WHO: a Godrick Soldier on his feet in the same camp. Crouch in the grass some way off and let him catch a glimpse
-     of you. The moment he stops and LOOKS AROUND, before he comes at you, press. If he comes at you at once, run
-     until he gives up and try again, or just press. Then step out before him and press when he comes at you. Block
-     and dodge for 20 seconds. Get away from them. Take a bow in both hands and aim, press while you aim, and keep
-     aiming for 10 seconds. If the character has no bow, use the telescope.
+     THE SAME FOUR THINGS WITH EACH. Go round to their BACK, one step away, without the talk key, and press. Stay
+     there for ten seconds. Then press the talk key from there and keep your feet still while they speak; press when
+     they have finished. Then go to their back again, speak to them once more, and walk slowly once round them while
+     they speak; press when they have finished.
+     What I would like to know from your eyes: do they turn to you with the whole body, only with the head, or not at
+     all? A word in a note or in the chat is enough. Keep their head in the picture where you can.
 
-   2-limgrave.cmd, 3-liurnia.cmd and 4-gelmir.cmd all ask the same for each kind of enemy:
+     WHITE MASK VARRE, in white robes and a smooth white mask. WHERE: beside the grace The First Step, in the
+     south-west of Limgrave.
+     D, HUNTER OF THE DEAD, a knight in gold and silver armour, beside a dead man. WHERE: Stormhill, on the main
+     road. Travel to the grace Summonwater Village Outskirts, if you have it: he is on the road just WEST of the
+     village. If you have not, go EAST from the grace Stormhill Shack along the road, over the bridge Saintsbridge. He
+     may murmur to himself: that is not the talk.
+     KENNETH HAIGHT, a nobleman who calls out from above. WHERE: in the east of Limgrave, on top of the ruins that
+     cross the road like a bridge, between the graces Third Church of Marika and Mistwood Outskirts. From the church
+     take the road west; the slope beside the ruins leads up. Mind the edge. He asks for help with his fort: say yes
+     if a box asks you, which binds you to nothing.
+     One of them is not there? Press Pause for each of the rows with that name, and tell me. The rest still counts.
 
-     Lock on to one, and press. Watch them from cover for a minute, unseen. Fight them slowly for five minutes: walk
-     among them, block, dodge, strike seldom, and let some live. Hide until they give up, and press. Step out again,
-     and press when they come at you. Fight on for four minutes. Then write one line with Scroll Lock: who spoke WORDS
-     THAT YOU UNDERSTOOD, and when; or that nobody did. Then press. If they all fall, or you do, rest at the grace and
-     go back to them; the time goes on.
+   2-hold.cmd (two people of the Roundtable Hold):
 
-   2-limgrave.cmd (any character; BRING a weapon that does little harm, and a torch or a lantern for the cave):
-
-     WHERE FIRST: the grace Agheel Lake North, in Limgrave.
-     WHO: Kaiden Sellswords, big mercenaries, often with a curved greatsword. From the grace go north-east, a little
-     past the sword monument. If nobody is there, take the sleeper on the beach west of the Church of Elleh.
-     WHO: Demi-Humans, small, hunched, half beasts. WHERE: the grace Coastal Cave. On foot: from the Church of
-     Elleh down to the beach, then south along the cliff to a dark opening. They are in the first hall past the grace.
-
-   3-liurnia.cmd (a character who has been in Liurnia of the Lakes; BRING the same):
-
-     WHERE FIRST: the grace Gate Town Bridge.
-     WHO: Raya Lucaria Soldiers, foot soldiers in the academy's dress. From the grace go north-west into the drowned
-     town beside the bridge, Academy Gate Town. If nobody is there, they also stand in the Purified Ruins, in the east
-     of Liurnia.
-     WHO: Vulgar Militiamen, small and hooded, with a curved blade or a saw. WHERE: the grace Ravine-Veiled Village,
-     in the north-east of Liurnia. Climb the stairs and platforms above the village into the miners' caves. They lie
-     in wait. The players' wiki names these caves on its page of the Vulgar Militiamen. If nobody is there, it also
-     has them in the undergrowth south of the grace Scenic Isle, east of Slumbering Wolf's Shack.
-
-   4-gelmir.cmd (a character who has been on Mt. Gelmir; BRING a weapon that does little harm):
-
-     WHERE: the grace First Mt. Gelmir Campsite.
-     WHO: Leyndell Soldiers, foot soldiers in the capital's dress. From the grace go west; by the players' wiki eleven
-     of them stand there beside their dead. Do not go on up the hill: a big one guards it. If nobody is there, others
-     stand on the Altus Plateau.
+     ENSHA OF THE ROYAL REMAINS, the silent one in armour with golden bones. WHERE: from the grace Table of Lost Grace
+     to the door of Sir Gideon's room; he leans against the wall just to the right of it. Stand at his SIDE, not in
+     front of him, and press. Watch his head for fifteen seconds. Then walk past in front of him to his other side and
+     press. Then press the talk key with him: he says no word. Count to five and press.
+     SIR GIDEON OFNIR, in full armour and helm. WHERE: in the room behind that door. As in the first job: his back,
+     ten seconds, a talk with your feet still, and a talk while you walk round him.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -147,8 +121,8 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p60-rest,
-   job-p60-near, job-p60-liurnia and job-p60-gelmir. After all four or after each, as you like.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p62-turn and
+   job-p62-hold.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
@@ -174,45 +148,44 @@ that has a path, an address, or the name your PC knows you or itself by.
 What the jobs are after
 -----------------------
 
-  WHO RESTS. A sleeper should not greet you, and nobody at rest should start to talk to you. In package 58 one number
-  told the sleeper from the others: the number of the movement he is in. Now EldenNet's own reader reads it of
-  everyone near.
-  WHO HAS NOTICED YOU. Another number was 1 while a foe did not know of you, and more afterwards. That would give a
-  guard something to say before the fight. We do not know yet what 2 means: that he looks around, or that he has seen
-  you. The step with the guard who looks around is for that.
-  THE BOW. EldenNet tells a filmed scene by the camera, whose view gets narrower there than in play. Aiming makes it
-  narrower too, and we have never seen by how much.
-  THE FIGHTERS. EldenNet lets a kind of enemy speak only once we know that the game gives it no words of its own. For
-  the soldiers of the castles that is done. These five kinds are the next, ten minutes each.
+  HOW SOMEBODY TURNS TO YOU (both). You asked that the one you speak to turns to you and is attentive. The game does it
+  in its own talks: in package 59 D stood with his back to you, and began to turn less than half a second after his
+  first line. I know what happened, and not yet what told his body to turn. When it happens with three people, twice
+  each, with much of what the game keeps of them read thirty times a second, I can look for what changed first.
+  WHO LOOKS AT YOU WITHOUT A WORD (both). I have a place where the game seems to say "look at this one", many times a
+  second, while you stand near. With somebody who never speaks I can tell whether it goes with a talk or with your
+  being near.
+  WHAT COMES AFTER. This package changes nothing in the game, like all before it. To make somebody turn, EldenNet would
+  have to write to the game for the first time. You will get the way and its risks to read before any such package
+  exists, and nothing is written without your yes.
+
 
 What it reads, and what goes into the files
 -------------------------------------------
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). None of these four jobs reads the sheet or the save data.
+data on 22 December ("Allow from now on"). Neither job reads the sheet or the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
-of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and has,
-and its two numbers); the spirits you have called; 209 of the game's event flags and, in 1-rest.cmd, the merchant's
-twenty, once a second; the spots of the game's display that name a character; and the numbers that say which menu is
-up.
+of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and
+has, and its two numbers); the spirits you have called; 209 of the game's event flags and, once a second, 60 more in
+the first job and 79 in the second, which say where these people's stories stand; the spots of the
+game's display that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
-  Of everyone within forty metres it also says, by the game's two numbers for each, whether they rest and how far they
-  have noticed you.
-  In all four jobs one of them is the number of the line being spoken, a number and never a word: it stays in
+  One of the fields is the number of the line being spoken, a number and never a word: it stays in
   the report, on your PC and in my scratch folder.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
-  A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
-  thirty times a second, from the moment your save is loaded until two seconds after the last press. In all four
-  what the game keeps of a talk, and the four characters nearest to you. Each tape also has the camera and the objects
-  of the older tapes. Before anything reaches a tape, text is blanked, and so are your character's name and your
-  account's number. The name is read for that at every look; where it cannot be read, that look is not kept. A tape is
-  512 MB at the very most.
+  A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about thirty times
+  a second, from the moment your save is loaded until two seconds after the last press. In it is what the game keeps
+  of a talk, and of the four characters nearest to you where they stand, how they turn and much of what drives them.
+  Each tape also has the camera and the objects of the older tapes. Before anything reaches a tape, text is blanked,
+  and so are your character's name and your account's number. The name is read for that at every look; where it cannot
+  be read, that look is not kept. A tape is 512 MB at the very most.
 
   The pictures: at each press while a save is loaded, when a watched flag or a menu changes, when a bar comes or
   goes, every ten seconds of a fight, two seconds after some of these, one each half minute otherwise, and one for each
@@ -252,7 +225,7 @@ the one before.
 What is in it
 -------------
 
-  the four .cmd files     The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
+  the three .cmd files    The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
   jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.

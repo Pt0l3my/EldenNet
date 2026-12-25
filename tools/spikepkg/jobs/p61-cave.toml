@@ -1,0 +1,58 @@
+# Package 61's first job (JOB-FILES.md on docs/lodestar), at Engine's word (K767, K771): a great foe's fall, in a place with
+# a set of its own. The near list lost Margit 0.06 s before the blow that felled him (round 49), so EldenNet's reader
+# now goes from the handle of the bar to the body itself, by [chr_sets] of the table. Does the body still stand in its
+# slot while the bar is up and it is dead, and for how long after? The first great foe of a new game is the quickest to
+# beat, and he has no line of his own: the bar's holder without a talk number that Engine asked for (K752).
+# Places: the players' wiki, read 2026-12-24, a lead until the round shows them.
+schema = 1
+id = "p61-cave"
+what = "the first great foe of a new game, and his fall"
+
+[seek]
+bodies = true
+fields = ["boss_bar.handle[0]", "boss_bar.name_id[0]", "characters.summon_count", "talk_record.speaker",
+          "talk_record.last_speaker", "talk_record.line", "menus.subtitle_talk", "menus.subtitle_event",
+          "menus.screen_state", "menus.open_kinds"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Begin a new game"
+detail = "ABOUT 15 MINUTES. BRING: a NEW character, any class. Walk out of the chapel, over the bridge, and let the many-armed Grafted Scion beat you. You wake in the Stranded Graveyard, a dark cave. When you can move there, press Pause."
+button = "I have woken in the cave"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Find the Soldier of Godrick, and wake him"
+detail = "WHO: the Soldier of Godrick, the only man behind the fog door at the cave's end. WHERE: do not take the door out. Right beside the place where you woke is a ledge: jump down there into the Cave of Knowledge, and go on through its rooms to that door. When you see his bar, press Pause."
+button = "I see his bar"
+expect = ["looks", "bar"]
+
+[[step]]
+wait = 20
+title = "Fight him, but let him live"
+detail = "Block and dodge. He falls after a few blows, so do not strike yet."
+
+[[step]]
+do = "Beat the Soldier of Godrick"
+detail = "Beat him now. The moment he falls, press Pause, while his bar is still there if you can."
+button = "He has fallen"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand still, where he fell"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

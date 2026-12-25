@@ -1,9 +1,10 @@
 {# Block 8, the Tarnished as you know them (NPC §7.3; MEM §4.3): how anyone sees them, where the player has written it
-   (their own bio, NPC §4.7), the told name and the facts in words, the disposition, the summary in the persona's own
-   words, then its keepsakes in four groups, each heaviest first (the last, what other NPCs said of the Tarnished), and
-   under a header of its own what it remembers of the NPCs near or spoken of. The core composes the parts from the store
-   (memory.hpp) and trims them to 450 tokens (MEM §4.4); without the store the block holds the player's words
-   and, until the two have spoken this session, that they never have.
+   (their own bio, NPC §4.7), the told name and the facts in words, the disposition, in a talk's first exchange what
+   the last talk left it feeling (MEM §2.4), the summary in the persona's own words, then its keepsakes in four groups,
+   each heaviest first (the last, what other NPCs said of the Tarnished), and under a header of its own what it
+   remembers of the NPCs near or spoken of. The core composes the parts from the store (memory.hpp) and trims them to
+   450 tokens (MEM §4.4); without the store the block holds the player's words and, until the two have spoken this
+   session, that they never have.
    The player's name appears in no prompt until told (DESIGN §8.8). #}
 [ user ]
 {% if tarnished.shown %}
@@ -11,6 +12,10 @@
 {% if not empty(tarnished.looks) %}As anyone sees them: {{ tarnished.looks }}{% endif %}
 {{ join(tarnished.facts, " ") }}
 {% if not empty(tarnished.disposition) %}{{ tarnished.disposition }}{% endif %}
+{% if empty(history) and not empty(tarnished.feeling) %}
+What your last talk left you with, in your own words: {{ quote(tarnished.feeling) }}
+Let it show as strongly as it truly takes you, even where it breaks your manner.
+{% endif %}
 {% if not empty(tarnished.lived) %}
 Since then, in your own words:
 {% for l in tarnished.lived %}

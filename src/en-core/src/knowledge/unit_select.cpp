@@ -756,6 +756,19 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
                        [&](const std::string& r) { return among(strong, entry_of(r)); });
   };
 
+  // The library's texts that hold a word, given by its stems, and how many lines they belong to.
+  const auto holding = [&](const std::vector<std::string>& stems_of) {
+    std::vector<std::size_t> in;
+    for (const std::string& s : stems_of) {
+      if (const std::vector<std::size_t>* at = under(texts_with_, s)) in.insert(in.end(), at->begin(), at->end());
+    }
+    std::sort(in.begin(), in.end());
+    in.erase(std::unique(in.begin(), in.end()), in.end());
+    std::size_t units = 0;
+    for (std::size_t i = 0; i < in.size(); ++i) units += i == 0 || texts_[in[i]].unit != texts_[in[i - 1]].unit ? 1 : 0;
+    return std::pair{std::move(in), units};
+  };
+
   // The open library lines that hold kDescribedWords or more of a question's own words, the words coming to
   // kDescribedSum in it; the most first. None of them named: a line the talk gives anything is left out.
   const auto describes = [&](std::span<const std::string> question, const std::vector<Scored>& among_these) {
@@ -765,16 +778,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     if (words.size() < kDescribedWords) return found;
     std::vector<std::size_t> shared(texts_.size(), 0);  // by text: how many of the words it holds
     std::vector<double> sums(texts_.size(), 0.0);
-    std::vector<std::size_t> in;
     for (const std::vector<std::string>& stems_of : words) {
-      in.clear();
-      for (const std::string& s : stems_of) {
-        if (const std::vector<std::size_t>* at = under(texts_with_, s)) in.insert(in.end(), at->begin(), at->end());
-      }
-      std::sort(in.begin(), in.end());
-      in.erase(std::unique(in.begin(), in.end()), in.end());
-      std::size_t units = 0;
-      for (std::size_t i = 0; i < in.size(); ++i) units += i == 0 || texts_[in[i]].unit != texts_[in[i - 1]].unit ? 1 : 0;
+      const auto [in, units] = holding(stems_of);
       for (const std::size_t t : in) {
         ++shared[t];
         sums[t] += 1.0 / std::sqrt(static_cast<double>(units));
@@ -804,6 +809,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     int priority = 0;
     int asked = 0;     // how many of the question's own words the line or its topics hold
     int place = 0;     // what being about the region gave it, for a line that merely stands beside another
+    bool named = false;  // the newest line names what it is about
     bool found = true;  // the talk or the moment gave it something; not only what stands around, or a line beside it
   };
   const std::vector<std::string> asking = asking_words(newest.words);
@@ -831,7 +837,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     // The NPC's own text, and a library text told from inside, go before the library's and the land's.
     topic.push_back(
         Candidate{KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, sum}, !u.library || u.inside, u.priority,
-                  asked(u.text, u.topics), aside, s.talk > 0 || s.met.moment > 0});
+                  asked(u.text, u.topics), aside, s.talk >= kPickNewest, s.talk > 0 || s.met.moment > 0});
   }
   // The world topic offers (MEM §12.6): known items block 5b does not show, each with its own line; by the talk alone.
   if (!talk.offered.empty()) {
@@ -843,7 +849,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       keep(affair_of(l.known.item));
       const int sum = s + (shown(l.known.item) ? kPickShown : 0);
       topic.push_back(Candidate{KnowledgeLine{l.known.item, l.known.certainty, l.line, true, true, -1, sum}, false, l.rank,
-                                asked(l.line, topics_of(l.known.item)), 0});
+                                asked(l.line, topics_of(l.known.item)), 0, s >= kPickNewest});
     }
   }
   // At an equal score, the line that holds more of the question's own words: a name brings every line that leads to it
@@ -862,7 +868,35 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   const std::size_t held = out.size() + taken;
   const std::size_t room = talk.lines > held ? talk.lines - held : 0;
   if (topic.size() > room) topic.erase(topic.begin() + static_cast<std::ptrdiff_t>(room), topic.end());
-  // A thing described and not named ("What is that burning snake in the graveyard?"): last of all, the library's lines
+  // What neither the talk nor the moment found only fills a short turn up (kPickFill): the last of it goes first. A
+  // line that holds a rare word of the question's stays ("Who was the queen's husband?"; "road" and "castle" stand in too
+  // many to say anything), and nothing is cut where the Tarnished asks of the place or of who is there: what stands
+  // around is the answer then.
+  if (held + topic.size() > kPickFill && !(asks(here_) || (asks(here_words_) && !asks(here_not_)))) {
+    constexpr std::size_t kRare = 12;  // a word that at most so many library lines hold
+    std::vector<std::size_t> rare;     // the library's lines that hold one
+    for (const std::vector<std::string>& stems_of : describing_words(newest.words)) {
+      const auto [in, units] = holding(stems_of);
+      if (units > kRare) continue;
+      for (const std::size_t t : in) rare.push_back(texts_[t].unit);
+    }
+    const auto stays = [&](const Candidate& c) {
+      if (c.found) return true;
+      const std::size_t* const first = under(text_of_, c.line.id);
+      return first != nullptr && std::find(rare.begin(), rare.end(), texts_[*first].unit) != rare.end();
+    };
+    for (std::size_t i = topic.size(); i-- > 0 && held + topic.size() > kPickFill;) {
+      if (!stays(topic[i])) topic.erase(topic.begin() + static_cast<std::ptrdiff_t>(i));
+    }
+  }
+  // The turn's lines go out best first, and the prompt prints the best nearest the Tarnished's words: what answers a
+  // question that names nothing goes behind the lines on what it does name, and before all the rest.
+  std::ptrdiff_t answered = 0;
+  const auto answers = [&](const OpenUnit& u, int score) {
+    const auto at = std::find_if(topic.begin(), topic.end(), [](const Candidate& c) { return !c.named; });
+    topic.insert(at + answered++, Candidate{.line = {u.id, *u.certainty, u.text, true, false, u.version, score}});
+  };
+  // A thing described and not named ("What is that burning snake in the graveyard?"): the library's lines
   // that hold most of a question's own words, a rare word giving more than a common one. Where the lines are full, each
   // takes the place of the last one that neither the talk nor the moment found: what merely stands beside another line,
   // or around. It makes no line strong, brings nothing beside it and gives the turn no key: its words were not a name.
@@ -880,17 +914,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     }
     topic.erase(std::next(beside_only).base());
   }
-  std::vector<std::size_t> aside;  // where in the turn those stand that only stand around, in order
-  for (Candidate& c : topic) {
-    if (!c.found) aside.push_back(out.size());
-    out.push_back(std::move(c.line));
-  }
-  for (const Scored* s : described) {
-    const OpenUnit& u = *s->unit;
-    out.push_back(KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, s->met.moment + s->met.around});
-  }
-  // What the speaker says of themselves when asked (Lore's B106), last of all: it takes the room that is left, and the
-  // place of a line that neither the talk nor the moment found, and never of what the line named.
+  for (const Scored* s : described) answers(*s->unit, s->met.moment + s->met.around);
+  // What the speaker says of themselves when asked (Lore's B106): it takes the room that is left, and the place of a
+  // line that neither the talk nor the moment found, and never of what the line named.
   std::vector<const OpenUnit*> about;
   for (const OpenUnit& u : open) {
     if (u.block == UnitBlock::Known && u.mode == UnitMode::Asked && u.certainty) about.push_back(&u);
@@ -899,18 +925,19 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   const bool nothing_named =
       !where && !of_kin && n > 0 && is_question(talk.player[n - 1], newest.words) &&
       std::none_of(terms.begin(), terms.end(), [](const auto& t) { return t.second.score == kPickNewest; });
-  if (about.empty() || !of_yourself(newest.words, self_words_, self_not_, nothing_named)) return out;
+  if (!of_yourself(newest.words, self_words_, self_not_, nothing_named)) about.clear();
   std::stable_sort(about.begin(), about.end(),
                    [](const OpenUnit* a, const OpenUnit* b) { return a->priority > b->priority; });
   if (about.size() > kAskedLinesMax) about.resize(kAskedLinesMax);
   for (const OpenUnit* u : about) {
-    if (out.size() + taken >= talk.lines) {
-      if (aside.empty()) break;
-      out.erase(out.begin() + static_cast<std::ptrdiff_t>(aside.back()));
-      aside.pop_back();
+    if (held + topic.size() >= talk.lines) {
+      const auto beside_only = std::find_if(topic.rbegin(), topic.rend(), [](const Candidate& c) { return !c.found; });
+      if (beside_only == topic.rend()) break;
+      topic.erase(std::next(beside_only).base());
     }
-    out.push_back(KnowledgeLine{u->id, *u->certainty, u->text, true, false, u->version, 0});
+    answers(*u, 0);
   }
+  for (Candidate& c : topic) out.push_back(std::move(c.line));
   return out;
 }
 

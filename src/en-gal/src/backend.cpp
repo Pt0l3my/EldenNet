@@ -387,6 +387,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   if (!out.life.main_player || mode_ == ReadMode::Loading) {
     in_world_ = false;
     seen_count_ = 0;
+    called_ = Called{};
   }
   if (mode_ == ReadMode::Full) {
     if (!in_world_ || again_) {
@@ -411,6 +412,8 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     if (flag_frame_due_ && ok(Group::Flags) && book_.phase_b(Group::Flags)) read_flags(gt, out);
   }
   if (up) (void)test_groups(gt, true);
+  // Last of the frame's parts, so that a tight budget drops it first and nothing else (Engine's K771).
+  if (mode_ == ReadMode::Full && ok(Group::World)) read_followed(gt, out);
   // Steady reading: the structure this snapshot rests on must still be what it was, before anything is concluded
   // from it (a playthrough's start, phase B) or counted against a group.
   if (opts_.steady && !reader_.spent() && !structure_held(gt)) return unsteady(steady_.torn);
@@ -592,17 +595,17 @@ std::optional<std::int64_t> ErBackend::animation_of(const GameThread& gt, const 
 
 ErBackend::Parts ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::Meter& hp,
                                        std::array<float, 3>& pos, std::int32_t* recv_dmg, std::uint8_t* throw_state,
-                                       bool* reels, proto::Meter* fp, proto::Meter* stamina, BodyLeads* leads) {
+                                       bool* reels, proto::Meter* fp, proto::Meter* stamina, BodyLeads* leads, bool hard) {
   const auto parts_addr = chr_obj.ptr(b_.field(Fld::ChrParts));
   if (!parts_addr) return Parts::Wrong;
   if (*parts_addr == 0) return Parts::Gone;
-  const auto parts = object(gt, Group::World, Cls::Parts, *parts_addr, kParts);
+  const auto parts = object(gt, Group::World, Cls::Parts, *parts_addr, kParts, nullptr, hard);
   if (!parts) return Parts::Wrong;
   const auto vit_addr = parts->ptr(b_.field(Fld::PartsVitals));
   const auto mot_addr = parts->ptr(b_.field(Fld::PartsMotion));
   if (!vit_addr || !mot_addr) return Parts::Wrong;
   if (*vit_addr == 0 || *mot_addr == 0) return Parts::Gone;
-  const auto vit = object(gt, Group::World, Cls::Vitals, *vit_addr, kVitals);
+  const auto vit = object(gt, Group::World, Cls::Vitals, *vit_addr, kVitals, nullptr, hard);
   if (!vit) return Parts::Wrong;
   const auto meter = [&](Fld cur, Fld max) -> std::optional<proto::Meter> {
     const auto c = vit->integer(b_.field(cur));
@@ -617,7 +620,7 @@ ErBackend::Parts ErBackend::read_parts(const GameThread& gt, const ObjView& chr_
   if (stamina != nullptr) *stamina = meter(Fld::Stamina, Fld::MaxStamina).value_or(proto::Meter{});
   // Round 48's leads: a snapshot says them only once the table calls their places confirmed (Engine's K707).
   if (leads != nullptr && confirmed(Fld::Noticed)) leads->noticed = vit->integer(b_.field(Fld::Noticed));
-  const auto mot = object(gt, Group::World, Cls::Motion, *mot_addr, kMotion);
+  const auto mot = object(gt, Group::World, Cls::Motion, *mot_addr, kMotion, nullptr, hard);
   if (!mot) return Parts::Wrong;
   for (std::size_t i = 0; i < 3; ++i) pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
   if (!finite3(pos)) return Parts::Wrong;
@@ -628,7 +631,7 @@ ErBackend::Parts ErBackend::read_parts(const GameThread& gt, const ObjView& chr_
     if (recv_dmg != nullptr || reels != nullptr) {
       const auto a = parts->ptr(b_.field(Fld::PartsReaction));
       if (a && *a != 0) {
-        if (const auto r = object(gt, Group::Combat, Cls::Reaction, *a, kReaction)) {
+        if (const auto r = object(gt, Group::Combat, Cls::Reaction, *a, kReaction, nullptr, hard)) {
           if (const FieldLayout* f = b_.field(Fld::RecvDmg); f != nullptr && recv_dmg != nullptr) {
             *recv_dmg = static_cast<std::int32_t>(r->integer(f).value_or(0));
           }
@@ -641,13 +644,13 @@ ErBackend::Parts ErBackend::read_parts(const GameThread& gt, const ObjView& chr_
     if (throw_state != nullptr) {
       const auto a = parts->ptr(b_.field(Fld::PartsGrip));
       if (a && *a != 0) {
-        const auto part = object(gt, Group::Combat, Cls::Grip, *a, kGrip);
+        const auto part = object(gt, Group::Combat, Cls::Grip, *a, kGrip, nullptr, hard);
         const std::uint64_t node = part ? part->ptr(b_.field(Fld::GripNodeAt)).value_or(0) : 0;
-        const auto r = node != 0 ? object(gt, Group::Combat, Cls::GripNode, node, kGripNode) : std::nullopt;
+        const auto r = node != 0 ? object(gt, Group::Combat, Cls::GripNode, node, kGripNode, nullptr, hard) : std::nullopt;
         if (r) {
           const auto t = r->integer(b_.field(Fld::Throw)).value_or(0);
           if (t < 0 || t > 6) {
-            fault(Group::Combat);  // ARCH §6.7: the throw state lies in 0 to 6
+            if (hard) fault(Group::Combat);  // ARCH §6.7: the throw state lies in 0 to 6
           } else {
             *throw_state = static_cast<std::uint8_t>(t);
           }
@@ -824,6 +827,54 @@ void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot& out) {
   if (book_.state(Group::Camera) == proto::GroupState::Untested) book_.set_ok(Group::Camera);
 }
 
+// One character of a snapshot from its object's copy: the near list's, or one followed there by its handle, whose reads
+// charge no group (`hard` off).
+ErBackend::Body ErBackend::read_chr(const GameThread& gt, const ObjView& c, const proto::WorldSnapshot& out, float dist,
+                                    proto::Chr& ch, bool hard) {
+  const bool combat = book_.live(Group::Combat);
+  // The camera's forward, for the bearing: the view's third row, flattened (S1 confirms the convention).
+  const float fx = cam_ok_ ? cam_[8] : 0.0f, fz = cam_ok_ ? cam_[10] : 0.0f;
+  ch.handle = proto::ChrHandle{c.u64(b_.field(Fld::ChrHandle)).value_or(0)};
+  ch.param = static_cast<std::uint32_t>(c.integer(b_.field(Fld::ChrParam)).value_or(0));
+  ch.model = static_cast<std::uint32_t>(c.integer(b_.field(Fld::ChrModel)).value_or(0));
+  ch.entity = static_cast<std::uint32_t>(c.integer(b_.field(Fld::ChrEntity)).value_or(0));
+  ch.kind = static_cast<std::uint8_t>(c.integer(b_.field(Fld::ChrType)).value_or(0));
+  ch.team = static_cast<std::uint8_t>(c.integer(b_.field(Fld::ChrTeam)).value_or(0));
+  ch.block = proto::BlockId{static_cast<std::uint32_t>(c.integer(b_.field(Fld::ChrBlock)).value_or(0))};
+  ch.on_screen = c.bit(b_.field(Fld::ChrOnScreen)).value_or(false);
+  if (const auto h = c.u64(b_.field(Fld::ChrFelledBy)); h && is_handle(*h)) ch.felled_by = proto::ChrHandle{*h};
+  if (combat) {
+    if (const auto h = c.u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) ch.last_hit_by = proto::ChrHandle{*h};
+  }
+  std::int32_t recv = 0;
+  std::uint8_t thr = 0;
+  BodyLeads leads;
+  if (read_parts(gt, c, ch.hp, ch.pos, &recv, &thr, &ch.reels, nullptr, nullptr, &leads, hard) != Parts::Read) {
+    return reader_.spent() || book_.state(Group::World) == proto::GroupState::Tripped ? Body::Stop : Body::Skip;
+  }
+  // ARCH §6.7: 0 < max_hp <= 100000 and hp <= max_hp, per entry.
+  if (ch.hp.max == 0 || ch.hp.max > 100000 || ch.hp.cur > ch.hp.max) {
+    return Body::Skip;
+  }
+  // Dead by both: the bit alone stood on a foe that fought on (round 41), and every foe that fell had both at once.
+  ch.dead = ch.hp.cur == 0 && c.bit(b_.field(Fld::ChrDead)).value_or(false);
+  if (!ch.dead) {
+    if (leads.animation) ch.rests = rests_in_a_pose(*leads.animation);
+    if (leads.noticed && *leads.noticed >= 1) ch.noticed = *leads.noticed > 1;
+  }
+  ch.recv_dmg_type = recv;
+  ch.throw_state = thr;
+  ch.dist_m = out.player ? distance(ch.pos, out.player->pos) : dist;
+  if (cam_ok_ && out.player) {
+    const float dx = ch.pos[0] - out.player->pos[0], dz = ch.pos[2] - out.player->pos[2];
+    const float a = std::atan2(dx * fz - dz * fx, dx * fx + dz * fz);
+    ch.bearing_deg = a * 57.29578f;
+  } else {
+    ch.bearing_deg = NAN;
+  }
+  return Body::Read;
+}
+
 void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   seen_count_ = 0;
   near_all_ = 0;
@@ -858,8 +909,6 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const std::uint32_t keep = throttled_ ? opts_.throttled_keep : opts_.keep;
   const float within = throttled_ ? opts_.throttled_within_m : opts_.keep_within_m;
   const bool combat = book_.live(Group::Combat);
-  // The camera's forward, for the bearing: the view's third row, flattened (S1 confirms the convention).
-  const float fx = cam_ok_ ? cam_[8] : 0.0f, fz = cam_ok_ ? cam_[10] : 0.0f;
   std::uint32_t examined = 0, mismatched = 0;
   float last = -1.0f;
   for (std::uint32_t k = 0; k < count && out.chars.size() < keep; ++k) {
@@ -883,46 +932,11 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
       continue;
     }
     proto::Chr ch;
-    ch.handle = proto::ChrHandle{c->u64(b_.field(Fld::ChrHandle)).value_or(0)};
-    ch.param = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrParam)).value_or(0));
-    ch.model = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrModel)).value_or(0));
-    ch.entity = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrEntity)).value_or(0));
-    ch.kind = static_cast<std::uint8_t>(c->integer(b_.field(Fld::ChrType)).value_or(0));
-    ch.team = static_cast<std::uint8_t>(c->integer(b_.field(Fld::ChrTeam)).value_or(0));
-    ch.block = proto::BlockId{static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrBlock)).value_or(0))};
-    ch.on_screen = c->bit(b_.field(Fld::ChrOnScreen)).value_or(false);
-    if (const auto h = c->u64(b_.field(Fld::ChrFelledBy)); h && is_handle(*h)) ch.felled_by = proto::ChrHandle{*h};
-    if (combat) {
-      if (const auto h = c->u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) ch.last_hit_by = proto::ChrHandle{*h};
-    }
-    std::int32_t recv = 0;
-    std::uint8_t thr = 0;
-    BodyLeads leads;
-    if (read_parts(gt, *c, ch.hp, ch.pos, &recv, &thr, &ch.reels, nullptr, nullptr, &leads) != Parts::Read) {
-      if (reader_.spent() || book_.state(Group::World) == proto::GroupState::Tripped) return;
+    const Body got = read_chr(gt, *c, out, *dist, ch, true);
+    if (got == Body::Stop) return;
+    if (got == Body::Skip) {
       soft(Group::World);
       continue;
-    }
-    // ARCH §6.7: 0 < max_hp <= 100000 and hp <= max_hp, per entry.
-    if (ch.hp.max == 0 || ch.hp.max > 100000 || ch.hp.cur > ch.hp.max) {
-      soft(Group::World);
-      continue;
-    }
-    // Dead by both: the bit alone stood on a foe that fought on (round 41), and every foe that fell had both at once.
-    ch.dead = ch.hp.cur == 0 && c->bit(b_.field(Fld::ChrDead)).value_or(false);
-    if (!ch.dead) {
-      if (leads.animation) ch.rests = rests_in_a_pose(*leads.animation);
-      if (leads.noticed && *leads.noticed >= 1) ch.noticed = *leads.noticed > 1;
-    }
-    ch.recv_dmg_type = recv;
-    ch.throw_state = thr;
-    ch.dist_m = out.player ? distance(ch.pos, out.player->pos) : *dist;
-    if (cam_ok_ && out.player) {
-      const float dx = ch.pos[0] - out.player->pos[0], dz = ch.pos[2] - out.player->pos[2];
-      const float a = std::atan2(dx * fz - dz * fx, dx * fx + dz * fz);
-      ch.bearing_deg = a * 57.29578f;
-    } else {
-      ch.bearing_deg = NAN;
     }
     if (out.chars.try_push_back(ch) && seen_count_ < seen_.size()) seen_[seen_count_++] = Seen{ch.handle.raw, *chr};
   }
@@ -1197,10 +1211,11 @@ bool ErBackend::test_groups(const GameThread& gt, bool proofs) {
       const auto menus = item_object(gt, Group::Ui, Item::Menus);
       const auto h = hud ? hud->integer(b_.field(Fld::HudState)) : std::nullopt;
       const auto s = menus ? menus->integer(b_.field(Fld::Screen)) : std::nullopt;
+      const std::int64_t hud_is = h.value_or(0);
       const bool named = h && s && b_.table(Enum::Hud) != nullptr && b_.table(Enum::Screen) != nullptr &&
-                         b_.table(Enum::Hud)->name_of(*h) && b_.table(Enum::Screen)->name_of(*s);
-      if (h && !named && b_.table(Enum::Hud) != nullptr && !b_.table(Enum::Hud)->name_of(*h)) {
-        odd_hud_ = static_cast<std::uint32_t>(*h);
+                         b_.table(Enum::Hud)->name_of(hud_is) && b_.table(Enum::Screen)->name_of(*s);
+      if (h && !named && b_.table(Enum::Hud) != nullptr && !b_.table(Enum::Hud)->name_of(hud_is)) {
+        odd_hud_ = static_cast<std::uint32_t>(hud_is);
       }
       if (!named) ok = std::nullopt;
     }

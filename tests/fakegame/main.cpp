@@ -457,6 +457,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--far-lists") o.far_lists = true;
     else if (n == L"--voice") o.voice = true;
     else if (n == L"--summons-apart") o.summons_apart = true;
+    else if (n == L"--sets") ok = p.number(o.sets) && o.sets >= 1 && o.sets <= 2;
     else if (n == L"--tape") o.tape = true;
     else if (n == L"--tape-page") o.tape_page = true;
     else if (n == L"--prompt") o.prompt = true;

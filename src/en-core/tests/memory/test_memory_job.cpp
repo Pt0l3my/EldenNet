@@ -237,8 +237,43 @@ TEST_CASE("memory job: the prompt's six parts on the shipped templates, and the 
   CHECK(all.find("Summary: (nothing yet)") != std::string::npos);
   CHECK(all.find("Return only the JSON object, with exactly these keys.") != std::string::npos);
   const json schema = memory_schema();
-  CHECK(schema["required"].size() == 5);
+  CHECK(schema["required"].size() == 6);
   CHECK(schema["properties"]["keepsakes"]["maxItems"] == 6);
+  CHECK(schema["properties"]["keepsakes"]["items"]["properties"]["weight"]["enum"] ==
+        json::array({"passing", "kept", "never forgotten"}));
+}
+
+TEST_CASE("memory job: a weight is one of three words, shown and answered; the word shown leaves it as it was") {
+  const Shipped s;
+  JobInput in = s.input(evidence());
+  const auto of = [&](const json& weight, json id = nullptr) {
+    json k = keepsake("The Tarnished struck me in my own shop.", "seen", {"N1"}, "tarnished", std::move(id));
+    k["weight"] = weight;
+    const auto v = validate_reply(reply(json::array({k})), "stop", in, ValidateCtx{});
+    REQUIRE(v.has_value());
+    REQUIRE(v->journal.keepsakes.size() == 1);
+    return v->journal;
+  };
+  CHECK(of("passing").keepsakes[0].weight == doctest::Approx(0.3));
+  CHECK(of("kept").keepsakes[0].weight == doctest::Approx(0.6));
+  CHECK(of("never forgotten").keepsakes[0].weight == doctest::Approx(0.9));
+  CHECK(of("heavy").keepsakes[0].weight == doctest::Approx(0.5));  // no word of the three
+  CHECK(of(nullptr).keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of(0.7).keepsakes[0].weight == doctest::Approx(0.7));  // as it was asked before
+  // A keepsake of the journal: the word it stood under keeps its weight, another moves it by one step (0.2).
+  in.journal = of(0.5);
+  const auto m = memory_messages(s.prompts, in, "");
+  REQUIRE(m.has_value());
+  std::string all;
+  for (const proto::Message& x : *m) all += x.joined() + "\n";
+  CHECK(all.find("k1 [seen, kept, about") != std::string::npos);
+  CAPTURE(all);
+  CHECK(all.find("0.5") == std::string::npos);
+  CHECK(of("kept", "k1").keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of(nullptr, "k1").keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of("never forgotten", "k1").keepsakes[0].weight == doctest::Approx(0.7));
+  CHECK(of("passing", "k1").keepsakes[0].weight == doctest::Approx(0.3));
+  CHECK(protected_keepsake(of("never forgotten", "k1")).has_value());
 }
 
 TEST_CASE("memory job: step 1, the reply's shape: empty, not JSON, truncated, a key missing; a wrapped object parses") {
@@ -384,6 +419,43 @@ TEST_CASE("memory job: steps 8 and 9, the told name and the feeling; the charact
   CHECK_FALSE(unsaid->journal.told_name.has_value());
   CHECK(unsaid->journal.summary == "It rained.");
   CHECK(unsaid->journal.disposition == 0);  // a delta outside −1..1 is read as 0
+}
+
+TEST_CASE("memory job: what a talk left it feeling is one clean sentence, until the next talk leaves another or none") {
+  const Shipped s;
+  const JobInput in = s.input(evidence());
+  ValidateCtx ctx;
+  ctx.character = "Wren";
+  const auto answer = [](const json& feeling) {
+    json o = json::parse(reply(json::array(), "They came by."));
+    o["feeling"] = feeling;
+    return o.dump();
+  };
+  const auto felt = [&](const json& feeling, const JobInput& job) {
+    const auto v = validate_reply(answer(feeling), "stop", job, ctx);
+    REQUIRE(v.has_value());
+    CHECK(v->unknown_keys == 0);
+    return v->journal.feeling;
+  };
+  const std::string uneasy = "I am uneasy, for they spoke of the lantern going out.";
+  CHECK(felt(uneasy, in) == uneasy);
+  CHECK(felt(nullptr, in).empty());
+  CHECK(felt(7, in).empty());                                  // of another kind
+  CHECK(felt("Wren made me glad.", in).empty());               // a name nobody told
+  CHECK(felt("As an AI I cannot feel anything.", in).empty());  // unfit as a summary's sentence is
+  std::string long_one = "I am";
+  for (int i = 0; i < 32; ++i) long_one += " so";
+  CHECK(felt(long_one + " glad.", in).empty());
+  // The next talk moves it: another, or none. A job in which the Tarnished said nothing leaves it as it was.
+  JobInput next = in;
+  next.journal.emplace();
+  next.journal->feeling = uneasy;
+  CHECK(felt("I am glad they came back.", next) == "I am glad they came back.");
+  CHECK(felt(nullptr, next).empty());
+  next.lines.clear();
+  CHECK(felt(nullptr, next) == uneasy);
+  // A reply from before the key was asked for is still one.
+  CHECK(validate_reply(reply(json::array(), "They came by."), "stop", in, ctx).has_value());
 }
 
 TEST_CASE("memory job: a summary that calls an untold Tarnished by name is asked for again, never a wiped journal") {

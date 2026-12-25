@@ -74,14 +74,21 @@ struct LivedPerson {
 [[nodiscard]] std::vector<LivedPerson> lived_people(const Journal& j,
                                                     const std::function<std::string(std::string_view)>& name_of);
 
-// The job's input (MEM §13.3): who it is, how things have turned so far, its memories, the facts and feeling in words,
-// and the people.
+// A line of the last talk: whether the Tarnished said it, and its words.
+struct LivedSaid {
+  bool tarnished = false;
+  std::string text;
+};
+// The job's input (MEM §13.3): who it is, how things have turned so far, its memories, the last talk's own words (the
+// memories are the first job's reading of them, whose small errors grew here), the facts and feeling in words, and the
+// people.
 struct LivedJobInput {
   std::string persona, name;
   std::string self_text, road;
   std::vector<std::string> seeks;  // the first-meeting `private.seeks`, which an aim may replace
   std::optional<Lived> lived;
   Journal journal;
+  std::vector<LivedSaid> talk;
   std::vector<std::string> facts;                           // in words
   std::string feeling_words;                                // the disposition in words
   std::vector<LivedPerson> people;

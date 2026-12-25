@@ -44,6 +44,17 @@ std::string tarnished_look(const TarnishedLook& t) {
   return out;
 }
 
+std::string look_before(const TarnishedLook& now, std::string_view worn_then, std::string_view held_then) {
+  if (!now.seen) return {};
+  const auto other = [](std::string_view is, std::string_view was) {
+    return !is.empty() && !was.empty() && spoken_piece(is) != spoken_piece(was);
+  };
+  std::string out;
+  if (other(now.worn, worn_then)) out = "in other armour";
+  if (other(now.held, held_then)) out += out.empty() ? "carrying another weapon" : ", carrying another weapon";
+  return out;
+}
+
 namespace {
 
 // A count in words, as one would say how many stand there.

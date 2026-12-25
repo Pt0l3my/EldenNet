@@ -638,3 +638,44 @@ minute = { off = 0x1, ty = "u8", group = "place", status = "lead" }
   // A file that does not pass says nothing here: its errors are check_layout's to tell.
   CHECK(group_needs(entry, text, kNeeds, LayoutMode::Release).empty());
 }
+
+TEST_CASE("layout: the characters' sets are read whole, and a table that a reader could not follow is refused") {
+  const std::string manager =
+      "[class.characters]\ncopy_size = 0x60\nstatus = \"confirmed\"\n[class.characters.fields]\n"
+      "main_player = { off = 0x10, ty = \"ptr\", group = \"world\" }\n";
+  const std::string sets =
+      "[chr_sets]\nrecords = 0x1000\nrecord_step = 0x58\nfirst = 0x6F\ncount = 4\nblocks = 0x200\nblock_step = 0x160\n"
+      "number = 0x8\nblock = 0xC\nslots_len = 0x10\nslots = 0x18\nslot_step = 0x10\npairs = 0x4000\npairs_len = 0x3000\n"
+      "most = 1500\nsummoned = 0x71\nstatus = \"confirmed\"\n[param_list]\n";
+  const auto with = [&](const std::string& from, const std::string& to) {
+    std::string t = sets;
+    if (!from.empty()) t.replace(t.find(from), from.size(), to);
+    return changed("[param_list]\n", manager + t);
+  };
+  const auto read = load_layout(gated(), with("", ""), kNeeds, LayoutMode::Release);
+  REQUIRE(read.has_value());
+  REQUIRE(read->chr_sets().has_value());
+  CHECK(read->chr_sets()->records == 0x1000);
+  CHECK(read->chr_sets()->block_step == 0x160);
+  CHECK(read->chr_sets()->summoned == 0x71);
+  CHECK(read->chr_sets()->most == 1500);
+  CHECK_FALSE(read->has_leads());
+  CHECK(has_error(refusal(with("status = \"confirmed\"", "status = \"lead\"")), "layout.toml: chr_sets",
+                  "is a lead, which a release build refuses"));
+  CHECK(has_error(refusal(changed("[param_list]\n", sets)), "layout.toml: chr_sets", "needs class.characters"));
+  // Nothing may be left out, no address may be off its alignment, and the summoned are one of the sets with a record.
+  for (const char* line : {"records = 0x1000\n", "pairs_len = 0x3000\n", "slot_step = 0x10\n", "summoned = 0x71\n"}) {
+    CAPTURE(line);
+    CHECK_FALSE(refusal(with(line, "")).empty());
+  }
+  for (const auto& [from, to] : std::vector<std::pair<std::string, std::string>>{{"records = 0x1000", "records = 0x1004"},
+                                                                                {"pairs = 0x4000", "pairs = 0x4004"},
+                                                                                {"slots = 0x18", "slots = 0x1C"},
+                                                                                {"slots = 0x18", "slots = 0x40"},
+                                                                                {"summoned = 0x71", "summoned = 0x73"},
+                                                                                {"summoned = 0x71", "summoned = 0x6E"},
+                                                                                {"most = 1500", "most = 0"}}) {
+    CAPTURE(to);
+    CHECK_FALSE(refusal(with(from, to)).empty());
+  }
+}

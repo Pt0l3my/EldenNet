@@ -851,6 +851,13 @@ std::vector<MemoryTrouble> Core::part_troubles() const {
   return out;
 }
 
+// The play time now; while a loading screen hides the player, as it stood when they were last there. A record dated 0
+// would read as one from the journey's first moment.
+static proto::Pt play_at(const proto::WorldSnapshot* s, const augur::PlayerTrack& seen) {
+  if (s != nullptr && s->player) return static_cast<proto::Pt>(s->player->play_time_ms);
+  return seen.ever ? static_cast<proto::Pt>(seen.p.play_time_ms) : 0;
+}
+
 Outputs Core::step(CoreInput input, Mono now) {
   Outputs out;
   if (std::holds_alternative<CoreInput::OffGame>(input.payload) && state_.phase == Phase::Gate &&
@@ -862,6 +869,7 @@ Outputs Core::step(CoreInput input, Mono now) {
     return out;
   }
   tracked_none_sent_ = false;
+  const Phase was = state_.phase;
   Mono at = now;
   const proto::WorldSnapshot* snapshot = nullptr;
   const proto::Lifecycle* lifecycle = nullptr;
@@ -951,8 +959,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                      out.forgot.push_back(Outputs::Forgot{f.ask, f.journey, f.persona, Outputs::Forgot::End::Refused});
                      return;
                    }
-                   const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms)
-                                                               : 0;
+                   const proto::Pt pt = play_at(last_.get(), augur_.world().player());
                    if (store_.forget(f.journey, f.persona, pt, f.ask)) {
                      let_go(f.persona, out);
                      ++forgets_;
@@ -962,8 +969,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
                  [&](CoreInput::PortraitTaken& p) {
                    if (p.persona.empty() || p.persona.size() > kPortraitIdMax || store_.journey() != p.journey) return;
-                   const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms)
-                                                               : 0;
+                   const proto::Pt pt = play_at(last_.get(), augur_.world().player());
                    store_.note_reached(p.journey, std::string(proto::db::kPortraitNote) + p.persona, pt);
                  },
                  [&](CoreInput::OffGame&) {},  // a game was heard of: too late
@@ -1010,6 +1016,12 @@ Outputs Core::step(CoreInput input, Mono now) {
     run_names(*last_, now, out);
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
+  if (was == Phase::InWorld && state_.phase == Phase::Title) {
+    // Out of the world with no loading screen between: a talk ended just above, and its end is in the file before the
+    // file closes. The game shows one, so a talk ends a step or more before (ARCH §9).
+    store_.close();
+    store_.pump(at, out.db);
+  }
   speak_record(out.events);
   if (std::any_of(out.events.begin(), out.events.end(),
                   [](const augur::Event& e) { return std::holds_alternative<augur::JourneyChanged>(e.kind); })) {
@@ -1065,6 +1077,11 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
   if (s.player) {
     items_.want(proto::ItemKind::Armour, s.player->gear.chest);
     items_.want(proto::ItemKind::Weapon, weapon_shown(s.player->gear));
+  }
+  // ...and of what they had on them when they last spoke with those whose memory is loaded.
+  for (const auto& [persona, b] : store_.bundles()) {
+    if (b.gear.worn != 0) items_.want(proto::ItemKind::Armour, b.gear.worn);
+    if (b.gear.held != 0) items_.want(proto::ItemKind::Weapon, b.gear.held);
   }
   items_.step(s, now, out.game);
   if (!pack_done_) check_identity(now);
@@ -1562,7 +1579,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   for (const OwnSaid& s : b.own.said) own_said(s, out);
   // ARCH §11.8: each next-speaker call's one row, at the play time it ended.
   if (!b.own.decided.empty()) {
-    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+    const proto::Pt pt = play_at(last_.get(), augur_.world().player());
     for (const proto::DecisionPick& p : b.own.decided) store_.decision(p, pt);
   }
   for (augur::Event& e : b.said) {
@@ -1771,7 +1788,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   speech_events(co.commits, at, out);
   // ARCH §11.8: each decision call's one row, at the play time it ended.
   if (!co.decided.empty()) {
-    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+    const proto::Pt pt = play_at(last_.get(), augur_.world().player());
     for (const proto::DecisionPick& p : co.decided) store_.decision(p, pt);
   }
   store_.pump(at, out.db);
@@ -2039,9 +2056,11 @@ augur::EndReason augur_reason(EndReason r) noexcept {
 void Core::speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out) {
   if (commits.empty()) return;
   augur::EventBatch batch;
-  const proto::Player* pl = last_ && last_->player ? &*last_->player : nullptr;
+  // A loading screen that cuts a talk short hides the player: the talk ends where, and when, they last stood.
+  const augur::PlayerTrack& seen = augur_.world().player();
+  const proto::Player* pl = last_ && last_->player ? &*last_->player : seen.ever ? &seen.p : nullptr;
   const KnowledgeView* known = content_loaded_ ? &known_ : nullptr;
-  const proto::Pt pt_now = pl != nullptr ? static_cast<proto::Pt>(pl->play_time_ms) : 0;
+  const proto::Pt pt_now = play_at(last_.get(), seen);
   for (const Commit& c : commits) {
     if (c.kind == Commit::Kind::NpcPage || c.kind == Commit::Kind::CutOff) {
       store_.commit(c, nullptr, directory_, known, pt_now);
@@ -2242,7 +2261,7 @@ bool Core::left_its_place(std::size_t persona) const noexcept {
 
 bool Core::lived_may(const std::string& persona) const noexcept {
   const auto next = lived_next_.find(persona);
-  const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  const proto::Pt pt = play_at(last_.get(), augur_.world().player());
   return next == lived_next_.end() || pt >= next->second;
 }
 
@@ -2274,7 +2293,7 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
   ctx.context_keys = [this](std::string_view persona, std::string_view ref) {
     return knowledge_.context_keys(persona, ref);
   };
-  ctx.now = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  ctx.now = play_at(last_.get(), augur_.world().player());
   // The others by what the keeper calls them, or what it sees of them (Lore's e461).
   if (const auto keeper = directory_.find(r.job.persona)) ctx.name_of = names_for(*keeper);
   memory_run_->input = assemble_input(r, ctx);
@@ -2468,7 +2487,7 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   vctx.character = current_ ? std::string(current_->name.view()) : std::string();
   memory_hygiene(vctx.banned, vctx.aliases);
   vctx.proved = [this, idx](std::string_view key) { return idx && claim_holds(*idx, key); };
-  vctx.now = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  vctx.now = play_at(last_.get(), augur_.world().player());
   vctx.light = run.light.get();
   proto::Expected<Validated, JobFailure> v = proto::Unexpected{JobFailure::Provider};
   if (result.error == proto::ErrorClass::None && run.input) {
@@ -2494,6 +2513,7 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
     jv.told_name = v->journal.told_name;
     jv.told_name_verified = v->journal.told_name_verified;
     jv.told_name_heard = v->journal.told_name_heard;
+    if (!v->journal.feeling.empty()) jv.feeling = v->journal.feeling;
     jv.model_fp = result.model.empty() ? std::string("-") : result.model;
     jv.prompt_hash = "memory-v1";
     jv.persona_hash = idx && !directory_.persona(*idx).hash.empty() ? directory_.persona(*idx).hash : std::string("-");
@@ -2773,8 +2793,7 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
     case Phase::InWorld:
       if (at_title) {
         enter(Phase::Title, at, out);
-        current_.reset();
-        store_.close();  // ARCH §9: flush and close the playthrough's file
+        current_.reset();  // step() closes the playthrough's file, once the talk this cut short has ended in it
       } else if (!s.life.main_player || counter_changed ||
                  (s.life.screen != proto::Screen::InGame && s.life.screen != proto::Screen::Unknown) ||
                  (pending_ && current_ && *pending_ != *current_)) {
@@ -2787,7 +2806,7 @@ void Core::on_snapshot(const proto::WorldSnapshot& s, Outputs& out) {
       if (at_title) {
         enter(Phase::Title, at, out);
         current_.reset();
-        store_.close();
+        store_.close();  // ARCH §9: flush and close the playthrough's file
         return;
       }
       if (!in_world_now || stable_ < 2) return;
@@ -2862,11 +2881,16 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
   }
   if (r.lived) in.lived = lived_of(*r.lived);
   in.journal = *journal;
+  if (const MemoryBundle* bundle = store_.bundle(persona); bundle != nullptr) {
+    for (const proto::StoredEvent& e : bundle->prev_tail) {
+      if (e.text && !e.text->empty()) in.talk.push_back({e.kind == "PlayerSaid", *e.text});
+    }
+  }
   proto::PersonaFacts facts;
   facts.persona = persona;
   facts.facts = r.facts;
   BlockNow now;
-  now.pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  now.pt = play_at(last_.get(), augur_.world().player());
   now.past_first_stage = persona_stage(*idx) != 0;
   const TarnishedBlock words = tarnished_block(&facts, &in.journal, now);
   in.facts = words.facts;
@@ -2881,7 +2905,7 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
 void Core::on_lived_reply(const proto::ChatResult& result, proto::RequestId request, Mono at, Outputs& out) {
   MemoryRun& run = *memory_run_;
   const std::string persona = run.job.persona;
-  const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  const proto::Pt pt = play_at(last_.get(), augur_.world().player());
   LivedCheck check;
   check.disposition = run.lived_input ? run.lived_input->journal.disposition : 0;
   check.now = pt;

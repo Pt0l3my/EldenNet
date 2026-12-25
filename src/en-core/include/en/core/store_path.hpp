@@ -211,6 +211,7 @@ class StorePath {
   // and again when one ends, so its tail is the newest; null until the store answers.
   void want_bundle(const std::string& persona);
   [[nodiscard]] const MemoryBundle* bundle(std::string_view persona) const;
+  [[nodiscard]] const std::map<std::string, MemoryBundle, std::less<>>& bundles() const noexcept { return bundles_; }
 
   // The memory jobs (MEM §3.1, §3.2): this journey's open jobs as the store last answered them. A conversation's end
   // with at least 2 lines of the Tarnished's and 4 committed queues one, or merges into the persona's open one

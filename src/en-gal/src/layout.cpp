@@ -171,6 +171,7 @@ bool Layout::has_leads() const noexcept {
   if (task_ && lead(task_->status)) return true;
   if (fmg_ && (lead(fmg_->status) || std::ranges::any_of(fmg_->item_leads, std::identity{}))) return true;
   if (param_list_ && lead(param_list_->status)) return true;
+  if (chr_sets_ && lead(chr_sets_->status)) return true;
   if (dlrf_ && lead(dlrf_->status)) return true;
   // A field's own status counts where it states one: a lead field in a confirmed class is a lead all the same.
   const auto lead_field = [&](const std::vector<FieldLayout>& fields) {
@@ -1198,6 +1199,39 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     }
     layout.gear_ = std::move(out);
   }
+  if (const toml::table* sets = root.table("chr_sets", false)) {
+    Table t(*sets, "chr_sets", errors);
+    ChrSets out;
+    const auto take = [&](std::string_view key, std::uint32_t& into, std::int64_t least, std::int64_t most, std::uint32_t whole) {
+      const auto v = t.integer(key, true, least, most);
+      if (v && *v % whole != 0) errors.add(t.where(key), "must be a multiple of " + std::to_string(whole));
+      if (v) into = static_cast<std::uint32_t>(*v);
+    };
+    constexpr std::int64_t kFar = kMaxFarOffset - 1;
+    take("records", out.records, 0, kFar, 8);
+    take("record_step", out.record_step, 8, 0x1000, 8);
+    take("first", out.first, 1, (1 << kHandleSetBits) - 2, 1);
+    take("count", out.count, 1, 32, 1);
+    take("blocks", out.blocks, 0, kFar, 8);
+    take("block_step", out.block_step, 8, 0x1000, 8);
+    take("number", out.number, 0, kMaxSetRecord - 4, 4);
+    take("block", out.block, 0, kMaxSetRecord - 4, 4);
+    take("slots_len", out.slots_len, 0, kMaxSetRecord - 4, 4);
+    take("slots", out.slots, 0, kMaxSetRecord - 8, 8);
+    take("slot_step", out.slot_step, 8, 0x100, 8);
+    take("pairs", out.pairs, 0, kFar, 8);
+    take("pairs_len", out.pairs_len, 0, kFar, 4);
+    take("most", out.most, 1, 4096, 1);
+    take("summoned", out.summoned, 0, (1 << kHandleSetBits) - 1, 1);
+    out.status = read_status(t, errors).value_or(LayoutStatus::Lead);
+    t.done();
+    if (out.first + out.count >= (1u << kHandleSetBits)) errors.add("chr_sets", "leaves no number for the open field's set");
+    if (out.summoned < out.first || out.summoned >= out.first + out.count) {
+      errors.add("chr_sets.summoned", "must be one of the sets from first on");
+    }
+    if (layout.find_class("characters") == nullptr) errors.add("chr_sets", "needs class.characters");
+    layout.chr_sets_ = out;
+  }
   if (const toml::table* list = root.table("param_list", false)) {
     Table l(*list, "param_list", errors);
     ParamList out;
@@ -1328,6 +1362,7 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
       if (layout.fmg_->item_leads[k]) refuse("fmg." + std::string(kItemNames[k]));
     }
     if (layout.param_list_ && layout.param_list_->status == LayoutStatus::Lead) refuse("param_list");
+    if (layout.chr_sets_ && layout.chr_sets_->status == LayoutStatus::Lead) refuse("chr_sets");
     if (layout.dlrf_ && layout.dlrf_->status == LayoutStatus::Lead) refuse("dlrf");
     // A lead class is refused whole, whatever its fields say of themselves; in a confirmed one, each field that
     // says it is a lead.

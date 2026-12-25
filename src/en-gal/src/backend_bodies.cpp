@@ -1,0 +1,433 @@
+// A character by its handle, near or not (round 49; Engine's K767): the game's list of who is near leaves some out who
+// matter all the same, as one called to a fight, a great foe from the blow that fells it on, and one whose voice comes
+// from afar. A handle says where its body stands ([chr_sets] of the build's table): the number of a set of the
+// characters' manager, and a slot in it; in the open field's set, a pair of the manager's own list. A snapshot follows
+// the talk's speaker, the holders of the great foes' bars, those on the set of the summoned and those called to a great
+// foe's fight, each only where nobody near carries it. Guarded copies only, few, and only while the reading's budget has room for them; a copy that is
+// refused gives nothing and charges no group; and a body is told only where it carries that very handle.
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstring>
+#include <optional>
+#include <span>
+
+#include "backend_slots.hpp"
+#include "en/gal/backend.hpp"
+
+namespace en::gal {
+namespace {
+
+using proto::GameThread;
+using proto::Group;
+using roles::Cls;
+using roles::Fld;
+using roles::Item;
+using namespace slots;
+
+constexpr bool is_handle(std::uint64_t h) { return h != 0 && h != ~std::uint64_t{0}; }
+constexpr std::uint32_t set_of(std::uint64_t handle) {
+  return (static_cast<std::uint32_t>(handle) >> kHandleSlotBits) & ((1u << kHandleSetBits) - 1);
+}
+constexpr std::uint32_t slot_of(std::uint64_t handle) {
+  return static_cast<std::uint32_t>(handle) & ((1u << kHandleSlotBits) - 1);
+}
+constexpr bool plausible(std::uint64_t a) { return a >= kLowestAddress && a < kAddressEnd && a % 8 == 0; }
+
+// The copies that following one handle may take: a set's record and a slot, or the halving of the most pairs there may
+// be, then the body, its parts and what a snapshot reads of them.
+constexpr std::uint32_t kFollowCopies = 24;
+// And those kept for a text or a row that the core waits for, which is read once the frame's parts are.
+constexpr std::uint32_t kKeptForTexts = 64;
+constexpr std::size_t kSummonedLooked = 16;  // of the set of the summoned: more than this many at once was never seen
+
+template <class T>
+T word_at(std::span<const std::byte> bytes, std::uint32_t off) {
+  T v{};
+  std::memcpy(&v, bytes.data() + off, sizeof v);
+  return v;
+}
+
+}  // namespace
+
+std::uint64_t ErBackend::manager_at() const noexcept {
+  const std::size_t i = roles::index(Item::Characters);
+  return tick_[i] == kObjectOk ? inst_[i] : 0;
+}
+
+std::optional<ErBackend::SetRecord> ErBackend::set_record(const GameThread& gt, std::uint32_t number) {
+  const ChrSets& sets = *d_.layout().chr_sets();
+  const std::uint64_t manager = manager_at();
+  if (manager == 0 || number >= sets.first + sets.count) return std::nullopt;
+  const std::uint64_t at = manager + (number >= sets.first
+                                          ? sets.records + std::uint64_t{number - sets.first} * sets.record_step
+                                          : sets.blocks + std::uint64_t{number} * sets.block_step);
+  std::array<std::byte, kMaxSetRecord> room{};
+  const std::uint32_t size = std::max({sets.number + 4, sets.block + 4, sets.slots_len + 4, sets.slots + 8});
+  const std::span<std::byte> bytes = std::span(room).first(size);
+  if (!reader_.copy_into(gt, Group::World, at, bytes, 8)) return std::nullopt;
+  SetRecord r;
+  r.block = word_at<std::uint32_t>(bytes, sets.block);
+  r.len = word_at<std::uint32_t>(bytes, sets.slots_len);
+  r.slots = word_at<std::uint64_t>(bytes, sets.slots);
+  // A place that is coming in, or gone, holds another number there, all ones for the most part: nobody stands in it.
+  if (word_at<std::uint32_t>(bytes, sets.number) != number || r.len > sets.most || !plausible(r.slots)) r.len = 0;
+  return r;
+}
+
+std::optional<std::uint32_t> ErBackend::pairs_there(const GameThread& gt) {
+  const ChrSets& sets = *d_.layout().chr_sets();
+  const std::uint64_t manager = manager_at();
+  if (manager == 0) return std::nullopt;
+  const auto n = reader_.copy<std::uint32_t>(gt, Group::World, manager + sets.pairs_len);
+  if (!n) return std::nullopt;
+  return *n <= sets.most ? *n : 0;  // (all ones while the world loads)
+}
+
+std::optional<std::uint32_t> ErBackend::first_pair(const GameThread& gt, std::uint64_t handle, std::uint32_t len) {
+  const std::uint64_t at = manager_at() + d_.layout().chr_sets()->pairs;
+  std::uint32_t low = 0, high = len;
+  while (low < high) {
+    const std::uint32_t mid = low + (high - low) / 2;
+    const auto there = reader_.copy<std::uint64_t>(gt, Group::World, at + std::uint64_t{mid} * kPairBytes);
+    if (!there) return std::nullopt;
+    if (*there < handle) {
+      low = mid + 1;
+    } else {
+      high = mid;
+    }
+  }
+  return low;
+}
+
+ErBackend::BodyAt ErBackend::body_at(const GameThread& gt, std::uint64_t handle) {
+  BodyAt out;
+  const auto& sets = d_.layout().chr_sets();
+  if (!sets || !is_handle(handle) || manager_at() == 0) return out;
+  const std::uint32_t number = set_of(handle);
+  if (number > sets->first + sets->count) {
+    out.state = BodyAt::kNoSet;
+    return out;
+  }
+  if (number == sets->first + sets->count) {
+    const auto len = pairs_there(gt);
+    const auto k = len ? first_pair(gt, handle, *len) : std::nullopt;
+    if (!k) return out;
+    out.state = BodyAt::kEmpty;
+    if (*k >= *len) return out;
+    const auto pair = reader_.copy<std::array<std::uint64_t, 2>>(
+        gt, Group::World, manager_at() + sets->pairs + std::uint64_t{*k} * kPairBytes);
+    if (!pair) {
+      out.state = BodyAt::kUnread;
+    } else if ((*pair)[0] == handle && plausible((*pair)[1])) {
+      out = {BodyAt::kFound, (*pair)[1]};
+    }
+    return out;
+  }
+  const auto record = set_record(gt, number);
+  if (!record) return out;
+  // A place's number is given to another once it has gone: the block tells them apart.
+  if (record->len == 0 || (number < sets->first && record->block != static_cast<std::uint32_t>(handle >> 32))) {
+    out.state = BodyAt::kNoSet;
+    return out;
+  }
+  out.state = BodyAt::kEmpty;
+  if (slot_of(handle) >= record->len) return out;
+  const auto at = reader_.copy<std::uint64_t>(gt, Group::World, record->slots + std::uint64_t{slot_of(handle)} * sets->slot_step);
+  if (!at) {
+    out.state = BodyAt::kUnread;
+  } else if (plausible(*at)) {
+    out = {BodyAt::kFound, *at};
+  }
+  return out;
+}
+
+std::size_t ErBackend::summoned_at(const GameThread& gt, std::span<std::uint64_t> out) {
+  const auto& sets = d_.layout().chr_sets();
+  const auto record = sets ? set_record(gt, sets->summoned) : std::nullopt;
+  if (!record || record->len < 2) return 0;
+  // The slot at the start is left out: somebody always stands there, by the look of it the mount (rounds 27 and 28).
+  const std::span<std::byte> bytes = scratch_->players().first(
+      std::min<std::size_t>(std::size_t{record->len - 1} * sets->slot_step, scratch_->players().size() / 8 * 8));
+  if (!reader_.copy_into(gt, Group::World, record->slots + sets->slot_step, bytes, 8)) return 0;
+  std::size_t n = 0;
+  for (std::size_t off = 0; off + 8 <= bytes.size() && n < out.size(); off += sets->slot_step) {
+    if (const auto at = word_at<std::uint64_t>(bytes, static_cast<std::uint32_t>(off)); plausible(at)) out[n++] = at;
+  }
+  return n;
+}
+
+std::optional<ErBackend::Stands> ErBackend::stands_at(const GameThread& gt, std::uint64_t at) {
+  const FieldLayout* handle = b_.field(Fld::ChrHandle);
+  const FieldLayout* type = b_.field(Fld::ChrType);
+  if (handle == nullptr || type == nullptr || handle->is_far || type->is_far) return std::nullopt;
+  // From the object's start to the farther of the two, so that each field is read where the table has it.
+  const std::span<std::byte> bytes = scratch_->players();
+  const std::size_t size = (std::size_t{std::max(handle->off, type->off)} + 8 + 7) / 8 * 8;
+  if (size > bytes.size() || !reader_.copy_into(gt, Group::World, at, bytes.first(size), 8)) return std::nullopt;
+  const ObjView view(bytes.first(size));
+  const auto h = view.u64(handle);
+  const auto t = view.integer(type);
+  if (!h || !t) return std::nullopt;
+  return Stands{*h, *t};
+}
+
+bool ErBackend::follow(const GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
+                       bool called) {
+  const auto c = object(gt, Group::World, Cls::Character, at, kChr, nullptr, false);
+  if (!c || c->u64(b_.field(Fld::ChrHandle)) != handle) return false;  // another stands there by now, or nobody
+  proto::Chr ch;
+  if (read_chr(gt, *c, out, NAN, ch, false) != Body::Read) return false;
+  if (called && ch.kind != proto::kChrTypeWhiteSummonNpc) return false;  // gone home: whoever this is, nobody asked
+  ch.followed = true;
+  if (out.chars.full()) {
+    // The farthest of those near makes room, never one of the followed.
+    const auto all = out.chars.items();
+    const auto last = std::find_if(all.rbegin(), all.rend(), [](const proto::Chr& o) { return !o.followed; });
+    if (last == all.rend()) return false;
+    std::rotate(last.base() - 1, last.base(), all.end());
+    out.chars.pop_back();
+  }
+  if (!out.chars.try_push_back(ch)) return false;
+  // Among the others by its distance: the list is nearest first.
+  const auto all = out.chars.items();
+  const auto place = std::find_if(all.begin(), all.end() - 1, [&](const proto::Chr& o) { return o.dist_m > ch.dist_m; });
+  std::rotate(place, all.end() - 1, all.end());
+  if (seen_count_ < seen_.size()) seen_[seen_count_++] = Seen{handle, at};
+  return true;
+}
+
+void ErBackend::meet(Called& fight, std::uint64_t handle) noexcept {
+  const auto end = fight.who.begin() + static_cast<std::ptrdiff_t>(fight.n);
+  if (fight.n == fight.who.size() || std::find(fight.who.begin(), end, handle) != end) return;
+  fight.who[fight.n++] = handle;
+  fight.met = true;
+}
+
+void ErBackend::look_for_the_called(const GameThread& gt, Called& fight) {
+  const ChrSets& sets = *d_.layout().chr_sets();
+  const std::uint32_t number = set_of(fight.foe), block = static_cast<std::uint32_t>(fight.foe >> 32);
+  const auto pass_ends = [&] {
+    fight.next = 0;
+    fight.quiet = fight.met ? 0 : static_cast<std::uint8_t>(fight.quiet + 1);
+    fight.met = false;
+  };
+  // Whoever stands where the set says `handle_is` stands: its own handle first, and only then its type.
+  const auto body = [&](std::uint64_t at, auto handle_is) {
+    const auto kind = stands_at(gt, at);
+    if (!kind || !handle_is(kind->handle)) {
+      ++odd_slots_;
+    } else if (kind->type == proto::kChrTypeWhiteSummonNpc) {
+      meet(fight, kind->handle);
+    }
+  };
+  if (number < sets.first) {
+    const auto record = set_record(gt, number);
+    if (!record || record->len == 0 || record->block != block) return;
+    if (fight.next >= record->len) return pass_ends();
+    const auto from = static_cast<std::uint32_t>(fight.next);
+    const std::uint32_t n = std::min<std::uint32_t>(record->len - from, kSlotsALook);
+    std::array<std::byte, kSlotsALook * 0x40> room{};
+    if (std::size_t{n} * sets.slot_step > room.size()) return;
+    const std::span<std::byte> bytes = std::span(room).first(std::size_t{n} * sets.slot_step);
+    if (!reader_.copy_into(gt, Group::World, record->slots + std::uint64_t{from} * sets.slot_step, bytes, 8)) return;
+    for (std::uint32_t k = 0; k < n; ++k) {
+      const auto at = word_at<std::uint64_t>(bytes, k * sets.slot_step);
+      if (!plausible(at)) continue;
+      body(at, [&](std::uint64_t h) {
+        return set_of(h) == number && slot_of(h) == from + k && static_cast<std::uint32_t>(h >> 32) == block;
+      });
+    }
+    fight.next = from + n;
+    if (fight.next >= record->len) pass_ends();
+    return;
+  }
+  if (number != sets.first + sets.count) return;
+  // The open field: the pairs of the foe's own block, which stand together, for the handles are in order.
+  const auto len = pairs_there(gt);
+  if (!len) return;
+  const auto k = first_pair(gt, std::max(fight.next, std::uint64_t{block} << 32), *len);
+  if (!k) return;
+  const std::uint32_t n = std::min<std::uint32_t>(*len - *k, kSlotsALook);
+  std::array<std::byte, kSlotsALook * kPairBytes> room{};
+  const std::span<std::byte> bytes = std::span(room).first(std::size_t{n} * kPairBytes);
+  if (n != 0 && !reader_.copy_into(gt, Group::World, manager_at() + sets.pairs + std::uint64_t{*k} * kPairBytes, bytes, 8)) {
+    return;
+  }
+  for (std::uint32_t i = 0; i < n; ++i) {
+    const auto handle = word_at<std::uint64_t>(bytes, i * kPairBytes);
+    if (static_cast<std::uint32_t>(handle >> 32) != block) return pass_ends();
+    if (const auto at = word_at<std::uint64_t>(bytes, i * kPairBytes + 8); plausible(at)) {
+      body(at, [&](std::uint64_t h) { return h == handle; });
+    }
+    fight.next = handle + 1;
+  }
+  if (n < kSlotsALook) pass_ends();
+}
+
+void ErBackend::read_followed(const GameThread& gt, proto::WorldSnapshot& out) {
+  const auto& sets = d_.layout().chr_sets();
+  // As with every lead: a snapshot tells it only once the table calls it confirmed.
+  if (!sets || sets->status != LayoutStatus::Confirmed || !out.player || manager_at() == 0) return;
+  // Room for one more, with a text's look-up behind it: what a snapshot can do without comes last.
+  const auto room = [&] { return !short_of(kFollowCopies + kKeptForTexts); };
+  std::array<std::uint64_t, 4> asked{};
+  std::size_t n = 0;
+  const auto known = [&](std::uint64_t handle) {
+    return !is_handle(handle) || handle == out.player->handle.raw ||
+           std::any_of(out.chars.begin(), out.chars.end(), [&](const proto::Chr& c) { return c.handle.raw == handle; });
+  };
+  const auto ask = [&](std::uint64_t handle) {
+    const auto end = asked.begin() + static_cast<std::ptrdiff_t>(n);
+    if (known(handle) || n == asked.size() || std::find(asked.begin(), end, handle) != end) return;
+    asked[n++] = handle;
+  };
+  std::uint64_t foe = 0;
+  for (const proto::BossBar& bar : out.boss.bars) {
+    if (foe == 0 && is_handle(bar.handle.raw)) foe = bar.handle.raw;
+    ask(bar.handle.raw);
+  }
+  if (out.ui.talk_speaker) ask(out.ui.talk_speaker->raw);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (!room()) return;
+    if (const BodyAt body = body_at(gt, asked[i]); body.state == BodyAt::kFound) (void)follow(gt, body.at, asked[i], out);
+  }
+  if (!room()) return;
+  std::array<std::uint64_t, kSummonedLooked> summoned{};
+  std::size_t told = 0;
+  for (std::size_t i = 0, there = summoned_at(gt, summoned); i < there && told < kSummonedMost; ++i) {
+    if (!room()) return;
+    const auto kind = stands_at(gt, summoned[i]);
+    if (!kind || known(kind->handle) || set_of(kind->handle) != sets->summoned) continue;
+    told += follow(gt, summoned[i], kind->handle, out) ? 1 : 0;
+  }
+  // Those called to a great foe's fight.
+  const std::uint64_t now = now_ms();
+  if (foe != 0) {
+    if (called_.foe != foe) {
+      // Another fight; but a foe that changes its body, or the other of a pair, is the same one: the place tells.
+      const bool same = called_.foe != 0 && called_.foe >> 32 == foe >> 32 && set_of(called_.foe) == set_of(foe);
+      if (!same) called_ = Called{};
+      called_.foe = foe;
+    }
+    called_.until_ms = now + kCalledForMs;
+  } else if (called_.foe != 0 && now >= called_.until_ms) {
+    called_ = Called{};
+  }
+  if (called_.foe == 0) return;
+  for (const proto::Chr& c : out.chars) {
+    if (c.kind == proto::kChrTypeWhiteSummonNpc && set_of(c.handle.raw) != sets->summoned) meet(called_, c.handle.raw);
+  }
+  for (std::size_t i = 0; i < called_.n; ++i) {
+    if (known(called_.who[i])) continue;
+    if (!room()) return;
+    if (const BodyAt body = body_at(gt, called_.who[i]); body.state == BodyAt::kFound) {
+      (void)follow(gt, body.at, called_.who[i], out, true);
+    }
+  }
+  if (called_.quiet < kQuietPasses && called_.n < called_.who.size() && room()) look_for_the_called(gt, called_);
+}
+
+void ErBackend::bodies_look(const GameThread& gt, const WorldAlone& alone, BodiesSeen& out) {
+  out = BodiesSeen{};
+  const auto& sets = d_.layout().chr_sets();
+  if (inert_ || !sets) return;
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  if (!item_object(gt, Group::World, Item::Characters)) return;
+  const std::span<const WorldAlone::NearOne> near_by = std::span(alone.near_ones).first(alone.near_one_n);
+  const auto at_near = [&](std::uint64_t handle) -> std::uint64_t {
+    const auto it = std::find_if(near_by.begin(), near_by.end(), [&](const auto& o) { return o.handle == handle && !o.summoned; });
+    return it != near_by.end() ? it->at : 0;
+  };
+  // What the sets say of a handle: of one near by the list's own address too, a second reading of the same thing.
+  const auto look = [&](std::uint64_t handle) {
+    BodyAt body = body_at(gt, handle);
+    std::uint8_t state = body.state;
+    if (body.state == BodyAt::kFound) {
+      const auto there = stands_at(gt, body.at);
+      const std::uint64_t listed = at_near(handle);
+      if (!there) {
+        state = BodySeen::kUnread;
+      } else if (there->handle != handle || (listed != 0 && listed != body.at)) {
+        state = BodySeen::kAnother;
+      }
+    }
+    return std::pair{state, body.at};
+  };
+  const auto tell = [&](std::uint64_t handle, std::uint8_t how, std::uint8_t state, std::uint64_t at) {
+    if (out.n == out.ones.size()) return;
+    BodySeen& one = out.ones[out.n++];
+    one = {handle, how, state, at_near(handle) != 0};
+    if (state != BodySeen::kFound) return;
+    const auto c = object(gt, Group::World, Cls::Character, at, kChr, nullptr, false);
+    if (!c) {
+      one.state = BodySeen::kUnread;
+      return;
+    }
+    one.kind = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrParam)).value_or(0));
+    one.entity = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrEntity)).value_or(0));
+    one.type = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrType)).value_or(BodySeen::kNotRead));
+    one.team = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrTeam)).value_or(BodySeen::kNotRead));
+    one.dead = c->bit(b_.field(Fld::ChrDead)).value_or(false);
+    proto::Meter hp;
+    std::array<float, 3> pos{};
+    if (read_parts(gt, *c, hp, pos, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, false) == Parts::Read) {
+      one.health = hp.cur == 0 ? 0 : hp.cur < hp.max ? 1 : 2;
+    }
+  };
+  const auto ask = [&](std::uint64_t handle, std::uint8_t how) {
+    if (!is_handle(handle) || reader_.copies_left() < kFollowCopies) return;
+    const auto [state, at] = look(handle);
+    tell(handle, how, state, at);
+  };
+  std::uint64_t foe = 0;
+  if (const auto hud = item_object(gt, Group::Ui, Item::Hud)) {
+    if (const FieldLayout* bars = b_.field(Fld::BossBars)) {
+      for (std::uint32_t k = 0; k < std::min<std::uint32_t>(bars->len, 3); ++k) {
+        const std::size_t at = std::size_t{bars->at()} + std::size_t{k} * bars->stride;
+        if (at + bars->stride > hud->bytes().size()) break;
+        const auto h = ObjView(hud->bytes().subspan(at, bars->stride)).u64(b_.field(Fld::BarHandle)).value_or(0);
+        if (foe == 0 && is_handle(h)) foe = h;
+        ask(h, BodySeen::kBar);
+      }
+    }
+  }
+  if (const WorldAlone::TalkRead talk = talk_record(gt); talk.speaker) ask(*talk.speaker, BodySeen::kTalk);
+  std::array<std::uint64_t, kSummonedLooked> summoned{};
+  for (std::size_t i = 0, there = summoned_at(gt, summoned); i < there && reader_.copies_left() >= kFollowCopies; ++i) {
+    if (const auto stands = stands_at(gt, summoned[i])) {
+      const bool of_set = is_handle(stands->handle) && set_of(stands->handle) == sets->summoned;
+      tell(stands->handle, BodySeen::kSummoned, of_set ? BodySeen::kFound : BodySeen::kAnother, summoned[i]);
+    }
+  }
+  // Those called to a fight: in the place that the bar names, or, with none, the one that the nearest stands in, for as
+  // long as the job runs (whoever was met is asked for on, wherever the player goes). A snapshot looks only during a
+  // great foe's fight.
+  if (foe == 0 && asked_.n == 0) {
+    const auto it = std::find_if(near_by.begin(), near_by.end(), [&](const auto& o) {
+      return is_handle(o.handle) && (set_of(o.handle) < sets->first || set_of(o.handle) == sets->first + sets->count);
+    });
+    if (it != near_by.end()) foe = it->handle;
+  }
+  if (foe != 0 && (asked_.foe == 0 || asked_.foe >> 32 != foe >> 32 || set_of(asked_.foe) != set_of(foe))) {
+    asked_ = Called{};
+    asked_.foe = foe;
+  }
+  for (const auto& o : near_by) {
+    if (o.has_type && o.type == proto::kChrTypeWhiteSummonNpc && set_of(o.handle) != sets->summoned) meet(asked_, o.handle);
+  }
+  for (std::size_t i = 0; i < asked_.n; ++i) ask(asked_.who[i], BodySeen::kCalled);
+  if (asked_.foe != 0 && reader_.copies_left() >= kFollowCopies) look_for_the_called(gt, asked_);
+  // And the nearest, whom the list has given with their addresses.
+  for (std::size_t i = 0; i < std::min<std::size_t>(near_by.size(), BodiesSeen::kNearAsked); ++i) {
+    const std::uint32_t set = set_of(near_by[i].handle);
+    if (!is_handle(near_by[i].handle) || near_by[i].summoned) continue;
+    if ((set >= sets->first && set != sets->first + sets->count) || reader_.copies_left() < kFollowCopies) continue;
+    ++out.of_near[set < sets->first ? 0 : 1][look(near_by[i].handle).first];
+  }
+}
+
+}  // namespace en::gal

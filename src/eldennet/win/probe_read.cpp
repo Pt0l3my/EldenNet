@@ -855,6 +855,12 @@ class Body final : public en::gal::TaskBody {
           }
           leads_watch->leads(frame.qpc_now_us, std::span(layout_leads_.data(), layout_near_n_));
         }
+        // And the characters that a job asks for by their handles, near or not (package 61).
+        if (leads_watch != nullptr && leads_watch->wants_bodies()) {
+          const std::uint64_t bodies_began = quiet_.now_us();
+          backend->bodies_look(gt, alone, bodies_seen_);
+          leads_watch->bodies(frame.qpc_now_us, bodies_seen_, backend->odd_slots(), quiet_.now_us() - bodies_began);
+        }
         if (foes) {
           // The thirty-sixth round: the foes watch's look, over this frame's near characters, and its tally. The
           // look's cost is told with the frame's.
@@ -1240,6 +1246,7 @@ class Body final : public en::gal::TaskBody {
   std::array<en::gal::LayoutNear, en::gal::ErBackend::WorldAlone::kNearOnes> layout_near_{};  // the last frame's
   std::array<en::gal::LayoutFelled, en::gal::ErBackend::WorldAlone::kNearOnes> layout_felled_{};
   std::array<en::gal::LayoutNearLead, en::gal::ErBackend::WorldAlone::kNearOnes> layout_leads_{};
+  en::gal::BodiesSeen bodies_seen_;
   std::size_t layout_near_n_ = 0;
   std::atomic<std::uint64_t> busy_ms_{0};
   std::uint64_t busy_us_ = 0;
@@ -4131,11 +4138,12 @@ class Round {
         for (const en::gal::LayoutAsk& ask : job_->fields) {
           placed += discovery_->bound().field(ask.field) != nullptr ? 1 : 0;
         }
-        layout_watch_ = new lodestar::LayoutWatch(job_->fields, en::shell::job_late_ms(*job_));  // for the process
+        layout_watch_ = new lodestar::LayoutWatch(job_->fields, en::shell::job_late_ms(*job_), job_->bodies);  // for the process
         for (std::uint32_t m = 0; m < marks_seen_; ++m) layout_watch_->mark();
         body_->set_layout_watch(layout_watch_);
         log(Line("read").word("stage", "job_fields").num("fields", job_->fields.size()).num("placed", placed)
-                .num("marks", marks_seen_));
+                .num("marks", marks_seen_).flag("bodies", job_->bodies)
+                .flag("sets", discovery_->layout().chr_sets().has_value()));
       }
       body_->set_backend(backend_);
     }

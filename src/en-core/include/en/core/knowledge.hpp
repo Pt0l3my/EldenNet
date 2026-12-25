@@ -477,6 +477,9 @@ inline constexpr int kPickHere = 2;     // a word its stage's `where` has for it
 inline constexpr int kPickHereMost = 3;  // and two or more: below one word the line names itself
 inline constexpr int kPickShown = 1;    // shown last turn: it orders the chosen, and chooses nothing
 inline constexpr int kPickStrong = 4;
+// What merely stands around, or beside another line, fills a turn up to this many lines and no further: the rest of
+// `knowledge.lines` is for what the talk or the moment found (the owner's prompt reading, 2026-12-25).
+inline constexpr std::size_t kPickFill = 6;
 // A thing described and not named (Lore's B57): what a question's own words must come to in a library line, and how many.
 inline constexpr std::size_t kDescribedWords = 2;
 inline constexpr double kDescribedSum = 0.6;  // each word gives one by the square root of the units that hold it

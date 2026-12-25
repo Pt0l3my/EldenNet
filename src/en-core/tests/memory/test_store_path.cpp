@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "../identity/names_rig.hpp"
 #include "../identity/who_rig.hpp"
 #include "../snapshots.hpp"
 #include "../test_files.hpp"
@@ -138,14 +139,22 @@ struct Session {
       w.place = place;
     }
     w.clock = clock;
+    if (gear) w.player->gear = *gear;
     return w;
   }
+  std::optional<proto::Gear> gear;  // the Tarnished's, in every snapshot
+  Game game;                        // answers for the names, where a test gives the tables
   std::optional<proto::Clock> clock;  // the game's, in every snapshot
   std::uint8_t ng = 0;  // the game's count of journeys done
   void world(int snapshots) {
     for (int i = 0; i < snapshots; ++i) {
       t += 250;
-      const Outputs o = feed(in(snap()));
+      proto::WorldSnapshot w = snap();
+      w.new_text = game.next.new_text;
+      w.new_params = game.next.new_params;
+      game.next = proto::WorldSnapshot{};
+      const Outputs o = feed(in(w));
+      if (!game.texts.empty()) game.take(o.game);
       if (o.ui.page && o.ui.page->kind == proto::PageKind::Speech) {
         t += 10;
         (void)feed(CoreInput{proto::UiEvent{proto::UiEvent::PageShown{o.ui.page->id, t}}});
@@ -189,7 +198,7 @@ struct Session {
     REQUIRE(core.memory_busy());
     return *memory_id;
   }
-  void memory_reply(proto::RequestId id) {
+  void memory_reply(proto::RequestId id, const json& feeling = nullptr) {
     proto::LlmEvent e;
     e.kind = proto::EventKind::Ended;
     e.id = id;
@@ -198,7 +207,8 @@ struct Session {
                         {"keep", json::array()},
                         {"keepsakes", json::array()},
                         {"told_name", nullptr},
-                        {"disposition_delta", 0}}
+                        {"disposition_delta", 0},
+                        {"feeling", feeling}}
                        .dump();
     (void)feed(CoreInput{e});
   }
@@ -293,6 +303,11 @@ TEST_CASE("store path: the world waits for Opened; speech goes out in its step; 
   CHECK(one(*d, "SELECT json_extract(payload, '$.reason') FROM events WHERE kind = 'ConversationEnded'") == "travel");
   CHECK(one(*d, "SELECT json_extract(payload, '$.stage') FROM events WHERE kind = 'ConversationEnded'") != "");
   CHECK(one(*d, "SELECT value FROM npc_facts WHERE persona = 'lantern_keeper' AND key = 'met_count'") == "1");
+  // The loading screen that ended it hides the player: it is dated as they last stood, never at play time 0, which
+  // would tell the persona that a long while has passed (journal.cpp).
+  CHECK(one(*d, "SELECT ended_pt > started_pt FROM conversations") == "1");
+  CHECK(one(*d, "SELECT value = (SELECT ended_pt FROM conversations) FROM npc_facts WHERE persona = 'lantern_keeper' "
+                "AND key = 'last_met_pt'") == "1");
   // The keeper's one knowledge line was chosen for block 7 (proposal 0006 §5), and the conversation's row says so by
   // the unit's id and certainty, never by its text: the memory job reads the text from the content. (This core runs
   // on stub templates; the shipped block 7 is in the prompt goldens.)
@@ -353,6 +368,91 @@ TEST_CASE("store path: the next session's chat box opens on the file's lines, ab
   CHECK(h[1].text == "Hm. It keeps me as I keep it.");
   CHECK(h[1].to == std::optional<Who>{Who::Tarnished});
   CHECK(h[1].earlier);
+}
+
+TEST_CASE("store path: a talk cut short by the title, with no loading screen between, has its end in the file") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  s.leave();
+  REQUIRE(s.core.state().phase == Phase::Title);
+  CHECK(s.core.store().mode() == StorePath::Mode::Off);
+  CHECK(std::count_if(s.sent.begin(), s.sent.end(),
+                      [](const proto::DbRequest& r) { return std::holds_alternative<db::Close>(r.op); }) == 1);
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  CHECK(one(*d, "SELECT persona || ':' || end_reason FROM conversations") == "lantern_keeper:dormant");
+  CHECK(one(*d, "SELECT ended_pt > started_pt FROM conversations") == "1");
+  CHECK(one(*d, "SELECT count(*) FROM events WHERE kind = 'ConversationEnded'") == "1");
+  CHECK(one(*d, "SELECT json_array_length(shown_context) FROM conversations") == "1");
+}
+
+TEST_CASE("store path: at the next meeting they remember the Tarnished in other armour, with another weapon") {
+  TempDir dir;
+  const auto start = [](Session& s, std::uint32_t chest, std::uint32_t weapon) {
+    s.gear.emplace();
+    s.gear->chest = chest;
+    s.gear->right_weapon = weapon;
+    s.game.texts = {{11, 9000100, "Reed-cutter"}, {11, 9100000, "Eel Spear"}, {12, 510100, "Ferryman's Coat"},
+                    {12, 520100, "Weir Mail"}};
+    NameTables tables{{7}, std::uint8_t{1}};
+    tables.items[static_cast<std::size_t>(proto::ItemKind::Weapon)] = {11};
+    tables.items[static_cast<std::size_t>(proto::ItemKind::Armour)] = {12};
+    s.core.set_name_tables(tables);
+    s.boot();
+    s.world(30);
+    REQUIRE(s.core.state().gate_open);
+    // The box opens, and what is remembered is read, a second before the first line is typed.
+    (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+    s.world(4);
+  };
+  {
+    Session s(dir.path() / "saves");
+    start(s, 510100, 9000100);
+    s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+    CHECK(s.speech.prompt.scene.before.empty());  // a first meeting
+    s.leave();
+  }
+  {
+    Session s(dir.path() / "saves", 700000);
+    start(s, 520100, 9000103);  // other armour; the same weapon, three levels up
+    s.talk("Is it still burning?", "It is.");
+    CHECK(s.speech.prompt.scene.before == "in other armour");
+    s.leave();
+  }
+  Session s(dir.path() / "saves", 800000);
+  start(s, 520100, 9100000);
+  s.talk("And now?", "Still.");
+  CHECK(s.speech.prompt.scene.tarnished.find("in Weir Mail, carrying Eel Spear") != std::string::npos);
+  CHECK(s.speech.prompt.scene.before == "carrying another weapon");
+}
+
+TEST_CASE("store path: what a talk left it feeling is kept with the journal, and is there at the next meeting") {
+  TempDir dir;
+  const std::string felt = "I am uneasy, for nobody had asked me that before.";
+  {
+    Session s(dir.path() / "saves");
+    s.boot();
+    s.world(30);
+    s.memory_reply(s.memory_asked(), felt);
+    s.world(4);
+    CHECK(s.commits() == 1);
+    s.leave();
+  }
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  CHECK(one(*d, "SELECT feeling FROM npc_journal") == felt);
+  Session s(dir.path() / "saves", 700000);
+  s.boot();
+  s.world(30);
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  s.world(4);
+  const MemoryBundle* b = s.core.store().bundle("lantern_keeper");
+  REQUIRE(b != nullptr);
+  REQUIRE(b->journal.has_value());
+  CHECK(b->journal->feeling == felt);
 }
 
 TEST_CASE("store path: a knowledge line the talk touches is chosen from the Tarnished's line, and recorded as shown") {

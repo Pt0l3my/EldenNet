@@ -125,6 +125,7 @@ Chr sample_chr(std::uint32_t n) {
   if (n % 4 == 0) c.off = n % 8 == 0;
   if (n % 3 == 1) c.rests = n % 2 == 0;
   if (n % 5 == 1) c.noticed = n % 2 == 1;
+  c.followed = n % 4 == 2;
   c.block = BlockId::of(96, static_cast<std::uint8_t>(n), 0, 0);
   c.pos = {static_cast<float>(n), -static_cast<float>(n), 1.5f};
   return c;

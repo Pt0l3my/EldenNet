@@ -189,6 +189,7 @@ TEST_CASE("playthrough: a journal version commits with its watermark, the job do
   c.version.told_name = "Wren";
   c.version.told_name_verified = true;
   c.version.disposition = 1;
+  c.version.feeling = "I was glad of the company.";
   c.version.model_fp = "m";
   c.version.prompt_hash = "p";
   c.version.persona_hash = "h";
@@ -203,6 +204,7 @@ TEST_CASE("playthrough: a journal version commits with its watermark, the job do
   REQUIRE(b->journal);
   CHECK(b->journal->summary == "I met a newcomer.");
   CHECK(b->journal->told_name == "Wren");
+  CHECK(b->journal->feeling == "I was glad of the company.");
   CHECK(b->journal->told_name_verified);
   CHECK(b->journal->upto_event_id == kFirstEvent + 3);
   REQUIRE(b->facts.size() == 1);
@@ -235,10 +237,12 @@ TEST_CASE("playthrough: the bundle's tail is the last six direct lines of the la
   CHECK_FALSE(bundle(pt, proto::db::Bundle{1, "kale"})->prev_conv);
   proto::ConversationRow end = conversation(1, "kale", 1000);
   end.ended_pt = 2000;
+  end.shown_context = R"([{"gear":[1,2]}])";
   REQUIRE(conv_close(pt, end));
   auto b = bundle(pt, proto::db::Bundle{1, "kale"});
   REQUIRE(b);
   REQUIRE(b->prev_conv == 1);
+  CHECK(b->prev_shown == R"([{"gear":[1,2]}])");
   REQUIRE(b->prev_tail.size() == kTailLines);
   CHECK(b->prev_tail.front().text == "line 2");
   CHECK(b->prev_tail.back().text == "line 7");

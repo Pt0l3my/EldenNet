@@ -1223,16 +1223,19 @@ constexpr auto kKeys = std::to_array<Key>({
     // Since package 60 (schema 48), among the layout's readings: by a character near, whether it rests in a pose and how
     // far it has noticed the player (LayoutFound's `leads` names the columns).
     U("leads_looks"), AU("leads_rows"), U("leads_more"),
+    // Since package 61 (schema 49), there too: the characters asked for by their handles, near or not (LayoutFound's
+    // `bodies` names the columns), and how the nearest eight were found by theirs.
+    U("bodies_looks"), AU("bodies_rows"), U("bodies_more"), AU("bodies_near"), U("bodies_odd"), U("bodies_most_us"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 48, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 49, kKeys, report::kMaxLargeReportBytes};
 
 // Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
 // refuses the report and all that the run gathered.
 constexpr bool fits_whole(std::size_t rows, std::size_t columns) { return rows * columns <= report::kMaxArrayItems; }
 static_assert(fits_whole(LayoutWatch::kMaxStands, 9) && fits_whole(LayoutWatch::kMaxFelled, 9) &&
-              fits_whole(LayoutWatch::kMaxLeads, 9));
+              fits_whole(LayoutWatch::kMaxLeads, 9) && fits_whole(LayoutWatch::kMaxBodies, LayoutWatch::kBodyColumns));
 static_assert(fits_whole(TablesSeek::kMaxTableRows, TablesSeek::kRowColumns) && fits_whole(TablesSeek::kMaxRangeRows, 3) &&
               fits_whole(StoresWatch::kMaxGoodsRows, 5) && fits_whole(StoresWatch::kMaxGearRows, 5) &&
               fits_whole(TablesSeek::kMaxNameAnswers, 8) && fits_whole(SmallWatch::kMaxEvents, 6));
@@ -2971,6 +2974,14 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.number("leads_looks", f.leads_looks);
       numbers(w, "leads_rows", f.leads);
       w.number("leads_more", f.leads_more);
+    }
+    if (f.bodies_looks != 0) {
+      w.number("bodies_looks", f.bodies_looks);
+      numbers(w, "bodies_rows", f.bodies);
+      w.number("bodies_more", f.bodies_more);
+      numbers(w, "bodies_near", f.bodies_near);
+      w.number("bodies_odd", f.bodies_odd);
+      w.number("bodies_most_us", f.bodies_most_us);
     }
     w.end_object();
   }

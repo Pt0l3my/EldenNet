@@ -12,10 +12,6 @@ always  fact    stock_lacks
 =9      fact    lore.places.limgrave.castle#lord
 =9      fact    lore.places.limgrave.castle#warden
 =4      rumour  lore.places.weeping_peninsula.headland#castle
-=2      fact    lore.places.limgrave.roads
-=2      fact    lore.places.stormhill.hill
-=2      rumour  lore.places.stormveil.within
-=2      rumour  lore.places.stormveil.within#gate
 
 == kale_asked_of_this_place: kale at fresh
 always  fact    trade
@@ -86,10 +82,6 @@ always  fact    stock_lacks
 =9      fact    lore.places.roundtable.hold#peace
 =3      fact    lore.powers.fingers.two_fingers
 =3      rumour  lore.powers.fingers.two_fingers#chosen
-=3      fact    lore.powers.fingers.two_fingers#maidenless
-=3      fact    lore.powers.fingers.two_fingers#maidens
-=3      fact    lore.powers.fingers.two_fingers#readers
-=2      fact    lore.figures.the_hold.corhyn
 
 == gideon_in_the_hold: gideon_ofnir at two_runes
 =9      fact    lore.places.roundtable.hold
@@ -98,10 +90,6 @@ always  fact    stock_lacks
 =9      fact    lore.places.roundtable.hold#peace
 =3      fact    lore.powers.fingers.two_fingers
 =3      rumour  lore.powers.fingers.two_fingers#chosen
-=3      fact    lore.powers.fingers.two_fingers#maidenless
-=3      fact    lore.powers.fingers.two_fingers#maidens
-=3      fact    lore.powers.fingers.two_fingers#readers
-=2      fact    lore.figures.the_hold.d
 
 == roderika_among_strangers: roderika at after_godrick
 =2      fact    lore.customs.trade.wayside
@@ -110,10 +98,6 @@ always  fact    stock_lacks
 =2      rumour  lore.figures.as_found.kale
 =2      rumour  lore.peoples.merchants.road_traders
 =2      rumour  lore.peoples.merchants.road_traders#people
-=2      rumour  lore.peoples.merchants.road_traders#routes
-=2      rumour  lore.peoples.merchants.road_traders#welcome
-=2      fact    lore.peoples.misbegotten.servants
-=2      fact    lore.peoples.misbegotten.servants#punishment
 
 == roderika_beside_one_untold: roderika at after_godrick
 
@@ -126,8 +110,6 @@ always  fact    stock_lacks
 =6      fact    lore.things.crafts.smithing#miners
 =6      fact    lore.things.crafts.smithing#stones
 =4      rumour  lore.places.stormhill.hill#carriages
-=4      fact    lore.places.roundtable.hold
-=4      fact    lore.places.roundtable.hold#errand
 
 == irina_after_a_fight_near: irina at fresh
 =3      fact    lore.places.weeping_peninsula.headland#castle
@@ -137,7 +119,6 @@ always  fact    stock_lacks
 =7      fact    lore.places.roundtable.hold#errand
 =7      fact    lore.places.roundtable.hold#folk
 =7      fact    lore.places.roundtable.hold#peace
-=4      fact    lore.figures.the_hold.gideon
 =4      fact    lore.figures.the_hold.hewg
 =4      fact    lore.figures.the_hold.hewg#chain
 =4      fact    lore.things.crafts.smithing
@@ -151,10 +132,6 @@ always  fact    stock_lacks
 =4      fact    lore.powers.erdtree.tree#minor
 =4      fact    lore.powers.grace.guidance#blessing
 =4      fact    lore.powers.grace.guidance#rest
-=2      fact    lore.powers.fingers.two_fingers
-=2      rumour  lore.powers.fingers.two_fingers#chosen
-=2      fact    lore.powers.fingers.two_fingers#maidenless
-=2      fact    lore.powers.fingers.two_fingers#maidens
 
 == kale_himself: kale at fresh
 always  fact    trade
@@ -167,10 +144,6 @@ always  fact    stock_lacks
 =4      fact    lore.customs.roads.night_roads#riders
 =2      fact    lore.beasts.vermin.vermin#bats
 =2      fact    lore.customs.roads.night_roads
-=2      fact    lore.customs.roads.night_roads#cellars
-=2      fact    lore.places.limgrave.roads
-=2      rumour  lore.places.limgrave.roads#dragon
-=2      fact    lore.places.limgrave.roads#lie
 
 == kale_asked_of_the_boatman_by_his_name: kale at fresh
 always  fact    trade
@@ -179,10 +152,6 @@ always  fact    stock_lacks
 =8      rumour  lore.beasts.the_dead.risen#boatmen
 =2      fact    lore.places.limgrave.summonwater
 =2      rumour  lore.beasts.spirit_beasts.spirits
-=2      rumour  lore.beasts.spirit_beasts.spirits#steed
-=2      fact    lore.beasts.the_dead.risen
-=2      rumour  lore.beasts.the_dead.risen#live_in_death
-=2      fact    lore.beasts.the_dead.risen#rotting
 
 == gowry_asked_of_the_flame_by_its_name: gowry at after_radahn
 =4      rumour  lore.powers.frenzy.yellow_madness
@@ -191,8 +160,6 @@ always  fact    stock_lacks
 =2      fact    lore.peoples.commoners.folk
 =2      fact    lore.peoples.commoners.folk#children
 =2      fact    lore.peoples.commoners.folk#few
-=2      fact    lore.peoples.commoners.folk#wary
-=2      fact    lore.peoples.commoners.folk#work
 
 == thops_asked_of_the_champion_by_his_name: thops at after_godrick
 =5      fact    lore.history.age_of_the_tree.lake_wars
@@ -203,8 +170,6 @@ always  fact    stock_lacks
 =4      rumour  lore.figures.golden_lineage.radagon#statue
 =4      fact    lore.figures.golden_lineage.radagon#why
 =4      fact    lore.figures.golden_lineage.radagon_champion
-=2      fact    lore.figures.carian.rennala#children
-=2      fact    lore.figures.carian.rennala#left
 
 == gideon_asked_of_the_second_lift: gideon_ofnir at after_morgott
 =4      rumour  lore.places.mountaintops.snows#way
@@ -213,10 +178,6 @@ always  fact    stock_lacks
 =2      rumour  lore.places.liurnia.frenzy_tower
 =2      rumour  lore.places.liurnia.highways#bellum
 =2      rumour  lore.places.altus.plateau#ways
-=2      rumour  lore.figures.road.borealis
-=2      rumour  lore.figures.road.niall
-=2      rumour  lore.peoples.giants.trolls
-=2      rumour  lore.peoples.giants.trolls#bound
 
 == merchant_asked_after_their_people: kale at fresh
 always  fact    trade
@@ -234,6 +195,5 @@ always  fact    craft
 =4      fact    lore.peoples.demi_humans.packs#dark
 =4      fact    lore.peoples.demi_humans.packs#speakers
 =2      fact    lore.places.limgrave.shore
-=2      fact    lore.places.limgrave.shore#dens
 
 == miriel_asked_after_his_people: miriel at lake_no_rune

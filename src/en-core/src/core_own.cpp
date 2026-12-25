@@ -217,7 +217,8 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
     const auto f = store_.facts().find(p.id);
     const MemoryBundle* bundle = store_.bundle(p.id);
     if (bundle != nullptr) {
-      for (const proto::StoredEvent& e : bundle->prev_tail) {
+      const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+      for (const proto::StoredEvent& e : fresh_tail(*bundle, pt)) {
         if (e.text) earlier.push_back(Turn{e.kind == "PlayerSaid" ? Turn::Who::Tarnished : Turn::Who::Persona, *e.text});
       }
     }
@@ -507,6 +508,10 @@ Scene Core::here(std::size_t persona) const {
     look.hp = pl.hp;
     look.seen = p.sees();
     s.tarnished = tarnished_look(look);
+    if (const MemoryBundle* b = store_.bundle(p.id); b != nullptr && b->gear.any()) {
+      s.before = look_before(look, named(proto::ItemKind::Armour, b->gear.worn),
+                             named(proto::ItemKind::Weapon, b->gear.held));
+    }
   }
   if (!p.sees()) return s;
   const augur::Tracker* self = nullptr;

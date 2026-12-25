@@ -101,8 +101,8 @@ TEST_CASE("lived: the record round-trips through the store's form; the prompt re
   std::string all;
   for (const proto::Message& x : *m) all += x.joined() + "\n";
   CHECK(all.find("You keep a record of how things have turned for Kalé") != std::string::npos);
-  CHECK(all.find("k3 [0.75, seen, with P1] \"They struck me in my own shop.\"") != std::string::npos);
-  CHECK(all.find("k5 [0.90, seen, with P1, keep]") != std::string::npos);  // the protected one
+  CHECK(all.find("k3 [never forgotten, seen, with P1] \"They struck me in my own shop.\"") != std::string::npos);
+  CHECK(all.find("k5 [never forgotten, seen, with P1, keep]") != std::string::npos);  // the protected one
   CHECK(all.find("t1 [towards P1, wary; from k3] \"The Tarnished is quick to strike.\"") != std::string::npos);
   CHECK(all.find("P1 the Tarnished") != std::string::npos);
   CHECK(lived_schema()["required"].size() == 5);
@@ -236,8 +236,15 @@ TEST_CASE("lived: another NPC comes with its keepsakes, by its letter, with a tr
   REQUIRE(m.has_value());
   std::string all;
   for (const proto::Message& x : *m) all += x.joined() + "\n";
-  CHECK(all.find("k6 [0.50, heard, with P2] \"Oda laughed at my prices.\"") != std::string::npos);
+  CHECK(all.find("k6 [kept, heard, with P2] \"Oda laughed at my prices.\"") != std::string::npos);
   CHECK(all.find("P2 Oda") != std::string::npos);
+  CHECK(all.find("THE LAST TALK") == std::string::npos);
+  in.talk = {{true, "Oda's lamp is cheap."}, {false, "So is mine."}};
+  const auto with_talk = lived_messages(pack->others, in);
+  REQUIRE(with_talk.has_value());
+  CAPTURE(with_talk->back().joined());
+  CHECK(with_talk->back().joined().find("The Tarnished: \"Oda's lamp is cheap.\"\n" + in.name + ": \"So is mine.\"\n") !=
+        std::string::npos);
   LivedCheck check;
   check.now = 30 * kHour;
   json t = toward("wary", {"k6"}, "Oda has a dry tongue.");

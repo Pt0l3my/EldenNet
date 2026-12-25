@@ -14,6 +14,7 @@
 
 #include "en/core/companions.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/here.hpp"  // weapon_shown
 #include "en/core/lived.hpp"
 #include "en/core/speech_lint.hpp"  // DeflectionRing
 #include "en/core/toasts.hpp"
@@ -245,6 +246,7 @@ struct Active {
   std::vector<std::pair<std::string, std::string>> shown_items;  // item, certainty word ("cue" marks a cued item)
   std::vector<std::string> cued_items;
   std::vector<std::string> shown_lines;
+  GearSeen gear;  // what the Tarnished had on them, as the partner last saw it
   // Block 7's knowledge units shown in this conversation (proposal 0006 §5: by id, never by text): id, version and
   // certainty word; and the ids of the last reply's lines, which the next turn's selection reads (MEM §5.4).
   struct ShownUnit {
@@ -847,7 +849,8 @@ struct Conversation::Impl {
     conv->shown_lines.push_back(line);
   }
 
-  // MEM §12.7: the world items by id (with their certainty, and a cue mark), then the "just now" lines, within the
+  // MEM §12.7: what the Tarnished had on them, for the next talk's block 9, then, for the memory job,
+  // the world items by id (with their certainty, and a cue mark), then the "just now" lines, within the
   // column's 4,096 bytes.
   [[nodiscard]] std::string shown_context_json() const {
     nlohmann::json a = nlohmann::json::array();
@@ -856,6 +859,7 @@ struct Conversation::Impl {
       t.push_back(next);
       return t.dump().size() <= 4096;
     };
+    if (conv->gear.any()) a.push_back(nlohmann::json{{"gear", {conv->gear.worn, conv->gear.held}}});
     for (const auto& [item, certainty] : conv->shown_items) {
       nlohmann::json e = {{"item", item}, {"certainty", certainty}};
       if (std::find(conv->cued_items.begin(), conv->cued_items.end(), item) != conv->cued_items.end()) e["cue"] = true;
@@ -1602,7 +1606,8 @@ struct Conversation::Impl {
     }
     if (!tarnished && !looks.empty()) tarnished.emplace().looks = looks;
     if (bundle != nullptr) {
-      for (const proto::StoredEvent& e : bundle->prev_tail) {
+      const proto::Pt pt = snap()->player ? static_cast<proto::Pt>(snap()->player->play_time_ms) : 0;
+      for (const proto::StoredEvent& e : fresh_tail(*bundle, pt)) {
         if (!e.text) continue;
         earlier.push_back(Turn{e.kind == "PlayerSaid" ? Turn::Who::Tarnished : Turn::Who::Persona, *e.text});
       }
@@ -1622,6 +1627,9 @@ struct Conversation::Impl {
     ctx.earlier = earlier;
     ctx.history = std::span<const Turn>(conv->turns.data(), split);
     ctx.scene = scene();
+    if (const proto::WorldSnapshot* s = snap(); s != nullptr && s->player && p.sees()) {
+      conv->gear = {s->player->gear.chest, weapon_shown(s->player->gear)};
+    }
     ctx.recap = recap;
     ctx.reminder = r.reminder;
     ctx.tally = conv->tally;  // block 11's tic note, carried from reply to reply

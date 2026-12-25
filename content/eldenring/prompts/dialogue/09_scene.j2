@@ -1,13 +1,14 @@
 {# Block 9, here and now (NPC §7.3): the place ("Here" where it is not known), the time and verified weather, at most
-   four nearby others, the Tarnished as seen, the "you, now" line when the persona is hurt, fighting or afflicted, and
-   at most three things just seen or heard, each a fragment with no stop of its own (a heard line too, MEM §1.4). At
-   most 210 tokens; its nearby others are trimmed last. #}
+   four nearby others, the Tarnished as seen (and in a talk's first exchange what was otherwise at the last meeting), the
+   "you, now" line when the persona is hurt, fighting or afflicted, and at most three things just seen or heard, each a
+   fragment with no stop of its own (a heard line too, MEM §1.4). At most 210 tokens; its nearby others are trimmed
+   last. #}
 [ user ]
 {% if not (empty(scene.place) and empty(scene.time_word) and empty(scene.nearby) and empty(scene.tarnished) and empty(scene.you_now) and empty(scene.just_now)) %}
 Here and now:
 {% if not (empty(scene.place) and empty(scene.time_word)) %}{% if empty(scene.place) %}Here{% else %}{{ scene.place }}{% endif %}{% if not empty(scene.time_word) %}, {{ scene.time_word }}{% endif %}{% if not empty(scene.weather_word) %}, {{ scene.weather_word }}{% endif %}.{% endif %}
 {% if not empty(scene.nearby) %}Nearby: {{ join(scene.nearby, "; ") }}.{% endif %}
-{% if not empty(scene.tarnished) %}The Tarnished: {{ scene.tarnished }}.{% endif %}
+{% if not empty(scene.tarnished) %}The Tarnished: {{ scene.tarnished }}.{% if empty(history) and not empty(scene.before) %} At your last meeting: {{ scene.before }}.{% endif %}{% endif %}
 {% if not empty(scene.you_now) %}You, now: {{ scene.you_now }}.{% endif %}
 {% if not empty(scene.just_now) %}Just now: {{ join(scene.just_now, "; ") }}.{% endif %}
 {% endif %}

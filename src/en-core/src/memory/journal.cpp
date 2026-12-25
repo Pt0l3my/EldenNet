@@ -123,6 +123,7 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
   j.told_name = v.told_name;
   j.told_name_verified = v.told_name_verified;
   j.told_name_heard = v.told_name_heard;
+  j.feeling = v.feeling.value_or(std::string());
   j.as_of_pt = v.as_of_pt;
   j.upto_event = v.upto_event_id;
   const json a = json::parse(v.keepsakes, nullptr, false);
@@ -205,6 +206,42 @@ std::string keepsakes_json(const std::vector<Keepsake>& keepsakes) {
   return a.dump();
 }
 
+GearSeen gear_seen(std::string_view shown_context) {
+  const json a = json::parse(shown_context, nullptr, false);
+  if (!a.is_array()) return {};
+  for (const json& e : a) {
+    if (!e.is_object() || !e.contains("gear")) continue;
+    const json& g = e["gear"];
+    if (!g.is_array() || g.size() != 2 || !g[0].is_number_unsigned() || !g[1].is_number_unsigned()) return {};
+    return {g[0].get<std::uint32_t>(), g[1].get<std::uint32_t>()};
+  }
+  return {};
+}
+
+std::span<const proto::StoredEvent> fresh_tail(const MemoryBundle& b, proto::Pt now) noexcept {
+  if (b.prev_tail.empty()) return {};
+  const proto::StoredEvent& last = b.prev_tail.back();
+  const bool taken_in = b.journal && !b.journal->summary.empty() && b.journal->upto_event >= last.id;
+  // A play time behind the talk's own is a save gone back: nothing of it is old.
+  if (taken_in && now >= last.t_play_ms + kTailFreshMs) return {};
+  return b.prev_tail;
+}
+
+std::string_view weight_word(double weight) noexcept {
+  std::string_view word = kWeightWords.front().word;
+  for (const WeightWord& w : kWeightWords) {
+    if (weight >= w.from - 1e-9) word = w.word;
+  }
+  return word;
+}
+
+std::optional<double> weight_of(std::string_view word) noexcept {
+  for (const WeightWord& w : kWeightWords) {
+    if (w.word == word) return w.written;
+  }
+  return std::nullopt;
+}
+
 std::optional<std::size_t> protected_keepsake(const Journal& j) noexcept {
   std::optional<std::size_t> best;
   for (std::size_t i = 0; i < j.keepsakes.size(); ++i) {
@@ -239,11 +276,17 @@ std::vector<std::size_t> heaviest_first(const Journal& j) {
 
 }  // namespace
 
+// The template's words around the feeling, for the estimate.
+static constexpr std::string_view kFeelingHead = "What your last talk left you with, in your own words:";
+static constexpr std::string_view kFeelingTail =
+    "Let it show as strongly as it truly takes you, even where it breaks your manner.";
+
 std::uint32_t block_tokens(const TarnishedBlock& b) noexcept {
   std::size_t bytes = std::string_view("[The Tarnished, as you know them]\n").size();
   if (!b.looks.empty()) bytes += b.looks.size() + std::string_view("As anyone sees them: \n").size();
   for (const std::string& f : b.facts) bytes += f.size() + 1;
   if (!b.disposition.empty()) bytes += b.disposition.size() + 1;
+  if (!b.feeling.empty()) bytes += b.feeling.size() + kFeelingHead.size() + kFeelingTail.size() + 3;
   if (!b.lived.empty()) bytes += std::string_view("Since then, in your own words:\n").size();
   for (const std::string& l : b.lived) bytes += l.size() + 1;
   if (!b.summary.empty()) bytes += b.summary.size() + std::string_view("In your own words: \"\"\n").size();
@@ -274,6 +317,7 @@ TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* 
   if (journal != nullptr) {
     b.disposition = disposition_words(journal->disposition, met);
     b.summary = journal->summary;
+    if (now.pt - journal->as_of_pt <= kFeelingMs) b.feeling = journal->feeling;
     const auto prot = protected_keepsake(*journal);
     for (const std::size_t i : heaviest_first(*journal)) {
       const Keepsake& k = journal->keepsakes[i];

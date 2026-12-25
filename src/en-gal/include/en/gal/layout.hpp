@@ -213,6 +213,23 @@ struct ParamList {
 };
 inline constexpr std::uint32_t kMaxHops = 4;
 
+// How a character's handle leads to its body (round 49). The characters' manager keeps sets of slots, each slot with a
+// body's address first. A handle's lower half holds the set's number (kHandleSetBits of them above kHandleSlotBits) and
+// the slot; its upper half the block. The sets from `first` on have a record each, `record_step` apart from `records`;
+// those below it are places with a block of their own, `block_step` apart from `blocks`, by the same record. The set
+// after the last of them, the open field's, has no slot by number: there the manager holds pairs of a handle and its
+// body's address, 16 bytes each, in the handles' order from `pairs` on, as many as the word at `pairs_len` says.
+struct ChrSets {
+  std::uint32_t records = 0, record_step = 0, first = 0, count = 0;
+  std::uint32_t blocks = 0, block_step = 0;
+  std::uint32_t number = 0, block = 0, slots_len = 0, slots = 0;  // in a set's record: all below kMaxSetRecord
+  std::uint32_t slot_step = 0;
+  std::uint32_t pairs = 0, pairs_len = 0, most = 0;  // `most`: no set of the game's has more slots, or pairs
+  std::uint32_t summoned = 0;                        // the number of the set that holds the player's summoned
+  LayoutStatus status = LayoutStatus::Lead;
+};
+inline constexpr std::uint32_t kHandleSlotBits = 20, kHandleSetBits = 8, kMaxSetRecord = 0x40;
+
 struct DlrfLayout {
   std::uint32_t name_ptr_off = 0;
   LayoutStatus status = LayoutStatus::Lead;
@@ -351,6 +368,7 @@ class Layout {
   [[nodiscard]] const std::vector<ParamLayout>& params() const noexcept { return params_; }
   [[nodiscard]] const std::optional<FmgLayout>& fmg() const noexcept { return fmg_; }
   [[nodiscard]] const std::optional<GearPlaces>& gear() const noexcept { return gear_; }
+  [[nodiscard]] const std::optional<ChrSets>& chr_sets() const noexcept { return chr_sets_; }
   [[nodiscard]] const std::optional<ParamList>& param_list() const noexcept { return param_list_; }
   [[nodiscard]] const std::optional<PlaceRowsLayout>& place_rows() const noexcept { return place_rows_; }
   [[nodiscard]] const std::optional<DlrfLayout>& dlrf() const noexcept { return dlrf_; }
@@ -402,6 +420,7 @@ class Layout {
   std::vector<ParamLayout> params_;
   std::optional<FmgLayout> fmg_;
   std::optional<GearPlaces> gear_;
+  std::optional<ChrSets> chr_sets_;
   std::optional<ParamList> param_list_;
   std::optional<PlaceRowsLayout> place_rows_;
   std::optional<DlrfLayout> dlrf_;

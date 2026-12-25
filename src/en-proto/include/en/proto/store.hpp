@@ -149,6 +149,7 @@ struct JournalVersion {
   std::int8_t disposition = 0;
   std::optional<std::string> told_name;
   bool told_name_verified = false, told_name_heard = false;
+  std::optional<std::string> feeling;  // what the last talk left, in its own words (MEM §2.4)
   std::string model_fp, prompt_hash, persona_hash;
   std::optional<RowId> job_id;
   std::int64_t written_wall = 0;
@@ -567,6 +568,7 @@ struct BundleResult {
   // The last committed direct lines of the most recent ended conversation with the persona (block 6a), oldest first.
   std::vector<StoredEvent> prev_tail;
   std::optional<RowId> prev_conv;
+  std::string prev_shown;           // that conversation's `shown_context`
   std::uint32_t pending_count = 0;  // events above the watermark visible to the persona
 };
 struct JobInputResult {
