@@ -132,13 +132,15 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // column that gives way on a narrow screen (D446), an empty picker's word in its box (D447) and a Change button for a key that
 // is there (D449): the same again; and at 0.2.168 (main 72c5e70) for a start beside an upscaler, or any mod that stands
 // in the making of the game's device (G50, D457), where 0.2.165 could end the game: the floor, the protocol and the ABI
-// stay, and of the headers only the test build's moves;
+// stay, and of the headers only the test build's moves; and at 0.2.170 (main 8e16410) for drawing beside an upscaler that
+// makes frames of its own (D459, D460) and for the game's own word on its picture, SDR or HDR (G51, D463), where 0.2.168
+// drew faded in SDR on an HDR display: the floor and every header stay;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 166};
-inline constexpr std::string_view kCommit = "72c5e70";  // GraceUI's main (D169 to D457), GraceUI 0.2.168
+inline constexpr std::string_view kCommit = "8e16410";  // GraceUI's main (D169 to D463), GraceUI 0.2.170
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {
