@@ -666,8 +666,9 @@ behind its in-game check, as the shipped checks record holds nothing.
 - **For the surfaces** (v0.4 slice 3): a line's surface is Label (a label with its feed line, where the overlay has
   the camera) unless `features.labels` is off, then Feed; its name is a persona's, or a card's `label_fallback` until
   the runtime NpcName reaches the core (the feed and the chevron show it; an on-screen label never does). After each
-  step the core asks the render feed for the heads of the model's Label lines' speakers (`SetTracked`, each once, at
-  most eight, whenever they change, and `SetTracked{}` once none is left). The overlay's side is en-overlay's
+  step the core asks the render feed for the heads of a talk's partner, of the page's speaker (`PageView::body`, empty
+  for a companion with no body) and of the model's Label lines' speakers (`SetTracked`, each once, at most eight,
+  whenever they change, and `SetTracked{}` once none is left; none at all with `features.labels` off). The overlay's side is en-overlay's
   `barks.hpp`.
 - **Bark pools' lines** (S13.2.a slice 9 part b; NPC §9.5; `pool_path.hpp`). `PoolCache` holds a card variant's
   generated lines by pool key (`{card}@{hash}/{variant}/{trigger}/{ctx}`), at most 16 a key, oldest first, each

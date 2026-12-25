@@ -11,8 +11,8 @@
 // from its glyph table, each emitted into the list on the shared atlas's texture id, scaled from the size GraceUI baked
 // it at to the surface's size at the content scale (GraceUI eldennet-changes §33). Dear ImGui is not used here.
 //
-// Motion is fades only, stepped at T6's pace (at most ten submits a second while GraceUI's ABI has no on_present,
-// WHY§364 (3)): 120 ms in (inside the hold), a 120 ms cross-fade to the next page, 350 ms out after the last. A Speech
+// Motion is fades only, stepped at T6's pace (at most ten submits a second, WHY§364 (3); what stands over a head is
+// drawn in every frame, floating.hpp): 120 ms in (inside the hold), a 120 ms cross-fade to the next page, 350 ms out after the last. A Speech
 // page's first frame drawn with a non-zero opacity is the one PageShown acknowledges (NPC §8.7 item 1).
 #include <array>
 #include <cstddef>

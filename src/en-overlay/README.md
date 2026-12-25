@@ -10,10 +10,10 @@ C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §3
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
 It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 8e16410, GraceUI
-0.2.170, ABI 1.23, protocol 1.38, whose uploads, on_present, pad_keyboard, flows, map tiles, D298,
-page keys, D306, desktop of windows, G46, capture bytes, D373, and kept picture in a panel, D434, it does not use; its log, D323, its set_panel_bounds,
+0.2.170, ABI 1.23, protocol 1.38, whose uploads, flows, map tiles, D298, page keys, D306, desktop of windows, G46, capture bytes, D373, and kept picture in a panel, D434, it does not use; its log, D323, its set_panel_bounds,
 D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
-(the box's mouse, proposal 0012 §3.7), its open_page, D375 (the box's sheet opening its settings' page, §3.6), its
+(the box's mouse, proposal 0012 §3.7), its callback for each frame, D259 (Floating Text, O257), its Steam keyboard,
+D276 (the box on a pad), its open_page, D375 (the box's sheet opening its settings' page, §3.6), its
 menu key in a notice, D393 (the setup's invitation), and its browser view's state and end, D408 (the dashboard with the
 game closed, O76), it calls behind their has_cap;
 built and tested against GraceUI 0.2.170, 8e16410; its floor,
@@ -198,9 +198,7 @@ The view takes no input (D142): F11 shows it and hides it.
   up to 250 ms for the head, and for a first render feed while the camera group reads, since the task stamps one only
   while the core tracks someone): at most two at once, none while a page is up, its anchor the head plus 2.0 m up,
   projected by the camera (the reading of the matrix the header states, until S1 confirms it), on screen within |ndc.x|
-  <= 0.97 and |ndc.y| <= 0.95 with a switch held 150 ms first, scaled and faded by NPC §10.3's distance steps with 0.75
-  m of hysteresis, laid out once at 32 characters and two lines, smoothed with τ = 60 ms in whole pixels, nearest first
-  with an overlapping one moved up by 6 px, held its `hold_ms` and faded over 350 ms, and never naming its speaker. Off
+  <= 0.97 and |ndc.y| <= 0.95 with a switch held 150 ms first, drawn as Floating Text (below), nearest first, held its `hold_ms` and faded over 350 ms, and never naming its speaker. Off
   screen within 12 m it is an edge chevron with the name, 3% in; beyond 12 m at the line's first frame the line is
   dropped (`BarkDropped{Offscreen}`), and later only its label is hidden. A first frame past the deadline is never drawn
   (`BarkDropped{Late}`); a line let go of while shown fades over 300 ms, and one let go of unshown goes at once and is
@@ -211,8 +209,32 @@ The view takes no input (D142): F11 shows it and hides it.
   100 ms as the other panels are, and hidden when no line is left. A line's first submitted frame raises its
   `BarkShown{id, t_ms}` (T6's mono clock, which the core and the render feed's stamp share), and the stage's drops
   their `BarkDropped`; `take_bark_notes()` says what each line had at its first frame (a label, a chevron or the feed's
-  line alone), for the DLL's log. Nothing but panels: no hook, no `on_present` callback, so the labels follow the camera
-  at T6's pace.
+  line alone), for the DLL's log. The feed and the chevrons are drawn at T6's pace; the labels are Floating Text's.
+
+## Floating Text (`floating.hpp`; O257, NPC §10.3)
+
+What people say stands over their heads: the pages of a reply, the "…" while they think, and the lines they say of their
+own accord. `features.labels` switches it, and Settings › Interface sets its size (75 to 200 %), its height (-1 to 2 m)
+and whether the name stands over it (`Style`).
+
+- **Two threads.** T6 lays the words out ten times a second into a `Sheet` (at most four blocks: their glyphs, whose head
+  each is over, how strong it is now and 100 ms later). GraceUI's present thread asks `Follower` for each frame shown
+  (`set_on_present`, D259, on a panel of its own), and `Follower` puts each block over its head there. Both the sheets and
+  the render feeds reach it through `en::proto::Latest`, a triple buffer: no lock, no wait, no allocation.
+- **When.** The words stand where the head was one game frame ago (`kBehindFrames`), between the two camera readings on
+  either side of that moment. The frame on the screen shows the game a little behind its newest step, and a frame an
+  upscaler makes shows a moment between two of them; with the newest reading alone the words would tremble. A head that
+  jumps half the screen from one reading to the next is a cut, and the words go there at once.
+- **Where.** 2.0 m and the height setting over the speaker's place, centred; whole inside the screen, 3 % in; a block over
+  another slides clear of it. The size is 26 px at 1080 lines, times the size setting, the display's content scale and
+  `barks::size_at` for the distance (from 1 at 5 m to 0.6 at 40 m), never in steps. Nothing fades with distance within
+  20 m.
+- **A page's place** (`PagePlace`): over the head while its speaker is on screen within 25 m, else in the lower third,
+  with 150 ms held first and a cross-fade of 200 ms. A companion with no body, a GraceUI without the callback and Floating
+  Text off all leave it in the lower third.
+- **If the present thread stops drawing** (a sheet no frame took within 300 ms), pages go to the lower third, until its
+  frames come again. The DLL's log says it all: `floating page= state= body=` at each change, and
+  `floating_run frames= moved= spent_us= gap_us=` once the words have gone.
 
 ## The F11 view (`view.hpp`)
 
