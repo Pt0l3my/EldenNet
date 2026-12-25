@@ -3958,9 +3958,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     for a second after its last sign. To set by the game: the 5 s, by how long its own lines take to begin (S10.1.m).
     Later (2026-12-24, engine 2d7b0afb; WHY§1748): S3's observer has passed, so characters speak first in the game from
     the package after 0.1.0-play.5 on. To watch in the owner's play: how often, and whether ever over the game's own.
-- r The chat box opens with nobody at hand, and the line finds its listener when it is sent [next]
+- r The chat box opens with nobody at hand, and the line finds its listener when it is sent [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2
   - gives: the owner's wish of 2026-12-25, for the package after 0.1.0-play.7.
+    Merged with x, which built it on 2026-12-25.
 - s Floating Text: replies and lines people start above the speaker's head, with a size and a height [done]
   - refs: O257, NPC§10.3, WHY§1900, WHY§1901, WHY§1902, WHY§1903
   - gives: the owner's wish of 2026-12-25; it takes the place of the floating labels of S13.2.a's third slice. Built the
@@ -4020,6 +4021,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O262, NPC§9.5, WHY§1847
   - gives: the owner's words after 0.1.0-play.7, where sixty calls went out in two bursts. Built on 2026-12-25 (engine
     f270263c). To judge in the game: whether the lines come in time on the owner's own model.
+- z What to test shown over the game: the step to do now, a tick for each one done, notes and pictures [active]
+  - refs: O265, O258, WHY§1869
+  - gives: the owner's wish of 2026-12-25. The launcher's panel of the reader's rounds, given a file of steps in each test
+    build. Lodestar builds the list, the answers and the keys; the steps, the packing with the logs and the sign that
+    a menu shows the player's name are the engine's.
 
 ### S13.3 GraceUI 0.4
 

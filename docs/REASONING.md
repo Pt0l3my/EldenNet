@@ -1883,6 +1883,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1865 | 2026-12-25 | A telling needs room: a reply was cut after three sentences, and one line can't vouch for another | FACT, DECIDED | `#engine` `#prompts` `#tests` |
 | 1866 | 2026-12-25 | What was told is kept as marks in the talk's own record, and the log files leave the game's words out | DECIDED | `#engine` `#memory` `#privacy` |
 | 1867 | 2026-12-25 | A `"*"` run's name in Jobrunner was a stand-in kept too long, and it cost the replies at a restart | FACT | `#tools` `#jobrunner` |
+| 1868 | 2026-12-25 | The box closing with the line sent took the portrait of somebody without a body with it | FACT, DECIDED | `#engine` `#overlay` |
+| 1869 | 2026-12-25 | The steps of a test stand in the launcher's panel, for every kind of test build | DECIDED, FACT | `#engine` `#launcher` `#lodestar` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -24000,6 +24002,7 @@ S14.1.m
   was taken: the overlay asks GraceUI once for each box and lets it go with the box. A journey forgotten takes the note
   with it, or the next meeting would never be pictured; an NPC's own forgetting does not, for the picture is the
   player's.
+- Later (2026-12-25, WHY§1868): it also stands beside the words alone, once the box has gone.
 
 ### 1687. Jobrunner runs one job at a time, by the order pressed
 
@@ -26471,6 +26474,32 @@ O202, WHY§1149, S13.2.u
 - (DECIDED) The owner asked for "comprehensive logger" and "a download log pack feature", "as 7z". The log goes through
   the same cut as every error text (no address, path or key), and is given no prompt, reply or typed word at all, so
   the packed logs can be sent as they are.
+
+### 1868. The box closing with the line sent took the portrait of somebody without a body with it
+
+`2026-12-25` · FACT, DECIDED · `#engine` `#overlay` · refs: O243, O253, WHY§1686, NPC§10.1
+
+- (FACT) Since 0.1.0-prealpha.8 the box leaves as the line is sent. The portrait stood beside the box alone, so it was
+  gone before the answer came, and it was never there for a line they said unasked. No test showed it, since the fake
+  game's case for the portrait keeps the box up by a setting.
+- (DECIDED, Engine) With no box up it stands beside the block their words are wrapped in, by the same rule of sides, at
+  the size it had beside the box, while the words are up. It fades with them, and never stands alone.
+- (METHOD) A case that sets away a rule players have by default doesn't test what players see. Such a case gets a twin
+  without the setting.
+
+### 1869. The steps of a test stand in the launcher's panel, for every kind of test build
+
+`2026-12-25` · DECIDED, FACT · `#engine` `#launcher` `#lodestar` · refs: O265, S13.2.z
+
+- (FACT, Lodestar) The rounds of the reader have had such a panel since 2026-11-22, by the owner's own wish: a window of
+  the launcher's over the game that never takes the keyboard, with the steps, a tick, a timer, a note box and a key that
+  marks the moment. The owner stumbled over steps that didn't say who, where, the nearest grace and the way, over "not
+  gathered" with no reason, and over steps that last long.
+- (DECIDED, Engine with Lodestar) The same panel serves the playable builds, and none is drawn in the game. It costs the
+  game nothing, it can still ask after a crash, and each answer is on the disk at once. Its price: a game in exclusive
+  full screen covers it.
+- (DECIDED, Engine) One step at a time. As expected, something was wrong (with a note), skip, and a picture. Pictures are
+  taken by a key alone, and leave the PC only in the file of logs the tester packs and sends.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

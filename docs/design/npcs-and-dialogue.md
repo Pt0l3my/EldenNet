@@ -3449,6 +3449,10 @@ it, their feet level, on the side with more room (the right if equal) and 16 px 
 the picture 4 px inside, its foot darkened over 48 px. It comes with their first words over 240 ms, stands at 0.6 while
 they are silent, moves with the box, and goes with it, at once in danger. No name on it: the box has it.
 
+*2026-12-25 (WHY§1868):* the box leaves as the line is sent (O253), so with none up the portrait stands beside the block
+their words are wrapped in, by the same rule, at the size it had beside the box. It is there while the words are, for a
+line said unasked too, and fades with them over 240 ms. A box opened again in the same talk has it at 0.6 at once.
+
 ### 10.2 Visibility rules
 
 | State | Pages | Chat / call-out box | Labels, feed, hint, marker | Toasts | Banner, badge |

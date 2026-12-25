@@ -6298,3 +6298,23 @@ passage of at most 400 bytes at a time, from the player's own game.
 which come first, are a question of their own.
 
 **Follows from.** O256, O195, O212, O258; WHY§1571.
+
+## O265
+
+**A panel over the game that says what to test, with ticks and pictures** · *2026-12-25 · Decided by the owner*
+
+**Question.** The steps of a test build came as a sheet beside the package, read on a second screen or before the game.
+
+**Decision.** A panel over the game shows the step to do now, with a tick for each one done and a way to take a picture.
+
+**Owner's words.** "could you also add an in-game UI stating what to do with checks and screenshot featrure? ask lorestar
+agent about this." (2026-12-25)
+
+**What it changes.** The panel is the one the reader's rounds have (built by the Lodestar session, at the owner's wish of
+2026-11-22): a window of the launcher's own over the game, which never takes the keyboard. Test builds carry their steps
+as a file: title, where, what to do, what should happen, minutes. Each answer (as expected, something was wrong, skipped)
+is written at once with its time, and a note may go with it. A picture is taken when its key is pressed or a step is
+confirmed, never otherwise; it stays on the player's PC, and goes into **Pack all logs**, which says how many it holds.
+Releases for players carry no steps, so no panel.
+
+**Follows from.** O183, O221, O258, O259.
