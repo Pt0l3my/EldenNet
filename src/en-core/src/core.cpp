@@ -1058,6 +1058,7 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
   if (state_.phase != Phase::InWorld || !content_loaded_) return;
   for (const proto::Chr& c : s.chars) {
     if (companion_of(c.handle)) continue;  // no row and no bar of the game's: by an earlier sighting (run_met)
+    if (names_.heights() && c.dist_m <= NpcNames::kHeightNearM) names_.want_row(c.param);
     if (const auto b = directory_.index().resolve(c); b && b->persona < shown_by_.size()) {
       shown_by_[b->persona].row = c.param;
       names_.want(c.param);

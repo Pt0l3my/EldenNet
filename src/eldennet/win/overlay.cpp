@@ -60,6 +60,7 @@ struct OverlayLink {
   GraceUiStatus refused = GRACEUI_OK;
   GraceUiStatus page_refused = GRACEUI_OK;
   std::uint32_t plain_changes = 0;  // the surfaces' changes of Plain text logged (D268)
+  bool heights_told = false;        // whether the log has what the known rows' heights came to
   std::string_view page_at;         // Floating Text: where a page was last logged to be, and its state (literals)
   std::string_view floating_state;
   std::uint32_t choice_shown = 0;   // the rollback choice's panel last logged as shown, by its id
@@ -938,6 +939,17 @@ void overlay_event(const en::augur::Event& ev) noexcept { g_events.push(view_eve
 
 std::uint64_t overlay_events_seen() noexcept { return g_events.seen(); }
 
+// Those near who are taller than the place where words stand by default leaves free, by the game's own table.
+std::vector<en::overlay::floating::Tall> tall_ones(const en::core::Core& core, const en::proto::WorldSnapshot* w) {
+  std::vector<en::overlay::floating::Tall> out;
+  if (w == nullptr) return out;
+  for (const en::proto::Chr& c : w->chars) {
+    const std::optional<float> m = core.names().height_of(c.param);
+    if (m && *m + en::overlay::floating::kOverTallM > en::overlay::barks::kLabelHeightM) out.push_back({c.handle, *m});
+  }
+  return out;
+}
+
 void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSnapshot* latest, std::uint64_t tripped,
                   std::uint64_t now, std::vector<en::proto::UiEvent>& ui) noexcept {
   // The space's logs stream takes every line T11 wrote, from T1's first, whether GraceUI is there or not.
@@ -1018,8 +1030,13 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       log(Line("world").hex("flags", flags).num("status", st));
       link->world = flags;
     }
-    // The talk and skip keys: the game's own wherever nobody can be talked with (keys_live).
     if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr) {
+      if (const auto& proof = core.names().proof(); proof && !link->heights_told) {
+        link->heights_told = true;  // whether the game's table says how tall people are, by the rows we know
+        log(Line("heights").num("rows", proof->of).num("agree", proof->agree).flag("used", proof->holds()));
+      }
+      sf->tall(tall_ones(core, latest));
+      // The talk and skip keys: the game's own wherever nobody can be talked with (keys_live).
       const bool live = en::overlay::keys_live(in);
       if (sf->keys(live)) log(Line("keys").flag("live", live), LogLevel::Debug);
     }
@@ -1320,7 +1337,8 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
       if (at != link->page_at || sf->floating_state() != link->floating_state) {
         link->page_at = at;
         link->floating_state = sf->floating_state();
-        log(Line("floating").word("page", at).word("state", link->floating_state).flag("body", model.page->body.raw != 0));
+        log(Line("floating").word("page", at).word("state", link->floating_state).flag("body", model.page->body.raw != 0)
+                .num("up_cm", std::lround(sf->page_lift() * 100.0f)));
       }
     }
     if (en::overlay::Surfaces* sf = o.surfaces()) {

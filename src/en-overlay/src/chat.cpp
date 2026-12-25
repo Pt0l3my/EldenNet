@@ -1654,6 +1654,12 @@ void Surfaces::show_barks(const proto::UiModel& model, const barks::Camera& came
 
 // ---- Floating Text (floating.hpp) ----
 
+void Surfaces::tall(std::vector<floating::Tall> tall) noexcept {
+  if (tall == tall_) return;
+  tall_ = std::move(tall);
+  stage_.tall(tall_);
+}
+
 void Surfaces::floating(const floating::Style& s) noexcept {
   floating_ = floating::clamped(s);
   stage_.style(floating_);
@@ -1745,7 +1751,7 @@ void Surfaces::show_over(std::uint64_t now) {
                   (std::uint64_t{d.page.id.conv & 0xFFFFu} << 40) | (std::uint64_t{d.page.id.reply} << 8) |
                   d.page.id.index;
         item.body = d.page.body;
-        item.lift_m = floating::lift(floating_);
+        item.lift_m = floating::lift(floating_, floating::tall_of(tall_, d.page.body));
         item.alpha = d.alpha * head;
         for (const surfaces::LowerThird::Drawn& n : next) {
           if (n.page.id == d.page.id && n.page.kind == d.page.kind) item.alpha_next = n.alpha * head_later;
@@ -1851,7 +1857,8 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     said_.reset();
   }
   const bool over = ((said_ && said_->body.raw != 0) || !model.barks.empty() || over_wait_ != 0) && over_works(now);
-  place_.update(said_ ? &*said_ : nullptr, camera, display_, floating_, over, now);
+  place_.update(said_ ? &*said_ : nullptr, camera, display_, floating_, over, now,
+                said_ ? floating::tall_of(tall_, said_->body) : 0.0f);
   if (page_seq_ != 0 && follower_ && follower_->drawn() >= page_seq_) {
     page_seq_ = 0;
     acknowledged();  // a frame of the game has shown it
