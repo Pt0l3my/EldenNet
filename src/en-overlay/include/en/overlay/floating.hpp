@@ -8,6 +8,10 @@
 //   in every frame (Follower), with the newest sheet and the newest render feed, so that the text stays there while the
 //   player turns. It reads two triple buffers and writes its own arrays: no lock, no wait, no allocation (GraceUI's
 //   invariant 10).
+// - When: the frame on the screen shows the game as it stood a little before, and a frame that an upscaler makes shows a
+//   moment between two of the game's. So the text is put where the head was one game frame ago (kBehindFrames of the
+//   time between two readings), between the two readings on either side of that moment. With the newest reading alone
+//   it would tremble wherever the game's step and the screen's fall out of time with each other.
 // - Where: the speaker's place plus 2.0 m and the player's own height setting, in the world, then centred over that
 //   point; kept whole inside the screen, 3% in; a block over another moves clear of it, by as much as the two share
 //   from side to side, so that it slides and never jumps.
@@ -68,6 +72,9 @@ inline constexpr std::uint64_t kHeadWaitMs = 250;    // a page waits this long f
 inline constexpr std::uint64_t kDrawnWaitMs = 300;   // a sheet the present thread has not drawn by then: it does not
 inline constexpr std::uint64_t kStaleUs = 2'000'000;  // a sheet older than this is not drawn (T6 has stopped)
 inline constexpr std::uint64_t kFeedFreshUs = 500'000;
+inline constexpr float kBehindFrames = 1.0f;     // how far behind the newest reading the text stands, in game frames
+inline constexpr std::uint64_t kGapMaxUs = 100'000;  // two readings further apart: a hitch, no measure of a frame
+inline constexpr float kCutNdc = 0.5f;           // a head that jumps this far from one reading to the next: a camera cut
 inline constexpr float kEdge = 0.03f;            // of the screen, kept clear at its edges
 inline constexpr float kGapPx = 6.0f;            // between two blocks
 inline constexpr float kRampPx = 48.0f;          // how far two blocks share a side before the later is wholly clear
@@ -148,6 +155,7 @@ struct Drawn {
   std::uint32_t frames = 0;
   std::uint32_t moved = 0;
   std::uint32_t spent_us = 0;
+  std::uint32_t gap_us = 0;  // between two readings of the camera, as it is now
 };
 
 class Follower {
@@ -190,6 +198,14 @@ class Follower {
     float y = 0;
     float push = 0;       // how far up it stands, clear of another
   };
+  // The two readings of the camera and the heads that `now` lies between, and how far on from the first to the second.
+  struct Moment {
+    const proto::RenderFeed* from = nullptr;
+    const proto::RenderFeed* to = nullptr;
+    float t = 1.0f;
+  };
+  [[nodiscard]] Moment moment(std::uint64_t now_us) noexcept;
+
   proto::Latest<Sheet> sheets_;
   std::uint64_t seq_ = 0;  // T6's
   std::atomic<std::uint64_t> drawn_{0};
@@ -197,6 +213,11 @@ class Follower {
   std::atomic<std::uint32_t> moved_{0};
   std::atomic<std::uint32_t> spent_us_{0};
   proto::Latest<proto::RenderFeed>* feed_ = nullptr;
+  std::array<proto::RenderFeed, 4> kept_{};  // the last readings, the newest at newest_
+  std::size_t kept_count_ = 0;
+  std::size_t newest_ = 0;
+  float gap_us_ = 0;  // between two of them, smoothed
+  std::atomic<std::uint32_t> gap_told_{0};
   std::array<Place, kItemsMax> places_{};
   std::array<Spot, kItemsMax> spots_{};
   std::uint64_t last_us_ = 0;

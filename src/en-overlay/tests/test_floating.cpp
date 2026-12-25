@@ -59,12 +59,28 @@ struct Stand {
     f_now.qpc_us = us;
     heads.publish(f_now);
   }
+  // `f_now` read twice, a game frame of 16 ms apart, and the screen's frame at the second: the text stands a game frame
+  // behind the newest reading, so this is what it shows.
+  bool still(const proto::RenderFeed& f_now, std::uint64_t us) {
+    feed(f_now, us);
+    (void)frame(us);
+    feed(f_now, us + 16'000);
+    return frame(us + 16'000);
+  }
   bool frame(std::uint64_t us) {
     list = GraceUiDrawList{};
     return follower->frame(us, list);
   }
   const Follower::Spot& spot(std::size_t i) const { return follower->spots().at(i); }
 };
+
+// The camera turned by `turn` radians about y, a speaker 5 m ahead of where it looks at 0.
+proto::RenderFeed turned(float turn) {
+  proto::RenderFeed f = camera_feed();
+  f.view = {std::cos(turn), 0, -std::sin(turn), 0, 0, 1, 0, 0, std::sin(turn), 0, std::cos(turn), 0, 0, 0, 0, 1};
+  head(f, kA, 0, 0, 5);
+  return f;
+}
 
 float middle(const Follower::Spot& s) { return (s.x0 + s.x1) / 2.0f; }
 
@@ -135,48 +151,94 @@ TEST_CASE("floating: the words follow the head in every frame, with the camera t
   CHECK(s.list.atlas_generation == 1);
   CHECK(s.list.commands->texture == kAtlas);
   CHECK(s.list.commands->clip_x1 == 1920.0f);
-  // Sixty frames a second, the camera moving a little in each: no new sheet, and never a frame behind.
+  // Sixty frames a second, the camera moving a little in each: no new sheet, and in every frame the place of the game's
+  // frame before, which is the one on the screen.
   for (int i = 1; i <= 6; ++i) {
     const std::uint64_t us = kNow * 1000 + static_cast<std::uint64_t>(i) * 16'667;
+    const auto p = barks::project(cam, {0, 0, 5}, 16.0f / 9.0f);
     cam.view[12] = 0.1f * static_cast<float>(i);
     s.feed(cam, us);
     REQUIRE(s.frame(us));
-    const auto p = barks::project(cam, {0, 0, 5}, 16.0f / 9.0f);
     CHECK(std::abs(middle(s.spot(0)) - barks::to_pixels(kHd, p.ndc_x, p.ndc_y)[0]) <= 0.01f);
   }
   // One second of a camera that turns, at 60 and at 120 frames a second, a new sheet at T6's ten a second: a new place
-  // in every frame, each where the head is.
+  // in every frame, each where the head was a game frame before.
   for (const std::uint64_t rate : {60u, 120u}) {
     CAPTURE(rate);
     Stand t;
     t.sheet({Stand::item(1, kA)}, {U"aaa"});
     (void)t.follower->take_counts();
     std::uint64_t sheet_at = kNow;
+    proto::RenderFeed before;
     for (std::uint64_t i = 0; i < rate; ++i) {
       const std::uint64_t us = kNow * 1000 + i * 1'000'000 / rate;
       if (us / 1000 >= sheet_at + 100) {
         sheet_at = us / 1000;
         t.sheet({Stand::item(1, kA)}, {U"aaa"}, sheet_at);
       }
-      const float turn = 0.4f * (static_cast<float>(i) / static_cast<float>(rate) - 0.5f);  // radians, about y
-      proto::RenderFeed at = camera_feed();
-      at.view = {std::cos(turn), 0, -std::sin(turn), 0, 0, 1, 0, 0, std::sin(turn), 0, std::cos(turn), 0, 0, 0, 0, 1};
-      head(at, kA, 0, 0, 5);
+      const proto::RenderFeed at = turned(0.4f * (static_cast<float>(i) / static_cast<float>(rate) - 0.5f));
+      if (i == 0) before = at;
       t.feed(at, us);
       REQUIRE(t.frame(us));
-      const auto p = barks::project(at, {0, 0, 5}, 16.0f / 9.0f);
-      CHECK(std::abs(middle(t.spot(0)) - barks::to_pixels(kHd, p.ndc_x, p.ndc_y)[0]) <= 0.01f);
+      const auto p = barks::project(before, {0, 0, 5}, 16.0f / 9.0f);
+      CHECK(std::abs(middle(t.spot(0)) - barks::to_pixels(kHd, p.ndc_x, p.ndc_y)[0]) <= 0.02f);
+      before = at;
     }
     const Drawn drawn = t.follower->take_counts();
     CHECK(drawn.frames == rate);
-    CHECK(drawn.moved == rate - 1);
+    CHECK(drawn.moved == rate - 2);  // the first two show the first reading
+    CHECK(std::abs(static_cast<int>(drawn.gap_us) - 1'000'000 / static_cast<int>(rate)) <= 1);
   }
   // They walk: likewise.
   proto::RenderFeed walked = camera_feed();
   head(walked, kA, -2, 0, 5);
-  s.feed(walked, kNow * 1000 + 116'000);
-  REQUIRE(s.frame(kNow * 1000 + 116'000));
+  REQUIRE(s.still(walked, kNow * 1000 + 116'000));
   CHECK(middle(s.spot(0)) < 600.0f);
+}
+
+TEST_CASE("floating: even steps where the screen shows more frames than the game makes, or falls out of step with it") {
+  // The game at 60 a second, the camera turning steadily.
+  double shown_us = 0;  // between two frames of the screen
+  SUBCASE("a frame made between every two") { shown_us = 1e6 / 120; }
+  SUBCASE("three made between every two") { shown_us = 1e6 / 240; }
+  SUBCASE("a screen a little faster than the game") { shown_us = 1e6 / 61.7; }
+  SUBCASE("a screen a little slower than the game") { shown_us = 1e6 / 58.3; }
+  Stand s;
+  s.sheet({Stand::item(1, kA)}, {U"aaa"});
+  constexpr double kGame = 1e6 / 60;
+  double next_game = 0;
+  std::vector<float> xs;
+  for (double at = 3000; at < 1e6; at += shown_us) {
+    while (next_game <= at) {
+      s.feed(turned(0.4f * static_cast<float>(next_game / 1e6 - 0.5)),
+             kNow * 1000 + static_cast<std::uint64_t>(next_game));
+      next_game += kGame;
+    }
+    REQUIRE(s.frame(kNow * 1000 + static_cast<std::uint64_t>(at)));
+    if (at > 100'000) xs.push_back(middle(s.spot(0)));
+  }
+  std::vector<float> steps;
+  for (std::size_t i = 1; i < xs.size(); ++i) steps.push_back(std::abs(xs[i] - xs[i - 1]));
+  const auto [least, most] = std::minmax_element(steps.begin(), steps.end());
+  CHECK(*least > 0.8f * *most);  // with the newest reading alone: none in one frame and twice as much in the next
+  CHECK(*most < 6.0f * static_cast<float>(shown_us / kGame) * 2.0f);
+}
+
+TEST_CASE("floating: a camera that cuts to another place takes the words there at once, never across the screen") {
+  Stand s;
+  s.sheet({Stand::item(1, kA)}, {U"aaa"});
+  s.feed(turned(-0.4f), kNow * 1000);
+  REQUIRE(s.frame(kNow * 1000));
+  const float left = middle(s.spot(0));
+  s.feed(turned(0.4f), kNow * 1000 + 16'000);
+  std::vector<float> seen;
+  for (std::uint64_t us = 16'000; us <= 32'000; us += 2'000) {
+    REQUIRE(s.frame(kNow * 1000 + us));
+    seen.push_back(middle(s.spot(0)));
+  }
+  const float right = seen.back();
+  CHECK(std::abs(right - left) > 500.0f);
+  for (const float x : seen) CHECK((x == left || x == right));
 }
 
 TEST_CASE("floating: the words shrink with the distance, never by a step, as someone walks away") {
@@ -202,7 +264,7 @@ TEST_CASE("floating: the words shrink with the distance, never by a step, as som
     }
     before = width;
   }
-  CHECK(before == doctest::Approx(100.0f * barks::size_at(24.0f)));
+  CHECK(before == doctest::Approx(100.0f * barks::size_at(23.8f)).epsilon(0.001));  // a game frame before the last
 }
 
 TEST_CASE("floating: whole at the screen's edges, and gone behind the camera") {
@@ -217,13 +279,11 @@ TEST_CASE("floating: whole at the screen's edges, and gone behind the camera") {
   // Close by, the place over them above the screen: under its top edge.
   proto::RenderFeed close = camera_feed();
   head(close, kA, 0, 1.6f, 1.5f);
-  s.feed(close, kNow * 1000 + 16'000);
-  REQUIRE(s.frame(kNow * 1000 + 16'000));
+  REQUIRE(s.still(close, kNow * 1000 + 16'000));
   CHECK(s.spot(0).y0 == doctest::Approx(std::floor(kEdge * 1080.0f)));
   proto::RenderFeed behind = camera_feed();
   head(behind, kA, 0, 0, -5);
-  s.feed(behind, kNow * 1000 + 32'000);
-  CHECK_FALSE(s.frame(kNow * 1000 + 32'000));
+  CHECK_FALSE(s.still(behind, kNow * 1000 + 48'000));
   CHECK_FALSE(s.spot(0).shown);
   CHECK(s.follower->drawn() == 1);  // the frame was drawn all the same: T6 waits for nothing
 }

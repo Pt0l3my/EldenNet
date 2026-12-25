@@ -160,11 +160,42 @@ std::uint64_t Follower::publish() noexcept {
 
 Drawn Follower::take_counts() noexcept {
   return Drawn{frames_.exchange(0, std::memory_order_relaxed), moved_.exchange(0, std::memory_order_relaxed),
-               spent_us_.exchange(0, std::memory_order_relaxed)};
+               spent_us_.exchange(0, std::memory_order_relaxed), gap_told_.load(std::memory_order_relaxed)};
+}
+
+Follower::Moment Follower::moment(std::uint64_t now_us) noexcept {
+  const proto::RenderFeed* fresh = feed_ != nullptr ? feed_->newest() : nullptr;
+  if (fresh == nullptr) return {};
+  if (kept_count_ == 0 || kept_[newest_].seq != fresh->seq || kept_[newest_].qpc_us != fresh->qpc_us) {
+    if (kept_count_ > 0 && fresh->qpc_us > kept_[newest_].qpc_us &&
+        fresh->qpc_us - kept_[newest_].qpc_us <= kGapMaxUs) {
+      const auto gap = static_cast<float>(fresh->qpc_us - kept_[newest_].qpc_us);
+      gap_us_ = gap_us_ > 0.0f ? gap_us_ + (gap - gap_us_) * 0.1f : gap;
+      gap_told_.store(static_cast<std::uint32_t>(gap_us_), std::memory_order_relaxed);
+    } else if (kept_count_ > 0 && fresh->qpc_us <= kept_[newest_].qpc_us) {
+      kept_count_ = 0;  // a clock that went back: nothing before it counts
+    }
+    newest_ = (newest_ + 1) % kept_.size();
+    kept_[newest_] = *fresh;
+    kept_count_ = std::min(kept_count_ + 1, kept_.size());
+  }
+  const proto::RenderFeed* to = &kept_[newest_];
+  const auto behind = static_cast<std::uint64_t>(gap_us_ * kBehindFrames);
+  const std::uint64_t at = now_us > behind ? now_us - behind : 0;
+  for (std::size_t back = 1; back < kept_count_ && at < to->qpc_us; ++back) {
+    const proto::RenderFeed* from = &kept_[(newest_ + kept_.size() - back) % kept_.size()];
+    if (!from->camera_ok || !to->camera_ok) break;
+    if (at >= from->qpc_us) {
+      return {from, to, static_cast<float>(at - from->qpc_us) / static_cast<float>(to->qpc_us - from->qpc_us)};
+    }
+    to = from;
+  }
+  return {to, to, 1.0f};
 }
 
 bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
-  const proto::RenderFeed* feed = feed_ != nullptr ? feed_->newest() : nullptr;
+  const Moment when = moment(now_us);
+  const proto::RenderFeed* feed = when.to;
   const Sheet* s = sheets_.newest();
   if (s == nullptr) return false;
   out_.vertices = 0;
@@ -211,8 +242,23 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
         at.placed = false;
         continue;
       }
-      const barks::Projection pr =
-          barks::project(*feed, {at.pos[0], at.pos[1] + it.lift_m, at.pos[2]}, d.width / d.height);
+      const auto seen = [&](const proto::RenderFeed& f) {
+        const proto::Head* h = barks::head_of(f, it.body);
+        const std::array<float, 3>& pos = h != nullptr && h->present ? h->pos : at.pos;
+        return barks::project(f, {pos[0], pos[1] + it.lift_m, pos[2]}, d.width / d.height);
+      };
+      barks::Projection pr = seen(*feed);
+      if (when.from != when.to) {
+        const barks::Projection was = seen(*when.from);
+        if (was.behind || pr.behind || std::abs(pr.ndc_x - was.ndc_x) > kCutNdc ||
+            std::abs(pr.ndc_y - was.ndc_y) > kCutNdc) {
+          if (when.t < 0.5f) pr = was;
+        } else {
+          pr.ndc_x = was.ndc_x + (pr.ndc_x - was.ndc_x) * when.t;
+          pr.ndc_y = was.ndc_y + (pr.ndc_y - was.ndc_y) * when.t;
+          pr.dist_m = was.dist_m + (pr.dist_m - was.dist_m) * when.t;
+        }
+      }
       if (pr.behind) {
         at.placed = false;
         continue;
