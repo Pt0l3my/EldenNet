@@ -2115,8 +2115,10 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
 // paused. Unlike the memory job's calm it needs no journey: the pools are every journey's.
 void Core::run_pools(Mono at, Outputs& out) {
   // NPC §9.5: never while a conversation is open on a local model, which serves the reply alone; a batch running
-  // then gives way.
-  const bool local_talk = net_.dialogue_local && conversation_.state() != proto::ConvState::Closed;
+  // then gives way. So does it for a line somebody means to say of their own accord, and for a call-out's answer: a
+  // greeting that waits behind a batch comes when the Tarnished has walked past (WHY§1841).
+  const bool local_talk = net_.dialogue_local && (conversation_.state() != proto::ConvState::Closed ||
+                                                  barks_.own().busy() || callout_.busy());
   if (local_talk) pools_.yield(out.cancels);
   const bool allowed = out.ai_allowed && !state_.ai_paused;
   const bool fight = fighting() || (last_ && !last_->boss.bars.empty());
