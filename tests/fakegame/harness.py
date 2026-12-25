@@ -13948,7 +13948,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p59-margit": [1] * 4, "p59-shack": [1] * 7, "p59-hold": [1] * 6, "p59-road": [1] * 7,
                 "p60-rest": [1] * 8, "p60-near": [1] * 9, "p60-liurnia": [1] * 9, "p60-gelmir": [1] * 5,
                 "p61-cave": [1] * 3, "p61-rogier": [1] * 4, "p61-melina": [1] * 8,
-                "p61-people": [1] * 3, "p61-field": [1] * 3}
+                "p61-people": [1] * 3, "p61-field": [1] * 3,
+                "p62-turn": [1] * 10, "p62-hold": [1] * 7}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -14740,7 +14741,28 @@ def job_people(result, d, foes, pictured, folder):
     return failures + job_talk_flags(foes, stands, pictured, asked, [f for f in asked if f // 1000 in (0, 3)], 3746, 3)
 
 
+def job_behind(name, spoken, speakers, presses):
+    def judged(result, d, foes, pictured, folder):
+        text = PACKAGE.read_job(name)[0].decode()
+        failures, stands = job_fields(d, text)
+        more, who = job_spoken(stands, spoken)
+        need(len({s[7] for s in who}) == speakers, "the speakers: %s" % who, failures)
+        asked = [f for first, last in tomllib.loads(text)["seek"]["flags"] for f in range(first, last + 1)]
+        own = [r["flag"] for r in foes.get("flag_rows") or [] if r.get("flag_kind") == "job"]
+        need(own == asked, "the job's flags: %s" % own, failures)
+        need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
+        return failures + more
+
+    judged.__doc__ = """People spoken to from behind (package 62): each of %d is visited without a word and then spoken to
+    twice, and the talk's record names them with a line in those steps and nobody in the others.""" % speakers
+    return judged
+
+
 JOB_CASES = {
+    "p62-turn": ("5", ["--talk-spans", "16,18,21,23,36,38,41,43,56,58,61,63", "--talk-lines", "--talk-who", "0,0,1,1,0,0",
+                       "--voice", "--prompt"], 6600, job_behind("p62-turn", [2, 3, 5, 6, 8, 9], 2, 10)),
+    "p62-hold": ("5", ["--talk-spans", "36,38,41,43", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 5400,
+                 job_behind("p62-hold", [5, 6], 1, 7)),
     # (The first near is the great foe: its bar goes two seconds after its fall.)
     "p61-cave": ("5", ["--sets", "1", "--bar-span", "8,24,0", "--kill-at-s", "20"], 3600, job_fall("p61-cave", 0)),
     "p61-field": ("5", ["--sets", "2", "--bar-span", "8,24,0", "--kill-at-s", "20"], 3600, job_fall("p61-field", 1)),

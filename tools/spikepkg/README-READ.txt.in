@@ -3,30 +3,30 @@ EldenNet, the read-only round: package @PACKAGE@
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-THREE JOBS, on any day, in any order. Each starts the game, asks a few things of you, and ends when you quit the game.
-EldenNet only reads. No step takes longer than two minutes. If you have time for one alone, take 1-people.cmd: it is
-the shortest, you go nowhere in it, and it tells me which jobs are worth your time after this package.
+TWO JOBS, on any day, in any order. Each starts the game, asks a few things of you, and ends when you quit the game.
+EldenNet only reads. No step takes longer than two minutes, and there is no fight. If you have time for one alone, take
+1-turn.cmd.
+
+It is for your own wish: that somebody you speak to turns to you. Before EldenNet can do that, I must know how the
+game's own talks do it.
 
 Which character for which job
 -----------------------------
 
-  1-people.cmd: your characters, three in a run, one after another. Start it a second time for three more.
+  1-turn.cmd: the character who did the last package's 3-rogier.cmd. By what that package read, all three people of
+  this job should still stand where the steps say for that one. Another will do if White Mask Varre still stands
+  beside the grace The First Step.
 
-  2-melina.cmd: a character who took Melina's offer (she gave you Torrent) but never chose "Talk to Melina" at the
-  grace Third Church of Marika. Light that grace BEFORE you start the job: the church is a ruin in the Mistwood, the
-  east of Limgrave. From the grace Agheel Lake North ride east, past the Artist's Shack. The character of
-  3-rogier.cmd will do if that is so.
-
-  3-rogier.cmd: a character who has not beaten Margit, the Fell Omen. A strong one makes it easy.
+  2-hold.cmd: a character for whom Ensha of the Royal Remains still stands in the Roundtable Hold, beside the door to
+  Sir Gideon's room: the character who did the second run of the last package's 2-melina.cmd.
 
 
 The jobs
 --------
 
-  1-people.cmd    each of your characters, just loaded      about a minute for each
-  2-melina.cmd    Melina, called at two graces              about 8 minutes, no fight
-  3-rogier.cmd    Margit, with Sorcerer Rogier called to    about 15 minutes, one fight that you
-                  your side                                 need not win
+  1-turn.cmd      Varre, D and Kenneth Haight, in Limgrave,   about 8 minutes, no fight
+                  each spoken to from behind
+  2-hold.cmd      Ensha and Sir Gideon, in the Hold           about 4 minutes, no fight
 
 
 Before you start
@@ -66,41 +66,35 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   1-people.cmd (three of your characters, the strongest first):
+   1-turn.cmd (three people of Limgrave, each the same way):
 
-     Load the first, press when you can move, and stand still for ten seconds. Then quit to the title screen by the
-     menu's System page, load the next one, and do the same. They may stand anywhere, indoors too: nobody has to
-     travel, and EldenNet writes nothing to a save.
-     Fewer than three? Stay where you are and press Pause for each row that is left. More than three? Quit the game
-     and start 1-people.cmd again for the next three: those files go into a folder of their own.
-     Afterwards tell me IN THE CHAT which character was first, second and so on, in both runs, in your own words.
-     Write no name of a character in a note.
+     THE SAME FOUR THINGS WITH EACH. Go round to their BACK, one step away, without the talk key, and press. Stay
+     there for ten seconds. Then press the talk key from there and keep your feet still while they speak; press when
+     they have finished. Then go to their back again, speak to them once more, and walk slowly once round them while
+     they speak; press when they have finished.
+     What I would like to know from your eyes: do they turn to you with the whole body, only with the head, or not at
+     all? A word in a note or in the chat is enough. Keep their head in the picture where you can.
 
-   2-melina.cmd (a character who has met Melina):
+     WHITE MASK VARRE, in white robes and a smooth white mask. WHERE: beside the grace The First Step, in the
+     south-west of Limgrave.
+     D, HUNTER OF THE DEAD, a knight in gold and silver armour, beside a dead man. WHERE: Stormhill, on the main
+     road. Travel to the grace Summonwater Village Outskirts, if you have it: he is on the road just WEST of the
+     village. If you have not, go EAST from the grace Stormhill Shack along the road, over the bridge Saintsbridge. He
+     may murmur to himself: that is not the talk.
+     KENNETH HAIGHT, a nobleman who calls out from above. WHERE: in the east of Limgrave, on top of the ruins that
+     cross the road like a bridge, between the graces Third Church of Marika and Mistwood Outskirts. From the church
+     take the road west; the slope beside the ruins leads up. Mind the edge. He asks for help with his fort: say yes
+     if a box asks you, which binds you to nothing.
+     One of them is not there? Press Pause for each of the rows with that name, and tell me. The rest still counts.
 
-     WHERE: the grace Third Church of Marika, in the Mistwood, the east of Limgrave. Stand beside it and press, before
-     you rest.
-     Rest, and look for the row "Talk to Melina" in the grace's list. Press while the list is open, BEFORE you choose
-     the row. Then choose it, and press as soon as you see her: Melina, a young woman in a dark hooded cloak, one eye
-     closed. She offers to tell you words of Queen Marika, and a small box asks for your answer: choose the one that
-     says yes, most likely the first. Hear her out, and press when the list is back.
-     Choose the row once more if it is still there, then stand up from the grace and press when you can move.
-     Then by the map to the grace Gatefront, beside the road at the Gatefront Ruins, and rest there. If the row is in
-     that list too, choose it, press when you see her, and hear her out. If not, just press.
-     NO ROW "Talk to Melina" at the church? Then this character has heard her there already. Press all the same, and
-     say so in a note or in the chat: another character may still have it.
+   2-hold.cmd (two people of the Roundtable Hold):
 
-   3-rogier.cmd (a character with Margit alive):
-
-     WHERE: the grace Castleward Tunnel, in Stormhill. On foot: from the grace Stormhill Shack take the road north, turn
-     left at the fork, and go up the hill past the soldiers into the tunnel.
-     WHO: Sorcerer Rogier, a man in a wide pointed hat. WHERE: out of the tunnel's far end; his golden sign is on the
-     ground right beside the golden fog. By the players' wiki it is there without any condition. Touch it, wait until
-     he has risen, and press when he stands beside you. If there is no sign, rest at the grace once and look again.
-     Go through the fog with him. Margit comes and speaks. Press when you see his bar. Then fight on, WIN OR LOSE: the
-     row runs for a minute and a half, and you need not last. If you fall, let the time run out where you are. As long
-     as you stand, let Rogier fight, dodge, and keep both of them in your sight. When it is over, won or lost, and you
-     can move again, press.
+     ENSHA OF THE ROYAL REMAINS, the silent one in armour with golden bones. WHERE: from the grace Table of Lost Grace
+     to the door of Sir Gideon's room; he leans against the wall just to the right of it. Stand at his SIDE, not in
+     front of him, and press. Watch his head for fifteen seconds. Then walk past in front of him to his other side and
+     press. Then press the talk key with him: he says no word. Count to five and press.
+     SIR GIDEON OFNIR, in full armour and helm. WHERE: in the room behind that door. As in the first job: his back,
+     ten seconds, a talk with your feet still, and a talk while you walk round him.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -127,8 +121,8 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p61-people,
-   job-p61-melina and job-p61-rogier.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p62-turn and
+   job-p62-hold.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
@@ -154,20 +148,16 @@ that has a path, an address, or the name your PC knows you or itself by.
 What the jobs are after
 -----------------------
 
-  WHOM YOUR CHARACTERS CAN STILL MEET (1-people.cmd). Each of these people stands at a place only while their story is
-  at a certain point, and the game keeps that point as numbers of its own for each character. The job reads those for
-  52 people. So the next jobs can say "take this character, go to this place, this person stands there", and I need
-  not ask you for a character with this or that done, and you don't travel for nothing.
-  WHERE MELINA IS WHEN SHE SPEAKS (2-melina.cmd). You asked for the people with a voice: where Ranni, Melina and the
-  others can appear. The game's own files now tell most of the places and what brings each of them out. What they can't
-  tell is whether Melina stands there as a body or is only heard, and which of the game's marks say that she is out,
-  that she has something to say, and that she has said it. With those four known, EldenNet can tell at any grace whether
-  the game is about to let her speak, and keep out of her way.
-  WHO CAME TO HELP (3-rogier.cmd). When you call somebody to a fight, the game leaves them out of its list of who is
-  near you, and so EldenNet lost sight of Rogier in package 59. Now its reader finds a character by the number that
-  the game keeps for each, wherever they stand.
-  WHO HAS JUST FALLEN (3-rogier.cmd). The game leaves a great foe out of that list too, a blink before the blow that
-  fells it. With the same number EldenNet should see the fall itself, so that your companions can speak of it.
+  HOW SOMEBODY TURNS TO YOU (both). You asked that the one you speak to turns to you and is attentive. The game does it
+  in its own talks: in package 59 D stood with his back to you, and began to turn less than half a second after his
+  first line. I know what happened, and not yet what told his body to turn. When it happens with three people, twice
+  each, with much of what the game keeps of them read thirty times a second, I can look for what changed first.
+  WHO LOOKS AT YOU WITHOUT A WORD (both). I have a place where the game seems to say "look at this one", many times a
+  second, while you stand near. With somebody who never speaks I can tell whether it goes with a talk or with your
+  being near.
+  WHAT COMES AFTER. This package changes nothing in the game, like all before it. To make somebody turn, EldenNet would
+  have to write to the game for the first time. You will get the way and its risks to read before any such package
+  exists, and nothing is written without your yes.
 
 
 What it reads, and what goes into the files
@@ -175,30 +165,27 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). None of these jobs reads the sheet or the save data.
+data on 22 December ("Allow from now on"). Neither job reads the sheet or the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and
-has, and its two numbers); the spirits you have called; 209 of the game's event flags and, once a second, 492 of those
-52 people's in the first job, 26 of Melina's in the second and twenty of Margit's in the third; the spots of the
+has, and its two numbers); the spirits you have called; 209 of the game's event flags and, once a second, 60 more in
+the first job and 79 in the second, which say where these people's stories stand; the spots of the
 game's display that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
-  It also asks, ten times a second, for whoever a great foe's bar names, whoever speaks, and whoever has been called,
-  near you or not: by the game's two numbers for each, whether they were found, their kind of body, their side, and
-  whether they live.
   One of the fields is the number of the line being spoken, a number and never a word: it stays in
   the report, on your PC and in my scratch folder.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
-  A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
-  thirty times a second, from the moment your save is loaded until two seconds after the last press. In it is
-  what the game keeps of a talk, and the four characters nearest to you. Each tape also has the camera and the objects
-  of the older tapes. Before anything reaches a tape, text is blanked, and so are your character's name and your
-  account's number. The name is read for that at every look; where it cannot be read, that look is not kept. A tape is
-  512 MB at the very most.
+  A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about thirty times
+  a second, from the moment your save is loaded until two seconds after the last press. In it is what the game keeps
+  of a talk, and of the four characters nearest to you where they stand, how they turn and much of what drives them.
+  Each tape also has the camera and the objects of the older tapes. Before anything reaches a tape, text is blanked,
+  and so are your character's name and your account's number. The name is read for that at every look; where it cannot
+  be read, that look is not kept. A tape is 512 MB at the very most.
 
   The pictures: at each press while a save is loaded, when a watched flag or a menu changes, when a bar comes or
   goes, every ten seconds of a fight, two seconds after some of these, one each half minute otherwise, and one for each
