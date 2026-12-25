@@ -573,6 +573,10 @@ whole; it is never shipped to players. The script's own notes list what else it 
 holds each reason. Before a package leaves: `sha256sum -c SHA256SUMS`, the launcher's `--help` under Wine, a fake-game
 case started from the unzipped folder, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
 
+`build.py debug --build build-cl-rel --out EldenNet-0.1.0-debug.zip` packs the programs' debug files, each held to its
+program. They stay beside the release and out of the player's package: with them the places that a player's crash report
+names, which are numbers alone, are read as source lines.
+
 On a patch day, when the new build of the game needs new tables and no change of the programs, `build.py tables` packs
 gal/ alone for a release that is out. `--engine` is that release's own `eldennet-engine`, so its own reader says whether
 it can hold a conversation on them. The steps of that day are the patch drill, with the design documents

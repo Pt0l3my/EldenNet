@@ -315,6 +315,47 @@ class Tables(unittest.TestCase):
             build.main(["player", "--engine", self.eng, "--out", self.out])
 
 
+class Debug(unittest.TestCase):
+    """The debug files beside a release, each held to its program."""
+
+    def setUp(self):
+        self.tree = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tree)
+        self.out = os.path.join(self.tree, "out", "debug.zip")
+        cache(self.tree, EN_VERSION_LABEL="0.1.0", EN_PROBE="OFF")
+        for n, parts in enumerate(build.DEBUGGED):
+            self.program(parts, bytes([n + 1]) * 16)
+
+    def program(self, parts, mark, pdb=None, held=None):
+        pdb = pdb or parts[-1].rsplit(".", 1)[0] + ".pdb"
+        write(os.path.join(self.tree, *parts), b"MZ..RSDS" + mark + b"\1\0\0\0" + pdb.encode() + b"\0rest")
+        write(os.path.join(self.tree, *parts[:-1], pdb), b"Microsoft C/C++ MSF 7.00" + (held or mark))
+
+    def run_build(self):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = build.main(["debug", "--build", self.tree, "--out", self.out])
+        return code, out.getvalue() + err.getvalue()
+
+    def test_the_package(self):
+        code, said = self.run_build()
+        self.assertEqual(code, 0, said)
+        with zipfile.ZipFile(self.out) as z:
+            files = {n[len("EldenNet-debug/"):]: z.read(n) for n in z.namelist()}
+        self.assertEqual({n for n in files if n.endswith(".pdb")}, {
+            "eldennet.pdb", "eldennet-launcher.pdb", "eldennet-dashboard.pdb", "eldennet-devkit.pdb"})
+        with open(os.path.join(self.tree, *build.DEBUGGED[0]), "rb") as f:
+            self.assertEqual(files["eldennet.dll.sha256"].decode().strip(), hashlib.sha256(f.read()).hexdigest())
+
+    def test_a_debug_file_of_another_program(self):
+        self.program(build.DEBUGGED[3], b"d" * 16, held=b"e" * 16)  # what two programs that share one leave behind
+        code, said = self.run_build()
+        self.assertEqual(code, 1)
+        self.assertIn("eldennet-devkit.pdb is not the debug file of this eldennet-devkit.exe", said)
+        self.program(build.DEBUGGED[3], b"d" * 16, pdb="C:\\build\\x.pdb")
+        self.assertIn("by a whole path", self.run_build()[1])
+
+
 class ReleasedTables(unittest.TestCase):
     def test_from_the_checkouts_own_history(self):
         try:
